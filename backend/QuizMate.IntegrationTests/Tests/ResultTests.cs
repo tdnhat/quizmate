@@ -11,17 +11,17 @@ public sealed class ResultTests(QuizMateApiFactory api)
     /// <summary>Answers the first <paramref name="correct"/> questions right and the rest wrong.</summary>
     private async Task<JsonNode> SubmitAsync(TestUser taker, JsonNode quiz, int correct)
     {
-        var questions = (await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Str("id")}"))["questions"]!.AsArray();
+        var questions = (await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Int("id")}"))["questions"]!.AsArray();
         var answers = questions.Select((q, i) => new
         {
-            questionId = q!.Str("id"),
+            questionId = q!.Int("id"),
             answerId = q["answers"]!.AsArray()
-                .First(a => a!["isCorrect"]!.GetValue<bool>() == i < correct)!.Str("id"),
+                .First(a => a!["isCorrect"]!.GetValue<bool>() == i < correct)!.Int("id"),
         }).ToArray();
 
         var response = await api.Client(taker).PostAsJsonAsync("/api/results", new
         {
-            quizId = quiz.Str("id"),
+            quizId = quiz.Int("id"),
             timeTaken = 42,
             resultAnswers = answers,
         });
@@ -43,8 +43,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.Equal(3, result["correctAnswersCount"]!.GetValue<int>());
         Assert.Equal(1, result["incorrectAnswersCount"]!.GetValue<int>());
         Assert.Equal(0.75, result["passRate"]!.GetValue<double>(), 3);
-        Assert.Equal(taker.Id, result.Str("appUserId"));
-        Assert.Equal(quiz.Str("id"), result["quiz"]!.Str("id"));
+        Assert.Equal(taker.Id, result.Int("appUserId"));
+        Assert.Equal(quiz.Int("id"), result["quiz"]!.Int("id"));
         Assert.Equal(4, result["quiz"]!["questions"]!.AsArray().Count);
         Assert.Equal(4, result["resultAnswers"]!.AsArray().Count);
     }
@@ -56,7 +56,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
 
         await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
 
-        var after = await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Str("id")}");
+        var after = await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Int("id")}");
         Assert.Equal(quiz["completions"]!.GetValue<int>() + 1, after["completions"]!.GetValue<int>());
     }
 
@@ -80,9 +80,9 @@ public sealed class ResultTests(QuizMateApiFactory api)
         var taker = await api.CreateUserAsync();
         var result = await SubmitAsync(taker, quiz, correct: 1);
 
-        var body = await api.Client(taker).GetJsonAsync($"/api/results/{result.Str("id")}");
+        var body = await api.Client(taker).GetJsonAsync($"/api/results/{result.Int("id")}");
 
-        Assert.Equal(result.Str("id"), body.Str("id"));
+        Assert.Equal(result.Int("id"), body.Int("id"));
     }
 
     [Fact]
@@ -95,8 +95,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
 
         var body = await api.Client(taker).GetJsonAsync("/api/results/user");
 
-        var ids = body.AsArray().Select(r => r!.Str("id")).ToList();
-        Assert.Equal(new[] { mine.Str("id") }, ids);
+        var ids = body.AsArray().Select(r => r!.Int("id")).ToList();
+        Assert.Equal(new[] { mine.Int("id") }, ids);
     }
 
     [Fact]
@@ -119,7 +119,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
         var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
 
-        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/results/{result.Str("id")}", HttpStatusCode.Forbidden);
+        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/results/{result.Int("id")}", HttpStatusCode.Forbidden);
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
         var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
 
-        await api.Client(await api.CreateAdminAsync()).GetJsonAsync($"/api/results/{result.Str("id")}");
+        await api.Client(await api.CreateAdminAsync()).GetJsonAsync($"/api/results/{result.Int("id")}");
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
     public async Task Submit_UnknownQuiz_ReturnsNotFound()
     {
         var response = await api.Client(await api.CreateUserAsync()).PostAsJsonAsync("/api/results",
-            new { quizId = Guid.NewGuid().ToString(), timeTaken = 1, resultAnswers = Array.Empty<object>() });
+            new { quizId = int.MaxValue, timeTaken = 1, resultAnswers = Array.Empty<object>() });
 
         await response.ShouldHaveStatus(HttpStatusCode.NotFound);
     }
@@ -149,7 +149,14 @@ public sealed class ResultTests(QuizMateApiFactory api)
     [Fact]
     public async Task GetById_Unknown_ReturnsNotFound()
     {
-        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/results/{Guid.NewGuid()}", HttpStatusCode.NotFound);
+        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/results/{int.MaxValue}", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetById_LegacyGuidLink_ReturnsNotFound()
+    {
+        await api.Client(await api.CreateUserAsync()).GetJsonAsync(
+            $"/api/results/{Guid.NewGuid()}", HttpStatusCode.NotFound);
     }
 
     [Fact]

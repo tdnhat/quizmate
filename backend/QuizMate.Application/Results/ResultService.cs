@@ -54,7 +54,7 @@ namespace QuizMate.Application.Results
         public async Task<List<ResultDto>> ListMineAsync(CancellationToken cancellationToken) =>
             await AttachQuizzesAsync(await unitOfWork.ResultRepository.ListAsync(currentUser.Id, ToDto, cancellationToken), cancellationToken);
 
-        public async Task<ResultDto> GetByIdAsync(string id, CancellationToken cancellationToken)
+        public async Task<ResultDto> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
             var result = await unitOfWork.ResultRepository.FindByIdAsync(id, ToDto, cancellationToken)

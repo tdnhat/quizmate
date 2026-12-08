@@ -8,8 +8,8 @@ namespace QuizMate.Contracts.Quiz
         [Required]
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; } = string.Empty;
-        [Required]
-        public string CategoryId { get; set; } = string.Empty;
+        [Range(1, int.MaxValue)]
+        public int CategoryId { get; set; }
         public string? ThumbnailUrl { get; set; } = string.Empty;
         public int? TimeMinutes { get; set; } = 0;
         [Required]

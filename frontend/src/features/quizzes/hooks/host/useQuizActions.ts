@@ -3,7 +3,7 @@ import QuizSessionHubConnection from '@/services/signalr/hubs/quizSessionHub';
 
 interface UseQuizActionsParams {
   hubConnection: QuizSessionHubConnection | null;
-  sessionId: string;
+  sessionId: number;
   token: string | undefined;
 }
 

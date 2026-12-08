@@ -2,13 +2,13 @@ namespace QuizMate.Domain.Entities
 {
     public class QuizSessionAnswer
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string QuizSessionId { get; set; }
-        public string ParticipantId { get; set; }
+        public int Id { get; set; }
+        public int QuizSessionId { get; set; }
+        public int ParticipantId { get; set; }
         public QuizSessionParticipant Participant { get; set; }
-        public string QuestionId { get; set; }
+        public int QuestionId { get; set; }
         public Question Question { get; set; }
-        public string AnswerId { get; set; }
+        public int AnswerId { get; set; }
         public Answer Answer { get; set; }
         public bool IsCorrect { get; set; }
         public int PointsEarned { get; set; }

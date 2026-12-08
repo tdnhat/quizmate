@@ -8,7 +8,7 @@ import { api } from "@/api"; // Import API utility
 
 interface QuizResults {
     topParticipants: {
-        userId: string;
+        userId: number;
         username: string;
         score: number;
     }[];
@@ -18,23 +18,23 @@ interface QuizResults {
 }
 
 interface UseParticipateQuizParams {
-    sessionId: string | undefined;
+    sessionId: number | undefined;
 }
 
 interface ParticipantState {
     quizTitle: string;
     quizImageUrl: string;
-    hostId: string;
+    hostId: number;
     currentQuestion: {
-        id: string;
+        id: number;
         text: string;
         options: {
-            id: string;
+            id: number;
             text: string;
         }[];
         timeLimit: number;
     } | null;
-    selectedOption: string | null;
+    selectedOption: number | null;
     sessionState: QuizSessionState;
     hasSubmitted: boolean;
     timeRemaining: number;
@@ -55,7 +55,7 @@ interface ParticipantState {
 
 // Define interface for API response participant
 interface ParticipantApiResponse {
-    userId: string;
+    userId: number;
     userName?: string;
     username?: string;
     score: number;
@@ -70,7 +70,7 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
     const [participantState, setParticipantState] = useState<ParticipantState>({
         quizTitle: "",
         quizImageUrl: "",
-        hostId: "",
+        hostId: 0,
         currentQuestion: null,
         selectedOption: null,
         sessionState: QuizSessionState.WaitingToStart,
@@ -297,10 +297,10 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
         });
 
         connection.on("newQuestion", (questionData: {
-            questionId: string;
+            questionId: number;
             text: string;
             imageUrl: string;
-            answers: { id: string; text: string }[];
+            answers: { id: number; text: string }[];
             timeLimit?: number;
         }) => {
             console.log("newQuestion event received", questionData);
@@ -325,10 +325,10 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
 
         connection.on("currentQuestion", (
             questionData: {
-                questionId: string;
+                questionId: number;
                 text: string;
                 imageUrl: string;
-                answers: { id: string; text: string }[];
+                answers: { id: number; text: string }[];
                 timeLimit?: number;
             } | null
         ) => {
@@ -437,7 +437,7 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
         });
 
         // Handle score updates
-        connection.on("scoreUpdate", (data: { userId: string; score: number }) => {
+        connection.on("scoreUpdate", (data: { userId: number; score: number }) => {
             console.log("scoreUpdate event received", data);
             setParticipantState((prev) => {
                 // Update the participant's score in the participants array
@@ -499,7 +499,7 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
             });
         });
 
-        connection.on("participantLeft", (data: { userId: string }) => {
+        connection.on("participantLeft", (data: { userId: number }) => {
             setParticipantState((prev) => ({
                 ...prev,
                 participants: prev.participants.filter((p) => p.userId !== data.userId),
@@ -544,7 +544,7 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
 
             // Instead of waiting for individual participantJoined events, fetch all participants 
             // using a REST API call after connection is established
-            const fetchParticipants = async (sessId: string) => {
+            const fetchParticipants = async (sessId: number) => {
                 try {
                     console.log("Fetching existing participants for session:", sessId);
                     const response = await api.get(`/quiz-sessions/${sessId}`);
@@ -663,7 +663,7 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
 
     // Handle selecting an option
     const selectOption = useCallback(
-        (optionId: string) => {
+        (optionId: number) => {
             if (participantState.hasSubmitted) return;
 
             setParticipantState((prev) => ({
@@ -679,9 +679,9 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
         (
             conn: HubConnection | null,
             connState: HubConnectionState,
-            sessId: string | undefined,
-            questionId: string | undefined,
-            optionId: string
+            sessId: number | undefined,
+            questionId: number | undefined,
+            optionId: number
         ) => {
             if (
                 !conn ||

@@ -26,7 +26,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     {
         var body = await api.Client().GetJsonAsync("/api/categories");
 
-        var ids = body.AsArray().Select(c => c!.Str("id")).ToList();
+        var ids = body.AsArray().Select(c => c!.Int("id")).ToList();
         Assert.True(ids.Count >= 20, $"Expected the seeded categories, got {ids.Count}");
         Assert.Contains(TestApi.SeededCategoryId, ids);
     }
@@ -45,9 +45,9 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     [Fact]
     public async Task GetBySlug_SeededCategory_ReturnsCategory()
     {
-        var body = await api.Client().GetJsonAsync($"/api/categories/slug/{TestApi.SeededCategoryId}");
+        var body = await api.Client().GetJsonAsync($"/api/categories/slug/{TestApi.SeededCategorySlug}");
 
-        Assert.Equal(TestApi.SeededCategoryId, body.Str("id"));
+        Assert.Equal(TestApi.SeededCategoryId, body.Int("id"));
         Assert.Equal("Literature", body.Str("name"));
     }
 
@@ -58,7 +58,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         var category = await CreateCategoryAsync(admin);
         var before = category["isFeatured"]!.GetValue<bool>();
 
-        var response = await api.Client(admin).PostAsync($"/api/categories/toggle-featured/{category.Str("id")}", null);
+        var response = await api.Client(admin).PostAsync($"/api/categories/toggle-featured/{category.Int("id")}", null);
 
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
         Assert.Equal(!before, body["isFeatured"]!.GetValue<bool>());
@@ -70,7 +70,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         var admin = await api.CreateAdminAsync();
         var client = api.Client(admin);
         var category = await CreateCategoryAsync(admin);
-        var id = category.Str("id");
+        var id = category.Int("id");
 
         var update = await client.PutAsJsonAsync($"/api/categories/{id}", new
         {

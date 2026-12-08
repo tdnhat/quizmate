@@ -9,9 +9,9 @@ namespace QuizMate.Contracts.QuizSession
     {
         public const int TopParticipantCount = 5;
 
-        public string Id { get; set; } = string.Empty;
-        public string SessionId { get; set; } = string.Empty;
-        public string QuizId { get; set; } = string.Empty;
+        public int Id { get; set; }
+        public int SessionId { get; set; }
+        public int QuizId { get; set; }
         public string QuizTitle { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public DateTime? StartedAt { get; set; }
@@ -23,7 +23,7 @@ namespace QuizMate.Contracts.QuizSession
 
     public class ParticipantResultDto
     {
-        public string UserId { get; set; } = string.Empty;
+        public int UserId { get; set; }
         public string Username { get; set; } = string.Empty;
         public int Score { get; set; }
         public bool IsActive { get; set; }

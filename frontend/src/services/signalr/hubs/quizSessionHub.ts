@@ -5,7 +5,7 @@ import {
 } from "@microsoft/signalr";
 
 export interface ParticipantJoinedEvent {
-    userId: string;
+    userId: number;
     username: string;
     score: number;
     isActive: boolean;
@@ -15,12 +15,12 @@ export interface ParticipantJoinedEvent {
 
 export interface QuestionData {
     questionIndex: number;
-    questionId: string;
+    questionId: number;
     text: string;
     questionType: string;
     imageUrl?: string;
     answers: {
-        id: string;
+        id: number;
         text: string;
     }[];
 }
@@ -32,20 +32,20 @@ export interface AnswerResult {
 }
 
 export interface ScoreUpdate {
-    userId: string;
+    userId: number;
     score: number;
 }
 
 export interface QuizResults {
     participants: {
-        userId: string;
+        userId: number;
         username: string;
         score: number;
         rank: number;
     }[];
-    quizId: string;
+    quizId: number;
     quizTitle: string;
-    sessionId: string;
+    sessionId: number;
     completedAt: string;
 }
 
@@ -139,7 +139,7 @@ class QuizSessionHubConnection {
     }
 
     onParticipantLeft(
-        callback: (data: { userId: string; username: string }) => void
+        callback: (data: { userId: number; username: string }) => void
     ) {
         this.connection?.on("participantLeft", callback);
     }
@@ -182,14 +182,14 @@ class QuizSessionHubConnection {
         this.connection?.on("answerResult", callback);
     }
 
-    async joinSession(sessionId: string) {
+    async joinSession(sessionId: number) {
         if (!this.connection) {
             throw new Error("Connection not established");
         }
         await this.connection.invoke("joinSession", sessionId);
     }
 
-    async startSession(sessionId: string) {
+    async startSession(sessionId: number) {
         if (!this.connection) {
             console.error("Connection not established in startSession");
             throw new Error("Connection not established");
@@ -205,14 +205,14 @@ class QuizSessionHubConnection {
         }
     }
 
-    async nextQuestion(sessionId: string) {
+    async nextQuestion(sessionId: number) {
         if (!this.connection) {
             throw new Error("Connection not established");
         }
         await this.connection.invoke("nextQuestion", sessionId);
     }
 
-    async endSession(sessionId: string) {
+    async endSession(sessionId: number) {
         if (!this.connection) {
             throw new Error("Connection not established");
         }
@@ -220,9 +220,9 @@ class QuizSessionHubConnection {
     }
 
     async submitAnswer(
-        sessionId: string,
-        questionId: string,
-        answerId: string
+        sessionId: number,
+        questionId: number,
+        answerId: number
     ) {
         if (!this.connection) {
             throw new Error("Connection not established");

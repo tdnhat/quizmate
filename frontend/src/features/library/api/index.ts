@@ -21,21 +21,21 @@ export const libraryApi = {
         return libraryApi.getSavedQuizzes(restParams);
     },
 
-    toggleSaveQuiz: async (quizId: string): Promise<SavedQuizResponse> => {
+    toggleSaveQuiz: async (quizId: number): Promise<SavedQuizResponse> => {
         const response = await api.post<SavedQuizResponse>(
             `/saved-quizzes/${quizId}/toggle`
         );
         return response.data;
     },
 
-    isQuizSaved: async (quizId: string): Promise<SavedQuizResponse> => {
+    isQuizSaved: async (quizId: number): Promise<SavedQuizResponse> => {
         const response = await api.get<SavedQuizResponse>(
             `/saved-quizzes/is-saved/${quizId}`
         );
         return response.data;
     },
 
-    deleteQuiz: async (quizId: string): Promise<void> => {
+    deleteQuiz: async (quizId: number): Promise<void> => {
         await api.delete(`/quizzes/${quizId}`);
     },
 };

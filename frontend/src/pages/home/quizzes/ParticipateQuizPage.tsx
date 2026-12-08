@@ -1,3 +1,4 @@
+import { parseEntityId } from "@/utils/entity-id";
 import { useParams } from "react-router-dom";
 import { useParticipateQuiz } from "@/features/quizzes/hooks";
 import { HubConnectionState } from "@microsoft/signalr";
@@ -13,7 +14,7 @@ import {
 import { ParticipantQuestionTransition } from "@/features/quizzes/components/participant/ParticipantQuestionTransition";
 
 export const ParticipateQuizPage = () => {
-    const { sessionId } = useParams<{ sessionId: string }>();
+    const sessionId = parseEntityId(useParams<"sessionId">().sessionId);
     const {
         quizTitle,
         currentQuestion,
@@ -31,6 +32,10 @@ export const ParticipateQuizPage = () => {
         participants,
         hostId,
     } = useParticipateQuiz({ sessionId });
+
+    if (sessionId === undefined) {
+        return <ErrorState error="Session not found" />;
+    }
 
     const showWaitingToStart = sessionState === QuizSessionState.WaitingToStart;
     const showBetweenQuestions =

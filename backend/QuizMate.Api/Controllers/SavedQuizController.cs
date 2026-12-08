@@ -11,12 +11,12 @@ namespace QuizMate.Api.Controllers
     [Authorize]
     public class SavedQuizController(ICommandDispatcher commands, IQueryDispatcher queries) : ControllerBase
     {
-        [HttpPost("{quizId}/toggle")]
-        public async Task<IActionResult> ToggleSaveQuiz(string quizId, CancellationToken cancellationToken) =>
+        [HttpPost("{quizId:int}/toggle")]
+        public async Task<IActionResult> ToggleSaveQuiz(int quizId, CancellationToken cancellationToken) =>
             Ok(new { isSaved = await commands.SendAsync(new ToggleSavedQuizCommand(quizId), cancellationToken) });
 
-        [HttpGet("is-saved/{quizId}")]
-        public async Task<IActionResult> IsQuizSaved(string quizId, CancellationToken cancellationToken) =>
+        [HttpGet("is-saved/{quizId:int}")]
+        public async Task<IActionResult> IsQuizSaved(int quizId, CancellationToken cancellationToken) =>
             Ok(new { isSaved = await queries.QueryAsync(new IsQuizSavedQuery(quizId), cancellationToken) });
 
         [HttpGet]

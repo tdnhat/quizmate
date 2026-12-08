@@ -92,8 +92,8 @@ Found: the EF model has drifted from the `InitialCreate` snapshot. Any new migra
 Result: done.
 - Dispatchers and the handler scanner: `QuizMate.Application.Abstractions.Messaging` and `AddApplication()`. No feature uses them yet.
 - `ApiExceptionHandler` (an `IExceptionHandler`) writes ProblemDetails with a `traceId`. 500s hide the message outside Development.
-- Tokens now carry `nameid`. `LegacyTokenClaimsTransformation` adds it to tokens issued before the change. Delete it once those tokens expire (7 days after release).
-- `IUnitOfWork.SaveChangesAsync` / `ExecuteTransactionAsync`. `CreatedAt` is stamped for `IAuditableEntity`; `UpdatedAt` needs new columns, so it comes with the Phase 4 migration.
+- Tokens now carry `nameid`. `LegacyTokenClaimsTransformation` adds it to tokens issued before the change. Phase 4 removes that fallback and requires a new token.
+- `IUnitOfWork.SaveChangesAsync` / `ExecuteTransactionAsync`. `CreatedAt` is stamped for `IAuditableEntity`; `UpdatedAt` needs a separate column migration.
 - Deleting a quiz now saves once instead of twice. A test covers a quiz with results, saves and live-session answers.
 - `QuizMate.ArchitectureTests` lists the controllers and the hub that do not inject only dispatchers yet (`NotYetMigrated`). Each Phase 3 PR removes its entry, and a test fails if an entry is stale.
 
@@ -125,6 +125,8 @@ Result: done, one stacked branch per feature (`refactor/cqrs-categories` → `-s
 - Put the decimal user ID in the JWT `NameIdentifier` claim and require users to sign in again after the cutover. Let active multiplayer sessions finish, pause writes and back up PostgreSQL. Run the migrations bundle and release the API and React together. If smoke checks fail before writes resume, restore the backup and redeploy both previous versions. After writes resume, fix forward on the new schema to retain new data.
 
 Done when the migration passes on an empty database and on a copy with legacy data. Compare row counts and relationships, verify existing accounts and roles, and confirm new inserts use unused IDs. Exercise quiz editing, AI drafts, saved quizzes, result history and a host/participant SignalR session. Verify the numeric payloads, legacy GUID link behaviour and slug and join-code links.
+
+Result: implemented and verified locally. The migration preserves legacy rows through per-table key maps and rebuilds foreign keys before committing. The API and SignalR use numeric entity IDs, and AI generation returns an unsaved draft. Tokens issued before the cutover require sign-in again. Local verification covered the frontend build, 89 integration tests, 9 architecture tests, and PostgreSQL 16 migrations on a fresh database and on a populated synthetic legacy fixture. The migration also rolled back on a broken legacy session reference. Production cutover still needs the coordinated release and database backup above.
 
 ### Phase 5: Domain hardening and known issues
 

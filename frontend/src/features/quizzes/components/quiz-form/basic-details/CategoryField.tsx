@@ -35,9 +35,8 @@ const CategoryField = ({
                     <FormLabel className="mb-2">Category</FormLabel>
                     <Select
                         disabled={isLoading}
-                        onValueChange={field.onChange}
-                        value={field.value}
-                        defaultValue={field.value}
+                        onValueChange={(value) => field.onChange(Number(value))}
+                        value={field.value ? String(field.value) : ""}
                     >
                         <FormControl>
                             <SelectTrigger
@@ -56,7 +55,7 @@ const CategoryField = ({
                                 categories.map((category) => (
                                     <SelectItem
                                         key={category.id}
-                                        value={category.id}
+                                        value={String(category.id)}
                                         className="flex items-center justify-between"
                                     >
                                         <span>{category.name}</span>

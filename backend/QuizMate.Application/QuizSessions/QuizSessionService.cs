@@ -16,7 +16,7 @@ namespace QuizMate.Application.QuizSessions
         private IQuizSessionRepository Sessions => unitOfWork.QuizSessionRepository;
         private DateTime Now => timeProvider.GetUtcNow().UtcDateTime;
 
-        public async Task<QuizSessionCreatedDto> CreateAsync(string quizId, CancellationToken cancellationToken)
+        public async Task<QuizSessionCreatedDto> CreateAsync(int quizId, CancellationToken cancellationToken)
         {
             var hostId = currentUser.Id;
             var quizTitle = await unitOfWork.QuizRepository.FindByIdAsync(quizId, q => q.Title, cancellationToken)
@@ -39,7 +39,7 @@ namespace QuizMate.Application.QuizSessions
             };
         }
 
-        public async Task<QuizSessionDetailsDto> GetByIdAsync(string id, CancellationToken cancellationToken) =>
+        public async Task<QuizSessionDetailsDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
             await Sessions.FindByIdAsync(id, s => new QuizSessionDetailsDto
             {
                 Id = s.Id,
@@ -97,7 +97,7 @@ namespace QuizMate.Application.QuizSessions
             }, cancellationToken);
 
         /// <summary>The standings, for the host or anyone who joined the session.</summary>
-        public async Task<QuizSessionResultDto> GetResultsAsync(string id, CancellationToken cancellationToken)
+        public async Task<QuizSessionResultDto> GetResultsAsync(int id, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
             var access = await Sessions.FindByIdAsync(id, s => new { s.HostId, Joined = s.Participants.Any(p => p.UserId == userId) }, cancellationToken)
@@ -110,7 +110,7 @@ namespace QuizMate.Application.QuizSessions
         }
 
         /// <summary>Ends the session from the REST API (host only). Ending a completed session again is allowed.</summary>
-        public async Task EndAsync(string id, CancellationToken cancellationToken)
+        public async Task EndAsync(int id, CancellationToken cancellationToken)
         {
             var session = await Sessions.GetForUpdateAsync(id, cancellationToken) ?? throw SessionNotFound();
             if (!session.IsHost(currentUser.Id))
@@ -121,7 +121,7 @@ namespace QuizMate.Application.QuizSessions
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<JoinSessionResult> JoinAsync(string sessionId, string connectionId, CancellationToken cancellationToken)
+        public async Task<JoinSessionResult> JoinAsync(int sessionId, string connectionId, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
             var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
@@ -176,7 +176,7 @@ namespace QuizMate.Application.QuizSessions
         }
 
         /// <summary>Starts the session. Returns the quiz title.</summary>
-        public async Task<string> StartAsync(string sessionId, CancellationToken cancellationToken)
+        public async Task<string> StartAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.Start(currentUser.Id, Now);
@@ -184,7 +184,7 @@ namespace QuizMate.Application.QuizSessions
             return session.Quiz.Title;
         }
 
-        public async Task<NextQuestionResult> NextQuestionAsync(string sessionId, CancellationToken cancellationToken)
+        public async Task<NextQuestionResult> NextQuestionAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             var hadQuestion = session.CurrentQuestionIndex >= 0;
@@ -196,7 +196,7 @@ namespace QuizMate.Application.QuizSessions
                 : new NextQuestionResult(session.Quiz.Title, hadQuestion, null, await BuildResultsAsync(sessionId, cancellationToken));
         }
 
-        public async Task<SubmitAnswerResult> SubmitAnswerAsync(string sessionId, string questionId, string answerId, int? timeTaken, CancellationToken cancellationToken)
+        public async Task<SubmitAnswerResult> SubmitAnswerAsync(int sessionId, int questionId, int answerId, int? timeTaken, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
             var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
@@ -235,7 +235,7 @@ namespace QuizMate.Application.QuizSessions
         }
 
         /// <summary>Ends the session from the live host controls and returns the final standings.</summary>
-        public async Task<EndLiveSessionResult> EndLiveAsync(string sessionId, CancellationToken cancellationToken)
+        public async Task<EndLiveSessionResult> EndLiveAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.End(currentUser.Id, Now);
@@ -244,7 +244,7 @@ namespace QuizMate.Application.QuizSessions
         }
 
         /// <summary>Players ranked by score, then by who joined first. The host is not a player.</summary>
-        private async Task<QuizSessionResultDto> BuildResultsAsync(string sessionId, CancellationToken cancellationToken)
+        private async Task<QuizSessionResultDto> BuildResultsAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await Sessions.FindByIdAsync(sessionId, s => new
             {
@@ -314,7 +314,7 @@ namespace QuizMate.Application.QuizSessions
     /// </summary>
     public record NextQuestionResult(string QuizTitle, bool CompletedPreviousQuestion, LiveQuestionDto? Question, QuizSessionResultDto? Results);
 
-    public record LeaveSessionResult(string SessionId, ParticipantLeftDto Left);
+    public record LeaveSessionResult(int SessionId, ParticipantLeftDto Left);
 
     public record SubmitAnswerResult(AnswerResultDto Answer, ScoreUpdateDto Score);
 

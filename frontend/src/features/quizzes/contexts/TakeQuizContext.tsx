@@ -4,12 +4,12 @@ import { useMutation } from "@tanstack/react-query";
 import { createContext, ReactNode, useState } from "react";
 
 type QuizAnswer = {
-    questionId: string;
-    selectedOptionId: string;
+    questionId: number;
+    selectedOptionId: number;
 };
 
 type SubmitQuizResponse = {
-    id: string;
+    id: number;
 };
 
 type QuizContextType = {
@@ -18,20 +18,20 @@ type QuizContextType = {
     answers: QuizAnswer[];
     timeRemaining: number;
     quizCompleted: boolean;
-    flaggedQuestions: string[];
+    flaggedQuestions: number[];
     isSubmitting: boolean;
     navigateToQuestion: (index: number) => void;
     goToNextQuestion: () => void;
     goToPreviousQuestion: () => void;
     updateTimeRemaining: (seconds: number) => void;
-    submitAnswer: (questionId: string, selectedOptionId: string) => void;
-    submitQuiz: () => Promise<string>;
-    isQuestionAnswered: (questionId: string) => boolean;
-    getSelectedOptionId: (questionId: string) => string | undefined;
+    submitAnswer: (questionId: number, selectedOptionId: number) => void;
+    submitQuiz: () => Promise<number>;
+    isQuestionAnswered: (questionId: number) => boolean;
+    getSelectedOptionId: (questionId: number) => number | undefined;
     getCurrentQuestion: () => Question | undefined;
     getAnsweredQuestionsCount: () => number;
-    toggleQuestionFlag: (questionId: string) => void;
-    isQuestionFlagged: (questionId: string) => boolean;
+    toggleQuestionFlag: (questionId: number) => void;
+    isQuestionFlagged: (questionId: number) => boolean;
 };
 
 const TakeQuizContext = createContext<QuizContextType | undefined>(undefined);
@@ -48,7 +48,7 @@ export const TakeQuizProvider = ({ children, quiz }: TakeQuizProviderProps) => {
         quiz.timeMinutes * 60 || 0
     );
     const [quizCompleted, setQuizCompleted] = useState(false);
-    const [flaggedQuestions, setFlaggedQuestions] = useState<string[]>([]);
+    const [flaggedQuestions, setFlaggedQuestions] = useState<number[]>([]);
 
     const { mutateAsync, isPending: isSubmitting } = useMutation<
         SubmitQuizResponse,
@@ -83,7 +83,7 @@ export const TakeQuizProvider = ({ children, quiz }: TakeQuizProviderProps) => {
         setTimeRemaining(seconds);
     };
 
-    const submitAnswer = (questionId: string, selectedOptionId: string) => {
+    const submitAnswer = (questionId: number, selectedOptionId: number) => {
         const existingAnswerIndex = answers.findIndex(
             (a) => a.questionId === questionId
         );
@@ -100,7 +100,7 @@ export const TakeQuizProvider = ({ children, quiz }: TakeQuizProviderProps) => {
         }
     };
 
-    const submitQuiz = async (): Promise<string> => {
+    const submitQuiz = async (): Promise<number> => {
             const response = await mutateAsync({
                 quizId: quiz.id,
                 timeTaken: quiz.timeMinutes * 60 - timeRemaining,
@@ -113,11 +113,11 @@ export const TakeQuizProvider = ({ children, quiz }: TakeQuizProviderProps) => {
         return response.id;
     };
 
-    const isQuestionAnswered = (questionId: string) => {
+    const isQuestionAnswered = (questionId: number) => {
         return answers.some((a) => a.questionId === questionId);
     };
 
-    const getSelectedOptionId = (questionId: string) => {
+    const getSelectedOptionId = (questionId: number) => {
         const answer = answers.find((a) => a.questionId === questionId);
         return answer ? answer.selectedOptionId : undefined;
     };
@@ -130,7 +130,7 @@ export const TakeQuizProvider = ({ children, quiz }: TakeQuizProviderProps) => {
         return answers.length;
     };
 
-    const toggleQuestionFlag = (questionId: string) => {
+    const toggleQuestionFlag = (questionId: number) => {
         if (flaggedQuestions.includes(questionId)) {
             setFlaggedQuestions(
                 flaggedQuestions.filter((id) => id !== questionId)
@@ -140,7 +140,7 @@ export const TakeQuizProvider = ({ children, quiz }: TakeQuizProviderProps) => {
         }
     };
 
-    const isQuestionFlagged = (questionId: string) => {
+    const isQuestionFlagged = (questionId: number) => {
         return flaggedQuestions.includes(questionId);
     };
 

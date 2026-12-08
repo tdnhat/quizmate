@@ -21,13 +21,13 @@ namespace QuizMate.Infrastructure.Repositories
             return categories.Select(selection).ToListAsync(cancellationToken);
         }
 
-        public Task<T?> FindByIdAsync<T>(string id, Expression<Func<Category, T>> selection, CancellationToken cancellationToken) =>
+        public Task<T?> FindByIdAsync<T>(int id, Expression<Func<Category, T>> selection, CancellationToken cancellationToken) =>
             context.Categories.AsNoTracking().Where(c => c.Id == id).Select(selection).FirstOrDefaultAsync(cancellationToken);
 
         public Task<T?> FindBySlugAsync<T>(string slug, Expression<Func<Category, T>> selection, CancellationToken cancellationToken) =>
             context.Categories.AsNoTracking().Where(c => c.Slug == slug).Select(selection).FirstOrDefaultAsync(cancellationToken);
 
-        public Task<Category?> GetForUpdateAsync(string id, CancellationToken cancellationToken) =>
+        public Task<Category?> GetForUpdateAsync(int id, CancellationToken cancellationToken) =>
             context.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
         public void Add(Category category) => context.Categories.Add(category);

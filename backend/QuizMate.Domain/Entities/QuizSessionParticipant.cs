@@ -5,10 +5,10 @@ namespace QuizMate.Domain.Entities
         /// <summary>Answering after this many seconds earns no speed bonus.</summary>
         public const int AnswerTimeLimitSeconds = 30;
 
-        public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string QuizSessionId { get; set; }
+        public int Id { get; set; }
+        public int QuizSessionId { get; set; }
         public QuizSession QuizSession { get; set; }
-        public string UserId { get; set; }
+        public int UserId { get; set; }
         public AppUser User { get; set; }
         public string ConnectionId { get; set; }
         public int Score { get; set; } = 0;
@@ -16,7 +16,7 @@ namespace QuizMate.Domain.Entities
         public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
         public DateTime? LeftAt { get; set; }
 
-        public static QuizSessionParticipant Join(string sessionId, string userId, string connectionId, DateTime now) => new()
+        public static QuizSessionParticipant Join(int sessionId, int userId, string connectionId, DateTime now) => new()
         {
             QuizSessionId = sessionId,
             UserId = userId,

@@ -4,7 +4,7 @@ namespace QuizMate.Contracts.QuizSession
 {
     public class CreateQuizSessionRequestDto
     {
-        [Required]
-        public string QuizId { get; set; }
+        [Range(1, int.MaxValue)]
+        public int QuizId { get; set; }
     }
 }

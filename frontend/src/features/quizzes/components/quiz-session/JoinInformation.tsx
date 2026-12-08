@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "react-hot-toast";
 
 interface JoinInformationProps {
-    sessionId: string;
+    sessionId: number;
 }
 
 /**

@@ -7,13 +7,13 @@ namespace QuizMate.Domain.Entities
 {
     public class Question
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public int Id { get; set; }
         public string Text { get; set; } = string.Empty;
         public string QuestionType { get; set; } = "multiple-choice"; // multiple-choice, true-false
         public int Points { get; set; } = 1;
         public string? ImageUrl { get; set; }
         public string? Explanation { get; set; }
-        public string QuizId { get; set; }
+        public int QuizId { get; set; }
         public Quiz Quiz { get; set; }
         public List<Answer> Answers { get; set; } = new List<Answer>();
 
@@ -26,15 +26,15 @@ namespace QuizMate.Domain.Entities
             ImageUrl = draft.ImageUrl;
             Explanation = draft.Explanation;
 
-            var keep = draft.Answers.Where(a => !string.IsNullOrEmpty(a.Id)).Select(a => a.Id).ToHashSet();
+            var keep = draft.Answers.Where(a => a.Id.HasValue).Select(a => a.Id!.Value).ToHashSet();
             Answers.RemoveAll(a => !keep.Contains(a.Id));
 
             foreach (var answerDraft in draft.Answers)
             {
-                var existing = string.IsNullOrEmpty(answerDraft.Id) ? null : Answers.FirstOrDefault(a => a.Id == answerDraft.Id);
+                var existing = answerDraft.Id.HasValue ? Answers.FirstOrDefault(a => a.Id == answerDraft.Id) : null;
                 if (existing == null)
                 {
-                    existing = new Answer { Id = string.IsNullOrEmpty(answerDraft.Id) ? Guid.NewGuid().ToString() : answerDraft.Id, QuestionId = Id };
+                    existing = new Answer();
                     Answers.Add(existing);
                 }
                 existing.Text = answerDraft.Text;

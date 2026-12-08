@@ -14,8 +14,8 @@ namespace QuizMate.Api.Controllers
         public async Task<IActionResult> GetAllQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetQuizzesQuery(queryObject), cancellationToken));
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetQuizById([FromRoute] string id, CancellationToken cancellationToken) =>
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetQuizById([FromRoute] int id, CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetQuizByIdQuery(id), cancellationToken));
 
         [HttpGet("slug/{slug}")]
@@ -60,14 +60,14 @@ namespace QuizMate.Api.Controllers
             return CreatedAtAction(nameof(GetQuizById), new { id = quiz.Id }, quiz);
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         [Authorize]
-        public async Task<IActionResult> UpdateQuiz([FromRoute] string id, [FromBody] UpdateQuizRequestDto request, CancellationToken cancellationToken) =>
+        public async Task<IActionResult> UpdateQuiz([FromRoute] int id, [FromBody] UpdateQuizRequestDto request, CancellationToken cancellationToken) =>
             Ok(await commands.SendAsync(new UpdateQuizCommand(id, request), cancellationToken));
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         [Authorize]
-        public async Task<IActionResult> DeleteQuiz([FromRoute] string id, CancellationToken cancellationToken)
+        public async Task<IActionResult> DeleteQuiz([FromRoute] int id, CancellationToken cancellationToken)
         {
             await commands.SendAsync(new DeleteQuizCommand(id), cancellationToken);
             return NoContent();

@@ -11,7 +11,7 @@ interface AnswerFeedback {
 
 interface FeedbackDisplayProps {
     feedback: AnswerFeedback;
-    selectedOption?: string;
+    selectedOption?: number;
 }
 
 export const FeedbackDisplay = ({ feedback, selectedOption }: FeedbackDisplayProps) => {

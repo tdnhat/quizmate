@@ -8,7 +8,7 @@ interface EndedStateProps {
     quizTitle: string;
     participants: ParticipantJoinedEvent[];
     score?: number;
-    hostId?: string;
+    hostId?: number;
 }
 
 export const EndedState = ({

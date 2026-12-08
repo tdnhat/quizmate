@@ -22,10 +22,13 @@ namespace QuizMate.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -50,19 +53,19 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "74eccc03-ef02-4605-ad85-d5c5606d05eb",
+                            Id = 1,
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "32fd3c82-b60a-431d-9be8-34d467693e59",
+                            Id = 2,
                             Name = "User",
                             NormalizedName = "USER"
                         });
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -76,9 +79,8 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<string>("ClaimValue")
                         .HasColumnType("text");
 
-                    b.Property<string>("RoleId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("RoleId")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -87,7 +89,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("AspNetRoleClaims", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -101,9 +103,8 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<string>("ClaimValue")
                         .HasColumnType("text");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -112,7 +113,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("AspNetUserClaims", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
                 {
                     b.Property<string>("LoginProvider")
                         .HasColumnType("text");
@@ -123,9 +124,8 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("text");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
                     b.HasKey("LoginProvider", "ProviderKey");
 
@@ -134,13 +134,13 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("AspNetUserLogins", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
                 {
-                    b.Property<string>("UserId")
-                        .HasColumnType("text");
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
-                    b.Property<string>("RoleId")
-                        .HasColumnType("text");
+                    b.Property<int>("RoleId")
+                        .HasColumnType("integer");
 
                     b.HasKey("UserId", "RoleId");
 
@@ -149,10 +149,10 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("AspNetUserRoles", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
                 {
-                    b.Property<string>("UserId")
-                        .HasColumnType("text");
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("LoginProvider")
                         .HasColumnType("text");
@@ -170,8 +170,11 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.Answer", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Explanation")
                         .HasColumnType("text");
@@ -179,9 +182,8 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<bool>("IsCorrect")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("QuestionId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Text")
                         .IsRequired()
@@ -196,8 +198,11 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.AppUser", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
@@ -271,8 +276,11 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.Category", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ColorPreset")
                         .IsRequired()
@@ -308,7 +316,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "programming",
+                            Id = 1,
                             ColorPreset = "blue",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4129),
                             Description = "Quizzes about programming languages, concepts, and software development.",
@@ -319,7 +327,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "computer_science",
+                            Id = 2,
                             ColorPreset = "indigo",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4136),
                             Description = "Theoretical computer science, algorithms, data structures, and computing concepts.",
@@ -330,7 +338,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "mathematics",
+                            Id = 3,
                             ColorPreset = "teal",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4145),
                             Description = "Quizzes covering various mathematical concepts, from algebra to calculus.",
@@ -341,7 +349,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "science",
+                            Id = 4,
                             ColorPreset = "green",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4153),
                             Description = "General science topics including physics, chemistry, and biology.",
@@ -352,7 +360,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "history",
+                            Id = 5,
                             ColorPreset = "orange",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4162),
                             Description = "Historical events, figures, and time periods from around the world.",
@@ -363,7 +371,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "web_dev",
+                            Id = 6,
                             ColorPreset = "sky",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4185),
                             Description = "Frontend, backend, and full-stack web development topics.",
@@ -374,7 +382,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "data_science",
+                            Id = 7,
                             ColorPreset = "purple",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4195),
                             Description = "Data analysis, machine learning, and statistical methods.",
@@ -385,7 +393,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "ai",
+                            Id = 8,
                             ColorPreset = "violet",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4264),
                             Description = "AI concepts, machine learning, neural networks, and their applications.",
@@ -396,7 +404,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "mobile_dev",
+                            Id = 9,
                             ColorPreset = "emerald",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4273),
                             Description = "iOS, Android, and cross-platform mobile development.",
@@ -407,7 +415,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "cybersecurity",
+                            Id = 10,
                             ColorPreset = "red",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4283),
                             Description = "Computer security, network security, and ethical hacking.",
@@ -418,7 +426,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "business",
+                            Id = 11,
                             ColorPreset = "slate",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4291),
                             Description = "Business concepts, management theories, and organizational behavior.",
@@ -429,7 +437,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "finance",
+                            Id = 12,
                             ColorPreset = "green",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4300),
                             Description = "Personal finance, investing, accounting, and financial markets.",
@@ -440,7 +448,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "marketing",
+                            Id = 13,
                             ColorPreset = "pink",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4308),
                             Description = "Marketing strategies, consumer behavior, and advertising techniques.",
@@ -451,7 +459,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "entrepreneurship",
+                            Id = 14,
                             ColorPreset = "yellow",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4320),
                             Description = "Startup concepts, business models, and entrepreneurial mindset.",
@@ -462,7 +470,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "movies_tv",
+                            Id = 15,
                             ColorPreset = "red",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4329),
                             Description = "Film history, TV shows, actors, directors, and cinema trivia.",
@@ -473,7 +481,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "music",
+                            Id = 16,
                             ColorPreset = "purple",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4336),
                             Description = "Musical genres, artists, bands, instruments, and music theory.",
@@ -484,7 +492,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "gaming",
+                            Id = 17,
                             ColorPreset = "lime",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4345),
                             Description = "Video games, gaming platforms, game development, and gaming culture.",
@@ -495,7 +503,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "sports",
+                            Id = 18,
                             ColorPreset = "blue",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4355),
                             Description = "Various sports, athletes, championships, and sporting events.",
@@ -506,7 +514,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "general_knowledge",
+                            Id = 19,
                             ColorPreset = "teal",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4363),
                             Description = "Diverse topics testing overall knowledge and trivia.",
@@ -517,7 +525,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "languages",
+                            Id = 20,
                             ColorPreset = "indigo",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4372),
                             Description = "Vocabulary, grammar, and linguistic concepts from various languages.",
@@ -528,7 +536,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "geography",
+                            Id = 21,
                             ColorPreset = "emerald",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4380),
                             Description = "Countries, capitals, natural features, and global geography.",
@@ -539,7 +547,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "food_cooking",
+                            Id = 22,
                             ColorPreset = "orange",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4390),
                             Description = "Culinary arts, cuisine, ingredients, and cooking techniques.",
@@ -550,7 +558,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "art_design",
+                            Id = 23,
                             ColorPreset = "violet",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4395),
                             Description = "Fine arts, design principles, art history, and creative techniques.",
@@ -561,7 +569,7 @@ namespace QuizMate.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = "literature",
+                            Id = 24,
                             ColorPreset = "yellow",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4403),
                             Description = "Books, authors, literary genres, and famous works.",
@@ -574,8 +582,11 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.Question", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Explanation")
                         .HasColumnType("text");
@@ -590,9 +601,8 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("QuizId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("QuizId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Text")
                         .IsRequired()
@@ -607,16 +617,17 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.Quiz", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-                    b.Property<string>("AppUserId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CategoryId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("AppUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Completions")
                         .HasColumnType("integer");
@@ -672,8 +683,11 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.QuizSession", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -684,17 +698,15 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<DateTime?>("EndedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("HostId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("HostId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("JoinCode")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("QuizId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("QuizId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("StartedAt")
                         .HasColumnType("timestamp with time zone");
@@ -718,30 +730,29 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.QuizSessionAnswer", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-                    b.Property<string>("AnswerId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnswerId")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("IsCorrect")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("ParticipantId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("ParticipantId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("PointsEarned")
                         .HasColumnType("integer");
 
-                    b.Property<string>("QuestionId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
 
-                    b.Property<string>("QuizSessionId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("QuizSessionId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("SubmittedAt")
                         .HasColumnType("timestamp with time zone");
@@ -762,8 +773,11 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.QuizSessionParticipant", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ConnectionId")
                         .IsRequired()
@@ -778,16 +792,14 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<DateTime?>("LeftAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("QuizSessionId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("QuizSessionId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Score")
                         .HasColumnType("integer");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -803,12 +815,14 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.Result", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-                    b.Property<string>("AppUserId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppUserId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("AttemptedAt")
                         .HasColumnType("timestamp with time zone");
@@ -828,9 +842,8 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<double>("PassRate")
                         .HasColumnType("double precision");
 
-                    b.Property<string>("QuizId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("QuizId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Score")
                         .HasColumnType("integer");
@@ -852,12 +865,14 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.ResultAnswer", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-                    b.Property<string>("AnswerId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnswerId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("EarnedPoints")
                         .HasColumnType("integer");
@@ -865,13 +880,11 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<bool>("IsCorrect")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("QuestionId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
 
-                    b.Property<string>("ResultId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("ResultId")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -886,16 +899,17 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Entities.SavedQuiz", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-                    b.Property<string>("AppUserId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("QuizId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("AppUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -906,16 +920,16 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("SavedQuizzes");
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
                 {
                     b.HasOne("QuizMate.Domain.Entities.AppUser", null)
                         .WithMany()
@@ -924,7 +938,7 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
                 {
                     b.HasOne("QuizMate.Domain.Entities.AppUser", null)
                         .WithMany()
@@ -933,9 +947,9 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -948,7 +962,7 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
                 {
                     b.HasOne("QuizMate.Domain.Entities.AppUser", null)
                         .WithMany()

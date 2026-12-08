@@ -8,13 +8,13 @@ namespace QuizMate.Infrastructure.Repositories
 {
     public class QuizSessionRepository(ApplicationDbContext context) : IQuizSessionRepository
     {
-        public Task<T?> FindByIdAsync<T>(string id, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken) =>
+        public Task<T?> FindByIdAsync<T>(int id, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken) =>
             context.QuizSessions.AsNoTracking().Where(s => s.Id == id).Select(selection).FirstOrDefaultAsync(cancellationToken);
 
         public Task<T?> FindByJoinCodeAsync<T>(string joinCode, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken) =>
             context.QuizSessions.AsNoTracking().Where(s => s.JoinCode == joinCode).Select(selection).FirstOrDefaultAsync(cancellationToken);
 
-        public Task<List<T>> ListByHostAsync<T>(string hostId, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken) =>
+        public Task<List<T>> ListByHostAsync<T>(int hostId, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken) =>
             context.QuizSessions.AsNoTracking()
                 .Where(s => s.HostId == hostId)
                 .OrderByDescending(s => s.CreatedAt)
@@ -22,27 +22,27 @@ namespace QuizMate.Infrastructure.Repositories
                 .ToListAsync(cancellationToken);
 
         // Same includes as before the migration, so questions come back in the same order
-        public Task<QuizSession?> GetLiveAsync(string id, CancellationToken cancellationToken) =>
+        public Task<QuizSession?> GetLiveAsync(int id, CancellationToken cancellationToken) =>
             context.QuizSessions
                 .Include(s => s.Quiz)
                     .ThenInclude(q => q.Questions)
                         .ThenInclude(q => q.Answers)
                 .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
 
-        public Task<QuizSession?> GetForUpdateAsync(string id, CancellationToken cancellationToken) =>
+        public Task<QuizSession?> GetForUpdateAsync(int id, CancellationToken cancellationToken) =>
             context.QuizSessions.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
 
-        public Task<QuizSessionParticipant?> GetParticipantAsync(string sessionId, string userId, CancellationToken cancellationToken) =>
+        public Task<QuizSessionParticipant?> GetParticipantAsync(int sessionId, int userId, CancellationToken cancellationToken) =>
             context.QuizSessionParticipants
                 .Include(p => p.User)
                 .FirstOrDefaultAsync(p => p.QuizSessionId == sessionId && p.UserId == userId, cancellationToken);
 
-        public Task<QuizSessionParticipant?> GetParticipantByConnectionAsync(string userId, string connectionId, CancellationToken cancellationToken) =>
+        public Task<QuizSessionParticipant?> GetParticipantByConnectionAsync(int userId, string connectionId, CancellationToken cancellationToken) =>
             context.QuizSessionParticipants
                 .Include(p => p.User)
                 .FirstOrDefaultAsync(p => p.UserId == userId && p.ConnectionId == connectionId, cancellationToken);
 
-        public Task<bool> HasAnsweredAsync(string sessionId, string participantId, string questionId, CancellationToken cancellationToken) =>
+        public Task<bool> HasAnsweredAsync(int sessionId, int participantId, int questionId, CancellationToken cancellationToken) =>
             context.QuizSessionAnswers.AnyAsync(a =>
                 a.QuizSessionId == sessionId && a.ParticipantId == participantId && a.QuestionId == questionId, cancellationToken);
 

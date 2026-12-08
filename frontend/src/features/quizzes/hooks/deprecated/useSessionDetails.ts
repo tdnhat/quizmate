@@ -3,7 +3,7 @@ import { getSessionDetails } from "../../api/sessionApi";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
 interface UseSessionDetailsParams {
-    sessionId: string;
+    sessionId: number;
 }
 
 interface UseSessionDetailsResult {

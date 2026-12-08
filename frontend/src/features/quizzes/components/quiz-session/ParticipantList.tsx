@@ -27,7 +27,7 @@ interface ParticipantsListProps {
     onRefresh?: () => void;
     isSearchable?: boolean;
     showScores?: boolean;
-    hostId?: string;
+    hostId?: number;
 }
 
 // Main component

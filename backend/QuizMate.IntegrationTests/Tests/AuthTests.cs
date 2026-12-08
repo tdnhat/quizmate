@@ -37,7 +37,7 @@ public sealed class AuthTests(QuizMateApiFactory api)
         var response = await api.Client().PostAsJsonAsync("/api/auth/login", new { email = user.Email, password = user.Password });
 
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
-        Assert.Equal(user.Id, body.Str("id"));
+        Assert.Equal(user.Id, body.Int("id"));
         Assert.Equal("User", body.Str("role"));
         var roles = new JwtSecurityTokenHandler().ReadJwtToken(body.Str("token")).Claims
             .Where(c => c.Type == "role").Select(c => c.Value);
@@ -51,7 +51,7 @@ public sealed class AuthTests(QuizMateApiFactory api)
 
         var body = await api.Client(user).GetJsonAsync("/api/auth/me");
 
-        Assert.Equal(user.Id, body.Str("id"));
+        Assert.Equal(user.Id, body.Int("id"));
         Assert.Equal(user.Email, body.Str("email"));
         Assert.Equal(user.UserName, body.Str("userName"));
     }

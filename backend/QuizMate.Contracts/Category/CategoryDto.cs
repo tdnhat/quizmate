@@ -2,7 +2,7 @@ namespace QuizMate.Contracts.Category
 {
     public class CategoryDto
     {
-        public string Id { get; set; }
+        public int Id { get; set; }
         public string Name { get; set; }
         public string Slug { get; set; }
         public string ColorPreset { get; set; }

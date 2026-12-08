@@ -3,18 +3,18 @@ import { libraryApi } from "../api";
 import toast from "react-hot-toast";
 
 interface SaveQuizParams {
-    quizId: string;
+    quizId: number;
     title?: string;
 }
 
 interface SaveQuizResponse {
     isSaved: boolean;
     title?: string;
-    quizId: string;
+    quizId: number;
 }
 
 interface DeleteQuizParams {
-    quizId: string;
+    quizId: number;
     title?: string;
 }
 

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { libraryApi } from "../api";
 import { useEffect } from "react";
 
-export const useIsSaved = (quizId: string) => {
+export const useIsSaved = (quizId: number) => {
     // Use a consistent key for the saved status
     const queryKey = ["isSaved", quizId];
 

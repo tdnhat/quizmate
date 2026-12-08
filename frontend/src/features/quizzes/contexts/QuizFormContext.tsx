@@ -23,7 +23,7 @@ interface QuizFormContextType {
     isUploadingQuestionImage: boolean;
     uploadingQuestionIndex: number | null;
     submissionError: string | null;
-    submittedQuizId: string | null;
+    submittedQuizId: number | null;
     setFormValues: (values: Partial<QuizFormValues>) => void;
     loadGeneratedQuiz: (data: Partial<QuizFormValues>) => void;
     addQuestion: (question: QuestionFormValues) => void;
@@ -62,7 +62,7 @@ export const QuizFormProvider = ({
     const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
     const [isUploadingQuestionImage, setIsUploadingQuestionImage] = useState(false);
     const [uploadingQuestionIndex, setUploadingQuestionIndex] = useState<number | null>(null);
-    const [submittedQuizId, setSubmittedQuizId] = useState<string | null>(null);
+    const [submittedQuizId, setSubmittedQuizId] = useState<number | null>(null);
 
     const {
         mutateAsync,

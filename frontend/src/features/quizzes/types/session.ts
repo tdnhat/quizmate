@@ -5,7 +5,7 @@ import { Quiz } from '@/types/quiz';
  * Represents a participant in a quiz session
  */
 export interface Participant {
-  userId: string;
+  userId: number;
   username: string;
   score: number;
   isActive?: boolean;
@@ -18,8 +18,8 @@ export interface Participant {
  */
 export interface HostQuizContextType {
   quiz: Quiz | null;
-  sessionId: string;
-  hostId: string;
+  sessionId: number;
+  hostId: number;
   participants: Participant[];
   currentQuestion: QuestionData | null;
   isLoading: boolean;

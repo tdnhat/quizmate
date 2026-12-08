@@ -20,9 +20,11 @@ namespace QuizMate.Api.Extensions
             return user.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty;
         }
 
-        public static string GetUserId(this ClaimsPrincipal user)
+        public static int GetUserId(this ClaimsPrincipal user)
         {
-            return user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
+            return int.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) && id > 0
+                ? id
+                : throw new UnauthorizedAccessException("The request has no authenticated user.");
         }
     }
 }

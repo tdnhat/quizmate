@@ -12,14 +12,12 @@ namespace QuizMate.Api.Infrastructure
 
         public bool IsAuthenticated => Principal.Identity?.IsAuthenticated == true;
 
-        public string Id
+        public int Id
         {
             get
             {
                 var id = Principal.GetUserId();
-                return string.IsNullOrEmpty(id)
-                    ? throw new UnauthorizedAccessException("The request has no authenticated user.")
-                    : id;
+                return id;
             }
         }
 

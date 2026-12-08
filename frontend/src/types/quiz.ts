@@ -10,19 +10,19 @@ export type QuizFilters = {
     pageSize: number;
     isDescending: boolean;
     sortBy: string;
-    categoryId?: string;
+    categoryId?: number;
     searchText?: string;
     limit?: number;
     sortDirection?: 'asc' | 'desc';
 }
 
 export interface QuizResultAnswer {
-    questionId: string;
-    answerId: string;
+    questionId: number;
+    answerId: number;
 }
 
 export interface QuizResultPayload {
-    quizId: string;
+    quizId: number;
     timeTaken: number;
     resultAnswers: QuizResultAnswer[];
 }
@@ -30,21 +30,21 @@ export interface QuizResultPayload {
 export type DifficultyLevel = "Beginner" | "Intermediate" | "Advanced";
 
 export interface QuizAuthor {
-    id: string;
+    id: number;
     name: string;
     avatar: string;
 }
 
 export interface Answer {
-    id: string;
+    id: number;
     text: string;
     isCorrect: boolean;
     explanation?: string;
 }
 
 export interface Question {
-    id: string;
-    quizId: string;
+    id: number;
+    quizId: number;
     text: string;
     questionType: string;
     points: number;
@@ -55,7 +55,7 @@ export interface Question {
 }
 
 export interface Quiz {
-    id: string;
+    id: number;
     slug: string;
     title: string;
     description?: string;

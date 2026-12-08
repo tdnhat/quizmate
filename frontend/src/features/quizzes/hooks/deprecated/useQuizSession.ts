@@ -8,7 +8,7 @@ interface UseQuizSessionParams {
 }
 
 interface UseQuizSessionResult {
-    sessionId: string;
+    sessionId: number;
     isLoading: boolean;
     error: string | null;
 }
@@ -21,7 +21,7 @@ export const useQuizSession = ({
     quiz,
 }: UseQuizSessionParams): UseQuizSessionResult => {
     const { token } = useAuth();
-    const [sessionId, setSessionId] = useState<string>("");
+    const [sessionId, setSessionId] = useState(0);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 

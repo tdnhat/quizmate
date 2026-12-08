@@ -18,8 +18,8 @@ namespace QuizMate.Api.Controllers
             return CreatedAtAction(nameof(GetSessionById), new { id = session.Id }, session);
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetSessionById([FromRoute] string id, CancellationToken cancellationToken) =>
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetSessionById([FromRoute] int id, CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetQuizSessionQuery(id), cancellationToken));
 
         [HttpGet("join/{joinCode}")]
@@ -30,12 +30,12 @@ namespace QuizMate.Api.Controllers
         public async Task<IActionResult> GetMyHostedSessions(CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetHostedQuizSessionsQuery(), cancellationToken));
 
-        [HttpGet("{id}/results")]
-        public async Task<IActionResult> GetSessionResults([FromRoute] string id, CancellationToken cancellationToken) =>
+        [HttpGet("{id:int}/results")]
+        public async Task<IActionResult> GetSessionResults([FromRoute] int id, CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetQuizSessionResultsQuery(id), cancellationToken));
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> EndSession([FromRoute] string id, CancellationToken cancellationToken)
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> EndSession([FromRoute] int id, CancellationToken cancellationToken)
         {
             await commands.SendAsync(new EndQuizSessionCommand(id), cancellationToken);
             return NoContent();

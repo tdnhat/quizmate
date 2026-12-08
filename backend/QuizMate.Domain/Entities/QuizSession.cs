@@ -10,10 +10,10 @@ namespace QuizMate.Domain.Entities
         public const string Active = "Active";
         public const string Completed = "Completed";
 
-        public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string QuizId { get; set; }
+        public int Id { get; set; }
+        public int QuizId { get; set; }
         public Quiz Quiz { get; set; }
-        public string HostId { get; set; }
+        public int HostId { get; set; }
         public AppUser Host { get; set; }
         public List<QuizSessionParticipant> Participants { get; set; } = new List<QuizSessionParticipant>();
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -23,17 +23,17 @@ namespace QuizMate.Domain.Entities
         public string JoinCode { get; set; } = Guid.NewGuid().ToString("N").Substring(0, 6);
         public int CurrentQuestionIndex { get; set; } = -1;
 
-        public static QuizSession Create(string quizId, string hostId) => new() { QuizId = quizId, HostId = hostId, Status = Waiting };
+        public static QuizSession Create(int quizId, int hostId) => new() { QuizId = quizId, HostId = hostId, Status = Waiting };
 
         /// <summary>Whether players can still join: the session has not completed.</summary>
         public bool IsJoinable => Status is Waiting or Active;
 
-        public bool IsHost(string userId) => HostId == userId;
+        public bool IsHost(int userId) => HostId == userId;
 
         /// <summary>The question being played, or null before the first question. Needs Quiz.Questions loaded.</summary>
         public Question? CurrentQuestion => CurrentQuestionIndex >= 0 ? Quiz?.Questions.ElementAtOrDefault(CurrentQuestionIndex) : null;
 
-        public void Start(string userId, DateTime now)
+        public void Start(int userId, DateTime now)
         {
             EnsureHost(userId, "Only the host can start the session");
             if (Status != Waiting)
@@ -45,7 +45,7 @@ namespace QuizMate.Domain.Entities
         }
 
         /// <summary>Moves to the next question. Returns false and completes the session after the last question.</summary>
-        public bool AdvanceQuestion(string userId, DateTime now)
+        public bool AdvanceQuestion(int userId, DateTime now)
         {
             EnsureHost(userId, "Only the host can control questions");
             EnsureActive();
@@ -60,7 +60,7 @@ namespace QuizMate.Domain.Entities
         }
 
         /// <summary>Ends the session from the live host controls; a completed session cannot be ended again.</summary>
-        public void End(string userId, DateTime now)
+        public void End(int userId, DateTime now)
         {
             EnsureHost(userId, "Only the host can end the session");
             if (Status == Completed)
@@ -85,7 +85,7 @@ namespace QuizMate.Domain.Entities
             }
         }
 
-        private void EnsureHost(string userId, string message)
+        private void EnsureHost(int userId, string message)
         {
             if (!IsHost(userId))
             {

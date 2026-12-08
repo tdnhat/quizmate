@@ -20,8 +20,8 @@ namespace QuizMate.Api.Controllers
         public async Task<IActionResult> GetResultsByUserId(CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetMyResultsQuery(), cancellationToken));
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetResultById([FromRoute] string id, CancellationToken cancellationToken) =>
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetResultById([FromRoute] int id, CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetResultByIdQuery(id), cancellationToken));
 
         [HttpPost]

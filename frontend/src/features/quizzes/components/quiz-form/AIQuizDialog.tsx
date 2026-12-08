@@ -54,7 +54,7 @@ export function AIQuizDialog() {
             const response = await api.post("/quizzes/ai-generate", {
                 title,
                 difficulty,
-                categoryId,
+                categoryId: Number(categoryId),
                 numQuestions: questionCount,
                 includeExplanations: true,
             });
@@ -130,7 +130,7 @@ export function AIQuizDialog() {
                                 {categories?.map((category) => (
                                     <SelectItem
                                         key={category.id}
-                                        value={category.id}
+                                        value={String(category.id)}
                                     >
                                         {category.name}
                                     </SelectItem>

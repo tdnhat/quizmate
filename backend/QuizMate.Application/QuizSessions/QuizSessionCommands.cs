@@ -3,25 +3,25 @@ using QuizMate.Contracts.QuizSession;
 
 namespace QuizMate.Application.QuizSessions
 {
-    public record CreateQuizSessionCommand(string QuizId) : ICommand<QuizSessionCreatedDto>;
+    public record CreateQuizSessionCommand(int QuizId) : ICommand<QuizSessionCreatedDto>;
 
     /// <summary>Ends a session over REST (host only).</summary>
-    public record EndQuizSessionCommand(string SessionId) : ICommand;
+    public record EndQuizSessionCommand(int SessionId) : ICommand;
 
-    public record JoinQuizSessionCommand(string SessionId, string ConnectionId) : ICommand<JoinSessionResult>;
+    public record JoinQuizSessionCommand(int SessionId, string ConnectionId) : ICommand<JoinSessionResult>;
 
     /// <summary>The connection closed; returns who left, or null when it was not a participant's connection.</summary>
     public record LeaveQuizSessionCommand(string ConnectionId) : ICommand<LeaveSessionResult?>;
 
     /// <summary>Starts the session (host only) and returns the quiz title.</summary>
-    public record StartQuizSessionCommand(string SessionId) : ICommand<string>;
+    public record StartQuizSessionCommand(int SessionId) : ICommand<string>;
 
-    public record NextQuestionCommand(string SessionId) : ICommand<NextQuestionResult>;
+    public record NextQuestionCommand(int SessionId) : ICommand<NextQuestionResult>;
 
-    public record SubmitSessionAnswerCommand(string SessionId, string QuestionId, string AnswerId, int? TimeTaken) : ICommand<SubmitAnswerResult>;
+    public record SubmitSessionAnswerCommand(int SessionId, int QuestionId, int AnswerId, int? TimeTaken) : ICommand<SubmitAnswerResult>;
 
     /// <summary>Ends a session from the live host controls; rejects a completed session.</summary>
-    public record EndLiveQuizSessionCommand(string SessionId) : ICommand<EndLiveSessionResult>;
+    public record EndLiveQuizSessionCommand(int SessionId) : ICommand<EndLiveSessionResult>;
 
     internal sealed class CreateQuizSessionHandler(QuizSessionService service) : ICommandHandler<CreateQuizSessionCommand, QuizSessionCreatedDto>
     {

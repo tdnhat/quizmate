@@ -4,7 +4,7 @@ import { Trophy, Award } from "lucide-react";
 
 interface QuizResults {
     topParticipants: {
-        userId: string;
+        userId: number;
         username: string;
         score: number;
     }[];

@@ -21,7 +21,7 @@ interface GeneratedQuestion {
 interface GeneratedQuiz {
     title: string;
     description: string;
-    categoryId: string;
+    categoryId: number;
     difficulty: "Beginner" | "Intermediate" | "Advanced";
     timeMinutes?: number;
     tags?: string[];

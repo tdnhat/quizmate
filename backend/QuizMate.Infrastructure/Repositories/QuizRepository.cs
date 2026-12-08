@@ -8,7 +8,7 @@ namespace QuizMate.Infrastructure.Repositories
 {
     public class QuizRepository(ApplicationDbContext context) : IQuizRepository
     {
-        public Task<List<T>> ListAsync<T>(string? ownerId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken)
+        public Task<List<T>> ListAsync<T>(int? ownerId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken)
         {
             var quizzes = context.Quizzes.AsNoTracking();
             if (ownerId != null)
@@ -21,22 +21,22 @@ namespace QuizMate.Infrastructure.Repositories
         public Task<List<T>> ListByCategorySlugAsync<T>(string slug, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken) =>
             context.Quizzes.AsNoTracking().Where(q => q.Category.Slug == slug).Select(selection).ToListAsync(cancellationToken);
 
-        public Task<List<T>> ListByIdsAsync<T>(IReadOnlyCollection<string> ids, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken) =>
+        public Task<List<T>> ListByIdsAsync<T>(IReadOnlyCollection<int> ids, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken) =>
             context.Quizzes.AsNoTracking().Where(q => ids.Contains(q.Id)).Select(selection).ToListAsync(cancellationToken);
 
-        public Task<T?> FindByIdAsync<T>(string id, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken) =>
+        public Task<T?> FindByIdAsync<T>(int id, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken) =>
             context.Quizzes.AsNoTracking().Where(q => q.Id == id).Select(selection).FirstOrDefaultAsync(cancellationToken);
 
         public Task<T?> FindBySlugAsync<T>(string slug, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken) =>
             context.Quizzes.AsNoTracking().Where(q => q.Slug == slug).Select(selection).FirstOrDefaultAsync(cancellationToken);
 
-        public Task<bool> ExistsAsync(string id, CancellationToken cancellationToken) =>
+        public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) =>
             context.Quizzes.AnyAsync(q => q.Id == id, cancellationToken);
 
-        public Task<bool> SlugExistsAsync(string slug, string? exceptQuizId, CancellationToken cancellationToken) =>
+        public Task<bool> SlugExistsAsync(string slug, int? exceptQuizId, CancellationToken cancellationToken) =>
             context.Quizzes.AnyAsync(q => q.Slug == slug && q.Id != exceptQuizId, cancellationToken);
 
-        public async Task<bool> IsImageUsedByOtherUserAsync(string publicId, string userId, CancellationToken cancellationToken)
+        public async Task<bool> IsImageUsedByOtherUserAsync(string publicId, int userId, CancellationToken cancellationToken)
         {
             // Stored image URLs end with ".../{folder}/{publicId}.{ext}"
             var escaped = publicId.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
@@ -48,7 +48,7 @@ namespace QuizMate.Infrastructure.Repositories
                     q.Quiz.AppUserId != userId && q.ImageUrl != null && EF.Functions.Like(q.ImageUrl, pattern, "\\"), cancellationToken);
         }
 
-        public Task<Quiz?> GetWithQuestionsAsync(string id, CancellationToken cancellationToken) =>
+        public Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken) =>
             context.Quizzes
                 .Include(q => q.Questions)
                     .ThenInclude(q => q.Answers)
@@ -56,7 +56,7 @@ namespace QuizMate.Infrastructure.Repositories
 
         public void Add(Quiz quiz) => context.Quizzes.Add(quiz);
 
-        public async Task RemoveWithDependentsAsync(string id, CancellationToken cancellationToken)
+        public async Task RemoveWithDependentsAsync(int id, CancellationToken cancellationToken)
         {
             var quiz = await context.Quizzes
                 .Include(q => q.Questions)

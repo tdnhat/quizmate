@@ -6,7 +6,7 @@ namespace QuizMate.Application.Abstractions
         bool IsAuthenticated { get; }
 
         /// <summary>The user's id. Throws <see cref="UnauthorizedAccessException"/> when the request is anonymous.</summary>
-        string Id { get; }
+        int Id { get; }
 
         string Email { get; }
         string UserName { get; }

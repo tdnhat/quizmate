@@ -11,8 +11,8 @@ namespace QuizMate.Contracts.Quiz
         [Required]
         public string Difficulty { get; set; } = "Intermediate"; // Beginner, Intermediate, Advanced
 
-        [Required]
-        public string CategoryId { get; set; } = string.Empty;
+        [Range(1, int.MaxValue)]
+        public int CategoryId { get; set; }
 
         [Range(1, 20)]
         public int NumQuestions { get; set; } = 5;

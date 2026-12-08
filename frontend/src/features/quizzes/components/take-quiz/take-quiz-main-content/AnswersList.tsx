@@ -14,9 +14,9 @@ const AnswersList = () => {
     return (
         <div className="pl-11">
             <RadioGroup
-                value={selectedOptionId || ""}
+                value={selectedOptionId == null ? "" : String(selectedOptionId)}
                 onValueChange={(value) =>
-                    submitAnswer(currentQuestion.id, value)
+                    submitAnswer(currentQuestion.id, Number(value))
                 }
                 className="space-y-3"
             >

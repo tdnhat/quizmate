@@ -3,7 +3,7 @@ using QuizMate.Contracts.Quiz;
 
 namespace QuizMate.Application.SavedQuizzes
 {
-    public record IsQuizSavedQuery(string QuizId) : IQuery<bool>;
+    public record IsQuizSavedQuery(int QuizId) : IQuery<bool>;
 
     public record GetSavedQuizzesQuery(QuizQueryObject Query) : IQuery<List<QuizSummaryDto>>;
 

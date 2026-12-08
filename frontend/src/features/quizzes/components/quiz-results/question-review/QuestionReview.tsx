@@ -19,7 +19,7 @@ const QuestionReview = () => {
     }
 
     // Find matching questions from the quiz
-    const allQuestionIds = quizResult.resultAnswers.map((ra) => ra.questionId);
+    const allQuestionIds = quizResult.resultAnswers.map((ra) => String(ra.questionId));
 
     // Toggle all questions expand/collapse
     const toggleAllQuestions = () => {
@@ -89,14 +89,14 @@ const QuestionReview = () => {
                     return (
                         <AccordionItem
                             key={question.id}
-                            value={question.id}
+                            value={String(question.id)}
                             className="border bg-white rounded-lg"
                         >
                             <AccordionTrigger
                                 className="px-4 py-3 hover:bg-gray-50 cursor-pointer rounded-t-lg"
                                 onClick={(e) => {
                                     e.preventDefault();
-                                    handleItemToggle(question.id);
+                                    handleItemToggle(String(question.id));
                                 }}
                             >
                                 <div className="flex items-center w-full">
