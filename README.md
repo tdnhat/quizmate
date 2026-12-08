@@ -136,7 +136,14 @@ cd quizmate/backend/QuizMate.Api
 # Restore dependencies
 dotnet restore
 
-# Configure database connection in appsettings.json
+# Configure secrets (never commit them to appsettings.json)
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<postgres connection string>"
+dotnet user-secrets set "JWT:SigningKey" "<random string, at least 64 bytes>"
+dotnet user-secrets set "Cloudinary:ApiKey" "<cloudinary api key>"
+dotnet user-secrets set "Cloudinary:ApiSecret" "<cloudinary api secret>"
+# In production, set the same keys as environment variables / App Service settings,
+# using "__" instead of ":" (e.g. JWT__SigningKey).
+
 # Then run migrations
 dotnet ef database update
 

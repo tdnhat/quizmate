@@ -24,6 +24,7 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllResults()
         {
             var userEmail = User.GetEmail();
@@ -65,6 +66,11 @@ namespace QuizMate.Api.Controllers
             if (result == null)
             {
                 return NotFound();
+            }
+
+            if (result.AppUserId != user.Id && !User.IsInRole("Admin"))
+            {
+                return Forbid();
             }
             return Ok(result.ToDto());
         }

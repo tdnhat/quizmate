@@ -14,5 +14,6 @@ namespace QuizMate.Api.Interfaces
         Task<Quiz?> CreateQuizAsync(Quiz quiz);
         Task<Quiz?> UpdateQuizAsync(string id, Quiz quiz);
         Task<bool> DeleteQuizAsync(string id);
+        Task<bool> IsImageUsedByOtherUserAsync(string publicId, string userId);
     }
 }

@@ -399,5 +399,22 @@ namespace QuizMate.Api.Repositories
             await _context.SaveChangesAsync();
             return existingQuiz;
         }
+
+        public async Task<bool> IsImageUsedByOtherUserAsync(string publicId, string userId)
+        {
+            // Cloudinary URLs end with ".../{folder}/{publicId}.{ext}"
+            var escaped = publicId.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+            var pattern = $"%/{escaped}.%";
+
+            var usedAsThumbnail = await _context.Quizzes.AnyAsync(q =>
+                q.AppUserId != userId && q.Thumbnail != null && EF.Functions.Like(q.Thumbnail, pattern, "\\"));
+            if (usedAsThumbnail)
+            {
+                return true;
+            }
+
+            return await _context.Questions.AnyAsync(q =>
+                q.Quiz.AppUserId != userId && q.ImageUrl != null && EF.Functions.Like(q.ImageUrl, pattern, "\\"));
+        }
     }
 }

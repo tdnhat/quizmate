@@ -131,6 +131,11 @@ namespace QuizMate.Api.Controllers
         [Authorize]
         public async Task<IActionResult> DestroyQuizThumbnail([FromRoute] string publicId)
         {
+            if (!await CanDestroyImageAsync(publicId))
+            {
+                return Forbid();
+            }
+
             await _cloudinaryService.DestroyThumbnailAsync(publicId);
             return Ok();
         }
@@ -139,8 +144,34 @@ namespace QuizMate.Api.Controllers
         [Authorize]
         public async Task<IActionResult> DestroyQuestionImage([FromRoute] string publicId)
         {
+            if (!await CanDestroyImageAsync(publicId))
+            {
+                return Forbid();
+            }
+
             await _cloudinaryService.DestroyThumbnailAsync(publicId);
             return Ok();
+        }
+
+        private async Task<bool> CanDestroyImageAsync(string publicId)
+        {
+            if (string.IsNullOrWhiteSpace(publicId) || publicId.Contains('/'))
+            {
+                return false;
+            }
+
+            if (User.IsInRole("Admin"))
+            {
+                return true;
+            }
+
+            var user = await _userManager.FindByEmailAsync(User.GetEmail());
+            if (user == null)
+            {
+                return false;
+            }
+
+            return !await _unitOfWork.QuizRepository.IsImageUsedByOtherUserAsync(publicId, user.Id);
         }
 
         [HttpPost]
@@ -193,7 +224,13 @@ namespace QuizMate.Api.Controllers
                 return BadRequest("User not found");
             }
 
-            var updatedQuiz = updateQuizRequestDto.ToModelFromUpdateDto(user.Id, quiz.Id);
+            if (quiz.AppUserId != user.Id && !User.IsInRole("Admin"))
+            {
+                return Forbid();
+            }
+
+            // Keep the original owner even when an admin edits the quiz
+            var updatedQuiz = updateQuizRequestDto.ToModelFromUpdateDto(quiz.AppUserId, quiz.Id);
             await _unitOfWork.QuizRepository.UpdateQuizAsync(quiz.Id, updatedQuiz);
             await _unitOfWork.SaveAsync();
 
