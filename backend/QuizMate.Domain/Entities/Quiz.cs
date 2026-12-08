@@ -31,5 +31,8 @@ namespace QuizMate.Domain.Entities
         public List<string> Tags { get; set; } = new List<string>();
         public List<Question> Questions { get; set; } = new List<Question>();
         public List<Result> Results { get; set; } = new List<Result>();
+
+        /// <summary>Counts a submitted attempt.</summary>
+        public void RecordCompletion() => Completions++;
     }
 }

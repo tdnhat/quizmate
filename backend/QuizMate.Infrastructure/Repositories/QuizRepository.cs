@@ -100,6 +100,15 @@ namespace QuizMate.Infrastructure.Repositories
         public Task<bool> ExistsAsync(string id, CancellationToken cancellationToken) =>
             _context.Quizzes.AnyAsync(q => q.Id == id, cancellationToken);
 
+        public Task<Quiz?> GetForGradingAsync(string id, CancellationToken cancellationToken) =>
+            _context.Quizzes
+                .Include(q => q.Questions)
+                    .ThenInclude(q => q.Answers)
+                .FirstOrDefaultAsync(q => q.Id == id, cancellationToken);
+
+        public Task<List<T>> ListByIdsAsync<T>(IReadOnlyCollection<string> ids, System.Linq.Expressions.Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken) =>
+            _context.Quizzes.AsNoTracking().Where(q => ids.Contains(q.Id)).Select(selection).ToListAsync(cancellationToken);
+
         public async Task<string> GenerateUniqueSlugAsync(string title)
         {
             var slug = SlugHelper.GenerateSlug(title);

@@ -25,7 +25,6 @@ public sealed class LayerTests
         "AccountController",
         "QuizController",
         "QuizSessionController",
-        "ResultController",
         "QuizSessionHub",
     ];
 

@@ -44,6 +44,20 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.Equal(1, result["incorrectAnswersCount"]!.GetValue<int>());
         Assert.Equal(0.75, result["passRate"]!.GetValue<double>(), 3);
         Assert.Equal(taker.Id, result.Str("appUserId"));
+        Assert.Equal(quiz.Str("id"), result["quiz"]!.Str("id"));
+        Assert.Equal(4, result["quiz"]!["questions"]!.AsArray().Count);
+        Assert.Equal(4, result["resultAnswers"]!.AsArray().Count);
+    }
+
+    [Fact]
+    public async Task Submit_CountsTheCompletionOnTheQuiz()
+    {
+        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
+
+        await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
+
+        var after = await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Str("id")}");
+        Assert.Equal(quiz["completions"]!.GetValue<int>() + 1, after["completions"]!.GetValue<int>());
     }
 
     [Theory]
@@ -121,6 +135,21 @@ public sealed class ResultTests(QuizMateApiFactory api)
     public async Task GetAll_RegularUser_ReturnsForbidden()
     {
         await api.Client(await api.CreateUserAsync()).GetJsonAsync("/api/results", HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Submit_UnknownQuiz_ReturnsNotFound()
+    {
+        var response = await api.Client(await api.CreateUserAsync()).PostAsJsonAsync("/api/results",
+            new { quizId = Guid.NewGuid().ToString(), timeTaken = 1, resultAnswers = Array.Empty<object>() });
+
+        await response.ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetById_Unknown_ReturnsNotFound()
+    {
+        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/results/{Guid.NewGuid()}", HttpStatusCode.NotFound);
     }
 
     [Fact]
