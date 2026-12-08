@@ -105,50 +105,36 @@ Try QuizMate now: [https://thankful-glacier-086d82100.6.azurestaticapps.net](htt
 - Tailwind CSS for styling
 - Azure Static Web Apps for hosting
 
-## 📦 Installation
+## 📦 Local Development
 
-### Prerequisites
-- .NET 8.0 SDK
-- Node.js 18+
-- PostgreSQL database
-- Python 3.10+ (for AI service)
-
-### Setup Frontend
-```bash
-# Clone the repository
-git clone https://github.com/tdnhat/quizmate.git
-
-# Navigate to frontend directory
-cd quizmate/frontend
-
-# Install dependencies
-npm install
-
-# Run the frontend
-npm run dev
-```
-
-### Setup Backend (local development)
-
-Local development uses its own database and dev-only secrets. Never use production credentials on a dev machine.
+The whole stack runs in Docker and works offline: no cloud services, and no .NET SDK, Node.js or secrets on your machine. Only Docker (with Compose v2) is required.
 
 ```bash
-# 1. Start a local PostgreSQL (from the repository root; listens on 127.0.0.1:5433)
 docker compose up -d
-
-# 2. Create dev-only secrets (random JWT key, Cloudinary placeholders) in dotnet user-secrets
-backend/scripts/setup-dev-secrets.sh
-# Optional: use a separate Cloudinary dev account so image upload works
-# CLOUDINARY_CLOUD_NAME=... CLOUDINARY_API_KEY=... CLOUDINARY_API_SECRET=... FORCE=1 backend/scripts/setup-dev-secrets.sh
-
-# 3. Run the API (migrations and seed data are applied on startup) at http://localhost:5118
-cd backend/QuizMate.Api
-dotnet run --launch-profile http
 ```
 
-For the frontend, create `frontend/.env.development` (git-ignored) with `VITE_API_URL=http://localhost:5118`.
+| Service | URL | Notes |
+|---|---|---|
+| Frontend (`web`) | http://localhost:3000 | Vite dev server with hot reload |
+| API (`api`) | http://localhost:5118 | `dotnet watch` with hot reload; Swagger at `/swagger` |
+| Database (`db`) | `127.0.0.1:5433` | PostgreSQL 16, user/password `quizmate` / `quizmate_dev` |
+| AI service (`ai`) | internal only | Offline mock of `quizmate-ai-service` ([dev/mock-ai-service](dev/mock-ai-service/server.py)) returning placeholder questions |
 
-To give your local account admin rights, register in the app, then:
+How it stays local:
+- Source code is mounted into the containers. Build output, NuGet packages, `node_modules`, the database and uploaded images live in Docker volumes.
+- Images are stored on disk and served from `/uploads` (`ImageStorage__Provider=Local`) instead of Cloudinary.
+- All credentials in [docker-compose.yml](docker-compose.yml) are local-only development values. The API refuses to start with the dev JWT key outside Development.
+
+The first start restores NuGet and npm packages and takes a few minutes. Useful commands:
+
+```bash
+docker compose logs -f api        # follow API logs
+docker compose restart api        # restart after changes hot reload cannot apply
+docker compose down               # stop (data is kept)
+docker compose down -v            # stop and wipe database, uploads and caches
+```
+
+To give a local account admin rights, register in the app, then:
 
 ```bash
 docker exec -i quizmate-db psql -U quizmate -d quizmate_dev -c \
@@ -157,29 +143,15 @@ docker exec -i quizmate-db psql -U quizmate -d quizmate_dev -c \
    WHERE u.\"Email\" = 'you@example.com' AND r.\"Name\" = 'Admin';"
 ```
 
+To work on the real AI service instead of the mock, run [quizmate-ai-service](https://github.com/tdnhat/quizmate-ai-service) and point `QuizAiService__BaseUrl` in `docker-compose.yml` at it.
+
+## 🚀 Deployment
+
 ### Production configuration
 
 Secrets are never stored in `appsettings.json`. Set them as App Service settings (environment variables), using `__` instead of `:`:
 `ConnectionStrings__DefaultConnection`, `JWT__SigningKey` (at least 64 bytes), `Cloudinary__ApiKey`, `Cloudinary__ApiSecret`.
 The API refuses to start if any of them is missing.
-
-### Setup AI Service
-```bash
-# Clone the repository
-git clone https://github.com/tdnhat/quizmate-ai-service.git
-cd quizmate-ai-service
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure API keys in .env file
-# Then run the service
-uvicorn app.main:app --reload
-```
 
 ## 📄 License
 

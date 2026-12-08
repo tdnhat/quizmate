@@ -1,0 +1,8 @@
+<Project>
+  <!-- When QUIZMATE_ARTIFACTS_PATH is set (docker-compose dev stack), keep bin/ and obj/
+       out of the mounted source tree. Normal builds (IDE, CI) are unaffected. -->
+  <PropertyGroup Condition="'$(QUIZMATE_ARTIFACTS_PATH)' != ''">
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(QUIZMATE_ARTIFACTS_PATH)</ArtifactsPath>
+  </PropertyGroup>
+</Project>

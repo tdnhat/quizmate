@@ -1,7 +1,19 @@
-# Local development services. Not used in production.
-#   docker compose up -d      # start
-#   docker compose down       # stop (data is kept in the volume)
-#   docker compose down -v    # stop and wipe the database
+# Fully local development stack: no cloud services, no SDKs or secrets on the host.
+#
+#   docker compose up -d          # start everything (first run restores packages, takes a few minutes)
+#   docker compose logs -f api    # follow API logs
+#   docker compose down           # stop (data is kept in Docker volumes)
+#   docker compose down -v        # stop and wipe database, uploads and caches
+#
+#   Frontend  http://localhost:3000
+#   API       http://localhost:5118   (Swagger: /swagger)
+#   Database  127.0.0.1:5433          (quizmate / quizmate_dev)
+#
+# All credentials below are local-only development values, not secrets.
+name: quizmate
+
+x-dev-db: &dev-db "Host=db;Port=5432;Database=quizmate_dev;Username=quizmate;Password=quizmate_dev"
+
 services:
   db:
     image: postgres:16-alpine
@@ -10,7 +22,6 @@ services:
     environment:
       POSTGRES_DB: quizmate_dev
       POSTGRES_USER: quizmate
-      # Local-only credentials; the database is only reachable from this machine.
       POSTGRES_PASSWORD: quizmate_dev
     ports:
       - "127.0.0.1:${QUIZMATE_DB_PORT:-5433}:5432"
@@ -22,5 +33,78 @@ services:
       timeout: 3s
       retries: 10
 
+  # Offline stand-in for quizmate-ai-service (returns placeholder questions, no Gemini calls)
+  ai:
+    image: python:3.12-alpine
+    container_name: quizmate-ai
+    restart: unless-stopped
+    command: ["python", "-u", "/app/server.py"]
+    volumes:
+      - ./dev/mock-ai-service:/app:ro
+
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:8.0
+    container_name: quizmate-api
+    restart: unless-stopped
+    working_dir: /src
+    command: ["dotnet", "watch", "run", "--no-launch-profile", "--non-interactive"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:5118
+      DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      # Build output goes to a Docker volume instead of bin/ and obj/ in the source tree
+      QUIZMATE_ARTIFACTS_PATH: /artifacts
+      ConnectionStrings__DefaultConnection: *dev-db
+      JWT__SigningKey: quizmate-local-development-only-signing-key-never-use-in-production-000000
+      ImageStorage__Provider: Local
+      ImageStorage__LocalPath: /data/uploads
+      ImageStorage__PublicBaseUrl: http://localhost:5118
+      QuizAiService__BaseUrl: http://ai:8000
+    ports:
+      - "127.0.0.1:5118:5118"
+    volumes:
+      - ./backend/QuizMate.Api:/src
+      - api-artifacts:/artifacts
+      - nuget-packages:/root/.nuget/packages
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      ai:
+        condition: service_started
+
+  web:
+    image: node:20-alpine
+    container_name: quizmate-web
+    restart: unless-stopped
+    working_dir: /app
+    # Reinstall dependencies only when package-lock.json changes
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        hash=$$(sha256sum package-lock.json | cut -d' ' -f1)
+        if [ "$$(cat node_modules/.lock-hash 2>/dev/null)" != "$$hash" ]; then
+          npm ci --no-audit --no-fund
+          echo "$$hash" > node_modules/.lock-hash
+        fi
+        exec npx vite --host 0.0.0.0 --port 3000 --strictPort
+    environment:
+      VITE_API_URL: http://localhost:5118
+      BROWSER: none   # vite.config.ts sets open: true; there is no browser inside the container
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./frontend:/app
+      - web-node-modules:/app/node_modules
+    depends_on:
+      - api
+
 volumes:
   quizmate-db-data:
+  api-artifacts:
+  nuget-packages:
+  uploads:
+  web-node-modules:
