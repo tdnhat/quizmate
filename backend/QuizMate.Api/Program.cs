@@ -3,13 +3,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using QuizMate.Api.Data;
+using QuizMate.Infrastructure.Data;
 using QuizMate.Api.Hubs;
-using QuizMate.Api.Interfaces;
-using QuizMate.Api.Models;
-using QuizMate.Api.Repositories;
-using QuizMate.Api.Services;
-using QuizMate.Api.Settings;
+using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Entities;
+using QuizMate.Infrastructure.Repositories;
+using QuizMate.Infrastructure.Services;
+using QuizMate.Infrastructure.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 

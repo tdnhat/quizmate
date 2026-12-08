@@ -8,6 +8,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuizMate.Api", "backend\Qui
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuizMate.IntegrationTests", "backend\QuizMate.IntegrationTests\QuizMate.IntegrationTests.csproj", "{2F64D4FC-57BB-474A-9350-0CA94A6506D3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuizMate.Domain", "backend\QuizMate.Domain\QuizMate.Domain.csproj", "{48AAA1F2-0A82-4C1D-AAE2-F8C1DBD80404}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuizMate.Contracts", "backend\QuizMate.Contracts\QuizMate.Contracts.csproj", "{A2E3A70E-57FB-4F40-920D-DB0A9749B7DE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuizMate.Application", "backend\QuizMate.Application\QuizMate.Application.csproj", "{92B01EB9-9E1D-4E27-927D-4692F1D805D7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuizMate.Infrastructure", "backend\QuizMate.Infrastructure\QuizMate.Infrastructure.csproj", "{8F60C8EA-2668-4238-835E-5CC8491A5E93}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -22,6 +30,22 @@ Global
 		{2F64D4FC-57BB-474A-9350-0CA94A6506D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2F64D4FC-57BB-474A-9350-0CA94A6506D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2F64D4FC-57BB-474A-9350-0CA94A6506D3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48AAA1F2-0A82-4C1D-AAE2-F8C1DBD80404}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48AAA1F2-0A82-4C1D-AAE2-F8C1DBD80404}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48AAA1F2-0A82-4C1D-AAE2-F8C1DBD80404}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48AAA1F2-0A82-4C1D-AAE2-F8C1DBD80404}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A2E3A70E-57FB-4F40-920D-DB0A9749B7DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2E3A70E-57FB-4F40-920D-DB0A9749B7DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2E3A70E-57FB-4F40-920D-DB0A9749B7DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2E3A70E-57FB-4F40-920D-DB0A9749B7DE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{92B01EB9-9E1D-4E27-927D-4692F1D805D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{92B01EB9-9E1D-4E27-927D-4692F1D805D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{92B01EB9-9E1D-4E27-927D-4692F1D805D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{92B01EB9-9E1D-4E27-927D-4692F1D805D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8F60C8EA-2668-4238-835E-5CC8491A5E93}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F60C8EA-2668-4238-835E-5CC8491A5E93}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F60C8EA-2668-4238-835E-5CC8491A5E93}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F60C8EA-2668-4238-835E-5CC8491A5E93}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -29,6 +53,10 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{3D86AA3F-5089-A974-35DE-50BA9126D84C} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 		{2F64D4FC-57BB-474A-9350-0CA94A6506D3} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{48AAA1F2-0A82-4C1D-AAE2-F8C1DBD80404} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{A2E3A70E-57FB-4F40-920D-DB0A9749B7DE} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{92B01EB9-9E1D-4E27-927D-4692F1D805D7} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{8F60C8EA-2668-4238-835E-5CC8491A5E93} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {6FF54430-34A8-4F63-96EA-DF8AB5B1CEA0}

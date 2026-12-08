@@ -64,7 +64,7 @@ services:
     image: mcr.microsoft.com/dotnet/sdk:8.0
     container_name: quizmate-api
     restart: unless-stopped
-    working_dir: /src
+    working_dir: /src/QuizMate.Api
     command: ["dotnet", "watch", "run", "--no-launch-profile", "--non-interactive"]
     environment:
       ASPNETCORE_ENVIRONMENT: Development
@@ -86,7 +86,7 @@ services:
     ports:
       - "127.0.0.1:5118:5118"
     volumes:
-      - ./backend/QuizMate.Api:/src
+      - ./backend:/src
       - api-artifacts:/artifacts
       - nuget-packages:/root/.nuget/packages
     depends_on:

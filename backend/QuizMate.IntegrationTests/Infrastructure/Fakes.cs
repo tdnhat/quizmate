@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Http;
-using QuizMate.Api.DTOs.Quiz;
-using QuizMate.Api.Interfaces;
-using QuizMate.Api.Models;
+using QuizMate.Contracts.Quiz;
+using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Entities;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 

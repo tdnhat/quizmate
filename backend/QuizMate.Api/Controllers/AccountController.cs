@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using QuizMate.Api.DTOs.Account;
-using QuizMate.Api.DTOs.Account.Register;
+using QuizMate.Contracts.Account;
+using QuizMate.Contracts.Account.Register;
 using QuizMate.Api.Extensions;
-using QuizMate.Api.Interfaces;
-using QuizMate.Api.Models;
+using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using System.Linq;
-using QuizMate.Api.Mappers;
+using QuizMate.Application.Mappers;
 
 namespace QuizMate.Api.Controllers
 {

@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using QuizMate.Api.DTOs.QuizSession;
+using QuizMate.Contracts.QuizSession;
 using QuizMate.Api.Extensions;
-using QuizMate.Api.Interfaces;
-using QuizMate.Api.Models;
+using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Entities;
 using System.Security.Claims;
 using System.Threading.Tasks;
 

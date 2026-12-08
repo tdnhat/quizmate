@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
-using QuizMate.Api.Models;
+using QuizMate.Domain.Entities;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 
