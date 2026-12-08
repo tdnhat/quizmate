@@ -8,6 +8,7 @@ on:
     paths:
       - 'backend/**'
       - 'quizmate.sln'
+      - '.dockerignore'
       - '.github/workflows/main_quizmate-web-api.yml'
   workflow_dispatch:
 
@@ -28,6 +29,38 @@ jobs:
 
       - name: Run architecture and integration tests
         run: dotnet test quizmate.sln --logger "console;verbosity=normal"
+
+  container-image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build API container image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-api:sha-$GITHUB_SHA"
+          docker build \
+            --file backend/QuizMate.Api/Dockerfile \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$image" \
+            .
+          printf 'QUIZMATE_API_IMAGE=%s\n' "$image" >> "$GITHUB_ENV"
+
+      - name: Publish API container image to GHCR
+        if: github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$QUIZMATE_API_IMAGE"
+          printf 'API container image `%s`\n' "$QUIZMATE_API_IMAGE" >> "$GITHUB_STEP_SUMMARY"
 
   migrations-bundle:
     # Self-contained EF Core migrations bundle; the deploy job runs it before releasing the API
