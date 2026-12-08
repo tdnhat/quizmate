@@ -5,7 +5,10 @@ description: Implement or review a QuizMate backend change that affects an HTTP 
 
 # QuizMate backend change
 
+When adding or reviewing names, use [Backend naming conventions](references/naming.md). Start with the feature's existing vocabulary, then apply the conventions to new or explicitly renamed symbols.
+
 1. From the repository root, read `backend/AGENTS.md` and the relevant section of `docs/backend-development.md`. For refactor work, find the approved phase in `docs/backend-refactor-plan.md` and check which parts already exist on the current branch.
-2. Trace the endpoint or hub method through authentication, the current data access path, the React caller and the closest integration tests. Record the affected contract and side effects before changing them.
-3. Apply the pattern appropriate to that feature. For a migrated use case, keep the transport thin, enforce resource access in the use case and give the command ownership of the commit. Use the existing DTO and an EF-translatable projection for a read where appropriate. Keep unrelated features outside the diff.
-4. Review the diff against the contract and the relevant integration assertions. Include a persistence or notification failure case when the task changes the commit boundary. In the handoff, identify intentional contract changes and report which validation actually ran.
+2. Trace an existing endpoint from route and authorization through the request record, dispatcher registration, handler, feature service and repository to the database. Check the React caller and integration assertions for the response, permission failures, and persisted or broadcast effects.
+3. For a query, apply the resource scope in the database before projecting the response. Keep EF-translatable expressions in Application. When the contract distinguishes forbidden from missing, use a separate existence check on a scoped miss so that the response data is still loaded through the scoped query.
+4. For a command, check ownership and state before mutating. Let the domain express the transition and let the use case own the commit. Group dependent writes in one transaction and publish transport notifications after commit. Propagate the cancellation token through the handler and persistence calls.
+5. Review the diff against the contract and the relevant integration assertions. Include a persistence or notification failure case when the task changes the commit boundary. Name any intentional contract changes and report which validation actually ran.
