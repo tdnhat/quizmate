@@ -70,7 +70,7 @@ namespace QuizMate.Application.Results
         public async Task<ResultDto> SubmitAsync(CreateResultRequestDto request, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
-            var quiz = await unitOfWork.QuizRepository.GetForGradingAsync(request.QuizId, cancellationToken)
+            var quiz = await unitOfWork.QuizRepository.GetWithQuestionsAsync(request.QuizId, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), request.QuizId);
 
             var answers = (request.ResultAnswers ?? []).Select(a => (a.QuestionId, a.AnswerId));

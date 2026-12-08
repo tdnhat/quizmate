@@ -1,325 +1,86 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Quiz;
-using QuizMate.Api.Extensions;
-using QuizMate.Application.Abstractions;
-using QuizMate.Application.Interfaces;
-using QuizMate.Application.Mappers;
-using QuizMate.Domain.Entities;
 
 namespace QuizMate.Api.Controllers
 {
     [Route("api/quizzes")]
     [ApiController]
-    public class QuizController : ControllerBase
+    public class QuizController(ICommandDispatcher commands, IQueryDispatcher queries) : ControllerBase
     {
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly ICurrentUser _currentUser;
-        private readonly ILogger<QuizController> _logger;
-        private readonly ICloudinaryService _cloudinaryService;
-        private readonly IQuizAiService _quizAiService;
-
-        public QuizController(
-            ICurrentUser currentUser,
-            IUnitOfWork unitOfWork,
-            ICloudinaryService cloudinaryService,
-            IQuizAiService quizAiService,
-            ILogger<QuizController> logger)
-        {
-            _logger = logger;
-            _unitOfWork = unitOfWork;
-            _currentUser = currentUser;
-            _cloudinaryService = cloudinaryService;
-            _quizAiService = quizAiService;
-        }
-
         [HttpGet]
-        public async Task<IActionResult> GetAllQuizzes([FromQuery] QuizQueryObject queryObject)
-        {
-            var quizzes = await _unitOfWork.QuizRepository.GetAllQuizzesAsync(queryObject);
-            if (quizzes == null)
-            {
-                return NotFound();
-            }
-            return Ok(quizzes.Select(quiz => quiz.ToSummaryDto()));
-        }
+        public async Task<IActionResult> GetAllQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetQuizzesQuery(queryObject), cancellationToken));
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetQuizById([FromRoute] string id)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var quiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(id);
-            if (quiz == null)
-            {
-                return NotFound();
-            }
-            return Ok(quiz.ToDto());
-        }
+        public async Task<IActionResult> GetQuizById([FromRoute] string id, CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetQuizByIdQuery(id), cancellationToken));
 
         [HttpGet("slug/{slug}")]
-        public async Task<IActionResult> GetQuizBySlug([FromRoute] string slug)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var quiz = await _unitOfWork.QuizRepository.GetQuizBySlugAsync(slug);
-            if (quiz == null)
-            {
-                return NotFound();
-            }
-            return Ok(quiz.ToDto());
-        }
+        public async Task<IActionResult> GetQuizBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetQuizBySlugQuery(slug), cancellationToken));
 
         [HttpGet("category/{slug}")]
-        public async Task<IActionResult> GetQuizzesByCategorySlug([FromRoute] string slug)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var quizzes = await _unitOfWork.QuizRepository.GetQuizzesByCategorySlugAsync(slug);
-            if (quizzes == null)
-            {
-                return NotFound();
-            }
-            return Ok(quizzes.Select(quiz => quiz.ToSummaryDto()));
-        }
+        public async Task<IActionResult> GetQuizzesByCategorySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetQuizzesByCategoryQuery(slug), cancellationToken));
 
         [HttpPost("upload-thumbnail")]
         [Authorize]
-        public async Task<IActionResult> UploadQuizThumbnail(IFormFile file)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            if (file == null || file.Length == 0)
-            {
-                return BadRequest("No file uploaded");
-            }
-
-            string thumbnailUrl;
-            try
-            {
-                thumbnailUrl = await _cloudinaryService.UploadQuizThumbnailAsync(file);
-            }
-            catch (ArgumentException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-
-            return Ok(new ThumbnailResponseDto { ThumbnailUrl = thumbnailUrl });
-        }
+        public async Task<IActionResult> UploadQuizThumbnail(IFormFile file, CancellationToken cancellationToken) =>
+            Ok(await commands.SendAsync(new UploadQuizImageCommand(file), cancellationToken));
 
         [HttpPost("upload-question-image")]
         [Authorize]
-        public async Task<IActionResult> UploadQuestionImage(IFormFile file)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            if (file == null || file.Length == 0)
-            {
-                return BadRequest("No file uploaded");
-            }
-
-            string imageUrl;
-            try
-            {
-                imageUrl = await _cloudinaryService.UploadQuizThumbnailAsync(file);
-            }
-            catch (ArgumentException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-
-            return Ok(new ThumbnailResponseDto { ThumbnailUrl = imageUrl });
-        }
+        public async Task<IActionResult> UploadQuestionImage(IFormFile file, CancellationToken cancellationToken) =>
+            Ok(await commands.SendAsync(new UploadQuizImageCommand(file), cancellationToken));
 
         [HttpDelete("destroy-thumbnail/{publicId}")]
         [Authorize]
-        public async Task<IActionResult> DestroyQuizThumbnail([FromRoute] string publicId)
+        public async Task<IActionResult> DestroyQuizThumbnail([FromRoute] string publicId, CancellationToken cancellationToken)
         {
-            if (!await CanDestroyImageAsync(publicId))
-            {
-                return Forbid();
-            }
-
-            await _cloudinaryService.DestroyThumbnailAsync(publicId);
+            await commands.SendAsync(new DestroyQuizImageCommand(publicId), cancellationToken);
             return Ok();
         }
 
         [HttpDelete("destroy-question-image/{publicId}")]
         [Authorize]
-        public async Task<IActionResult> DestroyQuestionImage([FromRoute] string publicId)
+        public async Task<IActionResult> DestroyQuestionImage([FromRoute] string publicId, CancellationToken cancellationToken)
         {
-            if (!await CanDestroyImageAsync(publicId))
-            {
-                return Forbid();
-            }
-
-            await _cloudinaryService.DestroyThumbnailAsync(publicId);
+            await commands.SendAsync(new DestroyQuizImageCommand(publicId), cancellationToken);
             return Ok();
-        }
-
-        private async Task<bool> CanDestroyImageAsync(string publicId)
-        {
-            if (string.IsNullOrWhiteSpace(publicId) || publicId.Contains('/'))
-            {
-                return false;
-            }
-
-            if (User.IsInRole("Admin"))
-            {
-                return true;
-            }
-
-            var userId = _currentUser.Id;
-
-            return !await _unitOfWork.QuizRepository.IsImageUsedByOtherUserAsync(publicId, userId);
         }
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> CreateQuiz([FromBody] CreateQuizRequestDto createQuizRequestDto)
+        public async Task<IActionResult> CreateQuiz([FromBody] CreateQuizRequestDto request, CancellationToken cancellationToken)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var userId = _currentUser.Id;
-
-            var quizModel = createQuizRequestDto.ToModelFromCreateDto(userId);
-            var createdQuiz = await _unitOfWork.QuizRepository.CreateQuizAsync(quizModel);
-            await _unitOfWork.SaveChangesAsync();
-
-            if (createdQuiz == null)
-            {
-                return BadRequest("Failed to create quiz");
-            }
-
-            // Reload with Category and AppUser so the response includes them
-            var savedQuiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(createdQuiz.Id) ?? createdQuiz;
-            return CreatedAtAction(nameof(GetQuizById), new { id = savedQuiz.Id }, savedQuiz.ToDto());
+            var quiz = await commands.SendAsync(new CreateQuizCommand(request), cancellationToken);
+            return CreatedAtAction(nameof(GetQuizById), new { id = quiz.Id }, quiz);
         }
 
         [HttpPut("{id}")]
         [Authorize]
-        public async Task<IActionResult> UpdateQuiz([FromRoute] string id, [FromBody] UpdateQuizRequestDto updateQuizRequestDto)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var quiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(id);
-            if (quiz == null)
-            {
-                return NotFound();
-            }
-
-            var userId = _currentUser.Id;
-
-            if (quiz.AppUserId != userId && !User.IsInRole("Admin"))
-            {
-                return Forbid();
-            }
-
-            // Keep the original owner even when an admin edits the quiz
-            var updatedQuiz = updateQuizRequestDto.ToModelFromUpdateDto(quiz.AppUserId, quiz.Id);
-            await _unitOfWork.QuizRepository.UpdateQuizAsync(quiz.Id, updatedQuiz);
-            await _unitOfWork.SaveChangesAsync();
-
-            return Ok(updatedQuiz.ToDto());
-        }
+        public async Task<IActionResult> UpdateQuiz([FromRoute] string id, [FromBody] UpdateQuizRequestDto request, CancellationToken cancellationToken) =>
+            Ok(await commands.SendAsync(new UpdateQuizCommand(id, request), cancellationToken));
 
         [HttpDelete("{id}")]
         [Authorize]
-        public async Task<IActionResult> DeleteQuiz([FromRoute] string id)
+        public async Task<IActionResult> DeleteQuiz([FromRoute] string id, CancellationToken cancellationToken)
         {
-            try
-            {
-                var quiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(id);
-                if (quiz == null)
-                {
-                    return NotFound();
-                }
-
-                var userId = _currentUser.Id;
-
-                // Check if the user is authorized to delete this quiz
-                if (quiz.AppUserId != userId && !User.IsInRole("Admin"))
-                {
-                    return Forbid();
-                }
-
-                if (!string.IsNullOrEmpty(quiz.Thumbnail))
-                {
-                    var publicId = quiz.Thumbnail.Split('/').Last().Split('.')[0];
-                    await _cloudinaryService.DestroyThumbnailAsync(publicId);
-                }
-
-                var result = await _unitOfWork.QuizRepository.DeleteQuizAsync(id);
-                if (!result)
-                {
-                    return BadRequest("Failed to delete quiz");
-                }
-
-                await _unitOfWork.SaveChangesAsync();
-
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error deleting quiz {QuizId}", id);
-
-                return StatusCode(500, $"An error occurred while deleting the quiz: {ex.Message}");
-            }
+            await commands.SendAsync(new DeleteQuizCommand(id), cancellationToken);
+            return NoContent();
         }
 
         [HttpPost("ai-generate")]
         [Authorize]
-        public async Task<IActionResult> GenerateAiQuiz([FromBody] GenerateAiQuizRequestDto request)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            try
-            {
-                // Call the AI service without saving to database
-                var generatedQuiz = await _quizAiService.GenerateQuizAsync(request);
-
-                // Return the generated quiz directly to the client
-                return Ok(generatedQuiz);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Error generating quiz: {ex.Message}");
-            }
-        }
+        public async Task<IActionResult> GenerateAiQuiz([FromBody] GenerateAiQuizRequestDto request, CancellationToken cancellationToken) =>
+            Ok(await commands.SendAsync(new GenerateAiQuizCommand(request), cancellationToken));
 
         [HttpGet("my-quizzes")]
         [Authorize]
-        public async Task<IActionResult> GetMyQuizzes([FromQuery] QuizQueryObject queryObject)
-        {
-            var userId = _currentUser.Id;
-
-            var quizzes = await _unitOfWork.QuizRepository.GetMyQuizzesAsync(userId, queryObject);
-            return Ok(quizzes.Select(quiz => quiz.ToSummaryDto()));
-        }
+        public async Task<IActionResult> GetMyQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetMyQuizzesQuery(queryObject), cancellationToken));
     }
 }

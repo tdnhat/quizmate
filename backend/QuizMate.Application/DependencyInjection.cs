@@ -1,6 +1,7 @@
 using System.Reflection;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Categories;
+using QuizMate.Application.Quizzes;
 using QuizMate.Application.Results;
 using QuizMate.Application.SavedQuizzes;
 
@@ -19,6 +20,7 @@ namespace QuizMate.Application
             services.AddScoped<CategoryService>();
             services.AddScoped<SavedQuizService>();
             services.AddScoped<ResultService>();
+            services.AddScoped<QuizService>();
 
             return services.AddHandlersFromAssembly(typeof(DependencyInjection).Assembly);
         }

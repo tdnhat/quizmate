@@ -35,7 +35,7 @@ namespace QuizMate.Api.Controllers
 
             var userId = _currentUser.Id;
 
-            var quiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(createQuizSessionDto.QuizId);
+            var quiz = await _unitOfWork.QuizRepository.FindByIdAsync(createQuizSessionDto.QuizId, q => new { q.Title }, HttpContext.RequestAborted);
             if (quiz == null)
             {
                 return NotFound("Quiz not found");

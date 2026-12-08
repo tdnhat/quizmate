@@ -16,5 +16,31 @@ namespace QuizMate.Domain.Entities
         public string QuizId { get; set; }
         public Quiz Quiz { get; set; }
         public List<Answer> Answers { get; set; } = new List<Answer>();
+
+        /// <summary>Replaces the question's fields and makes its answers match the draft (same rules as <see cref="Quiz.ReplaceQuestions"/>).</summary>
+        public void Update(QuestionDraft draft)
+        {
+            Text = draft.Text;
+            QuestionType = draft.QuestionType;
+            Points = draft.Points;
+            ImageUrl = draft.ImageUrl;
+            Explanation = draft.Explanation;
+
+            var keep = draft.Answers.Where(a => !string.IsNullOrEmpty(a.Id)).Select(a => a.Id).ToHashSet();
+            Answers.RemoveAll(a => !keep.Contains(a.Id));
+
+            foreach (var answerDraft in draft.Answers)
+            {
+                var existing = string.IsNullOrEmpty(answerDraft.Id) ? null : Answers.FirstOrDefault(a => a.Id == answerDraft.Id);
+                if (existing == null)
+                {
+                    existing = new Answer { Id = string.IsNullOrEmpty(answerDraft.Id) ? Guid.NewGuid().ToString() : answerDraft.Id, QuestionId = Id };
+                    Answers.Add(existing);
+                }
+                existing.Text = answerDraft.Text;
+                existing.IsCorrect = answerDraft.IsCorrect;
+                existing.Explanation = answerDraft.Explanation;
+            }
+        }
     }
 }

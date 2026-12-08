@@ -10,8 +10,6 @@ namespace QuizMate.Infrastructure.Repositories
     {
         private readonly ApplicationDbContext _context;
         public IQuizRepository QuizRepository { get; private set; }
-        public IQuestionRepository QuestionRepository { get; private set; }
-        public IAnswerRepository AnswerRepository { get; private set; }
         public IResultRepository ResultRepository { get; private set; }
         public ICategoryRepository CategoryRepository { get; private set; }
 
@@ -22,8 +20,6 @@ namespace QuizMate.Infrastructure.Repositories
         {
             _context = context;
             QuizRepository = new QuizRepository(context);
-            QuestionRepository = new QuestionRepository(context);
-            AnswerRepository = new AnswerRepository(context);
             ResultRepository = new ResultRepository(context);
             CategoryRepository = new CategoryRepository(context);
             QuizSessionRepository = new QuizSessionRepository(context);
