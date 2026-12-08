@@ -15,8 +15,10 @@ RUN dotnet publish backend/QuizMate.Api/QuizMate.Api.csproj \
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
+ARG QUIZMATE_REVISION=local
 ENV ASPNETCORE_HTTP_PORTS=8080 \
-    Database__MigrateOnStartup=false
+    Database__MigrateOnStartup=false \
+    QUIZMATE_REVISION=$QUIZMATE_REVISION
 EXPOSE 8080
 
 COPY --from=build /app/publish/ ./

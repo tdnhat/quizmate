@@ -12,6 +12,10 @@ on:
       - '.github/workflows/main_quizmate-web-api.yml'
   workflow_dispatch:
 
+concurrency:
+  group: quizmate-backend-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   test:
     # Linux runner: the integration tests start PostgreSQL with Testcontainers (needs Docker)
@@ -33,6 +37,8 @@ jobs:
   container-image:
     needs: test
     runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.package.outputs.image }}
     permissions:
       contents: read
       packages: write
@@ -42,30 +48,42 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build API container image
-        run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}-api:sha-$GITHUB_SHA"
-          docker build \
-            --file backend/QuizMate.Api/Dockerfile \
-            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-            --tag "$image" \
-            .
-          printf 'QUIZMATE_API_IMAGE=%s\n' "$image" >> "$GITHUB_ENV"
-
-      - name: Publish API container image to GHCR
+      - name: Log in to GHCR
         if: github.ref == 'refs/heads/main'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
         run: |
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker push "$QUIZMATE_API_IMAGE"
-          printf 'API container image `%s`\n' "$QUIZMATE_API_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build API container image
+        id: package
+        shell: bash
+        run: |
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}-api"
+          tag="$repository:sha-$GITHUB_SHA"
+          metadata="$RUNNER_TEMP/quizmate-image.json"
+          export_flag=--load
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            export_flag=--push
+          fi
+
+          docker buildx build "$export_flag" --metadata-file "$metadata" \
+            --file backend/QuizMate.Api/Dockerfile \
+            --build-arg "QUIZMATE_REVISION=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$tag" .
+
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            digest="$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$metadata")"
+            printf 'image=%s@%s\n' "$repository" "$digest" >> "$GITHUB_OUTPUT"
+            printf 'API container image `%s@%s` (`%s`)\n' "$repository" "$digest" "$tag" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   migrations-bundle:
-    # Self-contained EF Core migrations bundle; the deploy job runs it before releasing the API
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -96,31 +114,73 @@ jobs:
           path: efbundle
 
   migrate:
-    # Runs only once the QUIZMATE_DB_CONNECTION_STRING secret exists. Until then the API keeps
-    # migrating on startup (Database__MigrateOnStartup defaults to true).
-    needs: [migrations-bundle, build]
+    needs: [migrations-bundle, build, container-image]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+          needs.migrations-bundle.result == 'success' &&
+          ((vars.QUIZMATE_CONTAINER_APP_NAME == '' && needs.build.result == 'success') ||
+           (vars.QUIZMATE_CONTAINER_APP_NAME != '' && needs.container-image.result == 'success')) }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     environment:
       name: 'Production'
     env:
-      DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
+      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
+      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
 
     steps:
+      - name: Check release configuration
+        id: configuration
+        env:
+          DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
+          IMAGE: ${{ needs.container-image.outputs.image }}
+        run: |
+          if [[ -n "$CONTAINER_APP_NAME" && ( -z "$DB_CONNECTION_STRING" || -z "$CONTAINER_RESOURCE_GROUP" || -z "$IMAGE" ) ]]; then
+            echo 'Container deployment requires the DB secret, resource group and published image digest.'
+            exit 1
+          fi
+          if [[ -n "$DB_CONNECTION_STRING" ]]; then
+            echo 'apply-migrations=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Login to Azure for container preflight
+        if: vars.QUIZMATE_CONTAINER_APP_NAME != ''
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
+
+      - name: Check Azure container target
+        if: vars.QUIZMATE_CONTAINER_APP_NAME != ''
+        run: |
+          main_container="$(az webapp sitecontainers show --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --container-name quizmate-api \
+            --query 'isMain || properties.isMain' --only-show-errors --output tsv)"
+          if [[ "${main_container,,}" != true ]]; then
+            echo 'Azure must have quizmate-api configured as its main container.'
+            exit 1
+          fi
+
       - name: Download migrations bundle
-        if: env.DB_CONNECTION_STRING != ''
+        if: steps.configuration.outputs.apply-migrations == 'true'
         uses: actions/download-artifact@v4
         with:
           name: efbundle
 
       - name: Apply migrations
-        if: env.DB_CONNECTION_STRING != ''
+        if: steps.configuration.outputs.apply-migrations == 'true'
+        env:
+          DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
         run: |
           chmod +x efbundle
           ./efbundle --connection "$DB_CONNECTION_STRING"
 
   build:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && vars.QUIZMATE_CONTAINER_APP_NAME == ''
     runs-on: windows-latest
     permissions:
       contents: read
@@ -151,6 +211,7 @@ jobs:
   deploy:
     runs-on: windows-latest
     needs: [build, migrate]
+    if: vars.QUIZMATE_CONTAINER_APP_NAME == ''
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
@@ -178,3 +239,57 @@ jobs:
           app-name: 'quizmate-web-api'
           slot-name: 'Production'
           package: .
+
+  deploy-container:
+    needs: [container-image, migrate]
+    if: github.ref == 'refs/heads/main' && vars.QUIZMATE_CONTAINER_APP_NAME != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: 'Production'
+      url: ${{ steps.deploy.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
+      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
+
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
+
+      - name: Deploy the published image by digest
+        id: deploy
+        env:
+          IMAGE: ${{ needs.container-image.outputs.image }}
+        run: |
+          host="$(az webapp show --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --query defaultHostName --output tsv --only-show-errors)"
+          test -n "$host"
+          az webapp sitecontainers update --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --container-name quizmate-api \
+            --image "$IMAGE" --target-port 8080 --only-show-errors --output none
+          printf 'url=https://%s\n' "$host" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the deployed revision and database-backed endpoint
+        env:
+          APP_URL: ${{ steps.deploy.outputs.url }}
+        shell: bash
+        run: |
+          for attempt in {1..24}; do
+            if curl --fail --silent --max-time 10 "$APP_URL/health/ready" |
+                jq -e --arg revision "$GITHUB_SHA" '.revision == $revision' >/dev/null &&
+                curl --fail --silent --max-time 10 "$APP_URL/api/categories" |
+                jq -e 'type == "array"' >/dev/null; then
+              printf 'Verified API revision `%s` at %s\n' "$GITHUB_SHA" "$APP_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Revision $GITHUB_SHA did not pass smoke checks at $APP_URL."
+          exit 1

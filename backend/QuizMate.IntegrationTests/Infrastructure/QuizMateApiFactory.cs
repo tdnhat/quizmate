@@ -41,6 +41,7 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
     {
         // Production-like pipeline (no Swagger, exception handler on) without production config.
         builder.UseEnvironment("Testing");
+        builder.UseSetting("QUIZMATE_REVISION", "integration-test");
 
         // UseSetting values are visible to Program.cs before the app is built (required-config checks).
         builder.UseSetting("ConnectionStrings:DefaultConnection", _database.GetConnectionString());
