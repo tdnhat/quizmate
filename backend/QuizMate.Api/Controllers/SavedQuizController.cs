@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Api.Extensions;
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Application.Mappers;
 using QuizMate.Domain.Entities;
@@ -16,12 +17,12 @@ namespace QuizMate.Api.Controllers
     public class SavedQuizController : ControllerBase
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly ICurrentUser _currentUser;
 
-        public SavedQuizController(IUnitOfWork unitOfWork, UserManager<AppUser> userManager)
+        public SavedQuizController(ICurrentUser currentUser, IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         [HttpPost("{quizId}/toggle")]
@@ -29,12 +30,7 @@ namespace QuizMate.Api.Controllers
         {
             try
             {
-                var userEmail = User.GetEmail();
-                var user = await _userManager.FindByEmailAsync(userEmail);
-                if (user == null)
-                {
-                    return Unauthorized("User not found");
-                }
+                var userId = _currentUser.Id;
 
                 var quiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(quizId);
                 if (quiz == null)
@@ -42,7 +38,7 @@ namespace QuizMate.Api.Controllers
                     return NotFound("Quiz not found");
                 }
 
-                var isSaved = await _unitOfWork.SavedQuizRepository.ToggleSaveQuizAsync(quizId, user.Id);
+                var isSaved = await _unitOfWork.SavedQuizRepository.ToggleSaveQuizAsync(quizId, userId);
                 await _unitOfWork.SaveAsync();
 
                 return Ok(new { isSaved });
@@ -58,12 +54,7 @@ namespace QuizMate.Api.Controllers
         {
             try
             {
-                var userEmail = User.GetEmail();
-                var user = await _userManager.FindByEmailAsync(userEmail);
-                if (user == null)
-                {
-                    return Unauthorized("User not found");
-                }
+                var userId = _currentUser.Id;
 
                 var quiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(quizId);
                 if (quiz == null)
@@ -71,7 +62,7 @@ namespace QuizMate.Api.Controllers
                     return NotFound("Quiz not found");
                 }
 
-                var isSaved = await _unitOfWork.SavedQuizRepository.IsSavedByUserAsync(quizId, user.Id);
+                var isSaved = await _unitOfWork.SavedQuizRepository.IsSavedByUserAsync(quizId, userId);
 
                 return Ok(new { isSaved });
             }
@@ -86,14 +77,9 @@ namespace QuizMate.Api.Controllers
         {
             try
             {
-                var userEmail = User.GetEmail();
-                var user = await _userManager.FindByEmailAsync(userEmail);
-                if (user == null)
-                {
-                    return Unauthorized("User not found");
-                }
+                var userId = _currentUser.Id;
 
-                var savedQuizzes = await _unitOfWork.SavedQuizRepository.GetUserSavedQuizzesAsync(user.Id, queryObject);
+                var savedQuizzes = await _unitOfWork.SavedQuizRepository.GetUserSavedQuizzesAsync(userId, queryObject);
 
                 return Ok(savedQuizzes.Select(quiz => quiz.ToSummaryDto()));
             }

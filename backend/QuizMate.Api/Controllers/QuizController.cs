@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Api.Extensions;
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Application.Mappers;
 using QuizMate.Domain.Entities;
@@ -16,18 +17,21 @@ namespace QuizMate.Api.Controllers
     public class QuizController : ControllerBase
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly ICurrentUser _currentUser;
+        private readonly ILogger<QuizController> _logger;
         private readonly ICloudinaryService _cloudinaryService;
         private readonly IQuizAiService _quizAiService;
 
         public QuizController(
+            ICurrentUser currentUser,
             IUnitOfWork unitOfWork,
-            UserManager<AppUser> userManager,
             ICloudinaryService cloudinaryService,
-            IQuizAiService quizAiService)
+            IQuizAiService quizAiService,
+            ILogger<QuizController> logger)
         {
+            _logger = logger;
             _unitOfWork = unitOfWork;
-            _userManager = userManager;
+            _currentUser = currentUser;
             _cloudinaryService = cloudinaryService;
             _quizAiService = quizAiService;
         }
@@ -181,13 +185,9 @@ namespace QuizMate.Api.Controllers
                 return true;
             }
 
-            var user = await _userManager.FindByEmailAsync(User.GetEmail());
-            if (user == null)
-            {
-                return false;
-            }
+            var userId = _currentUser.Id;
 
-            return !await _unitOfWork.QuizRepository.IsImageUsedByOtherUserAsync(publicId, user.Id);
+            return !await _unitOfWork.QuizRepository.IsImageUsedByOtherUserAsync(publicId, userId);
         }
 
         [HttpPost]
@@ -199,14 +199,9 @@ namespace QuizMate.Api.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
+            var userId = _currentUser.Id;
 
-            var quizModel = createQuizRequestDto.ToModelFromCreateDto(user.Id);
+            var quizModel = createQuizRequestDto.ToModelFromCreateDto(userId);
             var createdQuiz = await _unitOfWork.QuizRepository.CreateQuizAsync(quizModel);
             await _unitOfWork.SaveAsync();
 
@@ -215,7 +210,9 @@ namespace QuizMate.Api.Controllers
                 return BadRequest("Failed to create quiz");
             }
 
-            return CreatedAtAction(nameof(GetQuizById), new { id = createdQuiz.Id }, createdQuiz.ToDto());
+            // Reload with Category and AppUser so the response includes them
+            var savedQuiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(createdQuiz.Id) ?? createdQuiz;
+            return CreatedAtAction(nameof(GetQuizById), new { id = savedQuiz.Id }, savedQuiz.ToDto());
         }
 
         [HttpPut("{id}")]
@@ -233,14 +230,9 @@ namespace QuizMate.Api.Controllers
                 return NotFound();
             }
 
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
+            var userId = _currentUser.Id;
 
-            if (quiz.AppUserId != user.Id && !User.IsInRole("Admin"))
+            if (quiz.AppUserId != userId && !User.IsInRole("Admin"))
             {
                 return Forbid();
             }
@@ -265,15 +257,10 @@ namespace QuizMate.Api.Controllers
                     return NotFound();
                 }
 
-                var userEmail = User.GetEmail();
-                var user = await _userManager.FindByEmailAsync(userEmail);
-                if (user == null)
-                {
-                    return BadRequest("User not found");
-                }
+                var userId = _currentUser.Id;
 
                 // Check if the user is authorized to delete this quiz
-                if (quiz.AppUserId != user.Id && !User.IsInRole("Admin"))
+                if (quiz.AppUserId != userId && !User.IsInRole("Admin"))
                 {
                     return Forbid();
                 }
@@ -296,14 +283,7 @@ namespace QuizMate.Api.Controllers
             }
             catch (Exception ex)
             {
-                // Log the exception details
-                Console.WriteLine($"Error deleting quiz: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
-
-                if (ex.InnerException != null)
-                {
-                    Console.WriteLine($"Inner exception: {ex.InnerException.Message}");
-                }
+                _logger.LogError(ex, "Error deleting quiz {QuizId}", id);
 
                 return StatusCode(500, $"An error occurred while deleting the quiz: {ex.Message}");
             }
@@ -336,14 +316,9 @@ namespace QuizMate.Api.Controllers
         [Authorize]
         public async Task<IActionResult> GetMyQuizzes([FromQuery] QuizQueryObject queryObject)
         {
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
+            var userId = _currentUser.Id;
 
-            var quizzes = await _unitOfWork.QuizRepository.GetMyQuizzesAsync(user.Id, queryObject);
+            var quizzes = await _unitOfWork.QuizRepository.GetMyQuizzesAsync(userId, queryObject);
             return Ok(quizzes.Select(quiz => quiz.ToSummaryDto()));
         }
     }

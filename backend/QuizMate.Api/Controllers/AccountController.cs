@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using QuizMate.Contracts.Account;
 using QuizMate.Contracts.Account.Register;
 using QuizMate.Api.Extensions;
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -16,17 +17,20 @@ namespace QuizMate.Api.Controllers
     public class AccountController : ControllerBase
     {
         private readonly UserManager<AppUser> _userManager;
+        private readonly ICurrentUser _currentUser;
         private readonly ITokenService _tokenService;
         private readonly SignInManager<AppUser> _signInManger;
         private readonly ICloudinaryService _cloudinaryService;
 
         public AccountController(
-            UserManager<AppUser> userManager, 
+            UserManager<AppUser> userManager,
+            ICurrentUser currentUser,
             ITokenService tokenService,
             SignInManager<AppUser> signInManager,
             ICloudinaryService cloudinaryService)
         {
             _userManager = userManager;
+            _currentUser = currentUser;
             _tokenService = tokenService;
             _signInManger = signInManager;
             _cloudinaryService = cloudinaryService;
@@ -36,8 +40,7 @@ namespace QuizMate.Api.Controllers
         [Authorize]
         public async Task<IActionResult> GetMe()
         {
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
+            var user = await _userManager.FindByIdAsync(_currentUser.Id);
             if (user == null)
             {
                 return Unauthorized();
@@ -60,8 +63,7 @@ namespace QuizMate.Api.Controllers
             }
 
             // Get current user
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
+            var user = await _userManager.FindByIdAsync(_currentUser.Id);
             if (user == null)
             {
                 return Unauthorized();
@@ -143,8 +145,7 @@ namespace QuizMate.Api.Controllers
             }
             
             // Update user's avatar URL in the database
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
+            var user = await _userManager.FindByIdAsync(_currentUser.Id);
             if (user == null)
             {
                 return Unauthorized();
@@ -174,8 +175,7 @@ namespace QuizMate.Api.Controllers
         [Authorize]
         public async Task<IActionResult> DestroyAvatar()
         {
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
+            var user = await _userManager.FindByIdAsync(_currentUser.Id);
             if (user == null)
             {
                 return Unauthorized();
@@ -298,8 +298,7 @@ namespace QuizMate.Api.Controllers
             }
 
             // Get current user
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
+            var user = await _userManager.FindByIdAsync(_currentUser.Id);
             if (user == null)
             {
                 return Unauthorized();

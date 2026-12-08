@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -5,6 +6,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Api.Hubs;
+using QuizMate.Api.Infrastructure;
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Entities;
 using QuizMate.Infrastructure.Repositories;
@@ -77,6 +80,12 @@ builder.Services.AddSwaggerGen(option =>
         }
     });
 });
+
+// Errors are returned as RFC 7807 ProblemDetails (ApiExceptionHandler maps exception types to status codes)
+builder.Services.AddProblemDetails(options =>
+    options.CustomizeProblemDetails = context =>
+        context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier);
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 builder.Services.AddCors(options =>
 {
@@ -155,6 +164,10 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddScoped<IClaimsTransformation, LegacyTokenClaimsTransformation>();
+
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 if (useS3ImageStorage)
@@ -195,6 +208,7 @@ if (useS3ImageStorage && app.Configuration.GetValue<bool>("S3:CreateBucket"))
 }
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -202,7 +216,6 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/error");
     app.UseHsts(); // Enable HTTP Strict Transport Security
 }
 
