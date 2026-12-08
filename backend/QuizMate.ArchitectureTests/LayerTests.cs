@@ -22,7 +22,6 @@ public sealed class LayerTests
     /// </summary>
     private static readonly HashSet<string> NotYetMigrated =
     [
-        "AccountController",
         "QuizSessionController",
         "QuizSessionHub",
     ];
