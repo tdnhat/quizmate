@@ -4,10 +4,11 @@ using QuizMate.Application.Abstractions;
 
 namespace QuizMate.Api.Infrastructure
 {
-    public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
+    /// <summary>The user of the current HTTP request, or of the SignalR connection in a hub invocation.</summary>
+    public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor, HubCaller hubCaller) : ICurrentUser
     {
         private ClaimsPrincipal Principal =>
-            httpContextAccessor.HttpContext?.User ?? new ClaimsPrincipal(new ClaimsIdentity());
+            hubCaller.User ?? httpContextAccessor.HttpContext?.User ?? new ClaimsPrincipal(new ClaimsIdentity());
 
         public bool IsAuthenticated => Principal.Identity?.IsAuthenticated == true;
 

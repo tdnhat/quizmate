@@ -78,6 +78,17 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task UnknownSession_ReturnsNotFound()
+    {
+        var client = api.Client(await api.CreateUserAsync());
+
+        await (await client.PostAsJsonAsync("/api/quiz-sessions", new { quizId = Guid.NewGuid().ToString() })).ShouldHaveStatus(HttpStatusCode.NotFound);
+        await client.GetJsonAsync($"/api/quiz-sessions/{Guid.NewGuid()}", HttpStatusCode.NotFound);
+        await client.GetJsonAsync($"/api/quiz-sessions/{Guid.NewGuid()}/results", HttpStatusCode.NotFound);
+        await (await client.DeleteAsync($"/api/quiz-sessions/{Guid.NewGuid()}")).ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Create_Anonymous_ReturnsUnauthorized()
     {
         var response = await api.Client().PostAsJsonAsync("/api/quiz-sessions", new { quizId = "x" });
@@ -167,6 +178,35 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         Assert.Equal(sessionId, ended.GetProperty("id").GetString());
         Assert.Equal(0, ended.GetProperty("totalParticipants").GetInt32());
         Assert.Equal("Completed", (await api.Client(hostUser).GetJsonAsync($"/api/quiz-sessions/{sessionId}")).Str("status"));
+    }
+
+    [Fact]
+    public async Task Disconnect_ThenRejoin_ReportsLeavingAndReactivatesThePlayer()
+    {
+        var (hostUser, _, session) = await CreateSessionAsync();
+        var sessionId = session.Str("id");
+        var playerUser = await api.CreateUserAsync("player");
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await host.InvokeAsync("JoinSession", sessionId);
+        await host.NextAsync("participantJoined");
+
+        await using (var player = await HubClient.ConnectAsync(api, playerUser))
+        {
+            await player.InvokeAsync("JoinSession", sessionId);
+            await host.NextAsync("participantJoined");
+        }
+
+        var left = (await host.NextAsync("participantLeft"))[0];
+        Assert.Equal(playerUser.Id, left.GetProperty("userId").GetString());
+        Assert.Equal(JsonValueKind.String, left.GetProperty("leftAt").ValueKind);
+        var afterLeaving = await api.Client(hostUser).GetJsonAsync($"/api/quiz-sessions/{sessionId}");
+        Assert.DoesNotContain(playerUser.Id, afterLeaving["participants"]!.AsArray().Select(p => p!.Str("userId")));
+
+        await using var rejoined = await HubClient.ConnectAsync(api, playerUser);
+        await rejoined.InvokeAsync("JoinSession", sessionId);
+        Assert.True((await host.NextAsync("participantJoined"))[0].GetProperty("isActive").GetBoolean());
+        var afterRejoining = await api.Client(hostUser).GetJsonAsync($"/api/quiz-sessions/{sessionId}");
+        Assert.Contains(playerUser.Id, afterRejoining["participants"]!.AsArray().Select(p => p!.Str("userId")));
     }
 
     [Fact]

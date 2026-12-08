@@ -1,368 +1,107 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR;
-using QuizMate.Application.Interfaces;
-using QuizMate.Domain.Entities;
-using System.Threading.Tasks;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using QuizMate.Api.Extensions;
+using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.QuizSessions;
+using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Api.Hubs
 {
+    /// <summary>
+    /// Live sessions. Each method dispatches one command, which saves, and then broadcasts the result. Groups are
+    /// named after the session id. Method names, event names and payloads are the frontend's SignalR contract.
+    /// </summary>
     [Authorize]
-    public class QuizSessionHub : Hub
+    public class QuizSessionHub(ICommandDispatcher commands, ILogger<QuizSessionHub> logger) : Hub
     {
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<QuizSessionHub> _logger;
-
-        public QuizSessionHub(IUnitOfWork unitOfWork, ILogger<QuizSessionHub> logger)
+        public override async Task OnDisconnectedAsync(Exception? exception)
         {
-            _unitOfWork = unitOfWork;
-            _logger = logger;
-        }
-
-        private string CurrentUserId()
-        {
-            var userId = Context.User?.GetUserId();
-            return string.IsNullOrEmpty(userId) ? throw new HubException("User not found") : userId;
-        }
-
-        public override async Task OnConnectedAsync()
-        {
-            _logger.LogDebug("Client connected: {ConnectionId}", Context.ConnectionId);
-            await base.OnConnectedAsync();
-        }
-
-        public override async Task OnDisconnectedAsync(Exception exception)
-        {
-            _logger.LogDebug("Client disconnected: {ConnectionId}", Context.ConnectionId);
-            var userId = Context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (!string.IsNullOrEmpty(userId))
+            logger.LogDebug("Client disconnected: {ConnectionId}", Context.ConnectionId);
+            var left = await commands.SendAsync(new LeaveQuizSessionCommand(Context.ConnectionId));
+            if (left != null)
             {
-                await _unitOfWork.QuizSessionRepository.UpdateParticipantConnectionStatusAsync(userId, Context.ConnectionId, false);
-                await _unitOfWork.SaveChangesAsync();
-
-                var participant = await _unitOfWork.QuizSessionRepository.GetParticipantByConnectionIdAsync(Context.ConnectionId);
-                if (participant != null)
-                {
-                    await Clients.Group(participant.QuizSessionId).SendAsync("participantLeft", new
-                    {
-                        userId = participant.UserId,
-                        username = participant.User.UserName,
-                        leftAt = participant.LeftAt,
-                    });
-                }
+                await Clients.Group(left.SessionId).SendAsync("participantLeft", left.Left);
             }
-
             await base.OnDisconnectedAsync(exception);
         }
 
-        public async Task JoinSession(string sessionId)
+        public Task JoinSession(string sessionId) => RunAsync("joining session", sessionId, async () =>
         {
-            try
+            var result = await commands.SendAsync(new JoinQuizSessionCommand(sessionId, Context.ConnectionId));
+            await Groups.AddToGroupAsync(Context.ConnectionId, sessionId);
+            await Clients.Group(sessionId).SendAsync("participantJoined", result.Joined);
+            if (result.CurrentQuestion != null)
             {
-                var userId = CurrentUserId();
-                _logger.LogDebug("User {UserId} joining session {SessionId}", userId, sessionId);
-
-                var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(sessionId);
-                if (session == null)
-                {
-                    _logger.LogDebug("Session not found: {SessionId}", sessionId);
-                    throw new HubException("Session not found");
-                }
-
-                _logger.LogDebug("Session {SessionId} found with status {Status}", sessionId, session.Status);
-
-                if (session.Status != "Waiting" && session.Status != "Active")
-                {
-                    _logger.LogDebug("Cannot join session {SessionId} with status {Status}", sessionId, session.Status);
-                    throw new HubException("Cannot join this session");
-                }
-
-                await Groups.AddToGroupAsync(Context.ConnectionId, sessionId);
-                _logger.LogDebug("Connection {ConnectionId} added to group {SessionId}", Context.ConnectionId, sessionId);
-
-                var participant = await _unitOfWork.QuizSessionRepository.AddOrUpdateParticipantAsync(
-                    sessionId, userId, Context.ConnectionId);
-
-                await _unitOfWork.SaveChangesAsync();
-                _logger.LogDebug("Participant {ParticipantId} added to session {SessionId}", participant.Id, sessionId);
-
-                await Clients.Group(sessionId).SendAsync("participantJoined", new
-                {
-                    userId = userId,
-                    username = Context.User!.GetUsername(),
-                    score = participant.Score,
-                    isActive = participant.IsActive,
-                    joinedAt = participant.JoinedAt,
-                });
-
-                // Send current session state to the joining user
-                if (session.Status == "Active" && session.CurrentQuestionIndex >= 0 && session.Quiz != null)
-                {
-                    var currentQuestion = session.Quiz.Questions.ElementAtOrDefault(session.CurrentQuestionIndex);
-                    if (currentQuestion != null)
-                    {
-                        _logger.LogDebug("Sending current question {QuestionId} to a late joiner", currentQuestion.Id);
-                        await Clients.Caller.SendAsync("currentQuestion", new
-                        {
-                            questionIndex = session.CurrentQuestionIndex,
-                            questionId = currentQuestion.Id,
-                            text = currentQuestion.Text,
-                            questionType = currentQuestion.QuestionType,
-                            imageUrl = currentQuestion.ImageUrl,
-                            answers = currentQuestion.Answers.Select(a => new
-                            {
-                                id = a.Id,
-                                text = a.Text
-                            })
-                        });
-                    }
-                }
+                await Clients.Caller.SendAsync("currentQuestion", result.CurrentQuestion);
             }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "JoinSession failed for session {SessionId}", sessionId);
-                throw new HubException($"Error joining session: {ex.Message}");
-            }
-        }
+        });
 
-        public async Task StartSession(string sessionId)
+        public Task StartSession(string sessionId) => RunAsync("starting session", sessionId, async () =>
         {
-            try
-            {
+            var quizTitle = await commands.SendAsync(new StartQuizSessionCommand(sessionId));
+            logger.LogInformation("Session {SessionId} started", sessionId);
+            await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Active", quizTitle);
+            await Clients.Group(sessionId).SendAsync("sessionStarted");
+        });
 
-                var userId = CurrentUserId();
-
-                var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(sessionId);
-                if (session == null)
-                    throw new HubException("Session not found");
-
-                if (session.HostId != userId)
-                    throw new HubException("Only the host can start the session");
-
-                if (session.Status != "Waiting")
-                    throw new HubException("Session already started");
-
-                session.Status = "Active";
-                session.StartedAt = DateTime.UtcNow;
-                await _unitOfWork.SaveChangesAsync();
-
-                _logger.LogInformation("Session {SessionId} started", sessionId);
-
-                // Send session state update
-                await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Active", session.Quiz.Title);
-                await Clients.Group(sessionId).SendAsync("sessionStarted");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "StartSession failed for session {SessionId}", sessionId);
-                throw new HubException($"Error starting session: {ex.Message}");
-            }
-        }
-
-        public async Task NextQuestion(string sessionId)
+        public Task NextQuestion(string sessionId) => RunAsync("moving to next question", sessionId, async () =>
         {
-            try
+            var result = await commands.SendAsync(new NextQuestionCommand(sessionId));
+            if (result.CompletedPreviousQuestion)
             {
-
-                var userId = CurrentUserId();
-
-                var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(sessionId);
-                if (session == null)
-                    throw new HubException("Session not found");
-
-                if (session.HostId != userId)
-                    throw new HubException("Only the host can control questions");
-
-                if (session.Status != "Active")
-                    throw new HubException("Session is not active");
-
-                // If this isn't the first question, notify that the previous question is completed
-                if (session.CurrentQuestionIndex >= 0)
-                {
-                    await Clients.Group(sessionId).SendAsync("questionCompleted");
-                    // Signal that we're between questions
-                    await Clients.Group(sessionId).SendAsync("sessionStateChanged", "BetweenQuestions", session.Quiz.Title);
-                }
-
-                session.CurrentQuestionIndex++;
-
-                if (session.CurrentQuestionIndex >= session.Quiz.Questions.Count)
-                {
-                    // End of quiz
-                    _logger.LogInformation("Session {SessionId} completed: no more questions", sessionId);
-                    session.Status = "Completed";
-                    session.EndedAt = DateTime.UtcNow;
-                    await _unitOfWork.SaveChangesAsync();
-
-                    // Signal the session is showing results
-                    await Clients.Group(sessionId).SendAsync("sessionStateChanged", "ShowingResults", session.Quiz.Title);
-                    await Clients.Group(sessionId).SendAsync("showingResults");
-
-                    var results = await _unitOfWork.QuizSessionRepository.GetSessionResultsAsync(sessionId);
-                    await Clients.Group(sessionId).SendAsync("quizEnded", results);
-                    return;
-                }
-
-                await _unitOfWork.SaveChangesAsync();
-
-                var question = session.Quiz.Questions.ElementAt(session.CurrentQuestionIndex);
-                _logger.LogDebug("Session {SessionId} sending question {QuestionIndex}", sessionId, session.CurrentQuestionIndex);
-
-                // Signal that we're now in the Active state with a new question
-                await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Active", session.Quiz.Title);
-
-                await Clients.Group(sessionId).SendAsync("newQuestion", new
-                {
-                    questionIndex = session.CurrentQuestionIndex,
-                    questionId = question.Id,
-                    text = question.Text,
-                    questionType = question.QuestionType,
-                    imageUrl = question.ImageUrl,
-                    answers = question.Answers.Select(a => new
-                    {
-                        id = a.Id,
-                        text = a.Text
-                    })
-                });
+                await Clients.Group(sessionId).SendAsync("questionCompleted");
+                await Clients.Group(sessionId).SendAsync("sessionStateChanged", "BetweenQuestions", result.QuizTitle);
             }
-            catch (Exception ex)
+
+            if (result.Question != null)
             {
-                _logger.LogWarning(ex, "NextQuestion failed for session {SessionId}", sessionId);
-                throw new HubException($"Error moving to next question: {ex.Message}");
+                await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Active", result.QuizTitle);
+                await Clients.Group(sessionId).SendAsync("newQuestion", result.Question);
             }
-        }
-
-        public async Task SubmitAnswer(string sessionId, string questionId, string answerId, int? timeTaken = null)
-        {
-            try
+            else
             {
-
-                var userId = CurrentUserId();
-
-                var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(sessionId);
-                if (session == null)
-                    throw new HubException("Session not found");
-
-                if (session.Status != "Active")
-                    throw new HubException("Session is not active");
-
-                var participant = await _unitOfWork.QuizSessionRepository.GetParticipantAsync(sessionId, userId);
-                if (participant == null)
-                    throw new HubException("Not a participant in this session");
-
-                var currentQuestion = session.Quiz.Questions.ElementAtOrDefault(session.CurrentQuestionIndex);
-                if (currentQuestion == null || currentQuestion.Id != questionId)
-                    throw new HubException("Invalid question");
-
-                var answer = currentQuestion.Answers.FirstOrDefault(a => a.Id == answerId);
-                if (answer == null)
-                    throw new HubException("Invalid answer");
-
-                if (await _unitOfWork.QuizSessionRepository.HasAnsweredAsync(sessionId, participant.Id, questionId))
-                    throw new HubException("You have already answered this question");
-
-                // Calculate time-based bonus points (if answer is correct)
-                int timeBonus = 0;
-                if (answer.IsCorrect && timeTaken.HasValue)
-                {
-                    // Get time limit from the session
-                    int timeLimit = 30; // Default time limit in seconds
-
-                    // Ensure time taken is within the time limit
-                    int validTimeTaken = Math.Clamp(timeTaken.Value, 0, timeLimit);
-
-                    // Calculate bonus: more points for faster answers
-                    // Start with 50% bonus for immediate answers, scaling down to 0% at the time limit
-                    double percentageOfTimeUsed = (double)validTimeTaken / timeLimit;
-                    double bonusPercentage = Math.Max(0, 0.5 - (0.5 * percentageOfTimeUsed));
-                    timeBonus = (int)Math.Round(currentQuestion.Points * bonusPercentage);
-
-                }
-
-                // Total points including time bonus
-                int totalPoints = answer.IsCorrect ? (currentQuestion.Points + timeBonus) : 0;
-
-                // Record the answer - use the existing method signature with 6 parameters
-                await _unitOfWork.QuizSessionRepository.RecordAnswerAsync(
-                    sessionId, participant.Id, questionId, answerId, answer.IsCorrect,
-                    totalPoints, Math.Max(0, timeTaken ?? 0));
-
-                if (answer.IsCorrect)
-                {
-                    participant.Score += totalPoints;
-                }
-                await _unitOfWork.SaveChangesAsync();
-
-                _logger.LogDebug("Session {SessionId}: user {UserId} answered question {QuestionId}, correct {IsCorrect}, points {Points}", sessionId, userId, questionId, answer.IsCorrect, totalPoints);
-
-                // Notify only the participant about their answer result
-                await Clients.Caller.SendAsync("answerResult", new
-                {
-                    isCorrect = answer.IsCorrect,
-                    points = totalPoints,
-                    basePoints = answer.IsCorrect ? currentQuestion.Points : 0,
-                    timeBonus = timeBonus,
-                    timeTaken = timeTaken,
-                    newScore = participant.Score
-                });
-
-                // Broadcast score update to all connected clients
-                await Clients.Group(sessionId).SendAsync("scoreUpdate", new
-                {
-                    userId = userId,
-                    score = participant.Score,
-                    lastPoints = totalPoints,
-                    timeTaken = timeTaken
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "SubmitAnswer failed for session {SessionId}", sessionId);
-                throw new HubException($"Error submitting answer: {ex.Message}");
-            }
-        }
-
-        public async Task EndSession(string sessionId)
-        {
-            try
-            {
-
-                var userId = CurrentUserId();
-
-                var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(sessionId);
-                if (session == null)
-                    throw new HubException("Session not found");
-
-                if (session.HostId != userId)
-                    throw new HubException("Only the host can end the session");
-
-                if (session.Status == "Completed")
-                    throw new HubException("Session already completed");
-
-                session.Status = "Completed";
-                session.EndedAt = DateTime.UtcNow;
-                await _unitOfWork.SaveChangesAsync();
-
-                // Signal the session state change
-                await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Ended", session.Quiz.Title);
-
-                // Show results before ending
+                logger.LogInformation("Session {SessionId} completed: no more questions", sessionId);
+                await Clients.Group(sessionId).SendAsync("sessionStateChanged", "ShowingResults", result.QuizTitle);
                 await Clients.Group(sessionId).SendAsync("showingResults");
+                await Clients.Group(sessionId).SendAsync("quizEnded", result.Results);
+            }
+        });
 
-                var results = await _unitOfWork.QuizSessionRepository.GetSessionResultsAsync(sessionId);
-                await Clients.Group(sessionId).SendAsync("quizEnded", results);
-                _logger.LogInformation("Session {SessionId} ended by the host", sessionId);
+        public Task SubmitAnswer(string sessionId, string questionId, string answerId, int? timeTaken = null) =>
+            RunAsync("submitting answer", sessionId, async () =>
+            {
+                var result = await commands.SendAsync(new SubmitSessionAnswerCommand(sessionId, questionId, answerId, timeTaken));
+                await Clients.Caller.SendAsync("answerResult", result.Answer);
+                await Clients.Group(sessionId).SendAsync("scoreUpdate", result.Score);
+            });
+
+        public Task EndSession(string sessionId) => RunAsync("ending session", sessionId, async () =>
+        {
+            var result = await commands.SendAsync(new EndLiveQuizSessionCommand(sessionId));
+            await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Ended", result.QuizTitle);
+            await Clients.Group(sessionId).SendAsync("showingResults");
+            await Clients.Group(sessionId).SendAsync("quizEnded", result.Results);
+            logger.LogInformation("Session {SessionId} ended by the host", sessionId);
+        });
+
+        /// <summary>
+        /// Runs a hub method and reports failures as "Error {action}: {reason}". Rule violations carry their message;
+        /// unexpected errors do not reveal internals.
+        /// </summary>
+        private async Task RunAsync(string action, string sessionId, Func<Task> body)
+        {
+            try
+            {
+                await body();
+            }
+            catch (Exception ex) when (ex is NotFoundException or BadRequestException or ForbiddenException or ConflictException or UnauthorizedAccessException)
+            {
+                logger.LogDebug(ex, "Rejected {Action} for session {SessionId}", action, sessionId);
+                throw new HubException($"Error {action}: {ex.Message}");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "EndSession failed for session {SessionId}", sessionId);
-                throw new HubException($"Error ending session: {ex.Message}");
+                logger.LogError(ex, "Failed {Action} for session {SessionId}", action, sessionId);
+                throw new HubException($"Error {action}: An unexpected error occurred.");
             }
         }
     }

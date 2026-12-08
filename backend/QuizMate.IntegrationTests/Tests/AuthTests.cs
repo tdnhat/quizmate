@@ -127,6 +127,53 @@ public sealed class AuthTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Register_WeakPassword_ReturnsBadRequest()
+    {
+        var response = await api.Client().PostAsJsonAsync("/api/auth/register", new
+        {
+            username = $"weak{Guid.NewGuid():N}"[..20],
+            email = $"weak{Guid.NewGuid():N}@example.test",
+            password = "alllowercase",
+            confirmPassword = "alllowercase",
+        });
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task UpdateProfile_TakenUserName_ReturnsBadRequest()
+    {
+        var other = await api.CreateUserAsync();
+
+        var response = await api.Client(await api.CreateUserAsync()).PutAsJsonAsync("/api/auth/update-profile", new { userName = other.UserName });
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task ChangePassword_WrongCurrentPassword_ReturnsBadRequest()
+    {
+        var user = await api.CreateUserAsync();
+
+        var response = await api.Client(user).PostAsJsonAsync("/api/auth/change-password", new
+        {
+            currentPassword = "Wrong-password1!",
+            newPassword = "Pw-changed1Aa1!",
+            confirmPassword = "Pw-changed1Aa1!",
+        });
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Login_UnknownEmail_ReturnsUnauthorized()
+    {
+        var response = await api.Client().PostAsJsonAsync("/api/auth/login", new { email = $"nobody{Guid.NewGuid():N}@example.test", password = "Pw-nobody1Aa1!" });
+
+        await response.ShouldHaveStatus(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Login_WrongPassword_ReturnsUnauthorized()
     {
         var user = await api.CreateUserAsync();

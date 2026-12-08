@@ -20,21 +20,5 @@ namespace QuizMate.Application.Mappers
                 Token = token
             };
         }
-
-        public static void UpdateFromDto(this AppUser user, UpdateProfileDto updateDto)
-        {
-            // Only update properties that were provided in the DTO
-            if (!string.IsNullOrWhiteSpace(updateDto.DisplayName))
-                user.DisplayName = updateDto.DisplayName;
-                
-            if (!string.IsNullOrWhiteSpace(updateDto.Email))
-                user.Email = updateDto.Email;
-                
-            if (!string.IsNullOrWhiteSpace(updateDto.UserName))
-                user.UserName = updateDto.UserName;
-                
-            if (updateDto.PhoneNumber != null) // Allow empty string to clear phone number
-                user.PhoneNumber = updateDto.PhoneNumber;
-        }
     }
 }

@@ -20,16 +20,7 @@ public sealed class LayerTests
     /// Controllers and hubs not yet migrated to dispatchers (Phase 3). Remove each entry when its
     /// feature is migrated; the list must end up empty.
     /// </summary>
-    private static readonly HashSet<string> NotYetMigrated =
-    [
-        "AccountController",
-        "CategoryController",
-        "QuizController",
-        "QuizSessionController",
-        "ResultController",
-        "SavedQuizController",
-        "QuizSessionHub",
-    ];
+    private static readonly HashSet<string> NotYetMigrated = [];
 
     private static readonly Type[] AllowedEntryPointDependencies =
         [typeof(ICommandDispatcher), typeof(IQueryDispatcher), typeof(ILogger<>)];

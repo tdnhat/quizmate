@@ -71,6 +71,63 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Update_ReturnsTheSavedQuiz()
+    {
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner);
+
+        var title = $"Edited {Guid.NewGuid():N}";
+
+        var response = await api.Client(owner).PutAsJsonAsync($"/api/quizzes/{quiz.Str("id")}", AsUpdateRequest(quiz, title));
+
+        var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.Equal(title.ToLowerInvariant().Replace(' ', '-'), body.Str("slug"));
+        Assert.Equal(owner.Id, body["appUser"]!.Str("id"));
+        Assert.Equal(quiz["questions"]!.AsArray().Select(q => q!.Str("id")).Order(), body["questions"]!.AsArray().Select(q => q!.Str("id")).Order());
+    }
+
+    [Fact]
+    public async Task Update_SameTitle_KeepsTheSlug()
+    {
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner);
+
+        var body = await (await api.Client(owner).PutAsJsonAsync($"/api/quizzes/{quiz.Str("id")}", AsUpdateRequest(quiz, quiz.Str("title"))))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+
+        Assert.Equal(quiz.Str("slug"), body.Str("slug"));
+    }
+
+    [Fact]
+    public async Task Update_ReplacesQuestionsAndAnswers()
+    {
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner, questionCount: 3);
+        var request = AsUpdateRequest(quiz, "Reworked");
+        var questions = request["questions"]!.AsArray();
+        var kept = questions[0]!;
+        kept["text"] = "Changed text?";
+        kept["answers"]!.AsArray().Add(new JsonObject { ["id"] = Guid.NewGuid().ToString(), ["text"] = "Added", ["isCorrect"] = false, ["explanation"] = "" });
+        questions.RemoveAt(2);
+        questions.RemoveAt(1);
+        questions.Add(new JsonObject
+        {
+            ["id"] = Guid.NewGuid().ToString(), ["text"] = "Brand new?", ["questionType"] = "SingleChoice", ["points"] = 2, ["explanation"] = "",
+            ["answers"] = new JsonArray(new JsonObject { ["id"] = Guid.NewGuid().ToString(), ["text"] = "Yes", ["isCorrect"] = true, ["explanation"] = "" }),
+        });
+
+        await (await api.Client(owner).PutAsJsonAsync($"/api/quizzes/{quiz.Str("id")}", request)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        var reloaded = await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Str("id")}");
+        var texts = reloaded["questions"]!.AsArray().ToDictionary(q => q!.Str("text"), q => q!);
+        Assert.Equal(2, texts.Count);
+        Assert.Equal(kept.Str("id"), texts["Changed text?"].Str("id"));
+        Assert.Equal(3, texts["Changed text?"]["answers"]!.AsArray().Count);
+        Assert.Single(texts["Brand new?"]["answers"]!.AsArray());
+        Assert.Equal(2, reloaded["questionCount"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task Delete_QuizWithResultsSavesAndLiveSessionAnswers_RemovesEverything()
     {
         var owner = await api.CreateUserAsync("host");
@@ -191,6 +248,17 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Writes_UnknownQuiz_ReturnNotFound()
+    {
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner);
+        var client = api.Client(owner);
+
+        await (await client.PutAsJsonAsync($"/api/quizzes/{Guid.NewGuid()}", AsUpdateRequest(quiz, "Nope"))).ShouldHaveStatus(HttpStatusCode.NotFound);
+        await (await client.DeleteAsync($"/api/quizzes/{Guid.NewGuid()}")).ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task GetById_Unknown_ReturnsNotFound()
     {
         await api.Client().GetJsonAsync($"/api/quizzes/{Guid.NewGuid()}", HttpStatusCode.NotFound);
@@ -238,18 +306,6 @@ public sealed class QuizTests(QuizMateApiFactory api)
         await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Str("id")}");
     }
 
-    [Fact]
-    public async Task Update_ResponseHasEmptySlugAndOwner_KnownIssue()
-    {
-        var owner = await api.CreateUserAsync();
-        var quiz = await api.CreateQuizAsync(owner);
-
-        var response = await api.Client(owner).PutAsJsonAsync($"/api/quizzes/{quiz.Str("id")}", AsUpdateRequest(quiz, "Edited"));
-
-        var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
-        Assert.Null(body["slug"]?.GetValue<string?>());
-        Assert.Null(body["appUser"]?["id"]?.GetValue<string?>());
-    }
 
     #endregion
 }
