@@ -58,7 +58,23 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         await (await api.Client(await api.CreateUserAsync()).DeleteAsync(url)).ShouldHaveStatus(HttpStatusCode.Forbidden);
         await (await api.Client(host).DeleteAsync(url)).ShouldHaveStatus(HttpStatusCode.NoContent);
 
-        Assert.NotNull((await api.Client(host).GetJsonAsync(url))["endedAt"]?.GetValue<DateTime?>());
+        var ended = await api.Client(host).GetJsonAsync(url);
+        Assert.Equal("Completed", ended.Str("status"));
+        Assert.NotNull(ended["endedAt"]?.GetValue<DateTime?>());
+        await api.Client(host).GetJsonAsync($"/api/quiz-sessions/join/{session.Str("joinCode")}", HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task MySessions_ReturnsHostedSessionsWithQuizTitle()
+    {
+        var (host, quiz, session) = await CreateSessionAsync();
+
+        var sessions = (await api.Client(host).GetJsonAsync("/api/quiz-sessions/my-sessions")).AsArray();
+
+        var mine = Assert.Single(sessions);
+        Assert.Equal(session.Str("id"), mine!.Str("id"));
+        Assert.Equal(quiz.Str("title"), mine.Str("quizTitle"));
+        Assert.Equal(0, mine["participantCount"]!.GetValue<int>());
     }
 
     [Fact]
@@ -116,8 +132,41 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
             player.InvokeAsync("SubmitAnswer", sessionId, questionId, correctAnswerId, 3));
         Assert.Contains("already answered", duplicate.Message);
 
+        await host.InvokeAsync("NextQuestion", sessionId);
+        foreach (var client in new[] { host, player })
+        {
+            var ended = (await client.NextAsync("quizEnded"))[0];
+            Assert.Equal(sessionId, ended.GetProperty("sessionId").GetString());
+            Assert.Equal("Completed", ended.GetProperty("status").GetString());
+            Assert.Equal(quiz.Str("title"), ended.GetProperty("quizTitle").GetString());
+            Assert.Equal(1, ended.GetProperty("totalParticipants").GetInt32());
+            var top = ended.GetProperty("topParticipants")[0];
+            Assert.Equal(participantUser.Id, top.GetProperty("userId").GetString());
+            Assert.Equal(participantUser.UserName, top.GetProperty("username").GetString());
+            Assert.Equal(1, top.GetProperty("rank").GetInt32());
+            Assert.Equal(score.GetProperty("score").GetInt32(), top.GetProperty("score").GetInt32());
+        }
+
         var results = await api.Client(hostUser).GetJsonAsync($"/api/quiz-sessions/{sessionId}/results");
         Assert.Equal(sessionId, results.Str("id"));
+        Assert.Equal(participantUser.Id, results["participants"]![0]!.Str("userId"));
+    }
+
+    [Fact]
+    public async Task EndSession_ViaHub_SendsResultsAndCompletesSession()
+    {
+        var (hostUser, _, session) = await CreateSessionAsync(questionCount: 2);
+        var sessionId = session.Str("id");
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await host.InvokeAsync("JoinSession", sessionId);
+        await host.InvokeAsync("StartSession", sessionId);
+
+        await host.InvokeAsync("EndSession", sessionId);
+
+        var ended = (await host.NextAsync("quizEnded"))[0];
+        Assert.Equal(sessionId, ended.GetProperty("id").GetString());
+        Assert.Equal(0, ended.GetProperty("totalParticipants").GetInt32());
+        Assert.Equal("Completed", (await api.Client(hostUser).GetJsonAsync($"/api/quiz-sessions/{sessionId}")).Str("status"));
     }
 
     [Fact]
@@ -157,50 +206,6 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     public async Task Connect_Anonymous_IsRejected()
     {
         await Assert.ThrowsAnyAsync<Exception>(() => HubClient.ConnectAsync(api, user: null));
-    }
-
-    #endregion
-
-    #region Known issues (assert today's behaviour; flip when fixed in the refactor)
-
-    [Fact]
-    public async Task LiveSession_QuizEnded_PayloadCycleDropsConnection_KnownIssue()
-    {
-        // quizEnded sends the tracked QuizSession entity; System.Text.Json hits the
-        // Quiz.AppUser.CreatedQuizzes cycle and the server closes the connection.
-        var (hostUser, _, session) = await CreateSessionAsync(questionCount: 1);
-        var sessionId = session.Str("id");
-        await using var host = await HubClient.ConnectAsync(api, hostUser);
-        await host.InvokeAsync("JoinSession", sessionId);
-        await host.InvokeAsync("StartSession", sessionId);
-        await host.InvokeAsync("NextQuestion", sessionId);
-        await host.NextAsync("newQuestion");
-
-        var error = await Assert.ThrowsAsync<HubException>(() => host.InvokeAsync("NextQuestion", sessionId));
-
-        Assert.Contains("closed the connection", error.Message);
-        Assert.Equal("Completed", (await api.Client(hostUser).GetJsonAsync($"/api/quiz-sessions/{sessionId}")).Str("status"));
-    }
-
-    [Fact]
-    public async Task MySessions_HostWithSessions_Fails_KnownIssue()
-    {
-        // GetSessionsByHostIdAsync does not Include(Quiz), so the projection throws NullReferenceException.
-        var (host, _, _) = await CreateSessionAsync();
-
-        await Assert.ThrowsAnyAsync<Exception>(() => api.Client(host).GetAsync("/api/quiz-sessions/my-sessions"));
-    }
-
-    [Fact]
-    public async Task End_ViaRest_LeavesStatusJoinable_KnownIssue()
-    {
-        // EndSessionAsync only sets EndedAt; the hub's EndSession sets Status = "Completed".
-        var (host, _, session) = await CreateSessionAsync();
-        await (await api.Client(host).DeleteAsync($"/api/quiz-sessions/{session.Str("id")}")).ShouldHaveStatus(HttpStatusCode.NoContent);
-
-        var joinable = await api.Client(host).GetJsonAsync($"/api/quiz-sessions/join/{session.Str("joinCode")}");
-
-        Assert.Equal("Waiting", joinable.Str("status"));
     }
 
     #endregion

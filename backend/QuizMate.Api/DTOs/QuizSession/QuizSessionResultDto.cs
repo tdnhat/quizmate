@@ -1,24 +1,32 @@
 namespace QuizMate.Api.DTOs.QuizSession
 {
+    /// <summary>
+    /// Final standings of a live session. Sent as the SignalR "quizEnded" payload and
+    /// returned by GET /api/quiz-sessions/{id}/results. Contains no entity references,
+    /// so it serializes without reference cycles.
+    /// </summary>
     public class QuizSessionResultDto
     {
-        public string SessionId { get; set; }
-        public string QuizId { get; set; }
-        public string QuizTitle { get; set; }
-        public DateTime StartedAt { get; set; }
-        public DateTime EndedAt { get; set; }
-        public List<ParticipantResultDto> ParticipantResults { get; set; }
+        public const int TopParticipantCount = 5;
+
+        public string Id { get; set; } = string.Empty;
+        public string SessionId { get; set; } = string.Empty;
+        public string QuizId { get; set; } = string.Empty;
+        public string QuizTitle { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime? StartedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public int TotalParticipants { get; set; }
+        public List<ParticipantResultDto> Participants { get; set; } = new();
+        public List<ParticipantResultDto> TopParticipants { get; set; } = new();
     }
 
     public class ParticipantResultDto
     {
-        public string UserId { get; set; }
-        public string UserName { get; set; }
-        public int TotalScore { get; set; }
-        public int CorrectAnswers { get; set; }
-        public int TotalQuestions { get; set; }
-        public double AccuracyPercentage { get; set; }
-        public TimeSpan AverageResponseTime { get; set; }
-        public List<QuizSessionAnswerDto> Answers { get; set; }
+        public string UserId { get; set; } = string.Empty;
+        public string Username { get; set; } = string.Empty;
+        public int Score { get; set; }
+        public bool IsActive { get; set; }
+        public int Rank { get; set; }
     }
 }
