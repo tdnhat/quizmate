@@ -161,6 +161,19 @@ To work on the real AI service instead of the mock, run [quizmate-ai-service](ht
 
 ## 🚀 Deployment
 
+### Production API image
+
+Build the [.NET 8 API image](backend/QuizMate.Api/Dockerfile) from the repository root using the root [build context rules](.dockerignore).
+
+```bash
+docker build --file backend/QuizMate.Api/Dockerfile --tag quizmate-api:local .
+docker run --rm --env-file /path/to/quizmate.env -p 127.0.0.1:8080:8080 quizmate-api:local
+```
+
+Provide the production settings below through the container environment and use service addresses reachable from the container. Apply the EF migrations bundle to the target database before starting the image. The image disables startup migrations by default.
+
+The [backend workflow](.github/workflows/main_quizmate-web-api.yml) builds the image after the backend tests pass. Successful runs on `main` publish `ghcr.io/tdnhat/quizmate-api:sha-<commit>` to GitHub Container Registry. The publish step logs the registry digest for deployments that need to pin the exact image. Azure Web App continues to deploy the .NET publish artifact through its existing release job.
+
 ### Production configuration
 
 Secrets are never stored in `appsettings.json`. Set them as App Service settings (environment variables), using `__` instead of `:`:
