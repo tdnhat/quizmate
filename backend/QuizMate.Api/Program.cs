@@ -242,6 +242,18 @@ app.MapHub<QuizSessionHub>("/hubs/quiz-session");
 app.UseAuthentication();
 app.UseAuthorization();
 
+var revision = app.Configuration["QUIZMATE_REVISION"] ?? "local";
+app.MapGet("/health/ready", async Task<IResult> (HttpContext context, ApplicationDbContext dbContext, CancellationToken cancellationToken) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    if (!await dbContext.Database.CanConnectAsync(cancellationToken))
+    {
+        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+    }
+
+    return Results.Ok(new { revision });
+}).AllowAnonymous();
+
 app.MapControllers();
 
 app.Run();

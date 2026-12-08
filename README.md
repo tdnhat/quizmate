@@ -172,7 +172,7 @@ docker run --rm --env-file /path/to/quizmate.env -p 127.0.0.1:8080:8080 quizmate
 
 Provide the production settings below through the container environment and use service addresses reachable from the container. Apply the EF migrations bundle to the target database before starting the image. The image disables startup migrations by default.
 
-The [backend workflow](.github/workflows/main_quizmate-web-api.yml) builds the image after the backend tests pass. Successful runs on `main` publish `ghcr.io/tdnhat/quizmate-api:sha-<commit>` to GitHub Container Registry. The publish step logs the registry digest for deployments that need to pin the exact image. Azure Web App continues to deploy the .NET publish artifact through its existing release job.
+The [backend workflow](.github/workflows/main_quizmate-web-api.yml) builds the image after the backend tests pass. Runs on `main` publish `ghcr.io/tdnhat/quizmate-api:sha-<commit>` to GitHub Container Registry. Set up the Azure target and enable the [container release flow](docs/container-deployment.md) to deploy the published digest after applying database migrations. With the container target unset, production deploys the .NET publish artifact.
 
 ### Production configuration
 
