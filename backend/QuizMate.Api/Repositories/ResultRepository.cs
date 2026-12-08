@@ -95,13 +95,13 @@ namespace QuizMate.Api.Repositories
             // Calculate total score
             result.Score = result.ResultAnswers.Sum(ra => ra.EarnedPoints);
 
-            // Calculate pass rate (as a percentage)
+            // Pass rate is a fraction between 0 and 1
             result.PassRate = result.MaxScore > 0
                 ? (double)result.Score / result.MaxScore
                 : 0;
 
-            // Determine if the quiz is passed based on quiz's passing score
-            result.IsPassed = result.Score >= quiz.PassingScore;
+            // Quiz.PassingScore is a percentage (0-100), as the quiz form labels it
+            result.IsPassed = result.PassRate * 100 >= quiz.PassingScore;
 
             // Set attempted date to now if not already set
             if (result.AttemptedAt == default)

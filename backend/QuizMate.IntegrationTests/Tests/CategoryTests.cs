@@ -1,0 +1,122 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
+using QuizMate.IntegrationTests.Infrastructure;
+
+namespace QuizMate.IntegrationTests.Tests;
+
+[Collection(ApiCollection.Name)]
+public sealed class CategoryTests(QuizMateApiFactory api)
+{
+    private async Task<JsonNode> CreateCategoryAsync(TestUser admin)
+    {
+        var response = await api.Client(admin).PostAsJsonAsync("/api/categories", new
+        {
+            name = $"Category {Guid.NewGuid():N}"[..20],
+            description = "Created by a test",
+            colorPreset = "blue",
+        });
+        return await response.ShouldHaveStatus(HttpStatusCode.Created);
+    }
+
+    #region Happy cases
+
+    [Fact]
+    public async Task GetAll_Anonymous_ReturnsSeededCategories()
+    {
+        var body = await api.Client().GetJsonAsync("/api/categories");
+
+        var ids = body.AsArray().Select(c => c!.Str("id")).ToList();
+        Assert.True(ids.Count >= 20, $"Expected the seeded categories, got {ids.Count}");
+        Assert.Contains(TestApi.SeededCategoryId, ids);
+    }
+
+    [Theory]
+    [InlineData("/api/categories/featured")]
+    [InlineData("/api/categories/popular")]
+    [InlineData("/api/categories/recently-added")]
+    public async Task Lists_Anonymous_ReturnArrays(string url)
+    {
+        var body = await api.Client().GetJsonAsync(url);
+
+        Assert.IsType<JsonArray>(body);
+    }
+
+    [Fact]
+    public async Task GetBySlug_SeededCategory_ReturnsCategory()
+    {
+        var body = await api.Client().GetJsonAsync($"/api/categories/slug/{TestApi.SeededCategoryId}");
+
+        Assert.Equal(TestApi.SeededCategoryId, body.Str("id"));
+        Assert.Equal("Literature", body.Str("name"));
+    }
+
+    [Fact]
+    public async Task ToggleFeatured_Admin_FlipsFlag()
+    {
+        var admin = await api.CreateAdminAsync();
+        var category = await CreateCategoryAsync(admin);
+        var before = category["isFeatured"]!.GetValue<bool>();
+
+        var response = await api.Client(admin).PostAsync($"/api/categories/toggle-featured/{category.Str("id")}", null);
+
+        var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.Equal(!before, body["isFeatured"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public async Task CreateUpdateDelete_Admin_Succeeds()
+    {
+        var admin = await api.CreateAdminAsync();
+        var client = api.Client(admin);
+        var category = await CreateCategoryAsync(admin);
+        var id = category.Str("id");
+
+        var update = await client.PutAsJsonAsync($"/api/categories/{id}", new
+        {
+            name = "Renamed category",
+            colorPreset = "red",
+            image = "",
+            description = "Updated",
+        });
+        Assert.Equal("Renamed category", (await update.ShouldHaveStatus(HttpStatusCode.OK)).Str("name"));
+
+        await (await client.DeleteAsync($"/api/categories/{id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await client.GetJsonAsync($"/api/categories/{id}", HttpStatusCode.NotFound);
+    }
+
+    #endregion
+
+    #region Failure cases
+
+    [Fact]
+    public async Task GetBySlug_Unknown_ReturnsNotFound()
+    {
+        await api.Client().GetJsonAsync("/api/categories/slug/does-not-exist", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task ToggleFeatured_Anonymous_ReturnsUnauthorized()
+    {
+        var response = await api.Client().PostAsync($"/api/categories/toggle-featured/{TestApi.SeededCategoryId}", null);
+
+        await response.ShouldHaveStatus(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task WriteEndpoints_RegularUser_ReturnForbidden()
+    {
+        var client = api.Client(await api.CreateUserAsync());
+
+        await (await client.PostAsync($"/api/categories/toggle-featured/{TestApi.SeededCategoryId}", null))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.PostAsJsonAsync("/api/categories", new { name = "Nope" }))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.PutAsJsonAsync($"/api/categories/{TestApi.SeededCategoryId}", new { name = "Nope" }))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.DeleteAsync($"/api/categories/{TestApi.SeededCategoryId}"))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+    }
+
+    #endregion
+}

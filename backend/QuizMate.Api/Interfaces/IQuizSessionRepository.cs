@@ -1,3 +1,4 @@
+using QuizMate.Api.DTOs.QuizSession;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using QuizMate.Api.Models;
@@ -16,7 +17,7 @@ namespace QuizMate.Api.Interfaces
         Task UpdateParticipantConnectionStatusAsync(string userId, string connectionId, bool isActive);
         Task<bool> HasAnsweredAsync(string sessionId, string participantId, string questionId);
         Task RecordAnswerAsync(string sessionId, string participantId, string questionId, string answerId, bool isCorrect, int pointsEarned, int timeTaken);
-        Task<object> GetSessionResultsAsync(string sessionId);
+        Task<QuizSessionResultDto> GetSessionResultsAsync(string sessionId);
         Task<bool> EndSessionAsync(string sessionId);
         Task<QuizSession> JoinSessionAsync(string sessionId, string userId, string connectionId = null);
     }

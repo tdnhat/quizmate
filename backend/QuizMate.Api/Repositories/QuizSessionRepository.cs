@@ -1,3 +1,4 @@
+using QuizMate.Api.DTOs.QuizSession;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Api.Data;
 using QuizMate.Api.Interfaces;
@@ -60,6 +61,7 @@ namespace QuizMate.Api.Repositories
             {
                 throw new Exception("Session not found");
             }
+            session.Status = "Completed";
             session.EndedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
             return true;
@@ -118,19 +120,72 @@ namespace QuizMate.Api.Repositories
             return session;
         }
 
-        public async Task<object> GetSessionResultsAsync(string sessionId)
+        public async Task<QuizSessionResultDto> GetSessionResultsAsync(string sessionId)
         {
-            var session = await _context.QuizSessions.FindAsync(sessionId);
+            var session = await _context.QuizSessions
+                .AsNoTracking()
+                .Where(s => s.Id == sessionId)
+                .Select(s => new
+                {
+                    s.Id,
+                    s.QuizId,
+                    QuizTitle = s.Quiz.Title,
+                    s.Status,
+                    s.StartedAt,
+                    s.EndedAt,
+                    // The host joins the SignalR group as a participant but does not play
+                    Participants = s.Participants.Where(p => p.UserId != s.HostId).Select(p => new
+                    {
+                        p.UserId,
+                        Username = p.User.UserName,
+                        p.Score,
+                        p.IsActive,
+                        p.JoinedAt
+                    }).ToList()
+                })
+                .FirstOrDefaultAsync();
             if (session == null)
             {
                 throw new Exception("Session not found");
             }
-            return session;
+
+            var participants = session.Participants
+                .OrderByDescending(p => p.Score)
+                .ThenBy(p => p.JoinedAt)
+                .Select((p, index) => new ParticipantResultDto
+                {
+                    UserId = p.UserId,
+                    Username = p.Username ?? string.Empty,
+                    Score = p.Score,
+                    IsActive = p.IsActive,
+                    Rank = index + 1
+                })
+                .ToList();
+
+            return new QuizSessionResultDto
+            {
+                Id = session.Id,
+                SessionId = session.Id,
+                QuizId = session.QuizId,
+                QuizTitle = session.QuizTitle,
+                Status = session.Status,
+                StartedAt = session.StartedAt,
+                CompletedAt = session.EndedAt,
+                TotalParticipants = participants.Count,
+                Participants = participants,
+                TopParticipants = participants.Take(QuizSessionResultDto.TopParticipantCount).ToList()
+            };
         }
 
         public async Task<IEnumerable<QuizSession>> GetSessionsByHostIdAsync(string hostId)
         {
-            var sessions = await _context.QuizSessions.Where(s => s.HostId == hostId).ToListAsync();
+            var sessions = await _context.QuizSessions
+                .AsNoTracking()
+                .Include(s => s.Quiz)
+                .Include(s => s.Participants)
+                .Where(s => s.HostId == hostId)
+                .OrderByDescending(s => s.CreatedAt)
+                .ToListAsync();
             if (sessions == null)
             {
                 throw new Exception("Sessions not found");

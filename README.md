@@ -144,6 +144,17 @@ docker exec -i quizmate-db psql -U quizmate -d quizmate_dev -c \
    WHERE u.\"Email\" = 'you@example.com' AND r.\"Name\" = 'Admin';"
 ```
 
+### Backend integration tests
+
+`backend/QuizMate.IntegrationTests` runs the real API (middleware, EF Core, Identity, SignalR) against a throwaway PostgreSQL container (Testcontainers); only image storage and the AI service are faked. It needs Docker and the .NET 8 SDK, or run it inside the SDK image:
+
+```bash
+docker run --rm --network host -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/src:ro \
+  mcr.microsoft.com/dotnet/sdk:8.0 sh -c 'cp -r /src /work && cd /work/QuizMate.IntegrationTests && dotnet test'
+```
+
+Tests named `*_KnownIssue` / `*_KnownGap` assert today's (wrong) behaviour on purpose; flip them when the bug is fixed. CI runs the suite on every pull request touching the backend and before every deploy.
+
 To work on the real AI service instead of the mock, run [quizmate-ai-service](https://github.com/tdnhat/quizmate-ai-service) and point `QuizAiService__BaseUrl` in `docker-compose.yml` at it.
 
 ## 🚀 Deployment

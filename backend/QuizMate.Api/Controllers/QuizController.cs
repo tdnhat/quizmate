@@ -275,7 +275,7 @@ namespace QuizMate.Api.Controllers
                 // Check if the user is authorized to delete this quiz
                 if (quiz.AppUserId != user.Id && !User.IsInRole("Admin"))
                 {
-                    return Forbid("You don't have permission to delete this quiz");
+                    return Forbid();
                 }
 
                 if (!string.IsNullOrEmpty(quiz.Thumbnail))
