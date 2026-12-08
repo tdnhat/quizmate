@@ -13,17 +13,18 @@ using QuizMate.Api.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Secrets are never stored in appsettings.json. Provide them via
-// `dotnet user-secrets` (development) or environment variables / App Service settings (production),
+// Secrets are never stored in appsettings.json. Provide them as environment variables
+// (docker-compose.yml for local development, App Service settings in production),
 // e.g. ConnectionStrings__DefaultConnection, JWT__SigningKey, Cloudinary__ApiKey, Cloudinary__ApiSecret.
 
-var requiredSettings = new[]
-{
-    "ConnectionStrings:DefaultConnection",
-    "JWT:SigningKey",
-    "Cloudinary:ApiKey",
-    "Cloudinary:ApiSecret",
-};
+// Image storage: "Cloudinary" (default) or "S3" (any S3-compatible store; MinIO in docker-compose)
+var useS3ImageStorage = string.Equals(
+    builder.Configuration["ImageStorage:Provider"], "S3", StringComparison.OrdinalIgnoreCase);
+
+var requiredSettings = new List<string> { "ConnectionStrings:DefaultConnection", "JWT:SigningKey" };
+requiredSettings.AddRange(useS3ImageStorage
+    ? S3ImageStorageService.RequiredSettings
+    : new[] { "Cloudinary:ApiKey", "Cloudinary:ApiSecret" });
 var missingSettings = requiredSettings
     .Where(key => string.IsNullOrWhiteSpace(builder.Configuration[key]))
     .ToList();
@@ -31,12 +32,18 @@ if (missingSettings.Count > 0)
 {
     throw new InvalidOperationException(
         $"Missing required configuration: {string.Join(", ", missingSettings)}. " +
-        "Set them with `dotnet user-secrets set <key> <value>` or as environment variables (use '__' instead of ':').");
+        "Set them as environment variables (use '__' instead of ':'), e.g. JWT__SigningKey.");
 }
 // HMAC-SHA512 (used by TokenService) requires a key of at least 64 bytes.
 if (System.Text.Encoding.UTF8.GetByteCount(builder.Configuration["JWT:SigningKey"]!) < 64)
 {
     throw new InvalidOperationException("JWT:SigningKey must be at least 64 bytes long.");
+}
+// The docker-compose dev key is public; never accept it outside Development.
+if (!builder.Environment.IsDevelopment() &&
+    builder.Configuration["JWT:SigningKey"]!.Contains("local-development-only"))
+{
+    throw new InvalidOperationException("The local development JWT:SigningKey must not be used outside Development.");
 }
 
 // Add services to the container.
@@ -150,7 +157,15 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
+if (useS3ImageStorage)
+{
+    builder.Services.AddSingleton<S3ImageStorageService>();
+    builder.Services.AddSingleton<ICloudinaryService>(sp => sp.GetRequiredService<S3ImageStorageService>());
+}
+else
+{
+    builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
+}
 builder.Services.AddSignalR();
 
 // Register service settings for AI quiz generation
@@ -170,6 +185,12 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<ApplicationDbContext>();
     context.Database.Migrate();
+}
+
+// Local MinIO: create the bucket and make images publicly readable on startup
+if (useS3ImageStorage && app.Configuration.GetValue<bool>("S3:CreateBucket"))
+{
+    await app.Services.GetRequiredService<S3ImageStorageService>().EnsureBucketAsync();
 }
 
 // Configure the HTTP request pipeline.

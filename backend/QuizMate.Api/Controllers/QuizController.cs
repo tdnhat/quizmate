@@ -103,7 +103,15 @@ namespace QuizMate.Api.Controllers
                 return BadRequest("No file uploaded");
             }
 
-            var thumbnailUrl = await _cloudinaryService.UploadQuizThumbnailAsync(file);
+            string thumbnailUrl;
+            try
+            {
+                thumbnailUrl = await _cloudinaryService.UploadQuizThumbnailAsync(file);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
 
             return Ok(new ThumbnailResponseDto { ThumbnailUrl = thumbnailUrl });
         }
@@ -122,7 +130,15 @@ namespace QuizMate.Api.Controllers
                 return BadRequest("No file uploaded");
             }
 
-            var imageUrl = await _cloudinaryService.UploadQuizThumbnailAsync(file);
+            string imageUrl;
+            try
+            {
+                imageUrl = await _cloudinaryService.UploadQuizThumbnailAsync(file);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
 
             return Ok(new ThumbnailResponseDto { ThumbnailUrl = imageUrl });
         }

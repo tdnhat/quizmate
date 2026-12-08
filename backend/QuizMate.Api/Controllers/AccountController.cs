@@ -132,7 +132,15 @@ namespace QuizMate.Api.Controllers
                 return BadRequest("No file uploaded");
             }
 
-            var avatarUrl = await _cloudinaryService.UploadUserAvatarAsync(file);
+            string avatarUrl;
+            try
+            {
+                avatarUrl = await _cloudinaryService.UploadUserAvatarAsync(file);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
             
             // Update user's avatar URL in the database
             var userEmail = User.GetEmail();
