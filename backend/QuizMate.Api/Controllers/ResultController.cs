@@ -1,12 +1,12 @@
-using Azure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using QuizMate.Api.DTOs.Result;
+using QuizMate.Contracts.Result;
 using QuizMate.Api.Extensions;
-using QuizMate.Api.Interfaces;
-using QuizMate.Api.Mappers;
-using QuizMate.Api.Models;
+using QuizMate.Application.Abstractions;
+using QuizMate.Application.Interfaces;
+using QuizMate.Application.Mappers;
+using QuizMate.Domain.Entities;
 
 namespace QuizMate.Api.Controllers
 {
@@ -16,23 +16,18 @@ namespace QuizMate.Api.Controllers
     public class ResultController : ControllerBase
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<AppUser> _userManager;
-        public ResultController(IUnitOfWork unitOfWork, UserManager<AppUser> userManager)
+        private readonly ICurrentUser _currentUser;
+        public ResultController(ICurrentUser currentUser, IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetAllResults()
         {
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return Unauthorized();
-            }
+            var userId = _currentUser.Id;
 
             var results = await _unitOfWork.ResultRepository.GetAllResultsAsync();
             return Ok(results.Select(r => r.ToDto()));
@@ -41,26 +36,16 @@ namespace QuizMate.Api.Controllers
         [HttpGet("user")]
         public async Task<IActionResult> GetResultsByUserId()
         {
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return Unauthorized();
-            }
+            var userId = _currentUser.Id;
 
-            var results = await _unitOfWork.ResultRepository.GetResultsByUserIdAsync(user.Id);
+            var results = await _unitOfWork.ResultRepository.GetResultsByUserIdAsync(userId);
             return Ok(results.Select(r => r.ToDto()));
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetResultById([FromRoute] string id)
         {
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return Unauthorized();
-            }
+            var userId = _currentUser.Id;
 
             var result = await _unitOfWork.ResultRepository.GetResultByIdAsync(id);
             if (result == null)
@@ -68,7 +53,7 @@ namespace QuizMate.Api.Controllers
                 return NotFound();
             }
 
-            if (result.AppUserId != user.Id && !User.IsInRole("Admin"))
+            if (result.AppUserId != userId && !User.IsInRole("Admin"))
             {
                 return Forbid();
             }
@@ -83,17 +68,12 @@ namespace QuizMate.Api.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return Unauthorized();
-            }
+            var userId = _currentUser.Id;
 
             var result = createResultRequestDto.ToModel();
-            result.AppUserId = user.Id;
+            result.AppUserId = userId;
             var submittedResult = await _unitOfWork.ResultRepository.SubmitQuizAsync(result);
-            await _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             return CreatedAtAction(nameof(GetResultById), new { id = submittedResult.Id }, submittedResult.ToDto());
         }

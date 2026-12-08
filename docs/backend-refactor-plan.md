@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: Phase 0 done · Last updated: 2026-12-08
+Status: Phases 0–2 done · Last updated: 2026-12-08
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
@@ -9,15 +9,15 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 | Area | Today |
 |---|---|
 | Size | One project, .NET 8, 91 `.cs` files, ~5,200 lines (migrations excluded) |
-| Layout | Controllers, Hubs, Repositories, Models, DTOs, Mappers and Services all in `QuizMate.Api` |
+| Layout | Five projects (Phase 1); code moved as is, so the request flow below is unchanged |
 | Request flow | Controllers inject `IUnitOfWork` and `UserManager`; business logic is spread over controllers, repositories and `QuizSessionHub` |
 | Domain | Anaemic entities with public setters; rules live in repositories (e.g. result scoring) and controllers |
-| Persistence | 24 `SaveChangesAsync` calls inside repositories plus 14 `SaveAsync` calls in controllers/hub; migrations applied at startup |
-| Current user | 29 `FindByEmailAsync` lookups followed by "User not found" checks |
-| Errors | 11 ad hoc `try/catch` blocks in controllers; `UseExceptionHandler("/error")` points at an endpoint that does not exist |
+| Persistence | Repositories no longer save; controllers and the hub call `IUnitOfWork.SaveChangesAsync` once per use case (Phase 2); migrations applied at startup unless `Database:MigrateOnStartup=false` |
+| Current user | `ICurrentUser` from the `nameid` claim (Phase 2); `AccountController` still loads the user entity by id where it changes it |
+| Errors | `ApiExceptionHandler` returns ProblemDetails (Phase 2); 11 ad hoc `try/catch` blocks in controllers remain until Phase 3, and repositories still throw plain `Exception` (500) for not-found |
 | Reads | Entities loaded and mapped in memory; paging returns no total count |
-| Logging | 30 `Console.WriteLine` calls |
-| Tests | `QuizMate.IntegrationTests`: 61 xUnit tests against a Testcontainers PostgreSQL, run in CI on `ubuntu-latest` |
+| Logging | `ILogger` (Phase 2) |
+| Tests | `QuizMate.IntegrationTests` (69 tests, Testcontainers PostgreSQL) and `QuizMate.ArchitectureTests` (9 reflection tests), run in CI on `ubuntu-latest` |
 | Runtime | .NET 8 |
 
 The frontend does not read any field of error response bodies, so the error format can change freely.
@@ -32,7 +32,7 @@ QuizMate.Domain          entities with behaviour, domain events, repository inte
 QuizMate.Infrastructure  DbContext, EF configuration, repositories, migrations, external clients (AI, image storage)
 ```
 
-Dependency direction: `Api → Application → Domain, Contracts`; `Infrastructure → Domain`; only `Api` references `Infrastructure` (for DI registration).
+Dependency direction: `Api → Infrastructure → Application → Domain, Contracts`; only `Api` references `Infrastructure` (for DI registration). Infrastructure references Application because it implements Application's ports (image storage, AI, tokens) and, until Phase 3, repository interfaces that still use DTOs. Repository interfaces move to `Domain` as each feature is migrated.
 
 ### Conventions
 
@@ -76,6 +76,10 @@ Result: done. The suite found and fixed four bugs: the `quizEnded` payload dropp
 - Split into the five projects above by moving code only (no behaviour change).
 - Stop applying migrations at startup in production: run an EF migrations bundle from CI; keep a `Database:MigrateOnStartup` flag for the docker-compose stack.
 
+Result: done. Generating a migration before and after the split gives the same output, so the EF model did not change. CI builds the migrations bundle on every deploy and applies it once the `QUIZMATE_DB_CONNECTION_STRING` secret exists; the flag defaults to `true` until production sets `Database__MigrateOnStartup=false`. The EF tools use `DesignTimeDbContextFactory`, so they do not need the API's secrets.
+
+Found: the EF model has drifted from the `InitialCreate` snapshot. Any new migration picks up `timestamp with time zone` → `without time zone` changes (from `Npgsql.EnableLegacyTimestampBehavior`) and re-seeds roles and categories (seed data uses `Guid.NewGuid()` and `DateTime.UtcNow`). Fix this in Phase 4, before generating its migration: fixed seed values and an explicit timestamp column type.
+
 ### Phase 2: Cross-cutting plumbing
 
 - CQRS abstractions, dispatchers and the handler scanner.
@@ -84,6 +88,14 @@ Result: done. The suite found and fixed four bugs: the `quizEnded` payload dropp
 - Unit of work with `ExecuteTransactionAsync` and audit stamping; repositories stop calling `SaveChangesAsync`.
 - Replace `Console.WriteLine` with `ILogger`.
 - Architecture tests (reflection based): controllers/hubs inject only dispatchers; `Contracts` holds only DTOs and references no other project; commands/queries are records carrying only data; exactly one handler per command/query; `Domain` references no `Infrastructure`.
+
+Result: done.
+- Dispatchers and the handler scanner: `QuizMate.Application.Abstractions.Messaging` and `AddApplication()`. No feature uses them yet.
+- `ApiExceptionHandler` (an `IExceptionHandler`) writes ProblemDetails with a `traceId`. 500s hide the message outside Development.
+- Tokens now carry `nameid`. `LegacyTokenClaimsTransformation` adds it to tokens issued before the change. Delete it once those tokens expire (7 days after release).
+- `IUnitOfWork.SaveChangesAsync` / `ExecuteTransactionAsync`. `CreatedAt` is stamped for `IAuditableEntity`; `UpdatedAt` needs new columns, so it comes with the Phase 4 migration.
+- Deleting a quiz now saves once instead of twice. A test covers a quiz with results, saves and live-session answers.
+- `QuizMate.ArchitectureTests` lists the controllers and the hub that do not inject only dispatchers yet (`NotYetMigrated`). Each Phase 3 PR removes its entry, and a test fails if an entry is stale.
 
 ### Phase 3: Migrate features (one PR each, easiest first)
 

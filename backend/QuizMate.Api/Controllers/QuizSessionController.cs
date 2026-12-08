@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using QuizMate.Api.DTOs.QuizSession;
+using QuizMate.Contracts.QuizSession;
 using QuizMate.Api.Extensions;
-using QuizMate.Api.Interfaces;
-using QuizMate.Api.Models;
+using QuizMate.Application.Abstractions;
+using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Entities;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -16,12 +17,12 @@ namespace QuizMate.Api.Controllers
     public class QuizSessionController : ControllerBase
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly ICurrentUser _currentUser;
 
-        public QuizSessionController(IUnitOfWork unitOfWork, UserManager<AppUser> userManager)
+        public QuizSessionController(ICurrentUser currentUser, IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
-            _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         [HttpPost]
@@ -32,12 +33,7 @@ namespace QuizMate.Api.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
+            var userId = _currentUser.Id;
 
             var quiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(createQuizSessionDto.QuizId);
             if (quiz == null)
@@ -45,8 +41,8 @@ namespace QuizMate.Api.Controllers
                 return NotFound("Quiz not found");
             }
 
-            var session = await _unitOfWork.QuizSessionRepository.CreateSessionAsync(createQuizSessionDto.QuizId, user.Id);
-            await _unitOfWork.SaveAsync();
+            var session = await _unitOfWork.QuizSessionRepository.CreateSessionAsync(createQuizSessionDto.QuizId, userId);
+            await _unitOfWork.SaveChangesAsync();
 
             return CreatedAtAction(nameof(GetSessionById), new { id = session.Id }, new
             {
@@ -54,7 +50,7 @@ namespace QuizMate.Api.Controllers
                 quizId = session.QuizId,
                 quizTitle = quiz.Title,
                 hostId = session.HostId,
-                hostName = user.UserName,
+                hostName = _currentUser.UserName,
                 joinCode = session.JoinCode,
                 status = session.Status,
                 createdAt = session.CreatedAt
@@ -131,14 +127,9 @@ namespace QuizMate.Api.Controllers
         [HttpGet("my-sessions")]
         public async Task<IActionResult> GetMyHostedSessions()
         {
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
+            var userId = _currentUser.Id;
 
-            var sessions = await _unitOfWork.QuizSessionRepository.GetSessionsByHostIdAsync(user.Id);
+            var sessions = await _unitOfWork.QuizSessionRepository.GetSessionsByHostIdAsync(userId);
 
             return Ok(sessions.Select(s => new
             {
@@ -162,12 +153,7 @@ namespace QuizMate.Api.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
+            var userId = _currentUser.Id;
 
             var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(id);
             if (session == null)
@@ -176,7 +162,7 @@ namespace QuizMate.Api.Controllers
             }
 
             // Only host or participants can view results
-            if (session.HostId != user.Id && !session.Participants.Any(p => p.UserId == user.Id))
+            if (session.HostId != userId && !session.Participants.Any(p => p.UserId == userId))
             {
                 return Forbid();
             }
@@ -193,12 +179,7 @@ namespace QuizMate.Api.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
+            var userId = _currentUser.Id;
 
             var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(id);
             if (session == null)
@@ -206,7 +187,7 @@ namespace QuizMate.Api.Controllers
                 return NotFound();
             }
 
-            if (session.HostId != user.Id)
+            if (session.HostId != userId)
             {
                 return Forbid();
             }
@@ -217,7 +198,7 @@ namespace QuizMate.Api.Controllers
                 return BadRequest("Failed to end session");
             }
 
-            await _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveChangesAsync();
             return NoContent();
         }
     }

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using QuizMate.Api.Interfaces;
+using QuizMate.Application.Interfaces;
 using Testcontainers.PostgreSql;
 
 namespace QuizMate.IntegrationTests.Infrastructure;

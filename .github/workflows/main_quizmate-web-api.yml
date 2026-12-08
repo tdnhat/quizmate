@@ -26,8 +26,64 @@ jobs:
         with:
           dotnet-version: '8.x'
 
-      - name: Run integration tests
-        run: dotnet test backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj --logger "console;verbosity=normal"
+      - name: Run architecture and integration tests
+        run: dotnet test quizmate.sln --logger "console;verbosity=normal"
+
+  migrations-bundle:
+    # Self-contained EF Core migrations bundle; the deploy job runs it before releasing the API
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.x'
+
+      - name: Install EF Core tools
+        run: dotnet tool install --global dotnet-ef --version 8.0.*
+
+      - name: Build migrations bundle
+        run: >
+          dotnet ef migrations bundle
+          --project backend/QuizMate.Infrastructure
+          --startup-project backend/QuizMate.Infrastructure
+          --runtime linux-x64 --self-contained
+          --output efbundle
+
+      - name: Upload migrations bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: efbundle
+          path: efbundle
+
+  migrate:
+    # Runs only once the QUIZMATE_DB_CONNECTION_STRING secret exists. Until then the API keeps
+    # migrating on startup (Database__MigrateOnStartup defaults to true).
+    needs: [migrations-bundle, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: 'Production'
+    env:
+      DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
+
+    steps:
+      - name: Download migrations bundle
+        if: env.DB_CONNECTION_STRING != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: efbundle
+
+      - name: Apply migrations
+        if: env.DB_CONNECTION_STRING != ''
+        run: |
+          chmod +x efbundle
+          ./efbundle --connection "$DB_CONNECTION_STRING"
 
   build:
     needs: test
@@ -61,7 +117,7 @@ jobs:
 
   deploy:
     runs-on: windows-latest
-    needs: build
+    needs: [build, migrate]
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}

@@ -64,7 +64,7 @@ services:
     image: mcr.microsoft.com/dotnet/sdk:8.0
     container_name: quizmate-api
     restart: unless-stopped
-    working_dir: /src
+    working_dir: /src/QuizMate.Api
     command: ["dotnet", "watch", "run", "--no-launch-profile", "--non-interactive"]
     environment:
       ASPNETCORE_ENVIRONMENT: Development
@@ -74,6 +74,7 @@ services:
       # Build output goes to a Docker volume instead of bin/ and obj/ in the source tree
       QUIZMATE_ARTIFACTS_PATH: /artifacts
       ConnectionStrings__DefaultConnection: *dev-db
+      Database__MigrateOnStartup: "true"
       JWT__SigningKey: quizmate-local-development-only-signing-key-never-use-in-production-000000
       ImageStorage__Provider: S3
       S3__ServiceUrl: http://minio:9000
@@ -86,7 +87,7 @@ services:
     ports:
       - "127.0.0.1:5118:5118"
     volumes:
-      - ./backend/QuizMate.Api:/src
+      - ./backend:/src
       - api-artifacts:/artifacts
       - nuget-packages:/root/.nuget/packages
     depends_on:

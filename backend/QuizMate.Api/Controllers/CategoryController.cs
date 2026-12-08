@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using QuizMate.Api.DTOs.Category;
-using QuizMate.Api.Interfaces;
-using QuizMate.Api.Mappers;
-using QuizMate.Api.Models;
+using QuizMate.Contracts.Category;
+using QuizMate.Application.Interfaces;
+using QuizMate.Application.Mappers;
+using QuizMate.Domain.Entities;
 
 namespace QuizMate.Api.Controllers
 {
@@ -85,6 +85,7 @@ namespace QuizMate.Api.Controllers
                 return BadRequest(ModelState);
             }
             var category = await _unitOfWork.CategoryRepository.ToggleFeaturedAsync(id);
+            await _unitOfWork.SaveChangesAsync();
             if (category == null)
             {
                 return NotFound();
@@ -101,6 +102,7 @@ namespace QuizMate.Api.Controllers
                 return BadRequest(ModelState);
             }
             var createdCategory = await _unitOfWork.CategoryRepository.CreateCategoryAsync(createCategoryRequestDto.FromCreateDto());
+            await _unitOfWork.SaveChangesAsync();
             if (createdCategory == null)
             {
                 return BadRequest();
@@ -117,6 +119,7 @@ namespace QuizMate.Api.Controllers
                 return BadRequest(ModelState);
             }
             var updatedCategory = await _unitOfWork.CategoryRepository.UpdateCategoryAsync(id, updateCategoryRequestDto.FromUpdateDto(id));
+            await _unitOfWork.SaveChangesAsync();
             if (updatedCategory == null)
             {
                 return NotFound();
@@ -133,6 +136,7 @@ namespace QuizMate.Api.Controllers
                 return BadRequest(ModelState);
             }
             var deletedCategory = await _unitOfWork.CategoryRepository.DeleteCategoryAsync(id);
+            await _unitOfWork.SaveChangesAsync();
             if (!deletedCategory)
             {
                 return NotFound();

@@ -1,15 +1,19 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using QuizMate.Api.Data;
+using QuizMate.Infrastructure.Data;
 using QuizMate.Api.Hubs;
-using QuizMate.Api.Interfaces;
-using QuizMate.Api.Models;
-using QuizMate.Api.Repositories;
-using QuizMate.Api.Services;
-using QuizMate.Api.Settings;
+using QuizMate.Api.Infrastructure;
+using QuizMate.Application;
+using QuizMate.Application.Abstractions;
+using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Entities;
+using QuizMate.Infrastructure.Repositories;
+using QuizMate.Infrastructure.Services;
+using QuizMate.Infrastructure.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -77,6 +81,12 @@ builder.Services.AddSwaggerGen(option =>
         }
     });
 });
+
+// Errors are returned as RFC 7807 ProblemDetails (ApiExceptionHandler maps exception types to status codes)
+builder.Services.AddProblemDetails(options =>
+    options.CustomizeProblemDetails = context =>
+        context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier);
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 builder.Services.AddCors(options =>
 {
@@ -155,6 +165,12 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddApplication();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddScoped<IClaimsTransformation, LegacyTokenClaimsTransformation>();
+
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 if (useS3ImageStorage)
@@ -180,11 +196,12 @@ builder.Services.AddScoped<ISavedQuizRepository, SavedQuizRepository>();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+// Production applies migrations from CI with an EF migrations bundle and sets
+// Database__MigrateOnStartup=false. Local stacks and tests migrate on startup (the default).
+if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
 {
-    var services = scope.ServiceProvider;
-    var context = services.GetRequiredService<ApplicationDbContext>();
-    context.Database.Migrate();
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
 }
 
 // Local MinIO: create the bucket and make images publicly readable on startup
@@ -194,6 +211,7 @@ if (useS3ImageStorage && app.Configuration.GetValue<bool>("S3:CreateBucket"))
 }
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -201,7 +219,6 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/error");
     app.UseHsts(); // Enable HTTP Strict Transport Security
 }
 
