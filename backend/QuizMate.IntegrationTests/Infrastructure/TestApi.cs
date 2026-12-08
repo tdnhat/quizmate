@@ -9,12 +9,13 @@ using QuizMate.Domain.Entities;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 
-public sealed record TestUser(string Id, string Email, string UserName, string Password, string Token);
+public sealed record TestUser(int Id, string Email, string UserName, string Password, string Token);
 
 /// <summary>Helpers that drive the API the way the frontend does (JSON over HTTP with a bearer token).</summary>
 public static class TestApi
 {
-    public const string SeededCategoryId = "literature";
+    public const int SeededCategoryId = 24;
+    public const string SeededCategorySlug = "literature";
 
     public static HttpClient Client(this QuizMateApiFactory factory, TestUser? user = null)
     {
@@ -65,7 +66,7 @@ public static class TestApi
         var response = await factory.Client().PostAsJsonAsync("/api/auth/login", new { email, password });
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
         return new TestUser(
-            body["id"]!.GetValue<string>(),
+            body.Int("id"),
             email,
             body["userName"]!.GetValue<string>(),
             password,
@@ -86,7 +87,7 @@ public static class TestApi
         description = "Integration test quiz",
         categoryId = SeededCategoryId,
         // The DTO marks this non-nullable, so the model binder requires it; the server ignores the value.
-        appUserId = "ignored",
+        appUserId = 0,
         thumbnailUrl = "",
         timeMinutes = 10,
         difficulty = "Beginner",
@@ -133,6 +134,8 @@ public static class TestApi
         => await (await client.GetAsync(url)).ShouldHaveStatus(expected);
 
     public static string Str(this JsonNode node, string property) => node[property]!.GetValue<string>();
+
+    public static int Int(this JsonNode node, string property) => node[property]!.GetValue<int>();
 
     public static MultipartFormDataContent PngUpload(string fileName = "image.png")
     {

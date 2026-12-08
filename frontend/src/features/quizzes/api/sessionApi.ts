@@ -3,20 +3,20 @@ import { AxiosError } from "axios";
 
 // Session interfaces
 export interface SessionInfo {
-    id: string;
-    hostId: string;
+    id: number;
+    hostId: number;
     hostName: string;
-    quizId: string;
+    quizId: number;
     quizTitle: string;
     status: string;
 }
 
 export interface SessionDetails {
-    id: string;
+    id: number;
     joinCode: string;
     status: string;
-    hostId: string;
-    quizId: string;
+    hostId: number;
+    quizId: number;
 }
 
 // =========================================
@@ -62,7 +62,7 @@ export const getSessionByJoinCode = async (
 /**
  * Creates a new quiz session in the backend
  */
-export const createQuizSession = async (quizId: string): Promise<string> => {
+export const createQuizSession = async (quizId: number): Promise<number> => {
     try {
         const response = await api.post("/quiz-sessions", { quizId });
         return response.data.id;
@@ -75,7 +75,7 @@ export const createQuizSession = async (quizId: string): Promise<string> => {
 /**
  * Gets session details including join code
  */
-export const getSessionDetails = async (sessionId: string): Promise<SessionDetails> => {
+export const getSessionDetails = async (sessionId: number): Promise<SessionDetails> => {
     try {
         const response = await api.get(`/quiz-sessions/${sessionId}`);
         return response.data;

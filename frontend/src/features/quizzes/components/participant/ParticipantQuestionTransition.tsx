@@ -9,7 +9,7 @@ import { Clock } from "lucide-react";
 interface Question {
     text: string;
     imageUrl?: string;
-    options: { id: string; text: string }[];
+    options: { id: number; text: string }[];
     timeLimit?: number;
 }
 
@@ -26,10 +26,10 @@ interface ParticipantQuestionTransitionProps {
     quizTitle: string;
     score: number;
     currentQuestion?: Question | null;
-    selectedOption?: string | null;
+    selectedOption?: number | null;
     feedback?: Feedback | null;
     participants: ParticipantJoinedEvent[];
-    hostId?: string;
+    hostId?: number;
 }
 
 export const ParticipantQuestionTransition = ({

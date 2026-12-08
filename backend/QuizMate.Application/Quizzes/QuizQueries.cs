@@ -10,7 +10,7 @@ namespace QuizMate.Application.Quizzes
 
     public record GetQuizzesByCategoryQuery(string CategorySlug) : IQuery<List<QuizSummaryDto>>;
 
-    public record GetQuizByIdQuery(string Id) : IQuery<QuizDto>;
+    public record GetQuizByIdQuery(int Id) : IQuery<QuizDto>;
 
     public record GetQuizBySlugQuery(string Slug) : IQuery<QuizDto>;
 

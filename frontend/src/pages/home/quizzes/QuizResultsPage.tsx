@@ -1,9 +1,10 @@
+import { parseEntityId } from "@/utils/entity-id";
 import QuizResultsContainer from "@/features/quizzes/components/quiz-results/QuizResultsContainer";
 import { QuizResultsProvider } from "@/features/quizzes/contexts/QuizResultsContext";
 import { useParams } from "react-router-dom";
 
 const QuizResultsPage = () => {
-    const { resultId } = useParams<{ resultId: string }>();
+    const resultId = parseEntityId(useParams<"resultId">().resultId);
 
     if (!resultId) {
         return <div>Result not found</div>;

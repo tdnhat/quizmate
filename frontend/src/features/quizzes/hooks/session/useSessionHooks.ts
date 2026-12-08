@@ -14,7 +14,7 @@ import { Quiz } from "@/types/quiz";
 // =============================================
 
 interface UseSessionDetailsParams {
-    sessionId: string;
+    sessionId: number;
 }
 
 interface UseSessionDetailsResult {
@@ -28,8 +28,8 @@ interface UseQuizSessionParams {
 }
 
 interface UseQuizSessionResult {
-    sessionId: string;
-    hostId: string;
+    sessionId: number;
+    hostId: number;
     isLoading: boolean;
     error: string | null;
 }
@@ -54,7 +54,7 @@ interface UseJoinQuizResult {
  */
 export const useCreateQuizSession = () => {
     return useMutation({
-        mutationFn: (quizId: string) => createQuizSession(quizId)
+        mutationFn: (quizId: number) => createQuizSession(quizId)
     });
 };
 
@@ -66,8 +66,8 @@ export const useQuizSession = ({
     quiz,
 }: UseQuizSessionParams): UseQuizSessionResult => {
     const { token } = useAuth();
-    const [sessionId, setSessionId] = useState<string>("");
-    const [hostId, setHostId] = useState<string>("");
+    const [sessionId, setSessionId] = useState(0);
+    const [hostId, setHostId] = useState(0);
     const [error, setError] = useState<string | null>(null);
     const { mutate, isPending: isLoading } = useCreateQuizSession();
 
@@ -79,7 +79,7 @@ export const useQuizSession = ({
             onSuccess: (createdSessionId) => {
                 console.log("Session created with ID:", createdSessionId);
                 setSessionId(createdSessionId);
-                setHostId(quiz.appUser?.id || "");
+                setHostId(quiz.appUser?.id ?? 0);
             },
             onError: (err) => {
                 console.error("Failed to create session:", err);
@@ -99,7 +99,7 @@ export const useQuizSession = ({
 /**
  * React Query hook for fetching session details
  */
-export const useSessionDetailsQuery = (sessionId: string) => {
+export const useSessionDetailsQuery = (sessionId: number) => {
     return useQuery({
         queryKey: ['sessionDetails', sessionId],
         queryFn: () => getSessionDetails(sessionId),

@@ -2,7 +2,7 @@ namespace QuizMate.Contracts.ResultAnswer
 {
     public class CreateResultAnswerRequestDto
     {
-        public string QuestionId { get; set; }
-        public string AnswerId { get; set; }
+        public int QuestionId { get; set; }
+        public int AnswerId { get; set; }
     }
 }

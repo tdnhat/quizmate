@@ -5,11 +5,11 @@ namespace QuizMate.Application.Categories
 {
     public record CreateCategoryCommand(CreateCategoryRequestDto Request) : ICommand<CategoryDto>;
 
-    public record UpdateCategoryCommand(string Id, UpdateCategoryRequestDto Request) : ICommand<CategoryDto>;
+    public record UpdateCategoryCommand(int Id, UpdateCategoryRequestDto Request) : ICommand<CategoryDto>;
 
-    public record ToggleFeaturedCategoryCommand(string Id) : ICommand<CategoryDto>;
+    public record ToggleFeaturedCategoryCommand(int Id) : ICommand<CategoryDto>;
 
-    public record DeleteCategoryCommand(string Id) : ICommand;
+    public record DeleteCategoryCommand(int Id) : ICommand;
 
     internal sealed class CreateCategoryHandler(CategoryService service) : ICommandHandler<CreateCategoryCommand, CategoryDto>
     {

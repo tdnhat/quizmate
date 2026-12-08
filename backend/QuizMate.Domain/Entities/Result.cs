@@ -7,9 +7,9 @@ namespace QuizMate.Domain.Entities
 {
     public class Result
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string AppUserId { get; set; } // User who took the quiz
-        public string QuizId { get; set; } // Quiz that was taken
+        public int Id { get; set; }
+        public int AppUserId { get; set; } // User who took the quiz
+        public int QuizId { get; set; } // Quiz that was taken
         public int Score { get; set; }
         public int MaxScore { get; set; }
         public int CorrectAnswersCount { get; set; } = 0;
@@ -24,7 +24,7 @@ namespace QuizMate.Domain.Entities
         public List<ResultAnswer> ResultAnswers { get; set; } = new List<ResultAnswer>();
 
         /// <summary>A graded attempt of <paramref name="quiz"/>, which must have its questions and answers loaded.</summary>
-        public static Result Submit(Quiz quiz, string userId, int timeTaken, IEnumerable<(string QuestionId, string AnswerId)> answers)
+        public static Result Submit(Quiz quiz, int userId, int timeTaken, IEnumerable<(int QuestionId, int AnswerId)> answers)
         {
             var result = new Result
             {

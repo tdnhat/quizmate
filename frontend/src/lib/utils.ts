@@ -86,7 +86,7 @@ export const getTimeSince = (joinedAt?: Date | string) => {
 };
 
 // Filter participants
-export const filterParticipants = (participants: Participant[], searchQuery: string, hostId?: string): Participant[] => {
+export const filterParticipants = (participants: Participant[], searchQuery: string, hostId?: number): Participant[] => {
     return participants
         .filter((p) => !hostId || p.userId !== hostId)
         .filter((p) => p.username.toLowerCase().includes(searchQuery.toLowerCase()));

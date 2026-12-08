@@ -15,7 +15,7 @@ namespace QuizMate.Application.Categories
         public Task<List<CategoryDto>> ListAsync(CategoryListing listing, CancellationToken cancellationToken) =>
             Categories.ListAsync(CategoryProjections.ToDto, listing, cancellationToken);
 
-        public async Task<CategoryDto> GetByIdAsync(string id, CancellationToken cancellationToken) =>
+        public async Task<CategoryDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
             await Categories.FindByIdAsync(id, CategoryProjections.ToDto, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Category), id);
 
@@ -32,7 +32,7 @@ namespace QuizMate.Application.Categories
             return await GetByIdAsync(category.Id, cancellationToken);
         }
 
-        public async Task<CategoryDto> UpdateAsync(string id, UpdateCategoryRequestDto request, CancellationToken cancellationToken)
+        public async Task<CategoryDto> UpdateAsync(int id, UpdateCategoryRequestDto request, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             category.Update(request.Name, request.Description, request.Image, request.ColorPreset);
@@ -40,7 +40,7 @@ namespace QuizMate.Application.Categories
             return await GetByIdAsync(id, cancellationToken);
         }
 
-        public async Task<CategoryDto> ToggleFeaturedAsync(string id, CancellationToken cancellationToken)
+        public async Task<CategoryDto> ToggleFeaturedAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             category.ToggleFeatured();
@@ -48,14 +48,14 @@ namespace QuizMate.Application.Categories
             return await GetByIdAsync(id, cancellationToken);
         }
 
-        public async Task DeleteAsync(string id, CancellationToken cancellationToken)
+        public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             Categories.Remove(category);
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        private async Task<Category> LoadForChangeAsync(string id, CancellationToken cancellationToken)
+        private async Task<Category> LoadForChangeAsync(int id, CancellationToken cancellationToken)
         {
             EnsureAdmin();
             return await Categories.GetForUpdateAsync(id, cancellationToken)

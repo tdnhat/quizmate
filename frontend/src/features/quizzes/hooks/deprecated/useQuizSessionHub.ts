@@ -7,7 +7,7 @@ import {
 } from "@microsoft/signalr";
 
 interface UseQuizSessionHubParams {
-    sessionId: string | undefined;
+    sessionId: number | undefined;
     token?: string;
 }
 

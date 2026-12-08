@@ -15,7 +15,7 @@ export const BasicDetailsStep = () => {
         defaultValues: {
             title: formValues.title || "",
             description: formValues.description || "",
-            categoryId: formValues.categoryId || "",
+            categoryId: formValues.categoryId || 0,
             thumbnailFile: formValues.thumbnailFile || undefined,
             timeMinutes: formValues.timeMinutes || 5,
             difficulty: formValues.difficulty || "Beginner",

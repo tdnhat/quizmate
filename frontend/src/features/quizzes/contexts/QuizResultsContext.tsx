@@ -6,10 +6,10 @@ import { User } from "@/types/user";
 
 // Result Answer type from backend
 export interface ResultAnswer {
-    id: string;
-    resultId: string;
-    questionId: string;
-    answerId: string;
+    id: number;
+    resultId: number;
+    questionId: number;
+    answerId: number;
     isCorrect: boolean;
     earnedPoints: number;
 }
@@ -28,9 +28,9 @@ export interface QuizWithDetails extends Quiz {
 
 // Main Quiz Result type matching backend response
 export interface QuizResult {
-    id: string;
+    id: number;
     quiz: QuizWithDetails;
-    appUserId: string;
+    appUserId: number;
     score: number;
     maxScore: number;
     correctAnswersCount: number;
@@ -54,7 +54,7 @@ export const QuizResultsContext = createContext<
 
 interface QuizResultsProviderProps {
     children: ReactNode;
-    resultId: string;
+    resultId: number;
 }
 
 export const QuizResultsProvider = ({

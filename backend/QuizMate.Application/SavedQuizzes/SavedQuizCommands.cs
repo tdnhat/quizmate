@@ -3,7 +3,7 @@ using QuizMate.Application.Abstractions.Messaging;
 namespace QuizMate.Application.SavedQuizzes
 {
     /// <summary>Saves the quiz for the current user, or unsaves it. Returns whether it is saved now.</summary>
-    public record ToggleSavedQuizCommand(string QuizId) : ICommand<bool>;
+    public record ToggleSavedQuizCommand(int QuizId) : ICommand<bool>;
 
     internal sealed class ToggleSavedQuizHandler(SavedQuizService service) : ICommandHandler<ToggleSavedQuizCommand, bool>
     {

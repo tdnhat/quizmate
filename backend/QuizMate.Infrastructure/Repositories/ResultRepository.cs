@@ -8,7 +8,7 @@ namespace QuizMate.Infrastructure.Repositories
 {
     public class ResultRepository(ApplicationDbContext context) : IResultRepository
     {
-        public Task<List<T>> ListAsync<T>(string? userId, Expression<Func<Result, T>> selection, CancellationToken cancellationToken)
+        public Task<List<T>> ListAsync<T>(int? userId, Expression<Func<Result, T>> selection, CancellationToken cancellationToken)
         {
             var results = context.Results.AsNoTracking();
             if (userId != null)
@@ -18,7 +18,7 @@ namespace QuizMate.Infrastructure.Repositories
             return results.Select(selection).ToListAsync(cancellationToken);
         }
 
-        public Task<T?> FindByIdAsync<T>(string id, Expression<Func<Result, T>> selection, CancellationToken cancellationToken) =>
+        public Task<T?> FindByIdAsync<T>(int id, Expression<Func<Result, T>> selection, CancellationToken cancellationToken) =>
             context.Results.AsNoTracking().Where(r => r.Id == id).Select(selection).FirstOrDefaultAsync(cancellationToken);
 
         public void Add(Result result) => context.Results.Add(result);

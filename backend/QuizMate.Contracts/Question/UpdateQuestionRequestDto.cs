@@ -5,8 +5,8 @@ namespace QuizMate.Contracts.Question
 {
     public class UpdateQuestionRequestDto
     {
-        [Required]
-        public string Id { get; set; } = string.Empty;
+        [Range(1, int.MaxValue)]
+        public int? Id { get; set; }
         [Required]
         public string Text { get; set; } = string.Empty;
         [Required]

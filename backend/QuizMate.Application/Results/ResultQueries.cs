@@ -8,7 +8,7 @@ namespace QuizMate.Application.Results
 
     public record GetMyResultsQuery : IQuery<List<ResultDto>>;
 
-    public record GetResultByIdQuery(string Id) : IQuery<ResultDto>;
+    public record GetResultByIdQuery(int Id) : IQuery<ResultDto>;
 
     internal sealed class GetAllResultsHandler(ResultService service) : IQueryHandler<GetAllResultsQuery, List<ResultDto>>
     {

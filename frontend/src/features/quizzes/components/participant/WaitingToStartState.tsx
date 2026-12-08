@@ -5,7 +5,7 @@ import DotLoader from "@/components/shared/components/loaders/DotLoader";
 interface WaitingToStartStateProps {
     quizTitle: string;
     participants: Participant[];
-    hostId?: string;
+    hostId?: number;
 }
 
 export const WaitingToStartState = ({

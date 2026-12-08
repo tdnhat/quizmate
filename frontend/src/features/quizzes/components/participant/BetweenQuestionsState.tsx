@@ -7,7 +7,7 @@ import { QuestionOptions } from "./QuestionOptions";
 interface Question {
     text: string;
     imageUrl?: string;
-    options: { id: string; text: string }[];
+    options: { id: number; text: string }[];
     timeLimit?: number;
 }
 
@@ -24,7 +24,7 @@ interface BetweenQuestionsStateProps {
     quizTitle: string;
     score: number;
     currentQuestion?: Question | null;
-    selectedOption?: string | null;
+    selectedOption?: number | null;
     feedback?: Feedback | null;
 }
 

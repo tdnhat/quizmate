@@ -22,7 +22,7 @@ export const questionFormSchema = z.object({
 export const quizFormSchema = z.object({
     title: z.string().min(3, "Title must be at least 3 characters"),
     description: z.string().optional(),
-    categoryId: z.string().min(1, "Category is required"),
+    categoryId: z.number().int().positive("Category is required"),
     thumbnailFile: z.instanceof(File).optional(),
     thumbnailUrl: z.string().optional(),
     timeMinutes: z.number().int().min(1, "Time must be at least 1 minute"),

@@ -12,7 +12,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 
 interface Participant {
-    id: string;
+    id: number;
     name: string;
     score: number;
     avatar?: string;

@@ -67,11 +67,11 @@ const QuizQuestionPreview = ({
                                         className="flex items-center space-x-2 rounded-md border p-3"
                                     >
                                         <RadioGroupItem
-                                            value={answer.id}
-                                            id={answer.id}
+                                            value={String(answer.id)}
+                                            id={String(answer.id)}
                                         />
                                         <Label
-                                            htmlFor={answer.id}
+                                            htmlFor={String(answer.id)}
                                             className="flex-grow cursor-pointer"
                                         >
                                             {answer.text}

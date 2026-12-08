@@ -7,8 +7,8 @@ namespace QuizMate.Domain.Entities
 {
     public class Answer
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string QuestionId { get; set; }
+        public int Id { get; set; }
+        public int QuestionId { get; set; }
         public string Text { get; set; } = string.Empty;
         public bool IsCorrect { get; set; }
         public string? Explanation { get; set; }

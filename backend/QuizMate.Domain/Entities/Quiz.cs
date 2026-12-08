@@ -11,12 +11,12 @@ namespace QuizMate.Domain.Entities
     [Table("Quizzes")]
     public class Quiz : IAuditableEntity
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public int Id { get; set; }
         public string Title { get; set; }
         public string? Description { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public string AppUserId { get; set; } // Owner of the quiz
-        public string CategoryId { get; set; }
+        public int AppUserId { get; set; } // Owner of the quiz
+        public int CategoryId { get; set; }
         public string Slug { get; set; }
         public string? Thumbnail { get; set; }
         public int? TimeMinutes { get; set; }
@@ -32,7 +32,7 @@ namespace QuizMate.Domain.Entities
         public List<Question> Questions { get; set; } = new List<Question>();
         public List<Result> Results { get; set; } = new List<Result>();
 
-        public static Quiz Create(string ownerId, string slug, QuizDetails details, IEnumerable<QuestionDraft> questions)
+        public static Quiz Create(int ownerId, string slug, QuizDetails details, IEnumerable<QuestionDraft> questions)
         {
             var quiz = new Quiz { AppUserId = ownerId };
             quiz.Update(slug, details);
@@ -58,19 +58,19 @@ namespace QuizMate.Domain.Entities
 
         /// <summary>
         /// Makes the questions match <paramref name="drafts"/>: questions missing from the drafts are removed,
-        /// drafts with a known id update that question, and the rest are added (keeping a client-supplied id).
+        /// drafts with the id of one of this quiz's questions update it, and the rest are added with a new id.
         /// </summary>
         public void ReplaceQuestions(IReadOnlyList<QuestionDraft> drafts)
         {
-            var keep = drafts.Where(d => !string.IsNullOrEmpty(d.Id)).Select(d => d.Id).ToHashSet();
+            var keep = drafts.Where(d => d.Id.HasValue).Select(d => d.Id!.Value).ToHashSet();
             Questions.RemoveAll(q => !keep.Contains(q.Id));
 
             foreach (var draft in drafts)
             {
-                var existing = string.IsNullOrEmpty(draft.Id) ? null : Questions.FirstOrDefault(q => q.Id == draft.Id);
+                var existing = draft.Id.HasValue ? Questions.FirstOrDefault(q => q.Id == draft.Id) : null;
                 if (existing == null)
                 {
-                    var question = new Question { Id = string.IsNullOrEmpty(draft.Id) ? Guid.NewGuid().ToString() : draft.Id, QuizId = Id };
+                    var question = new Question();
                     question.Update(draft);
                     Questions.Add(question);
                 }

@@ -5,7 +5,7 @@ namespace QuizMate.Contracts.Quiz
 {
     public class QuizDto
     {
-        public string Id { get; set; }
+        public int Id { get; set; }
         public string Title { get; set; }
         public string Slug { get; set; }
 

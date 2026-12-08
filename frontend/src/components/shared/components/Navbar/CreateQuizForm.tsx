@@ -25,7 +25,7 @@ export const CreateQuizForm = ({
             description: "",
             thumbnailFile: undefined,
             thumbnailUrl: undefined,
-            categoryId: "",
+            categoryId: 0,
             timeMinutes: 5,
             difficulty: "Beginner",
             tags: [],

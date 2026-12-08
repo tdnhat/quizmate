@@ -19,67 +19,67 @@ namespace QuizMate.Api.Hubs
             var left = await commands.SendAsync(new LeaveQuizSessionCommand(Context.ConnectionId));
             if (left != null)
             {
-                await Clients.Group(left.SessionId).SendAsync("participantLeft", left.Left);
+                await Clients.Group(SessionGroupName(left.SessionId)).SendAsync("participantLeft", left.Left);
             }
             await base.OnDisconnectedAsync(exception);
         }
 
-        public Task JoinSession(string sessionId) => RunAsync("joining session", sessionId, async () =>
+        public Task JoinSession(int sessionId) => RunAsync("joining session", sessionId, async () =>
         {
             var result = await commands.SendAsync(new JoinQuizSessionCommand(sessionId, Context.ConnectionId));
-            await Groups.AddToGroupAsync(Context.ConnectionId, sessionId);
-            await Clients.Group(sessionId).SendAsync("participantJoined", result.Joined);
+            await Groups.AddToGroupAsync(Context.ConnectionId, SessionGroupName(sessionId));
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("participantJoined", result.Joined);
             if (result.CurrentQuestion != null)
             {
                 await Clients.Caller.SendAsync("currentQuestion", result.CurrentQuestion);
             }
         });
 
-        public Task StartSession(string sessionId) => RunAsync("starting session", sessionId, async () =>
+        public Task StartSession(int sessionId) => RunAsync("starting session", sessionId, async () =>
         {
             var quizTitle = await commands.SendAsync(new StartQuizSessionCommand(sessionId));
             logger.LogInformation("Session {SessionId} started", sessionId);
-            await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Active", quizTitle);
-            await Clients.Group(sessionId).SendAsync("sessionStarted");
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Active", quizTitle);
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStarted");
         });
 
-        public Task NextQuestion(string sessionId) => RunAsync("moving to next question", sessionId, async () =>
+        public Task NextQuestion(int sessionId) => RunAsync("moving to next question", sessionId, async () =>
         {
             var result = await commands.SendAsync(new NextQuestionCommand(sessionId));
             if (result.CompletedPreviousQuestion)
             {
-                await Clients.Group(sessionId).SendAsync("questionCompleted");
-                await Clients.Group(sessionId).SendAsync("sessionStateChanged", "BetweenQuestions", result.QuizTitle);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("questionCompleted");
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "BetweenQuestions", result.QuizTitle);
             }
 
             if (result.Question != null)
             {
-                await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Active", result.QuizTitle);
-                await Clients.Group(sessionId).SendAsync("newQuestion", result.Question);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Active", result.QuizTitle);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("newQuestion", result.Question);
             }
             else
             {
                 logger.LogInformation("Session {SessionId} completed: no more questions", sessionId);
-                await Clients.Group(sessionId).SendAsync("sessionStateChanged", "ShowingResults", result.QuizTitle);
-                await Clients.Group(sessionId).SendAsync("showingResults");
-                await Clients.Group(sessionId).SendAsync("quizEnded", result.Results);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "ShowingResults", result.QuizTitle);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("showingResults");
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("quizEnded", result.Results);
             }
         });
 
-        public Task SubmitAnswer(string sessionId, string questionId, string answerId, int? timeTaken = null) =>
+        public Task SubmitAnswer(int sessionId, int questionId, int answerId, int? timeTaken = null) =>
             RunAsync("submitting answer", sessionId, async () =>
             {
                 var result = await commands.SendAsync(new SubmitSessionAnswerCommand(sessionId, questionId, answerId, timeTaken));
                 await Clients.Caller.SendAsync("answerResult", result.Answer);
-                await Clients.Group(sessionId).SendAsync("scoreUpdate", result.Score);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("scoreUpdate", result.Score);
             });
 
-        public Task EndSession(string sessionId) => RunAsync("ending session", sessionId, async () =>
+        public Task EndSession(int sessionId) => RunAsync("ending session", sessionId, async () =>
         {
             var result = await commands.SendAsync(new EndLiveQuizSessionCommand(sessionId));
-            await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Ended", result.QuizTitle);
-            await Clients.Group(sessionId).SendAsync("showingResults");
-            await Clients.Group(sessionId).SendAsync("quizEnded", result.Results);
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Ended", result.QuizTitle);
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("showingResults");
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("quizEnded", result.Results);
             logger.LogInformation("Session {SessionId} ended by the host", sessionId);
         });
 
@@ -87,7 +87,10 @@ namespace QuizMate.Api.Hubs
         /// Runs a hub method and reports failures as "Error {action}: {reason}". Rule violations carry their message;
         /// unexpected errors do not reveal internals.
         /// </summary>
-        private async Task RunAsync(string action, string sessionId, Func<Task> body)
+        private static string SessionGroupName(int sessionId) =>
+            sessionId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        private async Task RunAsync(string action, int sessionId, Func<Task> body)
         {
             try
             {

@@ -22,7 +22,7 @@ interface LibraryContextType {
   handleFilterChange: (value: string | null) => void;
   deleteQuiz: (quiz: Quiz) => void;
   isDeletingQuiz: boolean;
-  toggleSaveQuiz: (quizId: string, title?: string) => void;
+  toggleSaveQuiz: (quizId: number, title?: string) => void;
   queryParams: QuizQueryParams;
   updateQueryParams: (params: Partial<QuizQueryParams>) => void;
   totalPages: number;
@@ -123,7 +123,7 @@ export const LibraryProvider: React.FC<LibraryProviderProps> = ({ children }) =>
     });
   };
 
-  const toggleSaveQuiz = (quizId: string, title?: string) => {
+  const toggleSaveQuiz = (quizId: number, title?: string) => {
     toggleSave({
       quizId,
       title

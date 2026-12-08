@@ -40,7 +40,7 @@ export const useSavedQuizzesQuery = (params: QuizQueryParams = {}) => {
     });
 };
 
-export const useIsQuizSavedQuery = (quizId: string) => {
+export const useIsQuizSavedQuery = (quizId: number) => {
     return useQuery({
         queryKey: ["isQuizSaved", quizId],
         queryFn: async () => {

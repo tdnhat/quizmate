@@ -7,11 +7,11 @@ namespace QuizMate.Domain.Repositories
     public interface ICategoryRepository
     {
         Task<List<T>> ListAsync<T>(Expression<Func<Category, T>> selection, CategoryListing listing, CancellationToken cancellationToken);
-        Task<T?> FindByIdAsync<T>(string id, Expression<Func<Category, T>> selection, CancellationToken cancellationToken);
+        Task<T?> FindByIdAsync<T>(int id, Expression<Func<Category, T>> selection, CancellationToken cancellationToken);
         Task<T?> FindBySlugAsync<T>(string slug, Expression<Func<Category, T>> selection, CancellationToken cancellationToken);
 
         /// <summary>Loads a tracked category to change it, or null.</summary>
-        Task<Category?> GetForUpdateAsync(string id, CancellationToken cancellationToken);
+        Task<Category?> GetForUpdateAsync(int id, CancellationToken cancellationToken);
 
         void Add(Category category);
         void Remove(Category category);

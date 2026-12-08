@@ -3,14 +3,14 @@ using QuizMate.Contracts.QuizSession;
 
 namespace QuizMate.Application.QuizSessions
 {
-    public record GetQuizSessionQuery(string SessionId) : IQuery<QuizSessionDetailsDto>;
+    public record GetQuizSessionQuery(int SessionId) : IQuery<QuizSessionDetailsDto>;
 
     public record GetQuizSessionByJoinCodeQuery(string JoinCode) : IQuery<QuizSessionJoinInfoDto>;
 
     /// <summary>The sessions the current user hosts, newest first.</summary>
     public record GetHostedQuizSessionsQuery : IQuery<List<HostedQuizSessionDto>>;
 
-    public record GetQuizSessionResultsQuery(string SessionId) : IQuery<QuizSessionResultDto>;
+    public record GetQuizSessionResultsQuery(int SessionId) : IQuery<QuizSessionResultDto>;
 
     internal sealed class GetQuizSessionHandler(QuizSessionService service) : IQueryHandler<GetQuizSessionQuery, QuizSessionDetailsDto>
     {

@@ -135,7 +135,7 @@ namespace QuizMate.Application.Account
         }
 
         private async Task<AppUser> LoadCurrentUserAsync() =>
-            await userManager.FindByIdAsync(currentUser.Id)
+            await userManager.FindByIdAsync(currentUser.Id.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 ?? throw new UnauthorizedAccessException("The user no longer exists.");
 
         /// <summary>The profile with a fresh token. The role is the user's first role.</summary>

@@ -15,8 +15,8 @@ namespace QuizMate.Api.Controllers
         public async Task<IActionResult> GetAllCategories(CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetCategoriesQuery(), cancellationToken));
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetCategoryById([FromRoute] string id, CancellationToken cancellationToken) =>
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetCategoryById([FromRoute] int id, CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetCategoryByIdQuery(id), cancellationToken));
 
         [HttpGet("slug/{slug}")]
@@ -35,9 +35,9 @@ namespace QuizMate.Api.Controllers
         public async Task<IActionResult> GetRecentlyAddedCategories(CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetCategoriesQuery(CategoryListing.RecentlyAdded), cancellationToken));
 
-        [HttpPost("toggle-featured/{id}")]
+        [HttpPost("toggle-featured/{id:int}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> ToggleFeatured([FromRoute] string id, CancellationToken cancellationToken) =>
+        public async Task<IActionResult> ToggleFeatured([FromRoute] int id, CancellationToken cancellationToken) =>
             Ok(await commands.SendAsync(new ToggleFeaturedCategoryCommand(id), cancellationToken));
 
         [HttpPost]
@@ -48,14 +48,14 @@ namespace QuizMate.Api.Controllers
             return CreatedAtAction(nameof(GetCategoryById), new { id = category.Id }, category);
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> UpdateCategory([FromRoute] string id, [FromBody] UpdateCategoryRequestDto request, CancellationToken cancellationToken) =>
+        public async Task<IActionResult> UpdateCategory([FromRoute] int id, [FromBody] UpdateCategoryRequestDto request, CancellationToken cancellationToken) =>
             Ok(await commands.SendAsync(new UpdateCategoryCommand(id, request), cancellationToken));
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteCategory([FromRoute] string id, CancellationToken cancellationToken)
+        public async Task<IActionResult> DeleteCategory([FromRoute] int id, CancellationToken cancellationToken)
         {
             await commands.SendAsync(new DeleteCategoryCommand(id), cancellationToken);
             return NoContent();

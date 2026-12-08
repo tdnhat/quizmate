@@ -39,7 +39,7 @@ namespace QuizMate.Infrastructure.Services
                     difficulty = request.Difficulty,
                     num_questions = request.NumQuestions,
                     include_explanations = request.IncludeExplanations,
-                    categoryId = request.CategoryId
+                    categoryId = request.CategoryId.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 };
 
                 var content = new StringContent(
@@ -79,7 +79,6 @@ namespace QuizMate.Infrastructure.Services
                 // Convert Python service response to our Quiz model
                 var quiz = new Quiz
                 {
-                    Id = Guid.NewGuid().ToString(),
                     Title = aiResponse.Title,
                     Description = aiResponse.Description,
                     CategoryId = request.CategoryId,
@@ -91,7 +90,6 @@ namespace QuizMate.Infrastructure.Services
                     CreatedAt = DateTime.UtcNow,
                     Questions = aiResponse.Questions.Select(q => new Question
                     {
-                        Id = Guid.NewGuid().ToString(),
                         Text = q.Text,
                         QuestionType = q.QuestionType,
                         Points = q.Points,
@@ -99,7 +97,6 @@ namespace QuizMate.Infrastructure.Services
                         ImageUrl = q.ImageUrl,
                         Answers = q.Answers.Select(a => new Answer
                         {
-                            Id = Guid.NewGuid().ToString(),
                             Text = a.Text,
                             IsCorrect = a.IsCorrect,
                             Explanation = a.Explanation

@@ -10,7 +10,7 @@ import { SmoothProgress } from "@/components/ui/smooth-progress";
 interface Question {
     text: string;
     imageUrl?: string;
-    options: { id: string; text: string }[];
+    options: { id: number; text: string }[];
     timeLimit?: number;
 }
 
@@ -18,10 +18,10 @@ interface ActiveQuestionStateProps {
     quizTitle: string;
     score: number;
     currentQuestion: Question | null;
-    selectedOption?: string | null;
+    selectedOption?: number | null;
     hasSubmitted: boolean;
     timeRemaining: number;
-    onSelectOption: (optionId: string) => void;
+    onSelectOption: (optionId: number) => void;
     onSubmitAnswer: () => void;
 }
 

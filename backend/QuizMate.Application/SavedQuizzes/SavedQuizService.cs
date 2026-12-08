@@ -11,7 +11,7 @@ namespace QuizMate.Application.SavedQuizzes
     internal sealed class SavedQuizService(IUnitOfWork unitOfWork, ICurrentUser currentUser)
     {
         /// <summary>Saves the quiz, or removes the save if it exists. Returns whether the quiz is saved now.</summary>
-        public async Task<bool> ToggleAsync(string quizId, CancellationToken cancellationToken)
+        public async Task<bool> ToggleAsync(int quizId, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
             await EnsureQuizExistsAsync(quizId, cancellationToken);
@@ -29,7 +29,7 @@ namespace QuizMate.Application.SavedQuizzes
             return existing == null;
         }
 
-        public async Task<bool> IsSavedAsync(string quizId, CancellationToken cancellationToken)
+        public async Task<bool> IsSavedAsync(int quizId, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
             await EnsureQuizExistsAsync(quizId, cancellationToken);
@@ -39,7 +39,7 @@ namespace QuizMate.Application.SavedQuizzes
         public Task<List<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
             unitOfWork.SavedQuizRepository.ListQuizzesAsync(currentUser.Id, query.ToFilter(), QuizProjections.ToSummary, cancellationToken);
 
-        private async Task EnsureQuizExistsAsync(string quizId, CancellationToken cancellationToken)
+        private async Task EnsureQuizExistsAsync(int quizId, CancellationToken cancellationToken)
         {
             if (!await unitOfWork.QuizRepository.ExistsAsync(quizId, cancellationToken))
             {

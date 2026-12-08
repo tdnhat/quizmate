@@ -6,7 +6,7 @@ namespace QuizMate.Application.Categories
 {
     public record GetCategoriesQuery(CategoryListing Listing = CategoryListing.All) : IQuery<List<CategoryDto>>;
 
-    public record GetCategoryByIdQuery(string Id) : IQuery<CategoryDto>;
+    public record GetCategoryByIdQuery(int Id) : IQuery<CategoryDto>;
 
     public record GetCategoryBySlugQuery(string Slug) : IQuery<CategoryDto>;
 

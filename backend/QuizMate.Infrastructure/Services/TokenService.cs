@@ -9,6 +9,9 @@ namespace QuizMate.Infrastructure.Services
 {
     public class TokenService : ITokenService
     {
+        public const string IdVersionClaim = "quizmate_id_version";
+        public const string IdVersion = "2";
+
         private readonly IConfiguration _config;
         private readonly SymmetricSecurityKey _key;
         public TokenService(IConfiguration config)
@@ -20,7 +23,8 @@ namespace QuizMate.Infrastructure.Services
         {
             var claims = new List<Claim>
             {
-                new Claim(JwtRegisteredClaimNames.NameId, user.Id),
+                new Claim(JwtRegisteredClaimNames.NameId, user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new Claim(IdVersionClaim, IdVersion),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim(JwtRegisteredClaimNames.GivenName, user.UserName)
             };

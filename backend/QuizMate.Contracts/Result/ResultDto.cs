@@ -5,9 +5,9 @@ namespace QuizMate.Contracts.Result
 {
     public class ResultDto
     {
-        public string Id { get; set; }
+        public int Id { get; set; }
         public QuizDto Quiz { get; set; }
-        public string AppUserId { get; set; }
+        public int AppUserId { get; set; }
         public int Score { get; set; }
         public int MaxScore { get; set; }
         public int CorrectAnswersCount { get; set; }

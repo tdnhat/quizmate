@@ -6,10 +6,10 @@ import { ResultAnswer } from "./contexts/QuizResultsContext";
 interface QuestionReviewData {
     question: Question;
     resultAnswer?: ResultAnswer;
-    answerId: string | null;
+    answerId: number | null;
     isCorrect: boolean;
     earnedPoints: number;
-    correctAnswerId: string | undefined;
+    correctAnswerId: number | undefined;
     statusIcon: JSX.Element;
 }
 

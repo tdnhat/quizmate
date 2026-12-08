@@ -2,17 +2,17 @@ import { cn } from "@/lib/utils";
 import { CheckCircle, XCircle } from "lucide-react";
 
 interface Option {
-    id: string;
+    id: number;
     text: string;
 }
 
 interface QuestionOptionsProps {
     options: Option[];
-    selectedOption?: string;
+    selectedOption?: number;
     disabled?: boolean;
     showFeedback?: boolean;
     isCorrect?: boolean;
-    onSelectOption: (optionId: string) => void;
+    onSelectOption: (optionId: number) => void;
 }
 
 export const QuestionOptions = ({

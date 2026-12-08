@@ -28,7 +28,7 @@ namespace QuizMate.Application.Quizzes
         public Task<List<QuizSummaryDto>> ListByCategoryAsync(string categorySlug, CancellationToken cancellationToken) =>
             Quizzes.ListByCategorySlugAsync(categorySlug, QuizProjections.ToSummary, cancellationToken);
 
-        public async Task<QuizDto> GetByIdAsync(string id, CancellationToken cancellationToken) =>
+        public async Task<QuizDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
             await Quizzes.FindByIdAsync(id, QuizProjections.ToDto, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
 
@@ -50,7 +50,7 @@ namespace QuizMate.Application.Quizzes
             return await GetByIdAsync(quiz.Id, cancellationToken);
         }
 
-        public async Task<QuizDto> UpdateAsync(string id, UpdateQuizRequestDto request, CancellationToken cancellationToken)
+        public async Task<QuizDto> UpdateAsync(int id, UpdateQuizRequestDto request, CancellationToken cancellationToken)
         {
             var quiz = await Quizzes.GetWithQuestionsAsync(id, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
@@ -66,7 +66,7 @@ namespace QuizMate.Application.Quizzes
         }
 
         /// <summary>Deletes the quiz with its results, saves and sessions, then its thumbnail from image storage.</summary>
-        public async Task DeleteAsync(string id, CancellationToken cancellationToken)
+        public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var quiz = await Quizzes.FindByIdAsync(id, q => new { q.AppUserId, q.Thumbnail }, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
@@ -123,9 +123,19 @@ namespace QuizMate.Application.Quizzes
         }
 
         /// <summary>Asks the AI service for a draft quiz. Nothing is saved.</summary>
-        public Task<Quiz> GenerateAsync(GenerateAiQuizRequestDto request) => quizAi.GenerateQuizAsync(request);
+        public async Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request)
+        {
+            var draft = await quizAi.GenerateQuizAsync(request);
+            return new GeneratedQuizDraftResponse(
+                draft.Title, draft.Description, draft.CategoryId, draft.Difficulty,
+                draft.TimeMinutes, draft.PassingScore, draft.IsPublic, draft.Tags,
+                draft.Questions.Select(question => new GeneratedQuizQuestionResponse(
+                    question.Text, question.QuestionType, question.Points, question.ImageUrl, question.Explanation,
+                    question.Answers.Select(answer => new GeneratedQuizAnswerResponse(
+                        answer.Text, answer.IsCorrect, answer.Explanation)).ToList())).ToList());
+        }
 
-        private void EnsureCanChange(string ownerId)
+        private void EnsureCanChange(int ownerId)
         {
             if (ownerId != currentUser.Id && !currentUser.IsAdmin)
             {
@@ -134,7 +144,7 @@ namespace QuizMate.Application.Quizzes
         }
 
         /// <summary>The slug of <paramref name="title"/>, with a random suffix if another quiz already uses it.</summary>
-        private async Task<string> UniqueSlugAsync(string title, string? quizId, CancellationToken cancellationToken)
+        private async Task<string> UniqueSlugAsync(string title, int? quizId, CancellationToken cancellationToken)
         {
             var baseSlug = SlugHelper.GenerateSlug(title);
             var slug = baseSlug;
