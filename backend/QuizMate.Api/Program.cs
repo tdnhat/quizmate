@@ -13,6 +13,32 @@ using QuizMate.Api.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Secrets are never stored in appsettings.json. Provide them via
+// `dotnet user-secrets` (development) or environment variables / App Service settings (production),
+// e.g. ConnectionStrings__DefaultConnection, JWT__SigningKey, Cloudinary__ApiKey, Cloudinary__ApiSecret.
+
+var requiredSettings = new[]
+{
+    "ConnectionStrings:DefaultConnection",
+    "JWT:SigningKey",
+    "Cloudinary:ApiKey",
+    "Cloudinary:ApiSecret",
+};
+var missingSettings = requiredSettings
+    .Where(key => string.IsNullOrWhiteSpace(builder.Configuration[key]))
+    .ToList();
+if (missingSettings.Count > 0)
+{
+    throw new InvalidOperationException(
+        $"Missing required configuration: {string.Join(", ", missingSettings)}. " +
+        "Set them with `dotnet user-secrets set <key> <value>` or as environment variables (use '__' instead of ':').");
+}
+// HMAC-SHA512 (used by TokenService) requires a key of at least 64 bytes.
+if (System.Text.Encoding.UTF8.GetByteCount(builder.Configuration["JWT:SigningKey"]!) < 64)
+{
+    throw new InvalidOperationException("JWT:SigningKey must be at least 64 bytes long.");
+}
+
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();

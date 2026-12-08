@@ -138,6 +138,12 @@ namespace QuizMate.Api.Repositories
             return sessions;
         }
 
+        public async Task<bool> HasAnsweredAsync(string sessionId, string participantId, string questionId)
+        {
+            return await _context.QuizSessionAnswers.AnyAsync(a =>
+                a.QuizSessionId == sessionId && a.ParticipantId == participantId && a.QuestionId == questionId);
+        }
+
         public async Task RecordAnswerAsync(string sessionId, string participantId, string questionId, string answerId, bool isCorrect, int pointsEarned, int timeTaken)
         {
             var answer = new QuizSessionAnswer

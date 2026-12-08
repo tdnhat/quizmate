@@ -128,21 +128,40 @@ npm install
 npm run dev
 ```
 
-### Setup Backend
+### Setup Backend (local development)
+
+Local development uses its own database and dev-only secrets. Never use production credentials on a dev machine.
+
 ```bash
-# Navigate to backend directory
-cd quizmate/backend/QuizMate.Api
+# 1. Start a local PostgreSQL (from the repository root; listens on 127.0.0.1:5433)
+docker compose up -d
 
-# Restore dependencies
-dotnet restore
+# 2. Create dev-only secrets (random JWT key, Cloudinary placeholders) in dotnet user-secrets
+backend/scripts/setup-dev-secrets.sh
+# Optional: use a separate Cloudinary dev account so image upload works
+# CLOUDINARY_CLOUD_NAME=... CLOUDINARY_API_KEY=... CLOUDINARY_API_SECRET=... FORCE=1 backend/scripts/setup-dev-secrets.sh
 
-# Configure database connection in appsettings.json
-# Then run migrations
-dotnet ef database update
-
-# Run the backend
-dotnet run
+# 3. Run the API (migrations and seed data are applied on startup) at http://localhost:5118
+cd backend/QuizMate.Api
+dotnet run --launch-profile http
 ```
+
+For the frontend, create `frontend/.env.development` (git-ignored) with `VITE_API_URL=http://localhost:5118`.
+
+To give your local account admin rights, register in the app, then:
+
+```bash
+docker exec -i quizmate-db psql -U quizmate -d quizmate_dev -c \
+  "INSERT INTO \"AspNetUserRoles\" (\"UserId\", \"RoleId\")
+   SELECT u.\"Id\", r.\"Id\" FROM \"AspNetUsers\" u, \"AspNetRoles\" r
+   WHERE u.\"Email\" = 'you@example.com' AND r.\"Name\" = 'Admin';"
+```
+
+### Production configuration
+
+Secrets are never stored in `appsettings.json`. Set them as App Service settings (environment variables), using `__` instead of `:`:
+`ConnectionStrings__DefaultConnection`, `JWT__SigningKey` (at least 64 bytes), `Cloudinary__ApiKey`, `Cloudinary__ApiSecret`.
+The API refuses to start if any of them is missing.
 
 ### Setup AI Service
 ```bash

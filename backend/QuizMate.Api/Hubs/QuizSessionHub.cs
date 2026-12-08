@@ -276,6 +276,9 @@ namespace QuizMate.Api.Hubs
                 if (answer == null)
                     throw new HubException("Invalid answer");
 
+                if (await _unitOfWork.QuizSessionRepository.HasAnsweredAsync(sessionId, participant.Id, questionId))
+                    throw new HubException("You have already answered this question");
+
                 // Calculate time-based bonus points (if answer is correct)
                 int timeBonus = 0;
                 if (answer.IsCorrect && timeTaken.HasValue)
@@ -284,7 +287,7 @@ namespace QuizMate.Api.Hubs
                     int timeLimit = 30; // Default time limit in seconds
                     
                     // Ensure time taken is within the time limit
-                    int validTimeTaken = Math.Min(timeTaken.Value, timeLimit);
+                    int validTimeTaken = Math.Clamp(timeTaken.Value, 0, timeLimit);
                     
                     // Calculate bonus: more points for faster answers
                     // Start with 50% bonus for immediate answers, scaling down to 0% at the time limit
@@ -301,7 +304,7 @@ namespace QuizMate.Api.Hubs
                 // Record the answer - use the existing method signature with 6 parameters
                 await _unitOfWork.QuizSessionRepository.RecordAnswerAsync(
                     sessionId, participant.Id, questionId, answerId, answer.IsCorrect,
-                    totalPoints, timeTaken ?? 0);
+                    totalPoints, Math.Max(0, timeTaken ?? 0));
 
                 if (answer.IsCorrect)
                 {

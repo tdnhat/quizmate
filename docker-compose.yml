@@ -1,0 +1,26 @@
+# Local development services. Not used in production.
+#   docker compose up -d      # start
+#   docker compose down       # stop (data is kept in the volume)
+#   docker compose down -v    # stop and wipe the database
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: quizmate-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: quizmate_dev
+      POSTGRES_USER: quizmate
+      # Local-only credentials; the database is only reachable from this machine.
+      POSTGRES_PASSWORD: quizmate_dev
+    ports:
+      - "127.0.0.1:${QUIZMATE_DB_PORT:-5433}:5432"
+    volumes:
+      - quizmate-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quizmate -d quizmate_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  quizmate-db-data:

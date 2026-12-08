@@ -47,7 +47,7 @@ namespace QuizMate.Api.Controllers
             var roles = await _userManager.GetRolesAsync(user);
             var userRole = roles.FirstOrDefault() ?? "User";
 
-            return Ok(user.ToUserDto(_tokenService.CreateToken(user), userRole));
+            return Ok(user.ToUserDto(_tokenService.CreateToken(user, roles), userRole));
         }
 
         [HttpPut("update-profile")]
@@ -115,7 +115,7 @@ namespace QuizMate.Api.Controllers
             var userRole = roles.FirstOrDefault() ?? "User";
 
             // Return updated user data
-            return Ok(user.ToUserDto(_tokenService.CreateToken(user), userRole));
+            return Ok(user.ToUserDto(_tokenService.CreateToken(user, roles), userRole));
         }
 
         [HttpPost("upload-avatar")]
@@ -234,7 +234,7 @@ namespace QuizMate.Api.Controllers
                         {
                             Username = appUser.UserName,
                             Email = appUser.Email,
-                            Token = _tokenService.CreateToken(appUser)
+                            Token = _tokenService.CreateToken(appUser, new[] { defaultRole })
                         });
                     }
                     else
@@ -277,7 +277,7 @@ namespace QuizMate.Api.Controllers
             var roles = await _userManager.GetRolesAsync(user);
             var userRole = roles.FirstOrDefault() ?? "User";
 
-            return Ok(user.ToUserDto(_tokenService.CreateToken(user), userRole));
+            return Ok(user.ToUserDto(_tokenService.CreateToken(user, roles), userRole));
         }
 
         [HttpPost("change-password")]
@@ -321,7 +321,7 @@ namespace QuizMate.Api.Controllers
             var userRole = roles.FirstOrDefault() ?? "User";
 
             // Return updated user data with a fresh token
-            return Ok(user.ToUserDto(_tokenService.CreateToken(user), userRole));
+            return Ok(user.ToUserDto(_tokenService.CreateToken(user, roles), userRole));
         }
     }
 }

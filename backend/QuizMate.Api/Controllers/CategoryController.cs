@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Api.DTOs.Category;
 using QuizMate.Api.Interfaces;
@@ -76,6 +77,7 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost("toggle-featured/{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ToggleFeatured([FromRoute] string id)
         {
             if (!ModelState.IsValid)
@@ -91,6 +93,7 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryRequestDto createCategoryRequestDto)
         {
             if (!ModelState.IsValid)
@@ -106,6 +109,7 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateCategory([FromRoute] string id, [FromBody] UpdateCategoryRequestDto updateCategoryRequestDto)
         {
             if (!ModelState.IsValid)
@@ -121,6 +125,7 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteCategory([FromRoute] string id)
         {
             if (!ModelState.IsValid)
