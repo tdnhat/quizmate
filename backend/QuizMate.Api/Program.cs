@@ -7,6 +7,7 @@ using Microsoft.OpenApi.Models;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Api.Hubs;
 using QuizMate.Api.Infrastructure;
+using QuizMate.Application;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Entities;
@@ -164,6 +165,8 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddApplication();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IClaimsTransformation, LegacyTokenClaimsTransformation>();

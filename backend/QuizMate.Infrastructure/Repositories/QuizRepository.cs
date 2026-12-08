@@ -20,7 +20,6 @@ namespace QuizMate.Infrastructure.Repositories
         {
             quiz.Slug = await GenerateUniqueSlugAsync(quiz.Title);
             await _context.Quizzes.AddAsync(quiz);
-            await _context.SaveChangesAsync();
             return quiz;
         }
 
@@ -93,12 +92,8 @@ namespace QuizMate.Infrastructure.Repositories
                 _context.QuizSessions.Remove(session);
             }
 
-            // Apply changes to handle cascading dependencies correctly
-            await _context.SaveChangesAsync();
-
             // Now remove the quiz itself
             _context.Quizzes.Remove(quiz);
-            await _context.SaveChangesAsync();
             return true;
         }
 
@@ -396,7 +391,6 @@ namespace QuizMate.Infrastructure.Repositories
                 }
             }
 
-            await _context.SaveChangesAsync();
             return existingQuiz;
         }
 

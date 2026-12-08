@@ -73,7 +73,7 @@ namespace QuizMate.Api.Controllers
             var result = createResultRequestDto.ToModel();
             result.AppUserId = userId;
             var submittedResult = await _unitOfWork.ResultRepository.SubmitQuizAsync(result);
-            await _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             return CreatedAtAction(nameof(GetResultById), new { id = submittedResult.Id }, submittedResult.ToDto());
         }

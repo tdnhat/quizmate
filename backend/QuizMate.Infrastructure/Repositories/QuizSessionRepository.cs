@@ -36,7 +36,6 @@ namespace QuizMate.Infrastructure.Repositories
                 participant.ConnectionId = connectionId;
                 participant.JoinedAt = DateTime.UtcNow;
             }
-            await _context.SaveChangesAsync();
             return participant;
         }
 
@@ -50,7 +49,6 @@ namespace QuizMate.Infrastructure.Repositories
                 CreatedAt = DateTime.UtcNow
             };
             await _context.QuizSessions.AddAsync(session);
-            await _context.SaveChangesAsync();
             return session;
         }
 
@@ -63,7 +61,6 @@ namespace QuizMate.Infrastructure.Repositories
             }
             session.Status = "Completed";
             session.EndedAt = DateTime.UtcNow;
-            await _context.SaveChangesAsync();
             return true;
         }
 
@@ -212,7 +209,6 @@ namespace QuizMate.Infrastructure.Repositories
                 TimeTaken = TimeSpan.FromSeconds(timeTaken)
             };
             await _context.QuizSessionAnswers.AddAsync(answer);
-            await _context.SaveChangesAsync();
         }
 
         public async Task UpdateParticipantConnectionStatusAsync(string userId, string connectionId, bool isActive)
@@ -225,7 +221,6 @@ namespace QuizMate.Infrastructure.Repositories
                 throw new Exception("Participant not found");
             }
             participant.IsActive = isActive;
-            await _context.SaveChangesAsync();
         }
 
         public async Task<QuizSession> JoinSessionAsync(string sessionId, string userId, string connectionId = null)
@@ -275,7 +270,6 @@ namespace QuizMate.Infrastructure.Repositories
                 await _context.QuizSessionParticipants.AddAsync(participant);
             }
 
-            await _context.SaveChangesAsync();
             return session;
         }
     }

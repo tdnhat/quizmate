@@ -16,7 +16,6 @@ namespace QuizMate.Infrastructure.Repositories
         public async Task<Question?> CreateQuestionAsync(Question question)
         {
             await _context.Questions.AddAsync(question);
-            await _context.SaveChangesAsync();
             return question;
         }
 
@@ -28,7 +27,6 @@ namespace QuizMate.Infrastructure.Repositories
                 return false;
             }
             _context.Questions.Remove(question);
-            await _context.SaveChangesAsync();
             return true;
         }
         public async Task<Question?> GetQuestionByIdAsync(string id)
@@ -44,7 +42,6 @@ namespace QuizMate.Infrastructure.Repositories
         public async Task<Question?> UpdateQuestionAsync(string id, Question question)
         {
             _context.Questions.Update(question);
-            await _context.SaveChangesAsync();
             return question;
         }
 

@@ -1,3 +1,4 @@
+using QuizMate.Domain.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +7,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace QuizMate.Domain.Entities
 {
-    public class AppUser : IdentityUser
+    public class AppUser : IdentityUser, IAuditableEntity
     {
         public string AvatarUrl { get; set; } = string.Empty; // Profile picture
         public string DisplayName { get; set; } = string.Empty; // Display name

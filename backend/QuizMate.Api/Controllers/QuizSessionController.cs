@@ -42,7 +42,7 @@ namespace QuizMate.Api.Controllers
             }
 
             var session = await _unitOfWork.QuizSessionRepository.CreateSessionAsync(createQuizSessionDto.QuizId, userId);
-            await _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             return CreatedAtAction(nameof(GetSessionById), new { id = session.Id }, new
             {
@@ -198,7 +198,7 @@ namespace QuizMate.Api.Controllers
                 return BadRequest("Failed to end session");
             }
 
-            await _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveChangesAsync();
             return NoContent();
         }
     }

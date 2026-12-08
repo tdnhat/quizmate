@@ -39,7 +39,7 @@ namespace QuizMate.Api.Controllers
                 }
 
                 var isSaved = await _unitOfWork.SavedQuizRepository.ToggleSaveQuizAsync(quizId, userId);
-                await _unitOfWork.SaveAsync();
+                await _unitOfWork.SaveChangesAsync();
 
                 return Ok(new { isSaved });
             }

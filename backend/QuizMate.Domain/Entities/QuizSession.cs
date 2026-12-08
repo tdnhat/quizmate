@@ -1,6 +1,7 @@
+using QuizMate.Domain.Common;
 namespace QuizMate.Domain.Entities
 {
-    public class QuizSession
+    public class QuizSession : IAuditableEntity
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
         public string QuizId { get; set; }

@@ -18,7 +18,6 @@ namespace QuizMate.Infrastructure.Repositories
         {
             category.Slug = SlugHelper.GenerateSlug(category.Name);
             await _context.Categories.AddAsync(category);
-            await _context.SaveChangesAsync();
             return category;
         }
 
@@ -30,7 +29,6 @@ namespace QuizMate.Infrastructure.Repositories
                 return false;
             }
             _context.Categories.Remove(category);
-            await _context.SaveChangesAsync();
             return true;
         }
 
@@ -89,7 +87,6 @@ namespace QuizMate.Infrastructure.Repositories
                 return null;
             }
             category.IsFeatured = !category.IsFeatured;
-            await _context.SaveChangesAsync();
             return category;
         }
 
@@ -107,7 +104,6 @@ namespace QuizMate.Infrastructure.Repositories
             existingCategory.Description = category.Description;
             existingCategory.Slug = SlugHelper.GenerateSlug(category.Name);
 
-            await _context.SaveChangesAsync();
             return existingCategory;
         }
     }

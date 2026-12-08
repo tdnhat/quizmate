@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: Phases 0 and 1 done · Last updated: 2026-12-08
+Status: Phases 0–2 done · Last updated: 2026-12-08
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
@@ -12,12 +12,12 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 | Layout | Five projects (Phase 1); code moved as is, so the request flow below is unchanged |
 | Request flow | Controllers inject `IUnitOfWork` and `UserManager`; business logic is spread over controllers, repositories and `QuizSessionHub` |
 | Domain | Anaemic entities with public setters; rules live in repositories (e.g. result scoring) and controllers |
-| Persistence | 24 `SaveChangesAsync` calls inside repositories plus 14 `SaveAsync` calls in controllers/hub; migrations applied at startup unless `Database:MigrateOnStartup=false` |
-| Current user | 29 `FindByEmailAsync` lookups followed by "User not found" checks |
-| Errors | 11 ad hoc `try/catch` blocks in controllers; `UseExceptionHandler("/error")` points at an endpoint that does not exist |
+| Persistence | Repositories no longer save; controllers and the hub call `IUnitOfWork.SaveChangesAsync` once per use case (Phase 2); migrations applied at startup unless `Database:MigrateOnStartup=false` |
+| Current user | `ICurrentUser` from the `nameid` claim (Phase 2); `AccountController` still loads the user entity by id where it changes it |
+| Errors | `ApiExceptionHandler` returns ProblemDetails (Phase 2); 11 ad hoc `try/catch` blocks in controllers remain until Phase 3, and repositories still throw plain `Exception` (500) for not-found |
 | Reads | Entities loaded and mapped in memory; paging returns no total count |
-| Logging | 30 `Console.WriteLine` calls |
-| Tests | `QuizMate.IntegrationTests`: 61 xUnit tests against a Testcontainers PostgreSQL, run in CI on `ubuntu-latest` |
+| Logging | `ILogger` (Phase 2) |
+| Tests | `QuizMate.IntegrationTests` (69 tests, Testcontainers PostgreSQL) and `QuizMate.ArchitectureTests` (9 reflection tests), run in CI on `ubuntu-latest` |
 | Runtime | .NET 8 |
 
 The frontend does not read any field of error response bodies, so the error format can change freely.
@@ -88,6 +88,14 @@ Found: the EF model has drifted from the `InitialCreate` snapshot. Any new migra
 - Unit of work with `ExecuteTransactionAsync` and audit stamping; repositories stop calling `SaveChangesAsync`.
 - Replace `Console.WriteLine` with `ILogger`.
 - Architecture tests (reflection based): controllers/hubs inject only dispatchers; `Contracts` holds only DTOs and references no other project; commands/queries are records carrying only data; exactly one handler per command/query; `Domain` references no `Infrastructure`.
+
+Result: done.
+- Dispatchers and the handler scanner: `QuizMate.Application.Abstractions.Messaging` and `AddApplication()`. No feature uses them yet.
+- `ApiExceptionHandler` (an `IExceptionHandler`) writes ProblemDetails with a `traceId`. 500s hide the message outside Development.
+- Tokens now carry `nameid`. `LegacyTokenClaimsTransformation` adds it to tokens issued before the change. Delete it once those tokens expire (7 days after release).
+- `IUnitOfWork.SaveChangesAsync` / `ExecuteTransactionAsync`. `CreatedAt` is stamped for `IAuditableEntity`; `UpdatedAt` needs new columns, so it comes with the Phase 4 migration.
+- Deleting a quiz now saves once instead of twice. A test covers a quiz with results, saves and live-session answers.
+- `QuizMate.ArchitectureTests` lists the controllers and the hub that do not inject only dispatchers yet (`NotYetMigrated`). Each Phase 3 PR removes its entry, and a test fails if an entry is stale.
 
 ### Phase 3: Migrate features (one PR each, easiest first)
 

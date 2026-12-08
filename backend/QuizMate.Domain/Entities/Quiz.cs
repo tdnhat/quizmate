@@ -1,3 +1,4 @@
+using QuizMate.Domain.Common;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -8,7 +9,7 @@ using QuizMate.Domain.Helpers;
 namespace QuizMate.Domain.Entities
 {
     [Table("Quizzes")]
-    public class Quiz
+    public class Quiz : IAuditableEntity
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
         public string Title { get; set; }

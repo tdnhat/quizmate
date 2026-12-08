@@ -30,7 +30,6 @@ namespace QuizMate.Infrastructure.Repositories
             {
                 // Unsave
                 _context.SavedQuizzes.Remove(existingSave);
-                await _context.SaveChangesAsync();
                 return false; // Indicates the quiz is now unsaved
             }
             else
@@ -42,7 +41,6 @@ namespace QuizMate.Infrastructure.Repositories
                     AppUserId = userId
                 };
                 await _context.SavedQuizzes.AddAsync(savedQuiz);
-                await _context.SaveChangesAsync();
                 return true; // Indicates the quiz is now saved
             }
         }

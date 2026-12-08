@@ -203,7 +203,7 @@ namespace QuizMate.Api.Controllers
 
             var quizModel = createQuizRequestDto.ToModelFromCreateDto(userId);
             var createdQuiz = await _unitOfWork.QuizRepository.CreateQuizAsync(quizModel);
-            await _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             if (createdQuiz == null)
             {
@@ -240,7 +240,7 @@ namespace QuizMate.Api.Controllers
             // Keep the original owner even when an admin edits the quiz
             var updatedQuiz = updateQuizRequestDto.ToModelFromUpdateDto(quiz.AppUserId, quiz.Id);
             await _unitOfWork.QuizRepository.UpdateQuizAsync(quiz.Id, updatedQuiz);
-            await _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             return Ok(updatedQuiz.ToDto());
         }
@@ -277,7 +277,7 @@ namespace QuizMate.Api.Controllers
                     return BadRequest("Failed to delete quiz");
                 }
 
-                await _unitOfWork.SaveAsync();
+                await _unitOfWork.SaveChangesAsync();
 
                 return NoContent();
             }

@@ -26,8 +26,8 @@ jobs:
         with:
           dotnet-version: '8.x'
 
-      - name: Run integration tests
-        run: dotnet test backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj --logger "console;verbosity=normal"
+      - name: Run architecture and integration tests
+        run: dotnet test quizmate.sln --logger "console;verbosity=normal"
 
   migrations-bundle:
     # Self-contained EF Core migrations bundle; the deploy job runs it before releasing the API

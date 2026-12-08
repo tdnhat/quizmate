@@ -44,7 +44,7 @@ namespace QuizMate.Api.Hubs
             if (!string.IsNullOrEmpty(userId))
             {
                 await _unitOfWork.QuizSessionRepository.UpdateParticipantConnectionStatusAsync(userId, Context.ConnectionId, false);
-                await _unitOfWork.SaveAsync();
+                await _unitOfWork.SaveChangesAsync();
 
                 var participant = await _unitOfWork.QuizSessionRepository.GetParticipantByConnectionIdAsync(Context.ConnectionId);
                 if (participant != null)
@@ -89,7 +89,7 @@ namespace QuizMate.Api.Hubs
                 var participant = await _unitOfWork.QuizSessionRepository.AddOrUpdateParticipantAsync(
                     sessionId, userId, Context.ConnectionId);
 
-                await _unitOfWork.SaveAsync();
+                await _unitOfWork.SaveChangesAsync();
                 _logger.LogDebug("Participant {ParticipantId} added to session {SessionId}", participant.Id, sessionId);
 
                 await Clients.Group(sessionId).SendAsync("participantJoined", new
@@ -150,7 +150,7 @@ namespace QuizMate.Api.Hubs
 
                 session.Status = "Active";
                 session.StartedAt = DateTime.UtcNow;
-                await _unitOfWork.SaveAsync();
+                await _unitOfWork.SaveChangesAsync();
 
                 _logger.LogInformation("Session {SessionId} started", sessionId);
 
@@ -198,7 +198,7 @@ namespace QuizMate.Api.Hubs
                     _logger.LogInformation("Session {SessionId} completed: no more questions", sessionId);
                     session.Status = "Completed";
                     session.EndedAt = DateTime.UtcNow;
-                    await _unitOfWork.SaveAsync();
+                    await _unitOfWork.SaveChangesAsync();
 
                     // Signal the session is showing results
                     await Clients.Group(sessionId).SendAsync("sessionStateChanged", "ShowingResults", session.Quiz.Title);
@@ -209,7 +209,7 @@ namespace QuizMate.Api.Hubs
                     return;
                 }
 
-                await _unitOfWork.SaveAsync();
+                await _unitOfWork.SaveChangesAsync();
 
                 var question = session.Quiz.Questions.ElementAt(session.CurrentQuestionIndex);
                 _logger.LogDebug("Session {SessionId} sending question {QuestionIndex}", sessionId, session.CurrentQuestionIndex);
@@ -296,8 +296,8 @@ namespace QuizMate.Api.Hubs
                 if (answer.IsCorrect)
                 {
                     participant.Score += totalPoints;
-                    await _unitOfWork.SaveAsync();
                 }
+                await _unitOfWork.SaveChangesAsync();
 
                 _logger.LogDebug("Session {SessionId}: user {UserId} answered question {QuestionId}, correct {IsCorrect}, points {Points}", sessionId, userId, questionId, answer.IsCorrect, totalPoints);
 
@@ -347,7 +347,7 @@ namespace QuizMate.Api.Hubs
 
                 session.Status = "Completed";
                 session.EndedAt = DateTime.UtcNow;
-                await _unitOfWork.SaveAsync();
+                await _unitOfWork.SaveChangesAsync();
 
                 // Signal the session state change
                 await Clients.Group(sessionId).SendAsync("sessionStateChanged", "Ended", session.Quiz.Title);

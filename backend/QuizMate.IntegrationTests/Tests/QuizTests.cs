@@ -71,6 +71,43 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Delete_QuizWithResultsSavesAndLiveSessionAnswers_RemovesEverything()
+    {
+        var owner = await api.CreateUserAsync("host");
+        var player = await api.CreateUserAsync("player");
+        var quiz = await api.CreateQuizAsync(owner, questionCount: 1);
+        var quizId = quiz.Str("id");
+        var question = (await api.Client().GetJsonAsync($"/api/quizzes/{quizId}"))["questions"]![0]!;
+        var correctId = question["answers"]!.AsArray().First(a => a!["isCorrect"]!.GetValue<bool>())!.Str("id");
+
+        await (await api.Client(player).PostAsJsonAsync("/api/results", new
+        {
+            quizId,
+            timeTaken = 10,
+            resultAnswers = new[] { new { questionId = question.Str("id"), answerId = correctId } },
+        })).ShouldHaveStatus(HttpStatusCode.Created);
+        await (await api.Client(player).PostAsync($"/api/saved-quizzes/{quizId}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        var session = await (await api.Client(owner).PostAsJsonAsync("/api/quiz-sessions", new { quizId })).ShouldHaveStatus(HttpStatusCode.Created);
+        var sessionId = session.Str("id");
+        await using (var host = await HubClient.ConnectAsync(api, owner))
+        await using (var participant = await HubClient.ConnectAsync(api, player))
+        {
+            await participant.InvokeAsync("JoinSession", sessionId);
+            await host.InvokeAsync("StartSession", sessionId);
+            await host.InvokeAsync("NextQuestion", sessionId);
+            var questionId = (await participant.NextAsync("newQuestion"))[0].GetProperty("questionId").GetString();
+            await participant.InvokeAsync("SubmitAnswer", sessionId, questionId, correctId, 2);
+            await participant.NextAsync("answerResult");
+        }
+
+        await (await api.Client(owner).DeleteAsync($"/api/quizzes/{quizId}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        await api.Client().GetJsonAsync($"/api/quizzes/{quizId}", HttpStatusCode.NotFound);
+        Assert.Empty((await api.Client(player).GetJsonAsync("/api/saved-quizzes")).AsArray());
+    }
+
+    [Fact]
     public async Task Delete_Owner_RemovesQuiz()
     {
         var owner = await api.CreateUserAsync();

@@ -113,7 +113,6 @@ namespace QuizMate.Infrastructure.Repositories
             quiz.Completions++;
 
             await _context.Results.AddAsync(result);
-            await _context.SaveChangesAsync();
             return result;
         }
 

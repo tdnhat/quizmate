@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Application.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -27,9 +28,33 @@ namespace QuizMate.Infrastructure.Repositories
             QuizSessionRepository = new QuizSessionRepository(context);
             SavedQuizRepository = new SavedQuizRepository(context);
         }
-        public async Task<bool> SaveAsync()
+        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            return await _context.SaveChangesAsync() > 0;
+            return _context.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task ExecuteTransactionAsync(Func<CancellationToken, Task> action, CancellationToken cancellationToken = default)
+        {
+            await ExecuteTransactionAsync(async ct =>
+            {
+                await action(ct);
+                return true;
+            }, cancellationToken);
+        }
+
+        public async Task<T> ExecuteTransactionAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken = default)
+        {
+            if (_context.Database.CurrentTransaction != null)
+            {
+                // Already inside a transaction: let the outer call commit or roll back
+                return await action(cancellationToken);
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            var result = await action(cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return result;
         }
 
         public void Dispose()
