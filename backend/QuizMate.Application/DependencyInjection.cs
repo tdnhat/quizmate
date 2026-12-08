@@ -1,5 +1,6 @@
 using System.Reflection;
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.Categories;
 
 namespace QuizMate.Application
 {
@@ -11,6 +12,10 @@ namespace QuizMate.Application
             services.AddScoped<Dispatcher>();
             services.AddScoped<ICommandDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
             services.AddScoped<IQueryDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
+
+            // Feature services: the use-case logic behind each feature's handlers
+            services.AddScoped<CategoryService>();
+
             return services.AddHandlersFromAssembly(typeof(DependencyInjection).Assembly);
         }
 

@@ -3,6 +3,7 @@ using QuizMate.Infrastructure.Data;
 using QuizMate.Application.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Repositories;
 namespace QuizMate.Infrastructure.Repositories
 {
     public class UnitOfWork : IUnitOfWork

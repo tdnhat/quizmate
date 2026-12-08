@@ -1,146 +1,63 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.Categories;
 using QuizMate.Contracts.Category;
-using QuizMate.Application.Interfaces;
-using QuizMate.Application.Mappers;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.Repositories;
 
 namespace QuizMate.Api.Controllers
 {
     [Route("api/categories")]
     [ApiController]
-    public class CategoryController : ControllerBase
+    public class CategoryController(ICommandDispatcher commands, IQueryDispatcher queries) : ControllerBase
     {
-        private readonly IUnitOfWork _unitOfWork;
-
-        public CategoryController(IUnitOfWork unitOfWork)
-        {
-            _unitOfWork = unitOfWork;
-        }
-
         [HttpGet]
-        public async Task<IActionResult> GetAllCategories()
-        {
-            var categories = await _unitOfWork.CategoryRepository.GetAllCategoriesAsync();
-            return Ok(categories.ToDtoList());
-        }
+        public async Task<IActionResult> GetAllCategories(CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetCategoriesQuery(), cancellationToken));
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetCategoryById([FromRoute] string id)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var category = await _unitOfWork.CategoryRepository.GetCategoryByIdAsync(id);
-            if (category == null)
-            {
-                return NotFound();
-            }
-            return Ok(category.ToDto());
-        }
+        public async Task<IActionResult> GetCategoryById([FromRoute] string id, CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetCategoryByIdQuery(id), cancellationToken));
 
         [HttpGet("slug/{slug}")]
-        public async Task<IActionResult> GetCategoryBySlug([FromRoute] string slug)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var category = await _unitOfWork.CategoryRepository.GetCategoryBySlugAsync(slug);
-            if (category == null)
-            {
-                return NotFound();
-            }
-            return Ok(category.ToDto());
-        }
+        public async Task<IActionResult> GetCategoryBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetCategoryBySlugQuery(slug), cancellationToken));
 
         [HttpGet("featured")]
-        public async Task<IActionResult> GetFeaturedCategories()
-        {
-            var categories = await _unitOfWork.CategoryRepository.GetFeaturedCategoriesAsync();
-            return Ok(categories.ToDtoList());
-        }
+        public async Task<IActionResult> GetFeaturedCategories(CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetCategoriesQuery(CategoryListing.Featured), cancellationToken));
 
         [HttpGet("popular")]
-        public async Task<IActionResult> GetPopularCategories()
-        {
-            var categories = await _unitOfWork.CategoryRepository.GetPopularCategoriesAsync();
-            return Ok(categories.ToDtoList());
-        }
+        public async Task<IActionResult> GetPopularCategories(CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetCategoriesQuery(CategoryListing.Popular), cancellationToken));
 
         [HttpGet("recently-added")]
-        public async Task<IActionResult> GetRecentlyAddedCategories()
-        {
-            var categories = await _unitOfWork.CategoryRepository.GetRecentlyAddedCategoriesAsync();
-            return Ok(categories.ToDtoList());
-        }
+        public async Task<IActionResult> GetRecentlyAddedCategories(CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetCategoriesQuery(CategoryListing.RecentlyAdded), cancellationToken));
 
         [HttpPost("toggle-featured/{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> ToggleFeatured([FromRoute] string id)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var category = await _unitOfWork.CategoryRepository.ToggleFeaturedAsync(id);
-            await _unitOfWork.SaveChangesAsync();
-            if (category == null)
-            {
-                return NotFound();
-            }
-            return Ok(category.ToDto());
-        }
+        public async Task<IActionResult> ToggleFeatured([FromRoute] string id, CancellationToken cancellationToken) =>
+            Ok(await commands.SendAsync(new ToggleFeaturedCategoryCommand(id), cancellationToken));
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryRequestDto createCategoryRequestDto)
+        public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryRequestDto request, CancellationToken cancellationToken)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var createdCategory = await _unitOfWork.CategoryRepository.CreateCategoryAsync(createCategoryRequestDto.FromCreateDto());
-            await _unitOfWork.SaveChangesAsync();
-            if (createdCategory == null)
-            {
-                return BadRequest();
-            }
-            return CreatedAtAction(nameof(GetCategoryById), new { id = createdCategory.Id }, createdCategory.ToDto());
+            var category = await commands.SendAsync(new CreateCategoryCommand(request), cancellationToken);
+            return CreatedAtAction(nameof(GetCategoryById), new { id = category.Id }, category);
         }
 
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> UpdateCategory([FromRoute] string id, [FromBody] UpdateCategoryRequestDto updateCategoryRequestDto)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var updatedCategory = await _unitOfWork.CategoryRepository.UpdateCategoryAsync(id, updateCategoryRequestDto.FromUpdateDto(id));
-            await _unitOfWork.SaveChangesAsync();
-            if (updatedCategory == null)
-            {
-                return NotFound();
-            }
-            return Ok(updatedCategory.ToDto());
-        }
+        public async Task<IActionResult> UpdateCategory([FromRoute] string id, [FromBody] UpdateCategoryRequestDto request, CancellationToken cancellationToken) =>
+            Ok(await commands.SendAsync(new UpdateCategoryCommand(id, request), cancellationToken));
 
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteCategory([FromRoute] string id)
+        public async Task<IActionResult> DeleteCategory([FromRoute] string id, CancellationToken cancellationToken)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var deletedCategory = await _unitOfWork.CategoryRepository.DeleteCategoryAsync(id);
-            await _unitOfWork.SaveChangesAsync();
-            if (!deletedCategory)
-            {
-                return NotFound();
-            }
+            await commands.SendAsync(new DeleteCategoryCommand(id), cancellationToken);
             return NoContent();
         }
     }

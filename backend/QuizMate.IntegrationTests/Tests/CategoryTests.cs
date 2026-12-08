@@ -96,6 +96,18 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Writes_UnknownCategory_ReturnNotFound()
+    {
+        var client = api.Client(await api.CreateAdminAsync());
+
+        await (await client.PostAsync("/api/categories/toggle-featured/does-not-exist", null))
+            .ShouldHaveStatus(HttpStatusCode.NotFound);
+        await (await client.PutAsJsonAsync("/api/categories/does-not-exist", new { name = "Nope", colorPreset = "red", image = "", description = "" }))
+            .ShouldHaveStatus(HttpStatusCode.NotFound);
+        await (await client.DeleteAsync("/api/categories/does-not-exist")).ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task ToggleFeatured_Anonymous_ReturnsUnauthorized()
     {
         var response = await api.Client().PostAsync($"/api/categories/toggle-featured/{TestApi.SeededCategoryId}", null);

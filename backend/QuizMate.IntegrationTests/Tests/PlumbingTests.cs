@@ -65,7 +65,7 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(async ct =>
             {
-                await unitOfWork.CategoryRepository.CreateCategoryAsync(new Category { Name = name });
+                unitOfWork.CategoryRepository.Add(Category.Create(name, null, null, null));
                 await unitOfWork.SaveChangesAsync(ct);
                 throw new InvalidOperationException("abort");
             }));
@@ -82,7 +82,7 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var category = new Category { Name = $"Stamped {Guid.NewGuid():N}", CreatedAt = DateTime.UnixEpoch };
 
-        await unitOfWork.CategoryRepository.CreateCategoryAsync(category);
+        unitOfWork.CategoryRepository.Add(category);
         await unitOfWork.SaveChangesAsync();
 
         Assert.InRange(category.CreatedAt, DateTime.UtcNow.AddMinutes(-1), DateTime.UtcNow.AddMinutes(1));

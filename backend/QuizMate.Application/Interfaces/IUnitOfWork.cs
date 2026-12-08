@@ -1,3 +1,5 @@
+using QuizMate.Domain.Repositories;
+
 namespace QuizMate.Application.Interfaces
 {
     public interface IUnitOfWork : IDisposable

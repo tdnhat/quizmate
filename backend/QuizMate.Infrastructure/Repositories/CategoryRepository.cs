@@ -1,110 +1,37 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using QuizMate.Infrastructure.Data;
-using QuizMate.Domain.Helpers;
-using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Repositories;
+using QuizMate.Infrastructure.Data;
 
 namespace QuizMate.Infrastructure.Repositories
 {
-    public class CategoryRepository : ICategoryRepository
+    public class CategoryRepository(ApplicationDbContext context) : ICategoryRepository
     {
-        private readonly ApplicationDbContext _context;
-
-        public CategoryRepository(ApplicationDbContext context)
+        public Task<List<T>> ListAsync<T>(Expression<Func<Category, T>> selection, CategoryListing listing, CancellationToken cancellationToken)
         {
-            _context = context;
-        }
-        public async Task<Category?> CreateCategoryAsync(Category category)
-        {
-            category.Slug = SlugHelper.GenerateSlug(category.Name);
-            await _context.Categories.AddAsync(category);
-            return category;
-        }
-
-        public async Task<bool> DeleteCategoryAsync(string id)
-        {
-            var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
-            if (category == null)
+            var categories = context.Categories.AsNoTracking();
+            categories = listing switch
             {
-                return false;
-            }
-            _context.Categories.Remove(category);
-            return true;
+                CategoryListing.Featured => categories.Where(c => c.IsFeatured),
+                CategoryListing.Popular => categories.OrderByDescending(c => c.Quizzes.Count),
+                CategoryListing.RecentlyAdded => categories.OrderByDescending(c => c.CreatedAt),
+                _ => categories,
+            };
+            return categories.Select(selection).ToListAsync(cancellationToken);
         }
 
-        public async Task<List<Category>> GetAllCategoriesAsync()
-        {
-            return await _context.Categories
-                .Include(c => c.Quizzes)
-                .ToListAsync();
-        }
+        public Task<T?> FindByIdAsync<T>(string id, Expression<Func<Category, T>> selection, CancellationToken cancellationToken) =>
+            context.Categories.AsNoTracking().Where(c => c.Id == id).Select(selection).FirstOrDefaultAsync(cancellationToken);
 
-        public async Task<Category?> GetCategoryByIdAsync(string id)
-        {
-            return await _context.Categories
-                .Include(c => c.Quizzes)
-                .FirstOrDefaultAsync(c => c.Id == id);
-        }
+        public Task<T?> FindBySlugAsync<T>(string slug, Expression<Func<Category, T>> selection, CancellationToken cancellationToken) =>
+            context.Categories.AsNoTracking().Where(c => c.Slug == slug).Select(selection).FirstOrDefaultAsync(cancellationToken);
 
-        public async Task<Category?> GetCategoryBySlugAsync(string slug)
-        {
-            return await _context.Categories
-                .Include(c => c.Quizzes)
-                .FirstOrDefaultAsync(c => c.Slug == slug);
-        }
+        public Task<Category?> GetForUpdateAsync(string id, CancellationToken cancellationToken) =>
+            context.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
-        public async Task<List<Category>> GetFeaturedCategoriesAsync()
-        {
-            return await _context.Categories
-                .Include(c => c.Quizzes)
-                .Where(c => c.IsFeatured)
-                .ToListAsync();
-        }
+        public void Add(Category category) => context.Categories.Add(category);
 
-        public async Task<List<Category>> GetPopularCategoriesAsync()
-        {
-            return await _context.Categories
-                .Include(c => c.Quizzes)
-                .OrderByDescending(c => c.Quizzes.Count)
-                .ToListAsync();
-        }
-
-        public async Task<List<Category>> GetRecentlyAddedCategoriesAsync()
-        {
-            return await _context.Categories
-                .Include(c => c.Quizzes)
-                .OrderByDescending(c => c.CreatedAt)
-                .ToListAsync();
-        }
-
-        public async Task<Category?> ToggleFeaturedAsync(string id)
-        {
-            var category = await _context.Categories
-                .Include(c => c.Quizzes)
-                .FirstOrDefaultAsync(c => c.Id == id);
-            if (category == null)
-            {
-                return null;
-            }
-            category.IsFeatured = !category.IsFeatured;
-            return category;
-        }
-
-        public async Task<Category?> UpdateCategoryAsync(string id, Category category)
-        {
-            var existingCategory = await _context.Categories
-                .FirstOrDefaultAsync(c => c.Id == id);
-            if (existingCategory == null)
-            {
-                return null;
-            }
-            existingCategory.Name = category.Name;
-            existingCategory.ColorPreset = category.ColorPreset;
-            existingCategory.Image = category.Image;
-            existingCategory.Description = category.Description;
-            existingCategory.Slug = SlugHelper.GenerateSlug(category.Name);
-
-            return existingCategory;
-        }
+        public void Remove(Category category) => context.Categories.Remove(category);
     }
 }
