@@ -69,6 +69,14 @@ namespace QuizMate.Infrastructure.Data
         {
             base.OnModelCreating(builder);
 
+            // The database columns are "timestamp with time zone" (InitialCreate). With
+            // Npgsql.EnableLegacyTimestampBehavior a DateTime would map to "without time zone", so pin the type.
+            foreach (var property in builder.Model.GetEntityTypes().SelectMany(t => t.GetProperties())
+                         .Where(p => p.ClrType == typeof(DateTime) || p.ClrType == typeof(DateTime?)))
+            {
+                property.SetColumnType("timestamp with time zone");
+            }
+
             builder.Entity<Category>()
                 .HasMany(c => c.Quizzes)
                 .WithOne(q => q.Category)
@@ -198,42 +206,46 @@ namespace QuizMate.Infrastructure.Data
                 .IsUnique()
                 .HasFilter("\"Status\" IN ('Waiting', 'Active')");
 
+            // Seed data must be constant: values computed at model-building time (Guid.NewGuid, DateTime.UtcNow)
+            // make every new migration re-seed. These are the values InitialCreate inserted.
+            static DateTime SeededAt(long ticks) => new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(ticks);
+
             // Seed categories data
             var categories = new List<Category>
             {
                 // Academic categories
-                new Category { Id = "programming", Name = "Programming", Slug = "programming", Description = "Quizzes about programming languages, concepts, and software development.", ColorPreset = "blue", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "computer_science", Name = "Computer Science", Slug = "computer-science", Description = "Theoretical computer science, algorithms, data structures, and computing concepts.", ColorPreset = "indigo", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "mathematics", Name = "Mathematics", Slug = "mathematics", Description = "Quizzes covering various mathematical concepts, from algebra to calculus.", ColorPreset = "teal", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "science", Name = "Science", Slug = "science", Description = "General science topics including physics, chemistry, and biology.", ColorPreset = "green", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "history", Name = "History", Slug = "history", Description = "Historical events, figures, and time periods from around the world.", ColorPreset = "orange", CreatedAt = DateTime.UtcNow },
+                new Category { Id = "programming", Name = "Programming", Slug = "programming", Description = "Quizzes about programming languages, concepts, and software development.", ColorPreset = "blue", CreatedAt = SeededAt(4129) },
+                new Category { Id = "computer_science", Name = "Computer Science", Slug = "computer-science", Description = "Theoretical computer science, algorithms, data structures, and computing concepts.", ColorPreset = "indigo", CreatedAt = SeededAt(4136) },
+                new Category { Id = "mathematics", Name = "Mathematics", Slug = "mathematics", Description = "Quizzes covering various mathematical concepts, from algebra to calculus.", ColorPreset = "teal", CreatedAt = SeededAt(4145) },
+                new Category { Id = "science", Name = "Science", Slug = "science", Description = "General science topics including physics, chemistry, and biology.", ColorPreset = "green", CreatedAt = SeededAt(4153) },
+                new Category { Id = "history", Name = "History", Slug = "history", Description = "Historical events, figures, and time periods from around the world.", ColorPreset = "orange", CreatedAt = SeededAt(4162) },
                 
                 // Technology categories
-                new Category { Id = "web_dev", Name = "Web Development", Slug = "web-dev", Description = "Frontend, backend, and full-stack web development topics.", ColorPreset = "sky", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "data_science", Name = "Data Science", Slug = "data-science", Description = "Data analysis, machine learning, and statistical methods.", ColorPreset = "purple", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "ai", Name = "Artificial Intelligence", Slug = "ai", Description = "AI concepts, machine learning, neural networks, and their applications.", ColorPreset = "violet", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "mobile_dev", Name = "Mobile Development", Slug = "mobile-dev", Description = "iOS, Android, and cross-platform mobile development.", ColorPreset = "emerald", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "cybersecurity", Name = "Cybersecurity", Slug = "cybersecurity", Description = "Computer security, network security, and ethical hacking.", ColorPreset = "red", CreatedAt = DateTime.UtcNow },
+                new Category { Id = "web_dev", Name = "Web Development", Slug = "web-dev", Description = "Frontend, backend, and full-stack web development topics.", ColorPreset = "sky", CreatedAt = SeededAt(4185) },
+                new Category { Id = "data_science", Name = "Data Science", Slug = "data-science", Description = "Data analysis, machine learning, and statistical methods.", ColorPreset = "purple", CreatedAt = SeededAt(4195) },
+                new Category { Id = "ai", Name = "Artificial Intelligence", Slug = "ai", Description = "AI concepts, machine learning, neural networks, and their applications.", ColorPreset = "violet", CreatedAt = SeededAt(4264) },
+                new Category { Id = "mobile_dev", Name = "Mobile Development", Slug = "mobile-dev", Description = "iOS, Android, and cross-platform mobile development.", ColorPreset = "emerald", CreatedAt = SeededAt(4273) },
+                new Category { Id = "cybersecurity", Name = "Cybersecurity", Slug = "cybersecurity", Description = "Computer security, network security, and ethical hacking.", ColorPreset = "red", CreatedAt = SeededAt(4283) },
                 
                 // Business & Professional
-                new Category { Id = "business", Name = "Business & Management", Slug = "business", Description = "Business concepts, management theories, and organizational behavior.", ColorPreset = "slate", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "finance", Name = "Finance", Slug = "finance", Description = "Personal finance, investing, accounting, and financial markets.", ColorPreset = "green", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "marketing", Name = "Marketing", Slug = "marketing", Description = "Marketing strategies, consumer behavior, and advertising techniques.", ColorPreset = "pink", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "entrepreneurship", Name = "Entrepreneurship", Slug = "entrepreneurship", Description = "Startup concepts, business models, and entrepreneurial mindset.", ColorPreset = "yellow", CreatedAt = DateTime.UtcNow },
+                new Category { Id = "business", Name = "Business & Management", Slug = "business", Description = "Business concepts, management theories, and organizational behavior.", ColorPreset = "slate", CreatedAt = SeededAt(4291) },
+                new Category { Id = "finance", Name = "Finance", Slug = "finance", Description = "Personal finance, investing, accounting, and financial markets.", ColorPreset = "green", CreatedAt = SeededAt(4300) },
+                new Category { Id = "marketing", Name = "Marketing", Slug = "marketing", Description = "Marketing strategies, consumer behavior, and advertising techniques.", ColorPreset = "pink", CreatedAt = SeededAt(4308) },
+                new Category { Id = "entrepreneurship", Name = "Entrepreneurship", Slug = "entrepreneurship", Description = "Startup concepts, business models, and entrepreneurial mindset.", ColorPreset = "yellow", CreatedAt = SeededAt(4320) },
                 
                 // Entertainment & Pop Culture
-                new Category { Id = "movies_tv", Name = "Movies & TV", Slug = "movies", Description = "Film history, TV shows, actors, directors, and cinema trivia.", ColorPreset = "red", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "music", Name = "Music", Slug = "music", Description = "Musical genres, artists, bands, instruments, and music theory.", ColorPreset = "purple", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "gaming", Name = "Gaming", Slug = "gaming", Description = "Video games, gaming platforms, game development, and gaming culture.", ColorPreset = "lime", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "sports", Name = "Sports", Slug = "sports", Description = "Various sports, athletes, championships, and sporting events.", ColorPreset = "blue", CreatedAt = DateTime.UtcNow },
+                new Category { Id = "movies_tv", Name = "Movies & TV", Slug = "movies", Description = "Film history, TV shows, actors, directors, and cinema trivia.", ColorPreset = "red", CreatedAt = SeededAt(4329) },
+                new Category { Id = "music", Name = "Music", Slug = "music", Description = "Musical genres, artists, bands, instruments, and music theory.", ColorPreset = "purple", CreatedAt = SeededAt(4336) },
+                new Category { Id = "gaming", Name = "Gaming", Slug = "gaming", Description = "Video games, gaming platforms, game development, and gaming culture.", ColorPreset = "lime", CreatedAt = SeededAt(4345) },
+                new Category { Id = "sports", Name = "Sports", Slug = "sports", Description = "Various sports, athletes, championships, and sporting events.", ColorPreset = "blue", CreatedAt = SeededAt(4355) },
                 
                 // Miscellaneous
-                new Category { Id = "general_knowledge", Name = "General Knowledge", Slug = "general-knowledge", Description = "Diverse topics testing overall knowledge and trivia.", ColorPreset = "teal", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "languages", Name = "Languages", Slug = "language", Description = "Vocabulary, grammar, and linguistic concepts from various languages.", ColorPreset = "indigo", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "geography", Name = "Geography", Slug = "geography", Description = "Countries, capitals, natural features, and global geography.", ColorPreset = "emerald", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "food_cooking", Name = "Food & Cooking", Slug = "food-cooking", Description = "Culinary arts, cuisine, ingredients, and cooking techniques.", ColorPreset = "orange", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "art_design", Name = "Art & Design", Slug = "art-design", Description = "Fine arts, design principles, art history, and creative techniques.", ColorPreset = "violet", CreatedAt = DateTime.UtcNow },
-                new Category { Id = "literature", Name = "Literature", Slug = "literature", Description = "Books, authors, literary genres, and famous works.", ColorPreset = "yellow", CreatedAt = DateTime.UtcNow }
+                new Category { Id = "general_knowledge", Name = "General Knowledge", Slug = "general-knowledge", Description = "Diverse topics testing overall knowledge and trivia.", ColorPreset = "teal", CreatedAt = SeededAt(4363) },
+                new Category { Id = "languages", Name = "Languages", Slug = "language", Description = "Vocabulary, grammar, and linguistic concepts from various languages.", ColorPreset = "indigo", CreatedAt = SeededAt(4372) },
+                new Category { Id = "geography", Name = "Geography", Slug = "geography", Description = "Countries, capitals, natural features, and global geography.", ColorPreset = "emerald", CreatedAt = SeededAt(4380) },
+                new Category { Id = "food_cooking", Name = "Food & Cooking", Slug = "food-cooking", Description = "Culinary arts, cuisine, ingredients, and cooking techniques.", ColorPreset = "orange", CreatedAt = SeededAt(4390) },
+                new Category { Id = "art_design", Name = "Art & Design", Slug = "art-design", Description = "Fine arts, design principles, art history, and creative techniques.", ColorPreset = "violet", CreatedAt = SeededAt(4395) },
+                new Category { Id = "literature", Name = "Literature", Slug = "literature", Description = "Books, authors, literary genres, and famous works.", ColorPreset = "yellow", CreatedAt = SeededAt(4403) }
             };
 
             builder.Entity<Category>().HasData(categories);
@@ -242,13 +254,17 @@ namespace QuizMate.Infrastructure.Data
             {
                 new IdentityRole
                 {
+                    Id = "74eccc03-ef02-4605-ad85-d5c5606d05eb",
                     Name = "Admin",
-                    NormalizedName = "ADMIN"
+                    NormalizedName = "ADMIN",
+                    ConcurrencyStamp = null
                 },
                 new IdentityRole
                 {
+                    Id = "32fd3c82-b60a-431d-9be8-34d467693e59",
                     Name = "User",
-                    NormalizedName = "USER"
+                    NormalizedName = "USER",
+                    ConcurrencyStamp = null
                 },
             };
 
