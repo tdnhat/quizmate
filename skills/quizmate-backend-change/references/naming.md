@@ -19,3 +19,20 @@ Use the business operation as the common name across the layers. Carry the resou
 - Reuse an existing response DTO when the operation returns the same shape. For dedicated contracts, keep types in `QuizMate.Contracts` under the feature and use the existing namespace structure. Add `Requests` and `Responses` folders when a new feature benefits from grouping multiple contracts.
 - Distinguish IDs by role when several appear together, such as `resultId`, `callerId` and `ownerId`. Use `id` where the surrounding method already identifies the resource. Use `request`, `command`, `query` and `cancellationToken` where they match the actual parameter type.
 - Use a purpose prefix for new branches, such as `feat/`, `fix/` or `chore/`, followed by a short description.
+
+## Distinguish similar operations
+
+| Name | Use it for | Example from Phase 3 |
+| --- | --- | --- |
+| `Find…Async` | A lookup that can return null. Include the lookup key in the name when the repository offers several. | `FindByIdAsync`, `FindByJoinCodeAsync` |
+| `Get…Async` in a use case | A read with an explicit outcome for missing or inaccessible data. | `GetByJoinCodeAsync` returns not found for an unknown code and checks whether the session accepts players. |
+| `List…Async` | A collection read. Name the scope when it matters to the caller. | `ListMineAsync`, `ListByHostAsync` |
+| `GetForUpdateAsync` | A tracked entity load for a subsequent mutation. | `QuizSessionRepository.GetForUpdateAsync` |
+| `Is…` / `Has…` / `Exists…` | A predicate or existence check. | `IsSavedAsync`, `HasAnsweredAsync` |
+
+- Name differences in behaviour even when two endpoints act on the same resource. `EndQuizSessionCommand` allows an already completed session over REST. `EndLiveQuizSessionCommand` rejects it and returns the data the hub broadcasts. Use `Toggle` for an operation that inverts the current state, as in `ToggleSavedQuizCommand`.
+- Use the operation name and `Result` for a command outcome consumed by the host, such as `NextQuestionResult`. Use the established DTO or event name for the serialized payload. Keep internal names and SignalR event strings independently stable where callers depend on them.
+
+## Name identifiers by what they identify
+
+Use `QuizId`, `SessionId`, `UserId`, `QuestionId` and `AnswerId` for entity keys in records and contracts. Keep `JoinCode`, `Slug` and `ConnectionId` for their respective string identifiers. When moving entity keys to `int`, preserve these semantic names. Use a nullable entity ID for an unsaved item in an update request and a separate local form key for UI identity.
