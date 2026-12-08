@@ -228,3 +228,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Exposes the entry point to WebApplicationFactory<Program> in QuizMate.IntegrationTests.
+public partial class Program { }

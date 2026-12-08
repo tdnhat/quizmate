@@ -1,0 +1,4 @@
+# Build output and test results for all backend projects
+[Bb]in/
+[Oo]bj/
+TestResults/

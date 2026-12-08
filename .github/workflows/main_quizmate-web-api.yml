@@ -4,10 +4,34 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'quizmate.sln'
+      - '.github/workflows/main_quizmate-web-api.yml'
   workflow_dispatch:
 
 jobs:
+  test:
+    # Linux runner: the integration tests start PostgreSQL with Testcontainers (needs Docker)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.x'
+
+      - name: Run integration tests
+        run: dotnet test backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj --logger "console;verbosity=normal"
+
   build:
+    needs: test
+    if: github.event_name != 'pull_request'
     runs-on: windows-latest
     permissions:
       contents: read
@@ -21,16 +45,13 @@ jobs:
           dotnet-version: '8.x'
           
       - name: Restore dependencies
-        run: dotnet restore
-          
-      - name: Build with dotnet
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet restore backend/QuizMate.Api/QuizMate.Api.csproj
 
-      - name: Run tests
-        run: dotnet test --no-restore --verbosity normal
-        
+      - name: Build with dotnet
+        run: dotnet build backend/QuizMate.Api/QuizMate.Api.csproj --configuration Release --no-restore
+
       - name: dotnet publish
-        run: dotnet publish -c Release -o "${{env.DOTNET_ROOT}}/myapp"
+        run: dotnet publish backend/QuizMate.Api/QuizMate.Api.csproj -c Release --no-build -o "${{env.DOTNET_ROOT}}/myapp"
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
