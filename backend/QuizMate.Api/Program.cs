@@ -180,11 +180,12 @@ builder.Services.AddScoped<ISavedQuizRepository, SavedQuizRepository>();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+// Production applies migrations from CI with an EF migrations bundle and sets
+// Database__MigrateOnStartup=false. Local stacks and tests migrate on startup (the default).
+if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
 {
-    var services = scope.ServiceProvider;
-    var context = services.GetRequiredService<ApplicationDbContext>();
-    context.Database.Migrate();
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
 }
 
 // Local MinIO: create the bucket and make images publicly readable on startup

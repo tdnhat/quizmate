@@ -168,6 +168,20 @@ The API refuses to start if any of them is missing.
 To use an S3-compatible store (AWS S3, Cloudflare R2, MinIO, ...) instead of Cloudinary, set `ImageStorage__Provider=S3` and
 `S3__ServiceUrl`, `S3__Bucket`, `S3__PublicBaseUrl`, `S3__AccessKey`, `S3__SecretKey` (optionally `S3__Region`). The bucket must allow public reads of its objects.
 
+### Database migrations
+
+The API applies EF Core migrations on startup unless `Database__MigrateOnStartup=false`. To apply them from CI instead:
+
+1. Add the repository secret `QUIZMATE_DB_CONNECTION_STRING` (the production connection string; the database must accept connections from GitHub-hosted runners).
+2. The workflow then builds an EF migrations bundle and runs it before every deploy.
+3. Set `Database__MigrateOnStartup=false` in the App Service settings.
+
+Add a migration with the EF Core 8 tools (`dotnet tool install -g dotnet-ef --version 8.0.*`):
+
+```bash
+dotnet ef migrations add <Name> --project backend/QuizMate.Infrastructure --startup-project backend/QuizMate.Infrastructure
+```
+
 ## 📄 License
 
 This project is licensed under the MIT License - see the LICENSE file for details.

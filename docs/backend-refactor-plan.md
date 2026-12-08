@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: Phase 0 done · Last updated: 2026-12-08
+Status: Phases 0 and 1 done · Last updated: 2026-12-08
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
@@ -9,10 +9,10 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 | Area | Today |
 |---|---|
 | Size | One project, .NET 8, 91 `.cs` files, ~5,200 lines (migrations excluded) |
-| Layout | Controllers, Hubs, Repositories, Models, DTOs, Mappers and Services all in `QuizMate.Api` |
+| Layout | Five projects (Phase 1); code moved as is, so the request flow below is unchanged |
 | Request flow | Controllers inject `IUnitOfWork` and `UserManager`; business logic is spread over controllers, repositories and `QuizSessionHub` |
 | Domain | Anaemic entities with public setters; rules live in repositories (e.g. result scoring) and controllers |
-| Persistence | 24 `SaveChangesAsync` calls inside repositories plus 14 `SaveAsync` calls in controllers/hub; migrations applied at startup |
+| Persistence | 24 `SaveChangesAsync` calls inside repositories plus 14 `SaveAsync` calls in controllers/hub; migrations applied at startup unless `Database:MigrateOnStartup=false` |
 | Current user | 29 `FindByEmailAsync` lookups followed by "User not found" checks |
 | Errors | 11 ad hoc `try/catch` blocks in controllers; `UseExceptionHandler("/error")` points at an endpoint that does not exist |
 | Reads | Entities loaded and mapped in memory; paging returns no total count |
@@ -32,7 +32,7 @@ QuizMate.Domain          entities with behaviour, domain events, repository inte
 QuizMate.Infrastructure  DbContext, EF configuration, repositories, migrations, external clients (AI, image storage)
 ```
 
-Dependency direction: `Api → Application → Domain, Contracts`; `Infrastructure → Domain`; only `Api` references `Infrastructure` (for DI registration).
+Dependency direction: `Api → Infrastructure → Application → Domain, Contracts`; only `Api` references `Infrastructure` (for DI registration). Infrastructure references Application because it implements Application's ports (image storage, AI, tokens) and, until Phase 3, repository interfaces that still use DTOs. Repository interfaces move to `Domain` as each feature is migrated.
 
 ### Conventions
 
@@ -75,6 +75,10 @@ Result: done. The suite found and fixed four bugs: the `quizEnded` payload dropp
 - Keep all backend projects, including integration tests, on `net8.0`. Use the .NET 8 SDK in CI, .NET 8 SDK and runtime images in Docker, and EF Core 8 tooling for the migrations bundle.
 - Split into the five projects above by moving code only (no behaviour change).
 - Stop applying migrations at startup in production: run an EF migrations bundle from CI; keep a `Database:MigrateOnStartup` flag for the docker-compose stack.
+
+Result: done. Generating a migration before and after the split gives the same output, so the EF model did not change. CI builds the migrations bundle on every deploy and applies it once the `QUIZMATE_DB_CONNECTION_STRING` secret exists; the flag defaults to `true` until production sets `Database__MigrateOnStartup=false`. The EF tools use `DesignTimeDbContextFactory`, so they do not need the API's secrets.
+
+Found: the EF model has drifted from the `InitialCreate` snapshot. Any new migration picks up `timestamp with time zone` → `without time zone` changes (from `Npgsql.EnableLegacyTimestampBehavior`) and re-seeds roles and categories (seed data uses `Guid.NewGuid()` and `DateTime.UtcNow`). Fix this in Phase 4, before generating its migration: fixed seed values and an explicit timestamp column type.
 
 ### Phase 2: Cross-cutting plumbing
 

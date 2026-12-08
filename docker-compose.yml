@@ -74,6 +74,7 @@ services:
       # Build output goes to a Docker volume instead of bin/ and obj/ in the source tree
       QUIZMATE_ARTIFACTS_PATH: /artifacts
       ConnectionStrings__DefaultConnection: *dev-db
+      Database__MigrateOnStartup: "true"
       JWT__SigningKey: quizmate-local-development-only-signing-key-never-use-in-production-000000
       ImageStorage__Provider: S3
       S3__ServiceUrl: http://minio:9000
