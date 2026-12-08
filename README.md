@@ -118,11 +118,12 @@ docker compose up -d
 | Frontend (`web`) | http://localhost:3000 | Vite dev server with hot reload |
 | API (`api`) | http://localhost:5118 | `dotnet watch` with hot reload; Swagger at `/swagger` |
 | Database (`db`) | `127.0.0.1:5433` | PostgreSQL 16, user/password `quizmate` / `quizmate_dev` |
+| Object storage (`minio`) | http://localhost:9000 (S3 API), http://localhost:9001 (console) | MinIO, user/password `quizmate` / `quizmate_dev`; bucket `quizmate` is created on API startup |
 | AI service (`ai`) | internal only | Offline mock of `quizmate-ai-service` ([dev/mock-ai-service](dev/mock-ai-service/server.py)) returning placeholder questions |
 
 How it stays local:
 - Source code is mounted into the containers. Build output, NuGet packages, `node_modules`, the database and uploaded images live in Docker volumes.
-- Images are stored on disk and served from `/uploads` (`ImageStorage__Provider=Local`) instead of Cloudinary.
+- Images go to MinIO (`ImageStorage__Provider=S3`) instead of Cloudinary and are served from `http://localhost:9000/quizmate/...`. The official `minio/minio` image is no longer published, so the stack uses [Chainguard's MinIO image](https://images.chainguard.dev/directory/image/minio/overview).
 - All credentials in [docker-compose.yml](docker-compose.yml) are local-only development values. The API refuses to start with the dev JWT key outside Development.
 
 The first start restores NuGet and npm packages and takes a few minutes. Useful commands:
@@ -131,7 +132,7 @@ The first start restores NuGet and npm packages and takes a few minutes. Useful 
 docker compose logs -f api        # follow API logs
 docker compose restart api        # restart after changes hot reload cannot apply
 docker compose down               # stop (data is kept)
-docker compose down -v            # stop and wipe database, uploads and caches
+docker compose down -v            # stop and wipe database, images and caches
 ```
 
 To give a local account admin rights, register in the app, then:
@@ -152,6 +153,9 @@ To work on the real AI service instead of the mock, run [quizmate-ai-service](ht
 Secrets are never stored in `appsettings.json`. Set them as App Service settings (environment variables), using `__` instead of `:`:
 `ConnectionStrings__DefaultConnection`, `JWT__SigningKey` (at least 64 bytes), `Cloudinary__ApiKey`, `Cloudinary__ApiSecret`.
 The API refuses to start if any of them is missing.
+
+To use an S3-compatible store (AWS S3, Cloudflare R2, MinIO, ...) instead of Cloudinary, set `ImageStorage__Provider=S3` and
+`S3__ServiceUrl`, `S3__Bucket`, `S3__PublicBaseUrl`, `S3__AccessKey`, `S3__SecretKey` (optionally `S3__Region`). The bucket must allow public reads of its objects.
 
 ## 📄 License
 

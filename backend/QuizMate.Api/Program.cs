@@ -17,15 +17,14 @@ var builder = WebApplication.CreateBuilder(args);
 // (docker-compose.yml for local development, App Service settings in production),
 // e.g. ConnectionStrings__DefaultConnection, JWT__SigningKey, Cloudinary__ApiKey, Cloudinary__ApiSecret.
 
-// "Cloudinary" (default) or "Local" (files on disk, served from /uploads; for local development)
-var useLocalImageStorage = string.Equals(
-    builder.Configuration["ImageStorage:Provider"], "Local", StringComparison.OrdinalIgnoreCase);
+// Image storage: "Cloudinary" (default) or "S3" (any S3-compatible store; MinIO in docker-compose)
+var useS3ImageStorage = string.Equals(
+    builder.Configuration["ImageStorage:Provider"], "S3", StringComparison.OrdinalIgnoreCase);
 
 var requiredSettings = new List<string> { "ConnectionStrings:DefaultConnection", "JWT:SigningKey" };
-if (!useLocalImageStorage)
-{
-    requiredSettings.AddRange(new[] { "Cloudinary:ApiKey", "Cloudinary:ApiSecret" });
-}
+requiredSettings.AddRange(useS3ImageStorage
+    ? S3ImageStorageService.RequiredSettings
+    : new[] { "Cloudinary:ApiKey", "Cloudinary:ApiSecret" });
 var missingSettings = requiredSettings
     .Where(key => string.IsNullOrWhiteSpace(builder.Configuration[key]))
     .ToList();
@@ -158,9 +157,10 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ITokenService, TokenService>();
-if (useLocalImageStorage)
+if (useS3ImageStorage)
 {
-    builder.Services.AddSingleton<ICloudinaryService, LocalImageStorageService>();
+    builder.Services.AddSingleton<S3ImageStorageService>();
+    builder.Services.AddSingleton<ICloudinaryService>(sp => sp.GetRequiredService<S3ImageStorageService>());
 }
 else
 {
@@ -187,6 +187,12 @@ using (var scope = app.Services.CreateScope())
     context.Database.Migrate();
 }
 
+// Local MinIO: create the bucket and make images publicly readable on startup
+if (useS3ImageStorage && app.Configuration.GetValue<bool>("S3:CreateBucket"))
+{
+    await app.Services.GetRequiredService<S3ImageStorageService>().EnsureBucketAsync();
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -208,17 +214,6 @@ app.Use(async (context, next) =>
 });
 
 app.UseHttpsRedirection();
-
-if (useLocalImageStorage)
-{
-    var uploadsPath = LocalImageStorageService.GetRootPath(app.Configuration);
-    Directory.CreateDirectory(uploadsPath);
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadsPath),
-        RequestPath = LocalImageStorageService.RequestPath,
-    });
-}
 
 // Make sure CORS is applied before routing
 app.UseCors("AllowAllOrigins");

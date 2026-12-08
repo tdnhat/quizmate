@@ -8,6 +8,8 @@
 #   Frontend  http://localhost:3000
 #   API       http://localhost:5118   (Swagger: /swagger)
 #   Database  127.0.0.1:5433          (quizmate / quizmate_dev)
+#   MinIO     http://localhost:9000   (S3 API; images at /quizmate/...)
+#             http://localhost:9001   (web console, quizmate / quizmate_dev)
 #
 # All credentials below are local-only development values, not secrets.
 name: quizmate
@@ -33,6 +35,22 @@ services:
       timeout: 3s
       retries: 10
 
+  # S3-compatible object storage for images (replaces Cloudinary locally).
+  # The official minio/minio image is no longer published; Chainguard's build is free and kept up to date.
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: quizmate-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: quizmate
+      MINIO_ROOT_PASSWORD: quizmate_dev
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio-data:/data
+
   # Offline stand-in for quizmate-ai-service (returns placeholder questions, no Gemini calls)
   ai:
     image: python:3.12-alpine
@@ -57,9 +75,13 @@ services:
       QUIZMATE_ARTIFACTS_PATH: /artifacts
       ConnectionStrings__DefaultConnection: *dev-db
       JWT__SigningKey: quizmate-local-development-only-signing-key-never-use-in-production-000000
-      ImageStorage__Provider: Local
-      ImageStorage__LocalPath: /data/uploads
-      ImageStorage__PublicBaseUrl: http://localhost:5118
+      ImageStorage__Provider: S3
+      S3__ServiceUrl: http://minio:9000
+      S3__PublicBaseUrl: http://localhost:9000/quizmate
+      S3__Bucket: quizmate
+      S3__AccessKey: quizmate
+      S3__SecretKey: quizmate_dev
+      S3__CreateBucket: "true"
       QuizAiService__BaseUrl: http://ai:8000
     ports:
       - "127.0.0.1:5118:5118"
@@ -67,11 +89,12 @@ services:
       - ./backend/QuizMate.Api:/src
       - api-artifacts:/artifacts
       - nuget-packages:/root/.nuget/packages
-      - uploads:/data/uploads
     depends_on:
       db:
         condition: service_healthy
       ai:
+        condition: service_started
+      minio:
         condition: service_started
 
   web:
@@ -106,5 +129,5 @@ volumes:
   quizmate-db-data:
   api-artifacts:
   nuget-packages:
-  uploads:
+  minio-data:
   web-node-modules:
