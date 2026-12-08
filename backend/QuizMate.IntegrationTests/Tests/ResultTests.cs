@@ -46,6 +46,19 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.Equal(taker.Id, result.Str("appUserId"));
     }
 
+    [Theory]
+    [InlineData(4, true)]  // 100%
+    [InlineData(2, true)]  // 50% meets the 50% passing score
+    [InlineData(1, false)] // 25%
+    public async Task Submit_PassingScoreIsAPercentage(int correct, bool expectedPassed)
+    {
+        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 4); // passingScore = 50
+
+        var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct);
+
+        Assert.Equal(expectedPassed, result["isPassed"]!.GetValue<bool>());
+    }
+
     [Fact]
     public async Task GetById_Taker_ReturnsResult()
     {
@@ -116,20 +129,6 @@ public sealed class ResultTests(QuizMateApiFactory api)
         var response = await api.Client().PostAsJsonAsync("/api/results", new { quizId = "x", timeTaken = 1, resultAnswers = Array.Empty<object>() });
 
         await response.ShouldHaveStatus(HttpStatusCode.Unauthorized);
-    }
-
-    #endregion
-
-    #region Known issues (assert today's behaviour; flip when fixed in the refactor)
-
-    [Fact]
-    public async Task Submit_PassingScoreComparedWithPointsNotPercent_KnownIssue()
-    {
-        // The UI defines passingScore as a percentage (0-100), but the server compares it with points.
-        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 4); // passingScore = 50
-        var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 4);     // 100%, 4 points
-
-        Assert.False(result["isPassed"]!.GetValue<bool>());
     }
 
     #endregion
