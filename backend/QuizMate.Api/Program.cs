@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -169,6 +170,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddApplication();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<HubCaller>();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IClaimsTransformation, LegacyTokenClaimsTransformation>();
 
@@ -183,7 +185,7 @@ else
 {
     builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
 }
-builder.Services.AddSignalR();
+builder.Services.AddSignalR(options => options.AddFilter<HubCallerFilter>());
 
 // Register service settings for AI quiz generation
 builder.Services.Configure<QuizAiServiceSettings>(builder.Configuration.GetSection("QuizAiService"));

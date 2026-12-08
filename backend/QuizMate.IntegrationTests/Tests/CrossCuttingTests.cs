@@ -39,15 +39,27 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
     [Fact]
     public async Task UnhandledException_ReturnsProblemDetailsWithoutInternals_KnownIssue()
     {
-        // Unknown join codes throw a plain Exception in the repository, so they are a 500 for now.
-        // Phase 3 turns this into NotFoundException (404).
-        var response = await api.Client(await api.CreateUserAsync()).GetAsync("/api/quiz-sessions/join/nosuch");
+        // page=0 makes a negative OFFSET, which PostgreSQL rejects. It should be a 400 once list
+        // parameters are validated (Phase 5, with PagingResult).
+        var response = await api.Client().GetAsync("/api/quizzes?page=0");
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         var problem = await response.ShouldHaveStatus(HttpStatusCode.InternalServerError);
         Assert.Equal(500, problem["status"]!.GetValue<int>());
         Assert.Null(problem["detail"]);
+        Assert.False(string.IsNullOrEmpty(problem.Str("traceId")));
+    }
+
+    [Fact]
+    public async Task DomainException_ReturnsProblemDetailsWithItsStatusAndMessage()
+    {
+        var response = await api.Client(await api.CreateUserAsync()).GetAsync("/api/quiz-sessions/join/nosuch");
+
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.ShouldHaveStatus(HttpStatusCode.NotFound);
+        Assert.Equal(404, problem["status"]!.GetValue<int>());
+        Assert.Equal("Session not found", problem.Str("detail"));
         Assert.False(string.IsNullOrEmpty(problem.Str("traceId")));
     }
 

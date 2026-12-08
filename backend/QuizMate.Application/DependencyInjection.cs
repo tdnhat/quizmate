@@ -3,6 +3,7 @@ using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Account;
 using QuizMate.Application.Categories;
 using QuizMate.Application.Quizzes;
+using QuizMate.Application.QuizSessions;
 using QuizMate.Application.Results;
 using QuizMate.Application.SavedQuizzes;
 
@@ -23,6 +24,7 @@ namespace QuizMate.Application
             services.AddScoped<ResultService>();
             services.AddScoped<QuizService>();
             services.AddScoped<AccountService>();
+            services.AddScoped<QuizSessionService>();
 
             return services.AddHandlersFromAssembly(typeof(DependencyInjection).Assembly);
         }
