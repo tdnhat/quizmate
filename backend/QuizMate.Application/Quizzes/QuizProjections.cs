@@ -1,0 +1,47 @@
+using System.Linq.Expressions;
+using QuizMate.Contracts.Account;
+using QuizMate.Contracts.Quiz;
+using QuizMate.Domain.Entities;
+using QuizMate.Domain.Repositories;
+
+namespace QuizMate.Application.Quizzes
+{
+    /// <summary>EF-translatable projections to quiz responses.</summary>
+    public static class QuizProjections
+    {
+        public static readonly Expression<Func<Quiz, QuizSummaryDto>> ToSummary = q => new QuizSummaryDto
+        {
+            Id = q.Id,
+            Title = q.Title,
+            Slug = q.Slug,
+            Description = q.Description,
+            CreatedAt = q.CreatedAt,
+            Thumbnail = q.Thumbnail,
+            TimeMinutes = q.TimeMinutes,
+            QuestionCount = q.Questions.Count,
+            Difficulty = q.Difficulty ?? "Beginner",
+            PassingScore = q.PassingScore,
+            IsPublic = q.IsPublic,
+            Rating = q.Rating,
+            Completions = q.Completions,
+            CategoryName = q.Category != null ? q.Category.Name : "Unknown Category",
+            AppUser = new UserDto
+            {
+                Id = q.AppUser.Id,
+                Email = q.AppUser.Email!,
+                UserName = q.AppUser.UserName!,
+                DisplayName = q.AppUser.DisplayName,
+                AvatarUrl = q.AppUser.AvatarUrl,
+                PhoneNumber = q.AppUser.PhoneNumber!,
+                Role = "",
+                CreatedAt = q.AppUser.CreatedAt,
+                Token = "",
+            },
+            Tags = q.Tags,
+        };
+
+        public static QuizListFilter ToFilter(this QuizQueryObject query) => new(
+            query.Search, query.CategorySlug, query.Duration, query.IsPublic, query.Difficulty,
+            query.SortBy, query.IsDescending, query.Page, query.PageSize);
+    }
+}

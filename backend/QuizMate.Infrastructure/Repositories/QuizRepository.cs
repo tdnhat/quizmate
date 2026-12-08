@@ -97,6 +97,9 @@ namespace QuizMate.Infrastructure.Repositories
             return true;
         }
 
+        public Task<bool> ExistsAsync(string id, CancellationToken cancellationToken) =>
+            _context.Quizzes.AnyAsync(q => q.Id == id, cancellationToken);
+
         public async Task<string> GenerateUniqueSlugAsync(string title)
         {
             var slug = SlugHelper.GenerateSlug(title);

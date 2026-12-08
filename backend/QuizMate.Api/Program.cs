@@ -11,6 +11,7 @@ using QuizMate.Application;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Repositories;
 using QuizMate.Infrastructure.Repositories;
 using QuizMate.Infrastructure.Services;
 using QuizMate.Infrastructure.Settings;

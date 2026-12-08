@@ -7,6 +7,7 @@ namespace QuizMate.Application.Interfaces
     {
         Task<IEnumerable<Quiz>> GetAllQuizzesAsync(QuizQueryObject queryObject);
         Task<Quiz?> GetQuizByIdAsync(string id);
+        Task<bool> ExistsAsync(string id, CancellationToken cancellationToken);
         Task<IEnumerable<Quiz>> GetQuizzesByCategorySlugAsync(string slug);
         Task<Quiz?> GetQuizBySlugAsync(string slug);
         Task<IEnumerable<Quiz>> GetMyQuizzesAsync(string userId, QuizQueryObject queryObject);
