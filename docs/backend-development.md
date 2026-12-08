@@ -24,6 +24,10 @@ Start with the transport action, its current authorization, and the React caller
 
 For migrated features, keep request records as data and let handlers delegate to a feature service when it owns the use-case logic. Pass cancellation from the transport boundary. Apply resource access filters in reads as well as writes. For read-only queries, project directly to the response where EF can translate the expression. Keep filtering, ordering and pagination in SQL before materialising results.
 
+### Trace a scoped read
+
+`GET /api/results/{id}` flows through [ResultController](../backend/QuizMate.Api/Controllers/ResultController.cs), `GetResultByIdQuery` and [ResultService](../backend/QuizMate.Application/Results/ResultService.cs) to [ResultRepository](../backend/QuizMate.Infrastructure/Repositories/ResultRepository.cs). The repository filters by result ID and, for regular users, by owner before projecting answers. The service attaches quiz data to an authorized result. A scoped miss for a regular user uses an existence query to preserve the API's distinction between `403` and `404`. [ResultTests](../backend/QuizMate.IntegrationTests/Tests/ResultTests.cs) covers owner, admin, other user and unknown ID.
+
 ## Transactions and realtime behaviour
 
 The legacy `QuizRepository.DeleteQuizAsync` uses multiple saves during quiz deletion. The legacy [QuizSessionHub](../backend/QuizMate.Api/Hubs/QuizSessionHub.cs) calls `QuizSessionRepository.RecordAnswerAsync` and then saves the participant's score separately. Trace these flows before moving persistence into a command.

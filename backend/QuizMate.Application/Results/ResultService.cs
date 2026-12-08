@@ -56,14 +56,20 @@ namespace QuizMate.Application.Results
 
         public async Task<ResultDto> GetByIdAsync(string id, CancellationToken cancellationToken)
         {
-            var userId = currentUser.Id;
-            var result = await unitOfWork.ResultRepository.FindByIdAsync(id, ToDto, cancellationToken)
-                ?? throw NotFoundException.For(nameof(Result), id);
-            if (result.AppUserId != userId && !currentUser.IsAdmin)
+            var callerId = currentUser.Id;
+            var ownerId = currentUser.IsAdmin ? null : callerId;
+            var results = unitOfWork.ResultRepository;
+            var result = await results.FindByIdAsync(id, ownerId, ToDto, cancellationToken);
+            if (result != null)
+            {
+                return (await AttachQuizzesAsync([result], cancellationToken))[0];
+            }
+
+            if (ownerId != null && await results.ExistsAsync(id, cancellationToken))
             {
                 throw new ForbiddenException("You can only read your own results.");
             }
-            return (await AttachQuizzesAsync([result], cancellationToken))[0];
+            throw NotFoundException.For(nameof(Result), id);
         }
 
         /// <summary>Grades the current user's answers on the server and counts the attempt on the quiz.</summary>
