@@ -5,6 +5,8 @@ description: Implement or review a QuizMate backend change that affects an HTTP 
 
 # QuizMate backend change
 
+When adding or reviewing names, use [Backend naming conventions](references/naming.md). Start with the feature's existing vocabulary, then apply the conventions to new or explicitly renamed symbols.
+
 1. From the repository root, read `backend/AGENTS.md` and the relevant section of `docs/backend-development.md`. For refactor work, find the approved phase in `docs/backend-refactor-plan.md` and check which parts already exist on the current branch.
 2. Trace an existing endpoint from route and authorization through the request record, dispatcher registration, handler, feature service and repository to the database. Check the React caller and integration assertions for the response, permission failures, and persisted or broadcast effects.
 3. For a query, apply the resource scope in the database before projecting the response. Keep EF-translatable expressions in Application. When the contract distinguishes forbidden from missing, use a separate existence check on a scoped miss so that the response data is still loaded through the scoped query.
