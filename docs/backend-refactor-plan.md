@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: Phases 0–2 done · Last updated: 2026-12-08
+Status: Phases 0–3 done · Last updated: 2026-12-08
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
@@ -9,15 +9,15 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 | Area | Today |
 |---|---|
 | Size | One project, .NET 8, 91 `.cs` files, ~5,200 lines (migrations excluded) |
-| Layout | Five projects (Phase 1); code moved as is, so the request flow below is unchanged |
-| Request flow | Controllers inject `IUnitOfWork` and `UserManager`; business logic is spread over controllers, repositories and `QuizSessionHub` |
-| Domain | Anaemic entities with public setters; rules live in repositories (e.g. result scoring) and controllers |
-| Persistence | Repositories no longer save; controllers and the hub call `IUnitOfWork.SaveChangesAsync` once per use case (Phase 2); migrations applied at startup unless `Database:MigrateOnStartup=false` |
-| Current user | `ICurrentUser` from the `nameid` claim (Phase 2); `AccountController` still loads the user entity by id where it changes it |
-| Errors | `ApiExceptionHandler` returns ProblemDetails (Phase 2); 11 ad hoc `try/catch` blocks in controllers remain until Phase 3, and repositories still throw plain `Exception` (500) for not-found |
-| Reads | Entities loaded and mapped in memory; paging returns no total count |
+| Layout | Five projects (Phase 1); every feature uses commands and queries (Phase 3) |
+| Request flow | Controllers and `QuizSessionHub` inject only the dispatchers; each feature's `<Feature>Service` in `QuizMate.Application` holds the use cases |
+| Domain | Behaviour methods (`Category.Update`, `Quiz.ReplaceQuestions`, `Result.Grade`, `QuizSession.AdvanceQuestion`, …) beside public setters, which become `private set` in Phase 5 |
+| Persistence | Repository interfaces in `QuizMate.Domain` only query and stage changes; each service saves once per use case; migrations applied at startup unless `Database:MigrateOnStartup=false` |
+| Current user | `ICurrentUser` from the `nameid` claim, in HTTP requests and hub invocations (`HubCallerFilter`); `AccountService` loads the user entity by id where it changes it |
+| Errors | Services throw the domain exceptions; `ApiExceptionHandler` returns ProblemDetails, and the hub reports them as `HubException` messages |
+| Reads | Projected to the response DTOs in SQL (`QuizProjections`, `CategoryProjections`, …); paging returns no total count |
 | Logging | `ILogger` (Phase 2) |
-| Tests | `QuizMate.IntegrationTests` (69 tests, Testcontainers PostgreSQL) and `QuizMate.ArchitectureTests` (9 reflection tests), run in CI on `ubuntu-latest` |
+| Tests | `QuizMate.IntegrationTests` (85 tests, Testcontainers PostgreSQL) and `QuizMate.ArchitectureTests` (9 reflection tests), run in CI on `ubuntu-latest` |
 | Runtime | .NET 8 |
 
 The frontend does not read any field of error response bodies, so the error format can change freely.
@@ -108,6 +108,15 @@ Result: done.
 
 Per feature: Contracts DTOs (+ `GetSelection()`), commands/queries + feature service, entity behaviour methods, repositories reduced to queries, controller dispatching only, tests green.
 
+Result: done, one stacked branch per feature (`refactor/cqrs-categories` → `-saved-quizzes` → `-results` → `-quizzes` → `-account` → `-quiz-sessions`).
+- Projections live beside the services (`CategoryProjections`, `QuizProjections`) instead of `GetSelection()` on the DTOs, so `Contracts` stays free of entity references. Repository methods take the projection as an expression.
+- `QuizListFilter` (Domain) replaces `QuizQueryObject` below the service; quizzes and saved quizzes share one filter, sort and page implementation.
+- The hub dispatches one command per method and broadcasts the payloads the command returns, after its commit. The payloads are typed DTOs with the same JSON.
+- The AI draft endpoint still returns the `Quiz` entity, because the frontend reads that shape. Replace it with a draft DTO in Phase 4.
+- Responses whose values were wrong are now correct: saved quizzes and results include the category and owner, update returns the saved quiz, and the category quiz count is correct after an update. Editing a quiz without changing its title keeps its slug.
+- Status changes: unknown join codes and quizzes return 404 instead of 500, and Identity failures on register return 400 instead of 500. Unexpected errors return 500 ProblemDetails instead of 400 with the exception message.
+- Live sessions: leaving sets `leftAt`, and joining again makes the participant active again.
+
 ### Phase 4: Migrate entity IDs to auto-incrementing integers
 
 - Use PostgreSQL `GENERATED BY DEFAULT AS IDENTITY` for entity primary keys. Use `IdentityUser<int>`, `IdentityRole<int>` and `IdentityDbContext<AppUser, IdentityRole<int>, int>` for Identity. Convert user and role references in claims, logins, tokens and role memberships while preserving their existing relationships and credential data.
@@ -122,9 +131,8 @@ Done when the migration passes on an empty database and on a copy with legacy da
 - Do not send `IsCorrect` to quiz takers (separate take-quiz DTO).
 - Enforce `IsPublic` on reads.
 - Unique index on `QuizSessionAnswers(QuizSessionId, ParticipantId, QuestionId)` (closes the concurrent double-answer race).
-- `PagingResult<T>` with total count (coordinate with the frontend).
+- `PagingResult<T>` with total count (coordinate with the frontend). Validate `page`/`pageSize` (today `page=0` is a 500) and accept the sort names `createdAt` and `questionCount`, which the old code never matched and still sort by creation time.
 - Validate avatar uploads as images (today any file extension is accepted).
-- `PUT /api/quizzes/{id}` returns the saved quiz (today it returns the unsaved model with empty `slug`/`appUser`).
 - Domain events, e.g. `QuizCompleted` updating `Completions` and `Rating`.
 - Move entity setters to `private set` where behaviour methods exist.
 
