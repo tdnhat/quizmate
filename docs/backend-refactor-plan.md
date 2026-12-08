@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: proposed · Last updated: 2026-12-08
+Status: Phase 0 done · Last updated: 2026-12-08
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
@@ -17,7 +17,7 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 | Errors | 11 ad hoc `try/catch` blocks in controllers; `UseExceptionHandler("/error")` points at an endpoint that does not exist |
 | Reads | Entities loaded and mapped in memory; paging returns no total count |
 | Logging | 30 `Console.WriteLine` calls |
-| Tests | None (CI runs `dotnet test` on an empty set) |
+| Tests | `QuizMate.IntegrationTests`: 61 xUnit tests against a Testcontainers PostgreSQL, run in CI on `ubuntu-latest` |
 | Runtime | .NET 8 |
 
 The frontend does not read any field of error response bodies, so the error format can change freely.
@@ -68,6 +68,8 @@ Every phase is one or more PRs that keep the integration tests green and the API
 
 Done when: every frontend-used endpoint has at least a happy-path and an authorization test.
 
+Result: done. The suite found and fixed four bugs: the `quizEnded` payload dropped the SignalR connection (entity reference cycle), `passingScore` was compared with points instead of a percentage, `my-sessions` threw `NullReferenceException`, and ending a session over REST left its join code open. Known issues still asserted as today's behaviour (tests named `*_KnownIssue`/`*_KnownGap`) are listed in Phase 5.
+
 ### Phase 1: Solution skeleton
 
 - Keep all backend projects, including integration tests, on `net8.0`. Use the .NET 8 SDK in CI, .NET 8 SDK and runtime images in Docker, and EF Core 8 tooling for the migrations bundle.
@@ -109,6 +111,7 @@ Done when the migration passes on an empty database and on a copy with legacy da
 - Enforce `IsPublic` on reads.
 - Unique index on `QuizSessionAnswers(QuizSessionId, ParticipantId, QuestionId)` (closes the concurrent double-answer race).
 - `PagingResult<T>` with total count (coordinate with the frontend).
+- Validate avatar uploads as images (today any file extension is accepted).
 - `PUT /api/quizzes/{id}` returns the saved quiz (today it returns the unsaved model with empty `slug`/`appUser`).
 - Domain events, e.g. `QuizCompleted` updating `Completions` and `Rating`.
 - Move entity setters to `private set` where behaviour methods exist.
