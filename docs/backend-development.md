@@ -1,6 +1,6 @@
 # Backend development guide
 
-Use the current checkout to establish how a feature runs today. The [refactor plan](backend-refactor-plan.md) defines the target architecture and when each change belongs. This guide uses existing QuizMate code and tests as starting points for each pattern.
+New features follow the [architecture standard](architecture/architecture-overview.md), with Quiz Reviews as the [reference implementation](architecture/reference-implementation.md). Use this guide to work on existing features. Use the current checkout to establish how a feature runs today. The [refactor plan](backend-refactor-plan.md) defines the target architecture and when each change belongs. This guide uses existing QuizMate code and tests as starting points for each pattern.
 
 ## Resolve the layout first
 

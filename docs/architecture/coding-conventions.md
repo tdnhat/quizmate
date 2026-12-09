@@ -1,0 +1,117 @@
+# Coding conventions
+
+These conventions apply to new code and to code moved during a migration. Keep the existing names of legacy code you edit for behaviour only. [Backend naming conventions](../../skills/quizmate-backend-change/references/naming.md) covers verb choice in more depth. Every example below comes from Quiz Reviews.
+
+## Names
+
+### Types
+
+| Kind | Pattern | Example |
+| --- | --- | --- |
+| Command | `<Verb><Resource>Command` | `SubmitQuizReviewCommand`, `DeleteQuizReviewCommand` |
+| Query | `Get<Resource>[s][<Qualifier>]Query` | `GetQuizReviewsQuery`, `GetQuizReviewByIdQuery`, `GetQuizReviewSummaryQuery` |
+| Handler | `<Message>Handler` | `SubmitQuizReviewCommandHandler`, `GetQuizReviewsQueryHandler` |
+| Feature service | `<Feature>CommandService`, `<Feature>QueryService` (singular resource) | `QuizReviewCommandService`, `QuizReviewQueryService` |
+| Request DTO | `<Verb><Resource>Request` | `SubmitQuizReviewRequest`, `UpdateQuizReviewRequest` |
+| Response DTO | `<Resource>Response` for the resource, `<Operation>Response` for an operation-specific shape | `QuizReviewResponse`, `GetQuizReviewSummaryResponse` |
+| Nested response | `<Owner><Thing>Response` | `QuizRatingCountResponse` |
+| Entity | Singular noun | `QuizReview` |
+| Domain event | `<Entity><PastTenseFact>DomainEvent` | `QuizReviewChangedDomainEvent` |
+| Domain event handler | `<Event>Handler` | `QuizReviewChangedDomainEventHandler` |
+| Repository | `I<Entity>Repository`, `<Entity>Repository` | `IQuizReviewRepository`, `QuizReviewRepository` |
+| Entity configuration | `<Entity>Configuration` | `QuizReviewConfiguration` |
+| Projections | `<Entity>Projections` with one expression per response | `QuizReviewProjections.ToResponse` |
+| Controller | `<Resource>Controller` (singular) | `QuizReviewController` |
+| Integration test class | `<Resource>Tests` | `QuizReviewTests` |
+
+Do not use `Dto`, `Model`, `Info`, `Data`, `Manager` or `Helper` in new type names.
+
+### Methods
+
+| Where | Pattern | Example |
+| --- | --- | --- |
+| Command service | Business verb + `Async` | `SubmitAsync`, `UpdateAsync`, `DeleteAsync` |
+| Query service | `ListAsync`, `GetByIdAsync`, `Get<Shape>Async` | `GetSummaryAsync` |
+| Entity, creating | Static factory named for the business act | `QuizReview.Submit(...)` |
+| Entity, changing | Verb for the business change | `Update`, `Delete`, `Quiz.UpdateRating` |
+| Entity, asking | `Is…`/`Has…`/`Can…` | `IsAuthoredBy(userId)` |
+| Repository, query to compose | `GetQuery[By<Scope>]` returning `IQueryable<T>` | `GetQueryByQuiz(quizId)` |
+| Repository, tracked load or null | `Find[By<Scope>]Async` | `FindByQuizAsync(quizId, id, ct)` |
+| Repository, locked load | `LockForUpdateAsync` | `IQuizRepository.LockForUpdateAsync` |
+| Repository, check | `Exists[By<Key>]Async` | `ExistsByAuthorAsync` |
+| Repository, aggregate value | `Get<Value>Async` | `GetAverageRatingAsync` |
+| Repository, stage changes | `Add`, `Remove` (synchronous, never save) | `quizReviewRepository.Add(review)` |
+| Controller action | Short resource-relative name | `GetReviews`, `GetReview`, `GetSummary`, `Submit`, `Update`, `Delete` |
+| Guard that throws | `Ensure<Condition>Async` | `QuizAccess.EnsureReadableAsync` |
+
+### Parameters and variables
+
+- IDs carry their role: `quizId`, `reviewId`, `authorId`. Use `id` only when the method already names the resource (`FindByQuizAsync(quizId, id, ...)`).
+- Message parameters match their type: `command`, `query`, `request`, `domainEvent`, `cancellationToken`.
+- Lambda parameters in production code are named after the element, never `x` or `q`: `review => review.QuizId == quizId`. Reflection queries in architecture tests may use `t`, `p` and `h`.
+- Booleans read as statements: `isRatingChanged`, `IsCompletedByAuthor`.
+
+## HTTP routes
+
+- Plural, lowercase resources. Nest a child resource under its parent when it cannot exist without it: `api/quizzes/{quizId:int}/reviews`.
+- Constrain route IDs (`{reviewId:int}`).
+- Use verbs only for actions that are not CRUD. Prefer a sub-resource: `GET .../reviews/summary`.
+- `POST` returns `201 Created` with `CreatedAtAction` pointing at a `GET` for the new resource. `PUT` returns `200` with the resource. `DELETE` returns `204`.
+- Lists return `PagingResult<T>` and take `[FromQuery] PagingRequest` (`page`, `pageSize`, maximum 100).
+- JSON is camelCase through System.Text.Json. Do not add `[JsonPropertyName]` unless a legacy contract needs it.
+
+## Database
+
+New tables use PostgreSQL naming. Legacy PascalCase tables keep their names.
+
+| Object | Pattern | Example |
+| --- | --- | --- |
+| Table | snake_case plural | `quiz_reviews` |
+| Column | snake_case | `author_id`, `created_at` |
+| Primary key | `pk_<table>` | `pk_quiz_reviews` |
+| Foreign key | `fk_<table>_<referenced table>_<column>` | `fk_quiz_reviews_quizzes_quiz_id` |
+| Unique index for a business rule | `ux_<table>_<columns>` | `ux_quiz_reviews_quiz_id_author_id` |
+| Other index | `ix_<table>_<columns>` | `ix_quiz_reviews_quiz_id_created_at` |
+| Check constraint | `ck_<table>_<column>` | `ck_quiz_reviews_rating` |
+| Migration | `<Verb><What>` | `AddQuizReviews` |
+
+A `ux_` prefix is a promise: the unit of work reports any violation of it as `409 Conflict`. Name a unique index `ix_` when a violation indicates a bug rather than a user conflict.
+
+Every foreign key states its delete behaviour. Cascade from the owning aggregate (`quizzes` → `quiz_reviews`). Restrict from users, so deleting a user with content is an explicit decision.
+
+## C# style
+
+- One public type per file, except: a feature's command records and handlers share `<Feature>Commands.cs`, and its query records and handlers share `<Feature>Queries.cs`. Small nested response types share their owner's file.
+- Block-scoped namespaces in production projects, as in the rest of the backend. File-scoped namespaces in test projects.
+- Primary constructors for services, handlers, repositories and controllers. No fields that only copy a constructor parameter.
+- `sealed` on every class that is not designed for inheritance. `internal` on handlers, services and domain event handlers. Only messages, contracts, entities and repository interfaces are public.
+- `record` for commands, queries and domain events. `sealed class` with `get; set;` properties for Contracts DTOs, to match the existing contracts and model binding. `PagingRequest` is the exception: it is unsealed so a list can derive from it to add filters.
+- Nullable reference types are on. Return `T?` only from `Find…` methods. Everything else returns a value or throws.
+- `async` methods end with `Async`, take a `CancellationToken cancellationToken` as the last parameter and pass it on. Entities never take one.
+- Expression-bodied members for one-line forwarding (handlers, controller actions, repository queries).
+- No `#region` in production code. Integration tests use `Happy cases`, `Failure cases` and `Validation cases` regions.
+- Comments explain why, not what. Put the rule a service enforces in its `<summary>`, and the reason for a non-obvious statement in a line comment (the lock in `QuizReviewChangedDomainEventHandler`).
+- Time comes from `TimeProvider.GetUtcNow().UtcDateTime`. Never `DateTime.UtcNow` in Application or Domain.
+
+## Errors
+
+Throw the domain exception that maps to the status code you want, from the layer that knows the rule. Never catch an exception to rethrow a different one in a service, except to translate a third-party error (as `QuizService.UploadImageAsync` does for image validation).
+
+| Exception | Status | Typical thrower |
+| --- | --- | --- |
+| `BadRequestException` | 400 | Entity invariant (`QuizReview.SetContent`) |
+| `ForbiddenException` | 403 | Command service ownership or eligibility rule |
+| `NotFoundException.For(nameof(Entity), id)` | 404 | Service or `QuizAccess` |
+| `ConflictException` | 409 | Service pre-check, or the unit of work for a `ux_` index |
+
+Messages are complete English sentences ending with a period: "You have already reviewed this quiz."
+
+## Tests
+
+- **Integration test names** follow `<Action>_<Condition>_<Expected>`: `Submit_QuizNotCompleted_ReturnsForbidden`.
+- **Status codes** are asserted with `ShouldHaveStatus`. Validation failures also assert the failing field in `errors`.
+- **Bodies** are read as Contracts types (`ReadFromJsonAsync<QuizReviewResponse>`). Do not use `JsonNode` in new tests.
+- **Persisted effects** are read through a fresh scope's `ApplicationDbContext` with `AsNoTracking`, or through another public endpoint (`GetQuizRatingAsync`).
+- **Each test** creates its own users and quizzes through the API, so tests can run in any order against the shared container.
+- **Concurrency rules** (unique indexes, row locks) get a test that sends parallel requests.
+- **Architecture tests** name the rule and list offenders, for example `Entities_ChangeStateOnlyThroughBehaviourMethods`.
