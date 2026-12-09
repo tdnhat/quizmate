@@ -7,6 +7,7 @@ using Amazon.S3.Model;
 using Microsoft.Extensions.Options;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Exceptions;
 using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
@@ -128,13 +129,13 @@ namespace QuizMate.Infrastructure.Services
         private async Task<string> UploadAsync(FileUpload file, string folder, CancellationToken cancellationToken)
         {
             if (file == null || file.Length == 0)
-                throw new ArgumentException("No file uploaded");
+                throw new BadRequestException("No file uploaded");
             if (file.Length > MAX_FILE_SIZE_BYTES)
-                throw new ArgumentException("File is too large (max 5 MB)");
+                throw new BadRequestException("File is too large (max 5 MB)");
 
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (!ContentTypes.TryGetValue(extension, out var contentType))
-                throw new ArgumentException("Unsupported image type");
+                throw new BadRequestException("Unsupported image type");
 
             // The object name (without extension) doubles as the "public id" used by the destroy endpoints.
             var key = $"{folder}/{Guid.NewGuid():N}{extension}";

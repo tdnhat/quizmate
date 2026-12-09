@@ -33,14 +33,10 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
                 throw new BadRequestException("Quiz image must be a JPG, PNG, GIF, or WebP image with a matching file extension.");
             }
 
-            try
+            return new ThumbnailResponse
             {
-                return new ThumbnailResponse { ThumbnailUrl = await _imageStorage.UploadQuizThumbnailAsync(file, cancellationToken) };
-            }
-            catch (ArgumentException ex)
-            {
-                throw new BadRequestException(ex.Message);
-            }
+                ThumbnailUrl = await _imageStorage.UploadQuizThumbnailAsync(file, cancellationToken),
+            };
         }
 
         /// <summary>Deletes a stored quiz image unless another user's quiz or question uses it (admins may delete any).</summary>

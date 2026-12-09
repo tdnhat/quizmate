@@ -3,6 +3,7 @@ using CloudinaryDotNet.Actions;
 using Microsoft.Extensions.Options;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Exceptions;
 using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
@@ -41,7 +42,7 @@ namespace QuizMate.Infrastructure.Services
         {
             if (file.Length == 0)
             {
-                throw new ArgumentException("No file uploaded", nameof(file));
+                throw new BadRequestException("No file uploaded");
             }
 
             var uploadParams = new ImageUploadParams

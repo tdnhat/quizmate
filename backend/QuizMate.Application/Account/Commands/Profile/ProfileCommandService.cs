@@ -91,16 +91,7 @@ namespace QuizMate.Application.Account.Commands.Profile
             var user = await LoadCurrentUserAsync(cancellationToken);
             var previousAvatarUrl = user.HasDefaultAvatar ? null : user.AvatarUrl;
 
-            string avatarUrl;
-            try
-            {
-                avatarUrl = await _imageStorage.UploadUserAvatarAsync(file, cancellationToken);
-            }
-            catch (ArgumentException ex)
-            {
-                throw new BadRequestException(ex.Message);
-            }
-
+            var avatarUrl = await _imageStorage.UploadUserAvatarAsync(file, cancellationToken);
             user.SetUploadedAvatar(avatarUrl);
             var update = await _userManager.UpdateAsync(user);
             if (!update.Succeeded && previousAvatarUrl != avatarUrl)
