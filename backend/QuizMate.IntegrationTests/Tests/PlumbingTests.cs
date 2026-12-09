@@ -150,7 +150,7 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
     public async Task Repository_ExplicitLoadingAndLazyLoadingProxies_WorkWithinScope()
     {
         var createdQuiz = await api.CreateQuizAsync(await api.CreateUserAsync());
-        var quizId = createdQuiz.Int("id");
+        var quizId = createdQuiz.Id;
 
         using var scope = api.Services.CreateScope();
         var quizzes = scope.ServiceProvider.GetRequiredService<IQuizRepository>();

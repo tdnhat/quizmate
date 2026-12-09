@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Quizzes.Entities;
 
@@ -75,7 +76,15 @@ public static class TestApi
     }
 
     /// <summary>Creates a quiz through the API; every question has answers "Right" (correct) and "Wrong".</summary>
-    public static async Task<JsonNode> CreateQuizAsync(
+    public static async Task<QuizResponse> CreateQuizAsync(
+        this QuizMateApiFactory factory, TestUser owner, int questionCount = 2, bool isPublic = true, string? title = null)
+    {
+        var response = await factory.Client(owner).PostAsJsonAsync("/api/quizzes", QuizRequest(title, questionCount, isPublic));
+        return await response.ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+    }
+
+    /// <summary><see cref="CreateQuizAsync"/> for the quiz session tests, which still read <see cref="JsonNode"/> until step 6 types them.</summary>
+    public static async Task<JsonNode> CreateQuizJsonAsync(
         this QuizMateApiFactory factory, TestUser owner, int questionCount = 2, bool isPublic = true, string? title = null)
     {
         var response = await factory.Client(owner).PostAsJsonAsync("/api/quizzes", QuizRequest(title, questionCount, isPublic));
@@ -130,6 +139,18 @@ public static class TestApi
             return JsonValue.Create(text)!;
         }
     }
+
+    /// <summary>Reads the body as <typeparamref name="T"/> after asserting the status, the way the frontend reads it.</summary>
+    public static async Task<T> ShouldHaveStatus<T>(this HttpResponseMessage response, HttpStatusCode expected)
+    {
+        await response.ShouldHaveStatus(expected);
+        var body = await response.Content.ReadFromJsonAsync<T>();
+        Assert.NotNull(body);
+        return body;
+    }
+
+    public static async Task<T> GetAsync<T>(this HttpClient client, string url, HttpStatusCode expected = HttpStatusCode.OK)
+        => await (await client.GetAsync(url)).ShouldHaveStatus<T>(expected);
 
     public static async Task<JsonNode> GetJsonAsync(this HttpClient client, string url, HttpStatusCode expected = HttpStatusCode.OK)
         => await (await client.GetAsync(url)).ShouldHaveStatus(expected);

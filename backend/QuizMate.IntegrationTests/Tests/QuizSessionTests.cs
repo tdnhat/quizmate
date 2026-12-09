@@ -16,7 +16,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     private async Task<(TestUser Host, JsonNode Quiz, JsonNode Session)> CreateSessionAsync(int questionCount = 1)
     {
         var host = await api.CreateUserAsync("host");
-        var quiz = await api.CreateQuizAsync(host, questionCount);
+        var quiz = await api.CreateQuizJsonAsync(host, questionCount);
         var response = await api.Client(host).PostAsJsonAsync("/api/quiz-sessions", new { quizId = quiz.Int("id") });
         return (host, quiz, await response.ShouldHaveStatus(HttpStatusCode.Created));
     }
@@ -290,7 +290,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     public async Task Join_PrivateQuizRequiresCodeForNewParticipants()
     {
         var host = await api.CreateUserAsync("host");
-        var quiz = await api.CreateQuizAsync(host, isPublic: false);
+        var quiz = await api.CreateQuizJsonAsync(host, isPublic: false);
         var player = await api.CreateUserAsync("player");
         var request = new { quizId = quiz.Int("id") };
         await (await api.Client(player).PostAsJsonAsync("/api/quiz-sessions", request)).ShouldHaveStatus(HttpStatusCode.NotFound);

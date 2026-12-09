@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done; step 6 in progress. Next: the typed tests and behaviour PRs of steps 2, 3 and 5. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done, with typed tests for categories, saved quizzes, results and quizzes; step 6 in progress. Next: the behaviour PRs of steps 2, 3 and 5. Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -76,7 +76,7 @@ Each finding names the rule it breaks. *Move* findings are fixed in the feature'
 | X5 | Contracts in singular, unsplit folders (`Quiz/`, `Category/`, `QuizSession/`, `Result/`, `Answer/`, `Question/`, `ResultAnswer/`) with `*Dto` / `*RequestDto` names (S10). `SessionResponses.cs` holds many types | `QuizMate.Contracts` | Move | With each feature (rule 4: class names are not the contract) |
 | X6 | Application code catches and translates exceptions (S8): `QuizService.UploadImageAsync` and `AccountService.UploadAvatarAsync` turn the storage adapter's `ArgumentException` into 400; `QuizSessionService.SubmitAnswerAsync` catches `ConflictException` to rewrite its message | `QuizService.cs:151`, `AccountService.cs:125`, `QuizSessionService.cs:238` | Move | Storage adapters throw `BadRequestException`; session answers get a `HasAnsweredAsync` pre-check with the current message (step 6) |
 | X7 | Image handling duplicated and inconsistent. The public-ID parsing `Split('/').Last().Split('.')[0]` is copied in two services; avatars are validated by file signature but quiz thumbnails and question images are not | `QuizService.cs:128`, `AccountService.PublicIdOf`, `AccountService.ValidateAvatarImageAsync` | Move, then behaviour | Move parsing into `IImageStorage` and the signature check into one `ImageFileValidator` (move). Validating quiz images is a behaviour PR |
-| X8 | Tests read some bodies as `JsonNode` (S12): `CategoryTests` 1, `QuizTests` 3, `ResultTests` 1, `QuizSessionTests` 1. No `Validation` region outside `AuthTests` and `QuizReviewTests` | `QuizMate.IntegrationTests/Tests` | Move | With each feature |
+| X8 | Tests read some bodies as `JsonNode` (S12). Done for categories, saved quizzes, results and quizzes (`TestApi.ShouldHaveStatus<T>`, `GetAsync<T>`); `QuizSessionTests` remains, with `CreateQuizJsonAsync` until step 6. No `Validation` region outside `AuthTests` and `QuizReviewTests` | `QuizMate.IntegrationTests/Tests` | Move | With each feature |
 | X9 | Legacy controllers are not `sealed` and name their fields `_commands` / `_queries` (S11) | `Api/Controllers/*` except `QuizReviewController` | Move | With each feature |
 | X10 | ~~`ReferenceLayoutTests` only applies to code already in the feature-folder layout, so nothing stops a new legacy-style class~~ **Allowlist done in step 0** | `QuizMate.ArchitectureTests` | Move | `LegacyLayoutTests`; step 8 makes the rules global |
 | X11 | ~~Docs still teach the legacy shape: `references/naming.md` says to put `<Feature>Service.cs` beside the commands; `backend-development.md` describes methods that no longer exist (`QuizRepository.DeleteQuizAsync`, `RecordAnswerAsync`, filtering in `ResultRepository`)~~ **Done in step 0** | `skills/quizmate-backend-change/references/naming.md`, `docs/backend-development.md` | Docs | Step 0 |
@@ -159,7 +159,7 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 ### Step 2. Categories (smallest, validates the recipe) — **move done**
 
 - ~~Move PR: `Domain/Categories/{Entities,Repositories}` (with `CategoryListing`), `Application/Categories/{Commands,Queries}/Categories`, `Infrastructure/Repositories/Categories`, `Contracts/Categories/{Requests,Responses}`, `Category.Partial.cs`, sealed controller.~~ Done. The EF snapshot still names `QuizMate.Domain.Entities.Category`; the next generated migration updates it with no schema operations.
-- Tests PR: `CategoryTests` read bodies as `CategoryResponse` and gain a `Validation` region with C1.
+- ~~Tests PR: `CategoryTests` read bodies as `CategoryResponse`~~ Done. The `Validation` region comes with C1.
 - Behaviour PRs: C1, C2 (with migration), C3 (resolve the `KnownIssue`), C4 (migration).
 
 ### Step 3. Saved quizzes — **move done**
@@ -169,12 +169,12 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 
 ### Step 4. Results — **move done**
 
-- ~~Move PR: `Domain/Results`, `Application/Results/{Commands,Queries}/Results` (keeping R2's 403), `Contracts/Results`, typed tests.~~ Done: `ResultCommandService` grades and re-reads through `ResultResponse.GetSelection()`; `ResultQueryService` keeps the 403 for another user's result. `CreateResultRequestDto` is now `SubmitResultRequest` and `ResultAnswerDto` is `ResultAnswerResponse` (same JSON). Typed `ResultTests` (X8) are still to do.
+- ~~Move PR: `Domain/Results`, `Application/Results/{Commands,Queries}/Results` (keeping R2's 403), `Contracts/Results`, typed tests.~~ Done: `ResultCommandService` grades and re-reads through `ResultResponse.GetSelection()`; `ResultQueryService` keeps the 403 for another user's result. `CreateResultRequestDto` is now `SubmitResultRequest` and `ResultAnswerDto` is `ResultAnswerResponse` (same JSON). `ResultTests` read `ResultResponse`.
 
 ### Step 5. Quizzes — **moves done**
 
 - ~~Move PR 1: `Quiz`, `Question`, `Answer`, `QuizDrafts`, `QuizListFilter` to `Domain/Quizzes`; the image parsing and validator of X7 into shared code.~~ Done: only namespaces changed. X7's public-ID parsing moved into `IImageStorage.GetPublicId`; the shared `ImageFileValidator` waits for step 7 (Account), its only current user.
-- ~~Move PR 2: the `Quizzes`, `QuizImages` and `QuizGeneration` feature folders (Q1), `Quiz.IsOwnedBy` (Q4), `Contracts/Quizzes`, `Contracts/QuizImages`, `Contracts/QuizGeneration`, typed tests.~~ Done: `QuizCommandService` / `QuizQueryService`, `QuizImageCommandService` and `QuizGenerationCommandService`, `Quiz.IsOwnedBy`. Request contracts drop the `Dto` suffix (`CreateQuizRequest`, `GenerateQuizRequest`), `QuestionDto` / `AnswerDto` became `QuestionResponse` / `AnswerResponse`; JSON is unchanged. `QuizQueryObject` keeps its name for now (S10 ~). Typed quiz tests are still to do.
+- ~~Move PR 2: the `Quizzes`, `QuizImages` and `QuizGeneration` feature folders (Q1), `Quiz.IsOwnedBy` (Q4), `Contracts/Quizzes`, `Contracts/QuizImages`, `Contracts/QuizGeneration`, typed tests.~~ Done: `QuizCommandService` / `QuizQueryService`, `QuizImageCommandService` and `QuizGenerationCommandService`, `Quiz.IsOwnedBy`. Request contracts drop the `Dto` suffix (`CreateQuizRequest`, `GenerateQuizRequest`), `QuestionDto` / `AnswerDto` became `QuestionResponse` / `AnswerResponse`; JSON is unchanged. `QuizQueryObject` keeps its name for now (S10 ~). `QuizTests` and `SavedQuizTests` read Contracts types; three quiz tests still read `JsonNode` on purpose, to check the JSON itself (PascalCase input, no ids in an AI draft, no solutions in a take-quiz payload).
 - Behaviour PRs: Q2 (cascade migration, then the simpler delete), Q3 (invariants, agreed with the frontend), validation of quiz images (X7).
 
 ### Step 6. Quiz sessions and the hub

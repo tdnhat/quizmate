@@ -1,4 +1,7 @@
 using System.Net;
+using QuizMate.Contracts.Common;
+using QuizMate.Contracts.Quizzes.Responses;
+using QuizMate.Contracts.SavedQuizzes.Responses;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -6,21 +9,26 @@ namespace QuizMate.IntegrationTests.Tests;
 [Collection(ApiCollection.Name)]
 public sealed class SavedQuizTests(QuizMateApiFactory api)
 {
+    private static async Task<SavedQuizStatusResponse> ToggleAsync(HttpClient client, int quizId) =>
+        await (await client.PostAsync($"/api/saved-quizzes/{quizId}/toggle", null)).ShouldHaveStatus<SavedQuizStatusResponse>(HttpStatusCode.OK);
+
+    private static Task<PagingResult<QuizSummaryResponse>> ListAsync(HttpClient client, string query = "") =>
+        client.GetAsync<PagingResult<QuizSummaryResponse>>($"/api/saved-quizzes{query}");
+
+    #region Happy cases
+
     [Fact]
     public async Task Toggle_SavesThenUnsaves()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
         var client = api.Client(await api.CreateUserAsync());
-        var id = quiz.Int("id");
 
-        var saved = await (await client.PostAsync($"/api/saved-quizzes/{id}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
-        Assert.True(saved["isSaved"]!.GetValue<bool>());
-        Assert.True((await client.GetJsonAsync($"/api/saved-quizzes/is-saved/{id}"))["isSaved"]!.GetValue<bool>());
-        Assert.Contains(id, (await client.GetJsonAsync("/api/saved-quizzes"))["items"]!.AsArray().Select(q => q!.Int("id")));
+        Assert.True((await ToggleAsync(client, quiz.Id)).IsSaved);
+        Assert.True((await client.GetAsync<SavedQuizStatusResponse>($"/api/saved-quizzes/is-saved/{quiz.Id}")).IsSaved);
+        Assert.Contains(quiz.Id, (await ListAsync(client)).Items.Select(summary => summary.Id));
 
-        var unsaved = await (await client.PostAsync($"/api/saved-quizzes/{id}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
-        Assert.False(unsaved["isSaved"]!.GetValue<bool>());
-        Assert.DoesNotContain(id, (await client.GetJsonAsync("/api/saved-quizzes"))["items"]!.AsArray().Select(q => q!.Int("id")));
+        Assert.False((await ToggleAsync(client, quiz.Id)).IsSaved);
+        Assert.DoesNotContain(quiz.Id, (await ListAsync(client)).Items.Select(summary => summary.Id));
     }
 
     [Fact]
@@ -29,35 +37,38 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
         var owner = await api.CreateUserAsync();
         var quiz = await api.CreateQuizAsync(owner);
         var client = api.Client(await api.CreateUserAsync());
-        await (await client.PostAsync($"/api/saved-quizzes/{quiz.Int("id")}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        await ToggleAsync(client, quiz.Id);
 
-        var page = await client.GetJsonAsync("/api/saved-quizzes?pageSize=1");
-        Assert.Equal(1, page.Int("totalCount"));
-        var summary = Assert.Single(page["items"]!.AsArray())!;
+        var page = await ListAsync(client, "?pageSize=1");
 
-        Assert.Equal(quiz.Str("title"), summary.Str("title"));
-        Assert.Equal(quiz["questionCount"]!.GetValue<int>(), summary["questionCount"]!.GetValue<int>());
-        Assert.Equal(quiz.Str("categoryName"), summary.Str("categoryName"));
-        Assert.Equal(owner.UserName, summary["appUser"]!.Str("userName"));
-    }
-
-    [Fact]
-    public async Task IsSaved_UnknownQuiz_ReturnsNotFound()
-    {
-        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/saved-quizzes/is-saved/{int.MaxValue}", HttpStatusCode.NotFound);
+        Assert.Equal(1, page.TotalCount);
+        var summary = Assert.Single(page.Items);
+        Assert.Equal(quiz.Title, summary.Title);
+        Assert.Equal(quiz.QuestionCount, summary.QuestionCount);
+        Assert.Equal(quiz.CategoryName, summary.CategoryName);
+        Assert.Equal(owner.UserName, summary.AppUser.UserName);
     }
 
     [Fact]
     public async Task List_IsPerUser()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
-        var saver = api.Client(await api.CreateUserAsync());
-        await (await saver.PostAsync($"/api/saved-quizzes/{quiz.Int("id")}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        await ToggleAsync(api.Client(await api.CreateUserAsync()), quiz.Id);
 
-        var otherList = await api.Client(await api.CreateUserAsync()).GetJsonAsync("/api/saved-quizzes");
+        var otherList = await ListAsync(api.Client(await api.CreateUserAsync()));
 
-        Assert.Equal(0, otherList.Int("totalCount"));
-        Assert.Empty(otherList["items"]!.AsArray());
+        Assert.Equal(0, otherList.TotalCount);
+        Assert.Empty(otherList.Items);
+    }
+
+    #endregion
+
+    #region Failure cases
+
+    [Fact]
+    public async Task IsSaved_UnknownQuiz_ReturnsNotFound()
+    {
+        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/saved-quizzes/is-saved/{int.MaxValue}", HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -73,4 +84,6 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
     {
         await api.Client().GetJsonAsync("/api/saved-quizzes", HttpStatusCode.Unauthorized);
     }
+
+    #endregion
 }

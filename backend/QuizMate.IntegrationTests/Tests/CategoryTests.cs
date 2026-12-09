@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Nodes;
+using QuizMate.Contracts.Categories.Requests;
+using QuizMate.Contracts.Categories.Responses;
+using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -9,15 +11,15 @@ namespace QuizMate.IntegrationTests.Tests;
 [Collection(ApiCollection.Name)]
 public sealed class CategoryTests(QuizMateApiFactory api)
 {
-    private async Task<JsonNode> CreateCategoryAsync(TestUser admin)
+    private async Task<CategoryResponse> CreateCategoryAsync(TestUser admin)
     {
-        var response = await api.Client(admin).PostAsJsonAsync("/api/categories", new
+        var response = await api.Client(admin).PostAsJsonAsync("/api/categories", new CreateCategoryRequest
         {
-            name = $"Category {Guid.NewGuid():N}"[..20],
-            description = "Created by a test",
-            colorPreset = "blue",
+            Name = $"Category {Guid.NewGuid():N}"[..20],
+            Description = "Created by a test",
+            ColorPreset = "blue",
         });
-        return await response.ShouldHaveStatus(HttpStatusCode.Created);
+        return await response.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.Created);
     }
 
     #region Happy cases
@@ -25,9 +27,9 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     [Fact]
     public async Task GetAll_Anonymous_ReturnsSeededCategories()
     {
-        var body = await api.Client().GetJsonAsync("/api/categories");
+        var body = await api.Client().GetAsync<List<CategoryResponse>>("/api/categories");
 
-        var ids = body.AsArray().Select(c => c!.Int("id")).ToList();
+        var ids = body.Select(category => category.Id).ToList();
         Assert.True(ids.Count >= 20, $"Expected the seeded categories, got {ids.Count}");
         Assert.Contains(TestApi.SeededCategoryId, ids);
     }
@@ -38,18 +40,18 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     [InlineData("/api/categories/recently-added")]
     public async Task Lists_Anonymous_ReturnArrays(string url)
     {
-        var body = await api.Client().GetJsonAsync(url);
+        var body = await api.Client().GetAsync<List<CategoryResponse>>(url);
 
-        Assert.IsType<JsonArray>(body);
+        Assert.All(body, category => Assert.NotEqual(0, category.Id));
     }
 
     [Fact]
     public async Task GetBySlug_SeededCategory_ReturnsCategory()
     {
-        var body = await api.Client().GetJsonAsync($"/api/categories/slug/{TestApi.SeededCategorySlug}");
+        var body = await api.Client().GetAsync<CategoryResponse>($"/api/categories/slug/{TestApi.SeededCategorySlug}");
 
-        Assert.Equal(TestApi.SeededCategoryId, body.Int("id"));
-        Assert.Equal("Literature", body.Str("name"));
+        Assert.Equal(TestApi.SeededCategoryId, body.Id);
+        Assert.Equal("Literature", body.Name);
     }
 
     [Fact]
@@ -57,12 +59,11 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     {
         var admin = await api.CreateAdminAsync();
         var category = await CreateCategoryAsync(admin);
-        var before = category["isFeatured"]!.GetValue<bool>();
 
-        var response = await api.Client(admin).PostAsync($"/api/categories/toggle-featured/{category.Int("id")}", null);
+        var response = await api.Client(admin).PostAsync($"/api/categories/toggle-featured/{category.Id}", null);
 
-        var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
-        Assert.Equal(!before, body["isFeatured"]!.GetValue<bool>());
+        var body = await response.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.OK);
+        Assert.Equal(!category.IsFeatured, body.IsFeatured);
     }
 
     [Fact]
@@ -71,16 +72,16 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         var admin = await api.CreateAdminAsync();
         var client = api.Client(admin);
         var category = await CreateCategoryAsync(admin);
-        var id = category.Int("id");
+        var id = category.Id;
 
-        var update = await client.PutAsJsonAsync($"/api/categories/{id}", new
+        var update = await client.PutAsJsonAsync($"/api/categories/{id}", new UpdateCategoryRequest
         {
-            name = "Renamed category",
-            colorPreset = "red",
-            image = "",
-            description = "Updated",
+            Name = "Renamed category",
+            ColorPreset = "red",
+            Image = "",
+            Description = "Updated",
         });
-        Assert.Equal("Renamed category", (await update.ShouldHaveStatus(HttpStatusCode.OK)).Str("name"));
+        Assert.Equal("Renamed category", (await update.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.OK)).Name);
 
         await (await client.DeleteAsync($"/api/categories/{id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
         await client.GetJsonAsync($"/api/categories/{id}", HttpStatusCode.NotFound);
@@ -145,11 +146,11 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     {
         var admin = await api.CreateAdminAsync();
         var category = await CreateCategoryAsync(admin);
-        var quiz = await CreateQuizInCategoryAsync(await api.CreateUserAsync(), category.Int("id"));
+        var quiz = await CreateQuizInCategoryAsync(await api.CreateUserAsync(), category.Id);
 
-        await (await api.Client(admin).DeleteAsync($"/api/categories/{category.Int("id")}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await (await api.Client(admin).DeleteAsync($"/api/categories/{category.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
 
-        await api.Client(admin).GetJsonAsync($"/api/quizzes/{quiz.Int("id")}", HttpStatusCode.NotFound);
+        await api.Client(admin).GetJsonAsync($"/api/quizzes/{quiz.Id}", HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -158,22 +159,22 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         var admin = await api.CreateAdminAsync();
         var category = await CreateCategoryAsync(admin);
         var owner = await api.CreateUserAsync();
-        var quiz = await CreateQuizInCategoryAsync(owner, category.Int("id"));
-        await (await api.Client(owner).PostAsync($"/api/saved-quizzes/{quiz.Int("id")}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        var quiz = await CreateQuizInCategoryAsync(owner, category.Id);
+        await (await api.Client(owner).PostAsync($"/api/saved-quizzes/{quiz.Id}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
 
-        var response = await api.Client(admin).DeleteAsync($"/api/categories/{category.Int("id")}");
+        var response = await api.Client(admin).DeleteAsync($"/api/categories/{category.Id}");
 
         await response.ShouldHaveStatus(HttpStatusCode.InternalServerError);
-        await api.Client(admin).GetJsonAsync($"/api/categories/{category.Int("id")}");
-        await api.Client(owner).GetJsonAsync($"/api/quizzes/{quiz.Int("id")}");
+        await api.Client(admin).GetAsync<CategoryResponse>($"/api/categories/{category.Id}");
+        await api.Client(owner).GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Id}");
     }
 
-    private async Task<JsonNode> CreateQuizInCategoryAsync(TestUser owner, int categoryId)
+    private async Task<QuizResponse> CreateQuizInCategoryAsync(TestUser owner, int categoryId)
     {
         var request = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!;
         request["categoryId"] = categoryId;
         var response = await api.Client(owner).PostAsJsonAsync("/api/quizzes", request);
-        return await response.ShouldHaveStatus(HttpStatusCode.Created);
+        return await response.ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
     }
 
     #endregion

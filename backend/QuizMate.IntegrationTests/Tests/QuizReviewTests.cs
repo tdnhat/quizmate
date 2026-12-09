@@ -27,7 +27,7 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     private async Task<(int QuizId, TestUser Owner, TestUser Reviewer)> CreateCompletedQuizAsync()
     {
         var owner = await api.CreateUserAsync("owner");
-        var quizId = (await api.CreateQuizAsync(owner)).Int("id");
+        var quizId = (await api.CreateQuizAsync(owner)).Id;
         var reviewer = await api.CreateUserAsync("reviewer");
         await CompleteQuizAsync(reviewer, quizId);
         return (quizId, owner, reviewer);
@@ -286,7 +286,7 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     public async Task Submit_PrivateQuizOfAnotherUser_ReturnsNotFound()
     {
         var owner = await api.CreateUserAsync("owner");
-        var quizId = (await api.CreateQuizAsync(owner, isPublic: false)).Int("id");
+        var quizId = (await api.CreateQuizAsync(owner, isPublic: false)).Id;
 
         await (await PostReviewAsync(await api.CreateUserAsync(), quizId, 4)).ShouldHaveStatus(HttpStatusCode.NotFound);
     }
@@ -343,7 +343,7 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     [Fact]
     public async Task List_PrivateQuizAnonymous_ReturnsNotFound()
     {
-        var quizId = (await api.CreateQuizAsync(await api.CreateUserAsync("owner"), isPublic: false)).Int("id");
+        var quizId = (await api.CreateQuizAsync(await api.CreateUserAsync("owner"), isPublic: false)).Id;
 
         await api.Client().GetJsonAsync(ReviewsUrl(quizId), HttpStatusCode.NotFound);
         await api.Client().GetJsonAsync($"{ReviewsUrl(quizId)}/summary", HttpStatusCode.NotFound);
