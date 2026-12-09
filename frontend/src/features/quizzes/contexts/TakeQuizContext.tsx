@@ -1,5 +1,5 @@
 import { submitQuizResults } from "@/api/quiz";
-import { Question, Quiz, QuizResultPayload } from "@/types/quiz";
+import { TakeQuizQuestion, Quiz, QuizResultPayload } from "@/types/quiz";
 import { useMutation } from "@tanstack/react-query";
 import { createContext, ReactNode, useState } from "react";
 
@@ -28,7 +28,7 @@ type QuizContextType = {
     submitQuiz: () => Promise<number>;
     isQuestionAnswered: (questionId: number) => boolean;
     getSelectedOptionId: (questionId: number) => number | undefined;
-    getCurrentQuestion: () => Question | undefined;
+    getCurrentQuestion: () => TakeQuizQuestion | undefined;
     getAnsweredQuestionsCount: () => number;
     toggleQuestionFlag: (questionId: number) => void;
     isQuestionFlagged: (questionId: number) => boolean;

@@ -1,3 +1,4 @@
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { getQuizResult } from "@/api/result";
 import { Question, Quiz } from "@/types/quiz";
 import { useQuery } from "@tanstack/react-query";
@@ -61,8 +62,9 @@ export const QuizResultsProvider = ({
     children,
     resultId,
 }: QuizResultsProviderProps) => {
+    const { user } = useAuth();
     const { data: quizResult, isLoading } = useQuery({
-        queryKey: ["quizResult", resultId],
+        queryKey: ["quizResult", resultId, user?.id],
         queryFn: () => getQuizResult(resultId),
     });
 

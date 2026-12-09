@@ -11,7 +11,7 @@ namespace QuizMate.Domain.Repositories
         Task<SavedQuiz?> FindAsync(int quizId, int userId, CancellationToken cancellationToken);
 
         /// <summary>The quizzes the user saved, filtered, sorted and paged in SQL.</summary>
-        Task<List<T>> ListQuizzesAsync<T>(int userId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
+        Task<List<T>> ListQuizzesAsync<T>(int userId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, Expression<Func<Quiz, bool>> scope, CancellationToken cancellationToken);
 
         void Add(SavedQuiz savedQuiz);
         void Remove(SavedQuiz savedQuiz);

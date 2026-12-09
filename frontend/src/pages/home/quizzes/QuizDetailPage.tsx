@@ -1,3 +1,4 @@
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { getQuizBySlug } from "@/api/quiz";
 import QuizDetailContainer from "@/features/quizzes/components/quiz-detail/QuizDetailContainer";
 import QuizDetailSkeleton from "@/features/quizzes/components/quiz-detail/QuizDetailSkeleton";
@@ -7,13 +8,14 @@ import { useParams } from "react-router-dom";
 
 const QuizDetailPage = () => {
     const { quizSlug } = useParams();
+    const { user } = useAuth();
 
     const {
         data: quiz,
         isLoading,
         error,
     } = useQuery({
-        queryKey: ["quiz", quizSlug],
+        queryKey: ["quiz", quizSlug, user?.id],
         queryFn: async () => {
             await new Promise((resolve) => setTimeout(resolve, 300));
             return getQuizBySlug(quizSlug);

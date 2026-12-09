@@ -9,16 +9,16 @@ namespace QuizMate.Domain.Repositories
         Task<List<T>> ListAsync<T>(int? ownerId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
         Task<List<T>> ListByCategorySlugAsync<T>(string slug, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
         Task<List<T>> ListByIdsAsync<T>(IReadOnlyCollection<int> ids, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
-        Task<T?> FindByIdAsync<T>(int id, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
-        Task<T?> FindBySlugAsync<T>(string slug, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
-        Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);
+        Task<T?> FindByIdAsync<T>(int id, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
+        Task<T?> FindBySlugAsync<T>(string slug, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
+        Task<bool> ExistsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
         Task<bool> SlugExistsAsync(string slug, int? exceptQuizId, CancellationToken cancellationToken);
 
         /// <summary>Whether a quiz or question of another user references the stored image <paramref name="publicId"/>.</summary>
         Task<bool> IsImageUsedByOtherUserAsync(string publicId, int userId, CancellationToken cancellationToken);
 
         /// <summary>Loads a tracked quiz with its questions and answers, or null.</summary>
-        Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken);
+        Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
 
         void Add(Quiz quiz);
 

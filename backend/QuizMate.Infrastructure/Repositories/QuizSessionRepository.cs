@@ -8,8 +8,15 @@ namespace QuizMate.Infrastructure.Repositories
 {
     public class QuizSessionRepository(ApplicationDbContext context) : IQuizSessionRepository
     {
-        public Task<T?> FindByIdAsync<T>(int id, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken) =>
-            context.QuizSessions.AsNoTracking().Where(s => s.Id == id).Select(selection).FirstOrDefaultAsync(cancellationToken);
+        public Task<T?> FindByIdAsync<T>(int id, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken, Expression<Func<QuizSession, bool>>? scope = null)
+        {
+            var sessions = context.QuizSessions.AsNoTracking().Where(s => s.Id == id);
+            if (scope != null)
+            {
+                sessions = sessions.Where(scope);
+            }
+            return sessions.Select(selection).FirstOrDefaultAsync(cancellationToken);
+        }
 
         public Task<T?> FindByJoinCodeAsync<T>(string joinCode, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken) =>
             context.QuizSessions.AsNoTracking().Where(s => s.JoinCode == joinCode).Select(selection).FirstOrDefaultAsync(cancellationToken);
@@ -41,10 +48,6 @@ namespace QuizMate.Infrastructure.Repositories
             context.QuizSessionParticipants
                 .Include(p => p.User)
                 .FirstOrDefaultAsync(p => p.UserId == userId && p.ConnectionId == connectionId, cancellationToken);
-
-        public Task<bool> HasAnsweredAsync(int sessionId, int participantId, int questionId, CancellationToken cancellationToken) =>
-            context.QuizSessionAnswers.AnyAsync(a =>
-                a.QuizSessionId == sessionId && a.ParticipantId == participantId && a.QuestionId == questionId, cancellationToken);
 
         public void Add(QuizSession session) => context.QuizSessions.Add(session);
 

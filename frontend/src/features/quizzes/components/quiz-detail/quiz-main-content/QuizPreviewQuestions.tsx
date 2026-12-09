@@ -1,8 +1,8 @@
-import { Question } from "@/types/quiz";
+import { TakeQuizQuestion } from "@/types/quiz";
 import QuizQuestionPreview from "./PreviewQuestionItem";
 
 interface QuizPreviewQuestionsProps {
-    questions: Question[] | undefined;
+    questions: TakeQuizQuestion[] | undefined;
 }
 
 const QuizPreviewQuestions = ({ questions }: QuizPreviewQuestionsProps) => {

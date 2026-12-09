@@ -14,7 +14,7 @@ namespace QuizMate.Application.SavedQuizzes
         public async Task<bool> ToggleAsync(int quizId, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
-            await EnsureQuizExistsAsync(quizId, cancellationToken);
+            await EnsureQuizIsReadableAsync(quizId, cancellationToken);
 
             var existing = await unitOfWork.SavedQuizRepository.FindAsync(quizId, userId, cancellationToken);
             if (existing != null)
@@ -32,16 +32,16 @@ namespace QuizMate.Application.SavedQuizzes
         public async Task<bool> IsSavedAsync(int quizId, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
-            await EnsureQuizExistsAsync(quizId, cancellationToken);
+            await EnsureQuizIsReadableAsync(quizId, cancellationToken);
             return await unitOfWork.SavedQuizRepository.IsSavedAsync(quizId, userId, cancellationToken);
         }
 
         public Task<List<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
-            unitOfWork.SavedQuizRepository.ListQuizzesAsync(currentUser.Id, query.ToFilter(), QuizProjections.ToSummary, cancellationToken);
+            unitOfWork.SavedQuizRepository.ListQuizzesAsync(currentUser.Id, query.ToFilter(), QuizProjections.ToSummary, QuizAccess.CanRead(currentUser), cancellationToken);
 
-        private async Task EnsureQuizExistsAsync(int quizId, CancellationToken cancellationToken)
+        private async Task EnsureQuizIsReadableAsync(int quizId, CancellationToken cancellationToken)
         {
-            if (!await unitOfWork.QuizRepository.ExistsAsync(quizId, cancellationToken))
+            if (!await unitOfWork.QuizRepository.ExistsAsync(quizId, cancellationToken, QuizAccess.CanRead(currentUser)))
             {
                 throw NotFoundException.For(nameof(Quiz), quizId);
             }

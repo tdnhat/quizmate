@@ -1,5 +1,6 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
+using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.QuizSession;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
@@ -19,7 +20,7 @@ namespace QuizMate.Application.QuizSessions
         public async Task<QuizSessionCreatedDto> CreateAsync(int quizId, CancellationToken cancellationToken)
         {
             var hostId = currentUser.Id;
-            var quizTitle = await unitOfWork.QuizRepository.FindByIdAsync(quizId, q => q.Title, cancellationToken)
+            var quizTitle = await unitOfWork.QuizRepository.FindByIdAsync(quizId, q => q.Title, cancellationToken, QuizAccess.CanRead(currentUser))
                 ?? throw NotFoundException.For(nameof(Quiz), quizId);
 
             var session = QuizSession.Create(quizId, hostId);
@@ -39,8 +40,11 @@ namespace QuizMate.Application.QuizSessions
             };
         }
 
-        public async Task<QuizSessionDetailsDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await Sessions.FindByIdAsync(id, s => new QuizSessionDetailsDto
+        public async Task<QuizSessionDetailsDto> GetByIdAsync(int id, CancellationToken cancellationToken)
+        {
+            var userId = currentUser.Id;
+            var isAdmin = currentUser.IsAdmin;
+            return await Sessions.FindByIdAsync(id, s => new QuizSessionDetailsDto
             {
                 Id = s.Id,
                 QuizId = s.QuizId,
@@ -60,7 +64,9 @@ namespace QuizMate.Application.QuizSessions
                     Score = p.Score,
                     JoinedAt = p.JoinedAt,
                 }).ToList(),
-            }, cancellationToken) ?? throw SessionNotFound();
+            }, cancellationToken, s => s.Quiz.IsPublic || s.HostId == userId || s.Quiz.AppUserId == userId ||
+                isAdmin || s.Participants.Any(p => p.UserId == userId)) ?? throw SessionNotFound();
+        }
 
         /// <summary>The session behind a join code, if it still accepts players.</summary>
         public async Task<QuizSessionJoinInfoDto> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken)
@@ -121,16 +127,22 @@ namespace QuizMate.Application.QuizSessions
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<JoinSessionResult> JoinAsync(int sessionId, string connectionId, CancellationToken cancellationToken)
+        public async Task<JoinSessionResult> JoinAsync(int sessionId, string connectionId, string? joinCode, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
             var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var participant = await Sessions.GetParticipantAsync(sessionId, userId, cancellationToken);
+            var needsInvitation = !session.Quiz.IsPublic && !session.IsHost(userId) && participant == null;
+            if (joinCode != session.JoinCode && (needsInvitation || joinCode != null))
+            {
+                throw SessionNotFound();
+            }
+
             if (!session.IsJoinable)
             {
                 throw new ConflictException("Cannot join this session");
             }
 
-            var participant = await Sessions.GetParticipantAsync(sessionId, userId, cancellationToken);
             if (participant == null)
             {
                 participant = QuizSessionParticipant.Join(sessionId, userId, connectionId, Now);
@@ -212,10 +224,6 @@ namespace QuizMate.Application.QuizSessions
             }
             var answer = question.Answers.FirstOrDefault(a => a.Id == answerId)
                 ?? throw new BadRequestException("Invalid answer");
-            if (await Sessions.HasAnsweredAsync(sessionId, participant.Id, questionId, cancellationToken))
-            {
-                throw new ConflictException("You have already answered this question");
-            }
 
             var (sessionAnswer, timeBonus) = participant.AnswerQuestion(question, answer, timeTaken);
             Sessions.AddAnswer(sessionAnswer);

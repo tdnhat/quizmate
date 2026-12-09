@@ -10,9 +10,9 @@ namespace QuizMate.Application.Quizzes
 
     public record GetQuizzesByCategoryQuery(string CategorySlug) : IQuery<List<QuizSummaryDto>>;
 
-    public record GetQuizByIdQuery(int Id) : IQuery<QuizDto>;
+    public record GetQuizByIdQuery(int Id) : IQuery<TakeQuizResponse>;
 
-    public record GetQuizBySlugQuery(string Slug) : IQuery<QuizDto>;
+    public record GetQuizBySlugQuery(string Slug) : IQuery<TakeQuizResponse>;
 
     internal sealed class GetQuizzesHandler(QuizService service) : IQueryHandler<GetQuizzesQuery, List<QuizSummaryDto>>
     {
@@ -32,15 +32,15 @@ namespace QuizMate.Application.Quizzes
             service.ListByCategoryAsync(query.CategorySlug, cancellationToken);
     }
 
-    internal sealed class GetQuizByIdHandler(QuizService service) : IQueryHandler<GetQuizByIdQuery, QuizDto>
+    internal sealed class GetQuizByIdHandler(QuizService service) : IQueryHandler<GetQuizByIdQuery, TakeQuizResponse>
     {
-        public Task<QuizDto> HandleAsync(GetQuizByIdQuery query, CancellationToken cancellationToken) =>
+        public Task<TakeQuizResponse> HandleAsync(GetQuizByIdQuery query, CancellationToken cancellationToken) =>
             service.GetByIdAsync(query.Id, cancellationToken);
     }
 
-    internal sealed class GetQuizBySlugHandler(QuizService service) : IQueryHandler<GetQuizBySlugQuery, QuizDto>
+    internal sealed class GetQuizBySlugHandler(QuizService service) : IQueryHandler<GetQuizBySlugQuery, TakeQuizResponse>
     {
-        public Task<QuizDto> HandleAsync(GetQuizBySlugQuery query, CancellationToken cancellationToken) =>
+        public Task<TakeQuizResponse> HandleAsync(GetQuizBySlugQuery query, CancellationToken cancellationToken) =>
             service.GetBySlugAsync(query.Slug, cancellationToken);
     }
 }

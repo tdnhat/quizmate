@@ -134,7 +134,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var player = await api.CreateUserAsync("player");
         var quiz = await api.CreateQuizAsync(owner, questionCount: 1);
         var quizId = quiz.Int("id");
-        var question = (await api.Client().GetJsonAsync($"/api/quizzes/{quizId}"))["questions"]![0]!;
+        var question = quiz["questions"]![0]!;
         var correctId = question["answers"]!.AsArray().First(a => a!["isCorrect"]!.GetValue<bool>())!.Int("id");
 
         await (await api.Client(player).PostAsJsonAsync("/api/results", new
@@ -293,27 +293,92 @@ public sealed class QuizTests(QuizMateApiFactory api)
 
     #endregion
 
-    #region Known issues (assert today's behaviour; flip when fixed in the refactor)
-
     [Fact]
-    public async Task GetById_ExposesCorrectAnswersToAnyone_KnownIssue()
+    public async Task GetByIdAndSlug_TakeQuizOmitsSolutions()
     {
-        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner);
+        Assert.Contains(quiz["questions"]![0]!["answers"]!.AsArray(), answer => answer!["isCorrect"]!.GetValue<bool>());
 
-        var body = await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Int("id")}");
-
-        var answers = body["questions"]!.AsArray().SelectMany(q => q!["answers"]!.AsArray());
-        Assert.Contains(answers, a => a!["isCorrect"]!.GetValue<bool>());
+        foreach (var url in new[] { $"/api/quizzes/{quiz.Int("id")}", $"/api/quizzes/slug/{quiz.Str("slug")}" })
+        {
+            var body = await api.Client().GetJsonAsync(url);
+            var questions = body["questions"]!.AsArray();
+            Assert.NotEmpty(questions);
+            foreach (var item in questions)
+            {
+                var question = item!.AsObject();
+                Assert.False(question.ContainsKey("explanation"));
+                var answers = question["answers"]!.AsArray();
+                Assert.NotEmpty(answers);
+                foreach (var option in answers)
+                {
+                    var answer = option!.AsObject();
+                    Assert.True(answer.Int("id") > 0);
+                    Assert.False(answer.ContainsKey("isCorrect"));
+                    Assert.False(answer.ContainsKey("explanation"));
+                }
+            }
+        }
     }
 
     [Fact]
-    public async Task GetById_PrivateQuiz_IsReadableByAnyone_KnownIssue()
+    public async Task Read_PrivateQuizIsAvailableToOwnerAndAdminOnly()
     {
-        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), isPublic: false);
+        var owner = await api.CreateUserAsync();
+        var admin = await api.CreateAdminAsync();
+        var other = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner, isPublic: false);
+        var id = quiz.Int("id");
 
-        await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Int("id")}");
+        foreach (var url in new[] { $"/api/quizzes/{id}", $"/api/quizzes/slug/{quiz.Str("slug")}" })
+        {
+            await api.Client().GetJsonAsync(url, HttpStatusCode.NotFound);
+            await api.Client(other).GetJsonAsync(url, HttpStatusCode.NotFound);
+            Assert.Equal(id, (await api.Client(owner).GetJsonAsync(url)).Int("id"));
+            Assert.Equal(id, (await api.Client(admin).GetJsonAsync(url)).Int("id"));
+        }
+
+        var search = Uri.EscapeDataString(quiz.Str("title"));
+        foreach (var url in new[] { $"/api/quizzes?search={search}", $"/api/quizzes?search={search}&isPublic=false", $"/api/quizzes/category/{TestApi.SeededCategorySlug}" })
+        {
+            var list = await api.Client(other).GetJsonAsync(url);
+            Assert.DoesNotContain(list.AsArray(), item => item!.Int("id") == id);
+        }
+
+        var myQuizzes = await api.Client(owner).GetJsonAsync("/api/quizzes/my-quizzes?isPublic=false");
+        Assert.Contains(myQuizzes.AsArray(), item => item!.Int("id") == id);
     }
 
+    [Fact]
+    public async Task ChangeVisibility_PrivateQuizKeepsResultHistoryAndHidesSavedQuiz()
+    {
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner);
+        var quizId = quiz.Int("id");
+        var player = api.Client(await api.CreateUserAsync());
+        var question = quiz["questions"]![0]!;
+        var correctAnswer = question["answers"]!.AsArray().First(answer => answer!["isCorrect"]!.GetValue<bool>())!;
+        var submission = new
+        {
+            quizId,
+            timeTaken = 10,
+            resultAnswers = new[] { new { questionId = question.Int("id"), answerId = correctAnswer.Int("id") } },
+        };
+        var result = await (await player.PostAsJsonAsync("/api/results", submission)).ShouldHaveStatus(HttpStatusCode.Created);
+        await (await player.PostAsync($"/api/saved-quizzes/{quizId}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
 
-    #endregion
+        var update = AsUpdateRequest(quiz, quiz.Str("title"));
+        update["isPublic"] = false;
+        await (await api.Client(owner).PutAsJsonAsync($"/api/quizzes/{quizId}", update)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        await (await player.PostAsJsonAsync("/api/results", submission)).ShouldHaveStatus(HttpStatusCode.NotFound);
+        await (await player.PostAsync($"/api/saved-quizzes/{quizId}/toggle", null)).ShouldHaveStatus(HttpStatusCode.NotFound);
+        await player.GetJsonAsync($"/api/saved-quizzes/is-saved/{quizId}", HttpStatusCode.NotFound);
+        Assert.Empty((await player.GetJsonAsync("/api/saved-quizzes")).AsArray());
+
+        var review = await player.GetJsonAsync($"/api/results/{result.Int("id")}");
+        Assert.Equal(quizId, review["quiz"]!.Int("id"));
+        Assert.Contains(review["quiz"]!["questions"]![0]!["answers"]!.AsArray(), answer => answer!["isCorrect"]!.GetValue<bool>());
+    }
 }

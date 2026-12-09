@@ -35,23 +35,30 @@ export interface QuizAuthor {
     avatar: string;
 }
 
-export interface Answer {
+export interface TakeQuizAnswer {
     id: number;
     text: string;
+}
+
+export interface Answer extends TakeQuizAnswer {
     isCorrect: boolean;
     explanation?: string;
 }
 
-export interface Question {
+export interface TakeQuizQuestion {
     id: number;
-    quizId: number;
     text: string;
     questionType: string;
     points: number;
-    answers: Answer[];
-    explanation?: string;
+    answers: TakeQuizAnswer[];
     imageUrl?: string;
     timeLimit?: number;
+}
+
+export interface Question extends TakeQuizQuestion {
+    quizId: number;
+    answers: Answer[];
+    explanation?: string;
 }
 
 export interface Quiz {
@@ -68,5 +75,5 @@ export interface Quiz {
     rating: number;
     tags: string[];
     completions: number;
-    questions?: Question[];
+    questions?: TakeQuizQuestion[];
 }

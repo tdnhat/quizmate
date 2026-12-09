@@ -1,10 +1,12 @@
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { libraryApi } from "../api";
 import { QuizQueryParams } from "../types";
 
 export const useLibraryQuizzesQuery = (params: QuizQueryParams = {}) => {
+    const { user } = useAuth();
     return useQuery({
-        queryKey: ["libraryQuizzes", params],
+        queryKey: ["libraryQuizzes", params, user?.id],
         queryFn: async () => {
             // Add a minimum loading time of 500ms for better UX
             const startTime = Date.now();
@@ -22,8 +24,9 @@ export const useLibraryQuizzesQuery = (params: QuizQueryParams = {}) => {
 };
 
 export const useSavedQuizzesQuery = (params: QuizQueryParams = {}) => {
+    const { user } = useAuth();
     return useQuery({
-        queryKey: ["savedQuizzes", params],
+        queryKey: ["savedQuizzes", params, user?.id],
         queryFn: async () => {
             // Add a minimum loading time of 500ms for better UX
             const startTime = Date.now();
@@ -41,8 +44,9 @@ export const useSavedQuizzesQuery = (params: QuizQueryParams = {}) => {
 };
 
 export const useIsQuizSavedQuery = (quizId: number) => {
+    const { user } = useAuth();
     return useQuery({
-        queryKey: ["isQuizSaved", quizId],
+        queryKey: ["isQuizSaved", quizId, user?.id],
         queryFn: async () => {
             // Add a minimum loading time of 500ms for better UX
             const startTime = Date.now();

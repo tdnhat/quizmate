@@ -5,7 +5,7 @@ namespace QuizMate.Domain.Repositories
 {
     public interface IQuizSessionRepository
     {
-        Task<T?> FindByIdAsync<T>(int id, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken);
+        Task<T?> FindByIdAsync<T>(int id, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken, Expression<Func<QuizSession, bool>>? scope = null);
         Task<T?> FindByJoinCodeAsync<T>(string joinCode, Expression<Func<QuizSession, T>> selection, CancellationToken cancellationToken);
 
         /// <summary>The host's sessions, newest first.</summary>
@@ -22,8 +22,6 @@ namespace QuizMate.Domain.Repositories
 
         /// <summary>Loads the tracked participant using <paramref name="connectionId"/>, with its user, or null.</summary>
         Task<QuizSessionParticipant?> GetParticipantByConnectionAsync(int userId, string connectionId, CancellationToken cancellationToken);
-
-        Task<bool> HasAnsweredAsync(int sessionId, int participantId, int questionId, CancellationToken cancellationToken);
 
         void Add(QuizSession session);
         void AddParticipant(QuizSessionParticipant participant);

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import type { NavigateFunction } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { 
     createQuizSession, 
@@ -42,7 +43,7 @@ interface UseJoinQuizResult {
     sessionInfo: SessionInfo | null;
     isLoading: boolean;
     error: string | null;
-    handleJoin: (navigate: (path: string) => void) => void;
+    handleJoin: (navigate: NavigateFunction) => void;
 }
 
 // =============================================
@@ -182,7 +183,7 @@ export const useJoinQuiz = ({
     }, [queryError, joinCode]);
 
     // Handle joining the quiz
-    const handleJoin = (navigate: (path: string) => void) => {
+    const handleJoin = (navigate: NavigateFunction) => {
         if (!isAuthenticated) {
             // Redirect to login with return URL
             navigate(
@@ -193,7 +194,7 @@ export const useJoinQuiz = ({
 
         // If we have session info and are authenticated, navigate to participate
         if (sessionInfo && user) {
-            navigate(`/quizzes/participate/${sessionInfo.id}`);
+            navigate(`/quizzes/participate/${sessionInfo.id}`, { state: { joinCode } });
             return;
         }
 

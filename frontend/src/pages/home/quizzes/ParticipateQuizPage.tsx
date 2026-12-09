@@ -1,5 +1,5 @@
 import { parseEntityId } from "@/utils/entity-id";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { useParticipateQuiz } from "@/features/quizzes/hooks";
 import { HubConnectionState } from "@microsoft/signalr";
 import { QuizSessionState } from "../../../features/quizzes/types/quizSession";
@@ -15,6 +15,7 @@ import { ParticipantQuestionTransition } from "@/features/quizzes/components/par
 
 export const ParticipateQuizPage = () => {
     const sessionId = parseEntityId(useParams<"sessionId">().sessionId);
+    const joinCode: string | undefined = useLocation().state?.joinCode;
     const {
         quizTitle,
         currentQuestion,
@@ -31,7 +32,7 @@ export const ParticipateQuizPage = () => {
         score,
         participants,
         hostId,
-    } = useParticipateQuiz({ sessionId });
+    } = useParticipateQuiz({ sessionId, joinCode });
 
     if (sessionId === undefined) {
         return <ErrorState error="Session not found" />;

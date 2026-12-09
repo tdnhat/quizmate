@@ -20,7 +20,9 @@ namespace QuizMate.Application.Quizzes
         private IQuizRepository Quizzes => unitOfWork.QuizRepository;
 
         public Task<List<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
-            Quizzes.ListAsync(null, query.ToFilter(), QuizProjections.ToSummary, cancellationToken);
+            query.IsPublic == false
+                ? Task.FromResult(new List<QuizSummaryDto>())
+                : Quizzes.ListAsync(null, query.ToFilter() with { IsPublic = true }, QuizProjections.ToSummary, cancellationToken);
 
         public Task<List<QuizSummaryDto>> ListMineAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
             Quizzes.ListAsync(currentUser.Id, query.ToFilter(), QuizProjections.ToSummary, cancellationToken);
@@ -28,12 +30,12 @@ namespace QuizMate.Application.Quizzes
         public Task<List<QuizSummaryDto>> ListByCategoryAsync(string categorySlug, CancellationToken cancellationToken) =>
             Quizzes.ListByCategorySlugAsync(categorySlug, QuizProjections.ToSummary, cancellationToken);
 
-        public async Task<QuizDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await Quizzes.FindByIdAsync(id, QuizProjections.ToDto, cancellationToken)
+        public async Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
+            await Quizzes.FindByIdAsync(id, QuizProjections.ToTakeQuiz, cancellationToken, QuizAccess.CanRead(currentUser))
                 ?? throw NotFoundException.For(nameof(Quiz), id);
 
-        public async Task<QuizDto> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
-            await Quizzes.FindBySlugAsync(slug, QuizProjections.ToDto, cancellationToken)
+        public async Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
+            await Quizzes.FindBySlugAsync(slug, QuizProjections.ToTakeQuiz, cancellationToken, QuizAccess.CanRead(currentUser))
                 ?? throw NotFoundException.For(nameof(Quiz), slug);
 
         public async Task<QuizDto> CreateAsync(CreateQuizRequestDto request, CancellationToken cancellationToken)
@@ -47,7 +49,7 @@ namespace QuizMate.Application.Quizzes
             var quiz = Quiz.Create(ownerId, await UniqueSlugAsync(request.Title, null, cancellationToken), details, questions);
             Quizzes.Add(quiz);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return await GetByIdAsync(quiz.Id, cancellationToken);
+            return await GetWrittenQuizAsync(quiz.Id, cancellationToken);
         }
 
         public async Task<QuizDto> UpdateAsync(int id, UpdateQuizRequestDto request, CancellationToken cancellationToken)
@@ -62,7 +64,7 @@ namespace QuizMate.Application.Quizzes
             quiz.ReplaceQuestions(request.Questions.Select(ToDraft).ToList());
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return await GetByIdAsync(id, cancellationToken);
+            return await GetWrittenQuizAsync(id, cancellationToken);
         }
 
         /// <summary>Deletes the quiz with its results, saves and sessions, then its thumbnail from image storage.</summary>
@@ -134,6 +136,10 @@ namespace QuizMate.Application.Quizzes
                     question.Answers.Select(answer => new GeneratedQuizAnswerResponse(
                         answer.Text, answer.IsCorrect, answer.Explanation)).ToList())).ToList());
         }
+
+        private async Task<QuizDto> GetWrittenQuizAsync(int id, CancellationToken cancellationToken) =>
+            await Quizzes.FindByIdAsync(id, QuizProjections.ToDto, cancellationToken)
+                ?? throw NotFoundException.For(nameof(Quiz), id);
 
         private void EnsureCanChange(int ownerId)
         {

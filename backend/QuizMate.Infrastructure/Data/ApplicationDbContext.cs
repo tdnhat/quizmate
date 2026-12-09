@@ -12,6 +12,8 @@ namespace QuizMate.Infrastructure.Data
 {
     public class ApplicationDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
     {
+        internal const string UniqueSessionAnswerIndex = "IX_QuizSessionAnswers_QuizSessionId_ParticipantId_QuestionId";
+
         private readonly TimeProvider _timeProvider;
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, TimeProvider? timeProvider = null)
@@ -182,6 +184,11 @@ namespace QuizMate.Infrastructure.Data
                 .IsUnique();
 
             // Quiz Session Answer configurations
+            builder.Entity<QuizSessionAnswer>()
+                .HasIndex(a => new { a.QuizSessionId, a.ParticipantId, a.QuestionId })
+                .HasDatabaseName(UniqueSessionAnswerIndex)
+                .IsUnique();
+
             builder.Entity<QuizSessionAnswer>()
                 .HasOne(a => a.Participant)
                 .WithMany()

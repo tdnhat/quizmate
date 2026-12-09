@@ -14,7 +14,7 @@ namespace QuizMate.Infrastructure.Repositories
             categories = listing switch
             {
                 CategoryListing.Featured => categories.Where(c => c.IsFeatured),
-                CategoryListing.Popular => categories.OrderByDescending(c => c.Quizzes.Count),
+                CategoryListing.Popular => categories.OrderByDescending(c => c.Quizzes.Count(q => q.IsPublic)),
                 CategoryListing.RecentlyAdded => categories.OrderByDescending(c => c.CreatedAt),
                 _ => categories,
             };

@@ -8,7 +8,7 @@ namespace QuizMate.Application.QuizSessions
     /// <summary>Ends a session over REST (host only).</summary>
     public record EndQuizSessionCommand(int SessionId) : ICommand;
 
-    public record JoinQuizSessionCommand(int SessionId, string ConnectionId) : ICommand<JoinSessionResult>;
+    public record JoinQuizSessionCommand(int SessionId, string ConnectionId, string? JoinCode = null) : ICommand<JoinSessionResult>;
 
     /// <summary>The connection closed; returns who left, or null when it was not a participant's connection.</summary>
     public record LeaveQuizSessionCommand(string ConnectionId) : ICommand<LeaveSessionResult?>;
@@ -41,7 +41,7 @@ namespace QuizMate.Application.QuizSessions
     internal sealed class JoinQuizSessionHandler(QuizSessionService service) : ICommandHandler<JoinQuizSessionCommand, JoinSessionResult>
     {
         public Task<JoinSessionResult> HandleAsync(JoinQuizSessionCommand command, CancellationToken cancellationToken) =>
-            service.JoinAsync(command.SessionId, command.ConnectionId, cancellationToken);
+            service.JoinAsync(command.SessionId, command.ConnectionId, command.JoinCode, cancellationToken);
     }
 
     internal sealed class LeaveQuizSessionHandler(QuizSessionService service) : ICommandHandler<LeaveQuizSessionCommand, LeaveSessionResult?>

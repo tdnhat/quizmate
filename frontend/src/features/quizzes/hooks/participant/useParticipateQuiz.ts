@@ -19,6 +19,7 @@ interface QuizResults {
 
 interface UseParticipateQuizParams {
     sessionId: number | undefined;
+    joinCode?: string;
 }
 
 interface ParticipantState {
@@ -64,7 +65,7 @@ interface ParticipantApiResponse {
     leftAt: Date | string | null;
 }
 
-export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
+export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizParams) => {
     const { token, user } = useAuth();
     const userId = user?.id;
     const [participantState, setParticipantState] = useState<ParticipantState>({
@@ -586,8 +587,10 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
                 // Set a flag for if this is the first join (to avoid duplicate participant lists)
                 let initialJoin = true;
                 
-                connection
-                    .invoke("joinSession", sessionId)
+                const join = joinCode
+                    ? connection.invoke("joinSessionWithCode", sessionId, joinCode)
+                    : connection.invoke("joinSession", sessionId);
+                join
                     .then(() => {
                         console.log("Successfully joined session");
                         
@@ -659,7 +662,7 @@ export const useParticipateQuiz = ({ sessionId }: UseParticipateQuizParams) => {
 
             return cleanup;
         }
-    }, [connection, connectionState, sessionId, userId, setupHubHandlers]);
+    }, [connection, connectionState, sessionId, joinCode, userId, setupHubHandlers]);
 
     // Handle selecting an option
     const selectOption = useCallback(

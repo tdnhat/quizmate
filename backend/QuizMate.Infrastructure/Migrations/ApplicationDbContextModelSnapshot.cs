@@ -768,6 +768,10 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("QuestionId");
 
+                    b.HasIndex("QuizSessionId", "ParticipantId", "QuestionId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_QuizSessionAnswers_QuizSessionId_ParticipantId_QuestionId");
+
                     b.ToTable("QuizSessionAnswers");
                 });
 

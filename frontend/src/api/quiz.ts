@@ -1,4 +1,4 @@
-import { QuizFilters, QuizResultPayload } from "@/types/quiz";
+import { Quiz, QuizFilters, QuizResultPayload } from "@/types/quiz";
 import { api } from ".";
 import { SubmitQuizPayload } from "@/features/quizzes/contexts/QuizFormContext";
 
@@ -8,12 +8,12 @@ export const getQuizzes = async (filters?: QuizFilters) => {
 };
 
 export const getQuizBySlug = async (slug: string | undefined) => {
-    const response = await api.get(`/quizzes/slug/${slug}`);
+    const response = await api.get<Quiz>(`/quizzes/slug/${slug}`);
     return response.data;
 };
 
 export const getQuizById = async (id: string | undefined) => {
-    const response = await api.get(`/quizzes/${id}`);
+    const response = await api.get<Quiz>(`/quizzes/${id}`);
     return response.data;
 };
 

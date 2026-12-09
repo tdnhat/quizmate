@@ -11,7 +11,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
     /// <summary>Answers the first <paramref name="correct"/> questions right and the rest wrong.</summary>
     private async Task<JsonNode> SubmitAsync(TestUser taker, JsonNode quiz, int correct)
     {
-        var questions = (await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Int("id")}"))["questions"]!.AsArray();
+        var questions = quiz["questions"]!.AsArray();
         var answers = questions.Select((q, i) => new
         {
             questionId = q!.Int("id"),

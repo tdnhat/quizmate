@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Application.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Repositories;
 namespace QuizMate.Infrastructure.Repositories
 {
@@ -25,9 +27,20 @@ namespace QuizMate.Infrastructure.Repositories
             QuizSessionRepository = new QuizSessionRepository(context);
             SavedQuizRepository = new SavedQuizRepository(context);
         }
-        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            return _context.SaveChangesAsync(cancellationToken);
+            try
+            {
+                return await _context.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: ApplicationDbContext.UniqueSessionAnswerIndex,
+            })
+            {
+                throw new ConflictException("You have already answered this question");
+            }
         }
 
         public async Task ExecuteTransactionAsync(Func<CancellationToken, Task> action, CancellationToken cancellationToken = default)
@@ -49,7 +62,7 @@ namespace QuizMate.Infrastructure.Repositories
 
             await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
             var result = await action(cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            await SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return result;
         }

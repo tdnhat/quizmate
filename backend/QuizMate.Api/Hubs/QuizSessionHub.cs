@@ -24,9 +24,13 @@ namespace QuizMate.Api.Hubs
             await base.OnDisconnectedAsync(exception);
         }
 
-        public Task JoinSession(int sessionId) => RunAsync("joining session", sessionId, async () =>
+        public Task JoinSession(int sessionId) => JoinSessionAsync(sessionId, null);
+
+        public Task JoinSessionWithCode(int sessionId, string joinCode) => JoinSessionAsync(sessionId, joinCode);
+
+        private Task JoinSessionAsync(int sessionId, string? joinCode) => RunAsync("joining session", sessionId, async () =>
         {
-            var result = await commands.SendAsync(new JoinQuizSessionCommand(sessionId, Context.ConnectionId));
+            var result = await commands.SendAsync(new JoinQuizSessionCommand(sessionId, Context.ConnectionId, joinCode), Context.ConnectionAborted);
             await Groups.AddToGroupAsync(Context.ConnectionId, SessionGroupName(sessionId));
             await Clients.Group(SessionGroupName(sessionId)).SendAsync("participantJoined", result.Joined);
             if (result.CurrentQuestion != null)

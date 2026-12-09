@@ -15,7 +15,7 @@ namespace QuizMate.Application.Categories
             ColorPreset = c.ColorPreset,
             Image = c.Image ?? string.Empty,
             Description = c.Description ?? string.Empty,
-            QuizCount = c.Quizzes.Count,
+            QuizCount = c.Quizzes.Count(q => q.IsPublic),
             IsFeatured = c.IsFeatured,
             CreatedAt = c.CreatedAt,
         };
