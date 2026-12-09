@@ -71,11 +71,9 @@ public sealed class LegacyLayoutTests
         "QuizMate.Domain.Entities.QuizSessionParticipant",
         "QuizMate.Domain.Entities.Result",
         "QuizMate.Domain.Entities.ResultAnswer",
-        "QuizMate.Domain.Entities.SavedQuiz",
         "QuizMate.Domain.Repositories.IQuizRepository",
         "QuizMate.Domain.Repositories.IQuizSessionRepository",
         "QuizMate.Domain.Repositories.IResultRepository",
-        "QuizMate.Domain.Repositories.ISavedQuizRepository",
         "QuizMate.Domain.Repositories.QuizListFilter",
 
         // Contracts
@@ -100,7 +98,6 @@ public sealed class LegacyLayoutTests
         "QuizMate.Contracts.Quiz.QuizQueryObject",
         "QuizMate.Contracts.Quiz.QuizResponse",
         "QuizMate.Contracts.Quiz.QuizSummaryResponse",
-        "QuizMate.Contracts.Quiz.SavedQuizStatusResponse",
         "QuizMate.Contracts.Quiz.TakeQuizAnswerResponse",
         "QuizMate.Contracts.Quiz.TakeQuizQuestionResponse",
         "QuizMate.Contracts.Quiz.TakeQuizResponse",
@@ -223,21 +220,10 @@ public sealed class LegacyLayoutTests
         "QuizMate.Application.Results.SubmitResultCommand",
         "QuizMate.Application.Results.SubmitResultHandler",
 
-        // Application: SavedQuizzes
-        "QuizMate.Application.SavedQuizzes.GetSavedQuizzesHandler",
-        "QuizMate.Application.SavedQuizzes.GetSavedQuizzesQuery",
-        "QuizMate.Application.SavedQuizzes.ISavedQuizService",
-        "QuizMate.Application.SavedQuizzes.IsQuizSavedHandler",
-        "QuizMate.Application.SavedQuizzes.IsQuizSavedQuery",
-        "QuizMate.Application.SavedQuizzes.SavedQuizService",
-        "QuizMate.Application.SavedQuizzes.ToggleSavedQuizCommand",
-        "QuizMate.Application.SavedQuizzes.ToggleSavedQuizHandler",
-
         // Infrastructure
         "QuizMate.Infrastructure.Repositories.QuizRepository",
         "QuizMate.Infrastructure.Repositories.QuizSessionRepository",
         "QuizMate.Infrastructure.Repositories.ResultRepository",
-        "QuizMate.Infrastructure.Repositories.SavedQuizRepository",
     ];
 
     [Fact]

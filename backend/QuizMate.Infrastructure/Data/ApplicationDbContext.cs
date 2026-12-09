@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Infrastructure.Data
 {

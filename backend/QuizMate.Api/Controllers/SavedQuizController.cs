@@ -1,37 +1,39 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Application.SavedQuizzes;
+using QuizMate.Application.Quizzes.Commands.SavedQuizzes;
+using QuizMate.Application.Quizzes.Queries.SavedQuizzes;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.SavedQuizzes.Responses;
 
 namespace QuizMate.Api.Controllers
 {
     [ApiController]
     [Route("api/saved-quizzes")]
     [Authorize]
-    public class SavedQuizController : ControllerBase
+    public sealed class SavedQuizController : ControllerBase
     {
-        private readonly ICommandDispatcher _commands;
-        private readonly IQueryDispatcher _queries;
+        private readonly ICommandDispatcher _commandDispatcher;
+        private readonly IQueryDispatcher _queryDispatcher;
 
-        public SavedQuizController(ICommandDispatcher commands
-            , IQueryDispatcher queries)
+        public SavedQuizController(ICommandDispatcher commandDispatcher
+            , IQueryDispatcher queryDispatcher)
         {
-            _commands = commands;
-            _queries = queries;
+            _commandDispatcher = commandDispatcher;
+            _queryDispatcher = queryDispatcher;
         }
 
         [HttpPost("{quizId:int}/toggle")]
-        public async Task<SavedQuizStatusResponse> ToggleSaveQuiz(int quizId, CancellationToken cancellationToken) =>
-            new(await _commands.SendAsync(new ToggleSavedQuizCommand(quizId), cancellationToken));
+        public Task<SavedQuizStatusResponse> ToggleSaveQuiz(int quizId, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new ToggleSavedQuizCommand(quizId), cancellationToken);
 
         [HttpGet("is-saved/{quizId:int}")]
-        public async Task<SavedQuizStatusResponse> IsQuizSaved(int quizId, CancellationToken cancellationToken) =>
-            new(await _queries.QueryAsync(new IsQuizSavedQuery(quizId), cancellationToken));
+        public Task<SavedQuizStatusResponse> IsQuizSaved(int quizId, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetSavedQuizStatusQuery(quizId), cancellationToken);
 
         [HttpGet]
         public Task<PagingResult<QuizSummaryResponse>> GetSavedQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
-            _queries.QueryAsync(new GetSavedQuizzesQuery(queryObject), cancellationToken);
+            _queryDispatcher.QueryAsync(new GetSavedQuizzesQuery(queryObject), cancellationToken);
     }
 }

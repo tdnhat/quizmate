@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; step 2's move PR done, its typed tests and behaviour PRs next. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 and 3 done. Next: step 4, then the typed tests and behaviour PRs of steps 2 and 3. Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -55,7 +55,7 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 | Area / feature | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 | S11 | S12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Categories | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
-| Saved quizzes | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ~ |
+| Saved quizzes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
 | Results | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✗ | ✗ | ~ |
 | Quizzes | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ~ |
 | Quiz sessions + hub | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ~ |
@@ -162,9 +162,9 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 - Tests PR: `CategoryTests` read bodies as `CategoryResponse` and gain a `Validation` region with C1.
 - Behaviour PRs: C1, C2 (with migration), C3 (resolve the `KnownIssue`), C4 (migration).
 
-### Step 3. Saved quizzes
+### Step 3. Saved quizzes — **move done**
 
-- Move PR: `Application/Quizzes/{Commands,Queries}/SavedQuizzes`, `Domain/Quizzes/{Entities,Repositories}` for `SavedQuiz`, `Contracts/SavedQuizzes`.
+- ~~Move PR: `Application/Quizzes/{Commands,Queries}/SavedQuizzes`, `Domain/Quizzes/{Entities,Repositories}` for `SavedQuiz`, `Contracts/SavedQuizzes`.~~ Done: `ToggleSavedQuizCommand`, `GetSavedQuizStatusQuery` and `GetSavedQuizzesQuery` return `SavedQuizStatusResponse` and the paged summaries; the controller only forwards.
 - Behaviour PR: SQ1 (migration and concurrency test).
 
 ### Step 4. Results

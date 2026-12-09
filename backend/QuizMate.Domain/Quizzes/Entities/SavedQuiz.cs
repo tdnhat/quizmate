@@ -1,9 +1,12 @@
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Entities;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.Quizzes.Entities
 {
-    public class SavedQuiz : Entity, IAggregateRoot
+    /// <summary>A quiz a user bookmarked to take later.</summary>
+    public partial class SavedQuiz : Entity, IAggregateRoot
     {
+        // EF Core and lazy-loading proxies materialize entities through this constructor.
         protected SavedQuiz()
         {
         }
@@ -13,11 +16,5 @@ namespace QuizMate.Domain.Entities
 
         public virtual AppUser AppUser { get; protected set; } = null!;
         public virtual Quiz Quiz { get; protected set; } = null!;
-
-        public static SavedQuiz Create(int quizId, int userId) => new()
-        {
-            QuizId = quizId,
-            AppUserId = userId,
-        };
     }
 }
