@@ -1,13 +1,14 @@
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Results.Responses;
 
 namespace QuizMate.Application.Results.Queries.Results
 {
     /// <summary>Every user's results (admin only).</summary>
-    public record GetAllResultsQuery : IQuery<List<ResultResponse>>;
+    public record GetAllResultsQuery(PagingRequest Request) : IQuery<PagingResult<ResultResponse>>;
 
     internal sealed class GetAllResultsQueryHandler
-        : IQueryHandler<GetAllResultsQuery, List<ResultResponse>>
+        : IQueryHandler<GetAllResultsQuery, PagingResult<ResultResponse>>
     {
         private readonly IResultQueryService _service;
 
@@ -16,14 +17,14 @@ namespace QuizMate.Application.Results.Queries.Results
             _service = service;
         }
 
-        public Task<List<ResultResponse>> HandleAsync(GetAllResultsQuery query, CancellationToken cancellationToken) =>
-            _service.ListAllAsync(cancellationToken);
+        public Task<PagingResult<ResultResponse>> HandleAsync(GetAllResultsQuery query, CancellationToken cancellationToken) =>
+            _service.ListAllAsync(query.Request, cancellationToken);
     }
 
-    public record GetMyResultsQuery : IQuery<List<ResultResponse>>;
+    public record GetMyResultsQuery(PagingRequest Request) : IQuery<PagingResult<ResultResponse>>;
 
     internal sealed class GetMyResultsQueryHandler
-        : IQueryHandler<GetMyResultsQuery, List<ResultResponse>>
+        : IQueryHandler<GetMyResultsQuery, PagingResult<ResultResponse>>
     {
         private readonly IResultQueryService _service;
 
@@ -32,8 +33,8 @@ namespace QuizMate.Application.Results.Queries.Results
             _service = service;
         }
 
-        public Task<List<ResultResponse>> HandleAsync(GetMyResultsQuery query, CancellationToken cancellationToken) =>
-            _service.ListMineAsync(cancellationToken);
+        public Task<PagingResult<ResultResponse>> HandleAsync(GetMyResultsQuery query, CancellationToken cancellationToken) =>
+            _service.ListMineAsync(query.Request, cancellationToken);
     }
 
     public record GetResultByIdQuery(int Id) : IQuery<ResultResponse>;

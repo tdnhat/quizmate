@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Contracts.Quizzes.Responses;
+using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Infrastructure.Data;
@@ -111,27 +112,44 @@ public sealed class ResultTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task GetMine_ReturnsOnlyOwnResults()
+    public async Task GetMine_PagesOnlyOwnResults_NewestFirst()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
         var taker = await api.CreateUserAsync();
-        var mine = await SubmitAsync(taker, quiz, correct: 2);
+        var older = await SubmitAsync(taker, quiz, correct: 0);
+        var newer = await SubmitAsync(taker, quiz, correct: 2);
         await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 0);
+        var client = api.Client(taker);
 
-        var body = await api.Client(taker).GetAsync<List<ResultResponse>>("/api/results/user");
+        var first = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/user?pageSize=1");
+        var second = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/user?page=2&pageSize=1");
+        var beyondLast = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/user?page=2147483647&pageSize=100");
 
-        Assert.Equal(new[] { mine.Id }, body.Select(result => result.Id));
+        Assert.Equal(2, first.TotalCount);
+        Assert.Equal(1, first.Page);
+        Assert.Equal(1, first.PageSize);
+        Assert.Equal(newer.Id, Assert.Single(first.Items).Id);
+        Assert.Equal(2, second.Page);
+        Assert.Equal(older.Id, Assert.Single(second.Items).Id);
+        Assert.Equal(2, beyondLast.TotalCount);
+        Assert.Empty(beyondLast.Items);
     }
 
     [Fact]
-    public async Task GetAll_Admin_ReturnsResults()
+    public async Task GetAll_Admin_PagesResultsAcrossUsers()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
-        var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
+        var older = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
+        var newer = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 2);
+        var admin = api.Client(await api.CreateAdminAsync());
 
-        var body = await api.Client(await api.CreateAdminAsync()).GetAsync<List<ResultResponse>>("/api/results");
+        var first = await admin.GetAsync<PagingResult<ResultResponse>>("/api/results?pageSize=1");
+        var second = await admin.GetAsync<PagingResult<ResultResponse>>("/api/results?page=2&pageSize=1");
 
-        Assert.Contains(body, item => item.Id == result.Id);
+        Assert.True(first.TotalCount >= 2);
+        Assert.Equal(first.TotalCount, second.TotalCount);
+        Assert.Equal(newer.Id, Assert.Single(first.Items).Id);
+        Assert.Equal(older.Id, Assert.Single(second.Items).Id);
     }
 
     #endregion
@@ -161,7 +179,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
         });
 
         await response.ShouldHaveStatus(HttpStatusCode.InternalServerError);
-        Assert.Empty(await taker.GetAsync<List<ResultResponse>>("/api/results/user"));
+        Assert.Empty((await taker.GetAsync<PagingResult<ResultResponse>>("/api/results/user")).Items);
         Assert.Equal(int.MaxValue, (await GetQuizAsync(quizId)).Completions);
     }
 
@@ -219,6 +237,21 @@ public sealed class ResultTests(QuizMateApiFactory api)
         var response = await api.Client().PostAsJsonAsync("/api/results", new { quizId = "x", timeTaken = 1, resultAnswers = Array.Empty<object>() });
 
         await response.ShouldHaveStatus(HttpStatusCode.Unauthorized);
+    }
+
+    #endregion
+    #region Validation cases
+
+    [Theory]
+    [InlineData("/api/results?page=0")]
+    [InlineData("/api/results?pageSize=101")]
+    [InlineData("/api/results/user?page=0")]
+    [InlineData("/api/results/user?pageSize=101")]
+    public async Task GetResults_InvalidPaging_ReturnsBadRequest(string url)
+    {
+        var client = api.Client(await api.CreateAdminAsync());
+
+        await (await client.GetAsync(url)).ShouldHaveStatus(HttpStatusCode.BadRequest);
     }
 
     #endregion

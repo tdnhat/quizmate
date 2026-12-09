@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Common;
+using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Results.Entities;
@@ -23,29 +25,30 @@ namespace QuizMate.Application.Results.Queries.Results
             _currentUser = currentUser;
         }
 
-        public Task<List<ResultResponse>> ListAllAsync(CancellationToken cancellationToken)
+        public Task<PagingResult<ResultResponse>> ListAllAsync(PagingRequest request, CancellationToken cancellationToken)
         {
             if (!_currentUser.IsAdmin)
             {
                 throw new ForbiddenException("Only administrators can list every result.");
             }
 
-            return _resultRepository.GetQuery()
-                .AsNoTracking()
-                .AsSplitQuery()
-                .Select(ResultResponse.GetSelection())
-                .ToListAsync(cancellationToken);
+            return ListPageAsync(_resultRepository.GetQuery(), request, cancellationToken);
         }
 
-        public Task<List<ResultResponse>> ListMineAsync(CancellationToken cancellationToken)
+        public Task<PagingResult<ResultResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            return _resultRepository.GetQuery(result => result.AppUserId == userId)
-                .AsNoTracking()
-                .AsSplitQuery()
-                .Select(ResultResponse.GetSelection())
-                .ToListAsync(cancellationToken);
+            return ListPageAsync(_resultRepository.GetQuery(result => result.AppUserId == userId), request, cancellationToken);
         }
+
+        private static Task<PagingResult<ResultResponse>> ListPageAsync(
+            IQueryable<Result> query, PagingRequest request, CancellationToken cancellationToken) =>
+            query.AsNoTracking()
+                .AsSplitQuery()
+                .OrderByDescending(result => result.AttemptedAt)
+                .ThenByDescending(result => result.Id)
+                .Select(ResultResponse.GetSelection())
+                .ToPagingResultAsync(request, cancellationToken);
 
         public async Task<ResultResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
