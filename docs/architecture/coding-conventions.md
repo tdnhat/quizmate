@@ -84,6 +84,26 @@ A `ux_` prefix is a promise: the unit of work reports any violation of it as `40
 
 Every foreign key states its delete behaviour. Cascade from the owning aggregate (`quizzes` → `quiz_reviews`). Restrict from users, so deleting a user with content is an explicit decision.
 
+## Enums and constants
+
+Enums and shared constants have one home in `QuizMate.Domain`, so a value is defined once and every layer (Contracts projections, Application, EF configurations, controllers) references the same symbol. This is the one exception to sharing by area: the folders are central, the files inside are split by area.
+
+| Kind | Where | Example |
+| --- | --- | --- |
+| A closed set of values an entity stores or a contract carries | `Domain/Enums/<Area>Enums.cs` | `QuizDifficulty`, `QuestionType` and `QuizSessionStatus` |
+| A value used by more than one feature or layer | `Domain/Constants/<Subject>.cs`, a `static class` of `const` | `RoleNames.Admin` in `[Authorize(Roles = RoleNames.Admin)]` and the role seed |
+| A limit that belongs to one entity | A `const` on the entity, used by its behaviour methods and its `IEntityTypeConfiguration` | `Quiz.TitleMaxLength` and `QuizReview.MaxRating` |
+| A value only one class uses | A `private const` in that class | `UnitOfWorkBase.MaxDomainEventRounds` |
+| An Infrastructure detail (cache keys, storage folders, configuration sections) | Infrastructure, next to its owner | `CacheConst.RedisCacheKeys` and `S3Settings.SectionName` |
+
+Rules for enums:
+
+- **Store enums as strings.** Map each enum property with `HasConversion<string>()`. The member name is the stored value and the JSON value, so never rename a member. Add new members freely.
+- **Generate the check constraint from the enum.** Build the `IN (...)` list from `Enum.GetNames<T>()` so the constraint always matches the type, and add a migration when you add a member.
+- **Keep string contracts.** Requests and responses expose the enum as a `string`, so the frontend contract does not change. Application parses incoming values with `Enum.TryParse` without ignoring case, and throws `BadRequestException` listing the allowed names. Projections in `GetSelection()` call `.ToString()`.
+- **Give wire names that differ from the member name a `[StringValue]`** and read them with `EnumExtensions.GetStringValue()`, as `WebSocketEnum.ActionType` does.
+- **Number only enums whose numbers are a contract**, such as `WebSocketEnum.MessageContentType` sent to the client. Never renumber those.
+
 ## C# style
 
 - One public type per file, except: a feature's command records and handlers share `<Feature>Commands.cs`, and its query records and handlers share `<Feature>Queries.cs`. Small nested response types share their owner's file. Rich domain entities split properties/navigations (`<Entity>.cs`) from behaviour (`<Entity>.Partial.cs` or `<Entity>.<Responsibility>.cs`) as documented in [Foundation and Pragmatic DDD](foundation-and-ddd.md#5-domain-entity-structure--partial-class-conventions).

@@ -34,6 +34,8 @@ The paths use Quiz Reviews. Replace `Quizzes` with the area and `QuizReviews`/`Q
 | Repository interface | `Quizzes/Repositories/IQuizReviewRepository.cs` | `QuizMate.Domain.Quizzes.Repositories` |
 | Base types (`IEntityBase`, `EntityBase`, `Entity`, `AuditEntity`, `FullAuditEntity`, `IAggregateRoot`, `IUnitOfWork`, `IRepository<T>`, `IDomainEvent`) | `Common/` | `QuizMate.Domain.Common` |
 | Exceptions mapped to status codes | `Exceptions/` | `QuizMate.Domain.Exceptions` |
+| Enums, one file per area (`QuizEnums.cs`, `QuizSessionEnums.cs`) | `Enums/` | `QuizMate.Domain.Enums` |
+| Constants shared across features or layers, one file per subject (`RoleNames.cs`) | `Constants/` | `QuizMate.Domain.Constants` |
 
 `AppUser` lives in `Domain/Account/Entities` and derives from ASP.NET Core Identity's `IdentityUser<int>`.
 
