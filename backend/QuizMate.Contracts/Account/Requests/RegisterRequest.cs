@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace QuizMate.Contracts.Account.Register
+namespace QuizMate.Contracts.Account.Requests
 {
-    public class RegisterDto
+    public class RegisterRequest
     {
         [Required]
         [MinLength(3)]

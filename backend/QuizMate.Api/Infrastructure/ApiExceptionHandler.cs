@@ -36,7 +36,7 @@ namespace QuizMate.Api.Infrastructure
 
             var (status, title) = exception switch
             {
-                UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+                UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
                 BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),
                 ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
                 NotFoundException => (StatusCodes.Status404NotFound, "Not found"),

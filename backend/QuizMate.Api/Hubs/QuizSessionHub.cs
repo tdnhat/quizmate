@@ -116,7 +116,7 @@ namespace QuizMate.Api.Hubs
             {
                 await body();
             }
-            catch (Exception ex) when (ex is NotFoundException or BadRequestException or ForbiddenException or ConflictException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is NotFoundException or BadRequestException or ForbiddenException or ConflictException or UnauthorizedException)
             {
                 _logger.LogDebug(ex, "Rejected {Action} for session {SessionId}", action, sessionId);
                 throw new HubException($"Error {action}: {ex.Message}");

@@ -93,7 +93,7 @@ Exceptions travel up unchanged. `ApiExceptionHandler` turns them into ProblemDet
 | Shape validation | Request DTO | DataAnnotations. `[ApiController]` returns 400 `ValidationProblemDetails` with `errors` before the action runs |
 | Business validation | Feature service | Existence, access, ownership, uniqueness and state checks that need the database |
 | Invariants | Entity | Behaviour methods throw `BadRequestException` when a change would break the entity |
-| Errors | `ApiExceptionHandler` | `NotFoundException` 404, `ForbiddenException` 403, `ConflictException` 409, `BadRequestException` 400, `UnauthorizedAccessException` 401, anything else 500. RFC 7807 body with `traceId` |
+| Errors | `ApiExceptionHandler` | `NotFoundException` 404, `ForbiddenException` 403, `ConflictException` 409, `BadRequestException` 400, `UnauthorizedException` 401, anything else 500. RFC 7807 body with `traceId` |
 | Transactions | `IUnitOfWork` (`Domain/Common`) → `UnitOfWorkBase<TContext>` (`IDbFactory`) | One `SaveChangesAsync` per command. Saves that raise domain events run in a transaction automatically. `ExecuteTransactionAsync` wraps `CreateExecutionStrategy()` for retry-safe multi-save transactions |
 | Domain events | `EntityBase.AddDomainEvent` → `UnitOfWorkBase` → `IDomainEventHandler<T>` | Dispatched after the save, inside the same transaction. Handlers change tracked entities and the unit of work saves them |
 | Concurrency | Database | `ux_` unique indexes turn duplicate races into 409. Row locks (`LockForUpdateAsync`) serialise read-modify-write aggregates |

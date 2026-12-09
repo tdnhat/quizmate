@@ -27,7 +27,6 @@ public sealed class LegacyLayoutTests
         "QuizMate.Domain.Events",
         "QuizMate.Domain.Repositories",
         "QuizMate.Contracts.Account",
-        "QuizMate.Contracts.Account.Register",
         "QuizMate.Contracts.Answer",
         "QuizMate.Contracts.Category",
         "QuizMate.Contracts.Question",
@@ -66,13 +65,6 @@ public sealed class LegacyLayoutTests
         "QuizMate.Domain.Repositories.IQuizSessionRepository",
 
         // Contracts
-        "QuizMate.Contracts.Account.AvatarResponse",
-        "QuizMate.Contracts.Account.ChangePasswordDto",
-        "QuizMate.Contracts.Account.LoginDto",
-        "QuizMate.Contracts.Account.Register.RegisterDto",
-        "QuizMate.Contracts.Account.RegisterResponse",
-        "QuizMate.Contracts.Account.UpdateProfileDto",
-        "QuizMate.Contracts.Account.UserResponse",
         "QuizMate.Contracts.QuizSession.AnswerResultDto",
         "QuizMate.Contracts.QuizSession.CreateQuizSessionRequestDto",
         "QuizMate.Contracts.QuizSession.CreateQuizSessionResponse",
@@ -95,25 +87,6 @@ public sealed class LegacyLayoutTests
         "QuizMate.Contracts.QuizSession.SessionStatusUpdateDto",
         "QuizMate.Contracts.QuizSession.SubmitAnswerRequestDto",
         "QuizMate.Contracts.QuizSessionParticipant.QuizSessionParticipantDto",
-
-        // Application: Account
-        "QuizMate.Application.Account.AccountService",
-        "QuizMate.Application.Account.ChangePasswordCommand",
-        "QuizMate.Application.Account.ChangePasswordHandler",
-        "QuizMate.Application.Account.DestroyAvatarCommand",
-        "QuizMate.Application.Account.DestroyAvatarHandler",
-        "QuizMate.Application.Account.GetCurrentUserHandler",
-        "QuizMate.Application.Account.GetCurrentUserQuery",
-        "QuizMate.Application.Account.IAccountService",
-        "QuizMate.Application.Account.LoginCommand",
-        "QuizMate.Application.Account.LoginHandler",
-        "QuizMate.Application.Account.RegisterCommand",
-        "QuizMate.Application.Account.RegisterHandler",
-        "QuizMate.Application.Account.UpdateProfileCommand",
-        "QuizMate.Application.Account.UpdateProfileHandler",
-        "QuizMate.Application.Account.UploadAvatarCommand",
-        "QuizMate.Application.Account.UploadAvatarHandler",
-        "QuizMate.Application.Mappers.UserMappers",
 
         // Application: QuizSessions
         "QuizMate.Application.QuizSessions.CreateQuizSessionCommand",

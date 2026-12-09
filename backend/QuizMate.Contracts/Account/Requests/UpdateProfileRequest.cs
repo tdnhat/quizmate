@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace QuizMate.Contracts.Account
+namespace QuizMate.Contracts.Account.Requests
 {
-    public class UpdateProfileDto
+    public class UpdateProfileRequest
     {
         [StringLength(50, MinimumLength = 3, ErrorMessage = "Display name must be between 3 and 50 characters")]
         public string? DisplayName { get; set; }
@@ -17,4 +17,4 @@ namespace QuizMate.Contracts.Account
         [Phone(ErrorMessage = "Invalid phone number")]
         public string? PhoneNumber { get; set; }
     }
-} 
+}

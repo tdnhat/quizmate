@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace QuizMate.Contracts.Account
+namespace QuizMate.Contracts.Account.Requests
 {
-    public class LoginDto
+    public class LoginRequest
     {
         [Required]
         [EmailAddress]

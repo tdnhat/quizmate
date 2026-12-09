@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using QuizMate.Domain.Exceptions;
 using Microsoft.AspNetCore.Identity;
 using QuizMate.Domain.Entities;
 
@@ -24,7 +25,7 @@ namespace QuizMate.Api.Extensions
         {
             return int.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) && id > 0
                 ? id
-                : throw new UnauthorizedAccessException("The request has no authenticated user.");
+                : throw new UnauthorizedException("The request has no authenticated user.");
         }
     }
 }

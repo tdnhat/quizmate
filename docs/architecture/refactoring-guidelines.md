@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 done. Next: step 6, and the typed tests and behaviour PRs of steps 2, 3 and 5. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done; step 6 in progress. Next: the typed tests and behaviour PRs of steps 2, 3 and 5. Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -59,7 +59,7 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 | Results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ~ |
 | Quizzes | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ~ | ✓ | ~ |
 | Quiz sessions + hub | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ~ |
-| Account | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ~ |
+| Account | ✗ | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
 
 ### Findings
 
@@ -185,9 +185,10 @@ The largest step. Run the hub tests against the [SignalR client](../../frontend/
 - Move PR 2: aggregate boundary and entity rules (QS1, QS2), selections (QS4), the answer pre-check (QS5). The hub's messages stay identical.
 - Behaviour PR: QS6 (migration).
 
-### Step 7. Account
+### Step 7. Account — **move done**
 
-- Move PR: `Application/Account/{Commands,Queries}/{Auth,Profile}`: `Auth` holds register and login, `Profile` holds the current user, profile, password and avatar. A1, A2, A3; `Contracts/Account/{Requests,Responses}`.
+- ~~Move PR: `Application/Account/{Commands,Queries}/{Auth,Profile}`: `Auth` holds register and login, `Profile` holds the current user, profile, password and avatar. A1, A2, A3; `Contracts/Account/{Requests,Responses}`.~~ Done: `AuthCommandService`, `ProfileCommandService` and `ProfileQueryService`. A1: `UserResponse.GetSelection(token, role)` re-reads the saved user, and `Application/Mappers` is gone. A2: `UnauthorizedException` replaces `UnauthorizedAccessException` (API, hub and `ClaimsExtensions`). A3: the token check sits in the one helper that calls `UserManager` first. The avatar signature check is `Application/Common/ImageFileValidator` (X7). Request contracts drop the `Dto` suffix; JSON is unchanged.
+- Still open: `AppUser` stays in `Domain/Entities` (S1 ✗) until step 6 has moved the session entities, so the two moves do not collide; then it goes to `Domain/Account/Entities`.
 
 ### Step 8. Close-out
 

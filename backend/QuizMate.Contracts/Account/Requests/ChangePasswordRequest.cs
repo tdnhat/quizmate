@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace QuizMate.Contracts.Account
+namespace QuizMate.Contracts.Account.Requests
 {
-    public class ChangePasswordDto
+    public class ChangePasswordRequest
     {
         [Required(ErrorMessage = "Current password is required")]
         public string CurrentPassword { get; set; } = null!;
@@ -17,4 +17,4 @@ namespace QuizMate.Contracts.Account
         [Compare("NewPassword", ErrorMessage = "The new password and confirmation password do not match")]
         public string ConfirmPassword { get; set; } = null!;
     }
-} 
+}

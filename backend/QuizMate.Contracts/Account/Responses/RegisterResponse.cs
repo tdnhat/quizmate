@@ -1,4 +1,4 @@
-namespace QuizMate.Contracts.Account
+namespace QuizMate.Contracts.Account.Responses
 {
     public class RegisterResponse
     {
