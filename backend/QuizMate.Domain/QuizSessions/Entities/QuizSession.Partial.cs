@@ -5,7 +5,13 @@ namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSession
     {
-        public static QuizSession Create(int quizId, int hostId) => new() { QuizId = quizId, HostId = hostId, Status = Waiting };
+        public static QuizSession Create(int quizId, int hostId) => new()
+        {
+            QuizId = quizId,
+            HostId = hostId,
+            JoinCode = Guid.NewGuid().ToString("N")[..6],
+            Status = Waiting,
+        };
 
         /// <summary>Whether players can still join: the session has not completed.</summary>
         public bool IsJoinable => Status is Waiting or Active;
@@ -52,11 +58,30 @@ namespace QuizMate.Domain.QuizSessions.Entities
             Complete(now);
         }
 
-        /// <summary>Completes the session; ending it again only moves the end time.</summary>
-        public void Complete(DateTime now)
+        /// <summary>Closes the session through REST. Repeating the close refreshes the end time.</summary>
+        public void Close(int userId, DateTime now)
+        {
+            EnsureHost(userId, "Only the host can end the session");
+            Complete(now);
+        }
+
+        private void Complete(DateTime now)
         {
             Status = Completed;
             EndedAt = now;
+        }
+
+        public (Question Question, Answer Answer) GetAnswerableQuestion(int questionId, int answerId)
+        {
+            var question = CurrentQuestion;
+            if (question == null || question.Id != questionId)
+            {
+                throw new BadRequestException("Invalid question");
+            }
+
+            var answer = question.Answers.FirstOrDefault(candidate => candidate.Id == answerId)
+                ?? throw new BadRequestException("Invalid answer");
+            return (question, answer);
         }
 
         public void EnsureActive()

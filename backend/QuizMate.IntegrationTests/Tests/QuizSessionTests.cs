@@ -123,7 +123,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         // Another request changes the row after this scope read it
         await (await api.Client(host).PostAsync($"/api/quiz-sessions/{sessionId}/end", null)).ShouldHaveStatus(HttpStatusCode.NoContent);
 
-        staleSession.Complete(DateTime.UtcNow);
+        staleSession.Close(host.Id, DateTime.UtcNow);
         await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => staleContext.SaveChangesAsync());
     }
 

@@ -20,7 +20,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public DateTime? StartedAt { get; private set; }
         public DateTime? EndedAt { get; private set; }
         public string Status { get; private set; } = Waiting;
-        public string JoinCode { get; private set; } = Guid.NewGuid().ToString("N").Substring(0, 6);
+        public string JoinCode { get; private set; } = string.Empty;
         public int CurrentQuestionIndex { get; private set; } = -1;
 
         public virtual Quiz Quiz { get; protected set; } = null!;

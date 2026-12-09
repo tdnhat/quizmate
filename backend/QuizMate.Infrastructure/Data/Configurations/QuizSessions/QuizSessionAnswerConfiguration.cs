@@ -7,10 +7,12 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
 {
     public sealed class QuizSessionAnswerConfiguration : IEntityTypeConfiguration<QuizSessionAnswer>
     {
+        internal const string UniqueAnswerIndex = "ux_quiz_session_answers_quiz_session_id_participant_id_question_id";
+
         public void Configure(EntityTypeBuilder<QuizSessionAnswer> entity)
         {
             entity.HasIndex(a => new { a.QuizSessionId, a.ParticipantId, a.QuestionId })
-                .HasDatabaseName("ux_quiz_session_answers_quiz_session_id_participant_id_question_id")
+                .HasDatabaseName(UniqueAnswerIndex)
                 .IsUnique();
 
             // The answer has no navigation to its session, so the key is declared here; the unique index above

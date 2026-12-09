@@ -16,6 +16,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
     {
         private readonly ILogger<SessionParticipantCommandService> _logger;
         private readonly IQuizSessionRepository _sessions;
+        private readonly IQuizSessionParticipantRepository _participants;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -23,6 +24,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
         private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
 
         public SessionParticipantCommandService(IQuizSessionRepository sessions
+            , IQuizSessionParticipantRepository participants
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider
@@ -32,6 +34,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
         {
             _logger = logger;
             _sessions = sessions;
+            _participants = participants;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -50,8 +53,8 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new BadRequestException("A realtime connection is required to join a session");
             }
 
-            var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
-            var participant = await _sessions.GetParticipantAsync(sessionId, userId, cancellationToken);
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var participant = await _participants.FindBySessionAndUserAsync(sessionId, userId, cancellationToken);
             var needsInvitation = !session.Quiz.IsPublic && !session.IsHost(userId) && participant == null;
             if (joinCode != session.JoinCode && (needsInvitation || joinCode != null))
             {
@@ -71,7 +74,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             if (participant == null)
             {
                 participant = QuizSessionParticipant.Join(sessionId, userId, connectionId, Now);
-                _sessions.AddParticipant(participant);
+                _participants.Add(participant);
             }
             else
             {
@@ -122,7 +125,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 return;
             }
 
-            var participant = await _sessions.GetParticipantByConnectionAsync(_currentUser.Id, connectionId, cancellationToken);
+            var participant = await _participants.FindByConnectionAsync(_currentUser.Id, connectionId, cancellationToken);
             if (participant == null)
             {
                 return;
@@ -138,30 +141,21 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
         {
             var (questionId, answerId, timeTaken) = (request.QuestionId, request.AnswerId, request.TimeTaken);
             var userId = _currentUser.Id;
-            var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.EnsureActive();
 
-            var participant = await _sessions.GetParticipantAsync(sessionId, userId, cancellationToken)
+            var participant = await _participants.FindBySessionAndUserAsync(sessionId, userId, cancellationToken)
                 ?? throw new ForbiddenException("Not a participant in this session");
 
-            var question = session.CurrentQuestion;
-            if (question == null || question.Id != questionId)
+            var (question, answer) = session.GetAnswerableQuestion(questionId, answerId);
+            if (await _participants.HasAnsweredAsync(sessionId, participant.Id, questionId, cancellationToken))
             {
-                throw new BadRequestException("Invalid question");
+                throw new ConflictException(QuizSessionParticipant.AlreadyAnsweredMessage);
             }
-            var answer = question.Answers.FirstOrDefault(a => a.Id == answerId)
-                ?? throw new BadRequestException("Invalid answer");
 
             var (sessionAnswer, timeBonus) = participant.AnswerQuestion(question, answer, timeTaken, Now);
-            _sessions.AddAnswer(sessionAnswer);
-            try
-            {
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (ConflictException)
-            {
-                throw new ConflictException("You have already answered this question");
-            }
+            _participants.AddAnswer(sessionAnswer);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             await _quizSessionRealtimePusher.PushRealtimeWhenScoreUpdatedAsync(participant, sessionAnswer, timeTaken, cancellationToken);
 

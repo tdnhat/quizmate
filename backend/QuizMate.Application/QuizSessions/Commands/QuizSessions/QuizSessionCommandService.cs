@@ -68,17 +68,13 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         public async Task EndAsync(int id, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetAsync(s => s.Id == id, cancellationToken) ?? throw SessionNotFound();
-            if (!session.IsHost(_currentUser.Id))
-            {
-                throw new ForbiddenException("Only the host can end the session");
-            }
-            session.Complete(Now);
+            session.Close(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task StartAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.Start(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -87,7 +83,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         public async Task NextQuestionAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             var hadQuestion = session.CurrentQuestionIndex >= 0;
             var hasNext = session.AdvanceQuestion(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -105,7 +101,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         /// <summary>Ends the session from the live host controls and pushes the final standings.</summary>
         public async Task EndLiveAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.End(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

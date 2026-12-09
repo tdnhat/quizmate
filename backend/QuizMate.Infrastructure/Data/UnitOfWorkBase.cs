@@ -6,6 +6,8 @@ using Npgsql;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.QuizSessions.Entities;
+using QuizMate.Infrastructure.Data.Configurations.QuizSessions;
 
 namespace QuizMate.Infrastructure.Data
 {
@@ -154,7 +156,10 @@ namespace QuizMate.Infrastructure.Data
                 SqlState: PostgresErrorCodes.UniqueViolation,
             } violation && violation.ConstraintName?.StartsWith(BusinessRuleUniqueIndexPrefix, StringComparison.Ordinal) == true)
             {
-                throw new ConflictException("The change conflicts with an existing record.");
+                var message = violation.ConstraintName == QuizSessionAnswerConfiguration.UniqueAnswerIndex
+                    ? QuizSessionParticipant.AlreadyAnsweredMessage
+                    : "The change conflicts with an existing record.";
+                throw new ConflictException(message);
             }
         }
     }
