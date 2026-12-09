@@ -79,7 +79,8 @@ internal static class HangfireServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddBackgroundJobManager(this IServiceCollection services)
     {
-        services.AddScoped<IBackgroundJobManager, BackgroundJobManager>();
+        services.AddScoped<BackgroundJobManager>();
+        services.AddScoped<IBackgroundJobManager>(sp => sp.GetRequiredService<BackgroundJobManager>());
         services.AddScoped<TransactionalJobFlushInterceptor>();
 
         return services;

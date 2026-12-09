@@ -15,8 +15,7 @@ public class CleanAbandonedQuizSessionsJob : BaseJob
 
     public CleanAbandonedQuizSessionsJob(IQuizSessionRepository quizSessionRepository
         , TimeProvider timeProvider
-        , ILogger<CleanAbandonedQuizSessionsJob> logger
-        , IServiceScopeFactory serviceScopeFactory) : base(serviceScopeFactory)
+        , ILogger<CleanAbandonedQuizSessionsJob> logger)
     {
         _quizSessionRepository = quizSessionRepository;
         _timeProvider = timeProvider;
@@ -38,9 +37,9 @@ public class CleanAbandonedQuizSessionsJob : BaseJob
                 _logger.LogInformation("Completed {Count} abandoned quiz sessions", completed);
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            await AlertAsync(GetType().Name, ex.Message);
+            _logger.LogError(ex, "Background job {JobName} failed", nameof(CleanAbandonedQuizSessionsJob));
             throw;
         }
     }

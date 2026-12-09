@@ -1,5 +1,4 @@
 using System.Data;
-using System.Data.Common;
 
 namespace QuizMate.Domain.Common
 {
@@ -23,9 +22,6 @@ namespace QuizMate.Domain.Common
             Func<CancellationToken, Task<TResult>> action,
             IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
             CancellationToken cancellationToken = default);
-
-        /// <summary>The open database transaction of this scope, or null outside a transaction.</summary>
-        DbTransaction? GetCurrentTransaction();
 
         /// <summary>Resolves a generic repository for an entity that does not need a specialized repository.</summary>
         IRepository<TEntity> Repository<TEntity>() where TEntity : class, IEntityBase;

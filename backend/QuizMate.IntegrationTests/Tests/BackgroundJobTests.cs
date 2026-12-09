@@ -111,8 +111,7 @@ public sealed class BackgroundJobTests
         private readonly TaskCompletionSource<JobExecution> _completion;
 
         public ProbeJob(ApplicationDbContext dbContext
-            , TaskCompletionSource<JobExecution> completion
-            , IServiceScopeFactory serviceScopeFactory) : base(serviceScopeFactory)
+            , TaskCompletionSource<JobExecution> completion)
         {
             _dbContext = dbContext;
             _completion = completion;

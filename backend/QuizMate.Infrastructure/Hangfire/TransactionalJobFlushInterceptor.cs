@@ -1,18 +1,17 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using QuizMate.Application.Abstractions.Jobs;
 
 namespace QuizMate.Infrastructure.Hangfire;
 
 /// <summary>
-/// Flushes the scope's <see cref="IBackgroundJobManager"/> when a database transaction commits,
+/// Flushes the scope's <see cref="BackgroundJobManager"/> when a database transaction commits,
 /// and rolls its jobs back when the transaction rolls back.
 /// </summary>
-public class TransactionalJobFlushInterceptor : DbTransactionInterceptor
+internal sealed class TransactionalJobFlushInterceptor : DbTransactionInterceptor
 {
-    private readonly IBackgroundJobManager _backgroundJobManager;
+    private readonly BackgroundJobManager _backgroundJobManager;
 
-    public TransactionalJobFlushInterceptor(IBackgroundJobManager backgroundJobManager)
+    public TransactionalJobFlushInterceptor(BackgroundJobManager backgroundJobManager)
     {
         _backgroundJobManager = backgroundJobManager;
     }
@@ -20,7 +19,7 @@ public class TransactionalJobFlushInterceptor : DbTransactionInterceptor
     public override void TransactionCommitted(DbTransaction transaction, TransactionEndEventData eventData)
     {
         base.TransactionCommitted(transaction, eventData);
-        _backgroundJobManager.Flush();
+        _backgroundJobManager.Flush(eventData.TransactionId);
     }
 
     public override async Task TransactionCommittedAsync(DbTransaction transaction
@@ -28,13 +27,13 @@ public class TransactionalJobFlushInterceptor : DbTransactionInterceptor
         , CancellationToken cancellationToken = default)
     {
         await base.TransactionCommittedAsync(transaction, eventData, cancellationToken);
-        _backgroundJobManager.Flush();
+        _backgroundJobManager.Flush(eventData.TransactionId);
     }
 
     public override void TransactionRolledBack(DbTransaction transaction, TransactionEndEventData eventData)
     {
         base.TransactionRolledBack(transaction, eventData);
-        _backgroundJobManager.Rollback();
+        _backgroundJobManager.Rollback(eventData.TransactionId);
     }
 
     public override async Task TransactionRolledBackAsync(DbTransaction transaction
@@ -42,6 +41,6 @@ public class TransactionalJobFlushInterceptor : DbTransactionInterceptor
         , CancellationToken cancellationToken = default)
     {
         await base.TransactionRolledBackAsync(transaction, eventData, cancellationToken);
-        _backgroundJobManager.Rollback();
+        _backgroundJobManager.Rollback(eventData.TransactionId);
     }
 }

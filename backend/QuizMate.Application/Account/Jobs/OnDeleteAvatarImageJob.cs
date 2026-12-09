@@ -7,11 +7,13 @@ namespace QuizMate.Application.Account.Jobs;
 public class OnDeleteAvatarImageJob : BaseJob
 {
     private readonly IImageStorage _imageStorage;
+    private readonly ILogger<OnDeleteAvatarImageJob> _logger;
 
     public OnDeleteAvatarImageJob(IImageStorage imageStorage
-        , IServiceScopeFactory serviceScopeFactory) : base(serviceScopeFactory)
+        , ILogger<OnDeleteAvatarImageJob> logger)
     {
         _imageStorage = imageStorage;
+        _logger = logger;
     }
 
     public async Task ExecuteAsync(string publicId, CancellationToken cancellationToken)
@@ -20,9 +22,9 @@ public class OnDeleteAvatarImageJob : BaseJob
         {
             await _imageStorage.DestroyAvatarAsync(publicId, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            await AlertAsync(GetType().Name, ex.Message);
+            _logger.LogError(ex, "Background job {JobName} failed", nameof(OnDeleteAvatarImageJob));
             throw;
         }
     }

@@ -12,13 +12,15 @@ public class OnDeleteQuizThumbnailJob : BaseJob
 {
     private readonly IQuizRepository _quizRepository;
     private readonly IImageStorage _imageStorage;
+    private readonly ILogger<OnDeleteQuizThumbnailJob> _logger;
 
     public OnDeleteQuizThumbnailJob(IQuizRepository quizRepository
         , IImageStorage imageStorage
-        , IServiceScopeFactory serviceScopeFactory) : base(serviceScopeFactory)
+        , ILogger<OnDeleteQuizThumbnailJob> logger)
     {
         _quizRepository = quizRepository;
         _imageStorage = imageStorage;
+        _logger = logger;
     }
 
     public async Task ExecuteAsync(string publicId, CancellationToken cancellationToken)
@@ -37,9 +39,9 @@ public class OnDeleteQuizThumbnailJob : BaseJob
                 throw new InvalidOperationException("Image storage could not delete the quiz thumbnail.");
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            await AlertAsync(GetType().Name, ex.Message);
+            _logger.LogError(ex, "Background job {JobName} failed", nameof(OnDeleteQuizThumbnailJob));
             throw;
         }
     }

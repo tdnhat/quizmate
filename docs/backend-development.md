@@ -43,15 +43,19 @@ Each command saves once. When an entity raises a domain event, `UnitOfWorkBase.S
 
 ## Background jobs
 
-Derive each job from `BaseJob` (which extends `HangfireWorker`) and put it in the feature's `Jobs` folder in Application. Name a job that reacts to a use case `On<Action>Job`, for example `OnDeleteAvatarImageJob`. Name a recurring job after its work, for example `CleanExpiredQuizSessionsJob`. Every concrete `BaseJob` is registered as scoped, and Hangfire resolves it in a new DI scope for each execution.
+Derive each job from `BaseJob` and put it in the feature's `Jobs` folder in Application. Name a job that reacts to a use case `On<Action>Job`, for example `OnDeleteAvatarImageJob`. Name a recurring job after its work, for example `CleanExpiredQuizSessionsJob`. Every concrete `BaseJob` is registered as scoped, and Hangfire resolves it in a new DI scope for each execution.
 
-Give the job a public `ExecuteAsync(..., CancellationToken cancellationToken)` method. Hangfire persists that method and its argument values and replaces the token with the worker's own. Wrap the body in `try`/`catch`, call `AlertAsync(GetType().Name, ex.Message)` and rethrow so Hangfire records and retries the failure.
+Give the job a public `ExecuteAsync(..., CancellationToken cancellationToken)` method. Hangfire persists that method and its argument values and replaces the token with the worker's own. Log failures with the job's injected logger and rethrow so Hangfire records them and applies its retry policy.
 
 ```csharp
 public class OnExpireQuizSessionJob : BaseJob
 {
-    public OnExpireQuizSessionJob(IQuizSessionRepository sessions, IServiceScopeFactory serviceScopeFactory)
-        : base(serviceScopeFactory) { /* ... */ }
+    private readonly ILogger<OnExpireQuizSessionJob> _logger;
+
+    public OnExpireQuizSessionJob(IQuizSessionRepository sessions, ILogger<OnExpireQuizSessionJob> logger)
+    {
+        _logger = logger;
+    }
 
     public async Task ExecuteAsync(int sessionId, CancellationToken cancellationToken)
     {
@@ -61,7 +65,7 @@ public class OnExpireQuizSessionJob : BaseJob
         }
         catch (Exception ex)
         {
-            await AlertAsync(GetType().Name, ex.Message);
+            _logger.LogError(ex, "Could not expire quiz session {SessionId}", sessionId);
             throw;
         }
     }
@@ -71,15 +75,14 @@ public class OnExpireQuizSessionJob : BaseJob
 Inject `IBackgroundJobManager` where a job is created, and name the field `_backgroundJobManager`:
 
 ```csharp
-_backgroundJobManager.Enqueue<OnExpireQuizSessionJob>(_ => _.ExecuteAsync(sessionId, CancellationToken.None));
-_backgroundJobManager.Schedule<OnExpireQuizSessionJob>(_ => _.ExecuteAsync(sessionId, CancellationToken.None), expiresAt);
+_backgroundJobManager.Enqueue<OnExpireQuizSessionJob>(job => job.ExecuteAsync(sessionId, CancellationToken.None));
 ```
 
 The manager follows the scope's database transaction:
 
-- Outside a transaction, `Enqueue` and `Delete` reach Hangfire at once. Call them after `SaveChangesAsync` returns.
-- Inside `ExecuteTransactionAsync`, or a save that dispatches domain events, `Enqueue` stores the job as scheduled and `Delete` waits. `TransactionalJobFlushInterceptor` enqueues those jobs and applies the deletions when the outermost transaction commits.
-- When the transaction rolls back, the interceptor deletes the jobs that were enqueued, scheduled or continued during it.
+- Outside a transaction, `Enqueue` reaches Hangfire at once. Call it after `SaveChangesAsync` returns.
+- Inside `ExecuteTransactionAsync`, or a save that dispatches domain events, `Enqueue` parks the job. `TransactionalJobFlushInterceptor` releases it when that transaction commits.
+- When the transaction rolls back, the interceptor deletes the jobs parked by that transaction.
 - A failure while flushing is logged and does not fail the committed request. Job storage is a separate connection, so a feature that must guarantee delivery after commit still needs a transactional outbox.
 
 When a user replaces or resets their avatar, the profile command saves the new avatar URL before enqueuing `OnDeleteAvatarImageJob` with the old image's public ID. The profile response reflects the saved URL immediately. When background jobs are disabled or enqueueing fails, the command runs the same job inline.
