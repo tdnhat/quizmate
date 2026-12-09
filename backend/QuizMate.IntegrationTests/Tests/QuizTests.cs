@@ -252,6 +252,26 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Create_ConcurrentSameTitle_PersistsOnlyUniqueSlugs()
+    {
+        var user = await api.CreateUserAsync();
+        var client = api.Client(user);
+        var title = $"Concurrent quiz {Guid.NewGuid():N}";
+        var request = TestApi.QuizRequest(title);
+
+        var responses = await Task.WhenAll(
+            client.PostAsJsonAsync("/api/quizzes", request),
+            client.PostAsJsonAsync("/api/quizzes", request));
+
+        Assert.Contains(responses, response => response.StatusCode == HttpStatusCode.Created);
+        Assert.All(responses, response => Assert.True(response.StatusCode is HttpStatusCode.Created or HttpStatusCode.Conflict));
+        var quizzes = await client.GetAsync<PagingResult<QuizSummaryResponse>>("/api/quizzes/my-quizzes");
+        var slugs = quizzes.Items.Where(quiz => quiz.Title == title).Select(quiz => quiz.Slug).ToList();
+        Assert.Equal(responses.Count(response => response.StatusCode == HttpStatusCode.Created), slugs.Count);
+        Assert.Equal(slugs.Count, slugs.Distinct().Count());
+    }
+
+    [Fact]
     public async Task Update_SameTitle_KeepsTheSlug()
     {
         var owner = await api.CreateUserAsync();

@@ -10,15 +10,35 @@ namespace QuizMate.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Before the constraints. Quizzes sharing a slug keep it on the oldest; later ones get their id
-            // appended, as EnforceUniqueSavedQuizzesAndCategorySlugs did for categories.
+            // Preserve the oldest quiz's URL and avoid colliding with a slug that already has an ID suffix.
             migrationBuilder.Sql(
                 """
-                UPDATE "Quizzes" AS later
-                SET "Slug" = later."Slug" || '-' || later."Id"
-                WHERE EXISTS (
-                    SELECT 1 FROM "Quizzes" AS earlier
-                    WHERE earlier."Slug" = later."Slug" AND earlier."Id" < later."Id");
+                LOCK TABLE "Quizzes" IN SHARE ROW EXCLUSIVE MODE;
+                DO $backfill$
+                DECLARE
+                    duplicate RECORD;
+                    candidate TEXT;
+                    suffix INTEGER;
+                BEGIN
+                    FOR duplicate IN
+                        SELECT later."Id", later."Slug"
+                        FROM "Quizzes" AS later
+                        WHERE EXISTS (
+                            SELECT 1 FROM "Quizzes" AS earlier
+                            WHERE earlier."Slug" = later."Slug" AND earlier."Id" < later."Id")
+                        ORDER BY later."Id"
+                    LOOP
+                        candidate := duplicate."Slug" || '-' || duplicate."Id";
+                        suffix := 1;
+                        WHILE EXISTS (SELECT 1 FROM "Quizzes" WHERE "Slug" = candidate)
+                        LOOP
+                            candidate := duplicate."Slug" || '-' || duplicate."Id" || '-' || suffix;
+                            suffix := suffix + 1;
+                        END LOOP;
+                        UPDATE "Quizzes" SET "Slug" = candidate WHERE "Id" = duplicate."Id";
+                    END LOOP;
+                END;
+                $backfill$;
                 """);
 
             // A user joined twice by racing joins keeps the participant with the higher score (the older one on

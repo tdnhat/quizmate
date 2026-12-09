@@ -259,6 +259,24 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Join_ConcurrentRequests_StoresOneParticipant()
+    {
+        var (_, _, session) = await CreateSessionAsync();
+        var playerUser = await api.CreateUserAsync("player");
+        await using var player = await HubClient.ConnectAsync(api, playerUser);
+        var url = Live(session.Id, "/join");
+
+        var responses = await Task.WhenAll(player.PostAsync(url), player.PostAsync(url));
+
+        Assert.Contains(responses, response => response.StatusCode == HttpStatusCode.OK);
+        Assert.All(responses, response => Assert.True(response.StatusCode is HttpStatusCode.OK or HttpStatusCode.Conflict));
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.Equal(1, await db.QuizSessionParticipants.CountAsync(participant =>
+            participant.QuizSessionId == session.Id && participant.UserId == playerUser.Id));
+    }
+
+    [Fact]
     public async Task Join_AfterReconnect_ReceivesUpdatesOnNewConnection()
     {
         var (hostUser, _, session) = await CreateSessionAsync();
