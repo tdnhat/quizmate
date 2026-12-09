@@ -1,5 +1,4 @@
 using QuizMate.Application.Abstractions;
-using QuizMate.Contracts.QuizSession;
 using QuizMate.Contracts.QuizSessions.Requests;
 using QuizMate.Contracts.QuizSessions.Responses;
 
@@ -11,6 +10,6 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 
         Task LeaveAsync(string connectionId, CancellationToken cancellationToken);
 
-        Task<AnswerResultDto> SubmitAnswerAsync(int sessionId, SubmitQuizSessionAnswerRequest request, CancellationToken cancellationToken);
+        Task<SubmitQuizSessionAnswerResponse> SubmitAnswerAsync(int sessionId, SubmitQuizSessionAnswerRequest request, CancellationToken cancellationToken);
     }
 }

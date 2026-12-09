@@ -4,13 +4,12 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.QuizSessions.Mappers;
 using QuizMate.Application.QuizSessions.Queries.QuizSessions;
-using QuizMate.Contracts.QuizSession;
 using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Contracts.Realtime.WebSockets;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Helpers;
 using QuizMate.Domain.Realtime.WebSockets;
-using QuizMate.Domain.Repositories;
+using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Realtime
 {
@@ -51,7 +50,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             , string userName
             , CancellationToken cancellationToken = default)
             => PushRealtimeAsync(participant.QuizSessionId
-                , () => new ParticipantJoinedDto
+                , () => new QuizSessionParticipantJoinedMessage
                 {
                     UserId = participant.UserId,
                     Username = userName,
@@ -65,7 +64,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
         public Task PushRealtimeWhenParticipantLeftAsync(QuizSessionParticipant participant
             , CancellationToken cancellationToken = default)
             => PushRealtimeAsync(participant.QuizSessionId
-                , () => new ParticipantLeftDto
+                , () => new QuizSessionParticipantLeftMessage
                 {
                     UserId = participant.UserId,
                     Username = participant.User?.UserName,
@@ -101,7 +100,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             , int? timeTaken
             , CancellationToken cancellationToken = default)
             => PushRealtimeAsync(participant.QuizSessionId
-                , () => new ScoreUpdateDto
+                , () => new QuizSessionScoreUpdatedMessage
                 {
                     UserId = participant.UserId,
                     Score = participant.Score,
@@ -204,7 +203,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             return session.ParticipantIds.Append(session.HostId).Distinct().ToList();
         }
 
-        private async Task<QuizSessionCompletedDto> CreateCompletedAsync(QuizSession session
+        private async Task<QuizSessionCompletedMessage> CreateCompletedAsync(QuizSession session
             , string state
             , CancellationToken cancellationToken) => new()
         {
@@ -214,7 +213,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             Results = await _resultsReader.GetAsync(session.Id, cancellationToken),
         };
 
-        private static QuizSessionStateDto CreateState(QuizSession session, string state) => new()
+        private static QuizSessionStateMessage CreateState(QuizSession session, string state) => new()
         {
             SessionId = session.Id,
             State = state,

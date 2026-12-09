@@ -2,14 +2,13 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.QuizSessions.Realtime;
 using QuizMate.Application.QuizSessions.Mappers;
-using QuizMate.Contracts.QuizSession;
 using QuizMate.Contracts.QuizSessions.Requests;
 using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Realtime.WebSockets;
-using QuizMate.Domain.Repositories;
+using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 {
@@ -103,7 +102,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             var current = session.Status == QuizSession.Active ? session.CurrentQuestion : null;
             return new JoinQuizSessionResponse
             {
-                Participant = new ParticipantJoinedDto
+                Participant = new QuizSessionParticipantJoinedMessage
                 {
                     UserId = userId,
                     Username = _currentUser.UserName,
@@ -135,7 +134,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             await _quizSessionRealtimePusher.PushRealtimeWhenParticipantLeftAsync(participant, cancellationToken);
         }
 
-        public async Task<AnswerResultDto> SubmitAnswerAsync(int sessionId, SubmitQuizSessionAnswerRequest request, CancellationToken cancellationToken)
+        public async Task<SubmitQuizSessionAnswerResponse> SubmitAnswerAsync(int sessionId, SubmitQuizSessionAnswerRequest request, CancellationToken cancellationToken)
         {
             var (questionId, answerId, timeTaken) = (request.QuestionId, request.AnswerId, request.TimeTaken);
             var userId = _currentUser.Id;
@@ -166,7 +165,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 
             await _quizSessionRealtimePusher.PushRealtimeWhenScoreUpdatedAsync(participant, sessionAnswer, timeTaken, cancellationToken);
 
-            return new AnswerResultDto
+            return new SubmitQuizSessionAnswerResponse
             {
                 IsCorrect = answer.IsCorrect,
                 Points = sessionAnswer.PointsEarned,

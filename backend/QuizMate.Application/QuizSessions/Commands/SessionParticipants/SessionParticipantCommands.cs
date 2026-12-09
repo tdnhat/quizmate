@@ -1,5 +1,4 @@
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Contracts.QuizSession;
 using QuizMate.Contracts.QuizSessions.Requests;
 using QuizMate.Contracts.QuizSessions.Responses;
 
@@ -15,7 +14,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
     public record LeaveQuizSessionCommand(string ConnectionId) : ICommand;
 
     /// <summary>Saves the caller's answer, pushes the new score to the session and returns the result to the caller.</summary>
-    public record SubmitQuizSessionAnswerCommand(int SessionId, SubmitQuizSessionAnswerRequest Request) : ICommand<AnswerResultDto>;
+    public record SubmitQuizSessionAnswerCommand(int SessionId, SubmitQuizSessionAnswerRequest Request) : ICommand<SubmitQuizSessionAnswerResponse>;
 
     internal sealed class JoinQuizSessionCommandHandler : ICommandHandler<JoinQuizSessionCommand, JoinQuizSessionResponse>
     {
@@ -46,7 +45,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
         }
     }
 
-    internal sealed class SubmitQuizSessionAnswerCommandHandler : ICommandHandler<SubmitQuizSessionAnswerCommand, AnswerResultDto>
+    internal sealed class SubmitQuizSessionAnswerCommandHandler : ICommandHandler<SubmitQuizSessionAnswerCommand, SubmitQuizSessionAnswerResponse>
     {
         private readonly ISessionParticipantCommandService _service;
 
@@ -55,7 +54,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             _service = service;
         }
 
-        public Task<AnswerResultDto> HandleAsync(SubmitQuizSessionAnswerCommand command, CancellationToken cancellationToken) =>
+        public Task<SubmitQuizSessionAnswerResponse> HandleAsync(SubmitQuizSessionAnswerCommand command, CancellationToken cancellationToken) =>
             _service.SubmitAnswerAsync(command.SessionId, command.Request, cancellationToken);
     }
 }

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.QuizSessions.Entities;
 
 namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
 {

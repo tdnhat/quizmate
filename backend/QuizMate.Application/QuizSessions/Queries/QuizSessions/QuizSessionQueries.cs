@@ -1,7 +1,7 @@
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Contracts.QuizSession;
+using QuizMate.Contracts.QuizSessions.Responses;
 
-namespace QuizMate.Application.QuizSessions
+namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 {
     public record GetQuizSessionQuery(int SessionId) : IQuery<QuizSessionDetailsResponse>;
 
@@ -12,11 +12,11 @@ namespace QuizMate.Application.QuizSessions
 
     public record GetQuizSessionResultsQuery(int SessionId) : IQuery<QuizSessionResultResponse>;
 
-    internal sealed class GetQuizSessionHandler : IQueryHandler<GetQuizSessionQuery, QuizSessionDetailsResponse>
+    internal sealed class GetQuizSessionQueryHandler : IQueryHandler<GetQuizSessionQuery, QuizSessionDetailsResponse>
     {
-        private readonly IQuizSessionService _service;
+        private readonly IQuizSessionQueryService _service;
 
-        public GetQuizSessionHandler(IQuizSessionService service)
+        public GetQuizSessionQueryHandler(IQuizSessionQueryService service)
         {
             _service = service;
         }
@@ -25,11 +25,11 @@ namespace QuizMate.Application.QuizSessions
             _service.GetByIdAsync(query.SessionId, cancellationToken);
     }
 
-    internal sealed class GetQuizSessionByJoinCodeHandler : IQueryHandler<GetQuizSessionByJoinCodeQuery, QuizSessionJoinInfoResponse>
+    internal sealed class GetQuizSessionByJoinCodeQueryHandler : IQueryHandler<GetQuizSessionByJoinCodeQuery, QuizSessionJoinInfoResponse>
     {
-        private readonly IQuizSessionService _service;
+        private readonly IQuizSessionQueryService _service;
 
-        public GetQuizSessionByJoinCodeHandler(IQuizSessionService service)
+        public GetQuizSessionByJoinCodeQueryHandler(IQuizSessionQueryService service)
         {
             _service = service;
         }
@@ -38,11 +38,11 @@ namespace QuizMate.Application.QuizSessions
             _service.GetByJoinCodeAsync(query.JoinCode, cancellationToken);
     }
 
-    internal sealed class GetHostedQuizSessionsHandler : IQueryHandler<GetHostedQuizSessionsQuery, List<HostedQuizSessionResponse>>
+    internal sealed class GetHostedQuizSessionsQueryHandler : IQueryHandler<GetHostedQuizSessionsQuery, List<HostedQuizSessionResponse>>
     {
-        private readonly IQuizSessionService _service;
+        private readonly IQuizSessionQueryService _service;
 
-        public GetHostedQuizSessionsHandler(IQuizSessionService service)
+        public GetHostedQuizSessionsQueryHandler(IQuizSessionQueryService service)
         {
             _service = service;
         }
@@ -51,11 +51,11 @@ namespace QuizMate.Application.QuizSessions
             _service.ListHostedAsync(cancellationToken);
     }
 
-    internal sealed class GetQuizSessionResultsHandler : IQueryHandler<GetQuizSessionResultsQuery, QuizSessionResultResponse>
+    internal sealed class GetQuizSessionResultsQueryHandler : IQueryHandler<GetQuizSessionResultsQuery, QuizSessionResultResponse>
     {
-        private readonly IQuizSessionService _service;
+        private readonly IQuizSessionQueryService _service;
 
-        public GetQuizSessionResultsHandler(IQuizSessionService service)
+        public GetQuizSessionResultsQueryHandler(IQuizSessionQueryService service)
         {
             _service = service;
         }

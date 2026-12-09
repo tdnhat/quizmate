@@ -1,7 +1,7 @@
 using Hangfire;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.QuizSessions.Policies;
-using QuizMate.Domain.Repositories;
+using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Jobs;
 

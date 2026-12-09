@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Domain.Categories.Entities;
+using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Results.Entities;

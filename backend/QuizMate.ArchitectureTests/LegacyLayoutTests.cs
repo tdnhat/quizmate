@@ -59,59 +59,6 @@ public sealed class LegacyLayoutTests
     [
         // Domain
         "QuizMate.Domain.Entities.AppUser",
-        "QuizMate.Domain.Entities.QuizSession",
-        "QuizMate.Domain.Entities.QuizSessionAnswer",
-        "QuizMate.Domain.Entities.QuizSessionParticipant",
-        "QuizMate.Domain.Repositories.IQuizSessionRepository",
-
-        // Contracts
-        "QuizMate.Contracts.QuizSession.AnswerResultDto",
-        "QuizMate.Contracts.QuizSession.CreateQuizSessionRequestDto",
-        "QuizMate.Contracts.QuizSession.CreateQuizSessionResponse",
-        "QuizMate.Contracts.QuizSession.HostedQuizSessionResponse",
-        "QuizMate.Contracts.QuizSession.JoinSessionRequestDto",
-        "QuizMate.Contracts.QuizSession.LiveAnswerDto",
-        "QuizMate.Contracts.QuizSession.LiveQuestionDto",
-        "QuizMate.Contracts.QuizSession.ParticipantJoinedDto",
-        "QuizMate.Contracts.QuizSession.ParticipantLeftDto",
-        "QuizMate.Contracts.QuizSession.ParticipantResultDto",
-        "QuizMate.Contracts.QuizSession.QuestionAnswerDto",
-        "QuizMate.Contracts.QuizSession.QuestionStateDto",
-        "QuizMate.Contracts.QuizSession.QuizSessionAnswerDto",
-        "QuizMate.Contracts.QuizSession.QuizSessionDetailsResponse",
-        "QuizMate.Contracts.QuizSession.QuizSessionDto",
-        "QuizMate.Contracts.QuizSession.QuizSessionJoinInfoResponse",
-        "QuizMate.Contracts.QuizSession.QuizSessionResultResponse",
-        "QuizMate.Contracts.QuizSession.ScoreUpdateDto",
-        "QuizMate.Contracts.QuizSession.SessionParticipantDto",
-        "QuizMate.Contracts.QuizSession.SessionStatusUpdateDto",
-        "QuizMate.Contracts.QuizSession.SubmitAnswerRequestDto",
-        "QuizMate.Contracts.QuizSessionParticipant.QuizSessionParticipantDto",
-
-        // Application: QuizSessions
-        "QuizMate.Application.QuizSessions.CreateQuizSessionCommand",
-        "QuizMate.Application.QuizSessions.CreateQuizSessionHandler",
-        "QuizMate.Application.QuizSessions.EndLiveQuizSessionCommand",
-        "QuizMate.Application.QuizSessions.EndLiveQuizSessionHandler",
-        "QuizMate.Application.QuizSessions.EndQuizSessionCommand",
-        "QuizMate.Application.QuizSessions.EndQuizSessionHandler",
-        "QuizMate.Application.QuizSessions.GetHostedQuizSessionsHandler",
-        "QuizMate.Application.QuizSessions.GetHostedQuizSessionsQuery",
-        "QuizMate.Application.QuizSessions.GetQuizSessionByJoinCodeHandler",
-        "QuizMate.Application.QuizSessions.GetQuizSessionByJoinCodeQuery",
-        "QuizMate.Application.QuizSessions.GetQuizSessionHandler",
-        "QuizMate.Application.QuizSessions.GetQuizSessionQuery",
-        "QuizMate.Application.QuizSessions.GetQuizSessionResultsHandler",
-        "QuizMate.Application.QuizSessions.GetQuizSessionResultsQuery",
-        "QuizMate.Application.QuizSessions.IQuizSessionService",
-        "QuizMate.Application.QuizSessions.NextQuestionCommand",
-        "QuizMate.Application.QuizSessions.NextQuestionHandler",
-        "QuizMate.Application.QuizSessions.QuizSessionService",
-        "QuizMate.Application.QuizSessions.StartQuizSessionCommand",
-        "QuizMate.Application.QuizSessions.StartQuizSessionHandler",
-
-        // Infrastructure
-        "QuizMate.Infrastructure.Repositories.QuizSessionRepository",
     ];
 
     [Fact]

@@ -1,7 +1,8 @@
+using QuizMate.Domain.Entities;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Quizzes.Entities;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.QuizSessions.Entities
 {
     public class QuizSessionParticipant : Entity
     {

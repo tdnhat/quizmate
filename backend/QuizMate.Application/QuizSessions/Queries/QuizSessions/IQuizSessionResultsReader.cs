@@ -1,5 +1,5 @@
 using QuizMate.Application.Abstractions;
-using QuizMate.Contracts.QuizSession;
+using QuizMate.Contracts.QuizSessions.Responses;
 
 namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 {

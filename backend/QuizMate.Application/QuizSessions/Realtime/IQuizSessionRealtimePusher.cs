@@ -1,4 +1,4 @@
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.QuizSessions.Entities;
 
 namespace QuizMate.Application.QuizSessions.Realtime
 {

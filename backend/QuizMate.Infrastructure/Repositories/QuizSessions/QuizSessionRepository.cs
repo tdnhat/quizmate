@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Quizzes.Entities;
-using QuizMate.Domain.Repositories;
+using QuizMate.Domain.QuizSessions.Repositories;
 using QuizMate.Infrastructure.Data;
 
-namespace QuizMate.Infrastructure.Repositories
+namespace QuizMate.Infrastructure.Repositories.QuizSessions
 {
     public class QuizSessionRepository
         : Repository<QuizSession>, IQuizSessionRepository

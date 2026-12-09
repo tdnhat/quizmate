@@ -1,7 +1,7 @@
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Contracts.QuizSession;
+using QuizMate.Contracts.QuizSessions.Responses;
 
-namespace QuizMate.Application.QuizSessions
+namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 {
     public record CreateQuizSessionCommand(int QuizId) : ICommand<CreateQuizSessionResponse>;
 
@@ -17,11 +17,11 @@ namespace QuizMate.Application.QuizSessions
     /// <summary>Ends a session from the live host controls, rejecting a completed session, and pushes the standings.</summary>
     public record EndLiveQuizSessionCommand(int SessionId) : ICommand;
 
-    internal sealed class CreateQuizSessionHandler : ICommandHandler<CreateQuizSessionCommand, CreateQuizSessionResponse>
+    internal sealed class CreateQuizSessionCommandHandler : ICommandHandler<CreateQuizSessionCommand, CreateQuizSessionResponse>
     {
-        private readonly IQuizSessionService _service;
+        private readonly IQuizSessionCommandService _service;
 
-        public CreateQuizSessionHandler(IQuizSessionService service)
+        public CreateQuizSessionCommandHandler(IQuizSessionCommandService service)
         {
             _service = service;
         }
@@ -30,11 +30,11 @@ namespace QuizMate.Application.QuizSessions
             _service.CreateAsync(command.QuizId, cancellationToken);
     }
 
-    internal sealed class EndQuizSessionHandler : ICommandHandler<EndQuizSessionCommand, Unit>
+    internal sealed class EndQuizSessionCommandHandler : ICommandHandler<EndQuizSessionCommand, Unit>
     {
-        private readonly IQuizSessionService _service;
+        private readonly IQuizSessionCommandService _service;
 
-        public EndQuizSessionHandler(IQuizSessionService service)
+        public EndQuizSessionCommandHandler(IQuizSessionCommandService service)
         {
             _service = service;
         }
@@ -46,11 +46,11 @@ namespace QuizMate.Application.QuizSessions
         }
     }
 
-    internal sealed class StartQuizSessionHandler : ICommandHandler<StartQuizSessionCommand, Unit>
+    internal sealed class StartQuizSessionCommandHandler : ICommandHandler<StartQuizSessionCommand, Unit>
     {
-        private readonly IQuizSessionService _service;
+        private readonly IQuizSessionCommandService _service;
 
-        public StartQuizSessionHandler(IQuizSessionService service)
+        public StartQuizSessionCommandHandler(IQuizSessionCommandService service)
         {
             _service = service;
         }
@@ -62,11 +62,11 @@ namespace QuizMate.Application.QuizSessions
         }
     }
 
-    internal sealed class NextQuestionHandler : ICommandHandler<NextQuestionCommand, Unit>
+    internal sealed class NextQuestionCommandHandler : ICommandHandler<NextQuestionCommand, Unit>
     {
-        private readonly IQuizSessionService _service;
+        private readonly IQuizSessionCommandService _service;
 
-        public NextQuestionHandler(IQuizSessionService service)
+        public NextQuestionCommandHandler(IQuizSessionCommandService service)
         {
             _service = service;
         }
@@ -78,11 +78,11 @@ namespace QuizMate.Application.QuizSessions
         }
     }
 
-    internal sealed class EndLiveQuizSessionHandler : ICommandHandler<EndLiveQuizSessionCommand, Unit>
+    internal sealed class EndLiveQuizSessionCommandHandler : ICommandHandler<EndLiveQuizSessionCommand, Unit>
     {
-        private readonly IQuizSessionService _service;
+        private readonly IQuizSessionCommandService _service;
 
-        public EndLiveQuizSessionHandler(IQuizSessionService service)
+        public EndLiveQuizSessionCommandHandler(IQuizSessionCommandService service)
         {
             _service = service;
         }

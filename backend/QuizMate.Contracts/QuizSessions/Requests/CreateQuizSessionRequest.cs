@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace QuizMate.Contracts.QuizSession
+namespace QuizMate.Contracts.QuizSessions.Requests
 {
-    public class CreateQuizSessionRequestDto
+    public class CreateQuizSessionRequest
     {
         [Range(1, int.MaxValue)]
         public int QuizId { get; set; }

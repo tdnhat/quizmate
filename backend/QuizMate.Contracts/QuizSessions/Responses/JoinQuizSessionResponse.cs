@@ -1,5 +1,3 @@
-using QuizMate.Contracts.QuizSession;
-
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
     /// <summary>
@@ -8,7 +6,7 @@ namespace QuizMate.Contracts.QuizSessions.Responses
     /// </summary>
     public sealed class JoinQuizSessionResponse
     {
-        public ParticipantJoinedDto Participant { get; set; } = new();
-        public LiveQuestionDto? CurrentQuestion { get; set; }
+        public QuizSessionParticipantJoinedMessage Participant { get; set; } = new();
+        public LiveQuestionResponse? CurrentQuestion { get; set; }
     }
 }

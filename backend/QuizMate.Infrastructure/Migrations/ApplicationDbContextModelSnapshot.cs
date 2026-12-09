@@ -534,7 +534,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Entities.QuizSession", b =>
+            modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSession", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -591,7 +591,7 @@ namespace QuizMate.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Entities.QuizSessionAnswer", b =>
+            modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSessionAnswer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -638,7 +638,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("QuizSessionAnswers");
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Entities.QuizSessionParticipant", b =>
+            modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSessionParticipant", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1038,7 +1038,7 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Entities.QuizSession", b =>
+            modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSession", b =>
                 {
                     b.HasOne("QuizMate.Domain.Entities.AppUser", "Host")
                         .WithMany()
@@ -1057,7 +1057,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("Quiz");
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Entities.QuizSessionAnswer", b =>
+            modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSessionAnswer", b =>
                 {
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Answer", "Answer")
                         .WithMany()
@@ -1065,7 +1065,7 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("QuizMate.Domain.Entities.QuizSessionParticipant", "Participant")
+                    b.HasOne("QuizMate.Domain.QuizSessions.Entities.QuizSessionParticipant", "Participant")
                         .WithMany()
                         .HasForeignKey("ParticipantId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1077,7 +1077,7 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("QuizMate.Domain.Entities.QuizSession", null)
+                    b.HasOne("QuizMate.Domain.QuizSessions.Entities.QuizSession", null)
                         .WithMany()
                         .HasForeignKey("QuizSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1090,9 +1090,9 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("Question");
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Entities.QuizSessionParticipant", b =>
+            modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSessionParticipant", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Entities.QuizSession", "QuizSession")
+                    b.HasOne("QuizMate.Domain.QuizSessions.Entities.QuizSession", "QuizSession")
                         .WithMany("Participants")
                         .HasForeignKey("QuizSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1248,7 +1248,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("SavedQuizzes");
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Entities.QuizSession", b =>
+            modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSession", b =>
                 {
                     b.Navigation("Participants");
                 });

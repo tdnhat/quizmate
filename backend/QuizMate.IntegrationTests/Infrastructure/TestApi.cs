@@ -83,14 +83,6 @@ public static class TestApi
         return await response.ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
     }
 
-    /// <summary><see cref="CreateQuizAsync"/> for the quiz session tests, which still read <see cref="JsonNode"/> until step 6 types them.</summary>
-    public static async Task<JsonNode> CreateQuizJsonAsync(
-        this QuizMateApiFactory factory, TestUser owner, int questionCount = 2, bool isPublic = true, string? title = null)
-    {
-        var response = await factory.Client(owner).PostAsJsonAsync("/api/quizzes", QuizRequest(title, questionCount, isPublic));
-        return await response.ShouldHaveStatus(HttpStatusCode.Created);
-    }
-
     public static object QuizRequest(string? title = null, int questionCount = 2, bool isPublic = true) => new
     {
         title = title ?? $"Quiz {Guid.NewGuid():N}"[..16],

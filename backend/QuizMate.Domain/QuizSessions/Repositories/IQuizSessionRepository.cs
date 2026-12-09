@@ -1,7 +1,7 @@
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.QuizSessions.Entities;
 
-namespace QuizMate.Domain.Repositories
+namespace QuizMate.Domain.QuizSessions.Repositories
 {
     public interface IQuizSessionRepository : IRepository<QuizSession>
     {

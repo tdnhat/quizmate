@@ -1,7 +1,8 @@
+using QuizMate.Domain.Entities;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Quizzes.Entities;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.QuizSessions.Entities
 {
     /// <summary>A live, host-driven run of a quiz: Waiting -> Active -> Completed.</summary>
     public partial class QuizSession : AuditEntity, IAggregateRoot

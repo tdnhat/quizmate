@@ -1,7 +1,7 @@
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSession
     {
