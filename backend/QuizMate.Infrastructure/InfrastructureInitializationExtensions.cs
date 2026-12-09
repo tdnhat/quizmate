@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using QuizMate.Infrastructure.Caching;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Services;
 using QuizMate.Infrastructure.Settings;
@@ -42,6 +43,7 @@ public static class InfrastructureInitializationExtensions
 
         Require(ConnectionStringsSettings.SectionName, nameof(connection.DefaultConnection), connection.DefaultConnection);
         Require(JwtSettings.SectionName, nameof(jwt.SigningKey), jwt.SigningKey);
+        Require(RedisSettings.SectionName, nameof(RedisSettings.ConnectionString), RedisSettings.ConnectionString);
 
         if (s3 is not null)
         {

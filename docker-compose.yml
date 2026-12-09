@@ -8,6 +8,7 @@
 #   Frontend  http://localhost:3000
 #   API       http://localhost:5118   (Swagger: /swagger)
 #   Database  127.0.0.1:5433          (quizmate / quizmate_dev)
+#   Redis     127.0.0.1:6379          (realtime connection store and SignalR backplane)
 #   MinIO     http://localhost:9000   (S3 API; images at /quizmate/...)
 #             http://localhost:9001   (web console, quizmate / quizmate_dev)
 #
@@ -31,6 +32,19 @@ services:
       - quizmate-db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U quizmate -d quizmate_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Realtime connection store, distributed cache and SignalR backplane
+  redis:
+    image: redis:7-alpine
+    container_name: quizmate-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${QUIZMATE_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -75,6 +89,8 @@ services:
       QUIZMATE_ARTIFACTS_PATH: /artifacts
       ConnectionStrings__DefaultConnection: *dev-db
       Database__MigrateOnStartup: "true"
+      RedisSettings__InstanceName: "quizmate:dev:"
+      RedisSettings__ConnectionString: redis:6379
       JWT__SigningKey: quizmate-local-development-only-signing-key-never-use-in-production-000000
       ImageStorage__Provider: S3
       S3__ServiceUrl: http://minio:9000
@@ -92,6 +108,8 @@ services:
       - nuget-packages:/root/.nuget/packages
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       ai:
         condition: service_started

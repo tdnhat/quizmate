@@ -15,6 +15,7 @@ using QuizMate.Api.Settings;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Domain.Entities;
+using QuizMate.Infrastructure.Caching;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Services;
 using QuizMate.Infrastructure.Settings;
@@ -56,7 +57,8 @@ internal static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddScoped<HubCaller>();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
-        services.AddSignalR(options => options.AddFilter<HubCallerFilter>());
+        services.AddSignalR(options => options.AddFilter<HubCallerFilter>())
+            .AddRedisBackplane();
         services.AddScoped<IWebSocketService, WebSocketService>();
         return services;
     }

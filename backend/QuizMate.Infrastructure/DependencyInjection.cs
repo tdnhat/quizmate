@@ -5,13 +5,14 @@ using Microsoft.Extensions.Options;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Common;
+using QuizMate.Infrastructure.Caching;
+using QuizMate.Infrastructure.Caching.Service;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Data.Interceptors;
 using QuizMate.Infrastructure.Data.Translators;
 using QuizMate.Infrastructure.Hangfire;
 using QuizMate.Infrastructure.Repositories;
 using QuizMate.Infrastructure.Services;
-using QuizMate.Infrastructure.Services.Realtime;
 using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure
@@ -19,7 +20,7 @@ namespace QuizMate.Infrastructure
     public static class DependencyInjection
     {
         /// <summary>
-        /// Registers infrastructure configuration and services for persistence, tokens, image storage, and the AI client.
+        /// Registers infrastructure configuration and services for persistence, the Redis cache, tokens, image storage, and the AI client.
         /// </summary>
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
@@ -34,6 +35,7 @@ namespace QuizMate.Infrastructure
 
             services.AddSingleton(TimeProvider.System);
             services.AddPersistence();
+            services.AddDistributedCache(configuration);
             services.AddBackgroundJobs(configuration);
 
             services.AddScoped<ITokenService, TokenService>();
@@ -56,10 +58,9 @@ namespace QuizMate.Infrastructure
             return services;
         }
 
-        /// <summary>Registers the store and lookup of realtime connections and their hub subscriptions.</summary>
+        /// <summary>Registers the Redis store and lookup of realtime connections and their hub subscriptions.</summary>
         private static IServiceCollection AddRealtime(this IServiceCollection services)
         {
-            services.AddSingleton<WebSocketConnectionCache>();
             services.AddScoped<IWebSocketConnectionStoreService, WebSocketConnectionControlService>();
             services.AddScoped<IWebSocketConnectionQueryService, WebSocketConnectionQueryService>();
             return services;

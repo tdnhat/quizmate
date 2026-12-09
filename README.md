@@ -119,6 +119,7 @@ docker compose up -d
 | Frontend (`web`) | http://localhost:3000 | Vite dev server with hot reload |
 | API (`api`) | http://localhost:5118 | `dotnet watch` with hot reload; Swagger at `/swagger` |
 | Database (`db`) | `127.0.0.1:5433` | PostgreSQL 16, user/password `quizmate` / `quizmate_dev` |
+| Redis (`redis`) | `127.0.0.1:6379` | Redis 7: realtime connection store, distributed cache and SignalR backplane; keys start with `quizmate:dev:` |
 | Object storage (`minio`) | http://localhost:9000 (S3 API), http://localhost:9001 (console) | MinIO, user/password `quizmate` / `quizmate_dev`; bucket `quizmate` is created on API startup |
 | AI service (`ai`) | internal only | Offline mock of `quizmate-ai-service` ([dev/mock-ai-service](dev/mock-ai-service/server.py)) returning placeholder questions |
 
@@ -147,7 +148,7 @@ docker exec -i quizmate-db psql -U quizmate -d quizmate_dev -c \
 
 ### Backend integration tests
 
-`backend/QuizMate.IntegrationTests` runs the real API (middleware, EF Core, Identity, SignalR) against a throwaway PostgreSQL container (Testcontainers); only image storage and the AI service are faked. It needs Docker and the .NET 8 SDK, or run it inside the SDK image:
+`backend/QuizMate.IntegrationTests` runs the real API (middleware, EF Core, Identity, SignalR) against throwaway PostgreSQL and Redis containers (Testcontainers); only image storage and the AI service are faked. It needs Docker and the .NET 8 SDK, or run it inside the SDK image:
 
 ```bash
 docker run --rm --network host -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/src:ro \
@@ -178,7 +179,7 @@ The [backend workflow](.github/workflows/main_quizmate-web-api.yml) builds the i
 ### Production configuration
 
 Secrets are never stored in `appsettings.json`. Set them as App Service settings (environment variables), using `__` instead of `:`:
-`ConnectionStrings__DefaultConnection`, `JWT__SigningKey` (at least 64 bytes), `Cloudinary__ApiKey`, `Cloudinary__ApiSecret`.
+`ConnectionStrings__DefaultConnection`, `RedisSettings__ConnectionString` (a StackExchange.Redis configuration string such as `host:6380,password=...,ssl=true`), `JWT__SigningKey` (at least 64 bytes), `Cloudinary__ApiKey`, `Cloudinary__ApiSecret`.
 The API refuses to start if any of them is missing.
 
 To use an S3-compatible store (AWS S3, Cloudflare R2, MinIO, ...) instead of Cloudinary, set `ImageStorage__Provider=S3` and
