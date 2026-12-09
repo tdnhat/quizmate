@@ -83,9 +83,11 @@ Quiz deletion enqueues `OnDeleteQuizThumbnailJob` after committing the quiz and 
 
 Quiz updates compare the saved thumbnail and question image URLs with their previous values. After commit, the command enqueues the same cleanup job for each URL removed by the update. The thumbnail and question image upload routes currently share the same storage operation.
 
+`CleanAbandonedQuizSessionsJob` runs every 15 minutes (UTC). It completes sessions still Waiting two hours after they were created and sessions still Active six hours after they started. The update re-checks the status, so a session the host ends or starts meanwhile is left alone. A completed session stops accepting participants and releases its join code. Clients still connected are not notified.
+
 - Pass entity IDs or small argument values, then load current state in the job. Keep a job's type name, `ExecuteAsync` signature and arguments stable, because deployments can consume jobs persisted by earlier versions.
 - Make job effects idempotent, including when two attempts overlap. Pass an explicit actor ID when the job requires an identity.
-- Register recurring jobs at startup in a hosted service with a stable ID, using `IRecurringJobManager.AddOrUpdate<TJob>(id, job => job.ExecuteAsync(CancellationToken.None), cron)`. Give an explicit time zone if the schedule uses local time; the default is UTC.
+- Register a recurring job in [`Bootstrapper`](../backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs) with `IRecurringJobManager.AddOrUpdate<TJob>(nameof(TJob), job => job.ExecuteAsync(CancellationToken.None), cron, options)`. The job name is its stable ID. Give the time zone explicitly. `Bootstrapper` runs when background jobs are enabled, so every instance updates the same schedule.
 
 ### Configuration
 

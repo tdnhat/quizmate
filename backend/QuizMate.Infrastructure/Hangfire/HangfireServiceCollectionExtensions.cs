@@ -10,7 +10,8 @@ internal static class HangfireServiceCollectionExtensions
 {
     /// <summary>
     /// Registers Hangfire when <c>BackgroundJobs:Enabled</c> is set: the client and its PostgreSQL storage,
-    /// the <see cref="IBackgroundJobManager"/>, and the worker server unless <c>BackgroundJobs:WorkerEnabled</c> is false.
+    /// the <see cref="IBackgroundJobManager"/>, the recurring jobs in <see cref="Bootstrapper"/>, and the worker server
+    /// unless <c>BackgroundJobs:WorkerEnabled</c> is false.
     /// </summary>
     public static IServiceCollection AddBackgroundJobs(this IServiceCollection services, IConfiguration configuration)
     {
@@ -24,7 +25,8 @@ internal static class HangfireServiceCollectionExtensions
         }
 
         services.AddHangfireClient(configuration, settings)
-            .AddBackgroundJobManager();
+            .AddBackgroundJobManager()
+            .AddHostedService<Bootstrapper>();
 
         if (settings.WorkerEnabled)
         {

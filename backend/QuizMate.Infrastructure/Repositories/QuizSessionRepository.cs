@@ -38,6 +38,19 @@ namespace QuizMate.Infrastructure.Repositories
                 .Include(p => p.User)
                 .FirstOrDefaultAsync(p => p.UserId == userId && p.ConnectionId == connectionId, cancellationToken);
 
+        // One UPDATE re-checks the status, so a session the host ends or starts meanwhile is left alone
+        public Task<int> CompleteAbandonedAsync(DateTime waitingCreatedBefore
+            , DateTime activeStartedBefore
+            , DateTime now
+            , CancellationToken cancellationToken) =>
+            DbSet
+                .Where(s => (s.Status == QuizSession.Waiting && s.CreatedAt < waitingCreatedBefore)
+                    || (s.Status == QuizSession.Active && s.StartedAt < activeStartedBefore))
+                .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(s => s.Status, QuizSession.Completed)
+                        .SetProperty(s => s.EndedAt, (DateTime?)now),
+                    cancellationToken);
+
         public void AddParticipant(QuizSessionParticipant participant) => Context.QuizSessionParticipants.Add(participant);
 
         public void AddAnswer(QuizSessionAnswer answer) => Context.QuizSessionAnswers.Add(answer);
