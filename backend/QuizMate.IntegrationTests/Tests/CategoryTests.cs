@@ -191,15 +191,12 @@ public sealed class CategoryTests(QuizMateApiFactory api)
 
     #endregion
 
-    #region Known issues
+    #region Deleting a category with quizzes
 
-    // Deleting a category that still has quizzes is not a deliberate rule yet. The required Quizzes.CategoryId
-    // foreign key cascades, so the delete removes every quiz in the category, or fails with 500 when a quiz is
-    // referenced through a NoAction key (saves, live sessions). Refactoring guidelines finding C3 replaces both
-    // with a rule; update these tests in that change.
+    // Deleting a category deletes its quizzes with everything that references them (finding C3).
 
     [Fact]
-    public async Task Delete_CategoryWithQuizzes_DeletesItsQuizzes_KnownIssue()
+    public async Task Delete_CategoryWithQuizzes_DeletesItsQuizzes()
     {
         var admin = await api.CreateAdminAsync();
         var category = await CreateCategoryAsync(admin);
@@ -211,19 +208,26 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task Delete_CategoryWithSavedQuiz_ReturnsServerError_KnownIssue()
+    public async Task Delete_CategoryWithReferencedQuizzes_DeletesQuizzesAndTheirReferences()
     {
         var admin = await api.CreateAdminAsync();
         var category = await CreateCategoryAsync(admin);
         var owner = await api.CreateUserAsync();
-        var quiz = await CreateQuizInCategoryAsync(owner, category.Id);
-        await (await api.Client(owner).PostAsync($"/api/saved-quizzes/{quiz.Id}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        var saved = await CreateQuizInCategoryAsync(owner, category.Id);
+        var hosted = await CreateQuizInCategoryAsync(owner, category.Id);
+        var other = await api.CreateQuizAsync(owner);
+        var ownerClient = api.Client(owner);
+        await (await ownerClient.PostAsync($"/api/saved-quizzes/{saved.Id}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await ownerClient.PostAsJsonAsync("/api/quiz-sessions", new { quizId = hosted.Id })).ShouldHaveStatus(HttpStatusCode.Created);
 
-        var response = await api.Client(admin).DeleteAsync($"/api/categories/{category.Id}");
+        await (await api.Client(admin).DeleteAsync($"/api/categories/{category.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
 
-        await response.ShouldHaveStatus(HttpStatusCode.InternalServerError);
-        await api.Client(admin).GetAsync<CategoryResponse>($"/api/categories/{category.Id}");
-        await api.Client(owner).GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Id}");
+        await api.Client(admin).GetJsonAsync($"/api/categories/{category.Id}", HttpStatusCode.NotFound);
+        await api.Client(admin).GetJsonAsync($"/api/quizzes/{saved.Id}", HttpStatusCode.NotFound);
+        await api.Client(admin).GetJsonAsync($"/api/quizzes/{hosted.Id}", HttpStatusCode.NotFound);
+        await ownerClient.GetJsonAsync($"/api/saved-quizzes/is-saved/{saved.Id}", HttpStatusCode.NotFound);
+        // Quizzes in other categories stay
+        await ownerClient.GetAsync<TakeQuizResponse>($"/api/quizzes/{other.Id}");
     }
 
     private async Task<QuizResponse> CreateQuizInCategoryAsync(TestUser owner, int categoryId)

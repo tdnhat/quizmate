@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done, with typed tests for categories, saved quizzes, results and quizzes; step 6 in progress. SQ1 and C2 done. Next: C1, C3, C4 and the step 5 behaviour PRs. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done, with typed tests for categories, saved quizzes, results and quizzes; step 6 in progress. SQ1, C2 and C3 done. Next: C1, C4 and the step 5 behaviour PRs. Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -161,7 +161,8 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 - ~~Move PR: `Domain/Categories/{Entities,Repositories}` (with `CategoryListing`), `Application/Categories/{Commands,Queries}/Categories`, `Infrastructure/Repositories/Categories`, `Contracts/Categories/{Requests,Responses}`, `Category.Partial.cs`, sealed controller.~~ Done. The EF snapshot still names `QuizMate.Domain.Entities.Category`; the next generated migration updates it with no schema operations.
 - ~~Tests PR: `CategoryTests` read bodies as `CategoryResponse`~~ Done. The `Validation` region comes with C1.
 - ~~C2~~ Done: `CategoryCommandService` returns 409 when another category has the slug, and `ux_categories_slug` catches the race. Migration `EnforceUniqueSavedQuizzesAndCategorySlugs` first appends the id to any later duplicate slug.
-- Behaviour PRs: C1, C3 (resolve the `KnownIssue`), C4 (migration).
+- ~~C3~~ Done, by product decision: deleting a category deletes its quizzes. `CategoryCommandService.DeleteAsync` runs `IQuizRepository.RemoveWithDependentsAsync` for each quiz before removing the category, in one save, so saves and sessions no longer cause a 500. The `KnownIssue` tests became `Delete_CategoryWithQuizzes_DeletesItsQuizzes` and `Delete_CategoryWithReferencedQuizzes_DeletesQuizzesAndTheirReferences`. The deleted quizzes' images stay in image storage until quiz image cleanup can be reused here.
+- Behaviour PRs: C1, C4 (migration).
 
 ### Step 3. Saved quizzes — **move done**
 
@@ -213,7 +214,7 @@ Breaking changes collected along the way, shipped together with the React change
 | Decision | Recommendation |
 | --- | --- |
 | Area of saved quizzes | `Quizzes` (SQ2) |
-| Deleting a category with quizzes | 409 while it has quizzes (C3) |
+| Deleting a category with quizzes | Deletes the quizzes with their results, saves, reviews and sessions (C3) |
 | `QuizSessionParticipant` as its own aggregate | Yes (QS1): answering and joining touch one participant, so loading the whole session's participants would cost a query per answer |
 | Result of another user | Keep 403 (R2) until step 9 |
 | Rename Contracts classes in move PRs | Yes (rule 4) |

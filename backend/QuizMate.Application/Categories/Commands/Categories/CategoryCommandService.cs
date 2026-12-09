@@ -6,6 +6,7 @@ using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Categories.Commands.Categories
 {
@@ -13,14 +14,17 @@ namespace QuizMate.Application.Categories.Commands.Categories
     internal sealed class CategoryCommandService : ICategoryCommandService
     {
         private readonly ICategoryRepository _categoryRepository;
+        private readonly IQuizRepository _quizRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 
         public CategoryCommandService(ICategoryRepository categoryRepository
+            , IQuizRepository quizRepository
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser)
         {
             _categoryRepository = categoryRepository;
+            _quizRepository = quizRepository;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
         }
@@ -52,9 +56,21 @@ namespace QuizMate.Application.Categories.Commands.Categories
             return await GetResponseAsync(id, cancellationToken);
         }
 
+        /// <summary>
+        /// Deletes the category with every quiz in it, and each quiz's results, saves, reviews and sessions,
+        /// in one save. Quiz images stay in image storage.
+        /// </summary>
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
+            var quizIds = await _quizRepository.GetQuery(quiz => quiz.CategoryId == id)
+                .Select(quiz => quiz.Id)
+                .ToListAsync(cancellationToken);
+            foreach (var quizId in quizIds)
+            {
+                await _quizRepository.RemoveWithDependentsAsync(quizId, cancellationToken);
+            }
+
             _categoryRepository.Remove(category);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
