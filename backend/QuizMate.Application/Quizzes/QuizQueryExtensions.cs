@@ -14,6 +14,10 @@ namespace QuizMate.Application.Quizzes
             query.Search, query.CategorySlug, query.Duration, query.IsPublic, query.Difficulty,
             query.SortBy, query.IsDescending, query.Page, query.PageSize);
 
+        public static IQueryable<string?> SelectImageUrls(this IQueryable<Quiz> quizzes) =>
+            quizzes.Select(quiz => quiz.Thumbnail)
+                .Concat(quizzes.SelectMany(quiz => quiz.Questions.Select(question => question.ImageUrl)));
+
         private static IQueryable<Quiz> ApplyFilters(IQueryable<Quiz> quizzes, QuizListFilter filter)
         {
             var search = filter.Search;

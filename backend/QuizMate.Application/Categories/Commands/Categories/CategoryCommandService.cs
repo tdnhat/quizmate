@@ -1,11 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Quizzes;
+using QuizMate.Application.Quizzes.Commands.QuizImages;
 using QuizMate.Contracts.Categories.Requests;
 using QuizMate.Contracts.Categories.Responses;
 using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Categories.Commands.Categories
 {
@@ -15,14 +18,20 @@ namespace QuizMate.Application.Categories.Commands.Categories
         private readonly ICategoryRepository _categoryRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
+        private readonly IQuizRepository _quizRepository;
+        private readonly IQuizImageCleanupService _imageCleanup;
 
         public CategoryCommandService(ICategoryRepository categoryRepository
             , IUnitOfWork unitOfWork
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , IQuizRepository quizRepository
+            , IQuizImageCleanupService imageCleanup)
         {
             _categoryRepository = categoryRepository;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
+            _quizRepository = quizRepository;
+            _imageCleanup = imageCleanup;
         }
 
         public async Task<CategoryResponse> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken)
@@ -54,13 +63,18 @@ namespace QuizMate.Application.Categories.Commands.Categories
 
         /// <summary>
         /// Deletes the category; the database cascades the delete to every quiz in it and each quiz's results,
-        /// saves, reviews and sessions. Quiz images stay in image storage.
+        /// saves, reviews and sessions. Retired quiz images are cleaned up after the delete.
         /// </summary>
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
+            var imageUrls = await _quizRepository.GetQuery(quiz => quiz.CategoryId == id)
+                .SelectImageUrls()
+                .ToListAsync(cancellationToken);
+
             _categoryRepository.Remove(category);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _imageCleanup.DeleteUnusedAsync(imageUrls, cancellationToken);
         }
 
         private async Task<Category> LoadForChangeAsync(int id, CancellationToken cancellationToken)

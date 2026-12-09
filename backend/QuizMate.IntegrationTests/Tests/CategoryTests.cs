@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using QuizMate.Contracts.Categories.Requests;
 using QuizMate.Contracts.Categories.Responses;
+using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.IntegrationTests.Infrastructure;
 
@@ -292,6 +293,45 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         await ownerClient.GetJsonAsync($"/api/saved-quizzes/is-saved/{saved.Id}", HttpStatusCode.NotFound);
         // Quizzes in other categories stay
         await ownerClient.GetAsync<TakeQuizResponse>($"/api/quizzes/{other.Id}");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Delete_QuizOrCategory_CleansUpOnlyUnreferencedQuestionImages(bool deleteCategory)
+    {
+        var admin = await api.CreateAdminAsync();
+        var owner = await api.CreateUserAsync();
+        var category = await CreateCategoryAsync(admin);
+        var client = api.Client(owner);
+        var retiredImage = await UploadQuestionImageAsync();
+        var sharedImage = await UploadQuestionImageAsync();
+
+        var deleted = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
+        deleted["categoryId"] = category.Id;
+        deleted["questions"]![0]!["imageUrl"] = retiredImage;
+        deleted["questions"]![1]!["imageUrl"] = sharedImage;
+        var quiz = await (await client.PostAsJsonAsync("/api/quizzes", deleted))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+
+        var retained = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
+        retained["thumbnailUrl"] = sharedImage;
+        await (await client.PostAsJsonAsync("/api/quizzes", retained)).ShouldHaveStatus(HttpStatusCode.Created);
+
+        var deleteResponse = deleteCategory
+            ? await api.Client(admin).DeleteAsync($"/api/categories/{category.Id}")
+            : await client.DeleteAsync($"/api/quizzes/{quiz.Id}");
+        await deleteResponse.ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        Assert.False(api.Images.Exists(retiredImage));
+        Assert.True(api.Images.Exists(sharedImage));
+
+        async Task<string> UploadQuestionImageAsync()
+        {
+            using var file = TestApi.PngUpload();
+            var response = await client.PostAsync("/api/quizzes/upload-question-image", file);
+            return (await response.ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK)).ThumbnailUrl;
+        }
     }
 
     private async Task<QuizResponse> CreateQuizInCategoryAsync(TestUser owner, int categoryId)
