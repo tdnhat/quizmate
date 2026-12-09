@@ -402,18 +402,23 @@ public sealed class QuizTests(QuizMateApiFactory api)
         });
     }
 
-    [Fact]
-    public async Task Thumbnail_UploadThenOwnerDestroys_RemovesImage()
+    [Theory]
+    [InlineData("thumbnail")]
+    [InlineData("question-image")]
+    public async Task QuizImage_UploadThenOwnerDestroys_ReturnsNoContentAndRemovesImage(string imageType)
     {
         var owner = await api.CreateUserAsync();
         var client = api.Client(owner);
-        var upload = await (await client.PostAsync("/api/quizzes/upload-thumbnail", TestApi.PngUpload()))
+        using var file = TestApi.PngUpload();
+        var upload = await (await client.PostAsync($"/api/quizzes/upload-{imageType}", file))
             .ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK);
         var url = upload.ThumbnailUrl;
         var publicId = Path.GetFileNameWithoutExtension(url);
 
-        await (await client.DeleteAsync($"/api/quizzes/destroy-thumbnail/{publicId}")).ShouldHaveStatus(HttpStatusCode.OK);
+        var response = await client.DeleteAsync($"/api/quizzes/destroy-{imageType}/{publicId}");
 
+        await response.ShouldHaveStatus(HttpStatusCode.NoContent);
+        Assert.Empty(await response.Content.ReadAsStringAsync());
         Assert.False(api.Images.Exists(url));
     }
 

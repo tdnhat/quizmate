@@ -66,7 +66,7 @@ namespace QuizMate.Api.Controllers
         public async Task<IActionResult> DestroyQuizThumbnail([FromRoute] string publicId, CancellationToken cancellationToken)
         {
             await _commandDispatcher.SendAsync(new DestroyQuizImageCommand(publicId), cancellationToken);
-            return Ok();
+            return NoContent();
         }
 
         [HttpDelete("destroy-question-image/{publicId}")]
@@ -74,7 +74,7 @@ namespace QuizMate.Api.Controllers
         public async Task<IActionResult> DestroyQuestionImage([FromRoute] string publicId, CancellationToken cancellationToken)
         {
             await _commandDispatcher.SendAsync(new DestroyQuizImageCommand(publicId), cancellationToken);
-            return Ok();
+            return NoContent();
         }
 
         [HttpPost]
