@@ -7,6 +7,7 @@ using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Account.Requests;
 using QuizMate.Contracts.Account.Responses;
 using QuizMate.Domain.Account.Entities;
+using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Account.Commands.Auth
@@ -21,28 +22,36 @@ namespace QuizMate.Application.Account.Commands.Auth
         private readonly SignInManager<AppUser> _signInManager;
         private readonly ITokenService _tokenService;
         private readonly IRateLimitService _rateLimitService;
+        private readonly IUnitOfWork _unitOfWork;
 
         public AuthCommandService(UserManager<AppUser> userManager
             , SignInManager<AppUser> signInManager
             , ITokenService tokenService
-            , IRateLimitService rateLimitService)
+            , IRateLimitService rateLimitService
+            , IUnitOfWork unitOfWork)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _tokenService = tokenService;
             _rateLimitService = rateLimitService;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<RegisterResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
         {
-            if (await FindByEmailAsync(request.Email, cancellationToken) != null)
+            var user = await _unitOfWork.ExecuteTransactionAsync(async ct =>
             {
-                throw new BadRequestException("Email is already registered");
-            }
+                if (await FindByEmailAsync(request.Email, ct) != null)
+                {
+                    throw new BadRequestException("Email is already registered");
+                }
 
-            var user = AppUser.Register(request.Username, request.Email);
-            EnsureSucceeded(await _userManager.CreateAsync(user, request.Password));
-            EnsureSucceeded(await _userManager.AddToRoleAsync(user, AppUser.DefaultRole));
+                var account = AppUser.Register(request.Username, request.Email);
+                EnsureSucceeded(await _userManager.CreateAsync(account, request.Password));
+                ct.ThrowIfCancellationRequested();
+                EnsureSucceeded(await _userManager.AddToRoleAsync(account, AppUser.DefaultRole));
+                return account;
+            }, cancellationToken: cancellationToken);
 
             return new RegisterResponse
             {

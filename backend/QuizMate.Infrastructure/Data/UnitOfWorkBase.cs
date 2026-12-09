@@ -50,7 +50,7 @@ namespace QuizMate.Infrastructure.Data
                 return await SaveCoreAsync(cancellationToken);
             }
 
-            return await ExecuteTransactionAsync(SaveAndPublishDomainEventsAsync, IsolationLevel.ReadCommitted, cancellationToken);
+            return await ExecuteTransactionCoreAsync(SaveAndPublishDomainEventsAsync, IsolationLevel.ReadCommitted, cancellationToken, clearTrackingOnRetry: false);
         }
 
         public Task ExecuteTransactionAsync(
@@ -63,10 +63,17 @@ namespace QuizMate.Infrastructure.Data
                 return true;
             }, isolationLevel, cancellationToken);
 
-        public async Task<TResult> ExecuteTransactionAsync<TResult>(
+        public Task<TResult> ExecuteTransactionAsync<TResult>(
             Func<CancellationToken, Task<TResult>> action,
             IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default) =>
+            ExecuteTransactionCoreAsync(action, isolationLevel, cancellationToken, clearTrackingOnRetry: true);
+
+        private async Task<TResult> ExecuteTransactionCoreAsync<TResult>(
+            Func<CancellationToken, Task<TResult>> action,
+            IsolationLevel isolationLevel,
+            CancellationToken cancellationToken,
+            bool clearTrackingOnRetry)
         {
             if (DbContext.Database.CurrentTransaction != null)
             {
@@ -75,8 +82,15 @@ namespace QuizMate.Infrastructure.Data
             }
 
             var strategy = DbContext.Database.CreateExecutionStrategy();
+            var retrying = false;
             return await strategy.ExecuteAsync(async () =>
             {
+                if (retrying && clearTrackingOnRetry)
+                {
+                    DbContext.ChangeTracker.Clear();
+                }
+                retrying = true;
+
                 await using var transaction = await DbContext.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
                 try
                 {

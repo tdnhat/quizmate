@@ -5,10 +5,13 @@ using System.Net.Http.Json;
 using Hangfire;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using QuizMate.Application.Account.Jobs;
 using QuizMate.Domain.Account.Entities;
+using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -194,6 +197,40 @@ public sealed class AuthTests(QuizMateApiFactory api)
     #endregion
 
     #region Failure cases
+
+    [Fact]
+    public async Task Register_RoleAssignmentFails_RollsBackNewUser()
+    {
+        var email = $"reg{Guid.NewGuid():N}@example.test";
+        var password = "Pw-register1Aa1!";
+        await using var host = api.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IUserStore<AppUser>>();
+            services.AddScoped<IUserStore<AppUser>, FailingRoleUserStore>();
+        }));
+        using var client = host.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            username = $"reg{Guid.NewGuid():N}"[..20],
+            email,
+            password,
+            confirmPassword = password,
+        });
+
+        await response.ShouldHaveStatus(HttpStatusCode.InternalServerError);
+        await using var scope = api.Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        Assert.Null(await users.FindByEmailAsync(email));
+    }
+
+    private sealed class FailingRoleUserStore(ApplicationDbContext context)
+        : UserStore<AppUser, IdentityRole<int>, ApplicationDbContext, int>(context)
+    {
+        public override Task AddToRoleAsync(AppUser user, string normalizedRoleName, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("Role assignment failed.");
+    }
+
 
     [Fact]
     public async Task Register_DuplicateEmail_ReturnsBadRequest()
