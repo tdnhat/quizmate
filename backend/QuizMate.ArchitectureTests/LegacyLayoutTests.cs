@@ -47,12 +47,12 @@ public sealed class LegacyLayoutTests
     ];
 
     /// <summary>
-    /// Types that belong in a legacy namespace in the target layout too: access rules and query extensions at an
-    /// area root, and the repository base class.
+    /// Types that belong in a legacy namespace in the target layout too: query extensions at an area root, and the
+    /// repository base class. Access rules are not among them: they live in the feature service that uses them.
     /// </summary>
     private static bool IsPermanent(Type type) =>
         type.Namespace!.StartsWith("QuizMate.Application.", StringComparison.Ordinal)
-            && (type.Name.EndsWith("Access", StringComparison.Ordinal) || type.Name.EndsWith("QueryExtensions", StringComparison.Ordinal))
+            && type.Name.EndsWith("QueryExtensions", StringComparison.Ordinal)
         || type.Namespace == "QuizMate.Infrastructure.Repositories" && type.Name == "Repository`1";
 
     /// <summary>The legacy types still waiting for migration. Remove entries as their feature moves; never add one.</summary>

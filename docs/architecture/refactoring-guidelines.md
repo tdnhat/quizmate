@@ -56,9 +56,9 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Categories | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
 | Saved quizzes | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ~ |
-| Results | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ~ |
+| Results | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✗ | ✗ | ~ |
 | Quizzes | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ~ |
-| Quiz sessions + hub | ✗ | ✗ | ✗ | ~ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ~ |
+| Quiz sessions + hub | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ~ |
 | Account | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ~ |
 
 ### Findings
@@ -102,7 +102,7 @@ Each finding names the rule it breaks. *Move* findings are fixed in the feature'
 | # | Finding | Kind | Fix |
 | --- | --- | --- | --- |
 | R1 | ~~X1 lives here~~ **Done** | Move | Step 1 |
-| R2 | The owner rule is inline in `GetByIdAsync` (S6), with an extra existence query to return 403 instead of 404 for another user's result. This differs from the Quiz Reviews rule, but it is the current contract | Move | `ResultAccess.CanRead` expression; keep the 403 and document it as a deliberate exception |
+| R2 | The owner rule in `GetByIdAsync` runs an extra existence query to return 403 instead of 404 for another user's result. This differs from the Quiz Reviews rule, but it is the current contract | Accepted | Keep the check in `ResultQueryService`; keep the 403 and document it as a deliberate exception until step 9 |
 | R3 | `GET /api/results` (admin) and `GET /api/results/my-results` are unpaged | Contract | Contract release (step 9) |
 
 #### Quizzes
@@ -120,7 +120,7 @@ Each finding names the rule it breaks. *Move* findings are fixed in the feature'
 | --- | --- | --- | --- |
 | QS1 | Aggregate boundary. `QuizSessionParticipant` and `QuizSessionAnswer` are added through `IQuizSessionRepository.AddParticipant` / `AddAnswer` and loaded by `GetParticipantAsync`, bypassing the root. The check that the answer belongs to the current question lives in the service (`QuizSessionService.cs:225`) | Move | Make `QuizSessionParticipant` an aggregate root with its own repository (it has its own lifecycle: connection, leave, rejoin). Move answer validation into `QuizSession.GetAnswerableQuestion(questionId, answerId)` |
 | QS2 | Two host rules for ending. `QuizSession.End` checks the host itself, but the REST end checks it in the service and calls the public `Complete` | Move | One entity method per behaviour (`End` and an idempotent `Close`), both checking the host; `Complete` becomes private |
-| QS3 | The session read rule is inline in `GetByIdAsync` and the results rule in `GetResultsAsync` (S6) | Move | `QuizSessionAccess.CanRead` / `CanViewResults` |
+| QS3 | ~~The session read rule and the results rule are inline in the service (S6)~~ Meets S6 since access checks live in the feature service | — | Keep each rule in the service that uses it when the service splits (QS8) |
 | QS4 | Responses built by hand instead of selections (S7): `CreateAsync` assembles `CreateQuizSessionResponse`, `BuildResultsAsync` projects to an anonymous type, `ToLiveQuestion` maps in memory | Move | `GetSelection()` on `CreateQuizSessionResponse`, `LiveQuestionResponse` and the results response; ranking stays in memory after the SQL read |
 | QS5 | X6 lives here (catching `ConflictException`) | Move | Pre-check + `ux_` index |
 | QS6 | The join code comes from a property initializer and its filtered unique index is not `ux_`-named, so a collision is a 500 instead of a 409 | Schema | Generate the code in `QuizSession.Create`, rename the index to `ux_quiz_sessions_join_code` |
@@ -169,7 +169,7 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 
 ### Step 4. Results
 
-- Move PR: `Domain/Results`, `Application/Results/{Commands,Queries}/Results`, `ResultAccess` (R2), `Contracts/Results`, typed tests.
+- Move PR: `Domain/Results`, `Application/Results/{Commands,Queries}/Results` (keeping R2's 403), `Contracts/Results`, typed tests.
 
 ### Step 5. Quizzes
 
@@ -182,7 +182,7 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 The largest step. Run the hub tests against the [SignalR client](../../frontend/src/services/signalr/hubs/quizSessionHub.ts) contract after each PR.
 
 - Move PR 1: `Domain/QuizSessions`, the `QuizSessions` and `SessionParticipants` feature folders (QS8), `Contracts/QuizSessions` with one file per response, QS7.
-- Move PR 2: aggregate boundary and entity rules (QS1, QS2), `QuizSessionAccess` (QS3), selections (QS4), the answer pre-check (QS5). The hub's messages stay identical.
+- Move PR 2: aggregate boundary and entity rules (QS1, QS2), selections (QS4), the answer pre-check (QS5). The hub's messages stay identical.
 - Behaviour PR: QS6 (migration).
 
 ### Step 7. Account
@@ -215,6 +215,7 @@ Breaking changes collected along the way, shipped together with the React change
 | `QuizSessionParticipant` as its own aggregate | Yes (QS1): answering and joining touch one participant, so loading the whole session's participants would cost a query per answer |
 | Result of another user | Keep 403 (R2) until step 9 |
 | Rename Contracts classes in move PRs | Yes (rule 4) |
+| Where access rules live | **Decided:** in the feature service that uses them, as a private filter or guard; no shared `<Area>Access` helpers (commit `092ae46`) |
 
 ## Signs that a change is going wrong
 
