@@ -25,11 +25,28 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.x'
+
+      - name: Verify formatting of changed C# files
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          # The pull request merge commit's first parent is the target branch.
+          git diff --name-only --diff-filter=ACMRT -z HEAD^1 HEAD -- \
+            ':(glob)backend/**/*.cs' ':(exclude,glob)backend/**/Migrations/**' |
+          {
+            mapfile -d '' -t changed_files
+            if (( ${#changed_files[@]} > 0 )); then
+              dotnet format whitespace backend --folder --verify-no-changes \
+                --include "${changed_files[@]#backend/}"
+            fi
+          }
 
       - name: Run architecture and integration tests
         run: dotnet test quizmate.sln --logger "console;verbosity=normal"
