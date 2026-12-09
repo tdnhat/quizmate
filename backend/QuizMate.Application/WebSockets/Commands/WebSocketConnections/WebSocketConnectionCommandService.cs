@@ -10,17 +10,17 @@ namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
     {
         private readonly ILogger<WebSocketConnectionCommandService> _logger;
         private readonly ICurrentUser _currentUser;
-        private readonly IWebSocketConnectionStoreService _wsConnectionStoreService;
+        private readonly IWebSocketConnectionStore _connections;
         private readonly IWebSocketService _wsService;
 
         public WebSocketConnectionCommandService(ILogger<WebSocketConnectionCommandService> logger
             , ICurrentUser currentUser
-            , IWebSocketConnectionStoreService wsConnectionStoreService
+            , IWebSocketConnectionStore connections
             , IWebSocketService wsService)
         {
             _logger = logger;
             _currentUser = currentUser;
-            _wsConnectionStoreService = wsConnectionStoreService;
+            _connections = connections;
             _wsService = wsService;
         }
 
@@ -30,7 +30,7 @@ namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
         /// </summary>
         public async Task ConnectAsync(string connectionId, CancellationToken cancellationToken)
         {
-            await _wsConnectionStoreService.StoreConnectionAsync(_currentUser.Id, connectionId);
+            await _connections.StoreConnectionAsync(_currentUser.Id, connectionId, cancellationToken);
             _logger.LogDebug("WS connected connection: {ConnectionId}", connectionId);
 
             var message = new WebSocketMessage<WebSocketMessageData<string>>
@@ -48,7 +48,7 @@ namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
 
         public async Task DisconnectAsync(string connectionId, CancellationToken cancellationToken)
         {
-            await _wsConnectionStoreService.RemoveConnectionAsync(connectionId);
+            await _connections.RemoveConnectionAsync(connectionId, cancellationToken);
             _logger.LogDebug("WS disconnected connection: {ConnectionId}", connectionId);
         }
     }

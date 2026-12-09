@@ -31,19 +31,3 @@ public static class CacheConst
         public const int SLIDING_EXPIRATION_HOURS = 4;
     }
 }
-
-/// <summary>
-/// Cache expiration time
-/// </summary>
-public struct CacheExpTime
-{
-    public static DateTime In1Min => DateTime.UtcNow.AddMinutes(1);
-    public static DateTime In30Mins => DateTime.UtcNow.AddMinutes(30);
-    public static DateTime In2Hours => DateTime.UtcNow.AddHours(2);
-    public static DateTime In6Hours => DateTime.UtcNow.AddHours(6);
-    public static DateTime In1Day => DateTime.UtcNow.AddDays(1);
-    public static DateTime In3Days => DateTime.UtcNow.AddDays(3);
-    public static DateTime In1Week => DateTime.UtcNow.AddDays(7);
-
-    public static DateTime InSeconds(int seconds) => DateTime.UtcNow.AddSeconds(seconds);
-}

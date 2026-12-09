@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using QuizMate.Application.Abstractions.Realtime;
+using QuizMate.Application.QuizSessions;
 using QuizMate.Application.QuizSessions.Jobs;
 using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.Entities;
@@ -486,11 +487,11 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await MoveSessionAsync(staleWaiting, QuizSession.Waiting,
-            createdAt: now - CleanAbandonedQuizSessionsJob.WaitingTimeout - TimeSpan.FromMinutes(1), startedAt: null);
+            createdAt: now - QuizSessionLifetime.WaitingTimeout - TimeSpan.FromMinutes(1), startedAt: null);
         await MoveSessionAsync(staleActive, QuizSession.Active,
-            createdAt: now.AddDays(-1), startedAt: now - CleanAbandonedQuizSessionsJob.ActiveTimeout - TimeSpan.FromMinutes(1));
+            createdAt: now.AddDays(-1), startedAt: now - QuizSessionLifetime.ActiveTimeout - TimeSpan.FromMinutes(1));
         await MoveSessionAsync(recentActive, QuizSession.Active,
-            createdAt: now.AddDays(-1), startedAt: now - CleanAbandonedQuizSessionsJob.ActiveTimeout + TimeSpan.FromMinutes(5));
+            createdAt: now.AddDays(-1), startedAt: now - QuizSessionLifetime.ActiveTimeout + TimeSpan.FromMinutes(5));
 
         await scope.ServiceProvider.GetRequiredService<CleanAbandonedQuizSessionsJob>().ExecuteAsync(CancellationToken.None);
 

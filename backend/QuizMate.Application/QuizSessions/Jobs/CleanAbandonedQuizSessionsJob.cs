@@ -9,12 +9,6 @@ namespace QuizMate.Application.QuizSessions.Jobs;
 /// </summary>
 public class CleanAbandonedQuizSessionsJob : BaseJob
 {
-    /// <summary>A session still waiting this long after it was created counts as abandoned.</summary>
-    public static readonly TimeSpan WaitingTimeout = TimeSpan.FromHours(2);
-
-    /// <summary>A session still active this long after it started counts as abandoned.</summary>
-    public static readonly TimeSpan ActiveTimeout = TimeSpan.FromHours(6);
-
     private readonly IQuizSessionRepository _quizSessionRepository;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<CleanAbandonedQuizSessionsJob> _logger;
@@ -34,8 +28,8 @@ public class CleanAbandonedQuizSessionsJob : BaseJob
         try
         {
             var now = _timeProvider.GetUtcNow().UtcDateTime;
-            var completed = await _quizSessionRepository.CompleteAbandonedAsync(now - WaitingTimeout
-                , now - ActiveTimeout
+            var completed = await _quizSessionRepository.CompleteAbandonedAsync(now - QuizSessionLifetime.WaitingTimeout
+                , now - QuizSessionLifetime.ActiveTimeout
                 , now
                 , cancellationToken);
 

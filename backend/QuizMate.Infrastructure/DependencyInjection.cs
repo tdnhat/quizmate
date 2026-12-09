@@ -42,7 +42,7 @@ namespace QuizMate.Infrastructure
             services.AddBackgroundJobs(configuration);
 
             services.AddScoped<ITokenService, TokenService>();
-            services.AddRealtime();
+            services.AddScoped<IWebSocketConnectionStore, RedisWebSocketConnectionStore>();
             if (imageStorage.UsesS3)
             {
                 services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
@@ -58,14 +58,6 @@ namespace QuizMate.Infrastructure
             services.Configure<QuizAiServiceSettings>(configuration.GetSection(QuizAiServiceSettings.SectionName));
             services.AddHttpClient<IQuizAiService, QuizAiService>();
 
-            return services;
-        }
-
-        /// <summary>Registers the Redis store and lookup of realtime connections and their hub subscriptions.</summary>
-        private static IServiceCollection AddRealtime(this IServiceCollection services)
-        {
-            services.AddScoped<IWebSocketConnectionStoreService, WebSocketConnectionControlService>();
-            services.AddScoped<IWebSocketConnectionQueryService, WebSocketConnectionQueryService>();
             return services;
         }
 

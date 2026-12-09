@@ -6,8 +6,8 @@ using QuizMate.Application.QuizSessions.Mappers;
 using QuizMate.Application.QuizSessions.Queries.QuizSessions;
 using QuizMate.Contracts.QuizSession;
 using QuizMate.Contracts.QuizSessions.Responses;
-using QuizMate.Domain.Entities;
 using QuizMate.Contracts.Realtime.WebSockets;
+using QuizMate.Domain.Entities;
 using QuizMate.Domain.Helpers;
 using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Domain.Repositories;
@@ -25,14 +25,14 @@ namespace QuizMate.Application.QuizSessions.Realtime
         private const string ShowingResultsState = "ShowingResults";
         private const string EndedState = "Ended";
 
-        private readonly IWebSocketConnectionQueryService _connections;
+        private readonly IWebSocketConnectionStore _connections;
         private readonly IWebSocketService _webSocketService;
         private readonly ILogger<QuizSessionRealtimePusher> _logger;
         private readonly IQuizSessionRepository _sessionRepository;
         private readonly IQuizSessionResultsReader _resultsReader;
         private readonly ICurrentUser _currentUser;
 
-        public QuizSessionRealtimePusher(IWebSocketConnectionQueryService connections
+        public QuizSessionRealtimePusher(IWebSocketConnectionStore connections
             , IWebSocketService webSocketService
             , ILogger<QuizSessionRealtimePusher> logger
             , IQuizSessionRepository sessionRepository
@@ -154,8 +154,9 @@ namespace QuizMate.Application.QuizSessions.Realtime
             try
             {
                 var userIds = await GetSessionUserIdsAsync(sessionId, cancellationToken);
-                var connectionIds = await _connections.GetListAsync(userIds, WebSocketEnum.ActionType.QuizSession, GetHubData(sessionId));
-                if (connectionIds.Count == 0)
+                var connectionIds = await _connections.ListSubscribedConnectionsAsync(userIds
+                    , WebSocketEnum.ActionType.QuizSession, GetHubData(sessionId), cancellationToken);
+                if (connectionIds.Length == 0)
                 {
                     return;
                 }

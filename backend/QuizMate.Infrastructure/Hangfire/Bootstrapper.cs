@@ -1,5 +1,6 @@
 using Hangfire;
 using Microsoft.Extensions.Hosting;
+using QuizMate.Application.QuizSessions;
 using QuizMate.Application.QuizSessions.Jobs;
 
 namespace QuizMate.Infrastructure.Hangfire;
@@ -18,7 +19,7 @@ public class Bootstrapper : IHostedService
     {
         _recurringJobManager.AddOrUpdate<CleanAbandonedQuizSessionsJob>(nameof(CleanAbandonedQuizSessionsJob)
             , _ => _.ExecuteAsync(CancellationToken.None)
-            , "*/15 * * * *"
+            , $"*/{QuizSessionLifetime.CleanupIntervalMinutes} * * * *"
             , new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
 
         return Task.CompletedTask;

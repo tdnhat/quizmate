@@ -20,14 +20,14 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
-        private readonly IWebSocketConnectionStoreService _wsConnectionStoreService;
+        private readonly IWebSocketConnectionStore _connections;
         private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
 
         public SessionParticipantCommandService(IQuizSessionRepository sessions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider
-            , IWebSocketConnectionStoreService wsConnectionStoreService
+            , IWebSocketConnectionStore connections
             , IQuizSessionRealtimePusher quizSessionRealtimePusher
             , ILogger<SessionParticipantCommandService> logger)
         {
@@ -36,7 +36,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
-            _wsConnectionStoreService = wsConnectionStoreService;
+            _connections = connections;
             _quizSessionRealtimePusher = quizSessionRealtimePusher;
         }
 
@@ -64,7 +64,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new ConflictException("Cannot join this session");
             }
 
-            if (!await _wsConnectionStoreService.IsOwnedByAsync(userId, connectionId, cancellationToken))
+            if (!await _connections.IsOwnedByAsync(userId, connectionId, cancellationToken))
             {
                 throw new BadRequestException("An active realtime connection for the current user is required to join a session");
             }
@@ -83,7 +83,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             bool subscribed;
             try
             {
-                subscribed = await _wsConnectionStoreService.TrySubscribeAsync(userId, connectionId
+                subscribed = await _connections.TrySubscribeAsync(userId, connectionId
                     , WebSocketEnum.ActionType.QuizSession, QuizSessionRealtimePusher.GetHubData(sessionId), cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)

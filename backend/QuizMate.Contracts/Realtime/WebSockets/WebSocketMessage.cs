@@ -24,13 +24,4 @@ namespace QuizMate.Contracts.Realtime.WebSockets
         /// <summary>The message content; its type depends on the hub and <see cref="MessageContentType"/>.</summary>
         public T Message { get; set; } = default!;
     }
-
-    /// <summary>
-    /// Subscribes a connection to, or unsubscribes it from, a hub: <see cref="WebSocketMessageData{T}.MessageContentType"/>
-    /// is SubscribeHub or UnsubscribeHub and the message is the hub's data (for example a session id).
-    /// </summary>
-    public class WebSocketSubscriptionMessage<T> : WebSocketMessageData<T>
-    {
-        public WebSocketEnum.ActionType HubType { get; set; }
-    }
 }
