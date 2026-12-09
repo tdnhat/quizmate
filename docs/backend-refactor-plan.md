@@ -160,6 +160,6 @@ Result: implemented and verified locally. The migration preserves legacy rows th
 | 5 | Private-quiz scoping, take-quiz DTOs, unique live answers, paged lists, avatar validation, a transactional completion count and domain-owned setters |
 | 6 | Provider-neutral image storage, System.Text.Json, nullable cleanup and four ADRs |
 
-Phase 4 verification was recorded on the integer-ID implementation using a synthetic legacy fixture. Phases 5–6 have static review and new or updated regression cases. A build and test run on the combined branch, an EF model-drift check, and a production backup and cutover rehearsal remain unverified. Before applying the live-answer index, check for existing duplicate answers on the target database.
+Phase 4 verification was recorded on the integer-ID implementation using a synthetic legacy fixture. The combined branch passed the .NET 8 build, 197 integration tests, 20 architecture tests and the EF model-drift check. A production backup and cutover rehearsal remain open. Before applying the live-answer index, check for existing duplicate answers on the target database.
 
 The [Quiz Reviews convention migration](architecture/refactoring-guidelines.md#execution-checklist) moved the remaining session and Account types, consolidated image validation and cleanup, and made the application layout checks global. Step 9 in that plan tracks optional coordinated contract changes.

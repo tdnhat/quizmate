@@ -13,6 +13,8 @@ The execution checklist records the final implementation. The audit and roadmap 
 5. **Quizzes, categories and saved quizzes.** The slug backfill preserves the oldest quiz's slug and skips occupied suffixes. Quiz and saved-quiz lists use `ListQuizzesRequest`. Quiz and category deletion use the shared cleanup for retired, unreferenced images.
 6. **Close-out.** Reference layout checks cover every application command and query. Step 9 remains a separate frontend contract release.
 
+Final verification passed the .NET 8 build, 197 integration tests, and 20 architecture tests. EF Core reported no pending model changes. A PostgreSQL 16 fixture verified the slug collision backfill, participant deduplication and removal of orphaned session answers.
+
 ## The standard: what "migrated" means
 
 Quiz Reviews is the source of truth. A feature is migrated when every row holds.
@@ -191,7 +193,7 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 - ~~Q2~~ Done: results, saves and live sessions cascade from the quiz, and result answers from their result (migration `CascadeQuizDependents`). `QuizCommandService.DeleteAsync` and `CategoryCommandService.DeleteAsync` just remove the aggregate; `RemoveWithDependentsAsync` is gone. The question and answer keys of result answers and session answers stay `NoAction`, so editing a quiz never drops graded answers; A follow-up migration defers those foreign key checks to transaction commit, allowing all cascade paths to finish while still rejecting dangling references.
 - ~~Q3~~ Done, rules decided on the backend as a looser set than the frontend form (`quizFormSchema.ts`), so the form never trips them: a title of 1 to 200 characters, a passing score from 0 to 100, and per question non-blank text, at least 1 point, at least 2 answers with non-blank text and at least one correct answer. `Quiz.Update` and `Question.Update` check them; the requests carry matching annotations except "a correct answer". Not enforced: question type, difficulty values, time limit.
 - Q2 and Q3 were committed without a build or test run; run the integration tests before merging.
-- Quiz image validation (X7): both upload routes use the shared signature check. Integration verification remains open.
+- Quiz image validation (X7): both upload routes use the shared signature check and have integration coverage.
 
 ### Step 6. Quiz sessions and the hub — implemented
 
