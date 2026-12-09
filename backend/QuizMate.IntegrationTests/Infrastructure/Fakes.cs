@@ -58,3 +58,27 @@ public sealed class FakeQuizAiService : IQuizAiService
             request.NumQuestions, 70, true, [], questions));
     }
 }
+
+/// <summary>
+/// Primary handler for an outbound HTTP client: records each request as sent (headers and body) and answers with
+/// <paramref name="responseJson"/>.
+/// </summary>
+public sealed class RecordingHttpMessageHandler(ConcurrentQueue<RecordedHttpRequest> requests, string responseJson) : HttpMessageHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var body = request.Content == null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+        requests.Enqueue(new RecordedHttpRequest(
+            request.Method,
+            request.RequestUri,
+            request.Headers.ToDictionary(header => header.Key, header => string.Join(",", header.Value)),
+            body));
+
+        return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+        {
+            Content = new StringContent(responseJson, System.Text.Encoding.UTF8, "application/json"),
+        };
+    }
+}
+
+public sealed record RecordedHttpRequest(HttpMethod Method, Uri? Uri, IReadOnlyDictionary<string, string> Headers, string Body);

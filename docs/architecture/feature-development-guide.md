@@ -288,6 +288,20 @@ Cover at least:
 
 Use typed Contracts DTOs for bodies, a fresh `ApplicationDbContext` scope for persisted state, and API calls (not inserts) for setup.
 
+For each write endpoint, check off this matrix; a case that cannot happen is named as such in the PR:
+
+| Case | Assert |
+| --- | --- |
+| Success | Status and response shape (keys, not only values) |
+| Not the owner | 403, or 404 when the resource is hidden from the caller |
+| Missing role or permission | 403 |
+| Not found | 404 for the resource and for its parent |
+| Invalid input | 400 with the `errors` key of each DataAnnotation |
+| Side effect | The persisted change, each domain event's effect, the realtime message and the enqueued job |
+| Race | Duplicate or concurrent request: 409 from a `ux_` index, a row lock or the `xmin` row version |
+
+`PlumbingTests.ApiHost_ResolvesEveryHandlerAndJob` already proves the new handlers and jobs resolve; no per-feature test is needed for that.
+
 ## Step 12. Run the checks
 
 When asked to verify, build and run both test projects (see the [README](../../README.md) for the Docker command):
@@ -315,6 +329,10 @@ Report which checks ran and their results.
 - [ ] Commands file: records and forwarding handlers only. Command service: load → check (404, 403, 409) → change → save once → re-read
 - [ ] Query service: access check first, SQL ordering with a unique tie-breaker, no `IUnitOfWork`
 - [ ] Domain event handler recomputes, locks if concurrent, never saves, no outbound I/O
+- [ ] A row that several requests or a job change at once has the `xmin` row version (or a row lock)
+- [ ] An endpoint that is costly (outbound paid call) or guessable (credentials, codes) has a `RateLimitPolicy`
+- [ ] Outbound calls go through a typed `HttpClient`; a call to our own services is signed (`QuizAiServiceHmacHandler`)
+- [ ] A recurring job has `[AutomaticRetry(Attempts = 0)]` and `[DisableConcurrentExecution]` and is idempotent
 - [ ] Each service implements its own interface extending `IFeatureService`, and handlers inject that interface
 - [ ] Controller injects only dispatchers; class-level `[Authorize]`; `201` with `CreatedAtAction`; `204` for delete
 - [ ] Integration tests cover happy, failure (401/403/404/409, concurrency, cascade) and validation cases with typed DTOs

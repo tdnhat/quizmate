@@ -179,7 +179,7 @@ The [backend workflow](.github/workflows/main_quizmate-web-api.yml) builds the i
 ### Production configuration
 
 Secrets are never stored in `appsettings.json`. Set them as App Service settings (environment variables), using `__` instead of `:`:
-`ConnectionStrings__DefaultConnection`, `RedisSettings__ConnectionString` (a StackExchange.Redis configuration string such as `host:6380,password=...,ssl=true`), `JWT__SigningKey` (at least 64 bytes), `Cloudinary__ApiKey`, `Cloudinary__ApiSecret`.
+`ConnectionStrings__DefaultConnection`, `RedisSettings__ConnectionString` (a StackExchange.Redis configuration string such as `host:6380,password=...,ssl=true`), `QuizAiService__ApiKey` and `QuizAiService__SecretKey` (shared with the AI service, which must verify the signature), `JWT__SigningKey` (at least 64 bytes), `Cloudinary__ApiKey`, `Cloudinary__ApiSecret`.
 The API refuses to start if any of them is missing.
 
 To use an S3-compatible store (AWS S3, Cloudflare R2, MinIO, ...) instead of Cloudinary, set `ImageStorage__Provider=S3` and

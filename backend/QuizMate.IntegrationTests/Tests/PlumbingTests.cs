@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Application;
+using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Categories.Repositories;
@@ -34,6 +35,50 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
     public sealed class FailHandler : ICommandHandler<Fail, Unit>
     {
         public Task<Unit> HandleAsync(Fail command, CancellationToken cancellationToken) => throw new NotFoundException("missing");
+    }
+
+    /// <summary>
+    /// Every scanned command, query and domain event handler and every job resolves in the real host with all its
+    /// dependencies. A domain event handler that cannot be built fails the save that raised its event, and a job
+    /// fails only when Hangfire runs it, so both are caught here instead.
+    /// </summary>
+    [Fact]
+    public void ApiHost_ResolvesEveryHandlerAndJob()
+    {
+        var application = typeof(QuizMate.Application.DependencyInjection).Assembly;
+        var handlers = QuizMate.Application.DependencyInjection.FindHandlers(application)
+            .Concat(QuizMate.Application.DependencyInjection.FindDomainEventHandlers(application));
+        var jobs = application.GetTypes()
+            .Where(type => type is { IsClass: true, IsAbstract: false } && typeof(BaseJob).IsAssignableFrom(type));
+
+        using var scope = api.Services.CreateScope();
+        var failures = new List<string>();
+        foreach (var (service, implementation) in handlers)
+        {
+            Check($"{implementation.FullName} as {service.Name}",
+                () => scope.ServiceProvider.GetServices(service).Any(handler => handler!.GetType() == implementation));
+        }
+        foreach (var job in jobs)
+        {
+            Check(job.FullName!, () => scope.ServiceProvider.GetService(job) != null);
+        }
+
+        Assert.True(failures.Count == 0, "Not resolvable from the API host:\n" + string.Join("\n", failures));
+
+        void Check(string name, Func<bool> resolves)
+        {
+            try
+            {
+                if (!resolves())
+                {
+                    failures.Add($"{name}: not registered");
+                }
+            }
+            catch (Exception ex)
+            {
+                failures.Add($"{name}: {ex.Message}");
+            }
+        }
     }
 
     private static IServiceProvider Dispatchers() => new ServiceCollection()

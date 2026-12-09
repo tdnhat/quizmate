@@ -1,11 +1,20 @@
+using System.Collections.Concurrent;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
+using QuizMate.Application.Interfaces;
+using QuizMate.Contracts.QuizGeneration.Requests;
+using QuizMate.Infrastructure.Http;
+using QuizMate.Infrastructure.Services;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -62,6 +71,51 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
         Assert.Equal(404, problem["status"]!.GetValue<int>());
         Assert.Equal("Session not found", problem.Str("detail"));
         Assert.False(string.IsNullOrEmpty(problem.Str("traceId")));
+    }
+
+    [Fact]
+    public async Task AiService_Request_CarriesApiKeyTimestampAndHmacOfTheBody()
+    {
+        const string apiKey = "integration-ai-key";
+        const string secretKey = "integration-ai-secret";
+        var requests = new ConcurrentQueue<RecordedHttpRequest>();
+        const string aiResponse = """
+            {"title":"Signed","description":"d","difficulty":"Beginner","timeMinutes":1,"passingScore":70,
+             "questions":[{"text":"q?","questionType":"SingleChoice","points":1,
+                           "answers":[{"text":"a","isCorrect":true},{"text":"b","isCorrect":false}]}]}
+            """;
+
+        // The real AI client, with only the network replaced
+        await using var host = api.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("QuizAiService:ApiKey", apiKey);
+            builder.UseSetting("QuizAiService:SecretKey", secretKey);
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IQuizAiService>();
+                services.AddHttpClient<IQuizAiService, QuizAiService>()
+                    .ConfigurePrimaryHttpMessageHandler(() => new RecordingHttpMessageHandler(requests, aiResponse));
+            });
+        });
+        var user = await api.CreateUserAsync();
+        using var client = host.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", user.Token);
+
+        var response = await client.PostAsJsonAsync("/api/quizzes/ai-generate", new GenerateQuizRequest
+        {
+            Title = "Signed",
+            Difficulty = "Beginner",
+            CategoryId = TestApi.SeededCategoryId,
+            NumQuestions = 1,
+        });
+
+        await response.ShouldHaveStatus(HttpStatusCode.OK);
+        var sent = Assert.Single(requests);
+        Assert.Equal(apiKey, sent.Headers[RequestHeader.XApiKey]);
+        var timestamp = sent.Headers[RequestHeader.XTimestamp];
+        Assert.InRange(long.Parse(timestamp, System.Globalization.CultureInfo.InvariantCulture),
+            DateTimeOffset.UtcNow.AddMinutes(-1).ToUnixTimeSeconds(), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        Assert.Equal(AuthorizationHelper.GenerateHmacSignature(sent.Body, timestamp, secretKey), sent.Headers[RequestHeader.XHMACSignature]);
     }
 
     /// <summary>A token issued before the integer ID cutover.</summary>

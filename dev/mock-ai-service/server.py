@@ -3,13 +3,25 @@
 Implements POST /api/quiz with the same request/response shape as the real
 FastAPI + Gemini service, but returns placeholder questions without calling
 any external API. Standard library only.
+
+When QUIZMATE_AI_API_KEY and QUIZMATE_AI_SECRET_KEY are set it checks requests
+the way the real service should: X-Api-Key must match, X-Timestamp must be
+within TIME_TOLERANCE seconds, and X-HMAC-Signature must be the upper-case hex
+HMAC-SHA256 of "{timestamp}.{raw body}" with the secret. Otherwise it answers 401.
 """
 
+import hashlib
+import hmac
 import json
+import os
 import random
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 8000
+API_KEY = os.environ.get("QUIZMATE_AI_API_KEY")
+SECRET_KEY = os.environ.get("QUIZMATE_AI_SECRET_KEY")
+TIME_TOLERANCE = 300  # seconds
 DIFFICULTY_TIME = {"Beginner": 1, "Intermediate": 2, "Advanced": 3}
 
 
@@ -51,6 +63,24 @@ def build_quiz(req: dict) -> dict:
     }
 
 
+def is_signed(headers, body: bytes) -> bool:
+    if not (API_KEY and SECRET_KEY):
+        return True
+    api_key = headers.get("X-Api-Key")
+    timestamp = headers.get("X-Timestamp")
+    signature = headers.get("X-HMAC-Signature")
+    if not (api_key and timestamp and signature) or not hmac.compare_digest(api_key, API_KEY):
+        return False
+    try:
+        if abs(time.time() - int(timestamp)) > TIME_TOLERANCE:
+            return False
+    except ValueError:
+        return False
+    message = f"{timestamp}.".encode() + body
+    expected = hmac.new(SECRET_KEY.encode(), message, hashlib.sha256).hexdigest().upper()
+    return hmac.compare_digest(expected, signature.upper())
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, status: int, body: dict) -> None:
         data = json.dumps(body).encode()
@@ -72,7 +102,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length") or 0)
-            req = json.loads(self.rfile.read(length) or b"{}")
+            body = self.rfile.read(length)
+            if not is_signed(self.headers, body):
+                self._send(401, {"detail": "Invalid signature"})
+                return
+            req = json.loads(body or b"{}")
             self._send(200, build_quiz(req))
         except (ValueError, TypeError) as exc:
             self._send(400, {"detail": str(exc)})

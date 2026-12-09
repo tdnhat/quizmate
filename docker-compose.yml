@@ -71,6 +71,9 @@ services:
     container_name: quizmate-ai
     restart: unless-stopped
     command: ["python", "-u", "/app/server.py"]
+    environment:
+      QUIZMATE_AI_API_KEY: quizmate-dev-ai-key
+      QUIZMATE_AI_SECRET_KEY: quizmate-dev-ai-secret
     volumes:
       - ./dev/mock-ai-service:/app:ro
 
@@ -100,6 +103,8 @@ services:
       S3__SecretKey: quizmate_dev
       S3__CreateBucket: "true"
       QuizAiService__BaseUrl: http://ai:8000
+      QuizAiService__ApiKey: quizmate-dev-ai-key
+      QuizAiService__SecretKey: quizmate-dev-ai-secret
     ports:
       - "127.0.0.1:5118:5118"
     volumes:

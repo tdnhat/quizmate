@@ -30,6 +30,8 @@ Keep request records as data and let handlers delegate to the feature service. P
 
 Each command saves once. When an entity raises a domain event, `UnitOfWorkBase.SaveChangesAsync` opens the transaction and runs the event handlers inside it, so the change and its reactions commit together. Submitting a result works this way: `Result.Submit` raises `QuizCompletedDomainEvent`, and its handler increments the quiz's completion count in the same transaction.
 
+Guard rows that several requests may change at once with PostgreSQL's `xmin` as the row version: `entity.Property<uint>("xmin").IsRowVersion()` in the entity's configuration. No column is created; a save that lost the race throws `DbUpdateConcurrencyException`, which the API returns as `409`. `QuizSession` uses it, because the host's start, next question and end, and `CleanAbandonedQuizSessionsJob`, all write the same row. Do not add it where a SQL update such as `IncrementCompletionsAsync` touches the row often, or ordinary edits start failing.
+
 - Prefer one save for a single logical write. Use `ExecuteTransactionAsync` only when later steps need data that an earlier save produced. Keep image storage, outbound HTTP and SignalR notifications outside the database transaction.
 - Live sessions change over REST. After the command saves, the feature's realtime pusher finds the host and active participants, resolves their subscribed connections, and sends a `WebSocketMessage` through `IWebSocketService`. The pusher logs failures in this notification path. Join checks connection ownership before saving and again when adding the subscription. If registration fails after saving, the client can join again with an active connection.
 - [WebSocketHub](../backend/QuizMate.Api/Hubs/WebSocketHub.cs) only receives connections. When one opens it stores it and sends `NotifyConnectionId`/`WsConnected` with the connection id; when one closes it lets its participants leave and forgets it. Clients send the id in the `Ws-Connection-Id` header of REST requests: joining a session subscribes that connection to the `QuizSessionHub` hub with the session id, and the id is echoed as `senderId`.
@@ -41,11 +43,18 @@ Each command saves once. When an entity raises a domain event, `UnitOfWorkBase.S
 - `SessionParticipantCommandService` owns joining, leaving and submitting answers. The join and answer results go back in the REST response to the caller; the rest of the session learns about them from the pushed messages.
 - Use DTOs at the transport boundary to control payloads. For session results, the integration tests exercise the host and participant receiving `QuizSessionCompleted`, where serialising an EF graph previously broke the realtime connection.
 
+## Outbound calls and tracing
+
+- Calls to the AI service are signed by `QuizAiServiceHmacHandler` when `QuizAiService:ApiKey` and `QuizAiService:SecretKey` are set: `X-Api-Key`, `X-Timestamp` (Unix seconds) and `X-HMAC-Signature`, the upper-case hex HMAC-SHA256 of `{timestamp}.{raw body}`. The AI service must recompute it over the raw body, compare in constant time and reject timestamps more than 300 seconds away. The [local mock](../dev/mock-ai-service/server.py) does exactly that, so docker compose exercises the whole check.
+- Tracing is off until `Tracing:Url` names an OTLP collector (`Tracing:Protocol` `Grpc` or `HttpProtobuf`). It records incoming requests (not OPTIONS or `/health`), outbound HTTP and PostgreSQL commands, and outbound requests carry `traceparent`.
+
 ## Background jobs
 
 Derive each job from `BaseJob` and put it in the feature's `Jobs` folder in Application. Name a job that reacts to a use case `On<Action>Job`, for example `OnDeleteAvatarImageJob`. Name a recurring job after its work, for example `CleanExpiredQuizSessionsJob`. Every concrete `BaseJob` is registered as scoped, and Hangfire resolves it in a new DI scope for each execution.
 
 Give the job a public `ExecuteAsync(..., CancellationToken cancellationToken)` method. Hangfire persists that method and its argument values and replaces the token with the worker's own. Log failures with the job's injected logger and rethrow so Hangfire records them and applies its retry policy.
+
+Give a recurring job `[AutomaticRetry(Attempts = 0)]` and `[DisableConcurrentExecution(timeoutInSeconds: 60)]` on `ExecuteAsync`: the next scheduled run does the same work, so retries only pile up, and two servers must not run it at once. Keep its work idempotent.
 
 ```csharp
 public class OnExpireQuizSessionJob : BaseJob

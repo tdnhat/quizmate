@@ -12,9 +12,11 @@ using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Data.Interceptors;
 using QuizMate.Infrastructure.Data.Translators;
 using QuizMate.Infrastructure.Hangfire;
+using QuizMate.Infrastructure.Http;
 using QuizMate.Infrastructure.Repositories;
 using QuizMate.Infrastructure.Services;
 using QuizMate.Infrastructure.Settings;
+using QuizMate.Infrastructure.Tracing;
 
 namespace QuizMate.Infrastructure
 {
@@ -40,6 +42,7 @@ namespace QuizMate.Infrastructure
             services.Configure<RateLimitSettings>(configuration.GetSection(RateLimitSettings.SectionName));
             services.AddScoped<IRateLimitService, RateLimitService>();
             services.AddBackgroundJobs(configuration);
+            services.AddTracing(configuration);
 
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<IWebSocketConnectionStore, RedisWebSocketConnectionStore>();
@@ -56,7 +59,9 @@ namespace QuizMate.Infrastructure
             }
 
             services.Configure<QuizAiServiceSettings>(configuration.GetSection(QuizAiServiceSettings.SectionName));
-            services.AddHttpClient<IQuizAiService, QuizAiService>();
+            services.AddTransient<QuizAiServiceHmacHandler>();
+            services.AddHttpClient<IQuizAiService, QuizAiService>()
+                .AddHttpMessageHandler<QuizAiServiceHmacHandler>();
 
             return services;
         }
