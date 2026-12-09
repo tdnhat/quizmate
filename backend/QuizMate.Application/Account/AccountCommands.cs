@@ -44,7 +44,7 @@ namespace QuizMate.Application.Account
     internal sealed class UploadAvatarHandler(AccountService service) : ICommandHandler<UploadAvatarCommand, AvatarResponseDto>
     {
         public Task<AvatarResponseDto> HandleAsync(UploadAvatarCommand command, CancellationToken cancellationToken) =>
-            service.UploadAvatarAsync(command.File);
+            service.UploadAvatarAsync(command.File, cancellationToken);
     }
 
     internal sealed class DestroyAvatarHandler(AccountService service) : ICommandHandler<DestroyAvatarCommand, AvatarResponseDto>

@@ -134,7 +134,7 @@ Result: implemented and verified locally. The migration preserves legacy rows th
 - Enforce `IsPublic` on reads.
 - Unique index on `QuizSessionAnswers(QuizSessionId, ParticipantId, QuestionId)` (closes the concurrent double-answer race).
 - Quiz discovery, category, created and saved lists return `PagingResult<T>` with `items`, `totalCount`, `page` and `pageSize`. The count uses the same visibility and filters as the items. The API accepts `page >= 1` and `pageSize` from 1 to 100, sorts by `createdAt` or `questionCount` alongside the existing options, and uses quiz ID to break ties.
-- Validate avatar uploads as images (today any file extension is accepted).
+- Validate avatar uploads before storage. The API accepts JPEG, PNG, GIF and WebP when the file extension matches the image header. Invalid files return 400.
 - Domain events, e.g. `QuizCompleted` updating `Completions` and `Rating`.
 - Move entity setters to `private set` where behaviour methods exist.
 

@@ -84,12 +84,14 @@ namespace QuizMate.Application.Account
         }
 
         /// <summary>Stores the new avatar, then replaces the user's previous uploaded avatar.</summary>
-        public async Task<AvatarResponseDto> UploadAvatarAsync(IFormFile? file)
+        public async Task<AvatarResponseDto> UploadAvatarAsync(IFormFile? file, CancellationToken cancellationToken)
         {
             if (file == null || file.Length == 0)
             {
                 throw new BadRequestException("No file uploaded");
             }
+
+            await ValidateAvatarImageAsync(file, cancellationToken);
 
             string avatarUrl;
             try
@@ -133,6 +135,29 @@ namespace QuizMate.Application.Account
             EnsureSucceeded(await userManager.UpdateAsync(user));
             return new AvatarResponseDto { AvatarUrl = user.AvatarUrl };
         }
+
+        private static async Task ValidateAvatarImageAsync(IFormFile file, CancellationToken cancellationToken)
+        {
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var header = new byte[16];
+            await using var stream = file.OpenReadStream();
+            var read = await stream.ReadAtLeastAsync(header, header.Length, throwIfEndOfStream: false, cancellationToken: cancellationToken);
+            if (read != header.Length || !MatchesImageFormat(header, extension))
+            {
+                throw new BadRequestException("Avatar must be a JPG, PNG, GIF, or WebP image with a matching file extension.");
+            }
+        }
+
+        private static bool MatchesImageFormat(ReadOnlySpan<byte> header, string extension) => extension switch
+        {
+            ".jpg" or ".jpeg" => header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+            ".png" => header.StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13 })
+                && header[12..].SequenceEqual("IHDR"u8),
+            ".gif" => header.StartsWith("GIF87a"u8) || header.StartsWith("GIF89a"u8),
+            ".webp" => header.StartsWith("RIFF"u8) && header[8..12].SequenceEqual("WEBP"u8)
+                && (header[12..].SequenceEqual("VP8 "u8) || header[12..].SequenceEqual("VP8L"u8) || header[12..].SequenceEqual("VP8X"u8)),
+            _ => false,
+        };
 
         private async Task<AppUser> LoadCurrentUserAsync() =>
             await userManager.FindByIdAsync(currentUser.Id.ToString(System.Globalization.CultureInfo.InvariantCulture))

@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useContext } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { User } from '@/types/user';
 import { AuthContext } from '@/features/auth/contexts/AuthContext';
 import { UpdateProfileData, ChangePasswordData, AvatarResponse } from '../api/settingsApi';
@@ -80,8 +81,10 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
       });
     } catch (error) {
       console.error('Failed to upload avatar:', error);
-      toast.error('Failed to upload avatar');
-      throw error;
+      const detail = isAxiosError<{ detail?: string }>(error) && error.response?.status === 400
+        ? error.response.data.detail
+        : undefined;
+      toast.error(detail || 'Failed to upload avatar');
     }
   };
 

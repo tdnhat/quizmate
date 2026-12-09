@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using QuizMate.IntegrationTests.Infrastructure;
 
@@ -94,7 +95,8 @@ public sealed class AuthTests(QuizMateApiFactory api)
         var user = await api.CreateUserAsync();
         var client = api.Client(user);
 
-        var upload = await (await client.PostAsync("/api/auth/upload-avatar", TestApi.PngUpload()))
+        using var file = TestApi.PngUpload("avatar.PNG");
+        var upload = await (await client.PostAsync("/api/auth/upload-avatar", file))
             .ShouldHaveStatus(HttpStatusCode.OK);
         var avatarUrl = upload.Str("avatarUrl");
         Assert.True(api.Images.Exists(avatarUrl));
@@ -191,17 +193,36 @@ public sealed class AuthTests(QuizMateApiFactory api)
         await response.ShouldHaveStatus(HttpStatusCode.Unauthorized);
     }
 
-    [Fact]
-    public async Task UploadAvatar_NotAnImageExtension_IsAccepted_KnownGap()
+    [Theory]
+    [InlineData("notes.txt")]
+    [InlineData("pretending.png")]
+    public async Task UploadAvatar_NonImageReturnsBadRequestAndKeepsCurrentAvatar(string fileName)
     {
-        // Cloudinary rejects non-images server-side; the API itself does not validate the type.
-        // Phase 2+ should validate uploads in the API and flip this to 400.
-        var user = await api.CreateUserAsync();
-        var file = new MultipartFormDataContent { { new StringContent("not an image"), "file", "notes.txt" } };
+        var client = api.Client(await api.CreateUserAsync());
+        using var currentImage = TestApi.PngUpload();
+        var upload = await (await client.PostAsync("/api/auth/upload-avatar", currentImage))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+        var currentAvatar = upload.Str("avatarUrl");
 
-        var response = await api.Client(user).PostAsync("/api/auth/upload-avatar", file);
+        using var file = new MultipartFormDataContent();
+        var content = new StringContent("This is text rather than an image.");
+        content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        file.Add(content, "file", fileName);
 
-        await response.ShouldHaveStatus(HttpStatusCode.OK);
+        await (await client.PostAsync("/api/auth/upload-avatar", file)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        Assert.Equal(currentAvatar, (await client.GetJsonAsync("/api/auth/me")).Str("avatarUrl"));
+        Assert.True(api.Images.Exists(currentAvatar));
+    }
+
+    [Theory]
+    [InlineData("avatar.jpg")]
+    [InlineData("avatar.txt")]
+    public async Task UploadAvatar_ImageWithMismatchedExtensionReturnsBadRequest(string fileName)
+    {
+        var client = api.Client(await api.CreateUserAsync());
+        using var file = TestApi.PngUpload(fileName);
+
+        await (await client.PostAsync("/api/auth/upload-avatar", file)).ShouldHaveStatus(HttpStatusCode.BadRequest);
     }
 
     #endregion

@@ -192,8 +192,8 @@ export const ProfileSection = ({ labelPosition = "top" }: ProfileSectionProps) =
     ) => {
         const file = event.target.files?.[0];
         if (file) {
-            await uploadAvatar(file);
             event.target.value = "";
+            await uploadAvatar(file);
         }
     };
 
@@ -241,7 +241,7 @@ export const ProfileSection = ({ labelPosition = "top" }: ProfileSectionProps) =
                     ref={fileInputRef}
                     onChange={handleFileChange}
                     className="hidden"
-                    accept="image/*"
+                    accept=".jpg,.jpeg,.png,.gif,.webp"
                     disabled={isUploadingAvatar}
                 />
             </div>
