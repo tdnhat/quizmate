@@ -20,13 +20,19 @@ namespace QuizMate.Domain.Results.Entities
                 throw new BadRequestException("Each question can be answered only once.");
             }
 
+            if (answers.Any(a => !quiz.Questions.Any(q => q.Id == a.QuestionId
+                    && q.Answers.Any(answer => answer.Id == a.AnswerId))))
+            {
+                throw new BadRequestException("Each answer must belong to its question in this quiz.");
+            }
+
             var result = new Result
             {
                 QuizId = quiz.Id,
                 AppUserId = userId,
                 AttemptedAt = attemptedAt,
                 TimeTaken = timeTaken,
-                ResultAnswers = answers.Select(a => ResultAnswer.Create(a.QuestionId, a.AnswerId)).ToList(),
+                ResultAnswers = answers.Select(a => ResultAnswer.Create(quiz.Id, a.QuestionId, a.AnswerId)).ToList(),
             };
             result.Grade(quiz);
             result.AddDomainEvent(new QuizCompletedDomainEvent(quiz.Id));

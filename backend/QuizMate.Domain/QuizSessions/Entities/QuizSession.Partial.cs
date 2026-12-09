@@ -18,7 +18,10 @@ namespace QuizMate.Domain.QuizSessions.Entities
 
         public bool IsHost(int userId) => HostId == userId;
 
-        public Question? CurrentQuestion => CurrentQuestionIndex >= 0 ? Quiz?.Questions.ElementAtOrDefault(CurrentQuestionIndex) : null;
+        /// <summary>CurrentQuestionIndex counts questions in Index order, whatever order they were loaded in.</summary>
+        public Question? CurrentQuestion => CurrentQuestionIndex >= 0
+            ? Quiz?.Questions.OrderBy(question => question.Index).ElementAtOrDefault(CurrentQuestionIndex)
+            : null;
 
         public void Start(int userId, DateTime now)
         {

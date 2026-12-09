@@ -10,6 +10,10 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
     {
         public void Configure(EntityTypeBuilder<QuizSession> entity)
         {
+            // Session answers reference (Id, QuizId) to keep their questions inside the session's quiz.
+            entity.HasAlternateKey(qs => new { qs.Id, qs.QuizId })
+                .HasName("ak_quiz_sessions_id_quiz_id");
+
             entity.HasOne(qs => qs.Quiz)
                 .WithMany()
                 .HasForeignKey(qs => qs.QuizId)

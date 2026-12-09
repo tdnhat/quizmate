@@ -12,7 +12,7 @@ namespace QuizMate.Application.QuizSessions.Mappers
             Text = question.Text,
             QuestionType = question.QuestionType.ToString(),
             ImageUrl = question.ImageUrl,
-            Answers = question.Answers.Select(a => new LiveAnswerResponse { Id = a.Id, Text = a.Text }).ToList(),
+            Answers = question.Answers.OrderBy(a => a.Index).Select(a => new LiveAnswerResponse { Id = a.Id, Text = a.Text }).ToList(),
         };
     }
 }

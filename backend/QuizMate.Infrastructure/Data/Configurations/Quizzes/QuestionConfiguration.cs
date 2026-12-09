@@ -15,7 +15,16 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 table.HasCheckConstraint(
                     "ck_questions_question_type",
                     EnumCheckConstraint.In<QuestionType>(nameof(Question.QuestionType)));
+                table.HasCheckConstraint("ck_questions_index", "\"Index\" >= 0");
             });
+
+            // Graded answers reference (Id, QuizId) to keep the question inside the graded quiz.
+            entity.HasAlternateKey(q => new { q.Id, q.QuizId })
+                .HasName("ak_questions_id_quiz_id");
+
+            // Also serves the QuizId foreign key.
+            entity.HasIndex(q => new { q.QuizId, q.Index })
+                .HasDatabaseName("ix_questions_quiz_id_index");
 
             entity.Property(q => q.QuestionType)
                 .HasConversion<string>();

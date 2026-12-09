@@ -17,6 +17,8 @@ namespace QuizMate.Domain.Quizzes.Entities
         public string? ImageUrl { get; private set; }
         public string? Explanation { get; private set; }
         public int QuizId { get; private set; }
+        /// <summary>Zero-based place of the question in its quiz.</summary>
+        public int Index { get; private set; }
 
         public virtual Quiz Quiz { get; protected set; } = null!;
         public virtual List<Answer> Answers { get; protected set; } = [];

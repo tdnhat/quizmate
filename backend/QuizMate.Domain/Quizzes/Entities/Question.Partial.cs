@@ -4,16 +4,17 @@ namespace QuizMate.Domain.Quizzes.Entities
 {
     public partial class Question
     {
-        internal static Question Create(QuestionDraft draft)
+        internal static Question Create(QuestionDraft draft, int index)
         {
             var question = new Question();
-            question.Update(draft);
+            question.Update(draft, index);
             return question;
         }
 
-        public void Update(QuestionDraft draft)
+        internal void Update(QuestionDraft draft, int index)
         {
             EnsureValid(draft);
+            Index = index;
             Text = draft.Text;
             QuestionType = draft.QuestionType;
             Points = draft.Points;
@@ -23,16 +24,17 @@ namespace QuizMate.Domain.Quizzes.Entities
             var keep = draft.Answers.Where(a => a.Id.HasValue).Select(a => a.Id!.Value).ToHashSet();
             Answers.RemoveAll(a => !keep.Contains(a.Id));
 
-            foreach (var answerDraft in draft.Answers)
+            for (var answerIndex = 0; answerIndex < draft.Answers.Count; answerIndex++)
             {
+                var answerDraft = draft.Answers[answerIndex];
                 var existing = answerDraft.Id.HasValue ? Answers.FirstOrDefault(a => a.Id == answerDraft.Id) : null;
                 if (existing == null)
                 {
-                    Answers.Add(Answer.Create(answerDraft));
+                    Answers.Add(Answer.Create(answerDraft, answerIndex));
                 }
                 else
                 {
-                    existing.Update(answerDraft);
+                    existing.Update(answerDraft, answerIndex);
                 }
             }
         }

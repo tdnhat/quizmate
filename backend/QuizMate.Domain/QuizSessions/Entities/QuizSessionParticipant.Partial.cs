@@ -39,6 +39,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
             Score += points;
             var sessionAnswer = QuizSessionAnswer.Create(
                 QuizSessionId,
+                question.QuizId,
                 Id,
                 question.Id,
                 answer.Id,

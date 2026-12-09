@@ -45,8 +45,8 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
         public Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null) =>
             ApplyScope(DbSet, scope)
                 .AsSplitQuery()
-                .Include(q => q.Questions)
-                    .ThenInclude(q => q.Answers)
+                .Include(q => q.Questions.OrderBy(question => question.Index))
+                    .ThenInclude(q => q.Answers.OrderBy(answer => answer.Index))
                 .FirstOrDefaultAsync(q => q.Id == id, cancellationToken);
 
         private static IQueryable<Quiz> ApplyScope(IQueryable<Quiz> quizzes, Expression<Func<Quiz, bool>>? scope) =>

@@ -15,25 +15,47 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .HasDatabaseName(UniqueAnswerIndex)
                 .IsUnique();
 
-            // The unique index already starts with QuizSessionId and covers this foreign key.
+            // Composite keys chain the row to one quiz: the session and the question must both belong to QuizId,
+            // the participant to the session, and the answer to the question.
+            entity.HasIndex(a => new { a.QuizSessionId, a.QuizId })
+                .HasDatabaseName("ix_quiz_session_answers_quiz_session_id_quiz_id");
+
             entity.HasOne<QuizSession>()
                 .WithMany()
-                .HasForeignKey(a => a.QuizSessionId)
+                .HasForeignKey(a => new { a.QuizSessionId, a.QuizId })
+                .HasPrincipalKey(s => new { s.Id, s.QuizId })
+                .HasConstraintName("fk_quiz_session_answers_quiz_sessions_quiz_session_id_quiz_id")
                 .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(a => new { a.ParticipantId, a.QuizSessionId })
+                .HasDatabaseName("ix_quiz_session_answers_participant_id_quiz_session_id");
 
             entity.HasOne(a => a.Participant)
                 .WithMany()
-                .HasForeignKey(a => a.ParticipantId)
+                .HasForeignKey(a => new { a.ParticipantId, a.QuizSessionId })
+                .HasPrincipalKey(p => new { p.Id, p.QuizSessionId })
+                .HasConstraintName("fk_quiz_session_answers_participants_participant_id_quiz_session_id")
                 .OnDelete(DeleteBehavior.Cascade);
 
+            entity.HasIndex(a => new { a.QuestionId, a.QuizId })
+                .HasDatabaseName("ix_quiz_session_answers_question_id_quiz_id");
+
+            // The question and answer keys are checked at commit, after a quiz cascade completes.
             entity.HasOne(a => a.Question)
                 .WithMany()
-                .HasForeignKey(a => a.QuestionId)
+                .HasForeignKey(a => new { a.QuestionId, a.QuizId })
+                .HasPrincipalKey(q => new { q.Id, q.QuizId })
+                .HasConstraintName("fk_quiz_session_answers_questions_question_id_quiz_id")
                 .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasIndex(a => new { a.AnswerId, a.QuestionId })
+                .HasDatabaseName("ix_quiz_session_answers_answer_id_question_id");
 
             entity.HasOne(a => a.Answer)
                 .WithMany()
-                .HasForeignKey(a => a.AnswerId)
+                .HasForeignKey(a => new { a.AnswerId, a.QuestionId })
+                .HasPrincipalKey(answer => new { answer.Id, answer.QuestionId })
+                .HasConstraintName("fk_quiz_session_answers_answers_answer_id_question_id")
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

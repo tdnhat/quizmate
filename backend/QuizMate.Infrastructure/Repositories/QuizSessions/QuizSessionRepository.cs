@@ -18,8 +18,8 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
             DbSet
                 .AsSplitQuery()
                 .Include(s => s.Quiz)
-                    .ThenInclude(q => q.Questions)
-                        .ThenInclude(q => q.Answers)
+                    .ThenInclude(q => q.Questions.OrderBy(question => question.Index))
+                        .ThenInclude(q => q.Answers.OrderBy(answer => answer.Index))
                 .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
 
         // The UPDATE re-checks status so it skips sessions the host has already started or ended.

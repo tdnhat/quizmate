@@ -10,6 +10,8 @@ namespace QuizMate.Domain.QuizSessions.Entities
         }
 
         public int QuizSessionId { get; private set; }
+        /// <summary>Copy of the session's quiz. Foreign keys use it to keep the question inside that quiz.</summary>
+        public int QuizId { get; private set; }
         public int ParticipantId { get; private set; }
         public int QuestionId { get; private set; }
         public int AnswerId { get; private set; }
@@ -24,6 +26,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
 
         internal static QuizSessionAnswer Create(
             int quizSessionId,
+            int quizId,
             int participantId,
             int questionId,
             int answerId,
@@ -33,6 +36,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
             DateTime submittedAt) => new()
         {
             QuizSessionId = quizSessionId,
+            QuizId = quizId,
             ParticipantId = participantId,
             QuestionId = questionId,
             AnswerId = answerId,

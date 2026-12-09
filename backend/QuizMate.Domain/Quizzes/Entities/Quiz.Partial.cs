@@ -54,16 +54,18 @@ namespace QuizMate.Domain.Quizzes.Entities
             var keep = drafts.Where(d => d.Id.HasValue).Select(d => d.Id!.Value).ToHashSet();
             Questions.RemoveAll(q => !keep.Contains(q.Id));
 
-            foreach (var draft in drafts)
+            // The request order becomes the stored order.
+            for (var index = 0; index < drafts.Count; index++)
             {
+                var draft = drafts[index];
                 var existing = draft.Id.HasValue ? Questions.FirstOrDefault(q => q.Id == draft.Id) : null;
                 if (existing == null)
                 {
-                    Questions.Add(Question.Create(draft));
+                    Questions.Add(Question.Create(draft, index));
                 }
                 else
                 {
-                    existing.Update(draft);
+                    existing.Update(draft, index);
                 }
             }
 

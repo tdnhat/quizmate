@@ -58,7 +58,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 Token = "",
             },
             Tags = quiz.Tags,
-            Questions = quiz.Questions.Select(question => new QuestionResponse
+            Questions = quiz.Questions.OrderBy(question => question.Index).Select(question => new QuestionResponse
             {
                 Id = question.Id,
                 Text = question.Text,
@@ -66,7 +66,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 Points = question.Points,
                 ImageUrl = question.ImageUrl,
                 Explanation = question.Explanation,
-                Answers = question.Answers.Select(answer => new AnswerResponse
+                Answers = question.Answers.OrderBy(answer => answer.Index).Select(answer => new AnswerResponse
                 {
                     Id = answer.Id,
                     Text = answer.Text,

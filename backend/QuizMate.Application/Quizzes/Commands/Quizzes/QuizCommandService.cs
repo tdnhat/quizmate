@@ -8,6 +8,7 @@ using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Helpers;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
+using QuizMate.Domain.QuizSessions.Repositories;
 using QuizMate.Application.Common;
 using QuizMate.Domain.Enums;
 
@@ -17,16 +18,19 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     internal sealed class QuizCommandService : IQuizCommandService
     {
         private readonly IQuizRepository _quizRepository;
+        private readonly IQuizSessionRepository _quizSessionRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly IQuizImageCleanupService _imageCleanup;
 
         public QuizCommandService(IQuizRepository quizRepository
+            , IQuizSessionRepository quizSessionRepository
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , IQuizImageCleanupService imageCleanup)
         {
             _quizRepository = quizRepository;
+            _quizSessionRepository = quizSessionRepository;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _imageCleanup = imageCleanup;
@@ -51,6 +55,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             var quiz = await _quizRepository.GetWithQuestionsAsync(id, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
             EnsureCanChange(quiz);
+            await EnsureNoOpenSessionAsync(id, cancellationToken);
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
             var details = new QuizDetails(request.Title, request.Description, request.CategoryId, request.ThumbnailUrl,
@@ -100,6 +105,17 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             if (!quiz.IsOwnedBy(_currentUser.Id) && !_currentUser.IsAdmin)
             {
                 throw new ForbiddenException("Only the quiz owner or an admin can change this quiz.");
+            }
+        }
+
+        // A live session addresses questions by their place in the quiz, so edits would move it to another question.
+        private async Task EnsureNoOpenSessionAsync(int quizId, CancellationToken cancellationToken)
+        {
+            if (await _quizSessionRepository.AnyAsync(session => session.QuizId == quizId
+                    && (session.Status == QuizSessionStatus.Waiting || session.Status == QuizSessionStatus.Active),
+                    cancellationToken))
+            {
+                throw new ConflictException("A quiz cannot be changed while a live session is using it.");
             }
         }
 

@@ -577,6 +577,9 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasAlternateKey("Id", "QuizId")
+                        .HasName("ak_quiz_sessions_id_quiz_id");
+
                     b.HasIndex("HostId");
 
                     b.HasIndex("JoinCode")
@@ -615,6 +618,9 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("QuestionId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("QuizId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("QuizSessionId")
                         .HasColumnType("integer");
 
@@ -626,11 +632,17 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AnswerId");
+                    b.HasIndex("QuestionId", "QuizId")
+                        .HasDatabaseName("ix_quiz_session_answers_question_id_quiz_id");
 
-                    b.HasIndex("ParticipantId");
+                    b.HasIndex("QuizSessionId", "QuizId")
+                        .HasDatabaseName("ix_quiz_session_answers_quiz_session_id_quiz_id");
 
-                    b.HasIndex("QuestionId");
+                    b.HasIndex("AnswerId", "QuestionId")
+                        .HasDatabaseName("ix_quiz_session_answers_answer_id_question_id");
+
+                    b.HasIndex("ParticipantId", "QuizSessionId")
+                        .HasDatabaseName("ix_quiz_session_answers_participant_id_quiz_session_id");
 
                     b.HasIndex("QuizSessionId", "ParticipantId", "QuestionId")
                         .IsUnique()
@@ -671,6 +683,9 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasAlternateKey("Id", "QuizSessionId")
+                        .HasName("ak_quiz_session_participants_id_quiz_session_id");
+
                     b.HasIndex("ConnectionId")
                         .IsUnique()
                         .HasDatabaseName("ux_quiz_session_participants_connection_id");
@@ -698,6 +713,9 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<bool>("IsCorrect")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("Index")
+                        .HasColumnType("integer");
+
                     b.Property<int>("QuestionId")
                         .HasColumnType("integer");
 
@@ -707,9 +725,16 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("QuestionId");
+                    b.HasAlternateKey("Id", "QuestionId")
+                        .HasName("ak_answers_id_question_id");
 
-                    b.ToTable("Answers");
+                    b.HasIndex("QuestionId", "Index")
+                        .HasDatabaseName("ix_answers_question_id_index");
+
+                    b.ToTable("Answers", t =>
+                        {
+                            t.HasCheckConstraint("ck_answers_index", "\"Index\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.Question", b =>
@@ -729,6 +754,9 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("Points")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Index")
+                        .HasColumnType("integer");
+
                     b.Property<string>("QuestionType")
                         .IsRequired()
                         .HasColumnType("text");
@@ -742,11 +770,17 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("QuizId");
+                    b.HasAlternateKey("Id", "QuizId")
+                        .HasName("ak_questions_id_quiz_id");
+
+                    b.HasIndex("QuizId", "Index")
+                        .HasDatabaseName("ix_questions_quiz_id_index");
 
                     b.ToTable("Questions", t =>
                         {
                             t.HasCheckConstraint("ck_questions_points", "\"Points\" >= 1");
+
+                            t.HasCheckConstraint("ck_questions_index", "\"Index\" >= 0");
 
                             t.HasCheckConstraint("ck_questions_question_type", "\"QuestionType\" IN ('SingleChoice', 'TrueFalse')");
                         });
@@ -949,6 +983,9 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasAlternateKey("Id", "QuizId")
+                        .HasName("ak_results_id_quiz_id");
+
                     b.HasIndex("AppUserId");
 
                     b.HasIndex("QuizId");
@@ -976,14 +1013,22 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("QuestionId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("QuizId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("ResultId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AnswerId");
+                    b.HasIndex("QuestionId", "QuizId")
+                        .HasDatabaseName("ix_result_answers_question_id_quiz_id");
 
-                    b.HasIndex("QuestionId");
+                    b.HasIndex("ResultId", "QuizId")
+                        .HasDatabaseName("ix_result_answers_result_id_quiz_id");
+
+                    b.HasIndex("AnswerId", "QuestionId")
+                        .HasDatabaseName("ix_result_answers_answer_id_question_id");
 
                     b.HasIndex("ResultId", "QuestionId")
                         .IsUnique()
@@ -1066,27 +1111,35 @@ namespace QuizMate.Infrastructure.Migrations
                 {
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Answer", "Answer")
                         .WithMany()
-                        .HasForeignKey("AnswerId")
+                        .HasForeignKey("AnswerId", "QuestionId")
+                        .HasPrincipalKey("Id", "QuestionId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_session_answers_answers_answer_id_question_id");
 
                     b.HasOne("QuizMate.Domain.QuizSessions.Entities.QuizSessionParticipant", "Participant")
                         .WithMany()
-                        .HasForeignKey("ParticipantId")
+                        .HasForeignKey("ParticipantId", "QuizSessionId")
+                        .HasPrincipalKey("Id", "QuizSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_session_answers_participants_participant_id_quiz_session_id");
 
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Question", "Question")
                         .WithMany()
-                        .HasForeignKey("QuestionId")
+                        .HasForeignKey("QuestionId", "QuizId")
+                        .HasPrincipalKey("Id", "QuizId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_session_answers_questions_question_id_quiz_id");
 
                     b.HasOne("QuizMate.Domain.QuizSessions.Entities.QuizSession", null)
                         .WithMany()
-                        .HasForeignKey("QuizSessionId")
+                        .HasForeignKey("QuizSessionId", "QuizId")
+                        .HasPrincipalKey("Id", "QuizId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_session_answers_quiz_sessions_quiz_session_id_quiz_id");
 
                     b.Navigation("Answer");
 
@@ -1216,21 +1269,27 @@ namespace QuizMate.Infrastructure.Migrations
                 {
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Answer", "Answer")
                         .WithMany()
-                        .HasForeignKey("AnswerId")
+                        .HasForeignKey("AnswerId", "QuestionId")
+                        .HasPrincipalKey("Id", "QuestionId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_result_answers_answers_answer_id_question_id");
 
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Question", "Question")
                         .WithMany()
-                        .HasForeignKey("QuestionId")
+                        .HasForeignKey("QuestionId", "QuizId")
+                        .HasPrincipalKey("Id", "QuizId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_result_answers_questions_question_id_quiz_id");
 
                     b.HasOne("QuizMate.Domain.Results.Entities.Result", "Result")
                         .WithMany("ResultAnswers")
-                        .HasForeignKey("ResultId")
+                        .HasForeignKey("ResultId", "QuizId")
+                        .HasPrincipalKey("Id", "QuizId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_result_answers_results_result_id_quiz_id");
 
                     b.Navigation("Answer");
 

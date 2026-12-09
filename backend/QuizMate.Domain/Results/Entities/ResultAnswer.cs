@@ -10,6 +10,8 @@ namespace QuizMate.Domain.Results.Entities
         }
 
         public int ResultId { get; private set; }
+        /// <summary>Copy of the result's quiz. Foreign keys use it to keep the question inside that quiz.</summary>
+        public int QuizId { get; private set; }
         public int QuestionId { get; private set; }
         public int AnswerId { get; private set; }
         public bool IsCorrect { get; private set; }
@@ -19,8 +21,9 @@ namespace QuizMate.Domain.Results.Entities
         public virtual Question Question { get; protected set; } = null!;
         public virtual Answer Answer { get; protected set; } = null!;
 
-        internal static ResultAnswer Create(int questionId, int answerId) => new()
+        internal static ResultAnswer Create(int quizId, int questionId, int answerId) => new()
         {
+            QuizId = quizId,
             QuestionId = questionId,
             AnswerId = answerId,
         };

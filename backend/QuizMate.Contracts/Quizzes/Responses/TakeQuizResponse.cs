@@ -37,9 +37,9 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 Token = "",
             },
             Tags = quiz.Tags,
-            Questions = quiz.Questions.Select(question => new TakeQuizQuestionResponse(
+            Questions = quiz.Questions.OrderBy(question => question.Index).Select(question => new TakeQuizQuestionResponse(
                 question.Id, question.Text, question.QuestionType.ToString(), question.Points, question.ImageUrl,
-                question.Answers.Select(answer => new TakeQuizAnswerResponse(answer.Id, answer.Text)).ToList()
+                question.Answers.OrderBy(answer => answer.Index).Select(answer => new TakeQuizAnswerResponse(answer.Id, answer.Text)).ToList()
             )).ToList(),
         };
 

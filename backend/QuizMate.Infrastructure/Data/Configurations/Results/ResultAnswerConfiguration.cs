@@ -12,21 +12,38 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 .IsUnique()
                 .HasDatabaseName("ux_result_answers_result_id_question_id");
 
+            // Composite keys chain the row to one quiz: the result and the question must both belong to QuizId,
+            // and the answer must belong to the question.
+            entity.HasIndex(r => new { r.ResultId, r.QuizId })
+                .HasDatabaseName("ix_result_answers_result_id_quiz_id");
+
             entity.HasOne(r => r.Result)
                 .WithMany(r => r.ResultAnswers)
-                .HasForeignKey(r => r.ResultId)
+                .HasForeignKey(r => new { r.ResultId, r.QuizId })
+                .HasPrincipalKey(r => new { r.Id, r.QuizId })
+                .HasConstraintName("fk_result_answers_results_result_id_quiz_id")
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // NoAction prevents edits from deleting graded answers. The DeferGradedAnswerForeignKeys
-            // migration checks these keys at commit, after the quiz cascade completes.
+            entity.HasIndex(r => new { r.QuestionId, r.QuizId })
+                .HasDatabaseName("ix_result_answers_question_id_quiz_id");
+
+            // NoAction prevents edits from deleting graded answers. The question and answer keys are
+            // checked at commit (see OrderQuestionsAndEnforceAnswerOwnership), after a quiz cascade completes.
             entity.HasOne(r => r.Question)
                 .WithMany()
-                .HasForeignKey(r => r.QuestionId)
+                .HasForeignKey(r => new { r.QuestionId, r.QuizId })
+                .HasPrincipalKey(q => new { q.Id, q.QuizId })
+                .HasConstraintName("fk_result_answers_questions_question_id_quiz_id")
                 .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasIndex(r => new { r.AnswerId, r.QuestionId })
+                .HasDatabaseName("ix_result_answers_answer_id_question_id");
 
             entity.HasOne(r => r.Answer)
                 .WithMany()
-                .HasForeignKey(r => r.AnswerId)
+                .HasForeignKey(r => new { r.AnswerId, r.QuestionId })
+                .HasPrincipalKey(a => new { a.Id, a.QuestionId })
+                .HasConstraintName("fk_result_answers_answers_answer_id_question_id")
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }
