@@ -13,7 +13,7 @@ namespace QuizMate.Application.QuizSessions
     /// Live quiz sessions. The host controls the session; players join and answer. Each method saves once and
     /// returns what the caller must broadcast, so notifications go out only after the commit.
     /// </summary>
-    internal sealed class QuizSessionService : IFeatureService
+    internal sealed class QuizSessionService : IQuizSessionService
     {
         private readonly IQuizSessionRepository _sessions;
         private readonly IQuizRepository _quizzes;

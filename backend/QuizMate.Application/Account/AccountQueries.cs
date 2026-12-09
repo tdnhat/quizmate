@@ -8,9 +8,9 @@ namespace QuizMate.Application.Account
 
     internal sealed class GetCurrentUserHandler : IQueryHandler<GetCurrentUserQuery, UserDto>
     {
-        private readonly AccountService _service;
+        private readonly IAccountService _service;
 
-        public GetCurrentUserHandler(AccountService service)
+        public GetCurrentUserHandler(IAccountService service)
         {
             _service = service;
         }

@@ -13,7 +13,7 @@ using QuizMate.Domain.Repositories;
 namespace QuizMate.Application.Quizzes
 {
     /// <summary>Quiz authoring and reading. Changes require the owner or an admin.</summary>
-    internal sealed class QuizService : IFeatureService
+    internal sealed class QuizService : IQuizService
     {
         private readonly IQuizRepository _quizzes;
         private readonly IUnitOfWork _unitOfWork;

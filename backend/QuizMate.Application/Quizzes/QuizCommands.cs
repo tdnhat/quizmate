@@ -24,9 +24,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class CreateQuizHandler : ICommandHandler<CreateQuizCommand, QuizDto>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public CreateQuizHandler(QuizService service)
+        public CreateQuizHandler(IQuizService service)
         {
             _service = service;
         }
@@ -37,9 +37,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class UpdateQuizHandler : ICommandHandler<UpdateQuizCommand, QuizDto>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public UpdateQuizHandler(QuizService service)
+        public UpdateQuizHandler(IQuizService service)
         {
             _service = service;
         }
@@ -50,9 +50,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class DeleteQuizHandler : ICommandHandler<DeleteQuizCommand, Unit>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public DeleteQuizHandler(QuizService service)
+        public DeleteQuizHandler(IQuizService service)
         {
             _service = service;
         }
@@ -66,9 +66,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class UploadQuizImageHandler : ICommandHandler<UploadQuizImageCommand, ThumbnailResponseDto>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public UploadQuizImageHandler(QuizService service)
+        public UploadQuizImageHandler(IQuizService service)
         {
             _service = service;
         }
@@ -79,9 +79,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class DestroyQuizImageHandler : ICommandHandler<DestroyQuizImageCommand, Unit>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public DestroyQuizImageHandler(QuizService service)
+        public DestroyQuizImageHandler(IQuizService service)
         {
             _service = service;
         }
@@ -95,9 +95,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class GenerateAiQuizHandler : ICommandHandler<GenerateAiQuizCommand, GeneratedQuizDraftResponse>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public GenerateAiQuizHandler(QuizService service)
+        public GenerateAiQuizHandler(IQuizService service)
         {
             _service = service;
         }

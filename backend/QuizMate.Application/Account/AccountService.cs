@@ -10,7 +10,7 @@ using QuizMate.Domain.Exceptions;
 namespace QuizMate.Application.Account
 {
     /// <summary>Registration, sign-in and the current user's profile, on top of ASP.NET Core Identity.</summary>
-    internal sealed class AccountService : IFeatureService
+    internal sealed class AccountService : IAccountService
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;

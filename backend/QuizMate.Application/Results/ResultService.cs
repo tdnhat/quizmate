@@ -16,7 +16,7 @@ using QuizMate.Domain.Repositories;
 namespace QuizMate.Application.Results
 {
     /// <summary>Quiz attempts: grading a submission and reading results (owner or admin).</summary>
-    internal sealed class ResultService : IFeatureService
+    internal sealed class ResultService : IResultService
     {
         private readonly IResultRepository _results;
         private readonly IQuizRepository _quizzes;

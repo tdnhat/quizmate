@@ -9,9 +9,9 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
     internal sealed class SubmitQuizReviewCommandHandler
         : ICommandHandler<SubmitQuizReviewCommand, QuizReviewResponse>
     {
-        private readonly QuizReviewCommandService _service;
+        private readonly IQuizReviewCommandService _service;
 
-        public SubmitQuizReviewCommandHandler(QuizReviewCommandService service)
+        public SubmitQuizReviewCommandHandler(IQuizReviewCommandService service)
         {
             _service = service;
         }
@@ -25,9 +25,9 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
     internal sealed class UpdateQuizReviewCommandHandler
         : ICommandHandler<UpdateQuizReviewCommand, QuizReviewResponse>
     {
-        private readonly QuizReviewCommandService _service;
+        private readonly IQuizReviewCommandService _service;
 
-        public UpdateQuizReviewCommandHandler(QuizReviewCommandService service)
+        public UpdateQuizReviewCommandHandler(IQuizReviewCommandService service)
         {
             _service = service;
         }
@@ -41,9 +41,9 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
     internal sealed class DeleteQuizReviewCommandHandler
         : ICommandHandler<DeleteQuizReviewCommand, Unit>
     {
-        private readonly QuizReviewCommandService _service;
+        private readonly IQuizReviewCommandService _service;
 
-        public DeleteQuizReviewCommandHandler(QuizReviewCommandService service)
+        public DeleteQuizReviewCommandHandler(IQuizReviewCommandService service)
         {
             _service = service;
         }

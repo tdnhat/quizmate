@@ -10,7 +10,7 @@ using QuizMate.Domain.Repositories;
 namespace QuizMate.Application.SavedQuizzes
 {
     /// <summary>The current user's saved (bookmarked) quizzes.</summary>
-    internal sealed class SavedQuizService : IFeatureService
+    internal sealed class SavedQuizService : ISavedQuizService
     {
         private readonly ISavedQuizRepository _savedQuizzes;
         private readonly IQuizRepository _quizzes;

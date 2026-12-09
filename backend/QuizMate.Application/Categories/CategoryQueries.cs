@@ -12,9 +12,9 @@ namespace QuizMate.Application.Categories
 
     internal sealed class GetCategoriesHandler : IQueryHandler<GetCategoriesQuery, List<CategoryDto>>
     {
-        private readonly CategoryService _service;
+        private readonly ICategoryService _service;
 
-        public GetCategoriesHandler(CategoryService service)
+        public GetCategoriesHandler(ICategoryService service)
         {
             _service = service;
         }
@@ -25,9 +25,9 @@ namespace QuizMate.Application.Categories
 
     internal sealed class GetCategoryByIdHandler : IQueryHandler<GetCategoryByIdQuery, CategoryDto>
     {
-        private readonly CategoryService _service;
+        private readonly ICategoryService _service;
 
-        public GetCategoryByIdHandler(CategoryService service)
+        public GetCategoryByIdHandler(ICategoryService service)
         {
             _service = service;
         }
@@ -38,9 +38,9 @@ namespace QuizMate.Application.Categories
 
     internal sealed class GetCategoryBySlugHandler : IQueryHandler<GetCategoryBySlugQuery, CategoryDto>
     {
-        private readonly CategoryService _service;
+        private readonly ICategoryService _service;
 
-        public GetCategoryBySlugHandler(CategoryService service)
+        public GetCategoryBySlugHandler(ICategoryService service)
         {
             _service = service;
         }

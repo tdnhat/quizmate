@@ -11,7 +11,7 @@ using QuizMate.Domain.Repositories;
 namespace QuizMate.Application.Quizzes.Queries.QuizReviews
 {
     /// <summary>Review reads. Anyone who can read the quiz can read its reviews.</summary>
-    internal sealed class QuizReviewQueryService : IFeatureService
+    internal sealed class QuizReviewQueryService : IQuizReviewQueryService
     {
         private readonly IQuizReviewRepository _quizReviewRepository;
         private readonly IQuizRepository _quizRepository;

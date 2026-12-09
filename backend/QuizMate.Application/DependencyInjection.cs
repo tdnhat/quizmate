@@ -26,13 +26,22 @@ namespace QuizMate.Application
 
         private static IServiceCollection AddFeatureServicesFromAssembly(this IServiceCollection services, Assembly assembly)
         {
-            var featureServices = assembly.GetTypes().Where(type =>
+            var implementations = assembly.GetTypes().Where(type =>
                 type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false } &&
                 typeof(IFeatureService).IsAssignableFrom(type));
 
-            foreach (var featureService in featureServices)
+            foreach (var implementation in implementations)
             {
-                services.AddScoped(featureService);
+                var contracts = implementation.GetInterfaces().Where(contract =>
+                    contract != typeof(IFeatureService) && typeof(IFeatureService).IsAssignableFrom(contract)).ToArray();
+
+                if (contracts.Length != 1)
+                {
+                    throw new InvalidOperationException(
+                        $"{implementation.FullName} must implement exactly one interface that extends {nameof(IFeatureService)}.");
+                }
+
+                services.AddScoped(contracts[0], implementation);
             }
             return services;
         }

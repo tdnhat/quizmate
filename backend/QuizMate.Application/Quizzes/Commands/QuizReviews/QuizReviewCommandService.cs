@@ -16,7 +16,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
     /// updates or deletes the review, and an admin may delete any review. Every operation on a quiz the caller
     /// cannot read returns not found.
     /// </summary>
-    internal sealed class QuizReviewCommandService : IFeatureService
+    internal sealed class QuizReviewCommandService : IQuizReviewCommandService
     {
         private readonly IQuizReviewRepository _quizReviewRepository;
         private readonly IQuizRepository _quizRepository;

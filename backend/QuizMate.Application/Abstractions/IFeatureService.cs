@@ -1,6 +1,6 @@
 namespace QuizMate.Application.Abstractions
 {
-    /// <summary>Marks an application service for scoped registration by its concrete type.</summary>
+    /// <summary>Marks a feature service interface for scoped registration.</summary>
     internal interface IFeatureService
     {
     }

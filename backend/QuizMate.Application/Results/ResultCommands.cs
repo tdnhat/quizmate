@@ -7,9 +7,9 @@ namespace QuizMate.Application.Results
 
     internal sealed class SubmitResultHandler : ICommandHandler<SubmitResultCommand, ResultDto>
     {
-        private readonly ResultService _service;
+        private readonly IResultService _service;
 
-        public SubmitResultHandler(ResultService service)
+        public SubmitResultHandler(IResultService service)
         {
             _service = service;
         }

@@ -17,9 +17,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class GetQuizzesHandler : IQueryHandler<GetQuizzesQuery, PagingResult<QuizSummaryDto>>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public GetQuizzesHandler(QuizService service)
+        public GetQuizzesHandler(IQuizService service)
         {
             _service = service;
         }
@@ -30,9 +30,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class GetMyQuizzesHandler : IQueryHandler<GetMyQuizzesQuery, PagingResult<QuizSummaryDto>>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public GetMyQuizzesHandler(QuizService service)
+        public GetMyQuizzesHandler(IQuizService service)
         {
             _service = service;
         }
@@ -43,9 +43,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class GetQuizzesByCategoryHandler : IQueryHandler<GetQuizzesByCategoryQuery, PagingResult<QuizSummaryDto>>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public GetQuizzesByCategoryHandler(QuizService service)
+        public GetQuizzesByCategoryHandler(IQuizService service)
         {
             _service = service;
         }
@@ -56,9 +56,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class GetQuizByIdHandler : IQueryHandler<GetQuizByIdQuery, TakeQuizResponse>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public GetQuizByIdHandler(QuizService service)
+        public GetQuizByIdHandler(IQuizService service)
         {
             _service = service;
         }
@@ -69,9 +69,9 @@ namespace QuizMate.Application.Quizzes
 
     internal sealed class GetQuizBySlugHandler : IQueryHandler<GetQuizBySlugQuery, TakeQuizResponse>
     {
-        private readonly QuizService _service;
+        private readonly IQuizService _service;
 
-        public GetQuizBySlugHandler(QuizService service)
+        public GetQuizBySlugHandler(IQuizService service)
         {
             _service = service;
         }

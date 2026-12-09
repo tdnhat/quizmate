@@ -9,9 +9,9 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
     internal sealed class GetQuizReviewsQueryHandler
         : IQueryHandler<GetQuizReviewsQuery, PagingResult<QuizReviewResponse>>
     {
-        private readonly QuizReviewQueryService _service;
+        private readonly IQuizReviewQueryService _service;
 
-        public GetQuizReviewsQueryHandler(QuizReviewQueryService service)
+        public GetQuizReviewsQueryHandler(IQuizReviewQueryService service)
         {
             _service = service;
         }
@@ -25,9 +25,9 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
     internal sealed class GetQuizReviewByIdQueryHandler
         : IQueryHandler<GetQuizReviewByIdQuery, QuizReviewResponse>
     {
-        private readonly QuizReviewQueryService _service;
+        private readonly IQuizReviewQueryService _service;
 
-        public GetQuizReviewByIdQueryHandler(QuizReviewQueryService service)
+        public GetQuizReviewByIdQueryHandler(IQuizReviewQueryService service)
         {
             _service = service;
         }
@@ -41,9 +41,9 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
     internal sealed class GetQuizReviewSummaryQueryHandler
         : IQueryHandler<GetQuizReviewSummaryQuery, GetQuizReviewSummaryResponse>
     {
-        private readonly QuizReviewQueryService _service;
+        private readonly IQuizReviewQueryService _service;
 
-        public GetQuizReviewSummaryQueryHandler(QuizReviewQueryService service)
+        public GetQuizReviewSummaryQueryHandler(IQuizReviewQueryService service)
         {
             _service = service;
         }

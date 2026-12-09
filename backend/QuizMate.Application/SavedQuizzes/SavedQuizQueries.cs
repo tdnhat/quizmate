@@ -10,9 +10,9 @@ namespace QuizMate.Application.SavedQuizzes
 
     internal sealed class IsQuizSavedHandler : IQueryHandler<IsQuizSavedQuery, bool>
     {
-        private readonly SavedQuizService _service;
+        private readonly ISavedQuizService _service;
 
-        public IsQuizSavedHandler(SavedQuizService service)
+        public IsQuizSavedHandler(ISavedQuizService service)
         {
             _service = service;
         }
@@ -23,9 +23,9 @@ namespace QuizMate.Application.SavedQuizzes
 
     internal sealed class GetSavedQuizzesHandler : IQueryHandler<GetSavedQuizzesQuery, PagingResult<QuizSummaryDto>>
     {
-        private readonly SavedQuizService _service;
+        private readonly ISavedQuizService _service;
 
-        public GetSavedQuizzesHandler(SavedQuizService service)
+        public GetSavedQuizzesHandler(ISavedQuizService service)
         {
             _service = service;
         }

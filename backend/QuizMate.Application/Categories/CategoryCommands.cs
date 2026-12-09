@@ -13,9 +13,9 @@ namespace QuizMate.Application.Categories
 
     internal sealed class CreateCategoryHandler : ICommandHandler<CreateCategoryCommand, CategoryDto>
     {
-        private readonly CategoryService _service;
+        private readonly ICategoryService _service;
 
-        public CreateCategoryHandler(CategoryService service)
+        public CreateCategoryHandler(ICategoryService service)
         {
             _service = service;
         }
@@ -26,9 +26,9 @@ namespace QuizMate.Application.Categories
 
     internal sealed class UpdateCategoryHandler : ICommandHandler<UpdateCategoryCommand, CategoryDto>
     {
-        private readonly CategoryService _service;
+        private readonly ICategoryService _service;
 
-        public UpdateCategoryHandler(CategoryService service)
+        public UpdateCategoryHandler(ICategoryService service)
         {
             _service = service;
         }
@@ -39,9 +39,9 @@ namespace QuizMate.Application.Categories
 
     internal sealed class ToggleFeaturedCategoryHandler : ICommandHandler<ToggleFeaturedCategoryCommand, CategoryDto>
     {
-        private readonly CategoryService _service;
+        private readonly ICategoryService _service;
 
-        public ToggleFeaturedCategoryHandler(CategoryService service)
+        public ToggleFeaturedCategoryHandler(ICategoryService service)
         {
             _service = service;
         }
@@ -52,9 +52,9 @@ namespace QuizMate.Application.Categories
 
     internal sealed class DeleteCategoryHandler : ICommandHandler<DeleteCategoryCommand, Unit>
     {
-        private readonly CategoryService _service;
+        private readonly ICategoryService _service;
 
-        public DeleteCategoryHandler(CategoryService service)
+        public DeleteCategoryHandler(ICategoryService service)
         {
             _service = service;
         }

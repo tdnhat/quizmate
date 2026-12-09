@@ -7,9 +7,9 @@ namespace QuizMate.Application.SavedQuizzes
 
     internal sealed class ToggleSavedQuizHandler : ICommandHandler<ToggleSavedQuizCommand, bool>
     {
-        private readonly SavedQuizService _service;
+        private readonly ISavedQuizService _service;
 
-        public ToggleSavedQuizHandler(SavedQuizService service)
+        public ToggleSavedQuizHandler(ISavedQuizService service)
         {
             _service = service;
         }

@@ -19,9 +19,9 @@ namespace QuizMate.Application.Account
 
     internal sealed class RegisterHandler : ICommandHandler<RegisterCommand, NewUserDto>
     {
-        private readonly AccountService _service;
+        private readonly IAccountService _service;
 
-        public RegisterHandler(AccountService service)
+        public RegisterHandler(IAccountService service)
         {
             _service = service;
         }
@@ -32,9 +32,9 @@ namespace QuizMate.Application.Account
 
     internal sealed class LoginHandler : ICommandHandler<LoginCommand, UserDto>
     {
-        private readonly AccountService _service;
+        private readonly IAccountService _service;
 
-        public LoginHandler(AccountService service)
+        public LoginHandler(IAccountService service)
         {
             _service = service;
         }
@@ -45,9 +45,9 @@ namespace QuizMate.Application.Account
 
     internal sealed class UpdateProfileHandler : ICommandHandler<UpdateProfileCommand, UserDto>
     {
-        private readonly AccountService _service;
+        private readonly IAccountService _service;
 
-        public UpdateProfileHandler(AccountService service)
+        public UpdateProfileHandler(IAccountService service)
         {
             _service = service;
         }
@@ -58,9 +58,9 @@ namespace QuizMate.Application.Account
 
     internal sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordCommand, UserDto>
     {
-        private readonly AccountService _service;
+        private readonly IAccountService _service;
 
-        public ChangePasswordHandler(AccountService service)
+        public ChangePasswordHandler(IAccountService service)
         {
             _service = service;
         }
@@ -71,9 +71,9 @@ namespace QuizMate.Application.Account
 
     internal sealed class UploadAvatarHandler : ICommandHandler<UploadAvatarCommand, AvatarResponseDto>
     {
-        private readonly AccountService _service;
+        private readonly IAccountService _service;
 
-        public UploadAvatarHandler(AccountService service)
+        public UploadAvatarHandler(IAccountService service)
         {
             _service = service;
         }
@@ -84,9 +84,9 @@ namespace QuizMate.Application.Account
 
     internal sealed class DestroyAvatarHandler : ICommandHandler<DestroyAvatarCommand, AvatarResponseDto>
     {
-        private readonly AccountService _service;
+        private readonly IAccountService _service;
 
-        public DestroyAvatarHandler(AccountService service)
+        public DestroyAvatarHandler(IAccountService service)
         {
             _service = service;
         }

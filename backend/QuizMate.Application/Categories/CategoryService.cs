@@ -9,7 +9,7 @@ using QuizMate.Domain.Repositories;
 namespace QuizMate.Application.Categories
 {
     /// <summary>Category use cases. Reads are anonymous; every change requires an admin.</summary>
-    internal sealed class CategoryService : IFeatureService
+    internal sealed class CategoryService : ICategoryService
     {
         private readonly ICategoryRepository _categories;
         private readonly IUnitOfWork _unitOfWork;

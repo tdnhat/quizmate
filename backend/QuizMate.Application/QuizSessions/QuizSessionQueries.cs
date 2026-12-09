@@ -14,9 +14,9 @@ namespace QuizMate.Application.QuizSessions
 
     internal sealed class GetQuizSessionHandler : IQueryHandler<GetQuizSessionQuery, QuizSessionDetailsDto>
     {
-        private readonly QuizSessionService _service;
+        private readonly IQuizSessionService _service;
 
-        public GetQuizSessionHandler(QuizSessionService service)
+        public GetQuizSessionHandler(IQuizSessionService service)
         {
             _service = service;
         }
@@ -27,9 +27,9 @@ namespace QuizMate.Application.QuizSessions
 
     internal sealed class GetQuizSessionByJoinCodeHandler : IQueryHandler<GetQuizSessionByJoinCodeQuery, QuizSessionJoinInfoDto>
     {
-        private readonly QuizSessionService _service;
+        private readonly IQuizSessionService _service;
 
-        public GetQuizSessionByJoinCodeHandler(QuizSessionService service)
+        public GetQuizSessionByJoinCodeHandler(IQuizSessionService service)
         {
             _service = service;
         }
@@ -40,9 +40,9 @@ namespace QuizMate.Application.QuizSessions
 
     internal sealed class GetHostedQuizSessionsHandler : IQueryHandler<GetHostedQuizSessionsQuery, List<HostedQuizSessionDto>>
     {
-        private readonly QuizSessionService _service;
+        private readonly IQuizSessionService _service;
 
-        public GetHostedQuizSessionsHandler(QuizSessionService service)
+        public GetHostedQuizSessionsHandler(IQuizSessionService service)
         {
             _service = service;
         }
@@ -53,9 +53,9 @@ namespace QuizMate.Application.QuizSessions
 
     internal sealed class GetQuizSessionResultsHandler : IQueryHandler<GetQuizSessionResultsQuery, QuizSessionResultDto>
     {
-        private readonly QuizSessionService _service;
+        private readonly IQuizSessionService _service;
 
-        public GetQuizSessionResultsHandler(QuizSessionService service)
+        public GetQuizSessionResultsHandler(IQuizSessionService service)
         {
             _service = service;
         }

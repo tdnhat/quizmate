@@ -12,9 +12,9 @@ namespace QuizMate.Application.Results
 
     internal sealed class GetAllResultsHandler : IQueryHandler<GetAllResultsQuery, List<ResultDto>>
     {
-        private readonly ResultService _service;
+        private readonly IResultService _service;
 
-        public GetAllResultsHandler(ResultService service)
+        public GetAllResultsHandler(IResultService service)
         {
             _service = service;
         }
@@ -25,9 +25,9 @@ namespace QuizMate.Application.Results
 
     internal sealed class GetMyResultsHandler : IQueryHandler<GetMyResultsQuery, List<ResultDto>>
     {
-        private readonly ResultService _service;
+        private readonly IResultService _service;
 
-        public GetMyResultsHandler(ResultService service)
+        public GetMyResultsHandler(IResultService service)
         {
             _service = service;
         }
@@ -38,9 +38,9 @@ namespace QuizMate.Application.Results
 
     internal sealed class GetResultByIdHandler : IQueryHandler<GetResultByIdQuery, ResultDto>
     {
-        private readonly ResultService _service;
+        private readonly IResultService _service;
 
-        public GetResultByIdHandler(ResultService service)
+        public GetResultByIdHandler(IResultService service)
         {
             _service = service;
         }
