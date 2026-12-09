@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done, with typed tests for categories, saved quizzes, results and quizzes; step 6 in progress. Next: the behaviour PRs of steps 2, 3 and 5. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done, with typed tests for categories, saved quizzes, results and quizzes; step 6 in progress. SQ1 and C2 done. Next: C1, C3, C4 and the step 5 behaviour PRs. Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -54,8 +54,8 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 
 | Area / feature | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 | S11 | S12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Categories | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
-| Saved quizzes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
+| Categories | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ~ |
+| Saved quizzes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ~ |
 | Results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ~ |
 | Quizzes | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ~ | ✓ | ~ |
 | Quiz sessions + hub | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ~ |
@@ -160,12 +160,13 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 
 - ~~Move PR: `Domain/Categories/{Entities,Repositories}` (with `CategoryListing`), `Application/Categories/{Commands,Queries}/Categories`, `Infrastructure/Repositories/Categories`, `Contracts/Categories/{Requests,Responses}`, `Category.Partial.cs`, sealed controller.~~ Done. The EF snapshot still names `QuizMate.Domain.Entities.Category`; the next generated migration updates it with no schema operations.
 - ~~Tests PR: `CategoryTests` read bodies as `CategoryResponse`~~ Done. The `Validation` region comes with C1.
-- Behaviour PRs: C1, C2 (with migration), C3 (resolve the `KnownIssue`), C4 (migration).
+- ~~C2~~ Done: `CategoryCommandService` returns 409 when another category has the slug, and `ux_categories_slug` catches the race. Migration `EnforceUniqueSavedQuizzesAndCategorySlugs` first appends the id to any later duplicate slug.
+- Behaviour PRs: C1, C3 (resolve the `KnownIssue`), C4 (migration).
 
 ### Step 3. Saved quizzes — **move done**
 
 - ~~Move PR: `Application/Quizzes/{Commands,Queries}/SavedQuizzes`, `Domain/Quizzes/{Entities,Repositories}` for `SavedQuiz`, `Contracts/SavedQuizzes`.~~ Done: `ToggleSavedQuizCommand`, `GetSavedQuizStatusQuery` and `GetSavedQuizzesQuery` return `SavedQuizStatusResponse` and the paged summaries; the controller only forwards.
-- Behaviour PR: SQ1 (migration and concurrency test).
+- ~~Behaviour PR: SQ1 (migration and concurrency test).~~ Done: `ux_saved_quizzes_app_user_id_quiz_id` (it replaces the `AppUserId` index); the migration first deletes repeated saves, keeping the oldest. The loser of two concurrent toggles gets 409; `Toggle_ConcurrentFirstSaves_StoreOneSave` checks that at most one save is stored.
 
 ### Step 4. Results — **move done**
 

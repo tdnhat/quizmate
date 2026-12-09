@@ -29,6 +29,7 @@ namespace QuizMate.Application.Categories.Commands.Categories
         {
             EnsureAdmin();
             var category = Category.Create(request.Name, request.Description, request.Image, request.ColorPreset);
+            await EnsureSlugIsFreeAsync(category, cancellationToken);
             _categoryRepository.Add(category);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return await GetResponseAsync(category.Id, cancellationToken);
@@ -38,6 +39,7 @@ namespace QuizMate.Application.Categories.Commands.Categories
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             category.Update(request.Name, request.Description, request.Image, request.ColorPreset);
+            await EnsureSlugIsFreeAsync(category, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return await GetResponseAsync(id, cancellationToken);
         }
@@ -62,6 +64,16 @@ namespace QuizMate.Application.Categories.Commands.Categories
             EnsureAdmin();
             return await _categoryRepository.FindByIdAsync(id, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Category), id);
+        }
+
+        /// <summary>The slug comes from the name, so two categories cannot share a name that slugs the same way.</summary>
+        private async Task EnsureSlugIsFreeAsync(Category category, CancellationToken cancellationToken)
+        {
+            int? exceptCategoryId = category.Id == 0 ? null : category.Id;
+            if (await _categoryRepository.SlugExistsAsync(category.Slug, exceptCategoryId, cancellationToken))
+            {
+                throw new ConflictException($"A category with the slug '{category.Slug}' already exists.");
+            }
         }
 
         private void EnsureAdmin()

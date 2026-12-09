@@ -1,7 +1,11 @@
 using System.Net;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.SavedQuizzes.Responses;
+using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -59,6 +63,23 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
 
         Assert.Equal(0, otherList.TotalCount);
         Assert.Empty(otherList.Items);
+    }
+
+    [Fact]
+    public async Task Toggle_ConcurrentFirstSaves_StoreOneSave()
+    {
+        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
+        var saver = await api.CreateUserAsync();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 4)
+            .Select(_ => api.Client(saver).PostAsync($"/api/saved-quizzes/{quiz.Id}/toggle", null)));
+
+        // Each toggle either wins (200) or loses the race to ux_saved_quizzes_app_user_id_quiz_id (409); none fails
+        Assert.All(responses, response => Assert.Contains(response.StatusCode, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict }));
+        using var scope = api.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var saves = await context.Set<SavedQuiz>().CountAsync(save => save.AppUserId == saver.Id && save.QuizId == quiz.Id);
+        Assert.InRange(saves, 0, 1);
     }
 
     #endregion

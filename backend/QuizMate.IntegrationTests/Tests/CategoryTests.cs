@@ -11,14 +11,25 @@ namespace QuizMate.IntegrationTests.Tests;
 [Collection(ApiCollection.Name)]
 public sealed class CategoryTests(QuizMateApiFactory api)
 {
-    private async Task<CategoryResponse> CreateCategoryAsync(TestUser admin)
-    {
-        var response = await api.Client(admin).PostAsJsonAsync("/api/categories", new CreateCategoryRequest
+    private static Task<HttpResponseMessage> PostCategoryAsync(HttpClient client, string name) =>
+        client.PostAsJsonAsync("/api/categories", new CreateCategoryRequest
         {
-            Name = $"Category {Guid.NewGuid():N}"[..20],
+            Name = name,
             Description = "Created by a test",
             ColorPreset = "blue",
         });
+
+    private static UpdateCategoryRequest Rename(string name) => new()
+    {
+        Name = name,
+        ColorPreset = "red",
+        Image = "",
+        Description = "Updated",
+    };
+
+    private async Task<CategoryResponse> CreateCategoryAsync(TestUser admin, string? name = null)
+    {
+        var response = await PostCategoryAsync(api.Client(admin), name ?? $"Category {Guid.NewGuid():N}"[..20]);
         return await response.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.Created);
     }
 
@@ -74,22 +85,68 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         var category = await CreateCategoryAsync(admin);
         var id = category.Id;
 
-        var update = await client.PutAsJsonAsync($"/api/categories/{id}", new UpdateCategoryRequest
-        {
-            Name = "Renamed category",
-            ColorPreset = "red",
-            Image = "",
-            Description = "Updated",
-        });
-        Assert.Equal("Renamed category", (await update.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.OK)).Name);
+        var newName = $"Renamed {Guid.NewGuid():N}"[..20];
+
+        var update = await client.PutAsJsonAsync($"/api/categories/{id}", Rename(newName));
+        Assert.Equal(newName, (await update.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.OK)).Name);
 
         await (await client.DeleteAsync($"/api/categories/{id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
         await client.GetJsonAsync($"/api/categories/{id}", HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task Update_SameName_KeepsTheSlug()
+    {
+        var admin = await api.CreateAdminAsync();
+        var category = await CreateCategoryAsync(admin);
+
+        var response = await api.Client(admin).PutAsJsonAsync($"/api/categories/{category.Id}", Rename(category.Name));
+
+        Assert.Equal(category.Slug, (await response.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.OK)).Slug);
+    }
+
     #endregion
 
     #region Failure cases
+
+    [Fact]
+    public async Task Create_NameWithTakenSlug_ReturnsConflict()
+    {
+        var admin = await api.CreateAdminAsync();
+        var existing = await CreateCategoryAsync(admin);
+
+        // A different name that slugs the same way still collides
+        var response = await PostCategoryAsync(api.Client(admin), existing.Name.ToUpperInvariant());
+
+        await response.ShouldHaveStatus(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task Update_NameWithTakenSlug_ReturnsConflictAndKeepsCategory()
+    {
+        var admin = await api.CreateAdminAsync();
+        var existing = await CreateCategoryAsync(admin);
+        var category = await CreateCategoryAsync(admin);
+
+        var response = await api.Client(admin).PutAsJsonAsync($"/api/categories/{category.Id}", Rename(existing.Name));
+
+        await response.ShouldHaveStatus(HttpStatusCode.Conflict);
+        Assert.Equal(category.Name, (await api.Client().GetAsync<CategoryResponse>($"/api/categories/{category.Id}")).Name);
+    }
+
+    [Fact]
+    public async Task Create_ConcurrentSameName_CreatesOneCategory()
+    {
+        var client = api.Client(await api.CreateAdminAsync());
+        var name = $"Race {Guid.NewGuid():N}"[..20];
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => PostCategoryAsync(client, name)));
+
+        // The pre-check or ux_categories_slug rejects every request but one
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+        Assert.All(responses.Where(response => response.StatusCode != HttpStatusCode.Created),
+            response => Assert.Equal(HttpStatusCode.Conflict, response.StatusCode));
+    }
 
     [Fact]
     public async Task GetBySlug_Unknown_ReturnsNotFound()

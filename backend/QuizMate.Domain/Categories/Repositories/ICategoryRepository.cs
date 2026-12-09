@@ -7,5 +7,8 @@ namespace QuizMate.Domain.Categories.Repositories
     {
         /// <summary>Loads a tracked category to change it, or null.</summary>
         Task<Category?> FindByIdAsync(int id, CancellationToken cancellationToken);
+
+        /// <summary>Whether a category other than <paramref name="exceptCategoryId"/> uses <paramref name="slug"/>.</summary>
+        Task<bool> SlugExistsAsync(string slug, int? exceptCategoryId, CancellationToken cancellationToken);
     }
 }

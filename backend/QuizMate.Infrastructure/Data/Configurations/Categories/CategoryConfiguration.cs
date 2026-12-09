@@ -12,6 +12,12 @@ namespace QuizMate.Infrastructure.Data.Configurations.Categories
                 .WithOne(q => q.Category)
                 .HasForeignKey(q => q.CategoryId);
 
+            // GET /api/categories/slug/{slug} needs one category per slug. CategoryCommandService checks first for
+            // the message; this ux_ index catches the race and is reported as 409 Conflict.
+            entity.HasIndex(c => c.Slug)
+                .IsUnique()
+                .HasDatabaseName("ux_categories_slug");
+
             // Seed data must be constant: values computed at model-building time (Guid.NewGuid, DateTime.UtcNow)
             // make every new migration re-seed. These are the values InitialCreate inserted.
             static DateTime SeededAt(long ticks) =>
