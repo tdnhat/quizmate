@@ -4,7 +4,9 @@ using Amazon;
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
+using Microsoft.Extensions.Options;
 using QuizMate.Application.Interfaces;
+using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
 {
@@ -29,33 +31,29 @@ namespace QuizMate.Infrastructure.Services
         };
         private static readonly Regex SafePublicId = new("^[A-Za-z0-9_-]+$", RegexOptions.Compiled);
 
-        public static readonly string[] RequiredSettings =
-        {
-            "S3:ServiceUrl", "S3:Bucket", "S3:PublicBaseUrl", "S3:AccessKey", "S3:SecretKey",
-        };
-
         private readonly IAmazonS3 _s3;
         private readonly string _bucket;
         private readonly string _publicBaseUrl;
         private readonly ILogger<S3ImageStorageService> _logger;
 
-        public S3ImageStorageService(IConfiguration configuration, ILogger<S3ImageStorageService> logger)
+        public S3ImageStorageService(IOptions<S3Settings> options, ILogger<S3ImageStorageService> logger)
         {
+            var settings = options.Value;
             _logger = logger;
-            _bucket = configuration["S3:Bucket"]!;
-            _publicBaseUrl = configuration["S3:PublicBaseUrl"]!.TrimEnd('/');
+            _bucket = settings.Bucket!;
+            _publicBaseUrl = settings.PublicBaseUrl!.TrimEnd('/');
 
             var config = new AmazonS3Config
             {
-                ServiceURL = configuration["S3:ServiceUrl"],
+                ServiceURL = settings.ServiceUrl,
                 ForcePathStyle = true, // MinIO serves buckets as http://host:9000/{bucket}
-                AuthenticationRegion = configuration["S3:Region"] ?? "us-east-1",
+                AuthenticationRegion = settings.Region,
                 // Only send checksums when the operation requires them (S3-compatible servers vary)
                 RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
                 ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
             };
             _s3 = new AmazonS3Client(
-                new BasicAWSCredentials(configuration["S3:AccessKey"], configuration["S3:SecretKey"]),
+                new BasicAWSCredentials(settings.AccessKey, settings.SecretKey),
                 config);
         }
 

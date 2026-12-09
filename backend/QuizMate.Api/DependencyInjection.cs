@@ -1,27 +1,33 @@
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi.Models;
 using QuizMate.Api.Extensions;
 using QuizMate.Api.Infrastructure;
+using QuizMate.Api.Settings;
 using QuizMate.Application.Abstractions;
 using QuizMate.Domain.Entities;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Services;
+using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Api;
 
 internal static class DependencyInjection
 {
-    internal const string FrontendCorsPolicy = "AllowAllOrigins";
+    internal const string FrontendCorsPolicy = "Frontend";
+    private const string SignalRAccessTokenQueryParameter = "access_token";
 
     public static IServiceCollection AddQuizMateApi(
-        this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
+        this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddApiAuthentication(configuration, environment);
+        services.AddApiAuthentication();
         services.AddOpenApiDocumentation();
 
         // Errors are returned as RFC 7807 ProblemDetails (ApiExceptionHandler maps exception types to status codes)
@@ -30,18 +36,18 @@ internal static class DependencyInjection
                 context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier);
         services.AddExceptionHandler<ApiExceptionHandler>();
 
-        services.AddCors(options =>
-        {
-            options.AddPolicy(FrontendCorsPolicy, policy =>
+        services.Configure<CorsSettings>(configuration.GetSection(CorsSettings.SectionName));
+        services.AddCors();
+        services.AddOptions<CorsOptions>()
+            .Configure<IOptions<CorsSettings>>((options, cors) =>
             {
-                policy
-                    .WithOrigins("https://thankful-glacier-086d82100.6.azurestaticapps.net", "http://localhost:3000")
+                options.AddPolicy(FrontendCorsPolicy, policy => policy
+                    .WithOrigins(cors.Value.AllowedOrigins)
                     .AllowAnyHeader()
                     .AllowAnyMethod()
                     .AllowCredentials()
-                    .WithExposedHeaders("Content-Disposition");
+                    .WithExposedHeaders(HeaderNames.ContentDisposition));
             });
-        });
 
         services.AddControllers();
 
@@ -58,14 +64,14 @@ internal static class DependencyInjection
         services.AddSwaggerGen(option =>
         {
             option.SwaggerDoc("v1", new OpenApiInfo { Title = "Demo API", Version = "v1" });
-            option.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            option.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
             {
                 In = ParameterLocation.Header,
                 Description = "Please enter a valid token",
-                Name = "Authorization",
+                Name = HeaderNames.Authorization,
                 Type = SecuritySchemeType.Http,
                 BearerFormat = "JWT",
-                Scheme = "Bearer"
+                Scheme = JwtBearerDefaults.AuthenticationScheme
             });
             option.AddSecurityRequirement(new OpenApiSecurityRequirement
             {
@@ -75,7 +81,7 @@ internal static class DependencyInjection
                         Reference = new OpenApiReference
                         {
                             Type = ReferenceType.SecurityScheme,
-                            Id = "Bearer"
+                            Id = JwtBearerDefaults.AuthenticationScheme
                         }
                     },
                     Array.Empty<string>()
@@ -84,24 +90,8 @@ internal static class DependencyInjection
         });
     }
 
-    private static void AddApiAuthentication(
-        this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
+    private static void AddApiAuthentication(this IServiceCollection services)
     {
-        var signingKey = configuration["JWT:SigningKey"]
-            ?? throw new InvalidOperationException("JWT:SigningKey is required.");
-        var signingKeyBytes = Encoding.UTF8.GetBytes(signingKey);
-        // HMAC-SHA512 (used by TokenService) requires a key of at least 64 bytes.
-        if (signingKeyBytes.Length < 64)
-        {
-            throw new InvalidOperationException("JWT:SigningKey must be at least 64 bytes long.");
-        }
-        // The docker-compose dev key is public; never accept it outside Development.
-        if (!environment.IsDevelopment() &&
-            signingKey.Contains("local-development-only"))
-        {
-            throw new InvalidOperationException("The local development JWT:SigningKey must not be used outside Development.");
-        }
-
         services.AddIdentity<AppUser, IdentityRole<int>>(options =>
         {
             options.Password.RequiredLength = 8;
@@ -119,46 +109,50 @@ internal static class DependencyInjection
             options.DefaultScheme =
             options.DefaultSignInScheme =
             options.DefaultSignOutScheme = JwtBearerDefaults.AuthenticationScheme;
-        }).AddJwtBearer(options =>
-        {
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidIssuer = configuration["JWT:Issuer"],
-                ValidateAudience = true,
-                ValidAudience = configuration["JWT:Audience"],
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(signingKeyBytes)
-            };
+        }).AddJwtBearer();
 
-            // Add event handling for SignalR authentication
-            options.Events = new JwtBearerEvents
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<JwtSettings>>((options, jwtOptions) =>
             {
-                OnTokenValidated = context =>
+                var jwt = jwtOptions.Value;
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    var principal = context.Principal;
-                    if (principal == null || !principal.HasClaim(TokenService.IdVersionClaim, TokenService.IdVersion) ||
-                        !int.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId) ||
-                        userId <= 0)
-                    {
-                        context.Fail("Sign in again to use this version of QuizMate.");
-                    }
-                    return Task.CompletedTask;
-                },
-                OnMessageReceived = context =>
-                {
-                    var accessToken = context.Request.Query["access_token"];
+                    ValidateIssuer = true,
+                    ValidIssuer = jwt.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwt.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey!))
+                };
 
-                    // If the request is for our hub...
-                    var path = context.HttpContext.Request.Path;
-                    if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments(WebApplicationExtensions.QuizSessionHubPath))
+                // Add event handling for SignalR authentication
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = context =>
                     {
-                        // Read the token out of the query string
-                        context.Token = accessToken;
+                        var principal = context.Principal;
+                        if (principal == null || !principal.HasClaim(TokenService.IdVersionClaim, TokenService.IdVersion) ||
+                            !int.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId) ||
+                            userId <= 0)
+                        {
+                            context.Fail("Sign in again to use this version of QuizMate.");
+                        }
+                        return Task.CompletedTask;
+                    },
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query[SignalRAccessTokenQueryParameter];
+
+                        // If the request is for our hub...
+                        var path = context.HttpContext.Request.Path;
+                        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments(WebApplicationExtensions.QuizSessionHubPath))
+                        {
+                            // Read the token out of the query string
+                            context.Token = accessToken;
+                        }
+                        return Task.CompletedTask;
                     }
-                    return Task.CompletedTask;
-                }
-            };
-        });
+                };
+            });
     }
 }

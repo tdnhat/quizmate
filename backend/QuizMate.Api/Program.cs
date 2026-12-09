@@ -7,11 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
-builder.Services.AddQuizMateApi(builder.Configuration, builder.Environment);
+builder.Services.AddQuizMateApi(builder.Configuration);
 
 var app = builder.Build();
 
-await app.Services.InitializeInfrastructureAsync(app.Configuration);
+await app.Services.InitializeInfrastructureAsync();
 app.UseQuizMateApi();
 
 app.Run();

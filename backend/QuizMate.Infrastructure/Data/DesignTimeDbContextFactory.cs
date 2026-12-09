@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Data
 {
@@ -15,7 +16,8 @@ namespace QuizMate.Infrastructure.Data
             AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
             AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
 
-            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
+            var connectionString = Environment.GetEnvironmentVariable(
+                ConnectionStringsSettings.SectionName + "__" + nameof(ConnectionStringsSettings.DefaultConnection))
                 ?? "Host=localhost;Database=quizmate;Username=postgres";
             var options = new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseLazyLoadingProxies()

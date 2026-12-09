@@ -6,6 +6,7 @@ namespace QuizMate.Api.Extensions;
 
 internal static class WebApplicationExtensions
 {
+    private const string RevisionConfigurationKey = "QUIZMATE_REVISION";
     internal const string QuizSessionHubPath = "/hubs/quiz-session";
 
     public static void UseQuizMateApi(this WebApplication app)
@@ -46,7 +47,7 @@ internal static class WebApplicationExtensions
 
     private static void MapReadiness(this WebApplication app)
     {
-        var revision = app.Configuration["QUIZMATE_REVISION"] ?? "local";
+        var revision = app.Configuration[RevisionConfigurationKey] ?? "local";
         app.MapGet("/health/ready", async Task<IResult> (HttpContext context, ApplicationDbContext dbContext, CancellationToken cancellationToken) =>
         {
             context.Response.Headers.CacheControl = "no-store";

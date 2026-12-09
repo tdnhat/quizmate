@@ -55,6 +55,9 @@ QuizMate.Domain          entities, domain events, repository interfaces, domain 
 `Program.cs` composes `AddInfrastructure()`, `AddApplication()` and `AddQuizMateApi()`.
 Infrastructure registers persistence and external clients. It also applies startup migrations and creates the storage bucket when configured.
 The API registers Identity, JWT, controllers, SignalR and CORS. `UseQuizMateApi()` configures middleware and maps the HTTP and SignalR endpoints.
+Bind configuration at registration using each settings type's `SectionName`. Inject `IOptions<T>` into the consumers of that configuration.
+Startup validates the database, JWT signing key and selected storage provider before applying migrations or creating a bucket. JWT signing and validation use the same `JwtSettings`.
+The frontend origins are configured under `Cors:AllowedOrigins` in `QuizMate.Api/appsettings.json`.
 
 ## Request flow
 

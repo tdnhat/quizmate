@@ -1,9 +1,11 @@
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using QuizMate.Domain.Entities;
 using QuizMate.Application.Interfaces;
+using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
 {
@@ -12,13 +14,13 @@ namespace QuizMate.Infrastructure.Services
         public const string IdVersionClaim = "quizmate_id_version";
         public const string IdVersion = "2";
 
-        private readonly IConfiguration _config;
+        private readonly JwtSettings _settings;
         private readonly SymmetricSecurityKey _key;
-        public TokenService(IConfiguration config)
+        public TokenService(IOptions<JwtSettings> options)
         {
-            _config = config;
-            var signingKey = config["JWT:SigningKey"]
-                ?? throw new InvalidOperationException("JWT:SigningKey is required.");
+            _settings = options.Value;
+            var signingKey = _settings.SigningKey
+                ?? throw new InvalidOperationException($"{JwtSettings.SectionName}:{nameof(JwtSettings.SigningKey)} is required.");
             _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
         }
         public string CreateToken(AppUser user, IEnumerable<string> roles)
@@ -41,8 +43,8 @@ namespace QuizMate.Infrastructure.Services
                 Subject = new ClaimsIdentity(claims),
                 Expires = DateTime.UtcNow.AddDays(7),
                 SigningCredentials = creds,
-                Issuer = _config["JWT:Issuer"],
-                Audience = _config["JWT:Audience"]
+                Issuer = _settings.Issuer,
+                Audience = _settings.Audience
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();

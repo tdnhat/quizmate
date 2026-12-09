@@ -1,6 +1,8 @@
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
+using Microsoft.Extensions.Options;
 using QuizMate.Application.Interfaces;
+using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
 {
@@ -11,14 +13,15 @@ namespace QuizMate.Infrastructure.Services
         private const string USER_AVATARS_FOLDER = "quizmate/avatars";
         private const string QUESTION_IMAGES_FOLDER = "quizmate/questions";
 
-        public CloudinaryService(IConfiguration configuration)
+        public CloudinaryService(IOptions<CloudinarySettings> options)
         {
-            var cloudName = configuration["Cloudinary:CloudName"]
-                ?? throw new InvalidOperationException("Cloudinary:CloudName is required.");
-            var apiKey = configuration["Cloudinary:ApiKey"]
-                ?? throw new InvalidOperationException("Cloudinary:ApiKey is required.");
-            var apiSecret = configuration["Cloudinary:ApiSecret"]
-                ?? throw new InvalidOperationException("Cloudinary:ApiSecret is required.");
+            var settings = options.Value;
+            var cloudName = settings.CloudName
+                ?? throw new InvalidOperationException($"{CloudinarySettings.SectionName}:{nameof(CloudinarySettings.CloudName)} is required.");
+            var apiKey = settings.ApiKey
+                ?? throw new InvalidOperationException($"{CloudinarySettings.SectionName}:{nameof(CloudinarySettings.ApiKey)} is required.");
+            var apiSecret = settings.ApiSecret
+                ?? throw new InvalidOperationException($"{CloudinarySettings.SectionName}:{nameof(CloudinarySettings.ApiSecret)} is required.");
 
             var account = new Account(cloudName, apiKey, apiSecret);
             _cloudinary = new Cloudinary(account);

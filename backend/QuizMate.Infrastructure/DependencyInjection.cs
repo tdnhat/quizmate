@@ -1,5 +1,6 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Common;
 using QuizMate.Infrastructure.Data;
@@ -13,56 +14,47 @@ namespace QuizMate.Infrastructure
     public static class DependencyInjection
     {
         /// <summary>
-        /// Validates infrastructure configuration and registers persistence, token, image storage, and AI client services.
+        /// Registers infrastructure configuration and services for persistence, tokens, image storage, and the AI client.
         /// </summary>
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
-            var useS3ImageStorage = UsesS3ImageStorage(configuration);
+            // The provider is chosen when building the host and reused during initialization.
+            var imageStorage = configuration.GetSection(ImageStorageSettings.SectionName).Get<ImageStorageSettings>()
+                ?? new ImageStorageSettings();
+            services.AddSingleton(Options.Create(imageStorage));
 
-            var requiredSettings = new List<string> { "ConnectionStrings:DefaultConnection", "JWT:SigningKey" };
-            requiredSettings.AddRange(useS3ImageStorage
-                ? S3ImageStorageService.RequiredSettings
-                : ["Cloudinary:ApiKey", "Cloudinary:ApiSecret"]);
-
-            var missingSettings = requiredSettings
-                .Where(key => string.IsNullOrWhiteSpace(configuration[key]))
-                .ToList();
-            if (missingSettings.Count > 0)
-            {
-                throw new InvalidOperationException(
-                    $"Missing required configuration: {string.Join(", ", missingSettings)}. " +
-                    "Set them as environment variables (use '__' instead of ':'), e.g. JWT__SigningKey.");
-            }
+            services.Configure<ConnectionStringsSettings>(configuration.GetSection(ConnectionStringsSettings.SectionName));
+            services.Configure<DatabaseSettings>(configuration.GetSection(DatabaseSettings.SectionName));
+            services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 
             services.AddSingleton(TimeProvider.System);
-            services.AddPersistence(configuration.GetConnectionString("DefaultConnection")!);
+            services.AddPersistence();
 
             services.AddScoped<ITokenService, TokenService>();
-            if (useS3ImageStorage)
+            if (imageStorage.UsesS3)
             {
+                services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
                 services.AddSingleton<S3ImageStorageService>();
                 services.AddSingleton<IImageStorage>(sp => sp.GetRequiredService<S3ImageStorageService>());
             }
             else
             {
+                services.Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName));
                 services.AddScoped<IImageStorage, CloudinaryService>();
             }
 
-            services.Configure<QuizAiServiceSettings>(configuration.GetSection("QuizAiService"));
+            services.Configure<QuizAiServiceSettings>(configuration.GetSection(QuizAiServiceSettings.SectionName));
             services.AddHttpClient<IQuizAiService, QuizAiService>();
 
             return services;
         }
-
-        internal static bool UsesS3ImageStorage(IConfiguration configuration) =>
-            string.Equals(configuration["ImageStorage:Provider"], "S3", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// Registers <see cref="ApplicationDbContext"/> with lazy-loading proxies, PostgreSQL retry-on-failure,
         /// audit timestamp stamping, <see cref="IDbFactory"/>, <see cref="IUnitOfWork"/>, open-generic
         /// <see cref="IRepository{TEntity}"/>, and all concrete repository implementations.
         /// </summary>
-        public static IServiceCollection AddPersistence(this IServiceCollection services, string connectionString)
+        private static IServiceCollection AddPersistence(this IServiceCollection services)
         {
             AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
             AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
@@ -71,8 +63,9 @@ namespace QuizMate.Infrastructure
 
             services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
             {
+                var connection = serviceProvider.GetRequiredService<IOptions<ConnectionStringsSettings>>().Value;
                 options.UseLazyLoadingProxies();
-                options.UseNpgsql(connectionString, builder =>
+                options.UseNpgsql(connection.DefaultConnection, builder =>
                 {
                     builder.EnableRetryOnFailure(
                         maxRetryCount: 3,
