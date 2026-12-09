@@ -1,0 +1,31 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using QuizMate.Domain.Entities;
+
+namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
+{
+    public sealed class QuizSessionAnswerConfiguration : IEntityTypeConfiguration<QuizSessionAnswer>
+    {
+        public void Configure(EntityTypeBuilder<QuizSessionAnswer> entity)
+        {
+            entity.HasIndex(a => new { a.QuizSessionId, a.ParticipantId, a.QuestionId })
+                .HasDatabaseName(ApplicationDbContext.UniqueSessionAnswerIndex)
+                .IsUnique();
+
+            entity.HasOne(a => a.Participant)
+                .WithMany()
+                .HasForeignKey(a => a.ParticipantId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(a => a.Question)
+                .WithMany()
+                .HasForeignKey(a => a.QuestionId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(a => a.Answer)
+                .WithMany()
+                .HasForeignKey(a => a.AnswerId)
+                .OnDelete(DeleteBehavior.NoAction);
+        }
+    }
+}

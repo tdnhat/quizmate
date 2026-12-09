@@ -1,0 +1,35 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using QuizMate.Domain.Entities;
+
+namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
+{
+    public sealed class QuizConfiguration : IEntityTypeConfiguration<Quiz>
+    {
+        public void Configure(EntityTypeBuilder<Quiz> entity)
+        {
+            entity.ToTable("Quizzes");
+
+            entity.HasMany(q => q.Results)
+                .WithOne(r => r.Quiz)
+                .HasForeignKey(r => r.QuizId);
+
+            entity.HasMany(q => q.Questions)
+                .WithOne(question => question.Quiz)
+                .HasForeignKey(question => question.QuizId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            var tagsComparer = new ValueComparer<List<string>>(
+                (left, right) => ReferenceEquals(left, right) || (left != null && right != null && left.SequenceEqual(right)),
+                list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, StringComparer.Ordinal.GetHashCode(item))),
+                list => list.ToList());
+
+            entity.Property(q => q.Tags)
+                .HasConversion(
+                    v => string.Join(',', v),
+                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList(),
+                    tagsComparer);
+        }
+    }
+}

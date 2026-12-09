@@ -1,9 +1,7 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using QuizMate.Domain.Common;
 
 namespace QuizMate.Domain.Entities
 {
-    [Table("Quizzes")]
     public partial class Quiz : AuditEntity, IAggregateRoot
     {
         protected Quiz()

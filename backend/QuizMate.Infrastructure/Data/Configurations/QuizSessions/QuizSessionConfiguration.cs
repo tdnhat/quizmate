@@ -1,0 +1,35 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using QuizMate.Domain.Entities;
+
+namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
+{
+    public sealed class QuizSessionConfiguration : IEntityTypeConfiguration<QuizSession>
+    {
+        public void Configure(EntityTypeBuilder<QuizSession> entity)
+        {
+            entity.HasOne(qs => qs.Quiz)
+                .WithMany()
+                .HasForeignKey(qs => qs.QuizId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(qs => qs.Host)
+                .WithMany()
+                .HasForeignKey(qs => qs.HostId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasMany(qs => qs.Participants)
+                .WithOne(p => p.QuizSession)
+                .HasForeignKey(p => p.QuizSessionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(qs => qs.Status)
+                .HasConversion<string>();
+
+            // Ensure unique join codes for active sessions
+            entity.HasIndex(qs => qs.JoinCode)
+                .IsUnique()
+                .HasFilter("\"Status\" IN ('Waiting', 'Active')");
+        }
+    }
+}

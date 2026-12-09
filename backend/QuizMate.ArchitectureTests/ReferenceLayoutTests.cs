@@ -1,4 +1,5 @@
 using System.Collections;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Reflection;
 using QuizMate.Application;
 using QuizMate.Application.Abstractions.Messaging;
@@ -150,6 +151,16 @@ public sealed class ReferenceLayoutTests
     public void UnitOfWork_DoesNotExposeRepositoryProperties()
     {
         Assert.Empty(typeof(IUnitOfWork).GetProperties());
+    }
+
+    [Fact]
+    public void DomainEntities_HaveNoEfTableAttributes()
+    {
+        var offenders = Domain.GetTypes()
+            .Where(t => typeof(EntityBase).IsAssignableFrom(t) && t.IsDefined(typeof(TableAttribute), inherit: false))
+            .Select(t => t.Name);
+
+        Assert.Empty(offenders);
     }
 
     private static IEnumerable<Type> MessageTypes() =>
