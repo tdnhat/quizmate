@@ -170,7 +170,9 @@ namespace QuizMate.Infrastructure.Data
                 SqlState: PostgresErrorCodes.UniqueViolation,
             } violation && violation.ConstraintName?.StartsWith(BusinessRuleUniqueIndexPrefix, StringComparison.Ordinal) == true)
             {
-                var message = violation.ConstraintName == QuizSessionAnswerConfiguration.UniqueAnswerIndex
+                // PostgreSQL truncates the historical answer-index name to 63 bytes.
+                var answerIndex = QuizSessionAnswerConfiguration.UniqueAnswerIndex[..63];
+                var message = violation.ConstraintName == answerIndex
                     ? QuizSessionParticipant.AlreadyAnsweredMessage
                     : "The change conflicts with an existing record.";
                 throw new ConflictException(message);
