@@ -11,7 +11,7 @@ The execution checklist records the final implementation. The audit and roadmap 
 3. **Session rules and constraints (QS1, QS2, QS5, QS6).** The participant aggregate owns scoring, and the session owns host controls and current-question rules. The answer pre-check and unique index preserve the duplicate-answer response. Join-code and participant constraints were added separately. Historical duplicate participants are deduplicated during migration, retaining the highest score and the oldest row on ties.
 4. **Account and image adapter errors (A4, X6).** `AppUser` lives in the Account area and keeps its Identity mapping. Registration creates the user and default role in one transaction. Storage adapters report invalid upload inputs as domain errors.
 5. **Quizzes, categories and saved quizzes.** The slug backfill preserves the oldest quiz's slug and skips occupied suffixes. Quiz and saved-quiz lists use `ListQuizzesRequest`. Quiz and category deletion use the shared cleanup for retired, unreferenced images.
-6. **Close-out.** Reference layout checks cover every application command and query. Step 9 remains a separate frontend contract release.
+6. **Close-out.** Reference layout checks cover every application command and query. Step 9 records the follow-up contract changes.
 
 Final verification passed the .NET 8 build, 197 integration tests, and 20 architecture tests. EF Core reported no pending model changes. A PostgreSQL 16 fixture verified the slug collision backfill, participant deduplication and removal of orphaned session answers.
 
@@ -213,9 +213,13 @@ The largest step. Run the hub tests against the [SignalR client](../../frontend/
 - Empty the `LegacyLayoutTests` allowlist and delete the test; make the `ReferenceLayoutTests` rules apply to every type, not only those already in feature folders.
 - Delete the empty legacy folders. Remove the "legacy entities stay" notes from [project structure](project-structure.md) and `backend/AGENTS.md`. Record the result in the [refactor plan](../backend-refactor-plan.md).
 
-### Step 9. Contract release (optional, with the frontend)
+### Step 9. Contract release
 
-Breaking changes collected along the way, shipped together with the React changes: paged result lists (R3), 409 for duplicate account data (A5), 204 instead of an empty 200 from the image delete endpoints.
+- `GET /api/results` and `GET /api/results/user` accept `page` and `pageSize` (defaults `1` and `10`, maximum page size `100`). They return `{ items, totalCount, page, pageSize }`, newest attempt first with descending ID as the tie-breaker. Result detail and submission retain their existing response.
+- Register and update profile return `409 ProblemDetails` with a `code` of `DuplicateEmail` or `DuplicateUserName`. React uses this code to display the error on the corresponding input. Before applying `EnforceUniqueAccountIdentity`, check for duplicate non-null values of `AspNetUsers.NormalizedEmail`. The migration fails on duplicates and preserves the existing accounts.
+- `DELETE /api/quizzes/destroy-thumbnail/{publicId}` and `DELETE /api/quizzes/destroy-question-image/{publicId}` return `204`. Avatar deletion still returns the replacement avatar URL.
+
+The backend and React builds passed, along with 206 integration tests and 20 architecture tests. EF Core reported no pending model changes. A PostgreSQL 16 fixture verified that duplicate emails block index creation and leave the existing rows and indexes intact.
 
 ### Done checklist per feature
 
