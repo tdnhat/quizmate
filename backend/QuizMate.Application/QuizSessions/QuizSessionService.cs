@@ -17,7 +17,7 @@ namespace QuizMate.Application.QuizSessions
         IQuizRepository quizzes,
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider) : IFeatureService
     {
         private DateTime Now => timeProvider.GetUtcNow().UtcDateTime;
 

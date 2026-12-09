@@ -16,7 +16,7 @@ namespace QuizMate.Application.Account
         ITokenService tokenService,
         ICurrentUser currentUser,
         IImageStorage imageStorage,
-        ILogger<AccountService> logger)
+        ILogger<AccountService> logger) : IFeatureService
     {
         private const string DefaultRole = "User";
 

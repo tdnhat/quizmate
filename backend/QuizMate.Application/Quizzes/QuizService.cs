@@ -18,7 +18,7 @@ namespace QuizMate.Application.Quizzes
         ICurrentUser currentUser,
         IImageStorage imageStorage,
         IQuizAiService quizAi,
-        ILogger<QuizService> logger)
+        ILogger<QuizService> logger) : IFeatureService
     {
         public Task<PagingResult<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
             ListPublicAsync(query.ToFilter(), cancellationToken);

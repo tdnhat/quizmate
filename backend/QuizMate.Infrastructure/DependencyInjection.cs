@@ -1,10 +1,12 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Options;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Common;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Data.Interceptors;
+using QuizMate.Infrastructure.Data.Translators;
 using QuizMate.Infrastructure.Repositories;
 using QuizMate.Infrastructure.Services;
 using QuizMate.Infrastructure.Settings;
@@ -73,6 +75,7 @@ namespace QuizMate.Infrastructure
                         errorCodesToAdd: null);
                 });
                 options.AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>());
+                options.ReplaceService<IRelationalSqlTranslatingExpressionVisitorFactory, CaseInsensitiveSqlTranslatingExpressionVisitorFactory>();
             });
 
             services.AddScoped<DbFactory<ApplicationDbContext>>();

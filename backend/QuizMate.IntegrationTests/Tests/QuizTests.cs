@@ -94,6 +94,25 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task List_SearchIsCaseInsensitiveAndEscapesLikeWildcards()
+    {
+        var owner = await api.CreateUserAsync();
+        var token = Guid.NewGuid().ToString("N")[..8];
+        var quiz = await api.CreateQuizAsync(owner, title: $"Algebra_{token} 100%");
+        var id = quiz.Int("id");
+        var anonymous = api.Client();
+
+        var caseInsensitive = await anonymous.GetJsonAsync($"/api/quizzes?search={Uri.EscapeDataString($"algebra_{token.ToUpperInvariant()}")}");
+        Assert.Contains(id, caseInsensitive["items"]!.AsArray().Select(q => q!.Int("id")));
+
+        var percentSearch = await anonymous.GetJsonAsync($"/api/quizzes?search={Uri.EscapeDataString($"{token} 100%")}");
+        Assert.Contains(id, percentSearch["items"]!.AsArray().Select(q => q!.Int("id")));
+
+        var wildcardOnly = await anonymous.GetJsonAsync("/api/quizzes?search=___");
+        Assert.DoesNotContain(id, wildcardOnly["items"]!.AsArray().Select(q => q!.Int("id")));
+    }
+
+    [Fact]
     public async Task Update_Owner_ChangesQuizAndKeepsOwner()
     {
         var owner = await api.CreateUserAsync();

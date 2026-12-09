@@ -19,7 +19,7 @@ This folder defines the engineering standard for the QuizMate backend. New featu
 4. **The use case owns the commit.** Repositories read and stage changes. They never save. A command saves once through `IUnitOfWork`. Domain events run in that same transaction.
 5. **Reads are projections.** Queries filter, order and page in SQL and project straight to the response. They never load entities to map them in memory and never save.
 6. **Access is checked in the use case.** Attributes decide who may call an endpoint. The service decides what that caller may read or change, in reads as well as writes.
-7. **Conventions over configuration.** Handlers, domain event handlers and repositories are found by assembly scanning. Entity configurations are applied from their assembly. Adding a feature does not touch a central registry, except one line per feature service.
+7. **Conventions over configuration.** Handlers, domain event handlers, repositories and services marked with `IFeatureService` are found by assembly scanning. Entity configurations are applied from their assembly.
 8. **No speculative abstractions.** Add an interface, base class or pattern only when the feature in front of you needs it. No pipeline behaviours, no generic CRUD services, no mapping libraries, no MediatR.
 
 ## Layers and dependencies

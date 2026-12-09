@@ -34,6 +34,7 @@ namespace QuizMate.Infrastructure.Repositories
         // Same includes as before the migration, so questions come back in the same order
         public Task<QuizSession?> GetLiveAsync(int id, CancellationToken cancellationToken) =>
             DbSet
+                .AsSplitQuery()
                 .Include(s => s.Quiz)
                     .ThenInclude(q => q.Questions)
                         .ThenInclude(q => q.Answers)

@@ -11,7 +11,7 @@ namespace QuizMate.Application.Categories
     internal sealed class CategoryService(
         ICategoryRepository categories,
         IUnitOfWork unitOfWork,
-        ICurrentUser currentUser)
+        ICurrentUser currentUser) : IFeatureService
     {
         public Task<List<CategoryDto>> ListAsync(CategoryListing listing, CancellationToken cancellationToken) =>
             categories.ListAsync(CategoryProjections.ToDto, listing, cancellationToken);

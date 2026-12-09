@@ -14,7 +14,7 @@ namespace QuizMate.Application.SavedQuizzes
         ISavedQuizRepository savedQuizzes,
         IQuizRepository quizzes,
         IUnitOfWork unitOfWork,
-        ICurrentUser currentUser)
+        ICurrentUser currentUser) : IFeatureService
     {
         /// <summary>Saves the quiz, or removes the save if it exists. Returns whether the quiz is saved now.</summary>
         public async Task<bool> ToggleAsync(int quizId, CancellationToken cancellationToken)

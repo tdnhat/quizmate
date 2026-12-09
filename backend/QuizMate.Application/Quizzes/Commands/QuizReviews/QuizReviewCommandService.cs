@@ -21,7 +21,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
         IQuizRepository quizRepository,
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider) : IFeatureService
     {
         public async Task<QuizReviewResponse> SubmitAsync(int quizId, SubmitQuizReviewRequest request, CancellationToken cancellationToken)
         {

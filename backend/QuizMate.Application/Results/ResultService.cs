@@ -17,7 +17,7 @@ namespace QuizMate.Application.Results
         IQuizRepository quizzes,
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser,
-        QuizCompletedHandler quizCompletedHandler)
+        QuizCompletedHandler quizCompletedHandler) : IFeatureService
     {
         /// <summary>
         /// The result without its quiz: <see cref="ResultDto.Quiz"/> holds only the id until

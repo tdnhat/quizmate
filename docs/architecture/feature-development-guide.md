@@ -183,13 +183,7 @@ A command with no result implements `ICommand` and its handler returns `Unit.Val
 
 Dependencies come through the constructor: repositories, `IUnitOfWork` (`QuizMate.Domain.Common`), `ICurrentUser`, `TimeProvider`. Take the caller from `ICurrentUser`, never from the request.
 
-**Register** the service in `QuizMate.Application/DependencyInjection.cs`:
-
-```csharp
-services.AddScoped<QuizReviewCommandService>();
-```
-
-Handlers are registered by scanning.
+Implement `IFeatureService` from `QuizMate.Application.Abstractions`. `AddApplication()` scans the assembly and registers the service as scoped by its concrete type. It registers handlers through their command or query handler interface.
 
 ## Step 8. Application: queries
 
@@ -215,7 +209,7 @@ Rules:
 - Aggregate in the database (`GroupBy` + `ToDictionaryAsync` in `GetSummaryAsync`), then shape the result in memory.
 - Never inject `IUnitOfWork`. `ReferenceLayoutTests.QueryServices_DoNotDependOnTheUnitOfWork` checks it.
 
-Register the service next to the command service.
+Implement `IFeatureService` on the query service for the same scoped registration.
 
 ## Step 9. Application: domain event handler (if you added an event)
 
@@ -312,7 +306,7 @@ Report which checks ran and their results.
 - [ ] Commands file: records and forwarding handlers only. Command service: load → check (404, 403, 409) → change → save once → re-read
 - [ ] Query service: access check first, SQL ordering with a unique tie-breaker, no `IUnitOfWork`
 - [ ] Domain event handler recomputes, locks if concurrent, never saves, no outbound I/O
-- [ ] Both services registered in `Application/DependencyInjection.cs`; nothing added to `Program.cs`
+- [ ] Both services implement `IFeatureService` for scoped registration through `AddApplication()`
 - [ ] Controller injects only dispatchers; class-level `[Authorize]`; `201` with `CreatedAtAction`; `204` for delete
 - [ ] Integration tests cover happy, failure (401/403/404/409, concurrency, cascade) and validation cases with typed DTOs
 - [ ] Architecture and integration tests pass

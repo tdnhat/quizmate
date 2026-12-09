@@ -14,7 +14,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
     internal sealed class QuizReviewQueryService(
         IQuizReviewRepository quizReviewRepository,
         IQuizRepository quizRepository,
-        ICurrentUser currentUser)
+        ICurrentUser currentUser) : IFeatureService
     {
         /// <summary>Newest reviews first.</summary>
         public async Task<PagingResult<QuizReviewResponse>> ListAsync(int quizId, PagingRequest request, CancellationToken cancellationToken)

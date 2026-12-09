@@ -50,6 +50,7 @@ namespace QuizMate.Infrastructure.Repositories
 
         public Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null) =>
             ApplyScope(DbSet, scope)
+                .AsSplitQuery()
                 .Include(q => q.Questions)
                     .ThenInclude(q => q.Answers)
                 .FirstOrDefaultAsync(q => q.Id == id, cancellationToken);
@@ -80,6 +81,7 @@ namespace QuizMate.Infrastructure.Repositories
         public async Task RemoveWithDependentsAsync(int id, CancellationToken cancellationToken)
         {
             var quiz = await DbSet
+                .AsSplitQuery()
                 .Include(q => q.Questions)
                 .Include(q => q.Results)
                     .ThenInclude(r => r.ResultAnswers)

@@ -1,19 +1,13 @@
 using System.Reflection;
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Application.Account;
-using QuizMate.Application.Categories;
-using QuizMate.Application.Quizzes.Commands.QuizReviews;
-using QuizMate.Application.Quizzes.Queries.QuizReviews;
 using QuizMate.Application.Quizzes;
-using QuizMate.Application.QuizSessions;
-using QuizMate.Application.Results;
-using QuizMate.Application.SavedQuizzes;
 
 namespace QuizMate.Application
 {
     public static class DependencyInjection
     {
-        /// <summary>Registers the dispatchers, every command/query handler and every domain event handler in QuizMate.Application.</summary>
+        /// <summary>Registers the dispatchers, feature services and handlers in QuizMate.Application.</summary>
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddScoped<Dispatcher>();
@@ -21,20 +15,26 @@ namespace QuizMate.Application
             services.AddScoped<IQueryDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 
-            // Feature services: the use-case logic behind each feature's handlers
-            services.AddScoped<CategoryService>();
-            services.AddScoped<SavedQuizService>();
-            services.AddScoped<ResultService>();
-            services.AddScoped<QuizService>();
             services.AddScoped<QuizCompletedHandler>();
-            services.AddScoped<AccountService>();
-            services.AddScoped<QuizSessionService>();
-            services.AddScoped<QuizReviewCommandService>();
-            services.AddScoped<QuizReviewQueryService>();
 
+            var assembly = typeof(DependencyInjection).Assembly;
             return services
-                .AddHandlersFromAssembly(typeof(DependencyInjection).Assembly)
-                .AddDomainEventHandlersFromAssembly(typeof(DependencyInjection).Assembly);
+                .AddFeatureServicesFromAssembly(assembly)
+                .AddHandlersFromAssembly(assembly)
+                .AddDomainEventHandlersFromAssembly(assembly);
+        }
+
+        private static IServiceCollection AddFeatureServicesFromAssembly(this IServiceCollection services, Assembly assembly)
+        {
+            var featureServices = assembly.GetTypes().Where(type =>
+                type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false } &&
+                typeof(IFeatureService).IsAssignableFrom(type));
+
+            foreach (var featureService in featureServices)
+            {
+                services.AddScoped(featureService);
+            }
+            return services;
         }
 
         /// <summary>Registers every concrete ICommandHandler/IQueryHandler implementation in <paramref name="assembly"/> as scoped.</summary>
