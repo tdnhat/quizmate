@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
@@ -53,6 +54,17 @@ internal static class DependencyInjection
             });
 
         services.AddControllers();
+
+        // Azure App Service terminates TLS and forwards to the container, which then sees the proxy's address and
+        // http. Trust the one hop it adds: its front ends have no fixed addresses, so the known proxy lists are
+        // cleared, and ForwardLimit = 1 reads only the right-most X-Forwarded-For entry, the one the proxy wrote.
+        services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = 1;
+            options.KnownNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
 
         services.AddHttpContextAccessor();
         services.AddScoped<HubCaller>();

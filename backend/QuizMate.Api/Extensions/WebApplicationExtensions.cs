@@ -15,6 +15,8 @@ internal static class WebApplicationExtensions
 
     public static void UseQuizMateApi(this WebApplication app)
     {
+        // First, so everything after sees the client's address and scheme (see AddQuizMateApi)
+        app.UseForwardedHeaders();
         app.UseExceptionHandler();
         if (app.Environment.IsDevelopment())
         {

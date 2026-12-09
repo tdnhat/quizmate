@@ -1,3 +1,4 @@
+using Hangfire;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Domain.Repositories;
 
@@ -22,6 +23,12 @@ public class CleanAbandonedQuizSessionsJob : BaseJob
         _logger = logger;
     }
 
+    /// <summary>
+    /// Runs every 15 minutes. A failed run is not retried, since the next one does the same work, and two servers
+    /// never run it at once.
+    /// </summary>
+    [AutomaticRetry(Attempts = 0)]
+    [DisableConcurrentExecution(timeoutInSeconds: 60)]
     public async Task ExecuteAsync(CancellationToken cancellationToken)
     {
         try

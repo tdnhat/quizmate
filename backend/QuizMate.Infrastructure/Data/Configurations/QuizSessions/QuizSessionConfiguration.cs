@@ -27,6 +27,12 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
             entity.Property(qs => qs.Status)
                 .HasConversion<string>();
 
+            // PostgreSQL's xmin as the row version: of two host actions on the same session (start, next question,
+            // end), or a host action racing CleanAbandonedQuizSessionsJob, the later save fails with
+            // DbUpdateConcurrencyException (409) instead of overwriting the first.
+            entity.Property<uint>("xmin")
+                .IsRowVersion();
+
             // Ensure unique join codes for active sessions
             entity.HasIndex(qs => qs.JoinCode)
                 .IsUnique()

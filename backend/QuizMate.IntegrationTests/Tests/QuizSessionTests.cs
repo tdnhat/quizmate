@@ -108,6 +108,23 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         await response.ShouldHaveStatus(HttpStatusCode.Unauthorized);
     }
 
+    [Fact]
+    public async Task Save_SessionChangedSinceItWasRead_ThrowsConcurrencyConflict()
+    {
+        var (host, _, session) = await CreateSessionAsync();
+        var sessionId = session.Int("id");
+
+        using var stale = api.Services.CreateScope();
+        var staleContext = stale.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var staleSession = await staleContext.QuizSessions.SingleAsync(s => s.Id == sessionId);
+
+        // Another request changes the row after this scope read it
+        await (await api.Client(host).PostAsync($"/api/quiz-sessions/{sessionId}/end", null)).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        staleSession.Complete(DateTime.UtcNow);
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => staleContext.SaveChangesAsync());
+    }
+
     #endregion
 
     #region Realtime
