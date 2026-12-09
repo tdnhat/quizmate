@@ -1,3 +1,4 @@
+using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Common;
 
 namespace QuizMate.Domain.Entities

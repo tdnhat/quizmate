@@ -1,9 +1,10 @@
 using System.Linq.Expressions;
-using CategoryEntity = QuizMate.Domain.Entities.Category;
+using QuizMate.Domain.Categories.Entities;
 
-namespace QuizMate.Contracts.Category
+namespace QuizMate.Contracts.Categories.Responses
 {
-    public class CategoryResponse
+    /// <summary>A category as returned by every category read and write.</summary>
+    public sealed class CategoryResponse
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
@@ -11,11 +12,12 @@ namespace QuizMate.Contracts.Category
         public string ColorPreset { get; set; } = string.Empty;
         public string Image { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
+        /// <summary>The number of public quizzes in the category.</summary>
         public int QuizCount { get; set; }
         public bool IsFeatured { get; set; }
         public DateTime CreatedAt { get; set; }
 
-        private static readonly Expression<Func<CategoryEntity, CategoryResponse>> Selection = category => new CategoryResponse
+        private static readonly Expression<Func<Category, CategoryResponse>> Selection = category => new CategoryResponse
         {
             Id = category.Id,
             Name = category.Name,
@@ -28,6 +30,6 @@ namespace QuizMate.Contracts.Category
             CreatedAt = category.CreatedAt,
         };
 
-        public static Expression<Func<CategoryEntity, CategoryResponse>> GetSelection() => Selection;
+        public static Expression<Func<Category, CategoryResponse>> GetSelection() => Selection;
     }
 }

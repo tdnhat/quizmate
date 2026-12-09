@@ -1,12 +1,6 @@
-using QuizMate.Domain.Common;
-using QuizMate.Domain.Entities;
-
-namespace QuizMate.Domain.Repositories
+namespace QuizMate.Domain.Categories.Repositories
 {
-    public interface ICategoryRepository : IRepository<Category>
-    {
-    }
-
+    /// <summary>Which categories a list returns, and in which order.</summary>
     public enum CategoryListing
     {
         All,

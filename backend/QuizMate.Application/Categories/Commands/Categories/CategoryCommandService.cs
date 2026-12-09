@@ -1,0 +1,81 @@
+using Microsoft.EntityFrameworkCore;
+using QuizMate.Application.Abstractions;
+using QuizMate.Contracts.Categories.Requests;
+using QuizMate.Contracts.Categories.Responses;
+using QuizMate.Domain.Categories.Entities;
+using QuizMate.Domain.Categories.Repositories;
+using QuizMate.Domain.Common;
+using QuizMate.Domain.Exceptions;
+
+namespace QuizMate.Application.Categories.Commands.Categories
+{
+    /// <summary>Category writes. Every change requires an admin.</summary>
+    internal sealed class CategoryCommandService : ICategoryCommandService
+    {
+        private readonly ICategoryRepository _categoryRepository;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUser _currentUser;
+
+        public CategoryCommandService(ICategoryRepository categoryRepository
+            , IUnitOfWork unitOfWork
+            , ICurrentUser currentUser)
+        {
+            _categoryRepository = categoryRepository;
+            _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
+        }
+
+        public async Task<CategoryResponse> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken)
+        {
+            EnsureAdmin();
+            var category = Category.Create(request.Name, request.Description, request.Image, request.ColorPreset);
+            _categoryRepository.Add(category);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await GetResponseAsync(category.Id, cancellationToken);
+        }
+
+        public async Task<CategoryResponse> UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken cancellationToken)
+        {
+            var category = await LoadForChangeAsync(id, cancellationToken);
+            category.Update(request.Name, request.Description, request.Image, request.ColorPreset);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await GetResponseAsync(id, cancellationToken);
+        }
+
+        public async Task<CategoryResponse> ToggleFeaturedAsync(int id, CancellationToken cancellationToken)
+        {
+            var category = await LoadForChangeAsync(id, cancellationToken);
+            category.ToggleFeatured();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await GetResponseAsync(id, cancellationToken);
+        }
+
+        public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+        {
+            var category = await LoadForChangeAsync(id, cancellationToken);
+            _categoryRepository.Remove(category);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
+        private async Task<Category> LoadForChangeAsync(int id, CancellationToken cancellationToken)
+        {
+            EnsureAdmin();
+            return await _categoryRepository.FindByIdAsync(id, cancellationToken)
+                ?? throw NotFoundException.For(nameof(Category), id);
+        }
+
+        private void EnsureAdmin()
+        {
+            if (!_currentUser.IsAdmin)
+            {
+                throw new ForbiddenException("Only administrators can change categories.");
+            }
+        }
+
+        private Task<CategoryResponse> GetResponseAsync(int id, CancellationToken cancellationToken) =>
+            _categoryRepository.GetQuery(category => category.Id == id)
+                .AsNoTracking()
+                .Select(CategoryResponse.GetSelection())
+                .SingleAsync(cancellationToken);
+    }
+}

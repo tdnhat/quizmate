@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Entities;
 
 namespace QuizMate.Infrastructure.Data

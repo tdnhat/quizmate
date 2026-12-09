@@ -1,24 +1,9 @@
-using QuizMate.Domain.Common;
 using QuizMate.Domain.Helpers;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.Categories.Entities
 {
-    public class Category : AuditEntity, IAggregateRoot
+    public partial class Category
     {
-        protected Category()
-        {
-        }
-
-        public string Name { get; private set; } = string.Empty;
-        public string? Description { get; private set; }
-        public string Slug { get; private set; } = string.Empty;
-        public string ColorPreset { get; private set; } = string.Empty;
-        public string? Image { get; private set; }
-        public bool IsFeatured { get; private set; } = false;
-        public int QuizCount { get; private set; } = 0;
-
-        public virtual List<Quiz> Quizzes { get; protected set; } = new List<Quiz>();
-
         /// <summary>A new category; a missing color preset gets a random one.</summary>
         public static Category Create(string name, string? description, string? image, string? colorPreset)
         {

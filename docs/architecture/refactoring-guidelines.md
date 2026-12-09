@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done, step 2 next. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; step 2's move PR done, its typed tests and behaviour PRs next. Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -15,7 +15,7 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 | S3 | Records named `<Verb><Resource>Command` / `Get<Resource><Qualifier>Query`; handler named `<Message>Handler` in the same file and namespace | `SubmitQuizReviewCommandHandler` |
 | S4 | The entity owns its invariants (throws `BadRequestException`), is created through a static factory and changed only through behaviour methods. Properties in `<Entity>.cs`, behaviour in `<Entity>.Partial.cs` | `QuizReview.Submit`, `SetContent` |
 | S5 | A change that affects another aggregate is an `IDomainEvent` raised by the entity and handled in `Application/DomainEventHandlers`, in the same transaction. No service calls another feature's handler | `QuizReviewChangedDomainEvent` |
-| S6 | Read access is an `<Area>Access` expression plus an `Ensure…Async` guard. A resource below an unreadable parent is 404 | `QuizAccess.CanRead`, `EnsureReadableAsync` |
+| S6 | The feature service applies read access in the query or a private guard. A resource below an unreadable parent is 404 | `QuizReviewQueryService.EnsureQuizIsReadableAsync` |
 | S7 | A write runs: one query for the facts the rules need → rules in status order (404, 403, 409) → entity method → one `SaveChangesAsync` → re-read through the response's `GetSelection()` | `QuizReviewCommandService.SubmitAsync` |
 | S8 | Uniqueness is a pre-check for the message plus a `ux_` index for the race. Application code catches no exceptions | `ux_quiz_reviews_quiz_id_author_id` |
 | S9 | Repositories expose `GetQuery…`, `Find…Async` (tracked, nullable), `Exists…`/`Is…` and single-purpose SQL. They do not orchestrate multi-table changes | `IQuizReviewRepository` |
@@ -54,7 +54,7 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 
 | Area / feature | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 | S11 | S12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Categories | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ~ |
+| Categories | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
 | Saved quizzes | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ~ |
 | Results | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ~ |
 | Quizzes | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ~ |
@@ -95,7 +95,7 @@ Each finding names the rule it breaks. *Move* findings are fixed in the feature'
 | # | Finding | Kind | Fix |
 | --- | --- | --- | --- |
 | SQ1 | `SavedQuizzes` has no unique index on `(AppUserId, QuizId)`. Two concurrent toggles both see no save and insert two rows (S8) | Behaviour + schema | Check for duplicates, add `ux_saved_quizzes_app_user_id_quiz_id`, add a concurrent-toggle test |
-| SQ2 | Area placement. Saved quizzes are a feature of the `Quizzes` area: every save belongs to one quiz and reads go through `QuizAccess`, like Quiz Reviews | Move | `Application/Quizzes/{Commands,Queries}/SavedQuizzes` |
+| SQ2 | Area placement. Saved quizzes are a feature of the `Quizzes` area: every save belongs to one quiz and the service applies quiz visibility before returning a save | Move | `Application/Quizzes/{Commands,Queries}/SavedQuizzes` |
 
 #### Results
 
@@ -156,9 +156,10 @@ Each step is one or more pull requests, in this order. Steps 0 and 1 unblock the
 
 Done when `ResultTests` pass unchanged and the completion count still updates in the result's transaction.
 
-### Step 2. Categories (smallest, validates the recipe)
+### Step 2. Categories (smallest, validates the recipe) — **move done**
 
-- Move PR: `Domain/Categories/{Entities,Repositories}` (with `CategoryListing`), `Application/Categories/{Commands,Queries}/Categories`, `Infrastructure/Repositories/Categories`, `Contracts/Categories/{Requests,Responses}`, `Category.Partial.cs`, sealed controller, typed tests with a `Validation` region.
+- ~~Move PR: `Domain/Categories/{Entities,Repositories}` (with `CategoryListing`), `Application/Categories/{Commands,Queries}/Categories`, `Infrastructure/Repositories/Categories`, `Contracts/Categories/{Requests,Responses}`, `Category.Partial.cs`, sealed controller.~~ Done. The EF snapshot still names `QuizMate.Domain.Entities.Category`; the next generated migration updates it with no schema operations.
+- Tests PR: `CategoryTests` read bodies as `CategoryResponse` and gain a `Validation` region with C1.
 - Behaviour PRs: C1, C2 (with migration), C3 (resolve the `KnownIssue`), C4 (migration).
 
 ### Step 3. Saved quizzes

@@ -1,6 +1,6 @@
-namespace QuizMate.Contracts.Category
+namespace QuizMate.Contracts.Categories.Requests
 {
-    public class UpdateCategoryRequestDto
+    public sealed class UpdateCategoryRequest
     {
         public string Name { get; set; } = null!;
         public string ColorPreset { get; set; } = null!;

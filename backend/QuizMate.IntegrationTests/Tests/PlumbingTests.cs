@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Application;
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Domain.Categories.Entities;
+using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
