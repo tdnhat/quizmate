@@ -1,6 +1,12 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hangfire;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Application.Quizzes.Jobs;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.QuizGeneration.Requests;
 using QuizMate.Contracts.QuizImages.Responses;
@@ -196,6 +202,53 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Update_ChangesQuizImages_QueuesCleanupForRemovedImages()
+    {
+        var owner = await api.CreateUserAsync();
+        await using var host = api.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("BackgroundJobs:Enabled", "true");
+            builder.UseSetting("BackgroundJobs:WorkerCount", "1");
+            builder.UseSetting("Database:MigrateOnStartup", "false");
+        });
+        using var client = host.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", owner.Token);
+
+        var oldThumbnail = await UploadImageAsync("/api/quizzes/upload-thumbnail");
+        var oldQuestionImage = await UploadImageAsync("/api/quizzes/upload-question-image");
+        var retainedImage = await UploadImageAsync("/api/quizzes/upload-question-image");
+        var create = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
+        create["thumbnailUrl"] = oldThumbnail;
+        create["questions"]![0]!["imageUrl"] = oldQuestionImage;
+        create["questions"]![1]!["imageUrl"] = retainedImage;
+        var quiz = await (await client.PostAsJsonAsync("/api/quizzes", create))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+
+        var update = AsUpdateRequest(quiz, quiz.Title);
+        update.ThumbnailUrl = retainedImage;
+        update.Questions = update.Questions.Where(question => question.ImageUrl != oldQuestionImage).ToList();
+        Assert.Single(update.Questions);
+        var saved = await (await client.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", update))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+        Assert.Equal(retainedImage, saved.Thumbnail);
+        Assert.Equal(retainedImage, Assert.Single(saved.Questions).ImageUrl);
+
+        var storage = host.Services.GetRequiredService<JobStorage>();
+        await WaitForImageCleanupAsync(storage, oldThumbnail);
+        await WaitForImageCleanupAsync(storage, oldQuestionImage);
+        Assert.False(api.Images.Exists(oldThumbnail));
+        Assert.False(api.Images.Exists(oldQuestionImage));
+        Assert.True(api.Images.Exists(retainedImage));
+
+        async Task<string> UploadImageAsync(string url)
+        {
+            using var file = TestApi.PngUpload();
+            var image = await (await client.PostAsync(url, file)).ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK);
+            return image.ThumbnailUrl;
+        }
+    }
+
+    [Fact]
     public async Task Update_SameTitle_KeepsTheSlug()
     {
         var owner = await api.CreateUserAsync();
@@ -317,6 +370,54 @@ public sealed class QuizTests(QuizMateApiFactory api)
         await (await client.DeleteAsync($"/api/quizzes/destroy-thumbnail/{publicId}")).ShouldHaveStatus(HttpStatusCode.OK);
 
         Assert.False(api.Images.Exists(url));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Delete_WithThumbnail_JobDeletesOnlyUnreferencedImage(bool thumbnailInUse)
+    {
+        var owner = await api.CreateUserAsync();
+        await using var host = api.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("BackgroundJobs:Enabled", "true");
+            builder.UseSetting("BackgroundJobs:WorkerCount", "1");
+            builder.UseSetting("Database:MigrateOnStartup", "false");
+        });
+        using var client = host.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", owner.Token);
+
+        using var file = TestApi.PngUpload();
+        var image = await (await client.PostAsync("/api/quizzes/upload-thumbnail", file))
+            .ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK);
+        var request = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
+        request["thumbnailUrl"] = image.ThumbnailUrl;
+        var quiz = await (await client.PostAsJsonAsync("/api/quizzes", request))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+        if (thumbnailInUse)
+        {
+            request["title"] = "Quiz sharing the thumbnail";
+            await (await client.PostAsJsonAsync("/api/quizzes", request)).ShouldHaveStatus(HttpStatusCode.Created);
+        }
+
+        await (await client.DeleteAsync($"/api/quizzes/{quiz.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await client.GetJsonAsync($"/api/quizzes/{quiz.Id}", HttpStatusCode.NotFound);
+
+        await WaitForImageCleanupAsync(host.Services.GetRequiredService<JobStorage>(), image.ThumbnailUrl);
+        Assert.Equal(thumbnailInUse, api.Images.Exists(image.ThumbnailUrl));
+    }
+
+    private static async Task WaitForImageCleanupAsync(JobStorage storage, string imageUrl)
+    {
+        var publicId = Path.GetFileNameWithoutExtension(imageUrl);
+        var monitoring = storage.GetMonitoringApi();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        while (!monitoring.SucceededJobs(0, 20).Any(entry =>
+            entry.Value.Job is { } job && job.Type == typeof(OnDeleteQuizThumbnailJob) &&
+            Equals(job.Args[0], publicId)))
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(100), timeout.Token);
+        }
     }
 
     #endregion

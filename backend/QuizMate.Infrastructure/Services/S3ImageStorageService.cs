@@ -67,8 +67,13 @@ namespace QuizMate.Infrastructure.Services
 
         public Task<string> DestroyThumbnailAsync(string publicId, CancellationToken cancellationToken = default) =>
             DeleteAsync(QUIZ_THUMBNAILS_FOLDER, publicId, cancellationToken);
-        public Task<string> DestroyAvatarAsync(string publicId, CancellationToken cancellationToken = default) =>
-            DeleteAsync(USER_AVATARS_FOLDER, publicId, cancellationToken);
+        public async Task<string> DestroyAvatarAsync(string publicId, CancellationToken cancellationToken = default)
+        {
+            var result = await DeleteAsync(USER_AVATARS_FOLDER, publicId, cancellationToken);
+            return result == "invalid"
+                ? throw new ArgumentException("Invalid avatar image public ID.", nameof(publicId))
+                : result;
+        }
         public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) =>
             DeleteAsync(QUESTION_IMAGES_FOLDER, publicId, cancellationToken);
 

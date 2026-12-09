@@ -2,6 +2,8 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Jobs;
+using QuizMate.Application.Account.Jobs;
 using QuizMate.Application.Common;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Account.Requests;
@@ -22,18 +24,24 @@ namespace QuizMate.Application.Account.Commands.Profile
         private readonly ICurrentUser _currentUser;
         private readonly IImageStorage _imageStorage;
         private readonly ILogger<ProfileCommandService> _logger;
+        private readonly OnDeleteAvatarImageJob _onDeleteAvatarImageJob;
+        private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public ProfileCommandService(UserManager<AppUser> userManager
             , ITokenService tokenService
             , ICurrentUser currentUser
             , IImageStorage imageStorage
-            , ILogger<ProfileCommandService> logger)
+            , ILogger<ProfileCommandService> logger
+            , OnDeleteAvatarImageJob onDeleteAvatarImageJob
+            , IBackgroundJobManager? backgroundJobManager = null)
         {
             _userManager = userManager;
             _tokenService = tokenService;
             _currentUser = currentUser;
             _imageStorage = imageStorage;
             _logger = logger;
+            _onDeleteAvatarImageJob = onDeleteAvatarImageJob;
+            _backgroundJobManager = backgroundJobManager;
         }
 
         public async Task<UserResponse> UpdateAsync(UpdateProfileRequest request, CancellationToken cancellationToken)
@@ -80,6 +88,9 @@ namespace QuizMate.Application.Account.Commands.Profile
                 throw new BadRequestException("Avatar must be a JPG, PNG, GIF, or WebP image with a matching file extension.");
             }
 
+            var user = await LoadCurrentUserAsync(cancellationToken);
+            var previousAvatarUrl = user.HasDefaultAvatar ? null : user.AvatarUrl;
+
             string avatarUrl;
             try
             {
@@ -90,21 +101,19 @@ namespace QuizMate.Application.Account.Commands.Profile
                 throw new BadRequestException(ex.Message);
             }
 
-            var user = await LoadCurrentUserAsync(cancellationToken);
-            if (!user.HasDefaultAvatar)
+            user.SetUploadedAvatar(avatarUrl);
+            var update = await _userManager.UpdateAsync(user);
+            if (!update.Succeeded && previousAvatarUrl != avatarUrl)
             {
-                try
-                {
-                    await _imageStorage.DestroyAvatarAsync(_imageStorage.GetPublicId(user.AvatarUrl), cancellationToken);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Could not delete the previous avatar of user {UserId}", user.Id);
-                }
+                await DeleteAvatarImageAsync(user.Id, avatarUrl, cancellationToken);
             }
 
-            user.SetUploadedAvatar(avatarUrl);
-            EnsureSucceeded(await _userManager.UpdateAsync(user));
+            EnsureSucceeded(update);
+            if (previousAvatarUrl != null && previousAvatarUrl != avatarUrl)
+            {
+                await DeleteAvatarImageAsync(user.Id, previousAvatarUrl, cancellationToken);
+            }
+
             return new AvatarResponse { AvatarUrl = avatarUrl };
         }
 
@@ -117,10 +126,37 @@ namespace QuizMate.Application.Account.Commands.Profile
                 throw new BadRequestException("No custom avatar to delete");
             }
 
-            await _imageStorage.DestroyAvatarAsync(_imageStorage.GetPublicId(user.AvatarUrl), cancellationToken);
+            var previousAvatarUrl = user.AvatarUrl;
             user.ResetAvatar();
             EnsureSucceeded(await _userManager.UpdateAsync(user));
+            await DeleteAvatarImageAsync(user.Id, previousAvatarUrl, cancellationToken);
             return new AvatarResponse { AvatarUrl = user.AvatarUrl };
+        }
+
+        private async Task DeleteAvatarImageAsync(int userId, string avatarUrl, CancellationToken cancellationToken)
+        {
+            var publicId = _imageStorage.GetPublicId(avatarUrl);
+            if (_backgroundJobManager != null)
+            {
+                try
+                {
+                    _backgroundJobManager.Enqueue<OnDeleteAvatarImageJob>(_ => _.ExecuteAsync(publicId, CancellationToken.None));
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not enqueue avatar cleanup for user {UserId}", userId);
+                }
+            }
+
+            try
+            {
+                await _onDeleteAvatarImageJob.ExecuteAsync(publicId, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not delete an unused avatar image for user {UserId}", userId);
+            }
         }
 
         private async Task<AppUser> LoadCurrentUserAsync(CancellationToken cancellationToken)

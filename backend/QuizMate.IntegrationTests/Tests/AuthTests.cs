@@ -2,6 +2,13 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Hangfire;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Application.Account.Jobs;
+using QuizMate.Domain.Entities;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -106,6 +113,82 @@ public sealed class AuthTests(QuizMateApiFactory api)
 
         Assert.False(api.Images.Exists(avatarUrl));
         Assert.StartsWith("https://ui-avatars.com/api/", destroy.Str("avatarUrl"));
+    }
+
+    [Fact]
+    public async Task ReplaceAndDestroyAvatar_WithBackgroundJobs_DeletesOnlyRetiredImages()
+    {
+        var user = await api.CreateUserAsync();
+        await using var host = api.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("BackgroundJobs:Enabled", "true");
+            builder.UseSetting("BackgroundJobs:WorkerCount", "1");
+            builder.UseSetting("Database:MigrateOnStartup", "false");
+        });
+        using var client = host.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", user.Token);
+        var jobStorage = host.Services.GetRequiredService<JobStorage>();
+
+        using var firstFile = TestApi.PngUpload();
+        var first = await (await client.PostAsync("/api/auth/upload-avatar", firstFile)).ShouldHaveStatus(HttpStatusCode.OK);
+        var firstUrl = first.Str("avatarUrl");
+
+        using var replacementFile = TestApi.PngUpload();
+        var replacement = await (await client.PostAsync("/api/auth/upload-avatar", replacementFile)).ShouldHaveStatus(HttpStatusCode.OK);
+        var replacementUrl = replacement.Str("avatarUrl");
+
+        Assert.Equal(replacementUrl, (await client.GetJsonAsync("/api/auth/me")).Str("avatarUrl"));
+        await WaitForAvatarDeletionAsync(jobStorage, firstUrl);
+        Assert.True(api.Images.Exists(replacementUrl));
+
+        var reset = await (await client.DeleteAsync("/api/auth/destroy-avatar")).ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.StartsWith("https://ui-avatars.com/api/", reset.Str("avatarUrl"));
+        Assert.Equal(reset.Str("avatarUrl"), (await client.GetJsonAsync("/api/auth/me")).Str("avatarUrl"));
+        await WaitForAvatarDeletionAsync(jobStorage, replacementUrl);
+    }
+
+    [Fact]
+    public async Task DestroyAvatar_ProfileUpdateFails_KeepsCurrentImage()
+    {
+        var user = await api.CreateUserAsync();
+        using var client = api.Client(user);
+        using var file = TestApi.PngUpload();
+        var upload = await (await client.PostAsync("/api/auth/upload-avatar", file)).ShouldHaveStatus(HttpStatusCode.OK);
+        var avatarUrl = upload.Str("avatarUrl");
+
+        await using var host = api.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Database:MigrateOnStartup", "false");
+            builder.ConfigureTestServices(services =>
+                services.AddScoped<IUserValidator<AppUser>, RejectProfileUpdate>());
+        });
+        using var failingClient = host.CreateClient();
+        failingClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", user.Token);
+
+        await (await failingClient.DeleteAsync("/api/auth/destroy-avatar")).ShouldHaveStatus(HttpStatusCode.BadRequest);
+
+        Assert.Equal(avatarUrl, (await client.GetJsonAsync("/api/auth/me")).Str("avatarUrl"));
+        Assert.True(api.Images.Exists(avatarUrl));
+    }
+
+    private async Task WaitForAvatarDeletionAsync(JobStorage jobStorage, string url)
+    {
+        var publicId = Path.GetFileNameWithoutExtension(url);
+        var monitoring = jobStorage.GetMonitoringApi();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        while (!monitoring.SucceededJobs(0, 20).Any(entry =>
+            entry.Value.Job is { } job && job.Type == typeof(OnDeleteAvatarImageJob) && Equals(job.Args[0], publicId)))
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(100), timeout.Token);
+        }
+
+        Assert.False(api.Images.Exists(url));
+    }
+
+    public sealed class RejectProfileUpdate : IUserValidator<AppUser>
+    {
+        public Task<IdentityResult> ValidateAsync(UserManager<AppUser> manager, AppUser user) =>
+            Task.FromResult(IdentityResult.Failed(new IdentityError { Description = "Profile update rejected." }));
     }
 
     #endregion

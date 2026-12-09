@@ -38,21 +38,54 @@ Each command saves once. When an entity raises a domain event, `UnitOfWorkBase.S
 
 ## Background jobs
 
-Use `BackgroundJob<TArguments>` for a job entry point and inject `IBackgroundJobScheduler` where it is scheduled. Put the concrete job in the feature's `Jobs` folder in Application. Override `ExecuteCoreAsync` and inject the feature service or command dispatcher through its constructor. Hangfire creates a DI scope for each execution and supplies the worker's cancellation token. Pass that token through to the use case.
+Derive each job from `BaseJob` (which extends `HangfireWorker`) and put it in the feature's `Jobs` folder in Application. Name a job that reacts to a use case `On<Action>Job`, for example `OnDeleteAvatarImageJob`. Name a recurring job after its work, for example `CleanExpiredQuizSessionsJob`. Every concrete `BaseJob` is registered as scoped, and Hangfire resolves it in a new DI scope for each execution.
+
+Give the job a public `ExecuteAsync(..., CancellationToken cancellationToken)` method. Hangfire persists that method and its argument values and replaces the token with the worker's own. Wrap the body in `try`/`catch`, call `AlertAsync(GetType().Name, ex.Message)` and rethrow so Hangfire records and retries the failure.
 
 ```csharp
-// Given an ExpireQuizSessionJob derived from BackgroundJob<int>:
-var jobId = scheduler.Enqueue<ExpireQuizSessionJob, int>(sessionId);
-var scheduledJobId = scheduler.Schedule<ExpireQuizSessionJob, int>(sessionId, expiresAt);
+public class OnExpireQuizSessionJob : BaseJob
+{
+    public OnExpireQuizSessionJob(IQuizSessionRepository sessions, IServiceScopeFactory serviceScopeFactory)
+        : base(serviceScopeFactory) { /* ... */ }
 
-// Given a CleanUpQuizSessionsJob derived from BackgroundJob<int>, with a batch size of 100:
-scheduler.AddOrUpdateRecurring<CleanUpQuizSessionsJob, int>("clean-up-quiz-sessions", 100, "0 2 * * *");
+    public async Task ExecuteAsync(int sessionId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // Load the current state and apply the change
+        }
+        catch (Exception ex)
+        {
+            await AlertAsync(GetType().Name, ex.Message);
+            throw;
+        }
+    }
+}
 ```
 
-- Schedule jobs after the outermost database transaction has committed. The scheduler rejects calls made inside an active transaction. Committing application data and persisting a job are separate writes. A feature that must guarantee delivery after commit needs a transactional outbox.
-- Pass entity IDs or small argument records, then load current state in the worker. Choose a stable job type, `ExecuteAsync` signature, and argument schema because deployments can consume jobs persisted by earlier versions.
-- Make job effects idempotent, including when two attempts overlap. Let execution failures propagate so Hangfire can retry and record them. Pass an explicit actor ID or use a system operation when the job requires an identity.
-- Register recurring schedules at startup using a stable ID and an explicit time zone if the schedule uses local time. The default is UTC. Use `RemoveRecurring` to stop future occurrences and `Delete` to remove a persisted job by ID. Job removal cannot undo work that has already run.
+Inject `IBackgroundJobManager` where a job is created, and name the field `_backgroundJobManager`:
+
+```csharp
+_backgroundJobManager.Enqueue<OnExpireQuizSessionJob>(_ => _.ExecuteAsync(sessionId, CancellationToken.None));
+_backgroundJobManager.Schedule<OnExpireQuizSessionJob>(_ => _.ExecuteAsync(sessionId, CancellationToken.None), expiresAt);
+```
+
+The manager follows the scope's database transaction:
+
+- Outside a transaction, `Enqueue` and `Delete` reach Hangfire at once. Call them after `SaveChangesAsync` returns.
+- Inside `ExecuteTransactionAsync`, or a save that dispatches domain events, `Enqueue` stores the job as scheduled and `Delete` waits. `TransactionalJobFlushInterceptor` enqueues those jobs and applies the deletions when the outermost transaction commits.
+- When the transaction rolls back, the interceptor deletes the jobs that were enqueued, scheduled or continued during it.
+- A failure while flushing is logged and does not fail the committed request. Job storage is a separate connection, so a feature that must guarantee delivery after commit still needs a transactional outbox.
+
+When a user replaces or resets their avatar, the profile command saves the new avatar URL before enqueuing `OnDeleteAvatarImageJob` with the old image's public ID. The profile response reflects the saved URL immediately. When background jobs are disabled or enqueueing fails, the command runs the same job inline.
+
+Quiz deletion enqueues `OnDeleteQuizThumbnailJob` after committing the quiz and its dependent records. The job checks current quiz and question references before deleting the image. When background jobs are disabled, the command runs the same job inline. If enqueueing fails, the command logs the failure and returns the successful quiz deletion response.
+
+Quiz updates compare the saved thumbnail and question image URLs with their previous values. After commit, the command enqueues the same cleanup job for each URL removed by the update. The thumbnail and question image upload routes currently share the same storage operation.
+
+- Pass entity IDs or small argument values, then load current state in the job. Keep a job's type name, `ExecuteAsync` signature and arguments stable, because deployments can consume jobs persisted by earlier versions.
+- Make job effects idempotent, including when two attempts overlap. Pass an explicit actor ID when the job requires an identity.
+- Register recurring jobs at startup in a hosted service with a stable ID, using `IRecurringJobManager.AddOrUpdate<TJob>(id, job => job.ExecuteAsync(CancellationToken.None), cron)`. Give an explicit time zone if the schedule uses local time; the default is UTC.
 
 ### Configuration
 

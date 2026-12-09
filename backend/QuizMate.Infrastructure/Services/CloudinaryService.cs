@@ -71,8 +71,14 @@ namespace QuizMate.Infrastructure.Services
         public Task<string> DestroyThumbnailAsync(string publicId, CancellationToken cancellationToken = default) =>
             DestroyImageAsync($"{QUIZ_THUMBNAILS_FOLDER}/{publicId}");
 
-        public Task<string> DestroyAvatarAsync(string publicId, CancellationToken cancellationToken = default) =>
-            DestroyImageAsync($"{USER_AVATARS_FOLDER}/{publicId}");
+        public async Task<string> DestroyAvatarAsync(string publicId, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var result = await DestroyImageAsync($"{USER_AVATARS_FOLDER}/{publicId}");
+            return result is "ok" or "not found"
+                ? result
+                : throw new InvalidOperationException("Cloudinary could not delete the avatar image.");
+        }
 
         public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) =>
             DestroyImageAsync($"{QUESTION_IMAGES_FOLDER}/{publicId}");

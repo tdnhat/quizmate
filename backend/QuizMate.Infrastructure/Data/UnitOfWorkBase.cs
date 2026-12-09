@@ -1,5 +1,7 @@
 using System.Data;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using QuizMate.Application.Abstractions.Messaging;
@@ -88,6 +90,9 @@ namespace QuizMate.Infrastructure.Data
                 }
             });
         }
+
+        public DbTransaction? GetCurrentTransaction() =>
+            DbContext.Database.CurrentTransaction?.GetDbTransaction();
 
         public virtual IRepository<TEntity> Repository<TEntity>() where TEntity : class, IEntityBase =>
             _serviceProvider.GetRequiredService<IRepository<TEntity>>();

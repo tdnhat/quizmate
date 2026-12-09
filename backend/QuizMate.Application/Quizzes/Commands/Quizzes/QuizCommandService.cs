@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Interfaces;
+using QuizMate.Application.Quizzes.Jobs;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Common;
@@ -18,19 +20,25 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly IImageStorage _imageStorage;
+        private readonly OnDeleteQuizThumbnailJob _onDeleteQuizThumbnailJob;
         private readonly ILogger<QuizCommandService> _logger;
+        private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public QuizCommandService(IQuizRepository quizRepository
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , IImageStorage imageStorage
-            , ILogger<QuizCommandService> logger)
+            , OnDeleteQuizThumbnailJob onDeleteQuizThumbnailJob
+            , ILogger<QuizCommandService> logger
+            , IBackgroundJobManager? backgroundJobManager = null)
         {
             _quizRepository = quizRepository;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _imageStorage = imageStorage;
+            _onDeleteQuizThumbnailJob = onDeleteQuizThumbnailJob;
             _logger = logger;
+            _backgroundJobManager = backgroundJobManager;
         }
 
         public async Task<QuizResponse> CreateAsync(CreateQuizRequest request, CancellationToken cancellationToken)
@@ -53,16 +61,22 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 ?? throw NotFoundException.For(nameof(Quiz), id);
             EnsureCanChange(quiz);
 
+            var previousImageUrls = GetImageUrls(quiz).ToList();
             var details = new QuizDetails(request.Title, request.Description, request.CategoryId, request.ThumbnailUrl,
                 request.TimeMinutes, request.Difficulty, request.PassingScore, request.IsPublic, request.Tags);
             quiz.Update(await UniqueSlugAsync(request.Title, quiz.Id, cancellationToken), details);
             quiz.ReplaceQuestions(request.Questions.Select(ToDraft).ToList());
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            foreach (var imageUrl in previousImageUrls.Except(GetImageUrls(quiz), StringComparer.Ordinal))
+            {
+                await CleanUpQuizImageAsync(id, imageUrl, cancellationToken);
+            }
+
             return await GetWrittenQuizAsync(id, cancellationToken);
         }
 
-        /// <summary>Deletes the quiz with its results, saves and sessions, then its thumbnail from image storage.</summary>
+        /// <summary>Deletes the quiz and its dependents, then requests cleanup of its thumbnail.</summary>
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var quiz = await _quizRepository.GetQuery(candidate => candidate.Id == id)
@@ -73,21 +87,38 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
 
             await _quizRepository.RemoveWithDependentsAsync(id, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await CleanUpQuizImageAsync(id, quiz.Thumbnail, cancellationToken);
+        }
 
-            if (!string.IsNullOrEmpty(quiz.Thumbnail))
+        private async Task CleanUpQuizImageAsync(int quizId, string? imageUrl, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(imageUrl))
             {
-                var publicId = _imageStorage.GetPublicId(quiz.Thumbnail);
-                try
+                return;
+            }
+
+            try
+            {
+                var publicId = _imageStorage.GetPublicId(imageUrl);
+                if (_backgroundJobManager != null)
                 {
-                    await _imageStorage.DestroyThumbnailAsync(publicId, cancellationToken);
+                    _backgroundJobManager.Enqueue<OnDeleteQuizThumbnailJob>(_ => _.ExecuteAsync(publicId, CancellationToken.None));
                 }
-                catch (Exception ex)
+                else
                 {
-                    // The quiz is already deleted; an orphaned image is not worth failing the request
-                    _logger.LogWarning(ex, "Could not delete thumbnail {PublicId} of deleted quiz {QuizId}", publicId, id);
+                    await _onDeleteQuizThumbnailJob.ExecuteAsync(publicId, cancellationToken);
                 }
             }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not start image cleanup for quiz {QuizId}", quizId);
+            }
         }
+
+        private static IEnumerable<string> GetImageUrls(Quiz quiz) =>
+            quiz.Questions.Select(question => question.ImageUrl)
+                .Append(quiz.Thumbnail)
+                .OfType<string>();
 
         private async Task<QuizResponse> GetWrittenQuizAsync(int id, CancellationToken cancellationToken) =>
             await _quizRepository.GetQuery(quiz => quiz.Id == id)

@@ -4,10 +4,10 @@ using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Options;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Common;
-using QuizMate.Infrastructure.BackgroundJobs;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Data.Interceptors;
 using QuizMate.Infrastructure.Data.Translators;
+using QuizMate.Infrastructure.Hangfire;
 using QuizMate.Infrastructure.Repositories;
 using QuizMate.Infrastructure.Services;
 using QuizMate.Infrastructure.Settings;
@@ -55,7 +55,7 @@ namespace QuizMate.Infrastructure
 
         /// <summary>
         /// Registers <see cref="ApplicationDbContext"/> with lazy-loading proxies, PostgreSQL retry-on-failure,
-        /// audit timestamp stamping, <see cref="IDbFactory"/>, <see cref="IUnitOfWork"/>, open-generic
+        /// audit timestamp stamping, the background job flush when jobs are enabled, <see cref="IDbFactory"/>, <see cref="IUnitOfWork"/>, open-generic
         /// <see cref="IRepository{TEntity}"/>, and all concrete repository implementations.
         /// </summary>
         private static IServiceCollection AddPersistence(this IServiceCollection services)
@@ -77,6 +77,13 @@ namespace QuizMate.Infrastructure
                         errorCodesToAdd: null);
                 });
                 options.AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>());
+
+                // Registered only when background jobs are enabled
+                var jobFlushInterceptor = serviceProvider.GetService<TransactionalJobFlushInterceptor>();
+                if (jobFlushInterceptor != null)
+                {
+                    options.AddInterceptors(jobFlushInterceptor);
+                }
                 options.ReplaceService<IRelationalSqlTranslatingExpressionVisitorFactory, CaseInsensitiveSqlTranslatingExpressionVisitorFactory>();
             });
 

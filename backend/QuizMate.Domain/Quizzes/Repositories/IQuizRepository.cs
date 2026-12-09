@@ -11,6 +11,9 @@ namespace QuizMate.Domain.Quizzes.Repositories
         /// <summary>Whether a quiz or question of another user references the stored image <paramref name="publicId"/>.</summary>
         Task<bool> IsImageUsedByOtherUserAsync(string publicId, int userId, CancellationToken cancellationToken);
 
+        /// <summary>Whether any quiz or question still references the stored image <paramref name="publicId"/>.</summary>
+        Task<bool> IsImageInUseAsync(string publicId, CancellationToken cancellationToken);
+
         /// <summary>Loads a tracked quiz with its questions and answers, or null.</summary>
         Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
 

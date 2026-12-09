@@ -23,16 +23,24 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
         public Task<bool> SlugExistsAsync(string slug, int? exceptQuizId, CancellationToken cancellationToken) =>
             DbSet.AnyAsync(q => q.Slug == slug && q.Id != exceptQuizId, cancellationToken);
 
-        public async Task<bool> IsImageUsedByOtherUserAsync(string publicId, int userId, CancellationToken cancellationToken)
+        public Task<bool> IsImageUsedByOtherUserAsync(string publicId, int userId, CancellationToken cancellationToken) =>
+            IsImageInUseAsync(publicId, userId, cancellationToken);
+
+        public Task<bool> IsImageInUseAsync(string publicId, CancellationToken cancellationToken) =>
+            IsImageInUseAsync(publicId, null, cancellationToken);
+
+        private async Task<bool> IsImageInUseAsync(string publicId, int? excludedUserId, CancellationToken cancellationToken)
         {
             // Stored image URLs end with ".../{folder}/{publicId}.{ext}"
             var escaped = publicId.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
             var pattern = $"%/{escaped}.%";
 
             return await DbSet.AnyAsync(q =>
-                    q.AppUserId != userId && q.Thumbnail != null && EF.Functions.Like(q.Thumbnail, pattern, "\\"), cancellationToken)
+                    (excludedUserId == null || q.AppUserId != excludedUserId) &&
+                    q.Thumbnail != null && EF.Functions.Like(q.Thumbnail, pattern, "\\"), cancellationToken)
                 || await Context.Questions.AnyAsync(q =>
-                    q.Quiz.AppUserId != userId && q.ImageUrl != null && EF.Functions.Like(q.ImageUrl, pattern, "\\"), cancellationToken);
+                    (excludedUserId == null || q.Quiz.AppUserId != excludedUserId) &&
+                    q.ImageUrl != null && EF.Functions.Like(q.ImageUrl, pattern, "\\"), cancellationToken);
         }
 
         public Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null) =>

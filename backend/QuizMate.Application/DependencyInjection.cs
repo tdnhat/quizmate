@@ -1,5 +1,6 @@
 using System.Reflection;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Abstractions.Messaging;
 
 namespace QuizMate.Application
@@ -18,7 +19,22 @@ namespace QuizMate.Application
             return services
                 .AddFeatureServicesFromAssembly(assembly)
                 .AddHandlersFromAssembly(assembly)
-                .AddDomainEventHandlersFromAssembly(assembly);
+                .AddDomainEventHandlersFromAssembly(assembly)
+                .AddJobsFromAssembly(assembly);
+        }
+
+        /// <summary>Registers every concrete <see cref="BaseJob"/> in <paramref name="assembly"/> as scoped.</summary>
+        public static IServiceCollection AddJobsFromAssembly(this IServiceCollection services, Assembly assembly)
+        {
+            var jobs = assembly.GetTypes().Where(type =>
+                type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false } &&
+                typeof(BaseJob).IsAssignableFrom(type));
+
+            foreach (var job in jobs)
+            {
+                services.AddScoped(job);
+            }
+            return services;
         }
 
         private static IServiceCollection AddFeatureServicesFromAssembly(this IServiceCollection services, Assembly assembly)
