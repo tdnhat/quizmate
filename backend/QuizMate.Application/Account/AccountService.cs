@@ -141,7 +141,7 @@ namespace QuizMate.Application.Account
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             var header = new byte[16];
             await using var stream = file.OpenReadStream();
-            var read = await stream.ReadAtLeastAsync(header, header.Length, throwIfEndOfStream: false, cancellationToken: cancellationToken);
+            var read = await stream.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken: cancellationToken);
             if (read != header.Length || !MatchesImageFormat(header, extension))
             {
                 throw new BadRequestException("Avatar must be a JPG, PNG, GIF, or WebP image with a matching file extension.");
