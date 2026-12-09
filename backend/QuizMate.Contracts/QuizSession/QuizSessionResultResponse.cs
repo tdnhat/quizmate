@@ -5,7 +5,7 @@ namespace QuizMate.Contracts.QuizSession
     /// returned by GET /api/quiz-sessions/{id}/results. Contains no entity references,
     /// so it serializes without reference cycles.
     /// </summary>
-    public class QuizSessionResultDto
+    public class QuizSessionResultResponse
     {
         public const int TopParticipantCount = 5;
 

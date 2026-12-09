@@ -3,7 +3,7 @@ using QuizMate.Contracts.QuizSession;
 
 namespace QuizMate.Application.QuizSessions
 {
-    public record CreateQuizSessionCommand(int QuizId) : ICommand<QuizSessionCreatedDto>;
+    public record CreateQuizSessionCommand(int QuizId) : ICommand<CreateQuizSessionResponse>;
 
     /// <summary>Ends a session over REST (host only).</summary>
     public record EndQuizSessionCommand(int SessionId) : ICommand;
@@ -23,7 +23,7 @@ namespace QuizMate.Application.QuizSessions
     /// <summary>Ends a session from the live host controls; rejects a completed session.</summary>
     public record EndLiveQuizSessionCommand(int SessionId) : ICommand<EndLiveSessionResult>;
 
-    internal sealed class CreateQuizSessionHandler : ICommandHandler<CreateQuizSessionCommand, QuizSessionCreatedDto>
+    internal sealed class CreateQuizSessionHandler : ICommandHandler<CreateQuizSessionCommand, CreateQuizSessionResponse>
     {
         private readonly IQuizSessionService _service;
 
@@ -32,7 +32,7 @@ namespace QuizMate.Application.QuizSessions
             _service = service;
         }
 
-        public Task<QuizSessionCreatedDto> HandleAsync(CreateQuizSessionCommand command, CancellationToken cancellationToken) =>
+        public Task<CreateQuizSessionResponse> HandleAsync(CreateQuizSessionCommand command, CancellationToken cancellationToken) =>
             _service.CreateAsync(command.QuizId, cancellationToken);
     }
 

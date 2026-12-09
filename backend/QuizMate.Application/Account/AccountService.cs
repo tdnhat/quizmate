@@ -36,7 +36,7 @@ namespace QuizMate.Application.Account
             _logger = logger;
         }
 
-        public async Task<NewUserDto> RegisterAsync(RegisterDto request, CancellationToken cancellationToken = default)
+        public async Task<RegisterResponse> RegisterAsync(RegisterDto request, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (await _userManager.FindByEmailAsync(request.Email) != null)
@@ -48,7 +48,7 @@ namespace QuizMate.Application.Account
             EnsureSucceeded(await _userManager.CreateAsync(user, request.Password));
             EnsureSucceeded(await _userManager.AddToRoleAsync(user, DefaultRole));
 
-            return new NewUserDto
+            return new RegisterResponse
             {
                 Username = user.UserName!,
                 Email = user.Email!,
@@ -56,7 +56,7 @@ namespace QuizMate.Application.Account
             };
         }
 
-        public async Task<UserDto> LoginAsync(LoginDto request, CancellationToken cancellationToken = default)
+        public async Task<UserResponse> LoginAsync(LoginDto request, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var user = await _userManager.FindByEmailAsync(request.Email);
@@ -64,16 +64,16 @@ namespace QuizMate.Application.Account
             {
                 throw new UnauthorizedAccessException("Invalid credentials");
             }
-            return await ToUserDtoAsync(user);
+            return await ToUserResponseAsync(user);
         }
 
-        public async Task<UserDto> GetCurrentAsync(CancellationToken cancellationToken = default)
+        public async Task<UserResponse> GetCurrentAsync(CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return await ToUserDtoAsync(await LoadCurrentUserAsync());
+            return await ToUserResponseAsync(await LoadCurrentUserAsync());
         }
 
-        public async Task<UserDto> UpdateProfileAsync(UpdateProfileDto request, CancellationToken cancellationToken = default)
+        public async Task<UserResponse> UpdateProfileAsync(UpdateProfileDto request, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var user = await LoadCurrentUserAsync();
@@ -91,10 +91,10 @@ namespace QuizMate.Application.Account
 
             user.UpdateProfile(request.DisplayName, request.Email, request.UserName, request.PhoneNumber);
             EnsureSucceeded(await _userManager.UpdateAsync(user));
-            return await ToUserDtoAsync(user);
+            return await ToUserResponseAsync(user);
         }
 
-        public async Task<UserDto> ChangePasswordAsync(ChangePasswordDto request, CancellationToken cancellationToken = default)
+        public async Task<UserResponse> ChangePasswordAsync(ChangePasswordDto request, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var user = await LoadCurrentUserAsync();
@@ -104,11 +104,11 @@ namespace QuizMate.Application.Account
             }
 
             EnsureSucceeded(await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword));
-            return await ToUserDtoAsync(user);
+            return await ToUserResponseAsync(user);
         }
 
         /// <summary>Stores the new avatar, then replaces the user's previous uploaded avatar.</summary>
-        public async Task<AvatarResponseDto> UploadAvatarAsync(FileUpload? file, CancellationToken cancellationToken = default)
+        public async Task<AvatarResponse> UploadAvatarAsync(FileUpload? file, CancellationToken cancellationToken = default)
         {
             if (file == null || file.Length == 0)
             {
@@ -142,11 +142,11 @@ namespace QuizMate.Application.Account
 
             user.SetUploadedAvatar(avatarUrl);
             EnsureSucceeded(await _userManager.UpdateAsync(user));
-            return new AvatarResponseDto { AvatarUrl = avatarUrl };
+            return new AvatarResponse { AvatarUrl = avatarUrl };
         }
 
         /// <summary>Deletes the uploaded avatar and goes back to the generated one.</summary>
-        public async Task<AvatarResponseDto> DestroyAvatarAsync(CancellationToken cancellationToken = default)
+        public async Task<AvatarResponse> DestroyAvatarAsync(CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var user = await LoadCurrentUserAsync();
@@ -158,7 +158,7 @@ namespace QuizMate.Application.Account
             await _imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl), cancellationToken);
             user.ResetAvatar();
             EnsureSucceeded(await _userManager.UpdateAsync(user));
-            return new AvatarResponseDto { AvatarUrl = user.AvatarUrl };
+            return new AvatarResponse { AvatarUrl = user.AvatarUrl };
         }
 
         private static async Task ValidateAvatarImageAsync(FileUpload file, CancellationToken cancellationToken)
@@ -192,10 +192,10 @@ namespace QuizMate.Application.Account
                 ?? throw new UnauthorizedAccessException("The user no longer exists.");
 
         /// <summary>The profile with a fresh token. The role is the user's first role.</summary>
-        private async Task<UserDto> ToUserDtoAsync(AppUser user)
+        private async Task<UserResponse> ToUserResponseAsync(AppUser user)
         {
             var roles = await _userManager.GetRolesAsync(user);
-            return user.ToUserDto(_tokenService.CreateToken(user, roles), roles.FirstOrDefault() ?? DefaultRole);
+            return user.ToUserResponse(_tokenService.CreateToken(user, roles), roles.FirstOrDefault() ?? DefaultRole);
         }
 
         private static string PublicIdOf(string imageUrl) => imageUrl.Split('/').Last().Split('.')[0];

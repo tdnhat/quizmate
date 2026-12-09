@@ -3,15 +3,15 @@ using QuizMate.Contracts.Category;
 
 namespace QuizMate.Application.Categories
 {
-    public record CreateCategoryCommand(CreateCategoryRequestDto Request) : ICommand<CategoryDto>;
+    public record CreateCategoryCommand(CreateCategoryRequestDto Request) : ICommand<CategoryResponse>;
 
-    public record UpdateCategoryCommand(int Id, UpdateCategoryRequestDto Request) : ICommand<CategoryDto>;
+    public record UpdateCategoryCommand(int Id, UpdateCategoryRequestDto Request) : ICommand<CategoryResponse>;
 
-    public record ToggleFeaturedCategoryCommand(int Id) : ICommand<CategoryDto>;
+    public record ToggleFeaturedCategoryCommand(int Id) : ICommand<CategoryResponse>;
 
     public record DeleteCategoryCommand(int Id) : ICommand;
 
-    internal sealed class CreateCategoryHandler : ICommandHandler<CreateCategoryCommand, CategoryDto>
+    internal sealed class CreateCategoryHandler : ICommandHandler<CreateCategoryCommand, CategoryResponse>
     {
         private readonly ICategoryService _service;
 
@@ -20,11 +20,11 @@ namespace QuizMate.Application.Categories
             _service = service;
         }
 
-        public Task<CategoryDto> HandleAsync(CreateCategoryCommand command, CancellationToken cancellationToken) =>
+        public Task<CategoryResponse> HandleAsync(CreateCategoryCommand command, CancellationToken cancellationToken) =>
             _service.CreateAsync(command.Request, cancellationToken);
     }
 
-    internal sealed class UpdateCategoryHandler : ICommandHandler<UpdateCategoryCommand, CategoryDto>
+    internal sealed class UpdateCategoryHandler : ICommandHandler<UpdateCategoryCommand, CategoryResponse>
     {
         private readonly ICategoryService _service;
 
@@ -33,11 +33,11 @@ namespace QuizMate.Application.Categories
             _service = service;
         }
 
-        public Task<CategoryDto> HandleAsync(UpdateCategoryCommand command, CancellationToken cancellationToken) =>
+        public Task<CategoryResponse> HandleAsync(UpdateCategoryCommand command, CancellationToken cancellationToken) =>
             _service.UpdateAsync(command.Id, command.Request, cancellationToken);
     }
 
-    internal sealed class ToggleFeaturedCategoryHandler : ICommandHandler<ToggleFeaturedCategoryCommand, CategoryDto>
+    internal sealed class ToggleFeaturedCategoryHandler : ICommandHandler<ToggleFeaturedCategoryCommand, CategoryResponse>
     {
         private readonly ICategoryService _service;
 
@@ -46,7 +46,7 @@ namespace QuizMate.Application.Categories
             _service = service;
         }
 
-        public Task<CategoryDto> HandleAsync(ToggleFeaturedCategoryCommand command, CancellationToken cancellationToken) =>
+        public Task<CategoryResponse> HandleAsync(ToggleFeaturedCategoryCommand command, CancellationToken cancellationToken) =>
             _service.ToggleFeaturedAsync(command.Id, cancellationToken);
     }
 

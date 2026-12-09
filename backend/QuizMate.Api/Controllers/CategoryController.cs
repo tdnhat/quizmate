@@ -22,37 +22,37 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpGet]
-        public Task<List<CategoryDto>> GetAllCategories(CancellationToken cancellationToken) =>
+        public Task<List<CategoryResponse>> GetAllCategories(CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetCategoriesQuery(), cancellationToken);
 
         [HttpGet("{id:int}")]
-        public Task<CategoryDto> GetCategoryById([FromRoute] int id, CancellationToken cancellationToken) =>
+        public Task<CategoryResponse> GetCategoryById([FromRoute] int id, CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetCategoryByIdQuery(id), cancellationToken);
 
         [HttpGet("slug/{slug}")]
-        public Task<CategoryDto> GetCategoryBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
+        public Task<CategoryResponse> GetCategoryBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetCategoryBySlugQuery(slug), cancellationToken);
 
         [HttpGet("featured")]
-        public Task<List<CategoryDto>> GetFeaturedCategories(CancellationToken cancellationToken) =>
+        public Task<List<CategoryResponse>> GetFeaturedCategories(CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetCategoriesQuery(CategoryListing.Featured), cancellationToken);
 
         [HttpGet("popular")]
-        public Task<List<CategoryDto>> GetPopularCategories(CancellationToken cancellationToken) =>
+        public Task<List<CategoryResponse>> GetPopularCategories(CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetCategoriesQuery(CategoryListing.Popular), cancellationToken);
 
         [HttpGet("recently-added")]
-        public Task<List<CategoryDto>> GetRecentlyAddedCategories(CancellationToken cancellationToken) =>
+        public Task<List<CategoryResponse>> GetRecentlyAddedCategories(CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetCategoriesQuery(CategoryListing.RecentlyAdded), cancellationToken);
 
         [HttpPost("toggle-featured/{id:int}")]
         [Authorize(Roles = "Admin")]
-        public Task<CategoryDto> ToggleFeatured([FromRoute] int id, CancellationToken cancellationToken) =>
+        public Task<CategoryResponse> ToggleFeatured([FromRoute] int id, CancellationToken cancellationToken) =>
             _commands.SendAsync(new ToggleFeaturedCategoryCommand(id), cancellationToken);
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<ActionResult<CategoryDto>> CreateCategory([FromBody] CreateCategoryRequestDto request, CancellationToken cancellationToken)
+        public async Task<ActionResult<CategoryResponse>> CreateCategory([FromBody] CreateCategoryRequestDto request, CancellationToken cancellationToken)
         {
             var category = await _commands.SendAsync(new CreateCategoryCommand(request), cancellationToken);
             return CreatedAtAction(nameof(GetCategoryById), new { id = category.Id }, category);
@@ -60,7 +60,7 @@ namespace QuizMate.Api.Controllers
 
         [HttpPut("{id:int}")]
         [Authorize(Roles = "Admin")]
-        public Task<CategoryDto> UpdateCategory([FromRoute] int id, [FromBody] UpdateCategoryRequestDto request, CancellationToken cancellationToken) =>
+        public Task<CategoryResponse> UpdateCategory([FromRoute] int id, [FromBody] UpdateCategoryRequestDto request, CancellationToken cancellationToken) =>
             _commands.SendAsync(new UpdateCategoryCommand(id, request), cancellationToken);
 
         [HttpDelete("{id:int}")]

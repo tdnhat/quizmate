@@ -5,20 +5,20 @@ using QuizMate.Contracts.Account.Register;
 
 namespace QuizMate.Application.Account
 {
-    public record RegisterCommand(RegisterDto Request) : ICommand<NewUserDto>;
+    public record RegisterCommand(RegisterDto Request) : ICommand<RegisterResponse>;
 
     /// <summary>Checks the credentials and returns the profile with a new token.</summary>
-    public record LoginCommand(LoginDto Request) : ICommand<UserDto>;
+    public record LoginCommand(LoginDto Request) : ICommand<UserResponse>;
 
-    public record UpdateProfileCommand(UpdateProfileDto Request) : ICommand<UserDto>;
+    public record UpdateProfileCommand(UpdateProfileDto Request) : ICommand<UserResponse>;
 
-    public record ChangePasswordCommand(ChangePasswordDto Request) : ICommand<UserDto>;
+    public record ChangePasswordCommand(ChangePasswordDto Request) : ICommand<UserResponse>;
 
-    public record UploadAvatarCommand(FileUpload? File) : ICommand<AvatarResponseDto>;
+    public record UploadAvatarCommand(FileUpload? File) : ICommand<AvatarResponse>;
 
-    public record DestroyAvatarCommand : ICommand<AvatarResponseDto>;
+    public record DestroyAvatarCommand : ICommand<AvatarResponse>;
 
-    internal sealed class RegisterHandler : ICommandHandler<RegisterCommand, NewUserDto>
+    internal sealed class RegisterHandler : ICommandHandler<RegisterCommand, RegisterResponse>
     {
         private readonly IAccountService _service;
 
@@ -27,11 +27,11 @@ namespace QuizMate.Application.Account
             _service = service;
         }
 
-        public Task<NewUserDto> HandleAsync(RegisterCommand command, CancellationToken cancellationToken) =>
+        public Task<RegisterResponse> HandleAsync(RegisterCommand command, CancellationToken cancellationToken) =>
             _service.RegisterAsync(command.Request, cancellationToken);
     }
 
-    internal sealed class LoginHandler : ICommandHandler<LoginCommand, UserDto>
+    internal sealed class LoginHandler : ICommandHandler<LoginCommand, UserResponse>
     {
         private readonly IAccountService _service;
 
@@ -40,11 +40,11 @@ namespace QuizMate.Application.Account
             _service = service;
         }
 
-        public Task<UserDto> HandleAsync(LoginCommand command, CancellationToken cancellationToken) =>
+        public Task<UserResponse> HandleAsync(LoginCommand command, CancellationToken cancellationToken) =>
             _service.LoginAsync(command.Request, cancellationToken);
     }
 
-    internal sealed class UpdateProfileHandler : ICommandHandler<UpdateProfileCommand, UserDto>
+    internal sealed class UpdateProfileHandler : ICommandHandler<UpdateProfileCommand, UserResponse>
     {
         private readonly IAccountService _service;
 
@@ -53,11 +53,11 @@ namespace QuizMate.Application.Account
             _service = service;
         }
 
-        public Task<UserDto> HandleAsync(UpdateProfileCommand command, CancellationToken cancellationToken) =>
+        public Task<UserResponse> HandleAsync(UpdateProfileCommand command, CancellationToken cancellationToken) =>
             _service.UpdateProfileAsync(command.Request, cancellationToken);
     }
 
-    internal sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordCommand, UserDto>
+    internal sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordCommand, UserResponse>
     {
         private readonly IAccountService _service;
 
@@ -66,11 +66,11 @@ namespace QuizMate.Application.Account
             _service = service;
         }
 
-        public Task<UserDto> HandleAsync(ChangePasswordCommand command, CancellationToken cancellationToken) =>
+        public Task<UserResponse> HandleAsync(ChangePasswordCommand command, CancellationToken cancellationToken) =>
             _service.ChangePasswordAsync(command.Request, cancellationToken);
     }
 
-    internal sealed class UploadAvatarHandler : ICommandHandler<UploadAvatarCommand, AvatarResponseDto>
+    internal sealed class UploadAvatarHandler : ICommandHandler<UploadAvatarCommand, AvatarResponse>
     {
         private readonly IAccountService _service;
 
@@ -79,11 +79,11 @@ namespace QuizMate.Application.Account
             _service = service;
         }
 
-        public Task<AvatarResponseDto> HandleAsync(UploadAvatarCommand command, CancellationToken cancellationToken) =>
+        public Task<AvatarResponse> HandleAsync(UploadAvatarCommand command, CancellationToken cancellationToken) =>
             _service.UploadAvatarAsync(command.File, cancellationToken);
     }
 
-    internal sealed class DestroyAvatarHandler : ICommandHandler<DestroyAvatarCommand, AvatarResponseDto>
+    internal sealed class DestroyAvatarHandler : ICommandHandler<DestroyAvatarCommand, AvatarResponse>
     {
         private readonly IAccountService _service;
 
@@ -92,7 +92,7 @@ namespace QuizMate.Application.Account
             _service = service;
         }
 
-        public Task<AvatarResponseDto> HandleAsync(DestroyAvatarCommand command, CancellationToken cancellationToken) =>
+        public Task<AvatarResponse> HandleAsync(DestroyAvatarCommand command, CancellationToken cancellationToken) =>
             _service.DestroyAvatarAsync(cancellationToken);
     }
 }

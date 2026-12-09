@@ -11,7 +11,7 @@ New features follow the [architecture standard](architecture/architecture-overvi
 | API contracts | `QuizMate.Api/DTOs` | `QuizMate.Contracts` |
 | Entities and EF | `QuizMate.Api/Models`, `Data`, `Repositories` and `Migrations` | Entities in `QuizMate.Domain`. Persistence and migrations in `QuizMate.Infrastructure` |
 
-The project split alone does not make an endpoint CQRS. Follow the handler and registration conventions once they exist on the branch. Keep `Contracts` dependency-free by placing EF projections that reference domain entities beside the application queries or their mappers. Look up the existing repository and service interfaces before moving them as part of a feature change.
+The project split alone does not make an endpoint CQRS. Follow the handler and registration conventions once they exist on the branch. Define reusable response projections as `GetSelection()` on the DTO in `Contracts`. Compose the repository query in `Application`. Look up the existing repository and service interfaces before moving them as part of a feature change.
 
 ## Commands and queries
 

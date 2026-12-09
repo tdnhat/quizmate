@@ -38,7 +38,7 @@ The controller knows nothing about reviews beyond their routes. It injects only 
 3. **409.** A caller who already reviewed the quiz gets a conflict.
 4. **Change.** `QuizReview.Submit` creates the entity.
 5. **Save.** `Add` stages it. `SaveChangesAsync` commits.
-6. **Respond.** The service re-reads the saved review through `QuizReviewProjections.ToResponse`, the same projection the queries use, so the author's display name and avatar come from SQL.
+6. **Respond.** The service re-reads the saved review through `QuizReviewResponse.GetSelection()`, the same projection the queries use, so the author's display name and avatar come from SQL.
 
 The caller's ID comes from `ICurrentUser` and the time from `TimeProvider`.
 

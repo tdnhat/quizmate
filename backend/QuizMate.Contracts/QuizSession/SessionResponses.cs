@@ -1,7 +1,10 @@
+using System.Linq.Expressions;
+using QuizSessionEntity = QuizMate.Domain.Entities.QuizSession;
+
 namespace QuizMate.Contracts.QuizSession
 {
     /// <summary>Response of POST /api/quiz-sessions.</summary>
-    public class QuizSessionCreatedDto
+    public class CreateQuizSessionResponse
     {
         public int Id { get; set; }
         public int QuizId { get; set; }
@@ -14,7 +17,7 @@ namespace QuizMate.Contracts.QuizSession
     }
 
     /// <summary>Response of GET /api/quiz-sessions/{id}: the session with its active participants.</summary>
-    public class QuizSessionDetailsDto
+    public class QuizSessionDetailsResponse
     {
         public int Id { get; set; }
         public int QuizId { get; set; }
@@ -28,6 +31,30 @@ namespace QuizMate.Contracts.QuizSession
         public DateTime? EndedAt { get; set; }
         public int CurrentQuestionIndex { get; set; }
         public List<SessionParticipantDto> Participants { get; set; } = new();
+
+        private static readonly Expression<Func<QuizSessionEntity, QuizSessionDetailsResponse>> Selection = session => new QuizSessionDetailsResponse
+        {
+            Id = session.Id,
+            QuizId = session.QuizId,
+            QuizTitle = session.Quiz.Title,
+            HostId = session.HostId,
+            HostName = session.Host.UserName,
+            JoinCode = session.JoinCode,
+            Status = session.Status,
+            CreatedAt = session.CreatedAt,
+            StartedAt = session.StartedAt,
+            EndedAt = session.EndedAt,
+            CurrentQuestionIndex = session.CurrentQuestionIndex,
+            Participants = session.Participants.Where(participant => participant.IsActive).Select(participant => new SessionParticipantDto
+            {
+                UserId = participant.UserId,
+                Username = participant.User.UserName,
+                Score = participant.Score,
+                JoinedAt = participant.JoinedAt,
+            }).ToList(),
+        };
+
+        public static Expression<Func<QuizSessionEntity, QuizSessionDetailsResponse>> GetSelection() => Selection;
     }
 
     public class SessionParticipantDto
@@ -39,7 +66,7 @@ namespace QuizMate.Contracts.QuizSession
     }
 
     /// <summary>Response of GET /api/quiz-sessions/join/{joinCode}.</summary>
-    public class QuizSessionJoinInfoDto
+    public class QuizSessionJoinInfoResponse
     {
         public int Id { get; set; }
         public int QuizId { get; set; }
@@ -47,10 +74,22 @@ namespace QuizMate.Contracts.QuizSession
         public int HostId { get; set; }
         public string? HostName { get; set; }
         public string Status { get; set; } = string.Empty;
+
+        private static readonly Expression<Func<QuizSessionEntity, QuizSessionJoinInfoResponse>> Selection = session => new QuizSessionJoinInfoResponse
+        {
+            Id = session.Id,
+            QuizId = session.QuizId,
+            QuizTitle = session.Quiz.Title,
+            HostId = session.HostId,
+            HostName = session.Host.UserName,
+            Status = session.Status,
+        };
+
+        public static Expression<Func<QuizSessionEntity, QuizSessionJoinInfoResponse>> GetSelection() => Selection;
     }
 
     /// <summary>An item of GET /api/quiz-sessions/my-sessions.</summary>
-    public class HostedQuizSessionDto
+    public class HostedQuizSessionResponse
     {
         public int Id { get; set; }
         public int QuizId { get; set; }
@@ -61,6 +100,21 @@ namespace QuizMate.Contracts.QuizSession
         public DateTime? StartedAt { get; set; }
         public DateTime? EndedAt { get; set; }
         public int ParticipantCount { get; set; }
+
+        private static readonly Expression<Func<QuizSessionEntity, HostedQuizSessionResponse>> Selection = session => new HostedQuizSessionResponse
+        {
+            Id = session.Id,
+            QuizId = session.QuizId,
+            QuizTitle = session.Quiz.Title,
+            JoinCode = session.JoinCode,
+            Status = session.Status,
+            CreatedAt = session.CreatedAt,
+            StartedAt = session.StartedAt,
+            EndedAt = session.EndedAt,
+            ParticipantCount = session.Participants.Count(participant => participant.IsActive),
+        };
+
+        public static Expression<Func<QuizSessionEntity, HostedQuizSessionResponse>> GetSelection() => Selection;
     }
 
     /// <summary>SignalR "participantJoined" payload.</summary>

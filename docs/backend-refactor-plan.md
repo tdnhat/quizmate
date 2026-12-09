@@ -14,7 +14,7 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 | Persistence | Repository interfaces live in Domain. Services own save and transaction boundaries. Production uses the EF migrations bundle, and local and test hosts can migrate at startup |
 | Current user | `ICurrentUser` from the `nameid` claim, in HTTP requests and hub invocations (`HubCallerFilter`); `AccountService` loads the user entity by id where it changes it |
 | Errors | Services throw the domain exceptions; `ApiExceptionHandler` returns ProblemDetails, and the hub reports them as `HubException` messages |
-| Reads | Projected to the response DTOs in SQL (`QuizProjections`, `CategoryProjections`, …); quiz lists return a filtered total count |
+| Reads | Projected to the response DTOs in SQL (for example, `QuizSummaryResponse.GetSelection()`); quiz lists return a filtered total count |
 | Logging | `ILogger` (Phase 2) |
 | Tests | `QuizMate.IntegrationTests` (85 tests, Testcontainers PostgreSQL) and `QuizMate.ArchitectureTests` (9 reflection tests), run in CI on `ubuntu-latest` |
 | Runtime | .NET 8 |
@@ -26,12 +26,12 @@ The frontend does not read any field of error response bodies, so the error form
 ```
 QuizMate.Api             host: Program.cs, controllers and hubs that only dispatch commands/queries
 QuizMate.Application     use cases: <Feature>/{Commands,Queries}, feature services, domain event handlers
-QuizMate.Contracts       request/response DTOs only (+ static GetSelection() projections)
+QuizMate.Contracts       request/response DTOs and response selections
 QuizMate.Domain          entities with behaviour, domain events, repository interfaces, domain exceptions
 QuizMate.Infrastructure  DbContext, EF configuration, repositories, migrations, external clients (AI, image storage)
 ```
 
-Dependency direction: `Api → Infrastructure → Application → Domain, Contracts`; only `Api` references `Infrastructure` (for DI registration). Infrastructure references Application because it implements Application's ports (image storage, AI, tokens) and, until Phase 3, repository interfaces that still use DTOs. Repository interfaces move to `Domain` as each feature is migrated.
+Dependency direction: `Api → Infrastructure → Application → Contracts → Domain`. Application also references Domain directly; only `Api` references `Infrastructure` (for DI registration). Infrastructure references Application because it implements Application's ports (image storage, AI, tokens) and, until Phase 3, repository interfaces that still use DTOs. Repository interfaces move to `Domain` as each feature is migrated.
 
 ### Conventions
 
@@ -86,7 +86,7 @@ Found: the EF model has drifted from the `InitialCreate` snapshot. Any new migra
 - `ICurrentUser` from claims; remove the per-request `FindByEmailAsync` lookups.
 - Unit of work with `ExecuteTransactionAsync` and audit stamping; repositories stop calling `SaveChangesAsync`.
 - Replace `Console.WriteLine` with `ILogger`.
-- Architecture tests (reflection based): controllers/hubs inject only dispatchers; `Contracts` holds only DTOs and references no other project; commands/queries are records carrying only data; exactly one handler per command/query; `Domain` references no `Infrastructure`.
+- Architecture tests (reflection based): controllers/hubs inject only dispatchers; `Contracts` holds DTOs and response selections and references only `Domain`; commands/queries are records carrying only data; exactly one handler per command/query; `Domain` references no `Infrastructure`.
 
 Result: done.
 - Dispatchers and the handler scanner: `QuizMate.Application.Abstractions.Messaging` and `AddApplication()`. No feature uses them yet.
@@ -105,10 +105,10 @@ Result: done.
 5. Account (Identity)
 6. Quiz sessions + `QuizSessionHub` (the hub dispatches commands)
 
-Per feature: Contracts DTOs (+ `GetSelection()`), commands/queries + feature service, entity behaviour methods, repositories reduced to queries, controller dispatching only, tests green.
+Per feature: Contracts DTOs with response selections, commands/queries + feature service, entity behaviour methods, repositories reduced to queries, controller dispatching only, tests green.
 
 Result: done, one stacked branch per feature (`refactor/cqrs-categories` → `-saved-quizzes` → `-results` → `-quizzes` → `-account` → `-quiz-sessions`).
-- Projections live beside the services (`CategoryProjections`, `QuizProjections`) instead of `GetSelection()` on the DTOs, so `Contracts` stays free of entity references. Repository methods take the projection as an expression.
+- Projection expressions live on their response DTOs in Contracts. Application query callers pass `GetSelection()` to LINQ `Select`.
 - `QuizListFilter` (Domain) replaces `QuizQueryObject` below the service; quizzes and saved quizzes share one filter, sort and page implementation.
 - The hub dispatches one command per method and broadcasts the payloads the command returns, after its commit. The payloads are typed DTOs with the same JSON.
 - The AI draft endpoint still returns the `Quiz` entity, because the frontend reads that shape. Replace it with a draft DTO in Phase 4.

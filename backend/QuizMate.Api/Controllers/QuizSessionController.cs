@@ -22,26 +22,26 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<QuizSessionCreatedDto>> CreateQuizSession([FromBody] CreateQuizSessionRequestDto request, CancellationToken cancellationToken)
+        public async Task<ActionResult<CreateQuizSessionResponse>> CreateQuizSession([FromBody] CreateQuizSessionRequestDto request, CancellationToken cancellationToken)
         {
             var session = await _commands.SendAsync(new CreateQuizSessionCommand(request.QuizId), cancellationToken);
             return CreatedAtAction(nameof(GetSessionById), new { id = session.Id }, session);
         }
 
         [HttpGet("{id:int}")]
-        public Task<QuizSessionDetailsDto> GetSessionById([FromRoute] int id, CancellationToken cancellationToken) =>
+        public Task<QuizSessionDetailsResponse> GetSessionById([FromRoute] int id, CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetQuizSessionQuery(id), cancellationToken);
 
         [HttpGet("join/{joinCode}")]
-        public Task<QuizSessionJoinInfoDto> GetSessionByJoinCode([FromRoute] string joinCode, CancellationToken cancellationToken) =>
+        public Task<QuizSessionJoinInfoResponse> GetSessionByJoinCode([FromRoute] string joinCode, CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetQuizSessionByJoinCodeQuery(joinCode), cancellationToken);
 
         [HttpGet("my-sessions")]
-        public Task<List<HostedQuizSessionDto>> GetMyHostedSessions(CancellationToken cancellationToken) =>
+        public Task<List<HostedQuizSessionResponse>> GetMyHostedSessions(CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetHostedQuizSessionsQuery(), cancellationToken);
 
         [HttpGet("{id:int}/results")]
-        public Task<QuizSessionResultDto> GetSessionResults([FromRoute] int id, CancellationToken cancellationToken) =>
+        public Task<QuizSessionResultResponse> GetSessionResults([FromRoute] int id, CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetQuizSessionResultsQuery(id), cancellationToken);
 
         [HttpDelete("{id:int}")]

@@ -104,7 +104,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
 
         private Task<QuizReviewResponse> GetResponseAsync(int reviewId, CancellationToken cancellationToken) =>
             _quizReviewRepository.GetQuery(review => review.Id == reviewId)
-                .Select(QuizReviewProjections.ToResponse)
+                .Select(QuizReviewResponse.GetSelection())
                 .SingleAsync(cancellationToken);
 
         /// <summary>What the submit rules need to know about the quiz, read in one query.</summary>

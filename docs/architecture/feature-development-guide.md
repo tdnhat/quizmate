@@ -136,23 +136,25 @@ Open the generated migration and snapshot diff. It must contain only your featur
 Create `QuizMate.Contracts/<Feature>/Requests/<Verb><Entity>Request.cs` and `QuizMate.Contracts/<Feature>/Responses/<Entity>Response.cs`. Copy [SubmitQuizReviewRequest](../../backend/QuizMate.Contracts/QuizReviews/Requests/SubmitQuizReviewRequest.cs) and [QuizReviewResponse](../../backend/QuizMate.Contracts/QuizReviews/Responses/QuizReviewResponse.cs).
 
 - One request per operation, even when two look alike today (`SubmitQuizReviewRequest`, `UpdateQuizReviewRequest`).
-- Validate shape with DataAnnotations (`[Range]`, `[MaxLength]`, `[Required]`). Use literal values: Contracts cannot reference Domain constants.
+- Validate shape with DataAnnotations (`[Range]`, `[MaxLength]`, `[Required]`). Apply business rules in the use case and domain.
 - Lists take `PagingRequest` (or a class derived from it that adds filters) and return `PagingResult<T>`.
 - Responses are flat data. Return the IDs a client needs to link (`QuizId`, `AuthorId`) and display fields it would otherwise fetch (`AuthorDisplayName`).
 
-## Step 6. Application: projections
+## Step 6. Response projections
 
-Create `QuizMate.Application/<Area>/<Entity>Projections.cs` when commands and queries return the same response. Copy [QuizReviewProjections](../../backend/QuizMate.Application/Quizzes/QuizReviewProjections.cs).
+Define `GetSelection()` on the response DTO in Contracts when it is mapped in SQL. Copy [QuizReviewResponse](../../backend/QuizMate.Contracts/QuizReviews/Responses/QuizReviewResponse.cs).
 
 ```csharp
-public static readonly Expression<Func<QuizReview, QuizReviewResponse>> ToResponse = review => new QuizReviewResponse
+private static readonly Expression<Func<QuizReview, QuizReviewResponse>> Selection = review => new QuizReviewResponse
 {
     Id = review.Id,
     AuthorDisplayName = review.Author.DisplayName,
 };
+
+public static Expression<Func<QuizReview, QuizReviewResponse>> GetSelection() => Selection;
 ```
 
-An `Expression`, not a method, so EF translates it to SQL and loads only the selected columns. No `Include`. Add `.AsSplitQuery()` on queries that project multiple nested collections.
+Pass the expression returned by `GetSelection()` directly to `Select` so EF translates it to SQL. Reuse it for command responses and queries that return the same DTO. Keep authorization, filtering and query execution in Application. Add `.AsSplitQuery()` on queries that project multiple nested collections.
 
 ## Step 7. Application: commands
 
@@ -204,7 +206,7 @@ public async Task<PagingResult<QuizReviewResponse>> ListAsync(int quizId, Paging
     return await quizReviewRepository.GetQueryByQuiz(quizId)
         .OrderByDescending(review => review.CreatedAt)
         .ThenByDescending(review => review.Id)          // a unique tie-breaker keeps pages stable
-        .Select(QuizReviewProjections.ToResponse)
+        .Select(QuizReviewResponse.GetSelection())
         .ToPagingResultAsync(request, cancellationToken);
 }
 ```
@@ -309,7 +311,7 @@ Report which checks ran and their results.
 - [ ] Configuration names every database object; `ux_` index per uniqueness rule; delete behaviour per FK
 - [ ] Migration contains only this feature's objects, generated against a local or test database
 - [ ] One request DTO per operation with DataAnnotations; response DTOs flat
-- [ ] Projection is an `Expression` shared by commands and queries
+- [ ] Response selection exposes an EF-translatable `GetSelection()` shared by commands and queries that return the same DTO
 - [ ] Commands file: records and forwarding handlers only. Command service: load → check (404, 403, 409) → change → save once → re-read
 - [ ] Query service: access check first, SQL ordering with a unique tie-breaker, no `IUnitOfWork`
 - [ ] Domain event handler recomputes, locks if concurrent, never saves, no outbound I/O

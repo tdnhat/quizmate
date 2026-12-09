@@ -24,7 +24,7 @@ namespace QuizMate.Application.Categories
             _currentUser = currentUser;
         }
 
-        public Task<List<CategoryDto>> ListAsync(CategoryListing listing, CancellationToken cancellationToken)
+        public Task<List<CategoryResponse>> ListAsync(CategoryListing listing, CancellationToken cancellationToken)
         {
             var query = _categories.GetQuery().AsNoTracking();
             query = listing switch
@@ -34,24 +34,24 @@ namespace QuizMate.Application.Categories
                 CategoryListing.RecentlyAdded => query.OrderByDescending(c => c.CreatedAt),
                 _ => query,
             };
-            return query.Select(CategoryProjections.ToDto).ToListAsync(cancellationToken);
+            return query.Select(CategoryResponse.GetSelection()).ToListAsync(cancellationToken);
         }
 
-        public async Task<CategoryDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
+        public async Task<CategoryResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
             await _categories.GetQuery().AsNoTracking()
                     .Where(c => c.Id == id)
-                    .Select(CategoryProjections.ToDto)
+                    .Select(CategoryResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Category), id);
 
-        public async Task<CategoryDto> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
+        public async Task<CategoryResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
             await _categories.GetQuery().AsNoTracking()
                     .Where(c => c.Slug == slug)
-                    .Select(CategoryProjections.ToDto)
+                    .Select(CategoryResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Category), slug);
 
-        public async Task<CategoryDto> CreateAsync(CreateCategoryRequestDto request, CancellationToken cancellationToken)
+        public async Task<CategoryResponse> CreateAsync(CreateCategoryRequestDto request, CancellationToken cancellationToken)
         {
             EnsureAdmin();
             var category = Category.Create(request.Name, request.Description, request.Image, request.ColorPreset);
@@ -60,7 +60,7 @@ namespace QuizMate.Application.Categories
             return await GetByIdAsync(category.Id, cancellationToken);
         }
 
-        public async Task<CategoryDto> UpdateAsync(int id, UpdateCategoryRequestDto request, CancellationToken cancellationToken)
+        public async Task<CategoryResponse> UpdateAsync(int id, UpdateCategoryRequestDto request, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             category.Update(request.Name, request.Description, request.Image, request.ColorPreset);
@@ -68,7 +68,7 @@ namespace QuizMate.Application.Categories
             return await GetByIdAsync(id, cancellationToken);
         }
 
-        public async Task<CategoryDto> ToggleFeaturedAsync(int id, CancellationToken cancellationToken)
+        public async Task<CategoryResponse> ToggleFeaturedAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             category.ToggleFeatured();

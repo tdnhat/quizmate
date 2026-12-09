@@ -120,7 +120,7 @@ QuizMate uses an EF Core repository as the starting point for query composition.
    - Domain-specific aggregates (`GetAverageRatingAsync`).
    - Database-specific optimizations (`LockForUpdateAsync` using `FOR NO KEY UPDATE`, `IncrementCompletionsAsync` using `ExecuteUpdateAsync`, `RemoveWithDependentsAsync`).
 3. **Tracking & splitting discipline:**
-   - Projection reads (`.Select(QuizReviewProjections.ToResponse)`) do not materialize tracked entities.
+   - Projection reads (`.Select(QuizReviewResponse.GetSelection())`) do not materialize tracked entities.
    - Direct entity reads that do not intend to mutate should append `.AsNoTracking()` on `GetQuery()`.
    - Multi-collection includes and multi-collection projections (`QuizRepository.GetWithQuestionsAsync`, `QuizService`, `ResultService`) must use `.AsSplitQuery()` to avoid Cartesian explosion.
    - Writes load tracked entities through `GetQuery(...)`, `GetAsync(...)`, `GetWithIncludeAsync(...)`, or specialized `Find...` methods.
@@ -203,7 +203,7 @@ Lazy loading is a **safety net for isolated tracked entity navigation**, never t
 
 | Scenario | Recommended Strategy | Why |
 | --- | --- | --- |
-| Read endpoints / lists / responses | **SQL Projection** (`GetQuery().Select(Projections.ToResponse)`) | Loads only required columns, zero tracking overhead, zero lazy-loading queries, immune to circular graphs. |
+| Read endpoints / lists / responses | **SQL Projection** (`GetQuery().Select(QuizReviewResponse.GetSelection())`) | Loads only required columns, zero tracking overhead, zero lazy-loading queries, immune to circular graphs. |
 | Write use case needing parent + children (e.g. `Quiz` + `Questions` + `Answers`) | **Eager loading** (`Include` / `ThenInclude` / `GetWithIncludeAsync`) | Fetches the needed graph in 1 query (or `asSplitQuery: true` for multiple collections) without N+1. |
 | Large collection where only a subset is needed | **Filtered `Include`** or **`IRepository<T>.QueryCollection`** | Avoids loading the entire child collection into memory. |
 | Conditional navigation after loading an entity | **Explicit loading** (`LoadReferenceAsync` / `LoadCollectionAsync`) | Makes the database round trip explicit and async with `CancellationToken`. |

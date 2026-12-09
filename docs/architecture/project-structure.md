@@ -42,7 +42,7 @@ Legacy entities and repository interfaces stay in `Entities/` and `Repositories/
 | Kind | Path | Namespace |
 | --- | --- | --- |
 | Request body or query string | `QuizReviews/Requests/SubmitQuizReviewRequest.cs` | `QuizMate.Contracts.QuizReviews.Requests` |
-| Response body | `QuizReviews/Responses/QuizReviewResponse.cs` | `QuizMate.Contracts.QuizReviews.Responses` |
+| Response body and its SQL projection | `QuizReviews/Responses/QuizReviewResponse.cs` | `QuizMate.Contracts.QuizReviews.Responses` |
 | Shared paging types | `Common/PagingRequest.cs`, `Common/PagingResult.cs` | `QuizMate.Contracts.Common` |
 
 Contracts are folded by feature, not by area, because clients consume them by resource. A nested response type used by only one response lives in that response's file (`QuizRatingCountResponse` in `GetQuizReviewSummaryResponse.cs`).
@@ -57,7 +57,6 @@ Contracts are folded by feature, not by area, because clients consume them by re
 | Query service | `Quizzes/Queries/QuizReviews/QuizReviewQueryService.cs` | same |
 | Feature services and interfaces | `Quizzes/IQuizService.cs`, `Quizzes/QuizService.cs`, `Quizzes/Commands/QuizReviews/...` | feature namespace |
 | Query extensions | `Quizzes/QuizQueryExtensions.cs` | `QuizMate.Application.Quizzes` |
-| EF projections shared by commands and queries | `Quizzes/QuizReviewProjections.cs` | `QuizMate.Application.Quizzes` |
 | Access rules shared by the area | `Quizzes/QuizAccess.cs` | `QuizMate.Application.Quizzes` |
 | Domain event handler | `DomainEventHandlers/QuizReviewChangedDomainEventHandler.cs` | `QuizMate.Application.DomainEventHandlers` |
 | Messaging & file upload abstractions | `Abstractions/Messaging/`, `Abstractions/FileUpload.cs`, `Abstractions/IFeatureService.cs` | `QuizMate.Application.Abstractions` |
@@ -115,7 +114,6 @@ QuizMate.Contracts/QuizReviews/
 QuizMate.Application/
 ├── DomainEventHandlers/QuizReviewChangedDomainEventHandler.cs
 └── Quizzes/
-    ├── QuizReviewProjections.cs
     ├── Commands/QuizReviews/QuizReviewCommands.cs
     ├── Commands/QuizReviews/QuizReviewCommandService.cs
     ├── Queries/QuizReviews/QuizReviewQueries.cs
@@ -136,6 +134,6 @@ Shared edits for this feature: one line each in `Application/DependencyInjection
 
 - **Split commands from queries at the folder level.** A command service may read. A query service may never write and never depends on `IUnitOfWork`. `ReferenceLayoutTests` checks both.
 - **One service per side per feature.** `QuizReviewCommandService` and `QuizReviewQueryService`. When a service passes roughly 300 lines or mixes unrelated rules, split the feature, not the service, into two features with their own folders.
-- **Share by area, not by "Common".** Code used by several features in one area goes in the area root (`QuizAccess`, `QuizReviewProjections`). `Common` folders hold only area-independent helpers such as paging.
-- **Never put a type in a project to reach a dependency.** If Contracts would need Domain, the type is a projection and belongs in Application.
+- **Share by area, not by "Common".** Keep shared application code in its area. For example, `QuizAccess` lives at the area root. `Common` folders hold only area-independent helpers such as paging.
+- **Keep response selections on their DTOs.** A response in Contracts can reference its Domain entity for `GetSelection()`. Application owns the query.
 - **Keep generated and configuration code out of entities.** No EF attributes on new entities. Column names, keys and indexes live in the `IEntityTypeConfiguration`.

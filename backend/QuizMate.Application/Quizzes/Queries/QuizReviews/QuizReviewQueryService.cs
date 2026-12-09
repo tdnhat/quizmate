@@ -34,7 +34,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
             return await _quizReviewRepository.GetQueryByQuiz(quizId)
                 .OrderByDescending(review => review.CreatedAt)
                 .ThenByDescending(review => review.Id)
-                .Select(QuizReviewProjections.ToResponse)
+                .Select(QuizReviewResponse.GetSelection())
                 .ToPagingResultAsync(request, cancellationToken);
         }
 
@@ -44,7 +44,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
 
             return await _quizReviewRepository.GetQueryByQuiz(quizId)
                     .Where(review => review.Id == reviewId)
-                    .Select(QuizReviewProjections.ToResponse)
+                    .Select(QuizReviewResponse.GetSelection())
                     .SingleOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(QuizReview), reviewId);
         }

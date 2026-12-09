@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -12,7 +13,7 @@ public sealed class LayerTests
 {
     private static readonly Assembly Api = typeof(Program).Assembly;
     private static readonly Assembly Application = typeof(DependencyInjection).Assembly;
-    private static readonly Assembly Contracts = typeof(QuizMate.Contracts.Quiz.QuizDto).Assembly;
+    private static readonly Assembly Contracts = typeof(QuizMate.Contracts.Quiz.QuizResponse).Assembly;
     private static readonly Assembly Domain = typeof(QuizMate.Domain.Entities.Quiz).Assembly;
     private static readonly Assembly Infrastructure = typeof(QuizMate.Infrastructure.Data.ApplicationDbContext).Assembly;
 
@@ -27,7 +28,7 @@ public sealed class LayerTests
 
     public static TheoryData<string, string[]> ForbiddenReferences => new()
     {
-        { "QuizMate.Contracts", ["QuizMate.Domain", "QuizMate.Application", "QuizMate.Infrastructure", "QuizMate.Api"] },
+        { "QuizMate.Contracts", ["QuizMate.Application", "QuizMate.Infrastructure", "QuizMate.Api"] },
         { "QuizMate.Domain", ["QuizMate.Contracts", "QuizMate.Application", "QuizMate.Infrastructure", "QuizMate.Api"] },
         { "QuizMate.Application", ["QuizMate.Infrastructure", "QuizMate.Api"] },
         { "QuizMate.Infrastructure", ["QuizMate.Api"] },
@@ -45,7 +46,7 @@ public sealed class LayerTests
     }
 
     [Fact]
-    public void Contracts_HoldsOnlyDataTypes()
+    public void Contracts_HoldDataTypesAndSelections()
     {
         var offenders = Contracts.GetTypes()
             .Where(t => !t.IsNested && !IsCompilerGenerated(t))
@@ -123,7 +124,23 @@ public sealed class LayerTests
         method.Name is "<Clone>$" or "Equals" or "GetHashCode" or "ToString" or "Deconstruct" or "PrintMembers";
 
     /// <summary>Static <c>GetSelection()</c> projections are allowed on response DTOs (see the plan).</summary>
-    private static bool IsProjection(MethodInfo method) => method.IsStatic && method.Name == "GetSelection";
+    private static bool IsProjection(MethodInfo method)
+    {
+        if (!method.IsStatic || method.Name != "GetSelection" ||
+            !method.ReturnType.IsGenericType || method.ReturnType.GetGenericTypeDefinition() != typeof(Expression<>))
+        {
+            return false;
+        }
+
+        var selectorType = method.ReturnType.GetGenericArguments()[0];
+        if (!selectorType.IsGenericType || selectorType.GetGenericTypeDefinition() != typeof(Func<,>))
+        {
+            return false;
+        }
+
+        var types = selectorType.GetGenericArguments();
+        return types[0].Assembly == Domain && types[1] == method.DeclaringType;
+    }
 
     private static bool IsCompilerGenerated(Type type) =>
         type.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute)) || type.Name.StartsWith('<');

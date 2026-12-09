@@ -1,8 +1,49 @@
+using System.Linq.Expressions;
+using QuizMate.Contracts.Account;
+using QuizEntity = QuizMate.Domain.Entities.Quiz;
+
 namespace QuizMate.Contracts.Quiz
 {
-    public sealed class TakeQuizResponse : QuizSummaryDto
+    public sealed class TakeQuizResponse : QuizSummaryResponse
     {
         public List<TakeQuizQuestionResponse> Questions { get; init; } = [];
+
+        private static readonly Expression<Func<QuizEntity, TakeQuizResponse>> Selection = quiz => new TakeQuizResponse
+        {
+            Id = quiz.Id,
+            Title = quiz.Title,
+            Slug = quiz.Slug,
+            Description = quiz.Description,
+            CreatedAt = quiz.CreatedAt,
+            Thumbnail = quiz.Thumbnail,
+            TimeMinutes = quiz.TimeMinutes,
+            QuestionCount = quiz.Questions.Count,
+            Difficulty = quiz.Difficulty ?? "Beginner",
+            PassingScore = quiz.PassingScore,
+            IsPublic = quiz.IsPublic,
+            Rating = quiz.Rating,
+            Completions = quiz.Completions,
+            CategoryName = quiz.Category != null ? quiz.Category.Name : "Unknown Category",
+            AppUser = new UserResponse
+            {
+                Id = quiz.AppUser.Id,
+                Email = quiz.AppUser.Email,
+                UserName = quiz.AppUser.UserName,
+                DisplayName = quiz.AppUser.DisplayName,
+                AvatarUrl = quiz.AppUser.AvatarUrl,
+                PhoneNumber = quiz.AppUser.PhoneNumber,
+                Role = "",
+                CreatedAt = quiz.AppUser.CreatedAt,
+                Token = "",
+            },
+            Tags = quiz.Tags,
+            Questions = quiz.Questions.Select(question => new TakeQuizQuestionResponse(
+                question.Id, question.Text, question.QuestionType, question.Points, question.ImageUrl,
+                question.Answers.Select(answer => new TakeQuizAnswerResponse(answer.Id, answer.Text)).ToList()
+            )).ToList(),
+        };
+
+        public new static Expression<Func<QuizEntity, TakeQuizResponse>> GetSelection() => Selection;
     }
 
     public sealed record TakeQuizQuestionResponse(

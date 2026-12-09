@@ -4,9 +4,9 @@ using QuizMate.Contracts.Account;
 namespace QuizMate.Application.Account
 {
     /// <summary>The current user's profile with a fresh token.</summary>
-    public record GetCurrentUserQuery : IQuery<UserDto>;
+    public record GetCurrentUserQuery : IQuery<UserResponse>;
 
-    internal sealed class GetCurrentUserHandler : IQueryHandler<GetCurrentUserQuery, UserDto>
+    internal sealed class GetCurrentUserHandler : IQueryHandler<GetCurrentUserQuery, UserResponse>
     {
         private readonly IAccountService _service;
 
@@ -15,7 +15,7 @@ namespace QuizMate.Application.Account
             _service = service;
         }
 
-        public Task<UserDto> HandleAsync(GetCurrentUserQuery query, CancellationToken cancellationToken) =>
+        public Task<UserResponse> HandleAsync(GetCurrentUserQuery query, CancellationToken cancellationToken) =>
             _service.GetCurrentAsync(cancellationToken);
     }
 }

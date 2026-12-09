@@ -37,28 +37,28 @@ namespace QuizMate.Application.Quizzes
             _logger = logger;
         }
 
-        public Task<PagingResult<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
             ListPublicAsync(query.ToFilter(), cancellationToken);
 
-        public Task<PagingResult<QuizSummaryDto>> ListMineAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> ListMineAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
             ListPageAsync(_currentUser.Id, query.ToFilter(), cancellationToken);
 
-        public Task<PagingResult<QuizSummaryDto>> ListByCategoryAsync(string categorySlug, QuizQueryObject query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> ListByCategoryAsync(string categorySlug, QuizQueryObject query, CancellationToken cancellationToken) =>
             ListPublicAsync(query.ToFilter() with { CategorySlug = categorySlug }, cancellationToken);
 
-        private Task<PagingResult<QuizSummaryDto>> ListPublicAsync(QuizListFilter filter, CancellationToken cancellationToken) =>
+        private Task<PagingResult<QuizSummaryResponse>> ListPublicAsync(QuizListFilter filter, CancellationToken cancellationToken) =>
             filter.IsPublic == false
-                ? Task.FromResult(new PagingResult<QuizSummaryDto>([], 0, filter.Page, filter.PageSize))
+                ? Task.FromResult(new PagingResult<QuizSummaryResponse>([], 0, filter.Page, filter.PageSize))
                 : ListPageAsync(null, filter with { IsPublic = true }, cancellationToken);
 
-        private Task<PagingResult<QuizSummaryDto>> ListPageAsync(int? ownerId, QuizListFilter filter, CancellationToken cancellationToken)
+        private Task<PagingResult<QuizSummaryResponse>> ListPageAsync(int? ownerId, QuizListFilter filter, CancellationToken cancellationToken)
         {
             var query = _quizzes.GetQuery().AsNoTracking();
             if (ownerId != null)
             {
                 query = query.Where(q => q.AppUserId == ownerId);
             }
-            return query.ListPageAsync(filter, QuizProjections.ToSummary, cancellationToken);
+            return query.ListPageAsync(filter, QuizSummaryResponse.GetSelection(), cancellationToken);
         }
 
         public async Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
@@ -66,7 +66,7 @@ namespace QuizMate.Application.Quizzes
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Where(q => q.Id == id)
-                    .Select(QuizProjections.ToTakeQuiz)
+                    .Select(TakeQuizResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
 
@@ -75,11 +75,11 @@ namespace QuizMate.Application.Quizzes
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Where(q => q.Slug == slug)
-                    .Select(QuizProjections.ToTakeQuiz)
+                    .Select(TakeQuizResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), slug);
 
-        public async Task<QuizDto> CreateAsync(CreateQuizRequestDto request, CancellationToken cancellationToken)
+        public async Task<QuizResponse> CreateAsync(CreateQuizRequestDto request, CancellationToken cancellationToken)
         {
             var ownerId = _currentUser.Id;
             var details = new QuizDetails(request.Title, request.Description, request.CategoryId, request.ThumbnailUrl,
@@ -93,7 +93,7 @@ namespace QuizMate.Application.Quizzes
             return await GetWrittenQuizAsync(quiz.Id, cancellationToken);
         }
 
-        public async Task<QuizDto> UpdateAsync(int id, UpdateQuizRequestDto request, CancellationToken cancellationToken)
+        public async Task<QuizResponse> UpdateAsync(int id, UpdateQuizRequestDto request, CancellationToken cancellationToken)
         {
             var quiz = await _quizzes.GetWithQuestionsAsync(id, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
@@ -137,7 +137,7 @@ namespace QuizMate.Application.Quizzes
             }
         }
 
-        public async Task<ThumbnailResponseDto> UploadImageAsync(FileUpload? file, CancellationToken cancellationToken)
+        public async Task<ThumbnailResponse> UploadImageAsync(FileUpload? file, CancellationToken cancellationToken)
         {
             if (file == null || file.Length == 0)
             {
@@ -146,7 +146,7 @@ namespace QuizMate.Application.Quizzes
 
             try
             {
-                return new ThumbnailResponseDto { ThumbnailUrl = await _imageStorage.UploadQuizThumbnailAsync(file, cancellationToken) };
+                return new ThumbnailResponse { ThumbnailUrl = await _imageStorage.UploadQuizThumbnailAsync(file, cancellationToken) };
             }
             catch (ArgumentException ex)
             {
@@ -173,12 +173,12 @@ namespace QuizMate.Application.Quizzes
         public Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request, CancellationToken cancellationToken) =>
             _quizAi.GenerateQuizAsync(request, cancellationToken);
 
-        private async Task<QuizDto> GetWrittenQuizAsync(int id, CancellationToken cancellationToken) =>
+        private async Task<QuizResponse> GetWrittenQuizAsync(int id, CancellationToken cancellationToken) =>
             await _quizzes.GetQuery()
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Where(q => q.Id == id)
-                    .Select(QuizProjections.ToDto)
+                    .Select(QuizResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
 

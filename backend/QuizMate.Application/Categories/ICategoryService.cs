@@ -6,17 +6,17 @@ namespace QuizMate.Application.Categories
 {
     internal interface ICategoryService : IFeatureService
     {
-        Task<List<CategoryDto>> ListAsync(CategoryListing listing, CancellationToken cancellationToken);
+        Task<List<CategoryResponse>> ListAsync(CategoryListing listing, CancellationToken cancellationToken);
 
-        Task<CategoryDto> GetByIdAsync(int id, CancellationToken cancellationToken);
+        Task<CategoryResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
 
-        Task<CategoryDto> GetBySlugAsync(string slug, CancellationToken cancellationToken);
+        Task<CategoryResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken);
 
-        Task<CategoryDto> CreateAsync(CreateCategoryRequestDto request, CancellationToken cancellationToken);
+        Task<CategoryResponse> CreateAsync(CreateCategoryRequestDto request, CancellationToken cancellationToken);
 
-        Task<CategoryDto> UpdateAsync(int id, UpdateCategoryRequestDto request, CancellationToken cancellationToken);
+        Task<CategoryResponse> UpdateAsync(int id, UpdateCategoryRequestDto request, CancellationToken cancellationToken);
 
-        Task<CategoryDto> ToggleFeaturedAsync(int id, CancellationToken cancellationToken);
+        Task<CategoryResponse> ToggleFeaturedAsync(int id, CancellationToken cancellationToken);
 
         Task DeleteAsync(int id, CancellationToken cancellationToken);
     }

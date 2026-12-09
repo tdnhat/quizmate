@@ -10,7 +10,7 @@ QuizMate's controllers and SignalR hub previously coordinated repository calls a
 
 ## Decision
 
-Keep one .NET 8 API host and split responsibilities across Api, Application, Contracts, Domain and Infrastructure. REST controllers and the hub dispatch typed commands or queries. Feature services own use cases, Domain owns business state transitions, and Infrastructure implements persistence and external adapters. Keep Contracts free of project dependencies and build EF-translatable response projections in Application.
+Keep one .NET 8 API host and split responsibilities across Api, Application, Contracts, Domain and Infrastructure. REST controllers and the hub dispatch typed commands or queries. Feature services own use cases, Domain owns business state transitions, and Infrastructure implements persistence and external adapters. Contracts can reference Domain for EF-translatable `GetSelection()` expressions on response DTOs. Application owns query composition.
 
 Use one unit of work per use case. Perform resource authorization inside the use case and publish SignalR notifications after persistence succeeds. Use the ASP.NET Core JSON defaults for REST and the built-in SignalR JSON protocol for DTO payloads. Inject image storage through `IImageStorage` so feature services can use Cloudinary or S3 through the same interface.
 

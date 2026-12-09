@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Common;
 using QuizMate.Contracts.Common;
+using QuizMate.Contracts.Quiz;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Repositories;
 
@@ -9,6 +10,10 @@ namespace QuizMate.Application.Quizzes
 {
     internal static class QuizQueryExtensions
     {
+        public static QuizListFilter ToFilter(this QuizQueryObject query) => new(
+            query.Search, query.CategorySlug, query.Duration, query.IsPublic, query.Difficulty,
+            query.SortBy, query.IsDescending, query.Page, query.PageSize);
+
         private static IQueryable<Quiz> ApplyFilters(IQueryable<Quiz> quizzes, QuizListFilter filter)
         {
             var search = filter.Search;

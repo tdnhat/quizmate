@@ -16,7 +16,7 @@ Use the business operation as the common name across the layers. Carry the resou
 
 - Group records and handlers in `<Feature>Commands.cs` and `<Feature>Queries.cs`, with `<Feature>Service.cs` alongside them. Keep the namespace aligned with the feature. Match the surrounding controller's action style and keep the established route and SignalR names.
 - Use the repository's `HandleAsync`, `SendAsync` and `QueryAsync` APIs. Existing handlers such as `GetResultByIdHandler` keep their names during behavioural edits. The full `CommandHandler` and `QueryHandler` suffixes apply to newly introduced handlers.
-- Reuse an existing response DTO when the operation returns the same shape. For dedicated contracts, keep types in `QuizMate.Contracts` under the feature and use the existing namespace structure. Add `Requests` and `Responses` folders when a new feature benefits from grouping multiple contracts.
+- Use the `Response` suffix for frontend response types, including items returned directly in lists and paged results. Reuse the response type when operations return the same shape. Keep dedicated contracts in the existing feature namespace under `QuizMate.Contracts`.
 - Distinguish IDs by role when several appear together, such as `resultId`, `callerId` and `ownerId`. Use `id` where the surrounding method already identifies the resource. Use `request`, `command`, `query` and `cancellationToken` where they match the actual parameter type.
 - Use a purpose prefix for new branches, such as `feat/`, `fix/` or `chore/`, followed by a short description.
 

@@ -36,7 +36,7 @@ namespace QuizMate.Application.QuizSessions
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
 
-        public async Task<QuizSessionCreatedDto> CreateAsync(int quizId, CancellationToken cancellationToken)
+        public async Task<CreateQuizSessionResponse> CreateAsync(int quizId, CancellationToken cancellationToken)
         {
             var hostId = _currentUser.Id;
             var quizTitle = await _quizzes.GetQuery(QuizAccess.CanRead(_currentUser))
@@ -50,7 +50,7 @@ namespace QuizMate.Application.QuizSessions
             _sessions.Add(session);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new QuizSessionCreatedDto
+            return new CreateQuizSessionResponse
             {
                 Id = session.Id,
                 QuizId = session.QuizId,
@@ -63,7 +63,7 @@ namespace QuizMate.Application.QuizSessions
             };
         }
 
-        public async Task<QuizSessionDetailsDto> GetByIdAsync(int id, CancellationToken cancellationToken)
+        public async Task<QuizSessionDetailsResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
@@ -71,45 +71,17 @@ namespace QuizMate.Application.QuizSessions
                 .AsNoTracking()
                 .Where(s => s.Id == id && (s.Quiz.IsPublic || s.HostId == userId || s.Quiz.AppUserId == userId ||
                     isAdmin || s.Participants.Any(p => p.UserId == userId)))
-                .Select(s => new QuizSessionDetailsDto
-                {
-                    Id = s.Id,
-                    QuizId = s.QuizId,
-                    QuizTitle = s.Quiz.Title,
-                    HostId = s.HostId,
-                    HostName = s.Host.UserName,
-                    JoinCode = s.JoinCode,
-                    Status = s.Status,
-                    CreatedAt = s.CreatedAt,
-                    StartedAt = s.StartedAt,
-                    EndedAt = s.EndedAt,
-                    CurrentQuestionIndex = s.CurrentQuestionIndex,
-                    Participants = s.Participants.Where(p => p.IsActive).Select(p => new SessionParticipantDto
-                    {
-                        UserId = p.UserId,
-                        Username = p.User.UserName,
-                        Score = p.Score,
-                        JoinedAt = p.JoinedAt,
-                    }).ToList(),
-                })
+                .Select(QuizSessionDetailsResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken) ?? throw SessionNotFound();
         }
 
         /// <summary>The session behind a join code, if it still accepts players.</summary>
-        public async Task<QuizSessionJoinInfoDto> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken)
+        public async Task<QuizSessionJoinInfoResponse> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetQuery()
                 .AsNoTracking()
                 .Where(s => s.JoinCode == joinCode)
-                .Select(s => new QuizSessionJoinInfoDto
-                {
-                    Id = s.Id,
-                    QuizId = s.QuizId,
-                    QuizTitle = s.Quiz.Title,
-                    HostId = s.HostId,
-                    HostName = s.Host.UserName,
-                    Status = s.Status,
-                })
+                .Select(QuizSessionJoinInfoResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken) ?? throw SessionNotFound();
 
             if (session.Status is not (QuizSession.Waiting or QuizSession.Active))
@@ -119,30 +91,19 @@ namespace QuizMate.Application.QuizSessions
             return session;
         }
 
-        public Task<List<HostedQuizSessionDto>> ListHostedAsync(CancellationToken cancellationToken)
+        public Task<List<HostedQuizSessionResponse>> ListHostedAsync(CancellationToken cancellationToken)
         {
             var hostId = _currentUser.Id;
             return _sessions.GetQuery()
                 .AsNoTracking()
                 .Where(s => s.HostId == hostId)
                 .OrderByDescending(s => s.CreatedAt)
-                .Select(s => new HostedQuizSessionDto
-                {
-                    Id = s.Id,
-                    QuizId = s.QuizId,
-                    QuizTitle = s.Quiz.Title,
-                    JoinCode = s.JoinCode,
-                    Status = s.Status,
-                    CreatedAt = s.CreatedAt,
-                    StartedAt = s.StartedAt,
-                    EndedAt = s.EndedAt,
-                    ParticipantCount = s.Participants.Count(p => p.IsActive),
-                })
+                .Select(HostedQuizSessionResponse.GetSelection())
                 .ToListAsync(cancellationToken);
         }
 
         /// <summary>The standings, for the host or anyone who joined the session.</summary>
-        public async Task<QuizSessionResultDto> GetResultsAsync(int id, CancellationToken cancellationToken)
+        public async Task<QuizSessionResultResponse> GetResultsAsync(int id, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
             var access = await _sessions.GetQuery()
@@ -302,7 +263,7 @@ namespace QuizMate.Application.QuizSessions
         }
 
         /// <summary>Players ranked by score, then by who joined first. The host is not a player.</summary>
-        private async Task<QuizSessionResultDto> BuildResultsAsync(int sessionId, CancellationToken cancellationToken)
+        private async Task<QuizSessionResultResponse> BuildResultsAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetQuery()
                 .AsNoTracking()
@@ -339,7 +300,7 @@ namespace QuizMate.Application.QuizSessions
                 })
                 .ToList();
 
-            return new QuizSessionResultDto
+            return new QuizSessionResultResponse
             {
                 Id = session.Id,
                 SessionId = session.Id,
@@ -350,7 +311,7 @@ namespace QuizMate.Application.QuizSessions
                 CompletedAt = session.EndedAt,
                 TotalParticipants = participants.Count,
                 Participants = participants,
-                TopParticipants = participants.Take(QuizSessionResultDto.TopParticipantCount).ToList(),
+                TopParticipants = participants.Take(QuizSessionResultResponse.TopParticipantCount).ToList(),
             };
         }
 
@@ -374,11 +335,11 @@ namespace QuizMate.Application.QuizSessions
     /// What to broadcast after the host moves on: either the next <paramref name="Question"/>, or the final
     /// <paramref name="Results"/> when the quiz has no more questions.
     /// </summary>
-    public record NextQuestionResult(string QuizTitle, bool CompletedPreviousQuestion, LiveQuestionDto? Question, QuizSessionResultDto? Results);
+    public record NextQuestionResult(string QuizTitle, bool CompletedPreviousQuestion, LiveQuestionDto? Question, QuizSessionResultResponse? Results);
 
     public record LeaveSessionResult(int SessionId, ParticipantLeftDto Left);
 
     public record SubmitAnswerResult(AnswerResultDto Answer, ScoreUpdateDto Score);
 
-    public record EndLiveSessionResult(string QuizTitle, QuizSessionResultDto Results);
+    public record EndLiveSessionResult(string QuizTitle, QuizSessionResultResponse Results);
 }

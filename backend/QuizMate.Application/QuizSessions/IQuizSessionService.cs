@@ -5,15 +5,15 @@ namespace QuizMate.Application.QuizSessions
 {
     internal interface IQuizSessionService : IFeatureService
     {
-        Task<QuizSessionCreatedDto> CreateAsync(int quizId, CancellationToken cancellationToken);
+        Task<CreateQuizSessionResponse> CreateAsync(int quizId, CancellationToken cancellationToken);
 
-        Task<QuizSessionDetailsDto> GetByIdAsync(int id, CancellationToken cancellationToken);
+        Task<QuizSessionDetailsResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
 
-        Task<QuizSessionJoinInfoDto> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken);
+        Task<QuizSessionJoinInfoResponse> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken);
 
-        Task<List<HostedQuizSessionDto>> ListHostedAsync(CancellationToken cancellationToken);
+        Task<List<HostedQuizSessionResponse>> ListHostedAsync(CancellationToken cancellationToken);
 
-        Task<QuizSessionResultDto> GetResultsAsync(int id, CancellationToken cancellationToken);
+        Task<QuizSessionResultResponse> GetResultsAsync(int id, CancellationToken cancellationToken);
 
         Task EndAsync(int id, CancellationToken cancellationToken);
 

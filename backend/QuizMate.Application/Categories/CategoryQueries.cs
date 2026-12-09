@@ -4,13 +4,13 @@ using QuizMate.Domain.Repositories;
 
 namespace QuizMate.Application.Categories
 {
-    public record GetCategoriesQuery(CategoryListing Listing = CategoryListing.All) : IQuery<List<CategoryDto>>;
+    public record GetCategoriesQuery(CategoryListing Listing = CategoryListing.All) : IQuery<List<CategoryResponse>>;
 
-    public record GetCategoryByIdQuery(int Id) : IQuery<CategoryDto>;
+    public record GetCategoryByIdQuery(int Id) : IQuery<CategoryResponse>;
 
-    public record GetCategoryBySlugQuery(string Slug) : IQuery<CategoryDto>;
+    public record GetCategoryBySlugQuery(string Slug) : IQuery<CategoryResponse>;
 
-    internal sealed class GetCategoriesHandler : IQueryHandler<GetCategoriesQuery, List<CategoryDto>>
+    internal sealed class GetCategoriesHandler : IQueryHandler<GetCategoriesQuery, List<CategoryResponse>>
     {
         private readonly ICategoryService _service;
 
@@ -19,11 +19,11 @@ namespace QuizMate.Application.Categories
             _service = service;
         }
 
-        public Task<List<CategoryDto>> HandleAsync(GetCategoriesQuery query, CancellationToken cancellationToken) =>
+        public Task<List<CategoryResponse>> HandleAsync(GetCategoriesQuery query, CancellationToken cancellationToken) =>
             _service.ListAsync(query.Listing, cancellationToken);
     }
 
-    internal sealed class GetCategoryByIdHandler : IQueryHandler<GetCategoryByIdQuery, CategoryDto>
+    internal sealed class GetCategoryByIdHandler : IQueryHandler<GetCategoryByIdQuery, CategoryResponse>
     {
         private readonly ICategoryService _service;
 
@@ -32,11 +32,11 @@ namespace QuizMate.Application.Categories
             _service = service;
         }
 
-        public Task<CategoryDto> HandleAsync(GetCategoryByIdQuery query, CancellationToken cancellationToken) =>
+        public Task<CategoryResponse> HandleAsync(GetCategoryByIdQuery query, CancellationToken cancellationToken) =>
             _service.GetByIdAsync(query.Id, cancellationToken);
     }
 
-    internal sealed class GetCategoryBySlugHandler : IQueryHandler<GetCategoryBySlugQuery, CategoryDto>
+    internal sealed class GetCategoryBySlugHandler : IQueryHandler<GetCategoryBySlugQuery, CategoryResponse>
     {
         private readonly ICategoryService _service;
 
@@ -45,7 +45,7 @@ namespace QuizMate.Application.Categories
             _service = service;
         }
 
-        public Task<CategoryDto> HandleAsync(GetCategoryBySlugQuery query, CancellationToken cancellationToken) =>
+        public Task<CategoryResponse> HandleAsync(GetCategoryBySlugQuery query, CancellationToken cancellationToken) =>
             _service.GetBySlugAsync(query.Slug, cancellationToken);
     }
 }

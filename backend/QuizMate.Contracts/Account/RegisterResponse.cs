@@ -1,6 +1,6 @@
 namespace QuizMate.Contracts.Account
 {
-    public class NewUserDto
+    public class RegisterResponse
     {
         public string Username { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;

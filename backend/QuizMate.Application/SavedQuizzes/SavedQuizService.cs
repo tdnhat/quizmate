@@ -54,12 +54,12 @@ namespace QuizMate.Application.SavedQuizzes
             return await _savedQuizzes.IsSavedAsync(quizId, userId, cancellationToken);
         }
 
-        public Task<PagingResult<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
             _savedQuizzes.GetQuery()
                 .AsNoTracking()
                 .Where(sq => sq.AppUserId == _currentUser.Id)
                 .Select(sq => sq.Quiz)
                 .Where(QuizAccess.CanRead(_currentUser))
-                .ListPageAsync(query.ToFilter(), QuizProjections.ToSummary, cancellationToken);
+                .ListPageAsync(query.ToFilter(), QuizSummaryResponse.GetSelection(), cancellationToken);
     }
 }

@@ -13,14 +13,14 @@ These conventions apply to new code and to code moved during a migration. Keep t
 | Handler | `<Message>Handler` | `SubmitQuizReviewCommandHandler`, `GetQuizReviewsQueryHandler` |
 | Feature service | `<Feature>CommandService`, `<Feature>QueryService` (singular resource) | `QuizReviewCommandService`, `QuizReviewQueryService` |
 | Request DTO | `<Verb><Resource>Request` | `SubmitQuizReviewRequest`, `UpdateQuizReviewRequest` |
-| Response DTO | `<Resource>Response` for the resource, `<Operation>Response` for an operation-specific shape | `QuizReviewResponse`, `GetQuizReviewSummaryResponse` |
+| Frontend response | `<Resource>Response` or `<Operation>Response`, including items in lists and paged results | `QuizReviewResponse`, `GetQuizReviewSummaryResponse`, `PagingResult<QuizSummaryResponse>` |
 | Nested response | `<Owner><Thing>Response` | `QuizRatingCountResponse` |
 | Entity | Singular noun | `QuizReview` |
 | Domain event | `<Entity><PastTenseFact>DomainEvent` | `QuizReviewChangedDomainEvent` |
 | Domain event handler | `<Event>Handler` | `QuizReviewChangedDomainEventHandler` |
 | Repository | `I<Entity>Repository`, `<Entity>Repository` | `IQuizReviewRepository`, `QuizReviewRepository` |
 | Entity configuration | `<Entity>Configuration` | `QuizReviewConfiguration` |
-| Projections | `<Entity>Projections` with one expression per response | `QuizReviewProjections.ToResponse` |
+| Projections | `GetSelection()` on the response DTO | `QuizReviewResponse.GetSelection()` |
 | Controller | `<Resource>Controller` (singular) | `QuizReviewController` |
 | Integration test class | `<Resource>Tests` | `QuizReviewTests` |
 

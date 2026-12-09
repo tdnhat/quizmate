@@ -23,19 +23,19 @@ namespace QuizMate.Api.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public Task<List<ResultDto>> GetAllResults(CancellationToken cancellationToken) =>
+        public Task<List<ResultResponse>> GetAllResults(CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetAllResultsQuery(), cancellationToken);
 
         [HttpGet("user")]
-        public Task<List<ResultDto>> GetResultsByUserId(CancellationToken cancellationToken) =>
+        public Task<List<ResultResponse>> GetResultsByUserId(CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetMyResultsQuery(), cancellationToken);
 
         [HttpGet("{id:int}")]
-        public Task<ResultDto> GetResultById([FromRoute] int id, CancellationToken cancellationToken) =>
+        public Task<ResultResponse> GetResultById([FromRoute] int id, CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetResultByIdQuery(id), cancellationToken);
 
         [HttpPost]
-        public async Task<ActionResult<ResultDto>> SubmitQuiz([FromBody] CreateResultRequestDto request, CancellationToken cancellationToken)
+        public async Task<ActionResult<ResultResponse>> SubmitQuiz([FromBody] CreateResultRequestDto request, CancellationToken cancellationToken)
         {
             var result = await _commands.SendAsync(new SubmitResultCommand(request), cancellationToken);
             return CreatedAtAction(nameof(GetResultById), new { id = result.Id }, result);

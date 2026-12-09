@@ -5,14 +5,14 @@ using QuizMate.Domain.Entities;
 
 namespace QuizMate.Application.Quizzes
 {
-    public record CreateQuizCommand(CreateQuizRequestDto Request) : ICommand<QuizDto>;
+    public record CreateQuizCommand(CreateQuizRequestDto Request) : ICommand<QuizResponse>;
 
-    public record UpdateQuizCommand(int Id, UpdateQuizRequestDto Request) : ICommand<QuizDto>;
+    public record UpdateQuizCommand(int Id, UpdateQuizRequestDto Request) : ICommand<QuizResponse>;
 
     public record DeleteQuizCommand(int Id) : ICommand;
 
     /// <summary>Stores a quiz thumbnail or question image and returns its URL.</summary>
-    public record UploadQuizImageCommand(FileUpload? File) : ICommand<ThumbnailResponseDto>;
+    public record UploadQuizImageCommand(FileUpload? File) : ICommand<ThumbnailResponse>;
 
     /// <summary>Deletes a stored quiz thumbnail or question image.</summary>
     public record DestroyQuizImageCommand(string PublicId) : ICommand;
@@ -23,7 +23,7 @@ namespace QuizMate.Application.Quizzes
     /// </summary>
     public record GenerateAiQuizCommand(GenerateAiQuizRequestDto Request) : ICommand<GeneratedQuizDraftResponse>;
 
-    internal sealed class CreateQuizHandler : ICommandHandler<CreateQuizCommand, QuizDto>
+    internal sealed class CreateQuizHandler : ICommandHandler<CreateQuizCommand, QuizResponse>
     {
         private readonly IQuizService _service;
 
@@ -32,11 +32,11 @@ namespace QuizMate.Application.Quizzes
             _service = service;
         }
 
-        public Task<QuizDto> HandleAsync(CreateQuizCommand command, CancellationToken cancellationToken) =>
+        public Task<QuizResponse> HandleAsync(CreateQuizCommand command, CancellationToken cancellationToken) =>
             _service.CreateAsync(command.Request, cancellationToken);
     }
 
-    internal sealed class UpdateQuizHandler : ICommandHandler<UpdateQuizCommand, QuizDto>
+    internal sealed class UpdateQuizHandler : ICommandHandler<UpdateQuizCommand, QuizResponse>
     {
         private readonly IQuizService _service;
 
@@ -45,7 +45,7 @@ namespace QuizMate.Application.Quizzes
             _service = service;
         }
 
-        public Task<QuizDto> HandleAsync(UpdateQuizCommand command, CancellationToken cancellationToken) =>
+        public Task<QuizResponse> HandleAsync(UpdateQuizCommand command, CancellationToken cancellationToken) =>
             _service.UpdateAsync(command.Id, command.Request, cancellationToken);
     }
 
@@ -65,7 +65,7 @@ namespace QuizMate.Application.Quizzes
         }
     }
 
-    internal sealed class UploadQuizImageHandler : ICommandHandler<UploadQuizImageCommand, ThumbnailResponseDto>
+    internal sealed class UploadQuizImageHandler : ICommandHandler<UploadQuizImageCommand, ThumbnailResponse>
     {
         private readonly IQuizService _service;
 
@@ -74,7 +74,7 @@ namespace QuizMate.Application.Quizzes
             _service = service;
         }
 
-        public Task<ThumbnailResponseDto> HandleAsync(UploadQuizImageCommand command, CancellationToken cancellationToken) =>
+        public Task<ThumbnailResponse> HandleAsync(UploadQuizImageCommand command, CancellationToken cancellationToken) =>
             _service.UploadImageAsync(command.File, cancellationToken);
     }
 

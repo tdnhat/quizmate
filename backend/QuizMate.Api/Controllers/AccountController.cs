@@ -24,17 +24,17 @@ namespace QuizMate.Api.Controllers
 
         [HttpGet("me")]
         [Authorize]
-        public Task<UserDto> GetMe(CancellationToken cancellationToken) =>
+        public Task<UserResponse> GetMe(CancellationToken cancellationToken) =>
             _queries.QueryAsync(new GetCurrentUserQuery(), cancellationToken);
 
         [HttpPut("update-profile")]
         [Authorize]
-        public Task<UserDto> UpdateProfile([FromBody] UpdateProfileDto request, CancellationToken cancellationToken) =>
+        public Task<UserResponse> UpdateProfile([FromBody] UpdateProfileDto request, CancellationToken cancellationToken) =>
             _commands.SendAsync(new UpdateProfileCommand(request), cancellationToken);
 
         [HttpPost("upload-avatar")]
         [Authorize]
-        public async Task<AvatarResponseDto> UploadAvatar(IFormFile? file, CancellationToken cancellationToken)
+        public async Task<AvatarResponse> UploadAvatar(IFormFile? file, CancellationToken cancellationToken)
         {
             using var upload = file.ToFileUpload();
             return await _commands.SendAsync(new UploadAvatarCommand(upload), cancellationToken);
@@ -42,20 +42,20 @@ namespace QuizMate.Api.Controllers
 
         [HttpDelete("destroy-avatar")]
         [Authorize]
-        public Task<AvatarResponseDto> DestroyAvatar(CancellationToken cancellationToken) =>
+        public Task<AvatarResponse> DestroyAvatar(CancellationToken cancellationToken) =>
             _commands.SendAsync(new DestroyAvatarCommand(), cancellationToken);
 
         [HttpPost("register")]
-        public Task<NewUserDto> Register([FromBody] RegisterDto request, CancellationToken cancellationToken) =>
+        public Task<RegisterResponse> Register([FromBody] RegisterDto request, CancellationToken cancellationToken) =>
             _commands.SendAsync(new RegisterCommand(request), cancellationToken);
 
         [HttpPost("login")]
-        public Task<UserDto> Login([FromBody] LoginDto request, CancellationToken cancellationToken) =>
+        public Task<UserResponse> Login([FromBody] LoginDto request, CancellationToken cancellationToken) =>
             _commands.SendAsync(new LoginCommand(request), cancellationToken);
 
         [HttpPost("change-password")]
         [Authorize]
-        public Task<UserDto> ChangePassword([FromBody] ChangePasswordDto request, CancellationToken cancellationToken) =>
+        public Task<UserResponse> ChangePassword([FromBody] ChangePasswordDto request, CancellationToken cancellationToken) =>
             _commands.SendAsync(new ChangePasswordCommand(request), cancellationToken);
     }
 }

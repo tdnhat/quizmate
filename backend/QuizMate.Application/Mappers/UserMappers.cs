@@ -5,9 +5,9 @@ namespace QuizMate.Application.Mappers
 {
     public static class UserMappers
     {
-        public static UserDto ToUserDto(this AppUser user, string token, string role)
+        public static UserResponse ToUserResponse(this AppUser user, string token, string role)
         {
-            return new UserDto
+            return new UserResponse
             {
                 Id = user.Id,
                 Email = user.Email,

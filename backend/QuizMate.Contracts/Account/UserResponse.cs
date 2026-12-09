@@ -1,6 +1,6 @@
 namespace QuizMate.Contracts.Account
 {
-    public class UserDto
+    public class UserResponse
     {
         public int Id { get; set; }
         public string? Email { get; set; }
