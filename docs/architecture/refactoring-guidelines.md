@@ -1,105 +1,226 @@
-# Refactoring guidelines
+# Refactoring guidelines: migrating the legacy features
 
-The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). This document defines the next stage: bringing each existing feature up to the standard set by [Quiz Reviews](reference-implementation.md). It lists the gaps found in the current code, the rules for closing them safely, and the order to do it in.
+The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
+
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done, step 2 next. Last updated: 2026-12-09.
+
+## The standard: what "migrated" means
+
+Quiz Reviews is the source of truth. A feature is migrated when every row holds.
+
+| # | Rule | Quiz Reviews example |
+| --- | --- | --- |
+| S1 | Domain types live in `Domain/<Area>/{Entities,DomainEvents,Repositories}` | `Domain/Quizzes/Entities/QuizReview.cs` |
+| S2 | One command service and one query service per feature, under `Application/<Area>/{Commands,Queries}/<Feature>/`, each behind an `internal` interface extending `IFeatureService`. The query service never injects `IUnitOfWork` | `QuizReviewCommandService`, `QuizReviewQueryService` |
+| S3 | Records named `<Verb><Resource>Command` / `Get<Resource><Qualifier>Query`; handler named `<Message>Handler` in the same file and namespace | `SubmitQuizReviewCommandHandler` |
+| S4 | The entity owns its invariants (throws `BadRequestException`), is created through a static factory and changed only through behaviour methods. Properties in `<Entity>.cs`, behaviour in `<Entity>.Partial.cs` | `QuizReview.Submit`, `SetContent` |
+| S5 | A change that affects another aggregate is an `IDomainEvent` raised by the entity and handled in `Application/DomainEventHandlers`, in the same transaction. No service calls another feature's handler | `QuizReviewChangedDomainEvent` |
+| S6 | Read access is an `<Area>Access` expression plus an `Ensure…Async` guard. A resource below an unreadable parent is 404 | `QuizAccess.CanRead`, `EnsureReadableAsync` |
+| S7 | A write runs: one query for the facts the rules need → rules in status order (404, 403, 409) → entity method → one `SaveChangesAsync` → re-read through the response's `GetSelection()` | `QuizReviewCommandService.SubmitAsync` |
+| S8 | Uniqueness is a pre-check for the message plus a `ux_` index for the race. Application code catches no exceptions | `ux_quiz_reviews_quiz_id_author_id` |
+| S9 | Repositories expose `GetQuery…`, `Find…Async` (tracked, nullable), `Exists…`/`Is…` and single-purpose SQL. They do not orchestrate multi-table changes | `IQuizReviewRepository` |
+| S10 | Contracts live in `Contracts/<Feature>/{Requests,Responses}` and are named `<Operation>Request` / `<…>Response` | `SubmitQuizReviewRequest`, `QuizReviewResponse` |
+| S11 | Controllers are `sealed`, inject `_commandDispatcher` / `_queryDispatcher`, return typed results and `CreatedAtAction` for creates | `QuizReviewController` |
+| S12 | Integration tests read bodies as Contracts types, assert persisted state through `ApplicationDbContext`, and are grouped in `Happy` / `Failure` / `Validation` regions, with a concurrency test for every uniqueness rule | `QuizReviewTests` |
 
 ## Rules for every refactoring change
 
 1. **Behaviour first.** Before moving code, make sure integration tests cover the endpoint's success, permission failures, not-found paths and persisted effects. Add the missing ones in a separate commit that passes on the old code.
-2. **Move or change, never both.** A pull request either restructures code with identical behaviour or changes behaviour. Never both in the same commit.
-3. **One feature per pull request.** Migrate a whole feature (its commands, queries, service, repository and tests) at once. Never leave half a feature in each style.
-4. **Contracts are frozen.** Routes, status codes, response shapes and SignalR names stay as they are unless the change says otherwise and the [React callers](../../frontend/src/api) are updated in the same release.
-5. **No schema change without a migration review.** Renaming tables or columns to snake_case is a separate, deliberate migration, not a side effect of adding a configuration class. Generate it against a local database and read the diff.
-6. **Follow the new standard in the files you migrate, nowhere else.** Do not reformat untouched features.
-7. **Keep architecture tests green, and tighten them.** When a feature is migrated, extend the relevant `ReferenceLayoutTests` rule to cover it.
+2. **Move or change, never both.** A pull request either restructures code with identical behaviour or changes behaviour. Every feature below therefore has a *move* PR and, where needed, separate *behaviour* PRs.
+3. **One feature per pull request.** Migrate a whole feature (its commands, queries, services, repository, contracts and tests) at once. Never leave half a feature in each style.
+4. **Contracts are frozen.** Routes, status codes, JSON shapes, error messages the frontend shows, SignalR method and event names stay as they are unless the change says otherwise and the [React callers](../../frontend/src/api) are updated in the same release. C# class names are not part of the contract: System.Text.Json does not serialise them and the frontend has no generated client, so renaming `CreateQuizRequestDto` to `CreateQuizRequest` is a move.
+5. **No schema change without a migration review.** A move PR generates an empty migration. A schema change is its own PR: generate it against a local database, read the diff, and check the target database for data that would violate a new constraint.
+6. **Follow the new standard in the files you migrate, nowhere else.**
+7. **Keep architecture tests green, and tighten them.** Each migration PR removes its entries from the legacy allowlist (step 0).
 
-## Audit of the current backend
+## Progress before this plan
 
-Findings from reviewing the code on the current branch against the standard. Severity reflects risk to correctness and to future work, not effort.
+| Done | Commit |
+| --- | --- |
+| `IUnitOfWork` is a pure commit boundary; services inject repositories; repositories scanned | `bcf8c90` |
+| All entities derive from `EntityBase`, private setters, lazy-loading proxies | `bcf8c90` |
+| Typed options, `IEntityTypeConfiguration` per entity, `Quiz.Tags` comparer | `a82b75f`, `1d5a93d` |
+| Split queries, `ILIKE` search, `ux_` mapping to 409, client abort 499 | `92c9283`, `4683d30` |
+| Repositories reduced to `GetQuery()` projections | `b25c666` |
+| Every feature service behind an interface extending `IFeatureService` | `6e6e86a` |
+| `CancellationToken`, `TimeProvider`, `FileUpload`, typed controller results | `3d54d75` |
+| Response selections on the Contracts DTOs | `59fb511` |
 
-### High
+## Audit: legacy features against the standard
 
-| # | Finding | Where | Risk | Fix |
+### Coverage matrix
+
+✗ = does not meet the rule, ~ = partly, ✓ = meets it.
+
+| Area / feature | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 | S11 | S12 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Categories | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ~ |
+| Saved quizzes | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ~ |
+| Results | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ~ |
+| Quizzes | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ~ |
+| Quiz sessions + hub | ✗ | ✗ | ✗ | ~ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ~ |
+| Account | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ~ |
+
+### Findings
+
+Each finding names the rule it breaks. *Move* findings are fixed in the feature's move PR with no behaviour change. *Behaviour* findings get their own PR and tests.
+
+#### Cross-cutting
+
+| # | Finding | Where | Kind | Fix |
 | --- | --- | --- | --- | --- |
-| H1 | ~~`IUnitOfWork` doubles as a repository locator~~ **Done** | `Domain/Common/IUnitOfWork.cs`, `Infrastructure/Data/UnitOfWorkBase.cs`, `Infrastructure/Data/DbFactory.cs` | Replaced with `UnitOfWorkBase<TContext>` + `IDbFactory`; all services inject repositories directly | Completed |
-| H2 | A cross-aggregate reaction is wired as a direct service call. `Result.Submit` returns a `(Result, QuizCompleted)` tuple and `ResultService` calls `QuizCompletedHandler` itself | `Domain/Entities/Result.Partial.cs`, `Domain/Events/QuizCompleted.cs`, `Application/Quizzes/QuizCompletedHandler.cs`, `Application/Results/ResultService.cs` | Every new caller that completes a quiz must remember to call the handler. The pattern will be copied | Roadmap step 2 |
-| H3 | ~~Legacy entities expose public setters on business fields~~ **Done (foundation)** | `Domain/Entities/*`, `ReferenceLayoutTests.Entities_ChangeStateOnlyThroughBehaviourMethods` | All domain entities now derive from `EntityBase` / `Entity` / `AuditEntity`, use `private`/`protected` setters, and support lazy-loading proxies | Remaining: enrich legacy entities with behaviour methods per feature (step 4) |
+| X1 | ~~Quiz completion is not a domain event (S5).~~ **Done in step 1.** `Result.Submit` returns a `(Result, QuizCompleted)` tuple, `QuizCompleted` does not implement `IDomainEvent`, and `ResultService` calls `QuizCompletedHandler` itself inside `ExecuteTransactionAsync`. The handler is registered by hand | `Domain/Entities/Result.Partial.cs`, `Domain/Events/QuizCompleted.cs`, `Application/Quizzes/QuizCompletedHandler.cs`, `Application/DependencyInjection.cs:18` | Move | Step 1 |
+| X2 | Flat folders and one service per feature mixing reads and writes (S1, S2). Service sizes: `QuizSessionService` 345 lines, `AccountService` 211, `QuizService` 209 | `Application/{Account,Categories,QuizSessions,Quizzes,Results,SavedQuizzes}` | Move | Steps 2 to 7 |
+| X3 | Legacy handler names without `Command`/`Query` (S3): `GetResultByIdHandler`, `CreateQuizHandler`, `NextQuestionHandler`, … (44 handlers) | `Application/*/*Commands.cs`, `*Queries.cs` | Move | With each feature |
+| X4 | Domain types in legacy namespaces (S1): `Domain/Entities`, `Domain/Repositories`, `Domain/Events`; `CategoryListing` enum inside `ICategoryRepository.cs`; `QuizListFilter` under `Repositories`; `QuizDrafts` under `Entities` | `QuizMate.Domain` | Move | With each feature |
+| X5 | Contracts in singular, unsplit folders (`Quiz/`, `Category/`, `QuizSession/`, `Result/`, `Answer/`, `Question/`, `ResultAnswer/`) with `*Dto` / `*RequestDto` names (S10). `SessionResponses.cs` holds many types | `QuizMate.Contracts` | Move | With each feature (rule 4: class names are not the contract) |
+| X6 | Application code catches and translates exceptions (S8): `QuizService.UploadImageAsync` and `AccountService.UploadAvatarAsync` turn the storage adapter's `ArgumentException` into 400; `QuizSessionService.SubmitAnswerAsync` catches `ConflictException` to rewrite its message | `QuizService.cs:151`, `AccountService.cs:125`, `QuizSessionService.cs:238` | Move | Storage adapters throw `BadRequestException`; session answers get a `HasAnsweredAsync` pre-check with the current message (step 6) |
+| X7 | Image handling duplicated and inconsistent. The public-ID parsing `Split('/').Last().Split('.')[0]` is copied in two services; avatars are validated by file signature but quiz thumbnails and question images are not | `QuizService.cs:128`, `AccountService.PublicIdOf`, `AccountService.ValidateAvatarImageAsync` | Move, then behaviour | Move parsing into `IImageStorage` and the signature check into one `ImageFileValidator` (move). Validating quiz images is a behaviour PR |
+| X8 | Tests read some bodies as `JsonNode` (S12): `CategoryTests` 1, `QuizTests` 3, `ResultTests` 1, `QuizSessionTests` 1. No `Validation` region outside `AuthTests` and `QuizReviewTests` | `QuizMate.IntegrationTests/Tests` | Move | With each feature |
+| X9 | Legacy controllers are not `sealed` and name their fields `_commands` / `_queries` (S11) | `Api/Controllers/*` except `QuizReviewController` | Move | With each feature |
+| X10 | ~~`ReferenceLayoutTests` only applies to code already in the feature-folder layout, so nothing stops a new legacy-style class~~ **Allowlist done in step 0** | `QuizMate.ArchitectureTests` | Move | `LegacyLayoutTests`; step 8 makes the rules global |
+| X11 | ~~Docs still teach the legacy shape: `references/naming.md` says to put `<Feature>Service.cs` beside the commands; `backend-development.md` describes methods that no longer exist (`QuizRepository.DeleteQuizAsync`, `RecordAnswerAsync`, filtering in `ResultRepository`)~~ **Done in step 0** | `skills/quizmate-backend-change/references/naming.md`, `docs/backend-development.md` | Docs | Step 0 |
 
-### Medium
+#### Categories
 
-| # | Finding | Where | Risk | Fix |
-| --- | --- | --- | --- | --- |
-| M1 | ~~Repository registration is inconsistent~~ **Done** | `Infrastructure/DependencyInjection.cs` | All `IRepository<T>` implementations are scanned and registered automatically via `AddPersistence` / `AddRepositories` | Completed |
-| M2 | ~~The unit of work maps one feature's unique index by name (`UniqueSessionAnswerIndex`)~~ **Done** | `UnitOfWorkBase.SaveCoreAsync`, `QuizSessionAnswerConfiguration` | Renamed index to `ux_quiz_session_answers_quiz_session_id_participant_id_question_id`; `QuizSessionService.SubmitAnswerAsync` keeps the custom conflict message | Completed |
-| M3 | ~~One large `OnModelCreating` mixes fluent configuration with `[Table]` attributes on entities~~ **Done** | `Infrastructure/Data/Configurations/**` | Extracted 10 `IEntityTypeConfiguration<T>` files and removed `[Table]` from `Domain/Entities/Quiz.cs` (`ReferenceLayoutTests.DomainEntities_HaveNoEfTableAttributes`) | Completed |
-| M4 | Flat feature folders: `<Feature>Commands.cs`, `<Feature>Queries.cs` and one `<Feature>Service` mixing reads and writes | `Application/{Quizzes,Results,Categories,SavedQuizzes,QuizSessions}` | Reads can depend on the unit of work. `QuizSessionService` is 330 lines | Roadmap step 5 |
-| M5 | Integration tests read some bodies as `JsonNode` instead of Contracts types | `CategoryTests`, `ResultTests`, `QuizTests` (3), `QuizSessionTests` | Contract renames are not caught at compile time | Convert while migrating each feature |
-| M6 | Domain types in the wrong place: `CategoryListing` enum inside `ICategoryRepository.cs`, `QuizListFilter` under `Repositories` | `Domain/Repositories` | Discoverability | Move with the feature in step 5 |
-| M7 | ~~`Quiz.Tags` has no value comparer (EF warns when generating migrations)~~ **Done** | `Infrastructure/Data/Configurations/Quizzes/QuizConfiguration.cs` | Added explicit `ValueComparer<List<string>>` in `QuizConfiguration` | Completed |
-
-### Low
-
-| # | Finding | Where | Fix |
+| # | Finding | Kind | Fix |
 | --- | --- | --- | --- |
-| L1 | Legacy contract names: `*Dto`, `*RequestDto`, `QuizQueryObject` | `Contracts/{Quiz,Category,...}` | Rename only with the frontend in a planned contract release. Internal names may change when the JSON shape is identical |
-| L2 | Legacy handler names without `Command`/`Query` (`GetResultByIdHandler`) | `Application/*/*Queries.cs` | Rename when the feature moves to its folder |
-| L3 | ~~`AddSwaggerGen` is called twice~~ **Done** | `Api/DependencyInjection.cs` | Cleaned up during composition-root extraction |
-| L4 | ~~The CORS policy is named `AllowAllOrigins` but allows two specific origins~~ **Done** | `Api/DependencyInjection.cs`, `Api/Settings/CorsSettings.cs` | Policy renamed to `Frontend` reading `Cors:AllowedOrigins` from configuration |
-| L5 | ~~`Program.cs` registers infrastructure services inline (276 lines)~~ **Done** | `Program.cs`, `Infrastructure/DependencyInjection.cs`, `Api/DependencyInjection.cs` | Moved registrations into `AddInfrastructure` and `AddQuizMateApi` |
-| L6 | `UserMappers` in `Application/Mappers` maps in memory | `Application/Mappers/UserMappers.cs` | Replace with projections when Account is migrated |
+| C1 | `Category` checks no invariants (S4). `CreateCategoryRequestDto.Name` has no `[Required]`, so a missing name reaches the database (expected 500 on the not-null column) | Behaviour | `[Required]`/`[MaxLength]` on the requests and a name check in `Category.SetDetails` |
+| C2 | `Category.Update` regenerates the slug from the name with no uniqueness check or index, so two categories can share a slug and `GET /slug/{slug}` returns an arbitrary one (S8) | Behaviour + schema | Pre-check (409) and `ux_categories_slug` after checking existing data |
+| C3 | Deleting a category that has quizzes is untested. In the EF model the required `Quiz.CategoryId` cascades, so the delete either removes every quiz in the category with its results, or fails with 500 on the `NoAction` foreign keys of saves and sessions | Behaviour | Characterisation test first (step 0). Recommended rule: 409 while the category has quizzes |
+| C4 | `Category.QuizCount` is a column nobody writes; `CategoryResponse` computes the count in SQL | Schema | Drop the property and column |
 
-### Fixed as part of this work
+#### Saved quizzes
 
-- `AccountService` did not compile on the .NET 8 SDK (`throwIfEndOfStream:` is named `throwOnEndOfStream`). Renamed; behaviour unchanged.
-- Multi-collection EF loads/projections (`QuizRepository`, `QuizSessionRepository`, `QuizService`, `ResultService`) now use `.AsSplitQuery()`; PostgreSQL search (`CaseInsensitiveSqlTranslatingExpressionVisitorFactory`) translates `string.Contains`/`StartsWith`/`EndsWith` to `ILIKE ... ESCAPE '\'`.
-- `ApiExceptionHandler` maps client-aborted `OperationCanceledException` to `499` and `DbUpdateConcurrencyException` to `409 Conflict`.
-- Legacy repositories simplified to composable `GetQuery()` projections; `QuizQueryExtensions` moved to `QuizMate.Application/Quizzes`.
-- `FileUpload` decouples `QuizMate.Application` from `IFormFile` (`ReferenceLayoutTests.Application_DoesNotDependOnIFormFile`); `CancellationToken` and `TimeProvider` propagated across Application, Infrastructure and `QuizSessionHub`; `QuizQueryObject` inherits `PagingRequest`; controllers return typed DTOs.
+| # | Finding | Kind | Fix |
+| --- | --- | --- | --- |
+| SQ1 | `SavedQuizzes` has no unique index on `(AppUserId, QuizId)`. Two concurrent toggles both see no save and insert two rows (S8) | Behaviour + schema | Check for duplicates, add `ux_saved_quizzes_app_user_id_quiz_id`, add a concurrent-toggle test |
+| SQ2 | Area placement. Saved quizzes are a feature of the `Quizzes` area: every save belongs to one quiz and reads go through `QuizAccess`, like Quiz Reviews | Move | `Application/Quizzes/{Commands,Queries}/SavedQuizzes` |
+
+#### Results
+
+| # | Finding | Kind | Fix |
+| --- | --- | --- | --- |
+| R1 | ~~X1 lives here~~ **Done** | Move | Step 1 |
+| R2 | The owner rule is inline in `GetByIdAsync` (S6), with an extra existence query to return 403 instead of 404 for another user's result. This differs from the Quiz Reviews rule, but it is the current contract | Move | `ResultAccess.CanRead` expression; keep the 403 and document it as a deliberate exception |
+| R3 | `GET /api/results` (admin) and `GET /api/results/my-results` are unpaged | Contract | Contract release (step 9) |
+
+#### Quizzes
+
+| # | Finding | Kind | Fix |
+| --- | --- | --- | --- |
+| Q1 | One service covers four features: authoring and reads, images, AI generation | Move | Split into `Quizzes`, `QuizImages`, `QuizGeneration` feature folders |
+| Q2 | `QuizRepository.RemoveWithDependentsAsync` deletes results, result answers, session answers, saves, participants and sessions by hand because their foreign keys are `NoAction` (S9). Every new child table must remember to add itself here | Schema, then move | Migration to `ON DELETE CASCADE` for the quiz's dependants (PostgreSQL accepts multiple cascade paths), then `Remove(quiz)` like Quiz Reviews (`DeleteQuiz_ReviewedQuiz_RemovesItsReviews`). Thumbnail deletion stays after the commit |
+| Q3 | `Quiz`, `Question` and `Answer` check no invariants (S4). Unchecked today: `PassingScore` outside 0–100, `Points` ≤ 0, blank question text, a question without a correct answer. `QuizSessionParticipant.AnswerQuestion` and `Result.Grade` assume they hold | Behaviour | Entity checks plus request annotations, with a validation test per rule. Agree the rules with the frontend form first |
+| Q4 | The owner-or-admin rule is a private service method (`EnsureCanChange`) | Move | `Quiz.IsOwnedBy(userId)`, like `QuizReview.IsAuthoredBy` |
+
+#### Quiz sessions and the hub
+
+| # | Finding | Kind | Fix |
+| --- | --- | --- | --- |
+| QS1 | Aggregate boundary. `QuizSessionParticipant` and `QuizSessionAnswer` are added through `IQuizSessionRepository.AddParticipant` / `AddAnswer` and loaded by `GetParticipantAsync`, bypassing the root. The check that the answer belongs to the current question lives in the service (`QuizSessionService.cs:225`) | Move | Make `QuizSessionParticipant` an aggregate root with its own repository (it has its own lifecycle: connection, leave, rejoin). Move answer validation into `QuizSession.GetAnswerableQuestion(questionId, answerId)` |
+| QS2 | Two host rules for ending. `QuizSession.End` checks the host itself, but the REST end checks it in the service and calls the public `Complete` | Move | One entity method per behaviour (`End` and an idempotent `Close`), both checking the host; `Complete` becomes private |
+| QS3 | The session read rule is inline in `GetByIdAsync` and the results rule in `GetResultsAsync` (S6) | Move | `QuizSessionAccess.CanRead` / `CanViewResults` |
+| QS4 | Responses built by hand instead of selections (S7): `CreateAsync` assembles `CreateQuizSessionResponse`, `BuildResultsAsync` projects to an anonymous type, `ToLiveQuestion` maps in memory | Move | `GetSelection()` on `CreateQuizSessionResponse`, `LiveQuestionResponse` and the results response; ranking stays in memory after the SQL read |
+| QS5 | X6 lives here (catching `ConflictException`) | Move | Pre-check + `ux_` index |
+| QS6 | The join code comes from a property initializer and its filtered unique index is not `ux_`-named, so a collision is a 500 instead of a 409 | Schema | Generate the code in `QuizSession.Create`, rename the index to `ux_quiz_sessions_join_code` |
+| QS7 | `new NotFoundException("Session not found")` instead of `NotFoundException.For` | Move | One helper; keep the message, the hub tests read it |
+| QS8 | 345 lines in one service | Move | Split into `QuizSessions` (create, start, next, end, end live, reads) and `SessionParticipants` (join, leave, submit answer). The hub keeps its methods, events and payloads |
+
+#### Account
+
+| # | Finding | Kind | Fix |
+| --- | --- | --- | --- |
+| A1 | `UserMappers` maps in memory and `UserResponse` has no selection (S7) | Move | `UserResponse.GetSelection()`; delete `Application/Mappers` |
+| A2 | `UnauthorizedAccessException`, a BCL type, is used as a domain exception | Move | `UnauthorizedException` in `Domain/Exceptions`, mapped to 401 |
+| A3 | `cancellationToken.ThrowIfCancellationRequested()` in every method because `UserManager` takes no token | Move | Keep it in one place in the service |
+| A4 | `AppUser` derives from `IdentityUser<int>`, not `EntityBase` | Accepted | Document as the one exception to S4's base types |
+| A5 | A duplicate email or user name returns 400; under S8 it would be 409 | Contract | Contract release (step 9) |
 
 ## Migration roadmap
 
-Each step is independent enough for its own pull request, in this order. Steps 1 to 3 are infrastructure with no behaviour change. Step 5 repeats per feature.
+Each step is one or more pull requests, in this order. Steps 0 and 1 unblock the rest. Within a feature, the move PR comes first and its behaviour PRs follow. A feature is done when the checklist at the end of this section holds.
 
-### Step 1. Repositories through constructors (H1, M1) — **Done**
+### Step 0. Guardrails and docs (no behaviour change) — **Done**
 
-Completed: every repository interface extends `IRepository<TEntity>`, every service injects its repositories directly through constructors, `IUnitOfWork` (`QuizMate.Domain.Common`) is implemented by `UnitOfWorkBase<ApplicationDbContext>` via `IDbFactory`, and `RepositoryInterfaces_HaveExactlyOneImplementation` + `UnitOfWork_DoesNotExposeRepositoryProperties` enforce it.
+1. Add `LegacyLayoutTests` with an allowlist, like `LayerTests.NotYetMigrated`: the legacy namespaces (`QuizMate.Domain.Entities`, `.Repositories`, `.Events`, `QuizMate.Application.Mappers`, the six flat `Application` folders) and every type in them. A new type in a legacy namespace fails; a stale entry fails.
+2. Add characterisation tests that pass on the current code for C3, named `*_KnownIssue`: `Delete_CategoryWithQuizzes_DeletesItsQuizzes_KnownIssue` and `Delete_CategoryWithSavedQuiz_ReturnsServerError_KnownIssue`. SQ1 gets no characterisation test because the outcome of a race is not deterministic; its behaviour PR adds the concurrency test that fails first.
+3. Fix X11: point `naming.md` and `backend-development.md` at the reference layout.
 
-### Step 2. Quiz completion as a domain event (H2)
+### Step 1. Quiz completion as a domain event (X1, R1) — **Done**
 
-1. Make `Result` derive from `Entity` and raise `QuizCompletedDomainEvent(QuizId)` from `Result.Submit`. Return only the `Result`.
-2. Move the logic of `QuizCompletedHandler` into `Application/DomainEventHandlers/QuizCompletedDomainEventHandler`. Keep its atomic SQL increment of `Completions` (ADR 0004).
-3. Delete the direct call from `ResultService` and the manual registration.
+1. `Result.Submit` raises `QuizCompletedDomainEvent(QuizId)` (in `Domain/Results/DomainEvents`) and returns only the `Result`.
+2. Move `QuizCompletedHandler` to `Application/DomainEventHandlers/QuizCompletedDomainEventHandler`. Keep its atomic SQL increment of `Completions` ([ADR 0004](../adr/0004-atomic-answer-and-completion-writes.md)).
+3. Delete the manual registration, the direct call and `ResultService`'s `ExecuteTransactionAsync`: the unit of work opens the transaction because the entity raised an event.
+4. Delete `Domain/Events`.
 
 Done when `ResultTests` pass unchanged and the completion count still updates in the result's transaction.
 
-### Step 3. Entity configurations (M3, M7) — **Done**
+### Step 2. Categories (smallest, validates the recipe)
 
-Moved each entity's mapping from `OnModelCreating` into `Data/Configurations/<Area>/<Entity>Configuration.cs`, removed `[Table]` from `Quiz.cs`, and added the `Quiz.Tags` `ValueComparer<List<string>>`. Verified with an empty equivalence migration and `ReferenceLayoutTests.DomainEntities_HaveNoEfTableAttributes`.
+- Move PR: `Domain/Categories/{Entities,Repositories}` (with `CategoryListing`), `Application/Categories/{Commands,Queries}/Categories`, `Infrastructure/Repositories/Categories`, `Contracts/Categories/{Requests,Responses}`, `Category.Partial.cs`, sealed controller, typed tests with a `Validation` region.
+- Behaviour PRs: C1, C2 (with migration), C3 (resolve the `KnownIssue`), C4 (migration).
 
-### Step 4. Domain hardening per aggregate (H3)
+### Step 3. Saved quizzes
 
-For each aggregate, starting with `QuizSession` (most setters, most rules): make setters private, add behaviour methods for every state change the services perform today, and derive from `Entity`. Do this in the same pull request as step 5 for that feature.
+- Move PR: `Application/Quizzes/{Commands,Queries}/SavedQuizzes`, `Domain/Quizzes/{Entities,Repositories}` for `SavedQuiz`, `Contracts/SavedQuizzes`.
+- Behaviour PR: SQ1 (migration and concurrency test).
 
-### Step 5. Feature folders, one feature per pull request (M4, M5, M6, L2)
+### Step 4. Results
 
-Order by risk, lowest first: Categories, SavedQuizzes, Results, Quizzes, QuizSessions (including the hub). For each:
+- Move PR: `Domain/Results`, `Application/Results/{Commands,Queries}/Results`, `ResultAccess` (R2), `Contracts/Results`, typed tests.
 
-1. Split `<Feature>Service` into `<Feature>CommandService` and `<Feature>QueryService` under `<Area>/Commands/<Feature>/` and `<Area>/Queries/<Feature>/`. Move records and handlers with them, renaming handlers to `<Message>Handler`.
-2. Move repository interfaces and filters to `Domain/<Area>/Repositories` and repositories to `Infrastructure/Repositories/<Area>`.
-3. Convert the feature's tests to typed Contracts DTOs and `Happy/Failure/Validation` regions.
-4. Extend `ReferenceLayoutTests` so the rules apply to the migrated feature.
+### Step 5. Quizzes
 
-### Step 6. Composition root (L3, L4, L5) — **Done**
+- Move PR 1: `Quiz`, `Question`, `Answer`, `QuizDrafts`, `QuizListFilter` to `Domain/Quizzes`; the image parsing and validator of X7 into shared code.
+- Move PR 2: the `Quizzes`, `QuizImages` and `QuizGeneration` feature folders (Q1), `Quiz.IsOwnedBy` (Q4), `Contracts/Quizzes`, `Contracts/QuizImages`, `Contracts/QuizGeneration`, typed tests.
+- Behaviour PRs: Q2 (cascade migration, then the simpler delete), Q3 (invariants, agreed with the frontend), validation of quiz images (X7).
 
-Infrastructure and API registrations live in `QuizMate.Infrastructure/DependencyInjection.cs` and `QuizMate.Api/DependencyInjection.cs`, Swagger registration is deduplicated, and the `"Frontend"` CORS policy reads `Cors:AllowedOrigins`.
+### Step 6. Quiz sessions and the hub
 
-### Step 7. Contract names (L1)
+The largest step. Run the hub tests against the [SignalR client](../../frontend/src/services/signalr/hubs/quizSessionHub.ts) contract after each PR.
 
-Only as part of a planned frontend release: rename `*Dto` contracts to `*Request`/`*Response`. Internal renames that keep the JSON identical can happen in step 5.
+- Move PR 1: `Domain/QuizSessions`, the `QuizSessions` and `SessionParticipants` feature folders (QS8), `Contracts/QuizSessions` with one file per response, QS7.
+- Move PR 2: aggregate boundary and entity rules (QS1, QS2), `QuizSessionAccess` (QS3), selections (QS4), the answer pre-check (QS5). The hub's messages stay identical.
+- Behaviour PR: QS6 (migration).
+
+### Step 7. Account
+
+- Move PR: `Application/Account/{Commands,Queries}/{Auth,Profile}`: `Auth` holds register and login, `Profile` holds the current user, profile, password and avatar. A1, A2, A3; `Contracts/Account/{Requests,Responses}`.
+
+### Step 8. Close-out
+
+- Empty the `LegacyLayoutTests` allowlist and delete the test; make the `ReferenceLayoutTests` rules apply to every type, not only those already in feature folders.
+- Delete the empty legacy folders. Remove the "legacy entities stay" notes from [project structure](project-structure.md) and `backend/AGENTS.md`. Record the result in the [refactor plan](../backend-refactor-plan.md).
+
+### Step 9. Contract release (optional, with the frontend)
+
+Breaking changes collected along the way, shipped together with the React changes: paged result lists (R3), 409 for duplicate account data (A5), 204 instead of an empty 200 from the image delete endpoints.
+
+### Done checklist per feature
+
+- [ ] Every rule S1 to S12 holds; the feature's row in the matrix is all ✓.
+- [ ] Its allowlist entries are gone from `LegacyLayoutTests`.
+- [ ] The move PR's migration is empty and no integration assertion changed in it.
+- [ ] Behaviour PRs have a failing test before the fix, and `*_KnownIssue` tests are renamed with the fix.
+- [ ] React callers checked when a status code or message changes.
+
+## Decisions to confirm
+
+| Decision | Recommendation |
+| --- | --- |
+| Area of saved quizzes | `Quizzes` (SQ2) |
+| Deleting a category with quizzes | 409 while it has quizzes (C3) |
+| `QuizSessionParticipant` as its own aggregate | Yes (QS1): answering and joining touch one participant, so loading the whole session's participants would cost a query per answer |
+| Result of another user | Keep 403 (R2) until step 9 |
+| Rename Contracts classes in move PRs | Yes (rule 4) |
 
 ## Signs that a change is going wrong
 
-- A migrated service still injects `IUnitOfWork` only to reach a repository.
-- A migration generated during a structural refactor is not empty.
-- An integration assertion was edited in a "move" commit.
+- A migrated service still injects `IUnitOfWork` only to reach a repository, or a query service injects it at all.
+- A migration generated during a move PR is not empty.
+- An integration assertion was edited in a move commit.
+- A service calls another feature's handler instead of the entity raising an event.
+- A `try`/`catch` appears in `QuizMate.Application`.
 - A new helper, base class or interface has only one user.
 - A feature exists in both the flat and the folder layout.

@@ -1,6 +1,6 @@
 # Backend naming conventions
 
-Use the business operation as the common name across the layers. Carry the resource and any selector that changes what the operation reads or writes. For example, `GetResultById` and `GetMyResults` distinguish a lookup from the current user's list. Inside `ResultService`, that resource is already clear, so `GetByIdAsync` and `ListMineAsync` are enough.
+Use the business operation as the common name across the layers. Carry the resource and any selector that changes what the operation reads or writes. For example, `GetResultById` and `GetMyResults` distinguish a lookup from the current user's list. Inside `ResultQueryService`, that resource is already clear, so `GetByIdAsync` and `ListMineAsync` are enough.
 
 ## Name an operation across layers
 
@@ -10,13 +10,13 @@ Use the business operation as the common name across the layers. Carry the resou
 | Query | `Get<Resource><Qualifier>Query` with the qualifier that identifies the read | `GetResultByIdQuery` |
 | Handler | Match the record name and append `Handler` | `RenameQuizCommandHandler`, `GetResultByIdQueryHandler` |
 | Request and response | Use `<Operation>Request` and `<Operation>Response` when the API needs its own contract | `RenameQuizRequest`, `GetResultByIdResponse` |
-| Service method | Use the business verb and add `Async` for asynchronous I/O | `QuizService.RenameAsync`, `ResultService.GetByIdAsync` |
+| Service method | Use the business verb and add `Async` for asynchronous I/O | `QuizCommandService.RenameAsync`, `ResultQueryService.GetByIdAsync` |
 | Domain method | Name the state change in business terms | `Rename`, `RecordCompletion` |
 | Integration test | `<Operation>_<Condition>_<ExpectedResult>` | `GetById_OtherUser_ReturnsForbidden` |
 
-- Group records and handlers in `<Feature>Commands.cs` and `<Feature>Queries.cs`, with `<Feature>Service.cs` alongside them. Keep the namespace aligned with the feature. Match the surrounding controller's action style and keep the established route and SignalR names.
-- Use the repository's `HandleAsync`, `SendAsync` and `QueryAsync` APIs. Existing handlers such as `GetResultByIdHandler` keep their names during behavioural edits. The full `CommandHandler` and `QueryHandler` suffixes apply to newly introduced handlers.
-- Use the `Response` suffix for frontend response types, including items returned directly in lists and paged results. Reuse the response type when operations return the same shape. Keep dedicated contracts in the existing feature namespace under `QuizMate.Contracts`.
+- Group records and handlers in `<Feature>Commands.cs` and `<Feature>Queries.cs` under `<Area>/Commands/<Feature>/` and `<Area>/Queries/<Feature>/`, with `<Feature>CommandService.cs` and `<Feature>QueryService.cs` beside them, as in Quiz Reviews. Legacy features keep their flat `<Feature>Service.cs` until their migration step in the [refactoring guidelines](../../../docs/architecture/refactoring-guidelines.md). Match the surrounding controller's action style and keep the established route and SignalR names.
+- Use the repository's `HandleAsync`, `SendAsync` and `QueryAsync` APIs. Name every new handler after its message (`<Message>Handler`, so `GetResultByIdQueryHandler`). Legacy handlers such as `GetResultByIdHandler` keep their names during behavioural edits and are renamed when their feature moves.
+- Use the `Response` suffix for frontend response types, including items returned directly in lists and paged results, and the `Request` suffix for request bodies. Reuse the response type when operations return the same shape. Put new contracts in `QuizMate.Contracts/<Feature>/Requests` and `Responses`.
 - Distinguish IDs by role when several appear together, such as `resultId`, `callerId` and `ownerId`. Use `id` where the surrounding method already identifies the resource. Use `request`, `command`, `query` and `cancellationToken` where they match the actual parameter type.
 - Use a purpose prefix for new branches, such as `feat/`, `fix/` or `chore/`, followed by a short description.
 

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using QuizMate.IntegrationTests.Infrastructure;
 
@@ -128,6 +129,51 @@ public sealed class CategoryTests(QuizMateApiFactory api)
             .ShouldHaveStatus(HttpStatusCode.Forbidden);
         await (await client.DeleteAsync($"/api/categories/{TestApi.SeededCategoryId}"))
             .ShouldHaveStatus(HttpStatusCode.Forbidden);
+    }
+
+    #endregion
+
+    #region Known issues
+
+    // Deleting a category that still has quizzes is not a deliberate rule yet. The required Quizzes.CategoryId
+    // foreign key cascades, so the delete removes every quiz in the category, or fails with 500 when a quiz is
+    // referenced through a NoAction key (saves, live sessions). Refactoring guidelines finding C3 replaces both
+    // with a rule; update these tests in that change.
+
+    [Fact]
+    public async Task Delete_CategoryWithQuizzes_DeletesItsQuizzes_KnownIssue()
+    {
+        var admin = await api.CreateAdminAsync();
+        var category = await CreateCategoryAsync(admin);
+        var quiz = await CreateQuizInCategoryAsync(await api.CreateUserAsync(), category.Int("id"));
+
+        await (await api.Client(admin).DeleteAsync($"/api/categories/{category.Int("id")}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        await api.Client(admin).GetJsonAsync($"/api/quizzes/{quiz.Int("id")}", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Delete_CategoryWithSavedQuiz_ReturnsServerError_KnownIssue()
+    {
+        var admin = await api.CreateAdminAsync();
+        var category = await CreateCategoryAsync(admin);
+        var owner = await api.CreateUserAsync();
+        var quiz = await CreateQuizInCategoryAsync(owner, category.Int("id"));
+        await (await api.Client(owner).PostAsync($"/api/saved-quizzes/{quiz.Int("id")}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        var response = await api.Client(admin).DeleteAsync($"/api/categories/{category.Int("id")}");
+
+        await response.ShouldHaveStatus(HttpStatusCode.InternalServerError);
+        await api.Client(admin).GetJsonAsync($"/api/categories/{category.Int("id")}");
+        await api.Client(owner).GetJsonAsync($"/api/quizzes/{quiz.Int("id")}");
+    }
+
+    private async Task<JsonNode> CreateQuizInCategoryAsync(TestUser owner, int categoryId)
+    {
+        var request = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!;
+        request["categoryId"] = categoryId;
+        var response = await api.Client(owner).PostAsJsonAsync("/api/quizzes", request);
+        return await response.ShouldHaveStatus(HttpStatusCode.Created);
     }
 
     #endregion

@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: Phases 0–6 implemented on the refactor branch. Runtime verification on the combined branch and the production cutover are pending. Last updated: 2026-12-09
+Status: Phases 0–6 implemented on the refactor branch. Runtime verification on the combined branch and the production cutover are pending. Last updated: 2026-12-09. The next stage, migrating the six legacy features to the Quiz Reviews standard before new features, is planned in the [refactoring guidelines](architecture/refactoring-guidelines.md).
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
