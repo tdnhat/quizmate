@@ -23,6 +23,7 @@ namespace QuizMate.Application
             services.AddScoped<SavedQuizService>();
             services.AddScoped<ResultService>();
             services.AddScoped<QuizService>();
+            services.AddScoped<QuizCompletedHandler>();
             services.AddScoped<AccountService>();
             services.AddScoped<QuizSessionService>();
 

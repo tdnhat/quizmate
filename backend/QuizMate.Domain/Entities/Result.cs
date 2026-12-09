@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using QuizMate.Domain.Events;
 
 namespace QuizMate.Domain.Entities
 {
@@ -24,7 +25,7 @@ namespace QuizMate.Domain.Entities
         public List<ResultAnswer> ResultAnswers { get; set; } = new List<ResultAnswer>();
 
         /// <summary>A graded attempt of <paramref name="quiz"/>, which must have its questions and answers loaded.</summary>
-        public static Result Submit(Quiz quiz, int userId, int timeTaken, IEnumerable<(int QuestionId, int AnswerId)> answers)
+        public static (Result Result, QuizCompleted Completed) Submit(Quiz quiz, int userId, int timeTaken, IEnumerable<(int QuestionId, int AnswerId)> answers)
         {
             var result = new Result
             {
@@ -34,7 +35,7 @@ namespace QuizMate.Domain.Entities
                 ResultAnswers = answers.Select(a => new ResultAnswer { QuestionId = a.QuestionId, AnswerId = a.AnswerId }).ToList(),
             };
             result.Grade(quiz);
-            return result;
+            return (result, new QuizCompleted(quiz.Id));
         }
 
         /// <summary>

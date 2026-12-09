@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -54,10 +57,24 @@ public sealed class ResultTests(QuizMateApiFactory api)
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
 
-        await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
+        var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
 
         var after = await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Int("id")}");
-        Assert.Equal(quiz["completions"]!.GetValue<int>() + 1, after["completions"]!.GetValue<int>());
+        Assert.Equal(quiz.Int("completions") + 1, result["quiz"]!.Int("completions"));
+        Assert.Equal(result["quiz"]!.Int("completions"), after.Int("completions"));
+    }
+
+    [Fact]
+    public async Task Submit_ConcurrentAttemptsCountEveryCompletion()
+    {
+        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
+        var first = await api.CreateUserAsync();
+        var second = await api.CreateUserAsync();
+
+        await Task.WhenAll(SubmitAsync(first, quiz, correct: 1), SubmitAsync(second, quiz, correct: 2));
+
+        var after = await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Int("id")}");
+        Assert.Equal(quiz.Int("completions") + 2, after.Int("completions"));
     }
 
     [Theory]
@@ -112,6 +129,34 @@ public sealed class ResultTests(QuizMateApiFactory api)
     #endregion
 
     #region Failure cases
+
+    [Fact]
+    public async Task Submit_WhenCompletionUpdateFails_RollsBackResult()
+    {
+        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
+        var quizId = quiz.Int("id");
+        var taker = api.Client(await api.CreateUserAsync());
+
+        await using (var scope = api.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            // PostgreSQL rejects an integer increment past this value.
+            await db.Quizzes.Where(q => q.Id == quizId)
+                .ExecuteUpdateAsync(update => update.SetProperty(q => q.Completions, int.MaxValue));
+        }
+
+        var response = await taker.PostAsJsonAsync("/api/results", new
+        {
+            quizId,
+            timeTaken = 1,
+            resultAnswers = Array.Empty<object>(),
+        });
+
+        await response.ShouldHaveStatus(HttpStatusCode.InternalServerError);
+        Assert.Empty((await taker.GetJsonAsync("/api/results/user")).AsArray());
+        var after = await api.Client().GetJsonAsync($"/api/quizzes/{quizId}");
+        Assert.Equal(int.MaxValue, after.Int("completions"));
+    }
 
     [Fact]
     public async Task GetById_OtherUser_ReturnsForbidden()

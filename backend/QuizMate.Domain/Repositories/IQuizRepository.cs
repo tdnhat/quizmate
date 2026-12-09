@@ -19,6 +19,9 @@ namespace QuizMate.Domain.Repositories
         /// <summary>Loads a tracked quiz with its questions and answers, or null.</summary>
         Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
 
+        /// <summary>Increments the completion count in the current database transaction and returns the rows affected.</summary>
+        Task<int> IncrementCompletionsAsync(int quizId, CancellationToken cancellationToken);
+
         void Add(Quiz quiz);
 
         /// <summary>Marks the quiz and everything that references it (results, saves, live sessions) for deletion.</summary>

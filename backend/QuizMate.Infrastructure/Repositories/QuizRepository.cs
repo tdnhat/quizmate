@@ -54,6 +54,11 @@ namespace QuizMate.Infrastructure.Repositories
         private static IQueryable<Quiz> ApplyScope(IQueryable<Quiz> quizzes, Expression<Func<Quiz, bool>>? scope) =>
             scope == null ? quizzes : quizzes.Where(scope);
 
+        public Task<int> IncrementCompletionsAsync(int quizId, CancellationToken cancellationToken) =>
+            context.Quizzes.Where(quiz => quiz.Id == quizId).ExecuteUpdateAsync(
+                setters => setters.SetProperty(quiz => quiz.Completions, quiz => quiz.Completions + 1),
+                cancellationToken);
+
         public void Add(Quiz quiz) => context.Quizzes.Add(quiz);
 
         public async Task RemoveWithDependentsAsync(int id, CancellationToken cancellationToken)

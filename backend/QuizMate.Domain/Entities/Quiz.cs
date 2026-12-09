@@ -22,7 +22,7 @@ namespace QuizMate.Domain.Entities
         public int? TimeMinutes { get; set; }
         public int QuestionCount { get; set; }
         public double Rating { get; set; } = 0;
-        public int Completions { get; set; } = 0;
+        public int Completions { get; private set; }
         public string Difficulty { get; set; } = "Beginner";
         public int PassingScore { get; set; } = 0;
         public bool IsPublic { get; set; } = true;
@@ -81,8 +81,5 @@ namespace QuizMate.Domain.Entities
             }
             QuestionCount = drafts.Count;
         }
-
-        /// <summary>Counts a submitted attempt.</summary>
-        public void RecordCompletion() => Completions++;
     }
 }

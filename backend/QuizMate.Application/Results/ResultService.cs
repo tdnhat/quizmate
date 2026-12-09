@@ -11,7 +11,10 @@ using QuizMate.Domain.Exceptions;
 namespace QuizMate.Application.Results
 {
     /// <summary>Quiz attempts: grading a submission and reading results (owner or admin).</summary>
-    internal sealed class ResultService(IUnitOfWork unitOfWork, ICurrentUser currentUser)
+    internal sealed class ResultService(
+        IUnitOfWork unitOfWork,
+        ICurrentUser currentUser,
+        QuizCompletedHandler quizCompletedHandler)
     {
         /// <summary>
         /// The result without its quiz: <see cref="ResultDto.Quiz"/> holds only the id until
@@ -80,11 +83,14 @@ namespace QuizMate.Application.Results
                 ?? throw NotFoundException.For(nameof(Quiz), request.QuizId);
 
             var answers = (request.ResultAnswers ?? []).Select(a => (a.QuestionId, a.AnswerId));
-            var result = Result.Submit(quiz, userId, request.TimeTaken, answers);
-            quiz.RecordCompletion();
+            var (result, completed) = Result.Submit(quiz, userId, request.TimeTaken, answers);
 
-            unitOfWork.ResultRepository.Add(result);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            await unitOfWork.ExecuteTransactionAsync(async ct =>
+            {
+                unitOfWork.ResultRepository.Add(result);
+                await unitOfWork.SaveChangesAsync(ct);
+                await quizCompletedHandler.HandleAsync(completed, ct);
+            }, cancellationToken);
             return await GetByIdAsync(result.Id, cancellationToken);
         }
 
