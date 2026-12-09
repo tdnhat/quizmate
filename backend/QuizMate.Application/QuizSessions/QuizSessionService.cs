@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.QuizSessions.Queries.QuizSessions;
 using QuizMate.Contracts.QuizSession;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
@@ -16,18 +17,21 @@ namespace QuizMate.Application.QuizSessions
     {
         private readonly IQuizSessionRepository _sessions;
         private readonly IQuizRepository _quizzes;
+        private readonly IQuizSessionResultsReader _resultsReader;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
         public QuizSessionService(IQuizSessionRepository sessions
             , IQuizRepository quizzes
+            , IQuizSessionResultsReader resultsReader
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
             _sessions = sessions;
             _quizzes = quizzes;
+            _resultsReader = resultsReader;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -117,7 +121,7 @@ namespace QuizMate.Application.QuizSessions
             {
                 throw new ForbiddenException("Only the host or participants can view the results");
             }
-            return await BuildResultsAsync(id, cancellationToken);
+            return await _resultsReader.GetAsync(id, cancellationToken);
         }
 
         /// <summary>Ends the session from the REST API (host only). Ending a completed session again is allowed.</summary>
@@ -210,7 +214,7 @@ namespace QuizMate.Application.QuizSessions
 
             return hasNext
                 ? new NextQuestionResult(session.Quiz.Title, hadQuestion, ToLiveQuestion(session.CurrentQuestion!, session.CurrentQuestionIndex), null)
-                : new NextQuestionResult(session.Quiz.Title, hadQuestion, null, await BuildResultsAsync(sessionId, cancellationToken));
+                : new NextQuestionResult(session.Quiz.Title, hadQuestion, null, await _resultsReader.GetAsync(sessionId, cancellationToken));
         }
 
         public async Task<SubmitAnswerResult> SubmitAnswerAsync(int sessionId, int questionId, int answerId, int? timeTaken, CancellationToken cancellationToken)
@@ -260,60 +264,7 @@ namespace QuizMate.Application.QuizSessions
             var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.End(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return new EndLiveSessionResult(session.Quiz.Title, await BuildResultsAsync(sessionId, cancellationToken));
-        }
-
-        /// <summary>Players ranked by score, then by who joined first. The host is not a player.</summary>
-        private async Task<QuizSessionResultResponse> BuildResultsAsync(int sessionId, CancellationToken cancellationToken)
-        {
-            var session = await _sessions.GetQuery()
-                .AsNoTracking()
-                .Where(s => s.Id == sessionId)
-                .Select(s => new
-                {
-                    s.Id,
-                    s.QuizId,
-                    QuizTitle = s.Quiz.Title,
-                    s.Status,
-                    s.StartedAt,
-                    s.EndedAt,
-                    Participants = s.Participants.Where(p => p.UserId != s.HostId).Select(p => new
-                    {
-                        p.UserId,
-                        Username = p.User.UserName,
-                        p.Score,
-                        p.IsActive,
-                        p.JoinedAt,
-                    }).ToList(),
-                })
-                .FirstOrDefaultAsync(cancellationToken) ?? throw SessionNotFound();
-
-            var participants = session.Participants
-                .OrderByDescending(p => p.Score)
-                .ThenBy(p => p.JoinedAt)
-                .Select((p, index) => new ParticipantResultDto
-                {
-                    UserId = p.UserId,
-                    Username = p.Username ?? string.Empty,
-                    Score = p.Score,
-                    IsActive = p.IsActive,
-                    Rank = index + 1,
-                })
-                .ToList();
-
-            return new QuizSessionResultResponse
-            {
-                Id = session.Id,
-                SessionId = session.Id,
-                QuizId = session.QuizId,
-                QuizTitle = session.QuizTitle,
-                Status = session.Status,
-                StartedAt = session.StartedAt,
-                CompletedAt = session.EndedAt,
-                TotalParticipants = participants.Count,
-                Participants = participants,
-                TopParticipants = participants.Take(QuizSessionResultResponse.TopParticipantCount).ToList(),
-            };
+            return new EndLiveSessionResult(session.Quiz.Title, await _resultsReader.GetAsync(sessionId, cancellationToken));
         }
 
         private static LiveQuestionDto ToLiveQuestion(Question question, int index) => new()

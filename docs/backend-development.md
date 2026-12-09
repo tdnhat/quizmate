@@ -32,6 +32,7 @@ Each command saves once. When an entity raises a domain event, `UnitOfWorkBase.S
 
 - Prefer one save for a single logical write. Use `ExecuteTransactionAsync` only when later steps need data that an earlier save produced. Keep image storage, outbound HTTP and SignalR notifications outside the database transaction.
 - Each [QuizSessionHub](../backend/QuizMate.Api/Hubs/QuizSessionHub.cs) method dispatches one command, which commits, and then broadcasts the payloads the command returned. Compare host and participant behaviour against the [SignalR client](../frontend/src/services/signalr/hubs/quizSessionHub.ts) and [QuizSessionTests](../backend/QuizMate.IntegrationTests/Tests/QuizSessionTests.cs). Keep hub method names, event names, recipient groups and payloads compatible unless the change explicitly revises them.
+- `QuizSessionService` checks access and owns session changes. It calls `IQuizSessionResultsReader` to read and rank participants for the results endpoint and the two live-session commands that produce final standings.
 - Use DTOs at the transport boundary to control payloads. For session results, the integration tests exercise the host and participant receiving `quizEnded`, where serialising an EF graph previously broke the SignalR connection.
 
 ## Integration tests and migrations
