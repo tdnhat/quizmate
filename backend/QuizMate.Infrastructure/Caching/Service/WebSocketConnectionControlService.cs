@@ -1,4 +1,5 @@
 using QuizMate.Application.Abstractions.Realtime;
+using QuizMate.Application.QuizSessions.Jobs;
 using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Infrastructure.Caching.Service.Helpers;
@@ -14,14 +15,21 @@ namespace QuizMate.Infrastructure.Caching.Service;
 /// <item><c>ws:user:{userId}:connections</c> the connections of a user</item>
 /// <item><c>ws:user:{userId}:hub-key:{hubKey}:connections</c> the connections of a user subscribed to a hub key</item>
 /// </list>
-/// Each write runs in one transaction. Sets expire 2 hours after their last write, so connections an instance
-/// lost without a disconnect do not stay forever.
+/// Each write runs in one transaction. Sets expire <see cref="ConnectionExpiration"/> after their last write, so
+/// connections an instance lost without a disconnect do not stay forever.
 /// </summary>
 internal sealed class WebSocketConnectionControlService : IWebSocketConnectionStoreService
 {
     private const string CanNotExecuteRedisCommands = "Cannot execute the Redis commands.";
 
     private readonly IDatabase _db;
+
+    /// <summary>
+    /// The longest a session can live: waiting, then active, before <see cref="CleanAbandonedQuizSessionsJob"/>
+    /// completes it. A subscription made at join must outlive it, or pushes stop in the middle of a long session.
+    /// </summary>
+    private static DateTime ConnectionExpiration =>
+        DateTime.UtcNow + CleanAbandonedQuizSessionsJob.WaitingTimeout + CleanAbandonedQuizSessionsJob.ActiveTimeout;
 
     public WebSocketConnectionControlService(IConnectionMultiplexer connection)
     {
@@ -36,7 +44,7 @@ internal sealed class WebSocketConnectionControlService : IWebSocketConnectionSt
         var tran = _db.CreateTransaction();
 #pragma warning disable CS4014
         tran.SetAddAsync(userKey, new RedisValue[] { connectionId });
-        tran.KeyExpireAsync(userKey, CacheExpTime.In2Hours);
+        tran.KeyExpireAsync(userKey, ConnectionExpiration);
         tran.StringGetSetAsync(connectionUserKey, userId);
         tran.KeyExpireAsync(connectionUserKey, CacheExpTime.In1Week);
 #pragma warning restore CS4014
@@ -134,12 +142,12 @@ internal sealed class WebSocketConnectionControlService : IWebSocketConnectionSt
         {
             var key = CacheKeyHelper.GetConnections(userId, hubKey);
             tran.SetAddAsync(key, connectionId);
-            tran.KeyExpireAsync(key, CacheExpTime.In2Hours);
+            tran.KeyExpireAsync(key, ConnectionExpiration);
         }
 
         var connectionHubsKey = CacheKeyHelper.GetHubs(connectionId);
         tran.SetAddAsync(connectionHubsKey, hubKeys.ToRedisValues());
-        tran.KeyExpireAsync(connectionHubsKey, CacheExpTime.In2Hours);
+        tran.KeyExpireAsync(connectionHubsKey, ConnectionExpiration);
     }
 
     private static void RemoveHubSubscription(IDatabaseAsync tran
