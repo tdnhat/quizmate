@@ -15,7 +15,7 @@ namespace QuizMate.Application.Account
         SignInManager<AppUser> signInManager,
         ITokenService tokenService,
         ICurrentUser currentUser,
-        ICloudinaryService imageStorage,
+        IImageStorage imageStorage,
         ILogger<AccountService> logger)
     {
         private const string DefaultRole = "User";

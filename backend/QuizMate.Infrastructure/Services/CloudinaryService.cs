@@ -5,7 +5,7 @@ using QuizMate.Application.Interfaces;
 
 namespace QuizMate.Infrastructure.Services
 {
-    public class CloudinaryService : ICloudinaryService
+    public class CloudinaryService : IImageStorage
     {
         private readonly Cloudinary _cloudinary;
         private const string QUIZ_THUMBNAILS_FOLDER = "quizmate/thumbnails";

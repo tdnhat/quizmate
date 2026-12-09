@@ -189,11 +189,11 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 if (useS3ImageStorage)
 {
     builder.Services.AddSingleton<S3ImageStorageService>();
-    builder.Services.AddSingleton<ICloudinaryService>(sp => sp.GetRequiredService<S3ImageStorageService>());
+    builder.Services.AddSingleton<IImageStorage>(sp => sp.GetRequiredService<S3ImageStorageService>());
 }
 else
 {
-    builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
+    builder.Services.AddScoped<IImageStorage, CloudinaryService>();
 }
 builder.Services.AddSignalR(options => options.AddFilter<HubCallerFilter>());
 

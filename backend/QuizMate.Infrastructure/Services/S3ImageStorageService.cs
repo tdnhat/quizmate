@@ -12,7 +12,7 @@ namespace QuizMate.Infrastructure.Services
     /// Stores images in an S3-compatible bucket (MinIO in the docker-compose dev stack).
     /// Objects are written as "{folder}/{publicId}.{ext}" and served from S3:PublicBaseUrl.
     /// </summary>
-    public class S3ImageStorageService : ICloudinaryService, IDisposable
+    public class S3ImageStorageService : IImageStorage, IDisposable
     {
         private const string QUIZ_THUMBNAILS_FOLDER = "thumbnails";
         private const string USER_AVATARS_FOLDER = "avatars";

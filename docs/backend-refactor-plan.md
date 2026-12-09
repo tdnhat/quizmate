@@ -140,7 +140,7 @@ Result: implemented and verified locally. The migration preserves legacy rows th
 
 ### Phase 6: Cleanup
 
-- Rename `ICloudinaryService` to `IImageStorage`.
+- Cloudinary and S3 implement the provider-neutral `IImageStorage` interface.
 - Replace Newtonsoft.Json with System.Text.Json.
 - Fix nullable warnings.
 - Record decisions as ADRs in `docs/adr/`.

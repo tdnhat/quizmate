@@ -14,7 +14,7 @@ namespace QuizMate.Application.Quizzes
     internal sealed class QuizService(
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser,
-        ICloudinaryService imageStorage,
+        IImageStorage imageStorage,
         IQuizAiService quizAi,
         ILogger<QuizService> logger)
     {

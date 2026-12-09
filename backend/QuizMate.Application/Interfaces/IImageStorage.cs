@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
 namespace QuizMate.Application.Interfaces
 {
-    public interface ICloudinaryService
+    public interface IImageStorage
     {
         Task<string> UploadQuizThumbnailAsync(IFormFile file);
         Task<string> UploadUserAvatarAsync(IFormFile file);

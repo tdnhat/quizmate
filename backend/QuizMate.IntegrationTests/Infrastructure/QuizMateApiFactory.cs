@@ -53,8 +53,8 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
 
         builder.ConfigureTestServices(services =>
         {
-            services.RemoveAll<ICloudinaryService>();
-            services.AddSingleton<ICloudinaryService>(Images);
+            services.RemoveAll<IImageStorage>();
+            services.AddSingleton<IImageStorage>(Images);
 
             services.RemoveAll<IQuizAiService>();
             services.AddSingleton<IQuizAiService, FakeQuizAiService>();

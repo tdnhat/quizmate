@@ -6,7 +6,7 @@ using QuizMate.Application.Interfaces;
 namespace QuizMate.IntegrationTests.Infrastructure;
 
 /// <summary>In-memory image storage that mimics the URL shape of a hosted image service.</summary>
-public sealed class FakeImageStorage : ICloudinaryService
+public sealed class FakeImageStorage : IImageStorage
 {
     public const string BaseUrl = "https://images.test/quizmate";
 
