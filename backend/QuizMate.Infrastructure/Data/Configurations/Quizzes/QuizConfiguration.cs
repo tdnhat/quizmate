@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
 {

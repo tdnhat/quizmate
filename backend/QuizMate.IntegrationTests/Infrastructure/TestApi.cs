@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 

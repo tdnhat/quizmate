@@ -1,8 +1,9 @@
 using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Entities;
 using QuizMate.Domain.Results.Entities;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.Quizzes.Entities
 {
     public partial class Quiz : AuditEntity, IAggregateRoot
     {

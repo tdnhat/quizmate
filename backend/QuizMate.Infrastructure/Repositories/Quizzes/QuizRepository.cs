@@ -1,12 +1,13 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Domain.Entities;
-using QuizMate.Domain.Repositories;
+using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Infrastructure.Data;
 
-namespace QuizMate.Infrastructure.Repositories
+namespace QuizMate.Infrastructure.Repositories.Quizzes
 {
-    public class QuizRepository
+    public sealed class QuizRepository
         : Repository<Quiz>, IQuizRepository
     {
         private readonly IDbFactory<ApplicationDbContext> _dbFactory;

@@ -4,7 +4,8 @@ using QuizMate.Application.Common;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Domain.Entities;
-using QuizMate.Domain.Repositories;
+using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes
 {

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Repositories;
 using QuizMate.Infrastructure.Data;
 

@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using QuizMate.Contracts.Account;
-using QuizEntity = QuizMate.Domain.Entities.Quiz;
+using QuizEntity = QuizMate.Domain.Quizzes.Entities.Quiz;
 
 namespace QuizMate.Contracts.Quiz
 {

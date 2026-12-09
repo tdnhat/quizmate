@@ -59,19 +59,11 @@ public sealed class LegacyLayoutTests
     private static readonly HashSet<string> NotYetMigrated =
     [
         // Domain
-        "QuizMate.Domain.Entities.Answer",
-        "QuizMate.Domain.Entities.AnswerDraft",
         "QuizMate.Domain.Entities.AppUser",
-        "QuizMate.Domain.Entities.Question",
-        "QuizMate.Domain.Entities.QuestionDraft",
-        "QuizMate.Domain.Entities.Quiz",
-        "QuizMate.Domain.Entities.QuizDetails",
         "QuizMate.Domain.Entities.QuizSession",
         "QuizMate.Domain.Entities.QuizSessionAnswer",
         "QuizMate.Domain.Entities.QuizSessionParticipant",
-        "QuizMate.Domain.Repositories.IQuizRepository",
         "QuizMate.Domain.Repositories.IQuizSessionRepository",
-        "QuizMate.Domain.Repositories.QuizListFilter",
 
         // Contracts
         "QuizMate.Contracts.Account.AvatarResponse",
@@ -198,7 +190,6 @@ public sealed class LegacyLayoutTests
         "QuizMate.Application.QuizSessions.SubmitSessionAnswerHandler",
 
         // Infrastructure
-        "QuizMate.Infrastructure.Repositories.QuizRepository",
         "QuizMate.Infrastructure.Repositories.QuizSessionRepository",
     ];
 

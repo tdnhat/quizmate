@@ -2,7 +2,7 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Repositories;
+using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizImages
 {

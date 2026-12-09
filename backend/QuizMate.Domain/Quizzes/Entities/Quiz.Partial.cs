@@ -1,7 +1,7 @@
 using QuizMate.Domain.Helpers;
 using QuizMate.Domain.Quizzes.Entities;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.Quizzes.Entities
 {
     public partial class Quiz
     {

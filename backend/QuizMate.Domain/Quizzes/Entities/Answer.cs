@@ -1,6 +1,6 @@
 using QuizMate.Domain.Common;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.Quizzes.Entities
 {
     public class Answer : Entity
     {

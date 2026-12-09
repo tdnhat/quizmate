@@ -1,4 +1,5 @@
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Results.DomainEvents;
 
 namespace QuizMate.Domain.Results.Entities

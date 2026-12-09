@@ -1,7 +1,8 @@
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Repositories;
+using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Results.DomainEvents;
 
 namespace QuizMate.Application.DomainEventHandlers

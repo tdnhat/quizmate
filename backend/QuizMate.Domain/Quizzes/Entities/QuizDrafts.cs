@@ -1,4 +1,4 @@
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.Quizzes.Entities
 {
     /// <summary>The editable fields of a quiz.</summary>
     public record QuizDetails(
