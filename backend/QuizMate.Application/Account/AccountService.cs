@@ -132,7 +132,7 @@ namespace QuizMate.Application.Account
             {
                 try
                 {
-                    await _imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl), cancellationToken);
+                    await _imageStorage.DestroyAvatarAsync(_imageStorage.GetPublicId(user.AvatarUrl), cancellationToken);
                 }
                 catch (Exception ex)
                 {
@@ -155,7 +155,7 @@ namespace QuizMate.Application.Account
                 throw new BadRequestException("No custom avatar to delete");
             }
 
-            await _imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl), cancellationToken);
+            await _imageStorage.DestroyAvatarAsync(_imageStorage.GetPublicId(user.AvatarUrl), cancellationToken);
             user.ResetAvatar();
             EnsureSucceeded(await _userManager.UpdateAsync(user));
             return new AvatarResponse { AvatarUrl = user.AvatarUrl };
@@ -197,8 +197,6 @@ namespace QuizMate.Application.Account
             var roles = await _userManager.GetRolesAsync(user);
             return user.ToUserResponse(_tokenService.CreateToken(user, roles), roles.FirstOrDefault() ?? DefaultRole);
         }
-
-        private static string PublicIdOf(string imageUrl) => imageUrl.Split('/').Last().Split('.')[0];
 
         private static void EnsureSucceeded(IdentityResult result)
         {

@@ -124,7 +124,7 @@ namespace QuizMate.Application.Quizzes
 
             if (!string.IsNullOrEmpty(quiz.Thumbnail))
             {
-                var publicId = quiz.Thumbnail.Split('/').Last().Split('.')[0];
+                var publicId = _imageStorage.GetPublicId(quiz.Thumbnail);
                 try
                 {
                     await _imageStorage.DestroyThumbnailAsync(publicId, cancellationToken);
