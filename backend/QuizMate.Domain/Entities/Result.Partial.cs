@@ -1,11 +1,14 @@
-using QuizMate.Domain.Events;
+using QuizMate.Domain.Results.DomainEvents;
 
 namespace QuizMate.Domain.Entities
 {
     public partial class Result
     {
-        /// <summary>A graded attempt of <paramref name="quiz"/>, which must have its questions and answers loaded.</summary>
-        public static (Result Result, QuizCompleted Completed) Submit(
+        /// <summary>
+        /// A graded attempt of <paramref name="quiz"/>, which must have its questions and answers loaded. Raises
+        /// <see cref="QuizCompletedDomainEvent"/>, so saving the result also counts the completion.
+        /// </summary>
+        public static Result Submit(
             Quiz quiz,
             int userId,
             int timeTaken,
@@ -21,7 +24,8 @@ namespace QuizMate.Domain.Entities
                 ResultAnswers = answers.Select(a => ResultAnswer.Create(a.QuestionId, a.AnswerId)).ToList(),
             };
             result.Grade(quiz);
-            return (result, new QuizCompleted(quiz.Id));
+            result.AddDomainEvent(new QuizCompletedDomainEvent(quiz.Id));
+            return result;
         }
 
         /// <summary>

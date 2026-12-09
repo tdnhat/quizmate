@@ -328,7 +328,7 @@ Report which checks ran and their results.
 | Put rules in the controller or handler | Put them in the feature service | One place to read the use case |
 | Inject `IUnitOfWork` to reach a repository (`unitOfWork.QuizRepository`) | Inject the repository interface | The unit of work owns the commit, not lookup |
 | Call `SaveChangesAsync` in a repository or event handler | Save once in the command service | One commit boundary per use case |
-| Call another feature's service or handler directly (`QuizCompletedHandler` in `ResultService`) | Raise a domain event | Features stay independent, and the reaction joins the transaction |
+| Call another feature's service or handler directly (as `ResultService` once called `QuizCompletedHandler`) | Raise a domain event | Features stay independent, and the reaction joins the transaction |
 | Set entity properties from a service | Call a behaviour method | Invariants hold for every caller |
 | Load entities and map them in memory for a read | Project with an `Expression` | Fewer columns, no tracking, one round trip |
 | Return 403 for a parent the caller cannot see | Return 404 | Does not reveal that private resources exist |

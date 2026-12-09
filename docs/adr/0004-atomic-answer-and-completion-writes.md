@@ -12,7 +12,7 @@ Two concurrent live answer submissions could both pass the application's duplica
 
 Enforce one stored live answer per session, participant and question with a PostgreSQL unique index. Persist the answer and participant score together, map a violation of that index to the existing SignalR conflict message, and broadcast the successful update after the save.
 
-A graded solo result emits `QuizCompleted`. Its handler increments the stored counter with a PostgreSQL update inside the result transaction. Failure of either write rolls back the transaction. `Rating` remains separate from completion and scoring data until a user-rating source exists.
+A graded solo result raises `QuizCompletedDomainEvent`. Its handler, `QuizCompletedDomainEventHandler`, increments the stored counter with a PostgreSQL update inside the result transaction. Failure of either write rolls back the transaction. `Rating` remains separate from completion and scoring data until a user-rating source exists.
 
 ## Consequences
 

@@ -1,7 +1,6 @@
 using System.Reflection;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Application.Quizzes;
 
 namespace QuizMate.Application
 {
@@ -14,8 +13,6 @@ namespace QuizMate.Application
             services.AddScoped<ICommandDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
             services.AddScoped<IQueryDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
-
-            services.AddScoped<QuizCompletedHandler>();
 
             var assembly = typeof(DependencyInjection).Assembly;
             return services

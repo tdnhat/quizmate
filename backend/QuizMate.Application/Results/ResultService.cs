@@ -16,21 +16,18 @@ namespace QuizMate.Application.Results
         private readonly IQuizRepository _quizzes;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
-        private readonly QuizCompletedHandler _quizCompletedHandler;
         private readonly TimeProvider _timeProvider;
 
         public ResultService(IResultRepository results
             , IQuizRepository quizzes
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
-            , QuizCompletedHandler quizCompletedHandler
             , TimeProvider timeProvider)
         {
             _results = results;
             _quizzes = quizzes;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
-            _quizCompletedHandler = quizCompletedHandler;
             _timeProvider = timeProvider;
         }
 
@@ -92,14 +89,11 @@ namespace QuizMate.Application.Results
                 ?? throw NotFoundException.For(nameof(Quiz), request.QuizId);
 
             var answers = (request.ResultAnswers ?? []).Select(a => (a.QuestionId, a.AnswerId));
-            var (result, completed) = Result.Submit(quiz, userId, request.TimeTaken, answers, _timeProvider.GetUtcNow().UtcDateTime);
+            var result = Result.Submit(quiz, userId, request.TimeTaken, answers, _timeProvider.GetUtcNow().UtcDateTime);
 
-            await _unitOfWork.ExecuteTransactionAsync(async ct =>
-            {
-                _results.Add(result);
-                await _unitOfWork.SaveChangesAsync(ct);
-                await _quizCompletedHandler.HandleAsync(completed, ct);
-            }, cancellationToken: cancellationToken);
+            // QuizCompletedDomainEvent makes this save one transaction with the completion count
+            _results.Add(result);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return await GetByIdAsync(result.Id, cancellationToken);
         }
     }
