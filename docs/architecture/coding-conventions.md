@@ -42,7 +42,7 @@ Do not use `Dto`, `Model`, `Info`, `Data`, `Manager` or `Helper` in new type nam
 | Repository, aggregate value | `Get<Value>Async` | `GetAverageRatingAsync` |
 | Repository, stage changes | `Add`, `Remove` (synchronous, never save) | `quizReviewRepository.Add(review)` |
 | Controller action | Short resource-relative name | `GetReviews`, `GetReview`, `GetSummary`, `Submit`, `Update`, `Delete` |
-| Guard that throws | `Ensure<Condition>Async` | `QuizAccess.EnsureReadableAsync` |
+| Guard that throws | `Ensure<Condition>Async` | `QuizReviewQueryService.EnsureQuizIsReadableAsync` |
 
 ### Parameters and variables
 
@@ -106,7 +106,7 @@ Throw the domain exception that maps to the status code you want, from the layer
 | --- | --- | --- |
 | `BadRequestException` | 400 | Entity invariant (`QuizReview.SetContent`) |
 | `ForbiddenException` | 403 | Command service ownership or eligibility rule |
-| `NotFoundException.For(nameof(Entity), id)` | 404 | Service or `QuizAccess` |
+| `NotFoundException.For(nameof(Entity), id)` | 404 | Feature service |
 | `ConflictException` | 409 | Service pre-check, or the unit of work for a `ux_` index |
 
 Messages are complete English sentences ending with a period: "You have already reviewed this quiz."

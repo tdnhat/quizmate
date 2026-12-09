@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.QuizSession;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
@@ -39,7 +38,9 @@ namespace QuizMate.Application.QuizSessions
         public async Task<CreateQuizSessionResponse> CreateAsync(int quizId, CancellationToken cancellationToken)
         {
             var hostId = _currentUser.Id;
-            var quizTitle = await _quizzes.GetQuery(QuizAccess.CanRead(_currentUser))
+            int? viewerId = _currentUser.IsAuthenticated ? hostId : null;
+            var isAdmin = _currentUser.IsAdmin;
+            var quizTitle = await _quizzes.GetQuery(quiz => quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin)
                     .AsNoTracking()
                     .Where(q => q.Id == quizId)
                     .Select(q => q.Title)

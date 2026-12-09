@@ -3,6 +3,7 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Application.Common;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.QuizReviews.Responses;
+using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
@@ -29,7 +30,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
         /// <summary>Newest reviews first.</summary>
         public async Task<PagingResult<QuizReviewResponse>> ListAsync(int quizId, PagingRequest request, CancellationToken cancellationToken)
         {
-            await QuizAccess.EnsureReadableAsync(_quizRepository, _currentUser, quizId, cancellationToken);
+            await EnsureQuizIsReadableAsync(quizId, cancellationToken);
 
             return await _quizReviewRepository.GetQueryByQuiz(quizId)
                 .OrderByDescending(review => review.CreatedAt)
@@ -40,7 +41,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
 
         public async Task<QuizReviewResponse> GetByIdAsync(int quizId, int reviewId, CancellationToken cancellationToken)
         {
-            await QuizAccess.EnsureReadableAsync(_quizRepository, _currentUser, quizId, cancellationToken);
+            await EnsureQuizIsReadableAsync(quizId, cancellationToken);
 
             return await _quizReviewRepository.GetQueryByQuiz(quizId)
                     .Where(review => review.Id == reviewId)
@@ -51,7 +52,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
 
         public async Task<GetQuizReviewSummaryResponse> GetSummaryAsync(int quizId, CancellationToken cancellationToken)
         {
-            await QuizAccess.EnsureReadableAsync(_quizRepository, _currentUser, quizId, cancellationToken);
+            await EnsureQuizIsReadableAsync(quizId, cancellationToken);
 
             var countsByRating = await _quizReviewRepository.GetQueryByQuiz(quizId)
                 .GroupBy(review => review.Rating)
@@ -68,6 +69,17 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
                     .Select(rating => new QuizRatingCountResponse { Rating = rating, Count = countsByRating.GetValueOrDefault(rating) })
                     .ToList(),
             };
+        }
+
+        private async Task EnsureQuizIsReadableAsync(int quizId, CancellationToken cancellationToken)
+        {
+            int? viewerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
+            var isAdmin = _currentUser.IsAdmin;
+            if (!await _quizRepository.AnyAsync(quiz => quiz.Id == quizId &&
+                    (quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin), cancellationToken))
+            {
+                throw NotFoundException.For(nameof(Quiz), quizId);
+            }
         }
     }
 }

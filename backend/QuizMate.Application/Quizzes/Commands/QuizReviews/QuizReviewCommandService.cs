@@ -40,7 +40,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
         public async Task<QuizReviewResponse> SubmitAsync(int quizId, SubmitQuizReviewRequest request, CancellationToken cancellationToken)
         {
             var authorId = _currentUser.Id;
-            var reviewedQuiz = await _quizRepository.GetQuery(QuizAccess.CanRead(_currentUser))
+            var reviewedQuiz = await GetReadableQuizQuery()
                     .AsNoTracking()
                     .Where(quiz => quiz.Id == quizId)
                     .Select(quiz => new ReviewedQuiz(quiz.AppUserId, quiz.Results.Any(result => result.AppUserId == authorId)))
@@ -97,9 +97,20 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
 
         private async Task<QuizReview> LoadForChangeAsync(int quizId, int reviewId, CancellationToken cancellationToken)
         {
-            await QuizAccess.EnsureReadableAsync(_quizRepository, _currentUser, quizId, cancellationToken);
+            if (!await GetReadableQuizQuery().AnyAsync(quiz => quiz.Id == quizId, cancellationToken))
+            {
+                throw NotFoundException.For(nameof(Quiz), quizId);
+            }
+
             return await _quizReviewRepository.FindByQuizAsync(quizId, reviewId, cancellationToken)
                 ?? throw NotFoundException.For(nameof(QuizReview), reviewId);
+        }
+
+        private IQueryable<Quiz> GetReadableQuizQuery()
+        {
+            int? viewerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
+            var isAdmin = _currentUser.IsAdmin;
+            return _quizRepository.GetQuery(quiz => quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin);
         }
 
         private Task<QuizReviewResponse> GetResponseAsync(int reviewId, CancellationToken cancellationToken) =>

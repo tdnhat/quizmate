@@ -62,7 +62,7 @@ namespace QuizMate.Application.Quizzes
         }
 
         public async Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await _quizzes.GetQuery(QuizAccess.CanRead(_currentUser))
+            await GetReadableQuizQuery()
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Where(q => q.Id == id)
@@ -71,7 +71,7 @@ namespace QuizMate.Application.Quizzes
                 ?? throw NotFoundException.For(nameof(Quiz), id);
 
         public async Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
-            await _quizzes.GetQuery(QuizAccess.CanRead(_currentUser))
+            await GetReadableQuizQuery()
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Where(q => q.Slug == slug)
@@ -181,6 +181,13 @@ namespace QuizMate.Application.Quizzes
                     .Select(QuizResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
+
+        private IQueryable<Quiz> GetReadableQuizQuery()
+        {
+            int? viewerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
+            var isAdmin = _currentUser.IsAdmin;
+            return _quizzes.GetQuery(quiz => quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin);
+        }
 
         private void EnsureCanChange(int ownerId)
         {

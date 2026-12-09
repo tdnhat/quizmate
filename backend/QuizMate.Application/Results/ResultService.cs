@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Result;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
@@ -85,7 +84,11 @@ namespace QuizMate.Application.Results
         public async Task<ResultResponse> SubmitAsync(CreateResultRequestDto request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            var quiz = await _quizzes.GetWithQuestionsAsync(request.QuizId, cancellationToken, QuizAccess.CanRead(_currentUser))
+            int? viewerId = _currentUser.IsAuthenticated ? userId : null;
+            var isAdmin = _currentUser.IsAdmin;
+            var quiz = await _quizzes.GetWithQuestionsAsync(request.QuizId
+                , cancellationToken
+                , quiz => quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin)
                 ?? throw NotFoundException.For(nameof(Quiz), request.QuizId);
 
             var answers = (request.ResultAnswers ?? []).Select(a => (a.QuestionId, a.AnswerId));

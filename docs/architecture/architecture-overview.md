@@ -88,7 +88,7 @@ Exceptions travel up unchanged. `ApiExceptionHandler` turns them into ProblemDet
 | Concern | Where | How |
 | --- | --- | --- |
 | Authentication | `QuizMate.Api/DependencyInjection.cs` (JWT bearer) | `[Authorize]` on the controller class, `[AllowAnonymous]` on public reads, `[Authorize(Roles = "Admin")]` when a whole endpoint is admin-only |
-| Resource access | Feature service | `QuizAccess.CanRead`/`EnsureReadableAsync` for quiz visibility. Ownership checks such as `review.IsAuthoredBy(currentUser.Id)` |
+| Resource access | Feature service | The service scopes its query for public quizzes, their owners and admins. Ownership checks use methods such as `review.IsAuthoredBy(currentUser.Id)` |
 | Current user | `ICurrentUser` (`Application/Abstractions`) | Read from JWT claims by `HttpCurrentUser`. Never load the user entity to know who is calling |
 | Shape validation | Request DTO | DataAnnotations. `[ApiController]` returns 400 `ValidationProblemDetails` with `errors` before the action runs |
 | Business validation | Feature service | Existence, access, ownership, uniqueness and state checks that need the database |

@@ -185,7 +185,7 @@ A command with no result implements `ICommand` and its handler returns `Unit.Val
 **Service.** Each method follows the same order:
 
 1. **Load what the rules need, scoped by access.** Project to a private record when you only need a few values (`ReviewedQuiz`). Load the tracked entity when you will change it (`LoadForChangeAsync`).
-2. **Check the rules in order: 404, then 403, then 409.** A caller who cannot read the parent gets 404 for everything below it (`QuizAccess.EnsureReadableAsync`, `QuizAccess.CanRead`).
+2. **Check the rules in order: 404, then 403, then 409.** Apply the parent visibility filter in the service. A caller who cannot read the parent gets 404 for everything below it.
 3. **Change state through the entity** (`QuizReview.Submit`, `review.Update`, `review.Delete`).
 4. **Stage and save once:** `repository.Add`/`Remove` (tracked changes need nothing), then `unitOfWork.SaveChangesAsync`.
 5. **Return the response by re-reading through the projection** (`GetResponseAsync`), so writes and reads return identical shapes.
@@ -201,9 +201,9 @@ Create `QuizMate.Application/<Area>/Queries/<Feature>/<Entity>Queries.cs` and `<
 ```csharp
 public async Task<PagingResult<QuizReviewResponse>> ListAsync(int quizId, PagingRequest request, CancellationToken cancellationToken)
 {
-    await QuizAccess.EnsureReadableAsync(quizRepository, currentUser, quizId, cancellationToken);
+    await EnsureQuizIsReadableAsync(quizId, cancellationToken);
 
-    return await quizReviewRepository.GetQueryByQuiz(quizId)
+    return await _quizReviewRepository.GetQueryByQuiz(quizId)
         .OrderByDescending(review => review.CreatedAt)
         .ThenByDescending(review => review.Id)          // a unique tie-breaker keeps pages stable
         .Select(QuizReviewResponse.GetSelection())
@@ -213,7 +213,7 @@ public async Task<PagingResult<QuizReviewResponse>> ListAsync(int quizId, Paging
 
 Rules:
 
-- Apply access checks first, exactly as the command side does.
+- Apply access checks first in the feature service, using the same visibility rule as the command side.
 - Filter, order, aggregate and page in SQL. Order before `Select`, and always end the order with a unique key.
 - Aggregate in the database (`GroupBy` + `ToDictionaryAsync` in `GetSummaryAsync`), then shape the result in memory.
 - Never inject `IUnitOfWork`. `ReferenceLayoutTests.QueryServices_DoNotDependOnTheUnitOfWork` checks it.

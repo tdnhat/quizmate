@@ -15,7 +15,7 @@ Users rate a quiz from 1 to 5 with an optional comment. A quiz's `Rating`, which
 | `PUT /api/quizzes/{quizId}/reviews/{reviewId}` | Author | 200 `QuizReviewResponse` | 400, 401, 403, 404 |
 | `DELETE /api/quizzes/{quizId}/reviews/{reviewId}` | Author or admin | 204 | 401, 403, 404 |
 
-"Can read the quiz" is the existing quiz visibility rule (`QuizAccess.CanRead`): public quizzes, plus the owner's private quizzes, plus everything for an admin.
+The review services scope access to public quizzes, private quizzes owned by the caller, and all quizzes for an admin.
 
 ## Walkthrough: submit a review
 
@@ -67,7 +67,7 @@ If any statement fails, nothing is committed.
 
 | Thrown by | Exception | Response |
 | --- | --- | --- |
-| `QuizAccess`/service | `NotFoundException.For(nameof(Quiz), quizId)` | 404 ProblemDetails |
+| Feature service | `NotFoundException.For(nameof(Quiz), quizId)` | 404 ProblemDetails |
 | Service | `ForbiddenException("You cannot review your own quiz.")` | 403 |
 | Service | `ConflictException("You have already reviewed this quiz.")` | 409 |
 | Unit of work, from `ux_quiz_reviews_quiz_id_author_id` | `ConflictException` | 409 |
@@ -135,7 +135,7 @@ Nothing needs deleted reviews, and the database cascade from `quizzes` already r
 | `ApplyConfigurationsFromAssembly` in `ApplicationDbContext` | One configuration class per entity | Only `QuizReviewConfiguration` exists. Migration `AddQuizReviews` adds only the new table |
 | `Quiz.Rating` setter private, `Quiz.UpdateRating` | The rating changes only through recalculation | `Rating` is now non-zero for reviewed quizzes. Nothing else wrote it |
 | `IQuizRepository.LockForUpdateAsync` | Serialise the recalculation | New method. Throws unless called in a transaction |
-| `QuizAccess.EnsureReadableAsync` | Shared 404 guard for child resources | New method |
+| `QuizReviewQueryService.EnsureQuizIsReadableAsync` | Private guard that returns 404 for an unreadable parent | Reused by the review queries |
 | `QueryableExtensions.ToPagingResultAsync`, `PagingRequest` | Shared paging | New types |
 
 ## Tests

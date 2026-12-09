@@ -57,7 +57,6 @@ Contracts are folded by feature, not by area, because clients consume them by re
 | Query service | `Quizzes/Queries/QuizReviews/QuizReviewQueryService.cs` | same |
 | Feature services and interfaces | `Quizzes/IQuizService.cs`, `Quizzes/QuizService.cs`, `Quizzes/Commands/QuizReviews/...` | feature namespace |
 | Query extensions | `Quizzes/QuizQueryExtensions.cs` | `QuizMate.Application.Quizzes` |
-| Access rules shared by the area | `Quizzes/QuizAccess.cs` | `QuizMate.Application.Quizzes` |
 | Domain event handler | `DomainEventHandlers/QuizReviewChangedDomainEventHandler.cs` | `QuizMate.Application.DomainEventHandlers` |
 | Messaging & file upload abstractions | `Abstractions/Messaging/`, `Abstractions/FileUpload.cs`, `Abstractions/IFeatureService.cs` | `QuizMate.Application.Abstractions` |
 | Queryable helpers | `Common/QueryableExtensions.cs` | `QuizMate.Application.Common` |
@@ -134,6 +133,6 @@ Shared edits for this feature: one line each in `Application/DependencyInjection
 
 - **Split commands from queries at the folder level.** A command service may read. A query service may never write and never depends on `IUnitOfWork`. `ReferenceLayoutTests` checks both.
 - **One service per side per feature.** `QuizReviewCommandService` and `QuizReviewQueryService`. When a service passes roughly 300 lines or mixes unrelated rules, split the feature, not the service, into two features with their own folders.
-- **Share by area, not by "Common".** Keep shared application code in its area. For example, `QuizAccess` lives at the area root. `Common` folders hold only area-independent helpers such as paging.
+- **Share by area, not by "Common".** Keep shared application code in its area and resource access checks in the feature service. `Common` folders hold only area-independent helpers such as paging.
 - **Keep response selections on their DTOs.** A response in Contracts can reference its Domain entity for `GetSelection()`. Application owns the query.
 - **Keep generated and configuration code out of entities.** No EF attributes on new entities. Column names, keys and indexes live in the `IEntityTypeConfiguration`.

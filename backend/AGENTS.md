@@ -5,7 +5,7 @@ New features follow the [architecture standard](../docs/architecture/architectur
 - Target `net8.0`. Build new features in the feature-folder layout of Quiz Reviews. Keep neighbouring legacy endpoints in their current style until their feature is migrated.
 - Give each feature service its own interface extending `IFeatureService`. Inject that interface into handlers and let `AddApplication()` register it as scoped.
 - Use explicit constructors and `private readonly` fields for injected dependencies. Pass dependencies used only by a base class directly to its constructor.
-- Keep authorization at the entry point and enforce resource access in the use case, including owner, admin or session host checks where applicable. Take the caller's identity from the authenticated context.
+- Keep authorization at the entry point and enforce resource access in the use case, including owner, admin or session host checks where applicable. Take the caller's identity from the authenticated context. Put resource access predicates and guards in the feature service that uses them.
 - Inject repository interfaces directly into services; use `IUnitOfWork` (`UnitOfWorkBase<ApplicationDbContext>` + `IDbFactory`) only as the commit and retry-safe transaction boundary (`ExecuteTransactionAsync`). Give each migrated command one owner for persistence and emit notifications reporting a persisted change only after the commit succeeds.
 - Define reusable SQL projections as `GetSelection()` on the response DTO in Contracts. Pass the expression directly to LINQ `Select` and keep access checks and query composition in Application.
 - Suffix frontend response types with `Response`, including items returned directly in lists and paged results.

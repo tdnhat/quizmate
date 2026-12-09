@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Quizzes;
@@ -5,6 +6,7 @@ using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Repositories;
 
 namespace QuizMate.Application.SavedQuizzes
@@ -32,7 +34,7 @@ namespace QuizMate.Application.SavedQuizzes
         public async Task<bool> ToggleAsync(int quizId, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            await QuizAccess.EnsureReadableAsync(_quizzes, _currentUser, quizId, cancellationToken);
+            await EnsureQuizIsReadableAsync(quizId, cancellationToken);
 
             var existing = await _savedQuizzes.FindAsync(quizId, userId, cancellationToken);
             if (existing != null)
@@ -50,7 +52,7 @@ namespace QuizMate.Application.SavedQuizzes
         public async Task<bool> IsSavedAsync(int quizId, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            await QuizAccess.EnsureReadableAsync(_quizzes, _currentUser, quizId, cancellationToken);
+            await EnsureQuizIsReadableAsync(quizId, cancellationToken);
             return await _savedQuizzes.IsSavedAsync(quizId, userId, cancellationToken);
         }
 
@@ -59,7 +61,22 @@ namespace QuizMate.Application.SavedQuizzes
                 .AsNoTracking()
                 .Where(sq => sq.AppUserId == _currentUser.Id)
                 .Select(sq => sq.Quiz)
-                .Where(QuizAccess.CanRead(_currentUser))
+                .Where(GetQuizReadFilter())
                 .ListPageAsync(query.ToFilter(), QuizSummaryResponse.GetSelection(), cancellationToken);
+
+        private async Task EnsureQuizIsReadableAsync(int quizId, CancellationToken cancellationToken)
+        {
+            if (!await _quizzes.GetQuery(GetQuizReadFilter()).AnyAsync(quiz => quiz.Id == quizId, cancellationToken))
+            {
+                throw NotFoundException.For(nameof(Quiz), quizId);
+            }
+        }
+
+        private Expression<Func<Quiz, bool>> GetQuizReadFilter()
+        {
+            int? viewerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
+            var isAdmin = _currentUser.IsAdmin;
+            return quiz => quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin;
+        }
     }
 }
