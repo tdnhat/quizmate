@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace QuizMate.Contracts.Quiz
+namespace QuizMate.Contracts.QuizGeneration.Requests
 {
-    public class GenerateAiQuizRequestDto
+    public class GenerateQuizRequest
     {
         [Required]
         [MinLength(3)]

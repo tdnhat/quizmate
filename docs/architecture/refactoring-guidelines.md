@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 4 done. Next: step 5, and the typed tests and behaviour PRs of steps 2 and 3. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 done. Next: step 6, and the typed tests and behaviour PRs of steps 2, 3 and 5. Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -57,7 +57,7 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 | Categories | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
 | Saved quizzes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
 | Results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ~ |
-| Quizzes | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ~ |
+| Quizzes | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ~ | ✓ | ~ |
 | Quiz sessions + hub | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ~ |
 | Account | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ~ |
 
@@ -171,10 +171,10 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 
 - ~~Move PR: `Domain/Results`, `Application/Results/{Commands,Queries}/Results` (keeping R2's 403), `Contracts/Results`, typed tests.~~ Done: `ResultCommandService` grades and re-reads through `ResultResponse.GetSelection()`; `ResultQueryService` keeps the 403 for another user's result. `CreateResultRequestDto` is now `SubmitResultRequest` and `ResultAnswerDto` is `ResultAnswerResponse` (same JSON). Typed `ResultTests` (X8) are still to do.
 
-### Step 5. Quizzes
+### Step 5. Quizzes — **moves done**
 
-- Move PR 1: `Quiz`, `Question`, `Answer`, `QuizDrafts`, `QuizListFilter` to `Domain/Quizzes`; the image parsing and validator of X7 into shared code.
-- Move PR 2: the `Quizzes`, `QuizImages` and `QuizGeneration` feature folders (Q1), `Quiz.IsOwnedBy` (Q4), `Contracts/Quizzes`, `Contracts/QuizImages`, `Contracts/QuizGeneration`, typed tests.
+- ~~Move PR 1: `Quiz`, `Question`, `Answer`, `QuizDrafts`, `QuizListFilter` to `Domain/Quizzes`; the image parsing and validator of X7 into shared code.~~ Done: only namespaces changed. X7's public-ID parsing moved into `IImageStorage.GetPublicId`; the shared `ImageFileValidator` waits for step 7 (Account), its only current user.
+- ~~Move PR 2: the `Quizzes`, `QuizImages` and `QuizGeneration` feature folders (Q1), `Quiz.IsOwnedBy` (Q4), `Contracts/Quizzes`, `Contracts/QuizImages`, `Contracts/QuizGeneration`, typed tests.~~ Done: `QuizCommandService` / `QuizQueryService`, `QuizImageCommandService` and `QuizGenerationCommandService`, `Quiz.IsOwnedBy`. Request contracts drop the `Dto` suffix (`CreateQuizRequest`, `GenerateQuizRequest`), `QuestionDto` / `AnswerDto` became `QuestionResponse` / `AnswerResponse`; JSON is unchanged. `QuizQueryObject` keeps its name for now (S10 ~). Typed quiz tests are still to do.
 - Behaviour PRs: Q2 (cascade migration, then the simpler delete), Q3 (invariants, agreed with the frontend), validation of quiz images (X7).
 
 ### Step 6. Quiz sessions and the hub

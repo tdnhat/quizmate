@@ -1,5 +1,4 @@
 using QuizMate.Domain.Helpers;
-using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
@@ -13,6 +12,9 @@ namespace QuizMate.Domain.Quizzes.Entities
             quiz.ReplaceQuestions(questions.Select(q => q with { Id = null }).ToList());
             return quiz;
         }
+
+        /// <summary>Whether <paramref name="userId"/> owns the quiz. Owners and admins may change it.</summary>
+        public bool IsOwnedBy(int userId) => AppUserId == userId;
 
         /// <summary>Replaces the editable fields. The owner never changes, even when an admin edits the quiz.</summary>
         public void Update(string slug, QuizDetails details)

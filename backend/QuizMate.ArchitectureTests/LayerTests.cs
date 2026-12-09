@@ -13,7 +13,7 @@ public sealed class LayerTests
 {
     private static readonly Assembly Api = typeof(Program).Assembly;
     private static readonly Assembly Application = typeof(DependencyInjection).Assembly;
-    private static readonly Assembly Contracts = typeof(QuizMate.Contracts.Quiz.QuizResponse).Assembly;
+    private static readonly Assembly Contracts = typeof(QuizMate.Contracts.Quizzes.Responses.QuizResponse).Assembly;
     private static readonly Assembly Domain = typeof(QuizMate.Domain.Quizzes.Entities.Quiz).Assembly;
     private static readonly Assembly Infrastructure = typeof(QuizMate.Infrastructure.Data.ApplicationDbContext).Assembly;
 

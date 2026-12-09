@@ -1,4 +1,6 @@
-using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.QuizGeneration.Requests;
+using QuizMate.Contracts.QuizGeneration.Responses;
+
 
 namespace QuizMate.Application.Interfaces
 {
@@ -9,6 +11,6 @@ namespace QuizMate.Application.Interfaces
         /// </summary>
         /// <param name="request">The AI quiz generation request parameters</param>
         /// <returns>An unsaved quiz draft with AI-generated questions</returns>
-        Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateAiQuizRequestDto request, CancellationToken cancellationToken = default);
+        Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateQuizRequest request, CancellationToken cancellationToken = default);
     }
 }

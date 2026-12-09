@@ -1,6 +1,6 @@
-namespace QuizMate.Contracts.Answer
+namespace QuizMate.Contracts.Quizzes.Responses
 {
-    public class AnswerDto
+    public class AnswerResponse
     {
         public int Id { get; set; }
         public string Text { get; set; } = string.Empty;

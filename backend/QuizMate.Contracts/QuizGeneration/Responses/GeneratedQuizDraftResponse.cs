@@ -1,4 +1,4 @@
-namespace QuizMate.Contracts.Quiz
+namespace QuizMate.Contracts.QuizGeneration.Responses
 {
     public sealed record GeneratedQuizDraftResponse(
         string Title, string? Description, int CategoryId, string Difficulty,

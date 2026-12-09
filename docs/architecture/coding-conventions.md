@@ -100,7 +100,7 @@ Every foreign key states its delete behaviour. Cascade from the owning aggregate
 
 ## Errors
 
-Throw the domain exception that maps to the status code you want, from the layer that knows the rule. Never catch an exception to rethrow a different one in a service, except to translate a third-party error (as `QuizService.UploadImageAsync` does for image validation) or a generic `ConflictException` from a `ux_` unique constraint when the endpoint contract requires a feature-specific message (`QuizSessionService.SubmitAnswerAsync`). `ApiExceptionHandler` also maps client-aborted `OperationCanceledException` to `499` and `DbUpdateConcurrencyException` to `409 Conflict`.
+Throw the domain exception that maps to the status code you want, from the layer that knows the rule. Never catch an exception to rethrow a different one in a service, except to translate a third-party error (as `QuizImageCommandService.UploadAsync` does for image validation) or a generic `ConflictException` from a `ux_` unique constraint when the endpoint contract requires a feature-specific message (`QuizSessionService.SubmitAnswerAsync`). `ApiExceptionHandler` also maps client-aborted `OperationCanceledException` to `499` and `DbUpdateConcurrencyException` to `409 Conflict`.
 
 | Exception | Status | Typical thrower |
 | --- | --- | --- |

@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Common;
 using QuizMate.Contracts.Common;
-using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;

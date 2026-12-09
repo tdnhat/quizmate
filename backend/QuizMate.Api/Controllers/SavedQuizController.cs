@@ -4,7 +4,8 @@ using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Quizzes.Commands.SavedQuizzes;
 using QuizMate.Application.Quizzes.Queries.SavedQuizzes;
 using QuizMate.Contracts.Common;
-using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.Quizzes.Requests;
+using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.SavedQuizzes.Responses;
 
 namespace QuizMate.Api.Controllers

@@ -1,4 +1,4 @@
-namespace QuizMate.Contracts.Quiz
+namespace QuizMate.Contracts.QuizImages.Responses
 {
     public class ThumbnailResponse
     {

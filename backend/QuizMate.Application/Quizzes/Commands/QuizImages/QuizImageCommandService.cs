@@ -1,6 +1,6 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
-using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Repositories;
 

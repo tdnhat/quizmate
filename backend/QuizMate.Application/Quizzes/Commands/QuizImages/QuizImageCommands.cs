@@ -1,6 +1,6 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.QuizImages.Responses;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizImages
 {

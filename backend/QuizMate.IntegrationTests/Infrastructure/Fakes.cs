@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
-using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.QuizGeneration.Requests;
+using QuizMate.Contracts.QuizGeneration.Responses;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 
@@ -41,7 +42,7 @@ public sealed class FakeImageStorage : IImageStorage
 /// <summary>Deterministic stand-in for the external AI quiz service.</summary>
 public sealed class FakeQuizAiService : IQuizAiService
 {
-    public Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateAiQuizRequestDto request, CancellationToken cancellationToken = default)
+    public Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateQuizRequest request, CancellationToken cancellationToken = default)
     {
         var questions = Enumerable.Range(1, request.NumQuestions)
             .Select(i => new GeneratedQuizQuestionResponse(

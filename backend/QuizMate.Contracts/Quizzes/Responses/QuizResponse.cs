@@ -2,9 +2,9 @@ using System.Linq.Expressions;
 using QuizMate.Contracts.Account;
 using QuizEntity = QuizMate.Domain.Quizzes.Entities.Quiz;
 
-namespace QuizMate.Contracts.Quiz
+namespace QuizMate.Contracts.Quizzes.Responses
 {
-    public class QuizSummaryResponse
+    public class QuizResponse
     {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
@@ -18,6 +18,7 @@ namespace QuizMate.Contracts.Quiz
         public string Difficulty { get; set; } = string.Empty;
         public int PassingScore { get; set; }
         public bool IsPublic { get; set; }
+
         public double Rating { get; set; }
         public int Completions { get; set; }
 
@@ -26,7 +27,9 @@ namespace QuizMate.Contracts.Quiz
 
         public List<string> Tags { get; set; } = new List<string>();
 
-        private static readonly Expression<Func<QuizEntity, QuizSummaryResponse>> Selection = quiz => new QuizSummaryResponse
+        public List<QuestionResponse> Questions { get; set; } = new List<QuestionResponse>();
+
+        private static readonly Expression<Func<QuizEntity, QuizResponse>> Selection = quiz => new QuizResponse
         {
             Id = quiz.Id,
             Title = quiz.Title,
@@ -55,8 +58,24 @@ namespace QuizMate.Contracts.Quiz
                 Token = "",
             },
             Tags = quiz.Tags,
+            Questions = quiz.Questions.Select(question => new QuestionResponse
+            {
+                Id = question.Id,
+                Text = question.Text,
+                QuestionType = question.QuestionType,
+                Points = question.Points,
+                ImageUrl = question.ImageUrl,
+                Explanation = question.Explanation,
+                Answers = question.Answers.Select(answer => new AnswerResponse
+                {
+                    Id = answer.Id,
+                    Text = answer.Text,
+                    IsCorrect = answer.IsCorrect,
+                    Explanation = answer.Explanation ?? string.Empty,
+                }).ToList(),
+            }).ToList(),
         };
 
-        public static Expression<Func<QuizEntity, QuizSummaryResponse>> GetSelection() => Selection;
+        public static Expression<Func<QuizEntity, QuizResponse>> GetSelection() => Selection;
     }
 }

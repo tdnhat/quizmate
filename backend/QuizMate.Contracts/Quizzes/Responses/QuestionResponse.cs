@@ -1,8 +1,7 @@
-using QuizMate.Contracts.Answer;
 
-namespace QuizMate.Contracts.Question
+namespace QuizMate.Contracts.Quizzes.Responses
 {
-    public class QuestionDto
+    public class QuestionResponse
     {
         public int Id { get; set; }
         public string Text { get; set; } = string.Empty;
@@ -10,6 +9,6 @@ namespace QuizMate.Contracts.Question
         public int Points { get; set; }
         public string? ImageUrl { get; set; }
         public string? Explanation { get; set; }
-        public List<AnswerDto> Answers { get; set; } = new List<AnswerDto>();
+        public List<AnswerResponse> Answers { get; set; } = new List<AnswerResponse>();
     }
 }

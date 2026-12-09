@@ -55,7 +55,7 @@ Contracts are folded by feature, not by area, because clients consume them by re
 | Command service | `Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs` | same |
 | Query records and handlers | `Quizzes/Queries/QuizReviews/QuizReviewQueries.cs` | `QuizMate.Application.Quizzes.Queries.QuizReviews` |
 | Query service | `Quizzes/Queries/QuizReviews/QuizReviewQueryService.cs` | same |
-| Feature services and interfaces | `Quizzes/IQuizService.cs`, `Quizzes/QuizService.cs`, `Quizzes/Commands/QuizReviews/...` | feature namespace |
+| Feature services and interfaces | `Quizzes/Commands/Quizzes/QuizCommandService.cs`, `Quizzes/Queries/Quizzes/QuizQueryService.cs`, `Quizzes/Commands/QuizReviews/...` | feature namespace |
 | Query extensions | `Quizzes/QuizQueryExtensions.cs` | `QuizMate.Application.Quizzes` |
 | Domain event handler | `DomainEventHandlers/QuizReviewChangedDomainEventHandler.cs` | `QuizMate.Application.DomainEventHandlers` |
 | Messaging & file upload abstractions | `Abstractions/Messaging/`, `Abstractions/FileUpload.cs`, `Abstractions/IFeatureService.cs` | `QuizMate.Application.Abstractions` |

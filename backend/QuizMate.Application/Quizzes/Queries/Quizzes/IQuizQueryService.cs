@@ -1,10 +1,11 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Common;
-using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.Quizzes.Requests;
+using QuizMate.Contracts.Quizzes.Responses;
 
-namespace QuizMate.Application.Quizzes
+namespace QuizMate.Application.Quizzes.Queries.Quizzes
 {
-    internal interface IQuizService : IFeatureService
+    internal interface IQuizQueryService : IFeatureService
     {
         Task<PagingResult<QuizSummaryResponse>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken);
 
@@ -15,13 +16,5 @@ namespace QuizMate.Application.Quizzes
         Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
 
         Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken);
-
-        Task<QuizResponse> CreateAsync(CreateQuizRequestDto request, CancellationToken cancellationToken);
-
-        Task<QuizResponse> UpdateAsync(int id, UpdateQuizRequestDto request, CancellationToken cancellationToken);
-
-        Task DeleteAsync(int id, CancellationToken cancellationToken);
-
-        Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request, CancellationToken cancellationToken);
     }
 }

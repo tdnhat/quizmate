@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using QuizMate.Contracts.Account;
 using QuizEntity = QuizMate.Domain.Quizzes.Entities.Quiz;
 
-namespace QuizMate.Contracts.Quiz
+namespace QuizMate.Contracts.Quizzes.Responses
 {
     public sealed class TakeQuizResponse : QuizSummaryResponse
     {

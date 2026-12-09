@@ -1,6 +1,7 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Common;
-using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.Quizzes.Requests;
+using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.SavedQuizzes.Responses;
 
 namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes

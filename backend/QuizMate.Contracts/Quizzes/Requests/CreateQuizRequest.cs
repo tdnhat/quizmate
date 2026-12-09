@@ -1,9 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using QuizMate.Contracts.Question;
 
-namespace QuizMate.Contracts.Quiz
+namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public class CreateQuizRequestDto
+    public class CreateQuizRequest
     {
         [Required]
         public string Title { get; set; } = string.Empty;
@@ -18,6 +17,6 @@ namespace QuizMate.Contracts.Quiz
         public bool IsPublic { get; set; } = true;
         public int AppUserId { get; set; }
         public List<string> Tags { get; set; } = new List<string>();
-        public List<CreateQuestionRequestDto> Questions { get; set; } = new List<CreateQuestionRequestDto>();
+        public List<CreateQuestionRequest> Questions { get; set; } = new List<CreateQuestionRequest>();
     }
 }

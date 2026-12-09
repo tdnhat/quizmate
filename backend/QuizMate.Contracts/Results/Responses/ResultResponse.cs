@@ -1,5 +1,5 @@
 using System.Linq.Expressions;
-using QuizMate.Contracts.Quiz;
+using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Results.Entities;
 
 namespace QuizMate.Contracts.Results.Responses

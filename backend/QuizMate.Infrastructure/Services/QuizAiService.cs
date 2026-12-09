@@ -1,8 +1,9 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
-using QuizMate.Contracts.Quiz;
 using QuizMate.Application.Interfaces;
+using QuizMate.Contracts.QuizGeneration.Requests;
+using QuizMate.Contracts.QuizGeneration.Responses;
 using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
@@ -33,7 +34,7 @@ namespace QuizMate.Infrastructure.Services
         }
 
         public async Task<GeneratedQuizDraftResponse> GenerateQuizAsync(
-            GenerateAiQuizRequestDto request,
+            GenerateQuizRequest request,
             CancellationToken cancellationToken = default)
         {
             try

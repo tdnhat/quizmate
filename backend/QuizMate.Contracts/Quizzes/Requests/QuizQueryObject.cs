@@ -1,6 +1,6 @@
 using QuizMate.Contracts.Common;
 
-namespace QuizMate.Contracts.Quiz
+namespace QuizMate.Contracts.Quizzes.Requests
 {
     public class QuizQueryObject : PagingRequest
     {

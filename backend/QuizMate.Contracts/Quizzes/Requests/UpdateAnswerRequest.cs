@@ -1,9 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace QuizMate.Contracts.Answer
+namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public class CreateAnswerRequestDto
+    public class UpdateAnswerRequest
     {
+        [Range(1, int.MaxValue)]
+        public int? Id { get; set; }
         [Required]
         public string Text { get; set; } = string.Empty;
         [Required]

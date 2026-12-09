@@ -1,9 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using QuizMate.Contracts.Question;
 
-namespace QuizMate.Contracts.Quiz
+namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public class UpdateQuizRequestDto
+    public class UpdateQuizRequest
     {
         [Required]
         public string Title { get; set; } = string.Empty;
@@ -17,6 +16,6 @@ namespace QuizMate.Contracts.Quiz
         public int PassingScore { get; set; } = 0;
         public bool IsPublic { get; set; } = true;
         public List<string> Tags { get; set; } = new List<string>();
-        public List<UpdateQuestionRequestDto> Questions { get; set; } = new List<UpdateQuestionRequestDto>();
+        public List<UpdateQuestionRequest> Questions { get; set; } = new List<UpdateQuestionRequest>();
     }
 }

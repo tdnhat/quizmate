@@ -123,7 +123,7 @@ QuizMate uses an EF Core repository as the starting point for query composition.
 3. **Tracking & splitting discipline:**
    - Projection reads (`.Select(QuizReviewResponse.GetSelection())`) do not materialize tracked entities.
    - Direct entity reads that do not intend to mutate should append `.AsNoTracking()` on `GetQuery()`.
-   - Multi-collection includes and multi-collection projections (`QuizRepository.GetWithQuestionsAsync`, `QuizService`, `ResultQueryService`) must use `.AsSplitQuery()` to avoid Cartesian explosion.
+   - Multi-collection includes and multi-collection projections (`QuizRepository.GetWithQuestionsAsync`, `QuizQueryService`, `ResultQueryService`) must use `.AsSplitQuery()` to avoid Cartesian explosion.
    - Writes load tracked entities through `GetQuery(...)`, `GetAsync(...)`, `GetWithIncludeAsync(...)`, or specialized `Find...` methods.
 
 ---

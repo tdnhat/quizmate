@@ -1,9 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using QuizMate.Contracts.Answer;
 
-namespace QuizMate.Contracts.Question
+namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public class UpdateQuestionRequestDto
+    public class UpdateQuestionRequest
     {
         [Range(1, int.MaxValue)]
         public int? Id { get; set; }
@@ -15,6 +14,6 @@ namespace QuizMate.Contracts.Question
         public int Points { get; set; } = 1;
         public string? ImageUrl { get; set; } = string.Empty;
         public string? Explanation { get; set; } = string.Empty;
-        public List<UpdateAnswerRequestDto> Answers { get; set; } = new List<UpdateAnswerRequestDto>();
+        public List<UpdateAnswerRequest> Answers { get; set; } = new List<UpdateAnswerRequest>();
     }
 }
