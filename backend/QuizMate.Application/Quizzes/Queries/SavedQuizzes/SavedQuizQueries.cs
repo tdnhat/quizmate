@@ -22,7 +22,7 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
             _service.GetStatusAsync(query.QuizId, cancellationToken);
     }
 
-    public record GetSavedQuizzesQuery(QuizQueryObject Query) : IQuery<PagingResult<QuizSummaryResponse>>;
+    public record GetSavedQuizzesQuery(ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
 
     internal sealed class GetSavedQuizzesQueryHandler
         : IQueryHandler<GetSavedQuizzesQuery, PagingResult<QuizSummaryResponse>>

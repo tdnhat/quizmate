@@ -7,11 +7,11 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
 {
     internal interface IQuizQueryService : IFeatureService
     {
-        Task<PagingResult<QuizSummaryResponse>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken);
+        Task<PagingResult<QuizSummaryResponse>> ListAsync(ListQuizzesRequest query, CancellationToken cancellationToken);
 
-        Task<PagingResult<QuizSummaryResponse>> ListMineAsync(QuizQueryObject query, CancellationToken cancellationToken);
+        Task<PagingResult<QuizSummaryResponse>> ListMineAsync(ListQuizzesRequest query, CancellationToken cancellationToken);
 
-        Task<PagingResult<QuizSummaryResponse>> ListByCategoryAsync(string categorySlug, QuizQueryObject query, CancellationToken cancellationToken);
+        Task<PagingResult<QuizSummaryResponse>> ListByCategoryAsync(string categorySlug, ListQuizzesRequest query, CancellationToken cancellationToken);
 
         Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
 

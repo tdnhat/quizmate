@@ -5,7 +5,7 @@ using QuizMate.Contracts.Quizzes.Responses;
 
 namespace QuizMate.Application.Quizzes.Queries.Quizzes
 {
-    public record GetQuizzesQuery(QuizQueryObject Query) : IQuery<PagingResult<QuizSummaryResponse>>;
+    public record GetQuizzesQuery(ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
 
     internal sealed class GetQuizzesQueryHandler
         : IQueryHandler<GetQuizzesQuery, PagingResult<QuizSummaryResponse>>
@@ -22,7 +22,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     }
 
     /// <summary>The current user's quizzes.</summary>
-    public record GetMyQuizzesQuery(QuizQueryObject Query) : IQuery<PagingResult<QuizSummaryResponse>>;
+    public record GetMyQuizzesQuery(ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
 
     internal sealed class GetMyQuizzesQueryHandler
         : IQueryHandler<GetMyQuizzesQuery, PagingResult<QuizSummaryResponse>>
@@ -38,7 +38,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             _service.ListMineAsync(query.Query, cancellationToken);
     }
 
-    public record GetQuizzesByCategoryQuery(string CategorySlug, QuizQueryObject Query) : IQuery<PagingResult<QuizSummaryResponse>>;
+    public record GetQuizzesByCategoryQuery(string CategorySlug, ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
 
     internal sealed class GetQuizzesByCategoryQueryHandler
         : IQueryHandler<GetQuizzesByCategoryQuery, PagingResult<QuizSummaryResponse>>

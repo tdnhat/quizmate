@@ -34,7 +34,7 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher.QueryAsync(new GetSavedQuizStatusQuery(quizId), cancellationToken);
 
         [HttpGet]
-        public Task<PagingResult<QuizSummaryResponse>> GetSavedQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> GetSavedQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetSavedQuizzesQuery(queryObject), cancellationToken);
     }
 }

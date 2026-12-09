@@ -26,13 +26,13 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             _currentUser = currentUser;
         }
 
-        public Task<PagingResult<QuizSummaryResponse>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> ListAsync(ListQuizzesRequest query, CancellationToken cancellationToken) =>
             ListPublicAsync(query.ToFilter(), cancellationToken);
 
-        public Task<PagingResult<QuizSummaryResponse>> ListMineAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> ListMineAsync(ListQuizzesRequest query, CancellationToken cancellationToken) =>
             ListFilteredAsync(_currentUser.Id, query.ToFilter(), cancellationToken);
 
-        public Task<PagingResult<QuizSummaryResponse>> ListByCategoryAsync(string categorySlug, QuizQueryObject query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> ListByCategoryAsync(string categorySlug, ListQuizzesRequest query, CancellationToken cancellationToken) =>
             ListPublicAsync(query.ToFilter() with { CategorySlug = categorySlug }, cancellationToken);
 
         public async Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>

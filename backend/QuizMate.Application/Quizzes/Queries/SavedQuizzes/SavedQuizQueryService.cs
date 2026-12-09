@@ -33,7 +33,7 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
             return new SavedQuizStatusResponse(await _savedQuizRepository.IsSavedAsync(quizId, _currentUser.Id, cancellationToken));
         }
 
-        public Task<PagingResult<QuizSummaryResponse>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken)
+        public Task<PagingResult<QuizSummaryResponse>> ListAsync(ListQuizzesRequest query, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
             return _savedQuizRepository.GetQuery(save => save.AppUserId == userId)

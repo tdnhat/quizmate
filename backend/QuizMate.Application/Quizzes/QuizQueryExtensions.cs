@@ -10,7 +10,7 @@ namespace QuizMate.Application.Quizzes
 {
     internal static class QuizQueryExtensions
     {
-        public static QuizListFilter ToFilter(this QuizQueryObject query) => new(
+        public static QuizListFilter ToFilter(this ListQuizzesRequest query) => new(
             query.Search, query.CategorySlug, query.Duration, query.IsPublic, query.Difficulty,
             query.SortBy, query.IsDescending, query.Page, query.PageSize);
 

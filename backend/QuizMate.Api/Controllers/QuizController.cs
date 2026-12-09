@@ -30,7 +30,7 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpGet]
-        public Task<PagingResult<QuizSummaryResponse>> GetAllQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> GetAllQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizzesQuery(queryObject), cancellationToken);
 
         [HttpGet("{id:int}")]
@@ -42,7 +42,7 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher.QueryAsync(new GetQuizBySlugQuery(slug), cancellationToken);
 
         [HttpGet("category/{slug}")]
-        public Task<PagingResult<QuizSummaryResponse>> GetQuizzesByCategorySlug([FromRoute] string slug, [FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> GetQuizzesByCategorySlug([FromRoute] string slug, [FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizzesByCategoryQuery(slug, queryObject), cancellationToken);
 
         [HttpPost("upload-thumbnail")]
@@ -105,7 +105,7 @@ namespace QuizMate.Api.Controllers
 
         [HttpGet("my-quizzes")]
         [Authorize]
-        public Task<PagingResult<QuizSummaryResponse>> GetMyQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryResponse>> GetMyQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetMyQuizzesQuery(queryObject), cancellationToken);
     }
 }

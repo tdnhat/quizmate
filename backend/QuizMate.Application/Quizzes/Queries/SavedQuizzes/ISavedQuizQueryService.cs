@@ -10,6 +10,6 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
     {
         Task<SavedQuizStatusResponse> GetStatusAsync(int quizId, CancellationToken cancellationToken);
 
-        Task<PagingResult<QuizSummaryResponse>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken);
+        Task<PagingResult<QuizSummaryResponse>> ListAsync(ListQuizzesRequest query, CancellationToken cancellationToken);
     }
 }

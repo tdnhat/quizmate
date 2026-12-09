@@ -2,7 +2,7 @@ using QuizMate.Contracts.Common;
 
 namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public class QuizQueryObject : PagingRequest
+    public class ListQuizzesRequest : PagingRequest
     {
         public string? Search { get; set; }
         public string? CategorySlug { get; set; }
