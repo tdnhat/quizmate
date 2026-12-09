@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.QuizSessions;
+using QuizMate.Application.QuizSessions.Commands.SessionParticipants;
 using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Api.Hubs

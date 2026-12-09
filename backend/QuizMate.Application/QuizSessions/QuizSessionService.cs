@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.QuizSessions.Mappers;
 using QuizMate.Application.QuizSessions.Queries.QuizSessions;
 using QuizMate.Contracts.QuizSession;
 using QuizMate.Domain.Common;
@@ -12,8 +13,7 @@ using QuizMate.Domain.Repositories;
 namespace QuizMate.Application.QuizSessions
 {
     /// <summary>
-    /// Live quiz sessions. The host controls the session; players join and answer. Each method saves once and
-    /// returns what the caller must broadcast, so notifications go out only after the commit.
+    /// Session reads and host controls. State changes commit before the caller broadcasts their results.
     /// </summary>
     internal sealed class QuizSessionService : IQuizSessionService
     {
@@ -138,66 +138,6 @@ namespace QuizMate.Application.QuizSessions
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<JoinSessionResult> JoinAsync(int sessionId, string connectionId, string? joinCode, CancellationToken cancellationToken)
-        {
-            var userId = _currentUser.Id;
-            var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
-            var participant = await _sessions.GetParticipantAsync(sessionId, userId, cancellationToken);
-            var needsInvitation = !session.Quiz.IsPublic && !session.IsHost(userId) && participant == null;
-            if (joinCode != session.JoinCode && (needsInvitation || joinCode != null))
-            {
-                throw SessionNotFound();
-            }
-
-            if (!session.IsJoinable)
-            {
-                throw new ConflictException("Cannot join this session");
-            }
-
-            if (participant == null)
-            {
-                participant = QuizSessionParticipant.Join(sessionId, userId, connectionId, Now);
-                _sessions.AddParticipant(participant);
-            }
-            else
-            {
-                participant.Rejoin(connectionId, Now);
-            }
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            var joined = new ParticipantJoinedDto
-            {
-                UserId = userId,
-                Username = _currentUser.UserName,
-                Score = participant.Score,
-                IsActive = participant.IsActive,
-                JoinedAt = participant.JoinedAt,
-            };
-            // A late joiner gets the question being played
-            var current = session.Status == QuizSession.Active ? session.CurrentQuestion : null;
-            return new JoinSessionResult(joined, current == null ? null : ToLiveQuestion(current, session.CurrentQuestionIndex));
-        }
-
-        /// <summary>Marks the user's participant on this connection as having left, if there is one.</summary>
-        public async Task<LeaveSessionResult?> LeaveAsync(string connectionId, CancellationToken cancellationToken)
-        {
-            if (!_currentUser.IsAuthenticated)
-            {
-                return null;
-            }
-
-            var participant = await _sessions.GetParticipantByConnectionAsync(_currentUser.Id, connectionId, cancellationToken);
-            if (participant == null)
-            {
-                return null;
-            }
-
-            participant.Leave(Now);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return new LeaveSessionResult(participant.QuizSessionId,
-                new ParticipantLeftDto { UserId = participant.UserId, Username = participant.User?.UserName, LeftAt = participant.LeftAt });
-        }
-
         /// <summary>Starts the session. Returns the quiz title.</summary>
         public async Task<string> StartAsync(int sessionId, CancellationToken cancellationToken)
         {
@@ -215,49 +155,8 @@ namespace QuizMate.Application.QuizSessions
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return hasNext
-                ? new NextQuestionResult(session.Quiz.Title, hadQuestion, ToLiveQuestion(session.CurrentQuestion!, session.CurrentQuestionIndex), null)
+                ? new NextQuestionResult(session.Quiz.Title, hadQuestion, LiveQuestionMapper.Map(session.CurrentQuestion!, session.CurrentQuestionIndex), null)
                 : new NextQuestionResult(session.Quiz.Title, hadQuestion, null, await _resultsReader.GetAsync(sessionId, cancellationToken));
-        }
-
-        public async Task<SubmitAnswerResult> SubmitAnswerAsync(int sessionId, int questionId, int answerId, int? timeTaken, CancellationToken cancellationToken)
-        {
-            var userId = _currentUser.Id;
-            var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
-            session.EnsureActive();
-
-            var participant = await _sessions.GetParticipantAsync(sessionId, userId, cancellationToken)
-                ?? throw new ForbiddenException("Not a participant in this session");
-
-            var question = session.CurrentQuestion;
-            if (question == null || question.Id != questionId)
-            {
-                throw new BadRequestException("Invalid question");
-            }
-            var answer = question.Answers.FirstOrDefault(a => a.Id == answerId)
-                ?? throw new BadRequestException("Invalid answer");
-
-            var (sessionAnswer, timeBonus) = participant.AnswerQuestion(question, answer, timeTaken, Now);
-            _sessions.AddAnswer(sessionAnswer);
-            try
-            {
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (ConflictException)
-            {
-                throw new ConflictException("You have already answered this question");
-            }
-
-            return new SubmitAnswerResult(
-                new AnswerResultDto
-                {
-                    IsCorrect = answer.IsCorrect,
-                    Points = sessionAnswer.PointsEarned,
-                    BasePoints = answer.IsCorrect ? question.Points : 0,
-                    TimeBonus = timeBonus,
-                    TimeTaken = timeTaken,
-                    NewScore = participant.Score,
-                },
-                new ScoreUpdateDto { UserId = userId, Score = participant.Score, LastPoints = sessionAnswer.PointsEarned, TimeTaken = timeTaken });
         }
 
         /// <summary>Ends the session from the live host controls and returns the final standings.</summary>
@@ -269,31 +168,14 @@ namespace QuizMate.Application.QuizSessions
             return new EndLiveSessionResult(session.Quiz.Title, await _resultsReader.GetAsync(sessionId, cancellationToken));
         }
 
-        private static LiveQuestionDto ToLiveQuestion(Question question, int index) => new()
-        {
-            QuestionIndex = index,
-            QuestionId = question.Id,
-            Text = question.Text,
-            QuestionType = question.QuestionType,
-            ImageUrl = question.ImageUrl,
-            Answers = question.Answers.Select(a => new LiveAnswerDto { Id = a.Id, Text = a.Text }).ToList(),
-        };
-
         private static NotFoundException SessionNotFound() => new("Session not found");
     }
-
-    /// <summary>What to broadcast after a player joins; <paramref name="CurrentQuestion"/> goes to a late joiner.</summary>
-    public record JoinSessionResult(ParticipantJoinedDto Joined, LiveQuestionDto? CurrentQuestion);
 
     /// <summary>
     /// What to broadcast after the host moves on: either the next <paramref name="Question"/>, or the final
     /// <paramref name="Results"/> when the quiz has no more questions.
     /// </summary>
     public record NextQuestionResult(string QuizTitle, bool CompletedPreviousQuestion, LiveQuestionDto? Question, QuizSessionResultResponse? Results);
-
-    public record LeaveSessionResult(int SessionId, ParticipantLeftDto Left);
-
-    public record SubmitAnswerResult(AnswerResultDto Answer, ScoreUpdateDto Score);
 
     public record EndLiveSessionResult(string QuizTitle, QuizSessionResultResponse Results);
 }
