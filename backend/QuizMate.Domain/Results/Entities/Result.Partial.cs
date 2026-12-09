@@ -1,6 +1,7 @@
+using QuizMate.Domain.Entities;
 using QuizMate.Domain.Results.DomainEvents;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.Results.Entities
 {
     public partial class Result
     {

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Results.Entities;
 
 namespace QuizMate.Domain.Entities
 {

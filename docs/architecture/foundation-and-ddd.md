@@ -83,14 +83,15 @@ Because `UnitOfWorkBase<ApplicationDbContext>` and every `Repository<TEntity>` r
 Use `unitOfWork.ExecuteTransactionAsync` when a single use case needs **multiple `SaveChangesAsync` calls** (for example, to obtain a database-generated ID before a second step, or to combine EF tracked saves with `ExecuteUpdateAsync`):
 
 ```csharp
-// From QuizMate.Application/Results/ResultService.cs
 await unitOfWork.ExecuteTransactionAsync(async ct =>
 {
-    results.Add(result);
-    await unitOfWork.SaveChangesAsync(ct);
-    await quizCompletedHandler.HandleAsync(completed, ct);
+    orderRepository.Add(order);
+    await unitOfWork.SaveChangesAsync(ct);          // the database generates order.Id
+    await stockRepository.ReserveAsync(order.Id, ct); // a second step that needs it
 }, cancellationToken: cancellationToken);
 ```
+
+No feature needs this today. A reaction in another aggregate is a domain event instead: `SaveChangesAsync` opens the transaction itself when an entity raised one (see `ResultCommandService.SubmitAsync` and `QuizCompletedDomainEvent`).
 
 Rules:
 - **Never call `DbContext.Database.BeginTransactionAsync` directly** — `EnableRetryOnFailure` rejects manual transactions outside `CreateExecutionStrategy()`, which `UnitOfWorkBase.ExecuteTransactionAsync` already wraps.
@@ -122,7 +123,7 @@ QuizMate uses an EF Core repository as the starting point for query composition.
 3. **Tracking & splitting discipline:**
    - Projection reads (`.Select(QuizReviewResponse.GetSelection())`) do not materialize tracked entities.
    - Direct entity reads that do not intend to mutate should append `.AsNoTracking()` on `GetQuery()`.
-   - Multi-collection includes and multi-collection projections (`QuizRepository.GetWithQuestionsAsync`, `QuizService`, `ResultService`) must use `.AsSplitQuery()` to avoid Cartesian explosion.
+   - Multi-collection includes and multi-collection projections (`QuizRepository.GetWithQuestionsAsync`, `QuizService`, `ResultQueryService`) must use `.AsSplitQuery()` to avoid Cartesian explosion.
    - Writes load tracked entities through `GetQuery(...)`, `GetAsync(...)`, `GetWithIncludeAsync(...)`, or specialized `Find...` methods.
 
 ---

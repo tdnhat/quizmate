@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 and 3 done. Next: step 4, then the typed tests and behaviour PRs of steps 2 and 3. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 4 done. Next: step 5, and the typed tests and behaviour PRs of steps 2 and 3. Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -56,7 +56,7 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Categories | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
 | Saved quizzes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ~ |
-| Results | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ~ | ✓ | ✓ | ✗ | ✗ | ~ |
+| Results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ~ |
 | Quizzes | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ~ |
 | Quiz sessions + hub | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ~ |
 | Account | ✗ | ✗ | ✗ | ~ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ~ |
@@ -167,9 +167,9 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 - ~~Move PR: `Application/Quizzes/{Commands,Queries}/SavedQuizzes`, `Domain/Quizzes/{Entities,Repositories}` for `SavedQuiz`, `Contracts/SavedQuizzes`.~~ Done: `ToggleSavedQuizCommand`, `GetSavedQuizStatusQuery` and `GetSavedQuizzesQuery` return `SavedQuizStatusResponse` and the paged summaries; the controller only forwards.
 - Behaviour PR: SQ1 (migration and concurrency test).
 
-### Step 4. Results
+### Step 4. Results — **move done**
 
-- Move PR: `Domain/Results`, `Application/Results/{Commands,Queries}/Results` (keeping R2's 403), `Contracts/Results`, typed tests.
+- ~~Move PR: `Domain/Results`, `Application/Results/{Commands,Queries}/Results` (keeping R2's 403), `Contracts/Results`, typed tests.~~ Done: `ResultCommandService` grades and re-reads through `ResultResponse.GetSelection()`; `ResultQueryService` keeps the 403 for another user's result. `CreateResultRequestDto` is now `SubmitResultRequest` and `ResultAnswerDto` is `ResultAnswerResponse` (same JSON). Typed `ResultTests` (X8) are still to do.
 
 ### Step 5. Quizzes
 

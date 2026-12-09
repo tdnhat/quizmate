@@ -1,7 +1,9 @@
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Entities;
 
-namespace QuizMate.Domain.Entities
+namespace QuizMate.Domain.Results.Entities
 {
+    /// <summary>A user's graded solo attempt of a quiz.</summary>
     public partial class Result : Entity, IAggregateRoot
     {
         protected Result()

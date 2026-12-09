@@ -1,7 +1,7 @@
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.Results.Entities;
 
-namespace QuizMate.Domain.Repositories
+namespace QuizMate.Domain.Results.Repositories
 {
     public interface IResultRepository : IRepository<Result>
     {

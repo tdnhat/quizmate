@@ -1,5 +1,6 @@
 using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Results.Entities;
 
 namespace QuizMate.Domain.Entities
 {

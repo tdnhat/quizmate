@@ -69,11 +69,8 @@ public sealed class LegacyLayoutTests
         "QuizMate.Domain.Entities.QuizSession",
         "QuizMate.Domain.Entities.QuizSessionAnswer",
         "QuizMate.Domain.Entities.QuizSessionParticipant",
-        "QuizMate.Domain.Entities.Result",
-        "QuizMate.Domain.Entities.ResultAnswer",
         "QuizMate.Domain.Repositories.IQuizRepository",
         "QuizMate.Domain.Repositories.IQuizSessionRepository",
-        "QuizMate.Domain.Repositories.IResultRepository",
         "QuizMate.Domain.Repositories.QuizListFilter",
 
         // Contracts
@@ -125,10 +122,6 @@ public sealed class LegacyLayoutTests
         "QuizMate.Contracts.QuizSession.SessionStatusUpdateDto",
         "QuizMate.Contracts.QuizSession.SubmitAnswerRequestDto",
         "QuizMate.Contracts.QuizSessionParticipant.QuizSessionParticipantDto",
-        "QuizMate.Contracts.Result.CreateResultRequestDto",
-        "QuizMate.Contracts.Result.ResultResponse",
-        "QuizMate.Contracts.ResultAnswer.CreateResultAnswerRequestDto",
-        "QuizMate.Contracts.ResultAnswer.ResultAnswerDto",
 
         // Application: Account
         "QuizMate.Application.Account.AccountService",
@@ -208,22 +201,9 @@ public sealed class LegacyLayoutTests
         "QuizMate.Application.QuizSessions.SubmitSessionAnswerCommand",
         "QuizMate.Application.QuizSessions.SubmitSessionAnswerHandler",
 
-        // Application: Results
-        "QuizMate.Application.Results.GetAllResultsHandler",
-        "QuizMate.Application.Results.GetAllResultsQuery",
-        "QuizMate.Application.Results.GetMyResultsHandler",
-        "QuizMate.Application.Results.GetMyResultsQuery",
-        "QuizMate.Application.Results.GetResultByIdHandler",
-        "QuizMate.Application.Results.GetResultByIdQuery",
-        "QuizMate.Application.Results.IResultService",
-        "QuizMate.Application.Results.ResultService",
-        "QuizMate.Application.Results.SubmitResultCommand",
-        "QuizMate.Application.Results.SubmitResultHandler",
-
         // Infrastructure
         "QuizMate.Infrastructure.Repositories.QuizRepository",
         "QuizMate.Infrastructure.Repositories.QuizSessionRepository",
-        "QuizMate.Infrastructure.Repositories.ResultRepository",
     ];
 
     [Fact]

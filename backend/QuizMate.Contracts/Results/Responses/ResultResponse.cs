@@ -1,11 +1,11 @@
 using System.Linq.Expressions;
 using QuizMate.Contracts.Quiz;
-using QuizMate.Contracts.ResultAnswer;
-using ResultEntity = QuizMate.Domain.Entities.Result;
+using QuizMate.Domain.Results.Entities;
 
-namespace QuizMate.Contracts.Result
+namespace QuizMate.Contracts.Results.Responses
 {
-    public class ResultResponse
+    /// <summary>A graded attempt with its quiz and answers, as returned by every result read and by submit.</summary>
+    public sealed class ResultResponse
     {
         public int Id { get; set; }
         public QuizResponse Quiz { get; set; } = null!;
@@ -19,15 +19,15 @@ namespace QuizMate.Contracts.Result
         public double PassRate { get; set; }
         public DateTime AttemptedAt { get; set; }
         public int TimeTaken { get; set; }
-        public List<ResultAnswerDto> ResultAnswers { get; set; } = [];
+        public List<ResultAnswerResponse> ResultAnswers { get; set; } = [];
 
-        private static readonly Expression<Func<ResultEntity, ResultResponse>> Selection = CreateSelection();
+        private static readonly Expression<Func<Result, ResultResponse>> Selection = CreateSelection();
 
-        public static Expression<Func<ResultEntity, ResultResponse>> GetSelection() => Selection;
+        public static Expression<Func<Result, ResultResponse>> GetSelection() => Selection;
 
-        private static Expression<Func<ResultEntity, ResultResponse>> CreateSelection()
+        private static Expression<Func<Result, ResultResponse>> CreateSelection()
         {
-            Expression<Func<ResultEntity, QuizResponse, ResultResponse>> resultSelection = (result, quiz) => new ResultResponse
+            Expression<Func<Result, QuizResponse, ResultResponse>> resultSelection = (result, quiz) => new ResultResponse
             {
                 Id = result.Id,
                 Quiz = quiz,
@@ -41,7 +41,7 @@ namespace QuizMate.Contracts.Result
                 PassRate = result.PassRate,
                 AttemptedAt = result.AttemptedAt,
                 TimeTaken = result.TimeTaken,
-                ResultAnswers = result.ResultAnswers.Select(answer => new ResultAnswerDto
+                ResultAnswers = result.ResultAnswers.Select(answer => new ResultAnswerResponse
                 {
                     Id = answer.Id,
                     ResultId = answer.ResultId,
@@ -53,12 +53,22 @@ namespace QuizMate.Contracts.Result
             };
 
             var resultParameter = resultSelection.Parameters[0];
-            var quizNavigation = Expression.Property(resultParameter, nameof(ResultEntity.Quiz));
+            var quizNavigation = Expression.Property(resultParameter, nameof(Result.Quiz));
             var quiz = Expression.Invoke(QuizResponse.GetSelection(), quizNavigation);
 
             // EF can inline these lambda invocations when translating the query.
-            return Expression.Lambda<Func<ResultEntity, ResultResponse>>(
+            return Expression.Lambda<Func<Result, ResultResponse>>(
                 Expression.Invoke(resultSelection, resultParameter, quiz), resultParameter);
         }
+    }
+
+    public sealed class ResultAnswerResponse
+    {
+        public int Id { get; set; }
+        public int ResultId { get; set; }
+        public int QuestionId { get; set; }
+        public int AnswerId { get; set; }
+        public bool IsCorrect { get; set; }
+        public int EarnedPoints { get; set; }
     }
 }
