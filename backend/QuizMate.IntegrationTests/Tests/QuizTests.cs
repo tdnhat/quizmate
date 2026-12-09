@@ -296,7 +296,11 @@ public sealed class QuizTests(QuizMateApiFactory api)
         request.Questions.Add(new UpdateQuestionRequest
         {
             Text = "Brand new?", QuestionType = "SingleChoice", Points = 2, Explanation = "",
-            Answers = [new UpdateAnswerRequest { Text = "Yes", IsCorrect = true, Explanation = "" }],
+            Answers =
+            [
+                new UpdateAnswerRequest { Text = "Yes", IsCorrect = true, Explanation = "" },
+                new UpdateAnswerRequest { Text = "No", IsCorrect = false, Explanation = "" },
+            ],
         });
 
         await (await api.Client(owner).PutAsJsonAsync($"/api/quizzes/{quiz.Id}", request)).ShouldHaveStatus(HttpStatusCode.OK);
@@ -306,7 +310,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Equal(2, byText.Count);
         Assert.Equal(kept.Id, byText["Changed text?"].Id);
         Assert.Equal(3, byText["Changed text?"].Answers.Count);
-        Assert.Single(byText["Brand new?"].Answers);
+        Assert.Equal(2, byText["Brand new?"].Answers.Count);
         Assert.Equal(2, reloaded.QuestionCount);
     }
 
