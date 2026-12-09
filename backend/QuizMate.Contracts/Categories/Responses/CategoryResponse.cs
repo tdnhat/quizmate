@@ -3,7 +3,6 @@ using QuizMate.Domain.Categories.Entities;
 
 namespace QuizMate.Contracts.Categories.Responses
 {
-    /// <summary>A category as returned by every category read and write.</summary>
     public sealed class CategoryResponse
     {
         public int Id { get; set; }
@@ -12,7 +11,8 @@ namespace QuizMate.Contracts.Categories.Responses
         public string ColorPreset { get; set; } = string.Empty;
         public string Image { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        /// <summary>The number of public quizzes in the category.</summary>
+
+        /// <summary>Counts only public quizzes.</summary>
         public int QuizCount { get; set; }
         public bool IsFeatured { get; set; }
         public DateTime CreatedAt { get; set; }

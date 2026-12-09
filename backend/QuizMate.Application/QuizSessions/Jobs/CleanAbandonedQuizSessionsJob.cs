@@ -5,10 +5,7 @@ using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Jobs;
 
-/// <summary>
-/// Recurring job that completes live sessions their host never ended, so they stop accepting participants
-/// and release their join code. Clients still connected are not notified.
-/// </summary>
+/// <summary>Releases abandoned join codes without notifying connected clients.</summary>
 public class CleanAbandonedQuizSessionsJob : BaseJob
 {
     private readonly IQuizSessionRepository _quizSessionRepository;
@@ -24,10 +21,7 @@ public class CleanAbandonedQuizSessionsJob : BaseJob
         _logger = logger;
     }
 
-    /// <summary>
-    /// Runs every 15 minutes. A failed run is not retried, since the next one does the same work, and two servers
-    /// never run it at once.
-    /// </summary>
+    /// <summary>The next scheduled run handles any sessions left by a failed run.</summary>
     [AutomaticRetry(Attempts = 0)]
     [DisableConcurrentExecution(timeoutInSeconds: 60)]
     public async Task ExecuteAsync(CancellationToken cancellationToken)

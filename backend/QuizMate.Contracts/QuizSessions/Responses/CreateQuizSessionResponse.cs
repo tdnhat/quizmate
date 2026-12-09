@@ -3,7 +3,6 @@ using QuizMate.Domain.QuizSessions.Entities;
 
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
-    /// <summary>Response of POST /api/quiz-sessions.</summary>
     public class CreateQuizSessionResponse
     {
         public int Id { get; set; }

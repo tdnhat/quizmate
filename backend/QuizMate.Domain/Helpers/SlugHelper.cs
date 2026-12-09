@@ -8,10 +8,10 @@ namespace QuizMate.Domain.Helpers
         {
             string slug = title.ToLower().Trim().Replace(" ", "-");
 
-            slug = Regex.Replace(slug, @"[^a-z0-9\s-]", string.Empty); // Remove special characters
+            slug = Regex.Replace(slug, @"[^a-z0-9\s-]", string.Empty);
 
             slug = slug.Substring(0, slug.Length <= 100 ? slug.Length : 100)
-                .Trim(); // Limit length
+                .Trim();
 
             return $"{slug}-{id}";
         }
@@ -20,10 +20,10 @@ namespace QuizMate.Domain.Helpers
         {
             string slug = title.ToLower().Trim().Replace(" ", "-");
 
-            slug = Regex.Replace(slug, @"[^a-z0-9\s-]", string.Empty); // Remove special characters
+            slug = Regex.Replace(slug, @"[^a-z0-9\s-]", string.Empty);
 
             slug = slug.Substring(0, slug.Length <= 100 ? slug.Length : 100)
-                .Trim(); // Limit length
+                .Trim();
 
             return slug;
         }

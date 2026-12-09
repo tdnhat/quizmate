@@ -4,10 +4,7 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Jobs;
 
-/// <summary>
-/// Deletes a quiz thumbnail or question image that a quiz delete or update stopped using,
-/// unless another quiz or question still references it.
-/// </summary>
+/// <summary>Deletes retired images once no quiz or question references them.</summary>
 public class OnDeleteQuizThumbnailJob : BaseJob
 {
     private readonly IQuizRepository _quizRepository;

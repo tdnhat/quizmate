@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace QuizMate.Contracts.Common
 {
-    /// <summary>A page of a list, bound from the query string. Derive from it to add a list's filters.</summary>
     public class PagingRequest
     {
         public const int MaxPageSize = 100;

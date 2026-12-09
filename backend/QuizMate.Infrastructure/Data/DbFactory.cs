@@ -4,10 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace QuizMate.Infrastructure.Data
 {
-    /// <summary>
-    /// Resolves the scoped <typeparamref name="TContext"/> lazily for the unit of work and repositories.
-    /// DI owns and disposes the scoped context; this factory does not dispose it.
-    /// </summary>
+    /// <summary>The DI scope owns and disposes the context.</summary>
     public sealed class DbFactory<TContext> : IDbFactory<TContext>
         where TContext : DbContext
     {

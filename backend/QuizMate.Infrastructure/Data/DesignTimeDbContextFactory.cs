@@ -4,11 +4,7 @@ using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Data
 {
-    /// <summary>
-    /// Used by the EF Core tools (migrations add, migrations bundle) so they do not have to start
-    /// QuizMate.Api, which requires secrets at startup. The bundle receives the real connection
-    /// string with --connection when it runs.
-    /// </summary>
+    /// <summary>Lets EF tooling run without starting the API or loading its secrets. The bundle accepts <c>--connection</c>.</summary>
     public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
     {
         public ApplicationDbContext CreateDbContext(string[] args)

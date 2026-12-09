@@ -6,7 +6,6 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Categories.Queries.Categories
 {
-    /// <summary>Category reads. Anyone can read every category.</summary>
     internal sealed class CategoryQueryService : ICategoryQueryService
     {
         private readonly ICategoryRepository _categoryRepository;

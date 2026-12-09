@@ -3,10 +3,7 @@ using QuizMate.Domain.Account.Entities;
 
 namespace QuizMate.Contracts.Account.Responses
 {
-    /// <summary>
-    /// A user's profile. Account endpoints fill <see cref="Token"/> and <see cref="Role"/>; quiz responses embed the
-    /// author with both empty.
-    /// </summary>
+    /// <summary>Quiz responses embed the author with an empty token and role.</summary>
     public class UserResponse
     {
         public int Id { get; set; }
@@ -19,7 +16,6 @@ namespace QuizMate.Contracts.Account.Responses
         public DateTime CreatedAt { get; set; }
         public string Token { get; set; } = string.Empty;
 
-        /// <summary>The signed-in user's profile with the token and role the account service issued.</summary>
         public static Expression<Func<AppUser, UserResponse>> GetSelection(string token, string role) => user => new UserResponse
         {
             Id = user.Id,

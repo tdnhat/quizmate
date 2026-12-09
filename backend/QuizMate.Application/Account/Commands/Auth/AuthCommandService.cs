@@ -12,10 +12,6 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Account.Commands.Auth
 {
-    /// <summary>
-    /// Registration and sign-in on top of ASP.NET Core Identity. <see cref="UserManager{TUser}"/> takes no
-    /// cancellation token, so <see cref="FindByEmailAsync"/> checks it before each lookup.
-    /// </summary>
     internal sealed class AuthCommandService : IAuthCommandService
     {
         private readonly UserManager<AppUser> _userManager;
@@ -61,11 +57,7 @@ namespace QuizMate.Application.Account.Commands.Auth
             };
         }
 
-        /// <summary>
-        /// Signs in by email and password. Failed attempts count per email, known or not; once they reach
-        /// <see cref="RateLimitPolicy.LoginFailure"/>'s limit, sign-in answers 429 until the window ends, even with the
-        /// right password. A successful sign-in clears the count.
-        /// </summary>
+        /// <summary>Failed sign-ins count for known and unknown addresses. A successful sign-in resets the counter.</summary>
         public async Task<UserResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
         {
             var partition = GetLoginPartition(request.Email);
@@ -86,7 +78,7 @@ namespace QuizMate.Application.Account.Commands.Auth
         private static string GetLoginPartition(string email) =>
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email.Trim().ToUpperInvariant())));
 
-        /// <summary>The user's saved profile with a fresh token. The role is the user's first role.</summary>
+        /// <summary>The profile’s role field uses the user’s first role.</summary>
         private async Task<UserResponse> ToUserResponseAsync(AppUser user, CancellationToken cancellationToken)
         {
             var roles = await _userManager.GetRolesAsync(user);

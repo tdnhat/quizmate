@@ -7,7 +7,6 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 
     public record GetQuizSessionByJoinCodeQuery(string JoinCode) : IQuery<QuizSessionJoinInfoResponse>;
 
-    /// <summary>The sessions the current user hosts, newest first.</summary>
     public record GetHostedQuizSessionsQuery : IQuery<List<HostedQuizSessionResponse>>;
 
     public record GetQuizSessionResultsQuery(int SessionId) : IQuery<QuizSessionResultResponse>;

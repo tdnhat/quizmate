@@ -22,12 +22,8 @@ namespace QuizMate.Infrastructure
 {
     public static class DependencyInjection
     {
-        /// <summary>
-        /// Registers infrastructure configuration and services for persistence, the Redis cache, tokens, image storage, and the AI client.
-        /// </summary>
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
-            // The provider is chosen when building the host and reused during initialization.
             var imageStorage = configuration.GetSection(ImageStorageSettings.SectionName).Get<ImageStorageSettings>()
                 ?? new ImageStorageSettings();
             services.AddSingleton(Options.Create(imageStorage));
@@ -66,11 +62,6 @@ namespace QuizMate.Infrastructure
             return services;
         }
 
-        /// <summary>
-        /// Registers <see cref="ApplicationDbContext"/> with lazy-loading proxies, PostgreSQL retry-on-failure,
-        /// audit timestamp stamping, the background job flush when jobs are enabled, <see cref="IDbFactory"/>, <see cref="IUnitOfWork"/>, open-generic
-        /// <see cref="IRepository{TEntity}"/>, and all concrete repository implementations.
-        /// </summary>
         private static IServiceCollection AddPersistence(this IServiceCollection services)
         {
             AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
@@ -94,7 +85,6 @@ namespace QuizMate.Infrastructure
                     serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>(),
                     serviceProvider.GetRequiredService<AccountUniquenessSaveChangesInterceptor>());
 
-                // Registered only when background jobs are enabled
                 var jobFlushInterceptor = serviceProvider.GetService<TransactionalJobFlushInterceptor>();
                 if (jobFlushInterceptor != null)
                 {
@@ -113,10 +103,6 @@ namespace QuizMate.Infrastructure
             return services.AddRepositories();
         }
 
-        /// <summary>
-        /// Registers every <see cref="Repository{TEntity}"/> implementation in QuizMate.Infrastructure as scoped,
-        /// once for each of its repository interfaces.
-        /// </summary>
         public static IServiceCollection AddRepositories(this IServiceCollection services)
         {
             foreach (var (service, implementation) in FindRepositories(typeof(DependencyInjection).Assembly))
@@ -126,7 +112,6 @@ namespace QuizMate.Infrastructure
             return services;
         }
 
-        /// <summary>Every (repository interface, implementation) pair in <paramref name="assembly"/>.</summary>
         public static IEnumerable<(Type Service, Type Implementation)> FindRepositories(Assembly assembly) =>
             from type in assembly.GetTypes()
             where type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false }

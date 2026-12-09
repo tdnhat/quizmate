@@ -6,10 +6,7 @@ using QuizMate.Contracts.QuizGeneration.Responses;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizGeneration
 {
-    /// <summary>
-    /// Drafts quizzes with the AI service. Nothing is saved. Every request counts against the user's
-    /// <see cref="RateLimitPolicy.QuizGeneration"/> limit, failed ones included, since each one calls the AI service.
-    /// </summary>
+    /// <summary>Every request consumes a generation permit, including failed AI calls.</summary>
     internal sealed class QuizGenerationCommandService : IQuizGenerationCommandService
     {
         private readonly IQuizAiService _quizAiService;

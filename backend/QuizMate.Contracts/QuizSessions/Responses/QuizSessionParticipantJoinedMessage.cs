@@ -1,6 +1,5 @@
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
-    /// <summary>Message of QuizSessionParticipantJoined, and the participant in the join response.</summary>
     public class QuizSessionParticipantJoinedMessage
     {
         public int UserId { get; set; }

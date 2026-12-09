@@ -3,7 +3,6 @@ using System.Reflection;
 
 namespace QuizMate.Application.Abstractions.Messaging
 {
-    /// <summary>Resolves the single handler registered for a command or query and invokes it.</summary>
     internal sealed class Dispatcher : ICommandDispatcher, IQueryDispatcher
     {
         private readonly IServiceProvider _serviceProvider;

@@ -21,8 +21,7 @@ namespace QuizMate.Application.DomainEventHandlers
 
         public async Task HandleAsync(QuizReviewChangedDomainEvent domainEvent, CancellationToken cancellationToken)
         {
-            // Lock the quiz before reading the average: a concurrent review of the same quiz commits first,
-            // so this average includes it and neither request overwrites the other's rating.
+            // Lock before reading the average so it includes any reviews committed while this save waited.
             var quiz = await _quizRepository.LockForUpdateAsync(domainEvent.QuizId, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), domainEvent.QuizId);
 

@@ -17,7 +17,6 @@ namespace QuizMate.Infrastructure.Data
         {
         }
 
-        // EF Core initializes the sets when it constructs the context.
         public DbSet<Quiz> Quizzes { get; set; } = null!;
         public DbSet<Question> Questions { get; set; } = null!;
         public DbSet<Answer> Answers { get; set; } = null!;
@@ -33,11 +32,9 @@ namespace QuizMate.Infrastructure.Data
         {
             base.OnModelCreating(builder);
 
-            // Entity mappings live in Data/Configurations (one IEntityTypeConfiguration per entity).
             builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
-            // The database columns are "timestamp with time zone" (InitialCreate). With
-            // Npgsql.EnableLegacyTimestampBehavior a DateTime would map to "without time zone", so pin the type.
+            // The legacy Npgsql timestamp switch changes DateTime inference. Pin the type to match InitialCreate.
             foreach (var property in builder.Model.GetEntityTypes().SelectMany(t => t.GetProperties())
                          .Where(p => p.ClrType == typeof(DateTime) || p.ClrType == typeof(DateTime?)))
             {

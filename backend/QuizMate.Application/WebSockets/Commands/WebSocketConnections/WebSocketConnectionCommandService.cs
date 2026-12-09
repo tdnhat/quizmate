@@ -24,10 +24,7 @@ namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
             _wsService = wsService;
         }
 
-        /// <summary>
-        /// Stores the connection, then tells the client its id: the client sends REST requests only after this
-        /// message, so a join never arrives before the connection it subscribes is stored.
-        /// </summary>
+        /// <summary>Stores the connection before revealing its ID to clients that use it in REST requests.</summary>
         public async Task ConnectAsync(string connectionId, CancellationToken cancellationToken)
         {
             await _connections.StoreConnectionAsync(_currentUser.Id, connectionId, cancellationToken);

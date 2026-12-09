@@ -6,12 +6,7 @@ using QuizMate.Application.WebSockets.Commands.WebSocketConnections;
 
 namespace QuizMate.Api.Hubs
 {
-    /// <summary>
-    /// The realtime connection. Clients only receive here: they send changes over REST with this connection's id in
-    /// the Ws-Connection-Id header, and the use case pushes every message through <c>IWebSocketService</c> as
-    /// <see cref="Infrastructure.Realtime.WebSocketService.ReceiveMessageMethod"/>. The hub stores the connection
-    /// when it opens and, when it closes, lets its participants leave and forgets it.
-    /// </summary>
+    /// <summary>Manages connection lifetimes. Clients receive updates here and send session actions over REST.</summary>
     [Authorize]
     public class WebSocketHub : Hub
     {

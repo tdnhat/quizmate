@@ -15,7 +15,7 @@ internal static class WebApplicationExtensions
 
     public static void UseQuizMateApi(this WebApplication app)
     {
-        // First, so everything after sees the client's address and scheme (see AddQuizMateApi)
+        // Apply the forwarded address and scheme before middleware reads them.
         app.UseForwardedHeaders();
         app.UseExceptionHandler();
         if (app.Environment.IsDevelopment())
@@ -25,7 +25,7 @@ internal static class WebApplicationExtensions
         }
         else
         {
-            app.UseHsts(); // Enable HTTP Strict Transport Security
+            app.UseHsts();
         }
 
         app.Use(async (context, next) =>

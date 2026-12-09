@@ -1,9 +1,6 @@
 namespace QuizMate.Application.Abstractions.Caching
 {
-    /// <summary>
-    /// Reads and writes JSON values in the distributed cache (Redis). Values expire after 8 hours, or 4 hours
-    /// without access, unless <c>expiration</c> or <c>slidingExpiration</c> is given (as UTC times).
-    /// </summary>
+    /// <summary>Defaults to eight hours of absolute expiry and four hours of sliding expiry.</summary>
     public interface IDistributedCacheRepository
     {
         string? Get(string key);

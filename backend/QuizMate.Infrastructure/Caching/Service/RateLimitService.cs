@@ -6,10 +6,6 @@ using StackExchange.Redis;
 
 namespace QuizMate.Infrastructure.Caching.Service;
 
-/// <summary>
-/// Fixed-window counters in Redis: <c>rate-limit:{policy}:{partition}</c> holds the hits of the current window and
-/// expires when the window ends.
-/// </summary>
 internal sealed class RateLimitService : IRateLimitService
 {
     // INCR and start the window on the first hit in one step, so a key never stays without expiry

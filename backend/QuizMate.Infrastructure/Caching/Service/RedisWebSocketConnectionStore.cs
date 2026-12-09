@@ -5,7 +5,6 @@ using StackExchange.Redis;
 
 namespace QuizMate.Infrastructure.Caching.Service;
 
-/// <summary>Maintains the connection owner and both sides of the subscription index in Redis.</summary>
 internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
 {
     private static readonly TimeSpan OwnerLifetime = TimeSpan.FromDays(7);

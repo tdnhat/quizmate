@@ -2,14 +2,8 @@ using System.Linq.Expressions;
 
 namespace QuizMate.Domain.Common
 {
-    /// <summary>
-    /// Persistence contract for an entity. Services compose reads on <see cref="GetQuery()"/> and project to DTOs;
-    /// aggregate-specific lookups and predicates belong on specialized repository interfaces. Repositories never save:
-    /// the use case commits through <see cref="IUnitOfWork"/>.
-    /// </summary>
     public interface IRepository<TEntity> where TEntity : class, IEntityBase
     {
-        /// <summary>Every stored entity. Entities read from it are tracked, so a loaded entity can be changed and saved.</summary>
         IQueryable<TEntity> GetQuery();
 
         IQueryable<TEntity> GetQuery(Expression<Func<TEntity, bool>> predicate);

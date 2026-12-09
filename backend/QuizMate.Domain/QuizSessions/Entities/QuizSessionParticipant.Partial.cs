@@ -4,8 +4,6 @@ namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSessionParticipant
     {
-        public const string AlreadyAnsweredMessage = "You have already answered this question";
-
         public static QuizSessionParticipant Join(int sessionId, int userId, string connectionId, DateTime now) => new()
         {
             QuizSessionId = sessionId,
@@ -14,7 +12,6 @@ namespace QuizMate.Domain.QuizSessions.Entities
             JoinedAt = now,
         };
 
-        /// <summary>Joining again from a new connection makes the participant active again.</summary>
         public void Rejoin(string connectionId, DateTime now)
         {
             ConnectionId = connectionId;
@@ -29,10 +26,6 @@ namespace QuizMate.Domain.QuizSessions.Entities
             LeftAt = now;
         }
 
-        /// <summary>
-        /// Scores an answer to <paramref name="question"/>. A correct answer earns the question's points plus a speed
-        /// bonus of up to 50% (rounded), falling to 0% at <see cref="AnswerTimeLimitSeconds"/>.
-        /// </summary>
         public (QuizSessionAnswer Answer, int TimeBonus) AnswerQuestion(Question question, Answer answer, int? timeTaken, DateTime answeredAt)
         {
             var timeBonus = 0;
@@ -53,6 +46,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
                 points,
                 TimeSpan.FromSeconds(Math.Max(0, timeTaken ?? 0)),
                 answeredAt);
+
             return (sessionAnswer, timeBonus);
         }
     }

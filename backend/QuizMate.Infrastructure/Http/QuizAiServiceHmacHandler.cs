@@ -4,12 +4,7 @@ using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Http;
 
-/// <summary>
-/// Signs every request to the AI service when <c>QuizAiService:ApiKey</c> and <c>QuizAiService:SecretKey</c> are
-/// set: <see cref="RequestHeader.XApiKey"/>, <see cref="RequestHeader.XTimestamp"/> (Unix seconds) and
-/// <see cref="RequestHeader.XHMACSignature"/> over the exact body sent, so the service can reject callers without
-/// the secret and replays older than its tolerance. Without the keys requests go unsigned.
-/// </summary>
+/// <summary>Signs the exact request body when both keys are configured. Requests are unsigned otherwise.</summary>
 public sealed class QuizAiServiceHmacHandler : DelegatingHandler
 {
     private readonly IOptions<QuizAiServiceSettings> _settings;

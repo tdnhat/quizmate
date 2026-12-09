@@ -5,10 +5,7 @@ namespace QuizMate.Infrastructure.Http;
 
 public static class AuthorizationHelper
 {
-    /// <summary>
-    /// Upper-case hex HMAC-SHA256 of <c>{timestamp}.{data}</c> with <paramref name="secretKey"/>. The receiver
-    /// computes the same over the raw request body and the <see cref="RequestHeader.XTimestamp"/> header.
-    /// </summary>
+    /// <summary>Upper-case hex HMAC-SHA256 of <c>{timestamp}.{raw body}</c>.</summary>
     public static string GenerateHmacSignature(string data, string timestamp, string secretKey)
     {
         var message = $"{timestamp}.{data}";

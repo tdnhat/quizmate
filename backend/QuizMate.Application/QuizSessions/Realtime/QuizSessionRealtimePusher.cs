@@ -13,9 +13,6 @@ using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Realtime
 {
-    /// <summary>
-    /// Sends live session notifications after the session change commits.
-    /// </summary>
     internal sealed class QuizSessionRealtimePusher : IQuizSessionRealtimePusher
     {
         // Session states the client shows; QuizSession.Status keeps only Waiting, Active and Completed.
@@ -183,7 +180,6 @@ namespace QuizMate.Application.QuizSessions.Realtime
             }
         }
 
-        /// <summary>The host and the active participants of the session.</summary>
         private async Task<List<int>> GetSessionUserIdsAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await _sessionRepository.GetQuery()
@@ -220,7 +216,6 @@ namespace QuizMate.Application.QuizSessions.Realtime
             QuizTitle = session.Quiz.Title,
         };
 
-        /// <summary>The hub data a connection subscribes with to receive a session's messages.</summary>
         internal static string GetHubData(int sessionId) => sessionId.ToString(CultureInfo.InvariantCulture);
     }
 }

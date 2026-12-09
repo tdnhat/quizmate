@@ -6,10 +6,7 @@ namespace QuizMate.Domain.Results.Entities
 {
     public partial class Result
     {
-        /// <summary>
-        /// A graded attempt of <paramref name="quiz"/>, which must have its questions and answers loaded. Raises
-        /// <see cref="QuizCompletedDomainEvent"/>, so saving the result also counts the completion.
-        /// </summary>
+        /// <summary>Requires a quiz with its questions and answers loaded.</summary>
         public static Result Submit(
             Quiz quiz,
             int userId,
@@ -20,7 +17,6 @@ namespace QuizMate.Domain.Results.Entities
             answers = answers.ToList();
             if (answers.GroupBy(a => a.QuestionId).Any(group => group.Count() > 1))
             {
-                // Grading would count each copy, so a score could exceed the quiz's maximum.
                 throw new BadRequestException("Each question can be answered only once.");
             }
 
@@ -37,10 +33,6 @@ namespace QuizMate.Domain.Results.Entities
             return result;
         }
 
-        /// <summary>
-        /// Scores the answers against <paramref name="quiz"/>. An answer earns the question's points when the selected
-        /// answer is correct; answers to unknown questions or answers count as neither correct nor incorrect.
-        /// </summary>
         public void Grade(Quiz quiz)
         {
             MaxScore = quiz.Questions.Sum(q => q.Points);
@@ -69,7 +61,8 @@ namespace QuizMate.Domain.Results.Entities
 
             UnansweredCount = quiz.Questions.Count - ResultAnswers.Count;
             Score = ResultAnswers.Sum(ra => ra.EarnedPoints);
-            // PassRate is a fraction between 0 and 1; Quiz.PassingScore is a percentage (0-100)
+
+            // PassRate is a fraction. PassingScore is a percentage.
             PassRate = MaxScore > 0 ? (double)Score / MaxScore : 0;
             IsPassed = PassRate * 100 >= quiz.PassingScore;
         }

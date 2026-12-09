@@ -8,7 +8,6 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
     {
         public void Configure(EntityTypeBuilder<ResultAnswer> entity)
         {
-            // One answer per question in an attempt; Result.Submit rejects a repeated question with 400 first.
             entity.HasIndex(r => new { r.ResultId, r.QuestionId })
                 .IsUnique()
                 .HasDatabaseName("ux_result_answers_result_id_question_id");
@@ -18,10 +17,8 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 .HasForeignKey(r => r.ResultId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Editing a quiz must not silently drop graded answers, so these stay NoAction. Deleting the whole
-            // quiz still works: PostgreSQL checks NoAction keys at the end of the statement, after the cascade
-            // from the quiz through its results has removed these rows.
-
+            // NoAction prevents edits from deleting graded answers. The DeferGradedAnswerForeignKeys
+            // migration checks these keys at commit, after the quiz cascade completes.
             entity.HasOne(r => r.Question)
                 .WithMany()
                 .HasForeignKey(r => r.QuestionId)

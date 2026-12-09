@@ -1,10 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Security.Claims;
-using System.Threading.Tasks;
 using QuizMate.Domain.Exceptions;
-using Microsoft.AspNetCore.Identity;
 
 namespace QuizMate.Api.Extensions
 {

@@ -33,7 +33,6 @@ namespace QuizMate.Application.Results.Commands.Results
             _timeProvider = timeProvider;
         }
 
-        /// <summary>Grades the current user's answers on the server and counts the attempt on the quiz.</summary>
         public async Task<ResultResponse> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
@@ -47,7 +46,6 @@ namespace QuizMate.Application.Results.Commands.Results
             var answers = (request.ResultAnswers ?? []).Select(answer => (answer.QuestionId, answer.AnswerId));
             var result = Result.Submit(quiz, userId, request.TimeTaken, answers, _timeProvider.GetUtcNow().UtcDateTime);
 
-            // QuizCompletedDomainEvent makes this save one transaction with the completion count
             _resultRepository.Add(result);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

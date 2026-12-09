@@ -6,10 +6,7 @@ using QuizMate.Domain.Results.DomainEvents;
 
 namespace QuizMate.Application.DomainEventHandlers
 {
-    /// <summary>
-    /// Counts the attempt in <see cref="Quiz.Completions"/>. The increment is one SQL update in the result's
-    /// transaction, so concurrent submissions never lose a count (ADR 0004).
-    /// </summary>
+    /// <summary>Counts completions atomically in the result transaction, including concurrent submissions.</summary>
     internal sealed class QuizCompletedDomainEventHandler : IDomainEventHandler<QuizCompletedDomainEvent>
     {
         private readonly IQuizRepository _quizRepository;

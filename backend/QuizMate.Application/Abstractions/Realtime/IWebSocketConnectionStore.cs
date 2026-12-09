@@ -2,7 +2,6 @@ using QuizMate.Domain.Realtime.WebSockets;
 
 namespace QuizMate.Application.Abstractions.Realtime
 {
-    /// <summary>Keeps connection owners and subscriptions shared by all API instances.</summary>
     public interface IWebSocketConnectionStore
     {
         Task StoreConnectionAsync(int userId, string connectionId, CancellationToken cancellationToken);
@@ -14,7 +13,7 @@ namespace QuizMate.Application.Abstractions.Realtime
 
         Task<string[]> ListSubscribedConnectionsAsync(IReadOnlyCollection<int> userIds, WebSocketEnum.ActionType hub, string hubData, CancellationToken cancellationToken);
 
-        /// <summary>Forgets the connection and all its subscriptions.</summary>
+        /// <summary>Also removes the connection’s subscriptions.</summary>
         Task RemoveConnectionAsync(string connectionId, CancellationToken cancellationToken);
     }
 }

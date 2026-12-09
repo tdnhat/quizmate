@@ -9,7 +9,7 @@ namespace QuizMate.Contracts.QuizGeneration.Requests
         public string Title { get; set; } = string.Empty;
 
         [Required]
-        public string Difficulty { get; set; } = "Intermediate"; // Beginner, Intermediate, Advanced
+        public string Difficulty { get; set; } = "Intermediate";
 
         [Range(1, int.MaxValue)]
         public int CategoryId { get; set; }
@@ -19,4 +19,4 @@ namespace QuizMate.Contracts.QuizGeneration.Requests
 
         public bool IncludeExplanations { get; set; } = true;
     }
-} 
+}

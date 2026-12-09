@@ -9,6 +9,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public int Points { get; set; }
         public string? ImageUrl { get; set; }
         public string? Explanation { get; set; }
-        public List<AnswerResponse> Answers { get; set; } = new List<AnswerResponse>();
+        public List<AnswerResponse> Answers { get; set; } = [];
     }
 }

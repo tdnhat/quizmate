@@ -5,16 +5,15 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 {
     public record CreateQuizSessionCommand(int QuizId) : ICommand<CreateQuizSessionResponse>;
 
-    /// <summary>Ends a session over REST (host only).</summary>
+    /// <summary>Allows repeated closes without broadcasting standings.</summary>
     public record EndQuizSessionCommand(int SessionId) : ICommand;
 
-    /// <summary>Starts the session (host only) and pushes it to the session.</summary>
     public record StartQuizSessionCommand(int SessionId) : ICommand;
 
-    /// <summary>Moves to the next question (host only), or completes the session after the last one, and pushes it.</summary>
+    /// <summary>Completes the session when the host moves past the last question.</summary>
     public record NextQuestionCommand(int SessionId) : ICommand;
 
-    /// <summary>Ends a session from the live host controls, rejecting a completed session, and pushes the standings.</summary>
+    /// <summary>Rejects completed sessions and broadcasts the final standings on success.</summary>
     public record EndLiveQuizSessionCommand(int SessionId) : ICommand;
 
     internal sealed class CreateQuizSessionCommandHandler : ICommandHandler<CreateQuizSessionCommand, CreateQuizSessionResponse>

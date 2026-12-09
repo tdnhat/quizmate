@@ -18,19 +18,19 @@ namespace QuizMate.Domain.Quizzes.Entities
             return review;
         }
 
-        /// <summary>Replaces the rating and comment. Only a changed rating affects the quiz's rating.</summary>
         public void Update(int rating, string? comment, DateTime updatedAt)
         {
             var isRatingChanged = rating != Rating;
             SetContent(rating, comment);
             SetUpdatedAt(updatedAt);
+
             if (isRatingChanged)
             {
                 AddDomainEvent(new QuizReviewChangedDomainEvent(QuizId));
             }
         }
 
-        /// <summary>Records the deletion. Remove the review through its repository in the same unit of work.</summary>
+        /// <summary>Raises the rating recalculation event. The repository removes the review.</summary>
         public void Delete() => AddDomainEvent(new QuizReviewChangedDomainEvent(QuizId));
 
         public bool IsAuthoredBy(int userId) => AuthorId == userId;

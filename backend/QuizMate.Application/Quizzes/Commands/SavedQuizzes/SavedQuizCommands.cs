@@ -3,7 +3,6 @@ using QuizMate.Contracts.SavedQuizzes.Responses;
 
 namespace QuizMate.Application.Quizzes.Commands.SavedQuizzes
 {
-    /// <summary>Saves the quiz for the current user, or unsaves it.</summary>
     public record ToggleSavedQuizCommand(int QuizId) : ICommand<SavedQuizStatusResponse>;
 
     internal sealed class ToggleSavedQuizCommandHandler

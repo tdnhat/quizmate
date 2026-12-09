@@ -28,7 +28,6 @@ namespace QuizMate.Application.Quizzes.Commands.SavedQuizzes
             _currentUser = currentUser;
         }
 
-        /// <summary>Saves the quiz, or removes the save if it exists.</summary>
         public async Task<SavedQuizStatusResponse> ToggleAsync(int quizId, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;

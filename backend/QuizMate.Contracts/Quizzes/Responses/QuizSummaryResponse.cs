@@ -24,7 +24,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public string CategoryName { get; set; } = string.Empty;
         public UserResponse AppUser { get; set; } = null!;
 
-        public List<string> Tags { get; set; } = new List<string>();
+        public List<string> Tags { get; set; } = [];
 
         private static readonly Expression<Func<QuizEntity, QuizSummaryResponse>> Selection = quiz => new QuizSummaryResponse
         {

@@ -5,10 +5,9 @@ using QuizMate.Contracts.Realtime.WebSockets;
 
 namespace QuizMate.Api.Infrastructure.Realtime
 {
-    /// <summary>Sends realtime messages to <see cref="WebSocketHub"/> connections.</summary>
     public sealed class WebSocketService : IWebSocketService
     {
-        /// <summary>The client method every message arrives on; the client reads the message's action and content type.</summary>
+        /// <summary>SignalR client callback for every realtime message.</summary>
         public const string ReceiveMessageMethod = "ReceiveMessage";
 
         private readonly IHubContext<WebSocketHub> _hubContext;

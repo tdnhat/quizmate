@@ -47,7 +47,11 @@ namespace QuizMate.Contracts.Quizzes.Responses
     }
 
     public sealed record TakeQuizQuestionResponse(
-        int Id, string Text, string QuestionType, int Points, string? ImageUrl,
+        int Id,
+        string Text,
+        string QuestionType,
+        int Points,
+        string? ImageUrl,
         List<TakeQuizAnswerResponse> Answers);
 
     public sealed record TakeQuizAnswerResponse(int Id, string Text);

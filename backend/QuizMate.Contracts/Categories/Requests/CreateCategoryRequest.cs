@@ -8,6 +8,7 @@ namespace QuizMate.Contracts.Categories.Requests
         [Required]
         [MaxLength(Category.NameMaxLength)]
         public string Name { get; set; } = null!;
+
         [MaxLength(Category.DescriptionMaxLength)]
         public string? Description { get; set; }
         public string? Image { get; set; }

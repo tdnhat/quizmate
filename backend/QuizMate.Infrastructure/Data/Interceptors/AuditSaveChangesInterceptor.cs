@@ -4,10 +4,7 @@ using QuizMate.Domain.Common;
 
 namespace QuizMate.Infrastructure.Data.Interceptors
 {
-    /// <summary>
-    /// Stamps creation and modification timestamps on tracked auditable entities for every save,
-    /// covering both <see cref="IUnitOfWork"/> and direct saves such as ASP.NET Core Identity.
-    /// </summary>
+    /// <summary>Also stamps direct saves such as ASP.NET Core Identity operations.</summary>
     public sealed class AuditSaveChangesInterceptor : SaveChangesInterceptor
     {
         private readonly TimeProvider _timeProvider;

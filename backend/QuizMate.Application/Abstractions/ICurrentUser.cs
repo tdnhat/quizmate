@@ -1,6 +1,5 @@
 namespace QuizMate.Application.Abstractions
 {
-    /// <summary>The authenticated user of the current request, read from the JWT claims.</summary>
     public interface ICurrentUser
     {
         bool IsAuthenticated { get; }
@@ -13,10 +12,7 @@ namespace QuizMate.Application.Abstractions
         bool IsAdmin { get; }
         bool IsInRole(string role);
 
-        /// <summary>
-        /// The realtime connection of the caller: the Ws-Connection-Id header of an HTTP request, or the connection
-        /// of a hub event. Null when the request has none.
-        /// </summary>
+        /// <summary>From the HTTP connection header or the current hub event, when available.</summary>
         string? WsConnectionId { get; }
     }
 }

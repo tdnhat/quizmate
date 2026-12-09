@@ -5,8 +5,8 @@ namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSessionParticipant : Entity, IAggregateRoot
     {
-        /// <summary>Answering after this many seconds earns no speed bonus.</summary>
         public const int AnswerTimeLimitSeconds = 30;
+        public const string AlreadyAnsweredMessage = "You have already answered this question";
 
         protected QuizSessionParticipant()
         {
@@ -15,7 +15,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public int QuizSessionId { get; private set; }
         public int UserId { get; private set; }
         public string ConnectionId { get; private set; } = string.Empty;
-        public int Score { get; private set; } = 0;
+        public int Score { get; private set; }
         public bool IsActive { get; private set; } = true;
         public DateTime JoinedAt { get; private set; }
         public DateTime? LeftAt { get; private set; }

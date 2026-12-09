@@ -2,11 +2,7 @@ namespace QuizMate.Infrastructure.Caching;
 
 public static class CacheConst
 {
-    /// <summary>
-    /// Key templates. Build keys with <see cref="CacheKeyHelper"/>, never with these directly. A template starting
-    /// with <c>{0}</c> takes <see cref="RedisSettings.InstanceName"/> and is used with <c>IDatabase</c>; keys for
-    /// <c>IDistributedCacheRepository</c> leave it out, because the distributed cache adds the instance name itself.
-    /// </summary>
+    /// <summary>Build direct Redis keys through <see cref="CacheKeyHelper"/>. The distributed cache adds its own prefix.</summary>
     public static class RedisCacheKeys
     {
         #region Websocket Client Store

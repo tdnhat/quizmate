@@ -1,10 +1,6 @@
 namespace QuizMate.Infrastructure.Caching
 {
-    /// <summary>
-    /// The <c>RedisSettings</c> section. Bound once by
-    /// <see cref="DistributedCacheServiceCollectionExtensions.AddDistributedCache"/> into static properties, so
-    /// <see cref="CacheKeyHelper"/> can prefix keys with <see cref="InstanceName"/>.
-    /// </summary>
+    /// <summary>Bound once to share the Redis prefix with key builders.</summary>
     public class RedisSettings
     {
         public const string SectionName = "RedisSettings";

@@ -13,10 +13,6 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Account.Commands.Profile
 {
-    /// <summary>
-    /// Changes to the current user's profile, password and avatar. <see cref="UserManager{TUser}"/> takes no
-    /// cancellation token, so <see cref="LoadCurrentUserAsync"/> checks it before loading the user.
-    /// </summary>
     internal sealed class ProfileCommandService : IProfileCommandService
     {
         private readonly UserManager<AppUser> _userManager;
@@ -76,7 +72,7 @@ namespace QuizMate.Application.Account.Commands.Profile
             return await ToUserResponseAsync(user, cancellationToken);
         }
 
-        /// <summary>Stores the new avatar, then replaces the user's previous uploaded avatar.</summary>
+        /// <summary>Retires the old image only after the profile update succeeds.</summary>
         public async Task<AvatarResponse> UploadAvatarAsync(FileUpload? file, CancellationToken cancellationToken)
         {
             if (file == null || file.Length == 0)
@@ -108,7 +104,6 @@ namespace QuizMate.Application.Account.Commands.Profile
             return new AvatarResponse { AvatarUrl = avatarUrl };
         }
 
-        /// <summary>Deletes the uploaded avatar and goes back to the generated one.</summary>
         public async Task<AvatarResponse> DestroyAvatarAsync(CancellationToken cancellationToken)
         {
             var user = await LoadCurrentUserAsync(cancellationToken);
@@ -157,7 +152,7 @@ namespace QuizMate.Application.Account.Commands.Profile
                 ?? throw new UnauthorizedException("The user no longer exists.");
         }
 
-        /// <summary>The user's saved profile with a fresh token. The role is the user's first role.</summary>
+        /// <summary>The profile’s role field uses the user’s first role.</summary>
         private async Task<UserResponse> ToUserResponseAsync(AppUser user, CancellationToken cancellationToken)
         {
             var roles = await _userManager.GetRolesAsync(user);

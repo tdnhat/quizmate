@@ -27,7 +27,6 @@ public static class InfrastructureInitializationExtensions
             scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();
         }
 
-        // Local MinIO creates a bucket and makes images publicly readable.
         if (s3 is { CreateBucket: true })
         {
             await services.GetRequiredService<S3ImageStorageService>().EnsureBucketAsync();
@@ -68,7 +67,7 @@ public static class InfrastructureInitializationExtensions
         }
 
         var signingKey = jwt.SigningKey!;
-        // TokenService signs tokens with HMAC-SHA512.
+        // HS512 requires at least 64 bytes of key material.
         if (Encoding.UTF8.GetByteCount(signingKey) < MinimumSigningKeyBytes)
         {
             throw new InvalidOperationException($"{signingKeyPath} must be at least {MinimumSigningKeyBytes} bytes long.");

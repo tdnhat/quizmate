@@ -3,11 +3,7 @@ using QuizMate.Domain.QuizSessions.Entities;
 
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
-    /// <summary>
-    /// Final standings of a live session. Sent in the QuizSessionCompleted and QuizSessionEnded messages and
-    /// returned by GET /api/quiz-sessions/{id}/results. Contains no entity references,
-    /// so it serializes without reference cycles.
-    /// </summary>
+    /// <summary>Final standings shared by the results endpoint and session completion messages.</summary>
     public class QuizSessionResultResponse
     {
         public const int TopParticipantCount = 5;
@@ -20,8 +16,8 @@ namespace QuizMate.Contracts.QuizSessions.Responses
         public DateTime? StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public int TotalParticipants { get; set; }
-        public List<QuizSessionParticipantResultResponse> Participants { get; set; } = new();
-        public List<QuizSessionParticipantResultResponse> TopParticipants { get; set; } = new();
+        public List<QuizSessionParticipantResultResponse> Participants { get; set; } = [];
+        public List<QuizSessionParticipantResultResponse> TopParticipants { get; set; } = [];
 
         public static Expression<Func<QuizSession, QuizSessionResultResponse>> GetSelection() =>
             session => new QuizSessionResultResponse

@@ -9,11 +9,7 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizReviews
 {
-    /// <summary>
-    /// Review writes. A user may review a quiz they can read, did not create and have completed, once. The author
-    /// updates or deletes the review, and an admin may delete any review. Every operation on a quiz the caller
-    /// cannot read returns not found.
-    /// </summary>
+    /// <summary>Review writes return not found when the caller cannot read the parent quiz.</summary>
     internal sealed class QuizReviewCommandService : IQuizReviewCommandService
     {
         private readonly IQuizReviewRepository _quizReviewRepository;
@@ -116,7 +112,6 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
                 .Select(QuizReviewResponse.GetSelection())
                 .SingleAsync(cancellationToken);
 
-        /// <summary>What the submit rules need to know about the quiz, read in one query.</summary>
         private sealed record ReviewedQuiz(int OwnerId, bool IsCompletedByAuthor);
     }
 }

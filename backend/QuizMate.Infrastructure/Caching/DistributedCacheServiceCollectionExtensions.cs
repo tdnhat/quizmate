@@ -8,19 +8,13 @@ namespace QuizMate.Infrastructure.Caching;
 
 public static class DistributedCacheServiceCollectionExtensions
 {
-    /// <summary>
-    /// Binds <see cref="RedisSettings"/> and registers one shared <see cref="IConnectionMultiplexer"/>, the Redis
-    /// <c>IDistributedCache</c> on top of it and <see cref="IDistributedCacheRepository"/>. The multiplexer connects
-    /// on first use and reconnects by itself, so Redis being down at startup does not stop the API.
-    /// </summary>
+    /// <summary>Creates the shared Redis connection on first use.</summary>
     public static IServiceCollection AddDistributedCache(this IServiceCollection services, IConfiguration config)
     {
         config.GetSection(RedisSettings.SectionName).Get<RedisSettings>(options => options.BindNonPublicProperties = true);
 
-        // Add Multiplexer
         services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(GetConfigurationOptions()));
 
-        // Add redis caching settings
         services.AddStackExchangeRedisCache(_ => { });
         services.AddOptions<RedisCacheOptions>()
             .Configure<IConnectionMultiplexer>((options, connection) =>
@@ -34,10 +28,7 @@ public static class DistributedCacheServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Sends SignalR messages through Redis pub/sub on the shared <see cref="IConnectionMultiplexer"/>, so a
-    /// message for a connection reaches the API instance that holds it.
-    /// </summary>
+    /// <summary>Reuses the cache multiplexer to deliver SignalR events across API instances.</summary>
     public static ISignalRServerBuilder AddRedisBackplane(this ISignalRServerBuilder builder)
     {
         builder.AddStackExchangeRedis();
@@ -59,12 +50,13 @@ public static class DistributedCacheServiceCollectionExtensions
         }
 
         var options = ConfigurationOptions.Parse(RedisSettings.ConnectionString);
-        options.AbortOnConnectFail = false; // This option support to reconnect automatically if app can't connect to redis server. In particular case, it's network error.
-        options.ConnectTimeout = 15000; // 15s for initial connection
-        options.SyncTimeout = 10000; // 10s for sync operations
-        options.AsyncTimeout = 10000; // 10s for async operations
+        // Allow the shared connection to recover if Redis is unavailable on first use.
+        options.AbortOnConnectFail = false;
+        options.ConnectTimeout = 15000;
+        options.SyncTimeout = 10000;
+        options.AsyncTimeout = 10000;
         options.ConnectRetry = 3;
-        options.ReconnectRetryPolicy = new ExponentialRetry(1000); // 1s, 2s, 4s, 8s...
+        options.ReconnectRetryPolicy = new ExponentialRetry(1000);
         return options;
     }
 }

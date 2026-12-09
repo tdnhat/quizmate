@@ -8,11 +8,7 @@ namespace QuizMate.Infrastructure.Hangfire;
 
 internal static class HangfireServiceCollectionExtensions
 {
-    /// <summary>
-    /// Registers Hangfire when <c>BackgroundJobs:Enabled</c> is set: the client and its PostgreSQL storage,
-    /// the <see cref="IBackgroundJobManager"/>, the recurring jobs in <see cref="Bootstrapper"/>, and the worker server
-    /// unless <c>BackgroundJobs:WorkerEnabled</c> is false.
-    /// </summary>
+    /// <summary>Registers Hangfire when enabled. Client-only hosts can disable the worker.</summary>
     public static IServiceCollection AddBackgroundJobs(this IServiceCollection services, IConfiguration configuration)
     {
         var settings = configuration.GetSection(BackgroundJobSettings.SectionName).Get<BackgroundJobSettings>()
@@ -36,7 +32,6 @@ internal static class HangfireServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Adds the Hangfire client with PostgreSQL job storage.</summary>
     public static IServiceCollection AddHangfireClient(this IServiceCollection services
         , IConfiguration configuration
         , BackgroundJobSettings settings)
@@ -66,17 +61,12 @@ internal static class HangfireServiceCollectionExtensions
                 }));
     }
 
-    /// <summary>Adds the Hangfire worker server that executes jobs inside this host.</summary>
     public static IServiceCollection AddHangfireServer(this IServiceCollection services, BackgroundJobSettings settings)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.WorkerCount, "BackgroundJobs:WorkerCount");
         return services.AddHangfireServer(options => options.WorkerCount = settings.WorkerCount);
     }
 
-    /// <summary>
-    /// Adds the scoped <see cref="IBackgroundJobManager"/> and the interceptor that flushes it when
-    /// a transaction of <see cref="Data.ApplicationDbContext"/> commits.
-    /// </summary>
     public static IServiceCollection AddBackgroundJobManager(this IServiceCollection services)
     {
         services.AddScoped<BackgroundJobManager>();

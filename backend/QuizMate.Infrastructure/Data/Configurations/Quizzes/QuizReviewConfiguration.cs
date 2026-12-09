@@ -50,7 +50,6 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 .HasConstraintName("fk_quiz_reviews_users_author_id")
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ux_ indexes enforce a business rule; the unit of work reports a violation as 409 Conflict.
             entity.HasIndex(review => new { review.QuizId, review.AuthorId })
                 .IsUnique()
                 .HasDatabaseName("ux_quiz_reviews_quiz_id_author_id");

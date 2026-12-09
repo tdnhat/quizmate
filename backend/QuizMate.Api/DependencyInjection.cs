@@ -34,7 +34,6 @@ internal static class DependencyInjection
         services.AddApiAuthentication();
         services.AddOpenApiDocumentation();
 
-        // Errors are returned as RFC 7807 ProblemDetails (ApiExceptionHandler maps exception types to status codes)
         services.AddProblemDetails(options =>
             options.CustomizeProblemDetails = context =>
                 context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier);
@@ -55,9 +54,8 @@ internal static class DependencyInjection
 
         services.AddControllers();
 
-        // Azure App Service terminates TLS and forwards to the container, which then sees the proxy's address and
-        // http. Trust the one hop it adds: its front ends have no fixed addresses, so the known proxy lists are
-        // cleared, and ForwardLimit = 1 reads only the right-most X-Forwarded-For entry, the one the proxy wrote.
+        // Azure App Service terminates TLS and has no fixed frontend addresses.
+        // Trust only the rightmost forwarded hop.
         services.Configure<ForwardedHeadersOptions>(options =>
         {
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -142,7 +140,6 @@ internal static class DependencyInjection
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey!))
                 };
 
-                // Add event handling for SignalR authentication
                 options.Events = new JwtBearerEvents
                 {
                     OnTokenValidated = context =>
@@ -160,11 +157,10 @@ internal static class DependencyInjection
                     {
                         var accessToken = context.Request.Query[SignalRAccessTokenQueryParameter];
 
-                        // If the request is for our hub...
+                        // Accept query-string tokens only on the SignalR endpoint.
                         var path = context.HttpContext.Request.Path;
                         if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments(WebApplicationExtensions.WebSocketHubPath))
                         {
-                            // Read the token out of the query string
                             context.Token = accessToken;
                         }
                         return Task.CompletedTask;

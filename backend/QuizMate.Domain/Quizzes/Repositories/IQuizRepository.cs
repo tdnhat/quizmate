@@ -8,16 +8,13 @@ namespace QuizMate.Domain.Quizzes.Repositories
     {
         Task<bool> SlugExistsAsync(string slug, int? exceptQuizId, CancellationToken cancellationToken);
 
-        /// <summary>Whether a quiz or question of another user references the stored image <paramref name="publicId"/>.</summary>
         Task<bool> IsImageUsedByOtherUserAsync(string publicId, int userId, CancellationToken cancellationToken);
 
-        /// <summary>Whether any quiz or question still references the stored image <paramref name="publicId"/>.</summary>
         Task<bool> IsImageInUseAsync(string publicId, CancellationToken cancellationToken);
 
-        /// <summary>Loads a tracked quiz with its questions and answers, or null.</summary>
+        /// <summary>Loads the tracked quiz with its questions and answers.</summary>
         Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
 
-        /// <summary>Increments the completion count in the current database transaction and returns the rows affected.</summary>
         Task<int> IncrementCompletionsAsync(int quizId, CancellationToken cancellationToken);
 
         /// <summary>

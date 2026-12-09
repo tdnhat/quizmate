@@ -61,10 +61,7 @@ namespace QuizMate.Application.Categories.Commands.Categories
             return await GetResponseAsync(id, cancellationToken);
         }
 
-        /// <summary>
-        /// Deletes the category; the database cascades the delete to every quiz in it and each quiz's results,
-        /// saves, reviews and sessions. Retired quiz images are cleaned up after the delete.
-        /// </summary>
+        /// <summary>Cascades to the category’s quizzes and cleans up their retired images after commit.</summary>
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
@@ -84,7 +81,6 @@ namespace QuizMate.Application.Categories.Commands.Categories
                 ?? throw NotFoundException.For(nameof(Category), id);
         }
 
-        /// <summary>The slug comes from the name, so two categories cannot share a name that slugs the same way.</summary>
         private async Task EnsureSlugIsFreeAsync(Category category, CancellationToken cancellationToken)
         {
             int? exceptCategoryId = category.Id == 0 ? null : category.Id;

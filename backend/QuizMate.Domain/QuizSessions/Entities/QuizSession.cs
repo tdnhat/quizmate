@@ -4,7 +4,6 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Domain.QuizSessions.Entities
 {
-    /// <summary>A live, host-driven run of a quiz: Waiting -> Active -> Completed.</summary>
     public partial class QuizSession : AuditEntity, IAggregateRoot
     {
         public const string Waiting = "Waiting";
@@ -25,6 +24,6 @@ namespace QuizMate.Domain.QuizSessions.Entities
 
         public virtual Quiz Quiz { get; protected set; } = null!;
         public virtual AppUser Host { get; protected set; } = null!;
-        public virtual List<QuizSessionParticipant> Participants { get; protected set; } = new List<QuizSessionParticipant>();
+        public virtual List<QuizSessionParticipant> Participants { get; protected set; } = [];
     }
 }

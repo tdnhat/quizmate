@@ -1,6 +1,5 @@
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
-    /// <summary>Response of POST /api/quiz-sessions/{id}/answers, for the player who answered.</summary>
     public class SubmitQuizSessionAnswerResponse
     {
         public bool IsCorrect { get; set; }

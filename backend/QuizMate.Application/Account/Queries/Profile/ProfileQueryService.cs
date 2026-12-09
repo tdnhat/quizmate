@@ -9,7 +9,6 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Account.Queries.Profile
 {
-    /// <summary>The current user's profile. <see cref="UserManager{TUser}"/> takes no cancellation token.</summary>
     internal sealed class ProfileQueryService : IProfileQueryService
     {
         private readonly UserManager<AppUser> _userManager;
@@ -25,7 +24,7 @@ namespace QuizMate.Application.Account.Queries.Profile
             _currentUser = currentUser;
         }
 
-        /// <summary>The profile with a fresh token. The role is the user's first role.</summary>
+        /// <summary>The profile’s role field uses the user’s first role.</summary>
         public async Task<UserResponse> GetCurrentAsync(CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();

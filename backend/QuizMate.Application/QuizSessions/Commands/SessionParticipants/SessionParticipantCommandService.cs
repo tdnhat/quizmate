@@ -101,7 +101,6 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 
             await _quizSessionRealtimePusher.PushRealtimeWhenParticipantJoinedAsync(participant, _currentUser.UserName, cancellationToken);
 
-            // A late joiner gets the question being played
             var current = session.Status == QuizSession.Active ? session.CurrentQuestion : null;
             return new JoinQuizSessionResponse
             {
@@ -117,7 +116,6 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             };
         }
 
-        /// <summary>Marks the user's participant on this connection as having left, if there is one.</summary>
         public async Task LeaveAsync(string connectionId, CancellationToken cancellationToken)
         {
             if (!_currentUser.IsAuthenticated)

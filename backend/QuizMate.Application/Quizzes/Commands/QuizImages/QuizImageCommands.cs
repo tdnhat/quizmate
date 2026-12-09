@@ -4,10 +4,8 @@ using QuizMate.Contracts.QuizImages.Responses;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizImages
 {
-    /// <summary>Stores a quiz thumbnail or question image and returns its URL.</summary>
     public record UploadQuizImageCommand(FileUpload? File) : ICommand<ThumbnailResponse>;
 
-    /// <summary>Deletes a stored quiz thumbnail or question image.</summary>
     public record DestroyQuizImageCommand(string PublicId) : ICommand;
 
     internal sealed class UploadQuizImageCommandHandler : ICommandHandler<UploadQuizImageCommand, ThumbnailResponse>

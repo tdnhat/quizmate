@@ -28,7 +28,6 @@ namespace QuizMate.Infrastructure.Services
             _logger = logger;
             _settings = settings.Value;
 
-            // Configure base address from settings
             _httpClient.BaseAddress = new Uri(_settings.BaseUrl);
             _httpClient.Timeout = TimeSpan.FromSeconds(_settings.TimeoutSeconds);
         }
@@ -39,7 +38,6 @@ namespace QuizMate.Infrastructure.Services
         {
             try
             {
-                // Create the API request payload
                 var payload = new
                 {
                     title = request.Title,
@@ -59,10 +57,8 @@ namespace QuizMate.Infrastructure.Services
                     request.CategoryId,
                     request.NumQuestions);
 
-                // Send the request to the Python service
                 var response = await _httpClient.PostAsync("/api/quiz", content, cancellationToken);
 
-                // Read response content regardless of status code
                 var responseString = await response.Content.ReadAsStringAsync(cancellationToken);
 
                 if (!response.IsSuccessStatusCode)
@@ -74,7 +70,6 @@ namespace QuizMate.Infrastructure.Services
                     throw new HttpRequestException($"AI service error: {response.StatusCode}. Response: {responseString}");
                 }
 
-                // Parse the response into the AiQuizResponse class
                 var aiResponse = JsonSerializer.Deserialize<AiQuizResponse>(responseString, JsonOptions);
 
                 if (aiResponse == null)
@@ -106,34 +101,4 @@ namespace QuizMate.Infrastructure.Services
             }
         }
     }
-
-    // Classes to deserialize Python service response
-    public class AiQuizResponse
-    {
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string Difficulty { get; set; } = string.Empty;
-        public string CategoryId { get; set; } = string.Empty;
-        public int TimeMinutes { get; set; }
-        public List<AiQuestion> Questions { get; set; } = new List<AiQuestion>();
-        public int PassingScore { get; set; }
-        public List<string> Tags { get; set; } = new List<string>();
-    }
-
-    public class AiQuestion
-    {
-        public string Text { get; set; } = string.Empty;
-        public string QuestionType { get; set; } = string.Empty;
-        public int Points { get; set; }
-        public List<AiAnswer> Answers { get; set; } = new List<AiAnswer>();
-        public string? Explanation { get; set; }
-        public string? ImageUrl { get; set; }
-    }
-
-    public class AiAnswer
-    {
-        public string Text { get; set; } = string.Empty;
-        public bool IsCorrect { get; set; }
-        public string? Explanation { get; set; }
-    }
-} 
+}

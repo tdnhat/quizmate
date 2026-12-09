@@ -12,10 +12,7 @@ using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
 {
-    /// <summary>
-    /// Stores images in an S3-compatible bucket (MinIO in the docker-compose dev stack).
-    /// Objects are written as "{folder}/{publicId}.{ext}" and served from S3:PublicBaseUrl.
-    /// </summary>
+    /// <summary>Stores images as <c>{folder}/{publicId}.{ext}</c>, served from <c>S3:PublicBaseUrl</c>.</summary>
     public class S3ImageStorageService : IImageStorage, IDisposable
     {
         private const string QUIZ_THUMBNAILS_FOLDER = "thumbnails";
@@ -78,10 +75,7 @@ namespace QuizMate.Infrastructure.Services
         public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) =>
             DeleteAsync(QUESTION_IMAGES_FOLDER, publicId, cancellationToken);
 
-        /// <summary>
-        /// Creates the bucket if needed and makes its objects publicly readable.
-        /// Meant for the local MinIO dev stack (S3:CreateBucket=true); retries while MinIO starts.
-        /// </summary>
+        /// <summary>For local MinIO, retries bucket creation and makes the objects publicly readable.</summary>
         public async Task EnsureBucketAsync(CancellationToken cancellationToken = default)
         {
             for (var attempt = 1; ; attempt++)

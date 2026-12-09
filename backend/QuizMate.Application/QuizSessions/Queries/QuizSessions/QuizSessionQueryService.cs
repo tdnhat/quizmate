@@ -7,7 +7,6 @@ using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 {
-    /// <summary>Scoped session reads and standings.</summary>
     internal sealed class QuizSessionQueryService : IQuizSessionQueryService
     {
         private readonly IQuizSessionRepository _sessions;
@@ -35,7 +34,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                 .FirstOrDefaultAsync(cancellationToken) ?? throw SessionNotFound();
         }
 
-        /// <summary>The session behind a join code, if it still accepts players.</summary>
+        /// <summary>The invitation resolves only while the session still accepts players.</summary>
         public async Task<QuizSessionJoinInfoResponse> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetQuery()
@@ -62,7 +61,6 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                 .ToListAsync(cancellationToken);
         }
 
-        /// <summary>The standings, for the host or anyone who joined the session.</summary>
         public async Task<QuizSessionResultResponse> GetResultsAsync(int id, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;

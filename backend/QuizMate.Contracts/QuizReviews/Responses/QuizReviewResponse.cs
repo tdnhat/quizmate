@@ -3,7 +3,6 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.QuizReviews.Responses
 {
-    /// <summary>A review as returned by the list and by every review write.</summary>
     public sealed class QuizReviewResponse
     {
         public int Id { get; set; }

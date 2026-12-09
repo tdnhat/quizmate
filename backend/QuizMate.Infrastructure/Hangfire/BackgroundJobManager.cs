@@ -6,7 +6,6 @@ using QuizMate.Infrastructure.Data;
 
 namespace QuizMate.Infrastructure.Hangfire;
 
-/// <summary>Keeps jobs parked until the transaction that created them ends.</summary>
 internal sealed class BackgroundJobManager : IBackgroundJobManager
 {
     private readonly Dictionary<Guid, List<string>> _deferredJobIds = new();
@@ -31,6 +30,7 @@ internal sealed class BackgroundJobManager : IBackgroundJobManager
             return _backgroundJobClient.Enqueue(methodCall);
         }
 
+        // Keep the job dormant until the transaction interceptor activates or deletes it.
         var jobId = _backgroundJobClient.Schedule(methodCall, DateTimeOffset.MaxValue);
         if (!_deferredJobIds.TryGetValue(transaction.TransactionId, out var jobs))
         {

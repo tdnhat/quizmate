@@ -5,11 +5,7 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Api.Infrastructure
 {
-    /// <summary>
-    /// Turns exceptions thrown by controllers and services into RFC 7807 ProblemDetails responses.
-    /// Known exception types carry their message to the client; anything else is a 500 whose
-    /// details are shown only in Development.
-    /// </summary>
+    /// <summary>Unexpected errors expose details only in Development.</summary>
     public sealed class ApiExceptionHandler : IExceptionHandler
     {
         private readonly IProblemDetailsService _problemDetailsService;

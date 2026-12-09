@@ -13,7 +13,6 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
         {
         }
 
-        // Same includes as before the migration, so questions come back in the same order
         public Task<QuizSession?> FindLiveAsync(int id, CancellationToken cancellationToken) =>
             DbSet
                 .AsSplitQuery()
@@ -22,7 +21,7 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
                         .ThenInclude(q => q.Answers)
                 .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
 
-        // One UPDATE re-checks the status, so a session the host ends or starts meanwhile is left alone
+        // The UPDATE re-checks status so it skips sessions the host has already started or ended.
         public Task<int> CompleteAbandonedAsync(DateTime waitingCreatedBefore
             , DateTime activeStartedBefore
             , DateTime now

@@ -5,11 +5,6 @@ using QuizMate.Infrastructure.Data;
 
 namespace QuizMate.Infrastructure.Repositories
 {
-    /// <summary>
-    /// EF Core implementation of <see cref="IRepository{TEntity}"/> backed by <see cref="IDbFactory"/>.
-    /// Registered as open-generic <c>IRepository&lt;&gt;</c>; specialized repositories derive from it and are
-    /// registered automatically by <c>AddRepositories</c>.
-    /// </summary>
     public class Repository<TEntity> : IRepository<TEntity>
         where TEntity : class, IEntityBase
     {

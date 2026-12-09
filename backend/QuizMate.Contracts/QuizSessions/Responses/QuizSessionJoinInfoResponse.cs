@@ -3,7 +3,6 @@ using QuizSessionEntity = QuizMate.Domain.QuizSessions.Entities.QuizSession;
 
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
-    /// <summary>Response of GET /api/quiz-sessions/join/{joinCode}.</summary>
     public class QuizSessionJoinInfoResponse
     {
         public int Id { get; set; }

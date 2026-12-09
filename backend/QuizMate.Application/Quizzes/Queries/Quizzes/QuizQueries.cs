@@ -21,7 +21,6 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             _service.ListAsync(query.Query, cancellationToken);
     }
 
-    /// <summary>The current user's quizzes.</summary>
     public record GetMyQuizzesQuery(ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
 
     internal sealed class GetMyQuizzesQueryHandler

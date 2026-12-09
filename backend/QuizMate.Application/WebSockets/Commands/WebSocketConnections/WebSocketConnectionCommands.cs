@@ -2,10 +2,8 @@ using QuizMate.Application.Abstractions.Messaging;
 
 namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
 {
-    /// <summary>A realtime connection opened: stores it for the current user.</summary>
     public record ConnectWebSocketCommand(string ConnectionId) : ICommand;
 
-    /// <summary>A realtime connection closed: forgets it and its hub subscriptions.</summary>
     public record DisconnectWebSocketCommand(string ConnectionId) : ICommand;
 
     internal sealed class ConnectWebSocketCommandHandler : ICommandHandler<ConnectWebSocketCommand, Unit>

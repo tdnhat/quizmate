@@ -11,10 +11,6 @@ using QuizMate.Infrastructure.Data.Configurations.QuizSessions;
 
 namespace QuizMate.Infrastructure.Data
 {
-    /// <summary>
-    /// Generic EF Core unit of work bound to <typeparamref name="TContext"/> via <see cref="IDbFactory{TContext}"/>.
-    /// Coordinates execution-strategy-safe transactions, domain event dispatching, and PostgreSQL unique constraint translation.
-    /// </summary>
     public class UnitOfWorkBase<TContext> : IUnitOfWork
         where TContext : DbContext
     {
@@ -22,10 +18,9 @@ namespace QuizMate.Infrastructure.Data
         private readonly IDomainEventDispatcher _domainEventDispatcher;
         private readonly IServiceProvider _serviceProvider;
 
-        /// <summary>Unique indexes whose name starts with this prefix enforce a business rule (see QuizReviewConfiguration).</summary>
+        // Unique violations on ux_ indexes map to conflicts.
         private const string BusinessRuleUniqueIndexPrefix = "ux_";
 
-        /// <summary>Rounds of save and dispatch before a chain of domain events counts as a cycle.</summary>
         private const int MaxDomainEventRounds = 5;
 
         public UnitOfWorkBase(IDbFactory<TContext> dbFactory
@@ -39,10 +34,7 @@ namespace QuizMate.Infrastructure.Data
 
         protected TContext DbContext => _dbFactory.DbContext;
 
-        /// <summary>
-        /// Saves the changes. When tracked entities raised domain events, saves and publishes them in one transaction,
-        /// then saves what the handlers changed, so the change and its reactions commit or roll back together.
-        /// </summary>
+        /// <summary>Persists changes and their domain event effects in the same transaction.</summary>
         public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             if (!HasDomainEvents())
@@ -77,7 +69,7 @@ namespace QuizMate.Infrastructure.Data
         {
             if (DbContext.Database.CurrentTransaction != null)
             {
-                // Already inside a transaction: let the outer scope control commit/rollback.
+                // The outer transaction controls commit or rollback.
                 return await action(cancellationToken);
             }
 
@@ -114,8 +106,8 @@ namespace QuizMate.Infrastructure.Data
             var saved = 0;
             for (var round = 0; ; round++)
             {
-                // Snapshot before saving so deleted entities (detached by SaveChangesAsync) keep their events,
-                // and clear only after SaveCoreAsync succeeds so transient retries keep events intact.
+                // Capture events before SaveChanges detaches deleted entities.
+                // Keep them pending until the save succeeds.
                 var entitiesWithEvents = GetTrackedEntitiesWithDomainEvents();
                 saved += await SaveCoreAsync(cancellationToken);
 

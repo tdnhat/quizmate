@@ -5,7 +5,6 @@ namespace QuizMate.Domain.Categories.Entities
 {
     public partial class Category
     {
-        /// <summary>A new category; a missing color preset gets a random one.</summary>
         public static Category Create(string name, string? description, string? image, string? colorPreset)
         {
             var category = new Category();
@@ -13,7 +12,6 @@ namespace QuizMate.Domain.Categories.Entities
             return category;
         }
 
-        /// <summary>Replaces the editable fields and regenerates the slug from the name.</summary>
         public void Update(string name, string? description, string? image, string? colorPreset)
         {
             var normalizedName = name?.Trim() ?? string.Empty;
@@ -22,7 +20,6 @@ namespace QuizMate.Domain.Categories.Entities
                 throw new BadRequestException($"A category name must have 1 to {NameMaxLength} characters.");
             }
 
-            // The slug addresses the category in GET /api/categories/slug/{slug}, so it must not be empty
             var slug = SlugHelper.GenerateSlug(normalizedName);
             if (slug.Trim('-').Length == 0)
             {

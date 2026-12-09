@@ -4,7 +4,6 @@ using QuizMate.Domain.Results.Entities;
 
 namespace QuizMate.Contracts.Results.Responses
 {
-    /// <summary>A graded attempt with its quiz and answers, as returned by every result read and by submit.</summary>
     public sealed class ResultResponse
     {
         public int Id { get; set; }

@@ -4,16 +4,11 @@ using QuizMate.Contracts.QuizSessions.Responses;
 
 namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 {
-    /// <summary>
-    /// Joins the caller's realtime connection (the Ws-Connection-Id header) to the session: saves the participant,
-    /// subscribes the connection to the session's hub and pushes the participant to the session.
-    /// </summary>
+    /// <summary>Uses the caller’s connection ID to subscribe it after saving the participant.</summary>
     public record JoinQuizSessionCommand(int SessionId, string? JoinCode = null) : ICommand<JoinQuizSessionResponse>;
 
-    /// <summary>The connection closed: marks the participant on it, if any, as having left and pushes it.</summary>
     public record LeaveQuizSessionCommand(string ConnectionId) : ICommand;
 
-    /// <summary>Saves the caller's answer, pushes the new score to the session and returns the result to the caller.</summary>
     public record SubmitQuizSessionAnswerCommand(int SessionId, SubmitQuizSessionAnswerRequest Request) : ICommand<SubmitQuizSessionAnswerResponse>;
 
     internal sealed class JoinQuizSessionCommandHandler : ICommandHandler<JoinQuizSessionCommand, JoinQuizSessionResponse>

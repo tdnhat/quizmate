@@ -10,10 +10,7 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Queries.Quizzes
 {
-    /// <summary>
-    /// Quiz reads. Public lists show only public quizzes; a single quiz is readable when it is public, the caller
-    /// owns it or the caller is an admin, and is not found otherwise.
-    /// </summary>
+    /// <summary>Single-quiz reads also allow the owner and admins to read private quizzes.</summary>
     internal sealed class QuizQueryService : IQuizQueryService
     {
         private readonly IQuizRepository _quizRepository;

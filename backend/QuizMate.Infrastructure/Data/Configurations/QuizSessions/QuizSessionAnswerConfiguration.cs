@@ -15,8 +15,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .HasDatabaseName(UniqueAnswerIndex)
                 .IsUnique();
 
-            // The answer has no navigation to its session, so the key is declared here; the unique index above
-            // starts with QuizSessionId and serves as its index.
+            // The unique index already starts with QuizSessionId and covers this foreign key.
             entity.HasOne<QuizSession>()
                 .WithMany()
                 .HasForeignKey(a => a.QuizSessionId)

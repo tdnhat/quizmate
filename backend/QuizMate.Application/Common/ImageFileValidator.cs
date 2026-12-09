@@ -2,13 +2,9 @@ using QuizMate.Application.Abstractions;
 
 namespace QuizMate.Application.Common
 {
-    /// <summary>Checks that an uploaded image's first bytes match its file extension.</summary>
     internal static class ImageFileValidator
     {
-        /// <summary>
-        /// Whether <paramref name="file"/> starts with the signature of a JPG, PNG, GIF or WebP image matching its
-        /// extension. Rewinds the stream when it can.
-        /// </summary>
+        /// <summary>Checks the signature against the extension, then rewinds seekable streams for upload.</summary>
         public static async Task<bool> IsSupportedImageAsync(FileUpload file, CancellationToken cancellationToken)
         {
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();

@@ -3,10 +3,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace QuizMate.Infrastructure.Hangfire;
 
-/// <summary>
-/// Flushes the scope's <see cref="BackgroundJobManager"/> when a database transaction commits,
-/// and rolls its jobs back when the transaction rolls back.
-/// </summary>
+/// <summary>Enqueues deferred jobs on commit and deletes them on rollback.</summary>
 internal sealed class TransactionalJobFlushInterceptor : DbTransactionInterceptor
 {
     private readonly BackgroundJobManager _backgroundJobManager;

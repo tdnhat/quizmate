@@ -1,6 +1,6 @@
 namespace QuizMate.Infrastructure.Settings;
 
-/// <summary>The <c>Tracing</c> section. Tracing is off until <see cref="Url"/> is set.</summary>
+/// <summary>Tracing is off until <see cref="Url"/> is set.</summary>
 public sealed class TracingSettings
 {
     public const string SectionName = "Tracing";

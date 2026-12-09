@@ -8,11 +8,7 @@ namespace QuizMate.Domain.QuizSessions.Repositories
         /// <summary>Loads a tracked session with its quiz's questions and answers, or null.</summary>
         Task<QuizSession?> FindLiveAsync(int id, CancellationToken cancellationToken);
 
-        /// <summary>
-        /// Completes, in one update, every session still Waiting that was created before <paramref name="waitingCreatedBefore"/>
-        /// and every session still Active that started before <paramref name="activeStartedBefore"/>, ending them at
-        /// <paramref name="now"/>. Returns how many sessions it completed.
-        /// </summary>
+        /// <summary>Completes sessions that still meet the timeout criteria in a single update.</summary>
         Task<int> CompleteAbandonedAsync(DateTime waitingCreatedBefore
             , DateTime activeStartedBefore
             , DateTime now

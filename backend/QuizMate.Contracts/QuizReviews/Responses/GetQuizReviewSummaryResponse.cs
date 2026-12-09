@@ -4,12 +4,12 @@ namespace QuizMate.Contracts.QuizReviews.Responses
     {
         public int QuizId { get; set; }
 
-        /// <summary>The mean rating, or 0 when the quiz has no reviews.</summary>
+        /// <summary>Zero when the quiz has no reviews.</summary>
         public double AverageRating { get; set; }
 
         public int ReviewCount { get; set; }
 
-        /// <summary>One entry per rating from 1 to 5, in ascending order, including ratings nobody gave.</summary>
+        /// <summary>Ratings 1 through 5 in order, including zero-count buckets.</summary>
         public List<QuizRatingCountResponse> RatingCounts { get; set; } = [];
     }
 

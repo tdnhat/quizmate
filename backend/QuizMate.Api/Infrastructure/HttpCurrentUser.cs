@@ -4,7 +4,6 @@ using QuizMate.Application.Abstractions;
 
 namespace QuizMate.Api.Infrastructure
 {
-    /// <summary>The user of the current HTTP request, or of the SignalR connection in a hub invocation.</summary>
     public sealed class HttpCurrentUser : ICurrentUser
     {
         private readonly IHttpContextAccessor _httpContextAccessor;

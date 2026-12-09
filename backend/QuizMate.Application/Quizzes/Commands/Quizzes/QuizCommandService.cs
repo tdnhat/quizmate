@@ -63,7 +63,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             return await GetWrittenQuizAsync(id, cancellationToken);
         }
 
-        /// <summary>Deletes the quiz and its dependents, then requests cleanup of its retired images.</summary>
+        /// <summary>Removes retired quiz images after the database cascade commits.</summary>
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var quiz = await _quizRepository.GetQuery(candidate => candidate.Id == id)
@@ -75,7 +75,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 .SelectImageUrls()
                 .ToListAsync(cancellationToken);
 
-            // The database cascades the delete to everything that references the quiz (QuizConfiguration).
             _quizRepository.Remove(quiz);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await _imageCleanup.DeleteUnusedAsync(imageUrls, cancellationToken);
@@ -102,7 +101,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             }
         }
 
-        /// <summary>The slug of <paramref name="title"/>, with a random suffix if another quiz already uses it.</summary>
         private async Task<string> UniqueSlugAsync(string title, int? quizId, CancellationToken cancellationToken)
         {
             var baseSlug = SlugHelper.GenerateSlug(title);

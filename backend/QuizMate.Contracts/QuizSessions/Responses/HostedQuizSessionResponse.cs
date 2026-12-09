@@ -3,7 +3,6 @@ using QuizSessionEntity = QuizMate.Domain.QuizSessions.Entities.QuizSession;
 
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
-    /// <summary>An item of GET /api/quiz-sessions/my-sessions.</summary>
     public class HostedQuizSessionResponse
     {
         public int Id { get; set; }
@@ -14,6 +13,8 @@ namespace QuizMate.Contracts.QuizSessions.Responses
         public DateTime CreatedAt { get; set; }
         public DateTime? StartedAt { get; set; }
         public DateTime? EndedAt { get; set; }
+
+        /// <summary>Counts only active participants.</summary>
         public int ParticipantCount { get; set; }
 
         private static readonly Expression<Func<QuizSessionEntity, HostedQuizSessionResponse>> Selection = session => new HostedQuizSessionResponse

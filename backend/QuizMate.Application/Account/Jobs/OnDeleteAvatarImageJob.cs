@@ -3,7 +3,6 @@ using QuizMate.Application.Interfaces;
 
 namespace QuizMate.Application.Account.Jobs;
 
-/// <summary>Deletes an avatar image that a profile replaced or reset.</summary>
 public class OnDeleteAvatarImageJob : BaseJob
 {
     private readonly IImageStorage _imageStorage;

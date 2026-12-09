@@ -9,10 +9,7 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Results.Queries.Results
 {
-    /// <summary>
-    /// Result reads. A user reads their own results and an admin reads every result. Another user's result is
-    /// forbidden rather than not found: the API contract keeps that distinction.
-    /// </summary>
+    /// <summary>A result owned by another user returns 403 to non-admin callers.</summary>
     internal sealed class ResultQueryService : IResultQueryService
     {
         private readonly IResultRepository _resultRepository;

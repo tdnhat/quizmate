@@ -25,7 +25,6 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
             _currentUser = currentUser;
         }
 
-        /// <summary>Newest reviews first.</summary>
         public async Task<PagingResult<QuizReviewResponse>> ListAsync(int quizId, PagingRequest request, CancellationToken cancellationToken)
         {
             await EnsureQuizIsReadableAsync(quizId, cancellationToken);

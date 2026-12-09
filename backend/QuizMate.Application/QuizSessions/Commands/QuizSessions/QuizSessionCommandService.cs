@@ -11,10 +11,6 @@ using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 {
-    /// <summary>
-    /// Host controls. Each live control saves, then pushes the change to the session through
-    /// <see cref="IQuizSessionRealtimePusher"/>.
-    /// </summary>
     internal sealed class QuizSessionCommandService : IQuizSessionCommandService
     {
         private readonly IQuizSessionRepository _sessions;
@@ -64,7 +60,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
                 .FirstOrDefaultAsync(cancellationToken) ?? throw SessionNotFound();
         }
 
-        /// <summary>Ends the session from the REST API (host only). Ending a completed session again is allowed.</summary>
+        /// <summary>Allows closing a session that has already completed.</summary>
         public async Task EndAsync(int id, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetAsync(s => s.Id == id, cancellationToken) ?? throw SessionNotFound();
@@ -98,7 +94,6 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             }
         }
 
-        /// <summary>Ends the session from the live host controls and pushes the final standings.</summary>
         public async Task EndLiveAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();

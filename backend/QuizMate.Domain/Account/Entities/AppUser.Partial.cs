@@ -4,38 +4,35 @@ namespace QuizMate.Domain.Account.Entities
     {
         public void SetCreatedAt(DateTime createdAt) => CreatedAt = createdAt;
 
-        /// <summary>Whether the avatar is the generated initials image rather than an uploaded one.</summary>
         public bool HasDefaultAvatar => string.IsNullOrEmpty(AvatarUrl) || AvatarUrl.StartsWith(DefaultAvatarPrefix);
 
-        /// <summary>A new account whose display name is the user name and whose avatar shows its initials.</summary>
         public static AppUser Register(string userName, string email) => new()
         {
-            UserName = userName,
-            Email = email,
-            DisplayName = userName,
-            AvatarUrl = DefaultAvatarUrl(userName),
+            UserName = userName, Email = email, DisplayName = userName, AvatarUrl = DefaultAvatarUrl(userName),
         };
 
-        /// <summary>Changes the fields that are given; an empty phone number clears it.</summary>
         public void UpdateProfile(string? displayName, string? email, string? userName, string? phoneNumber)
         {
             if (!string.IsNullOrWhiteSpace(userName) && userName != UserName)
             {
-                // A generated avatar shows the user name's initials, so it follows the new name
                 if (!string.IsNullOrEmpty(AvatarUrl) && HasDefaultAvatar)
                 {
                     AvatarUrl = $"{DefaultAvatarPrefix}/api/?name={Uri.EscapeDataString(userName)}";
                 }
+
                 UserName = userName;
             }
+
             if (!string.IsNullOrWhiteSpace(displayName))
             {
                 DisplayName = displayName;
             }
+
             if (!string.IsNullOrWhiteSpace(email))
             {
                 Email = email;
             }
+
             if (phoneNumber != null)
             {
                 PhoneNumber = phoneNumber;

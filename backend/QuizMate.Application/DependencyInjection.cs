@@ -8,7 +8,6 @@ namespace QuizMate.Application
 {
     public static class DependencyInjection
     {
-        /// <summary>Registers the dispatchers, feature services and handlers in QuizMate.Application.</summary>
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddScoped<IQuizSessionRealtimePusher, QuizSessionRealtimePusher>();
@@ -25,7 +24,6 @@ namespace QuizMate.Application
                 .AddJobsFromAssembly(assembly);
         }
 
-        /// <summary>Registers every concrete <see cref="BaseJob"/> in <paramref name="assembly"/> as scoped.</summary>
         public static IServiceCollection AddJobsFromAssembly(this IServiceCollection services, Assembly assembly)
         {
             var jobs = assembly.GetTypes().Where(type =>
@@ -61,7 +59,6 @@ namespace QuizMate.Application
             return services;
         }
 
-        /// <summary>Registers every concrete ICommandHandler/IQueryHandler implementation in <paramref name="assembly"/> as scoped.</summary>
         public static IServiceCollection AddHandlersFromAssembly(this IServiceCollection services, Assembly assembly)
         {
             foreach (var (service, implementation) in FindHandlers(assembly))
@@ -71,7 +68,6 @@ namespace QuizMate.Application
             return services;
         }
 
-        /// <summary>Registers every concrete IDomainEventHandler implementation in <paramref name="assembly"/> as scoped.</summary>
         public static IServiceCollection AddDomainEventHandlersFromAssembly(this IServiceCollection services, Assembly assembly)
         {
             foreach (var (service, implementation) in FindDomainEventHandlers(assembly))
@@ -81,7 +77,6 @@ namespace QuizMate.Application
             return services;
         }
 
-        /// <summary>Every (domain event handler interface, implementation) pair in <paramref name="assembly"/>.</summary>
         public static IEnumerable<(Type Service, Type Implementation)> FindDomainEventHandlers(Assembly assembly) =>
             from type in assembly.GetTypes()
             where type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false }
@@ -89,7 +84,6 @@ namespace QuizMate.Application
             where service.IsGenericType && service.GetGenericTypeDefinition() == typeof(IDomainEventHandler<>)
             select (service, type);
 
-        /// <summary>Every (handler interface, implementation) pair in <paramref name="assembly"/>.</summary>
         public static IEnumerable<(Type Service, Type Implementation)> FindHandlers(Assembly assembly) =>
             from type in assembly.GetTypes()
             where type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false }
