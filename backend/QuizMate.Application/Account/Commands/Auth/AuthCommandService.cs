@@ -1,5 +1,8 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Account.Requests;
 using QuizMate.Contracts.Account.Responses;
@@ -17,14 +20,17 @@ namespace QuizMate.Application.Account.Commands.Auth
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
         private readonly ITokenService _tokenService;
+        private readonly IRateLimitService _rateLimitService;
 
         public AuthCommandService(UserManager<AppUser> userManager
             , SignInManager<AppUser> signInManager
-            , ITokenService tokenService)
+            , ITokenService tokenService
+            , IRateLimitService rateLimitService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _tokenService = tokenService;
+            _rateLimitService = rateLimitService;
         }
 
         public async Task<RegisterResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
@@ -46,16 +52,30 @@ namespace QuizMate.Application.Account.Commands.Auth
             };
         }
 
+        /// <summary>
+        /// Signs in by email and password. Failed attempts count per email, known or not; once they reach
+        /// <see cref="RateLimitPolicy.LoginFailure"/>'s limit, sign-in answers 429 until the window ends, even with the
+        /// right password. A successful sign-in clears the count.
+        /// </summary>
         public async Task<UserResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
         {
+            var partition = GetLoginPartition(request.Email);
+            await _rateLimitService.EnsureNotLimitedAsync(RateLimitPolicy.LoginFailure, partition, cancellationToken);
+
             var user = await FindByEmailAsync(request.Email, cancellationToken);
             if (user == null || !(await _signInManager.CheckPasswordSignInAsync(user, request.Password, false)).Succeeded)
             {
+                await _rateLimitService.HitAsync(RateLimitPolicy.LoginFailure, partition, cancellationToken);
                 throw new UnauthorizedException("Invalid credentials");
             }
 
+            await _rateLimitService.ResetAsync(RateLimitPolicy.LoginFailure, partition, cancellationToken);
             return await ToUserResponseAsync(user, cancellationToken);
         }
+
+        /// <summary>The normalized email, hashed so the cache key carries no address.</summary>
+        private static string GetLoginPartition(string email) =>
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email.Trim().ToUpperInvariant())));
 
         /// <summary>The user's saved profile with a fresh token. The role is the user's first role.</summary>
         private async Task<UserResponse> ToUserResponseAsync(AppUser user, CancellationToken cancellationToken)

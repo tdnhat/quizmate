@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Options;
+using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Common;
@@ -36,6 +37,8 @@ namespace QuizMate.Infrastructure
             services.AddSingleton(TimeProvider.System);
             services.AddPersistence();
             services.AddDistributedCache(configuration);
+            services.Configure<RateLimitSettings>(configuration.GetSection(RateLimitSettings.SectionName));
+            services.AddScoped<IRateLimitService, RateLimitService>();
             services.AddBackgroundJobs(configuration);
 
             services.AddScoped<ITokenService, TokenService>();

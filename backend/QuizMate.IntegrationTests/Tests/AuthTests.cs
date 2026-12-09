@@ -308,6 +308,42 @@ public sealed class AuthTests(QuizMateApiFactory api)
         await (await client.PostAsync("/api/auth/upload-avatar", file)).ShouldHaveStatus(HttpStatusCode.BadRequest);
     }
 
+    [Fact]
+    public async Task Login_TooManyFailures_ReturnsTooManyRequestsEvenWithRightPassword()
+    {
+        var user = await api.CreateUserAsync();
+
+        // The default limit: 5 failed sign-ins per email in 15 minutes
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var failed = await api.Client().PostAsJsonAsync("/api/auth/login", new { email = user.Email, password = "Wrong-password1!" });
+            await failed.ShouldHaveStatus(HttpStatusCode.Unauthorized);
+        }
+
+        var limited = await api.Client().PostAsJsonAsync("/api/auth/login", new { email = user.Email, password = user.Password });
+
+        await limited.ShouldHaveStatus(HttpStatusCode.TooManyRequests);
+        Assert.True(limited.Headers.RetryAfter?.Delta > TimeSpan.Zero);
+    }
+
+    [Fact]
+    public async Task Login_SuccessAfterFailures_ClearsTheFailureCount()
+    {
+        var user = await api.CreateUserAsync();
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            await api.Client().PostAsJsonAsync("/api/auth/login", new { email = user.Email, password = "Wrong-password1!" });
+        }
+
+        await api.LoginAsync(user.Email, user.Password);
+
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            var failed = await api.Client().PostAsJsonAsync("/api/auth/login", new { email = user.Email, password = "Wrong-password1!" });
+            await failed.ShouldHaveStatus(HttpStatusCode.Unauthorized);
+        }
+    }
+
     #endregion
 
     #region Validation cases

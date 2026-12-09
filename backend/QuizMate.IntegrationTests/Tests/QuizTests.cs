@@ -507,6 +507,31 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.True(api.Images.Exists(url));
     }
 
+    [Fact]
+    public async Task AiGenerate_OverTheLimit_ReturnsTooManyRequests()
+    {
+        var user = await api.CreateUserAsync();
+        var request = new GenerateQuizRequest
+        {
+            Title = "Solar system",
+            Difficulty = "Beginner",
+            CategoryId = TestApi.SeededCategoryId,
+            NumQuestions = 1,
+        };
+
+        // The default limit: 20 drafts per user an hour
+        for (var draft = 0; draft < 20; draft++)
+        {
+            var allowed = await api.Client(user).PostAsJsonAsync("/api/quizzes/ai-generate", request);
+            await allowed.ShouldHaveStatus(HttpStatusCode.OK);
+        }
+
+        var limited = await api.Client(user).PostAsJsonAsync("/api/quizzes/ai-generate", request);
+
+        await limited.ShouldHaveStatus(HttpStatusCode.TooManyRequests);
+        Assert.True(limited.Headers.RetryAfter?.Delta > TimeSpan.Zero);
+    }
+
     #endregion
 
     #region Validation cases

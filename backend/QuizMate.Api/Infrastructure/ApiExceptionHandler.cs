@@ -41,6 +41,7 @@ namespace QuizMate.Api.Infrastructure
                 ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
                 NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
                 ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
+                TooManyRequestsException => (StatusCodes.Status429TooManyRequests, "Too many requests"),
                 DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Conflict"),
                 _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred"),
             };
@@ -61,6 +62,11 @@ namespace QuizMate.Api.Infrastructure
                     : null;
 
             httpContext.Response.StatusCode = status;
+            if (exception is TooManyRequestsException tooManyRequests)
+            {
+                httpContext.Response.Headers.RetryAfter =
+                    ((int)Math.Ceiling(Math.Max(tooManyRequests.RetryAfter.TotalSeconds, 1))).ToString();
+            }
             return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
             {
                 HttpContext = httpContext,

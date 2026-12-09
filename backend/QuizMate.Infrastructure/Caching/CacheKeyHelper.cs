@@ -40,5 +40,17 @@ namespace QuizMate.Infrastructure.Caching
         }
 
         #endregion
+
+        #region Rate limit
+
+        /// <summary>
+        /// Store hits of a rate limit partition in the current window (policy = kebab-case policy name)
+        /// </summary>
+        public static string RateLimitKey(string policy, string partition)
+        {
+            return string.Format(CacheConst.RedisCacheKeys.RATE_LIMIT_KEY, RedisSettings.InstanceName, policy, partition);
+        }
+
+        #endregion
     }
 }

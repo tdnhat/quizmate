@@ -17,6 +17,12 @@ public static class CacheConst
         public const string WS_USER_HUB_CONNECTION_IDS = "{0}ws:user:{1}:hub-key:{2}:connections";
 
         #endregion
+
+        #region Rate limit
+
+        public const string RATE_LIMIT_KEY = "{0}rate-limit:{1}:{2}";
+
+        #endregion
     }
 
     public static class WSCachingSettings

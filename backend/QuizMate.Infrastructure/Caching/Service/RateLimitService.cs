@@ -1,0 +1,86 @@
+using Microsoft.Extensions.Options;
+using QuizMate.Application.Abstractions.Caching;
+using QuizMate.Domain.Exceptions;
+using QuizMate.Infrastructure.Settings;
+using StackExchange.Redis;
+
+namespace QuizMate.Infrastructure.Caching.Service;
+
+/// <summary>
+/// Fixed-window counters in Redis: <c>rate-limit:{policy}:{partition}</c> holds the hits of the current window and
+/// expires when the window ends.
+/// </summary>
+internal sealed class RateLimitService : IRateLimitService
+{
+    // INCR and start the window on the first hit in one step, so a key never stays without expiry
+    private static readonly LuaScript HitScript = LuaScript.Prepare(@"
+local count = redis.call('INCR', @key)
+local ttl = redis.call('PTTL', @key)
+if ttl < 0 then
+    redis.call('PEXPIRE', @key, @windowMilliseconds)
+    ttl = tonumber(@windowMilliseconds)
+end
+return { count, ttl }");
+
+    private readonly IDatabase _db;
+    private readonly RateLimitSettings _settings;
+
+    public RateLimitService(IConnectionMultiplexer connection, IOptions<RateLimitSettings> settings)
+    {
+        _db = connection.GetDatabase();
+        _settings = settings.Value;
+    }
+
+    public async Task EnsureNotLimitedAsync(RateLimitPolicy policy, string partition, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var (rule, key) = GetRuleAndKey(policy, partition);
+
+        var count = await _db.StringGetAsync(key);
+        if (count.IsNull || (long)count < rule.PermitLimit)
+        {
+            return;
+        }
+
+        var ttl = await _db.KeyTimeToLiveAsync(key);
+        throw new TooManyRequestsException(ttl ?? TimeSpan.FromSeconds(rule.WindowSeconds));
+    }
+
+    public async Task HitAsync(RateLimitPolicy policy, string partition, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var (rule, key) = GetRuleAndKey(policy, partition);
+
+        var result = (RedisResult[])(await _db.ScriptEvaluateAsync(HitScript, new
+        {
+            key = (RedisKey)key,
+            windowMilliseconds = rule.WindowSeconds * 1000L,
+        }))!;
+        var count = (long)result[0];
+        var ttl = TimeSpan.FromMilliseconds((long)result[1]);
+
+        if (count > rule.PermitLimit)
+        {
+            throw new TooManyRequestsException(ttl);
+        }
+    }
+
+    public async Task ResetAsync(RateLimitPolicy policy, string partition, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var (_, key) = GetRuleAndKey(policy, partition);
+        await _db.KeyDeleteAsync(key);
+    }
+
+    private (RateLimitRule Rule, string Key) GetRuleAndKey(RateLimitPolicy policy, string partition)
+    {
+        var (rule, policyName) = policy switch
+        {
+            RateLimitPolicy.LoginFailure => (_settings.LoginFailure, "login-failure"),
+            RateLimitPolicy.QuizGeneration => (_settings.QuizGeneration, "quiz-generation"),
+            _ => throw new ArgumentOutOfRangeException(nameof(policy), policy, null),
+        };
+
+        return (rule, CacheKeyHelper.RateLimitKey(policyName, partition));
+    }
+}
