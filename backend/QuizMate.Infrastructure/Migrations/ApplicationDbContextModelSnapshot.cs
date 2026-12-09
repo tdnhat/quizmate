@@ -746,6 +746,8 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("Questions", t =>
                         {
                             t.HasCheckConstraint("ck_questions_points", "\"Points\" >= 1");
+
+                            t.HasCheckConstraint("ck_questions_question_type", "\"QuestionType\" IN ('SingleChoice', 'TrueFalse')");
                         });
                 });
 
@@ -819,6 +821,8 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.ToTable("Quizzes", null, t =>
                         {
+                            t.HasCheckConstraint("ck_quizzes_difficulty", "\"Difficulty\" IN ('Beginner', 'Intermediate', 'Advanced')");
+
                             t.HasCheckConstraint("ck_quizzes_passing_score", "\"PassingScore\" BETWEEN 0 AND 100");
                         });
                 });

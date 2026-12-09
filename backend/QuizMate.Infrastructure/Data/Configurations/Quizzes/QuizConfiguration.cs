@@ -10,9 +10,15 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
         public void Configure(EntityTypeBuilder<Quiz> entity)
         {
             // The same limits Quiz.Update checks, so a write that skips the entity still cannot store bad values.
-            entity.ToTable("Quizzes", table => table.HasCheckConstraint(
-                "ck_quizzes_passing_score",
-                $"\"PassingScore\" BETWEEN {Quiz.MinPassingScore} AND {Quiz.MaxPassingScore}"));
+            entity.ToTable("Quizzes", table =>
+            {
+                table.HasCheckConstraint(
+                    "ck_quizzes_passing_score",
+                    $"\"PassingScore\" BETWEEN {Quiz.MinPassingScore} AND {Quiz.MaxPassingScore}");
+                table.HasCheckConstraint(
+                    "ck_quizzes_difficulty",
+                    $"\"Difficulty\" IN ({string.Join(", ", Quiz.Difficulties.Select(d => $"'{d}'"))})");
+            });
 
             entity.Property(q => q.Title)
                 .HasMaxLength(Quiz.TitleMaxLength);

@@ -10,9 +10,14 @@ namespace QuizMate.Domain.Quizzes.Entities
         }
 
         public const int MinAnswers = 2;
+        public const string SingleChoice = "SingleChoice";
+        public const string TrueFalse = "TrueFalse";
+
+        /// <summary>The question types the quiz form offers; the database accepts only these.</summary>
+        public static readonly IReadOnlyList<string> QuestionTypes = [SingleChoice, TrueFalse];
 
         public string Text { get; private set; } = string.Empty;
-        public string QuestionType { get; private set; } = "multiple-choice"; // multiple-choice, true-false
+        public string QuestionType { get; private set; } = SingleChoice;
         public int Points { get; private set; } = 1;
         public string? ImageUrl { get; private set; }
         public string? Explanation { get; private set; }
@@ -64,6 +69,11 @@ namespace QuizMate.Domain.Quizzes.Entities
             if (string.IsNullOrWhiteSpace(draft.Text))
             {
                 throw new BadRequestException("A question must have text.");
+            }
+
+            if (!QuestionTypes.Contains(draft.QuestionType))
+            {
+                throw new BadRequestException($"A question type must be one of: {string.Join(", ", QuestionTypes)}.");
             }
 
             if (draft.Points < 1)

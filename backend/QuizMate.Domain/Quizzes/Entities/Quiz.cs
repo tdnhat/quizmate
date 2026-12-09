@@ -15,6 +15,9 @@ namespace QuizMate.Domain.Quizzes.Entities
         public const int MinPassingScore = 0;
         public const int MaxPassingScore = 100;
 
+        /// <summary>The difficulty levels the quiz form offers; the database accepts only these.</summary>
+        public static readonly IReadOnlyList<string> Difficulties = ["Beginner", "Intermediate", "Advanced"];
+
         public string Title { get; private set; } = string.Empty;
         public string? Description { get; private set; }
         public int AppUserId { get; private set; } // Owner of the quiz

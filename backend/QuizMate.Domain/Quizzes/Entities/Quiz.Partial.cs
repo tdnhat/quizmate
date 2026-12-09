@@ -31,6 +31,11 @@ namespace QuizMate.Domain.Quizzes.Entities
                 throw new BadRequestException($"A passing score must be between {MinPassingScore} and {MaxPassingScore}.");
             }
 
+            if (!Difficulties.Contains(details.Difficulty))
+            {
+                throw new BadRequestException($"A quiz difficulty must be one of: {string.Join(", ", Difficulties)}.");
+            }
+
             Title = details.Title;
             Slug = slug;
             Description = details.Description;
