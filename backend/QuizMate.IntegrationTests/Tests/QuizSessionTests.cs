@@ -1,10 +1,16 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.QuizSessions.Jobs;
+using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Infrastructure.Data;
@@ -211,6 +217,95 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var response = await api.Client(await api.CreateUserAsync("player")).PostAsJsonAsync(Live(session.Int("id"), "/join"), new { });
 
         await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Join_WithoutOwnedConnection_RejectsBeforeSaving(bool useAnotherUsersConnection)
+    {
+        var (hostUser, _, session) = await CreateSessionAsync();
+        var sessionId = session.Int("id");
+        var playerUser = await api.CreateUserAsync("player");
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        using var client = api.Client(playerUser);
+        client.DefaultRequestHeaders.Add("Ws-Connection-Id",
+            useAnotherUsersConnection ? host.Connection.ConnectionId! : Guid.NewGuid().ToString());
+
+        await (await client.PostAsJsonAsync(Live(sessionId, "/join"), new { })).ShouldHaveStatus(HttpStatusCode.BadRequest);
+
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.False(await db.QuizSessionParticipants.AnyAsync(p => p.QuizSessionId == sessionId && p.UserId == playerUser.Id));
+    }
+
+    [Fact]
+    public async Task Join_AfterReconnect_ReceivesUpdatesOnNewConnection()
+    {
+        var (hostUser, _, session) = await CreateSessionAsync();
+        var sessionId = session.Int("id");
+        var playerUser = await api.CreateUserAsync("player");
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await JoinAsync(host, sessionId);
+
+        await using (var original = await HubClient.ConnectAsync(api, playerUser))
+        {
+            await JoinAsync(original, sessionId);
+        }
+
+        await host.NextAsync(WebSocketEnum.MessageContentType.QuizSessionParticipantLeft);
+
+        await using var reconnected = await HubClient.ConnectAsync(api, playerUser);
+        await JoinAsync(reconnected, sessionId);
+        await ControlAsync(host, sessionId, "/start");
+        await reconnected.NextAsync(WebSocketEnum.MessageContentType.QuizSessionStarted);
+
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var participant = await db.QuizSessionParticipants.SingleAsync(p => p.QuizSessionId == sessionId && p.UserId == playerUser.Id);
+        Assert.Equal(reconnected.Connection.ConnectionId, participant.ConnectionId);
+        Assert.True(participant.IsActive);
+    }
+
+    [Fact]
+    public async Task Start_BroadcastFails_StillReturnsSuccessWithActiveSession()
+    {
+        var (hostUser, _, session) = await CreateSessionAsync();
+        var sessionId = session.Int("id");
+        await using var connection = await HubClient.ConnectAsync(api, hostUser);
+        await JoinAsync(connection, sessionId);
+        var failingBroadcast = new FailingBroadcast();
+        await using var app = api.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Database:MigrateOnStartup", "false");
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IWebSocketService>();
+                services.AddSingleton<IWebSocketService>(failingBroadcast);
+            });
+        });
+        using var client = app.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", hostUser.Token);
+
+        await (await client.PostAsync(Live(sessionId, "/start"), null)).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        Assert.Equal(1, failingBroadcast.Attempts);
+        var saved = await api.Client(hostUser).GetJsonAsync(Live(sessionId));
+        Assert.Equal("Active", saved.Str("status"));
+    }
+
+    private sealed class FailingBroadcast : IWebSocketService
+    {
+        public int Attempts { get; private set; }
+
+        public Task SendAsync<T>(string connectionId, WebSocketMessage<T> message, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("Expected a session broadcast");
+
+        public Task SendAsync<T>(IEnumerable<string> connectionIds, WebSocketMessage<T> message, CancellationToken cancellationToken = default)
+        {
+            Attempts++;
+            throw new InvalidOperationException("Simulated realtime send failure");
+        }
     }
 
     [Fact]

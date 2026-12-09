@@ -1,13 +1,12 @@
-using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 
-namespace QuizMate.Domain.QuizSessions.DomainServices
+namespace QuizMate.Application.QuizSessions.Realtime
 {
     /// <summary>
     /// Pushes a live session's changes to the host and participants whose connections subscribed to the session.
     /// Call it after the change is saved. A failed push is logged and never fails the use case.
     /// </summary>
-    public interface IQuizSessionRealtimePusher : IDomainService
+    internal interface IQuizSessionRealtimePusher
     {
         Task PushRealtimeWhenParticipantJoinedAsync(QuizSessionParticipant participant, string userName, CancellationToken cancellationToken = default);
 

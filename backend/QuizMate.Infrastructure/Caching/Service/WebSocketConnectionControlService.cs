@@ -1,6 +1,5 @@
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.QuizSessions.Jobs;
-using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Infrastructure.Caching.Service.Helpers;
 using StackExchange.Redis;
@@ -55,39 +54,34 @@ internal sealed class WebSocketConnectionControlService : IWebSocketConnectionSt
         }
     }
 
-    public async Task SubscribeOrUnsubscribeHubAsync(string connectionId, WebSocketSubscriptionMessage<string> data)
+    public async Task<bool> IsOwnedByAsync(int userId, string connectionId, CancellationToken cancellationToken)
     {
-        var connectionUserKey = CacheKeyHelper.GetUser(connectionId);
+        cancellationToken.ThrowIfCancellationRequested();
+        var owner = await _db.StringGetAsync(CacheKeyHelper.GetUser(connectionId));
+        return owner == (RedisValue)userId;
+    }
 
-        var user = await _db.StringGetAsync(connectionUserKey);
-        if (user.IsNull) return;
-
-        var userId = (int)user;
+    public async Task<bool> TrySubscribeAsync(int userId, string connectionId, WebSocketEnum.ActionType hub, string hubData, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var hubKey = WebsocketHelper.GetHubKey(hub, hubData);
+        var userHubKey = CacheKeyHelper.GetConnections(userId, hubKey);
         var connectionHubsKey = CacheKeyHelper.GetHubs(connectionId);
-        var connectionHubs = (await _db.SetMembersAsync(connectionHubsKey)).ToStringArray();
+        var expiration = ConnectionExpiration;
+        var transaction = _db.CreateTransaction();
+        transaction.AddCondition(Condition.StringEqual(CacheKeyHelper.GetUser(connectionId), userId));
+        var addConnection = transaction.SetAddAsync(userHubKey, connectionId);
+        var expireConnections = transaction.KeyExpireAsync(userHubKey, expiration);
+        var addHub = transaction.SetAddAsync(connectionHubsKey, hubKey);
+        var expireHubs = transaction.KeyExpireAsync(connectionHubsKey, expiration);
 
-        // Add subscriptions
-        var subscriptionData = GetHubSubscriptionData(data);
-        var tran = _db.CreateTransaction();
-#pragma warning disable CS4014
-        switch (data.MessageContentType)
+        if (!await transaction.ExecuteAsync())
         {
-            case WebSocketEnum.MessageContentType.SubscribeHub:
-                AddHubSubscription(tran, userId, data.HubType, subscriptionData, connectionId);
-                break;
-            case WebSocketEnum.MessageContentType.UnsubscribeHub:
-                RemoveHubSubscription(tran, userId, data.HubType, subscriptionData, connectionHubs!, connectionId);
-                break;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(data), data.MessageContentType, "Expected SubscribeHub or UnsubscribeHub.");
+            return false;
         }
-#pragma warning restore CS4014
 
-        var committed = await tran.ExecuteAsync();
-        if (!committed)
-        {
-            throw new InvalidOperationException(CanNotExecuteRedisCommands);
-        }
+        await Task.WhenAll(addConnection, expireConnections, addHub, expireHubs);
+        return true;
     }
 
     public async Task RemoveConnectionAsync(string connectionId)
@@ -119,65 +113,4 @@ internal sealed class WebSocketConnectionControlService : IWebSocketConnectionSt
             throw new InvalidOperationException(CanNotExecuteRedisCommands);
         }
     }
-
-    #region Subsription handlers
-
-    private static IEnumerable<string>? GetHubSubscriptionData(WebSocketSubscriptionMessage<string> data)
-    {
-        switch (data.HubType)
-        {
-            case WebSocketEnum.ActionType.QuizSession:
-            default:
-                return data.Message == null ? null : new List<string> { data.Message };
-        }
-    }
-
-    private static void AddHubSubscription(IDatabaseAsync tran, int userId, WebSocketEnum.ActionType hubType, IEnumerable<string>? subscriptionData, string connectionId)
-    {
-        // A subscription without data subscribes the whole hub type
-        var hubKeys = subscriptionData == null
-            ? new List<string> { WebsocketHelper.GetHubKey(hubType, null) }
-            : subscriptionData.Select(_ => WebsocketHelper.GetHubKey(hubType, _)).ToList();
-        foreach (var hubKey in hubKeys)
-        {
-            var key = CacheKeyHelper.GetConnections(userId, hubKey);
-            tran.SetAddAsync(key, connectionId);
-            tran.KeyExpireAsync(key, ConnectionExpiration);
-        }
-
-        var connectionHubsKey = CacheKeyHelper.GetHubs(connectionId);
-        tran.SetAddAsync(connectionHubsKey, hubKeys.ToRedisValues());
-        tran.KeyExpireAsync(connectionHubsKey, ConnectionExpiration);
-    }
-
-    private static void RemoveHubSubscription(IDatabaseAsync tran
-        , int userId
-        , WebSocketEnum.ActionType hubType
-        , IEnumerable<string>? subscriptionData
-        , string[] connectionHubs
-        , string connectionId)
-    {
-        // If subscription data is null, scan remove subscribing hubs by hubType
-        List<string> hubKeys;
-        if (subscriptionData is null)
-        {
-            var hubTypeName = hubType.ToString();
-            hubKeys = connectionHubs.Where(_ => _.StartsWith(hubTypeName, StringComparison.Ordinal)).ToList();
-        }
-        else
-        {
-            hubKeys = subscriptionData.Select(_ => WebsocketHelper.GetHubKey(hubType, _)).ToList();
-        }
-
-        foreach (var hubKey in hubKeys)
-        {
-            var key = CacheKeyHelper.GetConnections(userId, hubKey);
-            tran.SetRemoveAsync(key, connectionId);
-        }
-
-        var connectionHubsKey = CacheKeyHelper.GetHubs(connectionId);
-        tran.SetRemoveAsync(connectionHubsKey, hubKeys.ToRedisValues());
-    }
-
-    #endregion Subsription handlers
 }

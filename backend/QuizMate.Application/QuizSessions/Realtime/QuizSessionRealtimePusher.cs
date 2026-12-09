@@ -1,22 +1,21 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.QuizSessions.Mappers;
 using QuizMate.Application.QuizSessions.Queries.QuizSessions;
 using QuizMate.Contracts.QuizSession;
 using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Entities;
-using QuizMate.Domain.QuizSessions.DomainEvents;
-using QuizMate.Domain.QuizSessions.DomainServices;
+using QuizMate.Contracts.Realtime.WebSockets;
+using QuizMate.Domain.Helpers;
 using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Domain.Repositories;
 
-namespace QuizMate.Application.QuizSessions.DomainServices
+namespace QuizMate.Application.QuizSessions.Realtime
 {
     /// <summary>
-    /// Builds each live session message and publishes it as a <see cref="QuizSessionRealtimeDomainEvent"/> for the
-    /// host and active participants, narrowed to their connections subscribed to the session's hub.
+    /// Sends live session notifications after the session change commits.
     /// </summary>
     internal sealed class QuizSessionRealtimePusher : IQuizSessionRealtimePusher
     {
@@ -26,17 +25,23 @@ namespace QuizMate.Application.QuizSessions.DomainServices
         private const string ShowingResultsState = "ShowingResults";
         private const string EndedState = "Ended";
 
-        private readonly IDomainEventDispatcher _domainEventDispatcher;
+        private readonly IWebSocketConnectionQueryService _connections;
+        private readonly IWebSocketService _webSocketService;
+        private readonly ILogger<QuizSessionRealtimePusher> _logger;
         private readonly IQuizSessionRepository _sessionRepository;
         private readonly IQuizSessionResultsReader _resultsReader;
         private readonly ICurrentUser _currentUser;
 
-        public QuizSessionRealtimePusher(IDomainEventDispatcher domainEventDispatcher
+        public QuizSessionRealtimePusher(IWebSocketConnectionQueryService connections
+            , IWebSocketService webSocketService
+            , ILogger<QuizSessionRealtimePusher> logger
             , IQuizSessionRepository sessionRepository
             , IQuizSessionResultsReader resultsReader
             , ICurrentUser currentUser)
         {
-            _domainEventDispatcher = domainEventDispatcher;
+            _connections = connections;
+            _webSocketService = webSocketService;
+            _logger = logger;
             _sessionRepository = sessionRepository;
             _resultsReader = resultsReader;
             _currentUser = currentUser;
@@ -45,42 +50,34 @@ namespace QuizMate.Application.QuizSessions.DomainServices
         public Task PushRealtimeWhenParticipantJoinedAsync(QuizSessionParticipant participant
             , string userName
             , CancellationToken cancellationToken = default)
-        {
-            var data = new ParticipantJoinedDto
-            {
-                UserId = participant.UserId,
-                Username = userName,
-                Score = participant.Score,
-                IsActive = participant.IsActive,
-                JoinedAt = participant.JoinedAt,
-            };
-
-            return PushRealtimeAsync(participant.QuizSessionId
-                , data
+            => PushRealtimeAsync(participant.QuizSessionId
+                , () => new ParticipantJoinedDto
+                {
+                    UserId = participant.UserId,
+                    Username = userName,
+                    Score = participant.Score,
+                    IsActive = participant.IsActive,
+                    JoinedAt = participant.JoinedAt,
+                }
                 , WebSocketEnum.MessageContentType.QuizSessionParticipantJoined
                 , cancellationToken);
-        }
 
         public Task PushRealtimeWhenParticipantLeftAsync(QuizSessionParticipant participant
             , CancellationToken cancellationToken = default)
-        {
-            var data = new ParticipantLeftDto
-            {
-                UserId = participant.UserId,
-                Username = participant.User?.UserName,
-                LeftAt = participant.LeftAt,
-            };
-
-            return PushRealtimeAsync(participant.QuizSessionId
-                , data
+            => PushRealtimeAsync(participant.QuizSessionId
+                , () => new ParticipantLeftDto
+                {
+                    UserId = participant.UserId,
+                    Username = participant.User?.UserName,
+                    LeftAt = participant.LeftAt,
+                }
                 , WebSocketEnum.MessageContentType.QuizSessionParticipantLeft
                 , cancellationToken);
-        }
 
         public Task PushRealtimeWhenStartedAsync(QuizSession session
             , CancellationToken cancellationToken = default) =>
             PushRealtimeAsync(session.Id
-                , CreateState(session, ActiveState)
+                , () => CreateState(session, ActiveState)
                 , WebSocketEnum.MessageContentType.QuizSessionStarted
                 , cancellationToken);
 
@@ -94,7 +91,7 @@ namespace QuizMate.Application.QuizSessions.DomainServices
             }
 
             await PushRealtimeAsync(session.Id
-                , LiveQuestionMapper.Map(session.CurrentQuestion!, session.CurrentQuestionIndex)
+                , () => LiveQuestionMapper.Map(session.CurrentQuestion!, session.CurrentQuestionIndex)
                 , WebSocketEnum.MessageContentType.QuizSessionQuestionStarted
                 , cancellationToken);
         }
@@ -103,20 +100,16 @@ namespace QuizMate.Application.QuizSessions.DomainServices
             , QuizSessionAnswer answer
             , int? timeTaken
             , CancellationToken cancellationToken = default)
-        {
-            var data = new ScoreUpdateDto
-            {
-                UserId = participant.UserId,
-                Score = participant.Score,
-                LastPoints = answer.PointsEarned,
-                TimeTaken = timeTaken,
-            };
-
-            return PushRealtimeAsync(participant.QuizSessionId
-                , data
+            => PushRealtimeAsync(participant.QuizSessionId
+                , () => new ScoreUpdateDto
+                {
+                    UserId = participant.UserId,
+                    Score = participant.Score,
+                    LastPoints = answer.PointsEarned,
+                    TimeTaken = timeTaken,
+                }
                 , WebSocketEnum.MessageContentType.QuizSessionScoreUpdated
                 , cancellationToken);
-        }
 
         public async Task PushRealtimeWhenCompletedAsync(QuizSession session
             , bool completedPreviousQuestion
@@ -127,43 +120,67 @@ namespace QuizMate.Application.QuizSessions.DomainServices
                 await PushRealtimeWhenQuestionCompletedAsync(session, cancellationToken);
             }
 
-            await PushRealtimeAsync(session.Id
-                , await CreateCompletedAsync(session, ShowingResultsState, cancellationToken)
+            await SendAsync(session.Id
+                , async () => await CreateCompletedAsync(session, ShowingResultsState, cancellationToken)
                 , WebSocketEnum.MessageContentType.QuizSessionCompleted
                 , cancellationToken);
         }
 
-        public async Task PushRealtimeWhenEndedAsync(QuizSession session
+        public Task PushRealtimeWhenEndedAsync(QuizSession session
             , CancellationToken cancellationToken = default) =>
-            await PushRealtimeAsync(session.Id
-                , await CreateCompletedAsync(session, EndedState, cancellationToken)
+            SendAsync(session.Id
+                , async () => await CreateCompletedAsync(session, EndedState, cancellationToken)
                 , WebSocketEnum.MessageContentType.QuizSessionEnded
                 , cancellationToken);
 
         private Task PushRealtimeWhenQuestionCompletedAsync(QuizSession session
             , CancellationToken cancellationToken) =>
             PushRealtimeAsync(session.Id
-                , CreateState(session, BetweenQuestionsState)
+                , () => CreateState(session, BetweenQuestionsState)
                 , WebSocketEnum.MessageContentType.QuizSessionQuestionCompleted
                 , cancellationToken);
 
-        private async Task PushRealtimeAsync(int sessionId
-            , object data
+        private Task PushRealtimeAsync(int sessionId
+            , Func<object> createPayload
+            , WebSocketEnum.MessageContentType messageType
+            , CancellationToken cancellationToken) =>
+            SendAsync(sessionId, () => Task.FromResult(createPayload()), messageType, cancellationToken);
+
+        private async Task SendAsync(int sessionId
+            , Func<Task<object>> createPayloadAsync
             , WebSocketEnum.MessageContentType messageType
             , CancellationToken cancellationToken)
         {
-            var userIds = await GetSessionUserIdsAsync(sessionId, cancellationToken);
-            if (userIds.Count == 0)
+            try
             {
-                return;
-            }
+                var userIds = await GetSessionUserIdsAsync(sessionId, cancellationToken);
+                var connectionIds = await _connections.GetListAsync(userIds, WebSocketEnum.ActionType.QuizSession, GetHubData(sessionId));
+                if (connectionIds.Count == 0)
+                {
+                    return;
+                }
 
-            await _domainEventDispatcher.DispatchAsync(new QuizSessionRealtimeDomainEvent(data
-                , messageType
-                , userIds
-                , _currentUser.WsConnectionId
-                , WebSocketEnum.ActionType.QuizSession
-                , GetHubData(sessionId)), cancellationToken);
+                var message = new WebSocketMessage<WebSocketMessageData<object>>
+                {
+                    Action = WebSocketEnum.ActionType.QuizSession.ToValue(),
+                    Data = new WebSocketMessageData<object>
+                    {
+                        SenderId = _currentUser.WsConnectionId,
+                        MessageContentType = messageType,
+                        Message = await createPayloadAsync(),
+                    },
+                };
+
+                await _webSocketService.SendAsync(connectionIds, message, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // The session change is already committed.
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Could not send realtime message {MessageType} for quiz session {SessionId}", messageType, sessionId);
+            }
         }
 
         /// <summary>The host and the active participants of the session.</summary>

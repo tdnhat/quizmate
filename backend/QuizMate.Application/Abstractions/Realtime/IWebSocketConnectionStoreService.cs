@@ -1,4 +1,4 @@
-using QuizMate.Contracts.Realtime.WebSockets;
+using QuizMate.Domain.Realtime.WebSockets;
 
 namespace QuizMate.Application.Abstractions.Realtime
 {
@@ -7,8 +7,10 @@ namespace QuizMate.Application.Abstractions.Realtime
     {
         Task StoreConnectionAsync(int userId, string connectionId);
 
-        /// <summary>Adds or removes a hub subscription of a stored connection; an unknown connection is ignored.</summary>
-        Task SubscribeOrUnsubscribeHubAsync(string connectionId, WebSocketSubscriptionMessage<string> data);
+        Task<bool> IsOwnedByAsync(int userId, string connectionId, CancellationToken cancellationToken);
+
+        /// <summary>Subscribes the connection only if it still belongs to the given user.</summary>
+        Task<bool> TrySubscribeAsync(int userId, string connectionId, WebSocketEnum.ActionType hub, string hubData, CancellationToken cancellationToken);
 
         /// <summary>Forgets the connection and all its subscriptions.</summary>
         Task RemoveConnectionAsync(string connectionId);

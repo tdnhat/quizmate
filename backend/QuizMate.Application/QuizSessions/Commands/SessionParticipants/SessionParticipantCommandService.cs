@@ -1,15 +1,13 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
-using QuizMate.Application.QuizSessions.DomainServices;
+using QuizMate.Application.QuizSessions.Realtime;
 using QuizMate.Application.QuizSessions.Mappers;
 using QuizMate.Contracts.QuizSession;
 using QuizMate.Contracts.QuizSessions.Requests;
 using QuizMate.Contracts.QuizSessions.Responses;
-using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.QuizSessions.DomainServices;
 using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Domain.Repositories;
 
@@ -17,6 +15,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 {
     internal sealed class SessionParticipantCommandService : ISessionParticipantCommandService
     {
+        private readonly ILogger<SessionParticipantCommandService> _logger;
         private readonly IQuizSessionRepository _sessions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
@@ -29,8 +28,10 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             , ICurrentUser currentUser
             , TimeProvider timeProvider
             , IWebSocketConnectionStoreService wsConnectionStoreService
-            , IQuizSessionRealtimePusher quizSessionRealtimePusher)
+            , IQuizSessionRealtimePusher quizSessionRealtimePusher
+            , ILogger<SessionParticipantCommandService> logger)
         {
+            _logger = logger;
             _sessions = sessions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
@@ -63,6 +64,11 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new ConflictException("Cannot join this session");
             }
 
+            if (!await _wsConnectionStoreService.IsOwnedByAsync(userId, connectionId, cancellationToken))
+            {
+                throw new BadRequestException("An active realtime connection for the current user is required to join a session");
+            }
+
             if (participant == null)
             {
                 participant = QuizSessionParticipant.Join(sessionId, userId, connectionId, Now);
@@ -74,12 +80,23 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             }
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            await _wsConnectionStoreService.SubscribeOrUnsubscribeHubAsync(connectionId, new WebSocketSubscriptionMessage<string>
+            bool subscribed;
+            try
             {
-                HubType = WebSocketEnum.ActionType.QuizSession,
-                MessageContentType = WebSocketEnum.MessageContentType.SubscribeHub,
-                Message = QuizSessionRealtimePusher.GetHubData(sessionId),
-            });
+                subscribed = await _wsConnectionStoreService.TrySubscribeAsync(userId, connectionId
+                    , WebSocketEnum.ActionType.QuizSession, QuizSessionRealtimePusher.GetHubData(sessionId), cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                _logger.LogWarning(exception, "Could not subscribe user {UserId} after joining quiz session {SessionId}", userId, sessionId);
+                throw new ConflictException("Could not subscribe to realtime updates. Retry joining the session.");
+            }
+
+            if (!subscribed)
+            {
+                throw new ConflictException("The realtime connection closed. Reconnect and retry joining the session.");
+            }
+
             await _quizSessionRealtimePusher.PushRealtimeWhenParticipantJoinedAsync(participant, _currentUser.UserName, cancellationToken);
 
             // A late joiner gets the question being played
