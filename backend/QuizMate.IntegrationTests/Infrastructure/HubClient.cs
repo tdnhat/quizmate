@@ -1,52 +1,48 @@
 using System.Collections.Concurrent;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Channels;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR.Client;
+using QuizMate.Domain.Realtime.WebSockets;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 
-/// <summary>A SignalR client for /hubs/quiz-session that records every server event the frontend listens to.</summary>
+/// <summary>
+/// A realtime client the way the frontend uses it: a connection to /hubs/websocket that records every message
+/// by its content type, and an HTTP client that sends the connection's id in the Ws-Connection-Id header.
+/// </summary>
 public sealed class HubClient : IAsyncDisposable
 {
-    // Events the server sends, with their argument counts.
-    private static readonly Dictionary<string, int> Events = new()
-    {
-        ["participantJoined"] = 1,
-        ["participantLeft"] = 1,
-        ["currentQuestion"] = 1,
-        ["sessionStateChanged"] = 2,
-        ["sessionStarted"] = 0,
-        ["questionCompleted"] = 0,
-        ["newQuestion"] = 1,
-        ["showingResults"] = 0,
-        ["quizEnded"] = 1,
-        ["answerResult"] = 1,
-        ["scoreUpdate"] = 1,
-    };
+    private const string ReceiveMessageMethod = "ReceiveMessage";
+    private const string WsConnectionIdHeader = "Ws-Connection-Id";
 
-    private readonly ConcurrentDictionary<string, Channel<JsonElement[]>> _received = new();
+    private readonly ConcurrentDictionary<WebSocketEnum.MessageContentType, Channel<JsonElement>> _received = new();
 
-    private HubClient(HubConnection connection)
+    private HubClient(HubConnection connection, HttpClient http)
     {
         Connection = connection;
-        foreach (var (name, argCount) in Events)
+        Http = http;
+        connection.On<JsonElement>(ReceiveMessageMethod, message =>
         {
-            var types = Enumerable.Repeat(typeof(JsonElement), argCount).ToArray();
-            connection.On(name, types, args =>
-            {
-                Channel(name).Writer.TryWrite(args.Select(a => (JsonElement)a!).ToArray());
-                return Task.CompletedTask;
-            });
-        }
+            var data = message.GetProperty("data");
+            var type = (WebSocketEnum.MessageContentType)data.GetProperty("messageContentType").GetInt32();
+            Channel(type).Writer.TryWrite(message);
+            return Task.CompletedTask;
+        });
     }
 
     public HubConnection Connection { get; }
 
+    /// <summary>The user's HTTP client, carrying this connection's id.</summary>
+    public HttpClient Http { get; }
+
+    /// <summary>Connects and waits until the server has stored the connection (its WsConnected message).</summary>
     public static async Task<HubClient> ConnectAsync(QuizMateApiFactory api, TestUser? user)
     {
         var connection = new HubConnectionBuilder()
-            .WithUrl(new Uri(api.Server.BaseAddress, "hubs/quiz-session"), options =>
+            .WithUrl(new Uri(api.Server.BaseAddress, "hubs/websocket"), options =>
             {
                 options.HttpMessageHandlerFactory = _ => api.Server.CreateHandler();
                 options.Transports = HttpTransportType.LongPolling;
@@ -57,29 +53,45 @@ public sealed class HubClient : IAsyncDisposable
             })
             .Build();
 
-        var client = new HubClient(connection);
+        var client = new HubClient(connection, api.Client(user));
         await connection.StartAsync();
+
+        var connected = await client.NextEnvelopeAsync(WebSocketEnum.MessageContentType.WsConnected);
+        Assert.Equal("NotifyConnectionId", connected.GetProperty("action").GetString());
+        Assert.Equal(connection.ConnectionId, connected.GetProperty("data").GetProperty("message").GetString());
+        client.Http.DefaultRequestHeaders.Add(WsConnectionIdHeader, connection.ConnectionId);
         return client;
     }
 
-    public Task InvokeAsync(string method, params object?[] args) => Connection.InvokeCoreAsync(method, args);
+    public Task<HttpResponseMessage> PostAsync(string url, object? body = null) =>
+        Http.PostAsync(url, body == null
+            ? new StringContent(string.Empty, new MediaTypeHeaderValue("application/json"))
+            : JsonContent.Create(body));
 
-    /// <summary>Waits for the next occurrence of <paramref name="eventName"/> and returns its arguments.</summary>
-    public async Task<JsonElement[]> NextAsync(string eventName, int timeoutSeconds = 10)
+    /// <summary>Waits for the next message of <paramref name="type"/> and returns its content (<c>data.message</c>).</summary>
+    public async Task<JsonElement> NextAsync(WebSocketEnum.MessageContentType type, int timeoutSeconds = 10) =>
+        (await NextEnvelopeAsync(type, timeoutSeconds)).GetProperty("data").GetProperty("message");
+
+    /// <summary>Waits for the next message of <paramref name="type"/> and returns the whole message.</summary>
+    public async Task<JsonElement> NextEnvelopeAsync(WebSocketEnum.MessageContentType type, int timeoutSeconds = 10)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
         try
         {
-            return await Channel(eventName).Reader.ReadAsync(timeout.Token);
+            return await Channel(type).Reader.ReadAsync(timeout.Token);
         }
         catch (OperationCanceledException)
         {
-            throw new TimeoutException($"No '{eventName}' event within {timeoutSeconds}s");
+            throw new TimeoutException($"No '{type}' message within {timeoutSeconds}s");
         }
     }
 
-    private Channel<JsonElement[]> Channel(string name) =>
-        _received.GetOrAdd(name, _ => System.Threading.Channels.Channel.CreateUnbounded<JsonElement[]>());
+    private Channel<JsonElement> Channel(WebSocketEnum.MessageContentType type) =>
+        _received.GetOrAdd(type, _ => System.Threading.Channels.Channel.CreateUnbounded<JsonElement>());
 
-    public async ValueTask DisposeAsync() => await Connection.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await Connection.DisposeAsync();
+        Http.Dispose();
+    }
 }

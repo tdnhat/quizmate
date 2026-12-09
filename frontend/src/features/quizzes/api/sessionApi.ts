@@ -84,3 +84,96 @@ export const getSessionDetails = async (sessionId: number): Promise<SessionDetai
         throw new Error("Failed to get session details");
     }
 }; 
+// =========================================
+// Live session APIs
+// =========================================
+// Each change is a REST request carrying the caller's realtime connection (Ws-Connection-Id header);
+// the server pushes the result to the session's connections.
+
+export interface LiveParticipant {
+    userId: number;
+    username: string;
+    score: number;
+    isActive: boolean;
+    joinedAt: string;
+}
+
+export interface LiveQuestion {
+    questionIndex: number;
+    questionId: number;
+    text: string;
+    questionType: string;
+    imageUrl?: string;
+    answers: { id: number; text: string }[];
+}
+
+export interface JoinQuizSessionResponse {
+    participant: LiveParticipant;
+    /** The question being played, for a late joiner. */
+    currentQuestion: LiveQuestion | null;
+}
+
+export interface AnswerResultResponse {
+    isCorrect: boolean;
+    points: number;
+    basePoints: number;
+    timeBonus: number;
+    timeTaken: number | null;
+    newScore: number;
+}
+
+/** The ProblemDetails `detail` of a failed request, so callers can show the server's reason. */
+const toLiveSessionError = (error: unknown, fallback: string): Error => {
+    const axiosError = error as AxiosError<{ detail?: string; title?: string }>;
+    const detail = axiosError.response?.data?.detail ?? axiosError.response?.data?.title;
+    return new Error(detail || fallback);
+};
+
+const postLive = async <T>(
+    url: string,
+    headers: Record<string, string>,
+    body: unknown,
+    fallback: string
+): Promise<T> => {
+    try {
+        const response = await api.post<T>(url, body ?? {}, { headers });
+        return response.data;
+    } catch (error) {
+        throw toLiveSessionError(error, fallback);
+    }
+};
+
+export const joinQuizSession = (
+    sessionId: number,
+    headers: Record<string, string>,
+    joinCode?: string
+) =>
+    postLive<JoinQuizSessionResponse>(
+        `/quiz-sessions/${sessionId}/join`,
+        headers,
+        { joinCode: joinCode ?? null },
+        "Failed to join the quiz session"
+    );
+
+export const startQuizSession = (sessionId: number, headers: Record<string, string>) =>
+    postLive<void>(`/quiz-sessions/${sessionId}/start`, headers, null, "Failed to start session");
+
+export const nextQuizSessionQuestion = (sessionId: number, headers: Record<string, string>) =>
+    postLive<void>(`/quiz-sessions/${sessionId}/next-question`, headers, null, "Failed to advance to next question");
+
+export const endLiveQuizSession = (sessionId: number, headers: Record<string, string>) =>
+    postLive<void>(`/quiz-sessions/${sessionId}/end`, headers, null, "Failed to end session");
+
+export const submitQuizSessionAnswer = (
+    sessionId: number,
+    headers: Record<string, string>,
+    questionId: number,
+    answerId: number,
+    timeTaken?: number
+) =>
+    postLive<AnswerResultResponse>(
+        `/quiz-sessions/${sessionId}/answers`,
+        headers,
+        { questionId, answerId, timeTaken: timeTaken ?? null },
+        "Failed to submit answer"
+    );

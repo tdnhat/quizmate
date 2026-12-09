@@ -1,9 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { HubConnection, HubConnectionState } from "@microsoft/signalr";
+import { HubConnectionState } from "@microsoft/signalr";
 import { QuizSessionState } from "../../types/quizSession";
 import { useQuizSessionHub } from "../core";
-import { ParticipantJoinedEvent } from "@/services/signalr/hubs/quizSessionHub";
+import QuizSessionHubConnection, {
+    AnswerResult,
+    ParticipantJoinedEvent,
+    QuestionData,
+} from "@/services/signalr/hubs/quizSessionHub";
 import { api } from "@/api"; // Import API utility
 
 interface QuizResults {
@@ -29,6 +33,7 @@ interface ParticipantState {
     currentQuestion: {
         id: number;
         text: string;
+        imageUrl?: string;
         options: {
             id: number;
             text: string;
@@ -221,319 +226,131 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
         participantState.selectedOption,
     ]);
 
-    // Set up event handlers for the hub
-    const setupHubHandlers = useCallback((connection: HubConnection) => {
-        // Set up all event handlers using the hub connection methods
-        
-        // Session state changes
-        connection.on("sessionStateChanged", (state: string, quizTitle: string) => {
-            console.log("sessionStateChanged received:", state, quizTitle);
-            // Map the string state to QuizSessionState enum safely
-            let mappedState: QuizSessionState;
-            switch (state) {
-                case "WaitingToStart":
-                    mappedState = QuizSessionState.WaitingToStart;
-                    break;
-                case "Active":
-                    mappedState = QuizSessionState.Active;
-                    break;
-                case "BetweenQuestions":
-                    mappedState = QuizSessionState.BetweenQuestions;
-                    break;
-                case "ShowingResults":
-                    mappedState = QuizSessionState.ShowingResults;
-                    break;
-                case "Ended":
-                    mappedState = QuizSessionState.Ended;
-                    break;
-                case "Paused":
-                    mappedState = QuizSessionState.Paused;
-                    break;
-                default:
-                    console.warn("Unknown session state received:", state);
-                    mappedState = QuizSessionState.WaitingToStart;
-            }
+    // Shows a question pushed by the host, or the one being played when joining late
+    const showQuestion = useCallback((questionData: QuestionData & { timeLimit?: number }) => {
+        setParticipantState((prev) => ({
+            ...prev,
+            currentQuestion: {
+                id: questionData.questionId,
+                text: questionData.text,
+                imageUrl: questionData.imageUrl,
+                options: questionData.answers,
+                timeLimit: questionData.timeLimit || 30,
+            },
+            selectedOption: null,
+            hasSubmitted: false,
+            feedback: null,
+            timeRemaining: questionData.timeLimit || 30,
+            sessionState: QuizSessionState.Active,
+            questionStartTime: Date.now(),
+        }));
+    }, []);
 
-            setParticipantState((prev) => ({
-                ...prev,
-                sessionState: mappedState,
-                quizTitle: quizTitle || prev.quizTitle,
-            }));
-            setIsLoading(false);
-        });
+    // Applies the answer result returned to the player who answered
+    const showAnswerResult = useCallback((result: AnswerResult) => {
+        setParticipantState((prev) => {
+            // Use server-provided time taken if available, otherwise use client-side calculation
+            const timeTaken = result.timeTaken !== null
+                ? result.timeTaken
+                : prev.questionStartTime
+                    ? (Date.now() - prev.questionStartTime) / 1000
+                    : undefined;
 
-        // Other events with simple wrappers
-        connection.on("sessionStarted", () => {
-            console.log("sessionStarted event received");
-            setParticipantState((prev) => ({
+            return {
                 ...prev,
-                sessionState: QuizSessionState.Active,
-            }));
-        });
-
-        connection.on("questionCompleted", () => {
-            console.log("questionCompleted event received");
-            setParticipantState((prev) => ({
-                ...prev,
-                sessionState: QuizSessionState.BetweenQuestions,
-            }));
-        });
-
-        connection.on("showingResults", () => {
-            console.log("showingResults event received");
-            setParticipantState((prev) => ({
-                ...prev,
-                sessionState: QuizSessionState.ShowingResults,
-            }));
-        });
-
-        connection.on("quizEnded", (results) => {
-            console.log("quizEnded event received with results:", results);
-            setParticipantState((prev) => ({
-                ...prev,
-                sessionState: QuizSessionState.Ended,
-                currentQuestion: null,
-                quizResults: results
-            }));
-        });
-
-        connection.on("newQuestion", (questionData: {
-            questionId: number;
-            text: string;
-            imageUrl: string;
-            answers: { id: number; text: string }[];
-            timeLimit?: number;
-        }) => {
-            console.log("newQuestion event received", questionData);
-            const now = Date.now();
-            setParticipantState((prev) => ({
-                ...prev,
-                currentQuestion: {
-                    id: questionData.questionId,
-                    text: questionData.text,
-                    imageUrl: questionData.imageUrl,
-                    options: questionData.answers,
-                    timeLimit: questionData.timeLimit || 30,
+                feedback: {
+                    isCorrect: result.isCorrect,
+                    points: result.points,
+                    basePoints: result.basePoints,
+                    timeBonus: result.timeBonus,
+                    timeTaken: timeTaken,
                 },
-                selectedOption: null,
-                hasSubmitted: false,
-                feedback: null,
-                timeRemaining: questionData.timeLimit || 30,
-                sessionState: QuizSessionState.Active,
-                questionStartTime: now,
-            }));
+                hasSubmitted: true,
+                score: result.newScore,
+                sessionState: QuizSessionState.BetweenQuestions,
+                questionStartTime: null, // Reset question start time
+            };
         });
+    }, []);
 
-        connection.on("currentQuestion", (
-            questionData: {
-                questionId: number;
-                text: string;
-                imageUrl: string;
-                answers: { id: number; text: string }[];
-                timeLimit?: number;
-            } | null
-        ) => {
-            console.log("currentQuestion event received", questionData);
-            if (questionData) {
-                const now = Date.now();
+    // Follows the session's realtime messages
+    const setupHubHandlers = useCallback((connection: QuizSessionHubConnection) => {
+        const unsubscribes = [
+            connection.onSessionStateChanged((state: string, quizTitle?: string) => {
+                const mappedState = Object.values(QuizSessionState).includes(state as QuizSessionState)
+                    ? (state as QuizSessionState)
+                    : QuizSessionState.WaitingToStart;
                 setParticipantState((prev) => ({
                     ...prev,
-                    currentQuestion: {
-                        id: questionData.questionId,
-                        text: questionData.text,
-                        imageUrl: questionData.imageUrl,
-                        options: questionData.answers,
-                        timeLimit: questionData.timeLimit || 30,
-                    },
-                    selectedOption: null,
-                    hasSubmitted: false,
-                    feedback: null,
-                    timeRemaining: questionData.timeLimit || 30,
-                    sessionState: QuizSessionState.Active,
-                    questionStartTime: now,
+                    sessionState: mappedState,
+                    quizTitle: quizTitle || prev.quizTitle,
                 }));
-            }
-        });
+                setIsLoading(false);
+            }),
 
-        connection.on("timeRemainingUpdated", (timeRemaining: number) => {
-            console.log("timeRemainingUpdated received:", timeRemaining);
-            setParticipantState((prev) => {
-                // If the new time is 0, we need to also handle auto-submit
-                if (timeRemaining === 0 && !prev.hasSubmitted && prev.sessionState === QuizSessionState.Active) {
-                    // If there's a selected option, submit it
-                    if (prev.selectedOption && prev.currentQuestion && connection) {
-                        // We'll trigger the submission on the next tick to avoid state conflicts
-                        setTimeout(() => {
-                            if (!prev.hasSubmitted && prev.selectedOption && prev.currentQuestion?.id) {
-                                submitAnswerHandler(
-                                    connection,
-                                    connectionState,
-                                    sessionId,
-                                    prev.currentQuestion.id,
-                                    prev.selectedOption
-                                );
-                            }
-                        }, 0);
-                        
+            connection.onNewQuestion(showQuestion),
+
+            connection.onQuizEnded((results) => {
+                setParticipantState((prev) => ({
+                    ...prev,
+                    sessionState: QuizSessionState.Ended,
+                    currentQuestion: null,
+                    quizResults: results,
+                }));
+            }),
+
+            connection.onScoreUpdate((data) => {
+                setParticipantState((prev) => {
+                    const updatedParticipants = prev.participants.map(p =>
+                        p.userId === data.userId
+                            ? { ...p, score: data.score }
+                            : p
+                    );
+
+                    // Also update the current user's score if it's their score update
+                    if (data.userId === userId) {
                         return {
                             ...prev,
-                            timeRemaining: 0,
-                            hasSubmitted: true
-                        };
-                    } else {
-                        // No selection, just show timeout
-                        return {
-                            ...prev,
-                            timeRemaining: 0,
-                            hasSubmitted: true,
-                            sessionState: QuizSessionState.BetweenQuestions,
-                            feedback: {
-                                isCorrect: false,
-                                points: 0,
-                                timedOut: true
-                            }
+                            score: data.score,
+                            participants: updatedParticipants
                         };
                     }
-                }
-                
-                return {
-                    ...prev,
-                    timeRemaining
-                };
-            });
-        });
 
-        connection.on("answerResult", (result: { 
-            isCorrect: boolean, 
-            points: number, 
-            basePoints: number, 
-            timeBonus: number,
-            timeTaken: number | null,
-            newScore: number 
-        }) => {
-            console.log("answerResult event received", result);
-            setParticipantState((prev) => {
-                // Use server-provided time taken if available, otherwise use client-side calculation
-                const timeTaken = result.timeTaken !== null 
-                    ? result.timeTaken 
-                    : prev.questionStartTime
-                        ? (Date.now() - prev.questionStartTime) / 1000
-                        : undefined;
-                
-                return {
-                    ...prev,
-                    feedback: {
-                        isCorrect: result.isCorrect,
-                        points: result.points,
-                        basePoints: result.basePoints,
-                        timeBonus: result.timeBonus,
-                        timeTaken: timeTaken,
-                    },
-                    hasSubmitted: true,
-                    score: result.newScore,
-                    sessionState: QuizSessionState.BetweenQuestions,
-                    questionStartTime: null, // Reset question start time
-                };
-            });
-        });
-
-        // Handle score updates
-        connection.on("scoreUpdate", (data: { userId: number; score: number }) => {
-            console.log("scoreUpdate event received", data);
-            setParticipantState((prev) => {
-                // Update the participant's score in the participants array
-                const updatedParticipants = prev.participants.map(p => 
-                    p.userId === data.userId 
-                        ? { ...p, score: data.score }
-                        : p
-                );
-                
-                // Also update the current user's score if it's their score update
-                if (data.userId === userId) {
                     return {
                         ...prev,
-                        score: data.score,
                         participants: updatedParticipants
                     };
-                }
-                
-                return {
+                });
+            }),
+
+            connection.onParticipantJoined((data: ParticipantJoinedEvent) => {
+                setParticipantState((prev) => {
+                    const existingParticipants = prev.participants || [];
+                    const existingIndex = existingParticipants.findIndex(
+                        (p) => p.userId === data.userId
+                    );
+                    if (existingIndex >= 0) {
+                        const updatedParticipants = [...existingParticipants];
+                        updatedParticipants[existingIndex] = data;
+                        return { ...prev, participants: updatedParticipants };
+                    }
+                    return {
+                        ...prev,
+                        participants: [...existingParticipants, data],
+                    };
+                });
+            }),
+
+            connection.onParticipantLeft((data) => {
+                setParticipantState((prev) => ({
                     ...prev,
-                    participants: updatedParticipants
-                };
-            });
-        });
+                    participants: prev.participants.filter((p) => p.userId !== data.userId),
+                }));
+            }),
+        ];
 
-        connection.on("error", (error: string) => {
-            console.error("Error event received:", error);
-            setParticipantState((prev) => ({
-                ...prev,
-                error,
-            }));
-        });
-
-        // Add participants list handler
-        connection.on("currentParticipants", (participants: ParticipantJoinedEvent[]) => {
-            console.log("currentParticipants event received", participants);
-            setParticipantState((prev) => ({
-                ...prev,
-                participants: participants,
-            }));
-        });
-
-        // Add participant handlers
-        connection.on("participantJoined", (data: ParticipantJoinedEvent) => {
-            setParticipantState((prev) => {
-                const existingParticipants = prev.participants || [];
-                const existingIndex = existingParticipants.findIndex(
-                    (p) => p.userId === data.userId
-                );
-                if (existingIndex >= 0) {
-                    const updatedParticipants = [...existingParticipants];
-                    updatedParticipants[existingIndex] = data;
-                    return { ...prev, participants: updatedParticipants };
-                }
-                return {
-                    ...prev,
-                    participants: [...existingParticipants, data],
-                };
-            });
-        });
-
-        connection.on("participantLeft", (data: { userId: number }) => {
-            setParticipantState((prev) => ({
-                ...prev,
-                participants: prev.participants.filter((p) => p.userId !== data.userId),
-            }));
-        });
-
-        // Add participants list handling in JoinSession method
-        connection.on("allParticipants", (participants: ParticipantJoinedEvent[]) => {
-            console.log("allParticipants event received", participants);
-            setParticipantState((prev) => ({
-                ...prev,
-                participants: participants,
-            }));
-        });
-
-        return () => {
-            connection.off("sessionStateChanged");
-            connection.off("sessionStarted");
-            connection.off("questionCompleted");
-            connection.off("newQuestion");
-            connection.off("currentQuestion");
-            connection.off("timeRemainingUpdated");
-            connection.off("answerResult");
-            connection.off("showingResults");
-            connection.off("quizEnded");
-            connection.off("scoreUpdate");
-            connection.off("error");
-            connection.off("participantJoined");
-            connection.off("participantLeft");
-            connection.off("currentParticipants");
-            connection.off("allParticipants");
-        };
-    }, []);
+        return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+    }, [showQuestion, userId]);
 
     // Set up event handlers once connection is established
     useEffect(() => {
@@ -587,12 +404,14 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
                 // Set a flag for if this is the first join (to avoid duplicate participant lists)
                 let initialJoin = true;
                 
-                const join = joinCode
-                    ? connection.invoke("joinSessionWithCode", sessionId, joinCode)
-                    : connection.invoke("joinSession", sessionId);
-                join
-                    .then(() => {
+                connection.joinSession(sessionId, joinCode)
+                    .then((response) => {
                         console.log("Successfully joined session");
+
+                        // A late joiner gets the question being played
+                        if (response.currentQuestion) {
+                            showQuestion(response.currentQuestion);
+                        }
                         
                         // Only fetch participants after the initial join
                         if (initialJoin) {
@@ -641,7 +460,7 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
             }
 
             // Handle connection closure
-            connection.onclose((error) => {
+            connection.connection?.onclose((error) => {
                 console.log("Connection closed", error);
                 
                 // If the connection is closed with a specific error about joining or the quiz is over
@@ -662,7 +481,7 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
 
             return cleanup;
         }
-    }, [connection, connectionState, sessionId, joinCode, userId, setupHubHandlers]);
+    }, [connection, connectionState, sessionId, joinCode, userId, setupHubHandlers, showQuestion]);
 
     // Handle selecting an option
     const selectOption = useCallback(
@@ -680,7 +499,7 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
     // Helper function for submitting answer (used by both manual and auto-submit)
     const submitAnswerHandler = useCallback(
         (
-            conn: HubConnection | null,
+            conn: QuizSessionHubConnection | null,
             connState: HubConnectionState,
             sessId: number | undefined,
             questionId: number | undefined,
@@ -698,40 +517,28 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
 
             // Calculate time taken before updating state
             setParticipantState((prev) => {
-                const timeTaken = prev.questionStartTime ? 
-                    (Date.now() - prev.questionStartTime) / 1000 : // convert to seconds
+                const timeTaken = prev.questionStartTime ?
+                    Math.round((Date.now() - prev.questionStartTime) / 1000) : // convert to seconds
                     undefined;
-                
-                // Send time taken as additional parameter if available
-                if (timeTaken !== undefined) {
-                    conn.invoke("submitAnswer", sessId, questionId, optionId, Math.round(timeTaken))
-                        .catch((err: Error) => {
-                            console.error("Error submitting answer:", err);
-                            setParticipantState((prev) => ({
-                                ...prev,
-                                error: "Failed to submit answer: " + err.message,
-                                hasSubmitted: false,
-                            }));
-                        });
-                } else {
-                    conn.invoke("submitAnswer", sessId, questionId, optionId)
-                        .catch((err: Error) => {
-                            console.error("Error submitting answer:", err);
-                            setParticipantState((prev) => ({
-                                ...prev,
-                                error: "Failed to submit answer: " + err.message,
-                                hasSubmitted: false,
-                            }));
-                        });
-                }
-                
+
+                conn.submitAnswer(sessId, questionId, optionId, timeTaken)
+                    .then(showAnswerResult)
+                    .catch((err: Error) => {
+                        console.error("Error submitting answer:", err);
+                        setParticipantState((prev) => ({
+                            ...prev,
+                            error: "Failed to submit answer: " + err.message,
+                            hasSubmitted: false,
+                        }));
+                    });
+
                 return {
                     ...prev,
                     hasSubmitted: true,
                 };
             });
         },
-        []
+        [showAnswerResult]
     );
 
     // Handle submitting an answer

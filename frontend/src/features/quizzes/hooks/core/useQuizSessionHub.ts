@@ -1,10 +1,6 @@
-import { useState, useEffect, useRef } from "react";
-import {
-    HubConnection,
-    HubConnectionBuilder,
-    HubConnectionState,
-    LogLevel,
-} from "@microsoft/signalr";
+import { useState, useEffect } from "react";
+import { HubConnectionState } from "@microsoft/signalr";
+import QuizSessionHubConnection from "@/services/signalr/hubs/quizSessionHub";
 
 interface UseQuizSessionHubParams {
     sessionId: number | undefined;
@@ -12,101 +8,61 @@ interface UseQuizSessionHubParams {
 }
 
 interface UseQuizSessionHubResult {
-    connection: HubConnection | null;
+    connection: QuizSessionHubConnection | null;
     connectionState: HubConnectionState;
     connectionError: string | null;
 }
 
 /**
- * Hook to manage the SignalR hub connection for quiz sessions
+ * Hook that opens the realtime connection for a quiz session. The connection is returned once the server has
+ * stored it, so the caller can join the session over REST right away.
  */
 export const useQuizSessionHub = ({
     sessionId,
     token,
 }: UseQuizSessionHubParams): UseQuizSessionHubResult => {
-    const [connection, setConnection] = useState<HubConnection | null>(null);
+    const [connection, setConnection] = useState<QuizSessionHubConnection | null>(null);
     const [connectionState, setConnectionState] = useState<HubConnectionState>(
         HubConnectionState.Disconnected
     );
     const [connectionError, setConnectionError] = useState<string | null>(null);
-    const reconnectAttempts = useRef(0);
-    const MAX_RECONNECT_ATTEMPTS = 5;
 
     useEffect(() => {
         if (!sessionId) {
-            console.error("SignalR Connection Error: No session ID provided");
             setConnectionError("No session ID provided");
             return;
         }
 
         if (!token) {
-            console.error("SignalR Connection Error: Authentication token required");
             setConnectionError("Authentication token required");
             return;
         }
 
-        // Build the hub connection
-        const hubUrl = import.meta.env.VITE_API_URL || "http://localhost:5118";
-        console.log("SignalR Connection Info:", {
-            hubUrl: `${hubUrl}/hubs/quiz-session`,
-            sessionId,
-            hasToken: !!token
-        });
+        let mounted = true;
+        const hubConnection = new QuizSessionHubConnection(token);
 
-        const hubConnection = new HubConnectionBuilder()
-            .withUrl(`${hubUrl}/hubs/quiz-session`, {
-                accessTokenFactory: () => token,
-            })
-            .withAutomaticReconnect({
-                nextRetryDelayInMilliseconds: (retryContext) => {
-                    if (retryContext.previousRetryCount >= MAX_RECONNECT_ATTEMPTS) {
-                        console.error("SignalR: Max reconnection attempts reached");
-                        return null; // Stop reconnecting after max attempts
-                    }
-                    const delay = Math.min(1000 * Math.pow(2, retryContext.previousRetryCount), 30000);
-                    console.log(`SignalR: Attempting reconnect in ${delay}ms`);
-                    return delay;
-                },
-            })
-            .configureLogging(LogLevel.Debug) // Change to Debug for more detailed logs
-            .build();
-
-        // Set up connection state handlers
-        hubConnection.onreconnecting(() => {
-            console.log("SignalR reconnecting...");
-            setConnectionState(HubConnectionState.Reconnecting);
-            reconnectAttempts.current += 1;
-        });
-
-        hubConnection.onreconnected(() => {
-            console.log("SignalR reconnected successfully");
-            setConnectionState(HubConnectionState.Connected);
-            reconnectAttempts.current = 0;
-        });
-
-        hubConnection.onclose((error) => {
-            console.log(
-                "SignalR connection closed",
-                error ? `with error: ${error}` : ""
-            );
-            setConnectionState(HubConnectionState.Disconnected);
-            if (error) {
-                setConnectionError(`Connection closed with error: ${error}`);
-            }
-        });
-
-        // Start the connection
         const startConnection = async () => {
             try {
-                console.log("Starting SignalR connection...");
+                setConnectionState(HubConnectionState.Connecting);
                 await hubConnection.start();
-                console.log("SignalR connection started successfully");
+                if (!mounted) return;
+
+                hubConnection.connection?.onreconnecting(() => setConnectionState(HubConnectionState.Reconnecting));
+                hubConnection.connection?.onreconnected(() => setConnectionState(HubConnectionState.Connected));
+                hubConnection.connection?.onclose((error) => {
+                    setConnectionState(HubConnectionState.Disconnected);
+                    if (error) {
+                        setConnectionError(`Connection closed with error: ${error}`);
+                    }
+                });
+
                 setConnection(hubConnection);
                 setConnectionState(HubConnectionState.Connected);
                 setConnectionError(null);
             } catch (err) {
+                if (!mounted) return;
                 const error = err as Error;
-                console.error("Error starting SignalR connection:", error);
+                console.error("Error starting the realtime connection:", error);
                 setConnectionError(`Failed to connect: ${error.message}`);
                 setConnectionState(HubConnectionState.Disconnected);
             }
@@ -114,11 +70,10 @@ export const useQuizSessionHub = ({
 
         startConnection();
 
-        // Clean up the connection when the component unmounts
         return () => {
-            if (hubConnection.state === HubConnectionState.Connected) {
-                hubConnection.stop();
-            }
+            mounted = false;
+            setConnection(null);
+            hubConnection.stop();
         };
     }, [sessionId, token]);
 
@@ -127,4 +82,4 @@ export const useQuizSessionHub = ({
         connectionState,
         connectionError,
     };
-}; 
+};

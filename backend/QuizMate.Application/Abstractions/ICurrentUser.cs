@@ -12,5 +12,11 @@ namespace QuizMate.Application.Abstractions
         string UserName { get; }
         bool IsAdmin { get; }
         bool IsInRole(string role);
+
+        /// <summary>
+        /// The realtime connection of the caller: the Ws-Connection-Id header of an HTTP request, or the connection
+        /// of a hub event. Null when the request has none.
+        /// </summary>
+        string? WsConnectionId { get; }
     }
 }

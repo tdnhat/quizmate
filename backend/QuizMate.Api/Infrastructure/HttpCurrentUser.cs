@@ -35,5 +35,14 @@ namespace QuizMate.Api.Infrastructure
         public string UserName => Principal.GetUsername();
         public bool IsAdmin => Principal.IsInRole("Admin");
         public bool IsInRole(string role) => Principal.IsInRole(role);
+
+        public string? WsConnectionId
+        {
+            get
+            {
+                var connectionId = _hubCaller.ConnectionId ?? _httpContextAccessor.HttpContext.GetWsConnectionId();
+                return string.IsNullOrEmpty(connectionId) ? null : connectionId;
+            }
+        }
     }
 }

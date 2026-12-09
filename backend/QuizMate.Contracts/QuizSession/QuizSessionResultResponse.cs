@@ -1,7 +1,7 @@
 namespace QuizMate.Contracts.QuizSession
 {
     /// <summary>
-    /// Final standings of a live session. Sent as the SignalR "quizEnded" payload and
+    /// Final standings of a live session. Sent in the QuizSessionCompleted and QuizSessionEnded messages and
     /// returned by GET /api/quiz-sessions/{id}/results. Contains no entity references,
     /// so it serializes without reference cycles.
     /// </summary>

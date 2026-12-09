@@ -17,10 +17,10 @@ namespace QuizMate.Application.QuizSessions
 
         Task EndAsync(int id, CancellationToken cancellationToken);
 
-        Task<string> StartAsync(int sessionId, CancellationToken cancellationToken);
+        Task StartAsync(int sessionId, CancellationToken cancellationToken);
 
-        Task<NextQuestionResult> NextQuestionAsync(int sessionId, CancellationToken cancellationToken);
+        Task NextQuestionAsync(int sessionId, CancellationToken cancellationToken);
 
-        Task<EndLiveSessionResult> EndLiveAsync(int sessionId, CancellationToken cancellationToken);
+        Task EndLiveAsync(int sessionId, CancellationToken cancellationToken);
     }
 }

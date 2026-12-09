@@ -10,8 +10,10 @@ using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi.Models;
 using QuizMate.Api.Extensions;
 using QuizMate.Api.Infrastructure;
+using QuizMate.Api.Infrastructure.Realtime;
 using QuizMate.Api.Settings;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Domain.Entities;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Services;
@@ -55,6 +57,7 @@ internal static class DependencyInjection
         services.AddScoped<HubCaller>();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.AddSignalR(options => options.AddFilter<HubCallerFilter>());
+        services.AddScoped<IWebSocketService, WebSocketService>();
         return services;
     }
 
@@ -145,7 +148,7 @@ internal static class DependencyInjection
 
                         // If the request is for our hub...
                         var path = context.HttpContext.Request.Path;
-                        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments(WebApplicationExtensions.QuizSessionHubPath))
+                        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments(WebApplicationExtensions.WebSocketHubPath))
                         {
                             // Read the token out of the query string
                             context.Token = accessToken;

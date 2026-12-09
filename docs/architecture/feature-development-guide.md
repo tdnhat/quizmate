@@ -248,7 +248,7 @@ Rules:
 
 - **Recompute derived values from the source, never increment.** A recalculation is idempotent and self-healing.
 - **Lock the row you recompute** when two requests can change its source at once. `LockForUpdateAsync` uses `FOR NO KEY UPDATE`, which does not block inserts of child rows that reference it. The second request waits, then reads a source that includes the first request's committed change.
-- **No outbound I/O** (HTTP, image storage, SignalR) in a domain event handler. It would run inside the transaction and could not be rolled back. Do that work in the service after `SaveChangesAsync` returns.
+- **No outbound I/O** (HTTP, image storage, SignalR) in a domain event handler. It would run inside the transaction and could not be rolled back. Do that work in the service after `SaveChangesAsync` returns. The one exception is a `<Feature>RealtimeDomainEvent`: no entity raises it; the feature's realtime pusher dispatches it after the commit, so its handler runs outside the transaction (see the [backend development guide](../backend-development.md#transactions-and-realtime-behaviour)).
 
 ## Step 10. Api: controller
 

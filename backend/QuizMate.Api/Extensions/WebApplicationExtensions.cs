@@ -10,7 +10,7 @@ namespace QuizMate.Api.Extensions;
 internal static class WebApplicationExtensions
 {
     private const string RevisionConfigurationKey = "QUIZMATE_REVISION";
-    internal const string QuizSessionHubPath = "/hubs/quiz-session";
+    internal const string WebSocketHubPath = "/hubs/websocket";
 
     public static void UseQuizMateApi(this WebApplication app)
     {
@@ -39,7 +39,7 @@ internal static class WebApplicationExtensions
 
         app.UseRouting();
 
-        app.MapHub<QuizSessionHub>(QuizSessionHubPath);
+        app.MapHub<WebSocketHub>(WebSocketHubPath);
 
         app.UseAuthentication();
         app.UseAuthorization();

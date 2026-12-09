@@ -1,19 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.QuizSessions.Mappers;
 using QuizMate.Application.QuizSessions.Queries.QuizSessions;
 using QuizMate.Contracts.QuizSession;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.QuizSessions.DomainServices;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Repositories;
 
 namespace QuizMate.Application.QuizSessions
 {
     /// <summary>
-    /// Session reads and host controls. State changes commit before the caller broadcasts their results.
+    /// Session reads and host controls. Each live control saves, then pushes the change to the session through
+    /// <see cref="IQuizSessionRealtimePusher"/>.
     /// </summary>
     internal sealed class QuizSessionService : IQuizSessionService
     {
@@ -23,13 +24,15 @@ namespace QuizMate.Application.QuizSessions
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
+        private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
 
         public QuizSessionService(IQuizSessionRepository sessions
             , IQuizRepository quizzes
             , IQuizSessionResultsReader resultsReader
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
-            , TimeProvider timeProvider)
+            , TimeProvider timeProvider
+            , IQuizSessionRealtimePusher quizSessionRealtimePusher)
         {
             _sessions = sessions;
             _quizzes = quizzes;
@@ -37,6 +40,7 @@ namespace QuizMate.Application.QuizSessions
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
+            _quizSessionRealtimePusher = quizSessionRealtimePusher;
         }
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
@@ -138,44 +142,42 @@ namespace QuizMate.Application.QuizSessions
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        /// <summary>Starts the session. Returns the quiz title.</summary>
-        public async Task<string> StartAsync(int sessionId, CancellationToken cancellationToken)
+        public async Task StartAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.Start(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return session.Quiz.Title;
+
+            await _quizSessionRealtimePusher.PushRealtimeWhenStartedAsync(session, cancellationToken);
         }
 
-        public async Task<NextQuestionResult> NextQuestionAsync(int sessionId, CancellationToken cancellationToken)
+        public async Task NextQuestionAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             var hadQuestion = session.CurrentQuestionIndex >= 0;
             var hasNext = session.AdvanceQuestion(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return hasNext
-                ? new NextQuestionResult(session.Quiz.Title, hadQuestion, LiveQuestionMapper.Map(session.CurrentQuestion!, session.CurrentQuestionIndex), null)
-                : new NextQuestionResult(session.Quiz.Title, hadQuestion, null, await _resultsReader.GetAsync(sessionId, cancellationToken));
+            if (hasNext)
+            {
+                await _quizSessionRealtimePusher.PushRealtimeWhenQuestionStartedAsync(session, hadQuestion, cancellationToken);
+            }
+            else
+            {
+                await _quizSessionRealtimePusher.PushRealtimeWhenCompletedAsync(session, hadQuestion, cancellationToken);
+            }
         }
 
-        /// <summary>Ends the session from the live host controls and returns the final standings.</summary>
-        public async Task<EndLiveSessionResult> EndLiveAsync(int sessionId, CancellationToken cancellationToken)
+        /// <summary>Ends the session from the live host controls and pushes the final standings.</summary>
+        public async Task EndLiveAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.End(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return new EndLiveSessionResult(session.Quiz.Title, await _resultsReader.GetAsync(sessionId, cancellationToken));
+
+            await _quizSessionRealtimePusher.PushRealtimeWhenEndedAsync(session, cancellationToken);
         }
 
         private static NotFoundException SessionNotFound() => new("Session not found");
     }
-
-    /// <summary>
-    /// What to broadcast after the host moves on: either the next <paramref name="Question"/>, or the final
-    /// <paramref name="Results"/> when the quiz has no more questions.
-    /// </summary>
-    public record NextQuestionResult(string QuizTitle, bool CompletedPreviousQuestion, LiveQuestionDto? Question, QuizSessionResultResponse? Results);
-
-    public record EndLiveSessionResult(string QuizTitle, QuizSessionResultResponse Results);
 }

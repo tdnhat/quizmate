@@ -1,23 +1,23 @@
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Contracts.QuizSession;
+using QuizMate.Contracts.QuizSessions.Requests;
+using QuizMate.Contracts.QuizSessions.Responses;
 
 namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 {
-    public record JoinQuizSessionCommand(int SessionId, string ConnectionId, string? JoinCode = null) : ICommand<JoinSessionResult>;
+    /// <summary>
+    /// Joins the caller's realtime connection (the Ws-Connection-Id header) to the session: saves the participant,
+    /// subscribes the connection to the session's hub and pushes the participant to the session.
+    /// </summary>
+    public record JoinQuizSessionCommand(int SessionId, string? JoinCode = null) : ICommand<JoinQuizSessionResponse>;
 
-    /// <summary>The connection closed; returns who left, or null when it was not a participant's connection.</summary>
-    public record LeaveQuizSessionCommand(string ConnectionId) : ICommand<LeaveSessionResult?>;
+    /// <summary>The connection closed: marks the participant on it, if any, as having left and pushes it.</summary>
+    public record LeaveQuizSessionCommand(string ConnectionId) : ICommand;
 
-    public record SubmitSessionAnswerCommand(int SessionId, int QuestionId, int AnswerId, int? TimeTaken) : ICommand<SubmitAnswerResult>;
+    /// <summary>Saves the caller's answer, pushes the new score to the session and returns the result to the caller.</summary>
+    public record SubmitQuizSessionAnswerCommand(int SessionId, SubmitQuizSessionAnswerRequest Request) : ICommand<AnswerResultDto>;
 
-    /// <summary>What to broadcast after a player joins; <paramref name="CurrentQuestion"/> goes to a late joiner.</summary>
-    public record JoinSessionResult(ParticipantJoinedDto Joined, LiveQuestionDto? CurrentQuestion);
-
-    public record LeaveSessionResult(int SessionId, ParticipantLeftDto Left);
-
-    public record SubmitAnswerResult(AnswerResultDto Answer, ScoreUpdateDto Score);
-
-    internal sealed class JoinQuizSessionCommandHandler : ICommandHandler<JoinQuizSessionCommand, JoinSessionResult>
+    internal sealed class JoinQuizSessionCommandHandler : ICommandHandler<JoinQuizSessionCommand, JoinQuizSessionResponse>
     {
         private readonly ISessionParticipantCommandService _service;
 
@@ -26,11 +26,11 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             _service = service;
         }
 
-        public Task<JoinSessionResult> HandleAsync(JoinQuizSessionCommand command, CancellationToken cancellationToken) =>
-            _service.JoinAsync(command.SessionId, command.ConnectionId, command.JoinCode, cancellationToken);
+        public Task<JoinQuizSessionResponse> HandleAsync(JoinQuizSessionCommand command, CancellationToken cancellationToken) =>
+            _service.JoinAsync(command.SessionId, command.JoinCode, cancellationToken);
     }
 
-    internal sealed class LeaveQuizSessionCommandHandler : ICommandHandler<LeaveQuizSessionCommand, LeaveSessionResult?>
+    internal sealed class LeaveQuizSessionCommandHandler : ICommandHandler<LeaveQuizSessionCommand, Unit>
     {
         private readonly ISessionParticipantCommandService _service;
 
@@ -39,20 +39,23 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             _service = service;
         }
 
-        public Task<LeaveSessionResult?> HandleAsync(LeaveQuizSessionCommand command, CancellationToken cancellationToken) =>
-            _service.LeaveAsync(command.ConnectionId, cancellationToken);
+        public async Task<Unit> HandleAsync(LeaveQuizSessionCommand command, CancellationToken cancellationToken)
+        {
+            await _service.LeaveAsync(command.ConnectionId, cancellationToken);
+            return Unit.Value;
+        }
     }
 
-    internal sealed class SubmitSessionAnswerCommandHandler : ICommandHandler<SubmitSessionAnswerCommand, SubmitAnswerResult>
+    internal sealed class SubmitQuizSessionAnswerCommandHandler : ICommandHandler<SubmitQuizSessionAnswerCommand, AnswerResultDto>
     {
         private readonly ISessionParticipantCommandService _service;
 
-        public SubmitSessionAnswerCommandHandler(ISessionParticipantCommandService service)
+        public SubmitQuizSessionAnswerCommandHandler(ISessionParticipantCommandService service)
         {
             _service = service;
         }
 
-        public Task<SubmitAnswerResult> HandleAsync(SubmitSessionAnswerCommand command, CancellationToken cancellationToken) =>
-            _service.SubmitAnswerAsync(command.SessionId, command.QuestionId, command.AnswerId, command.TimeTaken, cancellationToken);
+        public Task<AnswerResultDto> HandleAsync(SubmitQuizSessionAnswerCommand command, CancellationToken cancellationToken) =>
+            _service.SubmitAnswerAsync(command.SessionId, command.Request, cancellationToken);
     }
 }

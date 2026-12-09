@@ -9,11 +9,11 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 | Area | Today |
 |---|---|
 | Layout | Five projects (Phase 1); every feature uses commands and queries (Phase 3) |
-| Request flow | Controllers and `QuizSessionHub` inject only the dispatchers; each feature's `<Feature>Service` in `QuizMate.Application` holds the use cases |
+| Request flow | Controllers and `WebSocketHub` inject only the dispatchers; each feature's `<Feature>Service` in `QuizMate.Application` holds the use cases. Live sessions change over REST and push through `IQuizSessionRealtimePusher` |
 | Domain | Behaviour methods (`Category.Update`, `Quiz.ReplaceQuestions`, `Result.Grade`, `QuizSession.AdvanceQuestion`, …) own changes to their business fields through private setters |
 | Persistence | Repository interfaces live in Domain. Services own save and transaction boundaries. Production uses the EF migrations bundle, and local and test hosts can migrate at startup |
 | Current user | `ICurrentUser` from the `nameid` claim, in HTTP requests and hub invocations (`HubCallerFilter`); `AccountService` loads the user entity by id where it changes it |
-| Errors | Services throw the domain exceptions; `ApiExceptionHandler` returns ProblemDetails, and the hub reports them as `HubException` messages |
+| Errors | Services throw the domain exceptions; `ApiExceptionHandler` returns ProblemDetails, live session actions included; a failed realtime push is logged, never thrown |
 | Reads | Projected to the response DTOs in SQL (for example, `QuizSummaryResponse.GetSelection()`); quiz lists return a filtered total count |
 | Logging | `ILogger` (Phase 2) |
 | Tests | `QuizMate.IntegrationTests` (85 tests, Testcontainers PostgreSQL) and `QuizMate.ArchitectureTests` (9 reflection tests), run in CI on `ubuntu-latest` |

@@ -2,6 +2,7 @@ using System.Reflection;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Domain.Common;
 
 namespace QuizMate.Application
 {
@@ -18,6 +19,7 @@ namespace QuizMate.Application
             var assembly = typeof(DependencyInjection).Assembly;
             return services
                 .AddFeatureServicesFromAssembly(assembly)
+                .AddDomainServicesFromAssembly(assembly)
                 .AddHandlersFromAssembly(assembly)
                 .AddDomainEventHandlersFromAssembly(assembly)
                 .AddJobsFromAssembly(assembly);
@@ -52,6 +54,29 @@ namespace QuizMate.Application
                 {
                     throw new InvalidOperationException(
                         $"{implementation.FullName} must implement exactly one interface that extends {nameof(IFeatureService)}.");
+                }
+
+                services.AddScoped(contracts[0], implementation);
+            }
+            return services;
+        }
+
+        /// <summary>Registers every concrete <see cref="IDomainService"/> implementation in <paramref name="assembly"/> as scoped, under its one domain service interface.</summary>
+        private static IServiceCollection AddDomainServicesFromAssembly(this IServiceCollection services, Assembly assembly)
+        {
+            var implementations = assembly.GetTypes().Where(type =>
+                type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false } &&
+                typeof(IDomainService).IsAssignableFrom(type));
+
+            foreach (var implementation in implementations)
+            {
+                var contracts = implementation.GetInterfaces().Where(contract =>
+                    contract != typeof(IDomainService) && typeof(IDomainService).IsAssignableFrom(contract)).ToArray();
+
+                if (contracts.Length != 1)
+                {
+                    throw new InvalidOperationException(
+                        $"{implementation.FullName} must implement exactly one interface that extends {nameof(IDomainService)}.");
                 }
 
                 services.AddScoped(contracts[0], implementation);

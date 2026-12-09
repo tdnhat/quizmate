@@ -1,8 +1,13 @@
 import {
-    HubConnection,
-    HubConnectionBuilder,
-    LogLevel,
-} from "@microsoft/signalr";
+    AnswerResultResponse,
+    endLiveQuizSession,
+    joinQuizSession,
+    JoinQuizSessionResponse,
+    nextQuizSessionQuestion,
+    startQuizSession,
+    submitQuizSessionAnswer,
+} from "@/features/quizzes/api/sessionApi";
+import WebSocketHubConnection, { MessageContentType } from "./webSocketHub";
 
 export interface ParticipantJoinedEvent {
     userId: number;
@@ -11,6 +16,12 @@ export interface ParticipantJoinedEvent {
     isActive: boolean;
     joinedAt: Date;
     leftAt: Date | null;
+}
+
+export interface ParticipantLeftEvent {
+    userId: number;
+    username: string | null;
+    leftAt: string | null;
 }
 
 export interface QuestionData {
@@ -25,15 +36,13 @@ export interface QuestionData {
     }[];
 }
 
-export interface AnswerResult {
-    isCorrect: boolean;
-    points: number;
-    newScore: number;
-}
+export type AnswerResult = AnswerResultResponse;
 
 export interface ScoreUpdate {
     userId: number;
     score: number;
+    lastPoints: number;
+    timeTaken: number | null;
 }
 
 export interface QuizResults {
@@ -43,196 +52,153 @@ export interface QuizResults {
         score: number;
         rank: number;
     }[];
+    topParticipants: {
+        userId: number;
+        username: string;
+        score: number;
+        rank: number;
+    }[];
+    totalParticipants: number;
     quizId: number;
     quizTitle: string;
     sessionId: number;
     completedAt: string;
 }
 
+/** Message of QuizSessionStarted and QuizSessionQuestionCompleted. */
+export interface QuizSessionStateMessage {
+    sessionId: number;
+    state: string;
+    quizTitle: string;
+}
+
+/** Message of QuizSessionCompleted and QuizSessionEnded. */
+export interface QuizSessionCompletedMessage extends QuizSessionStateMessage {
+    results: QuizResults;
+}
+
+/**
+ * A live quiz session over the realtime connection: listens to the session's messages and sends the host and
+ * participant actions over REST with the connection's id. After a reconnect it joins the session again, because
+ * the new connection has no subscription.
+ */
 class QuizSessionHubConnection {
-    public connection: HubConnection | null = null;
-    private token: string;
+    private readonly hub: WebSocketHubConnection;
+    private joined: { sessionId: number; joinCode?: string } | null = null;
 
     constructor(token: string) {
-        this.token = token;
+        this.hub = new WebSocketHubConnection(token);
+    }
+
+    /** The underlying SignalR connection. */
+    get connection() {
+        return this.hub.connection;
+    }
+
+    get state() {
+        return this.hub.state;
     }
 
     async start() {
-        try {
-            console.log("Building SignalR connection...");
-            const apiUrl =
-                import.meta.env.VITE_API_URL || "http://localhost:5118";
-            console.log("API URL used:", apiUrl);
-
-            this.connection = new HubConnectionBuilder()
-                .withUrl(`${apiUrl}/hubs/quiz-session`, {
-                    accessTokenFactory: () => this.token,
-                    withCredentials: true,
-                })
-                .configureLogging(LogLevel.Debug)
-                .withAutomaticReconnect({
-                    nextRetryDelayInMilliseconds: (retryContext) => {
-                        const maxRetries = 5;
-                        if (retryContext.previousRetryCount >= maxRetries) {
-                            console.error("Max reconnection attempts reached");
-                            return null;
-                        }
-                        const delayMs = Math.min(
-                            1000 * Math.pow(2, retryContext.previousRetryCount),
-                            30000
-                        );
-                        console.log(`Reconnecting in ${delayMs}ms...`);
-                        return delayMs;
-                    },
-                })
-                .build();
-
-            this.connection.onreconnecting((error) => {
-                console.log("Reconnecting to SignalR hub...", error);
-            });
-
-            this.connection.onreconnected((connectionId) => {
-                console.log("Reconnected to SignalR hub.", connectionId);
-            });
-
-            this.connection.onclose((error) => {
-                console.log("Connection closed.", error);
-            });
-
-            console.log("Attempting to start connection...");
-            await this.connection.start();
-
-            if (this.connection.state === "Connected") {
-                console.log(
-                    "SignalR connection started successfully and is connected"
+        await this.hub.start();
+        this.hub.on<string>(MessageContentType.WsConnected, () => {
+            if (this.joined) {
+                // The connection was re-established with a new id: subscribe it to the session again
+                this.joinSession(this.joined.sessionId, this.joined.joinCode).catch((error) =>
+                    console.error("Failed to rejoin the session after reconnecting", error)
                 );
-                return true;
-            } else {
-                console.error(
-                    "Connection started but not in connected state:",
-                    this.connection.state
-                );
-                return false;
             }
-        } catch (error) {
-            console.error("Error starting SignalR connection:", error);
-            if (error instanceof Error) {
-                console.error("Error details:", {
-                    message: error.message,
-                    stack: error.stack,
-                });
-            }
-            this.connection = null;
-            throw error;
-        }
+        });
+        return true;
     }
 
     async stop() {
-        if (this.connection) {
-            await this.connection.stop();
-            this.connection = null;
-        }
+        this.joined = null;
+        await this.hub.stop();
     }
+
+    // Messages
 
     onParticipantJoined(callback: (data: ParticipantJoinedEvent) => void) {
-        this.connection?.on("participantJoined", callback);
+        return this.hub.on(MessageContentType.QuizSessionParticipantJoined, callback);
     }
 
-    onParticipantLeft(
-        callback: (data: { userId: number; username: string }) => void
-    ) {
-        this.connection?.on("participantLeft", callback);
+    onParticipantLeft(callback: (data: ParticipantLeftEvent) => void) {
+        return this.hub.on(MessageContentType.QuizSessionParticipantLeft, callback);
     }
 
-    onSessionStarted(callback: () => void) {
-        this.connection?.on("sessionStarted", callback);
+    onSessionStarted(callback: (data: QuizSessionStateMessage) => void) {
+        return this.hub.on(MessageContentType.QuizSessionStarted, callback);
     }
 
     onNewQuestion(callback: (data: QuestionData) => void) {
-        this.connection?.on("newQuestion", callback);
+        return this.hub.on(MessageContentType.QuizSessionQuestionStarted, callback);
+    }
+
+    onQuestionCompleted(callback: (data: QuizSessionStateMessage) => void) {
+        return this.hub.on(MessageContentType.QuizSessionQuestionCompleted, callback);
     }
 
     onScoreUpdate(callback: (data: ScoreUpdate) => void) {
-        this.connection?.on("scoreUpdate", callback);
+        return this.hub.on(MessageContentType.QuizSessionScoreUpdated, callback);
     }
 
-    onQuizEnded(callback: (results: QuizResults) => void) {
-        this.connection?.on("quizEnded", callback);
+    /** No more questions (state ShowingResults) or the host ended the session (state Ended), with the standings. */
+    onQuizEnded(callback: (results: QuizResults, data: QuizSessionCompletedMessage) => void) {
+        const handler = (data: QuizSessionCompletedMessage) => callback(data.results, data);
+        const offCompleted = this.hub.on(MessageContentType.QuizSessionCompleted, handler);
+        const offEnded = this.hub.on(MessageContentType.QuizSessionEnded, handler);
+        return () => {
+            offCompleted();
+            offEnded();
+        };
     }
 
-    onSessionStateChanged(
-        callback: (state: string, quizTitle: string) => void
-    ) {
-        this.connection?.on("sessionStateChanged", callback);
+    /** Every message that changes the session's state, with the new state and quiz title. */
+    onSessionStateChanged(callback: (state: string, quizTitle?: string) => void) {
+        const fromMessage = (data: QuizSessionStateMessage) => callback(data.state, data.quizTitle);
+        const offs = [
+            this.hub.on(MessageContentType.QuizSessionStarted, fromMessage),
+            this.hub.on(MessageContentType.QuizSessionQuestionCompleted, fromMessage),
+            this.hub.on(MessageContentType.QuizSessionCompleted, fromMessage),
+            this.hub.on(MessageContentType.QuizSessionEnded, fromMessage),
+            this.hub.on(MessageContentType.QuizSessionQuestionStarted, () => callback("Active")),
+        ];
+        return () => offs.forEach((off) => off());
     }
 
+    /** The session moved past the last question; the standings follow in {@link onQuizEnded}. */
     onShowingResults(callback: () => void) {
-        this.connection?.on("showingResults", callback);
+        return this.hub.on(MessageContentType.QuizSessionCompleted, () => callback());
     }
 
-    onQuestionCompleted(callback: () => void) {
-        this.connection?.on("questionCompleted", callback);
-    }
+    // Actions
 
-    onCurrentQuestion(callback: (data: QuestionData | null) => void) {
-        this.connection?.on("currentQuestion", callback);
-    }
-
-    onAnswerResult(callback: (result: AnswerResult) => void) {
-        this.connection?.on("answerResult", callback);
-    }
-
-    async joinSession(sessionId: number) {
-        if (!this.connection) {
-            throw new Error("Connection not established");
-        }
-        await this.connection.invoke("joinSession", sessionId);
+    async joinSession(sessionId: number, joinCode?: string): Promise<JoinQuizSessionResponse> {
+        const response = await joinQuizSession(sessionId, this.hub.requestHeaders(), joinCode);
+        this.joined = { sessionId, joinCode };
+        return response;
     }
 
     async startSession(sessionId: number) {
-        if (!this.connection) {
-            console.error("Connection not established in startSession");
-            throw new Error("Connection not established");
-        }
-
-        try {
-            console.log(`Invoking startSession with sessionId: ${sessionId}`);
-            await this.connection.invoke("startSession", sessionId);
-            console.log("startSession invoked successfully");
-        } catch (error) {
-            console.error("Error in startSession:", error);
-            throw error;
-        }
+        await startQuizSession(sessionId, this.hub.requestHeaders());
     }
 
     async nextQuestion(sessionId: number) {
-        if (!this.connection) {
-            throw new Error("Connection not established");
-        }
-        await this.connection.invoke("nextQuestion", sessionId);
+        await nextQuizSessionQuestion(sessionId, this.hub.requestHeaders());
     }
 
     async endSession(sessionId: number) {
-        if (!this.connection) {
-            throw new Error("Connection not established");
-        }
-        await this.connection.invoke("endSession", sessionId);
+        await endLiveQuizSession(sessionId, this.hub.requestHeaders());
     }
 
     async submitAnswer(
         sessionId: number,
         questionId: number,
-        answerId: number
-    ) {
-        if (!this.connection) {
-            throw new Error("Connection not established");
-        }
-        await this.connection.invoke(
-            "submitAnswer",
-            sessionId,
-            questionId,
-            answerId
-        );
+        answerId: number,
+        timeTaken?: number
+    ): Promise<AnswerResult> {
+        return submitQuizSessionAnswer(sessionId, this.hub.requestHeaders(), questionId, answerId, timeTaken);
     }
 }
 

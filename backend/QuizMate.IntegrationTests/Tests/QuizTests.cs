@@ -15,6 +15,7 @@ using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Contracts.SavedQuizzes.Responses;
+using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -304,12 +305,13 @@ public sealed class QuizTests(QuizMateApiFactory api)
         await using (var host = await HubClient.ConnectAsync(api, owner))
         await using (var participant = await HubClient.ConnectAsync(api, player))
         {
-            await participant.InvokeAsync("JoinSession", sessionId);
-            await host.InvokeAsync("StartSession", sessionId);
-            await host.InvokeAsync("NextQuestion", sessionId);
-            var questionId = (await participant.NextAsync("newQuestion"))[0].GetProperty("questionId").GetInt32();
-            await participant.InvokeAsync("SubmitAnswer", sessionId, questionId, correctId, 2);
-            await participant.NextAsync("answerResult");
+            var live = $"/api/quiz-sessions/{sessionId}";
+            await (await participant.PostAsync($"{live}/join")).ShouldHaveStatus(HttpStatusCode.OK);
+            await (await host.PostAsync($"{live}/start")).ShouldHaveStatus(HttpStatusCode.NoContent);
+            await (await host.PostAsync($"{live}/next-question")).ShouldHaveStatus(HttpStatusCode.NoContent);
+            var questionId = (await participant.NextAsync(WebSocketEnum.MessageContentType.QuizSessionQuestionStarted)).GetProperty("questionId").GetInt32();
+            await (await participant.PostAsync($"{live}/answers", new { questionId, answerId = correctId, timeTaken = 2 }))
+                .ShouldHaveStatus(HttpStatusCode.OK);
         }
 
         await (await api.Client(owner).DeleteAsync($"/api/quizzes/{quizId}")).ShouldHaveStatus(HttpStatusCode.NoContent);

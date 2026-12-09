@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Options;
+using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Common;
 using QuizMate.Infrastructure.Data;
@@ -10,6 +11,7 @@ using QuizMate.Infrastructure.Data.Translators;
 using QuizMate.Infrastructure.Hangfire;
 using QuizMate.Infrastructure.Repositories;
 using QuizMate.Infrastructure.Services;
+using QuizMate.Infrastructure.Services.Realtime;
 using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure
@@ -35,6 +37,7 @@ namespace QuizMate.Infrastructure
             services.AddBackgroundJobs(configuration);
 
             services.AddScoped<ITokenService, TokenService>();
+            services.AddRealtime();
             if (imageStorage.UsesS3)
             {
                 services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
@@ -50,6 +53,15 @@ namespace QuizMate.Infrastructure
             services.Configure<QuizAiServiceSettings>(configuration.GetSection(QuizAiServiceSettings.SectionName));
             services.AddHttpClient<IQuizAiService, QuizAiService>();
 
+            return services;
+        }
+
+        /// <summary>Registers the store and lookup of realtime connections and their hub subscriptions.</summary>
+        private static IServiceCollection AddRealtime(this IServiceCollection services)
+        {
+            services.AddSingleton<WebSocketConnectionCache>();
+            services.AddScoped<IWebSocketConnectionStoreService, WebSocketConnectionControlService>();
+            services.AddScoped<IWebSocketConnectionQueryService, WebSocketConnectionQueryService>();
             return services;
         }
 

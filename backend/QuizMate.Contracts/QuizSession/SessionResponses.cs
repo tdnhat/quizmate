@@ -117,7 +117,7 @@ namespace QuizMate.Contracts.QuizSession
         public static Expression<Func<QuizSessionEntity, HostedQuizSessionResponse>> GetSelection() => Selection;
     }
 
-    /// <summary>SignalR "participantJoined" payload.</summary>
+    /// <summary>Message of QuizSessionParticipantJoined, and the participant in the join response.</summary>
     public class ParticipantJoinedDto
     {
         public int UserId { get; set; }
@@ -127,7 +127,7 @@ namespace QuizMate.Contracts.QuizSession
         public DateTime JoinedAt { get; set; }
     }
 
-    /// <summary>SignalR "participantLeft" payload.</summary>
+    /// <summary>Message of QuizSessionParticipantLeft.</summary>
     public class ParticipantLeftDto
     {
         public int UserId { get; set; }
@@ -135,7 +135,7 @@ namespace QuizMate.Contracts.QuizSession
         public DateTime? LeftAt { get; set; }
     }
 
-    /// <summary>SignalR "newQuestion" and "currentQuestion" payload. Answers do not say which one is correct.</summary>
+    /// <summary>Message of QuizSessionQuestionStarted, and the late joiner's current question. Answers do not say which one is correct.</summary>
     public class LiveQuestionDto
     {
         public int QuestionIndex { get; set; }
@@ -152,7 +152,7 @@ namespace QuizMate.Contracts.QuizSession
         public string Text { get; set; } = string.Empty;
     }
 
-    /// <summary>SignalR "answerResult" payload, sent to the player who answered.</summary>
+    /// <summary>Response of POST /api/quiz-sessions/{id}/answers, for the player who answered.</summary>
     public class AnswerResultDto
     {
         public bool IsCorrect { get; set; }
@@ -163,7 +163,7 @@ namespace QuizMate.Contracts.QuizSession
         public int NewScore { get; set; }
     }
 
-    /// <summary>SignalR "scoreUpdate" payload, sent to the whole session.</summary>
+    /// <summary>Message of QuizSessionScoreUpdated, sent to the whole session.</summary>
     public class ScoreUpdateDto
     {
         public int UserId { get; set; }

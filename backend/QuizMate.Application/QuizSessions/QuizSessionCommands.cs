@@ -8,13 +8,14 @@ namespace QuizMate.Application.QuizSessions
     /// <summary>Ends a session over REST (host only).</summary>
     public record EndQuizSessionCommand(int SessionId) : ICommand;
 
-    /// <summary>Starts the session (host only) and returns the quiz title.</summary>
-    public record StartQuizSessionCommand(int SessionId) : ICommand<string>;
+    /// <summary>Starts the session (host only) and pushes it to the session.</summary>
+    public record StartQuizSessionCommand(int SessionId) : ICommand;
 
-    public record NextQuestionCommand(int SessionId) : ICommand<NextQuestionResult>;
+    /// <summary>Moves to the next question (host only), or completes the session after the last one, and pushes it.</summary>
+    public record NextQuestionCommand(int SessionId) : ICommand;
 
-    /// <summary>Ends a session from the live host controls; rejects a completed session.</summary>
-    public record EndLiveQuizSessionCommand(int SessionId) : ICommand<EndLiveSessionResult>;
+    /// <summary>Ends a session from the live host controls, rejecting a completed session, and pushes the standings.</summary>
+    public record EndLiveQuizSessionCommand(int SessionId) : ICommand;
 
     internal sealed class CreateQuizSessionHandler : ICommandHandler<CreateQuizSessionCommand, CreateQuizSessionResponse>
     {
@@ -45,7 +46,7 @@ namespace QuizMate.Application.QuizSessions
         }
     }
 
-    internal sealed class StartQuizSessionHandler : ICommandHandler<StartQuizSessionCommand, string>
+    internal sealed class StartQuizSessionHandler : ICommandHandler<StartQuizSessionCommand, Unit>
     {
         private readonly IQuizSessionService _service;
 
@@ -54,11 +55,14 @@ namespace QuizMate.Application.QuizSessions
             _service = service;
         }
 
-        public Task<string> HandleAsync(StartQuizSessionCommand command, CancellationToken cancellationToken) =>
-            _service.StartAsync(command.SessionId, cancellationToken);
+        public async Task<Unit> HandleAsync(StartQuizSessionCommand command, CancellationToken cancellationToken)
+        {
+            await _service.StartAsync(command.SessionId, cancellationToken);
+            return Unit.Value;
+        }
     }
 
-    internal sealed class NextQuestionHandler : ICommandHandler<NextQuestionCommand, NextQuestionResult>
+    internal sealed class NextQuestionHandler : ICommandHandler<NextQuestionCommand, Unit>
     {
         private readonly IQuizSessionService _service;
 
@@ -67,11 +71,14 @@ namespace QuizMate.Application.QuizSessions
             _service = service;
         }
 
-        public Task<NextQuestionResult> HandleAsync(NextQuestionCommand command, CancellationToken cancellationToken) =>
-            _service.NextQuestionAsync(command.SessionId, cancellationToken);
+        public async Task<Unit> HandleAsync(NextQuestionCommand command, CancellationToken cancellationToken)
+        {
+            await _service.NextQuestionAsync(command.SessionId, cancellationToken);
+            return Unit.Value;
+        }
     }
 
-    internal sealed class EndLiveQuizSessionHandler : ICommandHandler<EndLiveQuizSessionCommand, EndLiveSessionResult>
+    internal sealed class EndLiveQuizSessionHandler : ICommandHandler<EndLiveQuizSessionCommand, Unit>
     {
         private readonly IQuizSessionService _service;
 
@@ -80,7 +87,10 @@ namespace QuizMate.Application.QuizSessions
             _service = service;
         }
 
-        public Task<EndLiveSessionResult> HandleAsync(EndLiveQuizSessionCommand command, CancellationToken cancellationToken) =>
-            _service.EndLiveAsync(command.SessionId, cancellationToken);
+        public async Task<Unit> HandleAsync(EndLiveQuizSessionCommand command, CancellationToken cancellationToken)
+        {
+            await _service.EndLiveAsync(command.SessionId, cancellationToken);
+            return Unit.Value;
+        }
     }
 }
