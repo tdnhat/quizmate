@@ -127,7 +127,7 @@ namespace QuizMate.Application.Quizzes
                 var publicId = quiz.Thumbnail.Split('/').Last().Split('.')[0];
                 try
                 {
-                    await _imageStorage.DestroyThumbnailAsync(publicId);
+                    await _imageStorage.DestroyThumbnailAsync(publicId, cancellationToken);
                 }
                 catch (Exception ex)
                 {
@@ -137,7 +137,7 @@ namespace QuizMate.Application.Quizzes
             }
         }
 
-        public async Task<ThumbnailResponseDto> UploadImageAsync(IFormFile? file)
+        public async Task<ThumbnailResponseDto> UploadImageAsync(FileUpload? file, CancellationToken cancellationToken)
         {
             if (file == null || file.Length == 0)
             {
@@ -146,7 +146,7 @@ namespace QuizMate.Application.Quizzes
 
             try
             {
-                return new ThumbnailResponseDto { ThumbnailUrl = await _imageStorage.UploadQuizThumbnailAsync(file) };
+                return new ThumbnailResponseDto { ThumbnailUrl = await _imageStorage.UploadQuizThumbnailAsync(file, cancellationToken) };
             }
             catch (ArgumentException ex)
             {
@@ -166,12 +166,12 @@ namespace QuizMate.Application.Quizzes
                 throw new ForbiddenException("The image is used by another user's quiz.");
             }
 
-            await _imageStorage.DestroyThumbnailAsync(publicId);
+            await _imageStorage.DestroyThumbnailAsync(publicId, cancellationToken);
         }
 
         /// <summary>Asks the AI service for a draft quiz. Nothing is saved.</summary>
-        public Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request) =>
-            _quizAi.GenerateQuizAsync(request);
+        public Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request, CancellationToken cancellationToken) =>
+            _quizAi.GenerateQuizAsync(request, cancellationToken);
 
         private async Task<QuizDto> GetWrittenQuizAsync(int id, CancellationToken cancellationToken) =>
             await _quizzes.GetQuery()

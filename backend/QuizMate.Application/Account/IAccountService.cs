@@ -6,18 +6,18 @@ namespace QuizMate.Application.Account
 {
     internal interface IAccountService : IFeatureService
     {
-        Task<NewUserDto> RegisterAsync(RegisterDto request);
+        Task<NewUserDto> RegisterAsync(RegisterDto request, CancellationToken cancellationToken = default);
 
-        Task<UserDto> LoginAsync(LoginDto request);
+        Task<UserDto> LoginAsync(LoginDto request, CancellationToken cancellationToken = default);
 
-        Task<UserDto> GetCurrentAsync();
+        Task<UserDto> GetCurrentAsync(CancellationToken cancellationToken = default);
 
-        Task<UserDto> UpdateProfileAsync(UpdateProfileDto request);
+        Task<UserDto> UpdateProfileAsync(UpdateProfileDto request, CancellationToken cancellationToken = default);
 
-        Task<UserDto> ChangePasswordAsync(ChangePasswordDto request);
+        Task<UserDto> ChangePasswordAsync(ChangePasswordDto request, CancellationToken cancellationToken = default);
 
-        Task<AvatarResponseDto> UploadAvatarAsync(IFormFile? file, CancellationToken cancellationToken);
+        Task<AvatarResponseDto> UploadAvatarAsync(FileUpload? file, CancellationToken cancellationToken = default);
 
-        Task<AvatarResponseDto> DestroyAvatarAsync();
+        Task<AvatarResponseDto> DestroyAvatarAsync(CancellationToken cancellationToken = default);
     }
 }

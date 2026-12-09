@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuizMate.Api.Extensions;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Quizzes;
+using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quiz;
 
 namespace QuizMate.Api.Controllers
@@ -21,30 +23,36 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
-            Ok(await _queries.QueryAsync(new GetQuizzesQuery(queryObject), cancellationToken));
+        public Task<PagingResult<QuizSummaryDto>> GetAllQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+            _queries.QueryAsync(new GetQuizzesQuery(queryObject), cancellationToken);
 
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetQuizById([FromRoute] int id, CancellationToken cancellationToken) =>
-            Ok(await _queries.QueryAsync(new GetQuizByIdQuery(id), cancellationToken));
+        public Task<TakeQuizResponse> GetQuizById([FromRoute] int id, CancellationToken cancellationToken) =>
+            _queries.QueryAsync(new GetQuizByIdQuery(id), cancellationToken);
 
         [HttpGet("slug/{slug}")]
-        public async Task<IActionResult> GetQuizBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
-            Ok(await _queries.QueryAsync(new GetQuizBySlugQuery(slug), cancellationToken));
+        public Task<TakeQuizResponse> GetQuizBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
+            _queries.QueryAsync(new GetQuizBySlugQuery(slug), cancellationToken);
 
         [HttpGet("category/{slug}")]
-        public async Task<IActionResult> GetQuizzesByCategorySlug([FromRoute] string slug, [FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
-            Ok(await _queries.QueryAsync(new GetQuizzesByCategoryQuery(slug, queryObject), cancellationToken));
+        public Task<PagingResult<QuizSummaryDto>> GetQuizzesByCategorySlug([FromRoute] string slug, [FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+            _queries.QueryAsync(new GetQuizzesByCategoryQuery(slug, queryObject), cancellationToken);
 
         [HttpPost("upload-thumbnail")]
         [Authorize]
-        public async Task<IActionResult> UploadQuizThumbnail(IFormFile file, CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new UploadQuizImageCommand(file), cancellationToken));
+        public async Task<ThumbnailResponseDto> UploadQuizThumbnail(IFormFile? file, CancellationToken cancellationToken)
+        {
+            using var upload = file.ToFileUpload();
+            return await _commands.SendAsync(new UploadQuizImageCommand(upload), cancellationToken);
+        }
 
         [HttpPost("upload-question-image")]
         [Authorize]
-        public async Task<IActionResult> UploadQuestionImage(IFormFile file, CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new UploadQuizImageCommand(file), cancellationToken));
+        public async Task<ThumbnailResponseDto> UploadQuestionImage(IFormFile? file, CancellationToken cancellationToken)
+        {
+            using var upload = file.ToFileUpload();
+            return await _commands.SendAsync(new UploadQuizImageCommand(upload), cancellationToken);
+        }
 
         [HttpDelete("destroy-thumbnail/{publicId}")]
         [Authorize]
@@ -64,7 +72,7 @@ namespace QuizMate.Api.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> CreateQuiz([FromBody] CreateQuizRequestDto request, CancellationToken cancellationToken)
+        public async Task<ActionResult<QuizDto>> CreateQuiz([FromBody] CreateQuizRequestDto request, CancellationToken cancellationToken)
         {
             var quiz = await _commands.SendAsync(new CreateQuizCommand(request), cancellationToken);
             return CreatedAtAction(nameof(GetQuizById), new { id = quiz.Id }, quiz);
@@ -72,8 +80,8 @@ namespace QuizMate.Api.Controllers
 
         [HttpPut("{id:int}")]
         [Authorize]
-        public async Task<IActionResult> UpdateQuiz([FromRoute] int id, [FromBody] UpdateQuizRequestDto request, CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new UpdateQuizCommand(id, request), cancellationToken));
+        public Task<QuizDto> UpdateQuiz([FromRoute] int id, [FromBody] UpdateQuizRequestDto request, CancellationToken cancellationToken) =>
+            _commands.SendAsync(new UpdateQuizCommand(id, request), cancellationToken);
 
         [HttpDelete("{id:int}")]
         [Authorize]
@@ -85,12 +93,12 @@ namespace QuizMate.Api.Controllers
 
         [HttpPost("ai-generate")]
         [Authorize]
-        public async Task<IActionResult> GenerateAiQuiz([FromBody] GenerateAiQuizRequestDto request, CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new GenerateAiQuizCommand(request), cancellationToken));
+        public Task<GeneratedQuizDraftResponse> GenerateAiQuiz([FromBody] GenerateAiQuizRequestDto request, CancellationToken cancellationToken) =>
+            _commands.SendAsync(new GenerateAiQuizCommand(request), cancellationToken);
 
         [HttpGet("my-quizzes")]
         [Authorize]
-        public async Task<IActionResult> GetMyQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
-            Ok(await _queries.QueryAsync(new GetMyQuizzesQuery(queryObject), cancellationToken));
+        public Task<PagingResult<QuizSummaryDto>> GetMyQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+            _queries.QueryAsync(new GetMyQuizzesQuery(queryObject), cancellationToken);
     }
 }

@@ -9,6 +9,6 @@ namespace QuizMate.Application.Interfaces
         /// </summary>
         /// <param name="request">The AI quiz generation request parameters</param>
         /// <returns>An unsaved quiz draft with AI-generated questions</returns>
-        Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateAiQuizRequestDto request);
+        Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateAiQuizRequestDto request, CancellationToken cancellationToken = default);
     }
-} 
+}

@@ -5,6 +5,7 @@ using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Extensions.Options;
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Infrastructure.Settings;
 
@@ -57,13 +58,19 @@ namespace QuizMate.Infrastructure.Services
                 config);
         }
 
-        public Task<string> UploadQuizThumbnailAsync(IFormFile file) => UploadAsync(file, QUIZ_THUMBNAILS_FOLDER);
-        public Task<string> UploadUserAvatarAsync(IFormFile file) => UploadAsync(file, USER_AVATARS_FOLDER);
-        public Task<string> UploadQuestionImageAsync(IFormFile file) => UploadAsync(file, QUESTION_IMAGES_FOLDER);
+        public Task<string> UploadQuizThumbnailAsync(FileUpload file, CancellationToken cancellationToken = default) =>
+            UploadAsync(file, QUIZ_THUMBNAILS_FOLDER, cancellationToken);
+        public Task<string> UploadUserAvatarAsync(FileUpload file, CancellationToken cancellationToken = default) =>
+            UploadAsync(file, USER_AVATARS_FOLDER, cancellationToken);
+        public Task<string> UploadQuestionImageAsync(FileUpload file, CancellationToken cancellationToken = default) =>
+            UploadAsync(file, QUESTION_IMAGES_FOLDER, cancellationToken);
 
-        public Task<string> DestroyThumbnailAsync(string publicId) => DeleteAsync(QUIZ_THUMBNAILS_FOLDER, publicId);
-        public Task<string> DestroyAvatarAsync(string publicId) => DeleteAsync(USER_AVATARS_FOLDER, publicId);
-        public Task<string> DestroyQuestionImageAsync(string publicId) => DeleteAsync(QUESTION_IMAGES_FOLDER, publicId);
+        public Task<string> DestroyThumbnailAsync(string publicId, CancellationToken cancellationToken = default) =>
+            DeleteAsync(QUIZ_THUMBNAILS_FOLDER, publicId, cancellationToken);
+        public Task<string> DestroyAvatarAsync(string publicId, CancellationToken cancellationToken = default) =>
+            DeleteAsync(USER_AVATARS_FOLDER, publicId, cancellationToken);
+        public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) =>
+            DeleteAsync(QUESTION_IMAGES_FOLDER, publicId, cancellationToken);
 
         /// <summary>
         /// Creates the bucket if needed and makes its objects publicly readable.
@@ -113,7 +120,7 @@ namespace QuizMate.Infrastructure.Services
             return buckets.Buckets?.Any(b => b.BucketName == _bucket) == true;
         }
 
-        private async Task<string> UploadAsync(IFormFile file, string folder)
+        private async Task<string> UploadAsync(FileUpload file, string folder, CancellationToken cancellationToken)
         {
             if (file == null || file.Length == 0)
                 throw new ArgumentException("No file uploaded");
@@ -127,19 +134,19 @@ namespace QuizMate.Infrastructure.Services
             // The object name (without extension) doubles as the "public id" used by the destroy endpoints.
             var key = $"{folder}/{Guid.NewGuid():N}{extension}";
 
-            await using var stream = file.OpenReadStream();
             await _s3.PutObjectAsync(new PutObjectRequest
             {
                 BucketName = _bucket,
                 Key = key,
-                InputStream = stream,
+                InputStream = file.Content,
+                AutoCloseStream = false,
                 ContentType = contentType,
-            });
+            }, cancellationToken);
 
             return $"{_publicBaseUrl}/{key}";
         }
 
-        private async Task<string> DeleteAsync(string folder, string publicId)
+        private async Task<string> DeleteAsync(string folder, string publicId, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(publicId) || !SafePublicId.IsMatch(publicId))
                 return "invalid";
@@ -148,12 +155,12 @@ namespace QuizMate.Infrastructure.Services
             {
                 BucketName = _bucket,
                 Prefix = $"{folder}/{publicId}.",
-            });
+            }, cancellationToken);
 
             var keys = listing.S3Objects ?? new List<S3Object>();
             foreach (var obj in keys)
             {
-                await _s3.DeleteObjectAsync(_bucket, obj.Key);
+                await _s3.DeleteObjectAsync(_bucket, obj.Key, cancellationToken);
             }
             return keys.Count > 0 ? "ok" : "not found";
         }

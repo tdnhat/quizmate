@@ -163,6 +163,51 @@ public sealed class ReferenceLayoutTests
         Assert.Empty(offenders);
     }
 
+    [Fact]
+    public void Application_DoesNotDependOnIFormFile()
+    {
+        const string formFileType = "Microsoft.AspNetCore.Http.IFormFile";
+        var offenders = new List<string>();
+
+        foreach (var type in Application.GetTypes())
+        {
+            foreach (var prop in type.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (prop.PropertyType.FullName == formFileType)
+                {
+                    offenders.Add($"{type.FullName}.{prop.Name}");
+                }
+            }
+
+            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (field.FieldType.FullName == formFileType)
+                {
+                    offenders.Add($"{type.FullName}.{field.Name}");
+                }
+            }
+
+            foreach (var ctor in type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                foreach (var parameter in ctor.GetParameters().Where(p => p.ParameterType.FullName == formFileType))
+                {
+                    offenders.Add($"{type.FullName}..ctor({parameter.Name})");
+                }
+            }
+
+            foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (method.ReturnType.FullName == formFileType
+                    || method.GetParameters().Any(p => p.ParameterType.FullName == formFileType))
+                {
+                    offenders.Add($"{type.FullName}.{method.Name}");
+                }
+            }
+        }
+
+        Assert.Empty(offenders);
+    }
+
     private static IEnumerable<Type> MessageTypes() =>
         Application.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false }
             && (Implements(t, typeof(ICommand<>)) || Implements(t, typeof(IQuery<>))));

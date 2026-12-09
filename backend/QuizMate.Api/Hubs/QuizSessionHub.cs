@@ -40,60 +40,65 @@ namespace QuizMate.Api.Hubs
 
         private Task JoinSessionAsync(int sessionId, string? joinCode) => RunAsync("joining session", sessionId, async () =>
         {
-            var result = await _commands.SendAsync(new JoinQuizSessionCommand(sessionId, Context.ConnectionId, joinCode), Context.ConnectionAborted);
-            await Groups.AddToGroupAsync(Context.ConnectionId, SessionGroupName(sessionId));
-            await Clients.Group(SessionGroupName(sessionId)).SendAsync("participantJoined", result.Joined);
+            var ct = Context.ConnectionAborted;
+            var result = await _commands.SendAsync(new JoinQuizSessionCommand(sessionId, Context.ConnectionId, joinCode), ct);
+            await Groups.AddToGroupAsync(Context.ConnectionId, SessionGroupName(sessionId), ct);
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("participantJoined", result.Joined, ct);
             if (result.CurrentQuestion != null)
             {
-                await Clients.Caller.SendAsync("currentQuestion", result.CurrentQuestion);
+                await Clients.Caller.SendAsync("currentQuestion", result.CurrentQuestion, ct);
             }
         });
 
         public Task StartSession(int sessionId) => RunAsync("starting session", sessionId, async () =>
         {
-            var quizTitle = await _commands.SendAsync(new StartQuizSessionCommand(sessionId));
+            var ct = Context.ConnectionAborted;
+            var quizTitle = await _commands.SendAsync(new StartQuizSessionCommand(sessionId), ct);
             _logger.LogInformation("Session {SessionId} started", sessionId);
-            await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Active", quizTitle);
-            await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStarted");
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Active", quizTitle, ct);
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStarted", ct);
         });
 
         public Task NextQuestion(int sessionId) => RunAsync("moving to next question", sessionId, async () =>
         {
-            var result = await _commands.SendAsync(new NextQuestionCommand(sessionId));
+            var ct = Context.ConnectionAborted;
+            var result = await _commands.SendAsync(new NextQuestionCommand(sessionId), ct);
             if (result.CompletedPreviousQuestion)
             {
-                await Clients.Group(SessionGroupName(sessionId)).SendAsync("questionCompleted");
-                await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "BetweenQuestions", result.QuizTitle);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("questionCompleted", ct);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "BetweenQuestions", result.QuizTitle, ct);
             }
 
             if (result.Question != null)
             {
-                await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Active", result.QuizTitle);
-                await Clients.Group(SessionGroupName(sessionId)).SendAsync("newQuestion", result.Question);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Active", result.QuizTitle, ct);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("newQuestion", result.Question, ct);
             }
             else
             {
                 _logger.LogInformation("Session {SessionId} completed: no more questions", sessionId);
-                await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "ShowingResults", result.QuizTitle);
-                await Clients.Group(SessionGroupName(sessionId)).SendAsync("showingResults");
-                await Clients.Group(SessionGroupName(sessionId)).SendAsync("quizEnded", result.Results);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "ShowingResults", result.QuizTitle, ct);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("showingResults", ct);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("quizEnded", result.Results, ct);
             }
         });
 
         public Task SubmitAnswer(int sessionId, int questionId, int answerId, int? timeTaken = null) =>
             RunAsync("submitting answer", sessionId, async () =>
             {
-                var result = await _commands.SendAsync(new SubmitSessionAnswerCommand(sessionId, questionId, answerId, timeTaken));
-                await Clients.Caller.SendAsync("answerResult", result.Answer);
-                await Clients.Group(SessionGroupName(sessionId)).SendAsync("scoreUpdate", result.Score);
+                var ct = Context.ConnectionAborted;
+                var result = await _commands.SendAsync(new SubmitSessionAnswerCommand(sessionId, questionId, answerId, timeTaken), ct);
+                await Clients.Caller.SendAsync("answerResult", result.Answer, ct);
+                await Clients.Group(SessionGroupName(sessionId)).SendAsync("scoreUpdate", result.Score, ct);
             });
 
         public Task EndSession(int sessionId) => RunAsync("ending session", sessionId, async () =>
         {
-            var result = await _commands.SendAsync(new EndLiveQuizSessionCommand(sessionId));
-            await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Ended", result.QuizTitle);
-            await Clients.Group(SessionGroupName(sessionId)).SendAsync("showingResults");
-            await Clients.Group(SessionGroupName(sessionId)).SendAsync("quizEnded", result.Results);
+            var ct = Context.ConnectionAborted;
+            var result = await _commands.SendAsync(new EndLiveQuizSessionCommand(sessionId), ct);
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Ended", result.QuizTitle, ct);
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("showingResults", ct);
+            await Clients.Group(SessionGroupName(sessionId)).SendAsync("quizEnded", result.Results, ct);
             _logger.LogInformation("Session {SessionId} ended by the host", sessionId);
         });
 

@@ -36,8 +36,9 @@ namespace QuizMate.Application.Account
             _logger = logger;
         }
 
-        public async Task<NewUserDto> RegisterAsync(RegisterDto request)
+        public async Task<NewUserDto> RegisterAsync(RegisterDto request, CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (await _userManager.FindByEmailAsync(request.Email) != null)
             {
                 throw new BadRequestException("Email is already registered");
@@ -55,8 +56,9 @@ namespace QuizMate.Application.Account
             };
         }
 
-        public async Task<UserDto> LoginAsync(LoginDto request)
+        public async Task<UserDto> LoginAsync(LoginDto request, CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var user = await _userManager.FindByEmailAsync(request.Email);
             if (user == null || !(await _signInManager.CheckPasswordSignInAsync(user, request.Password, false)).Succeeded)
             {
@@ -65,10 +67,15 @@ namespace QuizMate.Application.Account
             return await ToUserDtoAsync(user);
         }
 
-        public async Task<UserDto> GetCurrentAsync() => await ToUserDtoAsync(await LoadCurrentUserAsync());
-
-        public async Task<UserDto> UpdateProfileAsync(UpdateProfileDto request)
+        public async Task<UserDto> GetCurrentAsync(CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            return await ToUserDtoAsync(await LoadCurrentUserAsync());
+        }
+
+        public async Task<UserDto> UpdateProfileAsync(UpdateProfileDto request, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             var user = await LoadCurrentUserAsync();
 
             if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.UserName &&
@@ -87,8 +94,9 @@ namespace QuizMate.Application.Account
             return await ToUserDtoAsync(user);
         }
 
-        public async Task<UserDto> ChangePasswordAsync(ChangePasswordDto request)
+        public async Task<UserDto> ChangePasswordAsync(ChangePasswordDto request, CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var user = await LoadCurrentUserAsync();
             if (!await _userManager.CheckPasswordAsync(user, request.CurrentPassword))
             {
@@ -100,7 +108,7 @@ namespace QuizMate.Application.Account
         }
 
         /// <summary>Stores the new avatar, then replaces the user's previous uploaded avatar.</summary>
-        public async Task<AvatarResponseDto> UploadAvatarAsync(IFormFile? file, CancellationToken cancellationToken)
+        public async Task<AvatarResponseDto> UploadAvatarAsync(FileUpload? file, CancellationToken cancellationToken = default)
         {
             if (file == null || file.Length == 0)
             {
@@ -112,7 +120,7 @@ namespace QuizMate.Application.Account
             string avatarUrl;
             try
             {
-                avatarUrl = await _imageStorage.UploadUserAvatarAsync(file);
+                avatarUrl = await _imageStorage.UploadUserAvatarAsync(file, cancellationToken);
             }
             catch (ArgumentException ex)
             {
@@ -124,7 +132,7 @@ namespace QuizMate.Application.Account
             {
                 try
                 {
-                    await _imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl));
+                    await _imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl), cancellationToken);
                 }
                 catch (Exception ex)
                 {
@@ -138,26 +146,30 @@ namespace QuizMate.Application.Account
         }
 
         /// <summary>Deletes the uploaded avatar and goes back to the generated one.</summary>
-        public async Task<AvatarResponseDto> DestroyAvatarAsync()
+        public async Task<AvatarResponseDto> DestroyAvatarAsync(CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var user = await LoadCurrentUserAsync();
             if (user.HasDefaultAvatar)
             {
                 throw new BadRequestException("No custom avatar to delete");
             }
 
-            await _imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl));
+            await _imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl), cancellationToken);
             user.ResetAvatar();
             EnsureSucceeded(await _userManager.UpdateAsync(user));
             return new AvatarResponseDto { AvatarUrl = user.AvatarUrl };
         }
 
-        private static async Task ValidateAvatarImageAsync(IFormFile file, CancellationToken cancellationToken)
+        private static async Task ValidateAvatarImageAsync(FileUpload file, CancellationToken cancellationToken)
         {
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             var header = new byte[16];
-            await using var stream = file.OpenReadStream();
-            var read = await stream.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken: cancellationToken);
+            var read = await file.Content.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken: cancellationToken);
+            if (file.Content.CanSeek)
+            {
+                file.Content.Position = 0;
+            }
             if (read != header.Length || !MatchesImageFormat(header, extension))
             {
                 throw new BadRequestException("Avatar must be a JPG, PNG, GIF, or WebP image with a matching file extension.");

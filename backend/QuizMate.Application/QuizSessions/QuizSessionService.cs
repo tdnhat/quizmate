@@ -268,7 +268,7 @@ namespace QuizMate.Application.QuizSessions
             var answer = question.Answers.FirstOrDefault(a => a.Id == answerId)
                 ?? throw new BadRequestException("Invalid answer");
 
-            var (sessionAnswer, timeBonus) = participant.AnswerQuestion(question, answer, timeTaken);
+            var (sessionAnswer, timeBonus) = participant.AnswerQuestion(question, answer, timeTaken, Now);
             _sessions.AddAnswer(sessionAnswer);
             try
             {

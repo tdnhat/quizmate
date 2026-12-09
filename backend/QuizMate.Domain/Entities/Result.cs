@@ -15,7 +15,7 @@ namespace QuizMate.Domain.Entities
         public int CorrectAnswersCount { get; private set; } = 0;
         public int IncorrectAnswersCount { get; private set; } = 0;
         public int UnansweredCount { get; private set; } = 0;
-        public DateTime AttemptedAt { get; private set; } = DateTime.UtcNow;
+        public DateTime AttemptedAt { get; private set; }
         public int TimeTaken { get; private set; } // in seconds
         public bool IsPassed { get; private set; } = false;
         public double PassRate { get; private set; } = 0;

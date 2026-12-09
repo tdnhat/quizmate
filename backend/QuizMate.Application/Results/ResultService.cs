@@ -23,6 +23,7 @@ namespace QuizMate.Application.Results
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly QuizCompletedHandler _quizCompletedHandler;
+        private readonly TimeProvider _timeProvider;
 
         private static readonly Expression<Func<Result, ResultDto>> ToDto = r => new ResultDto
         {
@@ -98,13 +99,15 @@ namespace QuizMate.Application.Results
             , IQuizRepository quizzes
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
-            , QuizCompletedHandler quizCompletedHandler)
+            , QuizCompletedHandler quizCompletedHandler
+            , TimeProvider timeProvider)
         {
             _results = results;
             _quizzes = quizzes;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _quizCompletedHandler = quizCompletedHandler;
+            _timeProvider = timeProvider;
         }
 
         public Task<List<ResultDto>> ListAllAsync(CancellationToken cancellationToken)
@@ -165,7 +168,7 @@ namespace QuizMate.Application.Results
                 ?? throw NotFoundException.For(nameof(Quiz), request.QuizId);
 
             var answers = (request.ResultAnswers ?? []).Select(a => (a.QuestionId, a.AnswerId));
-            var (result, completed) = Result.Submit(quiz, userId, request.TimeTaken, answers);
+            var (result, completed) = Result.Submit(quiz, userId, request.TimeTaken, answers, _timeProvider.GetUtcNow().UtcDateTime);
 
             await _unitOfWork.ExecuteTransactionAsync(async ct =>
             {

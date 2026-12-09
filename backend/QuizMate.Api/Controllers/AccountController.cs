@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuizMate.Api.Extensions;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Account;
 using QuizMate.Contracts.Account;
@@ -23,35 +24,38 @@ namespace QuizMate.Api.Controllers
 
         [HttpGet("me")]
         [Authorize]
-        public async Task<IActionResult> GetMe(CancellationToken cancellationToken) =>
-            Ok(await _queries.QueryAsync(new GetCurrentUserQuery(), cancellationToken));
+        public Task<UserDto> GetMe(CancellationToken cancellationToken) =>
+            _queries.QueryAsync(new GetCurrentUserQuery(), cancellationToken);
 
         [HttpPut("update-profile")]
         [Authorize]
-        public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileDto request, CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new UpdateProfileCommand(request), cancellationToken));
+        public Task<UserDto> UpdateProfile([FromBody] UpdateProfileDto request, CancellationToken cancellationToken) =>
+            _commands.SendAsync(new UpdateProfileCommand(request), cancellationToken);
 
         [HttpPost("upload-avatar")]
         [Authorize]
-        public async Task<IActionResult> UploadAvatar(IFormFile file, CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new UploadAvatarCommand(file), cancellationToken));
+        public async Task<AvatarResponseDto> UploadAvatar(IFormFile? file, CancellationToken cancellationToken)
+        {
+            using var upload = file.ToFileUpload();
+            return await _commands.SendAsync(new UploadAvatarCommand(upload), cancellationToken);
+        }
 
         [HttpDelete("destroy-avatar")]
         [Authorize]
-        public async Task<IActionResult> DestroyAvatar(CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new DestroyAvatarCommand(), cancellationToken));
+        public Task<AvatarResponseDto> DestroyAvatar(CancellationToken cancellationToken) =>
+            _commands.SendAsync(new DestroyAvatarCommand(), cancellationToken);
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterDto request, CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new RegisterCommand(request), cancellationToken));
+        public Task<NewUserDto> Register([FromBody] RegisterDto request, CancellationToken cancellationToken) =>
+            _commands.SendAsync(new RegisterCommand(request), cancellationToken);
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginDto request, CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new LoginCommand(request), cancellationToken));
+        public Task<UserDto> Login([FromBody] LoginDto request, CancellationToken cancellationToken) =>
+            _commands.SendAsync(new LoginCommand(request), cancellationToken);
 
         [HttpPost("change-password")]
         [Authorize]
-        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto request, CancellationToken cancellationToken) =>
-            Ok(await _commands.SendAsync(new ChangePasswordCommand(request), cancellationToken));
+        public Task<UserDto> ChangePassword([FromBody] ChangePasswordDto request, CancellationToken cancellationToken) =>
+            _commands.SendAsync(new ChangePasswordCommand(request), cancellationToken);
     }
 }

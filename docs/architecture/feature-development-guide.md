@@ -152,7 +152,7 @@ public static readonly Expression<Func<QuizReview, QuizReviewResponse>> ToRespon
 };
 ```
 
-An `Expression`, not a method, so EF translates it to SQL and loads only the selected columns. No `Include`.
+An `Expression`, not a method, so EF translates it to SQL and loads only the selected columns. No `Include`. Add `.AsSplitQuery()` on queries that project multiple nested collections.
 
 ## Step 7. Application: commands
 

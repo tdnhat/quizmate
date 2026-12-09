@@ -14,7 +14,7 @@ namespace QuizMate.Domain.Entities
         public int AnswerId { get; private set; }
         public bool IsCorrect { get; private set; }
         public int PointsEarned { get; private set; }
-        public DateTime SubmittedAt { get; private set; } = DateTime.UtcNow;
+        public DateTime SubmittedAt { get; private set; }
         public TimeSpan TimeTaken { get; private set; }
 
         public virtual QuizSessionParticipant Participant { get; protected set; } = null!;
@@ -28,7 +28,8 @@ namespace QuizMate.Domain.Entities
             int answerId,
             bool isCorrect,
             int pointsEarned,
-            TimeSpan timeTaken) => new()
+            TimeSpan timeTaken,
+            DateTime submittedAt) => new()
         {
             QuizSessionId = quizSessionId,
             ParticipantId = participantId,
@@ -37,6 +38,7 @@ namespace QuizMate.Domain.Entities
             IsCorrect = isCorrect,
             PointsEarned = pointsEarned,
             TimeTaken = timeTaken,
+            SubmittedAt = submittedAt,
         };
     }
 }

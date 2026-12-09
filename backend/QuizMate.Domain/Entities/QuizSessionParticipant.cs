@@ -16,7 +16,7 @@ namespace QuizMate.Domain.Entities
         public string ConnectionId { get; private set; } = string.Empty;
         public int Score { get; private set; } = 0;
         public bool IsActive { get; private set; } = true;
-        public DateTime JoinedAt { get; private set; } = DateTime.UtcNow;
+        public DateTime JoinedAt { get; private set; }
         public DateTime? LeftAt { get; private set; }
 
         public virtual QuizSession QuizSession { get; protected set; } = null!;
@@ -49,7 +49,7 @@ namespace QuizMate.Domain.Entities
         /// Scores an answer to <paramref name="question"/>. A correct answer earns the question's points plus a speed
         /// bonus of up to 50% (rounded), falling to 0% at <see cref="AnswerTimeLimitSeconds"/>.
         /// </summary>
-        public (QuizSessionAnswer Answer, int TimeBonus) AnswerQuestion(Question question, Answer answer, int? timeTaken)
+        public (QuizSessionAnswer Answer, int TimeBonus) AnswerQuestion(Question question, Answer answer, int? timeTaken, DateTime answeredAt)
         {
             var timeBonus = 0;
             if (answer.IsCorrect && timeTaken.HasValue)
@@ -67,7 +67,8 @@ namespace QuizMate.Domain.Entities
                 answer.Id,
                 answer.IsCorrect,
                 points,
-                TimeSpan.FromSeconds(Math.Max(0, timeTaken ?? 0)));
+                TimeSpan.FromSeconds(Math.Max(0, timeTaken ?? 0)),
+                answeredAt);
             return (sessionAnswer, timeBonus);
         }
     }

@@ -22,10 +22,10 @@ namespace QuizMate.Application.Quizzes
 
         Task DeleteAsync(int id, CancellationToken cancellationToken);
 
-        Task<ThumbnailResponseDto> UploadImageAsync(IFormFile? file);
+        Task<ThumbnailResponseDto> UploadImageAsync(FileUpload? file, CancellationToken cancellationToken);
 
         Task DestroyImageAsync(string publicId, CancellationToken cancellationToken);
 
-        Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request);
+        Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request, CancellationToken cancellationToken);
     }
 }

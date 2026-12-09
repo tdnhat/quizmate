@@ -1,3 +1,4 @@
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Domain.Entities;
@@ -11,7 +12,7 @@ namespace QuizMate.Application.Quizzes
     public record DeleteQuizCommand(int Id) : ICommand;
 
     /// <summary>Stores a quiz thumbnail or question image and returns its URL.</summary>
-    public record UploadQuizImageCommand(IFormFile? File) : ICommand<ThumbnailResponseDto>;
+    public record UploadQuizImageCommand(FileUpload? File) : ICommand<ThumbnailResponseDto>;
 
     /// <summary>Deletes a stored quiz thumbnail or question image.</summary>
     public record DestroyQuizImageCommand(string PublicId) : ICommand;
@@ -74,7 +75,7 @@ namespace QuizMate.Application.Quizzes
         }
 
         public Task<ThumbnailResponseDto> HandleAsync(UploadQuizImageCommand command, CancellationToken cancellationToken) =>
-            _service.UploadImageAsync(command.File);
+            _service.UploadImageAsync(command.File, cancellationToken);
     }
 
     internal sealed class DestroyQuizImageHandler : ICommandHandler<DestroyQuizImageCommand, Unit>
@@ -103,6 +104,6 @@ namespace QuizMate.Application.Quizzes
         }
 
         public Task<GeneratedQuizDraftResponse> HandleAsync(GenerateAiQuizCommand command, CancellationToken cancellationToken) =>
-            _service.GenerateAsync(command.Request);
+            _service.GenerateAsync(command.Request, cancellationToken);
     }
 }

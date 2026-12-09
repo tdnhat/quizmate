@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using Microsoft.AspNetCore.Http;
-using QuizMate.Contracts.Quiz;
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
+using QuizMate.Contracts.Quiz;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 
@@ -14,15 +14,15 @@ public sealed class FakeImageStorage : IImageStorage
 
     public bool Exists(string url) => _objects.ContainsKey(url);
 
-    public Task<string> UploadQuizThumbnailAsync(IFormFile file) => Upload(file, "thumbnails");
-    public Task<string> UploadUserAvatarAsync(IFormFile file) => Upload(file, "avatars");
-    public Task<string> UploadQuestionImageAsync(IFormFile file) => Upload(file, "questions");
+    public Task<string> UploadQuizThumbnailAsync(FileUpload file, CancellationToken cancellationToken = default) => Upload(file, "thumbnails");
+    public Task<string> UploadUserAvatarAsync(FileUpload file, CancellationToken cancellationToken = default) => Upload(file, "avatars");
+    public Task<string> UploadQuestionImageAsync(FileUpload file, CancellationToken cancellationToken = default) => Upload(file, "questions");
 
-    public Task<string> DestroyThumbnailAsync(string publicId) => Destroy("thumbnails", publicId);
-    public Task<string> DestroyAvatarAsync(string publicId) => Destroy("avatars", publicId);
-    public Task<string> DestroyQuestionImageAsync(string publicId) => Destroy("questions", publicId);
+    public Task<string> DestroyThumbnailAsync(string publicId, CancellationToken cancellationToken = default) => Destroy("thumbnails", publicId);
+    public Task<string> DestroyAvatarAsync(string publicId, CancellationToken cancellationToken = default) => Destroy("avatars", publicId);
+    public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) => Destroy("questions", publicId);
 
-    private Task<string> Upload(IFormFile file, string folder)
+    private Task<string> Upload(FileUpload file, string folder)
     {
         var url = $"{BaseUrl}/{folder}/{Guid.NewGuid():N}{Path.GetExtension(file.FileName)}";
         _objects[url] = 0;
@@ -41,7 +41,7 @@ public sealed class FakeImageStorage : IImageStorage
 /// <summary>Deterministic stand-in for the external AI quiz service.</summary>
 public sealed class FakeQuizAiService : IQuizAiService
 {
-    public Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateAiQuizRequestDto request)
+    public Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateAiQuizRequestDto request, CancellationToken cancellationToken = default)
     {
         var questions = Enumerable.Range(1, request.NumQuestions)
             .Select(i => new GeneratedQuizQuestionResponse(

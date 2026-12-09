@@ -29,12 +29,12 @@ Findings from reviewing the code on the current branch against the standard. Sev
 | # | Finding | Where | Risk | Fix |
 | --- | --- | --- | --- | --- |
 | M1 | ~~Repository registration is inconsistent~~ **Done** | `Infrastructure/DependencyInjection.cs` | All `IRepository<T>` implementations are scanned and registered automatically via `AddPersistence` / `AddRepositories` | Completed |
-| M2 | The unit of work maps one feature's unique index by name (`UniqueSessionAnswerIndex`) | `UnitOfWorkBase.SaveCoreAsync` | Each new rule would add a special case | Rename the index to `ux_quiz_session_answers_...` in a migration, then delete the special case (keep its message in a service pre-check if the frontend shows it) |
-| M3 | One large `OnModelCreating` mixes fluent configuration with `[Table]` attributes on entities | `Infrastructure/Data/ApplicationDbContext.cs` (294 lines), `Domain/Entities/Quiz.cs` | Hard to find an entity's mapping. EF attributes leak into Domain | Roadmap step 3 |
+| M2 | ~~The unit of work maps one feature's unique index by name (`UniqueSessionAnswerIndex`)~~ **Done** | `UnitOfWorkBase.SaveCoreAsync`, `QuizSessionAnswerConfiguration` | Renamed index to `ux_quiz_session_answers_quiz_session_id_participant_id_question_id`; `QuizSessionService.SubmitAnswerAsync` keeps the custom conflict message | Completed |
+| M3 | ~~One large `OnModelCreating` mixes fluent configuration with `[Table]` attributes on entities~~ **Done** | `Infrastructure/Data/Configurations/**` | Extracted 10 `IEntityTypeConfiguration<T>` files and removed `[Table]` from `Domain/Entities/Quiz.cs` (`ReferenceLayoutTests.DomainEntities_HaveNoEfTableAttributes`) | Completed |
 | M4 | Flat feature folders: `<Feature>Commands.cs`, `<Feature>Queries.cs` and one `<Feature>Service` mixing reads and writes | `Application/{Quizzes,Results,Categories,SavedQuizzes,QuizSessions}` | Reads can depend on the unit of work. `QuizSessionService` is 330 lines | Roadmap step 5 |
 | M5 | Integration tests read some bodies as `JsonNode` instead of Contracts types | `CategoryTests`, `ResultTests`, `QuizTests` (3), `QuizSessionTests` | Contract renames are not caught at compile time | Convert while migrating each feature |
 | M6 | Domain types in the wrong place: `CategoryListing` enum inside `ICategoryRepository.cs`, `QuizListFilter` under `Repositories` | `Domain/Repositories` | Discoverability | Move with the feature in step 5 |
-| M7 | `Quiz.Tags` has no value comparer (EF warns when generating migrations) | `ApplicationDbContext` | In-place list edits may not be detected as changes | Add a value comparer in the quiz configuration (step 3) |
+| M7 | ~~`Quiz.Tags` has no value comparer (EF warns when generating migrations)~~ **Done** | `Infrastructure/Data/Configurations/Quizzes/QuizConfiguration.cs` | Added explicit `ValueComparer<List<string>>` in `QuizConfiguration` | Completed |
 
 ### Low
 
@@ -42,14 +42,18 @@ Findings from reviewing the code on the current branch against the standard. Sev
 | --- | --- | --- | --- |
 | L1 | Legacy contract names: `*Dto`, `*RequestDto`, `QuizQueryObject` | `Contracts/{Quiz,Category,...}` | Rename only with the frontend in a planned contract release. Internal names may change when the JSON shape is identical |
 | L2 | Legacy handler names without `Command`/`Query` (`GetResultByIdHandler`) | `Application/*/*Queries.cs` | Rename when the feature moves to its folder |
-| L3 | `AddSwaggerGen` is called twice | `Program.cs` lines 62–63 | Delete the parameterless call |
-| L4 | The CORS policy is named `AllowAllOrigins` but allows two specific origins | `Program.cs` | Rename the policy (for example `Frontend`) and read the origins from configuration |
-| L5 | `Program.cs` registers infrastructure services inline (276 lines) | `Program.cs` | Move registrations into `AddInfrastructure(configuration)` in `QuizMate.Infrastructure/DependencyInjection.cs` |
+| L3 | ~~`AddSwaggerGen` is called twice~~ **Done** | `Api/DependencyInjection.cs` | Cleaned up during composition-root extraction |
+| L4 | ~~The CORS policy is named `AllowAllOrigins` but allows two specific origins~~ **Done** | `Api/DependencyInjection.cs`, `Api/Settings/CorsSettings.cs` | Policy renamed to `Frontend` reading `Cors:AllowedOrigins` from configuration |
+| L5 | ~~`Program.cs` registers infrastructure services inline (276 lines)~~ **Done** | `Program.cs`, `Infrastructure/DependencyInjection.cs`, `Api/DependencyInjection.cs` | Moved registrations into `AddInfrastructure` and `AddQuizMateApi` |
 | L6 | `UserMappers` in `Application/Mappers` maps in memory | `Application/Mappers/UserMappers.cs` | Replace with projections when Account is migrated |
 
 ### Fixed as part of this work
 
 - `AccountService` did not compile on the .NET 8 SDK (`throwIfEndOfStream:` is named `throwOnEndOfStream`). Renamed; behaviour unchanged.
+- Multi-collection EF loads/projections (`QuizRepository`, `QuizSessionRepository`, `QuizService`, `ResultService`) now use `.AsSplitQuery()`; PostgreSQL search (`CaseInsensitiveSqlTranslatingExpressionVisitorFactory`) translates `string.Contains`/`StartsWith`/`EndsWith` to `ILIKE ... ESCAPE '\'`.
+- `ApiExceptionHandler` maps client-aborted `OperationCanceledException` to `499` and `DbUpdateConcurrencyException` to `409 Conflict`.
+- Legacy repositories simplified to composable `GetQuery()` projections; `QuizQueryExtensions` moved to `QuizMate.Application/Quizzes`.
+- `FileUpload` decouples `QuizMate.Application` from `IFormFile` (`ReferenceLayoutTests.Application_DoesNotDependOnIFormFile`); `CancellationToken` and `TimeProvider` propagated across Application, Infrastructure and `QuizSessionHub`; `QuizQueryObject` inherits `PagingRequest`; controllers return typed DTOs.
 
 ## Migration roadmap
 
@@ -67,9 +71,9 @@ Completed: every repository interface extends `IRepository<TEntity>`, every serv
 
 Done when `ResultTests` pass unchanged and the completion count still updates in the result's transaction.
 
-### Step 3. Entity configurations (M3, M7)
+### Step 3. Entity configurations (M3, M7) — **Done**
 
-Move each entity's mapping from `OnModelCreating` into `Data/Configurations/<Area>/<Entity>Configuration.cs`, keeping every existing table, column and index name, and remove `[Table]` attributes. Add the `Quiz.Tags` value comparer. Generating a migration afterwards must produce an empty migration, which proves the model is unchanged. Delete it.
+Moved each entity's mapping from `OnModelCreating` into `Data/Configurations/<Area>/<Entity>Configuration.cs`, removed `[Table]` from `Quiz.cs`, and added the `Quiz.Tags` `ValueComparer<List<string>>`. Verified with an empty equivalence migration and `ReferenceLayoutTests.DomainEntities_HaveNoEfTableAttributes`.
 
 ### Step 4. Domain hardening per aggregate (H3)
 
@@ -84,9 +88,9 @@ Order by risk, lowest first: Categories, SavedQuizzes, Results, Quizzes, QuizSes
 3. Convert the feature's tests to typed Contracts DTOs and `Happy/Failure/Validation` regions.
 4. Extend `ReferenceLayoutTests` so the rules apply to the migrated feature.
 
-### Step 6. Composition root (L3, L4, L5)
+### Step 6. Composition root (L3, L4, L5) — **Done**
 
-Move infrastructure registrations into `AddInfrastructure`, fix the duplicate Swagger call and the CORS policy name. Verify with the full integration suite and a manual CORS check from the frontend origin.
+Infrastructure and API registrations live in `QuizMate.Infrastructure/DependencyInjection.cs` and `QuizMate.Api/DependencyInjection.cs`, Swagger registration is deduplicated, and the `"Frontend"` CORS policy reads `Cors:AllowedOrigins`.
 
 ### Step 7. Contract names (L1)
 

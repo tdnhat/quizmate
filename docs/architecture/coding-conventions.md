@@ -60,8 +60,9 @@ Use a regular constructor for injected dependencies. Assign dependencies used by
 - Plural, lowercase resources. Nest a child resource under its parent when it cannot exist without it: `api/quizzes/{quizId:int}/reviews`.
 - Constrain route IDs (`{reviewId:int}`).
 - Use verbs only for actions that are not CRUD. Prefer a sub-resource: `GET .../reviews/summary`.
-- `POST` returns `201 Created` with `CreatedAtAction` pointing at a `GET` for the new resource. `PUT` returns `200` with the resource. `DELETE` returns `204`.
-- Lists return `PagingResult<T>` and take `[FromQuery] PagingRequest` (`page`, `pageSize`, maximum 100).
+- `POST` returns `201 Created` (`ActionResult<T>` with `CreatedAtAction`) pointing at a `GET` for the new resource. `PUT` and `GET` return `Task<TResponse>` directly. `DELETE` returns `IActionResult` (`204 NoContent`).
+- Lists return `PagingResult<T>` and take `[FromQuery] PagingRequest` (or a subtype such as `QuizQueryObject : PagingRequest`; `page`, `pageSize`, maximum 100).
+- File uploads convert `IFormFile` to `FileUpload` at the API boundary (`FormFileExtensions.ToFileUpload()`); `QuizMate.Application` never depends on `IFormFile` (`ReferenceLayoutTests.Application_DoesNotDependOnIFormFile`).
 - JSON is camelCase through System.Text.Json. Do not add `[JsonPropertyName]` unless a legacy contract needs it.
 
 ## Database
@@ -87,7 +88,7 @@ Every foreign key states its delete behaviour. Cascade from the owning aggregate
 
 - One public type per file, except: a feature's command records and handlers share `<Feature>Commands.cs`, and its query records and handlers share `<Feature>Queries.cs`. Small nested response types share their owner's file. Rich domain entities split properties/navigations (`<Entity>.cs`) from behaviour (`<Entity>.Partial.cs` or `<Entity>.<Responsibility>.cs`) as documented in [Foundation and Pragmatic DDD](foundation-and-ddd.md#5-domain-entity-structure--partial-class-conventions).
 - Block-scoped namespaces in production projects, as in the rest of the backend. File-scoped namespaces in test projects.
-- Primary constructors for services, handlers, repositories and controllers. No fields that only copy a constructor parameter.
+- Explicit constructors with `private readonly _field` fields for services, handlers, repositories and controllers. Pass parameters needed only by a base class directly to `base(...)`.
 - `sealed` on non-entity classes that are not designed for inheritance. Domain entities must remain unsealed with a `protected` parameterless constructor and `virtual` navigation properties (`protected set`) to support EF Core lazy-loading proxies (`ReferenceLayoutTests.Entities_SupportLazyLoadingProxies`). `internal` on handlers, services and domain event handlers. Only messages, contracts, entities and repository interfaces are public.
 - `record` for commands, queries and domain events. `sealed class` with `get; set;` properties for Contracts DTOs, to match the existing contracts and model binding. `PagingRequest` is the exception: it is unsealed so a list can derive from it to add filters.
 - Nullable reference types are on. Return `T?` only from `Find…` methods. Everything else returns a value or throws.
@@ -95,11 +96,11 @@ Every foreign key states its delete behaviour. Cascade from the owning aggregate
 - Expression-bodied members for one-line forwarding (handlers, controller actions, repository queries).
 - No `#region` in production code. Integration tests use `Happy cases`, `Failure cases` and `Validation cases` regions.
 - Comments explain why, not what. Put the rule a service enforces in its `<summary>`, and the reason for a non-obvious statement in a line comment (the lock in `QuizReviewChangedDomainEventHandler`).
-- Time comes from `TimeProvider.GetUtcNow().UtcDateTime`. Never `DateTime.UtcNow` in Application or Domain.
+- Time comes from `TimeProvider.GetUtcNow().UtcDateTime`. Never `DateTime.UtcNow` in Application, Domain, or token issuance.
 
 ## Errors
 
-Throw the domain exception that maps to the status code you want, from the layer that knows the rule. Never catch an exception to rethrow a different one in a service, except to translate a third-party error (as `QuizService.UploadImageAsync` does for image validation).
+Throw the domain exception that maps to the status code you want, from the layer that knows the rule. Never catch an exception to rethrow a different one in a service, except to translate a third-party error (as `QuizService.UploadImageAsync` does for image validation) or a generic `ConflictException` from a `ux_` unique constraint when the endpoint contract requires a feature-specific message (`QuizSessionService.SubmitAnswerAsync`). `ApiExceptionHandler` also maps client-aborted `OperationCanceledException` to `499` and `DbUpdateConcurrencyException` to `409 Conflict`.
 
 | Exception | Status | Typical thrower |
 | --- | --- | --- |

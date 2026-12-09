@@ -55,10 +55,12 @@ Contracts are folded by feature, not by area, because clients consume them by re
 | Command service | `Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs` | same |
 | Query records and handlers | `Quizzes/Queries/QuizReviews/QuizReviewQueries.cs` | `QuizMate.Application.Quizzes.Queries.QuizReviews` |
 | Query service | `Quizzes/Queries/QuizReviews/QuizReviewQueryService.cs` | same |
+| Feature services and interfaces | `Quizzes/IQuizService.cs`, `Quizzes/QuizService.cs`, `Quizzes/Commands/QuizReviews/...` | feature namespace |
+| Query extensions | `Quizzes/QuizQueryExtensions.cs` | `QuizMate.Application.Quizzes` |
 | EF projections shared by commands and queries | `Quizzes/QuizReviewProjections.cs` | `QuizMate.Application.Quizzes` |
 | Access rules shared by the area | `Quizzes/QuizAccess.cs` | `QuizMate.Application.Quizzes` |
 | Domain event handler | `DomainEventHandlers/QuizReviewChangedDomainEventHandler.cs` | `QuizMate.Application.DomainEventHandlers` |
-| Messaging abstractions | `Abstractions/Messaging/` | `QuizMate.Application.Abstractions.Messaging` |
+| Messaging & file upload abstractions | `Abstractions/Messaging/`, `Abstractions/FileUpload.cs`, `Abstractions/IFeatureService.cs` | `QuizMate.Application.Abstractions` |
 | Queryable helpers | `Common/QueryableExtensions.cs` | `QuizMate.Application.Common` |
 | Ports implemented by Infrastructure (`IImageStorage`, `ITokenService`, `IQuizAiService`) | `Interfaces/` | `QuizMate.Application.Interfaces` |
 | Registration | `DependencyInjection.cs` | `QuizMate.Application` |
@@ -72,6 +74,7 @@ Domain event handlers sit in one folder because an event raised by one area is o
 | Repository | `Repositories/Quizzes/QuizReviewRepository.cs` | `QuizMate.Infrastructure.Repositories.Quizzes` |
 | Repository base | `Repositories/Repository.cs` | `QuizMate.Infrastructure.Repositories` |
 | Entity configuration | `Data/Configurations/Quizzes/QuizReviewConfiguration.cs` | `QuizMate.Infrastructure.Data.Configurations.Quizzes` |
+| Search translator | `Data/Translators/CaseInsensitiveMethodCallTranslator.cs` | `QuizMate.Infrastructure.Data.Translators` |
 | Migration | `Migrations/<timestamp>_<Name>.cs` | `QuizMate.Infrastructure.Migrations` |
 | DbFactory & Unit of Work | `Data/IDbFactory.cs`, `Data/DbFactory.cs`, `Data/UnitOfWorkBase.cs` | `QuizMate.Infrastructure.Data` |
 | EF Core interceptors | `Data/Interceptors/AuditSaveChangesInterceptor.cs` | `QuizMate.Infrastructure.Data.Interceptors` |
@@ -83,6 +86,7 @@ Domain event handlers sit in one folder because an event raised by one area is o
 | --- | --- | --- |
 | Controller | `Controllers/QuizReviewController.cs` | `QuizMate.Api.Controllers` |
 | SignalR hub | `Hubs/` | `QuizMate.Api.Hubs` |
+| API extensions (`UseQuizMateApi`, `FormFileExtensions`) | `Extensions/` | `QuizMate.Api.Extensions` |
 | Exception mapping, current user | `Infrastructure/` | `QuizMate.Api.Infrastructure` |
 
 ### Tests

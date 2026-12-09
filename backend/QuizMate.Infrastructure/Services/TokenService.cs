@@ -16,9 +16,12 @@ namespace QuizMate.Infrastructure.Services
 
         private readonly JwtSettings _settings;
         private readonly SymmetricSecurityKey _key;
-        public TokenService(IOptions<JwtSettings> options)
+        private readonly TimeProvider _timeProvider;
+
+        public TokenService(IOptions<JwtSettings> options, TimeProvider timeProvider)
         {
             _settings = options.Value;
+            _timeProvider = timeProvider;
             var signingKey = _settings.SigningKey
                 ?? throw new InvalidOperationException($"{JwtSettings.SectionName}:{nameof(JwtSettings.SigningKey)} is required.");
             _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
@@ -41,7 +44,7 @@ namespace QuizMate.Infrastructure.Services
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddDays(7),
+                Expires = _timeProvider.GetUtcNow().UtcDateTime.AddDays(7),
                 SigningCredentials = creds,
                 Issuer = _settings.Issuer,
                 Audience = _settings.Audience

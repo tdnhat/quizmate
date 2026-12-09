@@ -16,6 +16,6 @@ namespace QuizMate.Application.Account
         }
 
         public Task<UserDto> HandleAsync(GetCurrentUserQuery query, CancellationToken cancellationToken) =>
-            _service.GetCurrentAsync();
+            _service.GetCurrentAsync(cancellationToken);
     }
 }

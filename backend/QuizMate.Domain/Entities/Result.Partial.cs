@@ -5,12 +5,18 @@ namespace QuizMate.Domain.Entities
     public partial class Result
     {
         /// <summary>A graded attempt of <paramref name="quiz"/>, which must have its questions and answers loaded.</summary>
-        public static (Result Result, QuizCompleted Completed) Submit(Quiz quiz, int userId, int timeTaken, IEnumerable<(int QuestionId, int AnswerId)> answers)
+        public static (Result Result, QuizCompleted Completed) Submit(
+            Quiz quiz,
+            int userId,
+            int timeTaken,
+            IEnumerable<(int QuestionId, int AnswerId)> answers,
+            DateTime attemptedAt)
         {
             var result = new Result
             {
                 QuizId = quiz.Id,
                 AppUserId = userId,
+                AttemptedAt = attemptedAt,
                 TimeTaken = timeTaken,
                 ResultAnswers = answers.Select(a => ResultAnswer.Create(a.QuestionId, a.AnswerId)).ToList(),
             };

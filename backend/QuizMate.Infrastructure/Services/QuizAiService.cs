@@ -9,6 +9,11 @@ namespace QuizMate.Infrastructure.Services
 {
     public class QuizAiService : IQuizAiService
     {
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true,
+        };
+
         private readonly HttpClient _httpClient;
         private readonly ILogger<QuizAiService> _logger;
         private readonly QuizAiServiceSettings _settings;
@@ -27,7 +32,9 @@ namespace QuizMate.Infrastructure.Services
             _httpClient.Timeout = TimeSpan.FromSeconds(_settings.TimeoutSeconds);
         }
 
-        public async Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateAiQuizRequestDto request)
+        public async Task<GeneratedQuizDraftResponse> GenerateQuizAsync(
+            GenerateAiQuizRequestDto request,
+            CancellationToken cancellationToken = default)
         {
             try
             {
@@ -46,33 +53,32 @@ namespace QuizMate.Infrastructure.Services
                     Encoding.UTF8,
                     "application/json");
 
-                _logger.LogInformation("Sending request to AI service: {0}", JsonSerializer.Serialize(payload));
-                
+                _logger.LogInformation(
+                    "Sending request to AI service for category {CategoryId} ({NumQuestions} questions)",
+                    request.CategoryId,
+                    request.NumQuestions);
+
                 // Send the request to the Python service
-                var response = await _httpClient.PostAsync("/api/quiz", content);
-                
+                var response = await _httpClient.PostAsync("/api/quiz", content, cancellationToken);
+
                 // Read response content regardless of status code
-                var responseString = await response.Content.ReadAsStringAsync();
-                
+                var responseString = await response.Content.ReadAsStringAsync(cancellationToken);
+
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogError("AI service returned error: Status {0}, Content: {1}", 
-                        response.StatusCode, responseString);
+                    _logger.LogError(
+                        "AI service returned error: Status {StatusCode}, Content: {Content}",
+                        response.StatusCode,
+                        responseString);
                     throw new HttpRequestException($"AI service error: {response.StatusCode}. Response: {responseString}");
                 }
 
-                // Parse the response
-                var options = new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                };
-
                 // Parse the response into the AiQuizResponse class
-                var aiResponse = JsonSerializer.Deserialize<AiQuizResponse>(responseString, options);
+                var aiResponse = JsonSerializer.Deserialize<AiQuizResponse>(responseString, JsonOptions);
 
                 if (aiResponse == null)
                 {
-                    throw new Exception("Failed to deserialize AI service response");
+                    throw new InvalidOperationException("Failed to deserialize AI service response");
                 }
 
                 return new GeneratedQuizDraftResponse(
@@ -83,15 +89,19 @@ namespace QuizMate.Infrastructure.Services
                         question.Answers.Select(answer => new GeneratedQuizAnswerResponse(
                             answer.Text, answer.IsCorrect, answer.Explanation)).ToList())).ToList());
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (HttpRequestException ex)
             {
                 _logger.LogError(ex, "Error calling AI service: {Message}", ex.Message);
-                throw new Exception("Failed to connect to AI service", ex);
+                throw new InvalidOperationException("Failed to connect to AI service", ex);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in AI quiz generation: {Message}", ex.Message);
-                throw new Exception("Failed to generate AI quiz", ex);
+                throw new InvalidOperationException("Failed to generate AI quiz", ex);
             }
         }
     }

@@ -1,6 +1,7 @@
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using Microsoft.Extensions.Options;
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Infrastructure.Settings;
 
@@ -27,32 +28,25 @@ namespace QuizMate.Infrastructure.Services
             _cloudinary = new Cloudinary(account);
         }
 
-        public async Task<string> UploadQuizThumbnailAsync(IFormFile file)
-        {
-            return await UploadImageAsync(file, QUIZ_THUMBNAILS_FOLDER);
-        }
+        public Task<string> UploadQuizThumbnailAsync(FileUpload file, CancellationToken cancellationToken = default) =>
+            UploadImageAsync(file, QUIZ_THUMBNAILS_FOLDER, cancellationToken);
 
-        public async Task<string> UploadUserAvatarAsync(IFormFile file)
-        {
-            return await UploadImageAsync(file, USER_AVATARS_FOLDER);
-        }
+        public Task<string> UploadUserAvatarAsync(FileUpload file, CancellationToken cancellationToken = default) =>
+            UploadImageAsync(file, USER_AVATARS_FOLDER, cancellationToken);
 
-        public async Task<string> UploadQuestionImageAsync(IFormFile file)
-        {
-            return await UploadImageAsync(file, QUESTION_IMAGES_FOLDER);
-        }
+        public Task<string> UploadQuestionImageAsync(FileUpload file, CancellationToken cancellationToken = default) =>
+            UploadImageAsync(file, QUESTION_IMAGES_FOLDER, cancellationToken);
 
-        private async Task<string> UploadImageAsync(IFormFile file, string folder)
+        private async Task<string> UploadImageAsync(FileUpload file, string folder, CancellationToken cancellationToken)
         {
             if (file.Length == 0)
             {
                 throw new ArgumentException("No file uploaded", nameof(file));
             }
 
-            await using var stream = file.OpenReadStream();
             var uploadParams = new ImageUploadParams
             {
-                File = new FileDescription(file.FileName, stream),
+                File = new FileDescription(file.FileName, file.Content),
                 Folder = folder,
                 UseFilename = true,
                 UniqueFilename = true,
@@ -61,7 +55,7 @@ namespace QuizMate.Infrastructure.Services
                     .FetchFormat("auto")
             };
 
-            var uploadResult = await _cloudinary.UploadAsync(uploadParams);
+            var uploadResult = await _cloudinary.UploadAsync(uploadParams, cancellationToken);
             return uploadResult.SecureUrl?.ToString()
                 ?? throw new InvalidOperationException("Cloudinary did not return an image URL.");
         }
@@ -74,20 +68,14 @@ namespace QuizMate.Infrastructure.Services
                 ?? throw new InvalidOperationException("Cloudinary did not return a deletion result.");
         }
 
-        public async Task<string> DestroyThumbnailAsync(string publicId)
-        {
-            return await DestroyImageAsync($"{QUIZ_THUMBNAILS_FOLDER}/{publicId}");
-        }
+        public Task<string> DestroyThumbnailAsync(string publicId, CancellationToken cancellationToken = default) =>
+            DestroyImageAsync($"{QUIZ_THUMBNAILS_FOLDER}/{publicId}");
 
-        public async Task<string> DestroyAvatarAsync(string publicId)
-        {
-            return await DestroyImageAsync($"{USER_AVATARS_FOLDER}/{publicId}");
-        }
+        public Task<string> DestroyAvatarAsync(string publicId, CancellationToken cancellationToken = default) =>
+            DestroyImageAsync($"{USER_AVATARS_FOLDER}/{publicId}");
 
-        public async Task<string> DestroyQuestionImageAsync(string publicId)
-        {
-            return await DestroyImageAsync($"{QUESTION_IMAGES_FOLDER}/{publicId}");
-        }
+        public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) =>
+            DestroyImageAsync($"{QUESTION_IMAGES_FOLDER}/{publicId}");
 
     }
 }

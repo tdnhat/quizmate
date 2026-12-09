@@ -42,9 +42,11 @@ This guide documents the shared backend foundation, Unit of Work lifecycle, repo
 
 - `IDbFactory` / `IDbFactory<TContext>` & `DbFactory<TContext>` ([IDbFactory.cs](../../backend/QuizMate.Infrastructure/Data/IDbFactory.cs), [DbFactory.cs](../../backend/QuizMate.Infrastructure/Data/DbFactory.cs)): adapted from `ELDesk.Utilities.EFCore/DbFactory.cs`. Lazily resolves the single scoped `ApplicationDbContext` from DI for both `UnitOfWorkBase<TContext>` and every repository without owning disposal (DI disposes the scoped `DbContext`).
 - `UnitOfWorkBase<TContext>` ([UnitOfWorkBase.cs](../../backend/QuizMate.Infrastructure/Data/UnitOfWorkBase.cs)): adapted from `ELDesk.Shared.Infrastructure/UnitOfWorkBase.cs`.
-- `AuditSaveChangesInterceptor` ([AuditSaveChangesInterceptor.cs](../../backend/QuizMate.Infrastructure/Data/Interceptors/AuditSaveChangesInterceptor.cs)): stamps `CreatedAt` (when `default`) and `UpdatedAt` using the injected `TimeProvider` on every `SaveChanges` / `SaveChangesAsync`.
 - `Repository<TEntity>` ([Repository.cs](../../backend/QuizMate.Infrastructure/Repositories/Repository.cs)): concrete open-generic implementation of `IRepository<TEntity>` backed by `IDbFactory`.
-- `DependencyInjection.AddPersistence` ([DependencyInjection.cs](../../backend/QuizMate.Infrastructure/DependencyInjection.cs)): registers `AuditSaveChangesInterceptor`, `ApplicationDbContext` (`UseLazyLoadingProxies()` + `EnableRetryOnFailure`), `DbFactory<ApplicationDbContext>` (shared across `IDbFactory<ApplicationDbContext>` and `IDbFactory`), `IUnitOfWork -> UnitOfWorkBase<ApplicationDbContext>`, open-generic `IRepository<> -> Repository<>`, and scanned concrete repositories.
+- `Entity Configurations` (`Data/Configurations/`): per-entity `IEntityTypeConfiguration<T>` classes scanned via `ApplyConfigurationsFromAssembly`, including explicit `ValueComparer<List<string>>` on value-converted collections (`QuizConfiguration`).
+- `CaseInsensitiveSqlTranslatingExpressionVisitorFactory` ([CaseInsensitiveMethodCallTranslator.cs](../../backend/QuizMate.Infrastructure/Data/Translators/CaseInsensitiveMethodCallTranslator.cs)): translates `string.Contains`/`StartsWith`/`EndsWith` into PostgreSQL `ILIKE ... ESCAPE '\'` with SQL-level `\`, `%`, `_` escaping.
+- `AuditSaveChangesInterceptor` ([AuditSaveChangesInterceptor.cs](../../backend/QuizMate.Infrastructure/Data/Interceptors/AuditSaveChangesInterceptor.cs)): stamps `CreatedAt` (when `default`) and `UpdatedAt` using the injected `TimeProvider` on every `SaveChanges` / `SaveChangesAsync`.
+- `DependencyInjection.AddPersistence` ([DependencyInjection.cs](../../backend/QuizMate.Infrastructure/DependencyInjection.cs)): registers `AuditSaveChangesInterceptor`, `ApplicationDbContext` (`UseLazyLoadingProxies()`, `EnableRetryOnFailure`, and `CaseInsensitiveSqlTranslatingExpressionVisitorFactory`), `DbFactory<ApplicationDbContext>` (shared across `IDbFactory<ApplicationDbContext>` and `IDbFactory`), `IUnitOfWork -> UnitOfWorkBase<ApplicationDbContext>`, open-generic `IRepository<> -> Repository<>`, and scanned concrete repositories.
 
 ---
 
@@ -117,10 +119,11 @@ QuizMate uses an EF Core repository as the starting point for query composition.
    - Reusable domain-scoped predicates (`GetQueryByQuiz(int quizId)`, `FindByQuizAsync(int quizId, int id, ...)`).
    - Domain-specific aggregates (`GetAverageRatingAsync`).
    - Database-specific optimizations (`LockForUpdateAsync` using `FOR NO KEY UPDATE`, `IncrementCompletionsAsync` using `ExecuteUpdateAsync`, `RemoveWithDependentsAsync`).
-3. **Tracking discipline:**
+3. **Tracking & splitting discipline:**
    - Projection reads (`.Select(QuizReviewProjections.ToResponse)`) do not materialize tracked entities.
    - Direct entity reads that do not intend to mutate should append `.AsNoTracking()` on `GetQuery()`.
-   - Writes load tracked entities through `GetQuery(...)`, `GetAsync(...)`, `GetWithIncludeAsync(...)`, or specialized `Find...` / `GetForUpdateAsync` methods.
+   - Multi-collection includes and multi-collection projections (`QuizRepository.GetWithQuestionsAsync`, `QuizService`, `ResultService`) must use `.AsSplitQuery()` to avoid Cartesian explosion.
+   - Writes load tracked entities through `GetQuery(...)`, `GetAsync(...)`, `GetWithIncludeAsync(...)`, or specialized `Find...` methods.
 
 ---
 
@@ -243,4 +246,6 @@ Aggregate boundaries protect **business consistency**, not artificially restrict
 | Calling `DbContext.Database.BeginTransactionAsync` manually | Throws `InvalidOperationException` when `EnableRetryOnFailure` is active | Use `IUnitOfWork.ExecuteTransactionAsync` |
 | Performing HTTP / SignalR / S3 calls inside `ExecuteTransactionAsync` | Retries on transient failures duplicate outbound side effects | Commit first, then perform outbound I/O |
 | Loading full aggregate graphs for read-only views | Wastes memory and SQL bandwidth | Use `GetQuery().AsNoTracking().Select(...)` projections |
+| Multiple collection `Include`s or nested projections without `.AsSplitQuery()` | Triggers Cartesian explosion and EF Core warning `20504` | Append `.AsSplitQuery()` whenever loading or projecting multiple collections |
+| Injecting `IFormFile` or ASP.NET HTTP types into `QuizMate.Application` | Couples Application to HTTP transport (`ReferenceLayoutTests.Application_DoesNotDependOnIFormFile`) | Map `IFormFile` via `FormFileExtensions.ToFileUpload()` to `Abstractions.FileUpload` in the API layer |
 | Bypassing `EntityBase` behaviour methods via public setters or raw `ExecuteUpdateAsync` without invariants | Breaks consistency and skips domain events / `AuditSaveChangesInterceptor` | Mutate through entity behaviour methods; reserve `ExecuteUpdateAsync` for narrow atomic counters/bulk updates |
