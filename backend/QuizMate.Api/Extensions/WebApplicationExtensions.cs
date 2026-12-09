@@ -1,6 +1,9 @@
+using Hangfire;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using QuizMate.Api.Hubs;
 using QuizMate.Infrastructure.Data;
+using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Api.Extensions;
 
@@ -40,6 +43,12 @@ internal static class WebApplicationExtensions
 
         app.UseAuthentication();
         app.UseAuthorization();
+
+        var backgroundJobs = app.Services.GetRequiredService<IOptions<BackgroundJobSettings>>().Value;
+        if (app.Environment.IsDevelopment() && backgroundJobs.Enabled && backgroundJobs.DashboardEnabled)
+        {
+            app.MapHangfireDashboard();
+        }
 
         app.MapReadiness();
         app.MapControllers();

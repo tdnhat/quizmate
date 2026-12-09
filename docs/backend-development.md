@@ -36,6 +36,37 @@ Each command saves once. When an entity raises a domain event, `UnitOfWorkBase.S
 - `SessionParticipantCommandService` owns joining, leaving and submitting answers. It and the host's next-question command use the same live-question mapping for the SignalR payload.
 - Use DTOs at the transport boundary to control payloads. For session results, the integration tests exercise the host and participant receiving `quizEnded`, where serialising an EF graph previously broke the SignalR connection.
 
+## Background jobs
+
+Use `BackgroundJob<TArguments>` for a job entry point and inject `IBackgroundJobScheduler` where it is scheduled. Put the concrete job in the feature's `Jobs` folder in Application. Override `ExecuteCoreAsync` and inject the feature service or command dispatcher through its constructor. Hangfire creates a DI scope for each execution and supplies the worker's cancellation token. Pass that token through to the use case.
+
+```csharp
+// Given an ExpireQuizSessionJob derived from BackgroundJob<int>:
+var jobId = scheduler.Enqueue<ExpireQuizSessionJob, int>(sessionId);
+var scheduledJobId = scheduler.Schedule<ExpireQuizSessionJob, int>(sessionId, expiresAt);
+
+// Given a CleanUpQuizSessionsJob derived from BackgroundJob<int>, with a batch size of 100:
+scheduler.AddOrUpdateRecurring<CleanUpQuizSessionsJob, int>("clean-up-quiz-sessions", 100, "0 2 * * *");
+```
+
+- Schedule jobs after the outermost database transaction has committed. The scheduler rejects calls made inside an active transaction. Committing application data and persisting a job are separate writes. A feature that must guarantee delivery after commit needs a transactional outbox.
+- Pass entity IDs or small argument records, then load current state in the worker. Choose a stable job type, `ExecuteAsync` signature, and argument schema because deployments can consume jobs persisted by earlier versions.
+- Make job effects idempotent, including when two attempts overlap. Let execution failures propagate so Hangfire can retry and record them. Pass an explicit actor ID or use a system operation when the job requires an identity.
+- Register recurring schedules at startup using a stable ID and an explicit time zone if the schedule uses local time. The default is UTC. Use `RemoveRecurring` to stop future occurrences and `Delete` to remove a persisted job by ID. Job removal cannot undo work that has already run.
+
+### Configuration
+
+| Environment variable | Behaviour |
+| --- | --- |
+| `BackgroundJobs__Enabled` | Enables scheduling and storage. Defaults to `true` in Development and `false` elsewhere. |
+| `ConnectionStrings__BackgroundJobs` | Optional PostgreSQL connection string. Defaults to `ConnectionStrings__DefaultConnection`. |
+| `BackgroundJobs__WorkerEnabled` | Starts the Hangfire worker inside the API host. Defaults to `true`. Set it to `false` on a scheduler-only instance that shares job storage with an active worker. |
+| `BackgroundJobs__WorkerCount` | Defaults to two concurrent workers per API instance. |
+| `BackgroundJobs__PrepareSchema` | Lets Hangfire create and update its `hangfire` schema and tables. Defaults to `true`. Set it to `false` once the required schema version has been provisioned separately. |
+| `BackgroundJobs__DashboardEnabled` | Enables `/hangfire` in Development only, with Hangfire's local-request authorization. Defaults to `false`. |
+
+Hangfire manages its schema independently of EF Core migrations. When schema preparation is enabled, the job storage account needs permission to create or update those objects. Keep at least one worker host running for scheduled and recurring jobs.
+
 ## Integration tests and migrations
 
 - Use the [API test factory](../backend/QuizMate.IntegrationTests/Infrastructure/QuizMateApiFactory.cs) to exercise the real API, authentication and PostgreSQL. The factory replaces image storage and AI with fakes. Use the closest test as a starting point and assert the response and persisted effect, including ownership or host access where relevant.

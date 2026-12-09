@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Options;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Common;
+using QuizMate.Infrastructure.BackgroundJobs;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Data.Interceptors;
 using QuizMate.Infrastructure.Data.Translators;
@@ -31,6 +32,7 @@ namespace QuizMate.Infrastructure
 
             services.AddSingleton(TimeProvider.System);
             services.AddPersistence();
+            services.AddBackgroundJobs(configuration);
 
             services.AddScoped<ITokenService, TokenService>();
             if (imageStorage.UsesS3)

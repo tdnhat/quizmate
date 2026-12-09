@@ -92,6 +92,7 @@ Try QuizMate now: [https://thankful-glacier-086d82100.6.azurestaticapps.net](htt
 - ASP.NET Core 8.0 with C#
 - Entity Framework Core
 - PostgreSQL database
+- Hangfire for persistent background jobs. [Background jobs guide](docs/backend-development.md#background-jobs)
 - SignalR for real-time communication
 - JWT authentication
 
