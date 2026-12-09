@@ -1,4 +1,5 @@
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Common;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Domain.Exceptions;
@@ -26,6 +27,10 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
             if (file == null || file.Length == 0)
             {
                 throw new BadRequestException("No file uploaded");
+            }
+            if (!await ImageFileValidator.IsSupportedImageAsync(file, cancellationToken))
+            {
+                throw new BadRequestException("Quiz image must be a JPG, PNG, GIF, or WebP image with a matching file extension.");
             }
 
             try

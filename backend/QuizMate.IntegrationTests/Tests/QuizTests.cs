@@ -536,6 +536,27 @@ public sealed class QuizTests(QuizMateApiFactory api)
 
     #region Validation cases
 
+    [Theory]
+    [InlineData("upload-thumbnail", false)]
+    [InlineData("upload-thumbnail", true)]
+    [InlineData("upload-question-image", false)]
+    [InlineData("upload-question-image", true)]
+    public async Task UploadImage_InvalidImageSignatureOrExtension_ReturnsBadRequest(string action, bool mismatchedExtension)
+    {
+        var client = api.Client(await api.CreateUserAsync());
+        using var file = mismatchedExtension ? TestApi.PngUpload("image.jpg") : new MultipartFormDataContent();
+        if (!mismatchedExtension)
+        {
+            var content = new StringContent("This is text rather than an image.");
+            content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            file.Add(content, "file", "image.png");
+        }
+
+        var response = await client.PostAsync($"/api/quizzes/{action}", file);
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
     private static JsonObject QuizRequestJson() =>
         JsonSerializer.SerializeToNode(TestApi.QuizRequest(questionCount: 1))!.AsObject();
 
