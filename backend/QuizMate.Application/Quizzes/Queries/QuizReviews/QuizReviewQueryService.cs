@@ -44,7 +44,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
                     .Where(review => review.Id == reviewId)
                     .Select(QuizReviewResponse.GetSelection())
                     .SingleOrDefaultAsync(cancellationToken)
-                ?? throw NotFoundException.For(nameof(QuizReview), reviewId);
+                ?? throw new NotFoundException("Quiz review not found.");
         }
 
         public async Task<GetQuizReviewSummaryResponse> GetSummaryAsync(int quizId, CancellationToken cancellationToken)
@@ -75,7 +75,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
             if (!await _quizRepository.AnyAsync(quiz => quiz.Id == quizId &&
                     (quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin), cancellationToken))
             {
-                throw NotFoundException.For(nameof(Quiz), quizId);
+                throw new NotFoundException("Quiz not found.");
             }
         }
     }

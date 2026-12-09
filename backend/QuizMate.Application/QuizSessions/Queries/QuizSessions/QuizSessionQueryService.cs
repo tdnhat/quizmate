@@ -32,7 +32,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                 .Where(s => s.Id == id && (s.Quiz.IsPublic || s.HostId == userId || s.Quiz.AppUserId == userId ||
                     isAdmin || s.Participants.Any(p => p.UserId == userId)))
                 .Select(QuizSessionDetailsResponse.GetSelection())
-                .FirstOrDefaultAsync(cancellationToken) ?? throw SessionNotFound();
+                .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");
         }
 
         /// <summary>The invitation resolves only while the session still accepts players.</summary>
@@ -42,7 +42,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                 .AsNoTracking()
                 .Where(s => s.JoinCode == joinCode)
                 .Select(QuizSessionJoinInfoResponse.GetSelection())
-                .FirstOrDefaultAsync(cancellationToken) ?? throw SessionNotFound();
+                .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");
 
             if (session.Status is not (nameof(QuizSessionStatus.Waiting) or nameof(QuizSessionStatus.Active)))
             {
@@ -70,14 +70,12 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                     .Where(s => s.Id == id)
                     .Select(s => new { s.HostId, Joined = s.Participants.Any(p => p.UserId == userId) })
                     .FirstOrDefaultAsync(cancellationToken)
-                ?? throw SessionNotFound();
+                ?? throw new NotFoundException("Session not found");
             if (access.HostId != userId && !access.Joined)
             {
                 throw new ForbiddenException("Only the host or participants can view the results");
             }
             return await _resultsReader.GetAsync(id, cancellationToken);
         }
-
-        private static NotFoundException SessionNotFound() => new("Session not found");
     }
 }

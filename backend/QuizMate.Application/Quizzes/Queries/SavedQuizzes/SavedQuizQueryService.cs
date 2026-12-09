@@ -47,7 +47,7 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
         {
             if (!await _quizRepository.GetQuery(GetQuizReadFilter()).AnyAsync(quiz => quiz.Id == quizId, cancellationToken))
             {
-                throw NotFoundException.For(nameof(Quiz), quizId);
+                throw new NotFoundException("Quiz not found.");
             }
         }
 

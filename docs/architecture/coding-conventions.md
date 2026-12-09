@@ -126,7 +126,7 @@ Throw the domain exception from the layer that owns the rule. Image storage adap
 | --- | --- | --- |
 | `BadRequestException` | 400 | Entity invariant (`QuizReview.SetContent`) |
 | `ForbiddenException` | 403 | Command service ownership or eligibility rule |
-| `NotFoundException.For(nameof(Entity), id)` | 404 | Feature service |
+| `new NotFoundException("Result not found.")` | 404 | Feature service |
 | `ConflictException` | 409 | Service pre-check, or the unit of work for a `ux_` index |
 
 Messages are complete English sentences ending with a period: "You have already reviewed this quiz."

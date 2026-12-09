@@ -78,7 +78,7 @@ namespace QuizMate.Application.Categories.Commands.Categories
         {
             EnsureAdmin();
             return await _categoryRepository.FindByIdAsync(id, cancellationToken)
-                ?? throw NotFoundException.For(nameof(Category), id);
+                ?? throw new NotFoundException("Category not found.");
         }
 
         private async Task EnsureSlugIsFreeAsync(Category category, CancellationToken cancellationToken)

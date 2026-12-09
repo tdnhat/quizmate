@@ -4,7 +4,6 @@ using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Results.Entities;
 using QuizMate.Domain.Results.Repositories;
@@ -41,7 +40,7 @@ namespace QuizMate.Application.Results.Commands.Results
             var quiz = await _quizRepository.GetWithQuestionsAsync(request.QuizId
                 , cancellationToken
                 , candidate => candidate.IsPublic || candidate.AppUserId == viewerId || isAdmin)
-                ?? throw NotFoundException.For(nameof(Quiz), request.QuizId);
+                ?? throw new NotFoundException("Quiz not found.");
 
             var answers = (request.ResultAnswers ?? []).Select(answer => (answer.QuestionId, answer.AnswerId));
             var result = Result.Submit(quiz, userId, request.TimeTaken, answers, _timeProvider.GetUtcNow().UtcDateTime);

@@ -39,7 +39,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
                     .Where(quiz => quiz.Id == quizId)
                     .Select(quiz => new ReviewedQuiz(quiz.AppUserId, quiz.Results.Any(result => result.AppUserId == authorId)))
                     .FirstOrDefaultAsync(cancellationToken)
-                ?? throw NotFoundException.For(nameof(Quiz), quizId);
+                ?? throw new NotFoundException("Quiz not found.");
 
             if (reviewedQuiz.OwnerId == authorId)
             {
@@ -93,11 +93,11 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
         {
             if (!await GetReadableQuizQuery().AnyAsync(quiz => quiz.Id == quizId, cancellationToken))
             {
-                throw NotFoundException.For(nameof(Quiz), quizId);
+                throw new NotFoundException("Quiz not found.");
             }
 
             return await _quizReviewRepository.FindByQuizAsync(quizId, reviewId, cancellationToken)
-                ?? throw NotFoundException.For(nameof(QuizReview), reviewId);
+                ?? throw new NotFoundException("Quiz review not found.");
         }
 
         private IQueryable<Quiz> GetReadableQuizQuery()

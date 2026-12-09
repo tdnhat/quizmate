@@ -1,6 +1,5 @@
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Results.DomainEvents;
 
@@ -20,7 +19,7 @@ namespace QuizMate.Application.DomainEventHandlers
         {
             if (await _quizRepository.IncrementCompletionsAsync(domainEvent.QuizId, cancellationToken) == 0)
             {
-                throw NotFoundException.For(nameof(Quiz), domainEvent.QuizId);
+                throw new NotFoundException("Quiz not found.");
             }
         }
     }

@@ -53,12 +53,12 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new BadRequestException("A realtime connection is required to join a session");
             }
 
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             var participant = await _participants.FindBySessionAndUserAsync(sessionId, userId, cancellationToken);
             var needsInvitation = !session.Quiz.IsPublic && !session.IsHost(userId) && participant == null;
             if (joinCode != session.JoinCode && (needsInvitation || joinCode != null))
             {
-                throw SessionNotFound();
+                throw new NotFoundException("Session not found");
             }
 
             if (!session.IsJoinable)
@@ -139,7 +139,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
         {
             var (questionId, answerId, timeTaken) = (request.QuestionId, request.AnswerId, request.TimeTaken);
             var userId = _currentUser.Id;
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.EnsureActive();
 
             var participant = await _participants.FindBySessionAndUserAsync(sessionId, userId, cancellationToken)
@@ -167,7 +167,5 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 NewScore = participant.Score,
             };
         }
-
-        private static NotFoundException SessionNotFound() => new("Session not found");
     }
 }

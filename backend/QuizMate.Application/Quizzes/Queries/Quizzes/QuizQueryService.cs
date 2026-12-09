@@ -39,7 +39,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
                     .Where(quiz => quiz.Id == id)
                     .Select(TakeQuizResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
-                ?? throw NotFoundException.For(nameof(Quiz), id);
+                ?? throw new NotFoundException("Quiz not found.");
 
         public async Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
             await _quizRepository.GetQuery(GetQuizReadFilter())
@@ -48,7 +48,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
                     .Where(quiz => quiz.Slug == slug)
                     .Select(TakeQuizResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
-                ?? throw NotFoundException.For(nameof(Quiz), slug);
+                ?? throw new NotFoundException("Quiz not found.");
 
         /// <summary>Public lists ignore a request for private quizzes and return an empty page.</summary>
         private Task<PagingResult<QuizSummaryResponse>> ListPublicAsync(QuizListFilter filter, CancellationToken cancellationToken) =>

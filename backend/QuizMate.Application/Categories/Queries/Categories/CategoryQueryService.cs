@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Contracts.Categories.Responses;
-using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Enums;
@@ -34,13 +33,13 @@ namespace QuizMate.Application.Categories.Queries.Categories
                     .AsNoTracking()
                     .Select(CategoryResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
-                ?? throw NotFoundException.For(nameof(Category), id);
+                ?? throw new NotFoundException("Category not found.");
 
         public async Task<CategoryResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
             await _categoryRepository.GetQuery(category => category.Slug == slug)
                     .AsNoTracking()
                     .Select(CategoryResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
-                ?? throw NotFoundException.For(nameof(Category), slug);
+                ?? throw new NotFoundException("Category not found.");
     }
 }

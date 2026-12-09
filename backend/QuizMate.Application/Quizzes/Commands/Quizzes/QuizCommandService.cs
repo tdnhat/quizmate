@@ -49,7 +49,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         public async Task<QuizResponse> UpdateAsync(int id, UpdateQuizRequest request, CancellationToken cancellationToken)
         {
             var quiz = await _quizRepository.GetWithQuestionsAsync(id, cancellationToken)
-                ?? throw NotFoundException.For(nameof(Quiz), id);
+                ?? throw new NotFoundException("Quiz not found.");
             EnsureCanChange(quiz);
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
@@ -70,7 +70,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         {
             var quiz = await _quizRepository.GetQuery(candidate => candidate.Id == id)
                     .FirstOrDefaultAsync(cancellationToken)
-                ?? throw NotFoundException.For(nameof(Quiz), id);
+                ?? throw new NotFoundException("Quiz not found.");
             EnsureCanChange(quiz);
 
             var imageUrls = await _quizRepository.GetQuery(candidate => candidate.Id == id)
@@ -93,7 +93,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                     .AsSplitQuery()
                     .Select(QuizResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
-                ?? throw NotFoundException.For(nameof(Quiz), id);
+                ?? throw new NotFoundException("Quiz not found.");
 
         private void EnsureCanChange(Quiz quiz)
         {

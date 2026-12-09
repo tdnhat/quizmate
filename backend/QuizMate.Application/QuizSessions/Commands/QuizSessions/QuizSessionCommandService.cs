@@ -4,7 +4,6 @@ using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Application.QuizSessions.Realtime;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.QuizSessions.Repositories;
@@ -47,7 +46,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
                 .AnyAsync(cancellationToken);
             if (!quizIsReadable)
             {
-                throw NotFoundException.For(nameof(Quiz), quizId);
+                throw new NotFoundException("Quiz not found.");
             }
 
             var session = QuizSession.Create(quizId, hostId);
@@ -57,20 +56,20 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             return await _sessions.GetQuery(candidate => candidate.Id == session.Id)
                 .AsNoTracking()
                 .Select(CreateQuizSessionResponse.GetSelection(_currentUser.UserName))
-                .FirstOrDefaultAsync(cancellationToken) ?? throw SessionNotFound();
+                .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");
         }
 
         /// <summary>Allows closing a session that has already completed.</summary>
         public async Task EndAsync(int id, CancellationToken cancellationToken)
         {
-            var session = await _sessions.GetAsync(s => s.Id == id, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.GetAsync(s => s.Id == id, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.Close(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task StartAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.Start(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -79,7 +78,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         public async Task NextQuestionAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             var hadQuestion = session.CurrentQuestionIndex >= 0;
             var hasNext = session.AdvanceQuestion(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -96,13 +95,11 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         public async Task EndLiveAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.End(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             await _quizSessionRealtimePusher.PushRealtimeWhenEndedAsync(session, cancellationToken);
         }
-
-        private static NotFoundException SessionNotFound() => new("Session not found");
     }
 }

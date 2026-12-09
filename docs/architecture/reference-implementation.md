@@ -67,7 +67,7 @@ If any statement fails, nothing is committed.
 
 | Thrown by | Exception | Response |
 | --- | --- | --- |
-| Feature service | `NotFoundException.For(nameof(Quiz), quizId)` | 404 ProblemDetails |
+| Feature service | `new NotFoundException("Quiz not found.")` | 404 ProblemDetails |
 | Service | `ForbiddenException("You cannot review your own quiz.")` | 403 |
 | Service | `ConflictException("You have already reviewed this quiz.")` | 409 |
 | Unit of work, from `ux_quiz_reviews_quiz_id_author_id` | `ConflictException` | 409 |

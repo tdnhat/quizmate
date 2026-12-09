@@ -23,7 +23,7 @@ namespace QuizMate.Application.DomainEventHandlers
         {
             // Lock before reading the average so it includes any reviews committed while this save waited.
             var quiz = await _quizRepository.LockForUpdateAsync(domainEvent.QuizId, cancellationToken)
-                ?? throw NotFoundException.For(nameof(Quiz), domainEvent.QuizId);
+                ?? throw new NotFoundException("Quiz not found.");
 
             var averageRating = await _quizReviewRepository.GetAverageRatingAsync(domainEvent.QuizId, cancellationToken);
             quiz.UpdateRating(averageRating ?? 0);

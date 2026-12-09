@@ -135,7 +135,7 @@ Each finding names the rule it breaks. *Move* findings are fixed in the feature'
 | QS4 | Responses built by hand instead of selections (S7): `CreateAsync` assembles `CreateQuizSessionResponse`, `BuildResultsAsync` projects to an anonymous type, `ToLiveQuestion` maps in memory | Move | `GetSelection()` on `CreateQuizSessionResponse`, `LiveQuestionResponse` and the results response; ranking stays in memory after the SQL read |
 | QS5 | X6 lives here (catching `ConflictException`) | Move | Pre-check + `ux_` index |
 | QS6 | The join code comes from a property initializer and its filtered unique index is not `ux_`-named, so a collision is a 500 instead of a 409 | Schema | Generate the code in `QuizSession.Create`, rename the index to `ux_quiz_sessions_join_code` |
-| QS7 | `new NotFoundException("Session not found")` instead of `NotFoundException.For` | Move | One helper; keep the message, the hub tests read it |
+| QS7 | Session endpoints return the existing `Session not found` detail | Move | Throw `new NotFoundException("Session not found")` at the failure site to preserve the contract |
 | QS8 | 345 lines in one service | Move | Split into `QuizSessions` (create, start, next, end, end live, reads) and `SessionParticipants` (join, leave, submit answer). The hub keeps its methods, events and payloads |
 
 #### Account

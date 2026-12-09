@@ -68,7 +68,7 @@ namespace QuizMate.Application.Results.Queries.Results
             {
                 throw new ForbiddenException("You can only read your own results.");
             }
-            throw NotFoundException.For(nameof(Result), id);
+            throw new NotFoundException("Result not found.");
         }
     }
 }
