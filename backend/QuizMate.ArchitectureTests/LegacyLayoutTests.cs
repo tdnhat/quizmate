@@ -147,8 +147,6 @@ public sealed class LegacyLayoutTests
         "QuizMate.Application.Quizzes.CreateQuizHandler",
         "QuizMate.Application.Quizzes.DeleteQuizCommand",
         "QuizMate.Application.Quizzes.DeleteQuizHandler",
-        "QuizMate.Application.Quizzes.DestroyQuizImageCommand",
-        "QuizMate.Application.Quizzes.DestroyQuizImageHandler",
         "QuizMate.Application.Quizzes.GenerateAiQuizCommand",
         "QuizMate.Application.Quizzes.GenerateAiQuizHandler",
         "QuizMate.Application.Quizzes.GetMyQuizzesHandler",
@@ -165,8 +163,6 @@ public sealed class LegacyLayoutTests
         "QuizMate.Application.Quizzes.QuizService",
         "QuizMate.Application.Quizzes.UpdateQuizCommand",
         "QuizMate.Application.Quizzes.UpdateQuizHandler",
-        "QuizMate.Application.Quizzes.UploadQuizImageCommand",
-        "QuizMate.Application.Quizzes.UploadQuizImageHandler",
 
         // Application: QuizSessions
         "QuizMate.Application.QuizSessions.CreateQuizSessionCommand",

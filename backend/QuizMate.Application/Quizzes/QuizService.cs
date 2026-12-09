@@ -137,38 +137,6 @@ namespace QuizMate.Application.Quizzes
             }
         }
 
-        public async Task<ThumbnailResponse> UploadImageAsync(FileUpload? file, CancellationToken cancellationToken)
-        {
-            if (file == null || file.Length == 0)
-            {
-                throw new BadRequestException("No file uploaded");
-            }
-
-            try
-            {
-                return new ThumbnailResponse { ThumbnailUrl = await _imageStorage.UploadQuizThumbnailAsync(file, cancellationToken) };
-            }
-            catch (ArgumentException ex)
-            {
-                throw new BadRequestException(ex.Message);
-            }
-        }
-
-        /// <summary>Deletes a stored quiz image unless another user's quiz or question uses it (admins may delete any).</summary>
-        public async Task DestroyImageAsync(string publicId, CancellationToken cancellationToken)
-        {
-            if (string.IsNullOrWhiteSpace(publicId) || publicId.Contains('/'))
-            {
-                throw new ForbiddenException("The image id is invalid.");
-            }
-            if (!_currentUser.IsAdmin && await _quizzes.IsImageUsedByOtherUserAsync(publicId, _currentUser.Id, cancellationToken))
-            {
-                throw new ForbiddenException("The image is used by another user's quiz.");
-            }
-
-            await _imageStorage.DestroyThumbnailAsync(publicId, cancellationToken);
-        }
-
         /// <summary>Asks the AI service for a draft quiz. Nothing is saved.</summary>
         public Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request, CancellationToken cancellationToken) =>
             _quizAi.GenerateQuizAsync(request, cancellationToken);

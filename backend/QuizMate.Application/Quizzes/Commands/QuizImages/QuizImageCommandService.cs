@@ -1,0 +1,56 @@
+using QuizMate.Application.Abstractions;
+using QuizMate.Application.Interfaces;
+using QuizMate.Contracts.Quiz;
+using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Repositories;
+
+namespace QuizMate.Application.Quizzes.Commands.QuizImages
+{
+    internal sealed class QuizImageCommandService : IQuizImageCommandService
+    {
+        private readonly IImageStorage _imageStorage;
+        private readonly IQuizRepository _quizRepository;
+        private readonly ICurrentUser _currentUser;
+
+        public QuizImageCommandService(IImageStorage imageStorage
+            , IQuizRepository quizRepository
+            , ICurrentUser currentUser)
+        {
+            _imageStorage = imageStorage;
+            _quizRepository = quizRepository;
+            _currentUser = currentUser;
+        }
+
+        public async Task<ThumbnailResponse> UploadAsync(FileUpload? file, CancellationToken cancellationToken)
+        {
+            if (file == null || file.Length == 0)
+            {
+                throw new BadRequestException("No file uploaded");
+            }
+
+            try
+            {
+                return new ThumbnailResponse { ThumbnailUrl = await _imageStorage.UploadQuizThumbnailAsync(file, cancellationToken) };
+            }
+            catch (ArgumentException ex)
+            {
+                throw new BadRequestException(ex.Message);
+            }
+        }
+
+        /// <summary>Deletes a stored quiz image unless another user's quiz or question uses it (admins may delete any).</summary>
+        public async Task DestroyAsync(string publicId, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(publicId) || publicId.Contains('/'))
+            {
+                throw new ForbiddenException("The image id is invalid.");
+            }
+            if (!_currentUser.IsAdmin && await _quizRepository.IsImageUsedByOtherUserAsync(publicId, _currentUser.Id, cancellationToken))
+            {
+                throw new ForbiddenException("The image is used by another user's quiz.");
+            }
+
+            await _imageStorage.DestroyThumbnailAsync(publicId, cancellationToken);
+        }
+    }
+}

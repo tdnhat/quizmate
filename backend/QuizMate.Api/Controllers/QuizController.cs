@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using QuizMate.Api.Extensions;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Quizzes;
+using QuizMate.Application.Quizzes.Commands.QuizImages;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quiz;
 
