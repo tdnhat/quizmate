@@ -9,20 +9,20 @@ namespace QuizMate.Domain.Entities
     public class Result
     {
         public int Id { get; set; }
-        public int AppUserId { get; set; } // User who took the quiz
-        public int QuizId { get; set; } // Quiz that was taken
-        public int Score { get; set; }
-        public int MaxScore { get; set; }
-        public int CorrectAnswersCount { get; set; } = 0;
-        public int IncorrectAnswersCount { get; set; } = 0;
-        public int UnansweredCount { get; set; } = 0;
+        public int AppUserId { get; private set; } // User who took the quiz
+        public int QuizId { get; private set; } // Quiz that was taken
+        public int Score { get; private set; }
+        public int MaxScore { get; private set; }
+        public int CorrectAnswersCount { get; private set; } = 0;
+        public int IncorrectAnswersCount { get; private set; } = 0;
+        public int UnansweredCount { get; private set; } = 0;
         public DateTime AttemptedAt { get; set; } = DateTime.UtcNow;
-        public int TimeTaken { get; set; } // in seconds
-        public bool IsPassed { get; set; } = false;
-        public double PassRate { get; set; } = 0;
+        public int TimeTaken { get; private set; } // in seconds
+        public bool IsPassed { get; private set; } = false;
+        public double PassRate { get; private set; } = 0;
         public AppUser AppUser { get; set; }
         public Quiz Quiz { get; set; }
-        public List<ResultAnswer> ResultAnswers { get; set; } = new List<ResultAnswer>();
+        public List<ResultAnswer> ResultAnswers { get; private set; } = new List<ResultAnswer>();
 
         /// <summary>A graded attempt of <paramref name="quiz"/>, which must have its questions and answers loaded.</summary>
         public static (Result Result, QuizCompleted Completed) Submit(Quiz quiz, int userId, int timeTaken, IEnumerable<(int QuestionId, int AnswerId)> answers)
@@ -57,8 +57,7 @@ namespace QuizMate.Domain.Entities
                     continue;
                 }
 
-                resultAnswer.IsCorrect = selectedAnswer.IsCorrect;
-                resultAnswer.EarnedPoints = selectedAnswer.IsCorrect ? question.Points : 0;
+                resultAnswer.Grade(selectedAnswer, question.Points);
                 if (selectedAnswer.IsCorrect)
                 {
                     CorrectAnswersCount++;

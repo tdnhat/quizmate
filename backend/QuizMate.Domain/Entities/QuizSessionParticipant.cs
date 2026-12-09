@@ -6,15 +6,15 @@ namespace QuizMate.Domain.Entities
         public const int AnswerTimeLimitSeconds = 30;
 
         public int Id { get; set; }
-        public int QuizSessionId { get; set; }
+        public int QuizSessionId { get; private set; }
         public QuizSession QuizSession { get; set; }
-        public int UserId { get; set; }
+        public int UserId { get; private set; }
         public AppUser User { get; set; }
-        public string ConnectionId { get; set; }
-        public int Score { get; set; } = 0;
-        public bool IsActive { get; set; } = true;
-        public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? LeftAt { get; set; }
+        public string ConnectionId { get; private set; }
+        public int Score { get; private set; } = 0;
+        public bool IsActive { get; private set; } = true;
+        public DateTime JoinedAt { get; private set; } = DateTime.UtcNow;
+        public DateTime? LeftAt { get; private set; }
 
         public static QuizSessionParticipant Join(int sessionId, int userId, string connectionId, DateTime now) => new()
         {

@@ -12,24 +12,24 @@ namespace QuizMate.Domain.Entities
     public class Quiz : IAuditableEntity
     {
         public int Id { get; set; }
-        public string Title { get; set; }
-        public string? Description { get; set; }
+        public string Title { get; private set; }
+        public string? Description { get; private set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public int AppUserId { get; set; } // Owner of the quiz
-        public int CategoryId { get; set; }
-        public string Slug { get; set; }
-        public string? Thumbnail { get; set; }
-        public int? TimeMinutes { get; set; }
-        public int QuestionCount { get; set; }
+        public int AppUserId { get; private set; } // Owner of the quiz
+        public int CategoryId { get; private set; }
+        public string Slug { get; private set; }
+        public string? Thumbnail { get; private set; }
+        public int? TimeMinutes { get; private set; }
+        public int QuestionCount { get; private set; }
         public double Rating { get; set; } = 0;
         public int Completions { get; private set; }
-        public string Difficulty { get; set; } = "Beginner";
-        public int PassingScore { get; set; } = 0;
-        public bool IsPublic { get; set; } = true;
+        public string Difficulty { get; private set; } = "Beginner";
+        public int PassingScore { get; private set; } = 0;
+        public bool IsPublic { get; private set; } = true;
         public AppUser AppUser { get; set; }
         public Category Category { get; set; }
-        public List<string> Tags { get; set; } = new List<string>();
-        public List<Question> Questions { get; set; } = new List<Question>();
+        public List<string> Tags { get; private set; } = new List<string>();
+        public List<Question> Questions { get; private set; } = new List<Question>();
         public List<Result> Results { get; set; } = new List<Result>();
 
         public static Quiz Create(int ownerId, string slug, QuizDetails details, IEnumerable<QuestionDraft> questions)

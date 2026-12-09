@@ -3,7 +3,6 @@ using System.Text.Json;
 using Microsoft.Extensions.Options;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Application.Interfaces;
-using QuizMate.Domain.Entities;
 using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
@@ -28,7 +27,7 @@ namespace QuizMate.Infrastructure.Services
             _httpClient.Timeout = TimeSpan.FromSeconds(_settings.TimeoutSeconds);
         }
 
-        public async Task<Quiz> GenerateQuizAsync(GenerateAiQuizRequestDto request)
+        public async Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateAiQuizRequestDto request)
         {
             try
             {
@@ -76,35 +75,13 @@ namespace QuizMate.Infrastructure.Services
                     throw new Exception("Failed to deserialize AI service response");
                 }
 
-                // Convert Python service response to our Quiz model
-                var quiz = new Quiz
-                {
-                    Title = aiResponse.Title,
-                    Description = aiResponse.Description,
-                    CategoryId = request.CategoryId,
-                    Slug = aiResponse.Title.ToLower().Replace(" ", "-"),
-                    TimeMinutes = aiResponse.TimeMinutes,
-                    PassingScore = aiResponse.PassingScore,
-                    Difficulty = aiResponse.Difficulty,
-                    IsPublic = true,
-                    CreatedAt = DateTime.UtcNow,
-                    Questions = aiResponse.Questions.Select(q => new Question
-                    {
-                        Text = q.Text,
-                        QuestionType = q.QuestionType,
-                        Points = q.Points,
-                        Explanation = q.Explanation,
-                        ImageUrl = q.ImageUrl,
-                        Answers = q.Answers.Select(a => new Answer
-                        {
-                            Text = a.Text,
-                            IsCorrect = a.IsCorrect,
-                            Explanation = a.Explanation
-                        }).ToList()
-                    }).ToList()
-                };
-
-                return quiz;
+                return new GeneratedQuizDraftResponse(
+                    aiResponse.Title, aiResponse.Description, request.CategoryId, aiResponse.Difficulty,
+                    aiResponse.TimeMinutes, aiResponse.PassingScore, true, [],
+                    aiResponse.Questions.Select(question => new GeneratedQuizQuestionResponse(
+                        question.Text, question.QuestionType, question.Points, question.ImageUrl, question.Explanation,
+                        question.Answers.Select(answer => new GeneratedQuizAnswerResponse(
+                            answer.Text, answer.IsCorrect, answer.Explanation)).ToList())).ToList());
             }
             catch (HttpRequestException ex)
             {

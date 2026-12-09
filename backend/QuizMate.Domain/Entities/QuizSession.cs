@@ -11,17 +11,17 @@ namespace QuizMate.Domain.Entities
         public const string Completed = "Completed";
 
         public int Id { get; set; }
-        public int QuizId { get; set; }
+        public int QuizId { get; private set; }
         public Quiz Quiz { get; set; }
-        public int HostId { get; set; }
+        public int HostId { get; private set; }
         public AppUser Host { get; set; }
         public List<QuizSessionParticipant> Participants { get; set; } = new List<QuizSessionParticipant>();
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? StartedAt { get; set; }
-        public DateTime? EndedAt { get; set; }
-        public string Status { get; set; } = Waiting;
-        public string JoinCode { get; set; } = Guid.NewGuid().ToString("N").Substring(0, 6);
-        public int CurrentQuestionIndex { get; set; } = -1;
+        public DateTime? StartedAt { get; private set; }
+        public DateTime? EndedAt { get; private set; }
+        public string Status { get; private set; } = Waiting;
+        public string JoinCode { get; private set; } = Guid.NewGuid().ToString("N").Substring(0, 6);
+        public int CurrentQuestionIndex { get; private set; } = -1;
 
         public static QuizSession Create(int quizId, int hostId) => new() { QuizId = quizId, HostId = hostId, Status = Waiting };
 

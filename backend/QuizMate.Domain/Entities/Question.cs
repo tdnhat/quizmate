@@ -8,14 +8,14 @@ namespace QuizMate.Domain.Entities
     public class Question
     {
         public int Id { get; set; }
-        public string Text { get; set; } = string.Empty;
-        public string QuestionType { get; set; } = "multiple-choice"; // multiple-choice, true-false
-        public int Points { get; set; } = 1;
-        public string? ImageUrl { get; set; }
-        public string? Explanation { get; set; }
+        public string Text { get; private set; } = string.Empty;
+        public string QuestionType { get; private set; } = "multiple-choice"; // multiple-choice, true-false
+        public int Points { get; private set; } = 1;
+        public string? ImageUrl { get; private set; }
+        public string? Explanation { get; private set; }
         public int QuizId { get; set; }
         public Quiz Quiz { get; set; }
-        public List<Answer> Answers { get; set; } = new List<Answer>();
+        public List<Answer> Answers { get; private set; } = new List<Answer>();
 
         /// <summary>Replaces the question's fields and makes its answers match the draft (same rules as <see cref="Quiz.ReplaceQuestions"/>).</summary>
         public void Update(QuestionDraft draft)
@@ -37,9 +37,7 @@ namespace QuizMate.Domain.Entities
                     existing = new Answer();
                     Answers.Add(existing);
                 }
-                existing.Text = answerDraft.Text;
-                existing.IsCorrect = answerDraft.IsCorrect;
-                existing.Explanation = answerDraft.Explanation;
+                existing.Update(answerDraft);
             }
         }
     }

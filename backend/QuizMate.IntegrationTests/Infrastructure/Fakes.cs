@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Http;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Application.Interfaces;
-using QuizMate.Domain.Entities;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 
@@ -42,30 +41,19 @@ public sealed class FakeImageStorage : ICloudinaryService
 /// <summary>Deterministic stand-in for the external AI quiz service.</summary>
 public sealed class FakeQuizAiService : IQuizAiService
 {
-    public Task<Quiz> GenerateQuizAsync(GenerateAiQuizRequestDto request)
+    public Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateAiQuizRequestDto request)
     {
-        var quiz = new Quiz
-        {
-            Title = request.Title,
-            Description = $"Generated quiz about {request.Title}",
-            CategoryId = request.CategoryId,
-            Slug = request.Title.ToLowerInvariant().Replace(' ', '-'),
-            Difficulty = request.Difficulty,
-            TimeMinutes = request.NumQuestions,
-            PassingScore = 70,
-            Questions = Enumerable.Range(1, request.NumQuestions).Select(i => new Question
-            {
-                Text = $"{request.Title} question {i}?",
-                QuestionType = "SingleChoice",
-                Points = 1,
-                Explanation = request.IncludeExplanations ? "Because." : null,
-                Answers = new List<Answer>
-                {
-                    new() { Text = "Right", IsCorrect = true },
-                    new() { Text = "Wrong", IsCorrect = false },
-                },
-            }).ToList(),
-        };
-        return Task.FromResult(quiz);
+        var questions = Enumerable.Range(1, request.NumQuestions)
+            .Select(i => new GeneratedQuizQuestionResponse(
+                $"{request.Title} question {i}?", "SingleChoice", 1, null,
+                request.IncludeExplanations ? "Because." : null,
+                [
+                    new GeneratedQuizAnswerResponse("Right", true, null),
+                    new GeneratedQuizAnswerResponse("Wrong", false, null),
+                ])).ToList();
+
+        return Task.FromResult(new GeneratedQuizDraftResponse(
+            request.Title, $"Generated quiz about {request.Title}", request.CategoryId, request.Difficulty,
+            request.NumQuestions, 70, true, [], questions));
     }
 }

@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: Phases 0–3 done · Last updated: 2026-12-08
+Status: Phases 0–5 implemented on the refactor branch. Phase 4 production cutover and Phase 5 runtime verification are pending. Last updated: 2026-12-09
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
@@ -11,7 +11,7 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 | Size | One project, .NET 8, 91 `.cs` files, ~5,200 lines (migrations excluded) |
 | Layout | Five projects (Phase 1); every feature uses commands and queries (Phase 3) |
 | Request flow | Controllers and `QuizSessionHub` inject only the dispatchers; each feature's `<Feature>Service` in `QuizMate.Application` holds the use cases |
-| Domain | Behaviour methods (`Category.Update`, `Quiz.ReplaceQuestions`, `Result.Grade`, `QuizSession.AdvanceQuestion`, …) beside public setters, which become `private set` in Phase 5 |
+| Domain | Behaviour methods (`Category.Update`, `Quiz.ReplaceQuestions`, `Result.Grade`, `QuizSession.AdvanceQuestion`, …) own changes to their business fields through private setters |
 | Persistence | Repository interfaces in `QuizMate.Domain` only query and stage changes; each service saves once per use case; migrations applied at startup unless `Database:MigrateOnStartup=false` |
 | Current user | `ICurrentUser` from the `nameid` claim, in HTTP requests and hub invocations (`HubCallerFilter`); `AccountService` loads the user entity by id where it changes it |
 | Errors | Services throw the domain exceptions; `ApiExceptionHandler` returns ProblemDetails, and the hub reports them as `HubException` messages |
@@ -136,7 +136,7 @@ Result: implemented and verified locally. The migration preserves legacy rows th
 - Quiz discovery, category, created and saved lists return `PagingResult<T>` with `items`, `totalCount`, `page` and `pageSize`. The count uses the same visibility and filters as the items. The API accepts `page >= 1` and `pageSize` from 1 to 100, sorts by `createdAt` or `questionCount` alongside the existing options, and uses quiz ID to break ties.
 - Validate avatar uploads before storage. The API accepts JPEG, PNG, GIF and WebP when the file extension matches the image header. Invalid files return 400.
 - A graded solo submission raises `QuizCompleted`. The handler increments `Completions` in PostgreSQL after saving the result and before committing the same transaction. `Rating` keeps its current value pending a source for user ratings.
-- Move entity setters to `private set` where behaviour methods exist.
+- Business fields managed by domain methods use private setters. The AI adapter returns the existing unsaved draft response without constructing persisted entities.
 
 ### Phase 6: Cleanup
 

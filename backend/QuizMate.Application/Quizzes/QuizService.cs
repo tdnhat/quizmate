@@ -135,17 +135,8 @@ namespace QuizMate.Application.Quizzes
         }
 
         /// <summary>Asks the AI service for a draft quiz. Nothing is saved.</summary>
-        public async Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request)
-        {
-            var draft = await quizAi.GenerateQuizAsync(request);
-            return new GeneratedQuizDraftResponse(
-                draft.Title, draft.Description, draft.CategoryId, draft.Difficulty,
-                draft.TimeMinutes, draft.PassingScore, draft.IsPublic, draft.Tags,
-                draft.Questions.Select(question => new GeneratedQuizQuestionResponse(
-                    question.Text, question.QuestionType, question.Points, question.ImageUrl, question.Explanation,
-                    question.Answers.Select(answer => new GeneratedQuizAnswerResponse(
-                        answer.Text, answer.IsCorrect, answer.Explanation)).ToList())).ToList());
-        }
+        public Task<GeneratedQuizDraftResponse> GenerateAsync(GenerateAiQuizRequestDto request) =>
+            quizAi.GenerateQuizAsync(request);
 
         private async Task<QuizDto> GetWrittenQuizAsync(int id, CancellationToken cancellationToken) =>
             await Quizzes.FindByIdAsync(id, QuizProjections.ToDto, cancellationToken)

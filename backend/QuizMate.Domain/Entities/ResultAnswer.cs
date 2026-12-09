@@ -11,10 +11,16 @@ namespace QuizMate.Domain.Entities
         public int ResultId { get; set; }
         public int QuestionId { get; set; }
         public int AnswerId { get; set; }
-        public bool IsCorrect { get; set; }
-        public int EarnedPoints { get; set; } = 0;
+        public bool IsCorrect { get; private set; }
+        public int EarnedPoints { get; private set; } = 0;
         public Result Result { get; set; }
         public Question Question { get; set; }
         public Answer Answer { get; set; }
+
+        internal void Grade(Answer selectedAnswer, int points)
+        {
+            IsCorrect = selectedAnswer.IsCorrect;
+            EarnedPoints = IsCorrect ? points : 0;
+        }
     }
 }

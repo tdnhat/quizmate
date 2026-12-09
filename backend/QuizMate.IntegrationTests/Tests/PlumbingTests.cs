@@ -80,7 +80,8 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
     {
         using var scope = api.Services.CreateScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var category = new Category { Name = $"Stamped {Guid.NewGuid():N}", CreatedAt = DateTime.UnixEpoch };
+        var category = Category.Create($"Stamped {Guid.NewGuid():N}", null, null, null);
+        category.CreatedAt = DateTime.UnixEpoch;
 
         unitOfWork.CategoryRepository.Add(category);
         await unitOfWork.SaveChangesAsync();

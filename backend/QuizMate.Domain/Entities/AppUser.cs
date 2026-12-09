@@ -9,8 +9,8 @@ namespace QuizMate.Domain.Entities
 {
     public class AppUser : IdentityUser<int>, IAuditableEntity
     {
-        public string AvatarUrl { get; set; } = string.Empty; // Profile picture
-        public string DisplayName { get; set; } = string.Empty; // Display name
+        public string AvatarUrl { get; private set; } = string.Empty; // Profile picture
+        public string DisplayName { get; private set; } = string.Empty; // Display name
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow; // Created at
         // Relationships
         public List<Quiz> CreatedQuizzes { get; set; } = new(); // Quizzes created by user
