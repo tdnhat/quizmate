@@ -72,6 +72,9 @@ namespace QuizMate.Infrastructure.Data
         {
             base.OnModelCreating(builder);
 
+            // Entities of the reference layout are configured in Data/Configurations (one IEntityTypeConfiguration each).
+            builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
             // The database columns are "timestamp with time zone" (InitialCreate). With
             // Npgsql.EnableLegacyTimestampBehavior a DateTime would map to "without time zone", so pin the type.
             foreach (var property in builder.Model.GetEntityTypes().SelectMany(t => t.GetProperties())

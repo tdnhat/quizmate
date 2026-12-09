@@ -22,6 +22,12 @@ namespace QuizMate.Domain.Repositories
         /// <summary>Increments the completion count in the current database transaction and returns the rows affected.</summary>
         Task<int> IncrementCompletionsAsync(int quizId, CancellationToken cancellationToken);
 
+        /// <summary>
+        /// Loads a tracked quiz and locks its row until the current transaction ends, or returns null.
+        /// Concurrent writers of the quiz wait, so reads that follow see their committed changes.
+        /// </summary>
+        Task<Quiz?> LockForUpdateAsync(int id, CancellationToken cancellationToken);
+
         void Add(Quiz quiz);
 
         /// <summary>Marks the quiz and everything that references it (results, saves, live sessions) for deletion.</summary>

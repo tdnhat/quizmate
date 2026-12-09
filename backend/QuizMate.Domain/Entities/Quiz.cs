@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Threading.Tasks;
 using QuizMate.Domain.Helpers;
+using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Domain.Entities
 {
@@ -21,7 +22,8 @@ namespace QuizMate.Domain.Entities
         public string? Thumbnail { get; private set; }
         public int? TimeMinutes { get; private set; }
         public int QuestionCount { get; private set; }
-        public double Rating { get; set; } = 0;
+        /// <summary>The mean rating of the quiz's reviews, or 0 when it has none.</summary>
+        public double Rating { get; private set; } = 0;
         public int Completions { get; private set; }
         public string Difficulty { get; private set; } = "Beginner";
         public int PassingScore { get; private set; } = 0;
@@ -54,6 +56,17 @@ namespace QuizMate.Domain.Entities
             PassingScore = details.PassingScore;
             IsPublic = details.IsPublic;
             Tags = details.Tags;
+        }
+
+        /// <summary>Stores the mean of the quiz's review ratings; 0 means the quiz has no reviews.</summary>
+        public void UpdateRating(double averageRating)
+        {
+            if (averageRating is < 0 or > QuizReview.MaxRating)
+            {
+                throw new ArgumentOutOfRangeException(nameof(averageRating), averageRating,
+                    $"A quiz rating must be between 0 and {QuizReview.MaxRating}.");
+            }
+            Rating = averageRating;
         }
 
         /// <summary>

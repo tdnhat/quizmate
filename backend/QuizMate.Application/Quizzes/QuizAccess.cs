@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
 using QuizMate.Application.Abstractions;
 using QuizMate.Domain.Entities;
+using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Repositories;
 
 namespace QuizMate.Application.Quizzes
 {
@@ -11,6 +13,16 @@ namespace QuizMate.Application.Quizzes
             int? userId = currentUser.IsAuthenticated ? currentUser.Id : null;
             var isAdmin = currentUser.IsAdmin;
             return quiz => quiz.IsPublic || quiz.AppUserId == userId || isAdmin;
+        }
+
+        /// <summary>Throws <see cref="NotFoundException"/> unless the quiz exists and the caller can read it.</summary>
+        public static async Task EnsureReadableAsync(
+            IQuizRepository quizRepository, ICurrentUser currentUser, int quizId, CancellationToken cancellationToken)
+        {
+            if (!await quizRepository.ExistsAsync(quizId, cancellationToken, CanRead(currentUser)))
+            {
+                throw NotFoundException.For(nameof(Quiz), quizId);
+            }
         }
     }
 }

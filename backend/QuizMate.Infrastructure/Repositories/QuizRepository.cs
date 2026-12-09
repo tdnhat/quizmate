@@ -59,6 +59,21 @@ namespace QuizMate.Infrastructure.Repositories
                 setters => setters.SetProperty(quiz => quiz.Completions, quiz => quiz.Completions + 1),
                 cancellationToken);
 
+        public async Task<Quiz?> LockForUpdateAsync(int id, CancellationToken cancellationToken)
+        {
+            if (context.Database.CurrentTransaction == null)
+            {
+                throw new InvalidOperationException("A row lock lasts only until the transaction ends; call this inside one.");
+            }
+
+            // FOR NO KEY UPDATE does not block inserts that reference the quiz (their foreign key check takes
+            // FOR KEY SHARE), so concurrent reviews of the same quiz wait here instead of deadlocking.
+            var quizzes = await context.Quizzes
+                .FromSql($"""SELECT * FROM "Quizzes" WHERE "Id" = {id} FOR NO KEY UPDATE""")
+                .ToListAsync(cancellationToken);
+            return quizzes.SingleOrDefault();
+        }
+
         public void Add(Quiz quiz) => context.Quizzes.Add(quiz);
 
         public async Task RemoveWithDependentsAsync(int id, CancellationToken cancellationToken)

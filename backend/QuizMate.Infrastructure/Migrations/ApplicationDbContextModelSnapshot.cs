@@ -924,6 +924,59 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("SavedQuizzes");
                 });
 
+            modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuthorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("integer")
+                        .HasColumnName("quiz_id");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer")
+                        .HasColumnName("rating");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quiz_reviews");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_quiz_reviews_author_id");
+
+                    b.HasIndex("QuizId", "AuthorId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_quiz_reviews_quiz_id_author_id");
+
+                    b.HasIndex("QuizId", "CreatedAt")
+                        .HasDatabaseName("ix_quiz_reviews_quiz_id_created_at");
+
+                    b.ToTable("quiz_reviews", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_quiz_reviews_rating", "rating BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
@@ -1144,6 +1197,25 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("AppUser");
 
                     b.Navigation("Quiz");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizReview", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Entities.AppUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_reviews_users_author_id");
+
+                    b.HasOne("QuizMate.Domain.Entities.Quiz", null)
+                        .WithMany()
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_reviews_quizzes_quiz_id");
+
+                    b.Navigation("Author");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Entities.AppUser", b =>

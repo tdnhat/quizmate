@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using QuizMate.Infrastructure;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Api.Hubs;
 using QuizMate.Api.Infrastructure;
@@ -205,6 +206,7 @@ builder.Services.AddHttpClient<IQuizAiService, QuizAiService>();
 // Add repositories
 builder.Services.AddScoped<IQuizRepository, QuizRepository>();
 builder.Services.AddScoped<ISavedQuizRepository, SavedQuizRepository>();
+builder.Services.AddRepositories();
 
 var app = builder.Build();
 
