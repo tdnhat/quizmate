@@ -7,6 +7,7 @@ using Hangfire;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using QuizMate.Application.Quizzes.Jobs;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.QuizGeneration.Requests;
@@ -340,18 +341,25 @@ public sealed class QuizTests(QuizMateApiFactory api)
                 .ShouldHaveStatus(HttpStatusCode.OK);
         }
 
+        using var scope = api.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var questionIdToRemove = quiz.Questions[0].Id;
+        var violation = await Assert.ThrowsAsync<PostgresException>(() => context.Questions
+            .Where(question => question.Id == questionIdToRemove)
+            .ExecuteDeleteAsync());
+        Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, violation.SqlState);
+
         await (await api.Client(owner).DeleteAsync($"/api/quizzes/{quizId}")).ShouldHaveStatus(HttpStatusCode.NoContent);
 
         await api.Client().GetJsonAsync($"/api/quizzes/{quizId}", HttpStatusCode.NotFound);
         Assert.Empty(await ListIdsAsync(api.Client(player), "/api/saved-quizzes"));
 
         // The database cascade removed every row that referenced the quiz
-        using var scope = api.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         Assert.False(await context.Results.AnyAsync(result => result.QuizId == quizId));
         Assert.False(await context.SavedQuizzes.AnyAsync(save => save.QuizId == quizId));
         Assert.False(await context.QuizSessions.AnyAsync(s => s.QuizId == quizId));
         Assert.False(await context.QuizSessionParticipants.AnyAsync(p => p.QuizSessionId == sessionId));
+        Assert.False(await context.QuizSessionAnswers.AnyAsync(a => a.QuizSessionId == sessionId));
         Assert.False(await context.Questions.AnyAsync(question => question.QuizId == quizId));
     }
 
