@@ -1,4 +1,5 @@
-using QuizMate.Domain.Realtime.WebSockets;
+using QuizMate.Domain.Enums;
+
 
 namespace QuizMate.Application.Abstractions.Realtime
 {

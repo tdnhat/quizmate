@@ -3,6 +3,7 @@ using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.QuizGeneration.Requests;
 using QuizMate.Contracts.QuizGeneration.Responses;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizGeneration
 {

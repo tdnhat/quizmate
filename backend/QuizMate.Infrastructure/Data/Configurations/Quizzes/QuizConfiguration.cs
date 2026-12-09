@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
 {
@@ -16,8 +17,11 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                     $"\"PassingScore\" BETWEEN {Quiz.MinPassingScore} AND {Quiz.MaxPassingScore}");
                 table.HasCheckConstraint(
                     "ck_quizzes_difficulty",
-                    $"\"Difficulty\" IN ({string.Join(", ", Quiz.Difficulties.Select(d => $"'{d}'"))})");
+                    EnumCheckConstraint.In<QuizDifficulty>(nameof(Quiz.Difficulty)));
             });
+
+            entity.Property(q => q.Difficulty)
+                .HasConversion<string>();
 
             entity.Property(q => q.Title)
                 .HasMaxLength(Quiz.TitleMaxLength);

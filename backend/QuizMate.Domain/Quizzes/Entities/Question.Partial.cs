@@ -44,10 +44,6 @@ namespace QuizMate.Domain.Quizzes.Entities
                 throw new BadRequestException("A question must have text.");
             }
 
-            if (!QuestionTypes.Contains(draft.QuestionType))
-            {
-                throw new BadRequestException($"A question type must be one of: {string.Join(", ", QuestionTypes)}.");
-            }
 
             if (draft.Points < 1)
             {

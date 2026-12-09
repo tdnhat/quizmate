@@ -1,3 +1,5 @@
+using QuizMate.Domain.Enums;
+
 namespace QuizMate.Domain.Quizzes.Entities
 {
     public record QuizDetails(
@@ -6,7 +8,7 @@ namespace QuizMate.Domain.Quizzes.Entities
         int CategoryId,
         string? Thumbnail,
         int? TimeMinutes,
-        string Difficulty,
+        QuizDifficulty Difficulty,
         int PassingScore,
         bool IsPublic,
         List<string> Tags);

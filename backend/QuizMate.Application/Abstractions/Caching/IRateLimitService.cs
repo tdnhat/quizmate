@@ -1,3 +1,5 @@
+using QuizMate.Domain.Enums;
+
 namespace QuizMate.Application.Abstractions.Caching
 {
     /// <summary>Fixed windows start on the partition’s first hit and reset on expiry.</summary>

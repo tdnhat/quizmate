@@ -7,8 +7,6 @@ namespace QuizMate.Domain.Account.Entities
 {
     public partial class AppUser : IdentityUser<int>, IAuditableEntity
     {
-        public const string DefaultRole = "User";
-
         private const string DefaultAvatarPrefix = "https://ui-avatars.com";
 
         public string AvatarUrl { get; private set; } = string.Empty;

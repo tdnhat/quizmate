@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.QuizSessions.Repositories;
 using QuizMate.Infrastructure.Data;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Infrastructure.Repositories.QuizSessions
 {
@@ -27,10 +28,10 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
             , DateTime now
             , CancellationToken cancellationToken) =>
             DbSet
-                .Where(s => (s.Status == QuizSession.Waiting && s.CreatedAt < waitingCreatedBefore)
-                    || (s.Status == QuizSession.Active && s.StartedAt < activeStartedBefore))
+                .Where(s => (s.Status == QuizSessionStatus.Waiting && s.CreatedAt < waitingCreatedBefore)
+                    || (s.Status == QuizSessionStatus.Active && s.StartedAt < activeStartedBefore))
                 .ExecuteUpdateAsync(setters => setters
-                        .SetProperty(s => s.Status, QuizSession.Completed)
+                        .SetProperty(s => s.Status, QuizSessionStatus.Completed)
                         .SetProperty(s => s.EndedAt, (DateTime?)now),
                     cancellationToken);
     }

@@ -5,6 +5,7 @@ using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.Quizzes
 {
@@ -32,7 +33,10 @@ namespace QuizMate.Application.Quizzes
             }
             if (!string.IsNullOrEmpty(filter.Difficulty))
             {
-                quizzes = quizzes.Where(q => q.Difficulty == filter.Difficulty);
+                // A name that is not a difficulty matches no quiz, as the string comparison did
+                quizzes = EnumValues.TryParse<QuizDifficulty>(filter.Difficulty, out var difficulty)
+                    ? quizzes.Where(q => q.Difficulty == difficulty)
+                    : quizzes.Where(q => false);
             }
             if (filter.Duration != null)
             {

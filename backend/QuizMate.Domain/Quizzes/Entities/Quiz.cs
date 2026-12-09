@@ -2,6 +2,7 @@ using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Results.Entities;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
@@ -10,8 +11,6 @@ namespace QuizMate.Domain.Quizzes.Entities
         public const int TitleMaxLength = 200;
         public const int MinPassingScore = 0;
         public const int MaxPassingScore = 100;
-
-        public static readonly IReadOnlyList<string> Difficulties = ["Beginner", "Intermediate", "Advanced"];
 
         protected Quiz()
         {
@@ -27,7 +26,7 @@ namespace QuizMate.Domain.Quizzes.Entities
         public int QuestionCount { get; private set; }
         public double Rating { get; private set; }
         public int Completions { get; private set; }
-        public string Difficulty { get; private set; } = "Beginner";
+        public QuizDifficulty Difficulty { get; private set; } = QuizDifficulty.Beginner;
         public int PassingScore { get; private set; }
         public bool IsPublic { get; private set; } = true;
         public List<string> Tags { get; private set; } = [];

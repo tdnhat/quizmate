@@ -39,7 +39,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
             Thumbnail = quiz.Thumbnail,
             TimeMinutes = quiz.TimeMinutes,
             QuestionCount = quiz.Questions.Count,
-            Difficulty = quiz.Difficulty ?? "Beginner",
+            Difficulty = quiz.Difficulty.ToString(),
             PassingScore = quiz.PassingScore,
             IsPublic = quiz.IsPublic,
             Rating = quiz.Rating,
@@ -62,7 +62,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
             {
                 Id = question.Id,
                 Text = question.Text,
-                QuestionType = question.QuestionType,
+                QuestionType = question.QuestionType.ToString(),
                 Points = question.Points,
                 ImageUrl = question.ImageUrl,
                 Explanation = question.Explanation,

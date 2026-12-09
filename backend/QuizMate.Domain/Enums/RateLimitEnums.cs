@@ -1,5 +1,6 @@
-namespace QuizMate.Application.Abstractions.Caching
+namespace QuizMate.Domain.Enums
 {
+    /// <summary>A rate limit, configured under <c>RateLimits</c> with a permit limit and a window.</summary>
     public enum RateLimitPolicy
     {
         /// <summary>Failed sign-ins per email.</summary>

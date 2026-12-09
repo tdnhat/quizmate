@@ -1,6 +1,6 @@
 using QuizMate.Domain.Common;
 
-namespace QuizMate.Domain.Realtime.WebSockets
+namespace QuizMate.Domain.Enums
 {
     public static class WebSocketEnum
     {

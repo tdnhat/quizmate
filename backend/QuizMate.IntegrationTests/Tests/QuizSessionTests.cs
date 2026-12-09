@@ -15,9 +15,9 @@ using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.QuizSessions.Entities;
-using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.IntegrationTests.Tests;
 
@@ -522,11 +522,11 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
 
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        await MoveSessionAsync(staleWaiting, QuizSession.Waiting,
+        await MoveSessionAsync(staleWaiting, QuizSessionStatus.Waiting,
             createdAt: now - QuizSessionLifetime.WaitingTimeout - TimeSpan.FromMinutes(1), startedAt: null);
-        await MoveSessionAsync(staleActive, QuizSession.Active,
+        await MoveSessionAsync(staleActive, QuizSessionStatus.Active,
             createdAt: now.AddDays(-1), startedAt: now - QuizSessionLifetime.ActiveTimeout - TimeSpan.FromMinutes(1));
-        await MoveSessionAsync(recentActive, QuizSession.Active,
+        await MoveSessionAsync(recentActive, QuizSessionStatus.Active,
             createdAt: now.AddDays(-1), startedAt: now - QuizSessionLifetime.ActiveTimeout + TimeSpan.FromMinutes(5));
 
         await scope.ServiceProvider.GetRequiredService<CleanAbandonedQuizSessionsJob>().ExecuteAsync(CancellationToken.None);
@@ -535,14 +535,14 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var sessions = await db.QuizSessions.AsNoTracking()
             .Where(s => ids.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id);
-        Assert.Equal(QuizSession.Completed, sessions[staleWaiting.Id].Status);
+        Assert.Equal(QuizSessionStatus.Completed, sessions[staleWaiting.Id].Status);
         Assert.NotNull(sessions[staleWaiting.Id].EndedAt);
-        Assert.Equal(QuizSession.Completed, sessions[staleActive.Id].Status);
-        Assert.Equal(QuizSession.Active, sessions[recentActive.Id].Status);
-        Assert.Equal(QuizSession.Waiting, sessions[recentWaiting.Id].Status);
+        Assert.Equal(QuizSessionStatus.Completed, sessions[staleActive.Id].Status);
+        Assert.Equal(QuizSessionStatus.Active, sessions[recentActive.Id].Status);
+        Assert.Equal(QuizSessionStatus.Waiting, sessions[recentWaiting.Id].Status);
         await api.Client(host).GetJsonAsync($"/api/quiz-sessions/join/{staleWaiting.JoinCode}", HttpStatusCode.BadRequest);
 
-        Task<int> MoveSessionAsync(CreateQuizSessionResponse session, string status, DateTime createdAt, DateTime? startedAt)
+        Task<int> MoveSessionAsync(CreateQuizSessionResponse session, QuizSessionStatus status, DateTime createdAt, DateTime? startedAt)
         {
             var id = session.Id;
             return db.QuizSessions.Where(s => s.Id == id).ExecuteUpdateAsync(setters => setters

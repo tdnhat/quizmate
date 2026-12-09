@@ -1,7 +1,7 @@
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.QuizSessions.Policies;
-using QuizMate.Domain.Realtime.WebSockets;
 using StackExchange.Redis;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Infrastructure.Caching.Service;
 

@@ -1,3 +1,5 @@
+using QuizMate.Domain.Enums;
+
 namespace QuizMate.Infrastructure.Settings;
 
 public sealed class RateLimitSettings

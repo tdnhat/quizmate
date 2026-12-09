@@ -28,7 +28,7 @@ namespace QuizMate.Contracts.QuizSessions.Responses
             HostId = session.HostId,
             HostName = session.Host.UserName,
             JoinCode = session.JoinCode,
-            Status = session.Status,
+            Status = session.Status.ToString(),
             CreatedAt = session.CreatedAt,
             StartedAt = session.StartedAt,
             EndedAt = session.EndedAt,

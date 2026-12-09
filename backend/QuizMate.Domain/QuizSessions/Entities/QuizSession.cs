@@ -1,14 +1,12 @@
 using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSession : AuditEntity, IAggregateRoot
     {
-        public const string Waiting = "Waiting";
-        public const string Active = "Active";
-        public const string Completed = "Completed";
 
         protected QuizSession()
         {
@@ -18,7 +16,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public int HostId { get; private set; }
         public DateTime? StartedAt { get; private set; }
         public DateTime? EndedAt { get; private set; }
-        public string Status { get; private set; } = Waiting;
+        public QuizSessionStatus Status { get; private set; } = QuizSessionStatus.Waiting;
         public string JoinCode { get; private set; } = string.Empty;
         public int CurrentQuestionIndex { get; private set; } = -1;
 

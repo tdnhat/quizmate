@@ -7,8 +7,8 @@ using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Domain.QuizSessions.Repositories;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 {
@@ -101,7 +101,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 
             await _quizSessionRealtimePusher.PushRealtimeWhenParticipantJoinedAsync(participant, _currentUser.UserName, cancellationToken);
 
-            var current = session.Status == QuizSession.Active ? session.CurrentQuestion : null;
+            var current = session.Status == QuizSessionStatus.Active ? session.CurrentQuestion : null;
             return new JoinQuizSessionResponse
             {
                 Participant = new QuizSessionParticipantJoinedMessage

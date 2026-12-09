@@ -6,6 +6,7 @@ using QuizMate.Application.Results.Queries.Results;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
+using QuizMate.Domain.Constants;
 
 namespace QuizMate.Api.Controllers
 {
@@ -25,7 +26,7 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = RoleNames.Admin)]
         public Task<PagingResult<ResultResponse>> GetAllResults([FromQuery] PagingRequest request, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetAllResultsQuery(request), cancellationToken);
 

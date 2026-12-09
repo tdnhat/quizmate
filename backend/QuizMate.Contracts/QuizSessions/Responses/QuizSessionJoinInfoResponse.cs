@@ -19,7 +19,7 @@ namespace QuizMate.Contracts.QuizSessions.Responses
             QuizTitle = session.Quiz.Title,
             HostId = session.HostId,
             HostName = session.Host.UserName,
-            Status = session.Status,
+            Status = session.Status.ToString(),
         };
 
         public static Expression<Func<QuizSessionEntity, QuizSessionJoinInfoResponse>> GetSelection() => Selection;

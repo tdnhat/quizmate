@@ -3,6 +3,7 @@ using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Infrastructure.Settings;
 using StackExchange.Redis;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Infrastructure.Caching.Service;
 

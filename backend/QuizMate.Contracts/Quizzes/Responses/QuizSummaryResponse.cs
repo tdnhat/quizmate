@@ -36,7 +36,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
             Thumbnail = quiz.Thumbnail,
             TimeMinutes = quiz.TimeMinutes,
             QuestionCount = quiz.Questions.Count,
-            Difficulty = quiz.Difficulty ?? "Beginner",
+            Difficulty = quiz.Difficulty.ToString(),
             PassingScore = quiz.PassingScore,
             IsPublic = quiz.IsPublic,
             Rating = quiz.Rating,

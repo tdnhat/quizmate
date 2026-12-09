@@ -6,6 +6,7 @@ using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Account.Responses;
 using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Constants;
 
 namespace QuizMate.Application.Account.Queries.Profile
 {
@@ -35,7 +36,7 @@ namespace QuizMate.Application.Account.Queries.Profile
             var token = _tokenService.CreateToken(user, roles);
             return await _userManager.Users
                 .Where(candidate => candidate.Id == user.Id)
-                .Select(UserResponse.GetSelection(token, roles.FirstOrDefault() ?? AppUser.DefaultRole))
+                .Select(UserResponse.GetSelection(token, roles.FirstOrDefault() ?? RoleNames.User))
                 .SingleAsync(cancellationToken);
         }
     }

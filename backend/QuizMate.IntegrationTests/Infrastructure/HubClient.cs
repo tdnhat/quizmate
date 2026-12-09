@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Threading.Channels;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR.Client;
-using QuizMate.Domain.Realtime.WebSockets;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 

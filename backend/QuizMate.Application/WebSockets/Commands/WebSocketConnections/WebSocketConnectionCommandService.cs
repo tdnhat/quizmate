@@ -2,7 +2,7 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.Helpers;
-using QuizMate.Domain.Realtime.WebSockets;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
 {

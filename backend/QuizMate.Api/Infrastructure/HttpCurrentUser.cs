@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using QuizMate.Api.Extensions;
 using QuizMate.Application.Abstractions;
+using QuizMate.Domain.Constants;
 
 namespace QuizMate.Api.Infrastructure
 {
@@ -32,7 +33,7 @@ namespace QuizMate.Api.Infrastructure
 
         public string Email => Principal.GetEmail();
         public string UserName => Principal.GetUsername();
-        public bool IsAdmin => Principal.IsInRole("Admin");
+        public bool IsAdmin => Principal.IsInRole(RoleNames.Admin);
         public bool IsInRole(string role) => Principal.IsInRole(role);
 
         public string? WsConnectionId

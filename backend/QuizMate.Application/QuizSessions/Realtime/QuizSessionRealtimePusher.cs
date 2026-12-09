@@ -8,19 +8,13 @@ using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Helpers;
-using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Domain.QuizSessions.Repositories;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.QuizSessions.Realtime
 {
     internal sealed class QuizSessionRealtimePusher : IQuizSessionRealtimePusher
     {
-        // Session states the client shows; QuizSession.Status keeps only Waiting, Active and Completed.
-        private const string ActiveState = "Active";
-        private const string BetweenQuestionsState = "BetweenQuestions";
-        private const string ShowingResultsState = "ShowingResults";
-        private const string EndedState = "Ended";
-
         private readonly IWebSocketConnectionStore _connections;
         private readonly IWebSocketService _webSocketService;
         private readonly ILogger<QuizSessionRealtimePusher> _logger;
@@ -73,7 +67,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
         public Task PushRealtimeWhenStartedAsync(QuizSession session
             , CancellationToken cancellationToken = default) =>
             PushRealtimeAsync(session.Id
-                , () => CreateState(session, ActiveState)
+                , () => CreateState(session, LiveSessionState.Active)
                 , WebSocketEnum.MessageContentType.QuizSessionStarted
                 , cancellationToken);
 
@@ -117,7 +111,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             }
 
             await SendAsync(session.Id
-                , async () => await CreateCompletedAsync(session, ShowingResultsState, cancellationToken)
+                , async () => await CreateCompletedAsync(session, LiveSessionState.ShowingResults, cancellationToken)
                 , WebSocketEnum.MessageContentType.QuizSessionCompleted
                 , cancellationToken);
         }
@@ -125,14 +119,14 @@ namespace QuizMate.Application.QuizSessions.Realtime
         public Task PushRealtimeWhenEndedAsync(QuizSession session
             , CancellationToken cancellationToken = default) =>
             SendAsync(session.Id
-                , async () => await CreateCompletedAsync(session, EndedState, cancellationToken)
+                , async () => await CreateCompletedAsync(session, LiveSessionState.Ended, cancellationToken)
                 , WebSocketEnum.MessageContentType.QuizSessionEnded
                 , cancellationToken);
 
         private Task PushRealtimeWhenQuestionCompletedAsync(QuizSession session
             , CancellationToken cancellationToken) =>
             PushRealtimeAsync(session.Id
-                , () => CreateState(session, BetweenQuestionsState)
+                , () => CreateState(session, LiveSessionState.BetweenQuestions)
                 , WebSocketEnum.MessageContentType.QuizSessionQuestionCompleted
                 , cancellationToken);
 
@@ -200,19 +194,19 @@ namespace QuizMate.Application.QuizSessions.Realtime
         }
 
         private async Task<QuizSessionCompletedMessage> CreateCompletedAsync(QuizSession session
-            , string state
+            , LiveSessionState state
             , CancellationToken cancellationToken) => new()
         {
             SessionId = session.Id,
-            State = state,
+            State = state.ToString(),
             QuizTitle = session.Quiz.Title,
             Results = await _resultsReader.GetAsync(session.Id, cancellationToken),
         };
 
-        private static QuizSessionStateMessage CreateState(QuizSession session, string state) => new()
+        private static QuizSessionStateMessage CreateState(QuizSession session, LiveSessionState state) => new()
         {
             SessionId = session.Id,
-            State = state,
+            State = state.ToString(),
             QuizTitle = session.Quiz.Title,
         };
 

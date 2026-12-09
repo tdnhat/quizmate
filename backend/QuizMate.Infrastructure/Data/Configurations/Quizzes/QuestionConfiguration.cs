@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
 {
@@ -13,8 +14,11 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 table.HasCheckConstraint("ck_questions_points", "\"Points\" >= 1");
                 table.HasCheckConstraint(
                     "ck_questions_question_type",
-                    $"\"QuestionType\" IN ({string.Join(", ", Question.QuestionTypes.Select(t => $"'{t}'"))})");
+                    EnumCheckConstraint.In<QuestionType>(nameof(Question.QuestionType)));
             });
+
+            entity.Property(q => q.QuestionType)
+                .HasConversion<string>();
 
             entity.HasMany(q => q.Answers)
                 .WithOne(a => a.Question)

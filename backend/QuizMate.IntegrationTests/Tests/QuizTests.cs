@@ -17,9 +17,9 @@ using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Contracts.SavedQuizzes.Responses;
-using QuizMate.Domain.Realtime.WebSockets;
 using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.IntegrationTests.Tests;
 

@@ -18,7 +18,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
             Thumbnail = quiz.Thumbnail,
             TimeMinutes = quiz.TimeMinutes,
             QuestionCount = quiz.Questions.Count,
-            Difficulty = quiz.Difficulty ?? "Beginner",
+            Difficulty = quiz.Difficulty.ToString(),
             PassingScore = quiz.PassingScore,
             IsPublic = quiz.IsPublic,
             Rating = quiz.Rating,
@@ -38,7 +38,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
             },
             Tags = quiz.Tags,
             Questions = quiz.Questions.Select(question => new TakeQuizQuestionResponse(
-                question.Id, question.Text, question.QuestionType, question.Points, question.ImageUrl,
+                question.Id, question.Text, question.QuestionType.ToString(), question.Points, question.ImageUrl,
                 question.Answers.Select(answer => new TakeQuizAnswerResponse(answer.Id, answer.Text)).ToList()
             )).ToList(),
         };

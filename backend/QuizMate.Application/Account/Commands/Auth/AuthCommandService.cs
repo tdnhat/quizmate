@@ -9,6 +9,8 @@ using QuizMate.Contracts.Account.Responses;
 using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Enums;
+using QuizMate.Domain.Constants;
 
 namespace QuizMate.Application.Account.Commands.Auth
 {
@@ -45,7 +47,7 @@ namespace QuizMate.Application.Account.Commands.Auth
                 var account = AppUser.Register(request.Username, request.Email);
                 (await _userManager.CreateAsync(account, request.Password)).EnsureSucceeded();
                 ct.ThrowIfCancellationRequested();
-                (await _userManager.AddToRoleAsync(account, AppUser.DefaultRole)).EnsureSucceeded();
+                (await _userManager.AddToRoleAsync(account, RoleNames.User)).EnsureSucceeded();
                 return account;
             }, cancellationToken: cancellationToken);
 
@@ -53,7 +55,7 @@ namespace QuizMate.Application.Account.Commands.Auth
             {
                 Username = user.UserName!,
                 Email = user.Email!,
-                Token = _tokenService.CreateToken(user, [AppUser.DefaultRole]),
+                Token = _tokenService.CreateToken(user, [RoleNames.User]),
             };
         }
 
@@ -85,7 +87,7 @@ namespace QuizMate.Application.Account.Commands.Auth
             var token = _tokenService.CreateToken(user, roles);
             return await _userManager.Users
                 .Where(candidate => candidate.Id == user.Id)
-                .Select(UserResponse.GetSelection(token, roles.FirstOrDefault() ?? AppUser.DefaultRole))
+                .Select(UserResponse.GetSelection(token, roles.FirstOrDefault() ?? RoleNames.User))
                 .SingleAsync(cancellationToken);
         }
 

@@ -1,6 +1,7 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Categories.Responses;
 using QuizMate.Domain.Categories.Repositories;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.Categories.Queries.Categories
 {

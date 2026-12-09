@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using QuizMate.Domain.Constants;
 
 namespace QuizMate.Infrastructure.Data.Configurations.Identity
 {
@@ -12,15 +13,15 @@ namespace QuizMate.Infrastructure.Data.Configurations.Identity
                 new IdentityRole<int>
                 {
                     Id = 1,
-                    Name = "Admin",
-                    NormalizedName = "ADMIN",
+                    Name = RoleNames.Admin,
+                    NormalizedName = RoleNames.Admin.ToUpperInvariant(),
                     ConcurrencyStamp = null,
                 },
                 new IdentityRole<int>
                 {
                     Id = 2,
-                    Name = "User",
-                    NormalizedName = "USER",
+                    Name = RoleNames.User,
+                    NormalizedName = RoleNames.User.ToUpperInvariant(),
                     ConcurrencyStamp = null,
                 });
         }

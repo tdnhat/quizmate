@@ -1,4 +1,4 @@
-namespace QuizMate.Domain.Categories.Repositories
+namespace QuizMate.Domain.Enums
 {
     public enum CategoryListing
     {

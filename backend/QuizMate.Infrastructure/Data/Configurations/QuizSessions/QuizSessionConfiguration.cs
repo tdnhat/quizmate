@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
 {
@@ -24,9 +25,13 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .HasForeignKey(p => p.QuizSessionId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // Stored by name; the check keeps bulk updates such as CompleteAbandonedAsync to the enum's members.
+            entity.Property(qs => qs.Status)
+                .HasConversion<string>();
+
             entity.ToTable(table => table.HasCheckConstraint(
                 "ck_quiz_sessions_status",
-                $"\"Status\" IN ('{QuizSession.Waiting}', '{QuizSession.Active}', '{QuizSession.Completed}')"));
+                EnumCheckConstraint.In<QuizSessionStatus>(nameof(QuizSession.Status))));
 
             // xmin detects races between host actions and the abandoned-session cleanup job.
             entity.Property<uint>("xmin")
@@ -34,7 +39,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
 
             entity.HasIndex(qs => qs.JoinCode)
                 .IsUnique()
-                .HasFilter("\"Status\" IN ('Waiting', 'Active')")
+                .HasFilter($"\"Status\" IN ('{nameof(QuizSessionStatus.Waiting)}', '{nameof(QuizSessionStatus.Active)}')")
                 .HasDatabaseName("ux_quiz_sessions_join_code");
         }
     }

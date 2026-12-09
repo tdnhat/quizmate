@@ -3,6 +3,7 @@ using QuizMate.Contracts.Categories.Responses;
 using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.Categories.Queries.Categories
 {

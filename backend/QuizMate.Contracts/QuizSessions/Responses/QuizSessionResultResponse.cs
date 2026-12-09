@@ -26,7 +26,7 @@ namespace QuizMate.Contracts.QuizSessions.Responses
                 SessionId = session.Id,
                 QuizId = session.QuizId,
                 QuizTitle = session.Quiz.Title,
-                Status = session.Status,
+                Status = session.Status.ToString(),
                 StartedAt = session.StartedAt,
                 CompletedAt = session.EndedAt,
                 Participants = session.Participants

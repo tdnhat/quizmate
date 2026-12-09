@@ -1,3 +1,5 @@
+using QuizMate.Domain.Enums;
+
 namespace QuizMate.Contracts.Realtime.WebSockets
 {
     public class WebSocketMessage<T>

@@ -23,7 +23,7 @@ namespace QuizMate.Contracts.QuizSessions.Responses
                 HostId = session.HostId,
                 HostName = hostName,
                 JoinCode = session.JoinCode,
-                Status = session.Status,
+                Status = session.Status.ToString(),
                 CreatedAt = session.CreatedAt,
             };
     }

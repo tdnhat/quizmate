@@ -10,7 +10,7 @@ namespace QuizMate.Application.QuizSessions.Mappers
             QuestionIndex = index,
             QuestionId = question.Id,
             Text = question.Text,
-            QuestionType = question.QuestionType,
+            QuestionType = question.QuestionType.ToString(),
             ImageUrl = question.ImageUrl,
             Answers = question.Answers.Select(a => new LiveAnswerResponse { Id = a.Id, Text = a.Text }).ToList(),
         };

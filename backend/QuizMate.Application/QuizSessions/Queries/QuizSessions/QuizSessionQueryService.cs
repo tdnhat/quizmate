@@ -4,6 +4,7 @@ using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.QuizSessions.Repositories;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 {
@@ -43,7 +44,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                 .Select(QuizSessionJoinInfoResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken) ?? throw SessionNotFound();
 
-            if (session.Status is not (QuizSession.Waiting or QuizSession.Active))
+            if (session.Status is not (nameof(QuizSessionStatus.Waiting) or nameof(QuizSessionStatus.Active)))
             {
                 throw new BadRequestException("This session is no longer accepting participants");
             }

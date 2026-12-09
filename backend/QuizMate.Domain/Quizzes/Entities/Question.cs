@@ -1,21 +1,18 @@
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
     public partial class Question : Entity
     {
         public const int MinAnswers = 2;
-        public const string SingleChoice = "SingleChoice";
-        public const string TrueFalse = "TrueFalse";
-
-        public static readonly IReadOnlyList<string> QuestionTypes = [SingleChoice, TrueFalse];
 
         protected Question()
         {
         }
 
         public string Text { get; private set; } = string.Empty;
-        public string QuestionType { get; private set; } = SingleChoice;
+        public QuestionType QuestionType { get; private set; } = QuestionType.SingleChoice;
         public int Points { get; private set; } = 1;
         public string? ImageUrl { get; private set; }
         public string? Explanation { get; private set; }

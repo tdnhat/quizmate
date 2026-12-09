@@ -1,5 +1,6 @@
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Domain.QuizSessions.Entities
 {
@@ -10,10 +11,10 @@ namespace QuizMate.Domain.QuizSessions.Entities
             QuizId = quizId,
             HostId = hostId,
             JoinCode = Guid.NewGuid().ToString("N")[..6],
-            Status = Waiting,
+            Status = QuizSessionStatus.Waiting,
         };
 
-        public bool IsJoinable => Status is Waiting or Active;
+        public bool IsJoinable => Status is QuizSessionStatus.Waiting or QuizSessionStatus.Active;
 
         public bool IsHost(int userId) => HostId == userId;
 
@@ -22,12 +23,12 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public void Start(int userId, DateTime now)
         {
             EnsureHost(userId, "Only the host can start the session");
-            if (Status != Waiting)
+            if (Status != QuizSessionStatus.Waiting)
             {
                 throw new ConflictException("Session already started");
             }
 
-            Status = Active;
+            Status = QuizSessionStatus.Active;
             StartedAt = now;
         }
 
@@ -49,7 +50,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public void End(int userId, DateTime now)
         {
             EnsureHost(userId, "Only the host can end the session");
-            if (Status == Completed)
+            if (Status == QuizSessionStatus.Completed)
             {
                 throw new ConflictException("Session already completed");
             }
@@ -79,7 +80,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
 
         public void EnsureActive()
         {
-            if (Status != Active)
+            if (Status != QuizSessionStatus.Active)
             {
                 throw new ConflictException("Session is not active");
             }
@@ -87,7 +88,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
 
         private void Complete(DateTime now)
         {
-            Status = Completed;
+            Status = QuizSessionStatus.Completed;
             EndedAt = now;
         }
 

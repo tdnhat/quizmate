@@ -8,6 +8,8 @@ using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Helpers;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
+using QuizMate.Application.Common;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.Quizzes.Commands.Quizzes
 {
@@ -34,8 +36,8 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         {
             var ownerId = _currentUser.Id;
             var details = new QuizDetails(request.Title, request.Description, request.CategoryId, request.ThumbnailUrl,
-                request.TimeMinutes, request.Difficulty, request.PassingScore, request.IsPublic, request.Tags);
-            var questions = request.Questions.Select(q => new QuestionDraft(null, q.Text, q.QuestionType, q.Points, q.ImageUrl, q.Explanation,
+                request.TimeMinutes, ParseDifficulty(request.Difficulty), request.PassingScore, request.IsPublic, request.Tags);
+            var questions = request.Questions.Select(q => new QuestionDraft(null, q.Text, ParseQuestionType(q.QuestionType), q.Points, q.ImageUrl, q.Explanation,
                 q.Answers.Select(a => new AnswerDraft(null, a.Text, a.IsCorrect, a.Explanation)).ToList()));
 
             var quiz = Quiz.Create(ownerId, await UniqueSlugAsync(request.Title, null, cancellationToken), details, questions);
@@ -52,7 +54,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
             var details = new QuizDetails(request.Title, request.Description, request.CategoryId, request.ThumbnailUrl,
-                request.TimeMinutes, request.Difficulty, request.PassingScore, request.IsPublic, request.Tags);
+                request.TimeMinutes, ParseDifficulty(request.Difficulty), request.PassingScore, request.IsPublic, request.Tags);
             quiz.Update(await UniqueSlugAsync(request.Title, quiz.Id, cancellationToken), details);
             quiz.ReplaceQuestions(request.Questions.Select(ToDraft).ToList());
 
@@ -113,7 +115,13 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             return slug;
         }
 
-        private static QuestionDraft ToDraft(UpdateQuestionRequest q) => new(q.Id, q.Text, q.QuestionType, q.Points, q.ImageUrl, q.Explanation,
+        private static QuizDifficulty ParseDifficulty(string difficulty) =>
+            EnumValues.Parse<QuizDifficulty>(difficulty, "A quiz difficulty");
+
+        private static QuestionType ParseQuestionType(string questionType) =>
+            EnumValues.Parse<QuestionType>(questionType, "A question type");
+
+        private static QuestionDraft ToDraft(UpdateQuestionRequest q) => new(q.Id, q.Text, ParseQuestionType(q.QuestionType), q.Points, q.ImageUrl, q.Explanation,
             q.Answers.Select(a => new AnswerDraft(a.Id, a.Text, a.IsCorrect, a.Explanation)).ToList());
     }
 }
