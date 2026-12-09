@@ -2,7 +2,7 @@
 
 New features follow the [architecture standard](../docs/architecture/architecture-overview.md), [foundation & Pragmatic DDD](../docs/architecture/foundation-and-ddd.md), and its [feature development guide](../docs/architecture/feature-development-guide.md). Read the [backend development guide](../docs/backend-development.md) for examples from existing features and the [refactoring guidelines](../docs/architecture/refactoring-guidelines.md) when migrating one.
 
-- Target `net8.0`. Build new features in the feature-folder layout of Quiz Reviews. Keep neighbouring legacy endpoints in their current style until their feature is migrated.
+- Target `net8.0`. Use the feature-folder layout of Quiz Reviews.
 - Give each feature service its own interface extending `IFeatureService`. Inject that interface into handlers and let `AddApplication()` register it as scoped.
 - Before extracting a dependency, identify the callers that share the same responsibility and check that they can reuse one contract. Name it for that capability and its resource, such as `IQuizSessionResultsReader`.
 - Use explicit constructors and `private readonly` fields for injected dependencies. Pass dependencies used only by a base class directly to its constructor.

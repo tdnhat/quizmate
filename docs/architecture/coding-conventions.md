@@ -61,7 +61,7 @@ Use a regular constructor for injected dependencies. Assign dependencies used by
 - Constrain route IDs (`{reviewId:int}`).
 - Use verbs only for actions that are not CRUD. Prefer a sub-resource: `GET .../reviews/summary`.
 - `POST` returns `201 Created` (`ActionResult<T>` with `CreatedAtAction`) pointing at a `GET` for the new resource. `PUT` and `GET` return `Task<TResponse>` directly. `DELETE` returns `IActionResult` (`204 NoContent`).
-- Lists return `PagingResult<T>` and take `[FromQuery] PagingRequest` (or a subtype such as `QuizQueryObject : PagingRequest`; `page`, `pageSize`, maximum 100).
+- Lists return `PagingResult<T>` and take `[FromQuery] PagingRequest` (or a subtype such as `ListQuizzesRequest : PagingRequest`; `page`, `pageSize`, maximum 100).
 - File uploads convert `IFormFile` to `FileUpload` at the API boundary (`FormFileExtensions.ToFileUpload()`); `QuizMate.Application` never depends on `IFormFile` (`ReferenceLayoutTests.Application_DoesNotDependOnIFormFile`).
 - JSON is camelCase through System.Text.Json. Do not add `[JsonPropertyName]` unless a legacy contract needs it.
 
@@ -100,7 +100,7 @@ Every foreign key states its delete behaviour. Cascade from the owning aggregate
 
 ## Errors
 
-Throw the domain exception that maps to the status code you want, from the layer that knows the rule. Never catch an exception to rethrow a different one in a service, except to translate a third-party error (as `QuizImageCommandService.UploadAsync` does for image validation) or a generic `ConflictException` from a `ux_` unique constraint when the endpoint contract requires a feature-specific message (`QuizSessionService.SubmitAnswerAsync`). `ApiExceptionHandler` also maps client-aborted `OperationCanceledException` to `499` and `DbUpdateConcurrencyException` to `409 Conflict`.
+Throw the domain exception from the layer that owns the rule. Image storage adapters report invalid upload inputs as `BadRequestException`. The unit of work maps the duplicate session-answer constraint to the existing conflict detail for concurrent requests. `ApiExceptionHandler` maps client-aborted `OperationCanceledException` to `499` and `DbUpdateConcurrencyException` to `409 Conflict`.
 
 | Exception | Status | Typical thrower |
 | --- | --- | --- |

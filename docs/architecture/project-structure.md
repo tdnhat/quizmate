@@ -35,7 +35,7 @@ The paths use Quiz Reviews. Replace `Quizzes` with the area and `QuizReviews`/`Q
 | Base types (`IEntityBase`, `EntityBase`, `Entity`, `AuditEntity`, `FullAuditEntity`, `IAggregateRoot`, `IUnitOfWork`, `IRepository<T>`, `IDomainEvent`) | `Common/` | `QuizMate.Domain.Common` |
 | Exceptions mapped to status codes | `Exceptions/` | `QuizMate.Domain.Exceptions` |
 
-Legacy entities and repository interfaces stay in `Entities/` and `Repositories/` until their area is migrated (see [refactoring guidelines](refactoring-guidelines.md)).
+`AppUser` lives in `Domain/Account/Entities` and derives from ASP.NET Core Identity's `IdentityUser<int>`.
 
 ### QuizMate.Contracts
 

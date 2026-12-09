@@ -1,17 +1,17 @@
 # Refactoring guidelines: migrating the legacy features
 
-The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. Quiz Sessions still has the flat service and legacy contracts. The rest of the legacy layout is tracked below.
+The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. Quiz Sessions and Account now use that feature layout.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard. Steps 0 and 1, C1 to C4, SQ1, Q2 and Q3 are implemented. The application moves for steps 2 to 5 and Account are in place. The audit below records the original findings and the execution checklist tracks the work remaining on the current branch. Last updated: 2026-12-09.
+The execution checklist records the final implementation. The audit and roadmap below preserve the original findings and decisions.
 
 ## Execution checklist
 
-1. **Quiz Images (X7).** Reuse `ImageFileValidator` on thumbnail and question image uploads. Cover valid PNG uploads, non-image contents, and extension mismatch through REST. Keep the existing routes, response and storage location for uploaded images. The validation and regression cases are implemented and await integration verification.
-2. **Quiz Sessions (QS4, QS7, QS8).** Move the domain types, contracts and repository to the session area. Split the flat service into host commands and queries, and keep participant commands in their existing feature folder. Move SQL projections to response contracts where applicable, reuse the results reader and aggregate rankings after the SQL read. Keep REST statuses and SignalR messages, including reconnect and subscription behaviour. Read REST success bodies as Contracts types in the existing tests and remove the moved types from the legacy allowlist.
-3. **Session rules and constraints (QS1, QS2, QS5, QS6).** Move participant persistence to its own repository and current-question validation to the session. Preserve the different rules of `DELETE /api/quiz-sessions/{id}` and `POST /api/quiz-sessions/{id}/end`. Add the duplicate-answer pre-check and map the corresponding database constraint to the existing conflict message. Review the separate migration for join codes, duplicate participants, and the session-answer foreign key with representative data. Verify concurrent submits, join/rejoin and post-commit notifications.
-4. **Account and image adapter errors (A4, X6).** Once session types have moved, move `AppUser` to `Domain/Account/Entities` with its Identity mapping intact. Make user creation and role assignment atomic and cover role-assignment failure. In a separate storage change, return the expected upload validation errors from storage adapters and remove the translation catches in Quiz Images and Profile. Verify the existing avatar replacement and cleanup contract.
-5. **Quizzes, categories and saved quizzes.** Review the quiz slug constraint and collision backfill separately from layout changes. Verify concurrent writes. Rename the shared `QuizQueryObject` with its query parameters intact. Reuse the existing unreferenced-image cleanup when deleting quizzes or categories, with coverage for question images and shared references.
-6. **Close-out.** Remove the legacy allowlist after the remaining moves, widen architecture checks and refresh the development guide. Keep pagination of result lists (`GET /api/results` and `GET /api/results/user`), duplicate-account status codes and image-delete status codes in the optional coordinated contract release. AI Quiz Generation, Quiz Reviews and the WebSocket connection lifecycle already use the target layout for their operations.
+1. **Quiz Images (X7).** Both upload routes validate file signatures through the shared validator. Regression cases cover invalid contents and extension mismatches.
+2. **Quiz Sessions (QS4, QS7, QS8).** Host commands and scoped queries have separate services. Domain types, repositories and contracts are in the Quiz Sessions area. Session creation and standings use response projections. REST success assertions read Contracts types and realtime assertions check the wire payload.
+3. **Session rules and constraints (QS1, QS2, QS5, QS6).** The participant aggregate owns scoring, and the session owns host controls and current-question rules. The answer pre-check and unique index preserve the duplicate-answer response. Join-code and participant constraints were added separately. Historical duplicate participants are deduplicated during migration, retaining the highest score and the oldest row on ties.
+4. **Account and image adapter errors (A4, X6).** `AppUser` lives in the Account area and keeps its Identity mapping. Registration creates the user and default role in one transaction. Storage adapters report invalid upload inputs as domain errors.
+5. **Quizzes, categories and saved quizzes.** The slug backfill preserves the oldest quiz's slug and skips occupied suffixes. Quiz and saved-quiz lists use `ListQuizzesRequest`. Quiz and category deletion use the shared cleanup for retired, unreferenced images.
+6. **Close-out.** Reference layout checks cover every application command and query. Step 9 remains a separate frontend contract release.
 
 ## The standard: what "migrated" means
 
@@ -55,7 +55,7 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 | `CancellationToken`, `TimeProvider`, `FileUpload`, typed controller results | `3d54d75` |
 | Response selections on the Contracts DTOs | `59fb511` |
 
-## Audit: legacy features against the standard
+## Original audit: legacy features against the standard
 
 ### Coverage matrix
 
@@ -146,7 +146,7 @@ Each finding names the rule it breaks. *Move* findings are fixed in the feature'
 | A4 | `AppUser` derives from `IdentityUser<int>`, not `EntityBase` | Accepted | Document as the one exception to S4's base types |
 | A5 | A duplicate email or user name returns 400; under S8 it would be 409 | Contract | Contract release (step 9) |
 
-## Migration roadmap
+## Migration record
 
 Each step is one or more pull requests, in this order. Steps 0 and 1 unblock the rest. Within a feature, the move PR comes first and its behaviour PRs follow. A feature is done when the checklist at the end of this section holds.
 
@@ -170,7 +170,7 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 - ~~Move PR: `Domain/Categories/{Entities,Repositories}` (with `CategoryListing`), `Application/Categories/{Commands,Queries}/Categories`, `Infrastructure/Repositories/Categories`, `Contracts/Categories/{Requests,Responses}`, `Category.Partial.cs`, sealed controller.~~ Done. The EF snapshot still names `QuizMate.Domain.Entities.Category`; the next generated migration updates it with no schema operations.
 - ~~Tests PR: `CategoryTests` read bodies as `CategoryResponse`~~ Done. The `Validation` region comes with C1.
 - ~~C2~~ Done: `CategoryCommandService` returns 409 when another category has the slug, and `ux_categories_slug` catches the race. Migration `EnforceUniqueSavedQuizzesAndCategorySlugs` first appends the id to any later duplicate slug.
-- ~~C3~~ Done, by product decision: deleting a category deletes its quizzes. `CategoryCommandService.DeleteAsync` runs `IQuizRepository.RemoveWithDependentsAsync` for each quiz before removing the category, in one save, so saves and sessions no longer cause a 500. The `KnownIssue` tests became `Delete_CategoryWithQuizzes_DeletesItsQuizzes` and `Delete_CategoryWithReferencedQuizzes_DeletesQuizzesAndTheirReferences`. The deleted quizzes' images stay in image storage until quiz image cleanup can be reused here.
+- ~~C3~~ Done, by product decision: deleting a category deletes its quizzes. `CategoryCommandService.DeleteAsync` runs `IQuizRepository.RemoveWithDependentsAsync` for each quiz before removing the category, in one save, so saves and sessions no longer cause a 500. The `KnownIssue` tests became `Delete_CategoryWithQuizzes_DeletesItsQuizzes` and `Delete_CategoryWithReferencedQuizzes_DeletesQuizzesAndTheirReferences`. The shared quiz image cleanup was added to this path during close-out.
 - ~~C1~~ Done: `[Required]`/`[MaxLength]` on the category requests; `Category.Update` trims the name and rejects a blank or too-long name, one without a letter or digit (empty slug) and a too-long description. Tests in the new `Validation cases` region.
 - ~~C4~~ Done: `Category.QuizCount` and its column are gone (migration `DropCategoryQuizCount`); `CategoryResponse.QuizCount` is still counted in SQL.
 - The C1 and C4 commit was made without running the integration tests (architecture tests pass); run them before merging.
@@ -187,13 +187,13 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 ### Step 5. Quizzes — **moves done**
 
 - ~~Move PR 1: `Quiz`, `Question`, `Answer`, `QuizDrafts`, `QuizListFilter` to `Domain/Quizzes`; the image parsing and validator of X7 into shared code.~~ Done: only namespaces changed. X7's public-ID parsing moved into `IImageStorage.GetPublicId`; the shared `ImageFileValidator` waits for step 7 (Account), its only current user.
-- ~~Move PR 2: the `Quizzes`, `QuizImages` and `QuizGeneration` feature folders (Q1), `Quiz.IsOwnedBy` (Q4), `Contracts/Quizzes`, `Contracts/QuizImages`, `Contracts/QuizGeneration`, typed tests.~~ Done: `QuizCommandService` / `QuizQueryService`, `QuizImageCommandService` and `QuizGenerationCommandService`, `Quiz.IsOwnedBy`. Request contracts drop the `Dto` suffix (`CreateQuizRequest`, `GenerateQuizRequest`), `QuestionDto` / `AnswerDto` became `QuestionResponse` / `AnswerResponse`; JSON is unchanged. `QuizQueryObject` keeps its name for now (S10 ~). `QuizTests` and `SavedQuizTests` read Contracts types; three quiz tests still read `JsonNode` on purpose, to check the JSON itself (PascalCase input, no ids in an AI draft, no solutions in a take-quiz payload).
+- ~~Move PR 2: the `Quizzes`, `QuizImages` and `QuizGeneration` feature folders (Q1), `Quiz.IsOwnedBy` (Q4), `Contracts/Quizzes`, `Contracts/QuizImages`, `Contracts/QuizGeneration`, typed tests.~~ Done: `QuizCommandService` / `QuizQueryService`, `QuizImageCommandService` and `QuizGenerationCommandService`, `Quiz.IsOwnedBy`. Request contracts drop the `Dto` suffix (`CreateQuizRequest`, `GenerateQuizRequest`), `QuestionDto` / `AnswerDto` became `QuestionResponse` / `AnswerResponse`; JSON is unchanged. The listing request was later renamed to `ListQuizzesRequest`. `QuizTests` and `SavedQuizTests` read Contracts types; three quiz tests still read `JsonNode` on purpose, to check the JSON itself (PascalCase input, no ids in an AI draft, no solutions in a take-quiz payload).
 - ~~Q2~~ Done: results, saves and live sessions cascade from the quiz, and result answers from their result (migration `CascadeQuizDependents`). `QuizCommandService.DeleteAsync` and `CategoryCommandService.DeleteAsync` just remove the aggregate; `RemoveWithDependentsAsync` is gone. The question and answer keys of result answers and session answers stay `NoAction`, so editing a quiz never drops graded answers; PostgreSQL checks them after the whole cascade of a quiz delete.
 - ~~Q3~~ Done, rules decided on the backend as a looser set than the frontend form (`quizFormSchema.ts`), so the form never trips them: a title of 1 to 200 characters, a passing score from 0 to 100, and per question non-blank text, at least 1 point, at least 2 answers with non-blank text and at least one correct answer. `Quiz.Update` and `Question.Update` check them; the requests carry matching annotations except "a correct answer". Not enforced: question type, difficulty values, time limit.
 - Q2 and Q3 were committed without a build or test run; run the integration tests before merging.
 - Quiz image validation (X7): both upload routes use the shared signature check. Integration verification remains open.
 
-### Step 6. Quiz sessions and the hub
+### Step 6. Quiz sessions and the hub — implemented
 
 The largest step. Run the hub tests against the [SignalR client](../../frontend/src/services/signalr/hubs/quizSessionHub.ts) contract after each PR.
 
@@ -201,12 +201,12 @@ The largest step. Run the hub tests against the [SignalR client](../../frontend/
 - Move PR 2: aggregate boundary and entity rules (QS1, QS2), selections (QS4), the answer pre-check (QS5). The hub's messages stay identical.
 - Behaviour PR: QS6 (migration).
 
-### Step 7. Account — **move done**
+### Step 7. Account — implemented
 
 - ~~Move PR: `Application/Account/{Commands,Queries}/{Auth,Profile}`: `Auth` holds register and login, `Profile` holds the current user, profile, password and avatar. A1, A2, A3; `Contracts/Account/{Requests,Responses}`.~~ Done: `AuthCommandService`, `ProfileCommandService` and `ProfileQueryService`. A1: `UserResponse.GetSelection(token, role)` re-reads the saved user, and `Application/Mappers` is gone. A2: `UnauthorizedException` replaces `UnauthorizedAccessException` (API, hub and `ClaimsExtensions`). A3: the token check sits in the one helper that calls `UserManager` first. The avatar signature check is `Application/Common/ImageFileValidator` (X7). Request contracts drop the `Dto` suffix; JSON is unchanged.
-- Still open: `AppUser` stays in `Domain/Entities` (S1 ✗) until step 6 has moved the session entities, so the two moves do not collide; then it goes to `Domain/Account/Entities`.
+- `AppUser` moved to `Domain/Account/Entities` after the session types moved. Registration and role assignment now share one transaction.
 
-### Step 8. Close-out
+### Step 8. Close-out — implemented
 
 - Empty the `LegacyLayoutTests` allowlist and delete the test; make the `ReferenceLayoutTests` rules apply to every type, not only those already in feature folders.
 - Delete the empty legacy folders. Remove the "legacy entities stay" notes from [project structure](project-structure.md) and `backend/AGENTS.md`. Record the result in the [refactor plan](../backend-refactor-plan.md).
@@ -218,7 +218,7 @@ Breaking changes collected along the way, shipped together with the React change
 ### Done checklist per feature
 
 - [ ] Every rule S1 to S12 holds; the feature's row in the matrix is all ✓.
-- [ ] Its allowlist entries are gone from `LegacyLayoutTests`.
+- [ ] Messages and handlers satisfy the global `ReferenceLayoutTests` checks.
 - [ ] The move PR's migration is empty and no integration assertion changed in it.
 - [ ] Behaviour PRs have a failing test before the fix, and `*_KnownIssue` tests are renamed with the fix.
 - [ ] React callers checked when a status code or message changes.

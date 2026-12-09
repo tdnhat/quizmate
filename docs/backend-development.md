@@ -1,15 +1,10 @@
 # Backend development guide
 
-New features follow the [architecture standard](architecture/architecture-overview.md), with Quiz Reviews as the [reference implementation](architecture/reference-implementation.md). Use this guide to work on existing features. Use the current checkout to establish how a feature runs today, and the [refactoring guidelines](architecture/refactoring-guidelines.md) to see which features still use the legacy layout and when each one moves.
+New features follow the [architecture standard](architecture/architecture-overview.md), with Quiz Reviews as the [reference implementation](architecture/reference-implementation.md). Use this guide to work on existing features. Use the current checkout to establish how a feature runs today, and the [refactoring guidelines](architecture/refactoring-guidelines.md) for the migration record and the optional contract release.
 
-## Resolve the layout first
+## Feature layout
 
-| Feature | Layout today | Where the use case lives |
-| --- | --- | --- |
-| Quiz Reviews | Reference: `<Area>/{Commands,Queries}/<Feature>/` | `QuizReviewCommandService`, `QuizReviewQueryService` |
-| Categories, saved quizzes, results, quizzes, quiz sessions, account | Legacy: flat `Application/<Area>/` folder | One `<Feature>Service` per area, behind an `I<Feature>Service` interface |
-
-Every feature already dispatches commands and queries, projects reads with `GetSelection()` on the response DTO, and commits through `IUnitOfWork`. A behavioural fix in a legacy feature stays in its current layout; moving it is a separate pull request (see the [rules for refactoring changes](architecture/refactoring-guidelines.md#rules-for-every-refactoring-change)). `LegacyLayoutTests` rejects new types in the legacy namespaces, so new use cases go into the reference layout even when their area has not moved yet.
+Feature messages, handlers and services live under `Application/<Area>/{Commands,Queries}/<Feature>/`. Read services apply access scope before projecting through the response DTO's `GetSelection()`. Write services own the commit boundary. `ReferenceLayoutTests` checks message placement and handler names across the application.
 
 ## Commands and queries
 
@@ -24,7 +19,7 @@ Keep request records as data and let handlers delegate to the feature service. P
 
 ### Trace a scoped read
 
-`GET /api/results/{id}` flows through [ResultController](../backend/QuizMate.Api/Controllers/ResultController.cs), `GetResultByIdQuery` and [ResultService](../backend/QuizMate.Application/Results/ResultService.cs). The service composes the query on `IResultRepository.GetQuery()`: it filters by result ID and, for regular users, by owner, then projects with `ResultResponse.GetSelection()`. A scoped miss for a regular user runs an existence query to keep the API's distinction between `403` and `404`. [ResultTests](../backend/QuizMate.IntegrationTests/Tests/ResultTests.cs) covers owner, admin, other user and unknown ID.
+`GET /api/results/{id}` flows through [ResultController](../backend/QuizMate.Api/Controllers/ResultController.cs), `GetResultByIdQuery` and [ResultQueryService](../backend/QuizMate.Application/Results/Queries/Results/ResultQueryService.cs). The service composes the query on `IResultRepository.GetQuery()`: it filters by result ID and, for regular users, by owner, then projects with `ResultResponse.GetSelection()`. A scoped miss for a regular user runs an existence query to keep the API's distinction between `403` and `404`. [ResultTests](../backend/QuizMate.IntegrationTests/Tests/ResultTests.cs) covers owner, admin, other user and unknown ID.
 
 ## Transactions and realtime behaviour
 
@@ -32,15 +27,15 @@ Each command saves once. When an entity raises a domain event, `UnitOfWorkBase.S
 
 Guard rows that several requests may change at once with PostgreSQL's `xmin` as the row version: `entity.Property<uint>("xmin").IsRowVersion()` in the entity's configuration. No column is created; a save that lost the race throws `DbUpdateConcurrencyException`, which the API returns as `409`. `QuizSession` uses it, because the host's start, next question and end, and `CleanAbandonedQuizSessionsJob`, all write the same row. Do not add it where a SQL update such as `IncrementCompletionsAsync` touches the row often, or ordinary edits start failing.
 
-- Prefer one save for a single logical write. Use `ExecuteTransactionAsync` only when later steps need data that an earlier save produced. Keep image storage, outbound HTTP and SignalR notifications outside the database transaction.
+- Prefer one save for a single logical write. Use `ExecuteTransactionAsync` when later steps need data that an earlier save produced, as in Identity registration and default role assignment. Load and stage writes inside the callback so a retry can rebuild state. Keep image storage, outbound HTTP and SignalR notifications outside the database transaction.
 - Live sessions change over REST. After the command saves, the feature's realtime pusher finds the host and active participants, resolves their subscribed connections, and sends a `WebSocketMessage` through `IWebSocketService`. The pusher logs failures in this notification path. Join checks connection ownership before saving and again when adding the subscription. If registration fails after saving, the client can join again with an active connection.
 - [WebSocketHub](../backend/QuizMate.Api/Hubs/WebSocketHub.cs) only receives connections. When one opens it stores it and sends `NotifyConnectionId`/`WsConnected` with the connection id; when one closes it lets its participants leave and forgets it. Clients send the id in the `Ws-Connection-Id` header of REST requests: joining a session subscribes that connection to the `QuizSessionHub` hub with the session id, and the id is echoed as `senderId`.
 - Every message is `{ action, data: { senderId, messageContentType, message } }` on the `ReceiveMessage` client method. `WebSocketEnum.ActionType` names the hub (`action`) and `WebSocketEnum.MessageContentType` what happened; its numbers are the client contract, so add members and never renumber. Compare host and participant behaviour against the [realtime client](../frontend/src/services/signalr/hubs/webSocketHub.ts), the [quiz session client](../frontend/src/services/signalr/hubs/quizSessionHub.ts) and [QuizSessionTests](../backend/QuizMate.IntegrationTests/Tests/QuizSessionTests.cs).
 - `RedisWebSocketConnectionStore` owns the connection and subscription indexes. Redis transactions update them together, and SignalR uses the shared Redis backplane to deliver messages across API instances.
 - Build every Redis key with `CacheKeyHelper` from a template in `CacheConst.RedisCacheKeys`: an upper-case constant with `:`-separated, kebab-case segments, for example `WS_USER_HUB_CONNECTION_IDS = "{0}ws:user:{1}:hub-key:{2}:connections"`. Templates used with `IDatabase` start with `{0}`, the `RedisSettings:InstanceName` prefix. Values stored through `IDistributedCacheRepository` leave it out, because the distributed cache adds the prefix itself. The subscription TTL uses the waiting and active limits in `QuizSessionLifetime` plus one cleanup interval.
 - Limit costly or guessable calls with `IRateLimitService`: fixed windows counted in Redis, so every instance shares the count. Each `RateLimitPolicy` has a rule under `RateLimits` in configuration (`PermitLimit`, `WindowSeconds`). Going over throws `TooManyRequestsException`, which the API returns as `429` with `Retry-After`. Sign-in counts failed attempts per hashed email (5 in 15 minutes) and clears them on success; AI quiz drafts count every request per user (20 an hour).
-- `QuizSessionService` checks access and owns session changes. It calls `IQuizSessionResultsReader` to read and rank participants for the results endpoint, and the pusher calls it for the two messages that carry final standings.
-- `SessionParticipantCommandService` owns joining, leaving and submitting answers. The join and answer results go back in the REST response to the caller; the rest of the session learns about them from the pushed messages.
+- `QuizSessionCommandService` applies host controls. `QuizSessionQueryService` scopes session reads and calls `IQuizSessionResultsReader` for standings. The realtime pusher uses the same reader for messages that carry final standings.
+- `SessionParticipantCommandService` uses the participant repository for joining, leaving and submitting answers. The join and answer results go back in the REST response to the caller; the rest of the session learns about them from the pushed messages.
 - Use DTOs at the transport boundary to control payloads. For session results, the integration tests exercise the host and participant receiving `QuizSessionCompleted`, where serialising an EF graph previously broke the realtime connection.
 
 ## Outbound calls and tracing

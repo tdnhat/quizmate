@@ -7,11 +7,7 @@ using QuizMate.Domain.Common;
 
 namespace QuizMate.ArchitectureTests;
 
-/// <summary>
-/// Rules of the reference layout in docs/architecture. They apply to code written in that layout (feature folders
-/// under <c>&lt;Area&gt;/Commands</c> and <c>&lt;Area&gt;/Queries</c>, entities deriving from <see cref="EntityBase"/>),
-/// so legacy features keep passing until they are migrated.
-/// </summary>
+/// <summary>Enforces the Quiz Reviews layout for backend features.</summary>
 public sealed class ReferenceLayoutTests
 {
     private static readonly Assembly Application = typeof(DependencyInjection).Assembly;
@@ -21,22 +17,21 @@ public sealed class ReferenceLayoutTests
     private const string DomainEventHandlersNamespace = "QuizMate.Application.DomainEventHandlers";
 
     [Fact]
-    public void FeatureFolders_HoldOnlyTheirKindOfMessage()
+    public void Messages_LiveInTheirFeatureFolder()
     {
         var offenders = MessageTypes()
-            .Where(t => IsInFolder(t, "Commands") && !Implements(t, typeof(ICommand<>))
-                || IsInFolder(t, "Queries") && !Implements(t, typeof(IQuery<>)))
+            .Where(t => Implements(t, typeof(ICommand<>)) && !IsInFolder(t, "Commands")
+                || Implements(t, typeof(IQuery<>)) && !IsInFolder(t, "Queries"))
             .Select(t => $"{t.FullName} is in the wrong folder");
 
         Assert.Empty(offenders);
     }
 
     [Fact]
-    public void FeatureFolderHandlers_AreNamedAfterTheirMessageAndSitBesideIt()
+    public void Handlers_AreNamedAfterTheirMessageAndSitBesideIt()
     {
         var offenders = DependencyInjection.FindHandlers(Application)
             .Select(h => (Message: h.Service.GetGenericArguments()[0], h.Implementation))
-            .Where(h => IsInFolder(h.Message, "Commands") || IsInFolder(h.Message, "Queries"))
             .Where(h => h.Implementation.Name != h.Message.Name + "Handler" || h.Implementation.Namespace != h.Message.Namespace)
             .Select(h => $"{h.Implementation.FullName} handles {h.Message.FullName}");
 
@@ -239,5 +234,5 @@ public sealed class ReferenceLayoutTests
 
     /// <summary>Whether the type is in an <c>&lt;Area&gt;.&lt;folder&gt;.&lt;Feature&gt;</c> namespace of the reference layout.</summary>
     private static bool IsInFolder(Type type, string folder) =>
-        type.Namespace?.Split('.').SkipLast(1).Contains(folder) == true;
+        type.Namespace?.Split('.') is ["QuizMate", "Application", _, var layer, _] && layer == folder;
 }

@@ -109,7 +109,7 @@ Per feature: Contracts DTOs with response selections, commands/queries + feature
 
 Result: done, one stacked branch per feature (`refactor/cqrs-categories` → `-saved-quizzes` → `-results` → `-quizzes` → `-account` → `-quiz-sessions`).
 - Projection expressions live on their response DTOs in Contracts. Application query callers pass `GetSelection()` to LINQ `Select`.
-- `QuizListFilter` (Domain) replaces `QuizQueryObject` below the service; quizzes and saved quizzes share one filter, sort and page implementation.
+- `QuizListFilter` (Domain) represents `ListQuizzesRequest` below the service; quizzes and saved quizzes share one filter, sort and page implementation.
 - The hub dispatches one command per method and broadcasts the payloads the command returns, after its commit. The payloads are typed DTOs with the same JSON.
 - The AI draft endpoint still returns the `Quiz` entity, because the frontend reads that shape. Replace it with a draft DTO in Phase 4.
 - Responses whose values were wrong are now correct: saved quizzes and results include the category and owner, update returns the saved quiz, and the category quiz count is correct after an update. Editing a quiz without changing its title keeps its slug.
@@ -161,3 +161,5 @@ Result: implemented and verified locally. The migration preserves legacy rows th
 | 6 | Provider-neutral image storage, System.Text.Json, nullable cleanup and four ADRs |
 
 Phase 4 verification was recorded on the integer-ID implementation using a synthetic legacy fixture. Phases 5–6 have static review and new or updated regression cases. A build and test run on the combined branch, an EF model-drift check, and a production backup and cutover rehearsal remain unverified. Before applying the live-answer index, check for existing duplicate answers on the target database.
+
+The [Quiz Reviews convention migration](architecture/refactoring-guidelines.md#execution-checklist) moved the remaining session and Account types, consolidated image validation and cleanup, and made the application layout checks global. Step 9 in that plan tracks optional coordinated contract changes.
