@@ -24,6 +24,12 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 .HasForeignKey(question => question.QuizId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // GET /api/quizzes/slug/{slug} needs one quiz per slug. QuizCommandService picks a free slug first;
+            // this ux_ index catches the race and is reported as 409 Conflict.
+            entity.HasIndex(q => q.Slug)
+                .IsUnique()
+                .HasDatabaseName("ux_quizzes_slug");
+
             var tagsComparer = new ValueComparer<List<string>>(
                 (left, right) => ReferenceEquals(left, right) || (left != null && right != null && left.SequenceEqual(right)),
                 list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, StringComparer.Ordinal.GetHashCode(item))),

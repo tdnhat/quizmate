@@ -13,6 +13,13 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .HasDatabaseName("ux_quiz_session_answers_quiz_session_id_participant_id_question_id")
                 .IsUnique();
 
+            // The answer has no navigation to its session, so the key is declared here; the unique index above
+            // starts with QuizSessionId and serves as its index.
+            entity.HasOne<QuizSession>()
+                .WithMany()
+                .HasForeignKey(a => a.QuizSessionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             entity.HasOne(a => a.Participant)
                 .WithMany()
                 .HasForeignKey(a => a.ParticipantId)

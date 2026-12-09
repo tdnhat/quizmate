@@ -578,6 +578,7 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("JoinCode")
                         .IsUnique()
+                        .HasDatabaseName("ux_quiz_sessions_join_code")
                         .HasFilter("\"Status\" IN ('Waiting', 'Active')");
 
                     b.HasIndex("QuizId");
@@ -665,11 +666,14 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ConnectionId")
-                        .IsUnique();
-
-                    b.HasIndex("QuizSessionId");
+                        .IsUnique()
+                        .HasDatabaseName("ux_quiz_session_participants_connection_id");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("QuizSessionId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_quiz_session_participants_quiz_session_id_user_id");
 
                     b.ToTable("QuizSessionParticipants");
                 });
@@ -799,6 +803,10 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasIndex("AppUserId");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_quizzes_slug");
 
                     b.ToTable("Quizzes", (string)null);
                 });
@@ -1053,6 +1061,12 @@ namespace QuizMate.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("QuestionId")
                         .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("QuizMate.Domain.Entities.QuizSession", null)
+                        .WithMany()
+                        .HasForeignKey("QuizSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Answer");

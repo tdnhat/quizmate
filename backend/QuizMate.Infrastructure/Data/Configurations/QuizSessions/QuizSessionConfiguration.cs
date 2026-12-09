@@ -33,10 +33,11 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
             entity.Property<uint>("xmin")
                 .IsRowVersion();
 
-            // Ensure unique join codes for active sessions
+            // Join codes are unique among live sessions. ux_ makes a collision 409 Conflict rather than 500.
             entity.HasIndex(qs => qs.JoinCode)
                 .IsUnique()
-                .HasFilter("\"Status\" IN ('Waiting', 'Active')");
+                .HasFilter("\"Status\" IN ('Waiting', 'Active')")
+                .HasDatabaseName("ux_quiz_sessions_join_code");
         }
     }
 }
