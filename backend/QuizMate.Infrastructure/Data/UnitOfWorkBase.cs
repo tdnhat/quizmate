@@ -141,14 +141,6 @@ namespace QuizMate.Infrastructure.Data
             catch (DbUpdateException ex) when (ex.InnerException is PostgresException
             {
                 SqlState: PostgresErrorCodes.UniqueViolation,
-                ConstraintName: ApplicationDbContext.UniqueSessionAnswerIndex,
-            })
-            {
-                throw new ConflictException("You have already answered this question");
-            }
-            catch (DbUpdateException ex) when (ex.InnerException is PostgresException
-            {
-                SqlState: PostgresErrorCodes.UniqueViolation,
             } violation && violation.ConstraintName?.StartsWith(BusinessRuleUniqueIndexPrefix, StringComparison.Ordinal) == true)
             {
                 throw new ConflictException("The change conflicts with an existing record.");

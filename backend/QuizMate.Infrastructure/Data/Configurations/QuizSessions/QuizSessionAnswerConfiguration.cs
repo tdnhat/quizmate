@@ -9,7 +9,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
         public void Configure(EntityTypeBuilder<QuizSessionAnswer> entity)
         {
             entity.HasIndex(a => new { a.QuizSessionId, a.ParticipantId, a.QuestionId })
-                .HasDatabaseName(ApplicationDbContext.UniqueSessionAnswerIndex)
+                .HasDatabaseName("ux_quiz_session_answers_quiz_session_id_participant_id_question_id")
                 .IsUnique();
 
             entity.HasOne(a => a.Participant)

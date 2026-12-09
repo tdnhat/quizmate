@@ -231,7 +231,14 @@ namespace QuizMate.Application.QuizSessions
 
             var (sessionAnswer, timeBonus) = participant.AnswerQuestion(question, answer, timeTaken);
             sessions.AddAnswer(sessionAnswer);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (ConflictException)
+            {
+                throw new ConflictException("You have already answered this question");
+            }
 
             return new SubmitAnswerResult(
                 new AnswerResultDto

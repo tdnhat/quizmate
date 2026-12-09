@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Api.Infrastructure
@@ -16,6 +17,13 @@ namespace QuizMate.Api.Infrastructure
     {
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
+            if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
+            {
+                logger.LogDebug("Request aborted by client for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+                httpContext.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
+                return true;
+            }
+
             var (status, title) = exception switch
             {
                 UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
@@ -23,17 +31,24 @@ namespace QuizMate.Api.Infrastructure
                 ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
                 NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
                 ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
+                DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Conflict"),
                 _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred"),
             };
 
-            if (status == StatusCodes.Status500InternalServerError)
+            if (exception is DbUpdateConcurrencyException)
+            {
+                logger.LogWarning(exception, "Concurrency conflict for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+            }
+            else if (status == StatusCodes.Status500InternalServerError)
             {
                 logger.LogError(exception, "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
             }
 
-            var detail = status < StatusCodes.Status500InternalServerError || environment.IsDevelopment()
-                ? exception.Message
-                : null;
+            var detail = exception is DbUpdateConcurrencyException
+                ? "The record was modified by another request. Please retry."
+                : status < StatusCodes.Status500InternalServerError || environment.IsDevelopment()
+                    ? exception.Message
+                    : null;
 
             httpContext.Response.StatusCode = status;
             return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext

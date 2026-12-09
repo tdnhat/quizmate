@@ -8,8 +8,6 @@ namespace QuizMate.Infrastructure.Data
     public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : IdentityDbContext<AppUser, IdentityRole<int>, int>(options)
     {
-        internal const string UniqueSessionAnswerIndex = "IX_QuizSessionAnswers_QuizSessionId_ParticipantId_QuestionId";
-
         // EF Core initializes the sets when it constructs the context.
         public DbSet<Quiz> Quizzes { get; set; } = null!;
         public DbSet<Question> Questions { get; set; } = null!;

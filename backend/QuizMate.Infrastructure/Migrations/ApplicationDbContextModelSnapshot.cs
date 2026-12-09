@@ -18,6 +18,9 @@ namespace QuizMate.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("ProductVersion", "8.0.13")
+                .HasAnnotation("Proxies:ChangeTracking", false)
+                .HasAnnotation("Proxies:CheckEquality", false)
+                .HasAnnotation("Proxies:LazyLoading", true)
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -678,7 +681,7 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("Quizzes");
+                    b.ToTable("Quizzes", (string)null);
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Entities.QuizSession", b =>
@@ -770,7 +773,7 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("QuizSessionId", "ParticipantId", "QuestionId")
                         .IsUnique()
-                        .HasDatabaseName("IX_QuizSessionAnswers_QuizSessionId_ParticipantId_QuestionId");
+                        .HasDatabaseName("ux_quiz_session_answers_quiz_session_id_participant_id_question_id");
 
                     b.ToTable("QuizSessionAnswers");
                 });
