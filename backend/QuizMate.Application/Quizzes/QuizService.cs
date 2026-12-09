@@ -3,6 +3,7 @@ using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Question;
 using QuizMate.Contracts.Quiz;
+using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Helpers;
@@ -12,14 +13,13 @@ namespace QuizMate.Application.Quizzes
 {
     /// <summary>Quiz authoring and reading. Changes require the owner or an admin.</summary>
     internal sealed class QuizService(
+        IQuizRepository quizzes,
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser,
         IImageStorage imageStorage,
         IQuizAiService quizAi,
         ILogger<QuizService> logger)
     {
-        private IQuizRepository Quizzes => unitOfWork.QuizRepository;
-
         public Task<PagingResult<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
             ListPublicAsync(query.ToFilter(), cancellationToken);
 
@@ -36,16 +36,16 @@ namespace QuizMate.Application.Quizzes
 
         private async Task<PagingResult<QuizSummaryDto>> ListPageAsync(int? ownerId, QuizListFilter filter, CancellationToken cancellationToken)
         {
-            var (items, totalCount) = await Quizzes.ListAsync(ownerId, filter, QuizProjections.ToSummary, cancellationToken);
+            var (items, totalCount) = await quizzes.ListAsync(ownerId, filter, QuizProjections.ToSummary, cancellationToken);
             return new PagingResult<QuizSummaryDto>(items, totalCount, filter.Page, filter.PageSize);
         }
 
         public async Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await Quizzes.FindByIdAsync(id, QuizProjections.ToTakeQuiz, cancellationToken, QuizAccess.CanRead(currentUser))
+            await quizzes.FindByIdAsync(id, QuizProjections.ToTakeQuiz, cancellationToken, QuizAccess.CanRead(currentUser))
                 ?? throw NotFoundException.For(nameof(Quiz), id);
 
         public async Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
-            await Quizzes.FindBySlugAsync(slug, QuizProjections.ToTakeQuiz, cancellationToken, QuizAccess.CanRead(currentUser))
+            await quizzes.FindBySlugAsync(slug, QuizProjections.ToTakeQuiz, cancellationToken, QuizAccess.CanRead(currentUser))
                 ?? throw NotFoundException.For(nameof(Quiz), slug);
 
         public async Task<QuizDto> CreateAsync(CreateQuizRequestDto request, CancellationToken cancellationToken)
@@ -57,14 +57,14 @@ namespace QuizMate.Application.Quizzes
                 q.Answers.Select(a => new AnswerDraft(null, a.Text, a.IsCorrect, a.Explanation)).ToList()));
 
             var quiz = Quiz.Create(ownerId, await UniqueSlugAsync(request.Title, null, cancellationToken), details, questions);
-            Quizzes.Add(quiz);
+            quizzes.Add(quiz);
             await unitOfWork.SaveChangesAsync(cancellationToken);
             return await GetWrittenQuizAsync(quiz.Id, cancellationToken);
         }
 
         public async Task<QuizDto> UpdateAsync(int id, UpdateQuizRequestDto request, CancellationToken cancellationToken)
         {
-            var quiz = await Quizzes.GetWithQuestionsAsync(id, cancellationToken)
+            var quiz = await quizzes.GetWithQuestionsAsync(id, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
             EnsureCanChange(quiz.AppUserId);
 
@@ -80,11 +80,11 @@ namespace QuizMate.Application.Quizzes
         /// <summary>Deletes the quiz with its results, saves and sessions, then its thumbnail from image storage.</summary>
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            var quiz = await Quizzes.FindByIdAsync(id, q => new { q.AppUserId, q.Thumbnail }, cancellationToken)
+            var quiz = await quizzes.FindByIdAsync(id, q => new { q.AppUserId, q.Thumbnail }, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
             EnsureCanChange(quiz.AppUserId);
 
-            await Quizzes.RemoveWithDependentsAsync(id, cancellationToken);
+            await quizzes.RemoveWithDependentsAsync(id, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
             if (!string.IsNullOrEmpty(quiz.Thumbnail))
@@ -126,7 +126,7 @@ namespace QuizMate.Application.Quizzes
             {
                 throw new ForbiddenException("The image id is invalid.");
             }
-            if (!currentUser.IsAdmin && await Quizzes.IsImageUsedByOtherUserAsync(publicId, currentUser.Id, cancellationToken))
+            if (!currentUser.IsAdmin && await quizzes.IsImageUsedByOtherUserAsync(publicId, currentUser.Id, cancellationToken))
             {
                 throw new ForbiddenException("The image is used by another user's quiz.");
             }
@@ -139,7 +139,7 @@ namespace QuizMate.Application.Quizzes
             quizAi.GenerateQuizAsync(request);
 
         private async Task<QuizDto> GetWrittenQuizAsync(int id, CancellationToken cancellationToken) =>
-            await Quizzes.FindByIdAsync(id, QuizProjections.ToDto, cancellationToken)
+            await quizzes.FindByIdAsync(id, QuizProjections.ToDto, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
 
         private void EnsureCanChange(int ownerId)
@@ -155,7 +155,7 @@ namespace QuizMate.Application.Quizzes
         {
             var baseSlug = SlugHelper.GenerateSlug(title);
             var slug = baseSlug;
-            while (await Quizzes.SlugExistsAsync(slug, quizId, cancellationToken))
+            while (await quizzes.SlugExistsAsync(slug, quizId, cancellationToken))
             {
                 // Suffix after the length limit, so long titles still become unique
                 slug = $"{baseSlug}-{Guid.NewGuid().ToString("N")[..4]}";

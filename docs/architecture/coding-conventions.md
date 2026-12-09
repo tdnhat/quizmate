@@ -81,10 +81,10 @@ Every foreign key states its delete behaviour. Cascade from the owning aggregate
 
 ## C# style
 
-- One public type per file, except: a feature's command records and handlers share `<Feature>Commands.cs`, and its query records and handlers share `<Feature>Queries.cs`. Small nested response types share their owner's file.
+- One public type per file, except: a feature's command records and handlers share `<Feature>Commands.cs`, and its query records and handlers share `<Feature>Queries.cs`. Small nested response types share their owner's file. Rich domain entities split properties/navigations (`<Entity>.cs`) from behaviour (`<Entity>.Partial.cs` or `<Entity>.<Responsibility>.cs`) as documented in [Foundation and Pragmatic DDD](foundation-and-ddd.md#5-domain-entity-structure--partial-class-conventions).
 - Block-scoped namespaces in production projects, as in the rest of the backend. File-scoped namespaces in test projects.
 - Primary constructors for services, handlers, repositories and controllers. No fields that only copy a constructor parameter.
-- `sealed` on every class that is not designed for inheritance. `internal` on handlers, services and domain event handlers. Only messages, contracts, entities and repository interfaces are public.
+- `sealed` on non-entity classes that are not designed for inheritance. Domain entities must remain unsealed with a `protected` parameterless constructor and `virtual` navigation properties (`protected set`) to support EF Core lazy-loading proxies (`ReferenceLayoutTests.Entities_SupportLazyLoadingProxies`). `internal` on handlers, services and domain event handlers. Only messages, contracts, entities and repository interfaces are public.
 - `record` for commands, queries and domain events. `sealed class` with `get; set;` properties for Contracts DTOs, to match the existing contracts and model binding. `PagingRequest` is the exception: it is unsealed so a list can derive from it to add filters.
 - Nullable reference types are on. Return `T?` only from `Find…` methods. Everything else returns a value or throws.
 - `async` methods end with `Async`, take a `CancellationToken cancellationToken` as the last parameter and pass it on. Entities never take one.

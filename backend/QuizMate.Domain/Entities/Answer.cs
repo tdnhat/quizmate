@@ -1,18 +1,26 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using QuizMate.Domain.Common;
 
 namespace QuizMate.Domain.Entities
 {
-    public class Answer
+    public class Answer : Entity
     {
-        public int Id { get; set; }
-        public int QuestionId { get; set; }
+        protected Answer()
+        {
+        }
+
+        public int QuestionId { get; private set; }
         public string Text { get; private set; } = string.Empty;
         public bool IsCorrect { get; private set; }
         public string? Explanation { get; private set; }
-        public Question Question { get; set; } = null!;
+
+        public virtual Question Question { get; protected set; } = null!;
+
+        internal static Answer Create(AnswerDraft draft)
+        {
+            var answer = new Answer();
+            answer.Update(draft);
+            return answer;
+        }
 
         internal void Update(AnswerDraft draft)
         {

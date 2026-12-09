@@ -1,17 +1,20 @@
 using System.Linq.Expressions;
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.Interfaces;
 using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Contracts.Result;
 using QuizMate.Contracts.ResultAnswer;
+using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Repositories;
 
 namespace QuizMate.Application.Results
 {
     /// <summary>Quiz attempts: grading a submission and reading results (owner or admin).</summary>
     internal sealed class ResultService(
+        IResultRepository results,
+        IQuizRepository quizzes,
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser,
         QuizCompletedHandler quizCompletedHandler)
@@ -51,17 +54,16 @@ namespace QuizMate.Application.Results
             {
                 throw new ForbiddenException("Only administrators can list every result.");
             }
-            return await AttachQuizzesAsync(await unitOfWork.ResultRepository.ListAsync(null, ToDto, cancellationToken), cancellationToken);
+            return await AttachQuizzesAsync(await results.ListAsync(null, ToDto, cancellationToken), cancellationToken);
         }
 
         public async Task<List<ResultDto>> ListMineAsync(CancellationToken cancellationToken) =>
-            await AttachQuizzesAsync(await unitOfWork.ResultRepository.ListAsync(currentUser.Id, ToDto, cancellationToken), cancellationToken);
+            await AttachQuizzesAsync(await results.ListAsync(currentUser.Id, ToDto, cancellationToken), cancellationToken);
 
         public async Task<ResultDto> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             var callerId = currentUser.Id;
             int? ownerId = currentUser.IsAdmin ? null : callerId;
-            var results = unitOfWork.ResultRepository;
             var result = await results.FindByIdAsync(id, ownerId, ToDto, cancellationToken);
             if (result != null)
             {
@@ -79,7 +81,7 @@ namespace QuizMate.Application.Results
         public async Task<ResultDto> SubmitAsync(CreateResultRequestDto request, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
-            var quiz = await unitOfWork.QuizRepository.GetWithQuestionsAsync(request.QuizId, cancellationToken, QuizAccess.CanRead(currentUser))
+            var quiz = await quizzes.GetWithQuestionsAsync(request.QuizId, cancellationToken, QuizAccess.CanRead(currentUser))
                 ?? throw NotFoundException.For(nameof(Quiz), request.QuizId);
 
             var answers = (request.ResultAnswers ?? []).Select(a => (a.QuestionId, a.AnswerId));
@@ -87,28 +89,28 @@ namespace QuizMate.Application.Results
 
             await unitOfWork.ExecuteTransactionAsync(async ct =>
             {
-                unitOfWork.ResultRepository.Add(result);
+                results.Add(result);
                 await unitOfWork.SaveChangesAsync(ct);
                 await quizCompletedHandler.HandleAsync(completed, ct);
-            }, cancellationToken);
+            }, cancellationToken: cancellationToken);
             return await GetByIdAsync(result.Id, cancellationToken);
         }
 
-        private async Task<List<ResultDto>> AttachQuizzesAsync(List<ResultDto> results, CancellationToken cancellationToken)
+        private async Task<List<ResultDto>> AttachQuizzesAsync(List<ResultDto> resultDtos, CancellationToken cancellationToken)
         {
-            var quizIds = results.Select(r => r.Quiz.Id).Distinct().ToList();
+            var quizIds = resultDtos.Select(r => r.Quiz.Id).Distinct().ToList();
             if (quizIds.Count == 0)
             {
-                return results;
+                return resultDtos;
             }
 
-            var quizzes = (await unitOfWork.QuizRepository.ListByIdsAsync(quizIds, QuizProjections.ToDto, cancellationToken))
+            var quizzesById = (await quizzes.ListByIdsAsync(quizIds, QuizProjections.ToDto, cancellationToken))
                 .ToDictionary(q => q.Id);
-            foreach (var result in results)
+            foreach (var result in resultDtos)
             {
-                result.Quiz = quizzes[result.Quiz.Id];
+                result.Quiz = quizzesById[result.Quiz.Id];
             }
-            return results;
+            return resultDtos;
         }
     }
 }

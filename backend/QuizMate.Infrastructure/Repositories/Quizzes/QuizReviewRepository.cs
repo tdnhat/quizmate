@@ -5,8 +5,8 @@ using QuizMate.Infrastructure.Data;
 
 namespace QuizMate.Infrastructure.Repositories.Quizzes
 {
-    public sealed class QuizReviewRepository(ApplicationDbContext context)
-        : Repository<QuizReview>(context), IQuizReviewRepository
+    public sealed class QuizReviewRepository(IDbFactory dbFactory)
+        : Repository<QuizReview>(dbFactory), IQuizReviewRepository
     {
         public IQueryable<QuizReview> GetQueryByQuiz(int quizId) =>
             GetQuery(review => review.QuizId == quizId);

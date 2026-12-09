@@ -1,9 +1,10 @@
 using System.Linq.Expressions;
+using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 
 namespace QuizMate.Domain.Repositories
 {
-    public interface IQuizRepository
+    public interface IQuizRepository : IRepository<Quiz>
     {
         /// <summary>Quizzes filtered, sorted and paged in SQL; only <paramref name="ownerId"/>'s when given.</summary>
         Task<(List<T> Items, int TotalCount)> ListAsync<T>(int? ownerId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
@@ -27,8 +28,6 @@ namespace QuizMate.Domain.Repositories
         /// Concurrent writers of the quiz wait, so reads that follow see their committed changes.
         /// </summary>
         Task<Quiz?> LockForUpdateAsync(int id, CancellationToken cancellationToken);
-
-        void Add(Quiz quiz);
 
         /// <summary>Marks the quiz and everything that references it (results, saves, live sessions) for deletion.</summary>
         Task RemoveWithDependentsAsync(int id, CancellationToken cancellationToken);

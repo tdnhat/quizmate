@@ -44,11 +44,11 @@ The caller's ID comes from `ICurrentUser` and the time from `TimeProvider`.
 
 ### 4. Domain
 
-[QuizReview.Submit](../../backend/QuizMate.Domain/Quizzes/Entities/QuizReview.cs) checks the invariants (rating in range, comment trimmed and within 1,000 characters, a blank comment stored as null) and raises `QuizReviewChangedDomainEvent(quizId)`. The request validation already covers the range and length. The entity checks them again because the entity, not the endpoint, owns them.
+[QuizReview.Submit](../../backend/QuizMate.Domain/Quizzes/Entities/QuizReview.Partial.cs) checks the invariants (rating in range, comment trimmed and within 1,000 characters, a blank comment stored as null) and raises `QuizReviewChangedDomainEvent(quizId)`. The request validation already covers the range and length. The entity checks them again because the entity, not the endpoint, owns them. [QuizReview](../../backend/QuizMate.Domain/Quizzes/Entities/QuizReview.cs) inherits `FullAuditEntity` and `IAggregateRoot`, keeping property declarations separate from behaviour in `QuizReview.Partial.cs`.
 
 ### 5. Persistence and the domain event
 
-[UnitOfWork.SaveChangesAsync](../../backend/QuizMate.Infrastructure/Repositories/UnitOfWork.cs) finds an event on a tracked entity, so it opens a transaction:
+[UnitOfWorkBase.SaveChangesAsync](../../backend/QuizMate.Infrastructure/Data/UnitOfWorkBase.cs) finds an event on a tracked entity, so it opens a transaction via `CreateExecutionStrategy()`:
 
 ```
 BEGIN
@@ -126,11 +126,12 @@ Nothing needs deleted reviews, and the database cascade from `quizzes` already r
 
 | Change | Why | Effect on existing behaviour |
 | --- | --- | --- |
-| `Entity`, `IDomainEvent`, `IRepository<T>` in `Domain/Common` | Base types for migrated aggregates | None. Legacy entities do not derive from `Entity` |
+| `IEntityBase`, `EntityBase`, `Entity<TKey>`, `AuditEntity`, `FullAuditEntity`, `IAggregateRoot`, `IUnitOfWork`, `IRepository<T>` in `Domain/Common` | Shared base types and persistence-ignorant `IUnitOfWork` contract | All domain entities derive from `EntityBase` / `Entity` / `AuditEntity` / `FullAuditEntity` and expose `virtual` navigations for lazy loading |
+| `IDbFactory`, `DbFactory<TContext>`, `UnitOfWorkBase<TContext>`, `AuditSaveChangesInterceptor` in `Infrastructure/Data` | Shared scoped `DbContext` factory, retry-safe `ExecuteTransactionAsync`, interceptor-based audit stamping | `AddPersistence` enables `UseLazyLoadingProxies()` and `EnableRetryOnFailure`; all repositories derive from `Repository<TEntity>(IDbFactory)` |
 | `IDomainEventHandler<T>`, `IDomainEventDispatcher` in `Application/Abstractions/Messaging`, handlers registered by scanning | Real domain events | None until an entity raises one |
-| `UnitOfWork.SaveChangesAsync` dispatches events in a transaction | Same commit for the change and its reactions | None for saves without events. They take the original path |
-| `UnitOfWork` maps `ux_*` unique violations to 409 | Database-backed uniqueness rules | Only indexes named `ux_`, of which `quiz_reviews` has the first |
-| `Repository<T>`, `AddRepositories()` | Scanned registration | Only `IRepository<T>` interfaces are scanned. Legacy registrations are unchanged |
+| `UnitOfWorkBase.SaveChangesAsync` dispatches events in a transaction | Same commit for the change and its reactions | None for saves without events. They take the original path |
+| `UnitOfWorkBase` maps `ux_*` unique violations to 409 | Database-backed uniqueness rules | Only indexes named `ux_`, of which `quiz_reviews` has the first |
+| `Repository<T>`, `AddRepositories()` | Open-generic repository + scanned registration | Every `IRepository<T>` interface is scanned and registered automatically |
 | `ApplyConfigurationsFromAssembly` in `ApplicationDbContext` | One configuration class per entity | Only `QuizReviewConfiguration` exists. Migration `AddQuizReviews` adds only the new table |
 | `Quiz.Rating` setter private, `Quiz.UpdateRating` | The rating changes only through recalculation | `Rating` is now non-zero for reviewed quizzes. Nothing else wrote it |
 | `IQuizRepository.LockForUpdateAsync` | Serialise the recalculation | New method. Throws unless called in a transaction |
@@ -154,10 +155,12 @@ Nothing needs deleted reviews, and the database cascade from `quizzes` already r
 | `FeatureFolders_HoldOnlyTheirKindOfMessage` | `Commands/` folders hold commands, `Queries/` folders hold queries |
 | `FeatureFolderHandlers_AreNamedAfterTheirMessageAndSitBesideIt` | `<Message>Handler`, same namespace |
 | `QueryServices_DoNotDependOnTheUnitOfWork` | Reads never write |
-| `Entities_ChangeStateOnlyThroughBehaviourMethods` | No public setters on `Entity` subclasses |
+| `Entities_ChangeStateOnlyThroughBehaviourMethods` | No public setters on `EntityBase` subclasses |
+| `Entities_SupportLazyLoadingProxies` | Entities unsealed with `protected`/`public` parameterless constructors and `virtual` navigations |
 | `DomainEvents_AreRecordsCarryingNoEntities` | Events are records of values |
 | `DomainEventHandlers_AreNamedAfterTheirEventInOneFolder` | `<Event>Handler` in `Application/DomainEventHandlers` |
 | `RepositoryInterfaces_HaveExactlyOneImplementation` | Scanned registration resolves every repository |
+| `UnitOfWork_DoesNotExposeRepositoryProperties` | `IUnitOfWork` stays a pure commit/transaction boundary |
 
 ## Not included
 

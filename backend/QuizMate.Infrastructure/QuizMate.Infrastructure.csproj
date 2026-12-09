@@ -23,6 +23,7 @@
     <PackageReference Include="AWSSDK.S3" Version="4.1.4" />
     <PackageReference Include="CloudinaryDotNet" Version="1.27.5" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.13" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="8.0.13" />
     <!-- EF Core tools use this project as the startup project (see DesignTimeDbContextFactory) -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.13">
       <PrivateAssets>all</PrivateAssets>

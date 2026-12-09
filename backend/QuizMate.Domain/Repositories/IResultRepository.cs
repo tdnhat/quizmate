@@ -1,9 +1,10 @@
 using System.Linq.Expressions;
+using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 
 namespace QuizMate.Domain.Repositories
 {
-    public interface IResultRepository
+    public interface IResultRepository : IRepository<Result>
     {
         /// <summary>Every result, or only <paramref name="userId"/>'s when given.</summary>
         Task<List<T>> ListAsync<T>(int? userId, Expression<Func<Result, T>> selection, CancellationToken cancellationToken);
@@ -12,7 +13,5 @@ namespace QuizMate.Domain.Repositories
         Task<T?> FindByIdAsync<T>(int id, int? userId, Expression<Func<Result, T>> selection, CancellationToken cancellationToken);
 
         Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);
-
-        void Add(Result result);
     }
 }

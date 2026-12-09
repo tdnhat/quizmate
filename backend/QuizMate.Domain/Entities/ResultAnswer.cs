@@ -1,21 +1,28 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using QuizMate.Domain.Common;
 
 namespace QuizMate.Domain.Entities
 {
-    public class ResultAnswer
+    public class ResultAnswer : Entity
     {
-        public int Id { get; set; }
-        public int ResultId { get; set; }
-        public int QuestionId { get; set; }
-        public int AnswerId { get; set; }
+        protected ResultAnswer()
+        {
+        }
+
+        public int ResultId { get; private set; }
+        public int QuestionId { get; private set; }
+        public int AnswerId { get; private set; }
         public bool IsCorrect { get; private set; }
         public int EarnedPoints { get; private set; } = 0;
-        public Result Result { get; set; } = null!;
-        public Question Question { get; set; } = null!;
-        public Answer Answer { get; set; } = null!;
+
+        public virtual Result Result { get; protected set; } = null!;
+        public virtual Question Question { get; protected set; } = null!;
+        public virtual Answer Answer { get; protected set; } = null!;
+
+        internal static ResultAnswer Create(int questionId, int answerId) => new()
+        {
+            QuestionId = questionId,
+            AnswerId = answerId,
+        };
 
         internal void Grade(Answer selectedAnswer, int points)
         {

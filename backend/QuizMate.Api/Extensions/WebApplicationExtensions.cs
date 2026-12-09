@@ -1,0 +1,61 @@
+using Microsoft.EntityFrameworkCore;
+using QuizMate.Api.Hubs;
+using QuizMate.Infrastructure.Data;
+
+namespace QuizMate.Api.Extensions;
+
+internal static class WebApplicationExtensions
+{
+    internal const string QuizSessionHubPath = "/hubs/quiz-session";
+
+    public static void UseQuizMateApi(this WebApplication app)
+    {
+        app.UseExceptionHandler();
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseSwagger();
+            app.UseSwaggerUI();
+        }
+        else
+        {
+            app.UseHsts(); // Enable HTTP Strict Transport Security
+        }
+
+        app.Use(async (context, next) =>
+        {
+            context.Response.Headers.Add("X-Content-Type-Options", "nosniff");
+            context.Response.Headers.Add("X-Frame-Options", "DENY");
+            context.Response.Headers.Add("X-XSS-Protection", "1; mode=block");
+            await next();
+        });
+
+        app.UseHttpsRedirection();
+
+        app.UseCors(DependencyInjection.FrontendCorsPolicy);
+
+        app.UseRouting();
+
+        app.MapHub<QuizSessionHub>(QuizSessionHubPath);
+
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        app.MapReadiness();
+        app.MapControllers();
+    }
+
+    private static void MapReadiness(this WebApplication app)
+    {
+        var revision = app.Configuration["QUIZMATE_REVISION"] ?? "local";
+        app.MapGet("/health/ready", async Task<IResult> (HttpContext context, ApplicationDbContext dbContext, CancellationToken cancellationToken) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            if (!await dbContext.Database.CanConnectAsync(cancellationToken))
+            {
+                return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+            }
+
+            return Results.Ok(new { revision });
+        }).AllowAnonymous();
+    }
+}

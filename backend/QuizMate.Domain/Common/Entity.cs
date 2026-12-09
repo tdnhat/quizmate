@@ -1,21 +1,17 @@
 namespace QuizMate.Domain.Common
 {
     /// <summary>
-    /// Base type of an aggregate root in the reference layout: a PostgreSQL-generated integer identity and the domain
-    /// events its behaviour methods raise. <c>IUnitOfWork.SaveChangesAsync</c> publishes the events in the transaction
-    /// that saves the entity.
+    /// Base type for entities with a strongly-typed identifier and domain event tracking.
     /// </summary>
-    public abstract class Entity
+    public abstract class Entity<TKey> : EntityBase
     {
-        private readonly List<IDomainEvent> _domainEvents = [];
+        public virtual TKey Id { get; protected set; } = default!;
+    }
 
-        public int Id { get; private set; }
-
-        /// <summary>Events raised since the entity was loaded or last saved.</summary>
-        public IReadOnlyList<IDomainEvent> GetDomainEvents() => _domainEvents;
-
-        public void ClearDomainEvents() => _domainEvents.Clear();
-
-        protected void AddDomainEvent(IDomainEvent domainEvent) => _domainEvents.Add(domainEvent);
+    /// <summary>
+    /// Base type for entities with a PostgreSQL-generated integer identity.
+    /// </summary>
+    public abstract class Entity : Entity<int>
+    {
     }
 }

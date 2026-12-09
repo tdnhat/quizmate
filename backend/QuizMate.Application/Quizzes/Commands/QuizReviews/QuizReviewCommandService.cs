@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.QuizReviews.Requests;
 using QuizMate.Contracts.QuizReviews.Responses;
+using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;

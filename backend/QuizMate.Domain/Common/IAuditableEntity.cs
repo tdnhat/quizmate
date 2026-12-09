@@ -1,11 +1,22 @@
 namespace QuizMate.Domain.Common
 {
     /// <summary>
-    /// Entities whose CreatedAt is stamped by the DbContext when they are first saved.
-    /// UpdatedAt is added together with the Phase 4 schema migration.
+    /// Entities whose creation timestamp is stamped automatically on insert.
     /// </summary>
     public interface IAuditableEntity
     {
-        DateTime CreatedAt { get; set; }
+        DateTime CreatedAt { get; }
+
+        void SetCreatedAt(DateTime createdAt);
+    }
+
+    /// <summary>
+    /// Entities whose creation and modification timestamps are stamped automatically.
+    /// </summary>
+    public interface IFullAuditableEntity : IAuditableEntity
+    {
+        DateTime? UpdatedAt { get; }
+
+        void SetUpdatedAt(DateTime updatedAt);
     }
 }

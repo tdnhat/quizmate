@@ -6,23 +6,19 @@ using QuizMate.Infrastructure.Data;
 
 namespace QuizMate.Infrastructure.Repositories
 {
-    public class SavedQuizRepository(ApplicationDbContext context) : ISavedQuizRepository
+    public class SavedQuizRepository(IDbFactory dbFactory) : Repository<SavedQuiz>(dbFactory), ISavedQuizRepository
     {
         public Task<bool> IsSavedAsync(int quizId, int userId, CancellationToken cancellationToken) =>
-            context.SavedQuizzes.AnyAsync(sq => sq.QuizId == quizId && sq.AppUserId == userId, cancellationToken);
+            DbSet.AnyAsync(sq => sq.QuizId == quizId && sq.AppUserId == userId, cancellationToken);
 
         public Task<SavedQuiz?> FindAsync(int quizId, int userId, CancellationToken cancellationToken) =>
-            context.SavedQuizzes.FirstOrDefaultAsync(sq => sq.QuizId == quizId && sq.AppUserId == userId, cancellationToken);
+            DbSet.FirstOrDefaultAsync(sq => sq.QuizId == quizId && sq.AppUserId == userId, cancellationToken);
 
         public Task<(List<T> Items, int TotalCount)> ListQuizzesAsync<T>(int userId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, Expression<Func<Quiz, bool>> scope, CancellationToken cancellationToken) =>
-            context.SavedQuizzes.AsNoTracking()
+            DbSet.AsNoTracking()
                 .Where(sq => sq.AppUserId == userId)
                 .Select(sq => sq.Quiz)
                 .Where(scope)
                 .ListPageAsync(filter, selection, cancellationToken);
-
-        public void Add(SavedQuiz savedQuiz) => context.SavedQuizzes.Add(savedQuiz);
-
-        public void Remove(SavedQuiz savedQuiz) => context.SavedQuizzes.Remove(savedQuiz);
     }
 }

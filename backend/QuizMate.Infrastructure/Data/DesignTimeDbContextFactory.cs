@@ -12,9 +12,13 @@ namespace QuizMate.Infrastructure.Data
     {
         public ApplicationDbContext CreateDbContext(string[] args)
         {
+            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+            AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
+
             var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
                 ?? "Host=localhost;Database=quizmate;Username=postgres";
             var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseLazyLoadingProxies()
                 .UseNpgsql(connectionString)
                 .Options;
             return new ApplicationDbContext(options);

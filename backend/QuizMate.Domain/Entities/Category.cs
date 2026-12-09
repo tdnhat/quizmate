@@ -3,18 +3,21 @@ using QuizMate.Domain.Helpers;
 
 namespace QuizMate.Domain.Entities
 {
-    public class Category : IAuditableEntity
+    public class Category : AuditEntity, IAggregateRoot
     {
-        public int Id { get; set; }
+        protected Category()
+        {
+        }
+
         public string Name { get; private set; } = string.Empty;
         public string? Description { get; private set; }
         public string Slug { get; private set; } = string.Empty;
         public string ColorPreset { get; private set; } = string.Empty;
         public string? Image { get; private set; }
-        public List<Quiz> Quizzes { get; set; } = new List<Quiz>();
         public bool IsFeatured { get; private set; } = false;
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public int QuizCount { get; set; } = 0;
+        public int QuizCount { get; private set; } = 0;
+
+        public virtual List<Quiz> Quizzes { get; protected set; } = new List<Quiz>();
 
         /// <summary>A new category; a missing color preset gets a random one.</summary>
         public static Category Create(string name, string? description, string? image, string? colorPreset)

@@ -1,7 +1,7 @@
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.Interfaces;
 using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.QuizSession;
+using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Repositories;
@@ -12,19 +12,23 @@ namespace QuizMate.Application.QuizSessions
     /// Live quiz sessions. The host controls the session; players join and answer. Each method saves once and
     /// returns what the caller must broadcast, so notifications go out only after the commit.
     /// </summary>
-    internal sealed class QuizSessionService(IUnitOfWork unitOfWork, ICurrentUser currentUser, TimeProvider timeProvider)
+    internal sealed class QuizSessionService(
+        IQuizSessionRepository sessions,
+        IQuizRepository quizzes,
+        IUnitOfWork unitOfWork,
+        ICurrentUser currentUser,
+        TimeProvider timeProvider)
     {
-        private IQuizSessionRepository Sessions => unitOfWork.QuizSessionRepository;
         private DateTime Now => timeProvider.GetUtcNow().UtcDateTime;
 
         public async Task<QuizSessionCreatedDto> CreateAsync(int quizId, CancellationToken cancellationToken)
         {
             var hostId = currentUser.Id;
-            var quizTitle = await unitOfWork.QuizRepository.FindByIdAsync(quizId, q => q.Title, cancellationToken, QuizAccess.CanRead(currentUser))
+            var quizTitle = await quizzes.FindByIdAsync(quizId, q => q.Title, cancellationToken, QuizAccess.CanRead(currentUser))
                 ?? throw NotFoundException.For(nameof(Quiz), quizId);
 
             var session = QuizSession.Create(quizId, hostId);
-            Sessions.Add(session);
+            sessions.Add(session);
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
             return new QuizSessionCreatedDto
@@ -44,7 +48,7 @@ namespace QuizMate.Application.QuizSessions
         {
             var userId = currentUser.Id;
             var isAdmin = currentUser.IsAdmin;
-            return await Sessions.FindByIdAsync(id, s => new QuizSessionDetailsDto
+            return await sessions.FindByIdAsync(id, s => new QuizSessionDetailsDto
             {
                 Id = s.Id,
                 QuizId = s.QuizId,
@@ -71,7 +75,7 @@ namespace QuizMate.Application.QuizSessions
         /// <summary>The session behind a join code, if it still accepts players.</summary>
         public async Task<QuizSessionJoinInfoDto> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken)
         {
-            var session = await Sessions.FindByJoinCodeAsync(joinCode, s => new QuizSessionJoinInfoDto
+            var session = await sessions.FindByJoinCodeAsync(joinCode, s => new QuizSessionJoinInfoDto
             {
                 Id = s.Id,
                 QuizId = s.QuizId,
@@ -89,7 +93,7 @@ namespace QuizMate.Application.QuizSessions
         }
 
         public Task<List<HostedQuizSessionDto>> ListHostedAsync(CancellationToken cancellationToken) =>
-            Sessions.ListByHostAsync(currentUser.Id, s => new HostedQuizSessionDto
+            sessions.ListByHostAsync(currentUser.Id, s => new HostedQuizSessionDto
             {
                 Id = s.Id,
                 QuizId = s.QuizId,
@@ -106,7 +110,7 @@ namespace QuizMate.Application.QuizSessions
         public async Task<QuizSessionResultDto> GetResultsAsync(int id, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
-            var access = await Sessions.FindByIdAsync(id, s => new { s.HostId, Joined = s.Participants.Any(p => p.UserId == userId) }, cancellationToken)
+            var access = await sessions.FindByIdAsync(id, s => new { s.HostId, Joined = s.Participants.Any(p => p.UserId == userId) }, cancellationToken)
                 ?? throw SessionNotFound();
             if (access.HostId != userId && !access.Joined)
             {
@@ -118,7 +122,7 @@ namespace QuizMate.Application.QuizSessions
         /// <summary>Ends the session from the REST API (host only). Ending a completed session again is allowed.</summary>
         public async Task EndAsync(int id, CancellationToken cancellationToken)
         {
-            var session = await Sessions.GetForUpdateAsync(id, cancellationToken) ?? throw SessionNotFound();
+            var session = await sessions.GetForUpdateAsync(id, cancellationToken) ?? throw SessionNotFound();
             if (!session.IsHost(currentUser.Id))
             {
                 throw new ForbiddenException("Only the host can end the session");
@@ -130,8 +134,8 @@ namespace QuizMate.Application.QuizSessions
         public async Task<JoinSessionResult> JoinAsync(int sessionId, string connectionId, string? joinCode, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
-            var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
-            var participant = await Sessions.GetParticipantAsync(sessionId, userId, cancellationToken);
+            var session = await sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var participant = await sessions.GetParticipantAsync(sessionId, userId, cancellationToken);
             var needsInvitation = !session.Quiz.IsPublic && !session.IsHost(userId) && participant == null;
             if (joinCode != session.JoinCode && (needsInvitation || joinCode != null))
             {
@@ -146,7 +150,7 @@ namespace QuizMate.Application.QuizSessions
             if (participant == null)
             {
                 participant = QuizSessionParticipant.Join(sessionId, userId, connectionId, Now);
-                Sessions.AddParticipant(participant);
+                sessions.AddParticipant(participant);
             }
             else
             {
@@ -175,7 +179,7 @@ namespace QuizMate.Application.QuizSessions
                 return null;
             }
 
-            var participant = await Sessions.GetParticipantByConnectionAsync(currentUser.Id, connectionId, cancellationToken);
+            var participant = await sessions.GetParticipantByConnectionAsync(currentUser.Id, connectionId, cancellationToken);
             if (participant == null)
             {
                 return null;
@@ -190,7 +194,7 @@ namespace QuizMate.Application.QuizSessions
         /// <summary>Starts the session. Returns the quiz title.</summary>
         public async Task<string> StartAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.Start(currentUser.Id, Now);
             await unitOfWork.SaveChangesAsync(cancellationToken);
             return session.Quiz.Title;
@@ -198,7 +202,7 @@ namespace QuizMate.Application.QuizSessions
 
         public async Task<NextQuestionResult> NextQuestionAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             var hadQuestion = session.CurrentQuestionIndex >= 0;
             var hasNext = session.AdvanceQuestion(currentUser.Id, Now);
             await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -211,10 +215,10 @@ namespace QuizMate.Application.QuizSessions
         public async Task<SubmitAnswerResult> SubmitAnswerAsync(int sessionId, int questionId, int answerId, int? timeTaken, CancellationToken cancellationToken)
         {
             var userId = currentUser.Id;
-            var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.EnsureActive();
 
-            var participant = await Sessions.GetParticipantAsync(sessionId, userId, cancellationToken)
+            var participant = await sessions.GetParticipantAsync(sessionId, userId, cancellationToken)
                 ?? throw new ForbiddenException("Not a participant in this session");
 
             var question = session.CurrentQuestion;
@@ -226,7 +230,7 @@ namespace QuizMate.Application.QuizSessions
                 ?? throw new BadRequestException("Invalid answer");
 
             var (sessionAnswer, timeBonus) = participant.AnswerQuestion(question, answer, timeTaken);
-            Sessions.AddAnswer(sessionAnswer);
+            sessions.AddAnswer(sessionAnswer);
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
             return new SubmitAnswerResult(
@@ -245,7 +249,7 @@ namespace QuizMate.Application.QuizSessions
         /// <summary>Ends the session from the live host controls and returns the final standings.</summary>
         public async Task<EndLiveSessionResult> EndLiveAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await Sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
+            var session = await sessions.GetLiveAsync(sessionId, cancellationToken) ?? throw SessionNotFound();
             session.End(currentUser.Id, Now);
             await unitOfWork.SaveChangesAsync(cancellationToken);
             return new EndLiveSessionResult(session.Quiz.Title, await BuildResultsAsync(sessionId, cancellationToken));
@@ -254,7 +258,7 @@ namespace QuizMate.Application.QuizSessions
         /// <summary>Players ranked by score, then by who joined first. The host is not a player.</summary>
         private async Task<QuizSessionResultDto> BuildResultsAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await Sessions.FindByIdAsync(sessionId, s => new
+            var session = await sessions.FindByIdAsync(sessionId, s => new
             {
                 s.Id,
                 s.QuizId,

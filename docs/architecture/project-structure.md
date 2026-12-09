@@ -29,10 +29,10 @@ The paths use Quiz Reviews. Replace `Quizzes` with the area and `QuizReviews`/`Q
 
 | Kind | Path | Namespace |
 | --- | --- | --- |
-| Entity | `Quizzes/Entities/QuizReview.cs` | `QuizMate.Domain.Quizzes.Entities` |
+| Entity | `Quizzes/Entities/QuizReview.cs`, `QuizReview.Partial.cs` | `QuizMate.Domain.Quizzes.Entities` |
 | Domain event | `Quizzes/DomainEvents/QuizReviewChangedDomainEvent.cs` | `QuizMate.Domain.Quizzes.DomainEvents` |
 | Repository interface | `Quizzes/Repositories/IQuizReviewRepository.cs` | `QuizMate.Domain.Quizzes.Repositories` |
-| Base types (`Entity`, `IDomainEvent`, `IRepository<T>`) | `Common/` | `QuizMate.Domain.Common` |
+| Base types (`IEntityBase`, `EntityBase`, `Entity`, `AuditEntity`, `FullAuditEntity`, `IAggregateRoot`, `IUnitOfWork`, `IRepository<T>`, `IDomainEvent`) | `Common/` | `QuizMate.Domain.Common` |
 | Exceptions mapped to status codes | `Exceptions/` | `QuizMate.Domain.Exceptions` |
 
 Legacy entities and repository interfaces stay in `Entities/` and `Repositories/` until their area is migrated (see [refactoring guidelines](refactoring-guidelines.md)).
@@ -60,7 +60,7 @@ Contracts are folded by feature, not by area, because clients consume them by re
 | Domain event handler | `DomainEventHandlers/QuizReviewChangedDomainEventHandler.cs` | `QuizMate.Application.DomainEventHandlers` |
 | Messaging abstractions | `Abstractions/Messaging/` | `QuizMate.Application.Abstractions.Messaging` |
 | Queryable helpers | `Common/QueryableExtensions.cs` | `QuizMate.Application.Common` |
-| Ports implemented by Infrastructure (`IUnitOfWork`, `IImageStorage`) | `Interfaces/` | `QuizMate.Application.Interfaces` |
+| Ports implemented by Infrastructure (`IImageStorage`, `ITokenService`, `IQuizAiService`) | `Interfaces/` | `QuizMate.Application.Interfaces` |
 | Registration | `DependencyInjection.cs` | `QuizMate.Application` |
 
 Domain event handlers sit in one folder because an event raised by one area is often handled for another. Finding every reaction to an event is then a single folder search.
@@ -73,8 +73,9 @@ Domain event handlers sit in one folder because an event raised by one area is o
 | Repository base | `Repositories/Repository.cs` | `QuizMate.Infrastructure.Repositories` |
 | Entity configuration | `Data/Configurations/Quizzes/QuizReviewConfiguration.cs` | `QuizMate.Infrastructure.Data.Configurations.Quizzes` |
 | Migration | `Migrations/<timestamp>_<Name>.cs` | `QuizMate.Infrastructure.Migrations` |
-| Unit of work | `Repositories/UnitOfWork.cs` | `QuizMate.Infrastructure.Repositories` |
-| Registration of scanned repositories | `DependencyInjection.cs` | `QuizMate.Infrastructure` |
+| DbFactory & Unit of Work | `Data/IDbFactory.cs`, `Data/DbFactory.cs`, `Data/UnitOfWorkBase.cs` | `QuizMate.Infrastructure.Data` |
+| EF Core interceptors | `Data/Interceptors/AuditSaveChangesInterceptor.cs` | `QuizMate.Infrastructure.Data.Interceptors` |
+| Registration of persistence and repositories | `DependencyInjection.cs` (`AddInfrastructure` / `AddPersistence`) | `QuizMate.Infrastructure` |
 
 ### QuizMate.Api
 
@@ -98,6 +99,7 @@ Domain event handlers sit in one folder because an event raised by one area is o
 QuizMate.Domain/Quizzes/
 ├── DomainEvents/QuizReviewChangedDomainEvent.cs
 ├── Entities/QuizReview.cs
+├── Entities/QuizReview.Partial.cs
 └── Repositories/IQuizReviewRepository.cs
 
 QuizMate.Contracts/QuizReviews/

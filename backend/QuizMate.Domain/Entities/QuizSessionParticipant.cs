@@ -1,20 +1,26 @@
+using QuizMate.Domain.Common;
+
 namespace QuizMate.Domain.Entities
 {
-    public class QuizSessionParticipant
+    public class QuizSessionParticipant : Entity
     {
         /// <summary>Answering after this many seconds earns no speed bonus.</summary>
         public const int AnswerTimeLimitSeconds = 30;
 
-        public int Id { get; set; }
+        protected QuizSessionParticipant()
+        {
+        }
+
         public int QuizSessionId { get; private set; }
-        public QuizSession QuizSession { get; set; } = null!;
         public int UserId { get; private set; }
-        public AppUser User { get; set; } = null!;
         public string ConnectionId { get; private set; } = string.Empty;
         public int Score { get; private set; } = 0;
         public bool IsActive { get; private set; } = true;
         public DateTime JoinedAt { get; private set; } = DateTime.UtcNow;
         public DateTime? LeftAt { get; private set; }
+
+        public virtual QuizSession QuizSession { get; protected set; } = null!;
+        public virtual AppUser User { get; protected set; } = null!;
 
         public static QuizSessionParticipant Join(int sessionId, int userId, string connectionId, DateTime now) => new()
         {
@@ -54,16 +60,15 @@ namespace QuizMate.Domain.Entities
 
             var points = answer.IsCorrect ? question.Points + timeBonus : 0;
             Score += points;
-            return (new QuizSessionAnswer
-            {
-                QuizSessionId = QuizSessionId,
-                ParticipantId = Id,
-                QuestionId = question.Id,
-                AnswerId = answer.Id,
-                IsCorrect = answer.IsCorrect,
-                PointsEarned = points,
-                TimeTaken = TimeSpan.FromSeconds(Math.Max(0, timeTaken ?? 0)),
-            }, timeBonus);
+            var sessionAnswer = QuizSessionAnswer.Create(
+                QuizSessionId,
+                Id,
+                question.Id,
+                answer.Id,
+                answer.IsCorrect,
+                points,
+                TimeSpan.FromSeconds(Math.Max(0, timeTaken ?? 0)));
+            return (sessionAnswer, timeBonus);
         }
     }
 }

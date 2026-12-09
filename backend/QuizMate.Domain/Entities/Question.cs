@@ -1,21 +1,29 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using QuizMate.Domain.Common;
 
 namespace QuizMate.Domain.Entities
 {
-    public class Question
+    public class Question : Entity
     {
-        public int Id { get; set; }
+        protected Question()
+        {
+        }
+
         public string Text { get; private set; } = string.Empty;
         public string QuestionType { get; private set; } = "multiple-choice"; // multiple-choice, true-false
         public int Points { get; private set; } = 1;
         public string? ImageUrl { get; private set; }
         public string? Explanation { get; private set; }
-        public int QuizId { get; set; }
-        public Quiz Quiz { get; set; } = null!;
-        public List<Answer> Answers { get; private set; } = new List<Answer>();
+        public int QuizId { get; private set; }
+
+        public virtual Quiz Quiz { get; protected set; } = null!;
+        public virtual List<Answer> Answers { get; protected set; } = new List<Answer>();
+
+        internal static Question Create(QuestionDraft draft)
+        {
+            var question = new Question();
+            question.Update(draft);
+            return question;
+        }
 
         /// <summary>Replaces the question's fields and makes its answers match the draft (same rules as <see cref="Quiz.ReplaceQuestions"/>).</summary>
         public void Update(QuestionDraft draft)
@@ -34,10 +42,12 @@ namespace QuizMate.Domain.Entities
                 var existing = answerDraft.Id.HasValue ? Answers.FirstOrDefault(a => a.Id == answerDraft.Id) : null;
                 if (existing == null)
                 {
-                    existing = new Answer();
-                    Answers.Add(existing);
+                    Answers.Add(Answer.Create(answerDraft));
                 }
-                existing.Update(answerDraft);
+                else
+                {
+                    existing.Update(answerDraft);
+                }
             }
         }
     }

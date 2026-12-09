@@ -6,11 +6,11 @@ using QuizMate.Infrastructure.Data;
 
 namespace QuizMate.Infrastructure.Repositories
 {
-    public class ResultRepository(ApplicationDbContext context) : IResultRepository
+    public class ResultRepository(IDbFactory dbFactory) : Repository<Result>(dbFactory), IResultRepository
     {
         public Task<List<T>> ListAsync<T>(int? userId, Expression<Func<Result, T>> selection, CancellationToken cancellationToken)
         {
-            var results = context.Results.AsNoTracking();
+            var results = DbSet.AsNoTracking();
             if (userId != null)
             {
                 results = results.Where(r => r.AppUserId == userId);
@@ -20,7 +20,7 @@ namespace QuizMate.Infrastructure.Repositories
 
         public Task<T?> FindByIdAsync<T>(int id, int? userId, Expression<Func<Result, T>> selection, CancellationToken cancellationToken)
         {
-            var results = context.Results.AsNoTracking().Where(r => r.Id == id);
+            var results = DbSet.AsNoTracking().Where(r => r.Id == id);
             if (userId != null)
             {
                 results = results.Where(r => r.AppUserId == userId);
@@ -29,8 +29,6 @@ namespace QuizMate.Infrastructure.Repositories
         }
 
         public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) =>
-            context.Results.AnyAsync(r => r.Id == id, cancellationToken);
-
-        public void Add(Result result) => context.Results.Add(result);
+            DbSet.AnyAsync(r => r.Id == id, cancellationToken);
     }
 }

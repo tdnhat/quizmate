@@ -25,19 +25,26 @@ If an existing contract changes, trace the React caller in `frontend/src/api` be
 
 ## Step 1. Domain: entity
 
-Create `QuizMate.Domain/<Area>/Entities/<Entity>.cs`. Copy [QuizReview](../../backend/QuizMate.Domain/Quizzes/Entities/QuizReview.cs).
+Create `QuizMate.Domain/<Area>/Entities/<Entity>.cs` (and `<Entity>.Partial.cs` for rich aggregates; see [Foundation and Pragmatic DDD](foundation-and-ddd.md#5-domain-entity-structure--partial-class-conventions)). Copy [QuizReview](../../backend/QuizMate.Domain/Quizzes/Entities/QuizReview.cs) and [QuizReview.Partial](../../backend/QuizMate.Domain/Quizzes/Entities/QuizReview.Partial.cs).
 
 ```csharp
-public sealed class QuizReview : Entity
+// QuizReview.cs
+public partial class QuizReview : FullAuditEntity, IAggregateRoot
 {
     public const int MinRating = 1;          // limits shared with the configuration and summary
-    private QuizReview() { }                 // for EF Core only
+    protected QuizReview() { }               // for EF Core & lazy-loading proxies
 
     public int Rating { get; private set; }  // every setter private
+    public virtual AppUser Author { get; protected set; } = null!;
+}
 
+// QuizReview.Partial.cs
+public partial class QuizReview
+{
     public static QuizReview Submit(int quizId, int authorId, int rating, string? comment, DateTime submittedAt)
     {
-        var review = new QuizReview { QuizId = quizId, AuthorId = authorId, CreatedAt = submittedAt };
+        var review = new QuizReview { QuizId = quizId, AuthorId = authorId };
+        review.SetCreatedAt(submittedAt);
         review.SetContent(rating, comment);                                 // invariants in one place
         review.AddDomainEvent(new QuizReviewChangedDomainEvent(quizId));   // tell others what happened
         return review;
@@ -47,14 +54,15 @@ public sealed class QuizReview : Entity
 
 Rules:
 
-- Derive from `Entity`. It provides `Id` and the domain event list.
-- Every property has a `private set`. `ReferenceLayoutTests.Entities_ChangeStateOnlyThroughBehaviourMethods` fails otherwise.
+- Derive from `Entity`, `AuditEntity`, or `FullAuditEntity` (from `QuizMate.Domain.Common`), and implement `IAggregateRoot` on aggregate roots.
+- Keep entities unsealed, provide a `protected` parameterless constructor, and mark every navigation property `virtual` with `protected set` (`ReferenceLayoutTests.Entities_SupportLazyLoadingProxies`).
+- Every domain property has a `private set` (or `protected set` on base audit/navigation members). `ReferenceLayoutTests.Entities_ChangeStateOnlyThroughBehaviourMethods` fails otherwise.
 - Create through a static factory named for the business act. Change through methods named for the business change.
 - Check invariants inside the entity and throw `BadRequestException`. Request validation also checks them, but the entity must stay correct for every caller.
-- Take time as a `DateTime` argument. Never read the clock in the domain.
+- Take time as a `DateTime` argument when domain logic needs it; `AuditSaveChangesInterceptor` stamps `CreatedAt` (when unset) and `UpdatedAt` automatically on save. Never read the clock in the domain.
 - Expose rule questions as methods (`IsAuthoredBy`) so services do not compare fields.
 - No EF attributes, no `CancellationToken`, no services.
-- Navigation properties that only projections use are `private set` and initialised with `null!`.
+- Navigation properties that only projections or lazy loading use are `virtual` with `protected set` and initialised with `null!`.
 
 When an existing entity needs to change for your feature, add a behaviour method to it (`Quiz.UpdateRating`) and make the touched property's setter private. Do not migrate the rest of the entity.
 
@@ -89,10 +97,10 @@ public interface IQuizReviewRepository : IRepository<QuizReview>
 
 Rules:
 
-- Extend `IRepository<TEntity>`. You get `GetQuery()`, `GetQuery(predicate)`, `Add` and `Remove`.
+- Extend `IRepository<TEntity>`. You get `GetQuery()`, `GetQuery(predicate)`, `GetAsync`, `GetWithIncludeAsync`, `GetListAsync`, `GetAllAsync`, `AnyAsync`, `Add`/`AddRange`, `Update`/`UpdateRange`, `Remove`/`RemoveRange`, `LoadReferenceAsync`, `LoadCollectionAsync`, and `QueryCollection`.
 - Add a method only when a predicate or aggregate is used twice or needs a name. Services compose everything else on `GetQuery`.
 - Scope child lookups by their parent (`FindByQuizAsync(quizId, id)`) so a review ID from another quiz is a miss.
-- Never add `SaveChanges` or `Update` methods. Tracked entities are saved by the unit of work.
+- Never add `SaveChanges` methods. Tracked entities are saved by the unit of work.
 
 ## Step 4. Infrastructure: configuration, repository, migration
 
@@ -106,14 +114,14 @@ Rules:
 **Repository.** Create `QuizMate.Infrastructure/Repositories/<Area>/<Entity>Repository.cs`. Copy [QuizReviewRepository](../../backend/QuizMate.Infrastructure/Repositories/Quizzes/QuizReviewRepository.cs).
 
 ```csharp
-public sealed class QuizReviewRepository(ApplicationDbContext context)
-    : Repository<QuizReview>(context), IQuizReviewRepository
+public sealed class QuizReviewRepository(IDbFactory dbFactory)
+    : Repository<QuizReview>(dbFactory), IQuizReviewRepository
 {
     public IQueryable<QuizReview> GetQueryByQuiz(int quizId) => GetQuery(review => review.QuizId == quizId);
 }
 ```
 
-`AddRepositories()` registers it by scanning. Do not add it to `Program.cs`. `ReferenceLayoutTests.RepositoryInterfaces_HaveExactlyOneImplementation` checks the registration.
+`AddRepositories()` (called by `AddPersistence` / `AddInfrastructure`) registers it by scanning. Do not add it to `Program.cs`. `ReferenceLayoutTests.RepositoryInterfaces_HaveExactlyOneImplementation` checks the registration.
 
 **Migration.** Check the connection string before running any EF command. Use a local or test database, never a shared one. From the repository root:
 
@@ -173,7 +181,7 @@ A command with no result implements `ICommand` and its handler returns `Unit.Val
 4. **Stage and save once:** `repository.Add`/`Remove` (tracked changes need nothing), then `unitOfWork.SaveChangesAsync`.
 5. **Return the response by re-reading through the projection** (`GetResponseAsync`), so writes and reads return identical shapes.
 
-Dependencies come through the constructor: repositories, `IUnitOfWork`, `ICurrentUser`, `TimeProvider`. Take the caller from `ICurrentUser`, never from the request.
+Dependencies come through the constructor: repositories, `IUnitOfWork` (`QuizMate.Domain.Common`), `ICurrentUser`, `TimeProvider`. Take the caller from `ICurrentUser`, never from the request.
 
 **Register** the service in `QuizMate.Application/DependencyInjection.cs`:
 
@@ -294,7 +302,7 @@ Report which checks ran and their results.
 ## Checklist
 
 - [ ] Area, feature, entity, routes, access rules, invariants and races written down (step 0)
-- [ ] Entity derives from `Entity`, private setters, factory and behaviour methods, invariants throw `BadRequestException`
+- [ ] Entity derives from `Entity` / `AuditEntity` / `FullAuditEntity`, unsealed with `protected` parameterless ctor, `virtual` navigations, private setters, factory and behaviour methods, invariants throw `BadRequestException`
 - [ ] Domain event only if another aggregate reacts; record of IDs; raised only when the fact is true
 - [ ] Repository interface extends `IRepository<T>`; child lookups scoped by parent; no save methods
 - [ ] Configuration names every database object; `ux_` index per uniqueness rule; delete behaviour per FK

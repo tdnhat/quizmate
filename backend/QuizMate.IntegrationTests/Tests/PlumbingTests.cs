@@ -2,9 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Application;
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Common;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Repositories;
 using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
 
@@ -63,9 +64,10 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
         using (var scope = api.Services.CreateScope())
         {
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+            var categories = scope.ServiceProvider.GetRequiredService<ICategoryRepository>();
             await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(async ct =>
             {
-                unitOfWork.CategoryRepository.Add(Category.Create(name, null, null, null));
+                categories.Add(Category.Create(name, null, null, null));
                 await unitOfWork.SaveChangesAsync(ct);
                 throw new InvalidOperationException("abort");
             }));
@@ -76,16 +78,91 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task ExecuteTransaction_NestedCalls_ReuseActiveTransactionAndRollBackTogether()
+    {
+        var outerName = $"Outer {Guid.NewGuid():N}";
+        var innerName = $"Inner {Guid.NewGuid():N}";
+        using (var scope = api.Services.CreateScope())
+        {
+            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+            var categories = scope.ServiceProvider.GetRequiredService<ICategoryRepository>();
+            await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(async ct =>
+            {
+                categories.Add(Category.Create(outerName, null, null, null));
+                await unitOfWork.SaveChangesAsync(ct);
+
+                await unitOfWork.ExecuteTransactionAsync(async innerCt =>
+                {
+                    categories.Add(Category.Create(innerName, null, null, null));
+                    await unitOfWork.SaveChangesAsync(innerCt);
+                }, cancellationToken: ct);
+
+                throw new InvalidOperationException("abort outer");
+            }));
+        }
+
+        using var verify = api.Services.CreateScope();
+        var db = verify.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.False(await db.Categories.AnyAsync(c => c.Name == outerName || c.Name == innerName));
+    }
+
+    [Fact]
+    public async Task DbFactory_SharesSingleDbContextAcrossUnitOfWorkAndRepositories()
+    {
+        var name = $"Shared {Guid.NewGuid():N}";
+        using (var scope = api.Services.CreateScope())
+        {
+            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+            var categories = scope.ServiceProvider.GetRequiredService<ICategoryRepository>();
+            var genericCategories = scope.ServiceProvider.GetRequiredService<IRepository<Category>>();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            var category = Category.Create(name, null, null, null);
+            categories.Add(category);
+
+            Assert.Same(genericCategories.GetQuery(), genericCategories.GetQuery());
+            Assert.Contains(db.ChangeTracker.Entries<Category>(), entry => ReferenceEquals(entry.Entity, category));
+            Assert.True(await unitOfWork.SaveChangesAsync() > 0);
+        }
+
+        using var verify = api.Services.CreateScope();
+        Assert.True(await verify.ServiceProvider.GetRequiredService<ApplicationDbContext>().Categories.AnyAsync(c => c.Name == name));
+    }
+
+    [Fact]
     public async Task SaveChanges_StampsCreatedAt()
     {
         using var scope = api.Services.CreateScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var categories = scope.ServiceProvider.GetRequiredService<ICategoryRepository>();
         var category = Category.Create($"Stamped {Guid.NewGuid():N}", null, null, null);
-        category.CreatedAt = DateTime.UnixEpoch;
+        Assert.Equal(default, category.CreatedAt);
 
-        unitOfWork.CategoryRepository.Add(category);
+        categories.Add(category);
         await unitOfWork.SaveChangesAsync();
 
         Assert.InRange(category.CreatedAt, DateTime.UtcNow.AddMinutes(-1), DateTime.UtcNow.AddMinutes(1));
+    }
+
+    [Fact]
+    public async Task Repository_ExplicitLoadingAndLazyLoadingProxies_WorkWithinScope()
+    {
+        var createdQuiz = await api.CreateQuizAsync(await api.CreateUserAsync());
+        var quizId = createdQuiz.Int("id");
+
+        using var scope = api.Services.CreateScope();
+        var quizzes = scope.ServiceProvider.GetRequiredService<IQuizRepository>();
+        var quiz = await quizzes.GetAsync(q => q.Id == quizId);
+        Assert.NotNull(quiz);
+
+        // Lazy-loading proxy loads virtual reference navigation inside the active scope.
+        Assert.NotNull(quiz.Category);
+        Assert.Equal(quiz.CategoryId, quiz.Category.Id);
+
+        // Explicit collection loading and QueryCollection work through the base Repository<T>.
+        var questionCount = await quizzes.QueryCollection(quiz, q => q.Questions).CountAsync();
+        Assert.True(questionCount > 0);
+        await quizzes.LoadCollectionAsync(quiz, q => q.Questions);
+        Assert.Equal(questionCount, quiz.Questions.Count);
     }
 }

@@ -20,16 +20,16 @@ Findings from reviewing the code on the current branch against the standard. Sev
 
 | # | Finding | Where | Risk | Fix |
 | --- | --- | --- | --- | --- |
-| H1 | `IUnitOfWork` doubles as a repository locator. It exposes five repository properties and constructs the repositories itself with `new` | `Application/Interfaces/IUnitOfWork.cs`, `Infrastructure/Repositories/UnitOfWork.cs`; used by `ResultService` and `SavedQuizService` (6 calls each), `QuizSessionService`, `QuizService`, `CategoryService` | Two instances of each repository per request, dependencies hidden from constructors, and the commit boundary type cannot change without touching every service | Roadmap step 1 |
-| H2 | A cross-aggregate reaction is wired as a direct service call. `Result.Submit` returns a `(Result, QuizCompleted)` tuple and `ResultService` calls `QuizCompletedHandler` itself | `Domain/Entities/Result.cs`, `Domain/Events/QuizCompleted.cs`, `Application/Quizzes/QuizCompletedHandler.cs`, `Application/Results/ResultService.cs` | Every new caller that completes a quiz must remember to call the handler. The pattern will be copied | Roadmap step 2 |
-| H3 | Legacy entities expose public setters on business fields (`QuizSessionAnswer` 12, `ResultAnswer` 7, `AppUser`, `Quiz`, `QuizSession`, `SavedQuiz` 5 each) | `Domain/Entities/*` | Invariants can be bypassed from any service | Roadmap step 4, per aggregate |
+| H1 | ~~`IUnitOfWork` doubles as a repository locator~~ **Done** | `Domain/Common/IUnitOfWork.cs`, `Infrastructure/Data/UnitOfWorkBase.cs`, `Infrastructure/Data/DbFactory.cs` | Replaced with `UnitOfWorkBase<TContext>` + `IDbFactory`; all services inject repositories directly | Completed |
+| H2 | A cross-aggregate reaction is wired as a direct service call. `Result.Submit` returns a `(Result, QuizCompleted)` tuple and `ResultService` calls `QuizCompletedHandler` itself | `Domain/Entities/Result.Partial.cs`, `Domain/Events/QuizCompleted.cs`, `Application/Quizzes/QuizCompletedHandler.cs`, `Application/Results/ResultService.cs` | Every new caller that completes a quiz must remember to call the handler. The pattern will be copied | Roadmap step 2 |
+| H3 | ~~Legacy entities expose public setters on business fields~~ **Done (foundation)** | `Domain/Entities/*`, `ReferenceLayoutTests.Entities_ChangeStateOnlyThroughBehaviourMethods` | All domain entities now derive from `EntityBase` / `Entity` / `AuditEntity`, use `private`/`protected` setters, and support lazy-loading proxies | Remaining: enrich legacy entities with behaviour methods per feature (step 4) |
 
 ### Medium
 
 | # | Finding | Where | Risk | Fix |
 | --- | --- | --- | --- | --- |
-| M1 | Repository registration is inconsistent: `IQuizRepository` and `ISavedQuizRepository` are registered in `Program.cs`, the other three exist only through `IUnitOfWork` | `Api/Program.cs` | A service that injects `IResultRepository` fails at runtime | Roadmap step 1 |
-| M2 | The unit of work maps one feature's unique index by name (`UniqueSessionAnswerIndex`) | `UnitOfWork.SaveAsync` | Each new rule would add a special case | Rename the index to `ux_quiz_session_answers_...` in a migration, then delete the special case (keep its message in a service pre-check if the frontend shows it) |
+| M1 | ~~Repository registration is inconsistent~~ **Done** | `Infrastructure/DependencyInjection.cs` | All `IRepository<T>` implementations are scanned and registered automatically via `AddPersistence` / `AddRepositories` | Completed |
+| M2 | The unit of work maps one feature's unique index by name (`UniqueSessionAnswerIndex`) | `UnitOfWorkBase.SaveCoreAsync` | Each new rule would add a special case | Rename the index to `ux_quiz_session_answers_...` in a migration, then delete the special case (keep its message in a service pre-check if the frontend shows it) |
 | M3 | One large `OnModelCreating` mixes fluent configuration with `[Table]` attributes on entities | `Infrastructure/Data/ApplicationDbContext.cs` (294 lines), `Domain/Entities/Quiz.cs` | Hard to find an entity's mapping. EF attributes leak into Domain | Roadmap step 3 |
 | M4 | Flat feature folders: `<Feature>Commands.cs`, `<Feature>Queries.cs` and one `<Feature>Service` mixing reads and writes | `Application/{Quizzes,Results,Categories,SavedQuizzes,QuizSessions}` | Reads can depend on the unit of work. `QuizSessionService` is 330 lines | Roadmap step 5 |
 | M5 | Integration tests read some bodies as `JsonNode` instead of Contracts types | `CategoryTests`, `ResultTests`, `QuizTests` (3), `QuizSessionTests` | Contract renames are not caught at compile time | Convert while migrating each feature |
@@ -55,13 +55,9 @@ Findings from reviewing the code on the current branch against the standard. Sev
 
 Each step is independent enough for its own pull request, in this order. Steps 1 to 3 are infrastructure with no behaviour change. Step 5 repeats per feature.
 
-### Step 1. Repositories through constructors (H1, M1)
+### Step 1. Repositories through constructors (H1, M1) — **Done**
 
-1. Make each legacy repository interface extend `IRepository<TEntity>` once its entity derives from `Entity`, or register it through a second scan of `I*Repository` interfaces until then.
-2. Change each service to inject the repositories it uses instead of `unitOfWork.XRepository`.
-3. Remove the repository properties from `IUnitOfWork` and the `new` calls from `UnitOfWork`. Remove the two manual registrations from `Program.cs`.
-
-Done when `IUnitOfWork` has only `SaveChangesAsync` and `ExecuteTransactionAsync`, and `RepositoryInterfaces_HaveExactlyOneImplementation` covers every repository.
+Completed: every repository interface extends `IRepository<TEntity>`, every service injects its repositories directly through constructors, `IUnitOfWork` (`QuizMate.Domain.Common`) is implemented by `UnitOfWorkBase<ApplicationDbContext>` via `IDbFactory`, and `RepositoryInterfaces_HaveExactlyOneImplementation` + `UnitOfWork_DoesNotExposeRepositoryProperties` enforce it.
 
 ### Step 2. Quiz completion as a domain event (H2)
 

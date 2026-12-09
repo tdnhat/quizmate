@@ -1,18 +1,42 @@
+using QuizMate.Domain.Common;
+
 namespace QuizMate.Domain.Entities
 {
-    public class QuizSessionAnswer
+    public class QuizSessionAnswer : Entity
     {
-        public int Id { get; set; }
-        public int QuizSessionId { get; set; }
-        public int ParticipantId { get; set; }
-        public QuizSessionParticipant Participant { get; set; } = null!;
-        public int QuestionId { get; set; }
-        public Question Question { get; set; } = null!;
-        public int AnswerId { get; set; }
-        public Answer Answer { get; set; } = null!;
-        public bool IsCorrect { get; set; }
-        public int PointsEarned { get; set; }
-        public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
-        public TimeSpan TimeTaken { get; set; }
+        protected QuizSessionAnswer()
+        {
+        }
+
+        public int QuizSessionId { get; private set; }
+        public int ParticipantId { get; private set; }
+        public int QuestionId { get; private set; }
+        public int AnswerId { get; private set; }
+        public bool IsCorrect { get; private set; }
+        public int PointsEarned { get; private set; }
+        public DateTime SubmittedAt { get; private set; } = DateTime.UtcNow;
+        public TimeSpan TimeTaken { get; private set; }
+
+        public virtual QuizSessionParticipant Participant { get; protected set; } = null!;
+        public virtual Question Question { get; protected set; } = null!;
+        public virtual Answer Answer { get; protected set; } = null!;
+
+        internal static QuizSessionAnswer Create(
+            int quizSessionId,
+            int participantId,
+            int questionId,
+            int answerId,
+            bool isCorrect,
+            int pointsEarned,
+            TimeSpan timeTaken) => new()
+        {
+            QuizSessionId = quizSessionId,
+            ParticipantId = participantId,
+            QuestionId = questionId,
+            AnswerId = answerId,
+            IsCorrect = isCorrect,
+            PointsEarned = pointsEarned,
+            TimeTaken = timeTaken,
+        };
     }
 }

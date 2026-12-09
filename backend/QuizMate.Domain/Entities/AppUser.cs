@@ -1,24 +1,22 @@
-using QuizMate.Domain.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
+using QuizMate.Domain.Common;
 
 namespace QuizMate.Domain.Entities
 {
     public class AppUser : IdentityUser<int>, IAuditableEntity
     {
+        private const string DefaultAvatarPrefix = "https://ui-avatars.com";
+
         public string AvatarUrl { get; private set; } = string.Empty; // Profile picture
         public string DisplayName { get; private set; } = string.Empty; // Display name
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow; // Created at
-        // Relationships
-        public List<Quiz> CreatedQuizzes { get; set; } = new(); // Quizzes created by user
-        public List<Result> QuizResults { get; set; } = new(); // Quizzes user has completed
-        public List<SavedQuiz> SavedQuizzes { get; set; } = new(); // Quizzes saved for later
-        // public List<Team> Teams { get; set; } = new();
+        public virtual DateTime CreatedAt { get; protected set; } // Created at
 
-        private const string DefaultAvatarPrefix = "https://ui-avatars.com";
+        // Relationships
+        public virtual List<Quiz> CreatedQuizzes { get; protected set; } = new(); // Quizzes created by user
+        public virtual List<Result> QuizResults { get; protected set; } = new(); // Quizzes user has completed
+        public virtual List<SavedQuiz> SavedQuizzes { get; protected set; } = new(); // Quizzes saved for later
+
+        public void SetCreatedAt(DateTime createdAt) => CreatedAt = createdAt;
 
         /// <summary>Whether the avatar is the generated initials image rather than an uploaded one.</summary>
         public bool HasDefaultAvatar => string.IsNullOrEmpty(AvatarUrl) || AvatarUrl.StartsWith(DefaultAvatarPrefix);

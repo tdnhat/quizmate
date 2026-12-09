@@ -1,12 +1,23 @@
+using QuizMate.Domain.Common;
+
 namespace QuizMate.Domain.Entities
 {
-    public class SavedQuiz
+    public class SavedQuiz : Entity, IAggregateRoot
     {
-        public int Id { get; set; }
-        public int AppUserId { get; set; }
-        public int QuizId { get; set; }
+        protected SavedQuiz()
+        {
+        }
 
-        public AppUser AppUser { get; set; } = null!;
-        public Quiz Quiz { get; set; } = null!;
+        public int AppUserId { get; private set; }
+        public int QuizId { get; private set; }
+
+        public virtual AppUser AppUser { get; protected set; } = null!;
+        public virtual Quiz Quiz { get; protected set; } = null!;
+
+        public static SavedQuiz Create(int quizId, int userId) => new()
+        {
+            QuizId = quizId,
+            AppUserId = userId,
+        };
     }
 }

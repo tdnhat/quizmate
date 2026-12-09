@@ -4,6 +4,7 @@ This folder defines the engineering standard for the QuizMate backend. New featu
 
 | Document | Read it to |
 | --- | --- |
+| [Foundation and Pragmatic DDD](foundation-and-ddd.md) | Understand the base entities, Unit of Work, `IDbFactory`, lazy loading, partial classes and aggregate rules |
 | [Project structure](project-structure.md) | Decide which project, folder and namespace a class belongs in |
 | [Coding conventions](coding-conventions.md) | Name types, methods, routes, tables and tests |
 | [Feature development guide](feature-development-guide.md) | Build a feature step by step, with templates and a checklist |
@@ -41,13 +42,19 @@ QuizMate.Domain          entities, domain events, repository interfaces, domain 
 | --- | --- |
 | `Contracts` and `Domain` reference no other QuizMate project | `LayerTests.Project_DoesNotReferenceOuterLayers` |
 | `Application` references neither `Infrastructure` nor `Api` | `LayerTests.Project_DoesNotReferenceOuterLayers` |
-| Only `Api` references `Infrastructure`, for registration in `Program.cs` | Project references |
+| Only `Api` references `Infrastructure`, to compose the host | Project references |
 | Controllers and hubs inject only `ICommandDispatcher`, `IQueryDispatcher` and `ILogger<T>` | `LayerTests.ControllersAndHubs_InjectOnlyDispatchers` |
 | Commands and queries are records that carry data | `LayerTests.CommandsAndQueries_AreRecordsCarryingOnlyData` |
 | Every command and query has exactly one handler | `LayerTests.EveryCommandAndQuery_HasExactlyOneHandler` |
 | Feature folders, handler names, read-only query services, entity setters, domain events and repositories follow the layout | `ReferenceLayoutTests` |
 
 `Application` uses the `Microsoft.EntityFrameworkCore` package (not the Infrastructure project) to materialise the `IQueryable` that repositories return. Domain stays free of EF Core.
+
+## API startup
+
+`Program.cs` composes `AddInfrastructure()`, `AddApplication()` and `AddQuizMateApi()`.
+Infrastructure registers persistence and external clients. It also applies startup migrations and creates the storage bucket when configured.
+The API registers Identity, JWT, controllers, SignalR and CORS. `UseQuizMateApi()` configures middleware and maps the HTTP and SignalR endpoints.
 
 ## Request flow
 
@@ -63,7 +70,7 @@ QuizReviewCommandService.SubmitAsync    access and business rules ───► N
   │  QuizReview.Submit(...)               entity checks invariants and raises QuizReviewChangedDomainEvent
   │  IQuizReviewRepository.Add(review)
   ▼ IUnitOfWork.SaveChangesAsync
-UnitOfWork                              BEGIN; INSERT review; dispatch event ─► QuizReviewChangedDomainEventHandler
+UnitOfWorkBase<ApplicationDbContext>    BEGIN; INSERT review; dispatch event ─► QuizReviewChangedDomainEventHandler
   │                                       (locks the quiz row, updates Quiz.Rating); UPDATE quiz; COMMIT
   ▼
 QuizReviewCommandService                re-reads the review through QuizReviewProjections.ToResponse
@@ -77,17 +84,18 @@ Exceptions travel up unchanged. `ApiExceptionHandler` turns them into ProblemDet
 
 | Concern | Where | How |
 | --- | --- | --- |
-| Authentication | `Program.cs` (JWT bearer) | `[Authorize]` on the controller class, `[AllowAnonymous]` on public reads, `[Authorize(Roles = "Admin")]` when a whole endpoint is admin-only |
+| Authentication | `QuizMate.Api/DependencyInjection.cs` (JWT bearer) | `[Authorize]` on the controller class, `[AllowAnonymous]` on public reads, `[Authorize(Roles = "Admin")]` when a whole endpoint is admin-only |
 | Resource access | Feature service | `QuizAccess.CanRead`/`EnsureReadableAsync` for quiz visibility. Ownership checks such as `review.IsAuthoredBy(currentUser.Id)` |
 | Current user | `ICurrentUser` (`Application/Abstractions`) | Read from JWT claims by `HttpCurrentUser`. Never load the user entity to know who is calling |
 | Shape validation | Request DTO | DataAnnotations. `[ApiController]` returns 400 `ValidationProblemDetails` with `errors` before the action runs |
 | Business validation | Feature service | Existence, access, ownership, uniqueness and state checks that need the database |
 | Invariants | Entity | Behaviour methods throw `BadRequestException` when a change would break the entity |
 | Errors | `ApiExceptionHandler` | `NotFoundException` 404, `ForbiddenException` 403, `ConflictException` 409, `BadRequestException` 400, `UnauthorizedAccessException` 401, anything else 500. RFC 7807 body with `traceId` |
-| Transactions | `IUnitOfWork` | One `SaveChangesAsync` per command. Saves that raise domain events run in a transaction automatically. `ExecuteTransactionAsync` for several dependent saves |
-| Domain events | `Entity.AddDomainEvent` → `UnitOfWork` → `IDomainEventHandler<T>` | Dispatched after the save, inside the same transaction. Handlers change tracked entities and the unit of work saves them |
+| Transactions | `IUnitOfWork` (`Domain/Common`) → `UnitOfWorkBase<TContext>` (`IDbFactory`) | One `SaveChangesAsync` per command. Saves that raise domain events run in a transaction automatically. `ExecuteTransactionAsync` wraps `CreateExecutionStrategy()` for retry-safe multi-save transactions |
+| Domain events | `EntityBase.AddDomainEvent` → `UnitOfWorkBase` → `IDomainEventHandler<T>` | Dispatched after the save, inside the same transaction. Handlers change tracked entities and the unit of work saves them |
 | Concurrency | Database | `ux_` unique indexes turn duplicate races into 409. Row locks (`LockForUpdateAsync`) serialise read-modify-write aggregates |
-| Time | `TimeProvider` | Injected into services and passed to entity methods as a value |
+| Time | `TimeProvider` & `AuditSaveChangesInterceptor` | Injected into services and passed to entity methods; `AuditSaveChangesInterceptor` stamps `CreatedAt`/`UpdatedAt` on save |
+| Lazy loading | `UseLazyLoadingProxies()` | Enabled in `AddPersistence`; entities are unsealed with `protected` parameterless constructors and `virtual` navigations. Queries still prefer SQL projections |
 | Logging | `ILogger<T>` | Unhandled exceptions are logged by `ApiExceptionHandler` |
 
 ## Error contract
