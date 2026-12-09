@@ -42,6 +42,22 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Create_QuotedCategoryIdAndPascalCaseInput_ReturnsCamelCaseNumericIds()
+    {
+        var owner = await api.CreateUserAsync();
+        var request = JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(TestApi.QuizRequest()))!.AsObject();
+        request.Remove("categoryId");
+        request["CategoryId"] = TestApi.SeededCategoryId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        var response = await api.Client(owner).PostAsJsonAsync("/api/quizzes", request);
+
+        var quiz = await response.ShouldHaveStatus(HttpStatusCode.Created);
+        Assert.True(quiz.Int("id") > 0);
+        Assert.Equal(owner.Id, quiz["appUser"]!.Int("id"));
+        Assert.Equal("Literature", quiz.Str("categoryName"));
+    }
+
+    [Fact]
     public async Task List_CountsFilteredPublicQuizzesAndSortsBeforePaging()
     {
         var owner = await api.CreateUserAsync();
