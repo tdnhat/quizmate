@@ -8,6 +8,13 @@ namespace QuizMate.Infrastructure.Data.Configurations.Categories
     {
         public void Configure(EntityTypeBuilder<Category> entity)
         {
+            // The limits Category checks when it is created or renamed.
+            entity.Property(c => c.Name)
+                .HasMaxLength(Category.NameMaxLength);
+
+            entity.Property(c => c.Description)
+                .HasMaxLength(Category.DescriptionMaxLength);
+
             entity.HasMany(c => c.Quizzes)
                 .WithOne(q => q.Category)
                 .HasForeignKey(q => q.CategoryId);

@@ -10,7 +10,13 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
     {
         public void Configure(EntityTypeBuilder<Quiz> entity)
         {
-            entity.ToTable("Quizzes");
+            // The same limits Quiz.Update checks, so a write that skips the entity still cannot store bad values.
+            entity.ToTable("Quizzes", table => table.HasCheckConstraint(
+                "ck_quizzes_passing_score",
+                $"\"PassingScore\" BETWEEN {Quiz.MinPassingScore} AND {Quiz.MaxPassingScore}"));
+
+            entity.Property(q => q.Title)
+                .HasMaxLength(Quiz.TitleMaxLength);
 
             // Deleting a quiz cascades in the database to its questions, answers, results, saves, reviews and
             // live sessions; a new table that references a quiz should cascade too (finding Q2).

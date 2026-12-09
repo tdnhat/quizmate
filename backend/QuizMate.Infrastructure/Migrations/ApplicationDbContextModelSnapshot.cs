@@ -187,7 +187,8 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
-                        .HasColumnType("text");
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<string>("Image")
                         .HasColumnType("text");
@@ -197,7 +198,8 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -583,7 +585,10 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("QuizId");
 
-                    b.ToTable("QuizSessions");
+                    b.ToTable("QuizSessions", t =>
+                        {
+                            t.HasCheckConstraint("ck_quiz_sessions_status", "\"Status\" IN ('Waiting', 'Active', 'Completed')");
+                        });
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Entities.QuizSessionAnswer", b =>
@@ -738,7 +743,10 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("QuizId");
 
-                    b.ToTable("Questions");
+                    b.ToTable("Questions", t =>
+                        {
+                            t.HasCheckConstraint("ck_questions_points", "\"Points\" >= 1");
+                        });
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.Quiz", b =>
@@ -796,7 +804,8 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
 
@@ -808,7 +817,10 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_quizzes_slug");
 
-                    b.ToTable("Quizzes", (string)null);
+                    b.ToTable("Quizzes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_quizzes_passing_score", "\"PassingScore\" BETWEEN 0 AND 100");
+                        });
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizReview", b =>
@@ -968,7 +980,9 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("QuestionId");
 
-                    b.HasIndex("ResultId");
+                    b.HasIndex("ResultId", "QuestionId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_result_answers_result_id_question_id");
 
                     b.ToTable("ResultAnswers");
                 });

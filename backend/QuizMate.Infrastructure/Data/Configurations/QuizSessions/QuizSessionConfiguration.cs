@@ -24,8 +24,11 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .HasForeignKey(p => p.QuizSessionId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.Property(qs => qs.Status)
-                .HasConversion<string>();
+            // Status is a string set only from the QuizSession constants; the check keeps bulk updates such as
+            // CompleteAbandonedAsync to the same three values.
+            entity.ToTable(table => table.HasCheckConstraint(
+                "ck_quiz_sessions_status",
+                $"\"Status\" IN ('{QuizSession.Waiting}', '{QuizSession.Active}', '{QuizSession.Completed}')"));
 
             // PostgreSQL's xmin as the row version: of two host actions on the same session (start, next question,
             // end), or a host action racing CleanAbandonedQuizSessionsJob, the later save fails with
