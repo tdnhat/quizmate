@@ -240,11 +240,12 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
+                        .IsUnique()
+                        .HasDatabaseName("ux_asp_net_users_normalized_email");
 
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
-                        .HasDatabaseName("UserNameIndex");
+                        .HasDatabaseName("ux_asp_net_users_normalized_user_name");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });

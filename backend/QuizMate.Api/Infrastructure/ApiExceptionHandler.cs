@@ -67,11 +67,17 @@ namespace QuizMate.Api.Infrastructure
                 httpContext.Response.Headers.RetryAfter =
                     ((int)Math.Ceiling(Math.Max(tooManyRequests.RetryAfter.TotalSeconds, 1))).ToString();
             }
+            var problem = new ProblemDetails { Status = status, Title = title, Detail = detail };
+            if (exception is AccountConflictException accountConflict)
+            {
+                problem.Extensions["code"] = accountConflict.Code;
+            }
+
             return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
             {
                 HttpContext = httpContext,
                 Exception = exception,
-                ProblemDetails = new ProblemDetails { Status = status, Title = title, Detail = detail },
+                ProblemDetails = problem,
             });
         }
     }

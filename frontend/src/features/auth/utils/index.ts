@@ -25,11 +25,39 @@ export const PASSWORD_REQUIREMENTS = [
     },
 ];
 
+export const getAccountConflict = (error: ApiError) => {
+    if (error.response?.status !== 409) {
+        return undefined;
+    }
+
+    const problem = error.response.data as { code?: string; detail?: string } | undefined;
+    switch (problem?.code) {
+        case "DuplicateEmail":
+            return {
+                field: "email" as const,
+                message: problem.detail || "This email is already registered.",
+            };
+        case "DuplicateUserName":
+            return {
+                field: "username" as const,
+                message: problem.detail || "This username is already taken.",
+            };
+        default:
+            return undefined;
+    }
+};
+
 export const handleRegisterError = (
     error: ApiError,
     form: UseFormReturn<RegisterFormValues>
 ) => {
     console.error("Registration failed:", error.response?.data);
+
+    const conflict = getAccountConflict(error);
+    if (conflict) {
+        form.setError(conflict.field, { type: "manual", message: conflict.message });
+        return;
+    }
 
     // Handle array format errors
     if (Array.isArray(error.response?.data)) {

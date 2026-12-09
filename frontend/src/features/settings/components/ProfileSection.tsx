@@ -28,10 +28,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, Trash2 } from "lucide-react";
 import { AxiosError } from "axios";
 import { LoadingButton } from "@/features/auth/components/shared/LoadingButton";
-
-interface BackendValidationError {
-    [key: string]: string[];
-}
+import { getAccountConflict } from "@/features/auth/utils";
 
 interface ProfileSectionProps {
     labelPosition?: "top" | "left";
@@ -131,54 +128,30 @@ export const ProfileSection = ({ labelPosition = "top" }: ProfileSectionProps) =
         } catch (error) {
             console.error("Profile update failed:", error);
             
-            // Handle backend validation errors
-            if (error instanceof AxiosError && error.response?.status === 400) {
-                const validationErrors = error.response
-                    .data as BackendValidationError;
+            if (!(error instanceof AxiosError)) {
+                return;
+            }
 
-                // Set field errors from the backend
-                Object.entries(validationErrors).forEach(
-                    ([field, messages]) => {
-                        const fieldName =
-                            field.charAt(0).toLowerCase() + field.slice(1);
+            const conflict = getAccountConflict(error);
+            if (conflict) {
+                const field = conflict.field === "username" ? "userName" : "email";
+                form.setError(field, { type: "manual", message: conflict.message });
+                return;
+            }
 
-                        if (field === "UserName" || fieldName === "userName") {
-                            form.setError("userName", {
-                                type: "manual",
-                                message: messages[0], // Usually "Username is already taken"
-                            });
-                        } else if (field === "Email" || fieldName === "email") {
-                            form.setError("email", {
-                                type: "manual",
-                                message: messages[0], // Usually "Email is already registered"
-                            });
-                        } else if (
-                            field === "DisplayName" ||
-                            fieldName === "displayName"
-                        ) {
-                            form.setError("displayName", {
-                                type: "manual",
-                                message: messages[0],
-                            });
-                        } else if (
-                            field === "PhoneNumber" ||
-                            fieldName === "phoneNumber"
-                        ) {
-                            form.setError("phoneNumber", {
-                                type: "manual",
-                                message: messages[0],
-                            });
-                        } else {
-                            // For any other field errors that don't map directly to form fields
-                            form.setError("root", {
-                                type: "manual",
-                                message: Array.isArray(messages)
-                                    ? messages[0]
-                                    : messages as string,
-                            });
-                        }
-                    }
-                );
+            if (error.response?.status === 400) {
+                const problem = error.response.data as {
+                    errors?: Record<string, string[]>;
+                    detail?: string;
+                } | undefined;
+                const fields = ["displayName", "userName", "email", "phoneNumber"] as const;
+                for (const [key, messages] of Object.entries(problem?.errors ?? {})) {
+                    const field = fields.find((name) => name.toLowerCase() === key.toLowerCase());
+                    form.setError(field ?? "root", { type: "manual", message: messages[0] });
+                }
+                if (problem?.detail) {
+                    form.setError("root", { type: "manual", message: problem.detail });
+                }
             }
         }
     };

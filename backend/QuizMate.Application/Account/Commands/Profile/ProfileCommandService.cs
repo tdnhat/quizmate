@@ -49,18 +49,18 @@ namespace QuizMate.Application.Account.Commands.Profile
             var user = await LoadCurrentUserAsync(cancellationToken);
 
             if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.UserName &&
-                await _userManager.FindByNameAsync(request.UserName) != null)
+                await _userManager.FindByNameAsync(request.UserName) is { } nameOwner && nameOwner.Id != user.Id)
             {
-                throw new BadRequestException("Username is already taken");
+                throw AccountConflictException.DuplicateUserName();
             }
             if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email &&
-                await _userManager.FindByEmailAsync(request.Email) != null)
+                await _userManager.FindByEmailAsync(request.Email) is { } emailOwner && emailOwner.Id != user.Id)
             {
-                throw new BadRequestException("Email is already registered");
+                throw AccountConflictException.DuplicateEmail();
             }
 
             user.UpdateProfile(request.DisplayName, request.Email, request.UserName, request.PhoneNumber);
-            EnsureSucceeded(await _userManager.UpdateAsync(user));
+            (await _userManager.UpdateAsync(user)).EnsureSucceeded();
             return await ToUserResponseAsync(user, cancellationToken);
         }
 
@@ -72,7 +72,7 @@ namespace QuizMate.Application.Account.Commands.Profile
                 throw new BadRequestException("Current password is incorrect");
             }
 
-            EnsureSucceeded(await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword));
+            (await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword)).EnsureSucceeded();
             return await ToUserResponseAsync(user, cancellationToken);
         }
 
@@ -99,7 +99,7 @@ namespace QuizMate.Application.Account.Commands.Profile
                 await DeleteAvatarImageAsync(user.Id, avatarUrl, cancellationToken);
             }
 
-            EnsureSucceeded(update);
+            update.EnsureSucceeded();
             if (previousAvatarUrl != null && previousAvatarUrl != avatarUrl)
             {
                 await DeleteAvatarImageAsync(user.Id, previousAvatarUrl, cancellationToken);
@@ -119,7 +119,7 @@ namespace QuizMate.Application.Account.Commands.Profile
 
             var previousAvatarUrl = user.AvatarUrl;
             user.ResetAvatar();
-            EnsureSucceeded(await _userManager.UpdateAsync(user));
+            (await _userManager.UpdateAsync(user)).EnsureSucceeded();
             await DeleteAvatarImageAsync(user.Id, previousAvatarUrl, cancellationToken);
             return new AvatarResponse { AvatarUrl = user.AvatarUrl };
         }
@@ -166,14 +166,6 @@ namespace QuizMate.Application.Account.Commands.Profile
                 .Where(candidate => candidate.Id == user.Id)
                 .Select(UserResponse.GetSelection(token, roles.FirstOrDefault() ?? AppUser.DefaultRole))
                 .SingleAsync(cancellationToken);
-        }
-
-        private static void EnsureSucceeded(IdentityResult result)
-        {
-            if (!result.Succeeded)
-            {
-                throw new BadRequestException(string.Join(" ", result.Errors.Select(e => e.Description)));
-            }
         }
     }
 }

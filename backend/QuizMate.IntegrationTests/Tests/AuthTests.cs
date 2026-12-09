@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using QuizMate.Application.Account.Jobs;
+using QuizMate.Contracts.Account.Requests;
 using QuizMate.Domain.Account.Entities;
 using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
@@ -232,20 +233,47 @@ public sealed class AuthTests(QuizMateApiFactory api)
     }
 
 
-    [Fact]
-    public async Task Register_DuplicateEmail_ReturnsBadRequest()
+    [Theory]
+    [InlineData("DuplicateEmail")]
+    [InlineData("DuplicateUserName")]
+    public async Task Register_DuplicateAccountData_ReturnsConflict(string code)
     {
         var user = await api.CreateUserAsync();
 
         var response = await api.Client().PostAsJsonAsync("/api/auth/register", new
         {
-            username = $"dup{Guid.NewGuid():N}"[..20],
-            email = user.Email,
+            username = code == "DuplicateUserName" ? user.UserName.ToUpperInvariant() : $"dup{Guid.NewGuid():N}"[..20],
+            email = code == "DuplicateEmail" ? user.Email.ToUpperInvariant() : $"dup{Guid.NewGuid():N}@example.test",
             password = user.Password,
             confirmPassword = user.Password,
         });
 
-        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        var problem = await response.ShouldHaveStatus(HttpStatusCode.Conflict);
+        Assert.Equal(code, problem.Str("code"));
+    }
+
+    [Theory]
+    [InlineData("DuplicateEmail")]
+    [InlineData("DuplicateUserName")]
+    public async Task Register_ConcurrentDuplicateAccountData_CreatesOnlyOneAccount(string code)
+    {
+        var userName = $"race{Guid.NewGuid():N}"[..20];
+        var email = $"race{Guid.NewGuid():N}@example.test";
+        const string password = "Pw-register1Aa1!";
+        var client = api.Client();
+
+        var responses = await Task.WhenAll(
+            RegisterAsync(userName, email),
+            RegisterAsync(
+                code == "DuplicateUserName" ? userName.ToUpperInvariant() : $"race{Guid.NewGuid():N}"[..20],
+                code == "DuplicateEmail" ? email.ToUpperInvariant() : $"race{Guid.NewGuid():N}@example.test"));
+
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.OK);
+        var conflict = Assert.Single(responses, response => response.StatusCode != HttpStatusCode.OK);
+        Assert.Equal(code, (await conflict.ShouldHaveStatus(HttpStatusCode.Conflict)).Str("code"));
+
+        Task<HttpResponseMessage> RegisterAsync(string username, string address) =>
+            client.PostAsJsonAsync("/api/auth/register", new { username, email = address, password, confirmPassword = password });
     }
 
     [Fact]
@@ -262,14 +290,24 @@ public sealed class AuthTests(QuizMateApiFactory api)
         await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
     }
 
-    [Fact]
-    public async Task UpdateProfile_TakenUserName_ReturnsBadRequest()
+    [Theory]
+    [InlineData("DuplicateUserName")]
+    [InlineData("DuplicateEmail")]
+    public async Task UpdateProfile_DuplicateAccountData_ReturnsConflictAndKeepsProfile(string code)
     {
         var other = await api.CreateUserAsync();
+        var user = await api.CreateUserAsync();
+        var client = api.Client(user);
+        var request = code == "DuplicateUserName"
+            ? new UpdateProfileRequest { UserName = other.UserName.ToUpperInvariant() }
+            : new UpdateProfileRequest { Email = other.Email.ToUpperInvariant() };
 
-        var response = await api.Client(await api.CreateUserAsync()).PutAsJsonAsync("/api/auth/update-profile", new { userName = other.UserName });
+        var response = await client.PutAsJsonAsync("/api/auth/update-profile", request);
 
-        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        Assert.Equal(code, (await response.ShouldHaveStatus(HttpStatusCode.Conflict)).Str("code"));
+        var profile = await client.GetJsonAsync("/api/auth/me");
+        Assert.Equal(user.UserName, profile.Str("userName"));
+        Assert.Equal(user.Email, profile.Str("email"));
     }
 
     [Fact]

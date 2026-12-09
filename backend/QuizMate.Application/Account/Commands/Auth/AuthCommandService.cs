@@ -43,13 +43,13 @@ namespace QuizMate.Application.Account.Commands.Auth
             {
                 if (await FindByEmailAsync(request.Email, ct) != null)
                 {
-                    throw new BadRequestException("Email is already registered");
+                    throw AccountConflictException.DuplicateEmail();
                 }
 
                 var account = AppUser.Register(request.Username, request.Email);
-                EnsureSucceeded(await _userManager.CreateAsync(account, request.Password));
+                (await _userManager.CreateAsync(account, request.Password)).EnsureSucceeded();
                 ct.ThrowIfCancellationRequested();
-                EnsureSucceeded(await _userManager.AddToRoleAsync(account, AppUser.DefaultRole));
+                (await _userManager.AddToRoleAsync(account, AppUser.DefaultRole)).EnsureSucceeded();
                 return account;
             }, cancellationToken: cancellationToken);
 
@@ -101,14 +101,6 @@ namespace QuizMate.Application.Account.Commands.Auth
         {
             cancellationToken.ThrowIfCancellationRequested();
             return _userManager.FindByEmailAsync(email);
-        }
-
-        private static void EnsureSucceeded(IdentityResult result)
-        {
-            if (!result.Succeeded)
-            {
-                throw new BadRequestException(string.Join(" ", result.Errors.Select(e => e.Description)));
-            }
         }
     }
 }

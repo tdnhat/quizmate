@@ -77,6 +77,7 @@ namespace QuizMate.Infrastructure
             AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
 
             services.AddScoped<AuditSaveChangesInterceptor>();
+            services.AddScoped<AccountUniquenessSaveChangesInterceptor>();
 
             services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
             {
@@ -89,7 +90,9 @@ namespace QuizMate.Infrastructure
                         maxRetryDelay: TimeSpan.FromSeconds(5),
                         errorCodesToAdd: null);
                 });
-                options.AddInterceptors(serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>());
+                options.AddInterceptors(
+                    serviceProvider.GetRequiredService<AuditSaveChangesInterceptor>(),
+                    serviceProvider.GetRequiredService<AccountUniquenessSaveChangesInterceptor>());
 
                 // Registered only when background jobs are enabled
                 var jobFlushInterceptor = serviceProvider.GetService<TransactionalJobFlushInterceptor>();
