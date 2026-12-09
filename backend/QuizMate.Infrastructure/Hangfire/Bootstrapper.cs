@@ -1,7 +1,7 @@
 using Hangfire;
 using Microsoft.Extensions.Hosting;
-using QuizMate.Application.QuizSessions;
 using QuizMate.Application.QuizSessions.Jobs;
+using QuizMate.Application.QuizSessions.Policies;
 
 namespace QuizMate.Infrastructure.Hangfire;
 
