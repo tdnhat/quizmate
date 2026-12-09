@@ -18,6 +18,7 @@ const sortOptions = [
     { label: "Newest", value: "createdAt" },
     { label: "Most Popular", value: "completions" },
     { label: "Highest Rated", value: "rating" },
+    { label: "Most Questions", value: "questionCount" },
 ];
 
 const SortCombobox = () => {

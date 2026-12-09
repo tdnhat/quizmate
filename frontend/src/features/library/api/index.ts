@@ -1,19 +1,19 @@
 import { api } from "@/api";
 import { QuizQueryParams, SavedQuizResponse } from "../types";
-import { Quiz } from "@/types/quiz";
+import { PagingResult, Quiz } from "@/types/quiz";
 
 export const libraryApi = {
-    getSavedQuizzes: async (params: QuizQueryParams = {}): Promise<Quiz[]> => {
-        const response = await api.get<Quiz[]>(`/saved-quizzes`, { params });
+    getSavedQuizzes: async (params: QuizQueryParams = {}): Promise<PagingResult<Quiz>> => {
+        const response = await api.get<PagingResult<Quiz>>(`/saved-quizzes`, { params });
         return response.data;
     },
 
-    getMyQuizzes: async (params: QuizQueryParams = {}): Promise<Quiz[]> => {
-        const response = await api.get<Quiz[]>(`/quizzes/my-quizzes`, { params });
+    getMyQuizzes: async (params: QuizQueryParams = {}): Promise<PagingResult<Quiz>> => {
+        const response = await api.get<PagingResult<Quiz>>(`/quizzes/my-quizzes`, { params });
         return response.data;
     },
 
-    getLibraryQuizzes: async (params: QuizQueryParams = {}): Promise<Quiz[]> => {
+    getLibraryQuizzes: async (params: QuizQueryParams = {}): Promise<PagingResult<Quiz>> => {
         const { tab = 'saved', ...restParams } = params;
         if (tab === 'my-quizzes') {
             return libraryApi.getMyQuizzes(restParams);

@@ -1,9 +1,9 @@
-import { Quiz, QuizFilters, QuizResultPayload } from "@/types/quiz";
+import { PagingResult, Quiz, QuizFilters, QuizResultPayload } from "@/types/quiz";
 import { api } from ".";
 import { SubmitQuizPayload } from "@/features/quizzes/contexts/QuizFormContext";
 
 export const getQuizzes = async (filters?: QuizFilters) => {
-    const response = await api.get("/quizzes", { params: filters });
+    const response = await api.get<PagingResult<Quiz>>("/quizzes", { params: filters });
     return response.data;
 };
 

@@ -15,7 +15,7 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 | Persistence | Repository interfaces in `QuizMate.Domain` only query and stage changes; each service saves once per use case; migrations applied at startup unless `Database:MigrateOnStartup=false` |
 | Current user | `ICurrentUser` from the `nameid` claim, in HTTP requests and hub invocations (`HubCallerFilter`); `AccountService` loads the user entity by id where it changes it |
 | Errors | Services throw the domain exceptions; `ApiExceptionHandler` returns ProblemDetails, and the hub reports them as `HubException` messages |
-| Reads | Projected to the response DTOs in SQL (`QuizProjections`, `CategoryProjections`, …); paging returns no total count |
+| Reads | Projected to the response DTOs in SQL (`QuizProjections`, `CategoryProjections`, …); quiz lists return a filtered total count |
 | Logging | `ILogger` (Phase 2) |
 | Tests | `QuizMate.IntegrationTests` (85 tests, Testcontainers PostgreSQL) and `QuizMate.ArchitectureTests` (9 reflection tests), run in CI on `ubuntu-latest` |
 | Runtime | .NET 8 |
@@ -133,7 +133,7 @@ Result: implemented and verified locally. The migration preserves legacy rows th
 - Do not send `IsCorrect` to quiz takers (separate take-quiz DTO).
 - Enforce `IsPublic` on reads.
 - Unique index on `QuizSessionAnswers(QuizSessionId, ParticipantId, QuestionId)` (closes the concurrent double-answer race).
-- `PagingResult<T>` with total count (coordinate with the frontend). Validate `page`/`pageSize` (today `page=0` is a 500) and accept the sort names `createdAt` and `questionCount`, which the old code never matched and still sort by creation time.
+- Quiz discovery, category, created and saved lists return `PagingResult<T>` with `items`, `totalCount`, `page` and `pageSize`. The count uses the same visibility and filters as the items. The API accepts `page >= 1` and `pageSize` from 1 to 100, sorts by `createdAt` or `questionCount` alongside the existing options, and uses quiz ID to break ties.
 - Validate avatar uploads as images (today any file extension is accepted).
 - Domain events, e.g. `QuizCompleted` updating `Completions` and `Rating`.
 - Move entity setters to `private set` where behaviour methods exist.

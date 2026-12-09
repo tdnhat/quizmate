@@ -9,20 +9,20 @@ interface LibrarySearchProps {
 const sortOptions = [
   { value: 'createdAt', label: 'Date Created' },
   { value: 'title', label: 'Title' },
-  { value: 'questionsCount', label: 'Number of Questions' }
+  { value: 'questionCount', label: 'Number of Questions' }
 ];
 
 const LibrarySearch: FC<LibrarySearchProps> = ({ onSearch, initialParams = {} }) => {
-  const [searchTerm, setSearchTerm] = useState(initialParams.searchTerm || '');
+  const [searchTerm, setSearchTerm] = useState(initialParams.search || '');
   const [sortBy, setSortBy] = useState(initialParams.sortBy || 'createdAt');
-  const [isAscending, setIsAscending] = useState(initialParams.isAscending ?? false);
+  const [isAscending, setIsAscending] = useState(!(initialParams.isDescending ?? true));
 
   const handleSearch = () => {
     onSearch({
-      searchTerm,
+      search: searchTerm,
       sortBy,
-      isAscending,
-      pageNumber: 1 // Reset to first page on new search
+      isDescending: !isAscending,
+      page: 1 // Reset to first page on new search
     });
   };
 
@@ -35,10 +35,10 @@ const LibrarySearch: FC<LibrarySearchProps> = ({ onSearch, initialParams = {} })
   const toggleSortDirection = () => {
     setIsAscending(!isAscending);
     onSearch({
-      searchTerm,
+      search: searchTerm,
       sortBy,
-      isAscending: !isAscending,
-      pageNumber: 1
+      isDescending: isAscending,
+      page: 1
     });
   };
 
@@ -73,10 +73,10 @@ const LibrarySearch: FC<LibrarySearchProps> = ({ onSearch, initialParams = {} })
             onChange={(e) => {
               setSortBy(e.target.value);
               onSearch({
-                searchTerm,
+                search: searchTerm,
                 sortBy: e.target.value,
-                isAscending,
-                pageNumber: 1
+                isDescending: !isAscending,
+                page: 1
               });
             }}
             className="bg-white border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"

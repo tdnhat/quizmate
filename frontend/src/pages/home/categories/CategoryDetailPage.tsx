@@ -7,7 +7,7 @@ const CategoryDetailPage = () => {
     const { slug } = useParams<{ slug: string }>();
 
     return (
-        <CategoryDetailProvider categorySlug={slug}>
+        <CategoryDetailProvider key={slug} categorySlug={slug}>
             <CategoryDetailContainer />
         </CategoryDetailProvider>
     );

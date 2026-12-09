@@ -12,6 +12,7 @@ interface QuizzesContextType {
 
     quizzes: Quiz[];
     isLoading: boolean;
+    totalPages: number;
 
     handleFilterChange: (type: keyof QuizFilters, value: string | number | DifficultyLevel | undefined) => void;
     handleSortChange: (sortOption: string) => void;
@@ -44,7 +45,7 @@ export const QuizzesProvider = ({ children }: QuizzesProviderProps) => {
         sortBy: "createdAt",
     });
 
-    const { data: quizzes, isLoading: queryIsLoading } = useQuery<Quiz[]>({
+    const { data: quizPage, isLoading: queryIsLoading } = useQuery({
         queryKey: ["all-quizzes", filters],
         queryFn: () => getQuizzes(filters),
     });
@@ -119,6 +120,7 @@ export const QuizzesProvider = ({ children }: QuizzesProviderProps) => {
             case "Most Popular":
                 setFilters((prev) => ({
                     ...prev,
+                    page: 1,
                     sortBy: "completions",
                     isDescending: true,
                 }));
@@ -126,6 +128,7 @@ export const QuizzesProvider = ({ children }: QuizzesProviderProps) => {
             case "Newest":
                 setFilters((prev) => ({
                     ...prev,
+                    page: 1,
                     sortBy: "createdAt",
                     isDescending: true,
                 }));
@@ -133,13 +136,23 @@ export const QuizzesProvider = ({ children }: QuizzesProviderProps) => {
             case "Highest Rated":
                 setFilters((prev) => ({
                     ...prev,
+                    page: 1,
                     sortBy: "rating",
+                    isDescending: true,
+                }));
+                break;
+            case "Most Questions":
+                setFilters((prev) => ({
+                    ...prev,
+                    page: 1,
+                    sortBy: "questionCount",
                     isDescending: true,
                 }));
                 break;
             default:
                 setFilters((prev) => ({
                     ...prev,
+                    page: 1,
                     sortBy: "createdAt",
                     isDescending: true,
                 }));
@@ -171,8 +184,9 @@ export const QuizzesProvider = ({ children }: QuizzesProviderProps) => {
         setFilters,
         viewMode,
         setViewMode,
-        quizzes: quizzes || [],
+        quizzes: quizPage?.items ?? [],
         isLoading,
+        totalPages: quizPage ? Math.ceil(quizPage.totalCount / quizPage.pageSize) : 0,
         handleFilterChange,
         handleSortChange,
         clearAllFilters,

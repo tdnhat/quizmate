@@ -35,10 +35,46 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Equal(id, (await anonymous.GetJsonAsync($"/api/quizzes/slug/{quiz.Str("slug")}")).Int("id"));
 
         var search = await anonymous.GetJsonAsync($"/api/quizzes?search={Uri.EscapeDataString(title)}");
-        Assert.Contains(id, search.AsArray().Select(q => q!.Int("id")));
+        Assert.Contains(id, search["items"]!.AsArray().Select(q => q!.Int("id")));
 
         var mine = await api.Client(owner).GetJsonAsync("/api/quizzes/my-quizzes");
-        Assert.Contains(id, mine.AsArray().Select(q => q!.Int("id")));
+        Assert.Contains(id, mine["items"]!.AsArray().Select(q => q!.Int("id")));
+    }
+
+    [Fact]
+    public async Task List_CountsFilteredPublicQuizzesAndSortsBeforePaging()
+    {
+        var owner = await api.CreateUserAsync();
+        var prefix = $"Paging {Guid.NewGuid():N}";
+        var medium = await api.CreateQuizAsync(owner, 2, title: $"{prefix} medium");
+        var small = await api.CreateQuizAsync(owner, 1, title: $"{prefix} small");
+        var large = await api.CreateQuizAsync(owner, 4, title: $"{prefix} large");
+        await api.CreateQuizAsync(owner, 6, isPublic: false, title: $"{prefix} private");
+        var anonymous = api.Client();
+        var search = Uri.EscapeDataString(prefix);
+        var url = $"/api/quizzes?search={search}&pageSize=2&sortBy=questionCount&isDescending=true";
+
+        var first = await anonymous.GetJsonAsync(url);
+        Assert.Equal(3, first.Int("totalCount"));
+        Assert.Equal(1, first.Int("page"));
+        Assert.Equal(2, first.Int("pageSize"));
+        Assert.Equal(new[] { large.Int("id"), medium.Int("id") }, first["items"]!.AsArray().Select(q => q!.Int("id")));
+
+        var second = await anonymous.GetJsonAsync($"{url}&page=2");
+        Assert.Equal(3, second.Int("totalCount"));
+        Assert.Equal(small.Int("id"), Assert.Single(second["items"]!.AsArray())!.Int("id"));
+
+        var pastEnd = await anonymous.GetJsonAsync($"{url}&page={int.MaxValue}");
+        Assert.Equal(3, pastEnd.Int("totalCount"));
+        Assert.Empty(pastEnd["items"]!.AsArray());
+
+        var oldest = await anonymous.GetJsonAsync($"/api/quizzes/category/{TestApi.SeededCategorySlug}?search={search}&pageSize=1&sortBy=createdAt");
+        Assert.Equal(3, oldest.Int("totalCount"));
+        Assert.Equal(medium.Int("id"), Assert.Single(oldest["items"]!.AsArray())!.Int("id"));
+
+        var mine = await api.Client(owner).GetJsonAsync($"/api/quizzes/my-quizzes?search={search}&pageSize=1");
+        Assert.Equal(4, mine.Int("totalCount"));
+        Assert.Single(mine["items"]!.AsArray());
     }
 
     [Fact]
@@ -161,7 +197,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         await (await api.Client(owner).DeleteAsync($"/api/quizzes/{quizId}")).ShouldHaveStatus(HttpStatusCode.NoContent);
 
         await api.Client().GetJsonAsync($"/api/quizzes/{quizId}", HttpStatusCode.NotFound);
-        Assert.Empty((await api.Client(player).GetJsonAsync("/api/saved-quizzes")).AsArray());
+        Assert.Empty((await api.Client(player).GetJsonAsync("/api/saved-quizzes"))["items"]!.AsArray());
     }
 
     [Fact]
@@ -343,11 +379,11 @@ public sealed class QuizTests(QuizMateApiFactory api)
         foreach (var url in new[] { $"/api/quizzes?search={search}", $"/api/quizzes?search={search}&isPublic=false", $"/api/quizzes/category/{TestApi.SeededCategorySlug}" })
         {
             var list = await api.Client(other).GetJsonAsync(url);
-            Assert.DoesNotContain(list.AsArray(), item => item!.Int("id") == id);
+            Assert.DoesNotContain(list["items"]!.AsArray(), item => item!.Int("id") == id);
         }
 
         var myQuizzes = await api.Client(owner).GetJsonAsync("/api/quizzes/my-quizzes?isPublic=false");
-        Assert.Contains(myQuizzes.AsArray(), item => item!.Int("id") == id);
+        Assert.Contains(myQuizzes["items"]!.AsArray(), item => item!.Int("id") == id);
     }
 
     [Fact]
@@ -375,7 +411,9 @@ public sealed class QuizTests(QuizMateApiFactory api)
         await (await player.PostAsJsonAsync("/api/results", submission)).ShouldHaveStatus(HttpStatusCode.NotFound);
         await (await player.PostAsync($"/api/saved-quizzes/{quizId}/toggle", null)).ShouldHaveStatus(HttpStatusCode.NotFound);
         await player.GetJsonAsync($"/api/saved-quizzes/is-saved/{quizId}", HttpStatusCode.NotFound);
-        Assert.Empty((await player.GetJsonAsync("/api/saved-quizzes")).AsArray());
+        var savedPage = await player.GetJsonAsync("/api/saved-quizzes");
+        Assert.Equal(0, savedPage.Int("totalCount"));
+        Assert.Empty(savedPage["items"]!.AsArray());
 
         var review = await player.GetJsonAsync($"/api/results/{result.Int("id")}");
         Assert.Equal(quizId, review["quiz"]!.Int("id"));

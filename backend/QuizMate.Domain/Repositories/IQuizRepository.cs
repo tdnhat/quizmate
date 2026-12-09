@@ -6,8 +6,7 @@ namespace QuizMate.Domain.Repositories
     public interface IQuizRepository
     {
         /// <summary>Quizzes filtered, sorted and paged in SQL; only <paramref name="ownerId"/>'s when given.</summary>
-        Task<List<T>> ListAsync<T>(int? ownerId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
-        Task<List<T>> ListByCategorySlugAsync<T>(string slug, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
+        Task<(List<T> Items, int TotalCount)> ListAsync<T>(int? ownerId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
         Task<List<T>> ListByIdsAsync<T>(IReadOnlyCollection<int> ids, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken);
         Task<T?> FindByIdAsync<T>(int id, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
         Task<T?> FindBySlugAsync<T>(string slug, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);

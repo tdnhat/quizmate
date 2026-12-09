@@ -5,14 +5,14 @@ export interface SavedQuizResponse {
 export type LibraryTab = 'saved' | 'my-quizzes';
 
 export interface QuizQueryParams {
-  pageNumber?: number;
+  page?: number;
   pageSize?: number;
-  searchTerm?: string;
+  search?: string;
   sortBy?: string;
-  isAscending?: boolean;
+  isDescending?: boolean;
   tab?: LibraryTab;
   timeFrame?: string;
   quizType?: string;
   difficulty?: string;
-  duration?: string;
+  duration?: number;
 } 

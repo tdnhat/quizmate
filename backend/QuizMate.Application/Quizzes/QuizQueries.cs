@@ -1,35 +1,36 @@
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quiz;
 
 namespace QuizMate.Application.Quizzes
 {
-    public record GetQuizzesQuery(QuizQueryObject Query) : IQuery<List<QuizSummaryDto>>;
+    public record GetQuizzesQuery(QuizQueryObject Query) : IQuery<PagingResult<QuizSummaryDto>>;
 
     /// <summary>The current user's quizzes.</summary>
-    public record GetMyQuizzesQuery(QuizQueryObject Query) : IQuery<List<QuizSummaryDto>>;
+    public record GetMyQuizzesQuery(QuizQueryObject Query) : IQuery<PagingResult<QuizSummaryDto>>;
 
-    public record GetQuizzesByCategoryQuery(string CategorySlug) : IQuery<List<QuizSummaryDto>>;
+    public record GetQuizzesByCategoryQuery(string CategorySlug, QuizQueryObject Query) : IQuery<PagingResult<QuizSummaryDto>>;
 
     public record GetQuizByIdQuery(int Id) : IQuery<TakeQuizResponse>;
 
     public record GetQuizBySlugQuery(string Slug) : IQuery<TakeQuizResponse>;
 
-    internal sealed class GetQuizzesHandler(QuizService service) : IQueryHandler<GetQuizzesQuery, List<QuizSummaryDto>>
+    internal sealed class GetQuizzesHandler(QuizService service) : IQueryHandler<GetQuizzesQuery, PagingResult<QuizSummaryDto>>
     {
-        public Task<List<QuizSummaryDto>> HandleAsync(GetQuizzesQuery query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryDto>> HandleAsync(GetQuizzesQuery query, CancellationToken cancellationToken) =>
             service.ListAsync(query.Query, cancellationToken);
     }
 
-    internal sealed class GetMyQuizzesHandler(QuizService service) : IQueryHandler<GetMyQuizzesQuery, List<QuizSummaryDto>>
+    internal sealed class GetMyQuizzesHandler(QuizService service) : IQueryHandler<GetMyQuizzesQuery, PagingResult<QuizSummaryDto>>
     {
-        public Task<List<QuizSummaryDto>> HandleAsync(GetMyQuizzesQuery query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<QuizSummaryDto>> HandleAsync(GetMyQuizzesQuery query, CancellationToken cancellationToken) =>
             service.ListMineAsync(query.Query, cancellationToken);
     }
 
-    internal sealed class GetQuizzesByCategoryHandler(QuizService service) : IQueryHandler<GetQuizzesByCategoryQuery, List<QuizSummaryDto>>
+    internal sealed class GetQuizzesByCategoryHandler(QuizService service) : IQueryHandler<GetQuizzesByCategoryQuery, PagingResult<QuizSummaryDto>>
     {
-        public Task<List<QuizSummaryDto>> HandleAsync(GetQuizzesByCategoryQuery query, CancellationToken cancellationToken) =>
-            service.ListByCategoryAsync(query.CategorySlug, cancellationToken);
+        public Task<PagingResult<QuizSummaryDto>> HandleAsync(GetQuizzesByCategoryQuery query, CancellationToken cancellationToken) =>
+            service.ListByCategoryAsync(query.CategorySlug, query.Query, cancellationToken);
     }
 
     internal sealed class GetQuizByIdHandler(QuizService service) : IQueryHandler<GetQuizByIdQuery, TakeQuizResponse>

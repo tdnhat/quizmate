@@ -16,11 +16,11 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
         var saved = await (await client.PostAsync($"/api/saved-quizzes/{id}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
         Assert.True(saved["isSaved"]!.GetValue<bool>());
         Assert.True((await client.GetJsonAsync($"/api/saved-quizzes/is-saved/{id}"))["isSaved"]!.GetValue<bool>());
-        Assert.Contains(id, (await client.GetJsonAsync("/api/saved-quizzes")).AsArray().Select(q => q!.Int("id")));
+        Assert.Contains(id, (await client.GetJsonAsync("/api/saved-quizzes"))["items"]!.AsArray().Select(q => q!.Int("id")));
 
         var unsaved = await (await client.PostAsync($"/api/saved-quizzes/{id}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
         Assert.False(unsaved["isSaved"]!.GetValue<bool>());
-        Assert.DoesNotContain(id, (await client.GetJsonAsync("/api/saved-quizzes")).AsArray().Select(q => q!.Int("id")));
+        Assert.DoesNotContain(id, (await client.GetJsonAsync("/api/saved-quizzes"))["items"]!.AsArray().Select(q => q!.Int("id")));
     }
 
     [Fact]
@@ -31,7 +31,9 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
         var client = api.Client(await api.CreateUserAsync());
         await (await client.PostAsync($"/api/saved-quizzes/{quiz.Int("id")}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
 
-        var summary = (await client.GetJsonAsync("/api/saved-quizzes")).AsArray().Single()!;
+        var page = await client.GetJsonAsync("/api/saved-quizzes?pageSize=1");
+        Assert.Equal(1, page.Int("totalCount"));
+        var summary = Assert.Single(page["items"]!.AsArray())!;
 
         Assert.Equal(quiz.Str("title"), summary.Str("title"));
         Assert.Equal(quiz["questionCount"]!.GetValue<int>(), summary["questionCount"]!.GetValue<int>());
@@ -54,7 +56,8 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
 
         var otherList = await api.Client(await api.CreateUserAsync()).GetJsonAsync("/api/saved-quizzes");
 
-        Assert.Empty(otherList.AsArray());
+        Assert.Equal(0, otherList.Int("totalCount"));
+        Assert.Empty(otherList["items"]!.AsArray());
     }
 
     [Fact]

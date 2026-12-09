@@ -14,14 +14,12 @@ namespace QuizMate.Infrastructure.Repositories
         public Task<SavedQuiz?> FindAsync(int quizId, int userId, CancellationToken cancellationToken) =>
             context.SavedQuizzes.FirstOrDefaultAsync(sq => sq.QuizId == quizId && sq.AppUserId == userId, cancellationToken);
 
-        public Task<List<T>> ListQuizzesAsync<T>(int userId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, Expression<Func<Quiz, bool>> scope, CancellationToken cancellationToken) =>
+        public Task<(List<T> Items, int TotalCount)> ListQuizzesAsync<T>(int userId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, Expression<Func<Quiz, bool>> scope, CancellationToken cancellationToken) =>
             context.SavedQuizzes.AsNoTracking()
                 .Where(sq => sq.AppUserId == userId)
                 .Select(sq => sq.Quiz)
                 .Where(scope)
-                .Apply(filter)
-                .Select(selection)
-                .ToListAsync(cancellationToken);
+                .ListPageAsync(filter, selection, cancellationToken);
 
         public void Add(SavedQuiz savedQuiz) => context.SavedQuizzes.Add(savedQuiz);
 

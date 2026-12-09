@@ -10,7 +10,7 @@ export { default as LibraryViewToggle } from './components/LibraryViewToggle';
 export { default as LibrarySearchInput } from './components/LibrarySearchInput';
 export { default as LibraryHeader } from './components/LibraryHeader';
 export { default as LibraryContent } from './components/LibraryContent';
-export { default as Pagination } from './components/Pagination';
+export { default as Pagination } from '@/components/shared/components/Pagination';
 
 // Export quiz card components
 export { 

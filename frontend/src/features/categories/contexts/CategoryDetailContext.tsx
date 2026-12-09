@@ -14,6 +14,7 @@ interface CategoryDetailContextType {
     categoryName: string | null;
     quizzes: Quiz[] | undefined;
     isLoading: boolean;
+    totalPages: number;
 
     handleFilterChange: (
         type: keyof QuizFilters,
@@ -67,7 +68,7 @@ export const CategoryDetailProvider = ({
         categorySlug: categorySlug,
     });
 
-    const { data: quizzes, isLoading: queryIsLoading } = useQuery<Quiz[]>({
+    const { data: quizPage, isLoading: queryIsLoading } = useQuery({
         queryKey: ["quizzes", filters],
         queryFn: () => getQuizzes(filters),
         enabled: !!categorySlug,
@@ -146,6 +147,7 @@ export const CategoryDetailProvider = ({
             case "Most Popular":
                 setFilters((prev) => ({
                     ...prev,
+                    page: 1,
                     sortBy: "completions",
                     isDescending: true,
                 }));
@@ -153,6 +155,7 @@ export const CategoryDetailProvider = ({
             case "Newest":
                 setFilters((prev) => ({
                     ...prev,
+                    page: 1,
                     sortBy: "createdAt",
                     isDescending: true,
                 }));
@@ -160,13 +163,23 @@ export const CategoryDetailProvider = ({
             case "Highest Rated":
                 setFilters((prev) => ({
                     ...prev,
+                    page: 1,
                     sortBy: "rating",
+                    isDescending: true,
+                }));
+                break;
+            case "Most Questions":
+                setFilters((prev) => ({
+                    ...prev,
+                    page: 1,
+                    sortBy: "questionCount",
                     isDescending: true,
                 }));
                 break;
             default:
                 setFilters((prev) => ({
                     ...prev,
+                    page: 1,
                     sortBy: "createdAt",
                     isDescending: true,
                 }));
@@ -199,8 +212,9 @@ export const CategoryDetailProvider = ({
         viewMode,
         setViewMode,
         categoryName: categoryName,
-        quizzes,
+        quizzes: quizPage?.items,
         isLoading,
+        totalPages: quizPage ? Math.ceil(quizPage.totalCount / quizPage.pageSize) : 0,
         handleFilterChange,
         handleSortChange,
         clearAllFilters,

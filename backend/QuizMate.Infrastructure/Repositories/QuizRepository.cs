@@ -8,18 +8,15 @@ namespace QuizMate.Infrastructure.Repositories
 {
     public class QuizRepository(ApplicationDbContext context) : IQuizRepository
     {
-        public Task<List<T>> ListAsync<T>(int? ownerId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken)
+        public Task<(List<T> Items, int TotalCount)> ListAsync<T>(int? ownerId, QuizListFilter filter, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken)
         {
             var quizzes = context.Quizzes.AsNoTracking();
             if (ownerId != null)
             {
                 quizzes = quizzes.Where(q => q.AppUserId == ownerId);
             }
-            return quizzes.Apply(filter).Select(selection).ToListAsync(cancellationToken);
+            return quizzes.ListPageAsync(filter, selection, cancellationToken);
         }
-
-        public Task<List<T>> ListByCategorySlugAsync<T>(string slug, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken) =>
-            context.Quizzes.AsNoTracking().Where(q => q.IsPublic && q.Category.Slug == slug).Select(selection).ToListAsync(cancellationToken);
 
         public Task<List<T>> ListByIdsAsync<T>(IReadOnlyCollection<int> ids, Expression<Func<Quiz, T>> selection, CancellationToken cancellationToken) =>
             context.Quizzes.AsNoTracking().Where(q => ids.Contains(q.Id)).Select(selection).ToListAsync(cancellationToken);

@@ -3,11 +3,13 @@ import { QuizQueryParams } from './types';
 export const buildQueryString = (params: QuizQueryParams): string => {
   const queryParams = new URLSearchParams();
   
-  if (params.pageNumber) queryParams.append('pageNumber', params.pageNumber.toString());
+  if (params.page) queryParams.append('page', params.page.toString());
   if (params.pageSize) queryParams.append('pageSize', params.pageSize.toString());
-  if (params.searchTerm) queryParams.append('searchTerm', params.searchTerm);
+  if (params.search) queryParams.append('search', params.search);
+  if (params.difficulty) queryParams.append('difficulty', params.difficulty);
+  if (params.duration !== undefined) queryParams.append('duration', params.duration.toString());
   if (params.sortBy) queryParams.append('sortBy', params.sortBy);
-  if (params.isAscending !== undefined) queryParams.append('isAscending', params.isAscending.toString());
+  if (params.isDescending !== undefined) queryParams.append('isDescending', params.isDescending.toString());
   
   return queryParams.toString();
 };

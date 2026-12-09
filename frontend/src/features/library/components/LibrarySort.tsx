@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -18,26 +18,18 @@ const sortOptions = [
     { label: "Newest", value: "createdAt" },
     { label: "Most Popular", value: "completions" },
     { label: "Highest Rated", value: "rating" },
+    { label: "Most Questions", value: "questionCount" },
 ];
 
 const LibrarySort = () => {
-    const { queryParams, handleSortChange } = useLibraryContext();
+    const { queryParams, updateQueryParams } = useLibraryContext();
     const [open, setOpen] = useState(false);
-    const [selectedLabel, setSelectedLabel] = useState("");
-
-    // Map the current sort option based on filters
-    useEffect(() => {
-        const currentOption = sortOptions.find(
-            (option) => option.value === queryParams.sortBy && queryParams.isAscending === false
-        );
-        setSelectedLabel(currentOption?.label || "Newest");
-    }, [queryParams.sortBy, queryParams.isAscending]);
+    const selectedLabel = sortOptions.find(option => option.value === queryParams.sortBy)?.label;
 
     const onSelectOption = (currentValue: string) => {
-        const option = sortOptions.find((opt) => opt.label === currentValue);
+        const option = sortOptions.find(opt => opt.label === currentValue);
         if (option) {
-            handleSortChange(option.label);
-            setSelectedLabel(option.label);
+            updateQueryParams({ sortBy: option.value, isDescending: true, page: 1 });
         }
         setOpen(false);
     };

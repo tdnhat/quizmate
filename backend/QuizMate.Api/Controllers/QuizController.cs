@@ -23,8 +23,8 @@ namespace QuizMate.Api.Controllers
             Ok(await queries.QueryAsync(new GetQuizBySlugQuery(slug), cancellationToken));
 
         [HttpGet("category/{slug}")]
-        public async Task<IActionResult> GetQuizzesByCategorySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
-            Ok(await queries.QueryAsync(new GetQuizzesByCategoryQuery(slug), cancellationToken));
+        public async Task<IActionResult> GetQuizzesByCategorySlug([FromRoute] string slug, [FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+            Ok(await queries.QueryAsync(new GetQuizzesByCategoryQuery(slug, queryObject), cancellationToken));
 
         [HttpPost("upload-thumbnail")]
         [Authorize]

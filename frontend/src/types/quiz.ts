@@ -1,5 +1,12 @@
 import { User } from "./user";
 
+export interface PagingResult<T> {
+    items: T[];
+    totalCount: number;
+    page: number;
+    pageSize: number;
+}
+
 export type QuizFilters = {
     search?: string;
     categorySlug?: string;

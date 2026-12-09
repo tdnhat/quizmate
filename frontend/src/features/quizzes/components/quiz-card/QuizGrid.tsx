@@ -1,3 +1,4 @@
+import Pagination from "@/components/shared/components/Pagination";
 import { Quiz } from "@/types/quiz";
 import QuizCard from "./QuizCard";
 import QuizSkeleton from "./QuizSkeleton";
@@ -154,6 +155,17 @@ const QuizGrid = ({
                           />
                       ))}
             </div>
+
+            {activeContext && (
+                <Pagination
+                    currentPage={activeContext.filters.page}
+                    totalPages={activeContext.totalPages}
+                    onPageChange={(page) => {
+                        activeContext.setFilters({ ...activeContext.filters, page });
+                        window.scrollTo(0, 0);
+                    }}
+                />
+            )}
         </div>
     );
 };

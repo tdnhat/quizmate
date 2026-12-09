@@ -44,11 +44,8 @@ export const useToggleSaveQuizMutation = () => {
                 isSaved: data.isSaved,
             });
 
-            // Then invalidate the lists which won't cause immediate recursion
-            queryClient.invalidateQueries({
-                queryKey: ["savedQuizzes"],
-                refetchType: "none", // active, none, all
-            });
+            queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"] });
+            queryClient.invalidateQueries({ queryKey: ["savedQuizzes"] });
         },
         onError: () => {
             toast.error("Failed to update library");

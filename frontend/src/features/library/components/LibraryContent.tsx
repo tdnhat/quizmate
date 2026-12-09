@@ -1,32 +1,25 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useLibraryContext, QuizList, useLibraryQuizzesQuery } from "../index";
 import LibraryBreadcrumb from "./LibraryBreadcrumb";
 import LibraryHeader from "./LibraryHeader";
 import LibraryTabs from "./LibraryTabs";
 import LibraryFilterBar from "./LibraryFilterBar";
-import Pagination from "./Pagination";
+import Pagination from "@/components/shared/components/Pagination";
 
 const LibraryContent = () => {
-    const { queryParams, updateQueryParams, setTotalPages } = useLibraryContext();
-    const {
-        data: quizzes,
-        isLoading,
-        error,
-    } = useLibraryQuizzesQuery(queryParams);
-    const [totalItems, setTotalItems] = useState(0);
+    const { queryParams, updateQueryParams } = useLibraryContext();
+    const { data: quizPage, isLoading, error } = useLibraryQuizzesQuery(queryParams);
+    const totalPages = quizPage ? Math.ceil(quizPage.totalCount / quizPage.pageSize) : 0;
 
     useEffect(() => {
-        if (quizzes?.length) {
-            setTotalItems(quizzes.length);
-            const calculatedPages = Math.ceil(
-                totalItems / (queryParams.pageSize || 9)
-            );
-            setTotalPages(Math.max(1, calculatedPages));
+        const lastPage = Math.max(1, totalPages);
+        if (quizPage && quizPage.page > lastPage) {
+            updateQueryParams({ page: lastPage });
         }
-    }, [quizzes, queryParams.pageSize, setTotalPages, totalItems]);
+    }, [quizPage, totalPages, updateQueryParams]);
 
-    const handlePageChange = (pageNumber: number) => {
-        updateQueryParams({ pageNumber });
+    const handlePageChange = (page: number) => {
+        updateQueryParams({ page });
         window.scrollTo(0, 0);
     };
 
@@ -43,14 +36,14 @@ const LibraryContent = () => {
             <LibraryFilterBar />
 
             <QuizList
-                quizzes={quizzes || []}
+                quizzes={quizPage?.items ?? []}
                 isLoading={isLoading}
                 error={error instanceof Error ? error : null}
             />
 
             <Pagination
-                currentPage={queryParams.pageNumber || 1}
-                totalPages={Math.ceil(totalItems / (queryParams.pageSize || 9))}
+                currentPage={quizPage?.page ?? 1}
+                totalPages={totalPages}
                 onPageChange={handlePageChange}
             />
         </div>

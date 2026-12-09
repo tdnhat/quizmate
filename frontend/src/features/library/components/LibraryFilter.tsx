@@ -13,24 +13,24 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 const LibraryFilter = () => {
-    const { queryParams, handleFilterChange } =
+    const { queryParams, updateQueryParams } =
         useLibraryContext();
 
     // Add state to control the popover
     const [open, setOpen] = useState(false);
 
-    // Duration options match FilterDropdown.tsx
+    // The quiz API filters by maximum duration.
     const durationOptions = [
-        { label: "< 15 min", value: "15" },
-        { label: "15-30 min", value: "30" },
-        { label: "> 30 min", value: "31" },
+        { label: "Up to 15 min", value: "15" },
+        { label: "Up to 30 min", value: "30" },
+        { label: "Up to 60 min", value: "60" },
     ];
 
     // Difficulty options match FilterDropdown.tsx
     const difficultyOptions = [
-        { label: "Beginner", value: "beginner" },
-        { label: "Intermediate", value: "intermediate" },
-        { label: "Advanced", value: "advanced" },
+        { label: "Beginner", value: "Beginner" },
+        { label: "Intermediate", value: "Intermediate" },
+        { label: "Advanced", value: "Advanced" },
     ];
 
     const isDifficultyFilterActive = queryParams.difficulty !== undefined;
@@ -46,7 +46,7 @@ const LibraryFilter = () => {
     const handleClearAllFilters = (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        handleFilterChange(null);
+        updateQueryParams({ difficulty: undefined, duration: undefined, page: 1 });
         // Optionally close popover
         setOpen(false);
     };
@@ -93,11 +93,10 @@ const LibraryFilter = () => {
                             <RadioGroup
                                 value={queryParams.difficulty || ""}
                                 onValueChange={(value) =>
-                                    handleFilterChange(
-                                        value === queryParams.difficulty
-                                            ? null
-                                            : value
-                                    )
+                                    updateQueryParams({
+                                        difficulty: value === queryParams.difficulty ? undefined : value,
+                                        page: 1,
+                                    })
                                 }
                                 className="grid grid-cols-3 gap-2"
                             >
@@ -134,14 +133,14 @@ const LibraryFilter = () => {
                                 Duration
                             </h3>
                             <RadioGroup
-                                value={queryParams.duration || ""}
-                                onValueChange={(value) =>
-                                    handleFilterChange(
-                                        value === queryParams.duration
-                                            ? null
-                                            : value 
-                                    )
-                                }
+                                value={queryParams.duration?.toString() ?? ""}
+                                onValueChange={(value) => {
+                                    const duration = Number(value);
+                                    updateQueryParams({
+                                        duration: duration === queryParams.duration ? undefined : duration,
+                                        page: 1,
+                                    });
+                                }}
                                 className="grid grid-cols-3 gap-2"
                             >
                                 {durationOptions.map((option) => (
@@ -160,7 +159,7 @@ const LibraryFilter = () => {
                                             className={cn(
                                                 "px-3 py-1.5 text-xs rounded-md flex items-center justify-center cursor-pointer transition-colors w-full h-full",
                                                 queryParams.duration ===
-                                                    option.value
+                                                    Number(option.value)
                                                     ? "bg-cyan-100 text-cyan-700 font-medium border border-cyan-300"
                                                     : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
                                             )}

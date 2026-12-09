@@ -1,6 +1,7 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Application.Quizzes;
+using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
@@ -36,8 +37,13 @@ namespace QuizMate.Application.SavedQuizzes
             return await unitOfWork.SavedQuizRepository.IsSavedAsync(quizId, userId, cancellationToken);
         }
 
-        public Task<List<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
-            unitOfWork.SavedQuizRepository.ListQuizzesAsync(currentUser.Id, query.ToFilter(), QuizProjections.ToSummary, QuizAccess.CanRead(currentUser), cancellationToken);
+        public async Task<PagingResult<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken)
+        {
+            var filter = query.ToFilter();
+            var (items, totalCount) = await unitOfWork.SavedQuizRepository.ListQuizzesAsync(
+                currentUser.Id, filter, QuizProjections.ToSummary, QuizAccess.CanRead(currentUser), cancellationToken);
+            return new PagingResult<QuizSummaryDto>(items, totalCount, filter.Page, filter.PageSize);
+        }
 
         private async Task EnsureQuizIsReadableAsync(int quizId, CancellationToken cancellationToken)
         {

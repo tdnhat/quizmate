@@ -37,19 +37,19 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
         await client.GetJsonAsync("/api/auth/me", HttpStatusCode.Unauthorized);
     }
 
-    [Fact]
-    public async Task UnhandledException_ReturnsProblemDetailsWithoutInternals_KnownIssue()
+    [Theory]
+    [InlineData("page=0", "Page")]
+    [InlineData("pageSize=0", "PageSize")]
+    [InlineData("pageSize=101", "PageSize")]
+    public async Task QuizListing_InvalidPaginationReturnsValidationProblemDetails(string query, string field)
     {
-        // page=0 makes a negative OFFSET, which PostgreSQL rejects. It should be a 400 once list
-        // parameters are validated (Phase 5, with PagingResult).
-        var response = await api.Client().GetAsync("/api/quizzes?page=0");
+        var response = await api.Client().GetAsync($"/api/quizzes?{query}");
 
-        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var problem = await response.ShouldHaveStatus(HttpStatusCode.InternalServerError);
-        Assert.Equal(500, problem["status"]!.GetValue<int>());
-        Assert.Null(problem["detail"]);
-        Assert.False(string.IsNullOrEmpty(problem.Str("traceId")));
+        var problem = await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        Assert.Equal(400, problem.Int("status"));
+        Assert.Contains(problem["errors"]!.AsObject(),
+            error => string.Equals(error.Key, field, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
+using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Question;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Domain.Entities;
@@ -19,16 +20,25 @@ namespace QuizMate.Application.Quizzes
     {
         private IQuizRepository Quizzes => unitOfWork.QuizRepository;
 
-        public Task<List<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
-            query.IsPublic == false
-                ? Task.FromResult(new List<QuizSummaryDto>())
-                : Quizzes.ListAsync(null, query.ToFilter() with { IsPublic = true }, QuizProjections.ToSummary, cancellationToken);
+        public Task<PagingResult<QuizSummaryDto>> ListAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
+            ListPublicAsync(query.ToFilter(), cancellationToken);
 
-        public Task<List<QuizSummaryDto>> ListMineAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
-            Quizzes.ListAsync(currentUser.Id, query.ToFilter(), QuizProjections.ToSummary, cancellationToken);
+        public Task<PagingResult<QuizSummaryDto>> ListMineAsync(QuizQueryObject query, CancellationToken cancellationToken) =>
+            ListPageAsync(currentUser.Id, query.ToFilter(), cancellationToken);
 
-        public Task<List<QuizSummaryDto>> ListByCategoryAsync(string categorySlug, CancellationToken cancellationToken) =>
-            Quizzes.ListByCategorySlugAsync(categorySlug, QuizProjections.ToSummary, cancellationToken);
+        public Task<PagingResult<QuizSummaryDto>> ListByCategoryAsync(string categorySlug, QuizQueryObject query, CancellationToken cancellationToken) =>
+            ListPublicAsync(query.ToFilter() with { CategorySlug = categorySlug }, cancellationToken);
+
+        private Task<PagingResult<QuizSummaryDto>> ListPublicAsync(QuizListFilter filter, CancellationToken cancellationToken) =>
+            filter.IsPublic == false
+                ? Task.FromResult(new PagingResult<QuizSummaryDto>([], 0, filter.Page, filter.PageSize))
+                : ListPageAsync(null, filter with { IsPublic = true }, cancellationToken);
+
+        private async Task<PagingResult<QuizSummaryDto>> ListPageAsync(int? ownerId, QuizListFilter filter, CancellationToken cancellationToken)
+        {
+            var (items, totalCount) = await Quizzes.ListAsync(ownerId, filter, QuizProjections.ToSummary, cancellationToken);
+            return new PagingResult<QuizSummaryDto>(items, totalCount, filter.Page, filter.PageSize);
+        }
 
         public async Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
             await Quizzes.FindByIdAsync(id, QuizProjections.ToTakeQuiz, cancellationToken, QuizAccess.CanRead(currentUser))

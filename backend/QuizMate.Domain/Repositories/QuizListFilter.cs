@@ -1,7 +1,7 @@
 namespace QuizMate.Domain.Repositories
 {
     /// <summary>Filtering, sorting and paging for quiz lists.</summary>
-    /// <param name="SortBy">title, rating, completions or difficulty (case-insensitive); anything else sorts by creation time.</param>
+    /// <param name="SortBy">createdAt, title, rating, completions, difficulty or questionCount (case-insensitive). Defaults to createdAt.</param>
     public record QuizListFilter(
         string? Search = null,
         string? CategorySlug = null,

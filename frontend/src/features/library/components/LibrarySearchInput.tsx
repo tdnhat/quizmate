@@ -4,21 +4,21 @@ import { Search, X, Loader2 } from "lucide-react";
 import { useLibraryContext } from "../context/LibraryContext";
 
 const LibrarySearchInput = () => {
-    const { queryParams, handleFilterChange } = useLibraryContext();
+    const { queryParams, updateQueryParams } = useLibraryContext();
     const [searchValue, setSearchValue] = useState(
-        queryParams.searchTerm || ""
+        queryParams.search || ""
     );
     const [isLoading, setIsLoading] = useState(false);
 
     // Update local state when query params change
     useEffect(() => {
-        setSearchValue(queryParams.searchTerm || "");
-    }, [queryParams.searchTerm]);
+        setSearchValue(queryParams.search || "");
+    }, [queryParams.search]);
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Enter") {
             e.preventDefault();
-            if (searchValue !== queryParams.searchTerm) {
+            if (searchValue !== queryParams.search) {
                 performSearch();
             }
         }
@@ -30,7 +30,7 @@ const LibrarySearchInput = () => {
         
         // Simulate loading time for better UX
         setTimeout(() => {
-            handleFilterChange(searchValue);
+            updateQueryParams({ search: searchValue, page: 1 });
             setIsLoading(false);
         }, 300);
     };
@@ -41,7 +41,7 @@ const LibrarySearchInput = () => {
         
         // Simulate loading time for better UX
         setTimeout(() => {
-            handleFilterChange(null);
+            updateQueryParams({ search: undefined, page: 1 });
             setIsLoading(false);
         }, 300);
     };

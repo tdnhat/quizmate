@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.SavedQuizzes;
+using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quiz;
 
 namespace QuizMate.Api.Controllers
@@ -20,7 +21,7 @@ namespace QuizMate.Api.Controllers
             Ok(new { isSaved = await queries.QueryAsync(new IsQuizSavedQuery(quizId), cancellationToken) });
 
         [HttpGet]
-        public async Task<ActionResult<List<QuizSummaryDto>>> GetSavedQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
+        public async Task<ActionResult<PagingResult<QuizSummaryDto>>> GetSavedQuizzes([FromQuery] QuizQueryObject queryObject, CancellationToken cancellationToken) =>
             Ok(await queries.QueryAsync(new GetSavedQuizzesQuery(queryObject), cancellationToken));
     }
 }

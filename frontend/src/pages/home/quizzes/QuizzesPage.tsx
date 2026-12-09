@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 const QuizzesPage = () => {
     // Fetch all quizzes
     const {
-        data: quizzes = [],
+        data: quizPage,
         isLoading,
         error,
     } = useQuery({
@@ -20,7 +20,7 @@ const QuizzesPage = () => {
 
     // Fetch popular quizzes sorted by completion
     const {
-        data: popularQuizzes = [],
+        data: popularPage,
     } = useQuery({
         queryKey: ["quizzes", "popular"],
         queryFn: () => getQuizzes({ 
@@ -33,7 +33,7 @@ const QuizzesPage = () => {
 
     // Fetch recently added quizzes sorted by creation date
     const {
-        data: recentQuizzes = [],
+        data: recentPage,
     } = useQuery({
         queryKey: ["quizzes", "recent"],
         queryFn: () => getQuizzes({ 
@@ -68,7 +68,7 @@ const QuizzesPage = () => {
                         Popular Quizzes
                     </h2>
                 </div>
-                <QuizCarousel quizzes={popularQuizzes} />
+                <QuizCarousel quizzes={popularPage?.items ?? []} />
             </section>
 
             {/* Recently Added Section */}
@@ -79,7 +79,7 @@ const QuizzesPage = () => {
                         Recently Added
                     </h2>
                 </div>
-                <QuizCarousel quizzes={recentQuizzes} />
+                <QuizCarousel quizzes={recentPage?.items ?? []} />
             </section>
 
             {/* All Quizzes Section */}
@@ -98,7 +98,7 @@ const QuizzesPage = () => {
                     </Link>
                 </div>
                 <QuizGrid
-                    quizzes={quizzes}
+                    quizzes={quizPage?.items ?? []}
                     isLoading={isLoading}
                     showFilters={false}
                     showSearch={false}
