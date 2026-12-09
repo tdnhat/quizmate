@@ -16,7 +16,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
             entity.HasOne(sq => sq.Quiz)
                 .WithMany()
                 .HasForeignKey(sq => sq.QuizId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.Cascade);
 
             // A user saves a quiz once. ux_ indexes enforce a business rule; the unit of work reports a violation
             // as 409 Conflict, which is what the losing request of two concurrent toggles gets.

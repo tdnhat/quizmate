@@ -11,6 +11,10 @@ namespace QuizMate.Domain.Quizzes.Entities
         {
         }
 
+        public const int TitleMaxLength = 200;
+        public const int MinPassingScore = 0;
+        public const int MaxPassingScore = 100;
+
         public string Title { get; private set; } = string.Empty;
         public string? Description { get; private set; }
         public int AppUserId { get; private set; } // Owner of the quiz

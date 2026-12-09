@@ -12,9 +12,12 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
         {
             entity.ToTable("Quizzes");
 
+            // Deleting a quiz cascades in the database to its questions, answers, results, saves, reviews and
+            // live sessions; a new table that references a quiz should cascade too (finding Q2).
             entity.HasMany(q => q.Results)
                 .WithOne(r => r.Quiz)
-                .HasForeignKey(r => r.QuizId);
+                .HasForeignKey(r => r.QuizId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasMany(q => q.Questions)
                 .WithOne(question => question.Quiz)

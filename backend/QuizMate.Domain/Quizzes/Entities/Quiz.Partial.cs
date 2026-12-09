@@ -1,3 +1,4 @@
+using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Helpers;
 
 namespace QuizMate.Domain.Quizzes.Entities
@@ -19,6 +20,17 @@ namespace QuizMate.Domain.Quizzes.Entities
         /// <summary>Replaces the editable fields. The owner never changes, even when an admin edits the quiz.</summary>
         public void Update(string slug, QuizDetails details)
         {
+            if (string.IsNullOrWhiteSpace(details.Title) || details.Title.Length > TitleMaxLength)
+            {
+                throw new BadRequestException($"A quiz title must have 1 to {TitleMaxLength} characters.");
+            }
+
+            // Result.Grade compares the score percentage against it
+            if (details.PassingScore is < MinPassingScore or > MaxPassingScore)
+            {
+                throw new BadRequestException($"A passing score must be between {MinPassingScore} and {MaxPassingScore}.");
+            }
+
             Title = details.Title;
             Slug = slug;
             Description = details.Description;

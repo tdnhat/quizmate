@@ -80,12 +80,12 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var quiz = await _quizRepository.GetQuery(candidate => candidate.Id == id)
-                    .AsNoTracking()
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), id);
             EnsureCanChange(quiz);
 
-            await _quizRepository.RemoveWithDependentsAsync(id, cancellationToken);
+            // The database cascades the delete to everything that references the quiz (QuizConfiguration)
+            _quizRepository.Remove(quiz);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await CleanUpQuizImageAsync(id, quiz.Thumbnail, cancellationToken);
         }

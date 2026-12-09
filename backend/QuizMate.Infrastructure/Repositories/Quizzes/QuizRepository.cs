@@ -72,36 +72,5 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
                 .ToListAsync(cancellationToken);
             return quizzes.SingleOrDefault();
         }
-
-        public async Task RemoveWithDependentsAsync(int id, CancellationToken cancellationToken)
-        {
-            var quiz = await DbSet
-                .AsSplitQuery()
-                .Include(q => q.Questions)
-                .Include(q => q.Results)
-                    .ThenInclude(r => r.ResultAnswers)
-                .FirstAsync(q => q.Id == id, cancellationToken);
-
-            // Rows that reference the quiz, its questions or answers without a cascading foreign key
-            Context.ResultAnswers.RemoveRange(quiz.Results.SelectMany(r => r.ResultAnswers));
-            Context.Results.RemoveRange(quiz.Results);
-
-            var questionIds = quiz.Questions.Select(q => q.Id).ToList();
-            Context.QuizSessionAnswers.RemoveRange(await Context.QuizSessionAnswers
-                .Where(sa => questionIds.Contains(sa.QuestionId) || questionIds.Contains(sa.Answer.QuestionId))
-                .ToListAsync(cancellationToken));
-
-            Context.SavedQuizzes.RemoveRange(await Context.SavedQuizzes.Where(sq => sq.QuizId == id).ToListAsync(cancellationToken));
-
-            var sessions = await Context.QuizSessions.Where(s => s.QuizId == id).ToListAsync(cancellationToken);
-            var sessionIds = sessions.Select(s => s.Id).ToList();
-            Context.QuizSessionParticipants.RemoveRange(await Context.QuizSessionParticipants
-                .Where(p => sessionIds.Contains(p.QuizSessionId))
-                .ToListAsync(cancellationToken));
-            Context.QuizSessions.RemoveRange(sessions);
-
-            // Questions and answers cascade from the quiz
-            DbSet.Remove(quiz);
-        }
     }
 }

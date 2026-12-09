@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done, with typed tests for categories, saved quizzes, results and quizzes; step 6 in progress. Step 2 behaviour PRs (C1 to C4) and SQ1 done. Next: the step 5 behaviour PRs. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done, with typed tests for categories, saved quizzes, results and quizzes; step 6 in progress. Step 2 behaviour PRs (C1 to C4), SQ1, Q2 and Q3 done. Next: X7 (quiz image validation). Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -179,7 +179,10 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 
 - ~~Move PR 1: `Quiz`, `Question`, `Answer`, `QuizDrafts`, `QuizListFilter` to `Domain/Quizzes`; the image parsing and validator of X7 into shared code.~~ Done: only namespaces changed. X7's public-ID parsing moved into `IImageStorage.GetPublicId`; the shared `ImageFileValidator` waits for step 7 (Account), its only current user.
 - ~~Move PR 2: the `Quizzes`, `QuizImages` and `QuizGeneration` feature folders (Q1), `Quiz.IsOwnedBy` (Q4), `Contracts/Quizzes`, `Contracts/QuizImages`, `Contracts/QuizGeneration`, typed tests.~~ Done: `QuizCommandService` / `QuizQueryService`, `QuizImageCommandService` and `QuizGenerationCommandService`, `Quiz.IsOwnedBy`. Request contracts drop the `Dto` suffix (`CreateQuizRequest`, `GenerateQuizRequest`), `QuestionDto` / `AnswerDto` became `QuestionResponse` / `AnswerResponse`; JSON is unchanged. `QuizQueryObject` keeps its name for now (S10 ~). `QuizTests` and `SavedQuizTests` read Contracts types; three quiz tests still read `JsonNode` on purpose, to check the JSON itself (PascalCase input, no ids in an AI draft, no solutions in a take-quiz payload).
-- Behaviour PRs: Q2 (cascade migration, then the simpler delete), Q3 (invariants, agreed with the frontend), validation of quiz images (X7).
+- ~~Q2~~ Done: results, saves and live sessions cascade from the quiz, and result answers from their result (migration `CascadeQuizDependents`). `QuizCommandService.DeleteAsync` and `CategoryCommandService.DeleteAsync` just remove the aggregate; `RemoveWithDependentsAsync` is gone. The question and answer keys of result answers and session answers stay `NoAction`, so editing a quiz never drops graded answers; PostgreSQL checks them after the whole cascade of a quiz delete.
+- ~~Q3~~ Done, rules decided on the backend as a looser set than the frontend form (`quizFormSchema.ts`), so the form never trips them: a title of 1 to 200 characters, a passing score from 0 to 100, and per question non-blank text, at least 1 point, at least 2 answers with non-blank text and at least one correct answer. `Quiz.Update` and `Question.Update` check them; the requests carry matching annotations except "a correct answer". Not enforced: question type, difficulty values, time limit.
+- Q2 and Q3 were committed without a build or test run; run the integration tests before merging.
+- Behaviour PR: validation of quiz images (X7).
 
 ### Step 6. Quiz sessions and the hub
 

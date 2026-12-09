@@ -12,7 +12,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
             entity.HasOne(qs => qs.Quiz)
                 .WithMany()
                 .HasForeignKey(qs => qs.QuizId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasOne(qs => qs.Host)
                 .WithMany()

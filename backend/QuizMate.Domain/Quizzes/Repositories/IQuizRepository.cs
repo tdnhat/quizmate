@@ -25,8 +25,5 @@ namespace QuizMate.Domain.Quizzes.Repositories
         /// Concurrent writers of the quiz wait, so reads that follow see their committed changes.
         /// </summary>
         Task<Quiz?> LockForUpdateAsync(int id, CancellationToken cancellationToken);
-
-        /// <summary>Marks the quiz and everything that references it (results, saves, live sessions) for deletion.</summary>
-        Task RemoveWithDependentsAsync(int id, CancellationToken cancellationToken);
     }
 }

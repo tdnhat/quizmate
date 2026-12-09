@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Hangfire;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Application.Quizzes.Jobs;
 using QuizMate.Contracts.Common;
@@ -16,6 +17,7 @@ using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Contracts.SavedQuizzes.Responses;
 using QuizMate.Domain.Realtime.WebSockets;
+using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -318,6 +320,15 @@ public sealed class QuizTests(QuizMateApiFactory api)
 
         await api.Client().GetJsonAsync($"/api/quizzes/{quizId}", HttpStatusCode.NotFound);
         Assert.Empty(await ListIdsAsync(api.Client(player), "/api/saved-quizzes"));
+
+        // The database cascade removed every row that referenced the quiz
+        using var scope = api.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.False(await context.Results.AnyAsync(result => result.QuizId == quizId));
+        Assert.False(await context.SavedQuizzes.AnyAsync(save => save.QuizId == quizId));
+        Assert.False(await context.QuizSessions.AnyAsync(s => s.QuizId == quizId));
+        Assert.False(await context.QuizSessionParticipants.AnyAsync(p => p.QuizSessionId == sessionId));
+        Assert.False(await context.Questions.AnyAsync(question => question.QuizId == quizId));
     }
 
     [Fact]
@@ -494,6 +505,85 @@ public sealed class QuizTests(QuizMateApiFactory api)
 
         await response.ShouldHaveStatus(HttpStatusCode.Forbidden);
         Assert.True(api.Images.Exists(url));
+    }
+
+    #endregion
+
+    #region Validation cases
+
+    private static JsonObject QuizRequestJson() =>
+        JsonSerializer.SerializeToNode(TestApi.QuizRequest(questionCount: 1))!.AsObject();
+
+    private static JsonObject FirstQuestion(JsonObject request) => request["questions"]![0]!.AsObject();
+
+    public static TheoryData<string> InvalidRequests => new()
+    {
+        "blank title", "title too long", "passing score below 0", "passing score above 100",
+        "blank question text", "zero points", "one answer", "blank answer text", "no correct answer",
+    };
+
+    private static void Break(JsonObject request, string rule)
+    {
+        var question = FirstQuestion(request);
+        switch (rule)
+        {
+            case "blank title": request["title"] = "   "; break;
+            case "title too long": request["title"] = new string('a', 201); break;
+            case "passing score below 0": request["passingScore"] = -1; break;
+            case "passing score above 100": request["passingScore"] = 101; break;
+            case "blank question text": question["text"] = " "; break;
+            case "zero points": question["points"] = 0; break;
+            case "one answer": question["answers"]!.AsArray().RemoveAt(1); break;
+            case "blank answer text": question["answers"]![1]!["text"] = " "; break;
+            case "no correct answer": question["answers"]![0]!["isCorrect"] = false; break;
+            default: throw new ArgumentOutOfRangeException(nameof(rule), rule, null);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidRequests))]
+    public async Task Create_BreaksQuizRule_ReturnsBadRequestAndCreatesNothing(string rule)
+    {
+        var owner = await api.CreateUserAsync();
+        var client = api.Client(owner);
+        var request = QuizRequestJson();
+        Break(request, rule);
+
+        var response = await client.PostAsJsonAsync("/api/quizzes", request);
+
+        // Request annotations answer with a validation problem; the rules only the entity checks with a problem detail
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        Assert.Empty(await ListIdsAsync(client, "/api/quizzes/my-quizzes"));
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidRequests))]
+    public async Task Update_BreaksQuizRule_ReturnsBadRequestAndKeepsQuiz(string rule)
+    {
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner, questionCount: 1);
+        var request = JsonSerializer.SerializeToNode(AsUpdateRequest(quiz, quiz.Title),
+            new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsObject();
+        Break(request, rule);
+
+        var response = await api.Client(owner).PutAsJsonAsync($"/api/quizzes/{quiz.Id}", request);
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        var stored = await GetQuizAsync(api.Client(owner), quiz.Id);
+        Assert.Equal(quiz.Title, stored.Title);
+        Assert.Equal(quiz.PassingScore, stored.PassingScore);
+    }
+
+    [Fact]
+    public async Task Create_BoundaryValues_AreAccepted()
+    {
+        var request = QuizRequestJson();
+        request["title"] = new string('a', 200);
+        request["passingScore"] = 100;
+
+        var response = await api.Client(await api.CreateUserAsync()).PostAsJsonAsync("/api/quizzes", request);
+
+        Assert.Equal(100, (await response.ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created)).PassingScore);
     }
 
     #endregion

@@ -11,7 +11,11 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
             entity.HasOne(r => r.Result)
                 .WithMany(r => r.ResultAnswers)
                 .HasForeignKey(r => r.ResultId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Editing a quiz must not silently drop graded answers, so these stay NoAction. Deleting the whole
+            // quiz still works: PostgreSQL checks NoAction keys at the end of the statement, after the cascade
+            // from the quiz through its results has removed these rows.
 
             entity.HasOne(r => r.Question)
                 .WithMany()

@@ -1,4 +1,5 @@
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
@@ -7,6 +8,8 @@ namespace QuizMate.Domain.Quizzes.Entities
         protected Question()
         {
         }
+
+        public const int MinAnswers = 2;
 
         public string Text { get; private set; } = string.Empty;
         public string QuestionType { get; private set; } = "multiple-choice"; // multiple-choice, true-false
@@ -28,6 +31,7 @@ namespace QuizMate.Domain.Quizzes.Entities
         /// <summary>Replaces the question's fields and makes its answers match the draft (same rules as <see cref="Quiz.ReplaceQuestions"/>).</summary>
         public void Update(QuestionDraft draft)
         {
+            EnsureValid(draft);
             Text = draft.Text;
             QuestionType = draft.QuestionType;
             Points = draft.Points;
@@ -48,6 +52,38 @@ namespace QuizMate.Domain.Quizzes.Entities
                 {
                     existing.Update(answerDraft);
                 }
+            }
+        }
+
+        /// <summary>
+        /// The rules grading relies on: a question earns positive points and can be answered correctly.
+        /// Result.Grade and live sessions score against them.
+        /// </summary>
+        private static void EnsureValid(QuestionDraft draft)
+        {
+            if (string.IsNullOrWhiteSpace(draft.Text))
+            {
+                throw new BadRequestException("A question must have text.");
+            }
+
+            if (draft.Points < 1)
+            {
+                throw new BadRequestException("A question must be worth at least 1 point.");
+            }
+
+            if (draft.Answers.Count < MinAnswers)
+            {
+                throw new BadRequestException($"A question must have at least {MinAnswers} answers.");
+            }
+
+            if (draft.Answers.Any(answer => string.IsNullOrWhiteSpace(answer.Text)))
+            {
+                throw new BadRequestException("An answer must have text.");
+            }
+
+            if (!draft.Answers.Any(answer => answer.IsCorrect))
+            {
+                throw new BadRequestException("A question must have a correct answer.");
             }
         }
     }
