@@ -12,9 +12,9 @@ namespace QuizMate.Domain.Entities
 
         public int Id { get; set; }
         public int QuizId { get; private set; }
-        public Quiz Quiz { get; set; }
+        public Quiz Quiz { get; set; } = null!;
         public int HostId { get; private set; }
-        public AppUser Host { get; set; }
+        public AppUser Host { get; set; } = null!;
         public List<QuizSessionParticipant> Participants { get; set; } = new List<QuizSessionParticipant>();
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? StartedAt { get; private set; }

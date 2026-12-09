@@ -4,16 +4,16 @@ namespace QuizMate.Contracts.QuizSession
     {
         public int QuestionIndex { get; set; }
         public int QuestionId { get; set; }
-        public string Text { get; set; }
-        public string QuestionType { get; set; }
-        public string ImageUrl { get; set; }
-        public List<QuestionAnswerDto> Answers { get; set; }
+        public string Text { get; set; } = string.Empty;
+        public string QuestionType { get; set; } = string.Empty;
+        public string ImageUrl { get; set; } = string.Empty;
+        public List<QuestionAnswerDto> Answers { get; set; } = [];
         public int TimeRemaining { get; set; }
     }
 
     public class QuestionAnswerDto
     {
         public int Id { get; set; }
-        public string Text { get; set; }
+        public string Text { get; set; } = string.Empty;
     }
 }

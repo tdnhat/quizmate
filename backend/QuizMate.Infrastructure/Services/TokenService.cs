@@ -17,16 +17,20 @@ namespace QuizMate.Infrastructure.Services
         public TokenService(IConfiguration config)
         {
             _config = config;
-            _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:SigningKey"]));
+            var signingKey = config["JWT:SigningKey"]
+                ?? throw new InvalidOperationException("JWT:SigningKey is required.");
+            _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
         }
         public string CreateToken(AppUser user, IEnumerable<string> roles)
         {
+            var email = user.Email ?? throw new InvalidOperationException("Cannot issue a token for a user without an email.");
+            var userName = user.UserName ?? throw new InvalidOperationException("Cannot issue a token for a user without a username.");
             var claims = new List<Claim>
             {
                 new Claim(JwtRegisteredClaimNames.NameId, user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
                 new Claim(IdVersionClaim, IdVersion),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                new Claim(JwtRegisteredClaimNames.GivenName, user.UserName)
+                new Claim(JwtRegisteredClaimNames.Email, email),
+                new Claim(JwtRegisteredClaimNames.GivenName, userName)
             };
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 

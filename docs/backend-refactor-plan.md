@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: Phases 0–5 implemented on the refactor branch. Phase 4 production cutover and Phase 5 runtime verification are pending. Last updated: 2026-12-09
+Status: Phases 0–6 implemented on the refactor branch. Runtime verification on the combined branch and the production cutover are pending. Last updated: 2026-12-09
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
@@ -8,11 +8,10 @@ Move `backend/QuizMate.Api` from a single project where controllers talk to repo
 
 | Area | Today |
 |---|---|
-| Size | One project, .NET 8, 91 `.cs` files, ~5,200 lines (migrations excluded) |
 | Layout | Five projects (Phase 1); every feature uses commands and queries (Phase 3) |
 | Request flow | Controllers and `QuizSessionHub` inject only the dispatchers; each feature's `<Feature>Service` in `QuizMate.Application` holds the use cases |
 | Domain | Behaviour methods (`Category.Update`, `Quiz.ReplaceQuestions`, `Result.Grade`, `QuizSession.AdvanceQuestion`, …) own changes to their business fields through private setters |
-| Persistence | Repository interfaces in `QuizMate.Domain` only query and stage changes; each service saves once per use case; migrations applied at startup unless `Database:MigrateOnStartup=false` |
+| Persistence | Repository interfaces live in Domain. Services own save and transaction boundaries. Production uses the EF migrations bundle, and local and test hosts can migrate at startup |
 | Current user | `ICurrentUser` from the `nameid` claim, in HTTP requests and hub invocations (`HubCallerFilter`); `AccountService` loads the user entity by id where it changes it |
 | Errors | Services throw the domain exceptions; `ApiExceptionHandler` returns ProblemDetails, and the hub reports them as `HubException` messages |
 | Reads | Projected to the response DTOs in SQL (`QuizProjections`, `CategoryProjections`, …); quiz lists return a filtered total count |
@@ -142,11 +141,23 @@ Result: implemented and verified locally. The migration preserves legacy rows th
 
 - Cloudinary and S3 implement the provider-neutral `IImageStorage` interface.
 - MVC and SignalR use the built-in `System.Text.Json` serializers for their DTO payloads.
-- Fix nullable warnings.
-- Record decisions as ADRs in `docs/adr/`.
+- Initialize response DTOs and represent optional Identity data as nullable. Keep required request fields subject to MVC validation and preserve EF relationship nullability. Check missing signing keys, required claims and storage responses at their respective boundaries.
+- Record the main decisions in the ADRs for [layering and CQRS](adr/0001-layered-application-and-cqrs.md), [integer IDs and release](adr/0002-integer-entity-ids-and-coordinated-release.md), [quiz visibility and read contracts](adr/0003-quiz-visibility-and-read-contracts.md) and [atomic writes](adr/0004-atomic-answer-and-completion-writes.md).
 
 ## 4. Effort and risks
 
 - Phase 3 is the bulk of the work; quizzes and quiz sessions/hub are about 60% of it because their logic is spread across controllers, repositories and the hub.
 - Assert frontend response shapes in Phase 0 to catch unintended contract changes. Update the relevant assertions for numeric IDs in Phase 4. Rehearse the migration and restore on a database copy before scheduling the cutover.
 - Keep each PR small enough to review in one sitting; never mix moving code with changing behaviour in the same PR.
+
+
+## 5. Delivery summary
+
+| Phases | Implementation on the refactor branch |
+|---|---|
+| 0–3 | PostgreSQL integration and architecture coverage, .NET 8 layering, command/query dispatch, claims-based current user, ProblemDetails, unit of work and feature migration across REST and SignalR |
+| 4 | Integer entity and Identity keys, preserved legacy relationships and credentials, numeric REST/SignalR and React contracts, and an EF migrations bundle |
+| 5 | Private-quiz scoping, take-quiz DTOs, unique live answers, paged lists, avatar validation, a transactional completion count and domain-owned setters |
+| 6 | Provider-neutral image storage, System.Text.Json, nullable cleanup and four ADRs |
+
+Phase 4 verification was recorded on the integer-ID implementation using a synthetic legacy fixture. Phases 5–6 have static review and new or updated regression cases. A build and test run on the combined branch, an EF model-drift check, and a production backup and cutover rehearsal remain unverified. Before applying the live-answer index, check for existing duplicate answers on the target database.

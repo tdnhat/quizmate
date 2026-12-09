@@ -6,6 +6,6 @@ namespace QuizMate.Contracts.Result
     {
         public int QuizId { get; set; }
         public int TimeTaken { get; set; }
-        public List<CreateResultAnswerRequestDto> ResultAnswers { get; set; }
+        public List<CreateResultAnswerRequestDto> ResultAnswers { get; set; } = null!;
     }
 }

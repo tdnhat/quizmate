@@ -14,7 +14,7 @@ namespace QuizMate.Domain.Entities
         public string? ImageUrl { get; private set; }
         public string? Explanation { get; private set; }
         public int QuizId { get; set; }
-        public Quiz Quiz { get; set; }
+        public Quiz Quiz { get; set; } = null!;
         public List<Answer> Answers { get; private set; } = new List<Answer>();
 
         /// <summary>Replaces the question's fields and makes its answers match the draft (same rules as <see cref="Quiz.ReplaceQuestions"/>).</summary>

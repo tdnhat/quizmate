@@ -55,16 +55,17 @@ namespace QuizMate.Infrastructure.Data
             AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
         }
 
-        public DbSet<Quiz> Quizzes { get; set; }
-        public DbSet<Question> Questions { get; set; }
-        public DbSet<Answer> Answers { get; set; }
-        public DbSet<Result> Results { get; set; }
-        public DbSet<ResultAnswer> ResultAnswers { get; set; }
-        public DbSet<Category> Categories { get; set; }
-        public DbSet<SavedQuiz> SavedQuizzes { get; set; }
-        public DbSet<QuizSession> QuizSessions { get; set; }
-        public DbSet<QuizSessionParticipant> QuizSessionParticipants { get; set; }
-        public DbSet<QuizSessionAnswer> QuizSessionAnswers { get; set; }
+        // EF Core initializes the sets when it constructs the context.
+        public DbSet<Quiz> Quizzes { get; set; } = null!;
+        public DbSet<Question> Questions { get; set; } = null!;
+        public DbSet<Answer> Answers { get; set; } = null!;
+        public DbSet<Result> Results { get; set; } = null!;
+        public DbSet<ResultAnswer> ResultAnswers { get; set; } = null!;
+        public DbSet<Category> Categories { get; set; } = null!;
+        public DbSet<SavedQuiz> SavedQuizzes { get; set; } = null!;
+        public DbSet<QuizSession> QuizSessions { get; set; } = null!;
+        public DbSet<QuizSessionParticipant> QuizSessionParticipants { get; set; } = null!;
+        public DbSet<QuizSessionAnswer> QuizSessionAnswers { get; set; } = null!;
 
 
         protected override void OnModelCreating(ModelBuilder builder)

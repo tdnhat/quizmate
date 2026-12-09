@@ -12,12 +12,12 @@ namespace QuizMate.Domain.Entities
     public class Quiz : IAuditableEntity
     {
         public int Id { get; set; }
-        public string Title { get; private set; }
+        public string Title { get; private set; } = string.Empty;
         public string? Description { get; private set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public int AppUserId { get; private set; } // Owner of the quiz
         public int CategoryId { get; private set; }
-        public string Slug { get; private set; }
+        public string Slug { get; private set; } = string.Empty;
         public string? Thumbnail { get; private set; }
         public int? TimeMinutes { get; private set; }
         public int QuestionCount { get; private set; }
@@ -26,8 +26,8 @@ namespace QuizMate.Domain.Entities
         public string Difficulty { get; private set; } = "Beginner";
         public int PassingScore { get; private set; } = 0;
         public bool IsPublic { get; private set; } = true;
-        public AppUser AppUser { get; set; }
-        public Category Category { get; set; }
+        public AppUser AppUser { get; set; } = null!;
+        public Category Category { get; set; } = null!;
         public List<string> Tags { get; private set; } = new List<string>();
         public List<Question> Questions { get; private set; } = new List<Question>();
         public List<Result> Results { get; set; } = new List<Result>();

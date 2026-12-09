@@ -6,6 +6,6 @@ namespace QuizMate.Contracts.QuizSession
     {
         [Required]
         [StringLength(6, MinimumLength = 6)]
-        public string JoinCode { get; set; }
+        public string JoinCode { get; set; } = null!;
     }
 }

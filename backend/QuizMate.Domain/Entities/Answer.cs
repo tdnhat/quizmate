@@ -12,7 +12,7 @@ namespace QuizMate.Domain.Entities
         public string Text { get; private set; } = string.Empty;
         public bool IsCorrect { get; private set; }
         public string? Explanation { get; private set; }
-        public Question Question { get; set; }
+        public Question Question { get; set; } = null!;
 
         internal void Update(AnswerDraft draft)
         {

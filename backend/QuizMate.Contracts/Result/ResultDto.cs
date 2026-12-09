@@ -6,7 +6,7 @@ namespace QuizMate.Contracts.Result
     public class ResultDto
     {
         public int Id { get; set; }
-        public QuizDto Quiz { get; set; }
+        public QuizDto Quiz { get; set; } = null!;
         public int AppUserId { get; set; }
         public int Score { get; set; }
         public int MaxScore { get; set; }
@@ -17,6 +17,6 @@ namespace QuizMate.Contracts.Result
         public double PassRate { get; set; }
         public DateTime AttemptedAt { get; set; }
         public int TimeTaken { get; set; }
-        public List<ResultAnswerDto> ResultAnswers { get; set; }
+        public List<ResultAnswerDto> ResultAnswers { get; set; } = [];
     }
 }

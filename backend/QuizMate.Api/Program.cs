@@ -40,14 +40,17 @@ if (missingSettings.Count > 0)
         $"Missing required configuration: {string.Join(", ", missingSettings)}. " +
         "Set them as environment variables (use '__' instead of ':'), e.g. JWT__SigningKey.");
 }
+var signingKey = builder.Configuration["JWT:SigningKey"]
+    ?? throw new InvalidOperationException("JWT:SigningKey is required.");
+var signingKeyBytes = System.Text.Encoding.UTF8.GetBytes(signingKey);
 // HMAC-SHA512 (used by TokenService) requires a key of at least 64 bytes.
-if (System.Text.Encoding.UTF8.GetByteCount(builder.Configuration["JWT:SigningKey"]!) < 64)
+if (signingKeyBytes.Length < 64)
 {
     throw new InvalidOperationException("JWT:SigningKey must be at least 64 bytes long.");
 }
 // The docker-compose dev key is public; never accept it outside Development.
 if (!builder.Environment.IsDevelopment() &&
-    builder.Configuration["JWT:SigningKey"]!.Contains("local-development-only"))
+    signingKey.Contains("local-development-only"))
 {
     throw new InvalidOperationException("The local development JWT:SigningKey must not be used outside Development.");
 }
@@ -140,9 +143,7 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidAudience = builder.Configuration["JWT:Audience"],
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(
-            System.Text.Encoding.UTF8.GetBytes(builder.Configuration["JWT:SigningKey"])
-        )
+        IssuerSigningKey = new SymmetricSecurityKey(signingKeyBytes)
     };
 
     // Add event handling for SignalR authentication
@@ -150,8 +151,9 @@ builder.Services.AddAuthentication(options =>
     {
         OnTokenValidated = context =>
         {
-            if (context.Principal?.HasClaim(TokenService.IdVersionClaim, TokenService.IdVersion) != true ||
-                !int.TryParse(context.Principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var userId) ||
+            var principal = context.Principal;
+            if (principal == null || !principal.HasClaim(TokenService.IdVersionClaim, TokenService.IdVersion) ||
+                !int.TryParse(principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var userId) ||
                 userId <= 0)
             {
                 context.Fail("Sign in again to use this version of QuizMate.");

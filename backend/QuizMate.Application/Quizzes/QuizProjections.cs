@@ -30,11 +30,11 @@ namespace QuizMate.Application.Quizzes
             AppUser = new UserDto
             {
                 Id = q.AppUser.Id,
-                Email = q.AppUser.Email!,
-                UserName = q.AppUser.UserName!,
+                Email = q.AppUser.Email,
+                UserName = q.AppUser.UserName,
                 DisplayName = q.AppUser.DisplayName,
                 AvatarUrl = q.AppUser.AvatarUrl,
-                PhoneNumber = q.AppUser.PhoneNumber!,
+                PhoneNumber = q.AppUser.PhoneNumber,
                 Role = "",
                 CreatedAt = q.AppUser.CreatedAt,
                 Token = "",
@@ -61,11 +61,11 @@ namespace QuizMate.Application.Quizzes
             AppUser = new UserDto
             {
                 Id = q.AppUser.Id,
-                Email = q.AppUser.Email!,
-                UserName = q.AppUser.UserName!,
+                Email = q.AppUser.Email,
+                UserName = q.AppUser.UserName,
                 DisplayName = q.AppUser.DisplayName,
                 AvatarUrl = q.AppUser.AvatarUrl,
-                PhoneNumber = q.AppUser.PhoneNumber!,
+                PhoneNumber = q.AppUser.PhoneNumber,
                 Role = "",
                 CreatedAt = q.AppUser.CreatedAt,
                 Token = "",
@@ -97,11 +97,11 @@ namespace QuizMate.Application.Quizzes
             AppUser = new UserDto
             {
                 Id = q.AppUser.Id,
-                Email = q.AppUser.Email!,
-                UserName = q.AppUser.UserName!,
+                Email = q.AppUser.Email,
+                UserName = q.AppUser.UserName,
                 DisplayName = q.AppUser.DisplayName,
                 AvatarUrl = q.AppUser.AvatarUrl,
-                PhoneNumber = q.AppUser.PhoneNumber!,
+                PhoneNumber = q.AppUser.PhoneNumber,
                 Role = "",
                 CreatedAt = q.AppUser.CreatedAt,
                 Token = "",

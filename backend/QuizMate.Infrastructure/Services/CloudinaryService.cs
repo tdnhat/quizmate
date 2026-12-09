@@ -1,6 +1,5 @@
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
-using Microsoft.AspNetCore.Mvc;
 using QuizMate.Application.Interfaces;
 
 namespace QuizMate.Infrastructure.Services
@@ -14,9 +13,12 @@ namespace QuizMate.Infrastructure.Services
 
         public CloudinaryService(IConfiguration configuration)
         {
-            var cloudName = configuration["Cloudinary:CloudName"];
-            var apiKey = configuration["Cloudinary:ApiKey"];
-            var apiSecret = configuration["Cloudinary:ApiSecret"];
+            var cloudName = configuration["Cloudinary:CloudName"]
+                ?? throw new InvalidOperationException("Cloudinary:CloudName is required.");
+            var apiKey = configuration["Cloudinary:ApiKey"]
+                ?? throw new InvalidOperationException("Cloudinary:ApiKey is required.");
+            var apiSecret = configuration["Cloudinary:ApiSecret"]
+                ?? throw new InvalidOperationException("Cloudinary:ApiSecret is required.");
 
             var account = new Account(cloudName, apiKey, apiSecret);
             _cloudinary = new Cloudinary(account);
@@ -39,8 +41,10 @@ namespace QuizMate.Infrastructure.Services
 
         private async Task<string> UploadImageAsync(IFormFile file, string folder)
         {
-            if (file == null || file.Length == 0)
-                return null;
+            if (file.Length == 0)
+            {
+                throw new ArgumentException("No file uploaded", nameof(file));
+            }
 
             await using var stream = file.OpenReadStream();
             var uploadParams = new ImageUploadParams
@@ -55,14 +59,16 @@ namespace QuizMate.Infrastructure.Services
             };
 
             var uploadResult = await _cloudinary.UploadAsync(uploadParams);
-            return uploadResult.SecureUrl.ToString();
+            return uploadResult.SecureUrl?.ToString()
+                ?? throw new InvalidOperationException("Cloudinary did not return an image URL.");
         }
 
         private async Task<string> DestroyImageAsync(string publicId)
         {
             var destroyParams = new DeletionParams(publicId);
             var result = await _cloudinary.DestroyAsync(destroyParams);
-            return result.Result;
+            return result.Result
+                ?? throw new InvalidOperationException("Cloudinary did not return a deletion result.");
         }
 
         public async Task<string> DestroyThumbnailAsync(string publicId)

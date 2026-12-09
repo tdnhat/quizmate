@@ -13,9 +13,9 @@ namespace QuizMate.Domain.Entities
         public int AnswerId { get; set; }
         public bool IsCorrect { get; private set; }
         public int EarnedPoints { get; private set; } = 0;
-        public Result Result { get; set; }
-        public Question Question { get; set; }
-        public Answer Answer { get; set; }
+        public Result Result { get; set; } = null!;
+        public Question Question { get; set; } = null!;
+        public Answer Answer { get; set; } = null!;
 
         internal void Grade(Answer selectedAnswer, int points)
         {

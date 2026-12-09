@@ -9,9 +9,11 @@ namespace QuizMate.Infrastructure.Repositories
     {
         private static IQueryable<Quiz> ApplyFilters(IQueryable<Quiz> quizzes, QuizListFilter filter)
         {
-            if (!string.IsNullOrEmpty(filter.Search))
+            var search = filter.Search;
+            if (!string.IsNullOrEmpty(search))
             {
-                quizzes = quizzes.Where(q => q.Title.Contains(filter.Search) || q.Description!.Contains(filter.Search));
+                quizzes = quizzes.Where(q => q.Title.Contains(search) ||
+                    (q.Description != null && q.Description.Contains(search)));
             }
             if (!string.IsNullOrEmpty(filter.CategorySlug))
             {

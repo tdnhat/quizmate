@@ -20,8 +20,8 @@ namespace QuizMate.Domain.Entities
         public int TimeTaken { get; private set; } // in seconds
         public bool IsPassed { get; private set; } = false;
         public double PassRate { get; private set; } = 0;
-        public AppUser AppUser { get; set; }
-        public Quiz Quiz { get; set; }
+        public AppUser AppUser { get; set; } = null!;
+        public Quiz Quiz { get; set; } = null!;
         public List<ResultAnswer> ResultAnswers { get; private set; } = new List<ResultAnswer>();
 
         /// <summary>A graded attempt of <paramref name="quiz"/>, which must have its questions and answers loaded.</summary>

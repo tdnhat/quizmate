@@ -7,10 +7,10 @@ namespace QuizMate.Domain.Entities
 
         public int Id { get; set; }
         public int QuizSessionId { get; private set; }
-        public QuizSession QuizSession { get; set; }
+        public QuizSession QuizSession { get; set; } = null!;
         public int UserId { get; private set; }
-        public AppUser User { get; set; }
-        public string ConnectionId { get; private set; }
+        public AppUser User { get; set; } = null!;
+        public string ConnectionId { get; private set; } = string.Empty;
         public int Score { get; private set; } = 0;
         public bool IsActive { get; private set; } = true;
         public DateTime JoinedAt { get; private set; } = DateTime.UtcNow;
