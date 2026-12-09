@@ -191,6 +191,70 @@ public sealed class CategoryTests(QuizMateApiFactory api)
 
     #endregion
 
+    #region Validation cases
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Create_BlankName_ReturnsValidationProblem(string name)
+    {
+        var response = await PostCategoryAsync(api.Client(await api.CreateAdminAsync()), name);
+
+        var body = await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        Assert.NotNull(body["errors"]?["Name"]);
+    }
+
+    [Fact]
+    public async Task Create_MissingName_ReturnsValidationProblem()
+    {
+        var response = await api.Client(await api.CreateAdminAsync()).PostAsJsonAsync("/api/categories", new { colorPreset = "blue" });
+
+        var body = await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        Assert.NotNull(body["errors"]?["Name"]);
+    }
+
+    [Fact]
+    public async Task Create_NameTooLong_ReturnsValidationProblem()
+    {
+        var response = await PostCategoryAsync(api.Client(await api.CreateAdminAsync()), new string('a', 101));
+
+        var body = await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        Assert.NotNull(body["errors"]?["Name"]);
+    }
+
+    [Fact]
+    public async Task Create_NameWithoutLetterOrDigit_ReturnsBadRequest()
+    {
+        // Passes the request checks but would give an empty slug; the entity rejects it
+        var response = await PostCategoryAsync(api.Client(await api.CreateAdminAsync()), "!!!");
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Update_NameWithoutLetterOrDigit_ReturnsBadRequestAndKeepsCategory()
+    {
+        var admin = await api.CreateAdminAsync();
+        var category = await CreateCategoryAsync(admin);
+
+        var response = await api.Client(admin).PutAsJsonAsync($"/api/categories/{category.Id}", Rename("???"));
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        Assert.Equal(category.Name, (await api.Client().GetAsync<CategoryResponse>($"/api/categories/{category.Id}")).Name);
+    }
+
+    [Fact]
+    public async Task Create_PaddedName_StoresTrimmedName()
+    {
+        var name = $"Padded {Guid.NewGuid():N}"[..20];
+
+        var response = await PostCategoryAsync(api.Client(await api.CreateAdminAsync()), $"  {name}  ");
+
+        Assert.Equal(name, (await response.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.Created)).Name);
+    }
+
+    #endregion
+
     #region Deleting a category with quizzes
 
     // Deleting a category deletes its quizzes with everything that references them (finding C3).

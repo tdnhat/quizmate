@@ -199,9 +199,6 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("QuizCount")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasColumnType("text");
@@ -223,7 +220,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Quizzes about programming languages, concepts, and software development.",
                             IsFeatured = false,
                             Name = "Programming",
-                            QuizCount = 0,
                             Slug = "programming"
                         },
                         new
@@ -234,7 +230,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Theoretical computer science, algorithms, data structures, and computing concepts.",
                             IsFeatured = false,
                             Name = "Computer Science",
-                            QuizCount = 0,
                             Slug = "computer-science"
                         },
                         new
@@ -245,7 +240,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Quizzes covering various mathematical concepts, from algebra to calculus.",
                             IsFeatured = false,
                             Name = "Mathematics",
-                            QuizCount = 0,
                             Slug = "mathematics"
                         },
                         new
@@ -256,7 +250,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "General science topics including physics, chemistry, and biology.",
                             IsFeatured = false,
                             Name = "Science",
-                            QuizCount = 0,
                             Slug = "science"
                         },
                         new
@@ -267,7 +260,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Historical events, figures, and time periods from around the world.",
                             IsFeatured = false,
                             Name = "History",
-                            QuizCount = 0,
                             Slug = "history"
                         },
                         new
@@ -278,7 +270,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Frontend, backend, and full-stack web development topics.",
                             IsFeatured = false,
                             Name = "Web Development",
-                            QuizCount = 0,
                             Slug = "web-dev"
                         },
                         new
@@ -289,7 +280,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Data analysis, machine learning, and statistical methods.",
                             IsFeatured = false,
                             Name = "Data Science",
-                            QuizCount = 0,
                             Slug = "data-science"
                         },
                         new
@@ -300,7 +290,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "AI concepts, machine learning, neural networks, and their applications.",
                             IsFeatured = false,
                             Name = "Artificial Intelligence",
-                            QuizCount = 0,
                             Slug = "ai"
                         },
                         new
@@ -311,7 +300,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "iOS, Android, and cross-platform mobile development.",
                             IsFeatured = false,
                             Name = "Mobile Development",
-                            QuizCount = 0,
                             Slug = "mobile-dev"
                         },
                         new
@@ -322,7 +310,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Computer security, network security, and ethical hacking.",
                             IsFeatured = false,
                             Name = "Cybersecurity",
-                            QuizCount = 0,
                             Slug = "cybersecurity"
                         },
                         new
@@ -333,7 +320,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Business concepts, management theories, and organizational behavior.",
                             IsFeatured = false,
                             Name = "Business & Management",
-                            QuizCount = 0,
                             Slug = "business"
                         },
                         new
@@ -344,7 +330,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Personal finance, investing, accounting, and financial markets.",
                             IsFeatured = false,
                             Name = "Finance",
-                            QuizCount = 0,
                             Slug = "finance"
                         },
                         new
@@ -355,7 +340,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Marketing strategies, consumer behavior, and advertising techniques.",
                             IsFeatured = false,
                             Name = "Marketing",
-                            QuizCount = 0,
                             Slug = "marketing"
                         },
                         new
@@ -366,7 +350,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Startup concepts, business models, and entrepreneurial mindset.",
                             IsFeatured = false,
                             Name = "Entrepreneurship",
-                            QuizCount = 0,
                             Slug = "entrepreneurship"
                         },
                         new
@@ -377,7 +360,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Film history, TV shows, actors, directors, and cinema trivia.",
                             IsFeatured = false,
                             Name = "Movies & TV",
-                            QuizCount = 0,
                             Slug = "movies"
                         },
                         new
@@ -388,7 +370,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Musical genres, artists, bands, instruments, and music theory.",
                             IsFeatured = false,
                             Name = "Music",
-                            QuizCount = 0,
                             Slug = "music"
                         },
                         new
@@ -399,7 +380,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Video games, gaming platforms, game development, and gaming culture.",
                             IsFeatured = false,
                             Name = "Gaming",
-                            QuizCount = 0,
                             Slug = "gaming"
                         },
                         new
@@ -410,7 +390,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Various sports, athletes, championships, and sporting events.",
                             IsFeatured = false,
                             Name = "Sports",
-                            QuizCount = 0,
                             Slug = "sports"
                         },
                         new
@@ -421,7 +400,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Diverse topics testing overall knowledge and trivia.",
                             IsFeatured = false,
                             Name = "General Knowledge",
-                            QuizCount = 0,
                             Slug = "general-knowledge"
                         },
                         new
@@ -432,7 +410,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Vocabulary, grammar, and linguistic concepts from various languages.",
                             IsFeatured = false,
                             Name = "Languages",
-                            QuizCount = 0,
                             Slug = "language"
                         },
                         new
@@ -443,7 +420,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Countries, capitals, natural features, and global geography.",
                             IsFeatured = false,
                             Name = "Geography",
-                            QuizCount = 0,
                             Slug = "geography"
                         },
                         new
@@ -454,7 +430,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Culinary arts, cuisine, ingredients, and cooking techniques.",
                             IsFeatured = false,
                             Name = "Food & Cooking",
-                            QuizCount = 0,
                             Slug = "food-cooking"
                         },
                         new
@@ -465,7 +440,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Fine arts, design principles, art history, and creative techniques.",
                             IsFeatured = false,
                             Name = "Art & Design",
-                            QuizCount = 0,
                             Slug = "art-design"
                         },
                         new
@@ -476,7 +450,6 @@ namespace QuizMate.Infrastructure.Migrations
                             Description = "Books, authors, literary genres, and famous works.",
                             IsFeatured = false,
                             Name = "Literature",
-                            QuizCount = 0,
                             Slug = "literature"
                         });
                 });

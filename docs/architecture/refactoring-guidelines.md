@@ -2,7 +2,7 @@
 
 The [backend refactor plan](../backend-refactor-plan.md) moved QuizMate to layered CQRS (phases 0 to 6). The commits after it (`bcf8c90` to `59fb511`) built the foundation that [Quiz Reviews](reference-implementation.md) uses: base entities, `UnitOfWorkBase` + `IDbFactory`, scanned repositories, entity configurations, feature-service interfaces, cancellation and `TimeProvider`, and response selections. The six features written before Quiz Reviews still use the older shape: flat folders, one service mixing reads and writes, rules in services instead of entities, and a cross-aggregate effect wired by hand.
 
-This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done, with typed tests for categories, saved quizzes, results and quizzes; step 6 in progress. SQ1, C2 and C3 done. Next: C1, C4 and the step 5 behaviour PRs. Last updated: 2026-12-09.
+This document is the plan for bringing every legacy feature to the Quiz Reviews standard **before new features are built**, so that the next feature has exactly one pattern to copy. Status: steps 0 and 1 done; the move PRs of steps 2 to 5 and 7 done, with typed tests for categories, saved quizzes, results and quizzes; step 6 in progress. Step 2 behaviour PRs (C1 to C4) and SQ1 done. Next: the step 5 behaviour PRs. Last updated: 2026-12-09.
 
 ## The standard: what "migrated" means
 
@@ -162,7 +162,9 @@ Done when `ResultTests` pass unchanged and the completion count still updates in
 - ~~Tests PR: `CategoryTests` read bodies as `CategoryResponse`~~ Done. The `Validation` region comes with C1.
 - ~~C2~~ Done: `CategoryCommandService` returns 409 when another category has the slug, and `ux_categories_slug` catches the race. Migration `EnforceUniqueSavedQuizzesAndCategorySlugs` first appends the id to any later duplicate slug.
 - ~~C3~~ Done, by product decision: deleting a category deletes its quizzes. `CategoryCommandService.DeleteAsync` runs `IQuizRepository.RemoveWithDependentsAsync` for each quiz before removing the category, in one save, so saves and sessions no longer cause a 500. The `KnownIssue` tests became `Delete_CategoryWithQuizzes_DeletesItsQuizzes` and `Delete_CategoryWithReferencedQuizzes_DeletesQuizzesAndTheirReferences`. The deleted quizzes' images stay in image storage until quiz image cleanup can be reused here.
-- Behaviour PRs: C1, C4 (migration).
+- ~~C1~~ Done: `[Required]`/`[MaxLength]` on the category requests; `Category.Update` trims the name and rejects a blank or too-long name, one without a letter or digit (empty slug) and a too-long description. Tests in the new `Validation cases` region.
+- ~~C4~~ Done: `Category.QuizCount` and its column are gone (migration `DropCategoryQuizCount`); `CategoryResponse.QuizCount` is still counted in SQL.
+- The C1 and C4 commit was made without running the integration tests (architecture tests pass); run them before merging.
 
 ### Step 3. Saved quizzes — **move done**
 

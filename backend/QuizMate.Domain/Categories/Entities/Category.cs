@@ -12,13 +12,15 @@ namespace QuizMate.Domain.Categories.Entities
         {
         }
 
+        public const int NameMaxLength = 100;
+        public const int DescriptionMaxLength = 1000;
+
         public string Name { get; private set; } = string.Empty;
         public string? Description { get; private set; }
         public string Slug { get; private set; } = string.Empty;
         public string ColorPreset { get; private set; } = string.Empty;
         public string? Image { get; private set; }
         public bool IsFeatured { get; private set; } = false;
-        public int QuizCount { get; private set; } = 0;
 
         public virtual List<Quiz> Quizzes { get; protected set; } = new List<Quiz>();
     }

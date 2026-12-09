@@ -69,7 +69,6 @@ namespace QuizMate.Infrastructure.Data.Configurations.Categories
                 category.ColorPreset,
                 category.CreatedAt,
                 IsFeatured = false,
-                QuizCount = 0,
             }));
         }
     }
