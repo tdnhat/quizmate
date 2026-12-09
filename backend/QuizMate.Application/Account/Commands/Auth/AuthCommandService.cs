@@ -6,7 +6,7 @@ using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Account.Requests;
 using QuizMate.Contracts.Account.Responses;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Account.Commands.Auth

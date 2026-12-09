@@ -58,7 +58,6 @@ public sealed class LegacyLayoutTests
     private static readonly HashSet<string> NotYetMigrated =
     [
         // Domain
-        "QuizMate.Domain.Entities.AppUser",
     ];
 
     [Fact]

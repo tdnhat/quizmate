@@ -6,7 +6,6 @@ using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Infrastructure.Data;

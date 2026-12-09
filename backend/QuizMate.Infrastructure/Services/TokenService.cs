@@ -3,7 +3,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.Account.Entities;
 using QuizMate.Application.Interfaces;
 using QuizMate.Infrastructure.Settings;
 

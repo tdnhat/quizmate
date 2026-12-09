@@ -3,7 +3,6 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;

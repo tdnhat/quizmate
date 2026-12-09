@@ -456,7 +456,7 @@ namespace QuizMate.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Entities.AppUser", b =>
+            modelBuilder.Entity("QuizMate.Domain.Account.Entities.AppUser", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -998,7 +998,7 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", null)
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1007,7 +1007,7 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", null)
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1022,7 +1022,7 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", null)
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1031,7 +1031,7 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", null)
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1040,7 +1040,7 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSession", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", "Host")
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "Host")
                         .WithMany()
                         .HasForeignKey("HostId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1098,7 +1098,7 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", "User")
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1133,7 +1133,7 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.Quiz", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", "AppUser")
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "AppUser")
                         .WithMany("CreatedQuizzes")
                         .HasForeignKey("AppUserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1152,7 +1152,7 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizReview", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", "Author")
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "Author")
                         .WithMany()
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1171,7 +1171,7 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.SavedQuiz", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", "AppUser")
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "AppUser")
                         .WithMany("SavedQuizzes")
                         .HasForeignKey("AppUserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1190,7 +1190,7 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Results.Entities.Result", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Entities.AppUser", "AppUser")
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "AppUser")
                         .WithMany("QuizResults")
                         .HasForeignKey("AppUserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1239,7 +1239,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("Quizzes");
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Entities.AppUser", b =>
+            modelBuilder.Entity("QuizMate.Domain.Account.Entities.AppUser", b =>
                 {
                     b.Navigation("CreatedQuizzes");
 

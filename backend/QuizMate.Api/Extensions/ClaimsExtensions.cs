@@ -5,7 +5,6 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using QuizMate.Domain.Exceptions;
 using Microsoft.AspNetCore.Identity;
-using QuizMate.Domain.Entities;
 
 namespace QuizMate.Api.Extensions
 {

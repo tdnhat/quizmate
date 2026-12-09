@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Account.Responses;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Account.Queries.Profile

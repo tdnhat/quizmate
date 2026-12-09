@@ -1,5 +1,5 @@
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.Account.Entities;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {

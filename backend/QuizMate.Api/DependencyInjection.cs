@@ -15,7 +15,7 @@ using QuizMate.Api.Infrastructure.Realtime;
 using QuizMate.Api.Settings;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.Account.Entities;
 using QuizMate.Infrastructure.Caching;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Services;

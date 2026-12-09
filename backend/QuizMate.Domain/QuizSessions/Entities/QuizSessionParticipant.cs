@@ -1,4 +1,4 @@
-using QuizMate.Domain.Entities;
+using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Common;
 
 namespace QuizMate.Domain.QuizSessions.Entities
