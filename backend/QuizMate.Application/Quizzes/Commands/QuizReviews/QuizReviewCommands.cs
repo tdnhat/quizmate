@@ -6,30 +6,51 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
 {
     public record SubmitQuizReviewCommand(int QuizId, SubmitQuizReviewRequest Request) : ICommand<QuizReviewResponse>;
 
-    internal sealed class SubmitQuizReviewCommandHandler(QuizReviewCommandService service)
+    internal sealed class SubmitQuizReviewCommandHandler
         : ICommandHandler<SubmitQuizReviewCommand, QuizReviewResponse>
     {
+        private readonly QuizReviewCommandService _service;
+
+        public SubmitQuizReviewCommandHandler(QuizReviewCommandService service)
+        {
+            _service = service;
+        }
+
         public Task<QuizReviewResponse> HandleAsync(SubmitQuizReviewCommand command, CancellationToken cancellationToken) =>
-            service.SubmitAsync(command.QuizId, command.Request, cancellationToken);
+            _service.SubmitAsync(command.QuizId, command.Request, cancellationToken);
     }
 
     public record UpdateQuizReviewCommand(int QuizId, int ReviewId, UpdateQuizReviewRequest Request) : ICommand<QuizReviewResponse>;
 
-    internal sealed class UpdateQuizReviewCommandHandler(QuizReviewCommandService service)
+    internal sealed class UpdateQuizReviewCommandHandler
         : ICommandHandler<UpdateQuizReviewCommand, QuizReviewResponse>
     {
+        private readonly QuizReviewCommandService _service;
+
+        public UpdateQuizReviewCommandHandler(QuizReviewCommandService service)
+        {
+            _service = service;
+        }
+
         public Task<QuizReviewResponse> HandleAsync(UpdateQuizReviewCommand command, CancellationToken cancellationToken) =>
-            service.UpdateAsync(command.QuizId, command.ReviewId, command.Request, cancellationToken);
+            _service.UpdateAsync(command.QuizId, command.ReviewId, command.Request, cancellationToken);
     }
 
     public record DeleteQuizReviewCommand(int QuizId, int ReviewId) : ICommand;
 
-    internal sealed class DeleteQuizReviewCommandHandler(QuizReviewCommandService service)
+    internal sealed class DeleteQuizReviewCommandHandler
         : ICommandHandler<DeleteQuizReviewCommand, Unit>
     {
+        private readonly QuizReviewCommandService _service;
+
+        public DeleteQuizReviewCommandHandler(QuizReviewCommandService service)
+        {
+            _service = service;
+        }
+
         public async Task<Unit> HandleAsync(DeleteQuizReviewCommand command, CancellationToken cancellationToken)
         {
-            await service.DeleteAsync(command.QuizId, command.ReviewId, cancellationToken);
+            await _service.DeleteAsync(command.QuizId, command.ReviewId, cancellationToken);
             return Unit.Value;
         }
     }

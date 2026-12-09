@@ -22,45 +22,87 @@ namespace QuizMate.Application.Quizzes
     /// </summary>
     public record GenerateAiQuizCommand(GenerateAiQuizRequestDto Request) : ICommand<GeneratedQuizDraftResponse>;
 
-    internal sealed class CreateQuizHandler(QuizService service) : ICommandHandler<CreateQuizCommand, QuizDto>
+    internal sealed class CreateQuizHandler : ICommandHandler<CreateQuizCommand, QuizDto>
     {
+        private readonly QuizService _service;
+
+        public CreateQuizHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public Task<QuizDto> HandleAsync(CreateQuizCommand command, CancellationToken cancellationToken) =>
-            service.CreateAsync(command.Request, cancellationToken);
+            _service.CreateAsync(command.Request, cancellationToken);
     }
 
-    internal sealed class UpdateQuizHandler(QuizService service) : ICommandHandler<UpdateQuizCommand, QuizDto>
+    internal sealed class UpdateQuizHandler : ICommandHandler<UpdateQuizCommand, QuizDto>
     {
+        private readonly QuizService _service;
+
+        public UpdateQuizHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public Task<QuizDto> HandleAsync(UpdateQuizCommand command, CancellationToken cancellationToken) =>
-            service.UpdateAsync(command.Id, command.Request, cancellationToken);
+            _service.UpdateAsync(command.Id, command.Request, cancellationToken);
     }
 
-    internal sealed class DeleteQuizHandler(QuizService service) : ICommandHandler<DeleteQuizCommand, Unit>
+    internal sealed class DeleteQuizHandler : ICommandHandler<DeleteQuizCommand, Unit>
     {
+        private readonly QuizService _service;
+
+        public DeleteQuizHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public async Task<Unit> HandleAsync(DeleteQuizCommand command, CancellationToken cancellationToken)
         {
-            await service.DeleteAsync(command.Id, cancellationToken);
+            await _service.DeleteAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }
 
-    internal sealed class UploadQuizImageHandler(QuizService service) : ICommandHandler<UploadQuizImageCommand, ThumbnailResponseDto>
+    internal sealed class UploadQuizImageHandler : ICommandHandler<UploadQuizImageCommand, ThumbnailResponseDto>
     {
+        private readonly QuizService _service;
+
+        public UploadQuizImageHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public Task<ThumbnailResponseDto> HandleAsync(UploadQuizImageCommand command, CancellationToken cancellationToken) =>
-            service.UploadImageAsync(command.File);
+            _service.UploadImageAsync(command.File);
     }
 
-    internal sealed class DestroyQuizImageHandler(QuizService service) : ICommandHandler<DestroyQuizImageCommand, Unit>
+    internal sealed class DestroyQuizImageHandler : ICommandHandler<DestroyQuizImageCommand, Unit>
     {
+        private readonly QuizService _service;
+
+        public DestroyQuizImageHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public async Task<Unit> HandleAsync(DestroyQuizImageCommand command, CancellationToken cancellationToken)
         {
-            await service.DestroyImageAsync(command.PublicId, cancellationToken);
+            await _service.DestroyImageAsync(command.PublicId, cancellationToken);
             return Unit.Value;
         }
     }
 
-    internal sealed class GenerateAiQuizHandler(QuizService service) : ICommandHandler<GenerateAiQuizCommand, GeneratedQuizDraftResponse>
+    internal sealed class GenerateAiQuizHandler : ICommandHandler<GenerateAiQuizCommand, GeneratedQuizDraftResponse>
     {
+        private readonly QuizService _service;
+
+        public GenerateAiQuizHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public Task<GeneratedQuizDraftResponse> HandleAsync(GenerateAiQuizCommand command, CancellationToken cancellationToken) =>
-            service.GenerateAsync(command.Request);
+            _service.GenerateAsync(command.Request);
     }
 }

@@ -22,6 +22,7 @@
   <ItemGroup>
     <!-- Feature services compose and materialize repository queries (GetQuery) with EF Core's async operators -->
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.13" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.13" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\QuizMate.Contracts\QuizMate.Contracts.csproj" />

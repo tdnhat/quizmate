@@ -11,17 +11,27 @@ using QuizMate.Domain.Repositories;
 namespace QuizMate.Application.Quizzes.Queries.QuizReviews
 {
     /// <summary>Review reads. Anyone who can read the quiz can read its reviews.</summary>
-    internal sealed class QuizReviewQueryService(
-        IQuizReviewRepository quizReviewRepository,
-        IQuizRepository quizRepository,
-        ICurrentUser currentUser) : IFeatureService
+    internal sealed class QuizReviewQueryService : IFeatureService
     {
+        private readonly IQuizReviewRepository _quizReviewRepository;
+        private readonly IQuizRepository _quizRepository;
+        private readonly ICurrentUser _currentUser;
+
+        public QuizReviewQueryService(IQuizReviewRepository quizReviewRepository
+            , IQuizRepository quizRepository
+            , ICurrentUser currentUser)
+        {
+            _quizReviewRepository = quizReviewRepository;
+            _quizRepository = quizRepository;
+            _currentUser = currentUser;
+        }
+
         /// <summary>Newest reviews first.</summary>
         public async Task<PagingResult<QuizReviewResponse>> ListAsync(int quizId, PagingRequest request, CancellationToken cancellationToken)
         {
-            await QuizAccess.EnsureReadableAsync(quizRepository, currentUser, quizId, cancellationToken);
+            await QuizAccess.EnsureReadableAsync(_quizRepository, _currentUser, quizId, cancellationToken);
 
-            return await quizReviewRepository.GetQueryByQuiz(quizId)
+            return await _quizReviewRepository.GetQueryByQuiz(quizId)
                 .OrderByDescending(review => review.CreatedAt)
                 .ThenByDescending(review => review.Id)
                 .Select(QuizReviewProjections.ToResponse)
@@ -30,9 +40,9 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
 
         public async Task<QuizReviewResponse> GetByIdAsync(int quizId, int reviewId, CancellationToken cancellationToken)
         {
-            await QuizAccess.EnsureReadableAsync(quizRepository, currentUser, quizId, cancellationToken);
+            await QuizAccess.EnsureReadableAsync(_quizRepository, _currentUser, quizId, cancellationToken);
 
-            return await quizReviewRepository.GetQueryByQuiz(quizId)
+            return await _quizReviewRepository.GetQueryByQuiz(quizId)
                     .Where(review => review.Id == reviewId)
                     .Select(QuizReviewProjections.ToResponse)
                     .SingleOrDefaultAsync(cancellationToken)
@@ -41,9 +51,9 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
 
         public async Task<GetQuizReviewSummaryResponse> GetSummaryAsync(int quizId, CancellationToken cancellationToken)
         {
-            await QuizAccess.EnsureReadableAsync(quizRepository, currentUser, quizId, cancellationToken);
+            await QuizAccess.EnsureReadableAsync(_quizRepository, _currentUser, quizId, cancellationToken);
 
-            var countsByRating = await quizReviewRepository.GetQueryByQuiz(quizId)
+            var countsByRating = await _quizReviewRepository.GetQueryByQuiz(quizId)
                 .GroupBy(review => review.Rating)
                 .Select(group => new { Rating = group.Key, Count = group.Count() })
                 .ToDictionaryAsync(group => group.Rating, group => group.Count, cancellationToken);

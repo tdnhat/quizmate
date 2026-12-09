@@ -23,54 +23,110 @@ namespace QuizMate.Application.QuizSessions
     /// <summary>Ends a session from the live host controls; rejects a completed session.</summary>
     public record EndLiveQuizSessionCommand(int SessionId) : ICommand<EndLiveSessionResult>;
 
-    internal sealed class CreateQuizSessionHandler(QuizSessionService service) : ICommandHandler<CreateQuizSessionCommand, QuizSessionCreatedDto>
+    internal sealed class CreateQuizSessionHandler : ICommandHandler<CreateQuizSessionCommand, QuizSessionCreatedDto>
     {
+        private readonly QuizSessionService _service;
+
+        public CreateQuizSessionHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<QuizSessionCreatedDto> HandleAsync(CreateQuizSessionCommand command, CancellationToken cancellationToken) =>
-            service.CreateAsync(command.QuizId, cancellationToken);
+            _service.CreateAsync(command.QuizId, cancellationToken);
     }
 
-    internal sealed class EndQuizSessionHandler(QuizSessionService service) : ICommandHandler<EndQuizSessionCommand, Unit>
+    internal sealed class EndQuizSessionHandler : ICommandHandler<EndQuizSessionCommand, Unit>
     {
+        private readonly QuizSessionService _service;
+
+        public EndQuizSessionHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public async Task<Unit> HandleAsync(EndQuizSessionCommand command, CancellationToken cancellationToken)
         {
-            await service.EndAsync(command.SessionId, cancellationToken);
+            await _service.EndAsync(command.SessionId, cancellationToken);
             return Unit.Value;
         }
     }
 
-    internal sealed class JoinQuizSessionHandler(QuizSessionService service) : ICommandHandler<JoinQuizSessionCommand, JoinSessionResult>
+    internal sealed class JoinQuizSessionHandler : ICommandHandler<JoinQuizSessionCommand, JoinSessionResult>
     {
+        private readonly QuizSessionService _service;
+
+        public JoinQuizSessionHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<JoinSessionResult> HandleAsync(JoinQuizSessionCommand command, CancellationToken cancellationToken) =>
-            service.JoinAsync(command.SessionId, command.ConnectionId, command.JoinCode, cancellationToken);
+            _service.JoinAsync(command.SessionId, command.ConnectionId, command.JoinCode, cancellationToken);
     }
 
-    internal sealed class LeaveQuizSessionHandler(QuizSessionService service) : ICommandHandler<LeaveQuizSessionCommand, LeaveSessionResult?>
+    internal sealed class LeaveQuizSessionHandler : ICommandHandler<LeaveQuizSessionCommand, LeaveSessionResult?>
     {
+        private readonly QuizSessionService _service;
+
+        public LeaveQuizSessionHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<LeaveSessionResult?> HandleAsync(LeaveQuizSessionCommand command, CancellationToken cancellationToken) =>
-            service.LeaveAsync(command.ConnectionId, cancellationToken);
+            _service.LeaveAsync(command.ConnectionId, cancellationToken);
     }
 
-    internal sealed class StartQuizSessionHandler(QuizSessionService service) : ICommandHandler<StartQuizSessionCommand, string>
+    internal sealed class StartQuizSessionHandler : ICommandHandler<StartQuizSessionCommand, string>
     {
+        private readonly QuizSessionService _service;
+
+        public StartQuizSessionHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<string> HandleAsync(StartQuizSessionCommand command, CancellationToken cancellationToken) =>
-            service.StartAsync(command.SessionId, cancellationToken);
+            _service.StartAsync(command.SessionId, cancellationToken);
     }
 
-    internal sealed class NextQuestionHandler(QuizSessionService service) : ICommandHandler<NextQuestionCommand, NextQuestionResult>
+    internal sealed class NextQuestionHandler : ICommandHandler<NextQuestionCommand, NextQuestionResult>
     {
+        private readonly QuizSessionService _service;
+
+        public NextQuestionHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<NextQuestionResult> HandleAsync(NextQuestionCommand command, CancellationToken cancellationToken) =>
-            service.NextQuestionAsync(command.SessionId, cancellationToken);
+            _service.NextQuestionAsync(command.SessionId, cancellationToken);
     }
 
-    internal sealed class SubmitSessionAnswerHandler(QuizSessionService service) : ICommandHandler<SubmitSessionAnswerCommand, SubmitAnswerResult>
+    internal sealed class SubmitSessionAnswerHandler : ICommandHandler<SubmitSessionAnswerCommand, SubmitAnswerResult>
     {
+        private readonly QuizSessionService _service;
+
+        public SubmitSessionAnswerHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<SubmitAnswerResult> HandleAsync(SubmitSessionAnswerCommand command, CancellationToken cancellationToken) =>
-            service.SubmitAnswerAsync(command.SessionId, command.QuestionId, command.AnswerId, command.TimeTaken, cancellationToken);
+            _service.SubmitAnswerAsync(command.SessionId, command.QuestionId, command.AnswerId, command.TimeTaken, cancellationToken);
     }
 
-    internal sealed class EndLiveQuizSessionHandler(QuizSessionService service) : ICommandHandler<EndLiveQuizSessionCommand, EndLiveSessionResult>
+    internal sealed class EndLiveQuizSessionHandler : ICommandHandler<EndLiveQuizSessionCommand, EndLiveSessionResult>
     {
+        private readonly QuizSessionService _service;
+
+        public EndLiveQuizSessionHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<EndLiveSessionResult> HandleAsync(EndLiveQuizSessionCommand command, CancellationToken cancellationToken) =>
-            service.EndLiveAsync(command.SessionId, cancellationToken);
+            _service.EndLiveAsync(command.SessionId, cancellationToken);
     }
 }

@@ -16,21 +16,35 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
     /// updates or deletes the review, and an admin may delete any review. Every operation on a quiz the caller
     /// cannot read returns not found.
     /// </summary>
-    internal sealed class QuizReviewCommandService(
-        IQuizReviewRepository quizReviewRepository,
-        IQuizRepository quizRepository,
-        IUnitOfWork unitOfWork,
-        ICurrentUser currentUser,
-        TimeProvider timeProvider) : IFeatureService
+    internal sealed class QuizReviewCommandService : IFeatureService
     {
+        private readonly IQuizReviewRepository _quizReviewRepository;
+        private readonly IQuizRepository _quizRepository;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUser _currentUser;
+        private readonly TimeProvider _timeProvider;
+
+        public QuizReviewCommandService(IQuizReviewRepository quizReviewRepository
+            , IQuizRepository quizRepository
+            , IUnitOfWork unitOfWork
+            , ICurrentUser currentUser
+            , TimeProvider timeProvider)
+        {
+            _quizReviewRepository = quizReviewRepository;
+            _quizRepository = quizRepository;
+            _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
+            _timeProvider = timeProvider;
+        }
+
         public async Task<QuizReviewResponse> SubmitAsync(int quizId, SubmitQuizReviewRequest request, CancellationToken cancellationToken)
         {
-            var authorId = currentUser.Id;
-            var reviewedQuiz = await quizRepository.FindByIdAsync(
-                    quizId,
-                    quiz => new ReviewedQuiz(quiz.AppUserId, quiz.Results.Any(result => result.AppUserId == authorId)),
-                    cancellationToken,
-                    QuizAccess.CanRead(currentUser))
+            var authorId = _currentUser.Id;
+            var reviewedQuiz = await _quizRepository.GetQuery(QuizAccess.CanRead(_currentUser))
+                    .AsNoTracking()
+                    .Where(quiz => quiz.Id == quizId)
+                    .Select(quiz => new ReviewedQuiz(quiz.AppUserId, quiz.Results.Any(result => result.AppUserId == authorId)))
+                    .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Quiz), quizId);
 
             if (reviewedQuiz.OwnerId == authorId)
@@ -42,14 +56,14 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
                 throw new ForbiddenException("Complete the quiz before reviewing it.");
             }
             // The unique index on (quiz, author) also rejects a concurrent duplicate with 409.
-            if (await quizReviewRepository.ExistsByAuthorAsync(quizId, authorId, cancellationToken))
+            if (await _quizReviewRepository.ExistsByAuthorAsync(quizId, authorId, cancellationToken))
             {
                 throw new ConflictException("You have already reviewed this quiz.");
             }
 
-            var review = QuizReview.Submit(quizId, authorId, request.Rating, request.Comment, timeProvider.GetUtcNow().UtcDateTime);
-            quizReviewRepository.Add(review);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            var review = QuizReview.Submit(quizId, authorId, request.Rating, request.Comment, _timeProvider.GetUtcNow().UtcDateTime);
+            _quizReviewRepository.Add(review);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return await GetResponseAsync(review.Id, cancellationToken);
         }
@@ -57,13 +71,13 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
         public async Task<QuizReviewResponse> UpdateAsync(int quizId, int reviewId, UpdateQuizReviewRequest request, CancellationToken cancellationToken)
         {
             var review = await LoadForChangeAsync(quizId, reviewId, cancellationToken);
-            if (!review.IsAuthoredBy(currentUser.Id))
+            if (!review.IsAuthoredBy(_currentUser.Id))
             {
                 throw new ForbiddenException("You can only update your own review.");
             }
 
-            review.Update(request.Rating, request.Comment, timeProvider.GetUtcNow().UtcDateTime);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            review.Update(request.Rating, request.Comment, _timeProvider.GetUtcNow().UtcDateTime);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return await GetResponseAsync(review.Id, cancellationToken);
         }
@@ -71,25 +85,25 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
         public async Task DeleteAsync(int quizId, int reviewId, CancellationToken cancellationToken)
         {
             var review = await LoadForChangeAsync(quizId, reviewId, cancellationToken);
-            if (!review.IsAuthoredBy(currentUser.Id) && !currentUser.IsAdmin)
+            if (!review.IsAuthoredBy(_currentUser.Id) && !_currentUser.IsAdmin)
             {
                 throw new ForbiddenException("You can only delete your own review.");
             }
 
             review.Delete();
-            quizReviewRepository.Remove(review);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            _quizReviewRepository.Remove(review);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         private async Task<QuizReview> LoadForChangeAsync(int quizId, int reviewId, CancellationToken cancellationToken)
         {
-            await QuizAccess.EnsureReadableAsync(quizRepository, currentUser, quizId, cancellationToken);
-            return await quizReviewRepository.FindByQuizAsync(quizId, reviewId, cancellationToken)
+            await QuizAccess.EnsureReadableAsync(_quizRepository, _currentUser, quizId, cancellationToken);
+            return await _quizReviewRepository.FindByQuizAsync(quizId, reviewId, cancellationToken)
                 ?? throw NotFoundException.For(nameof(QuizReview), reviewId);
         }
 
         private Task<QuizReviewResponse> GetResponseAsync(int reviewId, CancellationToken cancellationToken) =>
-            quizReviewRepository.GetQuery(review => review.Id == reviewId)
+            _quizReviewRepository.GetQuery(review => review.Id == reviewId)
                 .Select(QuizReviewProjections.ToResponse)
                 .SingleAsync(cancellationToken);
 

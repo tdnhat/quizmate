@@ -5,9 +5,14 @@ using QuizMate.Domain.Entities;
 
 namespace QuizMate.Infrastructure.Data
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-        : IdentityDbContext<AppUser, IdentityRole<int>, int>(options)
+    public class ApplicationDbContext
+        : IdentityDbContext<AppUser, IdentityRole<int>, int>
     {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
         // EF Core initializes the sets when it constructs the context.
         public DbSet<Quiz> Quizzes { get; set; } = null!;
         public DbSet<Question> Questions { get; set; } = null!;

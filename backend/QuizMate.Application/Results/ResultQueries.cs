@@ -10,21 +10,42 @@ namespace QuizMate.Application.Results
 
     public record GetResultByIdQuery(int Id) : IQuery<ResultDto>;
 
-    internal sealed class GetAllResultsHandler(ResultService service) : IQueryHandler<GetAllResultsQuery, List<ResultDto>>
+    internal sealed class GetAllResultsHandler : IQueryHandler<GetAllResultsQuery, List<ResultDto>>
     {
+        private readonly ResultService _service;
+
+        public GetAllResultsHandler(ResultService service)
+        {
+            _service = service;
+        }
+
         public Task<List<ResultDto>> HandleAsync(GetAllResultsQuery query, CancellationToken cancellationToken) =>
-            service.ListAllAsync(cancellationToken);
+            _service.ListAllAsync(cancellationToken);
     }
 
-    internal sealed class GetMyResultsHandler(ResultService service) : IQueryHandler<GetMyResultsQuery, List<ResultDto>>
+    internal sealed class GetMyResultsHandler : IQueryHandler<GetMyResultsQuery, List<ResultDto>>
     {
+        private readonly ResultService _service;
+
+        public GetMyResultsHandler(ResultService service)
+        {
+            _service = service;
+        }
+
         public Task<List<ResultDto>> HandleAsync(GetMyResultsQuery query, CancellationToken cancellationToken) =>
-            service.ListMineAsync(cancellationToken);
+            _service.ListMineAsync(cancellationToken);
     }
 
-    internal sealed class GetResultByIdHandler(ResultService service) : IQueryHandler<GetResultByIdQuery, ResultDto>
+    internal sealed class GetResultByIdHandler : IQueryHandler<GetResultByIdQuery, ResultDto>
     {
+        private readonly ResultService _service;
+
+        public GetResultByIdHandler(ResultService service)
+        {
+            _service = service;
+        }
+
         public Task<ResultDto> HandleAsync(GetResultByIdQuery query, CancellationToken cancellationToken) =>
-            service.GetByIdAsync(query.Id, cancellationToken);
+            _service.GetByIdAsync(query.Id, cancellationToken);
     }
 }

@@ -17,39 +17,81 @@ namespace QuizMate.Application.Account
 
     public record DestroyAvatarCommand : ICommand<AvatarResponseDto>;
 
-    internal sealed class RegisterHandler(AccountService service) : ICommandHandler<RegisterCommand, NewUserDto>
+    internal sealed class RegisterHandler : ICommandHandler<RegisterCommand, NewUserDto>
     {
+        private readonly AccountService _service;
+
+        public RegisterHandler(AccountService service)
+        {
+            _service = service;
+        }
+
         public Task<NewUserDto> HandleAsync(RegisterCommand command, CancellationToken cancellationToken) =>
-            service.RegisterAsync(command.Request);
+            _service.RegisterAsync(command.Request);
     }
 
-    internal sealed class LoginHandler(AccountService service) : ICommandHandler<LoginCommand, UserDto>
+    internal sealed class LoginHandler : ICommandHandler<LoginCommand, UserDto>
     {
+        private readonly AccountService _service;
+
+        public LoginHandler(AccountService service)
+        {
+            _service = service;
+        }
+
         public Task<UserDto> HandleAsync(LoginCommand command, CancellationToken cancellationToken) =>
-            service.LoginAsync(command.Request);
+            _service.LoginAsync(command.Request);
     }
 
-    internal sealed class UpdateProfileHandler(AccountService service) : ICommandHandler<UpdateProfileCommand, UserDto>
+    internal sealed class UpdateProfileHandler : ICommandHandler<UpdateProfileCommand, UserDto>
     {
+        private readonly AccountService _service;
+
+        public UpdateProfileHandler(AccountService service)
+        {
+            _service = service;
+        }
+
         public Task<UserDto> HandleAsync(UpdateProfileCommand command, CancellationToken cancellationToken) =>
-            service.UpdateProfileAsync(command.Request);
+            _service.UpdateProfileAsync(command.Request);
     }
 
-    internal sealed class ChangePasswordHandler(AccountService service) : ICommandHandler<ChangePasswordCommand, UserDto>
+    internal sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordCommand, UserDto>
     {
+        private readonly AccountService _service;
+
+        public ChangePasswordHandler(AccountService service)
+        {
+            _service = service;
+        }
+
         public Task<UserDto> HandleAsync(ChangePasswordCommand command, CancellationToken cancellationToken) =>
-            service.ChangePasswordAsync(command.Request);
+            _service.ChangePasswordAsync(command.Request);
     }
 
-    internal sealed class UploadAvatarHandler(AccountService service) : ICommandHandler<UploadAvatarCommand, AvatarResponseDto>
+    internal sealed class UploadAvatarHandler : ICommandHandler<UploadAvatarCommand, AvatarResponseDto>
     {
+        private readonly AccountService _service;
+
+        public UploadAvatarHandler(AccountService service)
+        {
+            _service = service;
+        }
+
         public Task<AvatarResponseDto> HandleAsync(UploadAvatarCommand command, CancellationToken cancellationToken) =>
-            service.UploadAvatarAsync(command.File, cancellationToken);
+            _service.UploadAvatarAsync(command.File, cancellationToken);
     }
 
-    internal sealed class DestroyAvatarHandler(AccountService service) : ICommandHandler<DestroyAvatarCommand, AvatarResponseDto>
+    internal sealed class DestroyAvatarHandler : ICommandHandler<DestroyAvatarCommand, AvatarResponseDto>
     {
+        private readonly AccountService _service;
+
+        public DestroyAvatarHandler(AccountService service)
+        {
+            _service = service;
+        }
+
         public Task<AvatarResponseDto> HandleAsync(DestroyAvatarCommand command, CancellationToken cancellationToken) =>
-            service.DestroyAvatarAsync();
+            _service.DestroyAvatarAsync();
     }
 }

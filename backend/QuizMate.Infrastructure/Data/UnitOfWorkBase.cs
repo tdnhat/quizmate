@@ -12,19 +12,29 @@ namespace QuizMate.Infrastructure.Data
     /// Generic EF Core unit of work bound to <typeparamref name="TContext"/> via <see cref="IDbFactory{TContext}"/>.
     /// Coordinates execution-strategy-safe transactions, domain event dispatching, and PostgreSQL unique constraint translation.
     /// </summary>
-    public class UnitOfWorkBase<TContext>(
-        IDbFactory<TContext> dbFactory,
-        IDomainEventDispatcher domainEventDispatcher,
-        IServiceProvider serviceProvider) : IUnitOfWork
+    public class UnitOfWorkBase<TContext> : IUnitOfWork
         where TContext : DbContext
     {
+        private readonly IDbFactory<TContext> _dbFactory;
+        private readonly IDomainEventDispatcher _domainEventDispatcher;
+        private readonly IServiceProvider _serviceProvider;
+
         /// <summary>Unique indexes whose name starts with this prefix enforce a business rule (see QuizReviewConfiguration).</summary>
         private const string BusinessRuleUniqueIndexPrefix = "ux_";
 
         /// <summary>Rounds of save and dispatch before a chain of domain events counts as a cycle.</summary>
         private const int MaxDomainEventRounds = 5;
 
-        protected TContext DbContext => dbFactory.DbContext;
+        public UnitOfWorkBase(IDbFactory<TContext> dbFactory
+            , IDomainEventDispatcher domainEventDispatcher
+            , IServiceProvider serviceProvider)
+        {
+            _dbFactory = dbFactory;
+            _domainEventDispatcher = domainEventDispatcher;
+            _serviceProvider = serviceProvider;
+        }
+
+        protected TContext DbContext => _dbFactory.DbContext;
 
         /// <summary>
         /// Saves the changes. When tracked entities raised domain events, saves and publishes them in one transaction,
@@ -80,7 +90,7 @@ namespace QuizMate.Infrastructure.Data
         }
 
         public virtual IRepository<TEntity> Repository<TEntity>() where TEntity : class, IEntityBase =>
-            serviceProvider.GetRequiredService<IRepository<TEntity>>();
+            _serviceProvider.GetRequiredService<IRepository<TEntity>>();
 
         private async Task<int> SaveAndPublishDomainEventsAsync(CancellationToken cancellationToken)
         {
@@ -106,7 +116,7 @@ namespace QuizMate.Infrastructure.Data
 
                 foreach (var domainEvent in domainEvents)
                 {
-                    await domainEventDispatcher.DispatchAsync(domainEvent, cancellationToken);
+                    await _domainEventDispatcher.DispatchAsync(domainEvent, cancellationToken);
                 }
             }
         }

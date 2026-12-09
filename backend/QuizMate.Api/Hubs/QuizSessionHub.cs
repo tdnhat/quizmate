@@ -11,12 +11,22 @@ namespace QuizMate.Api.Hubs
     /// named after the session id. Method names, event names and payloads are the frontend's SignalR contract.
     /// </summary>
     [Authorize]
-    public class QuizSessionHub(ICommandDispatcher commands, ILogger<QuizSessionHub> logger) : Hub
+    public class QuizSessionHub : Hub
     {
+        private readonly ICommandDispatcher _commands;
+        private readonly ILogger<QuizSessionHub> _logger;
+
+        public QuizSessionHub(ICommandDispatcher commands
+            , ILogger<QuizSessionHub> logger)
+        {
+            _commands = commands;
+            _logger = logger;
+        }
+
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
-            logger.LogDebug("Client disconnected: {ConnectionId}", Context.ConnectionId);
-            var left = await commands.SendAsync(new LeaveQuizSessionCommand(Context.ConnectionId));
+            _logger.LogDebug("Client disconnected: {ConnectionId}", Context.ConnectionId);
+            var left = await _commands.SendAsync(new LeaveQuizSessionCommand(Context.ConnectionId));
             if (left != null)
             {
                 await Clients.Group(SessionGroupName(left.SessionId)).SendAsync("participantLeft", left.Left);
@@ -30,7 +40,7 @@ namespace QuizMate.Api.Hubs
 
         private Task JoinSessionAsync(int sessionId, string? joinCode) => RunAsync("joining session", sessionId, async () =>
         {
-            var result = await commands.SendAsync(new JoinQuizSessionCommand(sessionId, Context.ConnectionId, joinCode), Context.ConnectionAborted);
+            var result = await _commands.SendAsync(new JoinQuizSessionCommand(sessionId, Context.ConnectionId, joinCode), Context.ConnectionAborted);
             await Groups.AddToGroupAsync(Context.ConnectionId, SessionGroupName(sessionId));
             await Clients.Group(SessionGroupName(sessionId)).SendAsync("participantJoined", result.Joined);
             if (result.CurrentQuestion != null)
@@ -41,15 +51,15 @@ namespace QuizMate.Api.Hubs
 
         public Task StartSession(int sessionId) => RunAsync("starting session", sessionId, async () =>
         {
-            var quizTitle = await commands.SendAsync(new StartQuizSessionCommand(sessionId));
-            logger.LogInformation("Session {SessionId} started", sessionId);
+            var quizTitle = await _commands.SendAsync(new StartQuizSessionCommand(sessionId));
+            _logger.LogInformation("Session {SessionId} started", sessionId);
             await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Active", quizTitle);
             await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStarted");
         });
 
         public Task NextQuestion(int sessionId) => RunAsync("moving to next question", sessionId, async () =>
         {
-            var result = await commands.SendAsync(new NextQuestionCommand(sessionId));
+            var result = await _commands.SendAsync(new NextQuestionCommand(sessionId));
             if (result.CompletedPreviousQuestion)
             {
                 await Clients.Group(SessionGroupName(sessionId)).SendAsync("questionCompleted");
@@ -63,7 +73,7 @@ namespace QuizMate.Api.Hubs
             }
             else
             {
-                logger.LogInformation("Session {SessionId} completed: no more questions", sessionId);
+                _logger.LogInformation("Session {SessionId} completed: no more questions", sessionId);
                 await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "ShowingResults", result.QuizTitle);
                 await Clients.Group(SessionGroupName(sessionId)).SendAsync("showingResults");
                 await Clients.Group(SessionGroupName(sessionId)).SendAsync("quizEnded", result.Results);
@@ -73,18 +83,18 @@ namespace QuizMate.Api.Hubs
         public Task SubmitAnswer(int sessionId, int questionId, int answerId, int? timeTaken = null) =>
             RunAsync("submitting answer", sessionId, async () =>
             {
-                var result = await commands.SendAsync(new SubmitSessionAnswerCommand(sessionId, questionId, answerId, timeTaken));
+                var result = await _commands.SendAsync(new SubmitSessionAnswerCommand(sessionId, questionId, answerId, timeTaken));
                 await Clients.Caller.SendAsync("answerResult", result.Answer);
                 await Clients.Group(SessionGroupName(sessionId)).SendAsync("scoreUpdate", result.Score);
             });
 
         public Task EndSession(int sessionId) => RunAsync("ending session", sessionId, async () =>
         {
-            var result = await commands.SendAsync(new EndLiveQuizSessionCommand(sessionId));
+            var result = await _commands.SendAsync(new EndLiveQuizSessionCommand(sessionId));
             await Clients.Group(SessionGroupName(sessionId)).SendAsync("sessionStateChanged", "Ended", result.QuizTitle);
             await Clients.Group(SessionGroupName(sessionId)).SendAsync("showingResults");
             await Clients.Group(SessionGroupName(sessionId)).SendAsync("quizEnded", result.Results);
-            logger.LogInformation("Session {SessionId} ended by the host", sessionId);
+            _logger.LogInformation("Session {SessionId} ended by the host", sessionId);
         });
 
         /// <summary>
@@ -102,12 +112,12 @@ namespace QuizMate.Api.Hubs
             }
             catch (Exception ex) when (ex is NotFoundException or BadRequestException or ForbiddenException or ConflictException or UnauthorizedAccessException)
             {
-                logger.LogDebug(ex, "Rejected {Action} for session {SessionId}", action, sessionId);
+                _logger.LogDebug(ex, "Rejected {Action} for session {SessionId}", action, sessionId);
                 throw new HubException($"Error {action}: {ex.Message}");
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Failed {Action} for session {SessionId}", action, sessionId);
+                _logger.LogError(ex, "Failed {Action} for session {SessionId}", action, sessionId);
                 throw new HubException($"Error {action}: An unexpected error occurred.");
             }
         }

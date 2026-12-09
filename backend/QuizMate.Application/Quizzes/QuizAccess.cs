@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Exceptions;
@@ -19,7 +20,7 @@ namespace QuizMate.Application.Quizzes
         public static async Task EnsureReadableAsync(
             IQuizRepository quizRepository, ICurrentUser currentUser, int quizId, CancellationToken cancellationToken)
         {
-            if (!await quizRepository.ExistsAsync(quizId, cancellationToken, CanRead(currentUser)))
+            if (!await quizRepository.GetQuery(CanRead(currentUser)).AnyAsync(quiz => quiz.Id == quizId, cancellationToken))
             {
                 throw NotFoundException.For(nameof(Quiz), quizId);
             }

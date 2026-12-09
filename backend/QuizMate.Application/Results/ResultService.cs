@@ -1,6 +1,10 @@
 using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Quizzes;
+using QuizMate.Contracts.Account;
+using QuizMate.Contracts.Answer;
+using QuizMate.Contracts.Question;
 using QuizMate.Contracts.Quiz;
 using QuizMate.Contracts.Result;
 using QuizMate.Contracts.ResultAnswer;
@@ -12,21 +16,63 @@ using QuizMate.Domain.Repositories;
 namespace QuizMate.Application.Results
 {
     /// <summary>Quiz attempts: grading a submission and reading results (owner or admin).</summary>
-    internal sealed class ResultService(
-        IResultRepository results,
-        IQuizRepository quizzes,
-        IUnitOfWork unitOfWork,
-        ICurrentUser currentUser,
-        QuizCompletedHandler quizCompletedHandler) : IFeatureService
+    internal sealed class ResultService : IFeatureService
     {
-        /// <summary>
-        /// The result without its quiz: <see cref="ResultDto.Quiz"/> holds only the id until
-        /// <see cref="AttachQuizzesAsync"/> loads the quizzes in one query.
-        /// </summary>
+        private readonly IResultRepository _results;
+        private readonly IQuizRepository _quizzes;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUser _currentUser;
+        private readonly QuizCompletedHandler _quizCompletedHandler;
+
         private static readonly Expression<Func<Result, ResultDto>> ToDto = r => new ResultDto
         {
             Id = r.Id,
-            Quiz = new QuizDto { Id = r.QuizId },
+            Quiz = new QuizDto
+            {
+                Id = r.Quiz.Id,
+                Title = r.Quiz.Title,
+                Slug = r.Quiz.Slug,
+                Description = r.Quiz.Description,
+                CreatedAt = r.Quiz.CreatedAt,
+                Thumbnail = r.Quiz.Thumbnail,
+                TimeMinutes = r.Quiz.TimeMinutes,
+                QuestionCount = r.Quiz.Questions.Count,
+                Difficulty = r.Quiz.Difficulty ?? "Beginner",
+                PassingScore = r.Quiz.PassingScore,
+                IsPublic = r.Quiz.IsPublic,
+                Rating = r.Quiz.Rating,
+                Completions = r.Quiz.Completions,
+                CategoryName = r.Quiz.Category != null ? r.Quiz.Category.Name : "Unknown Category",
+                AppUser = new UserDto
+                {
+                    Id = r.Quiz.AppUser.Id,
+                    Email = r.Quiz.AppUser.Email,
+                    UserName = r.Quiz.AppUser.UserName,
+                    DisplayName = r.Quiz.AppUser.DisplayName,
+                    AvatarUrl = r.Quiz.AppUser.AvatarUrl,
+                    PhoneNumber = r.Quiz.AppUser.PhoneNumber,
+                    Role = "",
+                    CreatedAt = r.Quiz.AppUser.CreatedAt,
+                    Token = "",
+                },
+                Tags = r.Quiz.Tags,
+                Questions = r.Quiz.Questions.Select(question => new QuestionDto
+                {
+                    Id = question.Id,
+                    Text = question.Text,
+                    QuestionType = question.QuestionType,
+                    Points = question.Points,
+                    ImageUrl = question.ImageUrl,
+                    Explanation = question.Explanation,
+                    Answers = question.Answers.Select(a => new AnswerDto
+                    {
+                        Id = a.Id,
+                        Text = a.Text,
+                        IsCorrect = a.IsCorrect,
+                        Explanation = a.Explanation ?? string.Empty,
+                    }).ToList(),
+                }).ToList(),
+            },
             AppUserId = r.AppUserId,
             Score = r.Score,
             MaxScore = r.MaxScore,
@@ -48,29 +94,63 @@ namespace QuizMate.Application.Results
             }).ToList(),
         };
 
-        public async Task<List<ResultDto>> ListAllAsync(CancellationToken cancellationToken)
+        public ResultService(IResultRepository results
+            , IQuizRepository quizzes
+            , IUnitOfWork unitOfWork
+            , ICurrentUser currentUser
+            , QuizCompletedHandler quizCompletedHandler)
         {
-            if (!currentUser.IsAdmin)
+            _results = results;
+            _quizzes = quizzes;
+            _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
+            _quizCompletedHandler = quizCompletedHandler;
+        }
+
+        public Task<List<ResultDto>> ListAllAsync(CancellationToken cancellationToken)
+        {
+            if (!_currentUser.IsAdmin)
             {
                 throw new ForbiddenException("Only administrators can list every result.");
             }
-            return await AttachQuizzesAsync(await results.ListAsync(null, ToDto, cancellationToken), cancellationToken);
+
+            return _results.GetQuery()
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Select(ToDto)
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<List<ResultDto>> ListMineAsync(CancellationToken cancellationToken) =>
-            await AttachQuizzesAsync(await results.ListAsync(currentUser.Id, ToDto, cancellationToken), cancellationToken);
+        public Task<List<ResultDto>> ListMineAsync(CancellationToken cancellationToken)
+        {
+            var userId = _currentUser.Id;
+            return _results.GetQuery()
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Where(r => r.AppUserId == userId)
+                .Select(ToDto)
+                .ToListAsync(cancellationToken);
+        }
 
         public async Task<ResultDto> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
-            var callerId = currentUser.Id;
-            int? ownerId = currentUser.IsAdmin ? null : callerId;
-            var result = await results.FindByIdAsync(id, ownerId, ToDto, cancellationToken);
-            if (result != null)
+            var callerId = _currentUser.Id;
+            var query = _results.GetQuery()
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Where(r => r.Id == id);
+            if (!_currentUser.IsAdmin)
             {
-                return (await AttachQuizzesAsync([result], cancellationToken))[0];
+                query = query.Where(r => r.AppUserId == callerId);
             }
 
-            if (ownerId != null && await results.ExistsAsync(id, cancellationToken))
+            var result = await query.Select(ToDto).FirstOrDefaultAsync(cancellationToken);
+            if (result != null)
+            {
+                return result;
+            }
+
+            if (!_currentUser.IsAdmin && await _results.AnyAsync(r => r.Id == id, cancellationToken))
             {
                 throw new ForbiddenException("You can only read your own results.");
             }
@@ -80,37 +160,20 @@ namespace QuizMate.Application.Results
         /// <summary>Grades the current user's answers on the server and counts the attempt on the quiz.</summary>
         public async Task<ResultDto> SubmitAsync(CreateResultRequestDto request, CancellationToken cancellationToken)
         {
-            var userId = currentUser.Id;
-            var quiz = await quizzes.GetWithQuestionsAsync(request.QuizId, cancellationToken, QuizAccess.CanRead(currentUser))
+            var userId = _currentUser.Id;
+            var quiz = await _quizzes.GetWithQuestionsAsync(request.QuizId, cancellationToken, QuizAccess.CanRead(_currentUser))
                 ?? throw NotFoundException.For(nameof(Quiz), request.QuizId);
 
             var answers = (request.ResultAnswers ?? []).Select(a => (a.QuestionId, a.AnswerId));
             var (result, completed) = Result.Submit(quiz, userId, request.TimeTaken, answers);
 
-            await unitOfWork.ExecuteTransactionAsync(async ct =>
+            await _unitOfWork.ExecuteTransactionAsync(async ct =>
             {
-                results.Add(result);
-                await unitOfWork.SaveChangesAsync(ct);
-                await quizCompletedHandler.HandleAsync(completed, ct);
+                _results.Add(result);
+                await _unitOfWork.SaveChangesAsync(ct);
+                await _quizCompletedHandler.HandleAsync(completed, ct);
             }, cancellationToken: cancellationToken);
             return await GetByIdAsync(result.Id, cancellationToken);
-        }
-
-        private async Task<List<ResultDto>> AttachQuizzesAsync(List<ResultDto> resultDtos, CancellationToken cancellationToken)
-        {
-            var quizIds = resultDtos.Select(r => r.Quiz.Id).Distinct().ToList();
-            if (quizIds.Count == 0)
-            {
-                return resultDtos;
-            }
-
-            var quizzesById = (await quizzes.ListByIdsAsync(quizIds, QuizProjections.ToDto, cancellationToken))
-                .ToDictionary(q => q.Id);
-            foreach (var result in resultDtos)
-            {
-                result.Quiz = quizzesById[result.Quiz.Id];
-            }
-            return resultDtos;
         }
     }
 }

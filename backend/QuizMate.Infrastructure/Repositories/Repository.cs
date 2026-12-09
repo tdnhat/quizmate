@@ -10,12 +10,18 @@ namespace QuizMate.Infrastructure.Repositories
     /// Registered as open-generic <c>IRepository&lt;&gt;</c>; specialized repositories derive from it and are
     /// registered automatically by <c>AddRepositories</c>.
     /// </summary>
-    public class Repository<TEntity>(IDbFactory dbFactory) : IRepository<TEntity>
+    public class Repository<TEntity> : IRepository<TEntity>
         where TEntity : class, IEntityBase
     {
+        private readonly IDbFactory _dbFactory;
         private DbSet<TEntity>? _dbSet;
 
-        protected IDbFactory DbFactory { get; } = dbFactory;
+        public Repository(IDbFactory dbFactory)
+        {
+            _dbFactory = dbFactory;
+        }
+
+        protected IDbFactory DbFactory => _dbFactory;
 
         protected DbSet<TEntity> DbSet => _dbSet ??= DbFactory.Set<TEntity>();
 

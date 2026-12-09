@@ -4,8 +4,15 @@ using QuizMate.Domain.Common;
 
 namespace QuizMate.Application.Abstractions.Messaging
 {
-    internal sealed class DomainEventDispatcher(IServiceProvider serviceProvider) : IDomainEventDispatcher
+    internal sealed class DomainEventDispatcher : IDomainEventDispatcher
     {
+        private readonly IServiceProvider _serviceProvider;
+
+        public DomainEventDispatcher(IServiceProvider serviceProvider)
+        {
+            _serviceProvider = serviceProvider;
+        }
+
         private delegate Task Dispatch(IServiceProvider serviceProvider, IDomainEvent domainEvent, CancellationToken cancellationToken);
 
         private static readonly MethodInfo DispatchToHandlersMethod =
@@ -18,7 +25,7 @@ namespace QuizMate.Application.Abstractions.Messaging
             ArgumentNullException.ThrowIfNull(domainEvent);
             var dispatch = Dispatchers.GetOrAdd(domainEvent.GetType(),
                 eventType => DispatchToHandlersMethod.MakeGenericMethod(eventType).CreateDelegate<Dispatch>());
-            return dispatch(serviceProvider, domainEvent, cancellationToken);
+            return dispatch(_serviceProvider, domainEvent, cancellationToken);
         }
 
         private static async Task DispatchToHandlersAsync<TEvent>(

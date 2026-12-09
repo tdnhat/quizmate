@@ -51,6 +51,10 @@ Do not use `Dto`, `Model`, `Info`, `Data`, `Manager` or `Helper` in new type nam
 - Lambda parameters in production code are named after the element, never `x` or `q`: `review => review.QuizId == quizId`. Reflection queries in architecture tests may use `t`, `p` and `h`.
 - Booleans read as statements: `isRatingChanged`, `IsCompletedByAuthor`.
 
+### Constructor injection
+
+Use a regular constructor for injected dependencies. Assign dependencies used by the class to `private readonly` fields named `_camelCase`. Pass parameters needed only by the base class directly to `base(...)`.
+
 ## HTTP routes
 
 - Plural, lowercase resources. Nest a child resource under its parent when it cannot exist without it: `api/quizzes/{quizId:int}/reviews`.

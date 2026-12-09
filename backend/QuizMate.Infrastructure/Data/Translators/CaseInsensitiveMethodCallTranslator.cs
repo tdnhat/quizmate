@@ -87,15 +87,22 @@ namespace QuizMate.Infrastructure.Data.Translators
     }
 
 #pragma warning disable EF1001 // Internal EF Core Npgsql visitor extended to run ILIKE before NpgsqlSqlTranslatingExpressionVisitor.TryTranslateStartsEndsWithContains.
-    public sealed class CaseInsensitiveSqlTranslatingExpressionVisitorFactory(
-        RelationalSqlTranslatingExpressionVisitorDependencies dependencies)
-        : NpgsqlSqlTranslatingExpressionVisitorFactory(dependencies)
+    public sealed class CaseInsensitiveSqlTranslatingExpressionVisitorFactory
+        : NpgsqlSqlTranslatingExpressionVisitorFactory
     {
+        private readonly RelationalSqlTranslatingExpressionVisitorDependencies _dependencies;
+
+        public CaseInsensitiveSqlTranslatingExpressionVisitorFactory(RelationalSqlTranslatingExpressionVisitorDependencies dependencies)
+            : base(dependencies)
+        {
+            _dependencies = dependencies;
+        }
+
         public override RelationalSqlTranslatingExpressionVisitor Create(
             QueryCompilationContext queryCompilationContext,
             QueryableMethodTranslatingExpressionVisitor queryableMethodTranslatingExpressionVisitor)
             => new CaseInsensitiveSqlTranslatingExpressionVisitor(
-                dependencies,
+                _dependencies,
                 queryCompilationContext,
                 queryableMethodTranslatingExpressionVisitor);
 

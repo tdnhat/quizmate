@@ -12,27 +12,55 @@ namespace QuizMate.Application.QuizSessions
 
     public record GetQuizSessionResultsQuery(int SessionId) : IQuery<QuizSessionResultDto>;
 
-    internal sealed class GetQuizSessionHandler(QuizSessionService service) : IQueryHandler<GetQuizSessionQuery, QuizSessionDetailsDto>
+    internal sealed class GetQuizSessionHandler : IQueryHandler<GetQuizSessionQuery, QuizSessionDetailsDto>
     {
+        private readonly QuizSessionService _service;
+
+        public GetQuizSessionHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<QuizSessionDetailsDto> HandleAsync(GetQuizSessionQuery query, CancellationToken cancellationToken) =>
-            service.GetByIdAsync(query.SessionId, cancellationToken);
+            _service.GetByIdAsync(query.SessionId, cancellationToken);
     }
 
-    internal sealed class GetQuizSessionByJoinCodeHandler(QuizSessionService service) : IQueryHandler<GetQuizSessionByJoinCodeQuery, QuizSessionJoinInfoDto>
+    internal sealed class GetQuizSessionByJoinCodeHandler : IQueryHandler<GetQuizSessionByJoinCodeQuery, QuizSessionJoinInfoDto>
     {
+        private readonly QuizSessionService _service;
+
+        public GetQuizSessionByJoinCodeHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<QuizSessionJoinInfoDto> HandleAsync(GetQuizSessionByJoinCodeQuery query, CancellationToken cancellationToken) =>
-            service.GetByJoinCodeAsync(query.JoinCode, cancellationToken);
+            _service.GetByJoinCodeAsync(query.JoinCode, cancellationToken);
     }
 
-    internal sealed class GetHostedQuizSessionsHandler(QuizSessionService service) : IQueryHandler<GetHostedQuizSessionsQuery, List<HostedQuizSessionDto>>
+    internal sealed class GetHostedQuizSessionsHandler : IQueryHandler<GetHostedQuizSessionsQuery, List<HostedQuizSessionDto>>
     {
+        private readonly QuizSessionService _service;
+
+        public GetHostedQuizSessionsHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<List<HostedQuizSessionDto>> HandleAsync(GetHostedQuizSessionsQuery query, CancellationToken cancellationToken) =>
-            service.ListHostedAsync(cancellationToken);
+            _service.ListHostedAsync(cancellationToken);
     }
 
-    internal sealed class GetQuizSessionResultsHandler(QuizSessionService service) : IQueryHandler<GetQuizSessionResultsQuery, QuizSessionResultDto>
+    internal sealed class GetQuizSessionResultsHandler : IQueryHandler<GetQuizSessionResultsQuery, QuizSessionResultDto>
     {
+        private readonly QuizSessionService _service;
+
+        public GetQuizSessionResultsHandler(QuizSessionService service)
+        {
+            _service = service;
+        }
+
         public Task<QuizSessionResultDto> HandleAsync(GetQuizSessionResultsQuery query, CancellationToken cancellationToken) =>
-            service.GetResultsAsync(query.SessionId, cancellationToken);
+            _service.GetResultsAsync(query.SessionId, cancellationToken);
     }
 }

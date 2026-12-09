@@ -10,16 +10,26 @@ namespace QuizMate.Api.Infrastructure
     /// Known exception types carry their message to the client; anything else is a 500 whose
     /// details are shown only in Development.
     /// </summary>
-    public sealed class ApiExceptionHandler(
-        IProblemDetailsService problemDetailsService,
-        IHostEnvironment environment,
-        ILogger<ApiExceptionHandler> logger) : IExceptionHandler
+    public sealed class ApiExceptionHandler : IExceptionHandler
     {
+        private readonly IProblemDetailsService _problemDetailsService;
+        private readonly IHostEnvironment _environment;
+        private readonly ILogger<ApiExceptionHandler> _logger;
+
+        public ApiExceptionHandler(IProblemDetailsService problemDetailsService
+            , IHostEnvironment environment
+            , ILogger<ApiExceptionHandler> logger)
+        {
+            _problemDetailsService = problemDetailsService;
+            _environment = environment;
+            _logger = logger;
+        }
+
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
             if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
             {
-                logger.LogDebug("Request aborted by client for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+                _logger.LogDebug("Request aborted by client for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
                 httpContext.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
                 return true;
             }
@@ -37,21 +47,21 @@ namespace QuizMate.Api.Infrastructure
 
             if (exception is DbUpdateConcurrencyException)
             {
-                logger.LogWarning(exception, "Concurrency conflict for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+                _logger.LogWarning(exception, "Concurrency conflict for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
             }
             else if (status == StatusCodes.Status500InternalServerError)
             {
-                logger.LogError(exception, "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+                _logger.LogError(exception, "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
             }
 
             var detail = exception is DbUpdateConcurrencyException
                 ? "The record was modified by another request. Please retry."
-                : status < StatusCodes.Status500InternalServerError || environment.IsDevelopment()
+                : status < StatusCodes.Status500InternalServerError || _environment.IsDevelopment()
                     ? exception.Message
                     : null;
 
             httpContext.Response.StatusCode = status;
-            return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+            return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
             {
                 HttpContext = httpContext,
                 Exception = exception,

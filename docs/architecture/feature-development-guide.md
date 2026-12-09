@@ -163,11 +163,18 @@ Create `QuizMate.Application/<Area>/Commands/<Feature>/<Entity>Commands.cs` and 
 ```csharp
 public record SubmitQuizReviewCommand(int QuizId, SubmitQuizReviewRequest Request) : ICommand<QuizReviewResponse>;
 
-internal sealed class SubmitQuizReviewCommandHandler(QuizReviewCommandService service)
+internal sealed class SubmitQuizReviewCommandHandler
     : ICommandHandler<SubmitQuizReviewCommand, QuizReviewResponse>
 {
+    private readonly QuizReviewCommandService _service;
+
+    public SubmitQuizReviewCommandHandler(QuizReviewCommandService service)
+    {
+        _service = service;
+    }
+
     public Task<QuizReviewResponse> HandleAsync(SubmitQuizReviewCommand command, CancellationToken cancellationToken) =>
-        service.SubmitAsync(command.QuizId, command.Request, cancellationToken);
+        _service.SubmitAsync(command.QuizId, command.Request, cancellationToken);
 }
 ```
 

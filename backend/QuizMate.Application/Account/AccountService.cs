@@ -10,39 +10,55 @@ using QuizMate.Domain.Exceptions;
 namespace QuizMate.Application.Account
 {
     /// <summary>Registration, sign-in and the current user's profile, on top of ASP.NET Core Identity.</summary>
-    internal sealed class AccountService(
-        UserManager<AppUser> userManager,
-        SignInManager<AppUser> signInManager,
-        ITokenService tokenService,
-        ICurrentUser currentUser,
-        IImageStorage imageStorage,
-        ILogger<AccountService> logger) : IFeatureService
+    internal sealed class AccountService : IFeatureService
     {
+        private readonly UserManager<AppUser> _userManager;
+        private readonly SignInManager<AppUser> _signInManager;
+        private readonly ITokenService _tokenService;
+        private readonly ICurrentUser _currentUser;
+        private readonly IImageStorage _imageStorage;
+        private readonly ILogger<AccountService> _logger;
+
         private const string DefaultRole = "User";
+
+        public AccountService(UserManager<AppUser> userManager
+            , SignInManager<AppUser> signInManager
+            , ITokenService tokenService
+            , ICurrentUser currentUser
+            , IImageStorage imageStorage
+            , ILogger<AccountService> logger)
+        {
+            _userManager = userManager;
+            _signInManager = signInManager;
+            _tokenService = tokenService;
+            _currentUser = currentUser;
+            _imageStorage = imageStorage;
+            _logger = logger;
+        }
 
         public async Task<NewUserDto> RegisterAsync(RegisterDto request)
         {
-            if (await userManager.FindByEmailAsync(request.Email) != null)
+            if (await _userManager.FindByEmailAsync(request.Email) != null)
             {
                 throw new BadRequestException("Email is already registered");
             }
 
             var user = AppUser.Register(request.Username, request.Email);
-            EnsureSucceeded(await userManager.CreateAsync(user, request.Password));
-            EnsureSucceeded(await userManager.AddToRoleAsync(user, DefaultRole));
+            EnsureSucceeded(await _userManager.CreateAsync(user, request.Password));
+            EnsureSucceeded(await _userManager.AddToRoleAsync(user, DefaultRole));
 
             return new NewUserDto
             {
                 Username = user.UserName!,
                 Email = user.Email!,
-                Token = tokenService.CreateToken(user, [DefaultRole]),
+                Token = _tokenService.CreateToken(user, [DefaultRole]),
             };
         }
 
         public async Task<UserDto> LoginAsync(LoginDto request)
         {
-            var user = await userManager.FindByEmailAsync(request.Email);
-            if (user == null || !(await signInManager.CheckPasswordSignInAsync(user, request.Password, false)).Succeeded)
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null || !(await _signInManager.CheckPasswordSignInAsync(user, request.Password, false)).Succeeded)
             {
                 throw new UnauthorizedAccessException("Invalid credentials");
             }
@@ -56,30 +72,30 @@ namespace QuizMate.Application.Account
             var user = await LoadCurrentUserAsync();
 
             if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.UserName &&
-                await userManager.FindByNameAsync(request.UserName) != null)
+                await _userManager.FindByNameAsync(request.UserName) != null)
             {
                 throw new BadRequestException("Username is already taken");
             }
             if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email &&
-                await userManager.FindByEmailAsync(request.Email) != null)
+                await _userManager.FindByEmailAsync(request.Email) != null)
             {
                 throw new BadRequestException("Email is already registered");
             }
 
             user.UpdateProfile(request.DisplayName, request.Email, request.UserName, request.PhoneNumber);
-            EnsureSucceeded(await userManager.UpdateAsync(user));
+            EnsureSucceeded(await _userManager.UpdateAsync(user));
             return await ToUserDtoAsync(user);
         }
 
         public async Task<UserDto> ChangePasswordAsync(ChangePasswordDto request)
         {
             var user = await LoadCurrentUserAsync();
-            if (!await userManager.CheckPasswordAsync(user, request.CurrentPassword))
+            if (!await _userManager.CheckPasswordAsync(user, request.CurrentPassword))
             {
                 throw new BadRequestException("Current password is incorrect");
             }
 
-            EnsureSucceeded(await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword));
+            EnsureSucceeded(await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword));
             return await ToUserDtoAsync(user);
         }
 
@@ -96,7 +112,7 @@ namespace QuizMate.Application.Account
             string avatarUrl;
             try
             {
-                avatarUrl = await imageStorage.UploadUserAvatarAsync(file);
+                avatarUrl = await _imageStorage.UploadUserAvatarAsync(file);
             }
             catch (ArgumentException ex)
             {
@@ -108,16 +124,16 @@ namespace QuizMate.Application.Account
             {
                 try
                 {
-                    await imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl));
+                    await _imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl));
                 }
                 catch (Exception ex)
                 {
-                    logger.LogWarning(ex, "Could not delete the previous avatar of user {UserId}", user.Id);
+                    _logger.LogWarning(ex, "Could not delete the previous avatar of user {UserId}", user.Id);
                 }
             }
 
             user.SetUploadedAvatar(avatarUrl);
-            EnsureSucceeded(await userManager.UpdateAsync(user));
+            EnsureSucceeded(await _userManager.UpdateAsync(user));
             return new AvatarResponseDto { AvatarUrl = avatarUrl };
         }
 
@@ -130,9 +146,9 @@ namespace QuizMate.Application.Account
                 throw new BadRequestException("No custom avatar to delete");
             }
 
-            await imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl));
+            await _imageStorage.DestroyAvatarAsync(PublicIdOf(user.AvatarUrl));
             user.ResetAvatar();
-            EnsureSucceeded(await userManager.UpdateAsync(user));
+            EnsureSucceeded(await _userManager.UpdateAsync(user));
             return new AvatarResponseDto { AvatarUrl = user.AvatarUrl };
         }
 
@@ -160,14 +176,14 @@ namespace QuizMate.Application.Account
         };
 
         private async Task<AppUser> LoadCurrentUserAsync() =>
-            await userManager.FindByIdAsync(currentUser.Id.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            await _userManager.FindByIdAsync(_currentUser.Id.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 ?? throw new UnauthorizedAccessException("The user no longer exists.");
 
         /// <summary>The profile with a fresh token. The role is the user's first role.</summary>
         private async Task<UserDto> ToUserDtoAsync(AppUser user)
         {
-            var roles = await userManager.GetRolesAsync(user);
-            return user.ToUserDto(tokenService.CreateToken(user, roles), roles.FirstOrDefault() ?? DefaultRole);
+            var roles = await _userManager.GetRolesAsync(user);
+            return user.ToUserDto(_tokenService.CreateToken(user, roles), roles.FirstOrDefault() ?? DefaultRole);
         }
 
         private static string PublicIdOf(string imageUrl) => imageUrl.Split('/').Last().Split('.')[0];

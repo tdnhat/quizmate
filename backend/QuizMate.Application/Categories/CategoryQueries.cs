@@ -10,21 +10,42 @@ namespace QuizMate.Application.Categories
 
     public record GetCategoryBySlugQuery(string Slug) : IQuery<CategoryDto>;
 
-    internal sealed class GetCategoriesHandler(CategoryService service) : IQueryHandler<GetCategoriesQuery, List<CategoryDto>>
+    internal sealed class GetCategoriesHandler : IQueryHandler<GetCategoriesQuery, List<CategoryDto>>
     {
+        private readonly CategoryService _service;
+
+        public GetCategoriesHandler(CategoryService service)
+        {
+            _service = service;
+        }
+
         public Task<List<CategoryDto>> HandleAsync(GetCategoriesQuery query, CancellationToken cancellationToken) =>
-            service.ListAsync(query.Listing, cancellationToken);
+            _service.ListAsync(query.Listing, cancellationToken);
     }
 
-    internal sealed class GetCategoryByIdHandler(CategoryService service) : IQueryHandler<GetCategoryByIdQuery, CategoryDto>
+    internal sealed class GetCategoryByIdHandler : IQueryHandler<GetCategoryByIdQuery, CategoryDto>
     {
+        private readonly CategoryService _service;
+
+        public GetCategoryByIdHandler(CategoryService service)
+        {
+            _service = service;
+        }
+
         public Task<CategoryDto> HandleAsync(GetCategoryByIdQuery query, CancellationToken cancellationToken) =>
-            service.GetByIdAsync(query.Id, cancellationToken);
+            _service.GetByIdAsync(query.Id, cancellationToken);
     }
 
-    internal sealed class GetCategoryBySlugHandler(CategoryService service) : IQueryHandler<GetCategoryBySlugQuery, CategoryDto>
+    internal sealed class GetCategoryBySlugHandler : IQueryHandler<GetCategoryBySlugQuery, CategoryDto>
     {
+        private readonly CategoryService _service;
+
+        public GetCategoryBySlugHandler(CategoryService service)
+        {
+            _service = service;
+        }
+
         public Task<CategoryDto> HandleAsync(GetCategoryBySlugQuery query, CancellationToken cancellationToken) =>
-            service.GetBySlugAsync(query.Slug, cancellationToken);
+            _service.GetBySlugAsync(query.Slug, cancellationToken);
     }
 }

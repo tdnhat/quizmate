@@ -15,33 +15,68 @@ namespace QuizMate.Application.Quizzes
 
     public record GetQuizBySlugQuery(string Slug) : IQuery<TakeQuizResponse>;
 
-    internal sealed class GetQuizzesHandler(QuizService service) : IQueryHandler<GetQuizzesQuery, PagingResult<QuizSummaryDto>>
+    internal sealed class GetQuizzesHandler : IQueryHandler<GetQuizzesQuery, PagingResult<QuizSummaryDto>>
     {
+        private readonly QuizService _service;
+
+        public GetQuizzesHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public Task<PagingResult<QuizSummaryDto>> HandleAsync(GetQuizzesQuery query, CancellationToken cancellationToken) =>
-            service.ListAsync(query.Query, cancellationToken);
+            _service.ListAsync(query.Query, cancellationToken);
     }
 
-    internal sealed class GetMyQuizzesHandler(QuizService service) : IQueryHandler<GetMyQuizzesQuery, PagingResult<QuizSummaryDto>>
+    internal sealed class GetMyQuizzesHandler : IQueryHandler<GetMyQuizzesQuery, PagingResult<QuizSummaryDto>>
     {
+        private readonly QuizService _service;
+
+        public GetMyQuizzesHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public Task<PagingResult<QuizSummaryDto>> HandleAsync(GetMyQuizzesQuery query, CancellationToken cancellationToken) =>
-            service.ListMineAsync(query.Query, cancellationToken);
+            _service.ListMineAsync(query.Query, cancellationToken);
     }
 
-    internal sealed class GetQuizzesByCategoryHandler(QuizService service) : IQueryHandler<GetQuizzesByCategoryQuery, PagingResult<QuizSummaryDto>>
+    internal sealed class GetQuizzesByCategoryHandler : IQueryHandler<GetQuizzesByCategoryQuery, PagingResult<QuizSummaryDto>>
     {
+        private readonly QuizService _service;
+
+        public GetQuizzesByCategoryHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public Task<PagingResult<QuizSummaryDto>> HandleAsync(GetQuizzesByCategoryQuery query, CancellationToken cancellationToken) =>
-            service.ListByCategoryAsync(query.CategorySlug, query.Query, cancellationToken);
+            _service.ListByCategoryAsync(query.CategorySlug, query.Query, cancellationToken);
     }
 
-    internal sealed class GetQuizByIdHandler(QuizService service) : IQueryHandler<GetQuizByIdQuery, TakeQuizResponse>
+    internal sealed class GetQuizByIdHandler : IQueryHandler<GetQuizByIdQuery, TakeQuizResponse>
     {
+        private readonly QuizService _service;
+
+        public GetQuizByIdHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public Task<TakeQuizResponse> HandleAsync(GetQuizByIdQuery query, CancellationToken cancellationToken) =>
-            service.GetByIdAsync(query.Id, cancellationToken);
+            _service.GetByIdAsync(query.Id, cancellationToken);
     }
 
-    internal sealed class GetQuizBySlugHandler(QuizService service) : IQueryHandler<GetQuizBySlugQuery, TakeQuizResponse>
+    internal sealed class GetQuizBySlugHandler : IQueryHandler<GetQuizBySlugQuery, TakeQuizResponse>
     {
+        private readonly QuizService _service;
+
+        public GetQuizBySlugHandler(QuizService service)
+        {
+            _service = service;
+        }
+
         public Task<TakeQuizResponse> HandleAsync(GetQuizBySlugQuery query, CancellationToken cancellationToken) =>
-            service.GetBySlugAsync(query.Slug, cancellationToken);
+            _service.GetBySlugAsync(query.Slug, cancellationToken);
     }
 }

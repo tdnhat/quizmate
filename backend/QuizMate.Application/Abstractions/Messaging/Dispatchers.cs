@@ -4,9 +4,16 @@ using System.Reflection;
 namespace QuizMate.Application.Abstractions.Messaging
 {
     /// <summary>Resolves the single handler registered for a command or query and invokes it.</summary>
-    internal sealed class Dispatcher(IServiceProvider serviceProvider) : ICommandDispatcher, IQueryDispatcher
+    internal sealed class Dispatcher : ICommandDispatcher, IQueryDispatcher
     {
+        private readonly IServiceProvider _serviceProvider;
+
         private static readonly ConcurrentDictionary<(Type Message, Type Response, Type Handler), (Type Service, MethodInfo Handle)> Cache = new();
+
+        public Dispatcher(IServiceProvider serviceProvider)
+        {
+            _serviceProvider = serviceProvider;
+        }
 
         public Task<TResponse> SendAsync<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken = default) =>
             DispatchAsync<TResponse>(command, typeof(ICommandHandler<,>), cancellationToken);
@@ -23,7 +30,7 @@ namespace QuizMate.Application.Abstractions.Messaging
                 return (serviceType, serviceType.GetMethod("HandleAsync")!);
             });
 
-            var handler = serviceProvider.GetService(service)
+            var handler = _serviceProvider.GetService(service)
                 ?? throw new InvalidOperationException($"No handler is registered for {message.GetType().Name}.");
             try
             {

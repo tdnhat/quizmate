@@ -12,25 +12,35 @@ namespace QuizMate.Api.Controllers
     [ApiController]
     [Route("api/quizzes/{quizId:int}/reviews")]
     [Authorize]
-    public sealed class QuizReviewController(ICommandDispatcher commandDispatcher, IQueryDispatcher queryDispatcher) : ControllerBase
+    public sealed class QuizReviewController : ControllerBase
     {
+        private readonly ICommandDispatcher _commandDispatcher;
+        private readonly IQueryDispatcher _queryDispatcher;
+
+        public QuizReviewController(ICommandDispatcher commandDispatcher
+            , IQueryDispatcher queryDispatcher)
+        {
+            _commandDispatcher = commandDispatcher;
+            _queryDispatcher = queryDispatcher;
+        }
+
         [HttpGet]
         [AllowAnonymous]
         public Task<PagingResult<QuizReviewResponse>> GetReviews(
             [FromRoute] int quizId,
             [FromQuery] PagingRequest request,
             CancellationToken cancellationToken) =>
-            queryDispatcher.QueryAsync(new GetQuizReviewsQuery(quizId, request), cancellationToken);
+            _queryDispatcher.QueryAsync(new GetQuizReviewsQuery(quizId, request), cancellationToken);
 
         [HttpGet("{reviewId:int}")]
         [AllowAnonymous]
         public Task<QuizReviewResponse> GetReview([FromRoute] int quizId, [FromRoute] int reviewId, CancellationToken cancellationToken) =>
-            queryDispatcher.QueryAsync(new GetQuizReviewByIdQuery(quizId, reviewId), cancellationToken);
+            _queryDispatcher.QueryAsync(new GetQuizReviewByIdQuery(quizId, reviewId), cancellationToken);
 
         [HttpGet("summary")]
         [AllowAnonymous]
         public Task<GetQuizReviewSummaryResponse> GetSummary([FromRoute] int quizId, CancellationToken cancellationToken) =>
-            queryDispatcher.QueryAsync(new GetQuizReviewSummaryQuery(quizId), cancellationToken);
+            _queryDispatcher.QueryAsync(new GetQuizReviewSummaryQuery(quizId), cancellationToken);
 
         [HttpPost]
         public async Task<ActionResult<QuizReviewResponse>> Submit(
@@ -38,7 +48,7 @@ namespace QuizMate.Api.Controllers
             [FromBody] SubmitQuizReviewRequest request,
             CancellationToken cancellationToken)
         {
-            var review = await commandDispatcher.SendAsync(new SubmitQuizReviewCommand(quizId, request), cancellationToken);
+            var review = await _commandDispatcher.SendAsync(new SubmitQuizReviewCommand(quizId, request), cancellationToken);
             return CreatedAtAction(nameof(GetReview), new { quizId, reviewId = review.Id }, review);
         }
 
@@ -48,12 +58,12 @@ namespace QuizMate.Api.Controllers
             [FromRoute] int reviewId,
             [FromBody] UpdateQuizReviewRequest request,
             CancellationToken cancellationToken) =>
-            commandDispatcher.SendAsync(new UpdateQuizReviewCommand(quizId, reviewId, request), cancellationToken);
+            _commandDispatcher.SendAsync(new UpdateQuizReviewCommand(quizId, reviewId, request), cancellationToken);
 
         [HttpDelete("{reviewId:int}")]
         public async Task<IActionResult> Delete([FromRoute] int quizId, [FromRoute] int reviewId, CancellationToken cancellationToken)
         {
-            await commandDispatcher.SendAsync(new DeleteQuizReviewCommand(quizId, reviewId), cancellationToken);
+            await _commandDispatcher.SendAsync(new DeleteQuizReviewCommand(quizId, reviewId), cancellationToken);
             return NoContent();
         }
     }

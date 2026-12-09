@@ -6,28 +6,49 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
 {
     public record GetQuizReviewsQuery(int QuizId, PagingRequest Request) : IQuery<PagingResult<QuizReviewResponse>>;
 
-    internal sealed class GetQuizReviewsQueryHandler(QuizReviewQueryService service)
+    internal sealed class GetQuizReviewsQueryHandler
         : IQueryHandler<GetQuizReviewsQuery, PagingResult<QuizReviewResponse>>
     {
+        private readonly QuizReviewQueryService _service;
+
+        public GetQuizReviewsQueryHandler(QuizReviewQueryService service)
+        {
+            _service = service;
+        }
+
         public Task<PagingResult<QuizReviewResponse>> HandleAsync(GetQuizReviewsQuery query, CancellationToken cancellationToken) =>
-            service.ListAsync(query.QuizId, query.Request, cancellationToken);
+            _service.ListAsync(query.QuizId, query.Request, cancellationToken);
     }
 
     public record GetQuizReviewByIdQuery(int QuizId, int ReviewId) : IQuery<QuizReviewResponse>;
 
-    internal sealed class GetQuizReviewByIdQueryHandler(QuizReviewQueryService service)
+    internal sealed class GetQuizReviewByIdQueryHandler
         : IQueryHandler<GetQuizReviewByIdQuery, QuizReviewResponse>
     {
+        private readonly QuizReviewQueryService _service;
+
+        public GetQuizReviewByIdQueryHandler(QuizReviewQueryService service)
+        {
+            _service = service;
+        }
+
         public Task<QuizReviewResponse> HandleAsync(GetQuizReviewByIdQuery query, CancellationToken cancellationToken) =>
-            service.GetByIdAsync(query.QuizId, query.ReviewId, cancellationToken);
+            _service.GetByIdAsync(query.QuizId, query.ReviewId, cancellationToken);
     }
 
     public record GetQuizReviewSummaryQuery(int QuizId) : IQuery<GetQuizReviewSummaryResponse>;
 
-    internal sealed class GetQuizReviewSummaryQueryHandler(QuizReviewQueryService service)
+    internal sealed class GetQuizReviewSummaryQueryHandler
         : IQueryHandler<GetQuizReviewSummaryQuery, GetQuizReviewSummaryResponse>
     {
+        private readonly QuizReviewQueryService _service;
+
+        public GetQuizReviewSummaryQueryHandler(QuizReviewQueryService service)
+        {
+            _service = service;
+        }
+
         public Task<GetQuizReviewSummaryResponse> HandleAsync(GetQuizReviewSummaryQuery query, CancellationToken cancellationToken) =>
-            service.GetSummaryAsync(query.QuizId, cancellationToken);
+            _service.GetSummaryAsync(query.QuizId, cancellationToken);
     }
 }

@@ -11,29 +11,57 @@ namespace QuizMate.Application.Categories
 
     public record DeleteCategoryCommand(int Id) : ICommand;
 
-    internal sealed class CreateCategoryHandler(CategoryService service) : ICommandHandler<CreateCategoryCommand, CategoryDto>
+    internal sealed class CreateCategoryHandler : ICommandHandler<CreateCategoryCommand, CategoryDto>
     {
+        private readonly CategoryService _service;
+
+        public CreateCategoryHandler(CategoryService service)
+        {
+            _service = service;
+        }
+
         public Task<CategoryDto> HandleAsync(CreateCategoryCommand command, CancellationToken cancellationToken) =>
-            service.CreateAsync(command.Request, cancellationToken);
+            _service.CreateAsync(command.Request, cancellationToken);
     }
 
-    internal sealed class UpdateCategoryHandler(CategoryService service) : ICommandHandler<UpdateCategoryCommand, CategoryDto>
+    internal sealed class UpdateCategoryHandler : ICommandHandler<UpdateCategoryCommand, CategoryDto>
     {
+        private readonly CategoryService _service;
+
+        public UpdateCategoryHandler(CategoryService service)
+        {
+            _service = service;
+        }
+
         public Task<CategoryDto> HandleAsync(UpdateCategoryCommand command, CancellationToken cancellationToken) =>
-            service.UpdateAsync(command.Id, command.Request, cancellationToken);
+            _service.UpdateAsync(command.Id, command.Request, cancellationToken);
     }
 
-    internal sealed class ToggleFeaturedCategoryHandler(CategoryService service) : ICommandHandler<ToggleFeaturedCategoryCommand, CategoryDto>
+    internal sealed class ToggleFeaturedCategoryHandler : ICommandHandler<ToggleFeaturedCategoryCommand, CategoryDto>
     {
+        private readonly CategoryService _service;
+
+        public ToggleFeaturedCategoryHandler(CategoryService service)
+        {
+            _service = service;
+        }
+
         public Task<CategoryDto> HandleAsync(ToggleFeaturedCategoryCommand command, CancellationToken cancellationToken) =>
-            service.ToggleFeaturedAsync(command.Id, cancellationToken);
+            _service.ToggleFeaturedAsync(command.Id, cancellationToken);
     }
 
-    internal sealed class DeleteCategoryHandler(CategoryService service) : ICommandHandler<DeleteCategoryCommand, Unit>
+    internal sealed class DeleteCategoryHandler : ICommandHandler<DeleteCategoryCommand, Unit>
     {
+        private readonly CategoryService _service;
+
+        public DeleteCategoryHandler(CategoryService service)
+        {
+            _service = service;
+        }
+
         public async Task<Unit> HandleAsync(DeleteCategoryCommand command, CancellationToken cancellationToken)
         {
-            await service.DeleteAsync(command.Id, cancellationToken);
+            await _service.DeleteAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }

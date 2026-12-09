@@ -1,9 +1,11 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Application.Common;
+using QuizMate.Contracts.Common;
 using QuizMate.Domain.Entities;
 using QuizMate.Domain.Repositories;
 
-namespace QuizMate.Infrastructure.Repositories
+namespace QuizMate.Application.Quizzes
 {
     internal static class QuizQueryExtensions
     {
@@ -46,25 +48,16 @@ namespace QuizMate.Infrastructure.Repositories
                 _ => filter.IsDescending ? quizzes.OrderByDescending(q => q.CreatedAt) : quizzes.OrderBy(q => q.CreatedAt),
             };
 
-        public static async Task<(List<T> Items, int TotalCount)> ListPageAsync<T>(
+        public static Task<PagingResult<T>> ListPageAsync<T>(
             this IQueryable<Quiz> quizzes, QuizListFilter filter, Expression<Func<Quiz, T>> selection,
             CancellationToken cancellationToken)
         {
             var filtered = ApplyFilters(quizzes, filter);
-            var totalCount = await filtered.CountAsync(cancellationToken);
-            var offset = (filter.Page - 1L) * filter.PageSize;
-            if (offset >= totalCount)
-            {
-                return ([], totalCount);
-            }
-
-            var items = await ApplySort(filtered, filter)
+            var paging = new PagingRequest { Page = filter.Page, PageSize = filter.PageSize };
+            return ApplySort(filtered, filter)
                 .ThenBy(quiz => quiz.Id)
-                .Skip((int)offset)
-                .Take(filter.PageSize)
                 .Select(selection)
-                .ToListAsync(cancellationToken);
-            return (items, totalCount);
+                .ToPagingResultAsync(paging, cancellationToken);
         }
     }
 }

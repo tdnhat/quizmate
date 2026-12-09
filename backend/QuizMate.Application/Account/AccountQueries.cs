@@ -6,9 +6,16 @@ namespace QuizMate.Application.Account
     /// <summary>The current user's profile with a fresh token.</summary>
     public record GetCurrentUserQuery : IQuery<UserDto>;
 
-    internal sealed class GetCurrentUserHandler(AccountService service) : IQueryHandler<GetCurrentUserQuery, UserDto>
+    internal sealed class GetCurrentUserHandler : IQueryHandler<GetCurrentUserQuery, UserDto>
     {
+        private readonly AccountService _service;
+
+        public GetCurrentUserHandler(AccountService service)
+        {
+            _service = service;
+        }
+
         public Task<UserDto> HandleAsync(GetCurrentUserQuery query, CancellationToken cancellationToken) =>
-            service.GetCurrentAsync();
+            _service.GetCurrentAsync();
     }
 }

@@ -8,8 +8,15 @@ namespace QuizMate.Infrastructure.Data.Interceptors
     /// Stamps creation and modification timestamps on tracked auditable entities for every save,
     /// covering both <see cref="IUnitOfWork"/> and direct saves such as ASP.NET Core Identity.
     /// </summary>
-    public sealed class AuditSaveChangesInterceptor(TimeProvider timeProvider) : SaveChangesInterceptor
+    public sealed class AuditSaveChangesInterceptor : SaveChangesInterceptor
     {
+        private readonly TimeProvider _timeProvider;
+
+        public AuditSaveChangesInterceptor(TimeProvider timeProvider)
+        {
+            _timeProvider = timeProvider;
+        }
+
         public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
             StampAuditFields(eventData.Context);
@@ -32,7 +39,7 @@ namespace QuizMate.Infrastructure.Data.Interceptors
                 return;
             }
 
-            var now = timeProvider.GetUtcNow().UtcDateTime;
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
             foreach (var entry in context.ChangeTracker.Entries())
             {
                 if (entry.State == EntityState.Added && entry.Entity is IAuditableEntity auditable && auditable.CreatedAt == default)

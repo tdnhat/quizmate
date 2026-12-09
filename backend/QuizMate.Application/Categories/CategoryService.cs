@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Category;
 using QuizMate.Domain.Common;
@@ -8,28 +9,54 @@ using QuizMate.Domain.Repositories;
 namespace QuizMate.Application.Categories
 {
     /// <summary>Category use cases. Reads are anonymous; every change requires an admin.</summary>
-    internal sealed class CategoryService(
-        ICategoryRepository categories,
-        IUnitOfWork unitOfWork,
-        ICurrentUser currentUser) : IFeatureService
+    internal sealed class CategoryService : IFeatureService
     {
-        public Task<List<CategoryDto>> ListAsync(CategoryListing listing, CancellationToken cancellationToken) =>
-            categories.ListAsync(CategoryProjections.ToDto, listing, cancellationToken);
+        private readonly ICategoryRepository _categories;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUser _currentUser;
+
+        public CategoryService(ICategoryRepository categories
+            , IUnitOfWork unitOfWork
+            , ICurrentUser currentUser)
+        {
+            _categories = categories;
+            _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
+        }
+
+        public Task<List<CategoryDto>> ListAsync(CategoryListing listing, CancellationToken cancellationToken)
+        {
+            var query = _categories.GetQuery().AsNoTracking();
+            query = listing switch
+            {
+                CategoryListing.Featured => query.Where(c => c.IsFeatured),
+                CategoryListing.Popular => query.OrderByDescending(c => c.Quizzes.Count(q => q.IsPublic)),
+                CategoryListing.RecentlyAdded => query.OrderByDescending(c => c.CreatedAt),
+                _ => query,
+            };
+            return query.Select(CategoryProjections.ToDto).ToListAsync(cancellationToken);
+        }
 
         public async Task<CategoryDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await categories.FindByIdAsync(id, CategoryProjections.ToDto, cancellationToken)
+            await _categories.GetQuery().AsNoTracking()
+                    .Where(c => c.Id == id)
+                    .Select(CategoryProjections.ToDto)
+                    .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Category), id);
 
         public async Task<CategoryDto> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
-            await categories.FindBySlugAsync(slug, CategoryProjections.ToDto, cancellationToken)
+            await _categories.GetQuery().AsNoTracking()
+                    .Where(c => c.Slug == slug)
+                    .Select(CategoryProjections.ToDto)
+                    .FirstOrDefaultAsync(cancellationToken)
                 ?? throw NotFoundException.For(nameof(Category), slug);
 
         public async Task<CategoryDto> CreateAsync(CreateCategoryRequestDto request, CancellationToken cancellationToken)
         {
             EnsureAdmin();
             var category = Category.Create(request.Name, request.Description, request.Image, request.ColorPreset);
-            categories.Add(category);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            _categories.Add(category);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return await GetByIdAsync(category.Id, cancellationToken);
         }
 
@@ -37,7 +64,7 @@ namespace QuizMate.Application.Categories
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             category.Update(request.Name, request.Description, request.Image, request.ColorPreset);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return await GetByIdAsync(id, cancellationToken);
         }
 
@@ -45,27 +72,27 @@ namespace QuizMate.Application.Categories
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             category.ToggleFeatured();
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return await GetByIdAsync(id, cancellationToken);
         }
 
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
-            categories.Remove(category);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            _categories.Remove(category);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         private async Task<Category> LoadForChangeAsync(int id, CancellationToken cancellationToken)
         {
             EnsureAdmin();
-            return await categories.GetForUpdateAsync(id, cancellationToken)
+            return await _categories.GetAsync(c => c.Id == id, cancellationToken)
                 ?? throw NotFoundException.For(nameof(Category), id);
         }
 
         private void EnsureAdmin()
         {
-            if (!currentUser.IsAdmin)
+            if (!_currentUser.IsAdmin)
             {
                 throw new ForbiddenException("Only administrators can change categories.");
             }
