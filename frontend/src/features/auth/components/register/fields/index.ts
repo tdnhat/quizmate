@@ -1,2 +1,2 @@
-export * from "./UsernameField";
-export * from "./TermsField"; 
+export * from './UsernameField';
+export * from './TermsField';

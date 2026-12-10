@@ -8,13 +8,13 @@ import { HostQuizContextType } from '../../types/session';
  * Must be used within a HostQuizProvider
  */
 const useHostQuiz = (): HostQuizContextType => {
-  const context = useContext(HostQuizContext);
-  
-  if (!context) {
-    throw new Error('useHostQuiz must be used within a HostQuizProvider');
-  }
-  
-  return context;
+	const context = useContext(HostQuizContext);
+
+	if (!context) {
+		throw new Error('useHostQuiz must be used within a HostQuizProvider');
+	}
+
+	return context;
 };
 
-export default useHostQuiz; 
+export default useHostQuiz;

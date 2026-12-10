@@ -1,5 +1,5 @@
-import { api } from "./index";
+import { api } from './index';
 
 export const getUsers = async () => {
-    return api.get("/auth/me");
+	return api.get('/auth/me');
 };

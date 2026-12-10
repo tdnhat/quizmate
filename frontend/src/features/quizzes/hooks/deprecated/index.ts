@@ -13,4 +13,4 @@ export { useSessionByJoinCode } from './useSessionByJoinCode';
 export { default as useHostQuiz } from './useHostQuiz';
 export { useQuizActions } from './useQuizActions';
 export { useQuizEvents } from './useQuizEvents';
-export { useQuizSessionHub } from './useQuizSessionHub'; 
+export { useQuizSessionHub } from './useQuizSessionHub';

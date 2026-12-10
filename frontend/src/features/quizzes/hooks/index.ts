@@ -12,4 +12,4 @@ export * from './participant/useParticipateQuiz';
 export { useQuizResults } from './useQuizResults';
 export { useTakeQuiz } from './useTakeQuiz';
 export { useQuizzes } from './useQuizzes';
-export { useQuizForm } from './useQuizForm'; 
+export { useQuizForm } from './useQuizForm';

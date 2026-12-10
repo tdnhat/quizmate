@@ -84,7 +84,10 @@ export default tseslint.config(
 	{
 		files: ['src/shared/api/**/*.{ts,tsx}'],
 		rules: {
-			'no-restricted-imports': ['error', restrict(SHARED_UP, ['axios', '@microsoft/signalr'])],
+			'no-restricted-imports': [
+				'error',
+				restrict(SHARED_UP, ['axios', '@microsoft/signalr']),
+			],
 		},
 	},
 	{

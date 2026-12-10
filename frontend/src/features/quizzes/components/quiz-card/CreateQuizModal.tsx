@@ -1,7 +1,5 @@
 const CreateQuizModal = () => {
-  return (
-    <div>CreateQuizModal</div>
-  )
-}
+	return <div>CreateQuizModal</div>;
+};
 
-export default CreateQuizModal
+export default CreateQuizModal;

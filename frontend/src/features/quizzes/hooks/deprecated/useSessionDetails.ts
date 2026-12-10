@@ -1,15 +1,15 @@
-import { useState, useEffect } from "react";
-import { getSessionDetails } from "../../api/sessionApi";
-import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useState, useEffect } from 'react';
+import { getSessionDetails } from '../../api/sessionApi';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface UseSessionDetailsParams {
-    sessionId: number;
+	sessionId: number;
 }
 
 interface UseSessionDetailsResult {
-    joinCode: string;
-    isLoading: boolean;
-    error: string | null;
+	joinCode: string;
+	isLoading: boolean;
+	error: string | null;
 }
 
 /**
@@ -17,38 +17,38 @@ interface UseSessionDetailsResult {
  * Hook to fetch session details including join code
  */
 export const useSessionDetails = ({
-    sessionId,
+	sessionId,
 }: UseSessionDetailsParams): UseSessionDetailsResult => {
-    const { token } = useAuth();
-    const [joinCode, setJoinCode] = useState<string>("");
-    const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    
-    useEffect(() => {
-        if (!token || !sessionId) return;
+	const { token } = useAuth();
+	const [joinCode, setJoinCode] = useState<string>('');
+	const [isLoading, setIsLoading] = useState<boolean>(false);
+	const [error, setError] = useState<string | null>(null);
 
-        const fetchSessionDetails = async () => {
-            try {
-                setIsLoading(true);
-                setError(null);
+	useEffect(() => {
+		if (!token || !sessionId) return;
 
-                const details = await getSessionDetails(sessionId);
-                console.log("Session details retrieved:", details);
-                setJoinCode(details.joinCode);
-            } catch (err) {
-                console.error("Failed to get session details:", err);
-                setError("Failed to get join code. Please refresh the page.");
-            } finally {
-                setIsLoading(false);
-            }
-        };
+		const fetchSessionDetails = async () => {
+			try {
+				setIsLoading(true);
+				setError(null);
 
-        fetchSessionDetails();
-    }, [sessionId, token]);
+				const details = await getSessionDetails(sessionId);
+				console.log('Session details retrieved:', details);
+				setJoinCode(details.joinCode);
+			} catch (err) {
+				console.error('Failed to get session details:', err);
+				setError('Failed to get join code. Please refresh the page.');
+			} finally {
+				setIsLoading(false);
+			}
+		};
 
-    return {
-        joinCode,
-        isLoading,
-        error,
-    };
-}; 
+		fetchSessionDetails();
+	}, [sessionId, token]);
+
+	return {
+		joinCode,
+		isLoading,
+		error,
+	};
+};

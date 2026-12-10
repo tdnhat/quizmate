@@ -1,7 +1,5 @@
 const NextSteps = () => {
-    return (
-        <div>NextSteps</div>
-    )
-}
+	return <div>NextSteps</div>;
+};
 
-export default NextSteps
+export default NextSteps;
