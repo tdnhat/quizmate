@@ -43,5 +43,29 @@ namespace QuizMate.Application.Leaderboards
             await _leaderboardStore.ReplaceAsync(quizId, entries, cancellationToken);
             return true;
         }
+
+        public async Task<bool> EnsurePopulatedAsync(int quizId, CancellationToken cancellationToken)
+        {
+            if (await _leaderboardStore.ExistsAsync(quizId, cancellationToken))
+            {
+                return true;
+            }
+
+            if (await TryRebuildAsync(quizId, onlyIfMissing: true, cancellationToken))
+            {
+                return true;
+            }
+
+            for (var attempt = 0; attempt < QuizLeaderboardDefaults.LockWaitMaxAttempts; attempt++)
+            {
+                await Task.Delay(QuizLeaderboardDefaults.LockWaitInterval, cancellationToken);
+                if (await _leaderboardStore.ExistsAsync(quizId, cancellationToken))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 }

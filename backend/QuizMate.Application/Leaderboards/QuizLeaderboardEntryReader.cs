@@ -40,18 +40,7 @@ namespace QuizMate.Application.Leaderboards
 
             var userIds = rankedScores.Select(entry => entry.UserId).Distinct().ToArray();
             var entriesByUser = await GetByUsersAsync(quizId, userIds, cancellationToken);
-
-            var entries = new List<QuizLeaderboardEntryResponse>(rankedScores.Count);
-            for (var index = 0; index < rankedScores.Count; index++)
-            {
-                if (entriesByUser.TryGetValue(rankedScores[index].UserId, out var entry))
-                {
-                    entry.Rank = index + 1;
-                    entries.Add(entry);
-                }
-            }
-
-            return entries;
+            return LeaderboardRanking.ToRankedEntries(rankedScores, entriesByUser);
         }
     }
 }

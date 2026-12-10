@@ -27,19 +27,12 @@ namespace QuizMate.Application.Leaderboards.Commands.QuizLeaderboards
 
         public async Task SubscribeAsync(int quizId, CancellationToken cancellationToken)
         {
+            const string action = "subscribe to";
             var userId = _currentUser.Id;
-            var connectionId = _currentUser.WsConnectionId;
-            if (string.IsNullOrEmpty(connectionId))
-            {
-                throw new BadRequestException("A realtime connection is required to subscribe to a leaderboard.");
-            }
+            var connectionId = RequireConnectionId(action);
 
             await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
-
-            if (!await _connections.IsOwnedByAsync(userId, connectionId, cancellationToken))
-            {
-                throw new BadRequestException("An active realtime connection for the current user is required to subscribe to a leaderboard.");
-            }
+            await EnsureConnectionOwnedAsync(userId, connectionId, action, cancellationToken);
 
             bool subscribed;
             try
@@ -64,23 +57,39 @@ namespace QuizMate.Application.Leaderboards.Commands.QuizLeaderboards
 
         public async Task UnsubscribeAsync(int quizId, CancellationToken cancellationToken)
         {
+            const string action = "unsubscribe from";
             var userId = _currentUser.Id;
-            var connectionId = _currentUser.WsConnectionId;
-            if (string.IsNullOrEmpty(connectionId))
-            {
-                throw new BadRequestException("A realtime connection is required to unsubscribe from a leaderboard.");
-            }
+            var connectionId = RequireConnectionId(action);
 
-            if (!await _connections.IsOwnedByAsync(userId, connectionId, cancellationToken))
-            {
-                throw new BadRequestException("An active realtime connection for the current user is required to unsubscribe from a leaderboard.");
-            }
+            await EnsureConnectionOwnedAsync(userId, connectionId, action, cancellationToken);
 
             await _connections.TryUnsubscribeAsync(userId
                 , connectionId
                 , WebSocketEnum.ActionType.QuizLeaderboard
                 , WebSocketServiceExtensions.ToHubData(quizId)
                 , cancellationToken);
+        }
+
+        private string RequireConnectionId(string action)
+        {
+            var connectionId = _currentUser.WsConnectionId;
+            if (string.IsNullOrEmpty(connectionId))
+            {
+                throw new BadRequestException($"A realtime connection is required to {action} a leaderboard.");
+            }
+
+            return connectionId;
+        }
+
+        private async Task EnsureConnectionOwnedAsync(int userId
+            , string connectionId
+            , string action
+            , CancellationToken cancellationToken)
+        {
+            if (!await _connections.IsOwnedByAsync(userId, connectionId, cancellationToken))
+            {
+                throw new BadRequestException($"An active realtime connection for the current user is required to {action} a leaderboard.");
+            }
         }
     }
 }

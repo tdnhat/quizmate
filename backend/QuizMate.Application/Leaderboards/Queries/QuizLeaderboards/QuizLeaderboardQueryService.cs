@@ -1,5 +1,4 @@
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.Leaderboards.Policies;
 using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Leaderboards.Requests;
 using QuizMate.Contracts.Leaderboards.Responses;
@@ -33,7 +32,7 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
             , CancellationToken cancellationToken)
         {
             await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
-            await EnsurePopulatedAsync(quizId, cancellationToken);
+            await _rebuilder.EnsurePopulatedAsync(quizId, cancellationToken);
 
             var currentUserId = _currentUser.Id;
             var topEntries = await _leaderboardStore.GetTopAsync(quizId, request.Top, cancellationToken);
@@ -59,15 +58,7 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
             }
 
             var entriesByUser = await _entryReader.GetByUsersAsync(quizId, userIdsToLoad, cancellationToken);
-            var entries = new List<QuizLeaderboardEntryResponse>(topEntries.Count);
-            for (var index = 0; index < topEntries.Count; index++)
-            {
-                if (entriesByUser.TryGetValue(topEntries[index].UserId, out var entry))
-                {
-                    entry.Rank = index + 1;
-                    entries.Add(entry);
-                }
-            }
+            var entries = LeaderboardRanking.ToRankedEntries(topEntries, entriesByUser);
 
             QuizLeaderboardEntryResponse? currentUserEntry = null;
             if (currentUserRank.HasValue && entriesByUser.TryGetValue(currentUserId, out var currentUserDetails))
@@ -84,28 +75,6 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
                 CurrentUserEntry = currentUserEntry,
                 TotalRankedUsers = totalRankedUsers,
             };
-        }
-
-        private async Task EnsurePopulatedAsync(int quizId, CancellationToken cancellationToken)
-        {
-            if (await _leaderboardStore.ExistsAsync(quizId, cancellationToken))
-            {
-                return;
-            }
-
-            if (await _rebuilder.TryRebuildAsync(quizId, onlyIfMissing: true, cancellationToken))
-            {
-                return;
-            }
-
-            for (var attempt = 0; attempt < QuizLeaderboardDefaults.LockWaitMaxAttempts; attempt++)
-            {
-                await Task.Delay(QuizLeaderboardDefaults.LockWaitInterval, cancellationToken);
-                if (await _leaderboardStore.ExistsAsync(quizId, cancellationToken))
-                {
-                    return;
-                }
-            }
         }
     }
 }

@@ -59,7 +59,9 @@ namespace QuizMate.Application.Leaderboards.Jobs
                 {
                     previousTop = Array.Empty<LeaderboardScoreEntry>();
 
-                    await _rebuilder.TryRebuildAsync(quizId, onlyIfMissing: true, cancellationToken);
+                    // Wait for a concurrent rebuild instead of writing a lone score into a missing key,
+                    // which a lock holder running onlyIfMissing would then treat as already populated.
+                    await _rebuilder.EnsurePopulatedAsync(quizId, cancellationToken);
                     await _leaderboardStore.AddIfBetterAsync(quizId, userId, score, cancellationToken);
                 }
 

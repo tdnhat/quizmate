@@ -1,3 +1,4 @@
+using QuizMate.Contracts.Leaderboards.Responses;
 using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Leaderboards
@@ -19,5 +20,25 @@ namespace QuizMate.Application.Leaderboards
 
         public static double ComputeScore(BestQuizResult result) =>
             ComputeScore(result.Score, result.MaxScore, result.TimeTaken);
+
+        /// <summary>
+        /// Orders hydrated entries by their Redis position and assigns 1-based ranks.
+        /// Users missing from <paramref name="entriesByUser"/> are skipped.
+        /// </summary>
+        public static List<QuizLeaderboardEntryResponse> ToRankedEntries(IReadOnlyList<LeaderboardScoreEntry> rankedScores
+            , IReadOnlyDictionary<int, QuizLeaderboardEntryResponse> entriesByUser)
+        {
+            var entries = new List<QuizLeaderboardEntryResponse>(rankedScores.Count);
+            for (var index = 0; index < rankedScores.Count; index++)
+            {
+                if (entriesByUser.TryGetValue(rankedScores[index].UserId, out var entry))
+                {
+                    entry.Rank = index + 1;
+                    entries.Add(entry);
+                }
+            }
+
+            return entries;
+        }
     }
 }
