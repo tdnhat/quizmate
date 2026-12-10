@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using QuizMate.Application.Common;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Requests;
+using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
@@ -26,6 +27,45 @@ namespace QuizMate.Application.Quizzes
         public static IQueryable<string?> SelectImageUrls(this IQueryable<Quiz> quizzes) =>
             quizzes.Select(quiz => quiz.Thumbnail)
                 .Concat(quizzes.SelectMany(quiz => quiz.Questions.Select(question => question.ImageUrl)));
+
+        public static void ApplyDraft(this QuizResponse response, QuizDraft? draft, int? categoryId, string? categoryName)
+        {
+            if (draft == null || categoryId is not int id)
+            {
+                return;
+            }
+
+            response.HasUnpublishedChanges = true;
+            response.Title = draft.Title;
+            response.Description = draft.Description;
+            response.CategoryId = id;
+            response.CategoryName = categoryName ?? "Unknown Category";
+            response.Thumbnail = draft.Thumbnail;
+            response.TimeMinutes = draft.TimeMinutes;
+            response.Difficulty = draft.Difficulty.ToString();
+            response.PassingScore = draft.PassingScore;
+            response.IsPublic = draft.IsPublic;
+            response.Tags = draft.Tags;
+            response.QuestionCount = draft.Questions.Count;
+            response.Questions = draft.Questions.Select(question => new QuestionResponse
+            {
+                // Items added to the draft get database IDs at publication.
+                Id = question.Id.GetValueOrDefault(),
+                Text = question.Text,
+                QuestionType = question.QuestionType.ToString(),
+                Points = question.Points,
+                TimeLimitSeconds = question.TimeLimitSeconds,
+                ImageUrl = question.ImageUrl,
+                Explanation = question.Explanation,
+                Answers = question.Answers.Select(answer => new AnswerResponse
+                {
+                    Id = answer.Id.GetValueOrDefault(),
+                    Text = answer.Text,
+                    IsCorrect = answer.IsCorrect,
+                    Explanation = answer.Explanation ?? string.Empty,
+                }).ToList(),
+            }).ToList();
+        }
 
         private static IQueryable<Quiz> ApplyFilters(IQueryable<Quiz> quizzes, QuizListFilter filter)
         {

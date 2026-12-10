@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Text.Json.Serialization;
 using QuizMate.Contracts.Account.Responses;
 using QuizEntity = QuizMate.Domain.Quizzes.Entities.Quiz;
 
@@ -21,6 +22,10 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public int PassingScore { get; set; }
         public bool IsPublic { get; set; }
         public string Status { get; set; } = string.Empty;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool HasUnpublishedChanges { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public uint? DraftVersion { get; set; }
 
         public double Rating { get; set; }
         public int Completions { get; set; }

@@ -5,6 +5,7 @@ using QuizMate.Contracts.Categories.Requests;
 using QuizMate.Contracts.Categories.Responses;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.QuizImages.Responses;
+using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.IntegrationTests.Infrastructure;
 
@@ -344,6 +345,34 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         // Both category and quiz remain untouched.
         await api.Client().GetAsync<CategoryResponse>($"/api/categories/{category.Id}");
         await api.Client().GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Id}");
+    }
+
+    [Fact]
+    public async Task Delete_CategoryReferencedOnlyByPendingQuizDraft_ReassignsDraft()
+    {
+        var admin = await api.CreateAdminAsync();
+        var source = await CreateCategoryAsync(admin);
+        var target = await CreateCategoryAsync(admin);
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner);
+        var ownerClient = api.Client(owner);
+        await (await ownerClient.PutAsJsonAsync($"/api/quizzes/{quiz.Id}/draft", new SaveQuizDraftRequest
+        {
+            Title = quiz.Title,
+            CategoryId = source.Id,
+        })).ShouldHaveStatus(HttpStatusCode.OK);
+
+        var adminClient = api.Client(admin);
+        var categories = await adminClient.GetAsync<PagingResult<CategoryResponse>>($"/api/categories/manage?search={Uri.EscapeDataString(source.Name)}");
+        Assert.Equal(1, Assert.Single(categories.Items).TotalQuizCount);
+        await (await adminClient.DeleteAsync($"/api/categories/{source.Id}")).ShouldHaveStatus(HttpStatusCode.Conflict);
+        await (await adminClient.DeleteAsync($"/api/categories/{source.Id}?reassignToCategoryId={target.Id}"))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        var draft = await ownerClient.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/manage");
+        var published = await api.Client().GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Id}");
+        Assert.Equal(target.Id, draft.CategoryId);
+        Assert.Equal(quiz.CategoryId, published.CategoryId);
     }
 
     [Fact]

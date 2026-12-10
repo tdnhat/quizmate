@@ -105,8 +105,13 @@ export const updateQuiz = async (
     return response.data;
 };
 
-export const publishQuiz = async (quizId: number): Promise<EditableQuiz> => {
-    const response = await api.post<EditableQuiz>(`/quizzes/${quizId}/publish`);
+export const publishQuiz = async (
+    quizId: number,
+    expectedDraftVersion?: number | null
+): Promise<EditableQuiz> => {
+    const response = await api.post<EditableQuiz>(`/quizzes/${quizId}/publish`, null, {
+        params: { expectedDraftVersion },
+    });
     return response.data;
 };
 

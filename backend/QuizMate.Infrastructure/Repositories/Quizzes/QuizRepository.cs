@@ -36,7 +36,8 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
 
             return await DbSet.AnyAsync(q =>
                     (excludedUserId == null || q.AppUserId != excludedUserId) &&
-                    q.Thumbnail != null && EF.Functions.Like(q.Thumbnail, pattern, "\\"), cancellationToken)
+                    ((q.Thumbnail != null && EF.Functions.Like(q.Thumbnail, pattern, "\\"))
+                        || q.DraftImageUrls.Any(url => EF.Functions.Like(url, pattern, "\\"))), cancellationToken)
                 || await Context.Questions.AnyAsync(q =>
                     (excludedUserId == null || q.Quiz.AppUserId != excludedUserId) &&
                     q.ImageUrl != null && EF.Functions.Like(q.ImageUrl, pattern, "\\"), cancellationToken);

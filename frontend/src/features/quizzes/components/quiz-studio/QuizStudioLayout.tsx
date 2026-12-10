@@ -77,6 +77,9 @@ export const QuizStudioLayout = ({
                     >
                         {studio.status}
                     </Badge>
+                    {studio.hasUnpublishedChanges && (
+                        <span className="text-xs text-amber-700">Unpublished changes</span>
+                    )}
 
                     <span className="hidden xl:inline-flex items-center gap-1 text-xs text-slate-500">
                         {studio.autosaveState === "saving" && (
@@ -92,6 +95,9 @@ export const QuizStudioLayout = ({
                                     Saved {studio.lastSavedAt.toLocaleTimeString()}
                                 </>
                             )}
+                        {studio.autosaveState === "error" && (
+                            <span role="status" className="text-red-700">Draft save failed</span>
+                        )}
                     </span>
                 </div>
 
@@ -122,31 +128,29 @@ export const QuizStudioLayout = ({
                         )}
                     </Button>
 
-                    {studio.status === "Draft" && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => void studio.saveDraftNow(false)}
-                            disabled={studio.autosaveState === "saving"}
-                        >
-                            <Save className="h-4 w-4 mr-1.5" />
-                            Save Draft
-                        </Button>
-                    )}
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void studio.saveDraftNow(false)}
+                        disabled={studio.autosaveState === "saving" || studio.isSubmitting}
+                    >
+                        <Save className="h-4 w-4 mr-1.5" />
+                        Save Draft
+                    </Button>
 
                     <Button
                         type="button"
                         size="sm"
                         className="bg-cyan-600 hover:bg-cyan-700 text-white"
-                        onClick={() => void studio.publishOrSaveChanges()}
-                        disabled={studio.isSubmitting}
+                        onClick={() => void studio.publishChanges()}
+                        disabled={studio.autosaveState === "saving" || studio.isSubmitting}
                     >
                         <Send className="h-4 w-4 mr-1.5" />
                         {studio.isSubmitting
-                            ? "Saving..."
+                            ? "Publishing..."
                             : studio.status === "Published"
-                              ? "Save Changes"
+                              ? "Publish Changes"
                               : "Publish"}
                     </Button>
                 </div>

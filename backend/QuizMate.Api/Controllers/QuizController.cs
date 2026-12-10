@@ -113,8 +113,10 @@ namespace QuizMate.Api.Controllers
 
         [HttpPost("{id:int}/publish")]
         [Authorize]
-        public Task<QuizResponse> PublishQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
-            _commandDispatcher.SendAsync(new PublishQuizCommand(id), cancellationToken);
+        public Task<QuizResponse> PublishQuiz([FromRoute] int id
+            , [FromQuery] uint? expectedDraftVersion
+            , CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new PublishQuizCommand(id, expectedDraftVersion), cancellationToken);
 
         [HttpPost("{id:int}/archive")]
         [Authorize]

@@ -90,9 +90,16 @@ namespace QuizMate.Infrastructure.Data
                     await transaction.CommitAsync(cancellationToken);
                     return result;
                 }
-                catch
+                catch (Exception exception)
                 {
-                    await transaction.RollbackAsync(cancellationToken);
+                    if (transaction.GetDbTransaction().Connection != null)
+                    {
+                        await transaction.RollbackAsync(cancellationToken);
+                    }
+                    if (IsQuizHistoryReference(exception) || IsQuizHistoryReference(exception.InnerException))
+                    {
+                        throw new ConflictException("Questions or answers used by quiz results or live sessions cannot be removed.");
+                    }
                     throw;
                 }
             });
@@ -170,5 +177,15 @@ namespace QuizMate.Infrastructure.Data
                 throw new ConflictException(message);
             }
         }
+
+        private static bool IsQuizHistoryReference(Exception? exception) =>
+            exception is PostgresException
+            {
+                SqlState: PostgresErrorCodes.ForeignKeyViolation,
+                ConstraintName: "fk_result_answers_questions_question_id_quiz_id"
+                    or "fk_result_answers_answers_answer_id_question_id"
+                    or "fk_quiz_session_answers_questions_question_id_quiz_id"
+                    or "fk_quiz_session_answers_answers_answer_id_question_id",
+            };
     }
 }

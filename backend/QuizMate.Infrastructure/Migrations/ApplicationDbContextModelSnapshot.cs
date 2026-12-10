@@ -884,11 +884,21 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("DraftCategoryId")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<string[]>("DraftImageUrls")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<bool>("IsPublic")
                         .HasColumnType("boolean");
 
                     b.Property<int>("PassingScore")
                         .HasColumnType("integer");
+
+                    b.Property<string>("PendingDraft")
+                        .HasColumnType("jsonb");
 
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("timestamp with time zone");
@@ -919,11 +929,20 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AppUserId");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("DraftCategoryId")
+                        .HasDatabaseName("ix_quizzes_draft_category_id");
 
                     b.HasIndex("AppUserId", "Status")
                         .HasDatabaseName("ix_quizzes_owner_status");
@@ -1310,9 +1329,17 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("QuizMate.Domain.Categories.Entities.Category", "DraftCategory")
+                        .WithMany("DraftQuizzes")
+                        .HasForeignKey("DraftCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_quizzes_categories_draft_category_id");
+
                     b.Navigation("AppUser");
 
                     b.Navigation("Category");
+
+                    b.Navigation("DraftCategory");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizReview", b =>
@@ -1416,6 +1443,8 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Categories.Entities.Category", b =>
                 {
+                    b.Navigation("DraftQuizzes");
+
                     b.Navigation("Quizzes");
 
                     b.Navigation("SubCategories");

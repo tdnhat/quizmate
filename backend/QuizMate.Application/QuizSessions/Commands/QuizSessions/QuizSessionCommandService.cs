@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Quizzes;
@@ -40,21 +41,25 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         public async Task<CreateQuizSessionResponse> CreateAsync(int quizId, CancellationToken cancellationToken)
         {
             var hostId = _currentUser.Id;
-            var quizStatus = await _quizPermissions.GetReadableQuery()
-                    .Where(quiz => quiz.Id == quizId)
-                    .Select(quiz => (QuizStatus?)quiz.Status)
-                    .FirstOrDefaultAsync(cancellationToken)
-                ?? throw new NotFoundException("Quiz not found.");
-            if (quizStatus != QuizStatus.Published)
+            var sessionId = await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                throw new BadRequestException("Only published quizzes can be hosted in a live session.");
-            }
+                var quizStatus = await _quizPermissions.GetReadableQuery()
+                        .Where(quiz => quiz.Id == quizId)
+                        .Select(quiz => (QuizStatus?)quiz.Status)
+                        .FirstOrDefaultAsync(token)
+                    ?? throw new NotFoundException("Quiz not found.");
+                if (quizStatus != QuizStatus.Published)
+                {
+                    throw new BadRequestException("Only published quizzes can be hosted in a live session.");
+                }
 
-            var session = QuizSession.Create(quizId, hostId);
-            _sessions.Add(session);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+                var session = QuizSession.Create(quizId, hostId);
+                _sessions.Add(session);
+                await _unitOfWork.SaveChangesAsync(token);
+                return session.Id;
+            }, IsolationLevel.Serializable, cancellationToken: cancellationToken);
 
-            return await _sessions.GetQuery(candidate => candidate.Id == session.Id)
+            return await _sessions.GetQuery(candidate => candidate.Id == sessionId)
                 .AsNoTracking()
                 .Select(CreateQuizSessionResponse.GetSelection(_currentUser.UserName))
                 .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");

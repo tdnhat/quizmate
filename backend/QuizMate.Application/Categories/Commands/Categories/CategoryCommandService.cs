@@ -130,7 +130,8 @@ namespace QuizMate.Application.Categories.Commands.Categories
                 throw new ConflictException("Cannot delete a category that has subcategories.");
             }
 
-            var hasQuizzes = await _quizRepository.AnyAsync(quiz => quiz.CategoryId == id, cancellationToken);
+            var hasQuizzes = await _quizRepository.AnyAsync(quiz => quiz.CategoryId == id || quiz.DraftCategoryId == id
+                , cancellationToken);
             if (!hasQuizzes)
             {
                 _categoryRepository.Remove(category);
@@ -160,6 +161,8 @@ namespace QuizMate.Application.Categories.Commands.Categories
                     ?? throw new NotFoundException("Category not found.");
                 await _quizRepository.GetQuery(quiz => quiz.CategoryId == id)
                     .ExecuteUpdateAsync(setters => setters.SetProperty(quiz => quiz.CategoryId, reassignToCategoryId.Value), token);
+                await _quizRepository.GetQuery(quiz => quiz.DraftCategoryId == id)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(quiz => quiz.DraftCategoryId, reassignToCategoryId), token);
                 _categoryRepository.Remove(trackedCategory);
                 await _unitOfWork.SaveChangesAsync(token);
             }, cancellationToken: cancellationToken);
@@ -192,7 +195,7 @@ namespace QuizMate.Application.Categories.Commands.Categories
         private Task<CategoryResponse> GetResponseAsync(int id, CancellationToken cancellationToken) =>
             _categoryRepository.GetQuery(category => category.Id == id)
                 .AsNoTracking()
-                .Select(CategoryResponse.GetSelection())
+                .Select(CategoryResponse.GetSelection(includeDraftReferences: true))
                 .SingleAsync(cancellationToken);
     }
 }

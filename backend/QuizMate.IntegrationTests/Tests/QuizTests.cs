@@ -834,6 +834,73 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Republish_UsesSavedDraftAndKeepsPublishedQuizPlayableUntilCommit()
+    {
+        var owner = await api.CreateUserAsync();
+        var client = api.Client(owner);
+        var quiz = await api.CreateQuizAsync(owner, questionCount: 1);
+        var runtimeUrl = $"/api/quizzes/slug/{quiz.Slug}";
+        var draftUrl = $"/api/quizzes/{quiz.Id}/draft";
+        var publishUrl = $"/api/quizzes/{quiz.Id}/publish";
+        var request = new SaveQuizDraftRequest
+        {
+            Title = $"Revised {Guid.NewGuid():N}"[..22],
+            CategoryId = TestApi.SeededCategoryId,
+            IsPublic = true,
+            Questions = [],
+        };
+        var incomplete = await (await client.PutAsJsonAsync(draftUrl, request))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+        Assert.Equal("Published", incomplete.Status);
+        Assert.True(incomplete.HasUnpublishedChanges);
+        Assert.NotNull(incomplete.DraftVersion);
+
+        await (await client.PostAsync(publishUrl, null)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        var editable = await client.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/manage");
+        var playable = await api.Client().GetAsync<TakeQuizResponse>(runtimeUrl);
+        Assert.Equal(request.Title, editable.Title);
+        Assert.Empty(editable.Questions);
+        Assert.Equal(quiz.Title, playable.Title);
+        Assert.Equal(quiz.Questions[0].Text, Assert.Single(playable.Questions).Text);
+
+        var session = await (await client.PostAsJsonAsync("/api/quiz-sessions", new { quizId = quiz.Id }))
+            .ShouldHaveStatus(HttpStatusCode.Created);
+        request.Questions =
+        [
+            new SaveQuizDraftRequest.DraftQuestionRequest
+            {
+                Id = quiz.Questions[0].Id,
+                Text = "Revised question?",
+                Answers = quiz.Questions[0].Answers.Select(answer => new SaveQuizDraftRequest.DraftAnswerRequest
+                {
+                    Id = answer.Id,
+                    Text = answer.Text,
+                    IsCorrect = answer.IsCorrect,
+                }).ToList(),
+            },
+        ];
+        var complete = await (await client.PutAsJsonAsync(draftUrl, request))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+        Assert.NotNull(complete.DraftVersion);
+        await (await client.PostAsync($"{publishUrl}?expectedDraftVersion={complete.DraftVersion}", null))
+            .ShouldHaveStatus(HttpStatusCode.Conflict);
+        await (await client.DeleteAsync($"/api/quiz-sessions/{session.Int("id")}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        await (await client.PostAsync($"{publishUrl}?expectedDraftVersion={incomplete.DraftVersion}", null))
+            .ShouldHaveStatus(HttpStatusCode.Conflict);
+        var published = await (await client.PostAsync($"{publishUrl}?expectedDraftVersion={complete.DraftVersion}", null))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+
+        Assert.False(published.HasUnpublishedChanges);
+        Assert.Equal(quiz.PublishedAt, published.PublishedAt);
+        var revised = await api.Client().GetAsync<TakeQuizResponse>(runtimeUrl);
+        Assert.Equal(quiz.Id, revised.Id);
+        Assert.Equal(request.Title, revised.Title);
+        Assert.Equal(quiz.Questions[0].Id, Assert.Single(revised.Questions).Id);
+        Assert.Equal(request.Questions[0].Text, revised.Questions[0].Text);
+    }
+
+    [Fact]
     public async Task GetForEdit_OwnerReturnsCorrectAnswers_OtherUserReturnsForbidden()
     {
         var owner = await api.CreateUserAsync();

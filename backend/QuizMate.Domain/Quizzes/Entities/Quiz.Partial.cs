@@ -30,6 +30,21 @@ namespace QuizMate.Domain.Quizzes.Entities
 
         public void Update(string slug, QuizDetails details)
         {
+            EnsureValidDetails(details);
+            Title = details.Title;
+            Slug = slug;
+            Description = details.Description;
+            CategoryId = details.CategoryId;
+            Thumbnail = details.Thumbnail;
+            TimeMinutes = details.TimeMinutes;
+            Difficulty = details.Difficulty;
+            PassingScore = details.PassingScore;
+            IsPublic = details.IsPublic;
+            Tags = details.Tags;
+        }
+
+        private static void EnsureValidDetails(QuizDetails details)
+        {
             if (string.IsNullOrWhiteSpace(details.Title) || details.Title.Length > TitleMaxLength)
             {
                 throw new BadRequestException($"A quiz title must have 1 to {TitleMaxLength} characters.");
@@ -44,17 +59,6 @@ namespace QuizMate.Domain.Quizzes.Entities
             {
                 throw new BadRequestException("A time limit cannot be negative.");
             }
-
-            Title = details.Title;
-            Slug = slug;
-            Description = details.Description;
-            CategoryId = details.CategoryId;
-            Thumbnail = details.Thumbnail;
-            TimeMinutes = details.TimeMinutes;
-            Difficulty = details.Difficulty;
-            PassingScore = details.PassingScore;
-            IsPublic = details.IsPublic;
-            Tags = details.Tags;
         }
 
         public void ReplaceQuestions(IReadOnlyList<QuestionDraft> drafts, bool strictValidation = true)
@@ -78,11 +82,46 @@ namespace QuizMate.Domain.Quizzes.Entities
             }
         }
 
-        public void SaveDraft(string slug, QuizDetails details, IReadOnlyList<QuestionDraft> drafts)
+        public void SaveDraft(string slug, QuizDetails details, IReadOnlyList<QuestionDraft> drafts, DateTime utcNow)
         {
-            Update(slug, details);
-            ReplaceQuestions(drafts, strictValidation: false);
-            Status = QuizStatus.Draft;
+            if (Status == QuizStatus.Draft)
+            {
+                Update(slug, details);
+                ReplaceQuestions(drafts, strictValidation: false);
+            }
+            else
+            {
+                EnsureValidDetails(details);
+                PendingDraft = new QuizDraft(details.Title, details.Description, details.Thumbnail, details.TimeMinutes
+                    , details.Difficulty, details.PassingScore, details.IsPublic, details.Tags, drafts);
+                DraftCategoryId = details.CategoryId;
+                DraftImageUrls = drafts.Select(question => question.ImageUrl)
+                    .Append(details.Thumbnail)
+                    .OfType<string>()
+                    .Where(url => !string.IsNullOrWhiteSpace(url))
+                    .Distinct(StringComparer.Ordinal)
+                    .ToArray();
+            }
+            SetUpdatedAt(utcNow);
+        }
+
+        public void ApplyDraft(string slug)
+        {
+            if (PendingDraft is not { } draft || DraftCategoryId is not int categoryId)
+            {
+                return;
+            }
+
+            Update(slug, draft.GetDetails(categoryId));
+            ReplaceQuestions(draft.Questions);
+            ClearPendingDraft();
+        }
+
+        public void ClearPendingDraft()
+        {
+            PendingDraft = null;
+            DraftCategoryId = null;
+            DraftImageUrls = [];
         }
 
         public void Publish(DateTime utcNow)
@@ -103,9 +142,14 @@ namespace QuizMate.Domain.Quizzes.Entities
 
         public void Archive() => Status = QuizStatus.Archived;
 
-        public void UnpublishToDraft() => Status = QuizStatus.Draft;
-
-        public void SetVisibility(bool isPublic) => IsPublic = isPublic;
+        public void SetVisibility(bool isPublic)
+        {
+            IsPublic = isPublic;
+            if (PendingDraft is { } draft)
+            {
+                PendingDraft = draft with { IsPublic = isPublic };
+            }
+        }
 
         public Quiz Duplicate(int newOwnerId, string newSlug)
         {

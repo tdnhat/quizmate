@@ -102,6 +102,8 @@ export interface EditableQuiz extends Quiz {
     passingScore: number;
     isPublic: boolean;
     status: QuizStatus;
+    hasUnpublishedChanges?: boolean;
+    draftVersion?: number | null;
     questions: Question[];
 }
 

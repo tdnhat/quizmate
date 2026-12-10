@@ -75,9 +75,10 @@ export const CategoryDeleteDialog = ({
                         <div className="flex items-start gap-2 text-sm text-amber-800">
                             <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                             <span>
-                                This category currently contains{" "}
-                                <strong>{category.totalQuizCount}</strong> quiz(zes).
-                                Choose an active category to move them to before deleting.
+                                This category is used by{" "}
+                                <strong>{category.totalQuizCount}</strong>{" "}
+                                {category.totalQuizCount === 1 ? "quiz" : "quizzes"}, including drafts.
+                                Choose an active category before deleting.
                             </span>
                         </div>
                         <div className="space-y-1.5">

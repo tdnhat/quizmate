@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Common;
@@ -89,6 +90,8 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 request.TimeMinutes, ParseDifficulty(request.Difficulty), request.PassingScore, request.IsPublic, request.Tags);
             quiz.Update(await UniqueSlugAsync(request.Title, quiz.Id, cancellationToken), details);
             quiz.ReplaceQuestions(request.Questions.Select(ToDraft).ToList(), strictValidation: quiz.Status == QuizStatus.Published);
+            quiz.ClearPendingDraft();
+            quiz.SetUpdatedAt(Now);
 
             if (quiz.Status == QuizStatus.Published)
             {
@@ -104,13 +107,13 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
 
         public async Task<QuizResponse> SaveDraftAsync(int? quizId, SaveQuizDraftRequest request, CancellationToken cancellationToken)
         {
-            await EnsureCategoryIsActiveAsync(request.CategoryId, cancellationToken);
             var details = new QuizDetails(request.Title, request.Description, request.CategoryId, request.ThumbnailUrl,
                 request.TimeMinutes, ParseDifficulty(request.Difficulty), request.PassingScore, request.IsPublic, request.Tags);
             var drafts = request.Questions.Select(ToDraft).ToList();
 
             if (!quizId.HasValue)
             {
+                await EnsureCategoryIsActiveAsync(request.CategoryId, cancellationToken);
                 var created = Quiz.Create(_currentUser.Id
                     , await UniqueSlugAsync(request.Title, null, cancellationToken)
                     , details
@@ -119,32 +122,60 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                     , publishImmediately: false);
                 _quizRepository.Add(created);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
-                return await GetWrittenQuizAsync(created.Id, cancellationToken);
+                var createdResponse = await GetWrittenQuizAsync(created.Id, cancellationToken);
+                createdResponse.DraftVersion = created.Version;
+                return createdResponse;
             }
 
             var quiz = await _quizRepository.GetWithQuestionsAsync(quizId.Value, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
             _quizPermissions.EnsureCanManage(quiz);
-            await EnsureNoOpenSessionAsync(quizId.Value, cancellationToken);
+            var categoryName = await EnsureCategoryIsActiveAsync(request.CategoryId, cancellationToken);
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
-            quiz.SaveDraft(await UniqueSlugAsync(request.Title, quiz.Id, cancellationToken), details, drafts);
+            var slug = quiz.Status == QuizStatus.Draft
+                ? await UniqueSlugAsync(request.Title, quiz.Id, cancellationToken)
+                : quiz.Slug;
+            quiz.SaveDraft(slug, details, drafts, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await _imageCleanup.DeleteUnusedAsync(
                 previousImageUrls.Except(GetImageUrls(quiz), StringComparer.Ordinal), cancellationToken);
 
-            return await GetWrittenQuizAsync(quiz.Id, cancellationToken);
+            var response = await GetWrittenQuizAsync(quiz.Id, cancellationToken);
+            response.ApplyDraft(quiz.PendingDraft, quiz.DraftCategoryId, categoryName);
+            response.DraftVersion = quiz.Version;
+            return response;
         }
 
-        public async Task<QuizResponse> PublishAsync(int id, CancellationToken cancellationToken)
+        public async Task<QuizResponse> PublishAsync(int id, uint? expectedDraftVersion, CancellationToken cancellationToken)
         {
-            var quiz = await _quizRepository.GetWithQuestionsAsync(id, cancellationToken)
-                ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
-            await EnsureCategoryIsActiveAsync(quiz.CategoryId, cancellationToken);
+            // Session creation also uses Serializable so it can never start against content being replaced.
+            var retiredImages = await _unitOfWork.ExecuteTransactionAsync(async token =>
+            {
+                var quiz = await _quizRepository.GetWithQuestionsAsync(id, token)
+                    ?? throw new NotFoundException("Quiz not found.");
+                _quizPermissions.EnsureCanManage(quiz);
+                if (expectedDraftVersion.HasValue && quiz.Version != expectedDraftVersion.Value)
+                {
+                    throw new ConflictException("The quiz changed after this draft was saved. Reload it before publishing.");
+                }
+                await EnsureCategoryIsActiveAsync(quiz.DraftCategoryId ?? quiz.CategoryId, token);
 
-            quiz.Publish(Now);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+                var previousImageUrls = GetImageUrls(quiz).ToList();
+                if (quiz.PendingDraft is { } draft)
+                {
+                    await EnsureNoOpenSessionAsync(id, token);
+                    var slug = quiz.PublishedAt.HasValue
+                        ? quiz.Slug
+                        : await UniqueSlugAsync(draft.Title, quiz.Id, token);
+                    quiz.ApplyDraft(slug);
+                }
+
+                quiz.Publish(Now);
+                await _unitOfWork.SaveChangesAsync(token);
+                return previousImageUrls.Except(GetImageUrls(quiz), StringComparer.Ordinal).ToList();
+            }, IsolationLevel.Serializable, cancellationToken: cancellationToken);
+            await _imageCleanup.DeleteUnusedAsync(retiredImages, cancellationToken);
             return await GetWrittenQuizAsync(id, cancellationToken);
         }
 
@@ -200,10 +231,10 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
 
             _quizRepository.Remove(quiz);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            await _imageCleanup.DeleteUnusedAsync(imageUrls, cancellationToken);
+            await _imageCleanup.DeleteUnusedAsync(imageUrls.Concat(quiz.DraftImageUrls), cancellationToken);
         }
 
-        private async Task EnsureCategoryIsActiveAsync(int categoryId, CancellationToken cancellationToken)
+        private async Task<string> EnsureCategoryIsActiveAsync(int categoryId, CancellationToken cancellationToken)
         {
             var category = await _categoryRepository.FindByIdAsync(categoryId, cancellationToken)
                 ?? throw new NotFoundException("Category not found.");
@@ -211,12 +242,15 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             {
                 throw new BadRequestException("Selected category is inactive.");
             }
+
+            return category.Name;
         }
 
         private static IEnumerable<string> GetImageUrls(Quiz quiz) =>
             quiz.Questions.Select(question => question.ImageUrl)
                 .Append(quiz.Thumbnail)
-                .OfType<string>();
+                .OfType<string>()
+                .Concat(quiz.DraftImageUrls);
 
         private async Task<QuizResponse> GetWrittenQuizAsync(int id, CancellationToken cancellationToken) =>
             await _quizRepository.GetQuery(quiz => quiz.Id == id)

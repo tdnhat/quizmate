@@ -13,7 +13,6 @@ import { QuizFormValues } from "../../schemas/quizFormSchema";
 import {
     publishQuiz,
     saveQuizDraft,
-    updateQuiz,
     uploadQuestionImage,
     uploadQuizThumbnail,
 } from "@/api/quiz";
@@ -118,7 +117,7 @@ export const isQuestionPublishable = (q: StudioQuestion): string[] => {
 const mapQuizToQuestions = (quiz: EditableQuiz): StudioQuestion[] =>
     quiz.questions.map((q) => ({
         localKey: nextKey(),
-        id: q.id,
+        id: q.id || null,
         text: q.text,
         questionType:
             q.questionType === "TrueFalse" ? "TrueFalse" : "SingleChoice",
@@ -128,7 +127,7 @@ const mapQuizToQuestions = (quiz: EditableQuiz): StudioQuestion[] =>
         explanation: q.explanation ?? "",
         answers: q.answers.map((a) => ({
             localKey: nextKey(),
-            id: a.id,
+            id: a.id || null,
             text: a.text,
             isCorrect: a.isCorrect,
             explanation: a.explanation ?? "",
@@ -151,7 +150,7 @@ export const useQuizStudio = ({
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
-    const [quizId, setQuizId] = useState<number | null>(initialQuiz?.id ?? null);
+    const quizIdRef = useRef<number | null>(initialQuiz?.id ?? null);
     const [status, setStatus] = useState<QuizStatus>(
         initialQuiz?.status ?? "Draft"
     );
@@ -186,13 +185,18 @@ export const useQuizStudio = ({
     const [autosaveState, setAutosaveState] = useState<
         "idle" | "saving" | "saved" | "error"
     >("idle");
+    const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(
+        initialQuiz?.hasUnpublishedChanges ?? false
+    );
     const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
     const [isUploadingQuestionImage, setIsUploadingQuestionImage] =
         useState(false);
 
-    const hasDirtyChangesRef = useRef(false);
+    const editVersionRef = useRef(0);
+    const attemptedVersionRef = useRef(0);
+    const isWritingRef = useRef(false);
     const appliedGeneratedRef = useRef(false);
 
     const applyGeneratedQuiz = useCallback((gen: GeneratedQuizPayload) => {
@@ -224,7 +228,7 @@ export const useQuizStudio = ({
         }));
         setQuestions(mapped.length > 0 ? mapped : [createEmptyQuestion()]);
         setActiveIndex(0);
-        hasDirtyChangesRef.current = true;
+        editVersionRef.current += 1;
     }, []);
 
     useEffect(() => {
@@ -250,13 +254,13 @@ export const useQuizStudio = ({
     }, [mode, generatedQuiz, applyGeneratedQuiz]);
 
     const updateMetadata = useCallback((patch: Partial<StudioMetadata>) => {
-        hasDirtyChangesRef.current = true;
+        editVersionRef.current += 1;
         setMetadata((prev) => ({ ...prev, ...patch }));
     }, []);
 
     const updateQuestion = useCallback(
         (index: number, updater: (prev: StudioQuestion) => StudioQuestion) => {
-            hasDirtyChangesRef.current = true;
+            editVersionRef.current += 1;
             setQuestions((prev) =>
                 prev.map((q, i) => (i === index ? updater(q) : q))
             );
@@ -266,7 +270,7 @@ export const useQuizStudio = ({
 
     const addQuestion = useCallback(
         (type: "SingleChoice" | "TrueFalse" = "SingleChoice") => {
-            hasDirtyChangesRef.current = true;
+            editVersionRef.current += 1;
             setQuestions((prev) => {
                 const next = [...prev, createEmptyQuestion(type)];
                 setActiveIndex(next.length - 1);
@@ -277,7 +281,7 @@ export const useQuizStudio = ({
     );
 
     const duplicateQuestion = useCallback((index: number) => {
-        hasDirtyChangesRef.current = true;
+        editVersionRef.current += 1;
         setQuestions((prev) => {
             const target = prev[index];
             if (!target) {
@@ -304,7 +308,7 @@ export const useQuizStudio = ({
     }, []);
 
     const removeQuestion = useCallback((index: number) => {
-        hasDirtyChangesRef.current = true;
+        editVersionRef.current += 1;
         setQuestions((prev) => {
             if (prev.length <= 1) {
                 toast.error("A quiz keeps at least one question slot.");
@@ -322,7 +326,7 @@ export const useQuizStudio = ({
         if (fromIndex === toIndex) {
             return;
         }
-        hasDirtyChangesRef.current = true;
+        editVersionRef.current += 1;
         setQuestions((prev) => {
             if (
                 fromIndex < 0 ||
@@ -373,75 +377,84 @@ export const useQuizStudio = ({
     );
 
     const syncSavedResponse = useCallback((saved: EditableQuiz) => {
-        setQuizId(saved.id);
+        quizIdRef.current = saved.id;
         setStatus(saved.status);
-        setQuestions((prev) =>
-            saved.questions.map((serverQ, index) => ({
-                localKey: prev[index]?.localKey ?? nextKey(),
-                id: serverQ.id,
-                text: serverQ.text,
-                questionType:
-                    serverQ.questionType === "TrueFalse"
-                        ? "TrueFalse"
-                        : "SingleChoice",
-                points: serverQ.points,
-                timeLimitSeconds: serverQ.timeLimitSeconds ?? null,
-                imageUrl: serverQ.imageUrl ?? "",
-                explanation: serverQ.explanation ?? "",
-                answers: serverQ.answers.map((serverA, ansIdx) => ({
-                    localKey:
-                        prev[index]?.answers[ansIdx]?.localKey ?? nextKey(),
-                    id: serverA.id,
-                    text: serverA.text,
-                    isCorrect: serverA.isCorrect,
-                    explanation: serverA.explanation ?? "",
+        setHasUnpublishedChanges(saved.hasUnpublishedChanges ?? false);
+        queryClient.setQueryData(["quiz-manage", String(saved.id)], saved);
+
+        // The server returns items in request order. Match them to the sent keys
+        // so edits and reordering that happened during the request stay intact.
+        const savedIds = new Map(questions.map((question, index) => {
+            const savedQuestion = saved.questions[index];
+            return [question.localKey, {
+                id: savedQuestion?.id || null,
+                answerIds: new Map(question.answers.map((answer, answerIndex) => [
+                    answer.localKey,
+                    savedQuestion?.answers[answerIndex]?.id || null,
+                ] as const)),
+            }] as const;
+        }));
+        setQuestions((current) => current.map((question) => {
+            const ids = savedIds.get(question.localKey);
+            if (!ids) {
+                return question;
+            }
+            return {
+                ...question,
+                id: ids.id,
+                answers: question.answers.map((answer) => ({
+                    ...answer,
+                    id: ids.answerIds.has(answer.localKey) ? ids.answerIds.get(answer.localKey) : answer.id,
                 })),
-            }))
-        );
-    }, []);
+            };
+        }));
+    }, [questions, queryClient]);
 
-    const saveDraftNow = useCallback(
-        async (silent = false): Promise<EditableQuiz | null> => {
-            if (!metadata.title.trim() || metadata.categoryId <= 0) {
-                if (!silent) {
-                    toast.error(
-                        "Please provide a quiz title and category in Settings before saving."
-                    );
-                }
-                return null;
-            }
-            try {
-                setAutosaveState("saving");
-                const saved = await saveQuizDraft(buildPayload(), quizId);
-                hasDirtyChangesRef.current = false;
-                syncSavedResponse(saved);
-                setAutosaveState("saved");
-                setLastSavedAt(new Date());
-                queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"] });
-                if (!silent) {
-                    toast.success("Draft saved.");
-                }
-                return saved;
-            } catch (err: unknown) {
-                setAutosaveState("error");
-                if (!silent) {
-                    toast.error(
-                        err instanceof Error
-                            ? err.message
-                            : "Failed to save draft."
-                    );
-                }
-                return null;
-            }
-        },
-        [metadata.title, metadata.categoryId, buildPayload, quizId, syncSavedResponse, queryClient]
-    );
+    const persistDraft = useCallback(async () => {
+        attemptedVersionRef.current = editVersionRef.current;
+        setAutosaveState("saving");
+        try {
+            const saved = await saveQuizDraft(buildPayload(), quizIdRef.current);
+            syncSavedResponse(saved);
+            setAutosaveState("saved");
+            setLastSavedAt(new Date());
+            queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"] });
+            return saved;
+        } catch (error) {
+            setAutosaveState("error");
+            throw error;
+        }
+    }, [buildPayload, queryClient, syncSavedResponse]);
 
-    // Debounced autosave while editing an incomplete Draft
+    const saveDraftNow = useCallback(async (silent = false) => {
+        if (isWritingRef.current) {
+            return;
+        }
+        if (!metadata.title.trim() || metadata.categoryId <= 0) {
+            if (!silent) {
+                toast.error("Enter a quiz title and select a category before saving.");
+            }
+            return;
+        }
+        isWritingRef.current = true;
+        try {
+            await persistDraft();
+            if (!silent) {
+                toast.success("Draft saved.");
+            }
+        } catch (error) {
+            if (!silent) {
+                toast.error(error instanceof Error ? error.message : "Failed to save draft.");
+            }
+        } finally {
+            isWritingRef.current = false;
+        }
+    }, [metadata.title, metadata.categoryId, persistDraft]);
+
     useEffect(() => {
         if (
-            status !== "Draft" ||
-            !hasDirtyChangesRef.current ||
+            isWritingRef.current ||
+            editVersionRef.current === attemptedVersionRef.current ||
             !metadata.title.trim() ||
             metadata.categoryId <= 0
         ) {
@@ -451,7 +464,7 @@ export const useQuizStudio = ({
             void saveDraftNow(true);
         }, 2500);
         return () => window.clearTimeout(timer);
-    }, [status, metadata, questions, saveDraftNow]);
+    }, [autosaveState, isSubmitting, metadata.title, metadata.categoryId, saveDraftNow]);
 
     const validationErrors = useMemo(() => {
         const errors: string[] = [];
@@ -473,43 +486,40 @@ export const useQuizStudio = ({
         return errors;
     }, [metadata.title, metadata.categoryId, questions]);
 
-    const publishOrSaveChanges = useCallback(async () => {
+    const publishChanges = useCallback(async () => {
+        if (isWritingRef.current) {
+            return;
+        }
         if (validationErrors.length > 0) {
             toast.error(validationErrors[0]);
             return;
         }
+
+        isWritingRef.current = true;
+        const version = editVersionRef.current;
         try {
             setIsSubmitting(true);
-            let result: EditableQuiz;
-            if (status === "Published" && quizId) {
-                result = await updateQuiz(quizId, buildPayload());
-                toast.success("Quiz updated successfully.");
-            } else {
-                const draft = await saveQuizDraft(buildPayload(), quizId);
-                result = await publishQuiz(draft.id);
-                toast.success("Quiz published!");
+            const draft = await persistDraft();
+            if (editVersionRef.current !== version) {
+                toast.error("The quiz changed while saving. Review your edits and publish again.");
+                return;
             }
-            hasDirtyChangesRef.current = false;
-            syncSavedResponse(result);
+
+            const published = await publishQuiz(draft.id, draft.draftVersion);
+            syncSavedResponse(published);
             queryClient.invalidateQueries({ queryKey: ["quizzes"] });
             queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"] });
-            navigate("/library");
-        } catch (err: unknown) {
-            toast.error(
-                err instanceof Error ? err.message : "Failed to publish quiz."
-            );
+            toast.success("Quiz published!");
+            if (editVersionRef.current === version) {
+                navigate("/library");
+            }
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Failed to publish quiz.");
         } finally {
+            isWritingRef.current = false;
             setIsSubmitting(false);
         }
-    }, [
-        validationErrors,
-        status,
-        quizId,
-        buildPayload,
-        syncSavedResponse,
-        queryClient,
-        navigate,
-    ]);
+    }, [validationErrors, persistDraft, syncSavedResponse, queryClient, navigate]);
 
     const handleUploadThumbnail = useCallback(
         async (file: File) => {
@@ -551,8 +561,8 @@ export const useQuizStudio = ({
     );
 
     return {
-        quizId,
         status,
+        hasUnpublishedChanges,
         metadata,
         questions,
         activeIndex,
@@ -570,7 +580,7 @@ export const useQuizStudio = ({
         removeQuestion,
         reorderQuestions,
         saveDraftNow,
-        publishOrSaveChanges,
+        publishChanges,
         handleUploadThumbnail,
         handleUploadQuestionImage,
         applyGeneratedQuiz,

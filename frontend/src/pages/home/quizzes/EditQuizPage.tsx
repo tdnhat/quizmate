@@ -11,6 +11,8 @@ const EditQuizPage = () => {
     const {
         data: quiz,
         isLoading,
+        isFetching,
+        isFetchedAfterMount,
         error,
     } = useQuery({
         queryKey: ["quiz-manage", id],
@@ -18,7 +20,7 @@ const EditQuizPage = () => {
         enabled: !!id,
     });
 
-    if (isLoading) {
+    if (isLoading || (isFetching && !isFetchedAfterMount)) {
         return (
             <div className="flex h-96 items-center justify-center">
                 <DotLoader />
@@ -46,7 +48,7 @@ const EditQuizPage = () => {
 
     return (
         <div className="container mx-auto max-w-6xl py-4">
-            <QuizStudioLayout mode="edit" initialQuiz={quiz} />
+            <QuizStudioLayout key={quiz.id} mode="edit" initialQuiz={quiz} />
         </div>
     );
 };

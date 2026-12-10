@@ -30,9 +30,14 @@ namespace QuizMate.Domain.Quizzes.Entities
         public QuizStatus Status { get; private set; } = QuizStatus.Draft;
         public DateTime? PublishedAt { get; private set; }
         public List<string> Tags { get; private set; } = [];
+        public QuizDraft? PendingDraft { get; private set; }
+        public int? DraftCategoryId { get; private set; }
+        public string[] DraftImageUrls { get; private set; } = [];
+        public uint Version { get; private set; }
 
         public virtual AppUser AppUser { get; protected set; } = null!;
         public virtual Category Category { get; protected set; } = null!;
+        public virtual Category? DraftCategory { get; protected set; }
         public virtual List<Question> Questions { get; protected set; } = [];
         public virtual List<Result> Results { get; protected set; } = [];
         public virtual List<QuizReview> Reviews { get; protected set; } = [];

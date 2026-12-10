@@ -81,7 +81,7 @@ namespace QuizMate.Application.Categories.Queries.Categories
             return query
                 .OrderBy(category => category.DisplayOrder)
                 .ThenBy(category => category.Id)
-                .Select(CategoryResponse.GetSelection())
+                .Select(CategoryResponse.GetSelection(includeDraftReferences: true))
                 .ToPagingResultAsync(request, cancellationToken);
         }
 

@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuizMate.Domain.Quizzes.Entities;
@@ -7,6 +9,11 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
 {
     public sealed class QuizConfiguration : IEntityTypeConfiguration<Quiz>
     {
+        private static readonly JsonSerializerOptions DraftJsonOptions = new()
+        {
+            Converters = { new JsonStringEnumConverter() },
+        };
+
         public void Configure(EntityTypeBuilder<Quiz> entity)
         {
             entity.ToTable("Quizzes", table =>
@@ -28,6 +35,23 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
 
             entity.Property(q => q.Status)
                 .HasConversion<string>();
+
+            entity.Property(q => q.PendingDraft)
+                .HasConversion(
+                    draft => JsonSerializer.Serialize(draft, DraftJsonOptions),
+                    json => JsonSerializer.Deserialize<QuizDraft>(json, DraftJsonOptions))
+                .HasColumnType("jsonb");
+
+            entity.Property(q => q.Version).HasColumnName("xmin").IsRowVersion();
+
+            entity.HasOne(q => q.DraftCategory)
+                .WithMany(category => category.DraftQuizzes)
+                .HasForeignKey(q => q.DraftCategoryId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_quizzes_categories_draft_category_id");
+
+            entity.HasIndex(q => q.DraftCategoryId)
+                .HasDatabaseName("ix_quizzes_draft_category_id");
 
             entity.Property(q => q.Title)
                 .HasMaxLength(Quiz.TitleMaxLength);

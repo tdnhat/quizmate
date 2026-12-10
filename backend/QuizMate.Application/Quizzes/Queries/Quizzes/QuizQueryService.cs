@@ -66,15 +66,27 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
         {
             var callerId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
-            var quiz = await _quizRepository.GetQuery(candidate => candidate.Id == id
-                    && (isAdmin || candidate.AppUserId == callerId))
-                .AsNoTracking()
+            var editable = _quizRepository.GetQuery(candidate => candidate.Id == id
+                && (isAdmin || candidate.AppUserId == callerId)).AsNoTracking();
+            var quiz = await editable
                 .AsSplitQuery()
                 .Select(QuizResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (quiz != null)
             {
+                var pending = await editable.Where(candidate => candidate.DraftCategoryId != null)
+                    .Select(candidate => new
+                    {
+                        candidate.PendingDraft,
+                        candidate.DraftCategoryId,
+                        CategoryName = candidate.DraftCategory!.Name,
+                    })
+                    .FirstOrDefaultAsync(cancellationToken);
+                if (pending != null)
+                {
+                    quiz.ApplyDraft(pending.PendingDraft, pending.DraftCategoryId, pending.CategoryName);
+                }
                 return quiz;
             }
 
