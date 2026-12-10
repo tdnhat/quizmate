@@ -12,7 +12,7 @@ Use this skill whenever adding or changing entities, relationships, indexes, che
    - Keep entities unsealed with a `protected` parameterless constructor, `private` property setters, `virtual` navigation properties (`protected set`), and **no** `[Table]` attributes.
 2. **Configure mappings in `IEntityTypeConfiguration<T>`:**
    - Place configurations under `QuizMate.Infrastructure/Data/Configurations/<Area>/<Entity>Configuration.cs`.
-   - Follow PostgreSQL naming (`docs/architecture/coding-conventions.md#database`): `pk_<table>`, `fk_<table>_<ref>_<col>`, `ux_<table>_<cols>` (business uniqueness mapped to `409 Conflict` by `UnitOfWorkBase`), `ix_<table>_<cols>` (lookups), and `ck_<table>_<col>`.
+   - Follow PostgreSQL naming (`kb/architecture/coding-conventions.md` and `kb/patterns/ef-migration.md`): `pk_<table>`, `fk_<table>_<ref>_<col>`, `ux_<table>_<cols>` (business uniqueness mapped to `409 Conflict` by `UnitOfWorkBase`), `ix_<table>_<cols>` (lookups), and `ck_<table>_<col>`.
    - Specify `OnDelete(DeleteBehavior.*)` explicitly on every foreign key: prefer `Restrict` for shared/taxonomy references to prevent destructive cascades, and `Cascade` only for owned aggregate children.
    - Store enums as strings via `.HasConversion<string>()` with a matching `ck_` constraint built from `EnumCheckConstraint.In<T>(...)`.
    - Avoid calling `.HasDefaultValue(...)` on CLR-defaulted properties when `HasData(...)` is present unless required, to avoid EF Core sentinel warnings.

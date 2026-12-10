@@ -1,0 +1,528 @@
+{
+  "schema": "quizmate-be-kb-index/1",
+  "files": [
+    "README.md",
+    "api/catalog.json",
+    "api/changes.md",
+    "api/dtos.json",
+    "api/overlay.json",
+    "architecture/api-endpoints.md",
+    "architecture/coding-conventions.md",
+    "architecture/cqrs.md",
+    "architecture/decisions.md",
+    "architecture/domain-model.md",
+    "architecture/identity-and-permissions.md",
+    "architecture/jobs-and-realtime.md",
+    "architecture/layering.md",
+    "architecture/overview.md",
+    "architecture/persistence.md",
+    "areas/account.md",
+    "areas/categories.md",
+    "areas/leaderboards.md",
+    "areas/metrics.json",
+    "areas/quiz-sessions.md",
+    "areas/quizzes.md",
+    "areas/references.json",
+    "areas/results.md",
+    "areas/websockets.md",
+    "db/catalog.json",
+    "digest.md",
+    "index/kb-index.json",
+    "patterns/background-job.md",
+    "patterns/command-endpoint.md",
+    "patterns/domain-event.md",
+    "patterns/draft-publish.md",
+    "patterns/ef-migration.md",
+    "patterns/entity-and-repository.md",
+    "patterns/errors-and-status-codes.md",
+    "patterns/integration-test.md",
+    "patterns/pagination.md",
+    "patterns/permission-check.md",
+    "patterns/query-endpoint.md",
+    "patterns/realtime-push.md",
+    "patterns/transaction-boundary.md"
+  ],
+  "operations": 70,
+  "db": {
+    "contexts": 1,
+    "entities": 13,
+    "events": 1,
+    "jobs": 6,
+    "hubs": 1
+  },
+  "architecture": [
+    {
+      "file": "architecture/api-endpoints.md",
+      "headings": [
+        "Resource and route conventions",
+        "Status codes and responses",
+        "Changing a published route",
+        "Read next"
+      ],
+      "title": "HTTP endpoints and API conventions"
+    },
+    {
+      "file": "architecture/coding-conventions.md",
+      "headings": [
+        "Naming across layers",
+        "C# formatting and visibility",
+        "Database naming and enums",
+        "Read next"
+      ],
+      "title": "Coding conventions"
+    },
+    {
+      "file": "architecture/cqrs.md",
+      "headings": [
+        "Dispatchers and messages",
+        "Feature services and registration",
+        "Read/write separation",
+        "Read next"
+      ],
+      "title": "CQRS dispatch and feature services"
+    },
+    {
+      "file": "architecture/decisions.md",
+      "headings": [
+        "ADR index (`docs/adr/`)",
+        "Refactoring status",
+        "Read next"
+      ],
+      "title": "Architecture decisions and refactor status"
+    },
+    {
+      "file": "architecture/domain-model.md",
+      "headings": [
+        "Base types",
+        "Encapsulation and partial classes",
+        "Lazy-loading proxies",
+        "Pragmatic DDD boundaries",
+        "Read next"
+      ],
+      "title": "Domain model and Pragmatic DDD"
+    },
+    {
+      "file": "architecture/identity-and-permissions.md",
+      "headings": [
+        "Authentication and JWT",
+        "Current user (`ICurrentUser`)",
+        "Authorization and resource access",
+        "Read next"
+      ],
+      "title": "Identity, authentication, and permissions"
+    },
+    {
+      "file": "architecture/jobs-and-realtime.md",
+      "headings": [
+        "Domain events and transaction-aware job enqueueing",
+        "Hangfire topology and job rules",
+        "SignalR (`WebSocketHub`) and Redis backplane",
+        "Read next"
+      ],
+      "title": "Background jobs and realtime updates"
+    },
+    {
+      "file": "architecture/layering.md",
+      "headings": [
+        "Solution projects",
+        "Feature placement",
+        "Placement guardrails",
+        "Read next"
+      ],
+      "title": "Layering and project structure"
+    },
+    {
+      "file": "architecture/overview.md",
+      "headings": [
+        "Principles",
+        "Request flow",
+        "Startup and host pipeline",
+        "Read next"
+      ],
+      "title": "Architecture overview"
+    },
+    {
+      "file": "architecture/persistence.md",
+      "headings": [
+        "DbContext, repositories, and Unit of Work",
+        "Transactions and unique constraints",
+        "LINQ vs raw SQL",
+        "Delete behaviour and migrations",
+        "Redis caching and locks",
+        "Read next"
+      ],
+      "title": "Persistence and caching"
+    }
+  ],
+  "areas": [
+    {
+      "file": "areas/account.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "account",
+      "style": "cqrs",
+      "route_prefix": "api/auth"
+    },
+    {
+      "file": "areas/categories.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "categories",
+      "style": "cqrs",
+      "route_prefix": "api/categories"
+    },
+    {
+      "file": "areas/leaderboards.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "leaderboards",
+      "style": "cqrs",
+      "route_prefix": "api/quizzes/{quizId:int}/leaderboard"
+    },
+    {
+      "file": "areas/quiz-sessions.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "quiz-sessions",
+      "style": "cqrs",
+      "route_prefix": "api/quiz-sessions"
+    },
+    {
+      "file": "areas/quizzes.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "quizzes",
+      "style": "cqrs",
+      "route_prefix": "api/quizzes"
+    },
+    {
+      "file": "areas/results.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "results",
+      "style": "cqrs",
+      "route_prefix": "api/results"
+    },
+    {
+      "file": "areas/websockets.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "websockets",
+      "style": "cqrs",
+      "route_prefix": "/hubs/websocket"
+    }
+  ],
+  "patterns": [
+    {
+      "file": "patterns/background-job.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "background-job",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Leaderboards/Jobs/UpdateQuizLeaderboardJob.cs",
+        "backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs"
+      ]
+    },
+    {
+      "file": "patterns/command-endpoint.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "command-endpoint",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommands.cs",
+        "backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs",
+        "backend/QuizMate.Api/Controllers/QuizReviewController.cs"
+      ]
+    },
+    {
+      "file": "patterns/domain-event.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "domain-event",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Domain/Results/DomainEvents/ResultSubmittedDomainEvent.cs",
+        "backend/QuizMate.Application/DomainEventHandlers/ResultSubmittedDomainEventHandler.cs"
+      ]
+    },
+    {
+      "file": "patterns/draft-publish.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "draft-publish",
+      "applies_to": [
+        "quizzes"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Quizzes/Publishing/QuizPublisher.cs",
+        "backend/QuizMate.Domain/Quizzes/Entities/QuizPublishTracking.cs",
+        "backend/QuizMate.Infrastructure/Data/Configurations/Quizzes/QuizConfiguration.cs"
+      ]
+    },
+    {
+      "file": "patterns/ef-migration.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "ef-migration",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Infrastructure/Data/Configurations/Quizzes/QuizReviewConfiguration.cs",
+        "backend/QuizMate.Infrastructure/Migrations/20261209041657_AddQuizReviews.cs"
+      ]
+    },
+    {
+      "file": "patterns/entity-and-repository.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "entity-and-repository",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Domain/Quizzes/Entities/QuizReview.cs",
+        "backend/QuizMate.Domain/Quizzes/Entities/QuizReview.Partial.cs",
+        "backend/QuizMate.Infrastructure/Repositories/Quizzes/QuizReviewRepository.cs"
+      ]
+    },
+    {
+      "file": "patterns/errors-and-status-codes.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "errors-and-status-codes",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Api/Infrastructure/ApiExceptionHandler.cs",
+        "backend/QuizMate.Domain/Exceptions/ConflictException.cs"
+      ]
+    },
+    {
+      "file": "patterns/integration-test.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "integration-test",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.IntegrationTests/Tests/QuizReviewTests.cs",
+        "backend/QuizMate.IntegrationTests/Infrastructure/QuizMateApiFactory.cs"
+      ]
+    },
+    {
+      "file": "patterns/pagination.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "pagination",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Common/QueryableExtensions.cs",
+        "backend/QuizMate.Contracts/Common/PagingRequest.cs",
+        "backend/QuizMate.Contracts/Common/PagingResult.cs"
+      ]
+    },
+    {
+      "file": "patterns/permission-check.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "permission-check",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Quizzes/IQuizPermissionChecker.cs",
+        "backend/QuizMate.Application/Quizzes/QuizPermissionChecker.cs"
+      ]
+    },
+    {
+      "file": "patterns/query-endpoint.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "query-endpoint",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Quizzes/Queries/QuizReviews/QuizReviewQueries.cs",
+        "backend/QuizMate.Application/Quizzes/Queries/QuizReviews/QuizReviewQueryService.cs",
+        "backend/QuizMate.Contracts/QuizReviews/Responses/QuizReviewResponse.cs"
+      ]
+    },
+    {
+      "file": "patterns/realtime-push.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "realtime-push",
+      "applies_to": [
+        "quizzes",
+        "quiz-sessions",
+        "leaderboards",
+        "websockets"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Application/Leaderboards/Realtime/QuizLeaderboardRealtimePusher.cs",
+        "backend/QuizMate.Api/Hubs/WebSocketHub.cs"
+      ]
+    },
+    {
+      "file": "patterns/transaction-boundary.md",
+      "headings": [
+        "When",
+        "Exemplar",
+        "Steps",
+        "Checks",
+        "Gotchas",
+        "Related"
+      ],
+      "name": "transaction-boundary",
+      "applies_to": [
+        "all"
+      ],
+      "exemplar": [
+        "backend/QuizMate.Infrastructure/Data/UnitOfWorkBase.cs",
+        "backend/QuizMate.Infrastructure/Hangfire/TransactionalJobFlushInterceptor.cs"
+      ]
+    }
+  ]
+}

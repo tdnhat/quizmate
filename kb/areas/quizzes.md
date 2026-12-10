@@ -1,0 +1,54 @@
+---
+kind: area
+area: quizzes
+route_prefix: api/quizzes
+style: cqrs
+test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
+exemplar: backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs
+owner: backend team
+status: current
+updated: 2026-12-10
+---
+
+## Owns
+
+Quiz authoring, Draft/Publish lifecycle and publish tracking, AI draft generation (`IQuizAiService`), image uploads/cleanup, quiz reviews (`QuizReviewController`), and saved quizzes (`SavedQuizController`) across `QuizController`, `QuizReviewController`, and `SavedQuizController`.
+
+## Layout and features
+
+- **Domain (`backend/QuizMate.Domain/Quizzes/`):** `Quiz` (+ `Quiz.Partial.cs`), `Question` (+ `Question.Partial.cs`), `Answer`, `QuizPublishTracking` (+ `QuizPublishTracking.Partial.cs`), `QuizReview` (+ `QuizReview.Partial.cs`), `SavedQuiz`, `QuizDetails`, `QuestionDraft`, `AnswerDraft`, `QuizPublishError`, and repositories (`IQuizRepository`, `IQuizPublishTrackingRepository`, `IQuizReviewRepository`, `ISavedQuizRepository`).
+- **Application (`backend/QuizMate.Application/Quizzes/`):** Split by feature into `Quizzes/`, `QuizReviews/`, `SavedQuizzes/`, `QuizImages/`, and `QuizGeneration/`, plus area-shared `IQuizPermissionChecker`, `QuizQueryExtensions`, `IQuizPublisher`, `QuizPublishDefaults`, `IQuizPublishRealtimePusher`, and jobs (`PublishQuizJob`, `OnDeleteQuizThumbnailJob`).
+- **Contracts:** `backend/QuizMate.Contracts/{Quizzes,QuizReviews,SavedQuizzes,QuizImages,QuizGeneration}/`.
+
+## Persistence
+
+Tables: `Quizzes`, `Questions`, `Answers`, `quiz_publish_trackings`, `quiz_reviews`, `SavedQuizzes`.
+
+- **Draft/Publish copies:** Authoring quizzes hold editable questions/answers. Publishing clones into a `PublishedCopy` row (`OriginalQuizId` -> authoring row; authoring `PublishedId` -> latest copy), constrained by `ck_quizzes_published_copy` and filtered unique index `ux_quizzes_slug` (`"Status" <> 'PublishedCopy'`).
+- **Concurrency & uniqueness:** `Quiz.Version` (`xmin`), `ux_quiz_publish_trackings_quiz_id_in_progress`, `ux_quiz_reviews_quiz_id_author_id`, `ux_saved_quizzes_app_user_id_quiz_id`.
+- `QuizConfiguration` maps `Tags` (`List<string>`) with a `ValueComparer` and GIN index `ix_quizzes_tags`.
+
+## Jobs and realtime
+
+- `PublishQuizJob` handles publishes exceeding `QuizPublishDefaults.InlineQuestionLimit`, delegating to `IQuizPublisher` and pushing `QuizPublishSucceeded` / `QuizPublishFailed` via `IQuizPublishRealtimePusher`.
+- `OnDeleteQuizThumbnailJob` removes unreferenced images from `IImageStorage` after commit.
+
+## Permissions
+
+`IQuizPermissionChecker` (`backend/QuizMate.Application/Quizzes/IQuizPermissionChecker.cs`) enforces quiz visibility (`IsPublic && Status == Published`, owner, or `Admin`; hidden quizzes return `404`). Reviews require completion and disallow self-review (`403`).
+
+## Run and test
+
+- Integration suites: `QuizTests.cs`, `QuizReviewTests.cs`, `SavedQuizTests.cs` under `backend/QuizMate.IntegrationTests/Tests/`.
+
+## Hazards
+
+- Authoring/library queries MUST apply `ExcludePublishedCopies()` (`QuizQueryExtensions`) so `PublishedCopy` rows never leak into listings.
+- Deleting questions/answers already referenced by `ResultAnswer` or `QuizSessionAnswer` hits `NoAction` FK guards (`UnitOfWorkBase` translates to `409 Conflict`).
+- `IQuizPublisher` is injected into `PublishQuizJob` (`public`), so it is a `public interface` registered explicitly in `AddApplication()`.
+
+## Read next
+
+- [Draft/Publish pattern](../patterns/draft-publish.md)
+- [Command endpoint pattern](../patterns/command-endpoint.md)
+- [Permission check pattern](../patterns/permission-check.md)

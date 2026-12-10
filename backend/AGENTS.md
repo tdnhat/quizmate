@@ -1,6 +1,6 @@
 # QuizMate backend rules
 
-New features follow the [architecture standard](../docs/architecture/architecture-overview.md), [foundation & Pragmatic DDD](../docs/architecture/foundation-and-ddd.md), [feature development guide](../docs/architecture/feature-development-guide.md), and [coding conventions](../docs/architecture/coding-conventions.md). Read the [backend development guide](../docs/backend-development.md) for existing examples and the [refactoring guidelines](../docs/architecture/refactoring-guidelines.md) when migrating a feature.
+Start with [the backend digest](../kb/digest.md) and query the knowledge base with `python3 tools/kb.py search|show|resolve|area|exemplar` ([KB rules](../kb/README.md)). New features follow [architecture overview](../kb/architecture/overview.md), [layering](../kb/architecture/layering.md), [domain model](../kb/architecture/domain-model.md), [persistence](../kb/architecture/persistence.md), [coding conventions](../kb/architecture/coding-conventions.md), and the pattern cards in `kb/patterns/`. Read the [backend development guide](../docs/backend-development.md) for existing examples and [architecture decisions](../kb/architecture/decisions.md) for ADR/refactor history.
 
 ## Structure & style
 

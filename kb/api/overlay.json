@@ -1,0 +1,21 @@
+{
+  "schema": "quizmate-be-kb-overlay/1",
+  "operations": {},
+  "prefixes": {
+    "api/auth": {
+      "status": "current",
+      "area": "account",
+      "note": "ASP.NET Core Identity + JWT authentication and profile endpoints."
+    },
+    "api/quizzes": {
+      "status": "current",
+      "area": "quizzes",
+      "note": "Authoring, published reads, draft/publish tracking, AI generation, image uploads, reviews, and leaderboards."
+    },
+    "api/quiz-sessions": {
+      "status": "current",
+      "area": "quiz-sessions",
+      "note": "Live classroom quiz session lifecycle and answer submission."
+    }
+  }
+}

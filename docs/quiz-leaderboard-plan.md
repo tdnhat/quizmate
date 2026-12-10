@@ -102,12 +102,12 @@ An API client, a subscription hook and a leaderboard panel on the quiz detail pa
 
 | Document | Change |
 | --- | --- |
-| [Reference implementation](architecture/reference-implementation.md) | Rewrite around Quiz Leaderboard. Keep Quiz Reviews as the plain CRUD example |
-| [Feature development guide](architecture/feature-development-guide.md) | Replace the domain event and handler examples; add sections on jobs, Redis and realtime |
-| [Coding conventions](architecture/coding-conventions.md), [project structure](architecture/project-structure.md), [architecture overview](architecture/architecture-overview.md), [foundation and DDD](architecture/foundation-and-ddd.md) | Replace the removed names and flows: `QuizReviewChanged…`, `LockForUpdateAsync`, `IncrementCompletionsAsync`, `GetAverageRatingAsync` |
+| [Command/query/domain-event patterns](../kb/patterns/domain-event.md) | Document Quiz Leaderboard alongside Quiz Reviews |
+| [Background job](../kb/patterns/background-job.md) & [realtime push](../kb/patterns/realtime-push.md) patterns | Document jobs, Redis and realtime |
+| [Coding conventions](../kb/architecture/coding-conventions.md), [layering](../kb/architecture/layering.md), [architecture overview](../kb/architecture/overview.md), [domain model](../kb/architecture/domain-model.md) | Replace the removed names and flows: `QuizReviewChanged…`, `LockForUpdateAsync`, `IncrementCompletionsAsync`, `GetAverageRatingAsync` |
 | [ADR 0004](adr/0004-atomic-answer-and-completion-writes.md) | Mark superseded |
 | New ADR 0005 | Derived values are computed in code; caches live in Redis, can be rebuilt, and are never stored as columns |
-| [Refactoring guidelines](architecture/refactoring-guidelines.md), [refactor plan](backend-refactor-plan.md), [backend development guide](backend-development.md) | Remove the passages about stored `Completions` and `Rating` |
+| [Architecture decisions](../kb/architecture/decisions.md), [refactor plan](backend-refactor-plan.md), [backend development guide](backend-development.md) | Remove the passages about stored `Completions` and `Rating` |
 
 ## Decisions to confirm before coding
 

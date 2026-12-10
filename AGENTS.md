@@ -6,12 +6,13 @@ QuizMate is an ASP.NET Core 8 API with PostgreSQL, Identity and SignalR, a React
 
 | Task | Read |
 | --- | --- |
-| New backend feature | [Feature development guide](docs/architecture/feature-development-guide.md) and [reference implementations](docs/architecture/reference-implementation.md) |
-| Foundation & Pragmatic DDD | [Foundation and Pragmatic DDD](docs/architecture/foundation-and-ddd.md) for base entities, Unit of Work (`UnitOfWorkBase` + `IDbFactory`), repositories, partial classes and lazy loading |
-| Backend changes | [Backend rules](backend/AGENTS.md) and the relevant example in the [backend development guide](docs/backend-development.md) |
-| Coding & query standards | [Coding conventions](docs/architecture/coding-conventions.md) for formatting, naming, shared services, and LINQ vs raw SQL |
-| Backend refactor | [Refactoring guidelines](docs/architecture/refactoring-guidelines.md) for the migration roadmap, and the [refactor plan](docs/backend-refactor-plan.md) for completed phases |
-| HTTP endpoint design, naming, or URL migration | [QuizMate API endpoints skill](skills/quizmate-api-endpoints/SKILL.md) and [HTTP endpoint conventions](docs/architecture/api-endpoints.md) |
+| Backend orientation & KB lookup | [Backend digest](kb/digest.md) and `python3 tools/kb.py search\|show\|resolve\|area\|exemplar` ([KB rules](kb/README.md)) |
+| New backend feature | [Command endpoint](kb/patterns/command-endpoint.md), [Query endpoint](kb/patterns/query-endpoint.md), and [Entity & repository](kb/patterns/entity-and-repository.md) patterns |
+| Foundation & Pragmatic DDD | [Domain model](kb/architecture/domain-model.md) and [Persistence](kb/architecture/persistence.md) for base entities, `UnitOfWorkBase` + `IDbFactory`, repositories, partial classes, and lazy loading |
+| Backend changes | [Backend rules](backend/AGENTS.md) and [Backend development guide](docs/backend-development.md) |
+| Coding & query standards | [Coding conventions](kb/architecture/coding-conventions.md) for formatting, naming, shared services, and LINQ vs raw SQL |
+| Backend refactor & ADRs | [Architecture decisions](kb/architecture/decisions.md) and [refactor plan](docs/backend-refactor-plan.md) |
+| HTTP endpoint design, naming, or URL migration | [QuizMate API endpoints skill](skills/quizmate-api-endpoints/SKILL.md) and [HTTP endpoint conventions](kb/architecture/api-endpoints.md) |
 | REST or SignalR contract changes | [React API clients](frontend/src/api), the relevant feature's API client, and the SignalR hub clients ([webSocketHub.ts](frontend/src/services/signalr/hubs/webSocketHub.ts), [quizSessionHub.ts](frontend/src/services/signalr/hubs/quizSessionHub.ts)) |
 
 Use the [QuizMate backend change skill](skills/quizmate-backend-change/SKILL.md) when implementing or reviewing a backend change that affects a use case, its consumers, or a frontend contract, the [QuizMate EF migration skill](skills/quizmate-ef-migration/SKILL.md) when modifying domain entities, mappings, indexes, or EF migrations, and the [QuizMate draft/publish skill](skills/quizmate-draft-publish/SKILL.md) when designing or reviewing Draft/Publish versioning and lifecycle behaviour.

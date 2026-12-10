@@ -5,7 +5,7 @@ description: Design, name, review, and migrate QuizMate HTTP endpoints. Use when
 
 # QuizMate API endpoints
 
-Read [HTTP endpoint conventions](../../docs/architecture/api-endpoints.md). Use this skill for the HTTP contract and the [backend change skill](../quizmate-backend-change/SKILL.md) for changes to the underlying use case.
+Read [HTTP endpoint conventions](../../kb/architecture/api-endpoints.md). Use this skill for the HTTP contract and the [backend change skill](../quizmate-backend-change/SKILL.md) for changes to the underlying use case.
 
 1. Find the controller that owns the resource. Search its controller prefix and action templates, including other controllers sharing the prefix. Look up the affected React API modules and integration cases using the URL and API method names.
 2. Choose the method and path from the resource and operation. Record binding sources, auth and resource scope, success status and payload, and any errors or realtime side effects consumers depend on.

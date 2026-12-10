@@ -1,6 +1,6 @@
 # Backend development guide
 
-New features follow the [architecture standard](architecture/architecture-overview.md), with Quiz Reviews as the [reference implementation](architecture/reference-implementation.md). Use this guide to work on existing features. Use the current checkout to establish how a feature runs today, and the [refactoring guidelines](architecture/refactoring-guidelines.md) for the migration record and the optional contract release.
+New features follow the [architecture standard](../kb/architecture/overview.md), with Quiz Reviews and Quiz Leaderboard as reference patterns in [the backend KB](../kb/digest.md). Use this guide to work on existing features. Use the current checkout to establish how a feature runs today, and [architecture decisions](../kb/architecture/decisions.md) for the migration history and contract notes.
 
 ## Feature layout
 

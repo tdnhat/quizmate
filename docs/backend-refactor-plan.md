@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: Phases 0–6 implemented on the refactor branch. Runtime verification on the combined branch and the production cutover are pending. Last updated: 2026-12-09. The next stage, migrating the six legacy features to the Quiz Reviews standard before new features, is planned in the [refactoring guidelines](architecture/refactoring-guidelines.md).
+Status: Phases 0–6 and the subsequent convention migration are implemented. Runtime verification on the combined branch and the production cutover are pending. Last updated: 2026-12-09. Current architecture standards and ADR status live in [architecture decisions](../kb/architecture/decisions.md).
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
@@ -162,4 +162,4 @@ Result: implemented and verified locally. The migration preserves legacy rows th
 
 Phase 4 verification was recorded on the integer-ID implementation using a synthetic legacy fixture. The combined branch passed the .NET 8 build, 197 integration tests, 20 architecture tests and the EF model-drift check. A production backup and cutover rehearsal remain open. Before applying the live-answer index, check for existing duplicate answers on the target database.
 
-The [Quiz Reviews convention migration](architecture/refactoring-guidelines.md#execution-checklist) moved the remaining session and Account types, consolidated image validation and cleanup, and made the application layout checks global. The [Step 9 contract release](architecture/refactoring-guidelines.md#step-9-contract-release) adds result paging, account conflict codes and `204` quiz image deletion responses.
+The Quiz Reviews convention migration moved the remaining session and Account types, consolidated image validation and cleanup, and made the application layout checks global ([architecture decisions](../kb/architecture/decisions.md)). The Step 9 contract release added result paging, account conflict codes and `204` quiz image deletion responses.
