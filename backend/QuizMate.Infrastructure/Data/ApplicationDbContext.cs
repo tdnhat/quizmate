@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Domain.Classrooms.Entities;
 using QuizMate.Domain.Curriculum.Entities;
 using QuizMate.Domain.QuestionBank.Entities;
 using QuizMate.Domain.QuizSessions.Entities;
@@ -32,6 +33,10 @@ namespace QuizMate.Infrastructure.Data
         public DbSet<Topic> Topics { get; set; } = null!;
         public DbSet<QuestionBankItem> QuestionBankItems { get; set; } = null!;
         public DbSet<QuestionBankAnswer> QuestionBankAnswers { get; set; } = null!;
+        public DbSet<Classroom> Classrooms { get; set; } = null!;
+        public DbSet<ClassroomMember> ClassroomMembers { get; set; } = null!;
+        public DbSet<ClassroomGroup> ClassroomGroups { get; set; } = null!;
+        public DbSet<ClassroomGroupMember> ClassroomGroupMembers { get; set; } = null!;
         public DbSet<SavedQuiz> SavedQuizzes { get; set; } = null!;
         public DbSet<QuizSession> QuizSessions { get; set; } = null!;
         public DbSet<QuizSessionParticipant> QuizSessionParticipants { get; set; } = null!;
