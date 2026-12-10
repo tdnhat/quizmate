@@ -12,5 +12,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
         Task<List<HostedQuizSessionResponse>> ListHostedAsync(CancellationToken cancellationToken);
 
         Task<QuizSessionResultResponse> GetResultsAsync(int id, CancellationToken cancellationToken);
+
+        Task<QuizSessionReportResponse> GetReportAsync(int id, CancellationToken cancellationToken);
     }
 }

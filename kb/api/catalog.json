@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 70,
+    "operations": 71,
     "compatibility_routes": 0,
     "unresolved": 0,
     "controllers": 8
@@ -796,6 +796,31 @@
         }
       ],
       "response": "JoinQuizSessionResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.GetSessionReport",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "GetSessionReport",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "GET",
+      "route": "api/quiz-sessions/{id:int}/report",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuizSessionReportResponse",
       "auth": {
         "anonymous": false,
         "roles": [],

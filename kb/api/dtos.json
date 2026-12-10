@@ -981,6 +981,31 @@
         }
       ]
     },
+    "QuizSessionAnswerBreakdownResponse": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionReportResponse.cs",
+      "fields": [
+        {
+          "name": "AnswerId",
+          "type": "int"
+        },
+        {
+          "name": "Index",
+          "type": "int"
+        },
+        {
+          "name": "Text",
+          "type": "string"
+        },
+        {
+          "name": "IsCorrect",
+          "type": "bool"
+        },
+        {
+          "name": "SelectionCount",
+          "type": "int"
+        }
+      ]
+    },
     "QuizSessionDetailsResponse": {
       "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionDetailsResponse.cs",
       "fields": [
@@ -1113,6 +1138,96 @@
         }
       ]
     },
+    "QuizSessionQuestionReportResponse": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionReportResponse.cs",
+      "fields": [
+        {
+          "name": "QuestionId",
+          "type": "int"
+        },
+        {
+          "name": "Index",
+          "type": "int"
+        },
+        {
+          "name": "Text",
+          "type": "string"
+        },
+        {
+          "name": "CorrectCount",
+          "type": "int"
+        },
+        {
+          "name": "IncorrectCount",
+          "type": "int"
+        },
+        {
+          "name": "UnansweredCount",
+          "type": "int"
+        },
+        {
+          "name": "MostCommonWrongAnswer",
+          "type": "QuizSessionWrongAnswerResponse?"
+        },
+        {
+          "name": "Answers",
+          "type": "List<QuizSessionAnswerBreakdownResponse>"
+        }
+      ]
+    },
+    "QuizSessionReportResponse": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionReportResponse.cs",
+      "fields": [
+        {
+          "name": "SessionId",
+          "type": "int"
+        },
+        {
+          "name": "QuizId",
+          "type": "int"
+        },
+        {
+          "name": "PublishedId",
+          "type": "int"
+        },
+        {
+          "name": "QuizTitle",
+          "type": "string"
+        },
+        {
+          "name": "Status",
+          "type": "string"
+        },
+        {
+          "name": "StartedAt",
+          "type": "DateTime?"
+        },
+        {
+          "name": "CompletedAt",
+          "type": "DateTime?"
+        },
+        {
+          "name": "TotalParticipants",
+          "type": "int"
+        },
+        {
+          "name": "CompletedParticipants",
+          "type": "int"
+        },
+        {
+          "name": "TotalQuestionCount",
+          "type": "int"
+        },
+        {
+          "name": "OpenedQuestionCount",
+          "type": "int"
+        },
+        {
+          "name": "Questions",
+          "type": "List<QuizSessionQuestionReportResponse>"
+        }
+      ]
+    },
     "QuizSessionResultResponse": {
       "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionResultResponse.cs",
       "fields": [
@@ -1155,6 +1270,27 @@
         {
           "name": "TopParticipants",
           "type": "List<QuizSessionParticipantResultResponse>"
+        }
+      ]
+    },
+    "QuizSessionWrongAnswerResponse": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionReportResponse.cs",
+      "fields": [
+        {
+          "name": "AnswerId",
+          "type": "int"
+        },
+        {
+          "name": "Index",
+          "type": "int"
+        },
+        {
+          "name": "Text",
+          "type": "string"
+        },
+        {
+          "name": "SelectionCount",
+          "type": "int"
         }
       ]
     },

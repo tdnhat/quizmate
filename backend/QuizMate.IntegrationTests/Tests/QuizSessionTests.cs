@@ -12,6 +12,7 @@ using QuizMate.Application.QuizSessions.Jobs;
 using QuizMate.Application.QuizSessions.Policies;
 using QuizMate.Contracts.QuizSessions.Requests;
 using QuizMate.Contracts.QuizSessions.Responses;
+using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.QuizSessions.Entities;
@@ -560,6 +561,159 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
                 .SetProperty(s => s.CreatedAt, createdAt)
                 .SetProperty(s => s.StartedAt, startedAt));
         }
+    }
+
+    #endregion
+
+    #region Report
+
+    [Fact]
+    public async Task GetSessionReport_EarlyEndedWithSkippedAndUnansweredQuestions_ReturnsAccurateBreakdown()
+    {
+        var (hostUser, quiz, session) = await CreateSessionAsync(questionCount: 3);
+        var sessionId = session.Id;
+        var publishedQuestions = await api.GetPublishedQuestionsAsync(quiz);
+
+        var student1User = await api.CreateUserAsync("student1");
+        var student2User = await api.CreateUserAsync("student2");
+        var student3User = await api.CreateUserAsync("student3");
+
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await using var student1 = await HubClient.ConnectAsync(api, student1User);
+        await using var student2 = await HubClient.ConnectAsync(api, student2User);
+        await using var student3 = await HubClient.ConnectAsync(api, student3User);
+
+        // Host also joins the hub, but must be excluded from TotalParticipants.
+        await JoinAsync(host, sessionId);
+        await JoinAsync(student1, sessionId);
+        await JoinAsync(student2, sessionId);
+        await JoinAsync(student3, sessionId);
+
+        await ControlAsync(host, sessionId, "/start");
+
+        // Question 0: student1 answers correctly, student2 answers wrong, student3 skips.
+        await ControlAsync(host, sessionId, "/advance-question");
+        var q0 = publishedQuestions[0];
+        var q0Correct = q0.Answers.First(answer => answer.IsCorrect);
+        var q0Wrong = q0.Answers.First(answer => !answer.IsCorrect);
+        await (await SubmitAsync(student1, sessionId, q0.Id, q0Correct.Id, 2)).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await SubmitAsync(student2, sessionId, q0.Id, q0Wrong.Id, 3)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        // Question 1: opened, but nobody answers it before host ends the session early.
+        await ControlAsync(host, sessionId, "/advance-question");
+        await ControlAsync(host, sessionId, "/end");
+
+        var report = await api.Client(hostUser).GetAsync<QuizSessionReportResponse>($"/api/quiz-sessions/{sessionId}/report");
+
+        Assert.Equal(sessionId, report.SessionId);
+        Assert.Equal(quiz.Id, report.QuizId);
+        Assert.Equal("Completed", report.Status);
+        Assert.Equal(3, report.TotalParticipants);
+        Assert.Equal(0, report.CompletedParticipants);
+        Assert.Equal(3, report.TotalQuestionCount);
+        Assert.Equal(2, report.OpenedQuestionCount);
+        Assert.Equal(2, report.Questions.Count);
+
+        var first = report.Questions[0];
+        Assert.Equal(q0.Id, first.QuestionId);
+        Assert.Equal(1, first.CorrectCount);
+        Assert.Equal(1, first.IncorrectCount);
+        Assert.Equal(1, first.UnansweredCount);
+        Assert.Equal(report.TotalParticipants, first.CorrectCount + first.IncorrectCount + first.UnansweredCount);
+        Assert.NotNull(first.MostCommonWrongAnswer);
+        Assert.Equal(q0Wrong.Id, first.MostCommonWrongAnswer.AnswerId);
+        Assert.Equal(1, first.MostCommonWrongAnswer.SelectionCount);
+
+        var second = report.Questions[1];
+        Assert.Equal(publishedQuestions[1].Id, second.QuestionId);
+        Assert.Equal(0, second.CorrectCount);
+        Assert.Equal(0, second.IncorrectCount);
+        Assert.Equal(3, second.UnansweredCount);
+        Assert.Null(second.MostCommonWrongAnswer);
+    }
+
+    [Fact]
+    public async Task GetSessionReport_AfterQuizRepublished_PreservesPinnedPublicationSnapshot()
+    {
+        var (hostUser, quiz, session) = await CreateSessionAsync(questionCount: 1);
+        var sessionId = session.Id;
+        var originalPublished = await api.GetPublishedQuestionsAsync(quiz);
+        var originalTitle = quiz.Title;
+
+        var studentUser = await api.CreateUserAsync("student");
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await using var student = await HubClient.ConnectAsync(api, studentUser);
+        await JoinAsync(student, sessionId);
+        await ControlAsync(host, sessionId, "/start");
+        await ControlAsync(host, sessionId, "/advance-question");
+        var correctAnswer = originalPublished[0].Answers.First(answer => answer.IsCorrect);
+        await (await SubmitAsync(student, sessionId, originalPublished[0].Id, correctAnswer.Id, 2)).ShouldHaveStatus(HttpStatusCode.OK);
+        await ControlAsync(host, sessionId, "/end");
+
+        var hostClient = api.Client(hostUser);
+        var draft = await hostClient.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/draft");
+        var updateRequest = new UpdateQuizRequest
+        {
+            Title = $"{originalTitle} v2",
+            Description = draft.Description,
+            CategoryId = TestApi.SeededCategoryId,
+            ThumbnailUrl = draft.Thumbnail,
+            TimeMinutes = draft.TimeMinutes,
+            Difficulty = draft.Difficulty,
+            PassingScore = draft.PassingScore,
+            IsPublic = draft.IsPublic,
+            Tags = draft.Tags,
+            Questions =
+            [
+                new UpdateQuestionRequest
+                {
+                    Id = draft.Questions[0].Id,
+                    Text = "Updated question text after session",
+                    QuestionType = draft.Questions[0].QuestionType,
+                    Points = draft.Questions[0].Points,
+                    ImageUrl = draft.Questions[0].ImageUrl,
+                    Explanation = draft.Questions[0].Explanation,
+                    Answers = draft.Questions[0].Answers.Select(answer => new UpdateAnswerRequest
+                    {
+                        Id = answer.Id,
+                        Text = answer.Text,
+                        IsCorrect = answer.IsCorrect,
+                        Explanation = answer.Explanation,
+                    }).ToList(),
+                },
+            ],
+        };
+        await (await hostClient.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", updateRequest)).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await hostClient.PostAsync($"/api/quizzes/{quiz.Id}/publish", null)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        var report = await hostClient.GetAsync<QuizSessionReportResponse>($"/api/quiz-sessions/{sessionId}/report");
+
+        Assert.Equal(originalTitle, report.QuizTitle);
+        Assert.Equal(1, report.TotalParticipants);
+        Assert.Equal(1, report.CompletedParticipants);
+        Assert.Equal(originalPublished[0].Text, report.Questions[0].Text);
+        Assert.Equal(1, report.Questions[0].CorrectCount);
+    }
+
+    [Fact]
+    public async Task GetSessionReport_ParticipantOrOutsider_ReturnsForbidden()
+    {
+        var (_, _, session) = await CreateSessionAsync();
+        var participantUser = await api.CreateUserAsync("player");
+        await using var participant = await HubClient.ConnectAsync(api, participantUser);
+        await JoinAsync(participant, session.Id);
+
+        await api.Client(participantUser).GetJsonAsync($"/api/quiz-sessions/{session.Id}/report", HttpStatusCode.Forbidden);
+        await api.Client(await api.CreateUserAsync("outsider")).GetJsonAsync($"/api/quiz-sessions/{session.Id}/report", HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task GetSessionReport_AnonymousAndUnknownSession_ReturnExpectedStatusCodes()
+    {
+        var (_, _, session) = await CreateSessionAsync();
+
+        await api.Client().GetJsonAsync($"/api/quiz-sessions/{session.Id}/report", HttpStatusCode.Unauthorized);
+        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/quiz-sessions/{int.MaxValue}/report", HttpStatusCode.NotFound);
     }
 
     #endregion
