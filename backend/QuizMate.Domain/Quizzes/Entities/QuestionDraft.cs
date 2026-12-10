@@ -10,5 +10,6 @@ namespace QuizMate.Domain.Quizzes.Entities
         int Points,
         string? ImageUrl,
         string? Explanation,
-        IReadOnlyList<AnswerDraft> Answers);
+        IReadOnlyList<AnswerDraft> Answers,
+        int? TimeLimitSeconds = null);
 }

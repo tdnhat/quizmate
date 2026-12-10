@@ -21,6 +21,7 @@ namespace QuizMate.Contracts.Quizzes.Requests
         [Range(Quiz.MinPassingScore, Quiz.MaxPassingScore)]
         public int PassingScore { get; set; }
         public bool IsPublic { get; set; } = true;
+        public bool PublishImmediately { get; set; } = true;
         public int AppUserId { get; set; }
         public List<string> Tags { get; set; } = [];
         public List<CreateQuestionRequest> Questions { get; set; } = [];

@@ -89,7 +89,7 @@ Exceptions travel up unchanged. `ApiExceptionHandler` turns them into ProblemDet
 | Concern | Where | How |
 | --- | --- | --- |
 | Authentication | `QuizMate.Api/DependencyInjection.cs` (JWT bearer) | `[Authorize]` on the controller class, `[AllowAnonymous]` on public reads, `[Authorize(Roles = "Admin")]` when a whole endpoint is admin-only |
-| Resource access | `IQuizPermissionChecker` & feature service | Cross-feature quiz visibility and authoring checks use `IQuizPermissionChecker` (`GetReadFilter`, `GetReadableQuery`, `EnsureCanReadAsync`, `EnsureCanManage`). Feature-specific checks (such as `review.IsAuthoredBy(currentUser.Id)`) stay in the feature service |
+| Resource access | `IQuizPermissionChecker` & feature service | Cross-feature quiz visibility (`IsPublic && Status == Published`, owner, or admin) and authoring checks use `IQuizPermissionChecker` (`GetReadFilter`, `GetReadableQuery`, `EnsureCanReadAsync`, `EnsureCanManage`). Feature-specific checks (such as `review.IsAuthoredBy(currentUser.Id)`) stay in the feature service |
 | Current user | `ICurrentUser` (`Application/Abstractions`) | Read from JWT claims by `HttpCurrentUser`. Never load the user entity to know who is calling |
 | Shape validation | Request DTO | DataAnnotations. `[ApiController]` returns 400 `ValidationProblemDetails` with `errors` before the action runs |
 | Business validation | Feature service | Existence, access, ownership, uniqueness and state checks that need the database |

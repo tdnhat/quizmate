@@ -12,6 +12,10 @@ namespace QuizMate.Application.Categories.Commands.Categories
 
         Task<CategoryResponse> ToggleFeaturedAsync(int id, CancellationToken cancellationToken);
 
-        Task DeleteAsync(int id, CancellationToken cancellationToken);
+        Task<CategoryResponse> ToggleActiveAsync(int id, CancellationToken cancellationToken);
+
+        Task ReorderAsync(ReorderCategoriesRequest request, CancellationToken cancellationToken);
+
+        Task DeleteAsync(int id, int? reassignToCategoryId, CancellationToken cancellationToken);
     }
 }

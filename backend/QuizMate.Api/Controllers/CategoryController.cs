@@ -5,9 +5,9 @@ using QuizMate.Application.Categories.Commands.Categories;
 using QuizMate.Application.Categories.Queries.Categories;
 using QuizMate.Contracts.Categories.Requests;
 using QuizMate.Contracts.Categories.Responses;
-using QuizMate.Domain.Categories.Repositories;
-using QuizMate.Domain.Enums;
+using QuizMate.Contracts.Common;
 using QuizMate.Domain.Constants;
+using QuizMate.Domain.Enums;
 
 namespace QuizMate.Api.Controllers
 {
@@ -28,6 +28,11 @@ namespace QuizMate.Api.Controllers
         [HttpGet]
         public Task<List<CategoryResponse>> GetAllCategories(CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetCategoriesQuery(), cancellationToken);
+
+        [HttpGet("manage")]
+        [Authorize(Roles = RoleNames.Admin)]
+        public Task<PagingResult<CategoryResponse>> GetManageCategories([FromQuery] ListCategoriesRequest request, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetManageCategoriesQuery(request), cancellationToken);
 
         [HttpGet("{id:int}")]
         public Task<CategoryResponse> GetCategoryById([FromRoute] int id, CancellationToken cancellationToken) =>
@@ -54,6 +59,19 @@ namespace QuizMate.Api.Controllers
         public Task<CategoryResponse> ToggleFeatured([FromRoute] int id, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ToggleFeaturedCategoryCommand(id), cancellationToken);
 
+        [HttpPatch("{id:int}/active")]
+        [Authorize(Roles = RoleNames.Admin)]
+        public Task<CategoryResponse> ToggleActive([FromRoute] int id, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new ToggleActiveCategoryCommand(id), cancellationToken);
+
+        [HttpPut("reorder")]
+        [Authorize(Roles = RoleNames.Admin)]
+        public async Task<IActionResult> ReorderCategories([FromBody] ReorderCategoriesRequest request, CancellationToken cancellationToken)
+        {
+            await _commandDispatcher.SendAsync(new ReorderCategoriesCommand(request), cancellationToken);
+            return NoContent();
+        }
+
         [HttpPost]
         [Authorize(Roles = RoleNames.Admin)]
         public async Task<ActionResult<CategoryResponse>> CreateCategory([FromBody] CreateCategoryRequest request, CancellationToken cancellationToken)
@@ -69,9 +87,9 @@ namespace QuizMate.Api.Controllers
 
         [HttpDelete("{id:int}")]
         [Authorize(Roles = RoleNames.Admin)]
-        public async Task<IActionResult> DeleteCategory([FromRoute] int id, CancellationToken cancellationToken)
+        public async Task<IActionResult> DeleteCategory([FromRoute] int id, [FromQuery] int? reassignToCategoryId, CancellationToken cancellationToken)
         {
-            await _commandDispatcher.SendAsync(new DeleteCategoryCommand(id), cancellationToken);
+            await _commandDispatcher.SendAsync(new DeleteCategoryCommand(id, reassignToCategoryId), cancellationToken);
             return NoContent();
         }
     }

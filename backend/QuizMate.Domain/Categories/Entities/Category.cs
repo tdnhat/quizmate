@@ -7,6 +7,7 @@ namespace QuizMate.Domain.Categories.Entities
     {
         public const int NameMaxLength = 100;
         public const int DescriptionMaxLength = 1000;
+        public const int IconMaxLength = 100;
 
         protected Category()
         {
@@ -17,8 +18,14 @@ namespace QuizMate.Domain.Categories.Entities
         public string Slug { get; private set; } = string.Empty;
         public string ColorPreset { get; private set; } = string.Empty;
         public string? Image { get; private set; }
+        public string? Icon { get; private set; }
+        public int? ParentCategoryId { get; private set; }
+        public int DisplayOrder { get; private set; }
         public bool IsFeatured { get; private set; }
+        public bool IsActive { get; private set; } = true;
 
+        public virtual Category? ParentCategory { get; protected set; }
+        public virtual List<Category> SubCategories { get; protected set; } = [];
         public virtual List<Quiz> Quizzes { get; protected set; } = [];
     }
 }

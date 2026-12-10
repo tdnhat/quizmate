@@ -270,8 +270,18 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("Image")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsFeatured")
                         .HasColumnType("boolean");
@@ -280,6 +290,9 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("ParentCategoryId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -291,6 +304,9 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_categories_slug");
 
+                    b.HasIndex("ParentCategoryId", "DisplayOrder")
+                        .HasDatabaseName("ix_categories_parent_display_order");
+
                     b.ToTable("Categories");
 
                     b.HasData(
@@ -299,6 +315,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 1,
                             ColorPreset = "blue",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4129),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Quizzes about programming languages, concepts, and software development.",
                             IsFeatured = false,
                             Name = "Programming",
@@ -309,6 +327,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 2,
                             ColorPreset = "indigo",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4136),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Theoretical computer science, algorithms, data structures, and computing concepts.",
                             IsFeatured = false,
                             Name = "Computer Science",
@@ -319,6 +339,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 3,
                             ColorPreset = "teal",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4145),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Quizzes covering various mathematical concepts, from algebra to calculus.",
                             IsFeatured = false,
                             Name = "Mathematics",
@@ -329,6 +351,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 4,
                             ColorPreset = "green",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4153),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "General science topics including physics, chemistry, and biology.",
                             IsFeatured = false,
                             Name = "Science",
@@ -339,6 +363,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 5,
                             ColorPreset = "orange",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4162),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Historical events, figures, and time periods from around the world.",
                             IsFeatured = false,
                             Name = "History",
@@ -349,6 +375,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 6,
                             ColorPreset = "sky",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4185),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Frontend, backend, and full-stack web development topics.",
                             IsFeatured = false,
                             Name = "Web Development",
@@ -359,6 +387,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 7,
                             ColorPreset = "purple",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4195),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Data analysis, machine learning, and statistical methods.",
                             IsFeatured = false,
                             Name = "Data Science",
@@ -369,6 +399,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 8,
                             ColorPreset = "violet",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4264),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "AI concepts, machine learning, neural networks, and their applications.",
                             IsFeatured = false,
                             Name = "Artificial Intelligence",
@@ -379,6 +411,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 9,
                             ColorPreset = "emerald",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4273),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "iOS, Android, and cross-platform mobile development.",
                             IsFeatured = false,
                             Name = "Mobile Development",
@@ -389,6 +423,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 10,
                             ColorPreset = "red",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4283),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Computer security, network security, and ethical hacking.",
                             IsFeatured = false,
                             Name = "Cybersecurity",
@@ -399,6 +435,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 11,
                             ColorPreset = "slate",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4291),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Business concepts, management theories, and organizational behavior.",
                             IsFeatured = false,
                             Name = "Business & Management",
@@ -409,6 +447,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 12,
                             ColorPreset = "green",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4300),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Personal finance, investing, accounting, and financial markets.",
                             IsFeatured = false,
                             Name = "Finance",
@@ -419,6 +459,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 13,
                             ColorPreset = "pink",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4308),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Marketing strategies, consumer behavior, and advertising techniques.",
                             IsFeatured = false,
                             Name = "Marketing",
@@ -429,6 +471,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 14,
                             ColorPreset = "yellow",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4320),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Startup concepts, business models, and entrepreneurial mindset.",
                             IsFeatured = false,
                             Name = "Entrepreneurship",
@@ -439,6 +483,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 15,
                             ColorPreset = "red",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4329),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Film history, TV shows, actors, directors, and cinema trivia.",
                             IsFeatured = false,
                             Name = "Movies & TV",
@@ -449,6 +495,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 16,
                             ColorPreset = "purple",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4336),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Musical genres, artists, bands, instruments, and music theory.",
                             IsFeatured = false,
                             Name = "Music",
@@ -459,6 +507,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 17,
                             ColorPreset = "lime",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4345),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Video games, gaming platforms, game development, and gaming culture.",
                             IsFeatured = false,
                             Name = "Gaming",
@@ -469,6 +519,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 18,
                             ColorPreset = "blue",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4355),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Various sports, athletes, championships, and sporting events.",
                             IsFeatured = false,
                             Name = "Sports",
@@ -479,6 +531,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 19,
                             ColorPreset = "teal",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4363),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Diverse topics testing overall knowledge and trivia.",
                             IsFeatured = false,
                             Name = "General Knowledge",
@@ -489,6 +543,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 20,
                             ColorPreset = "indigo",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4372),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Vocabulary, grammar, and linguistic concepts from various languages.",
                             IsFeatured = false,
                             Name = "Languages",
@@ -499,6 +555,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 21,
                             ColorPreset = "emerald",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4380),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Countries, capitals, natural features, and global geography.",
                             IsFeatured = false,
                             Name = "Geography",
@@ -509,6 +567,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 22,
                             ColorPreset = "orange",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4390),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Culinary arts, cuisine, ingredients, and cooking techniques.",
                             IsFeatured = false,
                             Name = "Food & Cooking",
@@ -519,6 +579,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 23,
                             ColorPreset = "violet",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4395),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Fine arts, design principles, art history, and creative techniques.",
                             IsFeatured = false,
                             Name = "Art & Design",
@@ -529,6 +591,8 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 24,
                             ColorPreset = "yellow",
                             CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4403),
+                            DisplayOrder = 0,
+                            IsActive = true,
                             Description = "Books, authors, literary genres, and famous works.",
                             IsFeatured = false,
                             Name = "Literature",
@@ -773,6 +837,9 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("TimeLimitSeconds")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasAlternateKey("Id", "QuizId")
@@ -788,6 +855,8 @@ namespace QuizMate.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_questions_index", "\"Index\" >= 0");
 
                             t.HasCheckConstraint("ck_questions_question_type", "\"QuestionType\" IN ('SingleChoice', 'TrueFalse')");
+
+                            t.HasCheckConstraint("ck_questions_time_limit_seconds", "\"TimeLimitSeconds\" IS NULL OR (\"TimeLimitSeconds\" BETWEEN 5 AND 600)");
                         });
                 });
 
@@ -821,7 +890,14 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("PassingScore")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -840,11 +916,17 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AppUserId");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("AppUserId", "Status")
+                        .HasDatabaseName("ix_quizzes_owner_status");
 
                     b.HasIndex("Slug")
                         .IsUnique()
@@ -860,6 +942,8 @@ namespace QuizMate.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_quizzes_difficulty", "\"Difficulty\" IN ('Beginner', 'Intermediate', 'Advanced')");
 
                             t.HasCheckConstraint("ck_quizzes_passing_score", "\"PassingScore\" BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("ck_quizzes_status", "\"Status\" IN ('Draft', 'Published', 'Archived')");
 
                             t.HasCheckConstraint("ck_quizzes_time_minutes", "\"TimeMinutes\" >= 0");
                         });
@@ -1202,6 +1286,16 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("Quiz");
                 });
 
+            modelBuilder.Entity("QuizMate.Domain.Categories.Entities.Category", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Categories.Entities.Category", "ParentCategory")
+                        .WithMany("SubCategories")
+                        .HasForeignKey("ParentCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ParentCategory");
+                });
+
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.Quiz", b =>
                 {
                     b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "AppUser")
@@ -1213,7 +1307,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasOne("QuizMate.Domain.Categories.Entities.Category", "Category")
                         .WithMany("Quizzes")
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("AppUser");
@@ -1323,6 +1417,8 @@ namespace QuizMate.Infrastructure.Migrations
             modelBuilder.Entity("QuizMate.Domain.Categories.Entities.Category", b =>
                 {
                     b.Navigation("Quizzes");
+
+                    b.Navigation("SubCategories");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSession", b =>

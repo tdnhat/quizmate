@@ -9,6 +9,7 @@ import {
     PanelRightClose,
     PanelRightOpen,
     BookOpen,
+    FolderTree,
 } from "lucide-react";
 
 import {
@@ -30,11 +31,12 @@ interface AppSidebarProps {
  * Application sidebar component that includes navigation and logout functionality
  */
 export function AppSidebar({ className }: AppSidebarProps) {
-    const { logout } = useAuth();
+    const { logout, user } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const { state, toggleSidebar } = useSidebar();
     const isCollapsed = state === "collapsed";
+    const isAdmin = user?.role?.toLowerCase() === "admin";
 
     const handleLogout = async () => {
         await logout();
@@ -47,6 +49,9 @@ export function AppSidebar({ className }: AppSidebarProps) {
         { icon: Layers, name: "Categories", path: "/categories" },
         { icon: BookCheck, name: "Quizzes", path: "/quizzes" },
         { icon: BookOpen, name: "Library", path: "/library" },
+        ...(isAdmin
+            ? [{ icon: FolderTree, name: "Manage Categories", path: "/admin/categories" }]
+            : []),
         { icon: Settings, name: "Settings", path: "/settings" },
     ];
 

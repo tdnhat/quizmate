@@ -12,8 +12,10 @@ Start with the transport action, its current authorization, and the React caller
 
 | Existing endpoint | Flow |
 | --- | --- |
-| `GET /api/categories/slug/{slug}` | The controller dispatches `GetCategoryBySlugQuery`. The service filters by slug and projects with `CategoryResponse.GetSelection()`. Anonymous access, `quizCount` and `404` for unknown slugs are the contract. |
+| `GET /api/categories/slug/{slug}` | The controller dispatches `GetCategoryBySlugQuery`. The service filters active categories by slug and projects with `CategoryResponse.GetSelection()`. Anonymous access, `quizCount` (published public quizzes) and `404` for unknown or inactive slugs are the contract. |
 | `POST /api/categories/toggle-featured/{id}` | The controller dispatches `ToggleFeaturedCategoryCommand`. The service checks the admin role, loads the tracked category, calls `Category.ToggleFeatured` and commits once. |
+| `DELETE /api/categories/{id}?reassignToCategoryId=...` | The controller dispatches `DeleteCategoryCommand`. If subcategories exist or quizzes exist without `reassignToCategoryId`, the service returns `409`; otherwise it reassigns quizzes in a transaction (`ExecuteUpdateAsync`) and deletes the category safely. |
+| `PUT /api/quizzes/draft`, `POST /api/quizzes/{id}/publish` | Quizzes separate authoring `QuizStatus` (`Draft`, `Published`, `Archived`) from `IsPublic` visibility. Drafts allow partial questions and autosave; publishing validates active categories, non-empty questions, and answer invariants. |
 
 Keep request records as data and let handlers delegate to the feature service. Pass cancellation from the transport boundary. Apply resource access filters in reads as well as writes. Keep filtering, ordering and pagination in SQL before materialising results.
 

@@ -10,44 +10,40 @@ import { useLibraryContext } from "../context/LibraryContext";
 import { useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 const LibraryFilter = () => {
-    const { queryParams, updateQueryParams } =
-        useLibraryContext();
-
-    // Add state to control the popover
+    const { queryParams, updateQueryParams } = useLibraryContext();
     const [open, setOpen] = useState(false);
 
-    // The quiz API filters by maximum duration.
     const durationOptions = [
         { label: "Up to 15 min", value: "15" },
         { label: "Up to 30 min", value: "30" },
         { label: "Up to 60 min", value: "60" },
     ];
 
-    // Difficulty options match FilterDropdown.tsx
     const difficultyOptions = [
         { label: "Beginner", value: "Beginner" },
         { label: "Intermediate", value: "Intermediate" },
         { label: "Advanced", value: "Advanced" },
     ];
 
-    const isDifficultyFilterActive = queryParams.difficulty !== undefined;
-    const isDurationFilterActive = queryParams.duration !== undefined;
-
-    // Calculate active filter count for badge
     const activeFilterCount = [
-        isDifficultyFilterActive ? 1 : 0,
-        isDurationFilterActive ? 1 : 0,
+        queryParams.difficulty !== undefined ? 1 : 0,
+        queryParams.duration !== undefined ? 1 : 0,
+        queryParams.tag ? 1 : 0,
     ].reduce((a, b) => a + b, 0);
 
-    // Handle the clear all filters action
     const handleClearAllFilters = (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        updateQueryParams({ difficulty: undefined, duration: undefined, page: 1 });
-        // Optionally close popover
+        updateQueryParams({
+            difficulty: undefined,
+            duration: undefined,
+            tag: undefined,
+            page: 1,
+        });
         setOpen(false);
     };
 
@@ -94,7 +90,10 @@ const LibraryFilter = () => {
                                 value={queryParams.difficulty || ""}
                                 onValueChange={(value) =>
                                     updateQueryParams({
-                                        difficulty: value === queryParams.difficulty ? undefined : value,
+                                        difficulty:
+                                            value === queryParams.difficulty
+                                                ? undefined
+                                                : value,
                                         page: 1,
                                     })
                                 }
@@ -137,7 +136,10 @@ const LibraryFilter = () => {
                                 onValueChange={(value) => {
                                     const duration = Number(value);
                                     updateQueryParams({
-                                        duration: duration === queryParams.duration ? undefined : duration,
+                                        duration:
+                                            duration === queryParams.duration
+                                                ? undefined
+                                                : duration,
                                         page: 1,
                                     });
                                 }}
@@ -169,6 +171,21 @@ const LibraryFilter = () => {
                                     </div>
                                 ))}
                             </RadioGroup>
+                        </div>
+
+                        <div>
+                            <h3 className="font-medium text-sm mb-2">Tag</h3>
+                            <Input
+                                value={queryParams.tag ?? ""}
+                                onChange={(e) =>
+                                    updateQueryParams({
+                                        tag: e.target.value.trim() || undefined,
+                                        page: 1,
+                                    })
+                                }
+                                placeholder="Filter by tag..."
+                                className="h-8 text-xs"
+                            />
                         </div>
                     </div>
                 </PopoverContent>

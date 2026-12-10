@@ -9,6 +9,12 @@ import {
     MoreVertical,
     Eye,
     Trash2,
+    Pencil,
+    Copy,
+    Send,
+    Archive,
+    Globe,
+    Lock,
 } from "lucide-react";
 import {
     DropdownMenu,
@@ -25,6 +31,10 @@ interface QuizCardThumbnailProps {
     isDeletingQuiz: boolean;
     showDeleteOption: boolean;
     onToggleSave: (e: React.MouseEvent) => void;
+    onDuplicate: () => void;
+    onPublish: () => void;
+    onArchive: () => void;
+    onToggleVisibility: () => void;
     onDelete: (e: React.MouseEvent) => void;
 }
 
@@ -35,9 +45,16 @@ const QuizCardThumbnail = ({
     isDeletingQuiz,
     showDeleteOption,
     onToggleSave,
+    onDuplicate,
+    onPublish,
+    onArchive,
+    onToggleVisibility,
     onDelete,
 }: QuizCardThumbnailProps) => {
     const isListView = viewMode === "list";
+    const isPublished = (quiz.status ?? "Published") === "Published";
+    const isArchived = quiz.status === "Archived";
+    const isPublic = quiz.isPublic ?? true;
 
     return (
         <div
@@ -55,13 +72,13 @@ const QuizCardThumbnail = ({
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <button
-                            className="bg-white/80 rounded-full p-1.5 hover:bg-white transition-colors"
+                            className="bg-white/85 rounded-full p-1.5 hover:bg-white transition-colors"
                             onClick={(e) => e.stopPropagation()}
                         >
                             <MoreVertical className="h-4 w-4 text-gray-700" />
                         </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-48">
+                    <DropdownMenuContent align="start" className="w-52">
                         <DropdownMenuItem asChild>
                             <Link
                                 to={`/quizzes/${quiz.slug}`}
@@ -71,9 +88,79 @@ const QuizCardThumbnail = ({
                                 <span>View Details</span>
                             </Link>
                         </DropdownMenuItem>
-                        
+
+                        {showDeleteOption && (
+                            <DropdownMenuItem asChild>
+                                <Link
+                                    to={`/quizzes/${quiz.id}/edit`}
+                                    className="flex items-center cursor-pointer"
+                                >
+                                    <Pencil className="mr-2 h-4 w-4" />
+                                    <span>Edit in Studio</span>
+                                </Link>
+                            </DropdownMenuItem>
+                        )}
+
+                        <DropdownMenuItem
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDuplicate();
+                            }}
+                            className="flex items-center cursor-pointer"
+                        >
+                            <Copy className="mr-2 h-4 w-4" />
+                            <span>Duplicate as Draft</span>
+                        </DropdownMenuItem>
+
                         {showDeleteOption && (
                             <>
+                                <DropdownMenuSeparator />
+                                {!isPublished && (
+                                    <DropdownMenuItem
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onPublish();
+                                        }}
+                                        className="flex items-center cursor-pointer text-emerald-700"
+                                    >
+                                        <Send className="mr-2 h-4 w-4" />
+                                        <span>Publish Quiz</span>
+                                    </DropdownMenuItem>
+                                )}
+
+                                {!isArchived && (
+                                    <DropdownMenuItem
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onArchive();
+                                        }}
+                                        className="flex items-center cursor-pointer"
+                                    >
+                                        <Archive className="mr-2 h-4 w-4" />
+                                        <span>Archive Quiz</span>
+                                    </DropdownMenuItem>
+                                )}
+
+                                <DropdownMenuItem
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onToggleVisibility();
+                                    }}
+                                    className="flex items-center cursor-pointer"
+                                >
+                                    {isPublic ? (
+                                        <>
+                                            <Lock className="mr-2 h-4 w-4" />
+                                            <span>Make Private</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Globe className="mr-2 h-4 w-4" />
+                                            <span>Make Public</span>
+                                        </>
+                                    )}
+                                </DropdownMenuItem>
+
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                     onClick={onDelete}
@@ -81,7 +168,11 @@ const QuizCardThumbnail = ({
                                     disabled={isDeletingQuiz}
                                 >
                                     <Trash2 className="mr-2 h-4 w-4" />
-                                    <span>{isDeletingQuiz ? "Deleting..." : "Delete Quiz"}</span>
+                                    <span>
+                                        {isDeletingQuiz
+                                            ? "Deleting..."
+                                            : "Delete Quiz"}
+                                    </span>
                                 </DropdownMenuItem>
                             </>
                         )}
@@ -93,9 +184,7 @@ const QuizCardThumbnail = ({
             <button
                 onClick={onToggleSave}
                 className="absolute top-2 right-2 bg-white/80 rounded-full p-1 transition-all z-10"
-                aria-label={
-                    isSaved ? "Remove from library" : "Add to library"
-                }
+                aria-label={isSaved ? "Remove from library" : "Add to library"}
             >
                 <AnimatePresence mode="wait">
                     {isSaved ? (
@@ -134,4 +223,4 @@ const QuizCardThumbnail = ({
     );
 };
 
-export default QuizCardThumbnail; 
+export default QuizCardThumbnail;

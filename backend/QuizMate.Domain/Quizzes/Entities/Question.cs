@@ -6,6 +6,8 @@ namespace QuizMate.Domain.Quizzes.Entities
     public partial class Question : Entity
     {
         public const int MinAnswers = 2;
+        public const int MinTimeLimitSeconds = 5;
+        public const int MaxTimeLimitSeconds = 600;
 
         protected Question()
         {
@@ -14,6 +16,7 @@ namespace QuizMate.Domain.Quizzes.Entities
         public string Text { get; private set; } = string.Empty;
         public QuestionType QuestionType { get; private set; } = QuestionType.SingleChoice;
         public int Points { get; private set; } = 1;
+        public int? TimeLimitSeconds { get; private set; }
         public string? ImageUrl { get; private set; }
         public string? Explanation { get; private set; }
         public int QuizId { get; private set; }

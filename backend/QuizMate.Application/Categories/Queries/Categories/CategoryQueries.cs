@@ -1,6 +1,7 @@
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Contracts.Categories.Requests;
 using QuizMate.Contracts.Categories.Responses;
-using QuizMate.Domain.Categories.Repositories;
+using QuizMate.Contracts.Common;
 using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.Categories.Queries.Categories
@@ -19,6 +20,22 @@ namespace QuizMate.Application.Categories.Queries.Categories
 
         public Task<List<CategoryResponse>> HandleAsync(GetCategoriesQuery query, CancellationToken cancellationToken) =>
             _service.ListAsync(query.Listing, cancellationToken);
+    }
+
+    public record GetManageCategoriesQuery(ListCategoriesRequest Request) : IQuery<PagingResult<CategoryResponse>>;
+
+    internal sealed class GetManageCategoriesQueryHandler
+        : IQueryHandler<GetManageCategoriesQuery, PagingResult<CategoryResponse>>
+    {
+        private readonly ICategoryQueryService _service;
+
+        public GetManageCategoriesQueryHandler(ICategoryQueryService service)
+        {
+            _service = service;
+        }
+
+        public Task<PagingResult<CategoryResponse>> HandleAsync(GetManageCategoriesQuery query, CancellationToken cancellationToken) =>
+            _service.ListManageAsync(query.Request, cancellationToken);
     }
 
     public record GetCategoryByIdQuery(int Id) : IQuery<CategoryResponse>;

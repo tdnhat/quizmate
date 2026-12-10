@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 using QuizMate.Domain.Quizzes.Entities;
 
@@ -12,6 +11,9 @@ namespace QuizMate.Contracts.Quizzes.Requests
 
         [Range(1, int.MaxValue)]
         public int Points { get; set; } = 1;
+
+        [Range(Question.MinTimeLimitSeconds, Question.MaxTimeLimitSeconds)]
+        public int? TimeLimitSeconds { get; set; }
         public string? ImageUrl { get; set; } = string.Empty;
         public string? Explanation { get; set; } = string.Empty;
 

@@ -2,6 +2,7 @@ using System.Reflection;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.Leaderboards;
 using QuizMate.Application.Leaderboards.Realtime;
 using QuizMate.Application.QuizSessions.Realtime;
 
@@ -13,6 +14,8 @@ namespace QuizMate.Application
         {
             services.AddScoped<IQuizSessionRealtimePusher, QuizSessionRealtimePusher>();
             services.AddScoped<IQuizLeaderboardRealtimePusher, QuizLeaderboardRealtimePusher>();
+            services.AddScoped<IQuizLeaderboardRebuilder, QuizLeaderboardRebuilder>();
+            services.AddScoped<IQuizLeaderboardEntryReader, QuizLeaderboardEntryReader>();
             services.AddScoped<Dispatcher>();
             services.AddScoped<ICommandDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
             services.AddScoped<IQueryDispatcher>(sp => sp.GetRequiredService<Dispatcher>());

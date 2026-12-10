@@ -9,6 +9,8 @@ namespace QuizMate.Contracts.Quizzes.Requests
         public int? Duration { get; set; }
         public bool? IsPublic { get; set; }
         public string? Difficulty { get; set; }
+        public string? Status { get; set; }
+        public string? Tag { get; set; }
         public bool IsDescending { get; set; }
         public string? SortBy { get; set; } = "createdAt";
     }

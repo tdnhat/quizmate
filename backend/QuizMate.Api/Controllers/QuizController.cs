@@ -12,6 +12,7 @@ using QuizMate.Contracts.QuizGeneration.Responses;
 using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
+using QuizMate.Domain.Constants;
 
 namespace QuizMate.Api.Controllers
 {
@@ -33,9 +34,19 @@ namespace QuizMate.Api.Controllers
         public Task<PagingResult<QuizSummaryResponse>> GetAllQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizzesQuery(queryObject), cancellationToken);
 
+        [HttpGet("manage")]
+        [Authorize(Roles = RoleNames.Admin)]
+        public Task<PagingResult<QuizSummaryResponse>> GetManageQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetManageQuizzesQuery(queryObject), cancellationToken);
+
         [HttpGet("{id:int}")]
         public Task<TakeQuizResponse> GetQuizById([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizByIdQuery(id), cancellationToken);
+
+        [HttpGet("{id:int}/manage")]
+        [Authorize]
+        public Task<QuizResponse> GetQuizForEdit([FromRoute] int id, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetQuizForEditQuery(id), cancellationToken);
 
         [HttpGet("slug/{slug}")]
         public Task<TakeQuizResponse> GetQuizBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
@@ -85,10 +96,43 @@ namespace QuizMate.Api.Controllers
             return CreatedAtAction(nameof(GetQuizById), new { id = quiz.Id }, quiz);
         }
 
+        [HttpPut("draft")]
+        [Authorize]
+        public Task<QuizResponse> CreateDraft([FromBody] SaveQuizDraftRequest request, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new SaveQuizDraftCommand(null, request), cancellationToken);
+
+        [HttpPut("{id:int}/draft")]
+        [Authorize]
+        public Task<QuizResponse> UpdateDraft([FromRoute] int id, [FromBody] SaveQuizDraftRequest request, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new SaveQuizDraftCommand(id, request), cancellationToken);
+
         [HttpPut("{id:int}")]
         [Authorize]
         public Task<QuizResponse> UpdateQuiz([FromRoute] int id, [FromBody] UpdateQuizRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new UpdateQuizCommand(id, request), cancellationToken);
+
+        [HttpPost("{id:int}/publish")]
+        [Authorize]
+        public Task<QuizResponse> PublishQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new PublishQuizCommand(id), cancellationToken);
+
+        [HttpPost("{id:int}/archive")]
+        [Authorize]
+        public Task<QuizResponse> ArchiveQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new ArchiveQuizCommand(id), cancellationToken);
+
+        [HttpPatch("{id:int}/visibility")]
+        [Authorize]
+        public Task<QuizResponse> UpdateQuizVisibility([FromRoute] int id, [FromBody] UpdateQuizVisibilityRequest request, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new UpdateQuizVisibilityCommand(id, request.IsPublic), cancellationToken);
+
+        [HttpPost("{id:int}/duplicate")]
+        [Authorize]
+        public async Task<ActionResult<QuizResponse>> DuplicateQuiz([FromRoute] int id, CancellationToken cancellationToken)
+        {
+            var copy = await _commandDispatcher.SendAsync(new DuplicateQuizCommand(id), cancellationToken);
+            return CreatedAtAction(nameof(GetQuizForEdit), new { id = copy.Id }, copy);
+        }
 
         [HttpDelete("{id:int}")]
         [Authorize]

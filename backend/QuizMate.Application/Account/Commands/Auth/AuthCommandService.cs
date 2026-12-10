@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions.Caching;
+using QuizMate.Application.Account;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Account.Requests;
 using QuizMate.Contracts.Account.Responses;
@@ -80,14 +81,14 @@ namespace QuizMate.Application.Account.Commands.Auth
         private static string GetLoginPartition(string email) =>
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email.Trim().ToUpperInvariant())));
 
-        /// <summary>The profile’s role field uses the user’s first role.</summary>
+        /// <summary>The profile’s role field prefers Admin when assigned alongside User.</summary>
         private async Task<UserResponse> ToUserResponseAsync(AppUser user, CancellationToken cancellationToken)
         {
             var roles = await _userManager.GetRolesAsync(user);
             var token = _tokenService.CreateToken(user, roles);
             return await _userManager.Users
                 .Where(candidate => candidate.Id == user.Id)
-                .Select(UserResponse.GetSelection(token, roles.FirstOrDefault() ?? RoleNames.User))
+                .Select(UserResponse.GetSelection(token, roles.ResolvePrimaryRole()))
                 .SingleAsync(cancellationToken);
         }
 

@@ -6,7 +6,7 @@ using QuizMate.Domain.Enums;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
-    public partial class Quiz : AuditEntity, IAggregateRoot
+    public partial class Quiz : FullAuditEntity, IAggregateRoot
     {
         public const int TitleMaxLength = 200;
         public const int MinPassingScore = 0;
@@ -27,6 +27,8 @@ namespace QuizMate.Domain.Quizzes.Entities
         public QuizDifficulty Difficulty { get; private set; } = QuizDifficulty.Beginner;
         public int PassingScore { get; private set; }
         public bool IsPublic { get; private set; } = true;
+        public QuizStatus Status { get; private set; } = QuizStatus.Draft;
+        public DateTime? PublishedAt { get; private set; }
         public List<string> Tags { get; private set; } = [];
 
         public virtual AppUser AppUser { get; protected set; } = null!;

@@ -1,4 +1,11 @@
-import { PagingResult, Quiz, QuizFilters, QuizResultPayload } from "@/types/quiz";
+import {
+    EditableQuiz,
+    PagingResult,
+    Quiz,
+    QuizFilters,
+    QuizResultPayload,
+    SaveQuizDraftPayload,
+} from "@/types/quiz";
 import { api } from ".";
 import { SubmitQuizPayload } from "@/features/quizzes/contexts/QuizFormContext";
 
@@ -17,6 +24,11 @@ export const getQuizById = async (id: string | undefined) => {
     return response.data;
 };
 
+export const getQuizForEdit = async (id: number | string) => {
+    const response = await api.get<EditableQuiz>(`/quizzes/${id}/manage`);
+    return response.data;
+};
+
 export const submitQuizResults = async (payload: QuizResultPayload) => {
     const response = await api.post("/results", payload);
     return response.data;
@@ -24,30 +36,29 @@ export const submitQuizResults = async (payload: QuizResultPayload) => {
 
 export const uploadQuizThumbnail = async (file: File) => {
     const formData = new FormData();
-    formData.append('file', file);
-    const response = await api.post('/quizzes/upload-thumbnail', formData, {
+    formData.append("file", file);
+    const response = await api.post("/quizzes/upload-thumbnail", formData, {
         headers: {
-            'Content-Type': 'multipart/form-data',
-        }
+            "Content-Type": "multipart/form-data",
+        },
     });
     return response.data;
 };
 
 export const uploadQuestionImage = async (file: File) => {
     const formData = new FormData();
-    formData.append('file', file);
-    const response = await api.post('/quizzes/upload-question-image', formData, {
+    formData.append("file", file);
+    const response = await api.post("/quizzes/upload-question-image", formData, {
         headers: {
-            'Content-Type': 'multipart/form-data',
-        }
+            "Content-Type": "multipart/form-data",
+        },
     });
     return response.data;
 };
 
 export const submitCreateQuizForm = async (payload: SubmitQuizPayload) => {
     const { isDraft, ...quizData } = payload;
-    
-    // Create a new object manually without the thumbnailFile property
+
     const {
         title,
         description,
@@ -58,10 +69,10 @@ export const submitCreateQuizForm = async (payload: SubmitQuizPayload) => {
         passingScore,
         isPublic,
         tags,
-        questions
+        questions,
     } = quizData;
-    
-    const quizDataForSubmission = {
+
+    const response = await api.post<EditableQuiz>("/quizzes", {
         title,
         description,
         categoryId,
@@ -70,12 +81,55 @@ export const submitCreateQuizForm = async (payload: SubmitQuizPayload) => {
         difficulty,
         passingScore,
         tags,
-        questions
-    };
-    
-    const response = await api.post("/quizzes", {
-        ...quizDataForSubmission,
-        isPublic: isDraft ? false : (isPublic ?? true),
+        questions,
+        isPublic: isPublic ?? true,
+        publishImmediately: !isDraft,
     });
     return response.data;
+};
+
+export const saveQuizDraft = async (
+    payload: SaveQuizDraftPayload,
+    quizId?: number | null
+): Promise<EditableQuiz> => {
+    const url = quizId ? `/quizzes/${quizId}/draft` : "/quizzes/draft";
+    const response = await api.put<EditableQuiz>(url, payload);
+    return response.data;
+};
+
+export const updateQuiz = async (
+    quizId: number,
+    payload: SaveQuizDraftPayload
+): Promise<EditableQuiz> => {
+    const response = await api.put<EditableQuiz>(`/quizzes/${quizId}`, payload);
+    return response.data;
+};
+
+export const publishQuiz = async (quizId: number): Promise<EditableQuiz> => {
+    const response = await api.post<EditableQuiz>(`/quizzes/${quizId}/publish`);
+    return response.data;
+};
+
+export const archiveQuiz = async (quizId: number): Promise<EditableQuiz> => {
+    const response = await api.post<EditableQuiz>(`/quizzes/${quizId}/archive`);
+    return response.data;
+};
+
+export const updateQuizVisibility = async (
+    quizId: number,
+    isPublic: boolean
+): Promise<EditableQuiz> => {
+    const response = await api.patch<EditableQuiz>(`/quizzes/${quizId}/visibility`, {
+        isPublic,
+    });
+    return response.data;
+};
+
+export const duplicateQuiz = async (quizId: number): Promise<EditableQuiz> => {
+    const response = await api.post<EditableQuiz>(`/quizzes/${quizId}/duplicate`);
+    return response.data;
+};
+
+export const deleteQuiz = async (quizId: number): Promise<void> => {
+    await api.delete(`/quizzes/${quizId}`);
 };

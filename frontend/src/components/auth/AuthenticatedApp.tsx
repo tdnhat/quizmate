@@ -15,6 +15,8 @@ import AllCategoriesPage from "@/pages/home/categories/AllCategoriesPage";
 import AllQuizzesPage from "@/pages/home/quizzes/AllQuizzesPage";
 import CategoriesPage from "@/pages/home/categories/CategoriesPage";
 import SettingsPage from "@/pages/home/SettingsPage";
+import EditQuizPage from "@/pages/home/quizzes/EditQuizPage";
+import CategoryManagementPage from "@/pages/admin/CategoryManagementPage";
 export const AuthenticatedApp = () => {
     const { isAuthenticated, isLoading } = useAuth();
     const location = useLocation();
@@ -42,6 +44,11 @@ export const AuthenticatedApp = () => {
                 <Route path="/quizzes" element={<QuizzesPage />} />
                 <Route path="/quizzes/all" element={<AllQuizzesPage />} />
                 <Route path="/quizzes/create" element={<CreateQuizPage />} />
+                <Route path="/quizzes/:id/edit" element={<EditQuizPage />} />
+                <Route
+                    path="/admin/categories"
+                    element={<CategoryManagementPage />}
+                />
                 <Route path="/categories" element={<CategoriesPage />} />
                 <Route path="/categories/all" element={<AllCategoriesPage />} />
                 <Route

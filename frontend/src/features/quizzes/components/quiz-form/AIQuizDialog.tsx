@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { GeneratedQuizPayload } from "../quiz-studio/useQuizStudio";
 import { Sparkles } from "lucide-react";
 import {
     Dialog,
@@ -24,23 +25,27 @@ import {
 } from "@/components/ui/select";
 import { useCategories } from "@/features/categories/hooks/useCategories";
 
-export function AIQuizDialog() {
-    const [open, setOpen] = useState(false);
+interface AIQuizDialogProps {
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    onGenerated?: (quiz: GeneratedQuizPayload) => void;
+}
+
+export function AIQuizDialog({
+    open: controlledOpen,
+    onOpenChange,
+    onGenerated,
+}: AIQuizDialogProps = {}) {
+    const [internalOpen, setInternalOpen] = useState(false);
+    const open = controlledOpen ?? internalOpen;
+    const setOpen = onOpenChange ?? setInternalOpen;
     const [title, setTitle] = useState("");
     const [questionCount, setQuestionCount] = useState(5);
     const [difficulty, setDifficulty] = useState("Intermediate");
     const [categoryId, setCategoryId] = useState("");
     const [isGenerating, setIsGenerating] = useState(false);
-    const location = useLocation();
     const navigate = useNavigate();
     const { categories } = useCategories();
-
-    // Open dialog when user navigates to the quiz creation page
-    useEffect(() => {
-        if (location.pathname === "/quizzes/create") {
-            setOpen(true);
-        }
-    }, [location.pathname]);
 
     const handleSubmit = async () => {
         if (!title || !categoryId) {
@@ -59,19 +64,18 @@ export function AIQuizDialog() {
                 includeExplanations: true,
             });
 
-            // Close dialog after successful generation
             setOpen(false);
+            toast.success("Quiz generated successfully! You can now edit it.");
 
-            // Store the generated quiz in sessionStorage
+            if (onGenerated) {
+                onGenerated(response.data);
+                return;
+            }
+
             sessionStorage.setItem(
                 "generatedQuiz",
                 JSON.stringify(response.data)
             );
-
-            // Redirect to the quiz form page to continue editing
-            toast.success("Quiz generated successfully! You can now edit it.");
-
-            // Refresh the page to load the generated quiz into the form
             navigate("/quizzes/create", {
                 state: { generatedQuiz: response.data },
             });

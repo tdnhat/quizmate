@@ -1,6 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { libraryApi } from "../api";
 import toast from "react-hot-toast";
+import {
+    archiveQuiz,
+    duplicateQuiz,
+    publishQuiz,
+    updateQuizVisibility,
+} from "@/api/quiz";
 
 interface SaveQuizParams {
     quizId: number;
@@ -18,34 +24,33 @@ interface DeleteQuizParams {
     title?: string;
 }
 
+const invalidateQuizLists = (queryClient: ReturnType<typeof useQueryClient>) => {
+    queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"] });
+    queryClient.invalidateQueries({ queryKey: ["savedQuizzes"] });
+    queryClient.invalidateQueries({ queryKey: ["quizzes"] });
+};
+
 export const useToggleSaveQuizMutation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: ({ quizId, title }: SaveQuizParams) => {
-            return libraryApi.toggleSaveQuiz(quizId).then((response) => {
-                // Return the quiz title along with the response
-                return { ...response, title, quizId };
-            });
-        },
+        mutationFn: ({ quizId, title }: SaveQuizParams) =>
+            libraryApi.toggleSaveQuiz(quizId).then((response) => ({
+                ...response,
+                title,
+                quizId,
+            })),
         onSuccess: (data: SaveQuizResponse) => {
-            // Display appropriate toast message
             const quizTitle = data.title ? `"${data.title}"` : "Quiz";
-
             if (data.isSaved) {
                 toast.success(`${quizTitle} added to your library`);
             } else {
                 toast.success(`${quizTitle} removed from your library`);
             }
-
-            // Update the cache directly for immediate UI update
-            // This is safer than invalidating as it won't trigger recursive invalidations
             queryClient.setQueryData(["isSaved", data.quizId], {
                 isSaved: data.isSaved,
             });
-
-            queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"] });
-            queryClient.invalidateQueries({ queryKey: ["savedQuizzes"] });
+            invalidateQuizLists(queryClient);
         },
         onError: () => {
             toast.error("Failed to update library");
@@ -57,26 +62,77 @@ export const useDeleteQuizMutation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: ({ quizId }: DeleteQuizParams) => {
-            return libraryApi.deleteQuiz(quizId);
-        },
+        mutationFn: ({ quizId }: DeleteQuizParams) => libraryApi.deleteQuiz(quizId),
         onSuccess: (_, variables) => {
             const quizTitle = variables.title ? `"${variables.title}"` : "Quiz";
             toast.success(`${quizTitle} deleted successfully`);
-
-            // Invalidate all relevant queries
-            queryClient.invalidateQueries({
-                queryKey: ["libraryQuizzes"],
-            });
-            queryClient.invalidateQueries({
-                queryKey: ["savedQuizzes"],
-            });
-            queryClient.invalidateQueries({
-                queryKey: ["my-quizzes"],
-            });
+            invalidateQuizLists(queryClient);
         },
         onError: () => {
             toast.error("Failed to delete quiz");
+        },
+    });
+};
+
+export const useDuplicateQuizMutation = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (quizId: number) => duplicateQuiz(quizId),
+        onSuccess: (copy) => {
+            toast.success(`Created draft copy "${copy.title}"`);
+            invalidateQuizLists(queryClient);
+        },
+        onError: () => {
+            toast.error("Failed to duplicate quiz");
+        },
+    });
+};
+
+export const usePublishQuizMutation = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (quizId: number) => publishQuiz(quizId),
+        onSuccess: (updated) => {
+            toast.success(`"${updated.title}" published`);
+            invalidateQuizLists(queryClient);
+        },
+        onError: () => {
+            toast.error("Quiz must have valid questions before publishing.");
+        },
+    });
+};
+
+export const useArchiveQuizMutation = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (quizId: number) => archiveQuiz(quizId),
+        onSuccess: (updated) => {
+            toast.success(`"${updated.title}" archived`);
+            invalidateQuizLists(queryClient);
+        },
+        onError: () => {
+            toast.error("Failed to archive quiz");
+        },
+    });
+};
+
+export const useToggleVisibilityMutation = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ quizId, isPublic }: { quizId: number; isPublic: boolean }) =>
+            updateQuizVisibility(quizId, isPublic),
+        onSuccess: (updated) => {
+            toast.success(
+                updated.isPublic ? "Quiz is now Public" : "Quiz is now Private"
+            );
+            invalidateQuizLists(queryClient);
+        },
+        onError: () => {
+            toast.error("Failed to update visibility");
         },
     });
 };

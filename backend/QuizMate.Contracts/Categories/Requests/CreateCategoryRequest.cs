@@ -11,7 +11,18 @@ namespace QuizMate.Contracts.Categories.Requests
 
         [MaxLength(Category.DescriptionMaxLength)]
         public string? Description { get; set; }
+
         public string? Image { get; set; }
+
         public string? ColorPreset { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int? ParentCategoryId { get; set; }
+
+        [MaxLength(Category.IconMaxLength)]
+        public string? Icon { get; set; }
+
+        [Range(0, int.MaxValue)]
+        public int DisplayOrder { get; set; }
     }
 }

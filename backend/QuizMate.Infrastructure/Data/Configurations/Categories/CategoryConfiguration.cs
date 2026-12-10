@@ -14,13 +14,25 @@ namespace QuizMate.Infrastructure.Data.Configurations.Categories
             entity.Property(c => c.Description)
                 .HasMaxLength(Category.DescriptionMaxLength);
 
+            entity.Property(c => c.Icon)
+                .HasMaxLength(Category.IconMaxLength);
+
+            entity.HasOne(c => c.ParentCategory)
+                .WithMany(c => c.SubCategories)
+                .HasForeignKey(c => c.ParentCategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             entity.HasMany(c => c.Quizzes)
                 .WithOne(q => q.Category)
-                .HasForeignKey(q => q.CategoryId);
+                .HasForeignKey(q => q.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasIndex(c => c.Slug)
                 .IsUnique()
                 .HasDatabaseName("ux_categories_slug");
+
+            entity.HasIndex(c => new { c.ParentCategoryId, c.DisplayOrder })
+                .HasDatabaseName("ix_categories_parent_display_order");
 
             // Use the fixed values from InitialCreate so EF does not generate seed updates.
             static DateTime SeededAt(long ticks) =>
@@ -72,6 +84,8 @@ namespace QuizMate.Infrastructure.Data.Configurations.Categories
                 category.ColorPreset,
                 category.CreatedAt,
                 IsFeatured = false,
+                IsActive = true,
+                DisplayOrder = 0,
             }));
         }
     }

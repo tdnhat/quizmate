@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils";
 import { useIsSaved } from "../hooks/useIsSaved";
 import { useState, useEffect, useCallback } from "react";
 import { useLibraryContext } from "../context/LibraryContext";
-import { 
-    QuizCardThumbnail, 
-    QuizCardContent, 
-    QuizDeleteDialog 
+import {
+    QuizCardThumbnail,
+    QuizCardContent,
+    QuizDeleteDialog,
 } from "./quiz-card";
 
 interface QuizCardProps {
@@ -15,42 +15,47 @@ interface QuizCardProps {
     viewMode?: "grid" | "list";
 }
 
-const QuizCard = ({
-    quiz,
-    viewMode = "grid",
-}: QuizCardProps) => {
+const QuizCard = ({ quiz, viewMode = "grid" }: QuizCardProps) => {
     const isListView = viewMode === "list";
     const { data: savedData } = useIsSaved(quiz.id);
-    const { deleteQuiz, isDeletingQuiz, activeTab, toggleSaveQuiz } = useLibraryContext();
+    const {
+        deleteQuiz,
+        isDeletingQuiz,
+        duplicateQuiz,
+        publishQuiz,
+        archiveQuiz,
+        toggleVisibility,
+        activeTab,
+        toggleSaveQuiz,
+        updateQueryParams,
+    } = useLibraryContext();
 
-    // Local state for optimistic UI updates
     const [isSaved, setIsSaved] = useState(false);
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-    // Sync with server data when it changes
     useEffect(() => {
         if (savedData?.isSaved !== undefined) {
             setIsSaved(savedData.isSaved);
         }
     }, [savedData]);
 
-    // Ensure body style is cleaned up if component unmounts with dialog open
     useEffect(() => {
         return () => {
             if (showDeleteDialog) {
-                document.body.style.removeProperty('pointer-events');
+                document.body.style.removeProperty("pointer-events");
             }
         };
     }, [showDeleteDialog]);
 
-    const handleToggleSave = useCallback((e: React.MouseEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        // Optimistically update UI
-        setIsSaved(!isSaved);
-        toggleSaveQuiz(quiz.id, quiz.title);
-    }, [isSaved, quiz.id, quiz.title, toggleSaveQuiz]);
+    const handleToggleSave = useCallback(
+        (e: React.MouseEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsSaved(!isSaved);
+            toggleSaveQuiz(quiz.id, quiz.title);
+        },
+        [isSaved, quiz.id, quiz.title, toggleSaveQuiz]
+    );
 
     const handleDelete = useCallback((e: React.MouseEvent) => {
         e.preventDefault();
@@ -65,14 +70,12 @@ const QuizCard = ({
 
     const handleOpenChange = useCallback((open: boolean) => {
         setShowDeleteDialog(open);
-        // Ensure pointer-events is removed when dialog closes
         if (!open) {
-            document.body.style.removeProperty('pointer-events');
+            document.body.style.removeProperty("pointer-events");
         }
     }, []);
 
-    // Only show delete option for quizzes that the user created (in My Quizzes tab)
-    const showDeleteOption = activeTab === 'my-quizzes';
+    const showManageOptions = activeTab === "my-quizzes";
 
     return (
         <>
@@ -83,24 +86,32 @@ const QuizCard = ({
                         isListView ? "flex flex-row items-stretch py-0" : "py-0"
                     )}
                 >
-                    <QuizCardThumbnail 
+                    <QuizCardThumbnail
                         quiz={quiz}
                         viewMode={viewMode}
                         isSaved={isSaved}
                         isDeletingQuiz={isDeletingQuiz}
-                        showDeleteOption={showDeleteOption}
+                        showDeleteOption={showManageOptions}
                         onToggleSave={handleToggleSave}
+                        onDuplicate={() => duplicateQuiz(quiz.id)}
+                        onPublish={() => publishQuiz(quiz.id)}
+                        onArchive={() => archiveQuiz(quiz.id)}
+                        onToggleVisibility={() =>
+                            toggleVisibility(quiz.id, !(quiz.isPublic ?? true))
+                        }
                         onDelete={handleDelete}
                     />
-                    
-                    <QuizCardContent 
+
+                    <QuizCardContent
                         quiz={quiz}
                         viewMode={viewMode}
+                        showStatusBadges={showManageOptions}
+                        onSelectTag={(tag) => updateQueryParams({ tag, page: 1 })}
                     />
                 </Card>
             </div>
 
-            <QuizDeleteDialog 
+            <QuizDeleteDialog
                 quiz={quiz}
                 open={showDeleteDialog}
                 onOpenChange={handleOpenChange}

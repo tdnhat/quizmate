@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Account;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Account.Responses;
 using QuizMate.Domain.Account.Entities;
@@ -25,7 +26,7 @@ namespace QuizMate.Application.Account.Queries.Profile
             _currentUser = currentUser;
         }
 
-        /// <summary>The profile’s role field uses the user’s first role.</summary>
+        /// <summary>The profile’s role field prefers Admin when assigned alongside User.</summary>
         public async Task<UserResponse> GetCurrentAsync(CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -36,7 +37,7 @@ namespace QuizMate.Application.Account.Queries.Profile
             var token = _tokenService.CreateToken(user, roles);
             return await _userManager.Users
                 .Where(candidate => candidate.Id == user.Id)
-                .Select(UserResponse.GetSelection(token, roles.FirstOrDefault() ?? RoleNames.User))
+                .Select(UserResponse.GetSelection(token, roles.ResolvePrimaryRole()))
                 .SingleAsync(cancellationToken);
         }
     }

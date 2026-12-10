@@ -8,10 +8,21 @@ namespace QuizMate.Contracts.Categories.Requests
         [Required]
         [MaxLength(Category.NameMaxLength)]
         public string Name { get; set; } = null!;
-        public string ColorPreset { get; set; } = null!;
-        public string Image { get; set; } = null!;
+
+        public string? ColorPreset { get; set; }
+
+        public string? Image { get; set; }
 
         [MaxLength(Category.DescriptionMaxLength)]
-        public string Description { get; set; } = null!;
+        public string? Description { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int? ParentCategoryId { get; set; }
+
+        [MaxLength(Category.IconMaxLength)]
+        public string? Icon { get; set; }
+
+        [Range(0, int.MaxValue)]
+        public int DisplayOrder { get; set; }
     }
 }

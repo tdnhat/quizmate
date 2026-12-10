@@ -12,16 +12,20 @@ namespace QuizMate.Contracts.Quizzes.Responses
 
         public string? Description { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public DateTime? PublishedAt { get; set; }
         public string? Thumbnail { get; set; }
         public int? TimeMinutes { get; set; }
         public int QuestionCount { get; set; }
         public string Difficulty { get; set; } = string.Empty;
         public int PassingScore { get; set; }
         public bool IsPublic { get; set; }
+        public string Status { get; set; } = string.Empty;
 
         public double Rating { get; set; }
         public int Completions { get; set; }
 
+        public int CategoryId { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public UserResponse AppUser { get; set; } = null!;
 
@@ -36,14 +40,18 @@ namespace QuizMate.Contracts.Quizzes.Responses
             Slug = quiz.Slug,
             Description = quiz.Description,
             CreatedAt = quiz.CreatedAt,
+            UpdatedAt = quiz.UpdatedAt,
+            PublishedAt = quiz.PublishedAt,
             Thumbnail = quiz.Thumbnail,
             TimeMinutes = quiz.TimeMinutes,
             QuestionCount = quiz.Questions.Count,
             Difficulty = quiz.Difficulty.ToString(),
             PassingScore = quiz.PassingScore,
             IsPublic = quiz.IsPublic,
+            Status = quiz.Status.ToString(),
             Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
             Completions = quiz.Results.Count,
+            CategoryId = quiz.CategoryId,
             CategoryName = quiz.Category != null ? quiz.Category.Name : "Unknown Category",
             AppUser = new UserResponse
             {
@@ -64,6 +72,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 Text = question.Text,
                 QuestionType = question.QuestionType.ToString(),
                 Points = question.Points,
+                TimeLimitSeconds = question.TimeLimitSeconds,
                 ImageUrl = question.ImageUrl,
                 Explanation = question.Explanation,
                 Answers = question.Answers.OrderBy(answer => answer.Index).Select(answer => new AnswerResponse

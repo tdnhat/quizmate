@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using QuizMate.Contracts.Categories.Requests;
 using QuizMate.Contracts.Categories.Responses;
+using QuizMate.Contracts.Common;
 using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.IntegrationTests.Infrastructure;
@@ -256,49 +257,136 @@ public sealed class CategoryTests(QuizMateApiFactory api)
 
     #endregion
 
-    #region Deleting a category with quizzes
-
-    // Deleting a category deletes its quizzes with everything that references them (finding C3).
+    #region Revised hierarchy, lifecycle, and safe deletion
 
     [Fact]
-    public async Task Delete_CategoryWithQuizzes_DeletesItsQuizzes()
+    public async Task CreateAndUpdate_Hierarchy_EnforcesMaxDepthOne()
+    {
+        var admin = await api.CreateAdminAsync();
+        var client = api.Client(admin);
+        var root = await CreateCategoryAsync(admin, $"Root {Guid.NewGuid():N}"[..18]);
+
+        var childResponse = await client.PostAsJsonAsync("/api/categories", new CreateCategoryRequest
+        {
+            Name = $"Child {Guid.NewGuid():N}"[..18],
+            ParentCategoryId = root.Id,
+            DisplayOrder = 2,
+            Icon = "code",
+        });
+        var child = await childResponse.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.Created);
+        Assert.Equal(root.Id, child.ParentCategoryId);
+        Assert.Equal(root.Name, child.ParentCategoryName);
+        Assert.Equal(2, child.DisplayOrder);
+
+        // A third level under a subcategory is rejected.
+        var grandChildResponse = await client.PostAsJsonAsync("/api/categories", new CreateCategoryRequest
+        {
+            Name = $"Grand {Guid.NewGuid():N}"[..18],
+            ParentCategoryId = child.Id,
+        });
+        await grandChildResponse.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task ToggleActive_HidesFromPublicListingAndShowsInAdminManage()
+    {
+        var admin = await api.CreateAdminAsync();
+        var client = api.Client(admin);
+        var category = await CreateCategoryAsync(admin);
+
+        var deactivated = await (await client.PatchAsync($"/api/categories/{category.Id}/active", null))
+            .ShouldHaveStatus<CategoryResponse>(HttpStatusCode.OK);
+        Assert.False(deactivated.IsActive);
+
+        var publicList = await api.Client().GetAsync<List<CategoryResponse>>("/api/categories");
+        Assert.DoesNotContain(publicList, item => item.Id == category.Id);
+        await api.Client().GetJsonAsync($"/api/categories/{category.Id}", HttpStatusCode.NotFound);
+
+        var managePage = await client.GetAsync<PagingResult<CategoryResponse>>(
+            $"/api/categories/manage?search={Uri.EscapeDataString(category.Name)}&isActive=false");
+        Assert.Contains(managePage.Items, item => item.Id == category.Id && !item.IsActive);
+    }
+
+    [Fact]
+    public async Task Reorder_Admin_UpdatesDisplayOrder()
+    {
+        var admin = await api.CreateAdminAsync();
+        var client = api.Client(admin);
+        var first = await CreateCategoryAsync(admin);
+        var second = await CreateCategoryAsync(admin);
+
+        var response = await client.PutAsJsonAsync("/api/categories/reorder", new ReorderCategoriesRequest
+        {
+            Items =
+            [
+                new ReorderCategoriesRequest.CategoryOrderItem { CategoryId = first.Id, DisplayOrder = 50 },
+                new ReorderCategoriesRequest.CategoryOrderItem { CategoryId = second.Id, DisplayOrder = 10 },
+            ],
+        });
+        await response.ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        var firstReloaded = await client.GetAsync<CategoryResponse>($"/api/categories/{first.Id}");
+        var secondReloaded = await client.GetAsync<CategoryResponse>($"/api/categories/{second.Id}");
+        Assert.Equal(50, firstReloaded.DisplayOrder);
+        Assert.Equal(10, secondReloaded.DisplayOrder);
+    }
+
+    [Fact]
+    public async Task Delete_CategoryWithQuizzes_WithoutReassign_ReturnsConflict()
     {
         var admin = await api.CreateAdminAsync();
         var category = await CreateCategoryAsync(admin);
         var quiz = await CreateQuizInCategoryAsync(await api.CreateUserAsync(), category.Id);
 
-        await (await api.Client(admin).DeleteAsync($"/api/categories/{category.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await (await api.Client(admin).DeleteAsync($"/api/categories/{category.Id}"))
+            .ShouldHaveStatus(HttpStatusCode.Conflict);
 
-        await api.Client(admin).GetJsonAsync($"/api/quizzes/{quiz.Id}", HttpStatusCode.NotFound);
+        // Both category and quiz remain untouched.
+        await api.Client().GetAsync<CategoryResponse>($"/api/categories/{category.Id}");
+        await api.Client().GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Id}");
     }
 
     [Fact]
-    public async Task Delete_CategoryWithReferencedQuizzes_DeletesQuizzesAndTheirReferences()
+    public async Task Delete_CategoryWithQuizzes_WithReassign_MovesQuizzesAndDeletesCategory()
     {
         var admin = await api.CreateAdminAsync();
-        var category = await CreateCategoryAsync(admin);
+        var source = await CreateCategoryAsync(admin);
+        var target = await CreateCategoryAsync(admin);
         var owner = await api.CreateUserAsync();
-        var saved = await CreateQuizInCategoryAsync(owner, category.Id);
-        var hosted = await CreateQuizInCategoryAsync(owner, category.Id);
-        var other = await api.CreateQuizAsync(owner);
+        var saved = await CreateQuizInCategoryAsync(owner, source.Id);
+        var hosted = await CreateQuizInCategoryAsync(owner, source.Id);
         var ownerClient = api.Client(owner);
         await (await ownerClient.PostAsync($"/api/saved-quizzes/{saved.Id}/toggle", null)).ShouldHaveStatus(HttpStatusCode.OK);
         await (await ownerClient.PostAsJsonAsync("/api/quiz-sessions", new { quizId = hosted.Id })).ShouldHaveStatus(HttpStatusCode.Created);
 
-        await (await api.Client(admin).DeleteAsync($"/api/categories/{category.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await (await api.Client(admin).DeleteAsync($"/api/categories/{source.Id}?reassignToCategoryId={target.Id}"))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
 
-        await api.Client(admin).GetJsonAsync($"/api/categories/{category.Id}", HttpStatusCode.NotFound);
-        await api.Client(admin).GetJsonAsync($"/api/quizzes/{saved.Id}", HttpStatusCode.NotFound);
-        await api.Client(admin).GetJsonAsync($"/api/quizzes/{hosted.Id}", HttpStatusCode.NotFound);
-        await ownerClient.GetJsonAsync($"/api/saved-quizzes/is-saved/{saved.Id}", HttpStatusCode.NotFound);
-        // Quizzes in other categories stay
-        await ownerClient.GetAsync<TakeQuizResponse>($"/api/quizzes/{other.Id}");
+        await api.Client(admin).GetJsonAsync($"/api/categories/{source.Id}", HttpStatusCode.NotFound);
+        var movedSaved = await ownerClient.GetAsync<TakeQuizResponse>($"/api/quizzes/{saved.Id}");
+        var movedHosted = await ownerClient.GetAsync<TakeQuizResponse>($"/api/quizzes/{hosted.Id}");
+        Assert.Equal(target.Id, movedSaved.CategoryId);
+        Assert.Equal(target.Id, movedHosted.CategoryId);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Delete_QuizOrCategory_CleansUpOnlyUnreferencedQuestionImages(bool deleteCategory)
+    [Fact]
+    public async Task Delete_CategoryWithSubcategories_ReturnsConflict()
+    {
+        var admin = await api.CreateAdminAsync();
+        var client = api.Client(admin);
+        var parent = await CreateCategoryAsync(admin);
+        await (await client.PostAsJsonAsync("/api/categories", new CreateCategoryRequest
+        {
+            Name = $"Sub {Guid.NewGuid():N}"[..18],
+            ParentCategoryId = parent.Id,
+        })).ShouldHaveStatus<CategoryResponse>(HttpStatusCode.Created);
+
+        await (await client.DeleteAsync($"/api/categories/{parent.Id}"))
+            .ShouldHaveStatus(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task Delete_Quiz_CleansUpOnlyUnreferencedQuestionImages()
     {
         var admin = await api.CreateAdminAsync();
         var owner = await api.CreateUserAsync();
@@ -318,10 +406,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         retained["thumbnailUrl"] = sharedImage;
         await (await client.PostAsJsonAsync("/api/quizzes", retained)).ShouldHaveStatus(HttpStatusCode.Created);
 
-        var deleteResponse = deleteCategory
-            ? await api.Client(admin).DeleteAsync($"/api/categories/{category.Id}")
-            : await client.DeleteAsync($"/api/quizzes/{quiz.Id}");
-        await deleteResponse.ShouldHaveStatus(HttpStatusCode.NoContent);
+        await (await client.DeleteAsync($"/api/quizzes/{quiz.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
 
         Assert.False(api.Images.Exists(retiredImage));
         Assert.True(api.Images.Exists(sharedImage));

@@ -1,14 +1,28 @@
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
     public partial class Quiz
     {
-        public static Quiz Create(int ownerId, string slug, QuizDetails details, IEnumerable<QuestionDraft> questions)
+        public static Quiz Create(int ownerId
+            , string slug
+            , QuizDetails details
+            , IEnumerable<QuestionDraft> questions
+            , DateTime utcNow
+            , bool publishImmediately = true)
         {
             var quiz = new Quiz { AppUserId = ownerId };
             quiz.Update(slug, details);
-            quiz.ReplaceQuestions(questions.Select(q => q with { Id = null }).ToList());
+            quiz.ReplaceQuestions(questions.Select(q => q with { Id = null }).ToList(), strictValidation: publishImmediately);
+            if (publishImmediately)
+            {
+                quiz.Publish(utcNow);
+            }
+            else
+            {
+                quiz.Status = QuizStatus.Draft;
+            }
             return quiz;
         }
 
@@ -43,7 +57,7 @@ namespace QuizMate.Domain.Quizzes.Entities
             Tags = details.Tags;
         }
 
-        public void ReplaceQuestions(IReadOnlyList<QuestionDraft> drafts)
+        public void ReplaceQuestions(IReadOnlyList<QuestionDraft> drafts, bool strictValidation = true)
         {
             var keep = drafts.Where(d => d.Id.HasValue).Select(d => d.Id!.Value).ToHashSet();
             Questions.RemoveAll(q => !keep.Contains(q.Id));
@@ -55,13 +69,80 @@ namespace QuizMate.Domain.Quizzes.Entities
                 var existing = draft.Id.HasValue ? Questions.FirstOrDefault(q => q.Id == draft.Id) : null;
                 if (existing == null)
                 {
-                    Questions.Add(Question.Create(draft, index));
+                    Questions.Add(Question.Create(draft, index, strictValidation));
                 }
                 else
                 {
-                    existing.Update(draft, index);
+                    existing.Update(draft, index, strictValidation);
                 }
             }
+        }
+
+        public void SaveDraft(string slug, QuizDetails details, IReadOnlyList<QuestionDraft> drafts)
+        {
+            Update(slug, details);
+            ReplaceQuestions(drafts, strictValidation: false);
+            Status = QuizStatus.Draft;
+        }
+
+        public void Publish(DateTime utcNow)
+        {
+            if (Questions.Count == 0)
+            {
+                throw new BadRequestException("A quiz must have at least one question before publishing.");
+            }
+
+            foreach (var question in Questions)
+            {
+                question.EnsurePublishable();
+            }
+
+            Status = QuizStatus.Published;
+            PublishedAt ??= utcNow;
+        }
+
+        public void Archive() => Status = QuizStatus.Archived;
+
+        public void UnpublishToDraft() => Status = QuizStatus.Draft;
+
+        public void SetVisibility(bool isPublic) => IsPublic = isPublic;
+
+        public Quiz Duplicate(int newOwnerId, string newSlug)
+        {
+            const string copySuffix = " (Copy)";
+            var maxBaseLength = TitleMaxLength - copySuffix.Length;
+            var baseTitle = Title.Length > maxBaseLength ? Title[..maxBaseLength].TrimEnd() : Title;
+            var copyDetails = new QuizDetails(
+                $"{baseTitle}{copySuffix}",
+                Description,
+                CategoryId,
+                Thumbnail,
+                TimeMinutes,
+                Difficulty,
+                PassingScore,
+                IsPublic: false,
+                Tags.ToList());
+
+            var copiedQuestions = Questions
+                .OrderBy(question => question.Index)
+                .Select(question => new QuestionDraft(
+                    null,
+                    question.Text,
+                    question.QuestionType,
+                    question.Points,
+                    question.ImageUrl,
+                    question.Explanation,
+                    question.Answers
+                        .OrderBy(answer => answer.Index)
+                        .Select(answer => new AnswerDraft(null, answer.Text, answer.IsCorrect, answer.Explanation))
+                        .ToList(),
+                    question.TimeLimitSeconds))
+                .ToList();
+
+            var copy = new Quiz { AppUserId = newOwnerId, Status = QuizStatus.Draft };
+            copy.Update(newSlug, copyDetails);
+            copy.ReplaceQuestions(copiedQuestions, strictValidation: false);
+            return copy;
         }
     }
 }

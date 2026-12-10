@@ -15,14 +15,18 @@ namespace QuizMate.Contracts.Quizzes.Responses
             Slug = quiz.Slug,
             Description = quiz.Description,
             CreatedAt = quiz.CreatedAt,
+            UpdatedAt = quiz.UpdatedAt,
+            PublishedAt = quiz.PublishedAt,
             Thumbnail = quiz.Thumbnail,
             TimeMinutes = quiz.TimeMinutes,
             QuestionCount = quiz.Questions.Count,
             Difficulty = quiz.Difficulty.ToString(),
             PassingScore = quiz.PassingScore,
             IsPublic = quiz.IsPublic,
+            Status = quiz.Status.ToString(),
             Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
             Completions = quiz.Results.Count,
+            CategoryId = quiz.CategoryId,
             CategoryName = quiz.Category != null ? quiz.Category.Name : "Unknown Category",
             AppUser = new UserResponse
             {
@@ -38,7 +42,12 @@ namespace QuizMate.Contracts.Quizzes.Responses
             },
             Tags = quiz.Tags,
             Questions = quiz.Questions.OrderBy(question => question.Index).Select(question => new TakeQuizQuestionResponse(
-                question.Id, question.Text, question.QuestionType.ToString(), question.Points, question.ImageUrl,
+                question.Id,
+                question.Text,
+                question.QuestionType.ToString(),
+                question.Points,
+                question.TimeLimitSeconds,
+                question.ImageUrl,
                 question.Answers.OrderBy(answer => answer.Index).Select(answer => new TakeQuizAnswerResponse(answer.Id, answer.Text)).ToList()
             )).ToList(),
         };
@@ -51,6 +60,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
         string Text,
         string QuestionType,
         int Points,
+        int? TimeLimitSeconds,
         string? ImageUrl,
         List<TakeQuizAnswerResponse> Answers);
 

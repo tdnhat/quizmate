@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Jobs;
+using QuizMate.Application.Account;
 using QuizMate.Application.Account.Jobs;
 using QuizMate.Application.Common;
 using QuizMate.Application.Interfaces;
@@ -153,14 +154,14 @@ namespace QuizMate.Application.Account.Commands.Profile
                 ?? throw new UnauthorizedException("The user no longer exists.");
         }
 
-        /// <summary>The profile’s role field uses the user’s first role.</summary>
+        /// <summary>The profile’s role field prefers Admin when assigned alongside User.</summary>
         private async Task<UserResponse> ToUserResponseAsync(AppUser user, CancellationToken cancellationToken)
         {
             var roles = await _userManager.GetRolesAsync(user);
             var token = _tokenService.CreateToken(user, roles);
             return await _userManager.Users
                 .Where(candidate => candidate.Id == user.Id)
-                .Select(UserResponse.GetSelection(token, roles.FirstOrDefault() ?? RoleNames.User))
+                .Select(UserResponse.GetSelection(token, roles.ResolvePrimaryRole()))
                 .SingleAsync(cancellationToken);
         }
     }

@@ -1,19 +1,27 @@
 using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Common;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Requests;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
-using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.Quizzes
 {
     internal static class QuizQueryExtensions
     {
         public static QuizListFilter ToFilter(this ListQuizzesRequest query) => new(
-            query.Search, query.CategorySlug, query.Duration, query.IsPublic, query.Difficulty,
-            query.SortBy, query.IsDescending, query.Page, query.PageSize);
+            query.Search,
+            query.CategorySlug,
+            query.Duration,
+            query.IsPublic,
+            query.Difficulty,
+            query.SortBy,
+            query.IsDescending,
+            query.Page,
+            query.PageSize,
+            query.Status,
+            query.Tag);
 
         public static IQueryable<string?> SelectImageUrls(this IQueryable<Quiz> quizzes) =>
             quizzes.Select(quiz => quiz.Thumbnail)
@@ -29,7 +37,7 @@ namespace QuizMate.Application.Quizzes
             }
             if (!string.IsNullOrEmpty(filter.CategorySlug))
             {
-                quizzes = quizzes.Where(q => q.Category.Slug == filter.CategorySlug);
+                quizzes = quizzes.Where(q => q.Category.Slug == filter.CategorySlug && q.Category.IsActive);
             }
             if (!string.IsNullOrEmpty(filter.Difficulty))
             {
@@ -37,6 +45,17 @@ namespace QuizMate.Application.Quizzes
                 quizzes = EnumValues.TryParse<QuizDifficulty>(filter.Difficulty, out var difficulty)
                     ? quizzes.Where(q => q.Difficulty == difficulty)
                     : quizzes.Where(q => false);
+            }
+            if (!string.IsNullOrEmpty(filter.Status))
+            {
+                quizzes = EnumValues.TryParse<QuizStatus>(filter.Status, out var status)
+                    ? quizzes.Where(q => q.Status == status)
+                    : quizzes.Where(q => false);
+            }
+            if (!string.IsNullOrWhiteSpace(filter.Tag))
+            {
+                var tag = filter.Tag.Trim();
+                quizzes = quizzes.Where(q => q.Tags.Contains(tag));
             }
             if (filter.Duration != null)
             {
@@ -60,6 +79,7 @@ namespace QuizMate.Application.Quizzes
                 "completions" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Results.Count) : quizzes.OrderBy(q => q.Results.Count),
                 "difficulty" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Difficulty) : quizzes.OrderBy(q => q.Difficulty),
                 "questioncount" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Questions.Count) : quizzes.OrderBy(q => q.Questions.Count),
+                "updatedat" => filter.IsDescending ? quizzes.OrderByDescending(q => q.UpdatedAt ?? q.CreatedAt) : quizzes.OrderBy(q => q.UpdatedAt ?? q.CreatedAt),
                 _ => filter.IsDescending ? quizzes.OrderByDescending(q => q.CreatedAt) : quizzes.OrderBy(q => q.CreatedAt),
             };
 

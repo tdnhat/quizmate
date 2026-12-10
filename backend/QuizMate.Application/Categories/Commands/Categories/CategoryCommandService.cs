@@ -1,7 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.Quizzes;
-using QuizMate.Application.Quizzes.Commands.QuizImages;
 using QuizMate.Contracts.Categories.Requests;
 using QuizMate.Contracts.Categories.Responses;
 using QuizMate.Domain.Categories.Entities;
@@ -19,25 +17,36 @@ namespace QuizMate.Application.Categories.Commands.Categories
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly IQuizRepository _quizRepository;
-        private readonly IQuizImageCleanupService _imageCleanup;
 
         public CategoryCommandService(ICategoryRepository categoryRepository
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
-            , IQuizRepository quizRepository
-            , IQuizImageCleanupService imageCleanup)
+            , IQuizRepository quizRepository)
         {
             _categoryRepository = categoryRepository;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _quizRepository = quizRepository;
-            _imageCleanup = imageCleanup;
         }
 
         public async Task<CategoryResponse> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken)
         {
             EnsureAdmin();
-            var category = Category.Create(request.Name, request.Description, request.Image, request.ColorPreset);
+            var category = Category.Create(request.Name
+                , request.Description
+                , request.Image
+                , request.ColorPreset
+                , request.ParentCategoryId
+                , request.Icon
+                , request.DisplayOrder);
+
+            if (request.ParentCategoryId.HasValue)
+            {
+                var parent = await _categoryRepository.FindByIdAsync(request.ParentCategoryId.Value, cancellationToken)
+                    ?? throw new NotFoundException("Parent category not found.");
+                category.EnsureValidParent(parent);
+            }
+
             await EnsureSlugIsFreeAsync(category, cancellationToken);
             _categoryRepository.Add(category);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -47,7 +56,26 @@ namespace QuizMate.Application.Categories.Commands.Categories
         public async Task<CategoryResponse> UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
-            category.Update(request.Name, request.Description, request.Image, request.ColorPreset);
+            if (request.ParentCategoryId.HasValue)
+            {
+                if (await _categoryRepository.AnyAsync(child => child.ParentCategoryId == id, cancellationToken))
+                {
+                    throw new BadRequestException("A category that already has subcategories cannot become a subcategory.");
+                }
+
+                var parent = await _categoryRepository.FindByIdAsync(request.ParentCategoryId.Value, cancellationToken)
+                    ?? throw new NotFoundException("Parent category not found.");
+                category.EnsureValidParent(parent);
+            }
+
+            category.Update(request.Name
+                , request.Description
+                , request.Image
+                , request.ColorPreset
+                , request.ParentCategoryId
+                , request.Icon
+                , request.DisplayOrder);
+
             await EnsureSlugIsFreeAsync(category, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return await GetResponseAsync(id, cancellationToken);
@@ -61,17 +89,80 @@ namespace QuizMate.Application.Categories.Commands.Categories
             return await GetResponseAsync(id, cancellationToken);
         }
 
-        /// <summary>Cascades to the category’s quizzes and cleans up their retired images after commit.</summary>
-        public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+        public async Task<CategoryResponse> ToggleActiveAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
-            var imageUrls = await _quizRepository.GetQuery(quiz => quiz.CategoryId == id)
-                .SelectImageUrls()
-                .ToListAsync(cancellationToken);
-
-            _categoryRepository.Remove(category);
+            category.ToggleActive();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            await _imageCleanup.DeleteUnusedAsync(imageUrls, cancellationToken);
+            return await GetResponseAsync(id, cancellationToken);
+        }
+
+        public async Task ReorderAsync(ReorderCategoriesRequest request, CancellationToken cancellationToken)
+        {
+            EnsureAdmin();
+            if (request.Items.Count == 0)
+            {
+                return;
+            }
+
+            var categoryIds = request.Items.Select(item => item.CategoryId).Distinct().ToList();
+            var categories = await _categoryRepository.GetListAsync(category => categoryIds.Contains(category.Id), cancellationToken);
+            if (categories.Count != categoryIds.Count)
+            {
+                throw new NotFoundException("Category not found.");
+            }
+
+            var byId = categories.ToDictionary(category => category.Id);
+            foreach (var item in request.Items)
+            {
+                byId[item.CategoryId].UpdateDisplayOrder(item.DisplayOrder);
+            }
+
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
+        /// <summary>Deletes a category safely, reassigning its quizzes first when specified.</summary>
+        public async Task DeleteAsync(int id, int? reassignToCategoryId, CancellationToken cancellationToken)
+        {
+            var category = await LoadForChangeAsync(id, cancellationToken);
+            if (await _categoryRepository.AnyAsync(child => child.ParentCategoryId == id, cancellationToken))
+            {
+                throw new ConflictException("Cannot delete a category that has subcategories.");
+            }
+
+            var hasQuizzes = await _quizRepository.AnyAsync(quiz => quiz.CategoryId == id, cancellationToken);
+            if (!hasQuizzes)
+            {
+                _categoryRepository.Remove(category);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+                return;
+            }
+
+            if (!reassignToCategoryId.HasValue)
+            {
+                throw new ConflictException("Category has quizzes. Provide reassignToCategoryId to move them before deleting.");
+            }
+
+            if (reassignToCategoryId.Value == id)
+            {
+                throw new BadRequestException("Cannot reassign quizzes to the category being deleted.");
+            }
+
+            var targetCategory = await _categoryRepository.FindByIdAsync(reassignToCategoryId.Value, cancellationToken);
+            if (targetCategory == null || !targetCategory.IsActive)
+            {
+                throw new BadRequestException("Target category for reassignment was not found or is inactive.");
+            }
+
+            await _unitOfWork.ExecuteTransactionAsync(async token =>
+            {
+                var trackedCategory = await _categoryRepository.FindByIdAsync(id, token)
+                    ?? throw new NotFoundException("Category not found.");
+                await _quizRepository.GetQuery(quiz => quiz.CategoryId == id)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(quiz => quiz.CategoryId, reassignToCategoryId.Value), token);
+                _categoryRepository.Remove(trackedCategory);
+                await _unitOfWork.SaveChangesAsync(token);
+            }, cancellationToken: cancellationToken);
         }
 
         private async Task<Category> LoadForChangeAsync(int id, CancellationToken cancellationToken)

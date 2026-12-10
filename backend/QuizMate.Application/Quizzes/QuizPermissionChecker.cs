@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
@@ -24,7 +25,9 @@ namespace QuizMate.Application.Quizzes
         {
             int? viewerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
             var isAdmin = _currentUser.IsAdmin;
-            return quiz => quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin;
+            return quiz => (quiz.IsPublic && quiz.Status == QuizStatus.Published)
+                || quiz.AppUserId == viewerId
+                || isAdmin;
         }
 
         public IQueryable<Quiz> GetReadableQuery() =>

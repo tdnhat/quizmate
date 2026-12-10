@@ -17,10 +17,16 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 table.HasCheckConstraint(
                     "ck_quizzes_difficulty",
                     EnumCheckConstraint.In<QuizDifficulty>(nameof(Quiz.Difficulty)));
+                table.HasCheckConstraint(
+                    "ck_quizzes_status",
+                    EnumCheckConstraint.In<QuizStatus>(nameof(Quiz.Status)));
                 table.HasCheckConstraint("ck_quizzes_time_minutes", "\"TimeMinutes\" >= 0");
             });
 
             entity.Property(q => q.Difficulty)
+                .HasConversion<string>();
+
+            entity.Property(q => q.Status)
                 .HasConversion<string>();
 
             entity.Property(q => q.Title)
@@ -39,6 +45,9 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
             entity.HasIndex(q => q.Slug)
                 .IsUnique()
                 .HasDatabaseName("ux_quizzes_slug");
+
+            entity.HasIndex(q => new { q.AppUserId, q.Status })
+                .HasDatabaseName("ix_quizzes_owner_status");
 
             // Stored as text[] so a tag may contain commas and queries can filter by tag through the GIN index.
             entity.HasIndex(q => q.Tags)

@@ -11,10 +11,14 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
 
         Task<PagingResult<QuizSummaryResponse>> ListMineAsync(ListQuizzesRequest query, CancellationToken cancellationToken);
 
+        Task<PagingResult<QuizSummaryResponse>> ListManageAsync(ListQuizzesRequest query, CancellationToken cancellationToken);
+
         Task<PagingResult<QuizSummaryResponse>> ListByCategoryAsync(string categorySlug, ListQuizzesRequest query, CancellationToken cancellationToken);
 
         Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
 
         Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken);
+
+        Task<QuizResponse> GetForEditAsync(int id, CancellationToken cancellationToken);
     }
 }

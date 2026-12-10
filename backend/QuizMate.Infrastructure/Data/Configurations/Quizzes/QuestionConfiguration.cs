@@ -16,6 +16,9 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                     "ck_questions_question_type",
                     EnumCheckConstraint.In<QuestionType>(nameof(Question.QuestionType)));
                 table.HasCheckConstraint("ck_questions_index", "\"Index\" >= 0");
+                table.HasCheckConstraint(
+                    "ck_questions_time_limit_seconds",
+                    $"\"TimeLimitSeconds\" IS NULL OR (\"TimeLimitSeconds\" BETWEEN {Question.MinTimeLimitSeconds} AND {Question.MaxTimeLimitSeconds})");
             });
 
             // Graded answers reference (Id, QuizId) to keep the question inside the graded quiz.

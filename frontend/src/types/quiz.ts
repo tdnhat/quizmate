@@ -7,12 +7,16 @@ export interface PagingResult<T> {
     pageSize: number;
 }
 
+export type QuizStatus = "Draft" | "Published" | "Archived";
+
 export type QuizFilters = {
     search?: string;
     categorySlug?: string;
     duration?: number;
     isPublic?: boolean;
     difficulty?: DifficultyLevel;
+    status?: QuizStatus;
+    tag?: string;
     page: number;
     pageSize: number;
     isDescending: boolean;
@@ -20,8 +24,8 @@ export type QuizFilters = {
     categoryId?: number;
     searchText?: string;
     limit?: number;
-    sortDirection?: 'asc' | 'desc';
-}
+    sortDirection?: "asc" | "desc";
+};
 
 export interface QuizResultAnswer {
     questionId: number;
@@ -57,13 +61,14 @@ export interface TakeQuizQuestion {
     text: string;
     questionType: string;
     points: number;
+    timeLimitSeconds?: number | null;
     answers: TakeQuizAnswer[];
     imageUrl?: string;
     timeLimit?: number;
 }
 
 export interface Question extends TakeQuizQuestion {
-    quizId: number;
+    quizId?: number;
     answers: Answer[];
     explanation?: string;
 }
@@ -73,14 +78,60 @@ export interface Quiz {
     slug: string;
     title: string;
     description?: string;
+    categoryId?: number;
     categoryName?: string;
     appUser: User;
     thumbnail?: string;
     timeMinutes: number;
     questionCount: number;
     difficulty: DifficultyLevel;
+    passingScore?: number;
+    isPublic?: boolean;
+    status?: QuizStatus;
     rating: number;
     tags: string[];
     completions: number;
+    createdAt?: string;
+    updatedAt?: string | null;
+    publishedAt?: string | null;
     questions?: TakeQuizQuestion[];
+}
+
+export interface EditableQuiz extends Quiz {
+    categoryId: number;
+    passingScore: number;
+    isPublic: boolean;
+    status: QuizStatus;
+    questions: Question[];
+}
+
+export interface SaveQuizDraftAnswerPayload {
+    id?: number | null;
+    text: string;
+    isCorrect: boolean;
+    explanation?: string;
+}
+
+export interface SaveQuizDraftQuestionPayload {
+    id?: number | null;
+    text: string;
+    questionType: "SingleChoice" | "TrueFalse";
+    points: number;
+    timeLimitSeconds?: number | null;
+    imageUrl?: string;
+    explanation?: string;
+    answers: SaveQuizDraftAnswerPayload[];
+}
+
+export interface SaveQuizDraftPayload {
+    title: string;
+    description?: string;
+    categoryId: number;
+    thumbnailUrl?: string;
+    timeMinutes?: number | null;
+    difficulty: DifficultyLevel;
+    passingScore: number;
+    isPublic: boolean;
+    tags: string[];
+    questions: SaveQuizDraftQuestionPayload[];
 }

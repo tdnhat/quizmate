@@ -1,32 +1,75 @@
 import { api } from "@/api";
+import { Category, CategoryManageFilters, CategoryPayload } from "@/types/category";
+import { PagingResult } from "@/types/quiz";
 
-export const getCategories = async () => {
-    const response = await api.get("/categories");
+export const getCategories = async (): Promise<Category[]> => {
+    const response = await api.get<Category[]>("/categories");
     return response.data;
 };
 
-export const getCategoryBySlug = async (slug: string) => {
-    const response = await api.get(`/categories/slug/${slug}`);
+export const getManageCategories = async (
+    filters?: CategoryManageFilters
+): Promise<PagingResult<Category>> => {
+    const response = await api.get<PagingResult<Category>>("/categories/manage", {
+        params: filters,
+    });
     return response.data;
 };
 
-export const getFeaturedCategories = async () => {
-    const response = await api.get("/categories/featured");
+export const getCategoryBySlug = async (slug: string): Promise<Category> => {
+    const response = await api.get<Category>(`/categories/slug/${slug}`);
     return response.data;
 };
 
-export const getPopularCategories = async () => {
-    const response = await api.get("/categories/popular");
+export const getFeaturedCategories = async (): Promise<Category[]> => {
+    const response = await api.get<Category[]>("/categories/featured");
     return response.data;
 };
 
-export const getRecentlyAddedCategories = async () => {
-    const response = await api.get("/categories/recently-added");
+export const getPopularCategories = async (): Promise<Category[]> => {
+    const response = await api.get<Category[]>("/categories/popular");
     return response.data;
 };
 
-export const toggleFeaturedCategory = async (id: string) => {
-    const response = await api.post(`/categories/toggle-featured/${id}`);
+export const getRecentlyAddedCategories = async (): Promise<Category[]> => {
+    const response = await api.get<Category[]>("/categories/recently-added");
     return response.data;
 };
 
+export const createCategory = async (payload: CategoryPayload): Promise<Category> => {
+    const response = await api.post<Category>("/categories", payload);
+    return response.data;
+};
+
+export const updateCategory = async (
+    id: number,
+    payload: CategoryPayload
+): Promise<Category> => {
+    const response = await api.put<Category>(`/categories/${id}`, payload);
+    return response.data;
+};
+
+export const toggleFeaturedCategory = async (id: number | string): Promise<Category> => {
+    const response = await api.post<Category>(`/categories/toggle-featured/${id}`);
+    return response.data;
+};
+
+export const toggleActiveCategory = async (id: number): Promise<Category> => {
+    const response = await api.patch<Category>(`/categories/${id}/active`);
+    return response.data;
+};
+
+export const reorderCategories = async (
+    items: Array<{ categoryId: number; displayOrder: number }>
+): Promise<void> => {
+    await api.put("/categories/reorder", { items });
+};
+
+export const deleteCategory = async (
+    id: number,
+    reassignToCategoryId?: number
+): Promise<void> => {
+    await api.delete(`/categories/${id}`, {
+        params: reassignToCategoryId ? { reassignToCategoryId } : undefined,
+    });
+};

@@ -37,6 +37,22 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             _service.ListMineAsync(query.Query, cancellationToken);
     }
 
+    public record GetManageQuizzesQuery(ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
+
+    internal sealed class GetManageQuizzesQueryHandler
+        : IQueryHandler<GetManageQuizzesQuery, PagingResult<QuizSummaryResponse>>
+    {
+        private readonly IQuizQueryService _service;
+
+        public GetManageQuizzesQueryHandler(IQuizQueryService service)
+        {
+            _service = service;
+        }
+
+        public Task<PagingResult<QuizSummaryResponse>> HandleAsync(GetManageQuizzesQuery query, CancellationToken cancellationToken) =>
+            _service.ListManageAsync(query.Query, cancellationToken);
+    }
+
     public record GetQuizzesByCategoryQuery(string CategorySlug, ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
 
     internal sealed class GetQuizzesByCategoryQueryHandler
@@ -83,5 +99,21 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
 
         public Task<TakeQuizResponse> HandleAsync(GetQuizBySlugQuery query, CancellationToken cancellationToken) =>
             _service.GetBySlugAsync(query.Slug, cancellationToken);
+    }
+
+    public record GetQuizForEditQuery(int Id) : IQuery<QuizResponse>;
+
+    internal sealed class GetQuizForEditQueryHandler
+        : IQueryHandler<GetQuizForEditQuery, QuizResponse>
+    {
+        private readonly IQuizQueryService _service;
+
+        public GetQuizForEditQueryHandler(IQuizQueryService service)
+        {
+            _service = service;
+        }
+
+        public Task<QuizResponse> HandleAsync(GetQuizForEditQuery query, CancellationToken cancellationToken) =>
+            _service.GetForEditAsync(query.Id, cancellationToken);
     }
 }

@@ -4,6 +4,7 @@ using QuizMate.Application.Quizzes;
 using QuizMate.Application.QuizSessions.Realtime;
 using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.QuizSessions.Repositories;
@@ -39,7 +40,15 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         public async Task<CreateQuizSessionResponse> CreateAsync(int quizId, CancellationToken cancellationToken)
         {
             var hostId = _currentUser.Id;
-            await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
+            var quizStatus = await _quizPermissions.GetReadableQuery()
+                    .Where(quiz => quiz.Id == quizId)
+                    .Select(quiz => (QuizStatus?)quiz.Status)
+                    .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new NotFoundException("Quiz not found.");
+            if (quizStatus != QuizStatus.Published)
+            {
+                throw new BadRequestException("Only published quizzes can be hosted in a live session.");
+            }
 
             var session = QuizSession.Create(quizId, hostId);
             _sessions.Add(session);

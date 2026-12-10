@@ -753,4 +753,172 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Equal(quizId, review.Quiz.Id);
         Assert.Contains(review.Quiz.Questions[0].Answers, answer => answer.IsCorrect);
     }
+
+    #region Revised lifecycle and authoring
+
+    [Fact]
+    public async Task SaveDraft_WithZeroQuestions_SucceedsAndStaysHiddenFromPublic()
+    {
+        var owner = await api.CreateUserAsync();
+        var other = await api.CreateUserAsync();
+        var draft = await (await api.Client(owner).PutAsJsonAsync("/api/quizzes/draft", new SaveQuizDraftRequest
+        {
+            Title = $"Draft {Guid.NewGuid():N}"[..20],
+            CategoryId = TestApi.SeededCategoryId,
+            IsPublic = true,
+            Difficulty = "Beginner",
+            PassingScore = 50,
+            Tags = ["draft-tag"],
+            Questions = [],
+        })).ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+
+        Assert.Equal("Draft", draft.Status);
+        Assert.Null(draft.PublishedAt);
+        Assert.Equal(TestApi.SeededCategoryId, draft.CategoryId);
+
+        // Even with IsPublic = true, a Draft is invisible to anonymous/other users.
+        await api.Client().GetJsonAsync($"/api/quizzes/{draft.Id}", HttpStatusCode.NotFound);
+        await api.Client(other).GetJsonAsync($"/api/quizzes/{draft.Id}", HttpStatusCode.NotFound);
+        Assert.DoesNotContain(draft.Id, await ListIdsAsync(api.Client(), "/api/quizzes"));
+        Assert.Contains(draft.Id, await ListIdsAsync(api.Client(owner), "/api/quizzes/my-quizzes?status=Draft"));
+    }
+
+    [Fact]
+    public async Task Publish_EmptyDraft_ReturnsBadRequest_AndValidDraftPublishes()
+    {
+        var owner = await api.CreateUserAsync();
+        var client = api.Client(owner);
+        var draft = await (await client.PutAsJsonAsync("/api/quizzes/draft", new SaveQuizDraftRequest
+        {
+            Title = $"Publishable {Guid.NewGuid():N}"[..22],
+            CategoryId = TestApi.SeededCategoryId,
+            IsPublic = true,
+            Difficulty = "Beginner",
+            PassingScore = 50,
+            Questions = [],
+        })).ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+
+        await (await client.PostAsync($"/api/quizzes/{draft.Id}/publish", null))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+
+        await (await client.PutAsJsonAsync($"/api/quizzes/{draft.Id}/draft", new SaveQuizDraftRequest
+        {
+            Title = draft.Title,
+            CategoryId = TestApi.SeededCategoryId,
+            IsPublic = true,
+            Difficulty = "Beginner",
+            PassingScore = 50,
+            Questions =
+            [
+                new SaveQuizDraftRequest.DraftQuestionRequest
+                {
+                    Text = "Ready?",
+                    QuestionType = "SingleChoice",
+                    Points = 10,
+                    TimeLimitSeconds = 30,
+                    Answers =
+                    [
+                        new SaveQuizDraftRequest.DraftAnswerRequest { Text = "Yes", IsCorrect = true },
+                        new SaveQuizDraftRequest.DraftAnswerRequest { Text = "No", IsCorrect = false },
+                    ],
+                },
+            ],
+        })).ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+
+        var published = await (await client.PostAsync($"/api/quizzes/{draft.Id}/publish", null))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+        Assert.Equal("Published", published.Status);
+        Assert.NotNull(published.PublishedAt);
+        Assert.Equal(30, published.Questions[0].TimeLimitSeconds);
+        await api.Client().GetAsync<TakeQuizResponse>($"/api/quizzes/{draft.Id}");
+    }
+
+    [Fact]
+    public async Task GetForEdit_OwnerReturnsCorrectAnswers_OtherUserReturnsForbidden()
+    {
+        var owner = await api.CreateUserAsync();
+        var other = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner);
+
+        var editable = await api.Client(owner).GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/manage");
+        Assert.Contains(editable.Questions[0].Answers, answer => answer.IsCorrect);
+        Assert.Equal(TestApi.SeededCategoryId, editable.CategoryId);
+
+        await api.Client(other).GetJsonAsync($"/api/quizzes/{quiz.Id}/manage", HttpStatusCode.Forbidden);
+        await api.Client(owner).GetJsonAsync("/api/quizzes/999999/manage", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Duplicate_Quiz_CreatesPrivateDraftCopy()
+    {
+        var owner = await api.CreateUserAsync();
+        var copier = await api.CreateUserAsync();
+        var source = await api.CreateQuizAsync(owner);
+
+        var copy = await (await api.Client(copier).PostAsync($"/api/quizzes/{source.Id}/duplicate", null))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+
+        Assert.NotEqual(source.Id, copy.Id);
+        Assert.Equal("Draft", copy.Status);
+        Assert.False(copy.IsPublic);
+        Assert.Equal(copier.Id, copy.AppUser.Id);
+        Assert.EndsWith(" (Copy)", copy.Title);
+        Assert.Equal(source.QuestionCount, copy.QuestionCount);
+    }
+
+    [Fact]
+    public async Task Archive_AndVisibilityToggle_UpdatesAccessAndBlocksHosting()
+    {
+        var owner = await api.CreateUserAsync();
+        var client = api.Client(owner);
+        var quiz = await api.CreateQuizAsync(owner);
+
+        var hidden = await (await client.PatchAsJsonAsync($"/api/quizzes/{quiz.Id}/visibility",
+            new UpdateQuizVisibilityRequest { IsPublic = false })).ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+        Assert.False(hidden.IsPublic);
+
+        var archived = await (await client.PostAsync($"/api/quizzes/{quiz.Id}/archive", null))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.OK);
+        Assert.Equal("Archived", archived.Status);
+
+        await (await client.PostAsJsonAsync("/api/quiz-sessions", new { quizId = quiz.Id }))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task List_FilterByTagAndStatus_FiltersInSql()
+    {
+        var owner = await api.CreateUserAsync();
+        var client = api.Client(owner);
+        var uniqueTag = $"tag-{Guid.NewGuid():N}"[..16];
+
+        var body = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
+        body["tags"] = new JsonArray(uniqueTag);
+        var created = await (await client.PostAsJsonAsync("/api/quizzes", body))
+            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+
+        Assert.Contains(created.Id, await ListIdsAsync(api.Client(), $"/api/quizzes?tag={uniqueTag}"));
+        Assert.DoesNotContain(created.Id, await ListIdsAsync(api.Client(), $"/api/quizzes?tag=nonexistent-{uniqueTag}"));
+        Assert.Contains(created.Id, await ListIdsAsync(client, $"/api/quizzes/my-quizzes?status=Published&tag={uniqueTag}"));
+    }
+
+    [Fact]
+    public async Task Create_InactiveCategory_ReturnsBadRequest()
+    {
+        var admin = await api.CreateAdminAsync();
+        var adminClient = api.Client(admin);
+        var cat = await (await adminClient.PostAsJsonAsync("/api/categories", new QuizMate.Contracts.Categories.Requests.CreateCategoryRequest
+        {
+            Name = $"Inactive {Guid.NewGuid():N}"[..18],
+        })).ShouldHaveStatus<QuizMate.Contracts.Categories.Responses.CategoryResponse>(HttpStatusCode.Created);
+        await (await adminClient.PatchAsync($"/api/categories/{cat.Id}/active", null)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        var owner = await api.CreateUserAsync();
+        var request = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
+        request["categoryId"] = cat.Id;
+        await (await api.Client(owner).PostAsJsonAsync("/api/quizzes", request))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    #endregion
 }

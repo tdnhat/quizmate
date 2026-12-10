@@ -9,5 +9,7 @@ namespace QuizMate.Domain.Quizzes.Repositories
         string? SortBy = null,
         bool IsDescending = false,
         int Page = 1,
-        int PageSize = 10);
+        int PageSize = 10,
+        string? Status = null,
+        string? Tag = null);
 }
