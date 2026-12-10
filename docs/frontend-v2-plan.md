@@ -1,6 +1,6 @@
 # Frontend V2 plan: foundation and architecture migration
 
-Status: **Proposed — awaiting review.** No application source has changed. Last updated: 2026-12-10. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
+Status: **Approved. Phase 1 done; Phase 2 implemented on `feature/frontend-v2` (not yet built, linted or tested).** D2–D4 still open (needed from Phase 3/5). Last updated: 2026-12-10. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
 
 Reorganise `frontend/` on a foundation modelled on an internal, production frontend (the **reference frontend**, written `$REF` below: a private repository checked out locally, paths relative to its root) and move every feature onto the V2 backend contracts on this branch. The principle is **Reuse first, Adapt second, Build last**, applied under two decisions taken on 2026-12-10: **rules only** (D1) — QuizMate copies no asset or source from the reference — and **keep the current look** (D7) — the QuizMate UI stays visually as it is; what QuizMate learns from the reference is how a frontend is *organised*: layers, feature layout, data layer, state, error handling, auth, shared components and behavioural UI rules. Reuse means reusing what QuizMate already has, adapt means re-implementing the reference's organisation and behaviour in React, and build covers the rest.
 
@@ -240,7 +240,7 @@ From the reference, nothing is reused as-is. Reused as-is from **QuizMate itself
 | Repository + service + mapper | `features/<f>/api/<f>.api.ts` + `features/<f>/mappers/` | No abstract class / DI: a module of typed functions is the repository; mappers only where a view model differs from the response |
 | Signal store + `runRequest` + request status | `features/<f>/hooks/<f>.queries.ts` (TanStack Query) + `use<F>State` (`useReducer` with a `createInitialState` factory) | Server state in Query (status replaces `RequestStatus`); UI state in a reducer; global `onError` fallback replaces `report` |
 | Container/view split, file suffixes, plural folders, `index.ts`/`lazy.ts` | §6, §12 | Same names; `.tsx` |
-| Layer boundaries `@nx/enforce-module-boundaries` | `eslint-plugin-import-x` `no-restricted-paths` zones | Same direction rules, without Nx |
+| Layer boundaries `@nx/enforce-module-boundaries` | per-folder `no-restricted-imports` in `frontend/eslint.config.js` | Same direction rules, without Nx |
 | Prettier settings | `frontend/.prettierrc` | Tabs (4), single quotes, 100 columns |
 | App shell (`$REF/libs/remote-layout/**`, organisation only) | `layouts/app-layout/` | Today's Navbar and collapsible sidebar, moved and cleaned up, same look; padding decided by layout, not by a hardcoded path list |
 | Status pages | `layouts/pages/{not-found,forbidden}.page.tsx` | Existing Not Found page; Forbidden added in the same style |
@@ -282,7 +282,7 @@ styles (CSS only, imported once by app)
 | `layouts/` | everything above | shell |
 | `app/` | everything | app |
 
-Enforced with `import-x/no-restricted-paths` zones in `frontend/eslint.config.js`. A `shared/ui` component used by one feature only moves into that feature (reference rule: shared must be shared).
+Enforced with per-folder `no-restricted-imports` rules in `frontend/eslint.config.js` (Appendix A.9). A `shared/ui` component used by one feature only moves into that feature (reference rule: shared must be shared).
 
 ### 5.2 Request and state flow
 
@@ -347,6 +347,7 @@ frontend/
       forms/       form-field.tsx  use-api-form-errors.ts  zod-messages.ts
       hooks/       use-debounced-value.ts  use-media-query.ts  use-unsaved-changes.ts
       types/       paging.ts  ids.ts  enums.ts (backend enum string unions)
+    test/          setup.ts (Vitest + jest-dom matchers)
       icons/       index.ts (re-exports the lucide icons QuizMate uses, one place to swap the set)
       ui/          existing shadcn primitives, moved as-is (button, input, textarea, select, checkbox,
                    radio-group, dialog, alert-dialog, popover, dropdown-menu, tooltip, tabs, table,
@@ -484,9 +485,9 @@ Versions verified in `frontend/package.json` and `$REF/package.json` on 2026-12-
 | `@headlessui/react`, `react-tooltip`, `uuid`, `date-fns` | — | **remove** | 0 imports (verified) |
 | `terser` | 5 | **remove**; default esbuild minify | Simpler build |
 | `prettier` | 3.5 | keep + `.prettierrc` | Reference settings |
-| `eslint-plugin-import-x` | — | **add** | Layer boundaries (same plugin as the reference) |
+| `eslint-plugin-import-x` | — | **not added** (Phase 2) | Every cross-layer import uses the `@/` alias, so core `no-restricted-imports` enforces the boundaries without an import resolver |
 | `eslint-plugin-react` | installed, unused | configure or remove | — |
-| `vitest`, `@testing-library/react`, `@testing-library/user-event`, `jsdom` | — | **add** | Foundation tests (§13 Phase 9) |
+| `vitest`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `jsdom` | — | **add** | Foundation tests (§13 Phase 9) |
 
 Net: 4 unused runtime dependencies removed (`@headlessui/react`, `react-tooltip`, `uuid`, `date-fns`), `tailwindcss-animate` swapped for `tw-animate-css`, `terser` dropped; visual libraries kept.
 
@@ -654,7 +655,8 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Dependencies**: Phase 1.
 - **Rules**: Appendix A.9 (Prettier, lint zones, restricted imports).
 - **Target files**: `frontend/package.json`, `frontend/package-lock.json`, `frontend/eslint.config.js`, `frontend/.prettierrc`, `frontend/vite.config.ts` (remove unused proxy/terser/`process.env` define, add Vitest config), `frontend/tsconfig.app.json`, empty `src/{app,config,lib,styles,shared,layouts}` skeletons.
-- **Technical decisions**: React 19; remove the 0-import dependencies; `import-x/no-restricted-paths` zones; Prettier tabs/single quotes/100.
+- **Technical decisions**: React 19; remove the 0-import dependencies; per-folder `no-restricted-imports` boundaries (errors in V2 folders, warnings in `src/features` until Phase 8); Prettier tabs/single quotes/100; esbuild minify with `drop` of `console`/`debugger` in production (replaces terser).
+- **Status (2026-12-10)**: implemented on `feature/frontend-v2`; lockfile regenerated with `npm install --package-lock-only` (Node 20); build, lint and tests not run yet. `tailwindcss-animate` → `tw-animate-css` moves to Phase 3 because it changes `style.css`. `src/lib/utils.ts` is exempt from the `lib` boundary until Phase 4 splits it.
 - **Breaking changes**: B9; one formatting commit across `frontend/src` (add it to `.git-blame-ignore-revs`).
 - **Risks**: React 19 incompatibility in Radix, embla or framer-motion (verify build).
 - **Acceptance**: `npm run build` and `npm run lint` pass; unused dependencies gone; boundary rules active (existing code may be baselined).
@@ -767,7 +769,7 @@ The migration is done when all of these hold:
 | D3 | V2 product scope for unused capabilities: reviews, result history, admin quiz list | Include reviews and result history (contracts exist, small screens); defer admin quiz list |
 | D4 | Ask the backend to emit UTC timestamps with offset | Yes, as a separate backend task; the frontend parses offset-less values as UTC meanwhile |
 | D5 | Icon set | **Settled by D1:** `lucide-react`, re-exported from `shared/icons` |
-| D6 | Integration branch | Continue on `docs/backend-refactor-plan` or cut `feature/frontend-v2` from it before Phase 2 |
+| D6 | Integration branch | **Decided 2026-12-10:** `feature/frontend-v2`, cut from `docs/frontend-v2-plan` (based on `docs/backend-refactor-plan`) |
 | D7 | Adopt the reference's visual language? | **Decided 2026-12-10: no.** Keep QuizMate's current look; learn the reference's organisation only |
 
 ---
@@ -981,18 +983,19 @@ Applies to every page that lists records with search, filter and row actions (ad
 { "useTabs": true, "tabWidth": 4, "singleQuote": true, "printWidth": 100, "trailingComma": "all" }
 ```
 
-`frontend/eslint.config.js` adds `eslint-plugin-import-x` with `import-x/no-restricted-paths` zones (`target` may not import `from`):
+`frontend/eslint.config.js` enforces the boundaries with core `no-restricted-imports`, one config block per folder (cross-layer imports always use the `@/` alias; relative imports stay inside one feature or module):
 
-| Target | Forbidden from |
+| Folder | May not import |
 |---|---|
-| `src/config` | everything else in `src` |
-| `src/lib` | `src/shared`, `src/features`, `src/layouts`, `src/app` |
-| `src/shared` | `src/features`, `src/layouts`, `src/app` |
-| `src/shared/ui` | `src/shared/api`, `src/shared/auth` |
-| `src/features/<a>` | `src/features/<b>/**` except `src/features/<b>/index.ts`; `src/layouts`, `src/app` |
-| `src/layouts` | `src/app` |
+| `src/config` | anything under `@/` |
+| `src/lib` | `@/shared`, `@/features`, `@/layouts`, `@/app` |
+| `src/shared` | `@/features`, `@/layouts`, `@/app` |
+| `src/shared/ui` | additionally `@/shared/api`, `@/shared/auth` |
+| `src/features/<a>` | `@/features/<b>/**` (only `@/features/<b>`, its `index.ts`); `@/layouts`, `@/app` — warnings until Phase 8 |
+| `src/layouts` | `@/app` (rule added when layouts move to V2 in Phase 4) |
+| every V2 folder | the V1 folders `@/api`, `@/components`, `@/pages`, `@/services`, `@/types`, `@/utils`, `@/hooks` |
 
-Plus: `no-restricted-imports` for `axios` (outside `shared/api`), `react-hot-toast` (outside `shared/notify`), `@microsoft/signalr` (outside `shared/api/realtime`); `react-hooks` rules as errors; `eslint-plugin-react` configured or removed. `scripts/check-tailwind.mjs` fails on hex colours and raw palette classes (`(bg|text|border|ring|from|to|via)-(slate|gray|zinc|neutral|cyan|sky|blue|red|green|emerald|amber|yellow|indigo|violet|purple|pink|rose|orange|teal|lime|stone)-\d+`) in `src/features` and `src/layouts`.
+Plus: in V2 folders, `axios` only inside `shared/api`, `react-hot-toast` only inside `shared/notify`, `@microsoft/signalr` only inside `shared/api/realtime`; `react-hooks/exhaustive-deps` as an error; `eslint-plugin-react` removed. `scripts/check-tailwind.mjs` fails on hex colours and raw palette classes (`(bg|text|border|ring|from|to|via)-(slate|gray|zinc|neutral|cyan|sky|blue|red|green|emerald|amber|yellow|indigo|violet|purple|pink|rose|orange|teal|lime|stone)-\d+`) in `src/features` and `src/layouts`.
 
 ### A.10 Lazy loading and error boundaries
 

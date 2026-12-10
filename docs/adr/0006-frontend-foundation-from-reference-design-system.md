@@ -2,7 +2,7 @@
 
 Date: 2026-12-10
 
-Status: Proposed
+Status: Accepted (2026-12-10). Reference snapshot audited: commit `e2097e095704`.
 
 ## Context
 
