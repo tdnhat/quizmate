@@ -5,6 +5,7 @@ using QuizEntity = QuizMate.Domain.Quizzes.Entities.Quiz;
 
 namespace QuizMate.Contracts.Quizzes.Responses
 {
+    /// <summary>The authoring view: the draft content of the quiz, or the content of one published copy.</summary>
     public class QuizResponse
     {
         public int Id { get; set; }
@@ -15,6 +16,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public DateTime? PublishedAt { get; set; }
+        public int? PublishedId { get; set; }
         public string? Thumbnail { get; set; }
         public int? TimeMinutes { get; set; }
         public int QuestionCount { get; set; }
@@ -38,58 +40,71 @@ namespace QuizMate.Contracts.Quizzes.Responses
 
         public List<QuestionResponse> Questions { get; set; } = [];
 
-        private static readonly Expression<Func<QuizEntity, QuizResponse>> Selection = quiz => new QuizResponse
-        {
-            Id = quiz.Id,
-            Title = quiz.Title,
-            Slug = quiz.Slug,
-            Description = quiz.Description,
-            CreatedAt = quiz.CreatedAt,
-            UpdatedAt = quiz.UpdatedAt,
-            PublishedAt = quiz.PublishedAt,
-            Thumbnail = quiz.Thumbnail,
-            TimeMinutes = quiz.TimeMinutes,
-            QuestionCount = quiz.Questions.Count,
-            Difficulty = quiz.Difficulty.ToString(),
-            PassingScore = quiz.PassingScore,
-            IsPublic = quiz.IsPublic,
-            Status = quiz.Status.ToString(),
-            Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
-            Completions = quiz.Results.Count,
-            CategoryId = quiz.CategoryId,
-            CategoryName = quiz.Category != null ? quiz.Category.Name : "Unknown Category",
-            AppUser = new UserResponse
+        /// <summary>
+        /// Reads identity, availability and statistics from the authoring quiz and everything versioned from
+        /// <c>content</c>: the quiz itself for its draft, or one of its published copies.
+        /// </summary>
+        internal static readonly Expression<Func<QuizEntity, QuizEntity, QuizResponse>> ContentSelection =
+            (quiz, content) => new QuizResponse
             {
-                Id = quiz.AppUser.Id,
-                Email = quiz.AppUser.Email,
-                UserName = quiz.AppUser.UserName,
-                DisplayName = quiz.AppUser.DisplayName,
-                AvatarUrl = quiz.AppUser.AvatarUrl,
-                PhoneNumber = quiz.AppUser.PhoneNumber,
-                Role = "",
-                CreatedAt = quiz.AppUser.CreatedAt,
-                Token = "",
-            },
-            Tags = quiz.Tags,
-            Questions = quiz.Questions.OrderBy(question => question.Index).Select(question => new QuestionResponse
-            {
-                Id = question.Id,
-                Text = question.Text,
-                QuestionType = question.QuestionType.ToString(),
-                Points = question.Points,
-                TimeLimitSeconds = question.TimeLimitSeconds,
-                ImageUrl = question.ImageUrl,
-                Explanation = question.Explanation,
-                Answers = question.Answers.OrderBy(answer => answer.Index).Select(answer => new AnswerResponse
+                Id = quiz.Id,
+                Title = content.Title,
+                Slug = quiz.Slug,
+                Description = content.Description,
+                CreatedAt = quiz.CreatedAt,
+                UpdatedAt = quiz.UpdatedAt,
+                PublishedAt = content.PublishedOn,
+                PublishedId = content.Id == quiz.Id ? quiz.PublishedId : content.Id,
+                Thumbnail = content.Thumbnail,
+                TimeMinutes = content.TimeMinutes,
+                QuestionCount = content.Questions.Count,
+                Difficulty = content.Difficulty.ToString(),
+                PassingScore = content.PassingScore,
+                IsPublic = quiz.IsPublic,
+                Status = quiz.Status.ToString(),
+                HasUnpublishedChanges = quiz.HasUnpublishedChanges,
+                Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
+                Completions = quiz.Results.Count,
+                CategoryId = content.CategoryId,
+                CategoryName = content.Category != null ? content.Category.Name : "Unknown Category",
+                AppUser = new UserResponse
                 {
-                    Id = answer.Id,
-                    Text = answer.Text,
-                    IsCorrect = answer.IsCorrect,
-                    Explanation = answer.Explanation ?? string.Empty,
-                }).ToList(),
-            }).ToList(),
-        };
+                    Id = quiz.AppUser.Id,
+                    Email = quiz.AppUser.Email,
+                    UserName = quiz.AppUser.UserName,
+                    DisplayName = quiz.AppUser.DisplayName,
+                    AvatarUrl = quiz.AppUser.AvatarUrl,
+                    PhoneNumber = quiz.AppUser.PhoneNumber,
+                    Role = "",
+                    CreatedAt = quiz.AppUser.CreatedAt,
+                    Token = "",
+                },
+                Tags = content.Tags,
+                Questions = content.Questions
+                    .OrderBy(question => question.Index)
+                    .Select(question => new QuestionResponse
+                    {
+                        Id = question.Id,
+                        Text = question.Text,
+                        QuestionType = question.QuestionType.ToString(),
+                        Points = question.Points,
+                        TimeLimitSeconds = question.TimeLimitSeconds,
+                        ImageUrl = question.ImageUrl,
+                        Explanation = question.Explanation,
+                        Answers = question.Answers.OrderBy(answer => answer.Index).Select(answer => new AnswerResponse
+                        {
+                            Id = answer.Id,
+                            Text = answer.Text,
+                            IsCorrect = answer.IsCorrect,
+                            Explanation = answer.Explanation ?? string.Empty,
+                        }).ToList(),
+                    }).ToList(),
+            };
 
-        public static Expression<Func<QuizEntity, QuizResponse>> GetSelection() => Selection;
+        private static readonly Expression<Func<QuizEntity, QuizResponse>> DraftSelection =
+            QuizContentSelection.ForDraft(ContentSelection);
+
+        /// <summary>The draft of an authoring quiz.</summary>
+        public static Expression<Func<QuizEntity, QuizResponse>> GetSelection() => DraftSelection;
     }
 }

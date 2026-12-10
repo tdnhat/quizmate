@@ -21,7 +21,8 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .HasDatabaseName(UniqueAnswerIndex)
                 .IsUnique();
 
-            // Composite keys chain the row to one quiz: the session and the question must both belong to QuizId,
+            // Composite keys chain the row to one published copy: the session must pin QuizId as its PublishedId,
+            // the question must belong to it,
             // the participant to the session, and the answer to the question.
             entity.HasIndex(a => new { a.QuizSessionId, a.QuizId })
                 .HasDatabaseName("ix_quiz_session_answers_quiz_session_id_quiz_id");
@@ -29,8 +30,8 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
             entity.HasOne<QuizSession>()
                 .WithMany()
                 .HasForeignKey(a => new { a.QuizSessionId, a.QuizId })
-                .HasPrincipalKey(s => new { s.Id, s.QuizId })
-                .HasConstraintName("fk_quiz_session_answers_quiz_sessions_quiz_session_id_quiz_id")
+                .HasPrincipalKey(s => new { s.Id, s.PublishedId })
+                .HasConstraintName("fk_quiz_session_answers_quiz_sessions_quiz_session_id_published_id")
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(a => new { a.ParticipantId, a.QuizSessionId })

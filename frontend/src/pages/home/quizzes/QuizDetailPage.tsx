@@ -38,7 +38,7 @@ const QuizDetailPage = () => {
 
     return (
         <div className="container mx-auto p-4 max-w-6xl">
-            <TakeQuizProvider quiz={quiz}>
+            <TakeQuizProvider key={`${quiz.id}:${quiz.publishedId}`} quiz={quiz}>
                 <QuizDetailContainer />
             </TakeQuizProvider>
         </div>

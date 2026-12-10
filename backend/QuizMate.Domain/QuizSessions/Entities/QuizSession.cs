@@ -13,6 +13,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         }
 
         public int QuizId { get; private set; }
+        public int PublishedId { get; private set; }
         public int HostId { get; private set; }
         public DateTime? StartedAt { get; private set; }
         public DateTime? EndedAt { get; private set; }
@@ -21,6 +22,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public int CurrentQuestionIndex { get; private set; } = -1;
 
         public virtual Quiz Quiz { get; protected set; } = null!;
+        public virtual Quiz Publication { get; protected set; } = null!;
         public virtual AppUser Host { get; protected set; } = null!;
         public virtual List<QuizSessionParticipant> Participants { get; protected set; } = [];
     }

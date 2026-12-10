@@ -12,6 +12,7 @@ using QuizMate.Contracts.QuizGeneration.Responses;
 using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Constants;
 
 namespace QuizMate.Api.Controllers
@@ -111,17 +112,38 @@ namespace QuizMate.Api.Controllers
         public Task<QuizResponse> UpdateQuiz([FromRoute] int id, [FromBody] UpdateQuizRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new UpdateQuizCommand(id, request), cancellationToken);
 
+        /// <summary>
+        /// Validates and publishes the draft. 200 with the quiz when it was published during the request; 202 with a
+        /// tracking id when a background job publishes it. The caller's realtime connection hears the outcome either way.
+        /// </summary>
         [HttpPost("{id:int}/publish")]
         [Authorize]
-        public Task<QuizResponse> PublishQuiz([FromRoute] int id
+        public async Task<ActionResult<QuizPublishResponse>> PublishQuiz([FromRoute] int id
             , [FromQuery] uint? expectedDraftVersion
+            , CancellationToken cancellationToken)
+        {
+            var response = await _commandDispatcher.SendAsync(new PublishQuizCommand(id, expectedDraftVersion), cancellationToken);
+            return response.Status == nameof(QuizPublishStatus.InProgress)
+                ? AcceptedAtAction(nameof(GetPublishStatus), new { id, trackingId = response.TrackingId }, response)
+                : Ok(response);
+        }
+
+        [HttpGet("{id:int}/publish/{trackingId:int}")]
+        [Authorize]
+        public Task<QuizPublishResponse> GetPublishStatus([FromRoute] int id
+            , [FromRoute] int trackingId
             , CancellationToken cancellationToken) =>
-            _commandDispatcher.SendAsync(new PublishQuizCommand(id, expectedDraftVersion), cancellationToken);
+            _queryDispatcher.QueryAsync(new GetQuizPublishStatusQuery(id, trackingId), cancellationToken);
 
         [HttpPost("{id:int}/archive")]
         [Authorize]
         public Task<QuizResponse> ArchiveQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ArchiveQuizCommand(id), cancellationToken);
+
+        [HttpPost("{id:int}/reactivate")]
+        [Authorize]
+        public Task<QuizResponse> ReactivateQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new ReactivateQuizCommand(id), cancellationToken);
 
         [HttpPatch("{id:int}/visibility")]
         [Authorize]

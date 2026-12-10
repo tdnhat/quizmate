@@ -6,9 +6,10 @@ namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSession
     {
-        public static QuizSession Create(int quizId, int hostId) => new()
+        public static QuizSession Create(int quizId, int publishedId, int hostId) => new()
         {
             QuizId = quizId,
+            PublishedId = publishedId,
             HostId = hostId,
             JoinCode = Guid.NewGuid().ToString("N")[..6],
             Status = QuizSessionStatus.Waiting,
@@ -20,7 +21,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
 
         /// <summary>CurrentQuestionIndex counts questions in Index order, whatever order they were loaded in.</summary>
         public Question? CurrentQuestion => CurrentQuestionIndex >= 0
-            ? Quiz?.Questions.OrderBy(question => question.Index).ElementAtOrDefault(CurrentQuestionIndex)
+            ? Publication.Questions.OrderBy(question => question.Index).ElementAtOrDefault(CurrentQuestionIndex)
             : null;
 
         public void Start(int userId, DateTime now)
@@ -41,7 +42,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
             EnsureActive();
 
             CurrentQuestionIndex++;
-            if (CurrentQuestionIndex >= Quiz.Questions.Count)
+            if (CurrentQuestionIndex >= Publication.Questions.Count)
             {
                 Complete(now);
                 return false;

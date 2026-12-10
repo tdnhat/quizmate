@@ -68,6 +68,13 @@ namespace QuizMate.Api.Infrastructure
             {
                 problem.Extensions["code"] = accountConflict.Code;
             }
+            else if (exception is QuizPublishValidationException publishValidation)
+            {
+                // The Studio shows every problem at once, keyed by question index and field.
+                problem.Extensions["errors"] = publishValidation.Errors
+                    .Select(error => new { error.QuestionIndex, error.Field, error.Message })
+                    .ToList();
+            }
 
             return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
             {

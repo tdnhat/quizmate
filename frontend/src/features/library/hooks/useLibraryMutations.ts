@@ -4,9 +4,10 @@ import toast from "react-hot-toast";
 import {
     archiveQuiz,
     duplicateQuiz,
-    publishQuiz,
+    reactivateQuiz,
     updateQuizVisibility,
 } from "@/api/quiz";
+import { describePublishFailure, publishQuiz } from "@/features/quizzes/services/quizPublisher";
 
 interface SaveQuizParams {
     quizId: number;
@@ -89,17 +90,18 @@ export const useDuplicateQuizMutation = () => {
     });
 };
 
-export const usePublishQuizMutation = () => {
+export const usePublishOrReactivateQuizMutation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (quizId: number) => publishQuiz(quizId),
-        onSuccess: (updated) => {
-            toast.success(`"${updated.title}" published`);
+        mutationFn: ({ quizId, reactivate }: { quizId: number; reactivate: boolean }) =>
+            reactivate ? reactivateQuiz(quizId) : publishQuiz(quizId),
+        onSuccess: (updated, { reactivate }) => {
+            toast.success(`"${updated.title}" ${reactivate ? "reactivated" : "published"}`);
             invalidateQuizLists(queryClient);
         },
-        onError: () => {
-            toast.error("Quiz must have valid questions before publishing.");
+        onError: (error) => {
+            toast.error(describePublishFailure(error));
         },
     });
 };

@@ -18,7 +18,8 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
             DbSet
                 .AsSplitQuery()
                 .Include(s => s.Quiz)
-                    .ThenInclude(q => q.Questions.OrderBy(question => question.Index))
+                .Include(s => s.Publication)
+                    .ThenInclude(publication => publication.Questions.OrderBy(question => question.Index))
                         .ThenInclude(q => q.Answers.OrderBy(answer => answer.Index))
                 .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
 

@@ -14,7 +14,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
     /// <summary>Answers the first <paramref name="correct"/> questions right and the rest wrong.</summary>
     private async Task<ResultResponse> SubmitAsync(TestUser taker, QuizResponse quiz, int correct)
     {
-        var answers = quiz.Questions.Select((question, i) => new SubmitResultAnswerRequest
+        var answers = (await api.GetPublishedQuestionsAsync(quiz)).Select((question, i) => new SubmitResultAnswerRequest
         {
             QuestionId = question.Id,
             AnswerId = question.Answers.First(answer => answer.IsCorrect == i < correct).Id,

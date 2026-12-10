@@ -13,7 +13,7 @@ QuizMate is an ASP.NET Core 8 API with PostgreSQL, Identity and SignalR, a React
 | Backend refactor | [Refactoring guidelines](docs/architecture/refactoring-guidelines.md) for the migration roadmap, and the [refactor plan](docs/backend-refactor-plan.md) for completed phases |
 | REST or SignalR contract changes | [React API clients](frontend/src/api), the relevant feature's API client, and the SignalR hub clients ([webSocketHub.ts](frontend/src/services/signalr/hubs/webSocketHub.ts), [quizSessionHub.ts](frontend/src/services/signalr/hubs/quizSessionHub.ts)) |
 
-Use the [QuizMate backend change skill](skills/quizmate-backend-change/SKILL.md) when implementing or reviewing a backend change that affects a use case, its consumers, or a frontend contract, and the [QuizMate EF migration skill](skills/quizmate-ef-migration/SKILL.md) when modifying domain entities, mappings, indexes, or EF migrations.
+Use the [QuizMate backend change skill](skills/quizmate-backend-change/SKILL.md) when implementing or reviewing a backend change that affects a use case, its consumers, or a frontend contract, the [QuizMate EF migration skill](skills/quizmate-ef-migration/SKILL.md) when modifying domain entities, mappings, indexes, or EF migrations, and the [QuizMate draft/publish skill](skills/quizmate-draft-publish/SKILL.md) when designing or reviewing Draft/Publish versioning and lifecycle behaviour.
 
 ## Repository rules
 

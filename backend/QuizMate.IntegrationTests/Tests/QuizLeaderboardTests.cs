@@ -44,13 +44,13 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
             }
         });
 
-    private static async Task<ResultResponse> SubmitAsync(
+    private async Task<ResultResponse> SubmitAsync(
         HttpClient client,
         QuizResponse quiz,
         int correct,
         int timeTaken = 30)
     {
-        var answers = quiz.Questions.Select((question, index) => new SubmitResultAnswerRequest
+        var answers = (await api.GetPublishedQuestionsAsync(quiz)).Select((question, index) => new SubmitResultAnswerRequest
         {
             QuestionId = question.Id,
             AnswerId = question.Answers.First(answer => answer.IsCorrect == (index < correct)).Id,
@@ -313,15 +313,15 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var results = scope.ServiceProvider.GetRequiredService<IResultRepository>();
 
-        var trackedQuiz = await db.Quizzes
+        var publication = await db.Quizzes
             .Include(q => q.Questions)
             .ThenInclude(q => q.Answers)
-            .SingleAsync(q => q.Id == quiz.Id);
+            .SingleAsync(q => q.Id == quiz.PublishedId);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(async ct =>
         {
-            var answers = trackedQuiz.Questions.Select(q => (q.Id, q.Answers.First(a => a.IsCorrect).Id));
-            var result = Result.Submit(trackedQuiz, player.Id, 12, answers, DateTime.UtcNow);
+            var answers = publication.Questions.Select(q => (q.Id, q.Answers.First(a => a.IsCorrect).Id));
+            var result = Result.Submit(quiz.Id, publication, player.Id, 12, answers, DateTime.UtcNow);
             results.Add(result);
             await unitOfWork.SaveChangesAsync(ct);
             throw new InvalidOperationException("Simulated rollback after SaveChangesAsync");

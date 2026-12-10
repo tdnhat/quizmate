@@ -39,13 +39,25 @@ namespace QuizMate.Application.Results.Commands.Results
         public async Task<ResultResponse> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            var quiz = await _quizRepository.GetWithQuestionsAsync(request.QuizId
-                , cancellationToken
-                , _quizPermissions.GetReadFilter())
+            var quiz = await _quizPermissions.GetReadableQuery()
+                    .Where(candidate => candidate.Id == request.QuizId)
+                    .Select(candidate => new { candidate.Id, candidate.PublishedId })
+                    .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
 
+            // An attempt started before a republish is graded against the copy it was taken from.
+            var publishedId = request.PublishedId ?? quiz.PublishedId
+                ?? throw new BadRequestException("Only published quizzes can be submitted.");
+            var publication = await _quizRepository.FindPublishedCopyAsync(quiz.Id, publishedId, cancellationToken)
+                ?? throw new BadRequestException("The quiz version was not found.");
+
             var answers = (request.ResultAnswers ?? []).Select(answer => (answer.QuestionId, answer.AnswerId));
-            var result = Result.Submit(quiz, userId, request.TimeTaken, answers, _timeProvider.GetUtcNow().UtcDateTime);
+            var result = Result.Submit(quiz.Id
+                , publication
+                , userId
+                , request.TimeTaken
+                , answers
+                , _timeProvider.GetUtcNow().UtcDateTime);
 
             _resultRepository.Add(result);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

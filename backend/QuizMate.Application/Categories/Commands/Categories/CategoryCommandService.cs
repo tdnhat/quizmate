@@ -130,8 +130,8 @@ namespace QuizMate.Application.Categories.Commands.Categories
                 throw new ConflictException("Cannot delete a category that has subcategories.");
             }
 
-            var hasQuizzes = await _quizRepository.AnyAsync(quiz => quiz.CategoryId == id || quiz.DraftCategoryId == id
-                , cancellationToken);
+            var references = _quizRepository.GetCategoryReferences(id);
+            var hasQuizzes = await references.AnyAsync(cancellationToken);
             if (!hasQuizzes)
             {
                 _categoryRepository.Remove(category);
@@ -159,10 +159,8 @@ namespace QuizMate.Application.Categories.Commands.Categories
             {
                 var trackedCategory = await _categoryRepository.FindByIdAsync(id, token)
                     ?? throw new NotFoundException("Category not found.");
-                await _quizRepository.GetQuery(quiz => quiz.CategoryId == id)
-                    .ExecuteUpdateAsync(setters => setters.SetProperty(quiz => quiz.CategoryId, reassignToCategoryId.Value), token);
-                await _quizRepository.GetQuery(quiz => quiz.DraftCategoryId == id)
-                    .ExecuteUpdateAsync(setters => setters.SetProperty(quiz => quiz.DraftCategoryId, reassignToCategoryId), token);
+                // Published copies move too: a category is shared taxonomy, not part of the frozen quiz content.
+                await references.ExecuteUpdateAsync(setters => setters.SetProperty(quiz => quiz.CategoryId, reassignToCategoryId.Value), token);
                 _categoryRepository.Remove(trackedCategory);
                 await _unitOfWork.SaveChangesAsync(token);
             }, cancellationToken: cancellationToken);

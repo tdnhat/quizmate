@@ -43,17 +43,17 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             var hostId = _currentUser.Id;
             var sessionId = await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                var quizStatus = await _quizPermissions.GetReadableQuery()
-                        .Where(quiz => quiz.Id == quizId)
-                        .Select(quiz => (QuizStatus?)quiz.Status)
+                var quiz = await _quizPermissions.GetReadableQuery()
+                        .Where(candidate => candidate.Id == quizId)
+                        .Select(candidate => new { candidate.Status, candidate.PublishedId })
                         .FirstOrDefaultAsync(token)
                     ?? throw new NotFoundException("Quiz not found.");
-                if (quizStatus != QuizStatus.Published)
+                if (quiz.Status != QuizStatus.Published || quiz.PublishedId is not int version)
                 {
                     throw new BadRequestException("Only published quizzes can be hosted in a live session.");
                 }
 
-                var session = QuizSession.Create(quizId, hostId);
+                var session = QuizSession.Create(quizId, version, hostId);
                 _sessions.Add(session);
                 await _unitOfWork.SaveChangesAsync(token);
                 return session.Id;

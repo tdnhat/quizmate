@@ -4,7 +4,7 @@ import {
     useArchiveQuizMutation,
     useDeleteQuizMutation,
     useDuplicateQuizMutation,
-    usePublishQuizMutation,
+    usePublishOrReactivateQuizMutation,
     useToggleSaveQuizMutation,
     useToggleVisibilityMutation,
 } from "../hooks/useLibraryMutations";
@@ -21,7 +21,7 @@ interface LibraryContextType {
     deleteQuiz: (quiz: Quiz) => void;
     isDeletingQuiz: boolean;
     duplicateQuiz: (quizId: number) => void;
-    publishQuiz: (quizId: number) => void;
+    publishOrReactivateQuiz: (quiz: Quiz) => void;
     archiveQuiz: (quizId: number) => void;
     toggleVisibility: (quizId: number, isPublic: boolean) => void;
     toggleSaveQuiz: (quizId: number, title?: string) => void;
@@ -45,7 +45,7 @@ const LibraryContext = createContext<LibraryContextType>({
     deleteQuiz: () => {},
     isDeletingQuiz: false,
     duplicateQuiz: () => {},
-    publishQuiz: () => {},
+    publishOrReactivateQuiz: () => {},
     archiveQuiz: () => {},
     toggleVisibility: () => {},
     toggleSaveQuiz: () => {},
@@ -66,7 +66,7 @@ export const LibraryProvider = ({ children }: LibraryProviderProps) => {
     const { mutate: deleteQuizMutation, isPending: isDeletingQuiz } =
         useDeleteQuizMutation();
     const { mutate: duplicateQuizMutation } = useDuplicateQuizMutation();
-    const { mutate: publishQuizMutation } = usePublishQuizMutation();
+    const { mutate: publishOrReactivate } = usePublishOrReactivateQuizMutation();
     const { mutate: archiveQuizMutation } = useArchiveQuizMutation();
     const { mutate: toggleVisibilityMutation } = useToggleVisibilityMutation();
 
@@ -86,7 +86,10 @@ export const LibraryProvider = ({ children }: LibraryProviderProps) => {
                     deleteQuizMutation({ quizId: quiz.id, title: quiz.title }),
                 isDeletingQuiz,
                 duplicateQuiz: (quizId) => duplicateQuizMutation(quizId),
-                publishQuiz: (quizId) => publishQuizMutation(quizId),
+                publishOrReactivateQuiz: (quiz) => publishOrReactivate({
+                    quizId: quiz.id,
+                    reactivate: quiz.status === "Archived" && quiz.publishedId != null,
+                }),
                 archiveQuiz: (quizId) => archiveQuizMutation(quizId),
                 toggleVisibility: (quizId, isPublic) =>
                     toggleVisibilityMutation({ quizId, isPublic }),

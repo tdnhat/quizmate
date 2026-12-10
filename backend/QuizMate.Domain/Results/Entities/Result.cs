@@ -12,6 +12,7 @@ namespace QuizMate.Domain.Results.Entities
 
         public int AppUserId { get; private set; }
         public int QuizId { get; private set; }
+        public int PublishedId { get; private set; }
         public int Score { get; private set; }
         public int MaxScore { get; private set; }
         public int CorrectAnswersCount { get; private set; }
@@ -25,6 +26,7 @@ namespace QuizMate.Domain.Results.Entities
 
         public virtual AppUser AppUser { get; protected set; } = null!;
         public virtual Quiz Quiz { get; protected set; } = null!;
+        public virtual Quiz Publication { get; protected set; } = null!;
         public virtual List<ResultAnswer> ResultAnswers { get; protected set; } = [];
     }
 }

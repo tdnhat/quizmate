@@ -12,9 +12,11 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
 
         Task<QuizResponse> SaveDraftAsync(int? quizId, SaveQuizDraftRequest request, CancellationToken cancellationToken);
 
-        Task<QuizResponse> PublishAsync(int id, uint? expectedDraftVersion, CancellationToken cancellationToken);
+        Task<QuizPublishResponse> PublishAsync(int id, uint? expectedDraftVersion, CancellationToken cancellationToken);
 
         Task<QuizResponse> ArchiveAsync(int id, CancellationToken cancellationToken);
+
+        Task<QuizResponse> ReactivateAsync(int id, CancellationToken cancellationToken);
 
         Task<QuizResponse> SetVisibilityAsync(int id, bool isPublic, CancellationToken cancellationToken);
 

@@ -21,12 +21,21 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
             // PassRate is derived from Score and MaxScore.
             entity.Ignore(r => r.PassRate);
 
-            // Result answers reference (Id, QuizId) to keep their questions inside the result's quiz.
-            entity.HasAlternateKey(r => new { r.Id, r.QuizId })
-                .HasName("ak_results_id_quiz_id");
+            // Result answers reference (Id, PublishedId) to keep their questions inside the graded published copy.
+            entity.HasAlternateKey(r => new { r.Id, r.PublishedId })
+                .HasName("ak_results_id_published_id");
 
             entity.HasIndex(r => new { r.QuizId, r.AppUserId })
                 .HasDatabaseName("ix_results_quiz_id_app_user_id");
+
+            entity.HasIndex(r => r.PublishedId)
+                .HasDatabaseName("ix_results_published_id");
+
+            entity.HasOne(r => r.Publication)
+                .WithMany()
+                .HasForeignKey(r => r.PublishedId)
+                .HasConstraintName("fk_results_published_quiz")
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

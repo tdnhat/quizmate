@@ -27,6 +27,5 @@ namespace QuizMate.Domain.Categories.Entities
         public virtual Category? ParentCategory { get; protected set; }
         public virtual List<Category> SubCategories { get; protected set; } = [];
         public virtual List<Quiz> Quizzes { get; protected set; } = [];
-        public virtual List<Quiz> DraftQuizzes { get; protected set; } = [];
     }
 }

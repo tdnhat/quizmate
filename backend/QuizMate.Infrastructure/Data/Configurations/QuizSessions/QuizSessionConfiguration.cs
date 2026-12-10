@@ -10,9 +10,9 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
     {
         public void Configure(EntityTypeBuilder<QuizSession> entity)
         {
-            // Session answers reference (Id, QuizId) to keep their questions inside the session's quiz.
-            entity.HasAlternateKey(qs => new { qs.Id, qs.QuizId })
-                .HasName("ak_quiz_sessions_id_quiz_id");
+            // Session answers reference (Id, PublishedId) to keep their questions inside the session's published copy.
+            entity.HasAlternateKey(qs => new { qs.Id, qs.PublishedId })
+                .HasName("ak_quiz_sessions_id_published_id");
 
             entity.HasOne(qs => qs.Quiz)
                 .WithMany()
@@ -32,6 +32,16 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
             // Stored by name; the check keeps bulk updates such as CompleteAbandonedAsync to the enum's members.
             entity.Property(qs => qs.Status)
                 .HasConversion<string>();
+
+            entity.HasIndex(session => session.QuizId);
+            entity.HasIndex(session => session.PublishedId)
+                .HasDatabaseName("ix_quiz_sessions_published_id");
+
+            entity.HasOne(session => session.Publication)
+                .WithMany()
+                .HasForeignKey(session => session.PublishedId)
+                .HasConstraintName("fk_quiz_sessions_published_quiz")
+                .OnDelete(DeleteBehavior.NoAction);
 
             // CurrentQuestionIndex is -1 before the first question.
             entity.ToTable(table =>

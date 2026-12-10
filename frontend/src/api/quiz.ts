@@ -3,6 +3,7 @@ import {
     PagingResult,
     Quiz,
     QuizFilters,
+    QuizPublishResult,
     QuizResultPayload,
     SaveQuizDraftPayload,
 } from "@/types/quiz";
@@ -105,18 +106,33 @@ export const updateQuiz = async (
     return response.data;
 };
 
-export const publishQuiz = async (
+export const requestQuizPublish = async (
     quizId: number,
-    expectedDraftVersion?: number | null
-): Promise<EditableQuiz> => {
-    const response = await api.post<EditableQuiz>(`/quizzes/${quizId}/publish`, null, {
+    expectedDraftVersion?: number | null,
+    headers?: Record<string, string>
+): Promise<QuizPublishResult> => {
+    const response = await api.post<QuizPublishResult>(`/quizzes/${quizId}/publish`, null, {
         params: { expectedDraftVersion },
+        headers,
     });
+    return response.data;
+};
+
+export const getQuizPublishStatus = async (
+    quizId: number,
+    trackingId: number
+): Promise<QuizPublishResult> => {
+    const response = await api.get<QuizPublishResult>(`/quizzes/${quizId}/publish/${trackingId}`);
     return response.data;
 };
 
 export const archiveQuiz = async (quizId: number): Promise<EditableQuiz> => {
     const response = await api.post<EditableQuiz>(`/quizzes/${quizId}/archive`);
+    return response.data;
+};
+
+export const reactivateQuiz = async (quizId: number): Promise<EditableQuiz> => {
+    const response = await api.post<EditableQuiz>(`/quizzes/${quizId}/reactivate`);
     return response.data;
 };
 

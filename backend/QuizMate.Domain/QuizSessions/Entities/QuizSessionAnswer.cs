@@ -10,7 +10,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         }
 
         public int QuizSessionId { get; private set; }
-        /// <summary>Copy of the session's quiz. Foreign keys use it to keep the question inside that quiz.</summary>
+        /// <summary>The session's published copy. Foreign keys use it to keep the question inside that copy.</summary>
         public int QuizId { get; private set; }
         public int ParticipantId { get; private set; }
         public int QuestionId { get; private set; }

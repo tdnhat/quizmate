@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuizMate.Domain.Quizzes.Entities;
@@ -9,11 +7,6 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
 {
     public sealed class QuizConfiguration : IEntityTypeConfiguration<Quiz>
     {
-        private static readonly JsonSerializerOptions DraftJsonOptions = new()
-        {
-            Converters = { new JsonStringEnumConverter() },
-        };
-
         public void Configure(EntityTypeBuilder<Quiz> entity)
         {
             entity.ToTable("Quizzes", table =>
@@ -28,6 +21,10 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                     "ck_quizzes_status",
                     EnumCheckConstraint.In<QuizStatus>(nameof(Quiz.Status)));
                 table.HasCheckConstraint("ck_quizzes_time_minutes", "\"TimeMinutes\" >= 0");
+                // A published copy points at its authoring quiz and never at another copy.
+                table.HasCheckConstraint("ck_quizzes_published_copy",
+                    "(\"Status\" = 'PublishedCopy') = (original_quiz_id IS NOT NULL)"
+                    + " AND (\"Status\" <> 'PublishedCopy' OR (published_id IS NULL AND published_on IS NOT NULL))");
             });
 
             entity.Property(q => q.Difficulty)
@@ -36,22 +33,26 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
             entity.Property(q => q.Status)
                 .HasConversion<string>();
 
-            entity.Property(q => q.PendingDraft)
-                .HasConversion(
-                    draft => JsonSerializer.Serialize(draft, DraftJsonOptions),
-                    json => JsonSerializer.Deserialize<QuizDraft>(json, DraftJsonOptions))
-                .HasColumnType("jsonb");
-
             entity.Property(q => q.Version).HasColumnName("xmin").IsRowVersion();
+            entity.Property(q => q.PublishedId).HasColumnName("published_id");
+            entity.Property(q => q.PublishedOn).HasColumnName("published_on");
+            entity.Property(q => q.OriginalQuizId).HasColumnName("original_quiz_id");
+            entity.Property(q => q.HasUnpublishedChanges).HasColumnName("has_unpublished_changes");
 
-            entity.HasOne(q => q.DraftCategory)
-                .WithMany(category => category.DraftQuizzes)
-                .HasForeignKey(q => q.DraftCategoryId)
-                .OnDelete(DeleteBehavior.Restrict)
-                .HasConstraintName("fk_quizzes_categories_draft_category_id");
+            entity.HasIndex(q => q.PublishedId).HasDatabaseName("ix_quizzes_published_id");
+            entity.HasOne(q => q.PublishedQuiz)
+                .WithMany()
+                .HasForeignKey(q => q.PublishedId)
+                .HasConstraintName("fk_quizzes_published_quiz")
+                .OnDelete(DeleteBehavior.NoAction);
 
-            entity.HasIndex(q => q.DraftCategoryId)
-                .HasDatabaseName("ix_quizzes_draft_category_id");
+            // Deleting an authoring quiz deletes its published copies, and with them their questions.
+            entity.HasIndex(q => q.OriginalQuizId).HasDatabaseName("ix_quizzes_original_quiz_id");
+            entity.HasOne(q => q.OriginalQuiz)
+                .WithMany()
+                .HasForeignKey(q => q.OriginalQuizId)
+                .HasConstraintName("fk_quizzes_original_quiz")
+                .OnDelete(DeleteBehavior.Cascade);
 
             entity.Property(q => q.Title)
                 .HasMaxLength(Quiz.TitleMaxLength);
@@ -66,8 +67,10 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 .HasForeignKey(question => question.QuizId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // Published copies repeat their quiz's slug; only authoring quizzes must be unique.
             entity.HasIndex(q => q.Slug)
                 .IsUnique()
+                .HasFilter("\"Status\" <> 'PublishedCopy'")
                 .HasDatabaseName("ux_quizzes_slug");
 
             entity.HasIndex(q => new { q.AppUserId, q.Status })

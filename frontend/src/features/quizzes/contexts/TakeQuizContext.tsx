@@ -41,7 +41,8 @@ interface TakeQuizProviderProps {
     quiz: Quiz;
 }
 
-export const TakeQuizProvider = ({ children, quiz }: TakeQuizProviderProps) => {
+export const TakeQuizProvider = ({ children, quiz: initialQuiz }: TakeQuizProviderProps) => {
+    const [quiz] = useState(initialQuiz);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [answers, setAnswers] = useState<QuizAnswer[]>([]);
     const [timeRemaining, setTimeRemaining] = useState(
@@ -103,6 +104,7 @@ export const TakeQuizProvider = ({ children, quiz }: TakeQuizProviderProps) => {
     const submitQuiz = async (): Promise<number> => {
             const response = await mutateAsync({
                 quizId: quiz.id,
+                publishedId: quiz.publishedId,
                 timeTaken: quiz.timeMinutes * 60 - timeRemaining,
                 resultAnswers: answers.map((a) => ({
                     questionId: a.questionId,

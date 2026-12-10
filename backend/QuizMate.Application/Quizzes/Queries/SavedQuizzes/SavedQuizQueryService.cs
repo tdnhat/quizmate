@@ -37,7 +37,9 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
                 .AsNoTracking()
                 .Select(save => save.Quiz)
                 .Where(_quizPermissions.GetReadFilter())
-                .ListPageAsync(query.ToFilter(), QuizSummaryResponse.GetSelection(), cancellationToken);
+                // Saved quizzes show what players take, so a quiz appears once it has a published copy.
+                .Where(quiz => quiz.PublishedId != null)
+                .ListPageAsync(query.ToFilter(), QuizSummaryResponse.GetSelection(published: true), cancellationToken, published: true);
         }
     }
 }

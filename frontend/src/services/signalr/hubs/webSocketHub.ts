@@ -10,6 +10,7 @@ export const WebSocketAction = {
     WsConnectionId: "NotifyConnectionId",
     QuizSession: "QuizSessionHub",
     QuizLeaderboard: "QuizLeaderboardHub",
+    QuizPublish: "QuizPublishHub",
 } as const;
 
 /** What a message says happened. Mirrors the backend's WebSocketEnum.MessageContentType numbers. */
@@ -28,6 +29,9 @@ export enum MessageContentType {
     QuizSessionEnded = 107,
 
     QuizLeaderboardUpdated = 200,
+
+    QuizPublishSucceeded = 300,
+    QuizPublishFailed = 301,
 }
 
 export interface WebSocketMessageData<T> {
@@ -43,7 +47,7 @@ export interface WebSocketMessage<T> {
     data: WebSocketMessageData<T>;
 }
 
-/** Header that carries the realtime connection id on REST requests that change a live session. */
+/** Header that carries the realtime connection id on REST requests whose outcome is pushed back to it. */
 export const WS_CONNECTION_ID_HEADER = "Ws-Connection-Id";
 
 const RECEIVE_MESSAGE_METHOD = "ReceiveMessage";

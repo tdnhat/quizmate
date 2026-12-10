@@ -27,7 +27,7 @@ namespace QuizMate.Domain.Quizzes.Entities
         internal void Update(AnswerDraft draft, int index)
         {
             Index = index;
-            Text = draft.Text;
+            Text = draft.Text ?? string.Empty;
             IsCorrect = draft.IsCorrect;
             Explanation = draft.Explanation;
         }

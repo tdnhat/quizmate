@@ -34,6 +34,7 @@ export interface QuizResultAnswer {
 
 export interface QuizResultPayload {
     quizId: number;
+    publishedId?: number | null;
     timeTaken: number;
     resultAnswers: QuizResultAnswer[];
 }
@@ -94,6 +95,7 @@ export interface Quiz {
     createdAt?: string;
     updatedAt?: string | null;
     publishedAt?: string | null;
+    publishedId?: number | null;
     questions?: TakeQuizQuestion[];
 }
 
@@ -105,6 +107,28 @@ export interface EditableQuiz extends Quiz {
     hasUnpublishedChanges?: boolean;
     draftVersion?: number | null;
     questions: Question[];
+}
+
+export type QuizPublishStatus = "InProgress" | "Succeeded" | "Failed";
+
+/** One publish request. Sent by POST /publish, GET /publish/{trackingId} and the QuizPublishHub realtime notice. */
+export interface QuizPublishResult {
+    trackingId: number;
+    quizId: number;
+    status: QuizPublishStatus;
+    publishedId: number | null;
+    errorMessage: string | null;
+    createdAt: string;
+    completedAt: string | null;
+    /** Present when the quiz was published during the request. */
+    quiz?: EditableQuiz;
+}
+
+/** One reason the draft cannot be published; a null questionIndex refers to the quiz details. */
+export interface QuizPublishError {
+    questionIndex: number | null;
+    field: string;
+    message: string;
 }
 
 export interface SaveQuizDraftAnswerPayload {

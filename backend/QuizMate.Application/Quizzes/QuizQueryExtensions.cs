@@ -28,78 +28,45 @@ namespace QuizMate.Application.Quizzes
             quizzes.Select(quiz => quiz.Thumbnail)
                 .Concat(quizzes.SelectMany(quiz => quiz.Questions.Select(question => question.ImageUrl)));
 
-        public static void ApplyDraft(this QuizResponse response, QuizDraft? draft, int? categoryId, string? categoryName)
-        {
-            if (draft == null || categoryId is not int id)
-            {
-                return;
-            }
-
-            response.HasUnpublishedChanges = true;
-            response.Title = draft.Title;
-            response.Description = draft.Description;
-            response.CategoryId = id;
-            response.CategoryName = categoryName ?? "Unknown Category";
-            response.Thumbnail = draft.Thumbnail;
-            response.TimeMinutes = draft.TimeMinutes;
-            response.Difficulty = draft.Difficulty.ToString();
-            response.PassingScore = draft.PassingScore;
-            response.IsPublic = draft.IsPublic;
-            response.Tags = draft.Tags;
-            response.QuestionCount = draft.Questions.Count;
-            response.Questions = draft.Questions.Select(question => new QuestionResponse
-            {
-                // Items added to the draft get database IDs at publication.
-                Id = question.Id.GetValueOrDefault(),
-                Text = question.Text,
-                QuestionType = question.QuestionType.ToString(),
-                Points = question.Points,
-                TimeLimitSeconds = question.TimeLimitSeconds,
-                ImageUrl = question.ImageUrl,
-                Explanation = question.Explanation,
-                Answers = question.Answers.Select(answer => new AnswerResponse
-                {
-                    Id = answer.Id.GetValueOrDefault(),
-                    Text = answer.Text,
-                    IsCorrect = answer.IsCorrect,
-                    Explanation = answer.Explanation ?? string.Empty,
-                }).ToList(),
-            }).ToList();
-        }
-
-        private static IQueryable<Quiz> ApplyFilters(IQueryable<Quiz> quizzes, QuizListFilter filter)
+        /// <summary>
+        /// Filters on versioned content: the draft, or the current published copy when <paramref name="published"/> is set.
+        /// Lifecycle filters (status, visibility) always read the authoring quiz.
+        /// </summary>
+        private static IQueryable<Quiz> ApplyFilters(IQueryable<Quiz> quizzes, QuizListFilter filter, bool published)
         {
             var search = filter.Search;
             if (!string.IsNullOrEmpty(search))
             {
-                quizzes = quizzes.Where(q => q.Title.Contains(search) ||
+                quizzes = quizzes.WhereContent(published, q => q.Title.Contains(search) ||
                     (q.Description != null && q.Description.Contains(search)));
             }
             if (!string.IsNullOrEmpty(filter.CategorySlug))
             {
-                quizzes = quizzes.Where(q => q.Category.Slug == filter.CategorySlug && q.Category.IsActive);
+                var categorySlug = filter.CategorySlug;
+                quizzes = quizzes.WhereContent(published, q => q.Category.Slug == categorySlug && q.Category.IsActive);
             }
             if (!string.IsNullOrEmpty(filter.Difficulty))
             {
                 // A name that is not a difficulty matches no quiz, as the string comparison did
                 quizzes = EnumValues.TryParse<QuizDifficulty>(filter.Difficulty, out var difficulty)
-                    ? quizzes.Where(q => q.Difficulty == difficulty)
+                    ? quizzes.WhereContent(published, q => q.Difficulty == difficulty)
                     : quizzes.Where(q => false);
             }
             if (!string.IsNullOrEmpty(filter.Status))
             {
-                quizzes = EnumValues.TryParse<QuizStatus>(filter.Status, out var status)
+                quizzes = EnumValues.TryParse<QuizStatus>(filter.Status, out var status) && status != QuizStatus.PublishedCopy
                     ? quizzes.Where(q => q.Status == status)
                     : quizzes.Where(q => false);
             }
             if (!string.IsNullOrWhiteSpace(filter.Tag))
             {
                 var tag = filter.Tag.Trim();
-                quizzes = quizzes.Where(q => q.Tags.Contains(tag));
+                quizzes = quizzes.WhereContent(published, q => q.Tags.Contains(tag));
             }
             if (filter.Duration != null)
             {
-                quizzes = quizzes.Where(q => q.TimeMinutes <= filter.Duration);
+                var duration = filter.Duration;
+                quizzes = quizzes.WhereContent(published, q => q.TimeMinutes <= duration);
             }
             if (filter.IsPublic != null)
             {
@@ -109,30 +76,58 @@ namespace QuizMate.Application.Quizzes
             return quizzes;
         }
 
-        private static IOrderedQueryable<Quiz> ApplySort(IQueryable<Quiz> quizzes, QuizListFilter filter) =>
+        private static IOrderedQueryable<Quiz> ApplySort(IQueryable<Quiz> quizzes, QuizListFilter filter, bool published) =>
             filter.SortBy?.ToLowerInvariant() switch
             {
-                "title" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Title) : quizzes.OrderBy(q => q.Title),
+                "title" => quizzes.OrderByContent(published, q => q.Title, filter.IsDescending),
                 "rating" => filter.IsDescending
                     ? quizzes.OrderByDescending(q => q.Reviews.Average(review => (double?)review.Rating) ?? 0)
                     : quizzes.OrderBy(q => q.Reviews.Average(review => (double?)review.Rating) ?? 0),
                 "completions" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Results.Count) : quizzes.OrderBy(q => q.Results.Count),
-                "difficulty" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Difficulty) : quizzes.OrderBy(q => q.Difficulty),
-                "questioncount" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Questions.Count) : quizzes.OrderBy(q => q.Questions.Count),
+                "difficulty" => quizzes.OrderByContent(published, q => q.Difficulty, filter.IsDescending),
+                "questioncount" => quizzes.OrderByContent(published, q => q.Questions.Count, filter.IsDescending),
                 "updatedat" => filter.IsDescending ? quizzes.OrderByDescending(q => q.UpdatedAt ?? q.CreatedAt) : quizzes.OrderBy(q => q.UpdatedAt ?? q.CreatedAt),
                 _ => filter.IsDescending ? quizzes.OrderByDescending(q => q.CreatedAt) : quizzes.OrderBy(q => q.CreatedAt),
             };
 
+        /// <summary>Pages authoring quizzes. Set <paramref name="published"/> only on quizzes that have a published copy.</summary>
         public static Task<PagingResult<T>> ListPageAsync<T>(
             this IQueryable<Quiz> quizzes, QuizListFilter filter, Expression<Func<Quiz, T>> selection,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken, bool published = false)
         {
-            var filtered = ApplyFilters(quizzes, filter);
+            var filtered = ApplyFilters(quizzes, filter, published);
             var paging = new PagingRequest { Page = filter.Page, PageSize = filter.PageSize };
-            return ApplySort(filtered, filter)
+            return ApplySort(filtered, filter, published)
                 .ThenBy(quiz => quiz.Id)
                 .Select(selection)
                 .ToPagingResultAsync(paging, cancellationToken);
+        }
+
+        private static IQueryable<Quiz> WhereContent(this IQueryable<Quiz> quizzes
+            , bool published
+            , Expression<Func<Quiz, bool>> predicate) =>
+            quizzes.Where(OnContent(published, predicate));
+
+        private static IOrderedQueryable<Quiz> OrderByContent<TKey>(this IQueryable<Quiz> quizzes
+            , bool published
+            , Expression<Func<Quiz, TKey>> key
+            , bool descending)
+        {
+            var contentKey = OnContent(published, key);
+            return descending ? quizzes.OrderByDescending(contentKey) : quizzes.OrderBy(contentKey);
+        }
+
+        // Rebinds a lambda over content to the authoring quiz; EF inlines the invocation in SQL.
+        private static Expression<Func<Quiz, TResult>> OnContent<TResult>(bool published, Expression<Func<Quiz, TResult>> lambda)
+        {
+            if (!published)
+            {
+                return lambda;
+            }
+
+            var quiz = Expression.Parameter(typeof(Quiz), "quiz");
+            var copy = Expression.Property(quiz, nameof(Quiz.PublishedQuiz));
+            return Expression.Lambda<Func<Quiz, TResult>>(Expression.Invoke(lambda, copy), quiz);
         }
     }
 }

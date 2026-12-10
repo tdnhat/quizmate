@@ -149,7 +149,7 @@ export const QuizStudioLayout = ({
                         <Send className="h-4 w-4 mr-1.5" />
                         {studio.isSubmitting
                             ? "Publishing..."
-                            : studio.status === "Published"
+                            : studio.publishedId != null
                               ? "Publish Changes"
                               : "Publish"}
                     </Button>

@@ -32,7 +32,7 @@ interface QuizCardThumbnailProps {
     showDeleteOption: boolean;
     onToggleSave: (e: React.MouseEvent) => void;
     onDuplicate: () => void;
-    onPublish: () => void;
+    onPublishOrReactivate: () => void;
     onArchive: () => void;
     onToggleVisibility: () => void;
     onDelete: (e: React.MouseEvent) => void;
@@ -46,7 +46,7 @@ const QuizCardThumbnail = ({
     showDeleteOption,
     onToggleSave,
     onDuplicate,
-    onPublish,
+    onPublishOrReactivate,
     onArchive,
     onToggleVisibility,
     onDelete,
@@ -119,12 +119,12 @@ const QuizCardThumbnail = ({
                                     <DropdownMenuItem
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            onPublish();
+                                            onPublishOrReactivate();
                                         }}
                                         className="flex items-center cursor-pointer text-emerald-700"
                                     >
                                         <Send className="mr-2 h-4 w-4" />
-                                        <span>Publish Quiz</span>
+                                        <span>{isArchived && quiz.publishedId != null ? "Reactivate Quiz" : "Publish Quiz"}</span>
                                     </DropdownMenuItem>
                                 )}
 

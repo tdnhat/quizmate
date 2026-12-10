@@ -21,7 +21,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                     $"\"TimeLimitSeconds\" IS NULL OR (\"TimeLimitSeconds\" BETWEEN {Question.MinTimeLimitSeconds} AND {Question.MaxTimeLimitSeconds})");
             });
 
-            // Graded answers reference (Id, QuizId) to keep the question inside the graded quiz.
+            // Graded answers reference (Id, QuizId) to keep the question inside the published copy they graded.
             entity.HasAlternateKey(q => new { q.Id, q.QuizId })
                 .HasName("ak_questions_id_quiz_id");
 

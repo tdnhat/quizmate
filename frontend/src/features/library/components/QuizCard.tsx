@@ -22,7 +22,7 @@ const QuizCard = ({ quiz, viewMode = "grid" }: QuizCardProps) => {
         deleteQuiz,
         isDeletingQuiz,
         duplicateQuiz,
-        publishQuiz,
+        publishOrReactivateQuiz,
         archiveQuiz,
         toggleVisibility,
         activeTab,
@@ -94,7 +94,7 @@ const QuizCard = ({ quiz, viewMode = "grid" }: QuizCardProps) => {
                         showDeleteOption={showManageOptions}
                         onToggleSave={handleToggleSave}
                         onDuplicate={() => duplicateQuiz(quiz.id)}
-                        onPublish={() => publishQuiz(quiz.id)}
+                        onPublishOrReactivate={() => publishOrReactivateQuiz(quiz)}
                         onArchive={() => archiveQuiz(quiz.id)}
                         onToggleVisibility={() =>
                             toggleVisibility(quiz.id, !(quiz.isPublic ?? true))

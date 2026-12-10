@@ -148,7 +148,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var (hostUser, quiz, session) = await CreateSessionAsync(questionCount: 1);
         var sessionId = session.Id;
         var participantUser = await api.CreateUserAsync("player");
-        var correctAnswerId = quiz.Questions[0].Answers.First(answer => answer.IsCorrect).Id;
+        var correctAnswerId = (await api.GetPublishedQuestionsAsync(quiz))[0].Answers.First(answer => answer.IsCorrect).Id;
 
         await using var host = await HubClient.ConnectAsync(api, hostUser);
         await using var player = await HubClient.ConnectAsync(api, participantUser);
@@ -351,7 +351,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var (hostUser, quiz, session) = await CreateSessionAsync();
         var sessionId = session.Id;
         var playerUser = await api.CreateUserAsync("player");
-        var question = quiz.Questions[0];
+        var question = (await api.GetPublishedQuestionsAsync(quiz))[0];
         var questionId = question.Id;
         var answerId = question.Answers.First(answer => answer.IsCorrect).Id;
 
@@ -449,7 +449,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     {
         var (hostUser, quiz, session) = await CreateSessionAsync(questionCount: 1);
         var sessionId = session.Id;
-        var correctAnswerId = quiz.Questions[0].Answers.First(answer => answer.IsCorrect).Id;
+        var correctAnswerId = (await api.GetPublishedQuestionsAsync(quiz))[0].Answers.First(answer => answer.IsCorrect).Id;
         await using var host = await HubClient.ConnectAsync(api, hostUser);
         await using var player = await HubClient.ConnectAsync(api, await api.CreateUserAsync("player"));
         await JoinAsync(player, sessionId);

@@ -14,6 +14,7 @@ export interface Category {
     createdAt: Date;
     quizCount: number;
     totalQuizCount: number;
+    requiresQuizReassignment?: boolean;
 }
 
 export interface CategoryPayload {

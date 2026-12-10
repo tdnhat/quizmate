@@ -5,6 +5,7 @@ using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Queries.Quizzes
@@ -14,15 +15,32 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     {
         private readonly IQuizRepository _quizRepository;
         private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IQuizPublishTrackingRepository _publishTrackings;
         private readonly ICurrentUser _currentUser;
 
         public QuizQueryService(IQuizRepository quizRepository
             , IQuizPermissionChecker quizPermissions
+            , IQuizPublishTrackingRepository publishTrackings
             , ICurrentUser currentUser)
         {
             _quizRepository = quizRepository;
             _quizPermissions = quizPermissions;
+            _publishTrackings = publishTrackings;
             _currentUser = currentUser;
+        }
+
+        /// <summary>The fallback for a Studio that missed the realtime publish notice.</summary>
+        public async Task<QuizPublishResponse> GetPublishStatusAsync(int id, int trackingId, CancellationToken cancellationToken)
+        {
+            var quiz = await _quizRepository.GetAsync(candidate => candidate.Id == id, cancellationToken)
+                ?? throw new NotFoundException("Quiz not found.");
+            _quizPermissions.EnsureCanManage(quiz);
+
+            return await _publishTrackings.GetQuery(tracking => tracking.Id == trackingId && tracking.QuizId == id)
+                    .AsNoTracking()
+                    .Select(QuizPublishResponse.GetSelection())
+                    .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new NotFoundException("Publish request not found.");
         }
 
         public Task<PagingResult<QuizSummaryResponse>> ListAsync(ListQuizzesRequest query, CancellationToken cancellationToken) =>
@@ -44,49 +62,45 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
         public Task<PagingResult<QuizSummaryResponse>> ListByCategoryAsync(string categorySlug, ListQuizzesRequest query, CancellationToken cancellationToken) =>
             ListPublicAsync(query.ToFilter() with { CategorySlug = categorySlug }, cancellationToken);
 
-        public async Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await _quizPermissions.GetReadableQuery()
-                    .AsNoTracking()
-                    .AsSplitQuery()
-                    .Where(quiz => quiz.Id == id)
-                    .Select(TakeQuizResponse.GetSelection())
-                    .FirstOrDefaultAsync(cancellationToken)
-                ?? throw new NotFoundException("Quiz not found.");
+        public Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
+            GetTakeQuizAsync(_quizPermissions.GetReadableQuery().Where(quiz => quiz.Id == id), cancellationToken);
 
-        public async Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
-            await _quizPermissions.GetReadableQuery()
+        public Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
+            GetTakeQuizAsync(_quizPermissions.GetReadableQuery().Where(quiz => quiz.Slug == slug), cancellationToken);
+
+        /// <summary>Players get the current published copy; an owner previewing a never-published quiz gets its draft.</summary>
+        private async Task<TakeQuizResponse> GetTakeQuizAsync(IQueryable<Quiz> readable, CancellationToken cancellationToken)
+        {
+            var published = await readable.Where(quiz => quiz.PublishedId != null)
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Select(TakeQuizResponse.GetSelection())
+                .FirstOrDefaultAsync(cancellationToken);
+            if (published != null)
+            {
+                return published;
+            }
+
+            return await readable.Where(quiz => quiz.PublishedId == null)
                     .AsNoTracking()
                     .AsSplitQuery()
-                    .Where(quiz => quiz.Slug == slug)
-                    .Select(TakeQuizResponse.GetSelection())
+                    .Select(TakeQuizResponse.GetSelection(published: false))
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
+        }
 
         public async Task<QuizResponse> GetForEditAsync(int id, CancellationToken cancellationToken)
         {
             var callerId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
-            var editable = _quizRepository.GetQuery(candidate => candidate.Id == id
-                && (isAdmin || candidate.AppUserId == callerId)).AsNoTracking();
-            var quiz = await editable
+            var quiz = await _quizRepository.GetQuery(candidate => candidate.Id == id
+                    && (isAdmin || candidate.AppUserId == callerId))
+                .AsNoTracking()
                 .AsSplitQuery()
                 .Select(QuizResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken);
-
             if (quiz != null)
             {
-                var pending = await editable.Where(candidate => candidate.DraftCategoryId != null)
-                    .Select(candidate => new
-                    {
-                        candidate.PendingDraft,
-                        candidate.DraftCategoryId,
-                        CategoryName = candidate.DraftCategory!.Name,
-                    })
-                    .FirstOrDefaultAsync(cancellationToken);
-                if (pending != null)
-                {
-                    quiz.ApplyDraft(pending.PendingDraft, pending.DraftCategoryId, pending.CategoryName);
-                }
                 return quiz;
             }
 
@@ -102,10 +116,14 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
         private Task<PagingResult<QuizSummaryResponse>> ListPublicAsync(QuizListFilter filter, CancellationToken cancellationToken) =>
             filter.IsPublic == false
                 ? Task.FromResult(new PagingResult<QuizSummaryResponse>([], 0, filter.Page, filter.PageSize))
-                : ListFilteredAsync(null
-                    , filter with { IsPublic = true, Status = nameof(QuizStatus.Published) }
-                    , cancellationToken);
+                : _quizRepository.GetQuery(quiz => quiz.PublishedId != null)
+                    .AsNoTracking()
+                    .ListPageAsync(filter with { IsPublic = true, Status = nameof(QuizStatus.Published) }
+                        , QuizSummaryResponse.GetSelection(published: true)
+                        , cancellationToken
+                        , published: true);
 
+        /// <summary>Owner and admin lists show the draft, which is what the Studio edits.</summary>
         private Task<PagingResult<QuizSummaryResponse>> ListFilteredAsync(int? ownerId, QuizListFilter filter, CancellationToken cancellationToken)
         {
             var query = _quizRepository.GetQuery().AsNoTracking();

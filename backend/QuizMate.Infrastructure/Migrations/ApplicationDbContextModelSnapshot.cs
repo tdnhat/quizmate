@@ -624,6 +624,9 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("PublishedId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("QuizId")
                         .HasColumnType("integer");
 
@@ -642,8 +645,8 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasAlternateKey("Id", "QuizId")
-                        .HasName("ak_quiz_sessions_id_quiz_id");
+                    b.HasAlternateKey("Id", "PublishedId")
+                        .HasName("ak_quiz_sessions_id_published_id");
 
                     b.HasIndex("HostId");
 
@@ -651,6 +654,9 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_quiz_sessions_join_code")
                         .HasFilter("\"Status\" IN ('Waiting', 'Active')");
+
+                    b.HasIndex("PublishedId")
+                        .HasDatabaseName("ix_quiz_sessions_published_id");
 
                     b.HasIndex("QuizId");
 
@@ -884,24 +890,27 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("DraftCategoryId")
-                        .HasColumnType("integer");
-
-                    b.PrimitiveCollection<string[]>("DraftImageUrls")
-                        .IsRequired()
-                        .HasColumnType("text[]");
+                    b.Property<bool>("HasUnpublishedChanges")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_unpublished_changes");
 
                     b.Property<bool>("IsPublic")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("OriginalQuizId")
+                        .HasColumnType("integer")
+                        .HasColumnName("original_quiz_id");
+
                     b.Property<int>("PassingScore")
                         .HasColumnType("integer");
 
-                    b.Property<string>("PendingDraft")
-                        .HasColumnType("jsonb");
+                    b.Property<int?>("PublishedId")
+                        .HasColumnType("integer")
+                        .HasColumnName("published_id");
 
-                    b.Property<DateTime?>("PublishedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTime?>("PublishedOn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_on");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -941,15 +950,19 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("DraftCategoryId")
-                        .HasDatabaseName("ix_quizzes_draft_category_id");
+                    b.HasIndex("OriginalQuizId")
+                        .HasDatabaseName("ix_quizzes_original_quiz_id");
+
+                    b.HasIndex("PublishedId")
+                        .HasDatabaseName("ix_quizzes_published_id");
 
                     b.HasIndex("AppUserId", "Status")
                         .HasDatabaseName("ix_quizzes_owner_status");
 
                     b.HasIndex("Slug")
                         .IsUnique()
-                        .HasDatabaseName("ux_quizzes_slug");
+                        .HasDatabaseName("ux_quizzes_slug")
+                        .HasFilter("\"Status\" <> 'PublishedCopy'");
 
                     b.HasIndex("Tags")
                         .HasDatabaseName("ix_quizzes_tags");
@@ -962,9 +975,89 @@ namespace QuizMate.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_quizzes_passing_score", "\"PassingScore\" BETWEEN 0 AND 100");
 
-                            t.HasCheckConstraint("ck_quizzes_status", "\"Status\" IN ('Draft', 'Published', 'Archived')");
+                            t.HasCheckConstraint("ck_quizzes_published_copy", "(\"Status\" = 'PublishedCopy') = (original_quiz_id IS NOT NULL) AND (\"Status\" <> 'PublishedCopy' OR (published_id IS NULL AND published_on IS NOT NULL))");
+
+                            t.HasCheckConstraint("ck_quizzes_status", "\"Status\" IN ('Draft', 'Published', 'Archived', 'PublishedCopy')");
 
                             t.HasCheckConstraint("ck_quizzes_time_minutes", "\"TimeMinutes\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizPublishTracking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("ConnectionId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("connection_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("error_message");
+
+                    b.Property<long>("ExpectedVersion")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expected_version");
+
+                    b.Property<string>("JobId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("job_id");
+
+                    b.Property<int?>("PublishedId")
+                        .HasColumnType("integer")
+                        .HasColumnName("published_id");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("integer")
+                        .HasColumnName("quiz_id");
+
+                    b.Property<int>("RequestedById")
+                        .HasColumnType("integer")
+                        .HasColumnName("requested_by_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quiz_publish_trackings");
+
+                    b.HasIndex("PublishedId")
+                        .HasDatabaseName("ix_quiz_publish_trackings_published_id");
+
+                    b.HasIndex("QuizId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_quiz_publish_trackings_quiz_id_in_progress")
+                        .HasFilter("status = 'InProgress'");
+
+                    b.HasIndex("RequestedById")
+                        .HasDatabaseName("ix_quiz_publish_trackings_requested_by_id");
+
+                    b.HasIndex("QuizId", "CreatedAt")
+                        .HasDatabaseName("ix_quiz_publish_trackings_quiz_id_created_at");
+
+                    b.ToTable("quiz_publish_trackings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_quiz_publish_trackings_outcome", "status <> 'Succeeded' OR published_id IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_quiz_publish_trackings_status", "\"status\" IN ('InProgress', 'Succeeded', 'Failed')");
                         });
                 });
 
@@ -1072,6 +1165,9 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("MaxScore")
                         .HasColumnType("integer");
 
+                    b.Property<int>("PublishedId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("QuizId")
                         .HasColumnType("integer");
 
@@ -1086,10 +1182,13 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasAlternateKey("Id", "QuizId")
-                        .HasName("ak_results_id_quiz_id");
+                    b.HasAlternateKey("Id", "PublishedId")
+                        .HasName("ak_results_id_published_id");
 
                     b.HasIndex("AppUserId");
+
+                    b.HasIndex("PublishedId")
+                        .HasDatabaseName("ix_results_published_id");
 
                     b.HasIndex("QuizId", "AppUserId")
                         .HasDatabaseName("ix_results_quiz_id_app_user_id");
@@ -1212,6 +1311,13 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "Publication")
+                        .WithMany()
+                        .HasForeignKey("PublishedId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_sessions_published_quiz");
+
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "Quiz")
                         .WithMany()
                         .HasForeignKey("QuizId")
@@ -1219,6 +1325,8 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Host");
+
+                    b.Navigation("Publication");
 
                     b.Navigation("Quiz");
                 });
@@ -1252,10 +1360,10 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasOne("QuizMate.Domain.QuizSessions.Entities.QuizSession", null)
                         .WithMany()
                         .HasForeignKey("QuizSessionId", "QuizId")
-                        .HasPrincipalKey("Id", "QuizId")
+                        .HasPrincipalKey("Id", "PublishedId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_quiz_session_answers_quiz_sessions_quiz_session_id_quiz_id");
+                        .HasConstraintName("fk_quiz_session_answers_quiz_sessions_quiz_session_id_published_id");
 
                     b.Navigation("Answer");
 
@@ -1329,17 +1437,48 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("QuizMate.Domain.Categories.Entities.Category", "DraftCategory")
-                        .WithMany("DraftQuizzes")
-                        .HasForeignKey("DraftCategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_quizzes_categories_draft_category_id");
+                    b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "OriginalQuiz")
+                        .WithMany()
+                        .HasForeignKey("OriginalQuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_quizzes_original_quiz");
+
+                    b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "PublishedQuiz")
+                        .WithMany()
+                        .HasForeignKey("PublishedId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("fk_quizzes_published_quiz");
 
                     b.Navigation("AppUser");
 
                     b.Navigation("Category");
 
-                    b.Navigation("DraftCategory");
+                    b.Navigation("OriginalQuiz");
+
+                    b.Navigation("PublishedQuiz");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizPublishTracking", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("fk_quiz_publish_trackings_quizzes_published_id");
+
+                    b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", null)
+                        .WithMany()
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_publish_trackings_quizzes_quiz_id");
+
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_publish_trackings_users_requested_by_id");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizReview", b =>
@@ -1388,6 +1527,13 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "Publication")
+                        .WithMany()
+                        .HasForeignKey("PublishedId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("fk_results_published_quiz");
+
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "Quiz")
                         .WithMany("Results")
                         .HasForeignKey("QuizId")
@@ -1395,6 +1541,8 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("AppUser");
+
+                    b.Navigation("Publication");
 
                     b.Navigation("Quiz");
                 });
@@ -1420,10 +1568,10 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasOne("QuizMate.Domain.Results.Entities.Result", "Result")
                         .WithMany("ResultAnswers")
                         .HasForeignKey("ResultId", "QuizId")
-                        .HasPrincipalKey("Id", "QuizId")
+                        .HasPrincipalKey("Id", "PublishedId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_result_answers_results_result_id_quiz_id");
+                        .HasConstraintName("fk_result_answers_results_result_id_published_id");
 
                     b.Navigation("Answer");
 
@@ -1443,8 +1591,6 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Categories.Entities.Category", b =>
                 {
-                    b.Navigation("DraftQuizzes");
-
                     b.Navigation("Quizzes");
 
                     b.Navigation("SubCategories");

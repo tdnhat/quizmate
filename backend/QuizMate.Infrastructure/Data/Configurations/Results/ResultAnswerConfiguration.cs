@@ -14,16 +14,16 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 .IsUnique()
                 .HasDatabaseName("ux_result_answers_result_id_question_id");
 
-            // Composite keys chain the row to one quiz: the result and the question must both belong to QuizId,
-            // and the answer must belong to the question.
+            // Composite keys chain the row to one published copy: the result must pin QuizId as its PublishedId,
+            // the question must belong to it, and the answer must belong to the question.
             entity.HasIndex(r => new { r.ResultId, r.QuizId })
                 .HasDatabaseName("ix_result_answers_result_id_quiz_id");
 
             entity.HasOne(r => r.Result)
                 .WithMany(r => r.ResultAnswers)
                 .HasForeignKey(r => new { r.ResultId, r.QuizId })
-                .HasPrincipalKey(r => new { r.Id, r.QuizId })
-                .HasConstraintName("fk_result_answers_results_result_id_quiz_id")
+                .HasPrincipalKey(r => new { r.Id, r.PublishedId })
+                .HasConstraintName("fk_result_answers_results_result_id_published_id")
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(r => new { r.QuestionId, r.QuizId })

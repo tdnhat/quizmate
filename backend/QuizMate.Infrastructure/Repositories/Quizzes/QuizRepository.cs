@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Infrastructure.Data;
@@ -19,36 +20,66 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
 
         private ApplicationDbContext Context => _dbFactory.DbContext;
 
+        public override IQueryable<Quiz> GetQuery() => DbSet.Where(quiz => quiz.Status != QuizStatus.PublishedCopy);
+
         public Task<bool> SlugExistsAsync(string slug, int? exceptQuizId, CancellationToken cancellationToken) =>
-            DbSet.AnyAsync(q => q.Slug == slug && q.Id != exceptQuizId, cancellationToken);
+            GetQuery().AnyAsync(q => q.Slug == slug && q.Id != exceptQuizId, cancellationToken);
 
         public Task<bool> IsImageUsedByOtherUserAsync(string publicId, int userId, CancellationToken cancellationToken) =>
-            IsImageInUseAsync(publicId, userId, cancellationToken);
+            IsImageInUseAsync(publicId, userId, publishedCopiesOnly: false, cancellationToken);
 
         public Task<bool> IsImageInUseAsync(string publicId, CancellationToken cancellationToken) =>
-            IsImageInUseAsync(publicId, null, cancellationToken);
+            IsImageInUseAsync(publicId, null, publishedCopiesOnly: false, cancellationToken);
 
-        private async Task<bool> IsImageInUseAsync(string publicId, int? excludedUserId, CancellationToken cancellationToken)
+        public Task<bool> IsImageUsedByPublishedCopyAsync(string publicId, CancellationToken cancellationToken) =>
+            IsImageInUseAsync(publicId, null, publishedCopiesOnly: true, cancellationToken);
+
+        // Drafts and published copies both count, so a published image survives later draft edits.
+        private async Task<bool> IsImageInUseAsync(string publicId
+            , int? excludedUserId
+            , bool publishedCopiesOnly
+            , CancellationToken cancellationToken)
         {
             // Stored image URLs end with ".../{folder}/{publicId}.{ext}"
             var escaped = publicId.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
             var pattern = $"%/{escaped}.%";
 
             return await DbSet.AnyAsync(q =>
-                    (excludedUserId == null || q.AppUserId != excludedUserId) &&
-                    ((q.Thumbnail != null && EF.Functions.Like(q.Thumbnail, pattern, "\\"))
-                        || q.DraftImageUrls.Any(url => EF.Functions.Like(url, pattern, "\\"))), cancellationToken)
+                        (!publishedCopiesOnly || q.Status == QuizStatus.PublishedCopy)
+                        && (excludedUserId == null || q.AppUserId != excludedUserId)
+                        && q.Thumbnail != null && EF.Functions.Like(q.Thumbnail, pattern, "\\"), cancellationToken)
                 || await Context.Questions.AnyAsync(q =>
-                    (excludedUserId == null || q.Quiz.AppUserId != excludedUserId) &&
-                    q.ImageUrl != null && EF.Functions.Like(q.ImageUrl, pattern, "\\"), cancellationToken);
+                    (!publishedCopiesOnly || q.Quiz.Status == QuizStatus.PublishedCopy)
+                    && (excludedUserId == null || q.Quiz.AppUserId != excludedUserId)
+                    && q.ImageUrl != null && EF.Functions.Like(q.ImageUrl, pattern, "\\"), cancellationToken);
         }
 
-        public Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null) =>
-            ApplyScope(DbSet, scope)
+        public Task<Quiz?> GetWithQuestionsAsync(int id
+            , CancellationToken cancellationToken
+            , Expression<Func<Quiz, bool>>? scope = null) =>
+            ApplyScope(GetQuery(), scope)
                 .AsSplitQuery()
                 .Include(q => q.Questions.OrderBy(question => question.Index))
                     .ThenInclude(q => q.Answers.OrderBy(answer => answer.Index))
                 .FirstOrDefaultAsync(q => q.Id == id, cancellationToken);
+
+        public Task<Quiz?> FindPublishedCopyAsync(int quizId, int publishedId, CancellationToken cancellationToken) =>
+            DbSet.AsNoTracking()
+                .AsSplitQuery()
+                .Include(copy => copy.Questions.OrderBy(question => question.Index))
+                    .ThenInclude(question => question.Answers.OrderBy(answer => answer.Index))
+                .FirstOrDefaultAsync(copy => copy.Id == publishedId
+                    && copy.Status == QuizStatus.PublishedCopy
+                    && copy.OriginalQuizId == quizId, cancellationToken);
+
+        public IQueryable<Quiz> GetPublishedCopies(int quizId) =>
+            DbSet.Where(copy => copy.Status == QuizStatus.PublishedCopy && copy.OriginalQuizId == quizId);
+
+        public IQueryable<Quiz> GetCategoryReferences(int categoryId) =>
+            DbSet.Where(quiz => quiz.CategoryId == categoryId);
+
+        public Task DeleteAsync(int quizId, CancellationToken cancellationToken) =>
+            GetQuery().Where(quiz => quiz.Id == quizId).ExecuteDeleteAsync(cancellationToken);
 
         private static IQueryable<Quiz> ApplyScope(IQueryable<Quiz> quizzes, Expression<Func<Quiz, bool>>? scope) =>
             scope == null ? quizzes : quizzes.Where(scope);

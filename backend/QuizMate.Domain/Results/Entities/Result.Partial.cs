@@ -1,3 +1,4 @@
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Results.DomainEvents;
@@ -6,9 +7,10 @@ namespace QuizMate.Domain.Results.Entities
 {
     public partial class Result
     {
-        /// <summary>Requires a quiz with its questions and answers loaded.</summary>
+        /// <summary>Grades against a published copy with its questions and answers loaded.</summary>
         public static Result Submit(
-            Quiz quiz,
+            int quizId,
+            Quiz publication,
             int userId,
             int timeTaken,
             IEnumerable<(int QuestionId, int AnswerId)> answers,
@@ -25,7 +27,13 @@ namespace QuizMate.Domain.Results.Entities
                 throw new BadRequestException("Each question can be answered only once.");
             }
 
-            if (answers.Any(a => !quiz.Questions.Any(q => q.Id == a.QuestionId
+            if (publication.Status != QuizStatus.PublishedCopy || publication.OriginalQuizId != quizId)
+            {
+                throw new BadRequestException("The selected version does not belong to this quiz.");
+            }
+
+            var questions = publication.Questions;
+            if (answers.Any(a => !questions.Any(q => q.Id == a.QuestionId
                     && q.Answers.Any(answer => answer.Id == a.AnswerId))))
             {
                 throw new BadRequestException("Each answer must belong to its question in this quiz.");
@@ -33,26 +41,27 @@ namespace QuizMate.Domain.Results.Entities
 
             var result = new Result
             {
-                QuizId = quiz.Id,
+                QuizId = quizId,
+                PublishedId = publication.Id,
                 AppUserId = userId,
                 AttemptedAt = attemptedAt,
                 TimeTaken = timeTaken,
-                ResultAnswers = answers.Select(a => ResultAnswer.Create(quiz.Id, a.QuestionId, a.AnswerId)).ToList(),
+                ResultAnswers = answers.Select(a => ResultAnswer.Create(publication.Id, a.QuestionId, a.AnswerId)).ToList(),
             };
-            result.Grade(quiz);
-            result.AddDomainEvent(new ResultSubmittedDomainEvent(quiz.Id, userId));
+            result.Grade(questions, publication.PassingScore);
+            result.AddDomainEvent(new ResultSubmittedDomainEvent(quizId, userId));
             return result;
         }
 
-        public void Grade(Quiz quiz)
+        private void Grade(IReadOnlyList<Question> questions, int passingScore)
         {
-            MaxScore = quiz.Questions.Sum(q => q.Points);
+            MaxScore = questions.Sum(q => q.Points);
             CorrectAnswersCount = 0;
             IncorrectAnswersCount = 0;
 
             foreach (var resultAnswer in ResultAnswers)
             {
-                var question = quiz.Questions.FirstOrDefault(q => q.Id == resultAnswer.QuestionId);
+                var question = questions.FirstOrDefault(q => q.Id == resultAnswer.QuestionId);
                 var selectedAnswer = question?.Answers.FirstOrDefault(a => a.Id == resultAnswer.AnswerId);
                 if (question == null || selectedAnswer == null)
                 {
@@ -70,11 +79,11 @@ namespace QuizMate.Domain.Results.Entities
                 }
             }
 
-            UnansweredCount = quiz.Questions.Count - ResultAnswers.Count;
+            UnansweredCount = questions.Count - ResultAnswers.Count;
             Score = ResultAnswers.Sum(ra => ra.EarnedPoints);
 
             // PassRate is a fraction. PassingScore is a percentage.
-            IsPassed = PassRate * 100 >= quiz.PassingScore;
+            IsPassed = PassRate * 100 >= passingScore;
         }
     }
 }

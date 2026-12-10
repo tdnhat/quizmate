@@ -5,6 +5,8 @@ using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Leaderboards;
 using QuizMate.Application.Leaderboards.Realtime;
 using QuizMate.Application.QuizSessions.Realtime;
+using QuizMate.Application.Quizzes.Publishing;
+using QuizMate.Application.Quizzes.Realtime;
 
 namespace QuizMate.Application
 {
@@ -16,6 +18,8 @@ namespace QuizMate.Application
             services.AddScoped<IQuizLeaderboardRealtimePusher, QuizLeaderboardRealtimePusher>();
             services.AddScoped<IQuizLeaderboardRebuilder, QuizLeaderboardRebuilder>();
             services.AddScoped<IQuizLeaderboardEntryReader, QuizLeaderboardEntryReader>();
+            services.AddScoped<IQuizPublishRealtimePusher, QuizPublishRealtimePusher>();
+            services.AddScoped<IQuizPublisher, QuizPublisher>();
             services.AddScoped<Dispatcher>();
             services.AddScoped<ICommandDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
             services.AddScoped<IQueryDispatcher>(sp => sp.GetRequiredService<Dispatcher>());

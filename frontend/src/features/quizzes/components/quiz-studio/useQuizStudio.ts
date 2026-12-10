@@ -11,11 +11,11 @@ import {
 } from "@/types/quiz";
 import { QuizFormValues } from "../../schemas/quizFormSchema";
 import {
-    publishQuiz,
     saveQuizDraft,
     uploadQuestionImage,
     uploadQuizThumbnail,
 } from "@/api/quiz";
+import { describePublishFailure, publishQuiz } from "../../services/quizPublisher";
 
 export interface StudioAnswer {
     localKey: string;
@@ -154,6 +154,7 @@ export const useQuizStudio = ({
     const [status, setStatus] = useState<QuizStatus>(
         initialQuiz?.status ?? "Draft"
     );
+    const [publishedId, setPublishedId] = useState(initialQuiz?.publishedId ?? null);
     const [metadata, setMetadata] = useState<StudioMetadata>(() => ({
         title: initialQuiz?.title ?? initialFormValues?.title ?? "",
         description:
@@ -379,6 +380,7 @@ export const useQuizStudio = ({
     const syncSavedResponse = useCallback((saved: EditableQuiz) => {
         quizIdRef.current = saved.id;
         setStatus(saved.status);
+        setPublishedId(saved.publishedId ?? null);
         setHasUnpublishedChanges(saved.hasUnpublishedChanges ?? false);
         queryClient.setQueryData(["quiz-manage", String(saved.id)], saved);
 
@@ -497,6 +499,7 @@ export const useQuizStudio = ({
 
         isWritingRef.current = true;
         const version = editVersionRef.current;
+        let progressToast: string | undefined;
         try {
             setIsSubmitting(true);
             const draft = await persistDraft();
@@ -505,16 +508,20 @@ export const useQuizStudio = ({
                 return;
             }
 
+            progressToast = toast.loading("Publishing…");
             const published = await publishQuiz(draft.id, draft.draftVersion);
             syncSavedResponse(published);
             queryClient.invalidateQueries({ queryKey: ["quizzes"] });
             queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"] });
-            toast.success("Quiz published!");
+            toast.success(
+                published.status === "Archived" ? "Version published. Quiz remains archived." : "Quiz published!",
+                { id: progressToast }
+            );
             if (editVersionRef.current === version) {
                 navigate("/library");
             }
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Failed to publish quiz.");
+            toast.error(describePublishFailure(error), { id: progressToast });
         } finally {
             isWritingRef.current = false;
             setIsSubmitting(false);
@@ -562,6 +569,7 @@ export const useQuizStudio = ({
 
     return {
         status,
+        publishedId,
         hasUnpublishedChanges,
         metadata,
         questions,

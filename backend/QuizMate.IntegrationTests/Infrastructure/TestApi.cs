@@ -5,10 +5,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Infrastructure.Data;
 
 namespace QuizMate.IntegrationTests.Infrastructure;
 
@@ -82,6 +84,21 @@ public static class TestApi
     {
         var response = await factory.Client(owner).PostAsJsonAsync("/api/quizzes", QuizRequest(title, questionCount, isPublic));
         return await response.ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+    }
+
+    /// <summary>
+    /// The questions players answer. They belong to the quiz's published copy, so their ids differ from the
+    /// draft questions that the create and manage responses return.
+    /// </summary>
+    public static async Task<List<QuestionResponse>> GetPublishedQuestionsAsync(this QuizMateApiFactory factory, QuizResponse quiz)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var copy = await db.Quizzes.AsNoTracking()
+            .Where(row => row.Id == quiz.PublishedId)
+            .Select(QuizResponse.GetSelection())
+            .SingleAsync();
+        return copy.Questions;
     }
 
     public static object QuizRequest(string? title = null, int questionCount = 2, bool isPublic = true) => new

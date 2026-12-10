@@ -39,7 +39,10 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
             };
         }
 
-        /// <summary>Deletes a stored quiz image unless another user's quiz or question uses it (admins may delete any).</summary>
+        /// <summary>
+        /// Deletes a stored quiz image unless another user's quiz uses it (admins may delete any) or a published copy
+        /// still shows it.
+        /// </summary>
         public async Task DestroyAsync(string publicId, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(publicId) || publicId.Contains('/'))
@@ -49,6 +52,11 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
             if (!_currentUser.IsAdmin && await _quizRepository.IsImageUsedByOtherUserAsync(publicId, _currentUser.Id, cancellationToken))
             {
                 throw new ForbiddenException("The image is used by another user's quiz.");
+            }
+
+            if (await _quizRepository.IsImageUsedByPublishedCopyAsync(publicId, cancellationToken))
+            {
+                throw new ConflictException("The image is used by a published quiz version.");
             }
 
             await _imageStorage.DestroyThumbnailAsync(publicId, cancellationToken);

@@ -193,7 +193,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
         {
             SessionId = session.Id,
             State = state.ToString(),
-            QuizTitle = session.Quiz.Title,
+            QuizTitle = session.Publication.Title,
             Results = await _resultsReader.GetAsync(session.Id, cancellationToken),
         };
 
@@ -201,7 +201,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
         {
             SessionId = session.Id,
             State = state.ToString(),
-            QuizTitle = session.Quiz.Title,
+            QuizTitle = session.Publication.Title,
         };
     }
 }
