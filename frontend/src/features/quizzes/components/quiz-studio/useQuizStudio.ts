@@ -8,6 +8,7 @@ import {
     QuizStatus,
     SaveQuizDraftPayload,
     SaveQuizDraftQuestionPayload,
+    SaveQuizDraftResponse,
 } from "@/types/quiz";
 import { QuizFormValues } from "../../schemas/quizFormSchema";
 import {
@@ -377,22 +378,26 @@ export const useQuizStudio = ({
         [metadata, questions]
     );
 
-    const syncSavedResponse = useCallback((saved: EditableQuiz) => {
+    const invalidateDraftQueries = useCallback((quizId: number) => {
+        void queryClient.invalidateQueries({ queryKey: ["quiz-manage", String(quizId)], refetchType: "none" });
+        void queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"], refetchType: "none" });
+    }, [queryClient]);
+
+    const syncSavedResponse = useCallback((saved: SaveQuizDraftResponse, submittedQuestions: readonly StudioQuestion[]) => {
         quizIdRef.current = saved.id;
         setStatus(saved.status);
-        setPublishedId(saved.publishedId ?? null);
-        setHasUnpublishedChanges(saved.hasUnpublishedChanges ?? false);
-        queryClient.setQueryData(["quiz-manage", String(saved.id)], saved);
+        setPublishedId(saved.publishedId);
+        setHasUnpublishedChanges(saved.hasUnpublishedChanges);
 
         // The server returns items in request order. Match them to the sent keys
         // so edits and reordering that happened during the request stay intact.
-        const savedIds = new Map(questions.map((question, index) => {
+        const savedIds = new Map(submittedQuestions.map((question, index) => {
             const savedQuestion = saved.questions[index];
             return [question.localKey, {
-                id: savedQuestion?.id || null,
+                id: savedQuestion?.id,
                 answerIds: new Map(question.answers.map((answer, answerIndex) => [
                     answer.localKey,
-                    savedQuestion?.answers[answerIndex]?.id || null,
+                    savedQuestion?.answerIds[answerIndex],
                 ] as const)),
             }] as const;
         }));
@@ -403,30 +408,30 @@ export const useQuizStudio = ({
             }
             return {
                 ...question,
-                id: ids.id,
+                id: ids.id ?? question.id,
                 answers: question.answers.map((answer) => ({
                     ...answer,
-                    id: ids.answerIds.has(answer.localKey) ? ids.answerIds.get(answer.localKey) : answer.id,
+                    id: ids.answerIds.get(answer.localKey) ?? answer.id,
                 })),
             };
         }));
-    }, [questions, queryClient]);
+    }, []);
 
     const persistDraft = useCallback(async () => {
         attemptedVersionRef.current = editVersionRef.current;
         setAutosaveState("saving");
         try {
             const saved = await saveQuizDraft(buildPayload(), quizIdRef.current);
-            syncSavedResponse(saved);
+            syncSavedResponse(saved, questions);
             setAutosaveState("saved");
             setLastSavedAt(new Date());
-            queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"] });
+            invalidateDraftQueries(saved.id);
             return saved;
         } catch (error) {
             setAutosaveState("error");
             throw error;
         }
-    }, [buildPayload, queryClient, syncSavedResponse]);
+    }, [buildPayload, questions, syncSavedResponse, invalidateDraftQueries]);
 
     const saveDraftNow = useCallback(async (silent = false) => {
         if (isWritingRef.current) {
@@ -509,12 +514,20 @@ export const useQuizStudio = ({
             }
 
             progressToast = toast.loading("Publishing…");
-            const published = await publishQuiz(draft.id, draft.draftVersion);
-            syncSavedResponse(published);
-            queryClient.invalidateQueries({ queryKey: ["quizzes"] });
-            queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"] });
+            const outcome = await publishQuiz(draft.id, draft.draftVersion);
+            const publishedStatus = draft.status === "Draft" ? "Published" : draft.status;
+            setStatus(publishedStatus);
+            setPublishedId(outcome.publishedId);
+            setHasUnpublishedChanges(false);
+            invalidateDraftQueries(draft.id);
+            void queryClient.invalidateQueries({ queryKey: ["quizzes"], refetchType: "none" });
+            void queryClient.invalidateQueries({ queryKey: ["all-quizzes"], refetchType: "none" });
+            void queryClient.invalidateQueries({ queryKey: ["savedQuizzes"], refetchType: "none" });
+            if (initialQuiz?.slug) {
+                void queryClient.invalidateQueries({ queryKey: ["quiz", initialQuiz.slug], refetchType: "none" });
+            }
             toast.success(
-                published.status === "Archived" ? "Version published. Quiz remains archived." : "Quiz published!",
+                publishedStatus === "Archived" ? "Version published. Quiz remains archived." : "Quiz published!",
                 { id: progressToast }
             );
             if (editVersionRef.current === version) {
@@ -526,7 +539,7 @@ export const useQuizStudio = ({
             isWritingRef.current = false;
             setIsSubmitting(false);
         }
-    }, [validationErrors, persistDraft, syncSavedResponse, queryClient, navigate]);
+    }, [validationErrors, persistDraft, invalidateDraftQueries, initialQuiz?.slug, queryClient, navigate]);
 
     const handleUploadThumbnail = useCallback(
         async (file: File) => {

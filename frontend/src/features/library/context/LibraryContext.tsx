@@ -22,8 +22,8 @@ interface LibraryContextType {
     isDeletingQuiz: boolean;
     duplicateQuiz: (quizId: number) => void;
     publishOrReactivateQuiz: (quiz: Quiz) => void;
-    archiveQuiz: (quizId: number) => void;
-    toggleVisibility: (quizId: number, isPublic: boolean) => void;
+    archiveQuiz: (quiz: Quiz) => void;
+    toggleVisibility: (quiz: Quiz, isPublic: boolean) => void;
     toggleSaveQuiz: (quizId: number, title?: string) => void;
     queryParams: QuizQueryParams;
     updateQueryParams: (params: Partial<QuizQueryParams>) => void;
@@ -87,12 +87,12 @@ export const LibraryProvider = ({ children }: LibraryProviderProps) => {
                 isDeletingQuiz,
                 duplicateQuiz: (quizId) => duplicateQuizMutation(quizId),
                 publishOrReactivateQuiz: (quiz) => publishOrReactivate({
-                    quizId: quiz.id,
+                    quiz,
                     reactivate: quiz.status === "Archived" && quiz.publishedId != null,
                 }),
-                archiveQuiz: (quizId) => archiveQuizMutation(quizId),
-                toggleVisibility: (quizId, isPublic) =>
-                    toggleVisibilityMutation({ quizId, isPublic }),
+                archiveQuiz: (quiz) => archiveQuizMutation(quiz),
+                toggleVisibility: (quiz, isPublic) =>
+                    toggleVisibilityMutation({ quiz, isPublic }),
                 toggleSaveQuiz: (quizId, title) => toggleSave({ quizId, title }),
                 queryParams,
                 updateQueryParams,

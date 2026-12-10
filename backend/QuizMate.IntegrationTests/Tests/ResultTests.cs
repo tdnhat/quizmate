@@ -12,7 +12,7 @@ namespace QuizMate.IntegrationTests.Tests;
 public sealed class ResultTests(QuizMateApiFactory api)
 {
     /// <summary>Answers the first <paramref name="correct"/> questions right and the rest wrong.</summary>
-    private async Task<ResultResponse> SubmitAsync(TestUser taker, QuizResponse quiz, int correct)
+    private async Task<int> SubmitAsync(TestUser taker, QuizResponse quiz, int correct)
     {
         var answers = (await api.GetPublishedQuestionsAsync(quiz)).Select((question, i) => new SubmitResultAnswerRequest
         {
@@ -26,9 +26,10 @@ public sealed class ResultTests(QuizMateApiFactory api)
             TimeTaken = 42,
             ResultAnswers = answers,
         });
-        var result = await response.ShouldHaveStatus<ResultResponse>(HttpStatusCode.Created);
-        Assert.Equal($"/api/results/{result.Id}", response.Headers.Location?.AbsolutePath);
-        return result;
+        var resultId = (await response.ShouldHaveStatus(HttpStatusCode.Created)).GetValue<int>();
+        Assert.True(resultId > 0);
+        Assert.Equal($"/api/results/{resultId}", response.Headers.Location?.AbsolutePath);
+        return resultId;
     }
 
     private Task<TakeQuizResponse> GetQuizAsync(int quizId) =>
@@ -42,7 +43,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 4);
         var taker = await api.CreateUserAsync();
 
-        var result = await SubmitAsync(taker, quiz, correct: 3);
+        var resultId = await SubmitAsync(taker, quiz, correct: 3);
+        var result = await api.Client(taker).GetAsync<ResultResponse>($"/api/results/{resultId}");
 
         Assert.Equal(3, result.Score);
         Assert.Equal(4, result.MaxScore);
@@ -61,8 +63,10 @@ public sealed class ResultTests(QuizMateApiFactory api)
     public async Task Submit_CountsTheCompletionOnTheQuiz()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
+        var taker = await api.CreateUserAsync();
 
-        var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
+        var resultId = await SubmitAsync(taker, quiz, correct: 1);
+        var result = await api.Client(taker).GetAsync<ResultResponse>($"/api/results/{resultId}");
 
         var after = await GetQuizAsync(quiz.Id);
         Assert.Equal(quiz.Completions + 1, result.Quiz.Completions);
@@ -89,8 +93,10 @@ public sealed class ResultTests(QuizMateApiFactory api)
     public async Task Submit_PassingScoreIsAPercentage(int correct, bool expectedPassed)
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 4); // passingScore = 50
+        var taker = await api.CreateUserAsync();
 
-        var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct);
+        var resultId = await SubmitAsync(taker, quiz, correct);
+        var result = await api.Client(taker).GetAsync<ResultResponse>($"/api/results/{resultId}");
 
         Assert.Equal(expectedPassed, result.IsPassed);
     }
@@ -100,12 +106,12 @@ public sealed class ResultTests(QuizMateApiFactory api)
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
         var taker = await api.CreateUserAsync();
-        var result = await SubmitAsync(taker, quiz, correct: 1);
+        var resultId = await SubmitAsync(taker, quiz, correct: 1);
 
-        var body = await api.Client(taker).GetAsync<ResultResponse>($"/api/results/{result.Id}");
+        var body = await api.Client(taker).GetAsync<ResultResponse>($"/api/results/{resultId}");
 
-        Assert.Equal(result.Id, body.Id);
-        Assert.Equal(result.Score, body.Score);
+        Assert.Equal(resultId, body.Id);
+        Assert.Equal(1, body.Score);
     }
 
     [Fact]
@@ -113,8 +119,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
         var taker = await api.CreateUserAsync();
-        var older = await SubmitAsync(taker, quiz, correct: 0);
-        var newer = await SubmitAsync(taker, quiz, correct: 2);
+        var olderId = await SubmitAsync(taker, quiz, correct: 0);
+        var newerId = await SubmitAsync(taker, quiz, correct: 2);
         await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 0);
         var client = api.Client(taker);
 
@@ -125,9 +131,9 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.Equal(2, first.TotalCount);
         Assert.Equal(1, first.Page);
         Assert.Equal(1, first.PageSize);
-        Assert.Equal(newer.Id, Assert.Single(first.Items).Id);
+        Assert.Equal(newerId, Assert.Single(first.Items).Id);
         Assert.Equal(2, second.Page);
-        Assert.Equal(older.Id, Assert.Single(second.Items).Id);
+        Assert.Equal(olderId, Assert.Single(second.Items).Id);
         Assert.Equal(2, beyondLast.TotalCount);
         Assert.Empty(beyondLast.Items);
     }
@@ -136,8 +142,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
     public async Task GetAll_Admin_PagesResultsAcrossUsers()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
-        var older = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
-        var newer = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 2);
+        var olderId = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
+        var newerId = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 2);
         var admin = api.Client(await api.CreateAdminAsync());
 
         var first = await admin.GetAsync<PagingResult<ResultResponse>>("/api/results?pageSize=1");
@@ -145,8 +151,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
 
         Assert.True(first.TotalCount >= 2);
         Assert.Equal(first.TotalCount, second.TotalCount);
-        Assert.Equal(newer.Id, Assert.Single(first.Items).Id);
-        Assert.Equal(older.Id, Assert.Single(second.Items).Id);
+        Assert.Equal(newerId, Assert.Single(first.Items).Id);
+        Assert.Equal(olderId, Assert.Single(second.Items).Id);
     }
 
     #endregion
@@ -157,20 +163,20 @@ public sealed class ResultTests(QuizMateApiFactory api)
     public async Task GetById_OtherUser_ReturnsForbidden()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
-        var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
+        var resultId = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
 
-        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/results/{result.Id}", HttpStatusCode.Forbidden);
+        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/results/{resultId}", HttpStatusCode.Forbidden);
     }
 
     [Fact]
     public async Task GetById_Admin_CanReadAnyResult()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
-        var result = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
+        var resultId = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
 
-        var body = await api.Client(await api.CreateAdminAsync()).GetAsync<ResultResponse>($"/api/results/{result.Id}");
+        var body = await api.Client(await api.CreateAdminAsync()).GetAsync<ResultResponse>($"/api/results/{resultId}");
 
-        Assert.Equal(result.Id, body.Id);
+        Assert.Equal(resultId, body.Id);
     }
 
     [Fact]

@@ -1,15 +1,11 @@
 import { submitQuizResults } from "@/api/quiz";
-import { TakeQuizQuestion, Quiz, QuizResultPayload } from "@/types/quiz";
+import { TakeQuizQuestion, Quiz } from "@/types/quiz";
 import { useMutation } from "@tanstack/react-query";
 import { createContext, ReactNode, useState } from "react";
 
 type QuizAnswer = {
     questionId: number;
     selectedOptionId: number;
-};
-
-type SubmitQuizResponse = {
-    id: number;
 };
 
 type QuizContextType = {
@@ -51,11 +47,7 @@ export const TakeQuizProvider = ({ children, quiz: initialQuiz }: TakeQuizProvid
     const [quizCompleted, setQuizCompleted] = useState(false);
     const [flaggedQuestions, setFlaggedQuestions] = useState<number[]>([]);
 
-    const { mutateAsync, isPending: isSubmitting } = useMutation<
-        SubmitQuizResponse,
-        Error,
-        QuizResultPayload
-    >({
+    const { mutateAsync, isPending: isSubmitting } = useMutation({
         mutationFn: submitQuizResults,
         onSuccess: () => {
             setQuizCompleted(true);
@@ -101,19 +93,16 @@ export const TakeQuizProvider = ({ children, quiz: initialQuiz }: TakeQuizProvid
         }
     };
 
-    const submitQuiz = async (): Promise<number> => {
-            const response = await mutateAsync({
-                quizId: quiz.id,
-                publishedId: quiz.publishedId,
-                timeTaken: quiz.timeMinutes * 60 - timeRemaining,
-                resultAnswers: answers.map((a) => ({
-                    questionId: a.questionId,
-                    answerId: a.selectedOptionId,
+    const submitQuiz = (): Promise<number> =>
+        mutateAsync({
+            quizId: quiz.id,
+            publishedId: quiz.publishedId,
+            timeTaken: quiz.timeMinutes * 60 - timeRemaining,
+            resultAnswers: answers.map((a) => ({
+                questionId: a.questionId,
+                answerId: a.selectedOptionId,
             })),
         });
-        console.log(response);
-        return response.id;
-    };
 
     const isQuestionAnswered = (questionId: number) => {
         return answers.some((a) => a.questionId === questionId);

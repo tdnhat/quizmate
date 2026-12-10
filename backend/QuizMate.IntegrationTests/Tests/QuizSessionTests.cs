@@ -24,18 +24,28 @@ namespace QuizMate.IntegrationTests.Tests;
 [Collection(ApiCollection.Name)]
 public sealed class QuizSessionTests(QuizMateApiFactory api)
 {
-    private async Task<(TestUser Host, QuizResponse Quiz, CreateQuizSessionResponse Session)> CreateSessionAsync(int questionCount = 1)
+    private async Task<(TestUser Host, QuizResponse Quiz, QuizSessionDetailsResponse Session)> CreateSessionAsync(int questionCount = 1)
     {
         var host = await api.CreateUserAsync("host");
         var quiz = await api.CreateQuizAsync(host, questionCount);
-        var response = await api.Client(host).PostAsJsonAsync("/api/quiz-sessions", new CreateQuizSessionRequest { QuizId = quiz.Id });
-        return (host, quiz, await response.ShouldHaveStatus<CreateQuizSessionResponse>(HttpStatusCode.Created));
+        var client = api.Client(host);
+        var session = await CreateSessionAsync(client, new CreateQuizSessionRequest { QuizId = quiz.Id });
+        return (host, quiz, session);
+    }
+
+    private static async Task<QuizSessionDetailsResponse> CreateSessionAsync(HttpClient client, CreateQuizSessionRequest request)
+    {
+        var response = await client.PostAsJsonAsync("/api/quiz-sessions", request);
+        var sessionId = (await response.ShouldHaveStatus(HttpStatusCode.Created)).GetValue<int>();
+        var url = $"/api/quiz-sessions/{sessionId}";
+        Assert.Equal(url, response.Headers.Location?.AbsolutePath);
+        return await client.GetAsync<QuizSessionDetailsResponse>(url);
     }
 
     #region REST
 
     [Fact]
-    public async Task Create_ReturnsWaitingSessionWithJoinCode()
+    public async Task Create_ReturnsIdAndReadsWaitingSessionWithJoinCode()
     {
         var (host, quiz, session) = await CreateSessionAsync();
 
@@ -488,7 +498,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var request = new CreateQuizSessionRequest { QuizId = quiz.Id };
         await (await api.Client(player).PostAsJsonAsync("/api/quiz-sessions", request)).ShouldHaveStatus(HttpStatusCode.NotFound);
 
-        var session = await (await api.Client(host).PostAsJsonAsync("/api/quiz-sessions", request)).ShouldHaveStatus<CreateQuizSessionResponse>(HttpStatusCode.Created);
+        var session = await CreateSessionAsync(api.Client(host), request);
         var sessionId = session.Id;
         await api.Client(player).GetJsonAsync($"/api/quiz-sessions/{sessionId}", HttpStatusCode.NotFound);
         var invitation = await api.Client(player).GetAsync<QuizSessionJoinInfoResponse>($"/api/quiz-sessions/join/{session.JoinCode}");
@@ -542,7 +552,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         Assert.Equal(QuizSessionStatus.Waiting, sessions[recentWaiting.Id].Status);
         await api.Client(host).GetJsonAsync($"/api/quiz-sessions/join/{staleWaiting.JoinCode}", HttpStatusCode.BadRequest);
 
-        Task<int> MoveSessionAsync(CreateQuizSessionResponse session, QuizSessionStatus status, DateTime createdAt, DateTime? startedAt)
+        Task<int> MoveSessionAsync(QuizSessionDetailsResponse session, QuizSessionStatus status, DateTime createdAt, DateTime? startedAt)
         {
             var id = session.Id;
             return db.QuizSessions.Where(s => s.Id == id).ExecuteUpdateAsync(setters => setters

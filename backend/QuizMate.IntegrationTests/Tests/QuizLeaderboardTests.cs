@@ -17,7 +17,6 @@ using QuizMate.Contracts.Leaderboards.Responses;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Contracts.Results.Requests;
-using QuizMate.Contracts.Results.Responses;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Results.Entities;
@@ -44,7 +43,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
             }
         });
 
-    private async Task<ResultResponse> SubmitAsync(
+    private async Task<int> SubmitAsync(
         HttpClient client,
         QuizResponse quiz,
         int correct,
@@ -62,7 +61,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
             TimeTaken = timeTaken,
             ResultAnswers = answers,
         });
-        return await response.ShouldHaveStatus<ResultResponse>(HttpStatusCode.Created);
+        return await response.ShouldHaveStatus<int>(HttpStatusCode.Created);
     }
 
     private static async Task<QuizLeaderboardResponse> WaitForLeaderboardAsync(

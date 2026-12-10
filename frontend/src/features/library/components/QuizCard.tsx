@@ -95,9 +95,9 @@ const QuizCard = ({ quiz, viewMode = "grid" }: QuizCardProps) => {
                         onToggleSave={handleToggleSave}
                         onDuplicate={() => duplicateQuiz(quiz.id)}
                         onPublishOrReactivate={() => publishOrReactivateQuiz(quiz)}
-                        onArchive={() => archiveQuiz(quiz.id)}
+                        onArchive={() => archiveQuiz(quiz)}
                         onToggleVisibility={() =>
-                            toggleVisibility(quiz.id, !(quiz.isPublic ?? true))
+                            toggleVisibility(quiz, !(quiz.isPublic ?? true))
                         }
                         onDelete={handleDelete}
                     />

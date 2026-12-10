@@ -1,12 +1,10 @@
 using System.Linq.Expressions;
-using System.Text.Json.Serialization;
 using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.Quizzes.Responses
 {
     /// <summary>
-    /// The state of one publish request. The publish endpoint, the status endpoint and the realtime notice all
-    /// send it; <see cref="Quiz"/> is set only when the publish finished during the request.
+    /// The state of one publish request, shared by the publish endpoint, status endpoint and realtime notice.
     /// </summary>
     public sealed class QuizPublishResponse
     {
@@ -18,8 +16,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public string? ErrorMessage { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public QuizResponse? Quiz { get; set; }
 
         private static readonly Expression<Func<QuizPublishTracking, QuizPublishResponse>> Selection =
             tracking => new QuizPublishResponse

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Quizzes;
 using QuizMate.Application.QuizSessions.Realtime;
-using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
@@ -38,10 +37,10 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
 
-        public async Task<CreateQuizSessionResponse> CreateAsync(int quizId, CancellationToken cancellationToken)
+        public Task<int> CreateAsync(int quizId, CancellationToken cancellationToken)
         {
             var hostId = _currentUser.Id;
-            var sessionId = await _unitOfWork.ExecuteTransactionAsync(async token =>
+            return _unitOfWork.ExecuteTransactionAsync(async token =>
             {
                 var quiz = await _quizPermissions.GetReadableQuery()
                         .Where(candidate => candidate.Id == quizId)
@@ -58,11 +57,6 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
                 await _unitOfWork.SaveChangesAsync(token);
                 return session.Id;
             }, IsolationLevel.Serializable, cancellationToken: cancellationToken);
-
-            return await _sessions.GetQuery(candidate => candidate.Id == sessionId)
-                .AsNoTracking()
-                .Select(CreateQuizSessionResponse.GetSelection(_currentUser.UserName))
-                .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");
         }
 
         /// <summary>Allows closing a session that has already completed.</summary>

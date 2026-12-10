@@ -1,7 +1,7 @@
 import { AxiosError } from "axios";
-import { getQuizForEdit, getQuizPublishStatus, requestQuizPublish } from "@/api/quiz";
+import { getQuizPublishStatus, requestQuizPublish } from "@/api/quiz";
 import WebSocketHubConnection, { MessageContentType } from "@/services/signalr/hubs/webSocketHub";
-import { EditableQuiz, QuizPublishError, QuizPublishResult } from "@/types/quiz";
+import { QuizPublishError, QuizPublishResult } from "@/types/quiz";
 import { getLocalStorageItem } from "@/utils/local-storage";
 
 const CONNECT_TIMEOUT_MS = 3_000;
@@ -68,12 +68,12 @@ const connect = async (): Promise<WebSocketHubConnection | null> => {
 /**
  * Publishes a quiz: POST /publish validates and either publishes during the request (Succeeded) or queues a
  * background job (InProgress). The server pushes the outcome to this connection; the status endpoint is the
- * fallback when the notice is missed. Resolves with the refreshed quiz, or rejects with {@link QuizPublishFailure}.
+ * fallback when the notice is missed. Resolves with the successful tracking outcome.
  */
 export const publishQuiz = async (
     quizId: number,
     expectedDraftVersion?: number | null
-): Promise<EditableQuiz> => {
+): Promise<QuizPublishResult> => {
     const hub = await connect();
     // A notice can arrive before the POST returns, so keep every one until the tracking id is known.
     const notices = new Map<number, QuizPublishResult>();
@@ -134,7 +134,7 @@ export const publishQuiz = async (
         if (outcome.status === "Failed") {
             throw new QuizPublishFailure(outcome.errorMessage ?? "Failed to publish quiz.");
         }
-        return outcome.quiz ?? (await getQuizForEdit(quizId));
+        return outcome;
     } finally {
         settled = true;
         onNotice = null;

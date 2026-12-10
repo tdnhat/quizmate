@@ -100,10 +100,10 @@ const CategoryManagementPage = () => {
     });
 
     const toggleActiveMutation = useMutation({
-        mutationFn: (id: number) => toggleActiveCategory(id),
-        onSuccess: (updated) => {
+        mutationFn: toggleActiveCategory,
+        onSuccess: ({ isActive }) => {
             toast.success(
-                updated.isActive ? "Category activated." : "Category deactivated."
+                isActive ? "Category activated." : "Category deactivated."
             );
             invalidateAll();
         },

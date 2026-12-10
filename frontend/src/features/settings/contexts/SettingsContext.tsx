@@ -1,7 +1,6 @@
 import { createContext, ReactNode, useContext } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { User } from '@/types/user';
 import { AuthContext } from '@/features/auth/contexts/AuthContext';
 import { UpdateProfileData, ChangePasswordData, AvatarResponse } from '../api/settingsApi';
 import { useSettingsMutations } from '../hooks/useSettingsMutations';
@@ -33,12 +32,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
 
   const updateProfile = async (data: UpdateProfileData) => {
     try {
-      await updateProfileMutation.mutateAsync(data, {
-        onSuccess: (updatedUser: User) => {
-          queryClient.setQueryData(['user'], updatedUser);
-          toast.success('Profile updated successfully');
-        },
-      });
+      await updateProfileMutation.mutateAsync(data);
     } catch (error) {
       console.error('Failed to update profile:', error);
       toast.error('Failed to update profile');
@@ -48,12 +42,8 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
 
   const changePassword = async (data: ChangePasswordData) => {
     try {
-      await changePasswordMutation.mutateAsync(data, {
-        onSuccess: (updatedUser: User) => {
-          queryClient.setQueryData(['user'], updatedUser);
-          toast.success('Password changed successfully');
-        },
-      });
+      await changePasswordMutation.mutateAsync(data);
+      toast.success('Password changed successfully');
     } catch (error) {
       console.error('Failed to change password:', error);
       toast.error('Failed to change password');
@@ -134,4 +124,4 @@ export const useSettingsContext = () => {
     throw new Error('useSettingsContext must be used within a SettingsProvider');
   }
   return context;
-}; 
+};

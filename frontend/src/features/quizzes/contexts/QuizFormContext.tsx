@@ -1,6 +1,5 @@
 import { createContext, ReactNode, useEffect, useState } from "react";
 import { QuestionFormValues, QuizFormValues } from "../schemas/quizFormSchema";
-import { Quiz } from "@/types/quiz";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { submitCreateQuizForm, uploadQuizThumbnail, uploadQuestionImage } from "@/api/quiz";
 
@@ -10,8 +9,6 @@ export type SubmitQuizPayload = Partial<QuizFormValues> & {
     isDraft: boolean;
     thumbnailUrl?: string;
 };
-
-export type SubmitQuizResponse = Quiz;
 
 interface QuizFormContextType {
     formValues: Partial<QuizFormValues>;
@@ -33,8 +30,7 @@ interface QuizFormContextType {
     goToNextStep: () => void;
     goToPreviousStep: () => void;
     resetForm: () => void;
-    refetchQuizzes: () => void;
-    submitQuiz: (isDraft: boolean) => Promise<SubmitQuizResponse | undefined>;
+    submitQuiz: (isDraft: boolean) => Promise<number | undefined>;
 }
 
 export const QuizFormContext = createContext<QuizFormContextType | undefined>(
@@ -68,11 +64,15 @@ export const QuizFormProvider = ({
         mutateAsync,
         error: submissionError,
         reset: resetMutation,
-    } = useMutation<SubmitQuizResponse, Error, SubmitQuizPayload>({
+    } = useMutation({
         mutationFn: (payload: SubmitQuizPayload) => submitCreateQuizForm(payload),
-        onSuccess: (data) => {
-            console.log("Quiz submitted successfully:", data);
-            setSubmittedQuizId(data.id);
+        onSuccess: (quizId, { isDraft, isPublic }) => {
+            setSubmittedQuizId(quizId);
+            void queryClient.invalidateQueries({ queryKey: ["libraryQuizzes"], refetchType: "none" });
+            if (!isDraft && isPublic !== false) {
+                void queryClient.invalidateQueries({ queryKey: ["quizzes"], refetchType: "none" });
+                void queryClient.invalidateQueries({ queryKey: ["all-quizzes"], refetchType: "none" });
+            }
         },
         onError: (error) => {
             console.error("Error submitting quiz:", error);
@@ -203,7 +203,7 @@ export const QuizFormProvider = ({
 
     const submitQuiz = async (
         isDraft: boolean
-    ): Promise<SubmitQuizResponse | undefined> => {
+    ): Promise<number | undefined> => {
         try {
             setIsSubmitting(true);
             // Handle thumbnail upload if exists
@@ -264,11 +264,6 @@ export const QuizFormProvider = ({
         }
     };
 
-    const refetchQuizzes = () => {
-        queryClient.invalidateQueries({ queryKey: ["quizzes"] });
-        queryClient.refetchQueries({ queryKey: ["quizzes"] });
-    };
-
     return (
         <QuizFormContext.Provider
             value={{
@@ -291,7 +286,6 @@ export const QuizFormProvider = ({
                 goToNextStep,
                 goToPreviousStep,
                 resetForm,
-                refetchQuizzes,
                 submitQuiz,
             }}
         >

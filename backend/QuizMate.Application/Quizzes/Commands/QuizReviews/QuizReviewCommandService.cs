@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.QuizReviews.Requests;
-using QuizMate.Contracts.QuizReviews.Responses;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
@@ -31,7 +30,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
             _timeProvider = timeProvider;
         }
 
-        public async Task<QuizReviewResponse> SubmitAsync(int quizId, SubmitQuizReviewRequest request, CancellationToken cancellationToken)
+        public async Task<int> SubmitAsync(int quizId, SubmitQuizReviewRequest request, CancellationToken cancellationToken)
         {
             var authorId = _currentUser.Id;
             var reviewedQuiz = await _quizPermissions.GetReadableQuery()
@@ -59,10 +58,10 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
             _quizReviewRepository.Add(review);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return await GetResponseAsync(review.Id, cancellationToken);
+            return review.Id;
         }
 
-        public async Task<QuizReviewResponse> UpdateAsync(int quizId, int reviewId, UpdateQuizReviewRequest request, CancellationToken cancellationToken)
+        public async Task<int> UpdateAsync(int quizId, int reviewId, UpdateQuizReviewRequest request, CancellationToken cancellationToken)
         {
             var review = await LoadForChangeAsync(quizId, reviewId, cancellationToken);
             if (!review.IsAuthoredBy(_currentUser.Id))
@@ -73,7 +72,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
             review.Update(request.Rating, request.Comment, _timeProvider.GetUtcNow().UtcDateTime);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return await GetResponseAsync(review.Id, cancellationToken);
+            return review.Id;
         }
 
         public async Task DeleteAsync(int quizId, int reviewId, CancellationToken cancellationToken)
@@ -95,11 +94,6 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
             return await _quizReviewRepository.FindByQuizAsync(quizId, reviewId, cancellationToken)
                 ?? throw new NotFoundException("Quiz review not found.");
         }
-
-        private Task<QuizReviewResponse> GetResponseAsync(int reviewId, CancellationToken cancellationToken) =>
-            _quizReviewRepository.GetQuery(review => review.Id == reviewId)
-                .Select(QuizReviewResponse.GetSelection())
-                .SingleAsync(cancellationToken);
 
         private sealed record ReviewedQuiz(int OwnerId, bool IsCompletedByAuthor);
     }

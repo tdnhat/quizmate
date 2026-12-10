@@ -64,8 +64,8 @@ export const getSessionByJoinCode = async (
  */
 export const createQuizSession = async (quizId: number): Promise<number> => {
     try {
-        const response = await api.post("/quiz-sessions", { quizId });
-        return response.data.id;
+        const response = await api.post<number>("/quiz-sessions", { quizId });
+        return response.data;
     } catch (error) {
         console.error("Failed to create quiz session:", error);
         throw new Error("Failed to create quiz session");

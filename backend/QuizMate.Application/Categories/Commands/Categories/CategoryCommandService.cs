@@ -29,7 +29,7 @@ namespace QuizMate.Application.Categories.Commands.Categories
             _quizRepository = quizRepository;
         }
 
-        public async Task<CategoryResponse> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken)
+        public async Task<int> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken)
         {
             EnsureAdmin();
             var category = Category.Create(request.Name
@@ -50,10 +50,10 @@ namespace QuizMate.Application.Categories.Commands.Categories
             await EnsureSlugIsFreeAsync(category, cancellationToken);
             _categoryRepository.Add(category);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return await GetResponseAsync(category.Id, cancellationToken);
+            return category.Id;
         }
 
-        public async Task<CategoryResponse> UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken cancellationToken)
+        public async Task<int> UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             if (request.ParentCategoryId.HasValue)
@@ -78,23 +78,23 @@ namespace QuizMate.Application.Categories.Commands.Categories
 
             await EnsureSlugIsFreeAsync(category, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return await GetResponseAsync(id, cancellationToken);
+            return category.Id;
         }
 
-        public async Task<CategoryResponse> ToggleFeaturedAsync(int id, CancellationToken cancellationToken)
+        public async Task<int> ToggleFeaturedAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             category.ToggleFeatured();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return await GetResponseAsync(id, cancellationToken);
+            return category.Id;
         }
 
-        public async Task<CategoryResponse> ToggleActiveAsync(int id, CancellationToken cancellationToken)
+        public async Task<ToggleActiveCategoryResponse> ToggleActiveAsync(int id, CancellationToken cancellationToken)
         {
             var category = await LoadForChangeAsync(id, cancellationToken);
             category.ToggleActive();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return await GetResponseAsync(id, cancellationToken);
+            return new ToggleActiveCategoryResponse { Id = category.Id, IsActive = category.IsActive };
         }
 
         public async Task ReorderAsync(ReorderCategoriesRequest request, CancellationToken cancellationToken)
@@ -189,11 +189,5 @@ namespace QuizMate.Application.Categories.Commands.Categories
                 throw new ForbiddenException("Only administrators can change categories.");
             }
         }
-
-        private Task<CategoryResponse> GetResponseAsync(int id, CancellationToken cancellationToken) =>
-            _categoryRepository.GetQuery(category => category.Id == id)
-                .AsNoTracking()
-                .Select(CategoryResponse.GetSelection(includeDraftReferences: true))
-                .SingleAsync(cancellationToken);
     }
 }

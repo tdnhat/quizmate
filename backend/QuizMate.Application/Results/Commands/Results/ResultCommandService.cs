@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Results.Requests;
-using QuizMate.Contracts.Results.Responses;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Repositories;
@@ -36,7 +35,7 @@ namespace QuizMate.Application.Results.Commands.Results
             _timeProvider = timeProvider;
         }
 
-        public async Task<ResultResponse> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
+        public async Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
             var quiz = await _quizPermissions.GetReadableQuery()
@@ -61,12 +60,7 @@ namespace QuizMate.Application.Results.Commands.Results
 
             _resultRepository.Add(result);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            return await _resultRepository.GetQuery(saved => saved.Id == result.Id)
-                .AsNoTracking()
-                .AsSplitQuery()
-                .Select(ResultResponse.GetSelection())
-                .SingleAsync(cancellationToken);
+            return result.Id;
         }
     }
 }

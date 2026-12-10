@@ -36,26 +36,26 @@ export const getRecentlyAddedCategories = async (): Promise<Category[]> => {
     return response.data;
 };
 
-export const createCategory = async (payload: CategoryPayload): Promise<Category> => {
-    const response = await api.post<Category>("/categories", payload);
+export const createCategory = async (payload: CategoryPayload): Promise<number> => {
+    const response = await api.post<number>("/categories", payload);
     return response.data;
 };
 
 export const updateCategory = async (
     id: number,
     payload: CategoryPayload
-): Promise<Category> => {
-    const response = await api.put<Category>(`/categories/${id}`, payload);
+): Promise<number> => {
+    const response = await api.put<number>(`/categories/${id}`, payload);
     return response.data;
 };
 
-export const toggleFeaturedCategory = async (id: number | string): Promise<Category> => {
-    const response = await api.post<Category>(`/categories/${id}/toggle-featured`);
+export const toggleFeaturedCategory = async (id: number | string): Promise<number> => {
+    const response = await api.post<number>(`/categories/${id}/toggle-featured`);
     return response.data;
 };
 
-export const toggleActiveCategory = async (id: number): Promise<Category> => {
-    const response = await api.post<Category>(`/categories/${id}/toggle-active`);
+export const toggleActiveCategory = async (id: number) => {
+    const response = await api.post<{ id: number; isActive: boolean }>(`/categories/${id}/toggle-active`);
     return response.data;
 };
 

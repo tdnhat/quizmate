@@ -11,10 +11,9 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import { Quiz } from "@/types/quiz";
 
 interface ReviewStepProps {
-    onSubmit: (isDraft: boolean) => Promise<Quiz | undefined>;
+    onSubmit: (isDraft: boolean) => Promise<void>;
     isLoading: boolean;
 }
 

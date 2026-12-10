@@ -32,7 +32,7 @@ namespace QuizMate.Api.Controllers
         [HttpPut("me")]
         [HttpPut("update-profile")] // Compatibility route
         [Authorize]
-        public Task<UserResponse> UpdateProfile([FromBody] UpdateProfileRequest request, CancellationToken cancellationToken) =>
+        public Task<int> UpdateProfile([FromBody] UpdateProfileRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new UpdateProfileCommand(request), cancellationToken);
 
         [HttpPost("me/avatar")]
@@ -61,7 +61,7 @@ namespace QuizMate.Api.Controllers
         [HttpPost("me/change-password")]
         [HttpPost("change-password")] // Compatibility route
         [Authorize]
-        public Task<UserResponse> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken) =>
+        public Task<int> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ChangePasswordCommand(request), cancellationToken);
     }
 }

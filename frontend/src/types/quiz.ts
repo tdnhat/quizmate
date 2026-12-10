@@ -105,8 +105,16 @@ export interface EditableQuiz extends Quiz {
     isPublic: boolean;
     status: QuizStatus;
     hasUnpublishedChanges?: boolean;
-    draftVersion?: number | null;
     questions: Question[];
+}
+
+export interface SaveQuizDraftResponse {
+    id: number;
+    draftVersion: number;
+    status: QuizStatus;
+    publishedId: number | null;
+    hasUnpublishedChanges: boolean;
+    questions: Array<{ id: number; answerIds: number[] }>;
 }
 
 export type QuizPublishStatus = "InProgress" | "Succeeded" | "Failed";
@@ -120,8 +128,6 @@ export interface QuizPublishResult {
     errorMessage: string | null;
     createdAt: string;
     completedAt: string | null;
-    /** Present when the quiz was published during the request. */
-    quiz?: EditableQuiz;
 }
 
 /** One reason the draft cannot be published; a null questionIndex refers to the quiz details. */

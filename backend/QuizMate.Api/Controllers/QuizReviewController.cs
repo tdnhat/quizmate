@@ -43,17 +43,17 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher.QueryAsync(new GetQuizReviewSummaryQuery(quizId), cancellationToken);
 
         [HttpPost]
-        public async Task<ActionResult<QuizReviewResponse>> Submit(
+        public async Task<ActionResult<int>> Submit(
             [FromRoute] int quizId,
             [FromBody] SubmitQuizReviewRequest request,
             CancellationToken cancellationToken)
         {
-            var review = await _commandDispatcher.SendAsync(new SubmitQuizReviewCommand(quizId, request), cancellationToken);
-            return CreatedAtAction(nameof(GetReview), new { quizId, reviewId = review.Id }, review);
+            var reviewId = await _commandDispatcher.SendAsync(new SubmitQuizReviewCommand(quizId, request), cancellationToken);
+            return CreatedAtAction(nameof(GetReview), new { quizId, reviewId }, reviewId);
         }
 
         [HttpPut("{reviewId:int}")]
-        public Task<QuizReviewResponse> Update(
+        public Task<int> Update(
             [FromRoute] int quizId,
             [FromRoute] int reviewId,
             [FromBody] UpdateQuizReviewRequest request,

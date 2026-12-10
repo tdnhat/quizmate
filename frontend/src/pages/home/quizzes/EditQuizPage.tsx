@@ -18,6 +18,9 @@ const EditQuizPage = () => {
         queryKey: ["quiz-manage", id],
         queryFn: () => getQuizForEdit(id!),
         enabled: !!id,
+        // Studio owns the draft after the initial load.
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
     });
 
     if (isLoading || (isFetching && !isFetchedAfterMount)) {

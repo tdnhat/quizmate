@@ -1,5 +1,4 @@
 import { api } from "@/api";
-import { User } from "@/types/user";
 
 export interface UpdateProfileData {
   displayName?: string;
@@ -20,12 +19,12 @@ export interface AvatarResponse {
 
 export const settingsApi = {
   updateProfile: async (data: UpdateProfileData) => {
-    const response = await api.put<User>("/auth/me", data);
+    const response = await api.put<number>("/auth/me", data);
     return response.data;
   },
   
   changePassword: async (data: ChangePasswordData) => {
-    const response = await api.post<User>("/auth/me/change-password", data);
+    const response = await api.post<number>("/auth/me/change-password", data);
     return response.data;
   },
   

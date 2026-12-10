@@ -1,13 +1,12 @@
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Contracts.QuizReviews.Requests;
-using QuizMate.Contracts.QuizReviews.Responses;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizReviews
 {
-    public record SubmitQuizReviewCommand(int QuizId, SubmitQuizReviewRequest Request) : ICommand<QuizReviewResponse>;
+    public record SubmitQuizReviewCommand(int QuizId, SubmitQuizReviewRequest Request) : ICommand<int>;
 
     internal sealed class SubmitQuizReviewCommandHandler
-        : ICommandHandler<SubmitQuizReviewCommand, QuizReviewResponse>
+        : ICommandHandler<SubmitQuizReviewCommand, int>
     {
         private readonly IQuizReviewCommandService _service;
 
@@ -16,14 +15,14 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
             _service = service;
         }
 
-        public Task<QuizReviewResponse> HandleAsync(SubmitQuizReviewCommand command, CancellationToken cancellationToken) =>
+        public Task<int> HandleAsync(SubmitQuizReviewCommand command, CancellationToken cancellationToken) =>
             _service.SubmitAsync(command.QuizId, command.Request, cancellationToken);
     }
 
-    public record UpdateQuizReviewCommand(int QuizId, int ReviewId, UpdateQuizReviewRequest Request) : ICommand<QuizReviewResponse>;
+    public record UpdateQuizReviewCommand(int QuizId, int ReviewId, UpdateQuizReviewRequest Request) : ICommand<int>;
 
     internal sealed class UpdateQuizReviewCommandHandler
-        : ICommandHandler<UpdateQuizReviewCommand, QuizReviewResponse>
+        : ICommandHandler<UpdateQuizReviewCommand, int>
     {
         private readonly IQuizReviewCommandService _service;
 
@@ -32,7 +31,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
             _service = service;
         }
 
-        public Task<QuizReviewResponse> HandleAsync(UpdateQuizReviewCommand command, CancellationToken cancellationToken) =>
+        public Task<int> HandleAsync(UpdateQuizReviewCommand command, CancellationToken cancellationToken) =>
             _service.UpdateAsync(command.QuizId, command.ReviewId, command.Request, cancellationToken);
     }
 

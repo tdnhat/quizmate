@@ -26,8 +26,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public string Status { get; set; } = string.Empty;
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool HasUnpublishedChanges { get; set; }
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public uint? DraftVersion { get; set; }
 
         public double Rating { get; set; }
         public int Completions { get; set; }

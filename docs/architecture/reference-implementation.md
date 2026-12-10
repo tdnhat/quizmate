@@ -46,14 +46,14 @@ Quiz Reviews remains the reference for plain CRUD endpoints inside one transacti
 | `GET /api/quizzes/{quizId}/reviews?page=&pageSize=` | Anyone who can read the quiz | `200 PagingResult<QuizReviewResponse>`, newest first | `400` paging, `404` quiz |
 | `GET /api/quizzes/{quizId}/reviews/{reviewId}` | Anyone who can read the quiz | `200 QuizReviewResponse` | `404` quiz or review |
 | `GET /api/quizzes/{quizId}/reviews/summary` | Anyone who can read the quiz | `200 GetQuizReviewSummaryResponse` | `404` quiz |
-| `POST /api/quizzes/{quizId}/reviews` | Signed-in user who completed the quiz and does not own it | `201 QuizReviewResponse` + `Location` | `400`, `401`, `403`, `404`, `409` |
-| `PUT /api/quizzes/{quizId}/reviews/{reviewId}` | Author | `200 QuizReviewResponse` | `400`, `401`, `403`, `404` |
+| `POST /api/quizzes/{quizId}/reviews` | Signed-in user who completed the quiz and does not own it | `201` with the numeric review ID and `Location` | `400`, `401`, `403`, `404`, `409` |
+| `PUT /api/quizzes/{quizId}/reviews/{reviewId}` | Author | `200` with the numeric review ID | `400`, `401`, `403`, `404` |
 | `DELETE /api/quizzes/{quizId}/reviews/{reviewId}` | Author or admin | `204` | `401`, `403`, `404` |
 
 ### Key patterns shown by Quiz Reviews
 
 1. **Controller:** [QuizReviewController](../../backend/QuizMate.Api/Controllers/QuizReviewController.cs) injects only `ICommandDispatcher` and `IQueryDispatcher`, applies class-level `[Authorize]` with `[AllowAnonymous]` on reads, and returns `CreatedAtAction` for `201`.
-2. **Command service:** [QuizReviewCommandService](../../backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs) checks `404` (quiz visibility via `IQuizPermissionChecker`), `403` (ownership/completion), and `409` (duplicate review) in order, calls `QuizReview.Submit` / `Update` / `Delete`, commits once via `IUnitOfWork.SaveChangesAsync`, and re-reads via `QuizReviewResponse.GetSelection()`.
+2. The command service checks `404` (quiz visibility via `IQuizPermissionChecker`), `403` (ownership or completion), and `409` (duplicate review) in order. It changes the entity and commits via `IUnitOfWork.SaveChangesAsync`. Submit and update return the saved review ID. Clients can read the full review through the existing GET endpoint. [QuizReviewCommandService](../../backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs)
 3. **Domain entity:** [QuizReview](../../backend/QuizMate.Domain/Quizzes/Entities/QuizReview.cs) + [QuizReview.Partial](../../backend/QuizMate.Domain/Quizzes/Entities/QuizReview.Partial.cs) enforce rating and comment invariants and throw `BadRequestException`.
 4. **Concurrency & Indexing:** Unique index `ux_quiz_reviews_quiz_id_author_id` catches concurrent duplicate inserts, mapped by `UnitOfWorkBase` to `409 ConflictException`.
 5. **Query service:** [QuizReviewQueryService](../../backend/QuizMate.Application/Quizzes/Queries/QuizReviews/QuizReviewQueryService.cs) checks visibility first via `IQuizPermissionChecker`, orders and aggregates in SQL (`GroupBy`), never injects `IUnitOfWork`, and projects via `GetSelection()`.

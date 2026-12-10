@@ -82,13 +82,15 @@ public static class TestApi
     public static async Task<QuizResponse> CreateQuizAsync(
         this QuizMateApiFactory factory, TestUser owner, int questionCount = 2, bool isPublic = true, string? title = null)
     {
-        var response = await factory.Client(owner).PostAsJsonAsync("/api/quizzes", QuizRequest(title, questionCount, isPublic));
-        return await response.ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+        var client = factory.Client(owner);
+        var response = await client.PostAsJsonAsync("/api/quizzes", QuizRequest(title, questionCount, isPublic));
+        var quizId = await response.ShouldHaveStatus<int>(HttpStatusCode.Created);
+        return await client.GetAsync<QuizResponse>($"/api/quizzes/{quizId}/manage");
     }
 
     /// <summary>
     /// The questions players answer. They belong to the quiz's published copy, so their ids differ from the
-    /// draft questions that the create and manage responses return.
+    /// draft questions returned by the manage endpoint.
     /// </summary>
     public static async Task<List<QuestionResponse>> GetPublishedQuestionsAsync(this QuizMateApiFactory factory, QuizResponse quiz)
     {

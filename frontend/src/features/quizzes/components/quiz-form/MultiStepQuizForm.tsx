@@ -35,7 +35,6 @@ export const MultiStepQuizForm = () => {
         submitQuiz,
         isSubmitting,
         submissionError,
-        refetchQuizzes,
         setFormValues,
     } = useQuizForm();
     
@@ -109,18 +108,11 @@ export const MultiStepQuizForm = () => {
                         : "Quiz published successfully!"
                 );
 
-                // Refetch the quizzes
-                refetchQuizzes();
-                
-                // Navigate to the appropriate page after successful submission
                 navigate("/quizzes");
             }
-            
-            return result;
         } catch (error) {
             // Error is already handled by the context and the effect above
             console.error("Error in handleSubmit:", error);
-            return undefined;
         }
     };
 

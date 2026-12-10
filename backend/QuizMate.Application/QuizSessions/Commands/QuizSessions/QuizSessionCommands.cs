@@ -1,9 +1,8 @@
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Contracts.QuizSessions.Responses;
 
 namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 {
-    public record CreateQuizSessionCommand(int QuizId) : ICommand<CreateQuizSessionResponse>;
+    public record CreateQuizSessionCommand(int QuizId) : ICommand<int>;
 
     /// <summary>Allows repeated closes without broadcasting standings.</summary>
     public record EndQuizSessionCommand(int SessionId) : ICommand;
@@ -16,7 +15,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
     /// <summary>Rejects completed sessions and broadcasts the final standings on success.</summary>
     public record EndLiveQuizSessionCommand(int SessionId) : ICommand;
 
-    internal sealed class CreateQuizSessionCommandHandler : ICommandHandler<CreateQuizSessionCommand, CreateQuizSessionResponse>
+    internal sealed class CreateQuizSessionCommandHandler : ICommandHandler<CreateQuizSessionCommand, int>
     {
         private readonly IQuizSessionCommandService _service;
 
@@ -25,7 +24,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             _service = service;
         }
 
-        public Task<CreateQuizSessionResponse> HandleAsync(CreateQuizSessionCommand command, CancellationToken cancellationToken) =>
+        public Task<int> HandleAsync(CreateQuizSessionCommand command, CancellationToken cancellationToken) =>
             _service.CreateAsync(command.QuizId, cancellationToken);
     }
 

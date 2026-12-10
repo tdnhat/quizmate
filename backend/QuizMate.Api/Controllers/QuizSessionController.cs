@@ -26,10 +26,10 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<CreateQuizSessionResponse>> CreateQuizSession([FromBody] CreateQuizSessionRequest request, CancellationToken cancellationToken)
+        public async Task<ActionResult<int>> CreateQuizSession([FromBody] CreateQuizSessionRequest request, CancellationToken cancellationToken)
         {
-            var session = await _commandDispatcher.SendAsync(new CreateQuizSessionCommand(request.QuizId), cancellationToken);
-            return CreatedAtAction(nameof(GetSessionById), new { id = session.Id }, session);
+            var id = await _commandDispatcher.SendAsync(new CreateQuizSessionCommand(request.QuizId), cancellationToken);
+            return CreatedAtAction(nameof(GetSessionById), new { id }, id);
         }
 
         [HttpGet("{id:int}")]

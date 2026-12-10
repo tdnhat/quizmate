@@ -7,7 +7,7 @@ The execution checklist records the final implementation. The audit and roadmap 
 ## Execution checklist
 
 1. **Quiz Images (X7).** Both upload routes validate file signatures through the shared validator. Regression cases cover invalid contents and extension mismatches.
-2. **Quiz Sessions (QS4, QS7, QS8).** Host commands and scoped queries have separate services. Domain types, repositories and contracts are in the Quiz Sessions area. Session creation and standings use response projections. REST success assertions read Contracts types and realtime assertions check the wire payload.
+2. **Quiz Sessions (QS4, QS7, QS8).** Host commands and scoped queries have separate services. Domain types, repositories and contracts are in the Quiz Sessions area. Session creation returns the numeric ID. The session detail and standings reads project into response DTOs. Realtime assertions check the wire payload.
 3. **Session rules and constraints (QS1, QS2, QS5, QS6).** The participant aggregate owns scoring, and the session owns host controls and current-question rules. The answer pre-check and unique index preserve the duplicate-answer response. Join-code and participant constraints were added separately. Historical duplicate participants are deduplicated during migration, retaining the highest score and the oldest row on ties.
 4. **Account and image adapter errors (A4, X6).** `AppUser` lives in the Account area and keeps its Identity mapping. Registration creates the user and default role in one transaction. Storage adapters report invalid upload inputs as domain errors.
 5. **Quizzes, categories and saved quizzes.** The slug backfill preserves the oldest quiz's slug and skips occupied suffixes. Quiz and saved-quiz lists use `ListQuizzesRequest`. Quiz and category deletion use the shared cleanup for retired, unreferenced images.
@@ -27,12 +27,12 @@ Quiz Reviews is the source of truth. A feature is migrated when every row holds.
 | S4 | The entity owns its invariants (throws `BadRequestException`), is created through a static factory and changed only through behaviour methods. Properties in `<Entity>.cs`, behaviour in `<Entity>.Partial.cs` | `QuizReview.Submit`, `SetContent` |
 | S5 | A change that triggers work in another feature or across the transaction boundary is an `IDomainEvent` raised by the entity and handled in `Application/DomainEventHandlers`, in the same transaction. No service calls another feature's handler | `ResultSubmittedDomainEvent` |
 | S6 | Cross-feature read/manage access uses an injectable `IFeatureService` permission checker (such as `IQuizPermissionChecker`); feature-specific rules stay in the feature service. A resource below an unreadable parent is 404 | `IQuizPermissionChecker.EnsureCanReadAsync` |
-| S7 | A write runs: one query for the facts the rules need → rules in status order (404, 403, 409) → entity method → one `SaveChangesAsync` → re-read through the response's `GetSelection()` | `QuizReviewCommandService.SubmitAsync` |
+| S7 | Load the facts needed for the rules (404, 403, 409), change the entity and save. Return the saved ID or the committed fields the caller needs immediately. Full details come from the scoped read. | `QuizReviewCommandService.SubmitAsync` |
 | S8 | Uniqueness is a pre-check for the message plus a `ux_` index for the race. Application code catches no exceptions | `ux_quiz_reviews_quiz_id_author_id` |
 | S9 | Repositories expose `GetQuery…`, `Find…Async` (tracked, nullable), `Exists…`/`Is…` and single-purpose SQL. They do not orchestrate multi-table changes | `IQuizReviewRepository` |
 | S10 | Contracts live in `Contracts/<Feature>/{Requests,Responses}` and are named `<Operation>Request` / `<…>Response` | `SubmitQuizReviewRequest`, `QuizReviewResponse` |
 | S11 | Controllers are `sealed`, inject `_commandDispatcher` / `_queryDispatcher`, return typed results and `CreatedAtAction` for creates | `QuizReviewController` |
-| S12 | Integration tests read bodies as Contracts types, assert persisted state through `ApplicationDbContext`, and are grouped in `Happy` / `Failure` / `Validation` regions, with a concurrency test for every uniqueness rule | `QuizReviewTests` |
+| S12 | Integration tests read bodies as Contracts types or numeric IDs and assert persisted state through `ApplicationDbContext`. Group cases in `Happy` / `Failure` / `Validation` regions, with a concurrency test for every uniqueness rule. | `QuizReviewTests` |
 
 ## Rules for every refactoring change
 

@@ -99,31 +99,31 @@ namespace QuizMate.Api.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<ActionResult<QuizResponse>> CreateQuiz([FromBody] CreateQuizRequest request, CancellationToken cancellationToken)
+        public async Task<ActionResult<int>> CreateQuiz([FromBody] CreateQuizRequest request, CancellationToken cancellationToken)
         {
-            var quiz = await _commandDispatcher.SendAsync(new CreateQuizCommand(request), cancellationToken);
-            return CreatedAtAction(nameof(GetQuizById), new { id = quiz.Id }, quiz);
+            var id = await _commandDispatcher.SendAsync(new CreateQuizCommand(request), cancellationToken);
+            return CreatedAtAction(nameof(GetQuizById), new { id }, id);
         }
 
         [HttpPost("drafts")]
         [HttpPut("draft")] // Compatibility route
         [Authorize]
-        public Task<QuizResponse> CreateDraft([FromBody] SaveQuizDraftRequest request, CancellationToken cancellationToken) =>
+        public Task<SaveQuizDraftResponse> CreateDraft([FromBody] SaveQuizDraftRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new SaveQuizDraftCommand(null, request), cancellationToken);
 
         [HttpPut("{id:int}/draft")]
         [Authorize]
-        public Task<QuizResponse> UpdateDraft([FromRoute] int id, [FromBody] SaveQuizDraftRequest request, CancellationToken cancellationToken) =>
+        public Task<SaveQuizDraftResponse> UpdateDraft([FromRoute] int id, [FromBody] SaveQuizDraftRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new SaveQuizDraftCommand(id, request), cancellationToken);
 
         [HttpPut("{id:int}")]
         [Authorize]
-        public Task<QuizResponse> UpdateQuiz([FromRoute] int id, [FromBody] UpdateQuizRequest request, CancellationToken cancellationToken) =>
+        public Task<int> UpdateQuiz([FromRoute] int id, [FromBody] UpdateQuizRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new UpdateQuizCommand(id, request), cancellationToken);
 
         /// <summary>
-        /// Validates and publishes the draft. 200 with the quiz when it was published during the request; 202 with a
-        /// tracking id when a background job publishes it. The caller's realtime connection hears the outcome either way.
+        /// Returns publish tracking with 200 for inline completion or 202 for a pending background job.
+        /// The caller's realtime connection receives the outcome either way.
         /// </summary>
         [HttpPost("{id:int}/publish")]
         [Authorize]
@@ -147,25 +147,25 @@ namespace QuizMate.Api.Controllers
 
         [HttpPost("{id:int}/archive")]
         [Authorize]
-        public Task<QuizResponse> ArchiveQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
+        public Task<int> ArchiveQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ArchiveQuizCommand(id), cancellationToken);
 
         [HttpPost("{id:int}/reactivate")]
         [Authorize]
-        public Task<QuizResponse> ReactivateQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
+        public Task<int> ReactivateQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ReactivateQuizCommand(id), cancellationToken);
 
         [HttpPatch("{id:int}/visibility")]
         [Authorize]
-        public Task<QuizResponse> UpdateQuizVisibility([FromRoute] int id, [FromBody] UpdateQuizVisibilityRequest request, CancellationToken cancellationToken) =>
+        public Task<int> UpdateQuizVisibility([FromRoute] int id, [FromBody] UpdateQuizVisibilityRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new UpdateQuizVisibilityCommand(id, request.IsPublic), cancellationToken);
 
         [HttpPost("{id:int}/duplicate")]
         [Authorize]
-        public async Task<ActionResult<QuizResponse>> DuplicateQuiz([FromRoute] int id, CancellationToken cancellationToken)
+        public async Task<ActionResult<int>> DuplicateQuiz([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var copy = await _commandDispatcher.SendAsync(new DuplicateQuizCommand(id), cancellationToken);
-            return CreatedAtRoute(nameof(GetQuizForEdit), new { id = copy.Id }, copy);
+            var copyId = await _commandDispatcher.SendAsync(new DuplicateQuizCommand(id), cancellationToken);
+            return CreatedAtRoute(nameof(GetQuizForEdit), new { id = copyId }, copyId);
         }
 
         [HttpDelete("{id:int}")]

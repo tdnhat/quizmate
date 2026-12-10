@@ -152,7 +152,7 @@ private static readonly Expression<Func<QuizReview, QuizReviewResponse>> Selecti
 public static Expression<Func<QuizReview, QuizReviewResponse>> GetSelection() => Selection;
 ```
 
-Pass the expression returned by `GetSelection()` directly to `Select` so EF translates it to SQL. Reuse it for command responses and queries that return the same DTO. Keep authorization, filtering and query execution in Application. Add `.AsSplitQuery()` on queries that project multiple nested collections.
+Pass the expression returned by `GetSelection()` directly to `Select` so EF translates it to SQL. Reuse the projection across reads that return the same DTO. Keep authorization, filtering and query execution in Application. Add `.AsSplitQuery()` on queries that project multiple nested collections.
 
 ## Step 7. Application: commands
 
@@ -161,10 +161,10 @@ Create `QuizMate.Application/<Area>/Commands/<Feature>/<Entity>Commands.cs` and 
 **Records and handlers.** One record and one handler per operation, in the same file. The handler forwards to one service method and contains no logic.
 
 ```csharp
-public record SubmitQuizReviewCommand(int QuizId, SubmitQuizReviewRequest Request) : ICommand<QuizReviewResponse>;
+public record SubmitQuizReviewCommand(int QuizId, SubmitQuizReviewRequest Request) : ICommand<int>;
 
 internal sealed class SubmitQuizReviewCommandHandler
-    : ICommandHandler<SubmitQuizReviewCommand, QuizReviewResponse>
+    : ICommandHandler<SubmitQuizReviewCommand, int>
 {
     private readonly IQuizReviewCommandService _service;
 
@@ -173,7 +173,7 @@ internal sealed class SubmitQuizReviewCommandHandler
         _service = service;
     }
 
-    public Task<QuizReviewResponse> HandleAsync(SubmitQuizReviewCommand command, CancellationToken cancellationToken) =>
+    public Task<int> HandleAsync(SubmitQuizReviewCommand command, CancellationToken cancellationToken) =>
         _service.SubmitAsync(command.QuizId, command.Request, cancellationToken);
 }
 ```
@@ -186,7 +186,7 @@ A command with no result implements `ICommand` and its handler returns `Unit.Val
 2. **Check the rules in order: 404, then 403, then 409.** Check parent quiz visibility via `IQuizPermissionChecker` (`GetReadableQuery` or `EnsureCanReadAsync`). A caller who cannot read the parent gets 404 for everything below it.
 3. **Change state through the entity** (`QuizReview.Submit`, `review.Update`, `review.Delete`).
 4. **Stage and save once:** `repository.Add`/`Remove` (tracked changes need nothing), then `unitOfWork.SaveChangesAsync`.
-5. **Return the response by re-reading through the projection** (`GetResponseAsync`), so writes and reads return identical shapes.
+5. **Return the saved ID by default.** Include committed fields directly from the entity when the caller needs them immediately. Use the scoped GET endpoint when the caller needs full details.
 
 Dependencies come through the constructor: repositories, shared `IFeatureService` helpers (such as `IQuizPermissionChecker`), `IUnitOfWork` (`QuizMate.Domain.Common`), `ICurrentUser`, `TimeProvider`. Take the caller from `ICurrentUser`, never from the request.
 
@@ -336,8 +336,8 @@ Report which checks ran and their results.
 - [ ] Configuration names every database object; `ux_` index per uniqueness rule; delete behaviour per FK
 - [ ] Migration contains only this feature's objects, generated against a local or test database
 - [ ] One request DTO per operation with DataAnnotations; response DTOs flat
-- [ ] Response selection exposes an EF-translatable `GetSelection()` shared by commands and queries that return the same DTO
-- [ ] Commands file: records and forwarding handlers only. Command service: load → check (404, 403, 409) → change → save once → re-read
+- [ ] Read DTOs expose an EF-translatable `GetSelection()` for shared query projections
+- [ ] Commands contain records and forwarding handlers. The service loads only the facts needed to apply the rules, changes and saves the entity, and returns the saved ID or fields the caller needs immediately
 - [ ] Query service: access check first, SQL ordering with a unique tie-breaker, no `IUnitOfWork`
 - [ ] Domain event handler recomputes, locks if concurrent, never saves, no outbound I/O
 - [ ] A row that several requests or a job change at once has the `xmin` row version (or a row lock)

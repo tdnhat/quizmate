@@ -68,33 +68,39 @@ public sealed class AuthTests(QuizMateApiFactory api)
         Assert.Equal(user.UserName, body.Str("userName"));
     }
 
-    [Fact]
-    public async Task UpdateProfile_DisplayName_IsPersisted()
+    [Theory]
+    [InlineData("/api/auth/me")]
+    [InlineData("/api/auth/update-profile")]
+    public async Task UpdateProfile_DisplayName_ReturnsIdAndPersistsProfile(string url)
     {
         var user = await api.CreateUserAsync();
         var client = api.Client(user);
 
-        var response = await client.PutAsJsonAsync("/api/auth/me", new { displayName = "Quiz Master" });
+        var response = await client.PutAsJsonAsync(url, new { displayName = "Quiz Master" });
 
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
-        Assert.Equal("Quiz Master", body.Str("displayName"));
+        Assert.Equal(user.Id, body.GetValue<int>());
         Assert.Equal("Quiz Master", (await client.GetJsonAsync("/api/auth/me")).Str("displayName"));
     }
 
-    [Fact]
-    public async Task ChangePassword_ValidRequest_NewPasswordWorksOldDoesNot()
+    [Theory]
+    [InlineData("/api/auth/me/change-password")]
+    [InlineData("/api/auth/change-password")]
+    public async Task ChangePassword_ValidRequest_ReturnsIdAndReplacesPassword(string url)
     {
         var user = await api.CreateUserAsync();
         const string newPassword = "Pw-changed1Aa1!";
 
-        var response = await api.Client(user).PostAsJsonAsync("/api/auth/me/change-password", new
+        var client = api.Client(user);
+        var response = await client.PostAsJsonAsync(url, new
         {
             currentPassword = user.Password,
             newPassword,
             confirmPassword = newPassword,
         });
 
-        await response.ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.Equal(user.Id, (await response.ShouldHaveStatus(HttpStatusCode.OK)).GetValue<int>());
+        Assert.Equal(user.Id, (await client.GetJsonAsync("/api/auth/me")).Int("id"));
         await api.LoginAsync(user.Email, newPassword);
         var oldLogin = await api.Client().PostAsJsonAsync("/api/auth/login", new { email = user.Email, password = user.Password });
         await oldLogin.ShouldHaveStatus(HttpStatusCode.Unauthorized);

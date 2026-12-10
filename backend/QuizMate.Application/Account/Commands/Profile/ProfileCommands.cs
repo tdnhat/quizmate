@@ -5,10 +5,10 @@ using QuizMate.Contracts.Account.Responses;
 
 namespace QuizMate.Application.Account.Commands.Profile
 {
-    public record UpdateProfileCommand(UpdateProfileRequest Request) : ICommand<UserResponse>;
+    public record UpdateProfileCommand(UpdateProfileRequest Request) : ICommand<int>;
 
     internal sealed class UpdateProfileCommandHandler
-        : ICommandHandler<UpdateProfileCommand, UserResponse>
+        : ICommandHandler<UpdateProfileCommand, int>
     {
         private readonly IProfileCommandService _service;
 
@@ -17,14 +17,14 @@ namespace QuizMate.Application.Account.Commands.Profile
             _service = service;
         }
 
-        public Task<UserResponse> HandleAsync(UpdateProfileCommand command, CancellationToken cancellationToken) =>
+        public Task<int> HandleAsync(UpdateProfileCommand command, CancellationToken cancellationToken) =>
             _service.UpdateAsync(command.Request, cancellationToken);
     }
 
-    public record ChangePasswordCommand(ChangePasswordRequest Request) : ICommand<UserResponse>;
+    public record ChangePasswordCommand(ChangePasswordRequest Request) : ICommand<int>;
 
     internal sealed class ChangePasswordCommandHandler
-        : ICommandHandler<ChangePasswordCommand, UserResponse>
+        : ICommandHandler<ChangePasswordCommand, int>
     {
         private readonly IProfileCommandService _service;
 
@@ -33,7 +33,7 @@ namespace QuizMate.Application.Account.Commands.Profile
             _service = service;
         }
 
-        public Task<UserResponse> HandleAsync(ChangePasswordCommand command, CancellationToken cancellationToken) =>
+        public Task<int> HandleAsync(ChangePasswordCommand command, CancellationToken cancellationToken) =>
             _service.ChangePasswordAsync(command.Request, cancellationToken);
     }
 

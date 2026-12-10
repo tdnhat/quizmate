@@ -42,11 +42,10 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     private Task<HttpResponseMessage> PostReviewAsync(TestUser? user, int quizId, int rating, string? comment = null) =>
         api.Client(user).PostAsJsonAsync(ReviewsUrl(quizId), new SubmitQuizReviewRequest { Rating = rating, Comment = comment });
 
-    private async Task<QuizReviewResponse> SubmitReviewAsync(TestUser user, int quizId, int rating, string? comment = null)
+    private async Task<int> SubmitReviewAsync(TestUser user, int quizId, int rating, string? comment = null)
     {
         var response = await PostReviewAsync(user, quizId, rating, comment);
-        await response.ShouldHaveStatus(HttpStatusCode.Created);
-        return (await response.Content.ReadFromJsonAsync<QuizReviewResponse>())!;
+        return await response.ShouldHaveStatus<int>(HttpStatusCode.Created);
     }
 
     private async Task<double> GetQuizRatingAsync(int quizId) =>
@@ -68,9 +67,10 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
 
         var response = await PostReviewAsync(reviewer, quizId, 4, "  Clear questions.  ");
 
-        await response.ShouldHaveStatus(HttpStatusCode.Created);
-        var review = (await response.Content.ReadFromJsonAsync<QuizReviewResponse>())!;
-        Assert.Equal(ReviewUrl(quizId, review.Id), response.Headers.Location?.AbsolutePath);
+        var reviewId = (await response.ShouldHaveStatus(HttpStatusCode.Created)).GetValue<int>();
+        var url = ReviewUrl(quizId, reviewId);
+        Assert.Equal(url, response.Headers.Location?.AbsolutePath);
+        var review = await api.Client().GetAsync<QuizReviewResponse>(url);
         Assert.Equal(quizId, review.QuizId);
         Assert.Equal(reviewer.Id, review.AuthorId);
         Assert.Equal(reviewer.UserName, review.AuthorDisplayName);
@@ -79,7 +79,7 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
         Assert.Null(review.UpdatedAt);
 
         var stored = Assert.Single(await GetStoredReviewsAsync(quizId));
-        Assert.Equal(review.Id, stored.Id);
+        Assert.Equal(reviewId, stored.Id);
         Assert.Equal("Clear questions.", stored.Comment);
         Assert.Equal(4, await GetQuizRatingAsync(quizId));
     }
@@ -89,7 +89,8 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     {
         var (quizId, _, reviewer) = await CreateCompletedQuizAsync();
 
-        var review = await SubmitReviewAsync(reviewer, quizId, 5, "   ");
+        var reviewId = await SubmitReviewAsync(reviewer, quizId, 5, "   ");
+        var review = await api.Client().GetAsync<QuizReviewResponse>(ReviewUrl(quizId, reviewId));
 
         Assert.Null(review.Comment);
     }
@@ -98,13 +99,15 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     public async Task Update_Author_ReplacesReviewAndRecalculatesQuizRating()
     {
         var (quizId, _, reviewer) = await CreateCompletedQuizAsync();
-        var review = await SubmitReviewAsync(reviewer, quizId, 2, "Too hard");
+        var reviewId = await SubmitReviewAsync(reviewer, quizId, 2, "Too hard");
+        var url = ReviewUrl(quizId, reviewId);
+        var client = api.Client(reviewer);
 
-        var response = await api.Client(reviewer).PutAsJsonAsync(ReviewUrl(quizId, review.Id),
+        var response = await client.PutAsJsonAsync(url,
             new UpdateQuizReviewRequest { Rating = 5, Comment = "Fair after a second try" });
 
-        await response.ShouldHaveStatus(HttpStatusCode.OK);
-        var updated = (await response.Content.ReadFromJsonAsync<QuizReviewResponse>())!;
+        Assert.Equal(reviewId, (await response.ShouldHaveStatus(HttpStatusCode.OK)).GetValue<int>());
+        var updated = await client.GetAsync<QuizReviewResponse>(url);
         Assert.Equal(5, updated.Rating);
         Assert.Equal("Fair after a second try", updated.Comment);
         Assert.NotNull(updated.UpdatedAt);
@@ -115,9 +118,9 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     public async Task Delete_Author_RemovesReviewAndResetsQuizRating()
     {
         var (quizId, _, reviewer) = await CreateCompletedQuizAsync();
-        var review = await SubmitReviewAsync(reviewer, quizId, 3);
+        var reviewId = await SubmitReviewAsync(reviewer, quizId, 3);
 
-        var response = await api.Client(reviewer).DeleteAsync(ReviewUrl(quizId, review.Id));
+        var response = await api.Client(reviewer).DeleteAsync(ReviewUrl(quizId, reviewId));
 
         await response.ShouldHaveStatus(HttpStatusCode.NoContent);
         Assert.Empty(await GetStoredReviewsAsync(quizId));
@@ -128,10 +131,10 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     public async Task Delete_Admin_RemovesAnotherUsersReview()
     {
         var (quizId, _, reviewer) = await CreateCompletedQuizAsync();
-        var review = await SubmitReviewAsync(reviewer, quizId, 1);
+        var reviewId = await SubmitReviewAsync(reviewer, quizId, 1);
         var admin = await api.CreateAdminAsync();
 
-        var response = await api.Client(admin).DeleteAsync(ReviewUrl(quizId, review.Id));
+        var response = await api.Client(admin).DeleteAsync(ReviewUrl(quizId, reviewId));
 
         await response.ShouldHaveStatus(HttpStatusCode.NoContent);
         Assert.Empty(await GetStoredReviewsAsync(quizId));
@@ -155,27 +158,27 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
         var (quizId, _, firstReviewer) = await CreateCompletedQuizAsync();
         var secondReviewer = await api.CreateUserAsync("reviewer");
         await CompleteQuizAsync(secondReviewer, quizId);
-        var first = await SubmitReviewAsync(firstReviewer, quizId, 4);
-        var second = await SubmitReviewAsync(secondReviewer, quizId, 2);
+        var firstReviewId = await SubmitReviewAsync(firstReviewer, quizId, 4);
+        var secondReviewId = await SubmitReviewAsync(secondReviewer, quizId, 2);
 
         var page1 = await api.Client().GetFromJsonAsync<PagingResult<QuizReviewResponse>>($"{ReviewsUrl(quizId)}?page=1&pageSize=1");
         var page2 = await api.Client().GetFromJsonAsync<PagingResult<QuizReviewResponse>>($"{ReviewsUrl(quizId)}?page=2&pageSize=1");
 
         Assert.Equal(2, page1!.TotalCount);
         Assert.Equal(1, page1.PageSize);
-        Assert.Equal(second.Id, Assert.Single(page1.Items).Id);
-        Assert.Equal(first.Id, Assert.Single(page2!.Items).Id);
+        Assert.Equal(secondReviewId, Assert.Single(page1.Items).Id);
+        Assert.Equal(firstReviewId, Assert.Single(page2!.Items).Id);
     }
 
     [Fact]
     public async Task GetById_Anonymous_ReturnsReview()
     {
         var (quizId, _, reviewer) = await CreateCompletedQuizAsync();
-        var review = await SubmitReviewAsync(reviewer, quizId, 4, "Nice");
+        var reviewId = await SubmitReviewAsync(reviewer, quizId, 4, "Nice");
 
-        var found = await api.Client().GetFromJsonAsync<QuizReviewResponse>(ReviewUrl(quizId, review.Id));
+        var found = await api.Client().GetFromJsonAsync<QuizReviewResponse>(ReviewUrl(quizId, reviewId));
 
-        Assert.Equal(review.Id, found!.Id);
+        Assert.Equal(reviewId, found!.Id);
         Assert.Equal("Nice", found.Comment);
     }
 
@@ -301,10 +304,10 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     public async Task Update_OtherUser_ReturnsForbidden()
     {
         var (quizId, _, reviewer) = await CreateCompletedQuizAsync();
-        var review = await SubmitReviewAsync(reviewer, quizId, 4);
+        var reviewId = await SubmitReviewAsync(reviewer, quizId, 4);
         var admin = await api.CreateAdminAsync();
 
-        var response = await api.Client(admin).PutAsJsonAsync(ReviewUrl(quizId, review.Id), new UpdateQuizReviewRequest { Rating = 1 });
+        var response = await api.Client(admin).PutAsJsonAsync(ReviewUrl(quizId, reviewId), new UpdateQuizReviewRequest { Rating = 1 });
 
         await response.ShouldHaveStatus(HttpStatusCode.Forbidden);
         Assert.Equal(4, Assert.Single(await GetStoredReviewsAsync(quizId)).Rating);
@@ -314,10 +317,10 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     public async Task Update_ReviewOfAnotherQuiz_ReturnsNotFound()
     {
         var (quizId, _, reviewer) = await CreateCompletedQuizAsync();
-        var review = await SubmitReviewAsync(reviewer, quizId, 4);
+        var reviewId = await SubmitReviewAsync(reviewer, quizId, 4);
         var (otherQuizId, _, _) = await CreateCompletedQuizAsync();
 
-        var response = await api.Client(reviewer).PutAsJsonAsync(ReviewUrl(otherQuizId, review.Id), new UpdateQuizReviewRequest { Rating = 1 });
+        var response = await api.Client(reviewer).PutAsJsonAsync(ReviewUrl(otherQuizId, reviewId), new UpdateQuizReviewRequest { Rating = 1 });
 
         await response.ShouldHaveStatus(HttpStatusCode.NotFound);
     }
@@ -326,9 +329,9 @@ public sealed class QuizReviewTests(QuizMateApiFactory api)
     public async Task Delete_OtherUser_ReturnsForbidden()
     {
         var (quizId, owner, reviewer) = await CreateCompletedQuizAsync();
-        var review = await SubmitReviewAsync(reviewer, quizId, 4);
+        var reviewId = await SubmitReviewAsync(reviewer, quizId, 4);
 
-        await (await api.Client(owner).DeleteAsync(ReviewUrl(quizId, review.Id))).ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await api.Client(owner).DeleteAsync(ReviewUrl(quizId, reviewId))).ShouldHaveStatus(HttpStatusCode.Forbidden);
         Assert.Single(await GetStoredReviewsAsync(quizId));
     }
 

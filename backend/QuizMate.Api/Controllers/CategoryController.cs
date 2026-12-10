@@ -59,13 +59,13 @@ namespace QuizMate.Api.Controllers
         [HttpPost("{id:int}/toggle-featured")]
         [HttpPost("toggle-featured/{id:int}")] // Compatibility route
         [Authorize(Roles = RoleNames.Admin)]
-        public Task<CategoryResponse> ToggleFeatured([FromRoute] int id, CancellationToken cancellationToken) =>
+        public Task<int> ToggleFeatured([FromRoute] int id, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ToggleFeaturedCategoryCommand(id), cancellationToken);
 
         [HttpPost("{id:int}/toggle-active")]
         [HttpPatch("{id:int}/active")] // Compatibility route
         [Authorize(Roles = RoleNames.Admin)]
-        public Task<CategoryResponse> ToggleActive([FromRoute] int id, CancellationToken cancellationToken) =>
+        public Task<ToggleActiveCategoryResponse> ToggleActive([FromRoute] int id, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ToggleActiveCategoryCommand(id), cancellationToken);
 
         [HttpPatch("display-order")]
@@ -79,15 +79,15 @@ namespace QuizMate.Api.Controllers
 
         [HttpPost]
         [Authorize(Roles = RoleNames.Admin)]
-        public async Task<ActionResult<CategoryResponse>> CreateCategory([FromBody] CreateCategoryRequest request, CancellationToken cancellationToken)
+        public async Task<ActionResult<int>> CreateCategory([FromBody] CreateCategoryRequest request, CancellationToken cancellationToken)
         {
-            var category = await _commandDispatcher.SendAsync(new CreateCategoryCommand(request), cancellationToken);
-            return CreatedAtAction(nameof(GetCategoryById), new { id = category.Id }, category);
+            var id = await _commandDispatcher.SendAsync(new CreateCategoryCommand(request), cancellationToken);
+            return CreatedAtAction(nameof(GetCategoryById), new { id }, id);
         }
 
         [HttpPut("{id:int}")]
         [Authorize(Roles = RoleNames.Admin)]
-        public Task<CategoryResponse> UpdateCategory([FromRoute] int id, [FromBody] UpdateCategoryRequest request, CancellationToken cancellationToken) =>
+        public Task<int> UpdateCategory([FromRoute] int id, [FromBody] UpdateCategoryRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new UpdateCategoryCommand(id, request), cancellationToken);
 
         [HttpDelete("{id:int}")]
