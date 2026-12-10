@@ -4,7 +4,7 @@ export interface SavedQuizResponse {
     isSaved: boolean;
 }
 
-export type LibraryTab = "saved" | "my-quizzes";
+export type LibraryTab = "saved" | "my-quizzes" | "sessions";
 
 export interface QuizQueryParams {
     page?: number;

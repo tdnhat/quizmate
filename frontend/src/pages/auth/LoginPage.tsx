@@ -2,14 +2,26 @@ import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import LoginCard from "@/features/auth/components/login/LoginCard";
 
+const toSafeRelativePath = (candidate: string | null): string | null => {
+    if (!candidate) {
+        return null;
+    }
+    const trimmed = candidate.trim();
+    if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+        return null;
+    }
+    return trimmed;
+};
+
 const LoginPage = () => {
     const location = useLocation();
     const [returnUrl, setReturnUrl] = useState<string | null>(null);
 
     useEffect(() => {
         // First check location state (used by ProtectedRoute)
-        if (location.state?.from) {
-            setReturnUrl(location.state.from);
+        const stateFrom = toSafeRelativePath(location.state?.from ?? null);
+        if (stateFrom) {
+            setReturnUrl(stateFrom);
             return;
         }
 
@@ -18,13 +30,11 @@ const LoginPage = () => {
         const returnUrlParam = searchParams.get("returnUrl");
 
         if (returnUrlParam) {
-            const decodedUrl = decodeURIComponent(returnUrlParam);
-            setReturnUrl(decodedUrl);
+            setReturnUrl(toSafeRelativePath(decodeURIComponent(returnUrlParam)));
         } else {
             const joinCode = searchParams.get("joinCode");
             if (joinCode) {
-                const joinPath = `/join/${joinCode}`;
-                setReturnUrl(joinPath);
+                setReturnUrl(`/join/${encodeURIComponent(joinCode)}`);
             }
         }
     }, [location]);

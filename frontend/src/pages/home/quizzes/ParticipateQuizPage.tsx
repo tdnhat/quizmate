@@ -1,5 +1,6 @@
 import { parseEntityId } from "@/utils/entity-id";
-import { useLocation, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useParticipateQuiz } from "@/features/quizzes/hooks";
 import { HubConnectionState } from "@microsoft/signalr";
 import { QuizSessionState } from "../../../features/quizzes/types/quizSession";
@@ -14,8 +15,10 @@ import {
 import { ParticipantQuestionTransition } from "@/features/quizzes/components/participant/ParticipantQuestionTransition";
 
 export const ParticipateQuizPage = () => {
+    const location = useLocation();
+    const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
     const sessionId = parseEntityId(useParams<"sessionId">().sessionId);
-    const joinCode: string | undefined = useLocation().state?.joinCode;
+    const joinCode: string | undefined = location.state?.joinCode;
     const {
         quizTitle,
         currentQuestion,
@@ -34,8 +37,21 @@ export const ParticipateQuizPage = () => {
         hostId,
     } = useParticipateQuiz({ sessionId, joinCode });
 
+    if (isAuthLoading) {
+        return <LoadingState message="Đang kiểm tra đăng nhập..." />;
+    }
+
+    if (!isAuthenticated) {
+        return (
+            <Navigate
+                to={`/login?returnUrl=${encodeURIComponent(location.pathname)}`}
+                replace
+            />
+        );
+    }
+
     if (sessionId === undefined) {
-        return <ErrorState error="Session not found" />;
+        return <ErrorState error="Không tìm thấy phiên quiz." />;
     }
 
     const showWaitingToStart = sessionState === QuizSessionState.WaitingToStart;
@@ -55,7 +71,7 @@ export const ParticipateQuizPage = () => {
 
     // Show reconnecting state - but only if not ended
     if (connectionState === HubConnectionState.Reconnecting && !showEnded) {
-        return <LoadingState message="Reconnecting to quiz session..." />;
+        return <LoadingState message="Đang kết nối lại vào phòng..." />;
     }
 
     // Wrap the content in the participant layout

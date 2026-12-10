@@ -20,6 +20,7 @@ export const useLibraryQuizzesQuery = (params: QuizQueryParams = {}) => {
             
             return result;
         },
+        enabled: params.tab !== "sessions",
     });
 };
 
@@ -40,6 +41,7 @@ export const useSavedQuizzesQuery = (params: QuizQueryParams = {}) => {
             
             return result;
         },
+        enabled: params.tab !== "sessions",
     });
 };
 

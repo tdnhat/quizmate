@@ -81,7 +81,7 @@ const SessionSummarize = ({
                             disabled={isLoading}
                             className="bg-red-500 hover:bg-red-600 text-white cursor-pointer"
                         >
-                            End Quiz Session
+                            Kết thúc &amp; Xem báo cáo
                         </Button>
                     </div>
                 </div>

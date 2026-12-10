@@ -41,9 +41,9 @@ export const JoinQuizPage = () => {
     return (
         <JoinQuizLayout>
             <JoinQuizCard
-                title="Join Quiz"
+                title="Tham gia phiên Quiz"
                 sessionInfo={sessionInfo}
-                buttonText={isAuthenticated ? "Join Quiz" : "Sign in to Join"}
+                buttonText={isAuthenticated ? "Vào phòng" : "Đăng nhập để vào phòng"}
                 onButtonClick={onJoinClick}
             >
                 {!isAuthenticated ? (
@@ -55,7 +55,7 @@ export const JoinQuizPage = () => {
                 ) : (
                     <div className="text-center">
                         <p>
-                            Quiz information will appear here once you sign in.
+                            Thông tin phòng sẽ hiển thị ngay khi bạn đăng nhập.
                         </p>
                     </div>
                 )}

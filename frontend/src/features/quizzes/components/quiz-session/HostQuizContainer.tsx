@@ -47,6 +47,10 @@ const HostQuizContainer = () => {
 
     const handleEndSession = async () => {
         await endSession();
+        if (sessionId) {
+            navigate(`/quiz-sessions/${sessionId}/report`);
+            return;
+        }
         navigate(`/quizzes/${quiz.slug}`);
     };
 

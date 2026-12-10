@@ -13,11 +13,20 @@ export const WaitingToStartState = ({
     participants,
     hostId,
 }: WaitingToStartStateProps) => {
+    const studentCount = participants.filter(
+        (participant) => participant.userId !== hostId
+    ).length;
+
     return (
         <QuizCard title={quizTitle}>
-            <div className="text-center space-y-4">
+            <div className="text-center space-y-3 py-2">
                 <DotLoader />
-                <p>Waiting for the host to start the quiz...</p>
+                <p className="font-semibold text-cyan-700">
+                    Đã vào phòng thành công
+                </p>
+                <p className="text-sm text-muted-foreground">
+                    Đang chờ giáo viên bắt đầu phiên quiz... ({studentCount} học sinh trong phòng)
+                </p>
             </div>
             <div className="mt-4">
                 <ParticipantList

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import type { ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
     useArchiveQuizMutation,
     useDeleteQuizMutation,
@@ -59,9 +60,17 @@ interface LibraryProviderProps {
     children: ReactNode;
 }
 
+const isValidTab = (tab: string | null): tab is LibraryTab =>
+    tab === "my-quizzes" || tab === "saved" || tab === "sessions";
+
 export const LibraryProvider = ({ children }: LibraryProviderProps) => {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const initialTabParam = searchParams.get("tab");
     const [viewMode, setViewMode] = useState<ViewMode>("grid");
-    const [queryParams, setQueryParams] = useState(initialQueryParams);
+    const [queryParams, setQueryParams] = useState<QuizQueryParams>({
+        ...initialQueryParams,
+        tab: isValidTab(initialTabParam) ? initialTabParam : "my-quizzes",
+    });
     const { mutate: toggleSave } = useToggleSaveQuizMutation();
     const { mutate: deleteQuizMutation, isPending: isDeletingQuiz } =
         useDeleteQuizMutation();
@@ -78,8 +87,21 @@ export const LibraryProvider = ({ children }: LibraryProviderProps) => {
         <LibraryContext.Provider
             value={{
                 activeTab: queryParams.tab ?? "my-quizzes",
-                setActiveTab: (tab) =>
-                    updateQueryParams({ tab, status: undefined, page: 1 }),
+                setActiveTab: (tab) => {
+                    updateQueryParams({ tab, status: undefined, page: 1 });
+                    setSearchParams(
+                        (prev) => {
+                            const next = new URLSearchParams(prev);
+                            if (tab === "my-quizzes") {
+                                next.delete("tab");
+                            } else {
+                                next.set("tab", tab);
+                            }
+                            return next;
+                        },
+                        { replace: true }
+                    );
+                },
                 viewMode,
                 setViewMode,
                 deleteQuiz: (quiz) =>

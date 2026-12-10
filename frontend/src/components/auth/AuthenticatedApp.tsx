@@ -10,6 +10,7 @@ import CategoryDetailPage from "@/pages/home/categories/CategoryDetailPage";
 import QuizDetailPage from "@/pages/home/quizzes/QuizDetailPage";
 import TakeQuizPage from "@/pages/home/quizzes/TakeQuizPage";
 import HostQuizPage from "@/pages/home/quizzes/HostQuizPage";
+import QuizSessionReportPage from "@/pages/home/quizzes/QuizSessionReportPage";
 import QuizResultsPage from "@/pages/home/quizzes/QuizResultsPage";
 import AllCategoriesPage from "@/pages/home/categories/AllCategoriesPage";
 import AllQuizzesPage from "@/pages/home/quizzes/AllQuizzesPage";
@@ -63,6 +64,10 @@ export const AuthenticatedApp = () => {
                 <Route
                     path="quizzes/:quizSlug/host"
                     element={<HostQuizPage />}
+                />
+                <Route
+                    path="/quiz-sessions/:sessionId/report"
+                    element={<QuizSessionReportPage />}
                 />
                 <Route
                     path="quizzes/:quizSlug/results/:resultId"

@@ -21,6 +21,7 @@ const LibraryTabs = ({ className = "" }: LibraryTabsProps) => {
     const tabs: { key: LibraryTab; label: string }[] = [
         { key: "my-quizzes", label: "Created" },
         { key: "saved", label: "Saved" },
+        { key: "sessions", label: "Phiên đã tổ chức" },
     ];
 
     return (

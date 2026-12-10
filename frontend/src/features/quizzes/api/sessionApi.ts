@@ -32,26 +32,32 @@ export const getSessionByJoinCode = async (
 ): Promise<SessionInfo> => {
     try {
         if (!token) {
-            throw new Error("Authentication required to join a quiz session");
+            throw new Error("Bạn cần đăng nhập để tham gia phiên quiz này.");
         }
 
         const response = await api.get(`/quiz-sessions/by-join-code/${joinCode}`);
         return response.data;
     } catch (error) {
-        const axiosError = error as AxiosError;
-
-        if (axiosError.response?.status === 401) {
-            console.error("Authentication failed:", axiosError);
-            throw new Error("You must be logged in to join a quiz session");
+        if (error instanceof Error && !(error as AxiosError).isAxiosError) {
+            throw error;
         }
 
-        if (axiosError.response?.status === 404) {
-            console.error("Session not found:", axiosError);
-            throw new Error("Quiz session not found with this join code");
+        const axiosError = error as AxiosError<{ detail?: string; title?: string }>;
+        const status = axiosError.response?.status;
+
+        if (status === 401) {
+            throw new Error("Bạn cần đăng nhập để tham gia phiên quiz này.");
         }
 
-        console.error("Failed to get session by join code:", axiosError);
-        throw new Error("Unable to join quiz session. Please try again later.");
+        if (status === 404) {
+            throw new Error("Mã phòng không đúng hoặc phiên quiz không tồn tại.");
+        }
+
+        if (status === 400) {
+            throw new Error("Phiên quiz này đã đóng hoặc không còn nhận học sinh.");
+        }
+
+        throw new Error("Không thể tải thông tin phòng. Vui lòng kiểm tra mạng và thử lại.");
     }
 };
 
@@ -163,6 +169,84 @@ export const nextQuizSessionQuestion = (sessionId: number, headers: Record<strin
 
 export const endLiveQuizSession = (sessionId: number, headers: Record<string, string>) =>
     postLive<void>(`/quiz-sessions/${sessionId}/end`, headers, null, "Failed to end session");
+
+export interface HostedQuizSession {
+    id: number;
+    quizId: number;
+    quizTitle: string;
+    joinCode: string;
+    status: string;
+    createdAt: string;
+    startedAt: string | null;
+    endedAt: string | null;
+    participantCount: number;
+}
+
+export interface QuizSessionWrongAnswer {
+    answerId: number;
+    index: number;
+    text: string;
+    selectionCount: number;
+}
+
+export interface QuizSessionAnswerBreakdown {
+    answerId: number;
+    index: number;
+    text: string;
+    isCorrect: boolean;
+    selectionCount: number;
+}
+
+export interface QuizSessionQuestionReport {
+    questionId: number;
+    index: number;
+    text: string;
+    correctCount: number;
+    incorrectCount: number;
+    unansweredCount: number;
+    mostCommonWrongAnswer: QuizSessionWrongAnswer | null;
+    answers: QuizSessionAnswerBreakdown[];
+}
+
+export interface QuizSessionReport {
+    sessionId: number;
+    quizId: number;
+    publishedId: number;
+    quizTitle: string;
+    status: string;
+    startedAt: string | null;
+    completedAt: string | null;
+    totalParticipants: number;
+    completedParticipants: number;
+    totalQuestionCount: number;
+    openedQuestionCount: number;
+    questions: QuizSessionQuestionReport[];
+}
+
+export const getMyHostedSessions = async (): Promise<HostedQuizSession[]> => {
+    try {
+        const response = await api.get<HostedQuizSession[]>("/quiz-sessions/mine");
+        return response.data;
+    } catch (error) {
+        throw toLiveSessionError(error, "Không thể tải danh sách phiên đã tổ chức.");
+    }
+};
+
+export const getSessionReport = async (sessionId: number): Promise<QuizSessionReport> => {
+    try {
+        const response = await api.get<QuizSessionReport>(`/quiz-sessions/${sessionId}/report`);
+        return response.data;
+    } catch (error) {
+        const axiosError = error as AxiosError<{ detail?: string; title?: string }>;
+        if (axiosError.response?.status === 403) {
+            throw new Error("Chỉ giáo viên tổ chức phiên mới có quyền xem báo cáo chi tiết.");
+        }
+        if (axiosError.response?.status === 404) {
+            throw new Error("Không tìm thấy phiên quiz này.");
+        }
+        throw toLiveSessionError(error, "Không thể tải báo cáo phiên quiz.");
+    }
+};
 
 export const submitQuizSessionAnswer = (
     sessionId: number,

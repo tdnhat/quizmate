@@ -6,15 +6,9 @@ import { getSessionByJoinCode } from "../../api/sessionApi";
  */
 export const useSessionByJoinCode = (joinCode: string, token?: string) => {
     return useQuery({
-        queryKey: ['session', joinCode],
+        queryKey: ["session", joinCode, Boolean(token)],
         queryFn: () => getSessionByJoinCode(joinCode, token),
-        enabled: !!joinCode,
-        retry: (failureCount, error) => {
-            // Don't retry on 404 errors
-            if (error instanceof Error && error.message.includes("not found")) {
-                return false;
-            }
-            return failureCount < 3;
-        }
+        enabled: !!joinCode && !!token,
+        retry: false,
     });
 }; 

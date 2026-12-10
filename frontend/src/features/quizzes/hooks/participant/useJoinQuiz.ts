@@ -36,15 +36,18 @@ export const useJoinQuiz = ({
     useEffect(() => {
         if (sessionData) {
             setSessionInfo(sessionData);
+        } else {
+            setSessionInfo(null);
         }
-    }, [sessionData]);
+    }, [sessionData, joinCode]);
 
     // Update error state when query error changes
     useEffect(() => {
         if (queryError) {
-            setError((queryError as Error).message || "Failed to fetch session info");
+            setSessionInfo(null);
+            setError((queryError as Error).message || "Không thể tải thông tin phiên quiz.");
         } else if (!joinCode) {
-            setError("No join code provided");
+            setError("Không có mã phòng hợp lệ.");
         } else {
             setError(null);
         }

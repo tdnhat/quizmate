@@ -4,10 +4,11 @@ import LibraryBreadcrumb from "./LibraryBreadcrumb";
 import LibraryHeader from "./LibraryHeader";
 import LibraryTabs from "./LibraryTabs";
 import LibraryFilterBar from "./LibraryFilterBar";
+import HostedSessionsList from "./HostedSessionsList";
 import Pagination from "@/components/shared/components/Pagination";
 
 const LibraryContent = () => {
-    const { queryParams, updateQueryParams } = useLibraryContext();
+    const { activeTab, queryParams, updateQueryParams } = useLibraryContext();
     const { data: quizPage, isLoading, error } = useLibraryQuizzesQuery(queryParams);
     const totalPages = quizPage ? Math.ceil(quizPage.totalCount / quizPage.pageSize) : 0;
 
@@ -33,19 +34,26 @@ const LibraryContent = () => {
             <LibraryBreadcrumb />
             <LibraryHeader />
             <LibraryTabs className="mb-6" />
-            <LibraryFilterBar />
 
-            <QuizList
-                quizzes={quizPage?.items ?? []}
-                isLoading={isLoading}
-                error={error instanceof Error ? error : null}
-            />
+            {activeTab === "sessions" ? (
+                <HostedSessionsList />
+            ) : (
+                <>
+                    <LibraryFilterBar />
 
-            <Pagination
-                currentPage={quizPage?.page ?? 1}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-            />
+                    <QuizList
+                        quizzes={quizPage?.items ?? []}
+                        isLoading={isLoading}
+                        error={error instanceof Error ? error : null}
+                    />
+
+                    <Pagination
+                        currentPage={quizPage?.page ?? 1}
+                        totalPages={totalPages}
+                        onPageChange={handlePageChange}
+                    />
+                </>
+            )}
         </div>
     );
 };
