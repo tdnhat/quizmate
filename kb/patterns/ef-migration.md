@@ -2,7 +2,7 @@
 kind: pattern
 name: ef-migration
 applies_to: [all]
-exemplar: [backend/QuizMate.Infrastructure/Data/Configurations/Quizzes/QuizReviewConfiguration.cs, backend/QuizMate.Infrastructure/Migrations/20261209041657_AddQuizReviews.cs]
+exemplar: [backend/QuizMate.Infrastructure/Data/Configurations/Quizzes/QuizReviewConfiguration.cs, backend/QuizMate.Infrastructure/Migrations/20261210104105_InitialV2.cs]
 architecture: architecture/persistence.md
 related: [patterns/entity-and-repository, patterns/transaction-boundary, patterns/integration-test]
 owner: backend team
@@ -25,7 +25,7 @@ Adding or modifying PostgreSQL tables, columns, indexes, check constraints, fore
 3. Store enums with `.HasConversion<string>()` and a `ck_` constraint via `EnumCheckConstraint.In<TEnum>(...)`.
 4. Verify the target connection string points to a local/test database, then generate the migration:
    `dotnet ef migrations add <VerbWhat> --project backend/QuizMate.Infrastructure --startup-project backend/QuizMate.Infrastructure`.
-5. Inspect the generated migration, `.Designer.cs`, and `ApplicationDbContextModelSnapshot.cs`. If adding non-nullable columns to existing or seeded tables (`Category`), include `defaultValue`, `migrationBuilder.Sql(...)` backfill, `HasData(...)` updates, and a complete `Down(...)`.
+5. Inspect the generated migration, `.Designer.cs`, and `ApplicationDbContextModelSnapshot.cs`. If adding non-nullable columns to existing or seeded tables (`Curriculum`), include `defaultValue`, `migrationBuilder.Sql(...)` backfill, `HasData(...)` updates, and a complete `Down(...)`.
 
 ## Checks
 

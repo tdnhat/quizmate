@@ -49,7 +49,7 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
         var summary = Assert.Single(page.Items);
         Assert.Equal(quiz.Title, summary.Title);
         Assert.Equal(quiz.QuestionCount, summary.QuestionCount);
-        Assert.Equal(quiz.CategoryName, summary.CategoryName);
+        Assert.Equal(quiz.SubjectName, summary.SubjectName);
         Assert.Equal(owner.UserName, summary.Owner.UserName);
     }
 

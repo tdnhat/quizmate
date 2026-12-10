@@ -105,7 +105,7 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
         {
             Title = "Signed",
             Difficulty = "Beginner",
-            CategoryId = TestApi.SeededCategoryId,
+            SubjectId = TestApi.SeededSubjectId,
             NumQuestions = 1,
         });
 

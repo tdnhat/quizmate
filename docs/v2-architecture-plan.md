@@ -160,6 +160,12 @@ erDiagram
 - Ship Student Skill Map, Mistake Notebook, and Smart Practice generator.
 - Ship Parent Dashboard + recurring Weekly Digest job (In-app + Email).
 
+### Implementation progress (branch `v2`)
+
+- **Phase 1:** done (slices 1A–1D, results grading, greenfield `InitialV2` migration).
+- **Phase 2:** done (slice 2A classrooms, slice 2B assignments + classroom sessions). `IQuizAiService` curriculum upgrade not started.
+- **Phase 3:** backend code written; app projects build and `InitialV2` is regenerated with the analytics tables. `analytics` entities, repositories and Hangfire jobs; `api/analytics` (skill map, mistake notebook, smart practice, parent child dashboard, weekly digests) and `api/classrooms/{id}/heatmap` + `remedial-assignments`. Integration tests (`AnalyticsTests`) and `kb/` area docs added; the whole suite passes. Open: email delivery of the Weekly Digest.
+
 ### Definition of Done (per phase)
 1. All `QuizMate.ArchitectureTests` pass without relaxed rules.
 2. Integration tests (`QuizMate.IntegrationTests`) cover happy, failure, and validation cases for every new/modified endpoint against Testcontainers PostgreSQL and Redis.

@@ -226,6 +226,41 @@ namespace QuizMate.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "parent_weekly_digest",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    parent_id = table.Column<int>(type: "integer", nullable: false),
+                    student_id = table.Column<int>(type: "integer", nullable: false),
+                    week_start_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    week_end_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    total_study_seconds = table.Column<int>(type: "integer", nullable: false),
+                    quizzes_completed = table.Column<int>(type: "integer", nullable: false),
+                    assignments_completed = table.Column<int>(type: "integer", nullable: false),
+                    average_pass_rate = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
+                    summary_json = table.Column<string>(type: "jsonb", nullable: false),
+                    is_read = table.Column<bool>(type: "boolean", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_parent_weekly_digest", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_parent_weekly_digest_asp_net_users_parent_id",
+                        column: x => x.parent_id,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_parent_weekly_digest_asp_net_users_student_id",
+                        column: x => x.student_id,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "teacher_profile",
                 columns: table => new
                 {
@@ -625,6 +660,49 @@ namespace QuizMate.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "student_topic_mastery",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    student_id = table.Column<int>(type: "integer", nullable: false),
+                    subject_id = table.Column<int>(type: "integer", nullable: false),
+                    topic_id = table.Column<int>(type: "integer", nullable: false),
+                    cognitive_level = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
+                    total_attempted = table.Column<int>(type: "integer", nullable: false),
+                    total_correct = table.Column<int>(type: "integer", nullable: false),
+                    weighted_score = table.Column<decimal>(type: "numeric(10,2)", precision: 10, scale: 2, nullable: false),
+                    mastery_score = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
+                    last_practiced_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_student_topic_mastery", x => x.id);
+                    table.CheckConstraint("ck_student_topic_mastery_cognitive_level", "\"cognitive_level\" IN ('Remember', 'Understand', 'Apply', 'Analyze')");
+                    table.CheckConstraint("ck_student_topic_mastery_score", "\"mastery_score\" BETWEEN 0 AND 100");
+                    table.ForeignKey(
+                        name: "fk_student_topic_mastery_asp_net_users_student_id",
+                        column: x => x.student_id,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_student_topic_mastery_subject_subject_id",
+                        column: x => x.subject_id,
+                        principalTable: "subject",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_student_topic_mastery_topic_topic_id",
+                        column: x => x.topic_id,
+                        principalTable: "topic",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "classroom_group_member",
                 columns: table => new
                 {
@@ -1011,6 +1089,55 @@ namespace QuizMate.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "mistake_entry",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    student_id = table.Column<int>(type: "integer", nullable: false),
+                    quiz_id = table.Column<int>(type: "integer", nullable: false),
+                    question_id = table.Column<int>(type: "integer", nullable: false),
+                    topic_id = table.Column<int>(type: "integer", nullable: true),
+                    cognitive_level = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
+                    wrong_count = table.Column<int>(type: "integer", nullable: false),
+                    consecutive_correct_count = table.Column<int>(type: "integer", nullable: false),
+                    is_resolved = table.Column<bool>(type: "boolean", nullable: false),
+                    last_wrong_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    resolved_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_mistake_entry", x => x.id);
+                    table.CheckConstraint("ck_mistake_entry_cognitive_level", "\"cognitive_level\" IN ('Remember', 'Understand', 'Apply', 'Analyze')");
+                    table.ForeignKey(
+                        name: "fk_mistake_entry_asp_net_users_student_id",
+                        column: x => x.student_id,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_mistake_entry_question_question_id",
+                        column: x => x.question_id,
+                        principalTable: "question",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_mistake_entry_quiz_quiz_id",
+                        column: x => x.quiz_id,
+                        principalTable: "quiz",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_mistake_entry_topic_topic_id",
+                        column: x => x.topic_id,
+                        principalTable: "topic",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.SetNull);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "quiz_session_participant",
                 columns: table => new
                 {
@@ -1309,6 +1436,32 @@ namespace QuizMate.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_mistake_entry_question_id",
+                table: "mistake_entry",
+                column: "question_id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_mistake_entry_quiz_id",
+                table: "mistake_entry",
+                column: "quiz_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_mistake_entry_student_resolved",
+                table: "mistake_entry",
+                columns: new[] { "student_id", "is_resolved" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_mistake_entry_topic_id",
+                table: "mistake_entry",
+                column: "topic_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ux_mistake_entry_student_question",
+                table: "mistake_entry",
+                columns: new[] { "student_id", "question_id" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "ix_parent_student_links_student_status",
                 table: "parent_student_link",
                 columns: new[] { "student_id", "status" });
@@ -1326,6 +1479,17 @@ namespace QuizMate.Infrastructure.Migrations
                 column: "invite_code",
                 unique: true,
                 filter: "\"invite_code\" IS NOT NULL AND \"status\" = 'Pending'");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_parent_weekly_digest_student_id",
+                table: "parent_weekly_digest",
+                column: "student_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ux_parent_weekly_digest_parent_student_week",
+                table: "parent_weekly_digest",
+                columns: new[] { "parent_id", "student_id", "week_start_utc" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_questions_quiz_id_index",
@@ -1597,6 +1761,27 @@ namespace QuizMate.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "ix_student_topic_mastery_student_subject",
+                table: "student_topic_mastery",
+                columns: new[] { "student_id", "subject_id" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_student_topic_mastery_subject_id",
+                table: "student_topic_mastery",
+                column: "subject_id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_student_topic_mastery_topic_id",
+                table: "student_topic_mastery",
+                column: "topic_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ux_student_topic_mastery_student_topic_level",
+                table: "student_topic_mastery",
+                columns: new[] { "student_id", "topic_id", "cognitive_level" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "ix_subjects_grade_id_display_order",
                 table: "subject",
                 columns: new[] { "grade_id", "display_order" });
@@ -1663,7 +1848,13 @@ namespace QuizMate.Infrastructure.Migrations
                 name: "classroom_member");
 
             migrationBuilder.DropTable(
+                name: "mistake_entry");
+
+            migrationBuilder.DropTable(
                 name: "parent_student_link");
+
+            migrationBuilder.DropTable(
+                name: "parent_weekly_digest");
 
             migrationBuilder.DropTable(
                 name: "question_bank_answer");
@@ -1685,6 +1876,9 @@ namespace QuizMate.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "student_profile");
+
+            migrationBuilder.DropTable(
+                name: "student_topic_mastery");
 
             migrationBuilder.DropTable(
                 name: "teacher_profile");

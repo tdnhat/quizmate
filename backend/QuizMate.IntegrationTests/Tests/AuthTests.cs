@@ -42,7 +42,7 @@ public sealed class AuthTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task Login_ValidCredentials_ReturnsProfileTokenWithUserRole()
+    public async Task Login_ValidCredentials_ReturnsProfileTokenWithDefaultStudentPersona()
     {
         var user = await api.CreateUserAsync();
 
@@ -50,10 +50,11 @@ public sealed class AuthTests(QuizMateApiFactory api)
 
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
         Assert.Equal(user.Id, body.Int("id"));
-        Assert.Equal("User", body.Str("role"));
+        // Registering without personas makes the account a Student; every account also keeps the User role.
+        Assert.Equal("Student", body.Str("role"));
         var roles = new JwtSecurityTokenHandler().ReadJwtToken(body.Str("token")).Claims
-            .Where(c => c.Type == "role").Select(c => c.Value);
-        Assert.Equal(new[] { "User" }, roles);
+            .Where(c => c.Type == "role").Select(c => c.Value).Order();
+        Assert.Equal(new[] { "Student", "User" }, roles);
     }
 
     [Fact]

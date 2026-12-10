@@ -732,7 +732,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         {
             Title = $"{originalTitle} v2",
             Description = draft.Description,
-            CategoryId = TestApi.SeededCategoryId,
+            SubjectId = TestApi.SeededSubjectId,
             ThumbnailUrl = draft.Thumbnail,
             TimeMinutes = draft.TimeMinutes,
             Difficulty = draft.Difficulty,
@@ -807,29 +807,23 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         Assert.Equal(session.QuizId, info.QuizId);
     }
 
+    private Task<HttpResponseMessage> PostGuestTokenAsync(int sessionId, string joinCode, string displayName) =>
+        api.Client().PostAsJsonAsync(Live(sessionId, "/guest-tokens"),
+            new CreateGuestSessionTokenRequest { JoinCode = joinCode, DisplayName = displayName });
+
     [Fact]
     public async Task CreateGuestToken_ValidatesJoinCodeNameAndJoinability()
     {
         var (host, _, session) = await CreateSessionAsync();
 
-        await api.Client().PostJsonAsync(
-            $"/api/quiz-sessions/{session.Id}/guest-tokens",
-            new CreateGuestSessionTokenRequest { JoinCode = "WRONG1", DisplayName = "Guest" },
-            HttpStatusCode.NotFound);
-
-        await api.Client().PostJsonAsync(
-            $"/api/quiz-sessions/{session.Id}/guest-tokens",
-            new CreateGuestSessionTokenRequest { JoinCode = session.JoinCode, DisplayName = "   " },
-            HttpStatusCode.BadRequest);
+        await (await PostGuestTokenAsync(session.Id, "WRONG1", "Guest")).ShouldHaveStatus(HttpStatusCode.NotFound);
+        await (await PostGuestTokenAsync(session.Id, session.JoinCode, "   ")).ShouldHaveStatus(HttpStatusCode.BadRequest);
 
         await using var hostHub = await HubClient.ConnectAsync(api, host);
         await JoinAsync(hostHub, session.Id);
-        await hostHub.PostEmptyAsync($"/api/quiz-sessions/{session.Id}/end");
+        await ControlAsync(hostHub, session.Id, "/end");
 
-        await api.Client().PostJsonAsync(
-            $"/api/quiz-sessions/{session.Id}/guest-tokens",
-            new CreateGuestSessionTokenRequest { JoinCode = session.JoinCode, DisplayName = "Guest" },
-            HttpStatusCode.Conflict);
+        await (await PostGuestTokenAsync(session.Id, session.JoinCode, "Guest")).ShouldHaveStatus(HttpStatusCode.Conflict);
     }
 
     [Fact]
@@ -838,9 +832,8 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var (host, quiz, session) = await CreateSessionAsync(questionCount: 1);
         var (_, _, otherSession) = await CreateSessionAsync(questionCount: 1);
 
-        var tokenResponse = await api.Client().PostAsync<CreateGuestSessionTokenResponse>(
-            $"/api/quiz-sessions/{session.Id}/guest-tokens",
-            new CreateGuestSessionTokenRequest { JoinCode = session.JoinCode, DisplayName = "  Alice Guest  " });
+        var tokenResponse = await (await PostGuestTokenAsync(session.Id, session.JoinCode, "  Alice Guest  "))
+            .ShouldHaveStatus<CreateGuestSessionTokenResponse>(HttpStatusCode.OK);
 
         Assert.Equal(session.Id, tokenResponse.SessionId);
         Assert.Equal("Alice Guest", tokenResponse.DisplayName);
@@ -850,46 +843,43 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         guestHttp.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", tokenResponse.Token);
 
-        // Guest token cannot access registered-user endpoints or host/other-session actions
+        // A guest token cannot reach registered-user endpoints, host actions or another session.
         await guestHttp.GetJsonAsync("/api/auth/me", HttpStatusCode.Unauthorized);
-        await guestHttp.PostEmptyAsync($"/api/quiz-sessions/{session.Id}/start", HttpStatusCode.Unauthorized);
-        await guestHttp.GetJsonAsync($"/api/quiz-sessions/{session.Id}/report", HttpStatusCode.Unauthorized);
-        await guestHttp.GetJsonAsync($"/api/quiz-sessions/{otherSession.Id}", HttpStatusCode.NotFound);
+        await (await guestHttp.PostAsync(Live(session.Id, "/start"), null)).ShouldHaveStatus(HttpStatusCode.Unauthorized);
+        await guestHttp.GetJsonAsync(Live(session.Id, "/report"), HttpStatusCode.Unauthorized);
+        await guestHttp.GetJsonAsync(Live(otherSession.Id), HttpStatusCode.NotFound);
 
         await using var hostHub = await HubClient.ConnectAsync(api, host);
         await JoinAsync(hostHub, session.Id);
 
         await using var guestHub = await HubClient.ConnectWithTokenAsync(api, tokenResponse.Token);
-        var joined = await guestHub.PostAsync<JoinQuizSessionResponse>(
-            $"/api/quiz-sessions/{session.Id}/join",
-            new JoinQuizSessionRequest { JoinCode = session.JoinCode });
+        var joined = await JoinAsync(guestHub, session.Id, session.JoinCode);
 
         Assert.True(joined.Participant.IsGuest);
         Assert.True(joined.Participant.UserId < 0);
         Assert.Equal("Alice Guest", joined.Participant.Username);
 
-        var details = await guestHub.Http.GetAsync<QuizSessionDetailsResponse>($"/api/quiz-sessions/{session.Id}");
+        var details = await guestHub.Http.GetAsync<QuizSessionDetailsResponse>(Live(session.Id));
         Assert.Contains(details.Participants, p => p.IsGuest && p.Username == "Alice Guest" && p.UserId == joined.Participant.UserId);
 
-        await hostHub.PostEmptyAsync($"/api/quiz-sessions/{session.Id}/start");
-        await hostHub.PostEmptyAsync($"/api/quiz-sessions/{session.Id}/advance-question");
-        var question = await guestHub.NextMessageAsync<LiveQuestionResponse>(WebSocketEnum.MessageContentType.QuizSessionQuestionStarted);
-        var published = await api.Client(host).GetAsync<List<QuestionResponse>>($"/api/quizzes/{quiz.Id}/published/questions");
-        var correctAnswer = published.Single(q => q.Id == question.QuestionId).Answers.Single(a => a.IsCorrect);
+        var correctAnswerId = (await api.GetPublishedQuestionsAsync(quiz))[0].Answers.First(answer => answer.IsCorrect).Id;
+        await ControlAsync(hostHub, session.Id, "/start");
+        await ControlAsync(hostHub, session.Id, "/advance-question");
+        var question = await guestHub.NextAsync(WebSocketEnum.MessageContentType.QuizSessionQuestionStarted);
+        var questionId = question.GetProperty("questionId").GetInt32();
 
-        var submitted = await guestHub.PostAsync<SubmitQuizSessionAnswerResponse>(
-            $"/api/quiz-sessions/{session.Id}/answers",
-            new SubmitQuizSessionAnswerRequest { QuestionId = question.QuestionId, AnswerId = correctAnswer.Id, TimeTaken = 5 });
+        var submitted = await (await SubmitAsync(guestHub, session.Id, questionId, correctAnswerId, 5))
+            .ShouldHaveStatus<SubmitQuizSessionAnswerResponse>(HttpStatusCode.OK);
         Assert.True(submitted.IsCorrect);
         Assert.True(submitted.NewScore > 0);
 
-        await hostHub.PostEmptyAsync($"/api/quiz-sessions/{session.Id}/end");
+        await ControlAsync(hostHub, session.Id, "/end");
 
-        var results = await guestHub.Http.GetAsync<QuizSessionResultResponse>($"/api/quiz-sessions/{session.Id}/results");
+        var results = await guestHub.Http.GetAsync<QuizSessionResultResponse>(Live(session.Id, "/results"));
         Assert.Equal(1, results.TotalParticipants);
         Assert.Contains(results.Participants, p => p.IsGuest && p.Username == "Alice Guest" && p.Score == submitted.NewScore);
 
-        var report = await api.Client(host).GetAsync<QuizSessionReportResponse>($"/api/quiz-sessions/{session.Id}/report");
+        var report = await api.Client(host).GetAsync<QuizSessionReportResponse>(Live(session.Id, "/report"));
         Assert.Equal(1, report.TotalParticipants);
         Assert.Equal(1, report.Questions[0].CorrectCount);
     }

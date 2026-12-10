@@ -2,6 +2,12 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/api` and `frontend/src/services/signalr/hubs/`.
 
+## 2026-12-10: V2 phase 3 analytics
+
+- New `api/analytics` routes: `GET skill-map/mine`, `GET mistakes/mine`, `POST smart-practice`, `GET children/{studentId:int}/dashboard`, `GET weekly-digests/mine`, `POST weekly-digests/{id:int}/read` (the last three need `Parent`/`Admin`).
+- New classroom routes for teachers: `GET api/classrooms/{id:int}/heatmap`, `POST api/classrooms/{id:int}/remedial-assignments` (`201` with `Location` of the assignment).
+- Database: tables `student_topic_mastery`, `mistake_entry`, `parent_weekly_digest` in the regenerated `InitialV2` baseline. No frontend client yet.
+
 ## 2026-12-10: User references named by role
 
 - Quiz responses (`QuizResponse`, `QuizSummaryResponse`, `TakeQuizResponse`) return the quiz's owner as `owner` instead of `appUser`. `ResultResponse` returns `userId` instead of `appUserId`. `frontend/src/types/quiz.ts`, `QuizResultsContext` and every `quiz.appUser` reader now use the new names.

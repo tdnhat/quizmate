@@ -1,6 +1,8 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Jobs;
+using QuizMate.Application.Analytics.Jobs;
 using QuizMate.Application.Classrooms;
 using QuizMate.Application.Quizzes;
 using QuizMate.Application.QuizSessions.Realtime;
@@ -21,6 +23,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
         private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
+        private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public QuizSessionCommandService(IQuizSessionRepository sessions
             , IQuizPermissionChecker quizPermissions
@@ -28,7 +31,8 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider
-            , IQuizSessionRealtimePusher quizSessionRealtimePusher)
+            , IQuizSessionRealtimePusher quizSessionRealtimePusher
+            , IBackgroundJobManager? backgroundJobManager = null)
         {
             _sessions = sessions;
             _quizPermissions = quizPermissions;
@@ -37,6 +41,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             _currentUser = currentUser;
             _timeProvider = timeProvider;
             _quizSessionRealtimePusher = quizSessionRealtimePusher;
+            _backgroundJobManager = backgroundJobManager;
         }
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
@@ -98,6 +103,8 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             }
             else
             {
+                _backgroundJobManager?.Enqueue<UpdateStudentAnalyticsFromSessionJob>(
+                    job => job.ExecuteAsync(sessionId, CancellationToken.None));
                 await _quizSessionRealtimePusher.PushRealtimeWhenCompletedAsync(session, hadQuestion, cancellationToken);
             }
         }
@@ -108,6 +115,8 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             session.End(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+            _backgroundJobManager?.Enqueue<UpdateStudentAnalyticsFromSessionJob>(
+                job => job.ExecuteAsync(sessionId, CancellationToken.None));
             await _quizSessionRealtimePusher.PushRealtimeWhenEndedAsync(session, cancellationToken);
         }
     }

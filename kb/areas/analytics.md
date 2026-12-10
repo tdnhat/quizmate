@@ -1,0 +1,56 @@
+---
+kind: area
+area: analytics
+route_prefix: api/analytics
+style: cqrs
+test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
+exemplar: backend/QuizMate.Application/Analytics/Queries/Analytics/AnalyticsQueryService.cs
+owner: backend team
+status: current
+updated: 2026-12-10
+---
+
+## Owns
+
+The study companion: topic mastery, the mistake notebook, smart practice, the class heatmap, remedial assignments, the parent dashboard and the weekly digest. Entry points are `AnalyticsController` (`api/analytics`) and two classroom routes on `ClassroomController`: `GET api/classrooms/{id:int}/heatmap` and `POST api/classrooms/{id:int}/remedial-assignments`.
+
+## Layout and features
+
+- **Domain (`backend/QuizMate.Domain/Analytics/`):** `StudentTopicMastery` (one row per student, topic and cognitive level; `RecordAttempt` keeps a 0–100 exponential moving average weighted by source), `MistakeEntry` (one row per student and question; `RecordWrong`, `RecordCorrect` resolves it), `ParentWeeklyDigest` (one row per parent, student and week).
+- **Application:** `backend/QuizMate.Application/Analytics/Queries/Analytics/AnalyticsQueryService.cs` (skill map, mistakes, heatmap, child dashboard, digests) and `backend/QuizMate.Application/Analytics/Commands/Analytics/AnalyticsCommandService.cs` (smart practice, remedial assignment, mark digest read). Score cut-offs live in `backend/QuizMate.Application/Analytics/MasteryThresholds.cs`.
+- **Jobs:** `backend/QuizMate.Application/Analytics/Jobs/StudentAnalyticsUpdater.cs` behind `UpdateStudentAnalyticsFromResultJob`, `UpdateStudentAnalyticsFromSessionJob` and the recurring `GenerateParentWeeklyDigestsJob`.
+- **Contracts:** `backend/QuizMate.Contracts/Analytics/{Requests,Responses}/`.
+
+## Persistence
+
+Tables `student_topic_mastery`, `mistake_entry` and `parent_weekly_digest` (`backend/QuizMate.Infrastructure/Data/Configurations/Analytics/`). Unique indexes: `ux_student_topic_mastery_student_topic_level`, `ux_mistake_entry_student_question`, `ux_parent_weekly_digest_parent_student_week`. Taxonomy FKs from mastery use `Restrict`; `mistake_entry.topic_id` uses `SetNull`.
+
+Smart practice and remedial assignments create a private quiz and publish it at once. The draft is saved before `Quiz.Publish` because the draft and its published copy reference each other.
+
+## Jobs and realtime
+
+- `ResultSubmittedDomainEventHandler` enqueues `UpdateStudentAnalyticsFromResultJob`; `QuizSessionCommandService` enqueues `UpdateStudentAnalyticsFromSessionJob` when a session completes or ends. Both flush only after commit, so analytics never block a submission.
+- Source weights: assignment 1.0, solo 0.9, smart practice 0.85, live session 0.75. A question without `TopicId` falls back to the quiz's `PrimaryTopicId`; with neither, only the mistake is recorded.
+- `GenerateParentWeeklyDigestsJob` runs Mondays 01:00 UTC (`backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs`). Email delivery is not built; digests are in-app only.
+
+## Permissions
+
+- Skill map, mistakes and smart practice read or write the current user's own data.
+- Heatmap and remedial assignments require `Teacher`/`Admin` and `IClassroomPermissionChecker.EnsureCanManageAsync`.
+- Child dashboard and digests require `Parent`/`Admin`; a child without an active `ParentStudentLink` to the caller returns `404`, and so does another parent's digest.
+
+## Run and test
+
+`backend/QuizMate.IntegrationTests/Tests/AnalyticsTests.cs` (`dotnet test backend/QuizMate.IntegrationTests --filter AnalyticsTests`). The shared test host runs without Hangfire, so the tests submit results through a worker host and poll until the job has written.
+
+## Hazards
+
+- A successful job that runs twice double-counts an attempt; Hangfire retries only failed runs, which roll back.
+- `StudentAnalyticsUpdater` caches rows staged in one run. Without the cache, two answers on the same topic and level insert duplicate mastery rows and break the unique index.
+- `UpdateFromLatestResultAsync` reads the newest result for the quiz and user, because `ResultSubmittedDomainEvent` carries no result id.
+
+## Read next
+
+- [Background job pattern](../patterns/background-job.md)
+- [Results area](results.md)
+- [Classrooms area](classrooms.md)

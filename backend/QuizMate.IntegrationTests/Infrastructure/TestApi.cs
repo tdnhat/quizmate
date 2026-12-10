@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Account.Entities;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Infrastructure.Data;
 
@@ -19,8 +20,15 @@ public sealed record TestUser(int Id, string Email, string UserName, string Pass
 /// <summary>Helpers that drive the API the way the frontend does (JSON over HTTP with a bearer token).</summary>
 public static class TestApi
 {
-    public const int SeededCategoryId = 24;
-    public const string SeededCategorySlug = "literature";
+    /// <summary>VN-MOET, seeded by the migrations.</summary>
+    public const int SeededCurriculumId = 1;
+    public const string SeededSubjectName = "Test Literature";
+
+    // Set once by QuizMateApiFactory after the host starts; the collection shares one database.
+    public static int SeededGradeId { get; internal set; }
+    public static int SeededSubjectId { get; internal set; }
+    public static string SeededSubjectSlug { get; internal set; } = string.Empty;
+    public static int SeededTopicId { get; internal set; }
 
     public static HttpClient Client(this WebApplicationFactory<Program> factory, TestUser? user = null)
     {
@@ -32,7 +40,8 @@ public static class TestApi
         return client;
     }
 
-    public static async Task<TestUser> CreateUserAsync(this QuizMateApiFactory factory, string prefix = "user")
+    /// <summary>Registers and logs in a user; with no <paramref name="personas"/> the account is a Student.</summary>
+    public static async Task<TestUser> CreateUserAsync(this QuizMateApiFactory factory, string prefix = "user", params PersonaType[] personas)
     {
         var suffix = Guid.NewGuid().ToString("N")[..10];
         var userName = $"{prefix}{suffix}";
@@ -46,6 +55,7 @@ public static class TestApi
             email,
             password,
             confirmPassword = password,
+            personas = personas.Length > 0 ? personas : null,
         });
         await register.ShouldHaveStatus(HttpStatusCode.OK);
 
@@ -107,7 +117,10 @@ public static class TestApi
     {
         title = title ?? $"Quiz {Guid.NewGuid():N}"[..16],
         description = "Integration test quiz",
-        categoryId = SeededCategoryId,
+        educationStage = QuizMate.Domain.Enums.EducationStage.UpperSecondary,
+        curriculumId = SeededCurriculumId,
+        gradeId = SeededGradeId,
+        subjectId = SeededSubjectId,
         thumbnailUrl = "",
         timeMinutes = 10,
         difficulty = "Beginner",

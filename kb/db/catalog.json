@@ -2,9 +2,9 @@
   "schema": "quizmate-be-kb-db/1",
   "counts": {
     "contexts": 1,
-    "entities": 13,
+    "entities": 29,
     "events": 1,
-    "jobs": 6,
+    "jobs": 9,
     "hubs": 1
   },
   "contexts": [
@@ -23,8 +23,8 @@
       "full": "QuizMate.Domain.Quizzes.Entities.Answer",
       "context": "ApplicationDbContext",
       "area": "quizzes",
-      "table": "Answers",
-      "table_source": "convention",
+      "table": "answer",
+      "table_source": "explicit",
       "base": "Entity",
       "file": "backend/QuizMate.Domain/Quizzes/Entities/Answer.cs",
       "files": [
@@ -46,6 +46,16 @@
         {
           "name": "Text",
           "type": "string"
+        },
+        {
+          "name": "MatchText",
+          "type": "string?",
+          "column": "match_text"
+        },
+        {
+          "name": "OrderIndex",
+          "type": "int?",
+          "column": "order_index"
         },
         {
           "name": "IsCorrect",
@@ -140,12 +150,41 @@
           "type": "string"
         },
         {
+          "name": "DefaultPersona",
+          "type": "PersonaType",
+          "column": "default_persona",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "IsManagedChild",
+          "type": "bool",
+          "column": "is_managed_child"
+        },
+        {
+          "name": "PreferredLocale",
+          "type": "string",
+          "column": "preferred_locale",
+          "required": true
+        },
+        {
           "name": "CreatedAt",
           "type": "DateTime"
         }
       ],
       "inherited_columns": [],
       "navigations": [
+        {
+          "name": "StudentProfile",
+          "type": "StudentProfile",
+          "many": false
+        },
+        {
+          "name": "TeacherProfile",
+          "type": "TeacherProfile",
+          "many": false
+        },
         {
           "name": "CreatedQuizzes",
           "type": "Quiz",
@@ -168,7 +207,8 @@
             "NormalizedEmail"
           ],
           "unique": true,
-          "name": "ux_asp_net_users_normalized_email"
+          "name": "ux_asp_net_users_normalized_email",
+          "filter": "\\"
         },
         {
           "properties": [
@@ -178,10 +218,72 @@
           "name": "ux_asp_net_users_normalized_user_name"
         }
       ],
-      "check_constraints": [],
+      "check_constraints": [
+        "ck_asp_net_users_default_persona"
+      ],
       "foreign_keys": [],
       "query_filter": false,
       "referenced_by": [
+        {
+          "entity": "Assignment",
+          "properties": [
+            "CreatedById"
+          ]
+        },
+        {
+          "entity": "Classroom",
+          "properties": [
+            "TeacherId"
+          ]
+        },
+        {
+          "entity": "ClassroomGroupMember",
+          "properties": [
+            "StudentId"
+          ]
+        },
+        {
+          "entity": "ClassroomMember",
+          "properties": [
+            "StudentId"
+          ]
+        },
+        {
+          "entity": "MistakeEntry",
+          "properties": [
+            "StudentId"
+          ]
+        },
+        {
+          "entity": "ParentStudentLink",
+          "properties": [
+            "ParentId"
+          ]
+        },
+        {
+          "entity": "ParentStudentLink",
+          "properties": [
+            "StudentId"
+          ]
+        },
+        {
+          "entity": "ParentWeeklyDigest",
+          "properties": [
+            "ParentId"
+          ]
+        },
+        {
+          "entity": "ParentWeeklyDigest",
+          "properties": [
+            "StudentId"
+          ]
+        },
+        {
+          "entity": "QuestionBankItem",
+          "properties": [
+            "OwnerId"
+          ]
+        },
         {
           "entity": "Quiz",
           "properties": [
@@ -223,23 +325,47 @@
           "properties": [
             "UserId"
           ]
+        },
+        {
+          "entity": "StudentProfile",
+          "properties": [
+            "UserId"
+          ]
+        },
+        {
+          "entity": "StudentTopicMastery",
+          "properties": [
+            "StudentId"
+          ]
+        },
+        {
+          "entity": "TeacherProfile",
+          "properties": [
+            "UserId"
+          ]
+        },
+        {
+          "entity": "Topic",
+          "properties": [
+            "OwnerId"
+          ]
         }
       ]
     },
     {
-      "name": "Category",
-      "full": "QuizMate.Domain.Categories.Entities.Category",
+      "name": "Assignment",
+      "full": "QuizMate.Domain.Assignments.Entities.Assignment",
       "context": "ApplicationDbContext",
-      "area": "categories",
-      "table": "Categories",
-      "table_source": "convention",
-      "base": "AuditEntity",
-      "file": "backend/QuizMate.Domain/Categories/Entities/Category.cs",
+      "area": "assignments",
+      "table": "assignment",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Assignments/Entities/Assignment.cs",
       "files": [
-        "backend/QuizMate.Domain/Categories/Entities/Category.Partial.cs",
-        "backend/QuizMate.Domain/Categories/Entities/Category.cs"
+        "backend/QuizMate.Domain/Assignments/Entities/Assignment.Partial.cs",
+        "backend/QuizMate.Domain/Assignments/Entities/Assignment.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Categories/CategoryConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Assignments/AssignmentConfiguration.cs",
       "registered_by": [
         "configuration",
         "dbset"
@@ -249,44 +375,1311 @@
       ],
       "columns": [
         {
+          "name": "ClassroomId",
+          "type": "int",
+          "column": "classroom_id"
+        },
+        {
+          "name": "QuizId",
+          "type": "int",
+          "column": "quiz_id"
+        },
+        {
+          "name": "PublishedId",
+          "type": "int",
+          "column": "published_id"
+        },
+        {
+          "name": "CreatedById",
+          "type": "int",
+          "column": "created_by_id"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "column": "title",
+          "required": true
+        },
+        {
+          "name": "Instructions",
+          "type": "string?",
+          "column": "instructions"
+        },
+        {
+          "name": "TargetType",
+          "type": "AssignmentTargetType",
+          "column": "target_type",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "TargetGroupId",
+          "type": "int?",
+          "column": "target_group_id"
+        },
+        {
+          "name": "TargetStudentIds",
+          "type": "List<int>",
+          "column": "target_student_ids"
+        },
+        {
+          "name": "Mode",
+          "type": "AssignmentMode",
+          "column": "mode",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "Status",
+          "type": "AssignmentStatus",
+          "column": "status",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "StartAt",
+          "type": "DateTime?",
+          "column": "start_at"
+        },
+        {
+          "name": "DueAt",
+          "type": "DateTime?",
+          "column": "due_at"
+        },
+        {
+          "name": "MaxAttempts",
+          "type": "int?",
+          "column": "max_attempts"
+        },
+        {
+          "name": "ShuffleQuestions",
+          "type": "bool",
+          "column": "shuffle_questions"
+        },
+        {
+          "name": "ShuffleAnswers",
+          "type": "bool",
+          "column": "shuffle_answers"
+        },
+        {
+          "name": "ShowCorrectAnswersAfterDue",
+          "type": "bool",
+          "column": "show_correct_answers_after_due"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Classroom",
+          "type": "Classroom",
+          "many": false
+        },
+        {
+          "name": "Quiz",
+          "type": "Quiz",
+          "many": false
+        },
+        {
+          "name": "Publication",
+          "type": "Quiz",
+          "many": false
+        },
+        {
+          "name": "CreatedBy",
+          "type": "AppUser",
+          "many": false
+        },
+        {
+          "name": "TargetGroup",
+          "type": "ClassroomGroup",
+          "many": false
+        },
+        {
+          "name": "Results",
+          "type": "Result",
+          "many": true
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "ClassroomId",
+            "Status"
+          ],
+          "unique": false,
+          "name": "ix_assignment_classroom_status"
+        },
+        {
+          "properties": [
+            "TargetStudentIds"
+          ],
+          "unique": false,
+          "name": "ix_assignment_target_student_ids"
+        }
+      ],
+      "check_constraints": [
+        "ck_assignment_target_type",
+        "ck_assignment_mode",
+        "ck_assignment_status",
+        "ck_assignment_max_attempts"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Classroom",
+          "properties": [
+            "ClassroomId"
+          ],
+          "constraint_name": "fk_assignment_classroom_classroom_id",
+          "on_delete": "Cascade",
+          "target": "Classroom"
+        },
+        {
+          "navigation": "Quiz",
+          "properties": [
+            "QuizId"
+          ],
+          "constraint_name": "fk_assignment_quiz_quiz_id",
+          "on_delete": "Cascade",
+          "target": "Quiz"
+        },
+        {
+          "navigation": "Publication",
+          "properties": [
+            "PublishedId"
+          ],
+          "constraint_name": "fk_assignment_quiz_published_id",
+          "on_delete": "NoAction",
+          "target": "Quiz"
+        },
+        {
+          "navigation": "CreatedBy",
+          "properties": [
+            "CreatedById"
+          ],
+          "constraint_name": "fk_assignment_asp_net_users_created_by_id",
+          "on_delete": "Restrict",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "TargetGroup",
+          "properties": [
+            "TargetGroupId"
+          ],
+          "constraint_name": "fk_assignment_classroom_group_target_group_id",
+          "on_delete": "SetNull",
+          "target": "ClassroomGroup"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "Result",
+          "properties": [
+            "AssignmentId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Classroom",
+      "full": "QuizMate.Domain.Classrooms.Entities.Classroom",
+      "context": "ApplicationDbContext",
+      "area": "classrooms",
+      "table": "classroom",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Classrooms/Entities/Classroom.cs",
+      "files": [
+        "backend/QuizMate.Domain/Classrooms/Entities/Classroom.Partial.cs",
+        "backend/QuizMate.Domain/Classrooms/Entities/Classroom.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Classrooms/ClassroomConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "TeacherId",
+          "type": "int",
+          "column": "teacher_id"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "column": "name",
+          "required": true
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "column": "description"
+        },
+        {
+          "name": "EducationStage",
+          "type": "EducationStage",
+          "column": "education_stage",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "CurriculumId",
+          "type": "int?",
+          "column": "curriculum_id"
+        },
+        {
+          "name": "GradeId",
+          "type": "int?",
+          "column": "grade_id"
+        },
+        {
+          "name": "SubjectId",
+          "type": "int?",
+          "column": "subject_id"
+        },
+        {
+          "name": "JoinCode",
+          "type": "string",
+          "column": "join_code",
+          "required": true
+        },
+        {
+          "name": "RequireApproval",
+          "type": "bool",
+          "column": "require_approval"
+        },
+        {
+          "name": "IsArchived",
+          "type": "bool",
+          "column": "is_archived"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Teacher",
+          "type": "AppUser",
+          "many": false
+        },
+        {
+          "name": "Curriculum",
+          "type": "CurriculumEntity",
+          "many": false
+        },
+        {
+          "name": "Grade",
+          "type": "Grade",
+          "many": false
+        },
+        {
+          "name": "Subject",
+          "type": "Subject",
+          "many": false
+        },
+        {
+          "name": "Members",
+          "type": "ClassroomMember",
+          "many": true
+        },
+        {
+          "name": "Groups",
+          "type": "ClassroomGroup",
+          "many": true
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "JoinCode"
+          ],
+          "unique": true,
+          "name": "ux_classrooms_join_code"
+        },
+        {
+          "properties": [
+            "TeacherId",
+            "IsArchived"
+          ],
+          "unique": false,
+          "name": "ix_classrooms_teacher_archived"
+        }
+      ],
+      "check_constraints": [
+        "ck_classrooms_education_stage"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Teacher",
+          "properties": [
+            "TeacherId"
+          ],
+          "constraint_name": "fk_classrooms_asp_net_users_teacher_id",
+          "on_delete": "Restrict",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "Curriculum",
+          "properties": [
+            "CurriculumId"
+          ],
+          "constraint_name": "fk_classrooms_curriculums_curriculum_id",
+          "on_delete": "SetNull",
+          "target": "CurriculumEntity"
+        },
+        {
+          "navigation": "Grade",
+          "properties": [
+            "GradeId"
+          ],
+          "constraint_name": "fk_classrooms_grades_grade_id",
+          "on_delete": "SetNull",
+          "target": "Grade"
+        },
+        {
+          "navigation": "Subject",
+          "properties": [
+            "SubjectId"
+          ],
+          "constraint_name": "fk_classrooms_subjects_subject_id",
+          "on_delete": "SetNull",
+          "target": "Subject"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "Assignment",
+          "properties": [
+            "ClassroomId"
+          ]
+        },
+        {
+          "entity": "ClassroomGroup",
+          "properties": [
+            "ClassroomId"
+          ]
+        },
+        {
+          "entity": "ClassroomMember",
+          "properties": [
+            "ClassroomId"
+          ]
+        },
+        {
+          "entity": "QuizSession",
+          "properties": [
+            "ClassroomId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ClassroomGroup",
+      "full": "QuizMate.Domain.Classrooms.Entities.ClassroomGroup",
+      "context": "ApplicationDbContext",
+      "area": "classrooms",
+      "table": "classroom_group",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Classrooms/Entities/ClassroomGroup.cs",
+      "files": [
+        "backend/QuizMate.Domain/Classrooms/Entities/ClassroomGroup.Partial.cs",
+        "backend/QuizMate.Domain/Classrooms/Entities/ClassroomGroup.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Classrooms/ClassroomGroupConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "ClassroomId",
+          "type": "int",
+          "column": "classroom_id"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "column": "name",
+          "required": true
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "column": "description"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Classroom",
+          "type": "Classroom",
+          "many": false
+        },
+        {
+          "name": "GroupMembers",
+          "type": "ClassroomGroupMember",
+          "many": true
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "ClassroomId",
+            "Name"
+          ],
+          "unique": true,
+          "name": "ux_classroom_groups_classroom_name"
+        }
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "properties": [
+            "ClassroomId"
+          ],
+          "navigation": "Classroom",
+          "target": "Classroom",
+          "declared_on": "Classroom",
+          "on_delete": "Cascade",
+          "constraint_name": "fk_classroom_groups_classrooms_classroom_id"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "Assignment",
+          "properties": [
+            "TargetGroupId"
+          ]
+        },
+        {
+          "entity": "ClassroomGroupMember",
+          "properties": [
+            "ClassroomGroupId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ClassroomGroupMember",
+      "full": "QuizMate.Domain.Classrooms.Entities.ClassroomGroupMember",
+      "context": "ApplicationDbContext",
+      "area": "classrooms",
+      "table": "classroom_group_member",
+      "table_source": "explicit",
+      "base": "Entity",
+      "file": "backend/QuizMate.Domain/Classrooms/Entities/ClassroomGroupMember.cs",
+      "files": [
+        "backend/QuizMate.Domain/Classrooms/Entities/ClassroomGroupMember.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Classrooms/ClassroomGroupMemberConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "ClassroomGroupId",
+          "type": "int",
+          "column": "classroom_group_id"
+        },
+        {
+          "name": "StudentId",
+          "type": "int",
+          "column": "student_id"
+        }
+      ],
+      "inherited_columns": [
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "ClassroomGroup",
+          "type": "ClassroomGroup",
+          "many": false
+        },
+        {
+          "name": "Student",
+          "type": "AppUser",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "ClassroomGroupId",
+            "StudentId"
+          ],
+          "unique": true,
+          "name": "ux_classroom_group_members_group_student"
+        }
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "navigation": "Student",
+          "properties": [
+            "StudentId"
+          ],
+          "constraint_name": "fk_classroom_group_members_asp_net_users_student_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        },
+        {
+          "properties": [
+            "ClassroomGroupId"
+          ],
+          "navigation": "ClassroomGroup",
+          "target": "ClassroomGroup",
+          "declared_on": "ClassroomGroup",
+          "on_delete": "Cascade",
+          "constraint_name": "fk_classroom_group_members_groups_group_id"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "ClassroomMember",
+      "full": "QuizMate.Domain.Classrooms.Entities.ClassroomMember",
+      "context": "ApplicationDbContext",
+      "area": "classrooms",
+      "table": "classroom_member",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Classrooms/Entities/ClassroomMember.cs",
+      "files": [
+        "backend/QuizMate.Domain/Classrooms/Entities/ClassroomMember.Partial.cs",
+        "backend/QuizMate.Domain/Classrooms/Entities/ClassroomMember.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Classrooms/ClassroomMemberConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "ClassroomId",
+          "type": "int",
+          "column": "classroom_id"
+        },
+        {
+          "name": "StudentId",
+          "type": "int",
+          "column": "student_id"
+        },
+        {
+          "name": "Status",
+          "type": "ClassroomMemberStatus",
+          "column": "status",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "JoinedAt",
+          "type": "DateTime",
+          "column": "joined_at"
+        },
+        {
+          "name": "RemovedAt",
+          "type": "DateTime?",
+          "column": "removed_at"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Classroom",
+          "type": "Classroom",
+          "many": false
+        },
+        {
+          "name": "Student",
+          "type": "AppUser",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "ClassroomId",
+            "StudentId"
+          ],
+          "unique": true,
+          "name": "ux_classroom_members_classroom_student"
+        },
+        {
+          "properties": [
+            "StudentId",
+            "Status"
+          ],
+          "unique": false,
+          "name": "ix_classroom_members_student_status"
+        }
+      ],
+      "check_constraints": [
+        "ck_classroom_members_status"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Student",
+          "properties": [
+            "StudentId"
+          ],
+          "constraint_name": "fk_classroom_members_asp_net_users_student_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        },
+        {
+          "properties": [
+            "ClassroomId"
+          ],
+          "navigation": "Classroom",
+          "target": "Classroom",
+          "declared_on": "Classroom",
+          "on_delete": "Cascade",
+          "constraint_name": "fk_classroom_members_classrooms_classroom_id"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "Curriculum",
+      "full": "QuizMate.Domain.Curriculum.Entities.Curriculum",
+      "context": "ApplicationDbContext",
+      "area": "curriculum",
+      "table": "Curriculums",
+      "table_source": "convention",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Curriculum/Entities/Curriculum.cs",
+      "files": [
+        "backend/QuizMate.Domain/Curriculum/Entities/Curriculum.Partial.cs",
+        "backend/QuizMate.Domain/Curriculum/Entities/Curriculum.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Curriculum/CurriculumConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "Code",
+          "type": "string"
+        },
+        {
           "name": "Name",
           "type": "string"
+        },
+        {
+          "name": "CountryCode",
+          "type": "string?"
         },
         {
           "name": "Description",
           "type": "string?"
         },
         {
-          "name": "Slug",
-          "type": "string"
-        },
-        {
-          "name": "ColorPreset",
-          "type": "string"
-        },
-        {
-          "name": "Image",
-          "type": "string?"
-        },
-        {
-          "name": "Icon",
-          "type": "string?"
-        },
-        {
-          "name": "ParentCategoryId",
-          "type": "int?"
-        },
-        {
           "name": "DisplayOrder",
           "type": "int"
         },
         {
-          "name": "IsFeatured",
+          "name": "IsActive",
           "type": "bool"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Grades",
+          "type": "Grade",
+          "many": true
+        }
+      ],
+      "indexes": [],
+      "check_constraints": [],
+      "foreign_keys": [],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "Grade",
+          "properties": [
+            "CurriculumId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grade",
+      "full": "QuizMate.Domain.Curriculum.Entities.Grade",
+      "context": "ApplicationDbContext",
+      "area": "curriculum",
+      "table": "grade",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Curriculum/Entities/Grade.cs",
+      "files": [
+        "backend/QuizMate.Domain/Curriculum/Entities/Grade.Partial.cs",
+        "backend/QuizMate.Domain/Curriculum/Entities/Grade.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Curriculum/GradeConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "CurriculumId",
+          "type": "int",
+          "column": "curriculum_id"
+        },
+        {
+          "name": "EducationStage",
+          "type": "EducationStage",
+          "column": "education_stage",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "Code",
+          "type": "string",
+          "column": "code",
+          "required": true
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "column": "name",
+          "required": true
+        },
+        {
+          "name": "Slug",
+          "type": "string",
+          "column": "slug",
+          "required": true
+        },
+        {
+          "name": "DisplayOrder",
+          "type": "int",
+          "column": "display_order"
         },
         {
           "name": "IsActive",
-          "type": "bool"
+          "type": "bool",
+          "column": "is_active"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Curriculum",
+          "type": "Curriculum",
+          "many": false
+        },
+        {
+          "name": "Subjects",
+          "type": "Subject",
+          "many": true
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "CurriculumId",
+            "Code"
+          ],
+          "unique": true,
+          "name": "ux_grades_curriculum_id_code"
+        },
+        {
+          "properties": [
+            "CurriculumId",
+            "Slug"
+          ],
+          "unique": true,
+          "name": "ux_grades_curriculum_id_slug"
+        },
+        {
+          "properties": [
+            "CurriculumId",
+            "DisplayOrder"
+          ],
+          "unique": false,
+          "name": "ix_grades_curriculum_id_display_order"
+        },
+        {
+          "properties": [
+            "EducationStage"
+          ],
+          "unique": false,
+          "name": "ix_grades_education_stage"
+        }
+      ],
+      "check_constraints": [
+        "ck_grades_education_stage"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Curriculum",
+          "properties": [
+            "CurriculumId"
+          ],
+          "constraint_name": "fk_grades_curriculums_curriculum_id",
+          "on_delete": "Restrict",
+          "target": "Curriculum"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "Classroom",
+          "properties": [
+            "GradeId"
+          ]
+        },
+        {
+          "entity": "Quiz",
+          "properties": [
+            "GradeId"
+          ]
+        },
+        {
+          "entity": "StudentProfile",
+          "properties": [
+            "GradeId"
+          ]
+        },
+        {
+          "entity": "Subject",
+          "properties": [
+            "GradeId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MistakeEntry",
+      "full": "QuizMate.Domain.Analytics.Entities.MistakeEntry",
+      "context": "ApplicationDbContext",
+      "area": "analytics",
+      "table": "mistake_entry",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Analytics/Entities/MistakeEntry.cs",
+      "files": [
+        "backend/QuizMate.Domain/Analytics/Entities/MistakeEntry.Partial.cs",
+        "backend/QuizMate.Domain/Analytics/Entities/MistakeEntry.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Analytics/MistakeEntryConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "StudentId",
+          "type": "int",
+          "column": "student_id"
+        },
+        {
+          "name": "QuizId",
+          "type": "int",
+          "column": "quiz_id"
+        },
+        {
+          "name": "QuestionId",
+          "type": "int",
+          "column": "question_id"
+        },
+        {
+          "name": "TopicId",
+          "type": "int?",
+          "column": "topic_id"
+        },
+        {
+          "name": "CognitiveLevel",
+          "type": "CognitiveLevel",
+          "column": "cognitive_level",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "WrongCount",
+          "type": "int",
+          "column": "wrong_count"
+        },
+        {
+          "name": "ConsecutiveCorrectCount",
+          "type": "int",
+          "column": "consecutive_correct_count"
+        },
+        {
+          "name": "IsResolved",
+          "type": "bool",
+          "column": "is_resolved"
+        },
+        {
+          "name": "LastWrongAt",
+          "type": "DateTime",
+          "column": "last_wrong_at"
+        },
+        {
+          "name": "ResolvedAt",
+          "type": "DateTime?",
+          "column": "resolved_at"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Student",
+          "type": "AppUser",
+          "many": false
+        },
+        {
+          "name": "Quiz",
+          "type": "Quiz",
+          "many": false
+        },
+        {
+          "name": "Question",
+          "type": "Question",
+          "many": false
+        },
+        {
+          "name": "Topic",
+          "type": "Topic",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "StudentId",
+            "QuestionId"
+          ],
+          "unique": true,
+          "name": "ux_mistake_entry_student_question"
+        },
+        {
+          "properties": [
+            "StudentId",
+            "IsResolved"
+          ],
+          "unique": false,
+          "name": "ix_mistake_entry_student_resolved"
+        }
+      ],
+      "check_constraints": [
+        "ck_mistake_entry_cognitive_level"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Student",
+          "properties": [
+            "StudentId"
+          ],
+          "constraint_name": "fk_mistake_entry_asp_net_users_student_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "Quiz",
+          "properties": [
+            "QuizId"
+          ],
+          "constraint_name": "fk_mistake_entry_quiz_quiz_id",
+          "on_delete": "Cascade",
+          "target": "Quiz"
+        },
+        {
+          "navigation": "Question",
+          "properties": [
+            "QuestionId"
+          ],
+          "constraint_name": "fk_mistake_entry_question_question_id",
+          "on_delete": "Cascade",
+          "target": "Question"
+        },
+        {
+          "navigation": "Topic",
+          "properties": [
+            "TopicId"
+          ],
+          "constraint_name": "fk_mistake_entry_topic_topic_id",
+          "on_delete": "SetNull",
+          "target": "Topic"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "ParentStudentLink",
+      "full": "QuizMate.Domain.Account.Entities.ParentStudentLink",
+      "context": "ApplicationDbContext",
+      "area": "account",
+      "table": "parent_student_link",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Account/Entities/ParentStudentLink.cs",
+      "files": [
+        "backend/QuizMate.Domain/Account/Entities/ParentStudentLink.Partial.cs",
+        "backend/QuizMate.Domain/Account/Entities/ParentStudentLink.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/ParentStudentLinkConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "ParentId",
+          "type": "int",
+          "column": "parent_id"
+        },
+        {
+          "name": "StudentId",
+          "type": "int?",
+          "column": "student_id"
+        },
+        {
+          "name": "LinkType",
+          "type": "ParentStudentLinkType",
+          "column": "link_type",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "Status",
+          "type": "ParentStudentLinkStatus",
+          "column": "status",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "InviteCode",
+          "type": "string?",
+          "column": "invite_code"
+        },
+        {
+          "name": "InviteExpiresAt",
+          "type": "DateTime?",
+          "column": "invite_expires_at"
+        },
+        {
+          "name": "LinkedAt",
+          "type": "DateTime?",
+          "column": "linked_at"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Parent",
+          "type": "AppUser",
+          "many": false
+        },
+        {
+          "name": "Student",
+          "type": "AppUser",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "InviteCode"
+          ],
+          "unique": true,
+          "name": "ux_parent_student_links_invite_code",
+          "filter": "\\"
+        },
+        {
+          "properties": [
+            "ParentId",
+            "StudentId"
+          ],
+          "unique": true,
+          "name": "ux_parent_student_links_active_pair",
+          "filter": "\\"
+        },
+        {
+          "properties": [
+            "StudentId",
+            "Status"
+          ],
+          "unique": false,
+          "name": "ix_parent_student_links_student_status"
+        }
+      ],
+      "check_constraints": [
+        "ck_parent_student_links_type",
+        "ck_parent_student_links_status",
+        "ck_parent_student_links_not_self"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Parent",
+          "properties": [
+            "ParentId"
+          ],
+          "constraint_name": "fk_parent_student_links_asp_net_users_parent_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "Student",
+          "properties": [
+            "StudentId"
+          ],
+          "constraint_name": "fk_parent_student_links_asp_net_users_student_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "ParentWeeklyDigest",
+      "full": "QuizMate.Domain.Analytics.Entities.ParentWeeklyDigest",
+      "context": "ApplicationDbContext",
+      "area": "analytics",
+      "table": "parent_weekly_digest",
+      "table_source": "explicit",
+      "base": "AuditEntity",
+      "file": "backend/QuizMate.Domain/Analytics/Entities/ParentWeeklyDigest.cs",
+      "files": [
+        "backend/QuizMate.Domain/Analytics/Entities/ParentWeeklyDigest.Partial.cs",
+        "backend/QuizMate.Domain/Analytics/Entities/ParentWeeklyDigest.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Analytics/ParentWeeklyDigestConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "ParentId",
+          "type": "int",
+          "column": "parent_id"
+        },
+        {
+          "name": "StudentId",
+          "type": "int",
+          "column": "student_id"
+        },
+        {
+          "name": "WeekStartUtc",
+          "type": "DateTime",
+          "column": "week_start_utc"
+        },
+        {
+          "name": "WeekEndUtc",
+          "type": "DateTime",
+          "column": "week_end_utc"
+        },
+        {
+          "name": "TotalStudySeconds",
+          "type": "int",
+          "column": "total_study_seconds"
+        },
+        {
+          "name": "QuizzesCompleted",
+          "type": "int",
+          "column": "quizzes_completed"
+        },
+        {
+          "name": "AssignmentsCompleted",
+          "type": "int",
+          "column": "assignments_completed"
+        },
+        {
+          "name": "AveragePassRate",
+          "type": "decimal",
+          "column": "average_pass_rate"
+        },
+        {
+          "name": "SummaryJson",
+          "type": "string",
+          "column": "summary_json",
+          "required": true,
+          "column_type": "jsonb"
+        },
+        {
+          "name": "IsRead",
+          "type": "bool",
+          "column": "is_read"
         }
       ],
       "inherited_columns": [
@@ -295,72 +1688,58 @@
       ],
       "navigations": [
         {
-          "name": "ParentCategory",
-          "type": "Category",
+          "name": "Parent",
+          "type": "AppUser",
           "many": false
         },
         {
-          "name": "SubCategories",
-          "type": "Category",
-          "many": true
-        },
-        {
-          "name": "Quizzes",
-          "type": "Quiz",
-          "many": true
+          "name": "Student",
+          "type": "AppUser",
+          "many": false
         }
       ],
       "indexes": [
         {
           "properties": [
-            "Slug"
+            "ParentId",
+            "StudentId",
+            "WeekStartUtc"
           ],
           "unique": true,
-          "name": "ux_categories_slug"
-        },
-        {
-          "properties": [
-            "ParentCategoryId",
-            "DisplayOrder"
-          ],
-          "unique": false,
-          "name": "ix_categories_parent_display_order"
+          "name": "ux_parent_weekly_digest_parent_student_week"
         }
       ],
       "check_constraints": [],
       "foreign_keys": [
         {
-          "navigation": "ParentCategory",
+          "navigation": "Parent",
           "properties": [
-            "ParentCategoryId"
+            "ParentId"
           ],
-          "on_delete": "Restrict",
-          "target": "Category"
+          "constraint_name": "fk_parent_weekly_digest_asp_net_users_parent_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "Student",
+          "properties": [
+            "StudentId"
+          ],
+          "constraint_name": "fk_parent_weekly_digest_asp_net_users_student_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
         }
       ],
       "query_filter": false,
-      "referenced_by": [
-        {
-          "entity": "Category",
-          "properties": [
-            "ParentCategoryId"
-          ]
-        },
-        {
-          "entity": "Quiz",
-          "properties": [
-            "CategoryId"
-          ]
-        }
-      ]
+      "referenced_by": []
     },
     {
       "name": "Question",
       "full": "QuizMate.Domain.Quizzes.Entities.Question",
       "context": "ApplicationDbContext",
       "area": "quizzes",
-      "table": "Questions",
-      "table_source": "convention",
+      "table": "question",
+      "table_source": "explicit",
       "base": "Entity",
       "file": "backend/QuizMate.Domain/Quizzes/Entities/Question.cs",
       "files": [
@@ -398,8 +1777,40 @@
           "type": "string?"
         },
         {
+          "name": "AudioUrl",
+          "type": "string?",
+          "column": "audio_url"
+        },
+        {
           "name": "Explanation",
           "type": "string?"
+        },
+        {
+          "name": "TopicId",
+          "type": "int?",
+          "column": "topic_id"
+        },
+        {
+          "name": "CognitiveLevel",
+          "type": "CognitiveLevel",
+          "column": "cognitive_level",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "ContentFormat",
+          "type": "ContentFormat",
+          "column": "content_format",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "GradingConfig",
+          "type": "string?",
+          "column": "grading_config",
+          "column_type": "jsonb"
         },
         {
           "name": "QuizId",
@@ -420,6 +1831,11 @@
           "many": false
         },
         {
+          "name": "Topic",
+          "type": "Topic",
+          "many": false
+        },
+        {
           "name": "Answers",
           "type": "Answer",
           "many": true
@@ -433,15 +1849,33 @@
           ],
           "unique": false,
           "name": "ix_questions_quiz_id_index"
+        },
+        {
+          "properties": [
+            "TopicId"
+          ],
+          "unique": false,
+          "name": "ix_questions_topic_id"
         }
       ],
       "check_constraints": [
         "ck_questions_points",
         "ck_questions_question_type",
+        "ck_questions_cognitive_level",
+        "ck_questions_content_format",
         "ck_questions_index",
         "ck_questions_time_limit_seconds"
       ],
       "foreign_keys": [
+        {
+          "navigation": "Topic",
+          "properties": [
+            "TopicId"
+          ],
+          "constraint_name": "fk_questions_topics_topic_id",
+          "on_delete": "SetNull",
+          "target": "Topic"
+        },
         {
           "properties": [
             "QuizId"
@@ -456,6 +1890,12 @@
       "referenced_by": [
         {
           "entity": "Answer",
+          "properties": [
+            "QuestionId"
+          ]
+        },
+        {
+          "entity": "MistakeEntry",
           "properties": [
             "QuestionId"
           ]
@@ -477,11 +1917,323 @@
       ]
     },
     {
+      "name": "QuestionBankAnswer",
+      "full": "QuizMate.Domain.QuestionBank.Entities.QuestionBankAnswer",
+      "context": "ApplicationDbContext",
+      "area": "question-bank",
+      "table": "question_bank_answer",
+      "table_source": "explicit",
+      "base": "Entity",
+      "file": "backend/QuizMate.Domain/QuestionBank/Entities/QuestionBankAnswer.cs",
+      "files": [
+        "backend/QuizMate.Domain/QuestionBank/Entities/QuestionBankAnswer.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/QuestionBank/QuestionBankAnswerConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "QuestionBankItemId",
+          "type": "int",
+          "column": "question_bank_item_id"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "column": "text",
+          "required": true
+        },
+        {
+          "name": "MatchText",
+          "type": "string?",
+          "column": "match_text"
+        },
+        {
+          "name": "OrderIndex",
+          "type": "int?",
+          "column": "order_index"
+        },
+        {
+          "name": "IsCorrect",
+          "type": "bool",
+          "column": "is_correct"
+        },
+        {
+          "name": "Explanation",
+          "type": "string?",
+          "column": "explanation"
+        },
+        {
+          "name": "Index",
+          "type": "int",
+          "column": "index"
+        }
+      ],
+      "inherited_columns": [
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "QuestionBankItem",
+          "type": "QuestionBankItem",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "QuestionBankItemId",
+            "Index"
+          ],
+          "unique": false,
+          "name": "ix_question_bank_answers_item_index"
+        }
+      ],
+      "check_constraints": [
+        "ck_question_bank_answers_index"
+      ],
+      "foreign_keys": [
+        {
+          "properties": [
+            "QuestionBankItemId"
+          ],
+          "navigation": "QuestionBankItem",
+          "target": "QuestionBankItem",
+          "declared_on": "QuestionBankItem",
+          "on_delete": "Cascade",
+          "constraint_name": "fk_question_bank_answers_item_id"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "QuestionBankItem",
+      "full": "QuizMate.Domain.QuestionBank.Entities.QuestionBankItem",
+      "context": "ApplicationDbContext",
+      "area": "question-bank",
+      "table": "question_bank_item",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/QuestionBank/Entities/QuestionBankItem.cs",
+      "files": [
+        "backend/QuizMate.Domain/QuestionBank/Entities/QuestionBankItem.Partial.cs",
+        "backend/QuizMate.Domain/QuestionBank/Entities/QuestionBankItem.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/QuestionBank/QuestionBankItemConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "OwnerId",
+          "type": "int",
+          "column": "owner_id"
+        },
+        {
+          "name": "IsPublic",
+          "type": "bool",
+          "column": "is_public"
+        },
+        {
+          "name": "SubjectId",
+          "type": "int",
+          "column": "subject_id"
+        },
+        {
+          "name": "TopicId",
+          "type": "int?",
+          "column": "topic_id"
+        },
+        {
+          "name": "CognitiveLevel",
+          "type": "CognitiveLevel",
+          "column": "cognitive_level",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "QuestionType",
+          "type": "QuestionType",
+          "column": "question_type",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "ContentFormat",
+          "type": "ContentFormat",
+          "column": "content_format",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "column": "text",
+          "required": true
+        },
+        {
+          "name": "Points",
+          "type": "int",
+          "column": "points"
+        },
+        {
+          "name": "TimeLimitSeconds",
+          "type": "int?",
+          "column": "time_limit_seconds"
+        },
+        {
+          "name": "ImageUrl",
+          "type": "string?",
+          "column": "image_url"
+        },
+        {
+          "name": "AudioUrl",
+          "type": "string?",
+          "column": "audio_url"
+        },
+        {
+          "name": "Explanation",
+          "type": "string?",
+          "column": "explanation"
+        },
+        {
+          "name": "GradingConfig",
+          "type": "string?",
+          "column": "grading_config",
+          "column_type": "jsonb"
+        },
+        {
+          "name": "Tags",
+          "type": "List<string>",
+          "column": "tags"
+        },
+        {
+          "name": "Version",
+          "type": "uint",
+          "column": "xmin",
+          "row_version": true
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Owner",
+          "type": "AppUser",
+          "many": false
+        },
+        {
+          "name": "Subject",
+          "type": "Subject",
+          "many": false
+        },
+        {
+          "name": "Topic",
+          "type": "Topic",
+          "many": false
+        },
+        {
+          "name": "Answers",
+          "type": "QuestionBankAnswer",
+          "many": true
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "OwnerId",
+            "SubjectId",
+            "TopicId"
+          ],
+          "unique": false,
+          "name": "ix_question_bank_items_owner_subject_topic"
+        },
+        {
+          "properties": [
+            "SubjectId",
+            "TopicId",
+            "CognitiveLevel"
+          ],
+          "unique": false,
+          "name": "ix_question_bank_items_public_subject_topic",
+          "filter": "\\"
+        },
+        {
+          "properties": [
+            "Tags"
+          ],
+          "unique": false,
+          "name": "ix_question_bank_items_tags"
+        }
+      ],
+      "check_constraints": [
+        "ck_question_bank_items_points",
+        "ck_question_bank_items_question_type",
+        "ck_question_bank_items_cognitive_level",
+        "ck_question_bank_items_content_format",
+        "ck_question_bank_items_time_limit_seconds"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Owner",
+          "properties": [
+            "OwnerId"
+          ],
+          "constraint_name": "fk_question_bank_items_asp_net_users_owner_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "Subject",
+          "properties": [
+            "SubjectId"
+          ],
+          "constraint_name": "fk_question_bank_items_subjects_subject_id",
+          "on_delete": "Restrict",
+          "target": "Subject"
+        },
+        {
+          "navigation": "Topic",
+          "properties": [
+            "TopicId"
+          ],
+          "constraint_name": "fk_question_bank_items_topics_topic_id",
+          "on_delete": "SetNull",
+          "target": "Topic"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "QuestionBankAnswer",
+          "properties": [
+            "QuestionBankItemId"
+          ]
+        }
+      ]
+    },
+    {
       "name": "Quiz",
       "full": "QuizMate.Domain.Quizzes.Entities.Quiz",
       "context": "ApplicationDbContext",
       "area": "quizzes",
-      "table": "Quizzes",
+      "table": "quiz",
       "table_source": "explicit",
       "base": "FullAuditEntity",
       "file": "backend/QuizMate.Domain/Quizzes/Entities/Quiz.cs",
@@ -511,8 +2263,32 @@
           "type": "int"
         },
         {
-          "name": "CategoryId",
-          "type": "int"
+          "name": "EducationStage",
+          "type": "EducationStage",
+          "column": "education_stage",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "CurriculumId",
+          "type": "int?",
+          "column": "curriculum_id"
+        },
+        {
+          "name": "GradeId",
+          "type": "int?",
+          "column": "grade_id"
+        },
+        {
+          "name": "SubjectId",
+          "type": "int",
+          "column": "subject_id"
+        },
+        {
+          "name": "PrimaryTopicId",
+          "type": "int?",
+          "column": "primary_topic_id"
         },
         {
           "name": "Slug",
@@ -587,8 +2363,23 @@
           "many": false
         },
         {
-          "name": "Category",
-          "type": "Category",
+          "name": "Curriculum",
+          "type": "Curriculum.Entities.Curriculum",
+          "many": false
+        },
+        {
+          "name": "Grade",
+          "type": "Grade",
+          "many": false
+        },
+        {
+          "name": "Subject",
+          "type": "Subject",
+          "many": false
+        },
+        {
+          "name": "PrimaryTopic",
+          "type": "Topic",
           "many": false
         },
         {
@@ -618,6 +2409,21 @@
         }
       ],
       "indexes": [
+        {
+          "properties": [
+            "SubjectId",
+            "EducationStage"
+          ],
+          "unique": false,
+          "name": "ix_quizzes_subject_stage"
+        },
+        {
+          "properties": [
+            "PrimaryTopicId"
+          ],
+          "unique": false,
+          "name": "ix_quizzes_primary_topic_id"
+        },
         {
           "properties": [
             "PublishedId"
@@ -660,10 +2466,47 @@
         "ck_quizzes_passing_score",
         "ck_quizzes_difficulty",
         "ck_quizzes_status",
+        "ck_quizzes_education_stage",
         "ck_quizzes_time_minutes",
         "ck_quizzes_published_copy"
       ],
       "foreign_keys": [
+        {
+          "navigation": "Curriculum",
+          "properties": [
+            "CurriculumId"
+          ],
+          "constraint_name": "fk_quizzes_curriculums_curriculum_id",
+          "on_delete": "Restrict",
+          "target": "Curriculum.Entities.Curriculum"
+        },
+        {
+          "navigation": "Grade",
+          "properties": [
+            "GradeId"
+          ],
+          "constraint_name": "fk_quizzes_grades_grade_id",
+          "on_delete": "Restrict",
+          "target": "Grade"
+        },
+        {
+          "navigation": "Subject",
+          "properties": [
+            "SubjectId"
+          ],
+          "constraint_name": "fk_quizzes_subjects_subject_id",
+          "on_delete": "Restrict",
+          "target": "Subject"
+        },
+        {
+          "navigation": "PrimaryTopic",
+          "properties": [
+            "PrimaryTopicId"
+          ],
+          "constraint_name": "fk_quizzes_topics_primary_topic_id",
+          "on_delete": "SetNull",
+          "target": "Topic"
+        },
         {
           "navigation": "PublishedCopy",
           "properties": [
@@ -690,19 +2533,28 @@
           "target": "AppUser",
           "declared_on": "AppUser",
           "on_delete": "NoAction"
-        },
-        {
-          "properties": [
-            "CategoryId"
-          ],
-          "navigation": "Category",
-          "target": "Category",
-          "declared_on": "Category",
-          "on_delete": "Restrict"
         }
       ],
       "query_filter": false,
       "referenced_by": [
+        {
+          "entity": "Assignment",
+          "properties": [
+            "PublishedId"
+          ]
+        },
+        {
+          "entity": "Assignment",
+          "properties": [
+            "QuizId"
+          ]
+        },
+        {
+          "entity": "MistakeEntry",
+          "properties": [
+            "QuizId"
+          ]
+        },
         {
           "entity": "Question",
           "properties": [
@@ -776,7 +2628,7 @@
       "full": "QuizMate.Domain.Quizzes.Entities.QuizPublishTracking",
       "context": "ApplicationDbContext",
       "area": "quizzes",
-      "table": "quiz_publish_trackings",
+      "table": "quiz_publish_tracking",
       "table_source": "explicit",
       "base": "AuditEntity",
       "file": "backend/QuizMate.Domain/Quizzes/Entities/QuizPublishTracking.cs",
@@ -918,7 +2770,7 @@
       "full": "QuizMate.Domain.Quizzes.Entities.QuizReview",
       "context": "ApplicationDbContext",
       "area": "quizzes",
-      "table": "quiz_reviews",
+      "table": "quiz_review",
       "table_source": "explicit",
       "base": "FullAuditEntity",
       "file": "backend/QuizMate.Domain/Quizzes/Entities/QuizReview.cs",
@@ -1023,8 +2875,8 @@
       "full": "QuizMate.Domain.QuizSessions.Entities.QuizSession",
       "context": "ApplicationDbContext",
       "area": "quiz-sessions",
-      "table": "QuizSessions",
-      "table_source": "convention",
+      "table": "quiz_session",
+      "table_source": "explicit",
       "base": "AuditEntity",
       "file": "backend/QuizMate.Domain/QuizSessions/Entities/QuizSession.cs",
       "files": [
@@ -1051,6 +2903,11 @@
         {
           "name": "HostId",
           "type": "int"
+        },
+        {
+          "name": "ClassroomId",
+          "type": "int?",
+          "column": "classroom_id"
         },
         {
           "name": "StartedAt",
@@ -1095,12 +2952,24 @@
           "many": false
         },
         {
+          "name": "Classroom",
+          "type": "Classroom",
+          "many": false
+        },
+        {
           "name": "Participants",
           "type": "QuizSessionParticipant",
           "many": true
         }
       ],
       "indexes": [
+        {
+          "properties": [
+            "ClassroomId"
+          ],
+          "unique": false,
+          "name": "ix_quiz_session_classroom_id"
+        },
         {
           "properties": [
             "QuizId"
@@ -1144,6 +3013,15 @@
           "target": "AppUser"
         },
         {
+          "navigation": "Classroom",
+          "properties": [
+            "ClassroomId"
+          ],
+          "constraint_name": "fk_quiz_session_classroom_classroom_id",
+          "on_delete": "SetNull",
+          "target": "Classroom"
+        },
+        {
           "navigation": "Publication",
           "properties": [
             "PublishedId"
@@ -1175,8 +3053,8 @@
       "full": "QuizMate.Domain.QuizSessions.Entities.QuizSessionAnswer",
       "context": "ApplicationDbContext",
       "area": "quiz-sessions",
-      "table": "QuizSessionAnswers",
-      "table_source": "convention",
+      "table": "quiz_session_answer",
+      "table_source": "explicit",
       "base": "Entity",
       "file": "backend/QuizMate.Domain/QuizSessions/Entities/QuizSessionAnswer.cs",
       "files": [
@@ -1345,8 +3223,8 @@
       "full": "QuizMate.Domain.QuizSessions.Entities.QuizSessionParticipant",
       "context": "ApplicationDbContext",
       "area": "quiz-sessions",
-      "table": "QuizSessionParticipants",
-      "table_source": "convention",
+      "table": "quiz_session_participant",
+      "table_source": "explicit",
       "base": "Entity",
       "file": "backend/QuizMate.Domain/QuizSessions/Entities/QuizSessionParticipant.cs",
       "files": [
@@ -1480,8 +3358,8 @@
       "full": "QuizMate.Domain.Results.Entities.Result",
       "context": "ApplicationDbContext",
       "area": "results",
-      "table": "Results",
-      "table_source": "convention",
+      "table": "result",
+      "table_source": "explicit",
       "base": "Entity",
       "file": "backend/QuizMate.Domain/Results/Entities/Result.cs",
       "files": [
@@ -1510,12 +3388,25 @@
           "type": "int"
         },
         {
+          "name": "Source",
+          "type": "ResultSource",
+          "column": "source",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "AssignmentId",
+          "type": "int?",
+          "column": "assignment_id"
+        },
+        {
           "name": "Score",
-          "type": "int"
+          "type": "decimal"
         },
         {
           "name": "MaxScore",
-          "type": "int"
+          "type": "decimal"
         },
         {
           "name": "CorrectAnswersCount",
@@ -1582,11 +3473,20 @@
           ],
           "unique": false,
           "name": "ix_results_published_id"
+        },
+        {
+          "properties": [
+            "AssignmentId",
+            "UserId"
+          ],
+          "unique": false,
+          "name": "ix_result_assignment_user"
         }
       ],
       "check_constraints": [
         "ck_results_max_score",
         "ck_results_score",
+        "ck_results_source",
         "ck_results_answer_counts",
         "ck_results_time_taken"
       ],
@@ -1608,6 +3508,16 @@
           "target": "AppUser",
           "declared_on": "AppUser",
           "on_delete": "NoAction"
+        },
+        {
+          "properties": [
+            "AssignmentId"
+          ],
+          "navigation": "AssignmentId",
+          "target": "Assignment",
+          "declared_on": "Assignment",
+          "on_delete": "SetNull",
+          "constraint_name": "fk_result_assignment_assignment_id"
         },
         {
           "properties": [
@@ -1635,8 +3545,8 @@
       "full": "QuizMate.Domain.Results.Entities.ResultAnswer",
       "context": "ApplicationDbContext",
       "area": "results",
-      "table": "ResultAnswers",
-      "table_source": "convention",
+      "table": "result_answer",
+      "table_source": "explicit",
       "base": "Entity",
       "file": "backend/QuizMate.Domain/Results/Entities/ResultAnswer.cs",
       "files": [
@@ -1665,7 +3575,14 @@
         },
         {
           "name": "AnswerId",
-          "type": "int"
+          "type": "int?"
+        },
+        {
+          "name": "SubmittedPayload",
+          "type": "string",
+          "column": "submitted_payload",
+          "required": true,
+          "column_type": "jsonb"
         },
         {
           "name": "IsCorrect",
@@ -1673,7 +3590,7 @@
         },
         {
           "name": "EarnedPoints",
-          "type": "int"
+          "type": "decimal"
         }
       ],
       "inherited_columns": [
@@ -1773,8 +3690,8 @@
       "full": "QuizMate.Domain.Quizzes.Entities.SavedQuiz",
       "context": "ApplicationDbContext",
       "area": "quizzes",
-      "table": "SavedQuizzes",
-      "table_source": "convention",
+      "table": "saved_quiz",
+      "table_source": "explicit",
       "base": "Entity",
       "file": "backend/QuizMate.Domain/Quizzes/Entities/SavedQuiz.cs",
       "files": [
@@ -1844,6 +3761,700 @@
       ],
       "query_filter": false,
       "referenced_by": []
+    },
+    {
+      "name": "StudentProfile",
+      "full": "QuizMate.Domain.Account.Entities.StudentProfile",
+      "context": "ApplicationDbContext",
+      "area": "account",
+      "table": "student_profile",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Account/Entities/StudentProfile.cs",
+      "files": [
+        "backend/QuizMate.Domain/Account/Entities/StudentProfile.Partial.cs",
+        "backend/QuizMate.Domain/Account/Entities/StudentProfile.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/StudentProfileConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "UserId",
+          "type": "int",
+          "column": "user_id"
+        },
+        {
+          "name": "EducationStage",
+          "type": "EducationStage?",
+          "column": "education_stage",
+          "max_length": 32,
+          "stored_as": "string"
+        },
+        {
+          "name": "CurriculumId",
+          "type": "int?",
+          "column": "curriculum_id"
+        },
+        {
+          "name": "GradeId",
+          "type": "int?",
+          "column": "grade_id"
+        },
+        {
+          "name": "LearningGoal",
+          "type": "string?",
+          "column": "learning_goal"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "User",
+          "type": "AppUser",
+          "many": false
+        },
+        {
+          "name": "Curriculum",
+          "type": "Curriculum.Entities.Curriculum",
+          "many": false
+        },
+        {
+          "name": "Grade",
+          "type": "Grade",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "UserId"
+          ],
+          "unique": true,
+          "name": "ux_student_profiles_user_id"
+        }
+      ],
+      "check_constraints": [
+        "ck_student_profiles_education_stage"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "User",
+          "properties": [
+            "UserId"
+          ],
+          "constraint_name": "fk_student_profiles_asp_net_users_user_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "Curriculum",
+          "properties": [
+            "CurriculumId"
+          ],
+          "constraint_name": "fk_student_profiles_curriculums_curriculum_id",
+          "on_delete": "SetNull",
+          "target": "Curriculum.Entities.Curriculum"
+        },
+        {
+          "navigation": "Grade",
+          "properties": [
+            "GradeId"
+          ],
+          "constraint_name": "fk_student_profiles_grades_grade_id",
+          "on_delete": "SetNull",
+          "target": "Grade"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "StudentTopicMastery",
+      "full": "QuizMate.Domain.Analytics.Entities.StudentTopicMastery",
+      "context": "ApplicationDbContext",
+      "area": "analytics",
+      "table": "student_topic_mastery",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Analytics/Entities/StudentTopicMastery.cs",
+      "files": [
+        "backend/QuizMate.Domain/Analytics/Entities/StudentTopicMastery.Partial.cs",
+        "backend/QuizMate.Domain/Analytics/Entities/StudentTopicMastery.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Analytics/StudentTopicMasteryConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "StudentId",
+          "type": "int",
+          "column": "student_id"
+        },
+        {
+          "name": "SubjectId",
+          "type": "int",
+          "column": "subject_id"
+        },
+        {
+          "name": "TopicId",
+          "type": "int",
+          "column": "topic_id"
+        },
+        {
+          "name": "CognitiveLevel",
+          "type": "CognitiveLevel",
+          "column": "cognitive_level",
+          "max_length": 32,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "TotalAttempted",
+          "type": "int",
+          "column": "total_attempted"
+        },
+        {
+          "name": "TotalCorrect",
+          "type": "int",
+          "column": "total_correct"
+        },
+        {
+          "name": "WeightedScore",
+          "type": "decimal",
+          "column": "weighted_score"
+        },
+        {
+          "name": "MasteryScore",
+          "type": "decimal",
+          "column": "mastery_score"
+        },
+        {
+          "name": "LastPracticedAt",
+          "type": "DateTime",
+          "column": "last_practiced_at"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Student",
+          "type": "AppUser",
+          "many": false
+        },
+        {
+          "name": "Subject",
+          "type": "Subject",
+          "many": false
+        },
+        {
+          "name": "Topic",
+          "type": "Topic",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "StudentId",
+            "TopicId",
+            "CognitiveLevel"
+          ],
+          "unique": true,
+          "name": "ux_student_topic_mastery_student_topic_level"
+        },
+        {
+          "properties": [
+            "StudentId",
+            "SubjectId"
+          ],
+          "unique": false,
+          "name": "ix_student_topic_mastery_student_subject"
+        }
+      ],
+      "check_constraints": [
+        "ck_student_topic_mastery_cognitive_level",
+        "ck_student_topic_mastery_score"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Student",
+          "properties": [
+            "StudentId"
+          ],
+          "constraint_name": "fk_student_topic_mastery_asp_net_users_student_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "Subject",
+          "properties": [
+            "SubjectId"
+          ],
+          "constraint_name": "fk_student_topic_mastery_subject_subject_id",
+          "on_delete": "Restrict",
+          "target": "Subject"
+        },
+        {
+          "navigation": "Topic",
+          "properties": [
+            "TopicId"
+          ],
+          "constraint_name": "fk_student_topic_mastery_topic_topic_id",
+          "on_delete": "Restrict",
+          "target": "Topic"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "Subject",
+      "full": "QuizMate.Domain.Curriculum.Entities.Subject",
+      "context": "ApplicationDbContext",
+      "area": "curriculum",
+      "table": "subject",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Curriculum/Entities/Subject.cs",
+      "files": [
+        "backend/QuizMate.Domain/Curriculum/Entities/Subject.Partial.cs",
+        "backend/QuizMate.Domain/Curriculum/Entities/Subject.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Curriculum/SubjectConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "GradeId",
+          "type": "int",
+          "column": "grade_id"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "column": "name",
+          "required": true
+        },
+        {
+          "name": "Slug",
+          "type": "string",
+          "column": "slug",
+          "required": true
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "column": "description"
+        },
+        {
+          "name": "Icon",
+          "type": "string?",
+          "column": "icon"
+        },
+        {
+          "name": "ColorPreset",
+          "type": "string",
+          "column": "color_preset",
+          "required": true
+        },
+        {
+          "name": "DisplayOrder",
+          "type": "int",
+          "column": "display_order"
+        },
+        {
+          "name": "IsFeatured",
+          "type": "bool",
+          "column": "is_featured"
+        },
+        {
+          "name": "IsActive",
+          "type": "bool",
+          "column": "is_active"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Grade",
+          "type": "Grade",
+          "many": false
+        },
+        {
+          "name": "Topics",
+          "type": "Topic",
+          "many": true
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "GradeId",
+            "Slug"
+          ],
+          "unique": true,
+          "name": "ux_subjects_grade_id_slug"
+        },
+        {
+          "properties": [
+            "GradeId",
+            "DisplayOrder"
+          ],
+          "unique": false,
+          "name": "ix_subjects_grade_id_display_order"
+        }
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "navigation": "Grade",
+          "properties": [
+            "GradeId"
+          ],
+          "constraint_name": "fk_subjects_grades_grade_id",
+          "on_delete": "Restrict",
+          "target": "Grade"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "Classroom",
+          "properties": [
+            "SubjectId"
+          ]
+        },
+        {
+          "entity": "QuestionBankItem",
+          "properties": [
+            "SubjectId"
+          ]
+        },
+        {
+          "entity": "Quiz",
+          "properties": [
+            "SubjectId"
+          ]
+        },
+        {
+          "entity": "StudentTopicMastery",
+          "properties": [
+            "SubjectId"
+          ]
+        },
+        {
+          "entity": "Topic",
+          "properties": [
+            "SubjectId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TeacherProfile",
+      "full": "QuizMate.Domain.Account.Entities.TeacherProfile",
+      "context": "ApplicationDbContext",
+      "area": "account",
+      "table": "teacher_profile",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Account/Entities/TeacherProfile.cs",
+      "files": [
+        "backend/QuizMate.Domain/Account/Entities/TeacherProfile.Partial.cs",
+        "backend/QuizMate.Domain/Account/Entities/TeacherProfile.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/TeacherProfileConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "UserId",
+          "type": "int",
+          "column": "user_id"
+        },
+        {
+          "name": "Bio",
+          "type": "string?",
+          "column": "bio"
+        },
+        {
+          "name": "Specialization",
+          "type": "string?",
+          "column": "specialization"
+        },
+        {
+          "name": "OrganizationName",
+          "type": "string?",
+          "column": "organization_name"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "User",
+          "type": "AppUser",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "UserId"
+          ],
+          "unique": true,
+          "name": "ux_teacher_profiles_user_id"
+        }
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "navigation": "User",
+          "properties": [
+            "UserId"
+          ],
+          "constraint_name": "fk_teacher_profiles_asp_net_users_user_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "Topic",
+      "full": "QuizMate.Domain.Curriculum.Entities.Topic",
+      "context": "ApplicationDbContext",
+      "area": "curriculum",
+      "table": "topic",
+      "table_source": "explicit",
+      "base": "FullAuditEntity",
+      "file": "backend/QuizMate.Domain/Curriculum/Entities/Topic.cs",
+      "files": [
+        "backend/QuizMate.Domain/Curriculum/Entities/Topic.Partial.cs",
+        "backend/QuizMate.Domain/Curriculum/Entities/Topic.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Curriculum/TopicConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "SubjectId",
+          "type": "int",
+          "column": "subject_id"
+        },
+        {
+          "name": "ParentTopicId",
+          "type": "int?",
+          "column": "parent_topic_id"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "column": "name",
+          "required": true
+        },
+        {
+          "name": "Slug",
+          "type": "string",
+          "column": "slug",
+          "required": true
+        },
+        {
+          "name": "Description",
+          "type": "string?",
+          "column": "description"
+        },
+        {
+          "name": "IsOfficial",
+          "type": "bool",
+          "column": "is_official"
+        },
+        {
+          "name": "OwnerId",
+          "type": "int?",
+          "column": "owner_id"
+        },
+        {
+          "name": "DisplayOrder",
+          "type": "int",
+          "column": "display_order"
+        },
+        {
+          "name": "IsActive",
+          "type": "bool",
+          "column": "is_active"
+        }
+      ],
+      "inherited_columns": [
+        "UpdatedAt",
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Subject",
+          "type": "Subject",
+          "many": false
+        },
+        {
+          "name": "ParentTopic",
+          "type": "Topic",
+          "many": false
+        },
+        {
+          "name": "SubTopics",
+          "type": "Topic",
+          "many": true
+        },
+        {
+          "name": "Owner",
+          "type": "AppUser",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "SubjectId",
+            "Slug"
+          ],
+          "unique": true,
+          "name": "ux_topics_official_subject_slug",
+          "filter": "\\"
+        },
+        {
+          "properties": [
+            "OwnerId",
+            "SubjectId",
+            "Slug"
+          ],
+          "unique": true,
+          "name": "ux_topics_custom_owner_subject_slug",
+          "filter": "\\"
+        },
+        {
+          "properties": [
+            "SubjectId",
+            "ParentTopicId",
+            "DisplayOrder"
+          ],
+          "unique": false,
+          "name": "ix_topics_subject_parent_order"
+        }
+      ],
+      "check_constraints": [
+        "ck_topics_ownership"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "Subject",
+          "properties": [
+            "SubjectId"
+          ],
+          "constraint_name": "fk_topics_subjects_subject_id",
+          "on_delete": "Restrict",
+          "target": "Subject"
+        },
+        {
+          "navigation": "ParentTopic",
+          "properties": [
+            "ParentTopicId"
+          ],
+          "constraint_name": "fk_topics_topics_parent_topic_id",
+          "on_delete": "Restrict",
+          "target": "Topic"
+        },
+        {
+          "navigation": "Owner",
+          "properties": [
+            "OwnerId"
+          ],
+          "constraint_name": "fk_topics_asp_net_users_owner_id",
+          "on_delete": "Restrict",
+          "target": "AppUser"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "MistakeEntry",
+          "properties": [
+            "TopicId"
+          ]
+        },
+        {
+          "entity": "Question",
+          "properties": [
+            "TopicId"
+          ]
+        },
+        {
+          "entity": "QuestionBankItem",
+          "properties": [
+            "TopicId"
+          ]
+        },
+        {
+          "entity": "Quiz",
+          "properties": [
+            "PrimaryTopicId"
+          ]
+        },
+        {
+          "entity": "StudentTopicMastery",
+          "properties": [
+            "TopicId"
+          ]
+        },
+        {
+          "entity": "Topic",
+          "properties": [
+            "ParentTopicId"
+          ]
+        }
+      ]
     }
   ],
   "events": [
@@ -1878,6 +4489,30 @@
       "full": "QuizMate.Application.Account.Jobs.OnDeleteAvatarImageJob",
       "area": "account",
       "file": "backend/QuizMate.Application/Account/Jobs/OnDeleteAvatarImageJob.cs",
+      "base": "BaseJob"
+    },
+    {
+      "name": "GenerateParentWeeklyDigestsJob",
+      "full": "QuizMate.Application.Analytics.Jobs.GenerateParentWeeklyDigestsJob",
+      "area": "analytics",
+      "file": "backend/QuizMate.Application/Analytics/Jobs/AnalyticsJobs.cs",
+      "base": "BaseJob",
+      "recurring": [
+        "Cron.Weekly(DayOfWeek.Monday, 1)"
+      ]
+    },
+    {
+      "name": "UpdateStudentAnalyticsFromResultJob",
+      "full": "QuizMate.Application.Analytics.Jobs.UpdateStudentAnalyticsFromResultJob",
+      "area": "analytics",
+      "file": "backend/QuizMate.Application/Analytics/Jobs/AnalyticsJobs.cs",
+      "base": "BaseJob"
+    },
+    {
+      "name": "UpdateStudentAnalyticsFromSessionJob",
+      "full": "QuizMate.Application.Analytics.Jobs.UpdateStudentAnalyticsFromSessionJob",
+      "area": "analytics",
+      "file": "backend/QuizMate.Application/Analytics/Jobs/AnalyticsJobs.cs",
       "base": "BaseJob"
     },
     {

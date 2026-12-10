@@ -23,6 +23,7 @@ using QuizMate.Domain.Results.Entities;
 using QuizMate.Domain.Results.Repositories;
 using QuizMate.Infrastructure.Caching;
 using QuizMate.Infrastructure.Data;
+using QuizMate.Domain.Results.Grading;
 using QuizMate.IntegrationTests.Infrastructure;
 using StackExchange.Redis;
 
@@ -319,7 +320,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(async ct =>
         {
-            var answers = publication.Questions.Select(q => (q.Id, q.Answers.First(a => a.IsCorrect).Id));
+            var answers = publication.Questions.Select(q => new SubmittedAnswerInput(q.Id, q.Answers.First(a => a.IsCorrect).Id));
             var result = Result.Submit(quiz.Id, publication, rankedUser.Id, 12, answers, DateTime.UtcNow);
             results.Add(result);
             await unitOfWork.SaveChangesAsync(ct);

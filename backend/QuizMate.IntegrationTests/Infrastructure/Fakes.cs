@@ -46,7 +46,7 @@ public sealed class FakeQuizAiService : IQuizAiService
     {
         var questions = Enumerable.Range(1, request.NumQuestions)
             .Select(i => new GeneratedQuizQuestionResponse(
-                $"{request.Title} question {i}?", "SingleChoice", 1, null,
+                $"{request.Title} question {i}?", "SingleChoice", "Understand", 1, null,
                 request.IncludeExplanations ? "Because." : null,
                 [
                     new GeneratedQuizAnswerResponse("Right", true, null),
@@ -54,8 +54,8 @@ public sealed class FakeQuizAiService : IQuizAiService
                 ])).ToList();
 
         return Task.FromResult(new GeneratedQuizDraftResponse(
-            request.Title, $"Generated quiz about {request.Title}", request.CategoryId, request.Difficulty,
-            request.NumQuestions, 70, true, [], questions));
+            request.Title, $"Generated quiz about {request.Title}", request.EducationStage.ToString(), request.SubjectId,
+            request.TopicId, request.Difficulty, request.NumQuestions, 70, true, [], questions));
     }
 }
 

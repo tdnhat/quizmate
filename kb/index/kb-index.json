@@ -17,9 +17,13 @@
     "architecture/overview.md",
     "architecture/persistence.md",
     "areas/account.md",
-    "areas/categories.md",
+    "areas/analytics.md",
+    "areas/assignments.md",
+    "areas/classrooms.md",
+    "areas/curriculum.md",
     "areas/leaderboards.md",
     "areas/metrics.json",
+    "areas/question-bank.md",
     "areas/quiz-sessions.md",
     "areas/quizzes.md",
     "areas/references.json",
@@ -42,12 +46,12 @@
     "patterns/realtime-push.md",
     "patterns/transaction-boundary.md"
   ],
-  "operations": 72,
+  "operations": 145,
   "db": {
     "contexts": 1,
-    "entities": 13,
+    "entities": 29,
     "events": 1,
-    "jobs": 6,
+    "jobs": 9,
     "hubs": 1
   },
   "architecture": [
@@ -173,7 +177,7 @@
       "route_prefix": "api/auth"
     },
     {
-      "file": "areas/categories.md",
+      "file": "areas/analytics.md",
       "headings": [
         "Owns",
         "Layout and features",
@@ -184,9 +188,57 @@
         "Hazards",
         "Read next"
       ],
-      "area": "categories",
+      "area": "analytics",
       "style": "cqrs",
-      "route_prefix": "api/categories"
+      "route_prefix": "api/analytics"
+    },
+    {
+      "file": "areas/assignments.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "assignments",
+      "style": "cqrs",
+      "route_prefix": "api/assignments"
+    },
+    {
+      "file": "areas/classrooms.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "classrooms",
+      "style": "cqrs",
+      "route_prefix": "api/classrooms"
+    },
+    {
+      "file": "areas/curriculum.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "curriculum",
+      "style": "cqrs",
+      "route_prefix": "api/curriculums"
     },
     {
       "file": "areas/leaderboards.md",
@@ -203,6 +255,22 @@
       "area": "leaderboards",
       "style": "cqrs",
       "route_prefix": "api/quizzes/{quizId:int}/leaderboard"
+    },
+    {
+      "file": "areas/question-bank.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "question-bank",
+      "style": "cqrs",
+      "route_prefix": "api/question-bank"
     },
     {
       "file": "areas/quiz-sessions.md",
@@ -364,7 +432,7 @@
       ],
       "exemplar": [
         "backend/QuizMate.Infrastructure/Data/Configurations/Quizzes/QuizReviewConfiguration.cs",
-        "backend/QuizMate.Infrastructure/Migrations/20261209041657_AddQuizReviews.cs"
+        "backend/QuizMate.Infrastructure/Migrations/20261210104105_InitialV2.cs"
       ]
     },
     {

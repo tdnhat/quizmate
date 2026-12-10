@@ -1,10 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.Analytics.Commands.Analytics;
+using QuizMate.Application.Analytics.Queries.Analytics;
 using QuizMate.Application.Assignments.Commands.Assignments;
 using QuizMate.Application.Assignments.Queries.Assignments;
 using QuizMate.Application.Classrooms.Commands.Classrooms;
 using QuizMate.Application.Classrooms.Queries.Classrooms;
+using QuizMate.Contracts.Analytics.Requests;
+using QuizMate.Contracts.Analytics.Responses;
 using QuizMate.Contracts.Assignments.Requests;
 using QuizMate.Contracts.Assignments.Responses;
 using QuizMate.Contracts.Classrooms.Requests;
@@ -171,5 +175,22 @@ namespace QuizMate.Api.Controllers
         [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
         public Task<ClassroomGradebookResponse> GetGradebook([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetClassroomGradebookQuery(id), cancellationToken);
+
+        [HttpGet("{id:int}/heatmap")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public Task<ClassKnowledgeHeatmapResponse> GetHeatmap([FromRoute] int id
+            , [FromQuery] int? subjectId
+            , CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetClassroomHeatmapQuery(id, subjectId), cancellationToken);
+
+        [HttpPost("{id:int}/remedial-assignments")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public async Task<ActionResult<RemedialAssignmentResponse>> CreateRemedialAssignment([FromRoute] int id
+            , [FromBody] CreateRemedialAssignmentRequest request
+            , CancellationToken cancellationToken)
+        {
+            var response = await _commandDispatcher.SendAsync(new CreateRemedialAssignmentCommand(id, request), cancellationToken);
+            return CreatedAtAction(nameof(AssignmentController.GetAssignmentById), "Assignment", new { id = response.AssignmentId }, response);
+        }
     }
 }

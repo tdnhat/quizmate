@@ -23,7 +23,7 @@ Dependency direction and layout rules are enforced by `backend/QuizMate.Architec
 
 ## Feature placement
 
-Code is grouped by **area** (`Account`, `Categories`, `Quizzes`, `QuizSessions`, `Results`, `Leaderboards`, `WebSockets`), then by **feature** (plural resource name, e.g. `QuizReviews` under `Quizzes`).
+Code is grouped by **area** (`Account`, `Curriculum`, `Quizzes`, `QuestionBank`, `Classrooms`, `Assignments`, `QuizSessions`, `Results`, `Analytics`, `Leaderboards`, `WebSockets`), then by **feature** (plural resource name, e.g. `QuizReviews` under `Quizzes`).
 
 | Layer | Path pattern | Examples |
 |---|---|---|

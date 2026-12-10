@@ -12,11 +12,15 @@ The backend spans seven projects under `backend/`: `QuizMate.Domain`, `QuizMate.
 
 | Key | Prefix | Scope |
 |---|---|---|
-| `account` | `api/auth` | Registration, JWT login, current user profile, password, avatar (`AppUser`) |
-| `categories` | `api/categories` | Quiz taxonomy, slug lookups, featured/popular/recent, admin management (`Category`) |
+| `account` | `api/auth`, `api/family` | Registration with personas, JWT login, profile, password, avatar, parent–student links and managed child accounts (`AppUser`, `StudentProfile`, `TeacherProfile`, `ParentStudentLink`) |
+| `curriculum` | `api/curriculums`, `api/grades`, `api/subjects`, `api/topics` | Knowledge taxonomy: curriculum → grade → subject → official or custom topic |
 | `quizzes` | `api/quizzes`, `api/saved-quizzes` | Authoring, draft/publish copies, AI draft generation, image uploads, reviews, saved quizzes (`Quiz`, `Question`, `Answer`, `QuizPublishTracking`, `QuizReview`, `SavedQuiz`) |
 | `quiz-sessions` | `api/quiz-sessions` | Live hosted quiz rooms, join codes, participants, answer scoring, session results (`QuizSession`, `QuizSessionParticipant`, `QuizSessionAnswer`) |
-| `results` | `api/results` | Solo quiz submissions, grading, attempt history (`Result`, `ResultAnswer`) |
+| `question-bank` | `api/question-bank` | Reusable tagged questions, copy-on-use import and exam-matrix generation (`QuestionBankItem`) |
+| `classrooms` | `api/classrooms` | Classrooms, join codes, roster approval, groups (`Classroom`, `ClassroomMember`, `ClassroomGroup`) |
+| `assignments` | `api/assignments` | Homework pinned to a published copy, targeting, practice/exam modes, gradebook (`Assignment`) |
+| `results` | `api/results` | Solo, assignment and smart-practice submissions, grading of six question types, attempt history (`Result`, `ResultAnswer`) |
+| `analytics` | `api/analytics` | Topic mastery, mistake notebook, smart practice, class heatmap, remedial assignments, parent dashboard, weekly digest (`StudentTopicMastery`, `MistakeEntry`, `ParentWeeklyDigest`) |
 | `leaderboards` | `api/quizzes/{quizId:int}/leaderboard` | Per-quiz best-score Redis sorted-set rankings and live subscriptions |
 | `websockets` | `/hubs/websocket` | Authenticated SignalR hub tracking active connection IDs and push channels |
 

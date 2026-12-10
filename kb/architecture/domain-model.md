@@ -13,7 +13,7 @@ Located in `backend/QuizMate.Domain/Common/`:
 
 - `IEntityBase` / `EntityBase`: holds `_domainEvents`, `[NotMapped] [JsonIgnore] DomainEvents`, and `protected AddDomainEvent` / `RemoveDomainEvent`.
 - `Entity<TKey>` / `Entity`: adds `public virtual TKey Id { get; protected set; }` (`Entity` defaults `TKey` to `int` for PostgreSQL identity keys).
-- `IAggregateRoot`: marker interface for aggregate roots (`Category`, `Quiz`, `QuizReview`, `SavedQuiz`, `QuizSession`, `QuizSessionParticipant`, `Result`).
+- `IAggregateRoot`: marker interface for aggregate roots (`Curriculum`, `Quiz`, `QuestionBankItem`, `Classroom`, `Assignment`, `QuizSession`, `Result`, `StudentTopicMastery`, `MistakeEntry`, …).
 - `AuditEntity` / `FullAuditEntity`: adds `CreatedAt` (and `UpdatedAt` on `FullAuditEntity`) with `protected set` and `SetCreatedAt` / `SetUpdatedAt`.
 - **Identity exception:** `AppUser` (`backend/QuizMate.Domain/Account/Entities/AppUser.cs`) derives from `IdentityUser<int>` rather than `EntityBase`, so `ReferenceLayoutTests.Entities_SupportLazyLoadingProxies` includes it explicitly.
 

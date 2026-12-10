@@ -32,7 +32,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
     {
         Title = title,
         Description = quiz.Description,
-        CategoryId = TestApi.SeededCategoryId,
+        SubjectId = TestApi.SeededSubjectId,
         ThumbnailUrl = quiz.Thumbnail,
         TimeMinutes = quiz.TimeMinutes,
         Difficulty = quiz.Difficulty,
@@ -96,12 +96,12 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task Create_QuotedCategoryIdAndPascalCaseInput_ReturnsNumericId()
+    public async Task Create_QuotedSubjectIdAndPascalCaseInput_ReturnsNumericId()
     {
         var owner = await api.CreateUserAsync();
         var request = JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(TestApi.QuizRequest()))!.AsObject();
-        request.Remove("categoryId");
-        request["CategoryId"] = TestApi.SeededCategoryId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        request.Remove("subjectId");
+        request["SubjectId"] = TestApi.SeededSubjectId.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         var client = api.Client(owner);
         var response = await client.PostAsJsonAsync("/api/quizzes", request);
@@ -111,7 +111,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Equal($"/api/quizzes/{quizId}", response.Headers.Location?.AbsolutePath);
         var quiz = await client.GetAsync<QuizResponse>($"/api/quizzes/{quizId}/draft");
         Assert.Equal(owner.Id, quiz.Owner.Id);
-        Assert.Equal("Literature", quiz.CategoryName);
+        Assert.Equal(TestApi.SeededSubjectName, quiz.SubjectName);
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Empty(pastEnd.Items);
 
         var oldest = await anonymous.GetAsync<PagingResult<QuizSummaryResponse>>(
-            $"/api/quizzes/by-category-slug/{TestApi.SeededCategorySlug}?search={search}&pageSize=1&sortBy=createdAt");
+            $"/api/quizzes/by-subject-slug/{TestApi.SeededSubjectSlug}?search={search}&pageSize=1&sortBy=createdAt");
         Assert.Equal(3, oldest.TotalCount);
         Assert.Equal(medium.Id, Assert.Single(oldest.Items).Id);
 
@@ -413,7 +413,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         {
             Title = "Solar system",
             Difficulty = "Beginner",
-            CategoryId = TestApi.SeededCategoryId,
+            SubjectId = TestApi.SeededSubjectId,
             NumQuestions = 4,
             IncludeExplanations = true,
         });
@@ -422,7 +422,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
         Assert.Equal("Solar system", body.Str("title"));
         Assert.Equal(4, body["questions"]!.AsArray().Count);
-        Assert.Equal(TestApi.SeededCategoryId, body.Int("categoryId"));
+        Assert.Equal(TestApi.SeededSubjectId, body.Int("subjectId"));
         Assert.False(body.AsObject().ContainsKey("id"));
         Assert.All(body["questions"]!.AsArray(), question =>
         {
@@ -433,19 +433,19 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Theory]
-    [InlineData("thumbnail")]
-    [InlineData("question-image")]
+    [InlineData("thumbnails")]
+    [InlineData("question-images")]
     public async Task QuizImage_UploadThenOwnerDestroys_ReturnsNoContentAndRemovesImage(string imageType)
     {
         var owner = await api.CreateUserAsync();
         var client = api.Client(owner);
         using var file = TestApi.PngUpload();
-        var upload = await (await client.PostAsync($"/api/quizzes/upload-{imageType}", file))
+        var upload = await (await client.PostAsync($"/api/quizzes/{imageType}", file))
             .ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK);
         var url = upload.ThumbnailUrl;
         var publicId = Path.GetFileNameWithoutExtension(url);
 
-        var response = await client.DeleteAsync($"/api/quizzes/destroy-{imageType}/{publicId}");
+        var response = await client.DeleteAsync($"/api/quizzes/{imageType}/{publicId}");
 
         await response.ShouldHaveStatus(HttpStatusCode.NoContent);
         Assert.Empty(await response.Content.ReadAsStringAsync());
@@ -582,7 +582,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         {
             Title = "Solar system",
             Difficulty = "Beginner",
-            CategoryId = TestApi.SeededCategoryId,
+            SubjectId = TestApi.SeededSubjectId,
             NumQuestions = 1,
         };
 
@@ -604,10 +604,10 @@ public sealed class QuizTests(QuizMateApiFactory api)
     #region Validation cases
 
     [Theory]
-    [InlineData("upload-thumbnail", false)]
-    [InlineData("upload-thumbnail", true)]
-    [InlineData("upload-question-image", false)]
-    [InlineData("upload-question-image", true)]
+    [InlineData("thumbnails", false)]
+    [InlineData("thumbnails", true)]
+    [InlineData("question-images", false)]
+    [InlineData("question-images", true)]
     public async Task UploadImage_InvalidImageSignatureOrExtension_ReturnsBadRequest(string action, bool mismatchedExtension)
     {
         var client = api.Client(await api.CreateUserAsync());
@@ -752,7 +752,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         }
 
         var search = Uri.EscapeDataString(quiz.Title);
-        foreach (var url in new[] { $"/api/quizzes?search={search}", $"/api/quizzes?search={search}&isPublic=false", $"/api/quizzes/by-category-slug/{TestApi.SeededCategorySlug}" })
+        foreach (var url in new[] { $"/api/quizzes?search={search}", $"/api/quizzes?search={search}&isPublic=false", $"/api/quizzes/by-subject-slug/{TestApi.SeededSubjectSlug}" })
         {
             Assert.DoesNotContain(id, await ListIdsAsync(api.Client(other), url));
         }
@@ -798,7 +798,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var response = await client.PostAsJsonAsync("/api/quizzes/drafts", new SaveQuizDraftRequest
         {
             Title = $"Draft {Guid.NewGuid():N}"[..20],
-            CategoryId = TestApi.SeededCategoryId,
+            SubjectId = TestApi.SeededSubjectId,
             IsPublic = true,
             Difficulty = "Beginner",
             PassingScore = 50,
@@ -816,7 +816,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Empty(draft.Questions);
         var editable = await client.GetAsync<QuizResponse>($"/api/quizzes/{draft.Id}/draft");
         Assert.Null(editable.PublishedAt);
-        Assert.Equal(TestApi.SeededCategoryId, editable.CategoryId);
+        Assert.Equal(TestApi.SeededSubjectId, editable.SubjectId);
 
         // Even with IsPublic = true, a Draft is invisible to anonymous/other users.
         await api.Client().GetJsonAsync($"/api/quizzes/{draft.Id}", HttpStatusCode.NotFound);
@@ -834,7 +834,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var draft = await (await client.PostAsJsonAsync("/api/quizzes/drafts", new SaveQuizDraftRequest
         {
             Title = title,
-            CategoryId = TestApi.SeededCategoryId,
+            SubjectId = TestApi.SeededSubjectId,
             IsPublic = true,
             Difficulty = "Beginner",
             PassingScore = 50,
@@ -847,7 +847,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var saved = await (await client.PutAsJsonAsync($"/api/quizzes/{draft.Id}/draft", new SaveQuizDraftRequest
         {
             Title = title,
-            CategoryId = TestApi.SeededCategoryId,
+            SubjectId = TestApi.SeededSubjectId,
             IsPublic = true,
             Difficulty = "Beginner",
             PassingScore = 50,
@@ -993,7 +993,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var request = new SaveQuizDraftRequest
         {
             Title = $"Revised {Guid.NewGuid():N}"[..22],
-            CategoryId = TestApi.SeededCategoryId,
+            SubjectId = TestApi.SeededSubjectId,
             IsPublic = true,
             Questions = [],
         };
@@ -1074,7 +1074,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         await (await client.PutAsJsonAsync($"/api/quizzes/{quiz.Id}/draft", new SaveQuizDraftRequest
         {
             Title = quiz.Title,
-            CategoryId = quiz.CategoryId,
+            SubjectId = quiz.SubjectId,
             IsPublic = true,
             Questions =
             [
@@ -1122,7 +1122,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
 
         var editable = await api.Client(owner).GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/draft");
         Assert.Contains(editable.Questions[0].Answers, answer => answer.IsCorrect);
-        Assert.Equal(TestApi.SeededCategoryId, editable.CategoryId);
+        Assert.Equal(TestApi.SeededSubjectId, editable.SubjectId);
 
         await api.Client(other).GetJsonAsync($"/api/quizzes/{quiz.Id}/draft", HttpStatusCode.Forbidden);
         await api.Client(owner).GetJsonAsync("/api/quizzes/999999/draft", HttpStatusCode.NotFound);
@@ -1233,22 +1233,54 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task Create_InactiveCategory_ReturnsBadRequest()
+    public async Task Create_InactiveSubject_ReturnsBadRequest()
     {
         var admin = await api.CreateAdminAsync();
         var adminClient = api.Client(admin);
-        var categoryId = await (await adminClient.PostAsJsonAsync("/api/categories", new QuizMate.Contracts.Categories.Requests.CreateCategoryRequest
+        var subjectId = await (await adminClient.PostAsJsonAsync("/api/subjects", new QuizMate.Contracts.Curriculum.Requests.CreateSubjectRequest
         {
+            GradeId = TestApi.SeededGradeId,
             Name = $"Inactive {Guid.NewGuid():N}"[..18],
         })).ShouldHaveStatus<int>(HttpStatusCode.Created);
-        await (await adminClient.PostAsync($"/api/categories/{categoryId}/toggle-active", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await adminClient.PostAsync($"/api/subjects/{subjectId}/toggle-active", null)).ShouldHaveStatus(HttpStatusCode.OK);
 
         var owner = await api.CreateUserAsync();
         var request = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
-        request["categoryId"] = categoryId;
+        request["subjectId"] = subjectId;
         await (await api.Client(owner).PostAsJsonAsync("/api/quizzes", request))
             .ShouldHaveStatus(HttpStatusCode.BadRequest);
     }
 
     #endregion
+
+    [Fact]
+    public async Task Delete_Quiz_CleansUpOnlyUnreferencedQuestionImages()
+    {
+        var owner = await api.CreateUserAsync();
+        var client = api.Client(owner);
+        var retiredImage = await UploadQuestionImageAsync();
+        var sharedImage = await UploadQuestionImageAsync();
+
+        var deleted = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
+        deleted["questions"]![0]!["imageUrl"] = retiredImage;
+        deleted["questions"]![1]!["imageUrl"] = sharedImage;
+        var quizId = await (await client.PostAsJsonAsync("/api/quizzes", deleted))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        var retained = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
+        retained["thumbnailUrl"] = sharedImage;
+        await (await client.PostAsJsonAsync("/api/quizzes", retained)).ShouldHaveStatus(HttpStatusCode.Created);
+
+        await (await client.DeleteAsync($"/api/quizzes/{quizId}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        Assert.False(api.Images.Exists(retiredImage));
+        Assert.True(api.Images.Exists(sharedImage));
+
+        async Task<string> UploadQuestionImageAsync()
+        {
+            using var file = TestApi.PngUpload();
+            var response = await client.PostAsync("/api/quizzes/question-images", file);
+            return (await response.ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK)).ThumbnailUrl;
+        }
+    }
 }

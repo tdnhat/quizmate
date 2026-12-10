@@ -14,11 +14,15 @@ What the QuizMate backend is and how changes are built here, organized as a stru
 
 | Key | Controllers / entry points | Route prefix | Application folder |
 |---|---|---|---|
-| `account` | `AccountController` | `api/auth` | `backend/QuizMate.Application/Account` |
-| `categories` | `CategoryController` | `api/categories` | `backend/QuizMate.Application/Categories` |
+| `account` | `AccountController`, `FamilyController` | `api/auth`, `api/family` | `backend/QuizMate.Application/Account` |
+| `curriculum` | `CurriculumController`, `GradeController`, `SubjectController`, `TopicController` | `api/curriculums`, `api/grades`, `api/subjects`, `api/topics` | `backend/QuizMate.Application/Curriculum` |
 | `quizzes` | `QuizController`, `QuizReviewController`, `SavedQuizController` | `api/quizzes`, `api/saved-quizzes` | `backend/QuizMate.Application/Quizzes` |
+| `question-bank` | `QuestionBankController` | `api/question-bank` | `backend/QuizMate.Application/QuestionBank` |
+| `classrooms` | `ClassroomController` | `api/classrooms` | `backend/QuizMate.Application/Classrooms` |
+| `assignments` | `AssignmentController` | `api/assignments` | `backend/QuizMate.Application/Assignments` |
 | `quiz-sessions` | `QuizSessionController` | `api/quiz-sessions` | `backend/QuizMate.Application/QuizSessions` |
 | `results` | `ResultController` | `api/results` | `backend/QuizMate.Application/Results` |
+| `analytics` | `AnalyticsController` | `api/analytics` | `backend/QuizMate.Application/Analytics` |
 | `leaderboards` | `QuizLeaderboardController` | `api/quizzes/{quizId:int}/leaderboard` | `backend/QuizMate.Application/Leaderboards` |
 | `websockets` | `WebSocketHub` | `/hubs/websocket` | `backend/QuizMate.Application/WebSockets` |
 

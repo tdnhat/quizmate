@@ -33,6 +33,27 @@ namespace QuizMate.Domain.Quizzes.Entities
             , AudioUrl
             , GradingConfig);
 
+        public QuestionDraft ToNewQuestionDraft() => new(null
+            , Text
+            , QuestionType
+            , Points
+            , ImageUrl
+            , Explanation
+            , Answers.OrderBy(answer => answer.Index)
+                .Select(answer => new AnswerDraft(null
+                    , answer.Text
+                    , answer.IsCorrect
+                    , answer.Explanation
+                    , answer.MatchText
+                    , answer.OrderIndex))
+                .ToList()
+            , TimeLimitSeconds
+            , TopicId
+            , CognitiveLevel
+            , ContentFormat
+            , AudioUrl
+            , GradingConfig);
+
         internal static Question Create(QuestionDraft draft, int index, bool strictValidation = true)
         {
             var question = new Question();

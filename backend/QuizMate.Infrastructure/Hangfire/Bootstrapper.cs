@@ -1,5 +1,6 @@
 using Hangfire;
 using Microsoft.Extensions.Hosting;
+using QuizMate.Application.Analytics.Jobs;
 using QuizMate.Application.Leaderboards.Jobs;
 using QuizMate.Application.QuizSessions.Jobs;
 using QuizMate.Application.QuizSessions.Policies;
@@ -26,6 +27,11 @@ public class Bootstrapper : IHostedService
         _recurringJobManager.AddOrUpdate<RebuildQuizLeaderboardsJob>(nameof(RebuildQuizLeaderboardsJob)
             , _ => _.ExecuteAsync(CancellationToken.None)
             , Cron.Hourly()
+            , new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+
+        _recurringJobManager.AddOrUpdate<GenerateParentWeeklyDigestsJob>(nameof(GenerateParentWeeklyDigestsJob)
+            , _ => _.ExecuteAsync(CancellationToken.None)
+            , Cron.Weekly(DayOfWeek.Monday, 1)
             , new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
 
         return Task.CompletedTask;
