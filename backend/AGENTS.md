@@ -1,18 +1,39 @@
 # QuizMate backend rules
 
-New features follow the [architecture standard](../docs/architecture/architecture-overview.md), [foundation & Pragmatic DDD](../docs/architecture/foundation-and-ddd.md), and its [feature development guide](../docs/architecture/feature-development-guide.md). Read the [backend development guide](../docs/backend-development.md) for examples from existing features and the [refactoring guidelines](../docs/architecture/refactoring-guidelines.md) when migrating one.
+New features follow the [architecture standard](../docs/architecture/architecture-overview.md), [foundation & Pragmatic DDD](../docs/architecture/foundation-and-ddd.md), [feature development guide](../docs/architecture/feature-development-guide.md), and [coding conventions](../docs/architecture/coding-conventions.md). Read the [backend development guide](../docs/backend-development.md) for existing examples and the [refactoring guidelines](../docs/architecture/refactoring-guidelines.md) when migrating a feature.
 
-- Target `net8.0`. Use the feature-folder layout of Quiz Reviews.
-- Give each feature service its own interface extending `IFeatureService`. Inject that interface into handlers and let `AddApplication()` register it as scoped.
-- Before extracting a dependency, identify the callers that share the same responsibility and check that they can reuse one contract. Name it for that capability and its resource, such as `IQuizSessionResultsReader`.
-- Use explicit constructors and `private readonly` fields for injected dependencies. Pass dependencies used only by a base class directly to its constructor.
-- Keep authorization at the entry point and enforce resource access in the use case, including owner, admin or session host checks where applicable. Take the caller's identity from the authenticated context. Put cross-feature resource permission checks in an injectable `IFeatureService` permission checker (such as `IQuizPermissionChecker`), and keep feature-specific ownership or eligibility checks in the feature service.
-- Inject repository interfaces directly into services; use `IUnitOfWork` (`UnitOfWorkBase<ApplicationDbContext>` + `IDbFactory`) only as the commit and retry-safe transaction boundary (`ExecuteTransactionAsync`). Give each migrated command one owner for persistence and emit notifications reporting a persisted change only after the commit succeeds.
-- Supply repositories through constructor injection. Use case methods take operation inputs and cancellation tokens.
-- Define reusable SQL projections as `GetSelection()` on the response DTO in Contracts. Pass the expression directly to LINQ `Select` and keep access checks and query composition in Application.
-- Suffix frontend response types with `Response`, including items returned directly in lists and paged results.
-- Keep domain entities unsealed with `protected` parameterless constructors, `private` property setters, and `virtual` navigation properties (`protected set`) for EF Core lazy-loading proxies. Use `<Entity>.cs` + `<Entity>.Partial.cs` for rich aggregates; place EF mappings in per-entity `IEntityTypeConfiguration<T>` classes (`ux_` unique indexes), prefer SQL projections (`Select`) on `GetQuery()`, and add `.AsSplitQuery()` on multi-collection queries/projections.
-- Put enums in `QuizMate.Domain/Enums/<Area>Enums.cs` and constants shared across features or layers in `QuizMate.Domain/Constants/`. Keep a limit that belongs to one entity as a `const` on that entity, and a value used by one class `private`. Store enums as strings (`HasConversion<string>()`, check constraint built from `Enum.GetNames`) and keep them as `string` in Contracts. See [enums and constants](../docs/architecture/coding-conventions.md#enums-and-constants).
-- Propagate `CancellationToken` through handlers, services, hubs, and external clients; use `TimeProvider` instead of `DateTime.UtcNow`, `FileUpload` instead of `IFormFile` in `QuizMate.Application`, and typed responses (`Task<T>` / `ActionResult<T>`) on controllers.
-- Preserve existing integration assertions during structural work. Tests named `*_KnownIssue` and `*_KnownGap` record the current behaviour. Update those expectations with the change that resolves the issue.
-- Add migrations to the existing EF history. Check the startup and deployment path on the current branch because the refactor moves production migration execution to a CI bundle.
+## Structure & style
+
+- Target `net8.0`. Split each feature into `<Area>/Commands/<Feature>/` and `<Area>/Queries/<Feature>/`, keeping records + handlers in one file and one service per side.
+- Register feature and shared application services automatically via an `internal` interface extending `IFeatureService` (exactly one per implementation; scoped lifetime via `AddApplication()`).
+- Follow [.editorconfig](.editorconfig): explicit constructors with `private readonly _field` fields (pass base-only dependencies directly to `base(...)`), leading-comma wrapping on multiline parameter/argument lists, Allman braces, block-scoped namespaces in production code (file-scoped in tests), `sealed` on non-entity concrete classes, and `internal` on services and handlers.
+
+## Shared services & permissions
+
+- Extract a shared service only when 2+ callers share the same responsibility and contract; name it `<Resource><Capability>` (e.g., `I<Resource>PermissionChecker`, `I<Resource>Reader`, `I<Resource>Rebuilder`).
+- Place area-specific shared services at the area root (`Application/<Area>/`); keep `Application/Common/` strictly for domain-agnostic primitives (paging, validation, enum parsing) and `Application/Abstractions/` for cross-cutting transport/runtime contracts.
+- Keep authorization at the entry point and enforce resource access in Application using `ICurrentUser`. Put cross-feature permission rules in an injectable `IFeatureService` permission checker (no `static` helpers, no `IUnitOfWork`) exposing SQL-composable filters, boolean checks, and standard throwing guards. Keep single-feature ownership/eligibility rules in their feature service.
+
+## Data access: LINQ vs raw SQL
+
+- Default to pure EF Core LINQ on composable repository queries (`GetQuery()`), applying access filters, sorting (with a deterministic tie-breaker), aggregation, and paging in SQL before materialising.
+- Define reusable EF-translatable projections as `GetSelection()` on Contracts response DTOs; apply `.AsNoTracking()` on reads and `.AsSplitQuery()` on multi-collection queries/projections. Batch lookups by ID set to avoid N+1 queries.
+- Use raw SQL only inside a repository method when LINQ cannot express or efficiently execute the query (e.g., database-specific operators, window functions/`DISTINCT ON`, recursive CTEs, or verified hot-path/bulk set operations). Always parameterize inputs, map into a small typed projection, and comment why LINQ was insufficient.
+
+## Domain, persistence & async side effects
+
+- Keep domain entities unsealed with `protected` parameterless constructors, `private` setters, and `virtual` navigations (`protected set`) for EF lazy-loading proxies. Split rich aggregates into `<Entity>.cs` and `<Entity>.Partial.cs`; configure schema in per-entity `IEntityTypeConfiguration<T>` (`ux_` unique indexes for business conflicts).
+- Inject repositories directly; use `IUnitOfWork` strictly as the commit and retry-safe transaction boundary (`ExecuteTransactionAsync`). Query services and permission checkers never inject `IUnitOfWork`.
+- Keep one persistence owner per command. Emit cross-transaction side effects via lightweight `IDomainEvent` records (IDs only) handled in `DomainEventHandlers/`, enqueueing jobs through transaction-aware `IBackgroundJobManager`. Send realtime or external notifications only after commit succeeds.
+- Keep the relational database as the source of truth; treat caches (Redis) as rebuildable with lock-protected lazy rebuilds and atomic swaps. Keep background jobs idempotent: swallow non-fatal transport push failures and let transient storage errors retry.
+
+## Contracts, enums & runtime hygiene
+
+- Suffix API DTOs with `Request` / `Response` (including list/paged items); return typed `Task<T>` / `ActionResult<T>` from controllers.
+- Put enums in `QuizMate.Domain/Enums/<Area>Enums.cs` (stored as strings with check constraints, kept as `string` in Contracts) and cross-feature/layer constants in `QuizMate.Domain/Constants/`. Keep entity limits as `const` on the entity and single-class constants `private`.
+- Propagate `CancellationToken` end-to-end; use `TimeProvider` instead of `DateTime.UtcNow`; convert `IFormFile` to `FileUpload` at the API boundary.
+
+## Tests & migrations
+
+- Preserve existing integration assertions during structural changes; update `*_KnownIssue` / `*_KnownGap` tests only when resolving the underlying issue.
+- Add migrations to the existing EF history and verify the target database and startup/CI migration bundle path before applying.

@@ -106,6 +106,7 @@ Rules for enums:
 
 ## C# style
 
+- Follow [backend/.editorconfig](../../backend/.editorconfig): 4-space indentation, Allman braces, and leading-comma wrapping on multiline parameter and argument lists (`resharper_csharp_wrap_before_comma = true`).
 - One public type per file, except: a feature's command records and handlers share `<Feature>Commands.cs`, and its query records and handlers share `<Feature>Queries.cs`. Small nested response types share their owner's file. Rich domain entities split properties/navigations (`<Entity>.cs`) from behaviour (`<Entity>.Partial.cs` or `<Entity>.<Responsibility>.cs`) as documented in [Foundation and Pragmatic DDD](foundation-and-ddd.md#5-domain-entity-structure--partial-class-conventions).
 - Block-scoped namespaces in production projects, as in the rest of the backend. File-scoped namespaces in test projects.
 - Explicit constructors with `private readonly _field` fields for services, handlers, repositories and controllers. Pass parameters needed only by a base class directly to `base(...)`.
@@ -117,6 +118,32 @@ Rules for enums:
 - No `#region` in production code. Integration tests use `Happy cases`, `Failure cases` and `Validation cases` regions.
 - Comments explain why, not what. Put the rule a service enforces in its `<summary>`, and the reason for a non-obvious statement in a line comment (the `ZADD GT CH` arguments in `RedisLeaderboardStore`).
 - Time comes from `TimeProvider.GetUtcNow().UtcDateTime`. Never `DateTime.UtcNow` in Application, Domain, or token issuance.
+
+## Shared services and permission checkers
+
+Extract shared application logic only when two or more callers share the same responsibility and can depend on one contract. Place shared services where their scope lives rather than creating catch-all helper classes:
+
+| Scope | Placement | Examples |
+| --- | --- | --- |
+| Domain-agnostic primitives | `Application/Common/` | `QueryableExtensions`, `EnumValues`, `ImageFileValidator` |
+| Cross-cutting runtime/transport | `Application/Abstractions/` | `ICurrentUser`, `IWebSocketConnectionStore`, `WebSocketServiceExtensions` |
+| Area-wide shared capability | `Application/<Area>/` (`IFeatureService`) | `IQuizPermissionChecker`, `IQuizLeaderboardRebuilder`, `IQuizLeaderboardEntryReader` |
+| Single-feature rule | Feature command/query service | Feature-specific ownership, host, or eligibility rules |
+
+For cross-feature resource access, use an injectable `internal interface I<Resource>PermissionChecker : IFeatureService` instead of `static` helpers:
+
+- Inject only read-only repositories and `ICurrentUser` — never `IUnitOfWork`.
+- Expose SQL-composable visibility filters (`GetReadFilter()`, `GetReadableQuery()`), boolean checks (`CanReadAsync`, `CanManage`), and throwing guards (`EnsureCanReadAsync`, `EnsureCanManage`).
+- Keep `404` vs `403` semantics explicit and consistent across callers.
+
+## Querying: LINQ vs raw SQL
+
+Prefer pure EF Core LINQ for all standard queries; drop down to raw SQL only inside a repository method when LINQ cannot express or efficiently execute the operation.
+
+| Approach | When to use | Rules |
+| --- | --- | --- |
+| Pure EF Core LINQ (default) | Standard filtering, sorting, joins, grouping, paging, and `DTO.GetSelection()` projections | Compose on `GetQuery()`, filter access in SQL, order with a deterministic tie-breaker, use `.AsNoTracking()` on reads and `.AsSplitQuery()` on multi-collection projections, and batch by ID set (`Contains`) to avoid N+1 queries |
+| Raw SQL (explicit escape hatch) | PostgreSQL-specific operators, window functions/`DISTINCT ON`, recursive CTEs, or verified hot-path/bulk set operations that EF LINQ cannot translate cleanly | Keep inside a repository method, always parameterize inputs (no interpolated SQL identifiers/values from user input), project into a dedicated small read model, and add a brief comment explaining why LINQ was insufficient |
 
 ## Errors
 

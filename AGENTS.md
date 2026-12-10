@@ -6,12 +6,12 @@ QuizMate is an ASP.NET Core 8 API with PostgreSQL, Identity and SignalR, a React
 
 | Task | Read |
 | --- | --- |
-| New backend feature | [Feature development guide](docs/architecture/feature-development-guide.md), with [Quiz Reviews](docs/architecture/reference-implementation.md) as the example to copy |
+| New backend feature | [Feature development guide](docs/architecture/feature-development-guide.md) and [reference implementations](docs/architecture/reference-implementation.md) |
 | Foundation & Pragmatic DDD | [Foundation and Pragmatic DDD](docs/architecture/foundation-and-ddd.md) for base entities, Unit of Work (`UnitOfWorkBase` + `IDbFactory`), repositories, partial classes and lazy loading |
 | Backend changes | [Backend rules](backend/AGENTS.md) and the relevant example in the [backend development guide](docs/backend-development.md) |
+| Coding & query standards | [Coding conventions](docs/architecture/coding-conventions.md) for formatting, naming, shared services, and LINQ vs raw SQL |
 | Backend refactor | [Refactoring guidelines](docs/architecture/refactoring-guidelines.md) for the migration roadmap, and the [refactor plan](docs/backend-refactor-plan.md) for completed phases |
-| Next reference feature | [Quiz Leaderboard plan](docs/quiz-leaderboard-plan.md): domain event, background job, Redis and realtime |
-| REST or SignalR contract changes | [React API clients](frontend/src/api), the relevant feature's API client, and the [SignalR client](frontend/src/services/signalr/hubs/quizSessionHub.ts) |
+| REST or SignalR contract changes | [React API clients](frontend/src/api), the relevant feature's API client, and the SignalR hub clients ([webSocketHub.ts](frontend/src/services/signalr/hubs/webSocketHub.ts), [quizSessionHub.ts](frontend/src/services/signalr/hubs/quizSessionHub.ts)) |
 
 Use the [QuizMate backend change skill](skills/quizmate-backend-change/SKILL.md) when implementing or reviewing a backend change that affects a use case, its consumers, or persistence.
 
