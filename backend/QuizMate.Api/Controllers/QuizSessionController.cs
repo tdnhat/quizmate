@@ -37,12 +37,10 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher.QueryAsync(new GetQuizSessionQuery(id), cancellationToken);
 
         [HttpGet("by-join-code/{joinCode}")]
-        [HttpGet("join/{joinCode}")] // Compatibility route
         public Task<QuizSessionJoinInfoResponse> GetSessionByJoinCode([FromRoute] string joinCode, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizSessionByJoinCodeQuery(joinCode), cancellationToken);
 
         [HttpGet("mine")]
-        [HttpGet("my-sessions")] // Compatibility route
         public Task<List<HostedQuizSessionResponse>> GetMyHostedSessions(CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetHostedQuizSessionsQuery(), cancellationToken);
 
@@ -62,7 +60,6 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost("{id:int}/advance-question")]
-        [HttpPost("{id:int}/next-question")] // Compatibility route
         public async Task<IActionResult> NextQuestion([FromRoute] int id, CancellationToken cancellationToken)
         {
             await _commandDispatcher.SendAsync(new NextQuestionCommand(id), cancellationToken);
@@ -82,7 +79,6 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost("{id:int}/close")]
-        [HttpDelete("{id:int}")] // Compatibility route
         public async Task<IActionResult> CloseSession([FromRoute] int id, CancellationToken cancellationToken)
         {
             await _commandDispatcher.SendAsync(new EndQuizSessionCommand(id), cancellationToken);

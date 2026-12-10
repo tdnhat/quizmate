@@ -24,39 +24,7 @@ Controllers bind HTTP inputs, declare endpoint authorization and dispatch. The A
 3. Document the replacement, update the React API module and move representative integration calls to the preferred URL. Check that links and known old callers still resolve. Name the preferred route when an action with multiple templates is the target of `CreatedAtRoute` or `AcceptedAtRoute`.
 4. Release the backend before the consumer update when those releases are independent. Remove the compatibility route in a later change after confirming consumer migration.
 
-## Current URL migration
-
-Every path below is relative to `/api`. The preferred and compatibility URLs use the same controller action. The React clients in this repository use the preferred URLs wherever they call these operations. Removal depends on verification of deployed consumers.
-
-| Preferred endpoint | Compatibility endpoint |
-| --- | --- |
-| `PUT /auth/me` | `PUT /auth/update-profile` |
-| `POST /auth/me/avatar` | `POST /auth/upload-avatar` |
-| `DELETE /auth/me/avatar` | `DELETE /auth/destroy-avatar` |
-| `POST /auth/me/change-password` | `POST /auth/change-password` |
-| `GET /categories/management` | `GET /categories/manage` |
-| `GET /categories/by-slug/{slug}` | `GET /categories/slug/{slug}` |
-| `POST /categories/{id:int}/toggle-featured` | `POST /categories/toggle-featured/{id:int}` |
-| `POST /categories/{id:int}/toggle-active` | `PATCH /categories/{id:int}/active` |
-| `PATCH /categories/display-order` | `PUT /categories/reorder` |
-| `GET /quizzes/management` | `GET /quizzes/manage` |
-| `GET /quizzes/{id:int}/draft` | `GET /quizzes/{id:int}/manage` |
-| `GET /quizzes/by-slug/{slug}` | `GET /quizzes/slug/{slug}` |
-| `GET /quizzes/by-category-slug/{slug}` | `GET /quizzes/category/{slug}` |
-| `POST /quizzes/thumbnails` | `POST /quizzes/upload-thumbnail` |
-| `POST /quizzes/question-images` | `POST /quizzes/upload-question-image` |
-| `DELETE /quizzes/thumbnails/{publicId}` | `DELETE /quizzes/destroy-thumbnail/{publicId}` |
-| `DELETE /quizzes/question-images/{publicId}` | `DELETE /quizzes/destroy-question-image/{publicId}` |
-| `POST /quizzes/drafts` | `PUT /quizzes/draft` |
-| `GET /quizzes/{id:int}/publish-trackings/{trackingId:int}` | `GET /quizzes/{id:int}/publish/{trackingId:int}` |
-| `POST /quizzes/generate-draft` | `POST /quizzes/ai-generate` |
-| `GET /quizzes/mine` | `GET /quizzes/my-quizzes` |
-| `GET /quiz-sessions/by-join-code/{joinCode}` | `GET /quiz-sessions/join/{joinCode}` |
-| `GET /quiz-sessions/mine` | `GET /quiz-sessions/my-sessions` |
-| `POST /quiz-sessions/{id:int}/advance-question` | `POST /quiz-sessions/{id:int}/next-question` |
-| `POST /quiz-sessions/{id:int}/close` | `DELETE /quiz-sessions/{id:int}` |
-| `GET /results/mine` | `GET /results/user` |
-| `GET /saved-quizzes/{quizId:int}/status` | `GET /saved-quizzes/is-saved/{quizId:int}` |
+## QuizMate route examples
 
 Quiz image uploads are collection-scoped so the editor can upload before it has a quiz ID. Category toggles invert the current value, and display-order updates apply only to submitted items. Creating a draft retains the existing `200 OK` and save response. Reading or updating an existing draft uses `/quizzes/{id:int}/draft`. Session `close` accepts already completed sessions, while `end` completes a live session and broadcasts standings.
 

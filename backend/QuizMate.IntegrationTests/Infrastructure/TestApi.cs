@@ -85,7 +85,7 @@ public static class TestApi
         var client = factory.Client(owner);
         var response = await client.PostAsJsonAsync("/api/quizzes", QuizRequest(title, questionCount, isPublic));
         var quizId = await response.ShouldHaveStatus<int>(HttpStatusCode.Created);
-        return await client.GetAsync<QuizResponse>($"/api/quizzes/{quizId}/manage");
+        return await client.GetAsync<QuizResponse>($"/api/quizzes/{quizId}/draft");
     }
 
     /// <summary>

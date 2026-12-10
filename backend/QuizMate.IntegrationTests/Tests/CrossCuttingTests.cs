@@ -64,7 +64,7 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
     [Fact]
     public async Task DomainException_ReturnsProblemDetailsWithItsStatusAndMessage()
     {
-        var response = await api.Client(await api.CreateUserAsync()).GetAsync("/api/quiz-sessions/join/nosuch");
+        var response = await api.Client(await api.CreateUserAsync()).GetAsync("/api/quiz-sessions/by-join-code/nosuch");
 
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         var problem = await response.ShouldHaveStatus(HttpStatusCode.NotFound);
@@ -101,7 +101,7 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
         using var client = host.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", user.Token);
 
-        var response = await client.PostAsJsonAsync("/api/quizzes/ai-generate", new GenerateQuizRequest
+        var response = await client.PostAsJsonAsync("/api/quizzes/generate-draft", new GenerateQuizRequest
         {
             Title = "Signed",
             Difficulty = "Beginner",

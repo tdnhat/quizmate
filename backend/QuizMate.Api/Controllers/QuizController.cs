@@ -36,7 +36,6 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher.QueryAsync(new GetQuizzesQuery(queryObject), cancellationToken);
 
         [HttpGet("management")]
-        [HttpGet("manage")] // Compatibility route
         [Authorize(Roles = RoleNames.Admin)]
         public Task<PagingResult<QuizSummaryResponse>> GetManageQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetManageQuizzesQuery(queryObject), cancellationToken);
@@ -46,23 +45,19 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher.QueryAsync(new GetQuizByIdQuery(id), cancellationToken);
 
         [HttpGet("{id:int}/draft", Name = nameof(GetQuizForEdit))]
-        [HttpGet("{id:int}/manage")] // Compatibility route
         [Authorize]
         public Task<QuizResponse> GetQuizForEdit([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizForEditQuery(id), cancellationToken);
 
         [HttpGet("by-slug/{slug}")]
-        [HttpGet("slug/{slug}")] // Compatibility route
         public Task<TakeQuizResponse> GetQuizBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizBySlugQuery(slug), cancellationToken);
 
         [HttpGet("by-category-slug/{slug}")]
-        [HttpGet("category/{slug}")] // Compatibility route
         public Task<PagingResult<QuizSummaryResponse>> GetQuizzesByCategorySlug([FromRoute] string slug, [FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizzesByCategoryQuery(slug, queryObject), cancellationToken);
 
         [HttpPost("thumbnails")]
-        [HttpPost("upload-thumbnail")] // Compatibility route
         [Authorize]
         public async Task<ThumbnailResponse> UploadQuizThumbnail(IFormFile? file, CancellationToken cancellationToken)
         {
@@ -71,7 +66,6 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost("question-images")]
-        [HttpPost("upload-question-image")] // Compatibility route
         [Authorize]
         public async Task<ThumbnailResponse> UploadQuestionImage(IFormFile? file, CancellationToken cancellationToken)
         {
@@ -80,7 +74,6 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpDelete("thumbnails/{publicId}")]
-        [HttpDelete("destroy-thumbnail/{publicId}")] // Compatibility route
         [Authorize]
         public async Task<IActionResult> DestroyQuizThumbnail([FromRoute] string publicId, CancellationToken cancellationToken)
         {
@@ -89,7 +82,6 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpDelete("question-images/{publicId}")]
-        [HttpDelete("destroy-question-image/{publicId}")] // Compatibility route
         [Authorize]
         public async Task<IActionResult> DestroyQuestionImage([FromRoute] string publicId, CancellationToken cancellationToken)
         {
@@ -106,7 +98,6 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost("drafts")]
-        [HttpPut("draft")] // Compatibility route
         [Authorize]
         public Task<SaveQuizDraftResponse> CreateDraft([FromBody] SaveQuizDraftRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new SaveQuizDraftCommand(null, request), cancellationToken);
@@ -138,7 +129,6 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpGet("{id:int}/publish-trackings/{trackingId:int}", Name = nameof(GetPublishStatus))]
-        [HttpGet("{id:int}/publish/{trackingId:int}")] // Compatibility route
         [Authorize]
         public Task<QuizPublishResponse> GetPublishStatus([FromRoute] int id
             , [FromRoute] int trackingId
@@ -177,13 +167,11 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost("generate-draft")]
-        [HttpPost("ai-generate")] // Compatibility route
         [Authorize]
         public Task<GeneratedQuizDraftResponse> GenerateAiQuiz([FromBody] GenerateQuizRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new GenerateQuizCommand(request), cancellationToken);
 
         [HttpGet("mine")]
-        [HttpGet("my-quizzes")] // Compatibility route
         [Authorize]
         public Task<PagingResult<QuizSummaryResponse>> GetMyQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetMyQuizzesQuery(queryObject), cancellationToken);

@@ -89,7 +89,7 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
     [Fact]
     public async Task IsSaved_UnknownQuiz_ReturnsNotFound()
     {
-        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/saved-quizzes/is-saved/{int.MaxValue}", HttpStatusCode.NotFound);
+        await api.Client(await api.CreateUserAsync()).GetJsonAsync($"/api/saved-quizzes/{int.MaxValue}/status", HttpStatusCode.NotFound);
     }
 
     [Fact]

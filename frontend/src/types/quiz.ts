@@ -119,7 +119,7 @@ export interface SaveQuizDraftResponse {
 
 export type QuizPublishStatus = "InProgress" | "Succeeded" | "Failed";
 
-/** One publish request. Sent by POST /publish, GET /publish/{trackingId} and the QuizPublishHub realtime notice. */
+/** One publish request. Sent by POST /publish, GET /publish-trackings/{trackingId} and the QuizPublishHub realtime notice. */
 export interface QuizPublishResult {
     trackingId: number;
     quizId: number;

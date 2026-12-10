@@ -165,7 +165,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     [Fact]
     public async Task GetBySlug_Unknown_ReturnsNotFound()
     {
-        await api.Client().GetJsonAsync("/api/categories/slug/does-not-exist", HttpStatusCode.NotFound);
+        await api.Client().GetJsonAsync("/api/categories/by-slug/does-not-exist", HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     {
         var client = api.Client(await api.CreateAdminAsync());
 
-        await (await client.PostAsync("/api/categories/toggle-featured/does-not-exist", null))
+        await (await client.PostAsync("/api/categories/does-not-exist/toggle-featured", null))
             .ShouldHaveStatus(HttpStatusCode.NotFound);
         await (await client.PutAsJsonAsync("/api/categories/does-not-exist", new { name = "Nope", colorPreset = "red", image = "", description = "" }))
             .ShouldHaveStatus(HttpStatusCode.NotFound);
@@ -183,7 +183,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     [Fact]
     public async Task ToggleFeatured_Anonymous_ReturnsUnauthorized()
     {
-        var response = await api.Client().PostAsync($"/api/categories/toggle-featured/{TestApi.SeededCategoryId}", null);
+        var response = await api.Client().PostAsync($"/api/categories/{TestApi.SeededCategoryId}/toggle-featured", null);
 
         await response.ShouldHaveStatus(HttpStatusCode.Unauthorized);
     }
@@ -193,7 +193,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     {
         var client = api.Client(await api.CreateUserAsync());
 
-        await (await client.PostAsync($"/api/categories/toggle-featured/{TestApi.SeededCategoryId}", null))
+        await (await client.PostAsync($"/api/categories/{TestApi.SeededCategoryId}/toggle-featured", null))
             .ShouldHaveStatus(HttpStatusCode.Forbidden);
         await (await client.PostAsJsonAsync("/api/categories", new { name = "Nope" }))
             .ShouldHaveStatus(HttpStatusCode.Forbidden);
@@ -379,13 +379,13 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         })).ShouldHaveStatus(HttpStatusCode.OK);
 
         var adminClient = api.Client(admin);
-        var categories = await adminClient.GetAsync<PagingResult<CategoryResponse>>($"/api/categories/manage?search={Uri.EscapeDataString(source.Name)}");
+        var categories = await adminClient.GetAsync<PagingResult<CategoryResponse>>($"/api/categories/management?search={Uri.EscapeDataString(source.Name)}");
         Assert.Equal(1, Assert.Single(categories.Items).TotalQuizCount);
         await (await adminClient.DeleteAsync($"/api/categories/{source.Id}")).ShouldHaveStatus(HttpStatusCode.Conflict);
         await (await adminClient.DeleteAsync($"/api/categories/{source.Id}?reassignToCategoryId={target.Id}"))
             .ShouldHaveStatus(HttpStatusCode.NoContent);
 
-        var draft = await ownerClient.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/manage");
+        var draft = await ownerClient.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/draft");
         var published = await api.Client().GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Id}");
         Assert.Equal(target.Id, draft.CategoryId);
         Assert.Equal(quiz.CategoryId, published.CategoryId);
@@ -459,7 +459,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         async Task<string> UploadQuestionImageAsync()
         {
             using var file = TestApi.PngUpload();
-            var response = await client.PostAsync("/api/quizzes/upload-question-image", file);
+            var response = await client.PostAsync("/api/quizzes/question-images", file);
             return (await response.ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK)).ThumbnailUrl;
         }
     }

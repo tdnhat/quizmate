@@ -125,8 +125,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
         var client = api.Client(taker);
 
         var first = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine?pageSize=1");
-        var second = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/user?page=2&pageSize=1");
-        var beyondLast = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/user?page=2147483647&pageSize=100");
+        var second = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine?page=2&pageSize=1");
+        var beyondLast = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine?page=2147483647&pageSize=100");
 
         Assert.Equal(2, first.TotalCount);
         Assert.Equal(1, first.Page);
@@ -221,8 +221,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
     [Theory]
     [InlineData("/api/results?page=0")]
     [InlineData("/api/results?pageSize=101")]
-    [InlineData("/api/results/user?page=0")]
-    [InlineData("/api/results/user?pageSize=101")]
+    [InlineData("/api/results/mine?page=0")]
+    [InlineData("/api/results/mine?pageSize=101")]
     public async Task GetResults_InvalidPaging_ReturnsBadRequest(string url)
     {
         var client = api.Client(await api.CreateAdminAsync());

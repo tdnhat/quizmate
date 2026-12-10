@@ -31,7 +31,6 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher.QueryAsync(new GetAllResultsQuery(request), cancellationToken);
 
         [HttpGet("mine")]
-        [HttpGet("user")] // Compatibility route
         public Task<PagingResult<ResultResponse>> GetMyResults([FromQuery] PagingRequest request, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetMyResultsQuery(request), cancellationToken);
 
