@@ -1,11 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
-using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Common;
 using QuizMate.Application.Quizzes.Commands.QuizImages;
-using QuizMate.Application.Quizzes.Jobs;
-using QuizMate.Application.Quizzes.Policies;
-using QuizMate.Application.Quizzes.Publishing;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Categories.Repositories;
@@ -18,44 +14,31 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Commands.Quizzes
 {
-    /// <summary>
-    /// Authoring edits the draft on the quiz row. Publishing validates the draft, records a tracked request, then
-    /// clones the draft into a published copy during the request or, for large drafts, in <see cref="PublishQuizJob"/>.
-    /// </summary>
     internal sealed class QuizCommandService : IQuizCommandService
     {
         private readonly IQuizRepository _quizRepository;
         private readonly ICategoryRepository _categoryRepository;
-        private readonly IQuizPublishTrackingRepository _trackingRepository;
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly IQuizImageCleanupService _imageCleanup;
-        private readonly IQuizPublisher _publisher;
         private readonly TimeProvider _timeProvider;
-        private readonly IBackgroundJobManager? _jobs;
 
         public QuizCommandService(IQuizRepository quizRepository
             , ICategoryRepository categoryRepository
-            , IQuizPublishTrackingRepository trackingRepository
             , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , IQuizImageCleanupService imageCleanup
-            , IQuizPublisher publisher
-            , TimeProvider timeProvider
-            , IBackgroundJobManager? jobs = null)
+            , TimeProvider timeProvider)
         {
             _quizRepository = quizRepository;
             _categoryRepository = categoryRepository;
-            _trackingRepository = trackingRepository;
             _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _imageCleanup = imageCleanup;
-            _publisher = publisher;
             _timeProvider = timeProvider;
-            _jobs = jobs;
         }
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
@@ -96,9 +79,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         /// <summary>Saves a complete draft. A published quiz is republished in the same commit.</summary>
         public async Task<int> UpdateAsync(int id, UpdateQuizRequest request, CancellationToken cancellationToken)
         {
-            var quiz = await _quizRepository.GetWithQuestionsAsync(id, cancellationToken)
-                ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
+            var quiz = await GetManagedDraftAsync(id, cancellationToken);
             await EnsureCategoryIsActiveAsync(request.CategoryId, cancellationToken);
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
@@ -139,9 +120,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 return ToSaveDraftResponse(created);
             }
 
-            var quiz = await _quizRepository.GetWithQuestionsAsync(quizId.Value, cancellationToken)
-                ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
+            var quiz = await GetManagedDraftAsync(quizId.Value, cancellationToken);
             await EnsureCategoryExistsAsync(request.CategoryId, cancellationToken);
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
@@ -155,63 +134,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 , cancellationToken);
 
             return ToSaveDraftResponse(quiz);
-        }
-
-        /// <summary>
-        /// Validates the draft, then records a publish request. Small drafts are cloned now (Succeeded); larger ones
-        /// go to <see cref="PublishQuizJob"/> (InProgress). Either way the requesting connection gets a realtime notice.
-        /// </summary>
-        public async Task<QuizPublishResponse> PublishAsync(int id, uint? expectedDraftVersion, CancellationToken cancellationToken)
-        {
-            var quiz = await _quizRepository.GetWithQuestionsAsync(id, cancellationToken)
-                ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
-            if (expectedDraftVersion.HasValue && quiz.Version != expectedDraftVersion.Value)
-            {
-                throw new ConflictException(QuizPublishDefaults.StaleDraftMessage);
-            }
-
-            var errors = quiz.GetPublishErrors().ToList();
-            var category = await _categoryRepository.FindByIdAsync(quiz.CategoryId, cancellationToken);
-            if (category is not { IsActive: true })
-            {
-                errors.Insert(0, new QuizPublishError(null, "categoryId", "Selected category is inactive."));
-            }
-            if (errors.Count > 0)
-            {
-                throw new QuizPublishValidationException(errors);
-            }
-
-            var runInline = _jobs == null || quiz.Questions.Count <= QuizPublishDefaults.InlineQuestionLimit;
-            var expectedVersion = quiz.Version;
-            var requestedById = _currentUser.Id;
-            var connectionId = _currentUser.WsConnectionId;
-            var trackingId = await _unitOfWork.ExecuteTransactionAsync(async token =>
-            {
-                // ux_quiz_publish_trackings_quiz_id_in_progress turns a second concurrent publish into 409 Conflict.
-                var tracking = QuizPublishTracking.Start(id, requestedById, expectedVersion, connectionId);
-                _trackingRepository.Add(tracking);
-                await _unitOfWork.SaveChangesAsync(token);
-
-                if (!runInline)
-                {
-                    // The job starts only if this transaction commits.
-                    tracking.AttachJob(_jobs!.Enqueue<PublishQuizJob>(job =>
-                        job.ExecuteAsync(tracking.Id, CancellationToken.None)));
-                    await _unitOfWork.SaveChangesAsync(token);
-                }
-                return tracking.Id;
-            }, cancellationToken: cancellationToken);
-
-            if (!runInline)
-            {
-                return await _trackingRepository.GetQuery(tracking => tracking.Id == trackingId)
-                    .AsNoTracking()
-                    .Select(QuizPublishResponse.GetSelection())
-                    .FirstAsync(cancellationToken);
-            }
-
-            return await _publisher.RunAsync(trackingId, throwOnFailure: true, cancellationToken);
         }
 
         public async Task<int> ArchiveAsync(int id, CancellationToken cancellationToken)
@@ -284,6 +206,14 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 return urls;
             }, cancellationToken: cancellationToken);
             await _imageCleanup.DeleteUnusedAsync(imageUrls, cancellationToken);
+        }
+
+        private async Task<Quiz> GetManagedDraftAsync(int quizId, CancellationToken cancellationToken)
+        {
+            var quiz = await _quizRepository.GetWithQuestionsAsync(quizId, cancellationToken)
+                ?? throw new NotFoundException("Quiz not found.");
+            _quizPermissions.EnsureCanManage(quiz);
+            return quiz;
         }
 
         private async Task EnsureCategoryIsActiveAsync(int categoryId, CancellationToken cancellationToken)

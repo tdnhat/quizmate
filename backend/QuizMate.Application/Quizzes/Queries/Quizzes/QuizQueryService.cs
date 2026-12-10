@@ -15,32 +15,15 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     {
         private readonly IQuizRepository _quizRepository;
         private readonly IQuizPermissionChecker _quizPermissions;
-        private readonly IQuizPublishTrackingRepository _publishTrackings;
         private readonly ICurrentUser _currentUser;
 
         public QuizQueryService(IQuizRepository quizRepository
             , IQuizPermissionChecker quizPermissions
-            , IQuizPublishTrackingRepository publishTrackings
             , ICurrentUser currentUser)
         {
             _quizRepository = quizRepository;
             _quizPermissions = quizPermissions;
-            _publishTrackings = publishTrackings;
             _currentUser = currentUser;
-        }
-
-        /// <summary>The fallback for a Studio that missed the realtime publish notice.</summary>
-        public async Task<QuizPublishResponse> GetPublishStatusAsync(int id, int trackingId, CancellationToken cancellationToken)
-        {
-            var quiz = await _quizRepository.GetAsync(candidate => candidate.Id == id, cancellationToken)
-                ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
-
-            return await _publishTrackings.GetQuery(tracking => tracking.Id == trackingId && tracking.QuizId == id)
-                    .AsNoTracking()
-                    .Select(QuizPublishResponse.GetSelection())
-                    .FirstOrDefaultAsync(cancellationToken)
-                ?? throw new NotFoundException("Publish request not found.");
         }
 
         public Task<PagingResult<QuizSummaryResponse>> ListAsync(ListQuizzesRequest query, CancellationToken cancellationToken) =>

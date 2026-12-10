@@ -17,7 +17,7 @@ Quiz authoring, Draft/Publish lifecycle and publish tracking, AI draft generatio
 ## Layout and features
 
 - **Domain (`backend/QuizMate.Domain/Quizzes/`):** `Quiz` (+ `Quiz.Partial.cs`), `Question` (+ `Question.Partial.cs`), `Answer`, `QuizPublishTracking` (+ `QuizPublishTracking.Partial.cs`), `QuizReview` (+ `QuizReview.Partial.cs`), `SavedQuiz`, `QuizDetails`, `QuestionDraft`, `AnswerDraft`, `QuizPublishError`, and repositories (`IQuizRepository`, `IQuizPublishTrackingRepository`, `IQuizReviewRepository`, `ISavedQuizRepository`).
-- **Application (`backend/QuizMate.Application/Quizzes/`):** Split by feature into `Quizzes/`, `QuizReviews/`, `SavedQuizzes/`, `QuizImages/`, and `QuizGeneration/`, plus area-shared `IQuizPermissionChecker`, `QuizQueryExtensions`, `IQuizPublisher`, `QuizPublishDefaults`, `IQuizPublishRealtimePusher`, and jobs (`PublishQuizJob`, `OnDeleteQuizThumbnailJob`).
+- **Application (`backend/QuizMate.Application/Quizzes/`):** The `Quizzes` feature handles draft authoring. `Commands/QuizPublishing` validates drafts and starts tracked publishes, and `Queries/QuizPublishing` reads publish status. The other features handle reviews, saved quizzes, images, and AI generation.
 - **Contracts:** `backend/QuizMate.Contracts/{Quizzes,QuizReviews,SavedQuizzes,QuizImages,QuizGeneration}/`.
 
 ## Persistence

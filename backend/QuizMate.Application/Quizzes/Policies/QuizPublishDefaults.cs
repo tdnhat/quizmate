@@ -6,6 +6,7 @@ namespace QuizMate.Application.Quizzes.Policies
         public const int InlineQuestionLimit = 50;
 
         public const string StaleDraftMessage = "The quiz changed after this draft was saved. Reload it before publishing.";
+        internal const string InactiveCategoryMessage = "Selected category is inactive.";
         public const string UnexpectedFailureMessage = "Publishing failed unexpectedly. Try again.";
     }
 }

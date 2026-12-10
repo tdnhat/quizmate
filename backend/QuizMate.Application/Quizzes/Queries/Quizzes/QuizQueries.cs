@@ -116,19 +116,4 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
         public Task<QuizResponse> HandleAsync(GetQuizForEditQuery query, CancellationToken cancellationToken) =>
             _service.GetForEditAsync(query.Id, cancellationToken);
     }
-
-    public record GetQuizPublishStatusQuery(int Id, int TrackingId) : IQuery<QuizPublishResponse>;
-
-    internal sealed class GetQuizPublishStatusQueryHandler : IQueryHandler<GetQuizPublishStatusQuery, QuizPublishResponse>
-    {
-        private readonly IQuizQueryService _service;
-
-        public GetQuizPublishStatusQueryHandler(IQuizQueryService service)
-        {
-            _service = service;
-        }
-
-        public Task<QuizPublishResponse> HandleAsync(GetQuizPublishStatusQuery query, CancellationToken cancellationToken) =>
-            _service.GetPublishStatusAsync(query.Id, query.TrackingId, cancellationToken);
-    }
 }

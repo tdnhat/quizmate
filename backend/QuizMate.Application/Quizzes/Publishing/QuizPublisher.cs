@@ -62,12 +62,12 @@ namespace QuizMate.Application.Quizzes.Publishing
                     _ => QuizPublishDefaults.UnexpectedFailureMessage,
                 };
                 await RecordFailureAsync(trackingId, message, cancellationToken);
-                await NotifyAsync(trackingId, cancellationToken);
+                var outcome = await NotifyAsync(trackingId, cancellationToken);
                 if (throwOnFailure)
                 {
                     throw;
                 }
-                return await ReadAsync(trackingId, cancellationToken);
+                return outcome;
             }
 
             return await NotifyAsync(trackingId, cancellationToken);
@@ -92,11 +92,12 @@ namespace QuizMate.Application.Quizzes.Publishing
                     throw new ConflictException(QuizPublishDefaults.StaleDraftMessage);
                 }
 
-                var category = await _categoryRepository.FindByIdAsync(quiz.CategoryId, token);
-                if (category is not { IsActive: true })
+                var hasActiveCategory = await _categoryRepository.GetQuery()
+                    .AnyAsync(category => category.Id == quiz.CategoryId && category.IsActive, token);
+                if (!hasActiveCategory)
                 {
                     throw new QuizPublishValidationException(
-                        [new QuizPublishError(null, "categoryId", "Selected category is inactive.")]);
+                        [new QuizPublishError(null, "categoryId", QuizPublishDefaults.InactiveCategoryMessage)]);
                 }
 
                 var copy = quiz.Publish(Now);

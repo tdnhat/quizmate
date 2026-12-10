@@ -930,7 +930,8 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Equal(request.Questions[0].Answers.Select(answer => answer.Id)
             , draft.Questions[0].AnswerIds.Select(id => (int?)id));
 
-        using var queued = await client.PostAsync($"/api/quizzes/{quiz.Id}/publish?expectedDraftVersion={draft.DraftVersion}", null);
+        var publishUrl = $"/api/quizzes/{quiz.Id}/publish?expectedDraftVersion={draft.DraftVersion}";
+        using var queued = await client.PostAsync(publishUrl, null);
         var acceptedBody = await queued.ShouldHaveStatus(HttpStatusCode.Accepted);
         Assert.False(Assert.IsType<JsonObject>(acceptedBody).ContainsKey("quiz"));
         var accepted = (await queued.Content.ReadFromJsonAsync<QuizPublishResponse>())!;
@@ -938,7 +939,8 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var statusUrl = $"/api/quizzes/{quiz.Id}/publish-trackings/{accepted.TrackingId}";
         Assert.NotNull(queued.Headers.Location);
         Assert.EndsWith(statusUrl, queued.Headers.Location!.ToString(), StringComparison.Ordinal);
-        await (await client.PostAsync($"/api/quizzes/{quiz.Id}/publish", null)).ShouldHaveStatus(HttpStatusCode.Conflict);
+        // The same version conflicts whether the job is still running or has already published it.
+        await (await client.PostAsync(publishUrl, null)).ShouldHaveStatus(HttpStatusCode.Conflict);
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
         QuizPublishResponse status;

@@ -18,6 +18,9 @@ namespace QuizMate.Domain.Quizzes.Repositories
         /// <summary>Loads the tracked authoring quiz with its draft questions and answers.</summary>
         Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
 
+        /// <summary>Reads the draft and its version together without tracking them for writes.</summary>
+        Task<Quiz?> FindDraftWithQuestionsAsync(int quizId, CancellationToken cancellationToken);
+
         /// <summary>Loads an untracked published copy of the quiz with its questions and answers.</summary>
         Task<Quiz?> FindPublishedCopyAsync(int quizId, int publishedId, CancellationToken cancellationToken);
 

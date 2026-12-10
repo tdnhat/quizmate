@@ -52,22 +52,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             _service.SaveDraftAsync(command.QuizId, command.Request, cancellationToken);
     }
 
-    public record PublishQuizCommand(int Id, uint? ExpectedDraftVersion) : ICommand<QuizPublishResponse>;
-
-    internal sealed class PublishQuizCommandHandler
-        : ICommandHandler<PublishQuizCommand, QuizPublishResponse>
-    {
-        private readonly IQuizCommandService _service;
-
-        public PublishQuizCommandHandler(IQuizCommandService service)
-        {
-            _service = service;
-        }
-
-        public Task<QuizPublishResponse> HandleAsync(PublishQuizCommand command, CancellationToken cancellationToken) =>
-            _service.PublishAsync(command.Id, command.ExpectedDraftVersion, cancellationToken);
-    }
-
     public record ArchiveQuizCommand(int Id) : ICommand<int>;
 
     internal sealed class ArchiveQuizCommandHandler

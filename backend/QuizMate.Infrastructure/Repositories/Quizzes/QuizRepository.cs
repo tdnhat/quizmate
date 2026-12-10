@@ -57,17 +57,19 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
         public Task<Quiz?> GetWithQuestionsAsync(int id
             , CancellationToken cancellationToken
             , Expression<Func<Quiz, bool>>? scope = null) =>
-            ApplyScope(GetQuery(), scope)
+            IncludeQuestions(ApplyScope(GetQuery(), scope))
                 .AsSplitQuery()
-                .Include(q => q.Questions.OrderBy(question => question.Index))
-                    .ThenInclude(q => q.Answers.OrderBy(answer => answer.Index))
-                .FirstOrDefaultAsync(q => q.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(quiz => quiz.Id == id, cancellationToken);
+
+        public Task<Quiz?> FindDraftWithQuestionsAsync(int quizId, CancellationToken cancellationToken) =>
+            IncludeQuestions(GetQuery().AsNoTracking())
+                // Preflight needs the version and all draft content from the same database snapshot.
+                .AsSingleQuery()
+                .FirstOrDefaultAsync(quiz => quiz.Id == quizId, cancellationToken);
 
         public Task<Quiz?> FindPublishedCopyAsync(int quizId, int publishedId, CancellationToken cancellationToken) =>
-            DbSet.AsNoTracking()
+            IncludeQuestions(DbSet.AsNoTracking())
                 .AsSplitQuery()
-                .Include(copy => copy.Questions.OrderBy(question => question.Index))
-                    .ThenInclude(question => question.Answers.OrderBy(answer => answer.Index))
                 .FirstOrDefaultAsync(copy => copy.Id == publishedId
                     && copy.Status == QuizStatus.PublishedCopy
                     && copy.OriginalQuizId == quizId, cancellationToken);
@@ -80,6 +82,10 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
 
         public Task DeleteAsync(int quizId, CancellationToken cancellationToken) =>
             GetQuery().Where(quiz => quiz.Id == quizId).ExecuteDeleteAsync(cancellationToken);
+
+        private static IQueryable<Quiz> IncludeQuestions(IQueryable<Quiz> quizzes) =>
+            quizzes.Include(quiz => quiz.Questions.OrderBy(question => question.Index))
+                .ThenInclude(question => question.Answers.OrderBy(answer => answer.Index));
 
         private static IQueryable<Quiz> ApplyScope(IQueryable<Quiz> quizzes, Expression<Func<Quiz, bool>>? scope) =>
             scope == null ? quizzes : quizzes.Where(scope);
