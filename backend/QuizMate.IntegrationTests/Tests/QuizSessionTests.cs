@@ -15,6 +15,7 @@ using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Realtime.WebSockets;
+using QuizMate.Domain.Common;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
@@ -392,6 +393,81 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
             .ToListAsync());
         Assert.Equal(1, persistedAnswer.PointsEarned);
         Assert.Equal(persistedAnswer.PointsEarned, participant.Score);
+    }
+
+    [Theory]
+    [InlineData(false, HttpStatusCode.BadRequest, "Invalid question")]
+    [InlineData(true, HttpStatusCode.Conflict, "Session is not active")]
+    public async Task SubmitAnswer_HostUpdatesSessionConcurrently_RejectsStaleAnswer(bool endSession
+        , HttpStatusCode expectedStatus
+        , string expectedDetail)
+    {
+        var (hostUser, quiz, session) = await CreateSessionAsync(questionCount: 2);
+        var sessionId = session.Id;
+        var playerUser = await api.CreateUserAsync("player");
+        var question = (await api.GetPublishedQuestionsAsync(quiz))[0];
+        var correctAnswer = question.Answers.First(answer => answer.IsCorrect);
+
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await using var player = await HubClient.ConnectAsync(api, playerUser);
+        await JoinAsync(host, sessionId);
+        await JoinAsync(player, sessionId);
+        await ControlAsync(host, sessionId, "/start");
+        await ControlAsync(host, sessionId, "/advance-question");
+
+        await using var hostScope = api.Services.CreateAsyncScope();
+        var hostDb = hostScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var unitOfWork = hostScope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        await using var observerScope = api.Services.CreateAsyncScope();
+        var observerDb = observerScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+
+        var pendingSubmission = await unitOfWork.ExecuteTransactionAsync(async token =>
+        {
+            var liveSession = await hostDb.QuizSessions
+                .Include(candidate => candidate.Publication)
+                .ThenInclude(publication => publication.Questions)
+                .SingleAsync(candidate => candidate.Id == sessionId, token);
+            if (endSession)
+            {
+                liveSession.End(hostUser.Id, DateTime.UtcNow);
+            }
+            else
+            {
+                liveSession.AdvanceQuestion(hostUser.Id, DateTime.UtcNow);
+            }
+            await unitOfWork.SaveChangesAsync(token);
+
+            var hostBackendId = await hostDb.Database
+                .SqlQuery<int>($"SELECT pg_backend_pid() AS \"Value\"")
+                .SingleAsync(token);
+            var submission = SubmitAsync(player, sessionId, question.Id, correctAnswer.Id, 20);
+
+            // Commit only after the competing request reaches the uncommitted host update,
+            // or completes without waiting on implementations that allow the stale answer.
+            while (!submission.IsCompleted)
+            {
+                var waiting = await observerDb.Database.SqlQuery<bool>($"""
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM pg_stat_activity AS activity
+                        WHERE {hostBackendId} = ANY(pg_blocking_pids(activity.pid))
+                    ) AS "Value"
+                    """).SingleAsync(token);
+                if (waiting)
+                {
+                    break;
+                }
+
+                await Task.Delay(25, token);
+            }
+
+            return submission;
+        }, cancellationToken: timeout.Token);
+
+        using var response = await pendingSubmission.WaitAsync(timeout.Token);
+        Assert.Equal(expectedDetail, (await response.ShouldHaveStatus(expectedStatus)).Str("detail"));
+        Assert.False(await observerDb.QuizSessionAnswers.AnyAsync(answer => answer.QuizSessionId == sessionId, timeout.Token));
     }
 
     [Fact]

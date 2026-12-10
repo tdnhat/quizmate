@@ -9,9 +9,12 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
     public sealed class QuizSessionRepository
         : Repository<QuizSession>, IQuizSessionRepository
     {
+        private readonly IDbFactory<ApplicationDbContext> _dbFactory;
+
         public QuizSessionRepository(IDbFactory<ApplicationDbContext> dbFactory)
             : base(dbFactory)
         {
+            _dbFactory = dbFactory;
         }
 
         public Task<QuizSession?> FindWithPublicationAsync(int id, CancellationToken cancellationToken) =>
@@ -27,6 +30,25 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
                     .ThenInclude(publication => publication.Questions.OrderBy(question => question.Index))
                         .ThenInclude(q => q.Answers.OrderBy(answer => answer.Index))
                 .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+
+        public async Task<QuizSession?> FindForAnswerSubmissionAsync(int id, CancellationToken cancellationToken)
+        {
+            var database = _dbFactory.DbContext.Database;
+            if (database.CurrentTransaction == null)
+            {
+                throw new InvalidOperationException("Answer submission requires a transaction.");
+            }
+
+            // LINQ cannot request a shared row lock. It blocks session updates while allowing other players to answer.
+            var lockedIds = await database.SqlQuery<int>($"""
+                SELECT "Id" AS "Value"
+                FROM "QuizSessions"
+                WHERE "Id" = {id}
+                FOR SHARE
+                """).ToListAsync(cancellationToken);
+
+            return lockedIds.Count == 0 ? null : await FindLiveAsync(id, cancellationToken);
+        }
 
         // The UPDATE re-checks status so it skips sessions the host has already started or ended.
         public Task<int> CompleteAbandonedAsync(DateTime waitingCreatedBefore

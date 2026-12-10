@@ -26,6 +26,7 @@ Tables: `QuizSessions`, `QuizSessionParticipants`, `QuizSessionAnswers`.
 
 - **Version pinning:** `QuizSession.PublishedId` pins the immutable `PublishedCopy` captured at session creation. Composite FKs on `QuizSessionAnswer` (`(QuizSessionId, QuizId)` -> `(Id, PublishedId)`, `(QuestionId, QuizId)`, `(AnswerId, QuestionId)`) ensure answers match the pinned copy.
 - **Concurrency & uniqueness:** `QuizSession` uses `xmin` row version; `ux_quiz_sessions_join_code` guards join codes; `ux_quiz_session_answers_quiz_session_id_participant_id_question_id` (truncated to 63 chars by PostgreSQL) prevents duplicate answers (`409 Conflict`).
+- **Answer submission:** Within `IUnitOfWork.ExecuteTransactionAsync`, the repository takes a shared lock on the session row before checking its state and current question. Session updates wait for accepted answers to commit, and concurrent answer submissions can share the lock. Score updates are pushed after commit.
 - **Host report:** Uses the pinned publication for question and answer text. PostgreSQL groups submissions for opened questions and counts players who answered each opened question, excluding the host from both totals.
 
 ## Jobs and realtime

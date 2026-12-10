@@ -222,38 +222,42 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new ForbiddenException("This guest token is not valid for the requested session.");
             }
 
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
-            session.EnsureActive();
-
-            var participant = _currentUser.IsGuest
-                ? await _participants.FindBySessionAndGuestAsync(sessionId, _currentUser.GuestId ?? Guid.Empty, cancellationToken)
-                : await _participants.FindBySessionAndUserAsync(sessionId, _currentUser.Id, cancellationToken);
-
-            if (participant == null)
+            var (participant, sessionAnswer, response) = await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                throw new ForbiddenException("Not a participant in this session");
-            }
+                var session = await _sessions.FindForAnswerSubmissionAsync(sessionId, token)
+                    ?? throw new NotFoundException("Session not found");
+                session.EnsureActive();
 
-            var (question, answer) = session.GetAnswerableQuestion(questionId, answerId);
-            if (await _participants.HasAnsweredAsync(sessionId, participant.Id, questionId, cancellationToken))
-            {
-                throw new ConflictException(QuizSessionParticipant.AlreadyAnsweredMessage);
-            }
+                var currentParticipant = _currentUser.IsGuest
+                    ? await _participants.FindBySessionAndGuestAsync(sessionId, _currentUser.GuestId ?? Guid.Empty, token)
+                    : await _participants.FindBySessionAndUserAsync(sessionId, _currentUser.Id, token);
+                if (currentParticipant == null)
+                {
+                    throw new ForbiddenException("Not a participant in this session");
+                }
 
-            var (sessionAnswer, timeBonus) = participant.AnswerQuestion(question, answer, timeTaken, Now);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+                var (question, answer) = session.GetAnswerableQuestion(questionId, answerId);
+                if (await _participants.HasAnsweredAsync(sessionId, currentParticipant.Id, questionId, token))
+                {
+                    throw new ConflictException(QuizSessionParticipant.AlreadyAnsweredMessage);
+                }
+
+                var (submittedAnswer, timeBonus) = currentParticipant.AnswerQuestion(question, answer, timeTaken, Now);
+                await _unitOfWork.SaveChangesAsync(token);
+
+                return (currentParticipant, submittedAnswer, new SubmitQuizSessionAnswerResponse
+                {
+                    IsCorrect = answer.IsCorrect,
+                    Points = submittedAnswer.PointsEarned,
+                    BasePoints = answer.IsCorrect ? question.Points : 0,
+                    TimeBonus = timeBonus,
+                    TimeTaken = timeTaken,
+                    NewScore = currentParticipant.Score,
+                });
+            }, cancellationToken: cancellationToken);
 
             await _quizSessionRealtimePusher.PushRealtimeWhenScoreUpdatedAsync(participant, sessionAnswer, timeTaken, cancellationToken);
-
-            return new SubmitQuizSessionAnswerResponse
-            {
-                IsCorrect = answer.IsCorrect,
-                Points = sessionAnswer.PointsEarned,
-                BasePoints = answer.IsCorrect ? question.Points : 0,
-                TimeBonus = timeBonus,
-                TimeTaken = timeTaken,
-                NewScore = participant.Score,
-            };
+            return response;
         }
     }
 }
