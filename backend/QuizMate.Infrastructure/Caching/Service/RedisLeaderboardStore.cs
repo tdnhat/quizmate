@@ -4,6 +4,7 @@ using StackExchange.Redis;
 
 namespace QuizMate.Infrastructure.Caching.Service;
 
+[ScopedService(typeof(ILeaderboardStore))]
 internal sealed class RedisLeaderboardStore : ILeaderboardStore
 {
     private static readonly TimeSpan KeyLifetime = TimeSpan.FromDays(7);

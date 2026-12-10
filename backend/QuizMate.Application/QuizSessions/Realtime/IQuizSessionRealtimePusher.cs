@@ -1,9 +1,10 @@
+using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Domain.QuizSessions.Entities;
 
 namespace QuizMate.Application.QuizSessions.Realtime
 {
     /// <summary>Call after commit. Delivery failures are logged without failing the use case.</summary>
-    internal interface IQuizSessionRealtimePusher
+    internal interface IQuizSessionRealtimePusher : IRealtimePusher
     {
         Task PushRealtimeWhenParticipantJoinedAsync(QuizSessionParticipant participant, string userName, CancellationToken cancellationToken = default);
 

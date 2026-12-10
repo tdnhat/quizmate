@@ -5,6 +5,7 @@ using QuizMate.Domain.Enums;
 
 namespace QuizMate.Infrastructure.Caching.Service;
 
+[ScopedService(typeof(IWebSocketConnectionStore))]
 internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
 {
     private static readonly TimeSpan OwnerLifetime = TimeSpan.FromDays(7);

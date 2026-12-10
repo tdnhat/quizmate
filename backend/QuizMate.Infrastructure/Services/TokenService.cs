@@ -9,6 +9,7 @@ using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
 {
+    [ScopedService(typeof(ITokenService))]
     public class TokenService : ITokenService
     {
         public const string IdVersionClaim = "quizmate_id_version";

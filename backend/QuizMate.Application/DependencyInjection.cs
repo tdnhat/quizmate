@@ -2,11 +2,7 @@ using System.Reflection;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Application.Leaderboards;
-using QuizMate.Application.Leaderboards.Realtime;
-using QuizMate.Application.QuizSessions.Realtime;
-using QuizMate.Application.Quizzes.Publishing;
-using QuizMate.Application.Quizzes.Realtime;
+using QuizMate.Application.Abstractions.Realtime;
 
 namespace QuizMate.Application
 {
@@ -14,12 +10,6 @@ namespace QuizMate.Application
     {
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
-            services.AddScoped<IQuizSessionRealtimePusher, QuizSessionRealtimePusher>();
-            services.AddScoped<IQuizLeaderboardRealtimePusher, QuizLeaderboardRealtimePusher>();
-            services.AddScoped<IQuizLeaderboardRebuilder, QuizLeaderboardRebuilder>();
-            services.AddScoped<IQuizLeaderboardEntryReader, QuizLeaderboardEntryReader>();
-            services.AddScoped<IQuizPublishRealtimePusher, QuizPublishRealtimePusher>();
-            services.AddScoped<IQuizPublisher, QuizPublisher>();
             services.AddScoped<Dispatcher>();
             services.AddScoped<ICommandDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
             services.AddScoped<IQueryDispatcher>(sp => sp.GetRequiredService<Dispatcher>());
@@ -27,7 +17,9 @@ namespace QuizMate.Application
 
             var assembly = typeof(DependencyInjection).Assembly;
             return services
-                .AddFeatureServicesFromAssembly(assembly)
+                .AddScopedServicesFromAssembly<IFeatureService>(assembly)
+                .AddScopedServicesFromAssembly<IBackgroundJobService>(assembly)
+                .AddScopedServicesFromAssembly<IRealtimePusher>(assembly)
                 .AddHandlersFromAssembly(assembly)
                 .AddDomainEventHandlersFromAssembly(assembly)
                 .AddJobsFromAssembly(assembly);
@@ -46,21 +38,22 @@ namespace QuizMate.Application
             return services;
         }
 
-        private static IServiceCollection AddFeatureServicesFromAssembly(this IServiceCollection services, Assembly assembly)
+        private static IServiceCollection AddScopedServicesFromAssembly<TMarker>(this IServiceCollection services, Assembly assembly)
         {
+            var marker = typeof(TMarker);
             var implementations = assembly.GetTypes().Where(type =>
                 type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false } &&
-                typeof(IFeatureService).IsAssignableFrom(type));
+                marker.IsAssignableFrom(type));
 
             foreach (var implementation in implementations)
             {
                 var contracts = implementation.GetInterfaces().Where(contract =>
-                    contract != typeof(IFeatureService) && typeof(IFeatureService).IsAssignableFrom(contract)).ToArray();
+                    contract != marker && marker.IsAssignableFrom(contract)).ToArray();
 
                 if (contracts.Length != 1)
                 {
                     throw new InvalidOperationException(
-                        $"{implementation.FullName} must implement exactly one interface that extends {nameof(IFeatureService)}.");
+                        $"{implementation.FullName} must implement exactly one interface that extends {marker.Name}.");
                 }
 
                 services.AddScoped(contracts[0], implementation);

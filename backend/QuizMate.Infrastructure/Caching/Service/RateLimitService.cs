@@ -7,6 +7,7 @@ using QuizMate.Domain.Enums;
 
 namespace QuizMate.Infrastructure.Caching.Service;
 
+[ScopedService(typeof(IRateLimitService))]
 internal sealed class RateLimitService : IRateLimitService
 {
     // INCR and start the window on the first hit in one step, so a key never stays without expiry

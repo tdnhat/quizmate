@@ -2,13 +2,9 @@ using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Options;
-using QuizMate.Application.Abstractions.Caching;
-using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.Interfaces;
-using QuizMate.Application.Leaderboards;
 using QuizMate.Domain.Common;
 using QuizMate.Infrastructure.Caching;
-using QuizMate.Infrastructure.Caching.Service;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Data.Interceptors;
 using QuizMate.Infrastructure.Data.Translators;
@@ -37,13 +33,10 @@ namespace QuizMate.Infrastructure
             services.AddPersistence();
             services.AddDistributedCache(configuration);
             services.Configure<RateLimitSettings>(configuration.GetSection(RateLimitSettings.SectionName));
-            services.AddScoped<IRateLimitService, RateLimitService>();
             services.AddBackgroundJobs(configuration);
             services.AddTracing(configuration);
 
-            services.AddScoped<ITokenService, TokenService>();
-            services.AddScoped<IWebSocketConnectionStore, RedisWebSocketConnectionStore>();
-            services.AddScoped<ILeaderboardStore, RedisLeaderboardStore>();
+            services.AddScopedInfrastructureServices();
             if (imageStorage.UsesS3)
             {
                 services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
@@ -62,6 +55,27 @@ namespace QuizMate.Infrastructure
                 .AddHttpMessageHandler<QuizAiServiceHmacHandler>();
 
             return services;
+        }
+
+        private static void AddScopedInfrastructureServices(this IServiceCollection services)
+        {
+            foreach (var implementation in typeof(DependencyInjection).Assembly.GetTypes())
+            {
+                var registration = implementation.GetCustomAttribute<ScopedServiceAttribute>(inherit: false);
+                if (registration is null)
+                {
+                    continue;
+                }
+
+                if (implementation.IsAbstract || implementation.ContainsGenericParameters ||
+                    !registration.ServiceType.IsAssignableFrom(implementation))
+                {
+                    throw new InvalidOperationException(
+                        $"{implementation.FullName} must be a concrete implementation of {registration.ServiceType.FullName}.");
+                }
+
+                services.AddScoped(registration.ServiceType, implementation);
+            }
         }
 
         private static IServiceCollection AddPersistence(this IServiceCollection services)
