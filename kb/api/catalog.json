@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 71,
+    "operations": 72,
     "compatibility_routes": 0,
     "unresolved": 0,
     "controllers": 8
@@ -618,7 +618,7 @@
       ],
       "response": "QuizSessionJoinInfoResponse",
       "auth": {
-        "anonymous": false,
+        "anonymous": true,
         "roles": [],
         "policy": null,
         "attributes": []
@@ -664,7 +664,7 @@
       "auth": {
         "anonymous": false,
         "roles": [],
-        "policy": null,
+        "policy": "UserOrGuestSession",
         "attributes": []
       },
       "style": "cqrs"
@@ -719,7 +719,7 @@
       "auth": {
         "anonymous": false,
         "roles": [],
-        "policy": null,
+        "policy": "UserOrGuestSession",
         "attributes": []
       },
       "style": "cqrs"
@@ -775,6 +775,36 @@
       "style": "cqrs"
     },
     {
+      "operationId": "QuizSession.CreateGuestSessionToken",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "CreateGuestSessionToken",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/guest-tokens",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "CreateGuestSessionTokenRequest",
+          "source": "body"
+        }
+      ],
+      "response": "CreateGuestSessionTokenResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
       "operationId": "QuizSession.JoinSession",
       "area": "quiz-sessions",
       "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
@@ -799,7 +829,7 @@
       "auth": {
         "anonymous": false,
         "roles": [],
-        "policy": null,
+        "policy": "UserOrGuestSession",
         "attributes": []
       },
       "style": "cqrs"
@@ -849,7 +879,7 @@
       "auth": {
         "anonymous": false,
         "roles": [],
-        "policy": null,
+        "policy": "UserOrGuestSession",
         "attributes": []
       },
       "style": "cqrs"

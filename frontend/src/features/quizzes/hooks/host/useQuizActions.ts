@@ -1,109 +1,68 @@
-import { useState, useCallback } from 'react';
-import QuizSessionHubConnection from '@/services/signalr/hubs/quizSessionHub';
+import { useCallback, useState } from "react";
+import type QuizSessionHubConnection from "@/services/signalr/hubs/quizSessionHub";
 
 interface UseQuizActionsParams {
   hubConnection: QuizSessionHubConnection | null;
   sessionId: number;
-  token: string | undefined;
 }
 
 interface UseQuizActionsResult {
   startSession: () => Promise<void>;
   nextQuestion: () => Promise<void>;
-  endSession: () => Promise<void>;
+  endSession: () => Promise<boolean>;
   isLoading: boolean;
   error: string | null;
 }
 
-/**
- * Hook to handle quiz session actions like start, next question, and end
- */
-export const useQuizActions = ({ 
-  hubConnection, 
-  sessionId, 
-  token 
+export const useQuizActions = ({
+  hubConnection,
+  sessionId,
 }: UseQuizActionsParams): UseQuizActionsResult => {
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Start the quiz session
+  const runAction = useCallback(async (
+    action: (connection: QuizSessionHubConnection) => Promise<void>,
+    failureMessage: string,
+  ) => {
+    if (!hubConnection) {
+      setError("Connection not established. Please try again.");
+      return false;
+    }
+
+    setError(null);
+    setIsLoading(true);
+    try {
+      await action(hubConnection);
+      return true;
+    } catch (error) {
+      console.error(failureMessage, error);
+      setError(failureMessage);
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [hubConnection]);
+
   const startSession = useCallback(async () => {
-    try {
-      console.log('Starting session...', { hubConnection, sessionId });
-      if (!hubConnection) {
-        console.error('Hub connection is null, cannot start session');
-        setError('Connection not established. Please refresh the page and try again.');
-        return;
-      }
-      
-      setIsLoading(true);
-      console.log('Calling hubConnection.startSession');
-      await hubConnection.startSession(sessionId);
-      console.log('Session started successfully');
-    } catch (err) {
-      console.error('Failed to start session', err);
-      setError('Failed to start session: ' + (err instanceof Error ? err.message : String(err)));
-      
-      // If we get a "Connection not established" error, attempt to reconnect
-      if (err instanceof Error && err.message.includes('Connection not established') && token) {
-        const connection = new QuizSessionHubConnection(token);
-        const success = await connection.start();
-        if (success) {
-          await connection.joinSession(sessionId);
-          setError('Please try starting the session again');
-        }
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }, [hubConnection, sessionId, token]);
+    await runAction(
+      connection => connection.startSession(sessionId),
+      "Failed to start session. Please try again.",
+    );
+  }, [runAction, sessionId]);
 
-  // Move to the next question
   const nextQuestion = useCallback(async () => {
-    try {
-      if (!hubConnection) {
-        setError('Connection not established');
-        return;
-      }
-
-      setIsLoading(true);
-      await hubConnection.nextQuestion(sessionId);
-      
-      // Add a small delay before setting loading to false
-      // This ensures the loading state persists long enough for transition detection
+    await runAction(async connection => {
+      await connection.nextQuestion(sessionId);
+      // Keep the transition visible while the next realtime state arrives.
       await new Promise(resolve => setTimeout(resolve, 100));
-      
-    } catch (err) {
-      setError('Failed to advance to next question');
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [hubConnection, sessionId]);
+    }, "Failed to advance to the next question. Please try again.");
+  }, [runAction, sessionId]);
 
-  // End the quiz session
-  const endSession = useCallback(async () => {
-    try {
-      if (!hubConnection) {
-        setError('Connection not established');
-        return;
-      }
+  const endSession = useCallback(() => runAction(
+    connection => connection.endSession(sessionId),
+    "Failed to end session. Please try again.",
+  ), [runAction, sessionId]);
 
-      setIsLoading(true);
-      await hubConnection.endSession(sessionId);
-    } catch (err) {
-      setError('Failed to end session');
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [hubConnection, sessionId]);
-
-  return {
-    startSession,
-    nextQuestion,
-    endSession,
-    isLoading,
-    error
-  };
-}; 
+  return { startSession, nextQuestion, endSession, isLoading, error };
+};

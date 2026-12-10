@@ -27,7 +27,7 @@ namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
         /// <summary>Stores the connection before revealing its ID to clients that use it in REST requests.</summary>
         public async Task ConnectAsync(string connectionId, CancellationToken cancellationToken)
         {
-            await _connections.StoreConnectionAsync(_currentUser.Id, connectionId, cancellationToken);
+            await _connections.StoreConnectionAsync(_currentUser.WsOwnerKey, connectionId, cancellationToken);
             _logger.LogDebug("WS connected connection: {ConnectionId}", connectionId);
 
             var message = new WebSocketMessage<WebSocketMessageData<string>>

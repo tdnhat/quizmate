@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using QuizMate.Api.Extensions;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Domain.Constants;
+using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Api.Infrastructure
 {
@@ -21,13 +23,36 @@ namespace QuizMate.Api.Infrastructure
             _hubCaller.User ?? _httpContextAccessor.HttpContext?.User ?? new ClaimsPrincipal(new ClaimsIdentity());
 
         public bool IsAuthenticated => Principal.Identity?.IsAuthenticated == true;
+        public bool IsGuest => IsAuthenticated && Principal.IsGuestSession();
 
         public int Id
         {
             get
             {
+                if (IsGuest)
+                {
+                    throw new UnauthorizedException("Guest sessions do not have a registered user ID.");
+                }
+
                 var id = Principal.GetUserId();
                 return id;
+            }
+        }
+
+        public Guid? GuestId => IsGuest && Principal.TryGetGuestId(out var guestId) ? guestId : null;
+        public int? GuestSessionId => IsGuest && Principal.TryGetGuestSessionId(out var sessionId) ? sessionId : null;
+
+        public string WsOwnerKey
+        {
+            get
+            {
+                if (IsGuest)
+                {
+                    var guestId = GuestId ?? throw new UnauthorizedException("The request has no valid guest identifier.");
+                    return WebSocketOwnerKey.ForGuest(guestId);
+                }
+
+                return WebSocketOwnerKey.ForUser(Id);
             }
         }
 

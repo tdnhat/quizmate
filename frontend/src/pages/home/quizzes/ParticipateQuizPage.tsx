@@ -2,6 +2,7 @@ import { parseEntityId } from "@/utils/entity-id";
 import { Navigate, useLocation, useParams } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useParticipateQuiz } from "@/features/quizzes/hooks";
+import { getGuestSession } from "@/features/quizzes/utils/guestSessionStorage";
 import { HubConnectionState } from "@microsoft/signalr";
 import { QuizSessionState } from "../../../features/quizzes/types/quizSession";
 import {
@@ -18,7 +19,9 @@ export const ParticipateQuizPage = () => {
     const location = useLocation();
     const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
     const sessionId = parseEntityId(useParams<"sessionId">().sessionId);
-    const joinCode: string | undefined = location.state?.joinCode;
+    const guestSession = !isAuthenticated && sessionId !== undefined ? getGuestSession(sessionId) : null;
+    const isGuestMode = !isAuthenticated && Boolean(guestSession);
+    const joinCode: string | undefined = location.state?.joinCode ?? guestSession?.joinCode;
     const {
         quizTitle,
         currentQuestion,
@@ -35,13 +38,21 @@ export const ParticipateQuizPage = () => {
         score,
         participants,
         hostId,
-    } = useParticipateQuiz({ sessionId, joinCode });
+    } = useParticipateQuiz({
+        sessionId,
+        joinCode,
+        guestToken: guestSession?.token,
+        isGuestMode,
+    });
 
     if (isAuthLoading) {
         return <LoadingState message="Đang kiểm tra đăng nhập..." />;
     }
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated && !guestSession) {
+        if (joinCode) {
+            return <Navigate to={`/join/${encodeURIComponent(joinCode)}`} replace />;
+        }
         return (
             <Navigate
                 to={`/login?returnUrl=${encodeURIComponent(location.pathname)}`}

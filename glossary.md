@@ -1,0 +1,198 @@
+# Glossary
+
+One word per idea, the same in code, docs, UI copy and talk. A new term goes here before it goes in code. When two words could name the same thing, the one here wins and the other goes under [Words to avoid](#words-to-avoid).
+
+Backend details live in the [KB](kb/digest.md) (`python3 tools/kb.py search <words>`); this page only fixes the words.
+
+## People and access
+
+| Term | Meaning |
+|---|---|
+| **User** | A registered account (`AppUser`, `AspNetUsers`). A user may hold several roles. |
+| **Role** | What a user may do across the app: `User` or `Admin` (`RoleNames`). Read the main one with `ResolvePrimaryRole()`, never `FirstOrDefault()`. |
+| **Admin** | A user with the `Admin` role: manages categories, sees every result, reads private quizzes. |
+| **Current user** | Whoever made the request, read from token claims without a DB call (`ICurrentUser`, `HttpCurrentUser`). |
+| **Owner** | The user who created a quiz (`Quiz.IsOwnedBy`, parameter `ownerId`; the column is still `AppUserId`). |
+| **Author** | The user who wrote a review (`QuizReview.AuthorId`, `IsAuthoredBy`). Only reviews have authors; quizzes have owners. |
+| **Guest** | Someone without an account who joins one quiz session by name. A guest exists only inside that session (`GuestId`, `GuestName`). |
+| **Guest token** | A JWT scoped to one quiz session, handed out by `POST {id}/guest-tokens` (`GuestSessionId` claim, `AuthPolicies.GuestSessionScheme`). |
+| **Access token** | The JWT a user or guest sends; on the hub only, also as `?access_token=`. |
+| **Security stamp** | Identity's per-user stamp; rotating it (password change, role change) revokes every older token (`IUserSecurityStampCache`). |
+| **Rate limit** | A cap on repeated calls (`RateLimitPolicy`: `LoginFailure`, `QuizGeneration`); over it the API answers `429`. |
+
+## Quizzes and authoring
+
+| Term | Meaning |
+|---|---|
+| **Quiz** | A set of questions someone can play, solo or in a quiz session (`Quiz`). |
+| **Question** | One thing to answer in a quiz, with its answers (`Question`). Has a question type. |
+| **Question type** | How a question is answered: `SingleChoice` or `TrueFalse` (`QuestionType`). |
+| **Answer** | One of a question's choices, right or wrong (`Answer`, `IsCorrect`). Not what a participant picked: that is a *submitted answer*. |
+| **Explanation** | Why an answer is right or wrong, shown after answering, never in player-facing reads. |
+| **Category** | A topic quizzes are filed under, possibly nested under a parent (`Category`, `ParentCategoryId`). |
+| **Slug** | The URL-safe unique key of a quiz or category (`by-slug/{slug}`). A quiz's slug is fixed once it is published (`CanChangeSlug`). |
+| **Tag** | A free word on a quiz for search (`Quiz.Tags`). Not a category. |
+| **Difficulty** | How hard a quiz is: `Beginner`, `Intermediate`, `Advanced` (`QuizDifficulty`). |
+| **Passing score** | The percentage a solo result needs to count as passed (`Quiz.PassingScore`, 0–100). |
+| **Visibility** | Whether anyone may find a quiz (`IsPublic`, `PATCH {id}/visibility`). A private quiz answers `404` to everyone but its owner and admins. |
+| **Thumbnail** | A quiz's cover image (`thumbnails`). |
+| **Question image** | An image inside a question (`question-images`). |
+| **Review** | A user's rating and comment on a quiz they completed and do not own (`QuizReview`). One per user per quiz. |
+| **Saved quiz** | A quiz a user bookmarked (`SavedQuiz`, `api/saved-quizzes`). Not a draft. |
+| **Duplicate** | Copy a quiz into a new quiz owned by the caller (`Quiz.Duplicate`, `POST {id}/duplicate`). Not a published copy. |
+| **AI draft** | Questions the AI service writes from a prompt, returned for the owner to edit (`generate-draft`, `IQuizAiService`). Saved only when the owner saves the draft. |
+
+## Draft and publish
+
+See [Draft/Publish pattern](kb/patterns/draft-publish.md).
+
+| Term | Meaning |
+|---|---|
+| **Authoring quiz** | The quiz row its owner edits. Every library and listing query shows only authoring quizzes (`ExcludePublishedCopies()`). |
+| **Draft** | The editable content of an authoring quiz (`SaveDraft`, `PUT {id}/draft`, `QuestionDraft`, `AnswerDraft`). Also the status of a quiz never published (`QuizStatus.Draft`). |
+| **Unpublished changes** | Edits to a published quiz's draft that players do not see yet (`HasUnpublishedChanges`). |
+| **Draft version** | The row version an edit or publish was based on (`Version`, `xmin`, `expectedDraftVersion`); a stale one answers `409`. |
+| **Publish** | Turn the current draft into a new published copy (`Quiz.Publish`, `POST {id}/publish`). Inline for small quizzes, a job for large ones. |
+| **Publish error** | One reason a draft cannot be published yet (`QuizPublishError`); all of them come back at once (`QuizPublishValidationException`). |
+| **Publish tracking** | The progress record of one publish: `InProgress`, `Succeeded`, `Failed` (`QuizPublishTracking`, `QuizPublishStatus`, `GET {quizId}/status`). |
+| **Published copy** | The frozen quiz row a publish creates (`QuizStatus.PublishedCopy`, `OriginalQuizId`). Never edited, never listed. The authoring quiz points to its latest one (`PublishedId`). |
+| **Publication** | The published copy one quiz session or result was played on (`QuizSession.Publication`, `Result.Publication`). Same row kind as a published copy; the word only marks it as pinned. |
+| **Pin** | Fix a quiz session or result to one published copy so later publishes never change it (`PublishedId`). |
+| **Archive** | Take a quiz out of play without deleting it (`QuizStatus.Archived`, `POST {id}/archive`); **reactivate** undoes it. |
+
+## Live quiz sessions
+
+| Term | Meaning |
+|---|---|
+| **Quiz session** | One live, hosted play of a quiz, from creation to its end (`QuizSession`, `api/quiz-sessions`). *Session* alone means this. |
+| **Host** | The user who created and runs a quiz session (`HostId`, `IsHost`). The host is not a participant and is left out of scores and reports. |
+| **Participant** | A user or guest who joined a quiz session (`QuizSessionParticipant`). Not *player*. |
+| **Guest participant** | A participant without an account (`IsGuest`, `JoinAsGuest`). |
+| **Display name** | What everyone sees for a participant: the user name or the guest name (`DisplayName`). |
+| **Join code** | The short code people type to find a quiz session (`JoinCode`, `by-join-code/{joinCode}`). Not *PIN*, *room code* or *session code*. |
+| **Join** | Enter a quiz session as a participant (`POST {id}/join`, `Join`). Needs a live connection. |
+| **Rejoin** | Join again after leaving; the same participant comes back with its score (`Rejoin`). |
+| **Leave** | Stop taking part; the participant stays in results but is no longer active (`Leave`, `IsActive`, `LeftAt`). |
+| **Session status** | Where a quiz session is in its life: `Waiting` → `Active` → `Completed` (`QuizSessionStatus`). Stored. |
+| **Live state** | What clients show for a quiz session, finer than its status: `Active`, `BetweenQuestions`, `ShowingResults`, `Ended` (`LiveSessionState`). Sent, never stored. |
+| **Start** | The host opens the first question (`Start`, `POST {id}/start`). |
+| **Current question** | The question being played (`CurrentQuestionIndex`, -1 before start). |
+| **Advance** | The host moves to the next question, or to the end after the last (`AdvanceQuestion`, `POST {id}/advance-question`). |
+| **Live question** | A question as participants see it during play: no correctness (`LiveQuestionResponse`, `LiveQuestionMapper`). |
+| **Submitted answer** | The answer a participant picked for a question, with points (`QuizSessionAnswer`, `POST {id}/answers`). One per participant per question. |
+| **Answer time limit** | Seconds a participant has to answer (`AnswerTimeLimitSeconds`). |
+| **Time bonus** | Extra points for answering fast. |
+| **Points** | What one submitted answer earned (`PointsEarned`). |
+| **Score** | The sum of a participant's points (`Score`). For solo play, see *result*. |
+| **Standings** | Participants ranked by score inside one quiz session, sent when it ends. Not a *leaderboard*. |
+| **End** | The host stops a quiz session early; refuses one already completed (`End`, `POST {id}/end`). |
+| **Close** | Complete a quiz session; safe to repeat (`Close`, `POST {id}/close`). |
+| **Session results** | Final standings and each participant's answers (`GET {id}/results`, `IQuizSessionResultsReader`). |
+| **Session report** | The host's per-question breakdown after a session (`GET {id}/report`, `QuizSessionReportResponse`). |
+| **Abandoned session** | A quiz session nobody finished, cleaned up by a recurring job (`CleanAbandonedQuizSessionsJob`, `QuizSessionLifetime`). |
+
+## Solo play and results
+
+| Term | Meaning |
+|---|---|
+| **Take** | Play a quiz alone, outside any quiz session (`TakeQuizResponse`). |
+| **Player-facing read** | A read shaped for whoever takes a quiz: no correctness, no explanations ([ADR 0003](docs/adr/0003-quiz-visibility-and-read-contracts.md)). |
+| **Result** | One graded solo play of a quiz (`Result`, `api/results`). Not *attempt* or *submission* in type names; `AttemptedAt` is when it happened. |
+| **Result answer** | One answer inside a result (`ResultAnswer`). |
+| **Time taken** | Seconds a result took (`TimeTaken`). Breaks leaderboard ties. |
+| **Passed** | A result at or over the quiz's passing score (`IsPassed`, `PassRate`). |
+| **Best result** | A user's highest result on one quiz; the only one a leaderboard counts (`BestQuizResult`). |
+
+## Leaderboards
+
+| Term | Meaning |
+|---|---|
+| **Leaderboard** | Users ranked by their best result on one quiz, across all solo play (`api/quizzes/{quizId}/leaderboard`). Kept in Redis, rebuilt from results. Not session *standings*. |
+| **Entry** | One user's row on a leaderboard (`QuizLeaderboardEntryResponse`). |
+| **Rank** | An entry's 1-based place (`LeaderboardRanking.ToRankedEntries`). |
+| **Leaderboard score** | Accuracy and time packed into one sortable number (`LeaderboardRanking`). Never shown. |
+| **Populate** | Fill a missing leaderboard from results before writing to it (`EnsurePopulatedAsync`). |
+| **Rebuild** | Replace a leaderboard wholesale from results (`IQuizLeaderboardRebuilder`, `RebuildQuizLeaderboardsJob`). |
+
+## Realtime
+
+See [WebSockets area](kb/areas/websockets.md).
+
+| Term | Meaning |
+|---|---|
+| **Hub** | The one SignalR endpoint, `/hubs/websocket` (`WebSocketHub`). It only tracks connections; every client action goes over REST. |
+| **Connection** | One open hub link (`ConnectionId`), named to REST calls by the `Ws-Connection-Id` header. |
+| **Connection owner** | The user or guest a connection belongs to (`WsOwnerKey`: `userId` or `guest:{guestId}`). |
+| **Channel** | A stream of messages a connection subscribes to (`WebSocketEnum.ActionType`: `QuizSession`, `QuizLeaderboard`, `QuizPublish`). The wire still calls it `…Hub` (`QuizSessionHub`); that name is frozen. |
+| **Subscription** | A connection listening to one channel for one resource (`POST/DELETE subscription`). |
+| **Message** | One push to clients (`WebSocketEnum.MessageContentType`, `…Message` contracts). Numbers are part of the contract: never renumber. |
+| **Pusher** | The service that sends one area's messages after commit (`IQuizSessionRealtimePusher`, `IQuizLeaderboardRealtimePusher`, `IQuizPublishRealtimePusher`). |
+
+## Backend building blocks
+
+See [Backend digest](kb/digest.md) and [Coding conventions](kb/architecture/coding-conventions.md).
+
+| Term | Meaning |
+|---|---|
+| **Area** | A slice of the product with its own routes and KB page: `account`, `categories`, `quizzes`, `quiz-sessions`, `results`, `leaderboards`, `websockets`. |
+| **Feature** | A folder of one area's commands or queries about one thing (`QuizSessions`, `SessionParticipants`, `QuizPublishing`). |
+| **Use case** | One thing a caller can do, one path end to end: controller → dispatcher → handler → feature service. |
+| **Command** | A use case that changes state (`<Verb><Resource>Command`). |
+| **Query** | A use case that only reads (`Get<Resource>[s]Query`). Query services never get `IUnitOfWork`. |
+| **Handler** | The one-line forwarder from a command or query to its feature service (`<Message>Handler`). |
+| **Dispatcher** | What controllers and the hub call instead of services (`ICommandDispatcher`, `IQueryDispatcher`). |
+| **Feature service** | Where a use case's logic lives (`<Feature>CommandService`, `<Feature>QueryService`, `internal : IFeatureService`). |
+| **Aggregate root** | An entity that guards its own children; writes go through it (`IAggregateRoot`). |
+| **Behaviour method** | An entity method named for the business action that checks rules and changes state (`Publish`, `Join`, `AdvanceQuestion`). The only way to change an entity. |
+| **Domain event** | A past-tense fact an entity raises, carrying ids only (`<Entity><Fact>DomainEvent`), handled in the saving transaction. |
+| **Repository** | Loads and stores one aggregate (`I<Entity>Repository`). |
+| **Unit of work** | Saves everything in one transaction (`IUnitOfWork`, `ExecuteTransactionAsync`). |
+| **Request** / **Response** | The shapes a route takes and returns (`<Verb><Resource>Request`, `<Resource>Response`), in `QuizMate.Contracts`. |
+| **Selection** | An EF-translatable projection from entity to response (`GetSelection()`). |
+| **Job** | Background work run by Hangfire after commit (`BaseJob`, `<Verb><Thing>Job`); **recurring job** when on a schedule. |
+| **Permission checker** | Decides who may read or change a resource (`IQuizPermissionChecker`). |
+| **Paging** | `page` and `pageSize` in (`PagingRequest`), `PagingResult<T>` out. |
+
+## Testing
+
+| Term | Meaning |
+|---|---|
+| **Architecture test** | A rule about layers and layout checked by reflection (`QuizMate.ArchitectureTests`). |
+| **Integration test** | A test that calls the real API against PostgreSQL and Redis in containers (`QuizMate.IntegrationTests`). |
+| **Hub client** | The test's SignalR connection for receiving messages (`HubClient`). |
+| **Happy, failure and validation cases** | The three groups an integration test file is split into. |
+
+## Naming
+
+How a term becomes a name. Full rules: [Coding conventions](kb/architecture/coding-conventions.md), [HTTP endpoint conventions](kb/architecture/api-endpoints.md).
+
+| Thing | Rule |
+|---|---|
+| **Type** | The glossary term, singular, PascalCase, with its area's prefix where the bare word is ambiguous: `QuizSession`, `QuizSessionParticipant`, `QuizLeaderboardEntryResponse`. No `Dto`, `Model`, `Info`, `Data`, `Manager`, `Helper`. |
+| **Method** | A verb from this page: `Join`, `Leave`, `Publish`, `AdvanceQuestion`, `EnsurePopulatedAsync`. Predicates read as questions: `IsHost`, `IsOwnedBy`, `CanChangeSlug`. Async methods end in `Async` and take `cancellationToken` last. |
+| **Variable / parameter** | The term in camelCase, ids named by role: `quizId`, `sessionId`, `participantId`, `hostId`, `ownerId`, `authorId`. Never `x`, `q`, `item` or `obj` in production lambdas. |
+| **Foreign key** | Named by role, not by type: `HostId`, `AuthorId`, `OwnerId`. `AppUserId` is legacy; do not add new ones. |
+| **Constant** | PascalCase `const` on the entity that owns the limit (`Quiz.TitleMaxLength`, `QuizSessionParticipant.AnswerTimeLimitSeconds`); cross-area values in `QuizMate.Domain/Constants/`; tuning values in `<Area>Defaults` / `<Area>Lifetime`. |
+| **Enum** | `<Area>Enums.cs` in `QuizMate.Domain/Enums/`; type named for what it classifies (`QuizSessionStatus`, `QuestionType`), members PascalCase nouns or past states. Stored and sent as the member name; contracts carry `string`. |
+| **Route** | `api/<plural-kebab-resource>`, ids as `{id:int}` or `{<resource>Id:int}`; transitions as `POST …/{id}/<verb>` using this page's verbs (`start`, `end`, `close`, `publish`, `archive`); `by-<key>`, `mine`, `management` for alternate reads. |
+| **Realtime message** | `<Area><PastTenseFact>` (`QuizSessionParticipantJoined`), contract `…Message`. |
+| **DB object** | snake_case tables and columns; `pk_`, `fk_`, `ux_`, `ix_`, `ck_` prefixes. |
+| **Frontend** | Same terms: `sessionApi.ts`, `useJoinQuiz`, `HostQuizContext`, `participant/` folders. UI copy may translate a term but keeps one translation per term. |
+
+## Words to avoid
+
+| Avoid | Use |
+|---|---|
+| *player* (for someone in a quiz session) | **participant** |
+| *PIN*, *room code*, *session code* | **join code** |
+| *room*, *lobby*, *game* | **quiz session** (*Waiting* status for the lobby) |
+| *attempt*, *submission* (as a type or entity) | **result** (solo), **submitted answer** (one answer) |
+| *option*, *choice* | **answer** |
+| *ranking*, *scoreboard* (inside one session) | **standings** |
+| *ranking*, *scoreboard* (across a quiz) | **leaderboard** |
+| *snapshot*, *version* (of a quiz's content) | **published copy** / **publication** |
+| *creator*, *author* (of a quiz) | **owner** |
+| *bookmark*, *favourite* | **saved quiz** |
+| *finish*, *stop*, *terminate* (a session) | **end** (host, early) or **close** (complete) |
+| *anonymous user* | **guest** |
+| *socket*, *channel id* | **connection** |

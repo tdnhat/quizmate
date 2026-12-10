@@ -6,6 +6,7 @@ QuizMate is an ASP.NET Core 8 API with PostgreSQL, Identity and SignalR, a React
 
 | Task | Read |
 | --- | --- |
+| Domain terms & naming | [Glossary](glossary.md): one word per idea across code, routes, docs and UI. Add a term there before using it in code |
 | Backend orientation & KB lookup | [Backend digest](kb/digest.md) and `python3 tools/kb.py search\|show\|resolve\|area\|exemplar` ([KB rules](kb/README.md)) |
 | New backend feature | [Command endpoint](kb/patterns/command-endpoint.md), [Query endpoint](kb/patterns/query-endpoint.md), and [Entity & repository](kb/patterns/entity-and-repository.md) patterns |
 | Foundation & Pragmatic DDD | [Domain model](kb/architecture/domain-model.md) and [Persistence](kb/architecture/persistence.md) for base entities, `UnitOfWorkBase` + `IDbFactory`, repositories, partial classes, and lazy loading |

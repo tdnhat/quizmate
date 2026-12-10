@@ -3,7 +3,7 @@ using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.QuizSessions.Repositories;
 
-namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
+namespace QuizMate.Application.QuizSessions
 {
     internal sealed class QuizSessionResultsReader : IQuizSessionResultsReader
     {

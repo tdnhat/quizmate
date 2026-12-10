@@ -741,6 +741,13 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("GuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("GuestName")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -753,7 +760,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("QuizSessionId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -767,11 +774,20 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("QuizSessionId", "GuestId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_quiz_session_participants_quiz_session_id_guest_id")
+                        .HasFilter("\"GuestId\" IS NOT NULL");
+
                     b.HasIndex("QuizSessionId", "UserId")
                         .IsUnique()
-                        .HasDatabaseName("ux_quiz_session_participants_quiz_session_id_user_id");
+                        .HasDatabaseName("ux_quiz_session_participants_quiz_session_id_user_id")
+                        .HasFilter("\"UserId\" IS NOT NULL");
 
-                    b.ToTable("QuizSessionParticipants");
+                    b.ToTable("QuizSessionParticipants", t =>
+                        {
+                            t.HasCheckConstraint("ck_quiz_session_participants_identity", "(\"UserId\" IS NOT NULL AND \"GuestId\" IS NULL) OR (\"UserId\" IS NULL AND \"GuestId\" IS NOT NULL AND \"GuestName\" IS NOT NULL AND length(btrim(\"GuestName\")) > 0)");
+                        });
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.Answer", b =>
@@ -1383,8 +1399,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("QuizSession");
 

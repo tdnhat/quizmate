@@ -15,6 +15,10 @@ namespace QuizMate.Infrastructure.Services
         public const string IdVersionClaim = "quizmate_id_version";
         public const string IdVersion = "3";
         public const string SecurityStampClaim = "quizmate_security_stamp";
+        public const string TokenTypeClaim = "quizmate_token_type";
+        public const string GuestSessionTokenType = "guest_session";
+        public const string GuestIdClaim = "quizmate_guest_id";
+        public const string GuestSessionIdClaim = "quizmate_session_id";
 
         private readonly JwtSettings _settings;
         private readonly SymmetricSecurityKey _key;
@@ -59,6 +63,33 @@ namespace QuizMate.Infrastructure.Services
             var token = tokenHandler.CreateToken(tokenDescriptor);
 
             return tokenHandler.WriteToken(token);
+        }
+
+        public GuestSessionTokenResult CreateGuestSessionToken(int sessionId, Guid guestId, string displayName, TimeSpan lifetime)
+        {
+            var expiresAt = _timeProvider.GetUtcNow().UtcDateTime.Add(lifetime);
+            var claims = new List<Claim>
+            {
+                new Claim(TokenTypeClaim, GuestSessionTokenType),
+                new Claim(GuestIdClaim, guestId.ToString("D")),
+                new Claim(GuestSessionIdClaim, sessionId.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new Claim(JwtRegisteredClaimNames.GivenName, displayName),
+            };
+
+            var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha512Signature);
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(claims),
+                Expires = expiresAt,
+                SigningCredentials = creds,
+                Issuer = _settings.Issuer,
+                Audience = _settings.Audience
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+
+            return new GuestSessionTokenResult(tokenHandler.WriteToken(token), expiresAt);
         }
     }
 }

@@ -1,7 +1,9 @@
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
+using QuizMate.Application.Interfaces;
 using QuizMate.Application.QuizSessions.Realtime;
 using QuizMate.Application.QuizSessions.Mappers;
+using QuizMate.Application.QuizSessions.Policies;
 using QuizMate.Contracts.QuizSessions.Requests;
 using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Common;
@@ -22,6 +24,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
         private readonly TimeProvider _timeProvider;
         private readonly IWebSocketConnectionStore _connections;
         private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
+        private readonly ITokenService _tokenService;
 
         public SessionParticipantCommandService(IQuizSessionRepository sessions
             , IQuizSessionParticipantRepository participants
@@ -30,6 +33,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             , TimeProvider timeProvider
             , IWebSocketConnectionStore connections
             , IQuizSessionRealtimePusher quizSessionRealtimePusher
+            , ITokenService tokenService
             , ILogger<SessionParticipantCommandService> logger)
         {
             _logger = logger;
@@ -40,23 +44,25 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             _timeProvider = timeProvider;
             _connections = connections;
             _quizSessionRealtimePusher = quizSessionRealtimePusher;
+            _tokenService = tokenService;
         }
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
 
-        public async Task<JoinQuizSessionResponse> JoinAsync(int sessionId, string? joinCode, CancellationToken cancellationToken)
+        public async Task<CreateGuestSessionTokenResponse> CreateGuestTokenAsync(int sessionId
+            , string joinCode
+            , string displayName
+            , CancellationToken cancellationToken)
         {
-            var userId = _currentUser.Id;
-            var connectionId = _currentUser.WsConnectionId;
-            if (string.IsNullOrEmpty(connectionId))
+            var trimmedName = (displayName ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(trimmedName) || trimmedName.Length > QuizSessionParticipant.MaxGuestNameLength)
             {
-                throw new BadRequestException("A realtime connection is required to join a session");
+                throw new BadRequestException($"Display name must be between 1 and {QuizSessionParticipant.MaxGuestNameLength} characters.");
             }
 
+            var trimmedJoinCode = (joinCode ?? string.Empty).Trim();
             var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
-            var participant = await _participants.FindBySessionAndUserAsync(sessionId, userId, cancellationToken);
-            var needsInvitation = !session.Quiz.IsPublic && !session.IsHost(userId) && participant == null;
-            if (joinCode != session.JoinCode && (needsInvitation || joinCode != null))
+            if (string.IsNullOrEmpty(trimmedJoinCode) || !string.Equals(trimmedJoinCode, session.JoinCode, StringComparison.Ordinal))
             {
                 throw new NotFoundException("Session not found");
             }
@@ -66,14 +72,76 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new ConflictException("Cannot join this session");
             }
 
-            if (!await _connections.IsOwnedByAsync(userId, connectionId, cancellationToken))
+            var guestId = Guid.NewGuid();
+            var lifetime = QuizSessionLifetime.WaitingTimeout
+                + QuizSessionLifetime.ActiveTimeout
+                + TimeSpan.FromMinutes(QuizSessionLifetime.CleanupIntervalMinutes);
+            var tokenResult = _tokenService.CreateGuestSessionToken(session.Id, guestId, trimmedName, lifetime);
+
+            return new CreateGuestSessionTokenResponse
+            {
+                SessionId = session.Id,
+                GuestId = guestId,
+                DisplayName = trimmedName,
+                Token = tokenResult.Token,
+                ExpiresAt = tokenResult.ExpiresAt,
+            };
+        }
+
+        public async Task<JoinQuizSessionResponse> JoinAsync(int sessionId, string? joinCode, CancellationToken cancellationToken)
+        {
+            var connectionId = _currentUser.WsConnectionId;
+            if (string.IsNullOrEmpty(connectionId))
+            {
+                throw new BadRequestException("A realtime connection is required to join a session");
+            }
+
+            var isGuest = _currentUser.IsGuest;
+            if (isGuest && _currentUser.GuestSessionId != sessionId)
+            {
+                throw new ForbiddenException("This guest token is not valid for the requested session.");
+            }
+
+            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
+            var ownerKey = _currentUser.WsOwnerKey;
+
+            QuizSessionParticipant? participant;
+            if (isGuest)
+            {
+                var guestId = _currentUser.GuestId ?? throw new UnauthorizedException("Invalid guest session.");
+                if (joinCode != null && !string.Equals(joinCode.Trim(), session.JoinCode, StringComparison.Ordinal))
+                {
+                    throw new NotFoundException("Session not found");
+                }
+
+                participant = await _participants.FindBySessionAndGuestAsync(sessionId, guestId, cancellationToken);
+            }
+            else
+            {
+                var userId = _currentUser.Id;
+                participant = await _participants.FindBySessionAndUserAsync(sessionId, userId, cancellationToken);
+                var needsInvitation = !session.Quiz.IsPublic && !session.IsHost(userId) && participant == null;
+                if (joinCode != session.JoinCode && (needsInvitation || joinCode != null))
+                {
+                    throw new NotFoundException("Session not found");
+                }
+            }
+
+            if (!session.IsJoinable)
+            {
+                throw new ConflictException("Cannot join this session");
+            }
+
+            if (!await _connections.IsOwnedByAsync(ownerKey, connectionId, cancellationToken))
             {
                 throw new BadRequestException("An active realtime connection for the current user is required to join a session");
             }
 
             if (participant == null)
             {
-                participant = QuizSessionParticipant.Join(sessionId, userId, connectionId, Now);
+                participant = isGuest
+                    ? QuizSessionParticipant.JoinAsGuest(sessionId, _currentUser.GuestId!.Value, _currentUser.UserName, connectionId, Now)
+                    : QuizSessionParticipant.Join(sessionId, _currentUser.Id, connectionId, Now);
                 _participants.Add(participant);
             }
             else
@@ -85,7 +153,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             bool subscribed;
             try
             {
-                subscribed = await _connections.TrySubscribeAsync(userId
+                subscribed = await _connections.TrySubscribeAsync(ownerKey
                     , connectionId
                     , WebSocketEnum.ActionType.QuizSession
                     , WebSocketServiceExtensions.ToHubData(sessionId)
@@ -93,7 +161,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                _logger.LogWarning(exception, "Could not subscribe user {UserId} after joining quiz session {SessionId}", userId, sessionId);
+                _logger.LogWarning(exception, "Could not subscribe {OwnerKey} after joining quiz session {SessionId}", ownerKey, sessionId);
                 throw new ConflictException("Could not subscribe to realtime updates. Retry joining the session.");
             }
 
@@ -102,17 +170,20 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new ConflictException("The realtime connection closed. Reconnect and retry joining the session.");
             }
 
-            await _quizSessionRealtimePusher.PushRealtimeWhenParticipantJoinedAsync(participant, _currentUser.UserName, cancellationToken);
+            var displayName = isGuest ? participant.DisplayName : _currentUser.UserName;
+            await _quizSessionRealtimePusher.PushRealtimeWhenParticipantJoinedAsync(participant, displayName, cancellationToken);
 
             var current = session.Status == QuizSessionStatus.Active ? session.CurrentQuestion : null;
             return new JoinQuizSessionResponse
             {
                 Participant = new QuizSessionParticipantJoinedMessage
                 {
-                    UserId = userId,
-                    Username = _currentUser.UserName,
+                    ParticipantId = participant.Id,
+                    UserId = participant.DisplayUserId,
+                    Username = displayName,
                     Score = participant.Score,
                     IsActive = participant.IsActive,
+                    IsGuest = participant.IsGuest,
                     JoinedAt = participant.JoinedAt,
                 },
                 CurrentQuestion = current == null ? null : LiveQuestionMapper.Map(current, session.CurrentQuestionIndex),
@@ -126,7 +197,12 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 return;
             }
 
-            var participant = await _participants.FindByConnectionAsync(_currentUser.Id, connectionId, cancellationToken);
+            var participant = _currentUser.IsGuest
+                ? (_currentUser.GuestId.HasValue
+                    ? await _participants.FindByGuestConnectionAsync(_currentUser.GuestId.Value, connectionId, cancellationToken)
+                    : null)
+                : await _participants.FindByConnectionAsync(_currentUser.Id, connectionId, cancellationToken);
+
             if (participant == null)
             {
                 return;
@@ -141,12 +217,22 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
         public async Task<SubmitQuizSessionAnswerResponse> SubmitAnswerAsync(int sessionId, SubmitQuizSessionAnswerRequest request, CancellationToken cancellationToken)
         {
             var (questionId, answerId, timeTaken) = (request.QuestionId, request.AnswerId, request.TimeTaken);
-            var userId = _currentUser.Id;
+            if (_currentUser.IsGuest && _currentUser.GuestSessionId != sessionId)
+            {
+                throw new ForbiddenException("This guest token is not valid for the requested session.");
+            }
+
             var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.EnsureActive();
 
-            var participant = await _participants.FindBySessionAndUserAsync(sessionId, userId, cancellationToken)
-                ?? throw new ForbiddenException("Not a participant in this session");
+            var participant = _currentUser.IsGuest
+                ? await _participants.FindBySessionAndGuestAsync(sessionId, _currentUser.GuestId ?? Guid.Empty, cancellationToken)
+                : await _participants.FindBySessionAndUserAsync(sessionId, _currentUser.Id, cancellationToken);
+
+            if (participant == null)
+            {
+                throw new ForbiddenException("Not a participant in this session");
+            }
 
             var (question, answer) = session.GetAnswerableQuestion(questionId, answerId);
             if (await _participants.HasAnsweredAsync(sessionId, participant.Id, questionId, cancellationToken))

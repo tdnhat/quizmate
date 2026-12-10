@@ -5,6 +5,8 @@ namespace QuizMate.Domain.QuizSessions.Repositories
 {
     public interface IQuizSessionRepository : IRepository<QuizSession>
     {
+        Task<QuizSession?> FindWithPublicationAsync(int id, CancellationToken cancellationToken);
+
         /// <summary>Loads a tracked session with its quiz's questions and answers, or null.</summary>
         Task<QuizSession?> FindLiveAsync(int id, CancellationToken cancellationToken);
 

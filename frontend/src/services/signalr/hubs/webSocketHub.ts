@@ -63,12 +63,14 @@ type MessageHandler = (message: unknown, envelope: WebSocketMessage<unknown>) =>
 export class WebSocketHubConnection {
     public connection: HubConnection | null = null;
     private readonly token: string;
+    private readonly includeAuthHeader: boolean;
     private readonly handlers = new Map<MessageContentType, Set<MessageHandler>>();
     private connectedId: string | null = null;
     private onConnected: ((connectionId: string) => void) | null = null;
 
-    constructor(token: string) {
+    constructor(token: string, includeAuthHeader = false) {
         this.token = token;
+        this.includeAuthHeader = includeAuthHeader;
     }
 
     /** The id the server confirmed with its WsConnected message, or null before that. */
@@ -151,7 +153,12 @@ export class WebSocketHubConnection {
         if (!this.connectedId) {
             throw new Error("Connection not established");
         }
-        return { [WS_CONNECTION_ID_HEADER]: this.connectedId };
+        return this.includeAuthHeader
+            ? {
+                [WS_CONNECTION_ID_HEADER]: this.connectedId,
+                Authorization: `Bearer ${this.token}`,
+            }
+            : { [WS_CONNECTION_ID_HEADER]: this.connectedId };
     }
 
     private dispatch(envelope: WebSocketMessage<unknown>) {

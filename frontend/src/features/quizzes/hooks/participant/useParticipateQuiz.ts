@@ -24,6 +24,8 @@ interface QuizResults {
 interface UseParticipateQuizParams {
     sessionId: number | undefined;
     joinCode?: string;
+    guestToken?: string;
+    isGuestMode?: boolean;
 }
 
 interface ParticipantState {
@@ -70,9 +72,16 @@ interface ParticipantApiResponse {
     leftAt: Date | string | null;
 }
 
-export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizParams) => {
+export const useParticipateQuiz = ({
+    sessionId,
+    joinCode,
+    guestToken,
+    isGuestMode = false,
+}: UseParticipateQuizParams) => {
     const { token, user } = useAuth();
-    const userId = user?.id;
+    const effectiveToken = isGuestMode ? guestToken : token || undefined;
+    const [currentParticipantUserId, setCurrentParticipantUserId] = useState<number | undefined>(user?.id);
+    const userId = isGuestMode ? currentParticipantUserId : user?.id;
     const [participantState, setParticipantState] = useState<ParticipantState>({
         quizTitle: "",
         quizImageUrl: "",
@@ -95,7 +104,8 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
     // Get the hub connection
     const { connection, connectionState, connectionError } = useQuizSessionHub({
         sessionId,
-        token: token || undefined,
+        token: effectiveToken,
+        includeAuthHeader: isGuestMode,
     });
 
     // Handle hub connection error
@@ -365,7 +375,12 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
             const fetchParticipants = async (sessId: number) => {
                 try {
                     console.log("Fetching existing participants for session:", sessId);
-                    const response = await api.get(`/quiz-sessions/${sessId}`);
+                    const response = await api.get(
+                        `/quiz-sessions/${sessId}`,
+                        isGuestMode && guestToken
+                            ? { headers: { Authorization: `Bearer ${guestToken}` } }
+                            : undefined
+                    );
                     
                     if (response.data) {
                         // Store the host ID
@@ -398,8 +413,8 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
             };
 
             // Join the session
-            if (userId && sessionId) {
-                console.log(`Joining session ${sessionId} as user ${userId}`);
+            if ((user?.id || isGuestMode) && sessionId) {
+                console.log(`Joining session ${sessionId} as ${isGuestMode ? "guest" : `user ${user?.id}`}`);
                 
                 // Set a flag for if this is the first join (to avoid duplicate participant lists)
                 let initialJoin = true;
@@ -407,6 +422,9 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
                 connection.joinSession(sessionId, joinCode)
                     .then((response) => {
                         console.log("Successfully joined session");
+                        if (response.participant?.userId !== undefined) {
+                            setCurrentParticipantUserId(response.participant.userId);
+                        }
 
                         // A late joiner gets the question being played
                         if (response.currentQuestion) {
@@ -481,7 +499,7 @@ export const useParticipateQuiz = ({ sessionId, joinCode }: UseParticipateQuizPa
 
             return cleanup;
         }
-    }, [connection, connectionState, sessionId, joinCode, userId, setupHubHandlers, showQuestion]);
+    }, [connection, connectionState, sessionId, joinCode, user?.id, isGuestMode, guestToken, setupHubHandlers, showQuestion]);
 
     // Handle selecting an option
     const selectOption = useCallback(

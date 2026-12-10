@@ -184,6 +184,44 @@
         }
       ]
     },
+    "CreateGuestSessionTokenRequest": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Requests/CreateGuestSessionTokenRequest.cs",
+      "fields": [
+        {
+          "name": "JoinCode",
+          "type": "string"
+        },
+        {
+          "name": "DisplayName",
+          "type": "string"
+        }
+      ]
+    },
+    "CreateGuestSessionTokenResponse": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/CreateGuestSessionTokenResponse.cs",
+      "fields": [
+        {
+          "name": "SessionId",
+          "type": "int"
+        },
+        {
+          "name": "GuestId",
+          "type": "Guid"
+        },
+        {
+          "name": "DisplayName",
+          "type": "string"
+        },
+        {
+          "name": "Token",
+          "type": "string"
+        },
+        {
+          "name": "ExpiresAt",
+          "type": "DateTime"
+        }
+      ]
+    },
     "CreateQuestionRequest": {
       "file": "backend/QuizMate.Contracts/Quizzes/Requests/CreateQuestionRequest.cs",
       "fields": [
@@ -1092,6 +1130,10 @@
       "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionParticipantJoinedMessage.cs",
       "fields": [
         {
+          "name": "ParticipantId",
+          "type": "int"
+        },
+        {
           "name": "UserId",
           "type": "int"
         },
@@ -1108,6 +1150,10 @@
           "type": "bool"
         },
         {
+          "name": "IsGuest",
+          "type": "bool"
+        },
+        {
           "name": "JoinedAt",
           "type": "DateTime"
         }
@@ -1116,6 +1162,10 @@
     "QuizSessionParticipantResultResponse": {
       "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionParticipantResultResponse.cs",
       "fields": [
+        {
+          "name": "ParticipantId",
+          "type": "int"
+        },
         {
           "name": "UserId",
           "type": "int"
@@ -1130,6 +1180,10 @@
         },
         {
           "name": "IsActive",
+          "type": "bool"
+        },
+        {
+          "name": "IsGuest",
           "type": "bool"
         },
         {
@@ -1651,6 +1705,10 @@
       "file": "backend/QuizMate.Contracts/QuizSessions/Responses/SessionParticipantResponse.cs",
       "fields": [
         {
+          "name": "ParticipantId",
+          "type": "int"
+        },
+        {
           "name": "UserId",
           "type": "int"
         },
@@ -1661,6 +1719,10 @@
         {
           "name": "Score",
           "type": "int"
+        },
+        {
+          "name": "IsGuest",
+          "type": "bool"
         },
         {
           "name": "JoinedAt",

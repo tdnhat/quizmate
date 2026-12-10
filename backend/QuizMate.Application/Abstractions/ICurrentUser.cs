@@ -3,9 +3,14 @@ namespace QuizMate.Application.Abstractions
     public interface ICurrentUser
     {
         bool IsAuthenticated { get; }
+        bool IsGuest { get; }
 
-        /// <summary>The user's id. Throws <see cref="QuizMate.Domain.Exceptions.UnauthorizedException"/> when the request is anonymous.</summary>
+        /// <summary>The user's id. Throws <see cref="QuizMate.Domain.Exceptions.UnauthorizedException"/> when the request is anonymous or a guest session.</summary>
         int Id { get; }
+
+        Guid? GuestId { get; }
+        int? GuestSessionId { get; }
+        string WsOwnerKey { get; }
 
         string Email { get; }
         string UserName { get; }

@@ -17,9 +17,15 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
             DbSet.Include(participant => participant.User)
                 .FirstOrDefaultAsync(participant => participant.QuizSessionId == sessionId && participant.UserId == userId, cancellationToken);
 
+        public Task<QuizSessionParticipant?> FindBySessionAndGuestAsync(int sessionId, Guid guestId, CancellationToken cancellationToken) =>
+            DbSet.FirstOrDefaultAsync(participant => participant.QuizSessionId == sessionId && participant.GuestId == guestId, cancellationToken);
+
         public Task<QuizSessionParticipant?> FindByConnectionAsync(int userId, string connectionId, CancellationToken cancellationToken) =>
             DbSet.Include(participant => participant.User)
                 .FirstOrDefaultAsync(participant => participant.UserId == userId && participant.ConnectionId == connectionId, cancellationToken);
+
+        public Task<QuizSessionParticipant?> FindByGuestConnectionAsync(Guid guestId, string connectionId, CancellationToken cancellationToken) =>
+            DbSet.FirstOrDefaultAsync(participant => participant.GuestId == guestId && participant.ConnectionId == connectionId, cancellationToken);
 
         public Task<bool> HasAnsweredAsync(int sessionId, int participantId, int questionId, CancellationToken cancellationToken) =>
             DbFactory.Set<QuizSessionAnswer>().AnyAsync(answer =>

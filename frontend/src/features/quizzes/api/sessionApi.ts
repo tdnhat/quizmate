@@ -27,14 +27,9 @@ export interface SessionDetails {
  * Get quiz session information by join code
  */
 export const getSessionByJoinCode = async (
-    joinCode: string,
-    token?: string
+    joinCode: string
 ): Promise<SessionInfo> => {
     try {
-        if (!token) {
-            throw new Error("Bạn cần đăng nhập để tham gia phiên quiz này.");
-        }
-
         const response = await api.get(`/quiz-sessions/by-join-code/${joinCode}`);
         return response.data;
     } catch (error) {
@@ -45,10 +40,6 @@ export const getSessionByJoinCode = async (
         const axiosError = error as AxiosError<{ detail?: string; title?: string }>;
         const status = axiosError.response?.status;
 
-        if (status === 401) {
-            throw new Error("Bạn cần đăng nhập để tham gia phiên quiz này.");
-        }
-
         if (status === 404) {
             throw new Error("Mã phòng không đúng hoặc phiên quiz không tồn tại.");
         }
@@ -58,6 +49,41 @@ export const getSessionByJoinCode = async (
         }
 
         throw new Error("Không thể tải thông tin phòng. Vui lòng kiểm tra mạng và thử lại.");
+    }
+};
+
+export interface CreateGuestSessionTokenResponse {
+    sessionId: number;
+    guestId: string;
+    displayName: string;
+    token: string;
+    expiresAt: string;
+}
+
+export const createGuestSessionToken = async (
+    sessionId: number,
+    joinCode: string,
+    displayName: string
+): Promise<CreateGuestSessionTokenResponse> => {
+    try {
+        const response = await api.post<CreateGuestSessionTokenResponse>(
+            `/quiz-sessions/${sessionId}/guest-tokens`,
+            { joinCode, displayName }
+        );
+        return response.data;
+    } catch (error) {
+        const axiosError = error as AxiosError<{ detail?: string; title?: string }>;
+        const status = axiosError.response?.status;
+        if (status === 404) {
+            throw new Error("Mã phòng không đúng hoặc phiên quiz không tồn tại.");
+        }
+        if (status === 409) {
+            throw new Error("Phiên quiz này đã đóng hoặc không còn nhận học sinh.");
+        }
+        if (status === 400) {
+            throw new Error(axiosError.response?.data?.detail || "Tên hiển thị không hợp lệ.");
+        }
+        throw new Error("Không thể tham gia phiên quiz ẩn danh. Vui lòng thử lại.");
     }
 };
 
@@ -81,9 +107,12 @@ export const createQuizSession = async (quizId: number): Promise<number> => {
 /**
  * Gets session details including join code
  */
-export const getSessionDetails = async (sessionId: number): Promise<SessionDetails> => {
+export const getSessionDetails = async (
+    sessionId: number,
+    headers?: Record<string, string>
+): Promise<SessionDetails> => {
     try {
-        const response = await api.get(`/quiz-sessions/${sessionId}`);
+        const response = await api.get(`/quiz-sessions/${sessionId}`, headers ? { headers } : undefined);
         return response.data;
     } catch (error) {
         console.error("Failed to get session details:", error);
@@ -97,10 +126,12 @@ export const getSessionDetails = async (sessionId: number): Promise<SessionDetai
 // the server pushes the result to the session's connections.
 
 export interface LiveParticipant {
+    participantId?: number;
     userId: number;
     username: string;
     score: number;
     isActive: boolean;
+    isGuest?: boolean;
     joinedAt: string;
 }
 

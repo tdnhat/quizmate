@@ -2,6 +2,7 @@ import { AlertTriangle, Home, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 interface ErrorStateProps {
     error: string;
@@ -9,6 +10,7 @@ interface ErrorStateProps {
 }
 
 export const ErrorState = ({ error, isFullPage = true }: ErrorStateProps) => {
+    const { isAuthenticated } = useAuth();
     if (isFullPage) {
         return (
             <div className="flex items-center justify-center min-h-screen p-4">
@@ -29,7 +31,7 @@ export const ErrorState = ({ error, isFullPage = true }: ErrorStateProps) => {
                             Thử lại
                         </Button>
                         <Button asChild className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white">
-                            <Link to="/home">
+                            <Link to={isAuthenticated ? "/home" : "/"}>
                                 <Home className="h-4 w-4 mr-2" />
                                 Về trang chủ
                             </Link>

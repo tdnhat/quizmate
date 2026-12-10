@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import {
-    RefreshCcw,
     Play,
+    RefreshCcw,
     ExternalLink,
     Pause,
 } from "lucide-react";
@@ -24,6 +24,7 @@ const HostQuizContainer = () => {
         currentQuestion,
         isLoading,
         isSessionStarted,
+        quizResults,
         startSession,
         nextQuestion,
         endSession,
@@ -46,7 +47,10 @@ const HostQuizContainer = () => {
     }
 
     const handleEndSession = async () => {
-        await endSession();
+        if (quizResults?.sessionId !== sessionId && !(await endSession())) {
+            return;
+        }
+
         if (sessionId) {
             navigate(`/quiz-sessions/${sessionId}/report`);
             return;
@@ -78,6 +82,37 @@ const HostQuizContainer = () => {
                 </CardHeader>
             </Card>
 
+            {error && (
+                <Card role="alert" className="border-red-200 bg-red-50">
+                    <CardContent className="p-4">
+                        <p className="mb-2 font-semibold text-red-700">
+                            {error}
+                        </p>
+                        <p className="text-sm text-red-600 mb-4">
+                            Please check your connection and try again. If the problem persists,
+                            you may need to refresh the page.
+                        </p>
+                        <div className="flex gap-2">
+                            <Button
+                                variant="outline"
+                                onClick={() => window.location.reload()}
+                                size="sm"
+                            >
+                                <RefreshCcw className="h-4 w-4 mr-2" />
+                                Refresh Page
+                            </Button>
+                            <Button
+                                variant="outline"
+                                onClick={() => navigate("/quizzes")}
+                                size="sm"
+                            >
+                                Return to Quizzes
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {!isSessionStarted ? (
                     <>
@@ -100,37 +135,6 @@ const HostQuizContainer = () => {
                                     )}
                                 </CardContent>
                             </Card>
-
-                            {error && (
-                                <Card className="border-red-200 bg-red-50 mt-6">
-                                    <CardContent className="p-4">
-                                        <p className="mb-2 font-semibold text-red-700">
-                                            Connection Error: {error}
-                                        </p>
-                                        <p className="text-sm text-red-600 mb-4">
-                                            Please check your connection and try again. If the problem persists, 
-                                            you may need to refresh the page.
-                                        </p>
-                                        <div className="flex gap-2">
-                                            <Button
-                                                variant="outline"
-                                                onClick={() => window.location.reload()}
-                                                size="sm"
-                                            >
-                                                <RefreshCcw className="h-4 w-4 mr-2" />
-                                                Refresh Page
-                                            </Button>
-                                            <Button
-                                                variant="outline"
-                                                onClick={() => navigate("/quizzes")}
-                                                size="sm"
-                                            >
-                                                Return to Quizzes
-                                            </Button>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            )}
                         </div>
 
                         {/* Second column - Join Info & Controls */}
@@ -157,7 +161,7 @@ const HostQuizContainer = () => {
                                         onClick={handleEndSession}
                                     >
                                         <Pause className="mr-2 h-5 w-5" />
-                                        End Session
+                                        {quizResults?.sessionId === sessionId ? "View Report" : "End Session"}
                                     </Button>
                                 </CardContent>
                             </Card>

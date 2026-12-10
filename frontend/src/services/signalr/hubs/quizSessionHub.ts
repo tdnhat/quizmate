@@ -86,8 +86,8 @@ class QuizSessionHubConnection {
     private readonly hub: WebSocketHubConnection;
     private joined: { sessionId: number; joinCode?: string } | null = null;
 
-    constructor(token: string) {
-        this.hub = new WebSocketHubConnection(token);
+    constructor(token: string, includeAuthHeader = false) {
+        this.hub = new WebSocketHubConnection(token, includeAuthHeader);
     }
 
     /** The underlying SignalR connection. */

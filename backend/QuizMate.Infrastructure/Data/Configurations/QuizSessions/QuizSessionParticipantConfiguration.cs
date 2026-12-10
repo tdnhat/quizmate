@@ -8,12 +8,19 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
     {
         public void Configure(EntityTypeBuilder<QuizSessionParticipant> entity)
         {
-            // Score is the sum of the participant's answers and is not stored.
+            // Score and display helpers are computed and not stored.
             entity.Ignore(p => p.Score);
+            entity.Ignore(p => p.IsGuest);
+            entity.Ignore(p => p.DisplayUserId);
+            entity.Ignore(p => p.DisplayName);
+
+            entity.Property(p => p.GuestName)
+                .HasMaxLength(QuizSessionParticipant.MaxGuestNameLength);
 
             entity.HasOne(p => p.User)
                 .WithMany()
                 .HasForeignKey(p => p.UserId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.NoAction);
 
             // Session answers reference (Id, QuizSessionId), so the database rejects an answer filed under another session.
@@ -22,11 +29,21 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
 
             entity.HasIndex(p => new { p.QuizSessionId, p.UserId })
                 .IsUnique()
+                .HasFilter("\"UserId\" IS NOT NULL")
                 .HasDatabaseName("ux_quiz_session_participants_quiz_session_id_user_id");
+
+            entity.HasIndex(p => new { p.QuizSessionId, p.GuestId })
+                .IsUnique()
+                .HasFilter("\"GuestId\" IS NOT NULL")
+                .HasDatabaseName("ux_quiz_session_participants_quiz_session_id_guest_id");
 
             entity.HasIndex(p => p.ConnectionId)
                 .IsUnique()
                 .HasDatabaseName("ux_quiz_session_participants_connection_id");
+
+            entity.ToTable(table => table.HasCheckConstraint(
+                "ck_quiz_session_participants_identity",
+                "(\"UserId\" IS NOT NULL AND \"GuestId\" IS NULL) OR (\"UserId\" IS NULL AND \"GuestId\" IS NOT NULL AND \"GuestName\" IS NOT NULL AND length(btrim(\"GuestName\")) > 0)"));
         }
     }
 }

@@ -5,6 +5,7 @@ import QuizSessionHubConnection from "@/services/signalr/hubs/quizSessionHub";
 interface UseQuizSessionHubParams {
     sessionId: number | undefined;
     token?: string;
+    includeAuthHeader?: boolean;
 }
 
 interface UseQuizSessionHubResult {
@@ -20,6 +21,7 @@ interface UseQuizSessionHubResult {
 export const useQuizSessionHub = ({
     sessionId,
     token,
+    includeAuthHeader = false,
 }: UseQuizSessionHubParams): UseQuizSessionHubResult => {
     const [connection, setConnection] = useState<QuizSessionHubConnection | null>(null);
     const [connectionState, setConnectionState] = useState<HubConnectionState>(
@@ -39,7 +41,7 @@ export const useQuizSessionHub = ({
         }
 
         let mounted = true;
-        const hubConnection = new QuizSessionHubConnection(token);
+        const hubConnection = new QuizSessionHubConnection(token, includeAuthHeader);
 
         const startConnection = async () => {
             try {
@@ -75,7 +77,7 @@ export const useQuizSessionHub = ({
             setConnection(null);
             hubConnection.stop();
         };
-    }, [sessionId, token]);
+    }, [sessionId, token, includeAuthHeader]);
 
     return {
         connection,

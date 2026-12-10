@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuizMate.Api.Infrastructure;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.QuizSessions.Commands.QuizSessions;
 using QuizMate.Application.QuizSessions.Queries.QuizSessions;
+using QuizMate.Application.QuizSessions.Queries.QuizSessionReports;
 using QuizMate.Application.QuizSessions.Commands.SessionParticipants;
 using QuizMate.Contracts.QuizSessions.Requests;
 using QuizMate.Contracts.QuizSessions.Responses;
@@ -32,18 +34,28 @@ namespace QuizMate.Api.Controllers
             return CreatedAtAction(nameof(GetSessionById), new { id }, id);
         }
 
+        [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
         [HttpGet("{id:int}")]
         public Task<QuizSessionDetailsResponse> GetSessionById([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizSessionQuery(id), cancellationToken);
 
+        [AllowAnonymous]
         [HttpGet("by-join-code/{joinCode}")]
         public Task<QuizSessionJoinInfoResponse> GetSessionByJoinCode([FromRoute] string joinCode, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizSessionByJoinCodeQuery(joinCode), cancellationToken);
+
+        [AllowAnonymous]
+        [HttpPost("{id:int}/guest-tokens")]
+        public Task<CreateGuestSessionTokenResponse> CreateGuestSessionToken([FromRoute] int id
+            , [FromBody] CreateGuestSessionTokenRequest request
+            , CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new CreateGuestSessionTokenCommand(id, request.JoinCode, request.DisplayName), cancellationToken);
 
         [HttpGet("mine")]
         public Task<List<HostedQuizSessionResponse>> GetMyHostedSessions(CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetHostedQuizSessionsQuery(), cancellationToken);
 
+        [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
         [HttpGet("{id:int}/results")]
         public Task<QuizSessionResultResponse> GetSessionResults([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizSessionResultsQuery(id), cancellationToken);
@@ -52,6 +64,7 @@ namespace QuizMate.Api.Controllers
         public Task<QuizSessionReportResponse> GetSessionReport([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizSessionReportQuery(id), cancellationToken);
 
+        [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
         [HttpPost("{id:int}/join")]
         public Task<JoinQuizSessionResponse> JoinSession([FromRoute] int id, [FromBody] JoinQuizSessionRequest? request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new JoinQuizSessionCommand(id, request?.JoinCode), cancellationToken);
@@ -70,6 +83,7 @@ namespace QuizMate.Api.Controllers
             return NoContent();
         }
 
+        [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
         [HttpPost("{id:int}/answers")]
         public Task<SubmitQuizSessionAnswerResponse> SubmitAnswer([FromRoute] int id, [FromBody] SubmitQuizSessionAnswerRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new SubmitQuizSessionAnswerCommand(id, request), cancellationToken);

@@ -40,21 +40,35 @@ public sealed class HubClient : IAsyncDisposable
     public HttpClient Http { get; }
 
     /// <summary>Connects and waits until the server has stored the connection (its WsConnected message).</summary>
-    public static async Task<HubClient> ConnectAsync(WebApplicationFactory<Program> api, TestUser? user)
+    public static Task<HubClient> ConnectAsync(WebApplicationFactory<Program> api, TestUser? user)
+    {
+        var http = api.Client(user);
+        return ConnectCoreAsync(api, http, user?.Token);
+    }
+
+    /// <summary>Connects using a raw bearer token (e.g., a guest session JWT) and waits for WsConnected.</summary>
+    public static Task<HubClient> ConnectWithTokenAsync(WebApplicationFactory<Program> api, string token)
+    {
+        var http = api.Client();
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return ConnectCoreAsync(api, http, token);
+    }
+
+    private static async Task<HubClient> ConnectCoreAsync(WebApplicationFactory<Program> api, HttpClient http, string? token)
     {
         var connection = new HubConnectionBuilder()
             .WithUrl(new Uri(api.Server.BaseAddress, "hubs/websocket"), options =>
             {
                 options.HttpMessageHandlerFactory = _ => api.Server.CreateHandler();
                 options.Transports = HttpTransportType.LongPolling;
-                if (user != null)
+                if (!string.IsNullOrEmpty(token))
                 {
-                    options.AccessTokenProvider = () => Task.FromResult<string?>(user.Token);
+                    options.AccessTokenProvider = () => Task.FromResult<string?>(token);
                 }
             })
             .Build();
 
-        var client = new HubClient(connection, api.Client(user));
+        var client = new HubClient(connection, http);
         await connection.StartAsync();
 
         var connected = await client.NextEnvelopeAsync(WebSocketEnum.MessageContentType.WsConnected);

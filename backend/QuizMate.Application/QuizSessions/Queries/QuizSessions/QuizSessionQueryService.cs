@@ -25,6 +25,20 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 
         public async Task<QuizSessionDetailsResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
+            if (_currentUser.IsGuest)
+            {
+                if (_currentUser.GuestSessionId != id)
+                {
+                    throw new NotFoundException("Session not found");
+                }
+
+                return await _sessions.GetQuery()
+                    .AsNoTracking()
+                    .Where(s => s.Id == id)
+                    .Select(QuizSessionDetailsResponse.GetSelection())
+                    .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");
+            }
+
             var userId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
             return await _sessions.GetQuery()
@@ -58,12 +72,35 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                 .AsNoTracking()
                 .Where(s => s.HostId == hostId)
                 .OrderByDescending(s => s.CreatedAt)
+                .ThenByDescending(s => s.Id)
                 .Select(HostedQuizSessionResponse.GetSelection())
                 .ToListAsync(cancellationToken);
         }
 
         public async Task<QuizSessionResultResponse> GetResultsAsync(int id, CancellationToken cancellationToken)
         {
+            if (_currentUser.IsGuest)
+            {
+                if (_currentUser.GuestSessionId != id || !_currentUser.GuestId.HasValue)
+                {
+                    throw new ForbiddenException("Only the host or participants can view the results");
+                }
+
+                var guestId = _currentUser.GuestId.Value;
+                var guestAccess = await _sessions.GetQuery()
+                        .AsNoTracking()
+                        .Where(s => s.Id == id)
+                        .Select(s => new { Joined = s.Participants.Any(p => p.GuestId == guestId) })
+                        .FirstOrDefaultAsync(cancellationToken)
+                    ?? throw new NotFoundException("Session not found");
+                if (!guestAccess.Joined)
+                {
+                    throw new ForbiddenException("Only the host or participants can view the results");
+                }
+
+                return await _resultsReader.GetAsync(id, cancellationToken);
+            }
+
             var userId = _currentUser.Id;
             var access = await _sessions.GetQuery()
                     .AsNoTracking()
@@ -77,193 +114,5 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
             }
             return await _resultsReader.GetAsync(id, cancellationToken);
         }
-
-        public async Task<QuizSessionReportResponse> GetReportAsync(int id, CancellationToken cancellationToken)
-        {
-            var session = await _sessions.GetQuery()
-                    .AsNoTracking()
-                    .Where(candidate => candidate.Id == id)
-                    .Select(candidate => new ReportSessionHeader(
-                        candidate.Id,
-                        candidate.QuizId,
-                        candidate.PublishedId,
-                        candidate.Publication.Title,
-                        candidate.HostId,
-                        candidate.Status.ToString(),
-                        candidate.StartedAt,
-                        candidate.EndedAt,
-                        candidate.CurrentQuestionIndex))
-                    .FirstOrDefaultAsync(cancellationToken)
-                ?? throw new NotFoundException("Session not found");
-
-            if (session.HostId != _currentUser.Id)
-            {
-                throw new ForbiddenException("Only the host can view the session report.");
-            }
-
-            var questions = await _sessions.GetQuery()
-                .AsNoTracking()
-                .Where(candidate => candidate.Id == id)
-                .SelectMany(candidate => candidate.Publication.Questions)
-                .OrderBy(question => question.Index)
-                .ThenBy(question => question.Id)
-                .Select(question => new ReportQuestion(
-                    question.Id,
-                    question.Index,
-                    question.Text,
-                    question.Answers
-                        .OrderBy(answer => answer.Index)
-                        .ThenBy(answer => answer.Id)
-                        .Select(answer => new ReportAnswer(
-                            answer.Id,
-                            answer.Index,
-                            answer.Text,
-                            answer.IsCorrect))
-                        .ToList()))
-                .ToListAsync(cancellationToken);
-
-            var openedQuestionCount = Math.Clamp(session.CurrentQuestionIndex + 1, 0, questions.Count);
-            var openedQuestions = questions.Take(openedQuestionCount).ToList();
-
-            var totalParticipants = await _sessions.GetQuery()
-                .AsNoTracking()
-                .Where(candidate => candidate.Id == id)
-                .SelectMany(candidate => candidate.Participants)
-                .CountAsync(participant => participant.UserId != session.HostId, cancellationToken);
-
-            var submissions = new List<ReportSubmission>();
-            if (openedQuestions.Count > 0 && totalParticipants > 0)
-            {
-                var openedQuestionIds = openedQuestions.Select(question => question.QuestionId).ToHashSet();
-                submissions = await _sessions.GetQuery()
-                    .AsNoTracking()
-                    .Where(candidate => candidate.Id == id)
-                    .SelectMany(candidate => candidate.Participants)
-                    .Where(participant => participant.UserId != session.HostId)
-                    .SelectMany(participant => participant.Answers)
-                    .Where(answer => openedQuestionIds.Contains(answer.QuestionId))
-                    .Select(answer => new ReportSubmission(
-                        answer.ParticipantId,
-                        answer.QuestionId,
-                        answer.AnswerId,
-                        answer.IsCorrect))
-                    .ToListAsync(cancellationToken);
-            }
-
-            return BuildReport(session, questions.Count, openedQuestions, totalParticipants, submissions);
-        }
-
-        private static QuizSessionReportResponse BuildReport(
-            ReportSessionHeader session,
-            int totalQuestionCount,
-            List<ReportQuestion> openedQuestions,
-            int totalParticipants,
-            List<ReportSubmission> submissions)
-        {
-            var completedParticipants = openedQuestions.Count == 0
-                ? 0
-                : submissions
-                    .GroupBy(submission => submission.ParticipantId)
-                    .Count(group => group.Select(submission => submission.QuestionId).Distinct().Count() == openedQuestions.Count);
-
-            var submissionsByQuestion = submissions
-                .GroupBy(submission => submission.QuestionId)
-                .ToDictionary(group => group.Key, group => group.ToList());
-
-            var questionReports = new List<QuizSessionQuestionReportResponse>(openedQuestions.Count);
-            foreach (var question in openedQuestions)
-            {
-                var questionSubmissions = submissionsByQuestion.GetValueOrDefault(question.QuestionId) ?? [];
-                var correctCount = questionSubmissions.Count(submission => submission.IsCorrect);
-                var incorrectCount = questionSubmissions.Count - correctCount;
-                var unansweredCount = Math.Max(0, totalParticipants - correctCount - incorrectCount);
-
-                var selectionCounts = questionSubmissions
-                    .GroupBy(submission => submission.AnswerId)
-                    .ToDictionary(group => group.Key, group => group.Count());
-
-                var answerBreakdowns = question.Answers
-                    .Select(answer => new QuizSessionAnswerBreakdownResponse
-                    {
-                        AnswerId = answer.AnswerId,
-                        Index = answer.Index,
-                        Text = answer.Text,
-                        IsCorrect = answer.IsCorrect,
-                        SelectionCount = selectionCounts.GetValueOrDefault(answer.AnswerId),
-                    })
-                    .ToList();
-
-                var mostCommonWrong = answerBreakdowns
-                    .Where(answer => !answer.IsCorrect && answer.SelectionCount > 0)
-                    .OrderByDescending(answer => answer.SelectionCount)
-                    .ThenBy(answer => answer.Index)
-                    .ThenBy(answer => answer.AnswerId)
-                    .Select(answer => new QuizSessionWrongAnswerResponse
-                    {
-                        AnswerId = answer.AnswerId,
-                        Index = answer.Index,
-                        Text = answer.Text,
-                        SelectionCount = answer.SelectionCount,
-                    })
-                    .FirstOrDefault();
-
-                questionReports.Add(new QuizSessionQuestionReportResponse
-                {
-                    QuestionId = question.QuestionId,
-                    Index = question.Index,
-                    Text = question.Text,
-                    CorrectCount = correctCount,
-                    IncorrectCount = incorrectCount,
-                    UnansweredCount = unansweredCount,
-                    MostCommonWrongAnswer = mostCommonWrong,
-                    Answers = answerBreakdowns,
-                });
-            }
-
-            return new QuizSessionReportResponse
-            {
-                SessionId = session.Id,
-                QuizId = session.QuizId,
-                PublishedId = session.PublishedId,
-                QuizTitle = session.QuizTitle,
-                Status = session.Status,
-                StartedAt = session.StartedAt,
-                CompletedAt = session.EndedAt,
-                TotalParticipants = totalParticipants,
-                CompletedParticipants = completedParticipants,
-                TotalQuestionCount = totalQuestionCount,
-                OpenedQuestionCount = openedQuestions.Count,
-                Questions = questionReports,
-            };
-        }
-
-        private sealed record ReportSessionHeader(
-            int Id,
-            int QuizId,
-            int PublishedId,
-            string QuizTitle,
-            int HostId,
-            string Status,
-            DateTime? StartedAt,
-            DateTime? EndedAt,
-            int CurrentQuestionIndex);
-
-        private sealed record ReportQuestion(
-            int QuestionId,
-            int Index,
-            string Text,
-            List<ReportAnswer> Answers);
-
-        private sealed record ReportAnswer(
-            int AnswerId,
-            int Index,
-            string Text,
-            bool IsCorrect);
-
-        private sealed record ReportSubmission(
-            int ParticipantId,
-            int QuestionId,
-            int AnswerId,
-            bool IsCorrect);
     }
 }

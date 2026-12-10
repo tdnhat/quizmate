@@ -30,15 +30,18 @@ namespace QuizMate.Contracts.QuizSessions.Responses
                 StartedAt = session.StartedAt,
                 CompletedAt = session.EndedAt,
                 Participants = session.Participants
-                    .Where(participant => participant.UserId != session.HostId)
+                    .Where(participant => participant.UserId == null || participant.UserId != session.HostId)
                     .OrderByDescending(participant => participant.Answers.Sum(answer => answer.PointsEarned))
                     .ThenBy(participant => participant.JoinedAt)
+                    .ThenBy(participant => participant.Id)
                     .Select(participant => new QuizSessionParticipantResultResponse
                     {
-                        UserId = participant.UserId,
-                        Username = participant.User.UserName ?? string.Empty,
+                        ParticipantId = participant.Id,
+                        UserId = participant.UserId ?? -participant.Id,
+                        Username = participant.User != null ? (participant.User.UserName ?? string.Empty) : (participant.GuestName ?? string.Empty),
                         Score = participant.Answers.Sum(answer => answer.PointsEarned),
                         IsActive = participant.IsActive,
+                        IsGuest = participant.UserId == null,
                     })
                     .ToList(),
             };

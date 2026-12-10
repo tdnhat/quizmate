@@ -1,3 +1,4 @@
+using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Domain.QuizSessions.Entities
@@ -11,6 +12,24 @@ namespace QuizMate.Domain.QuizSessions.Entities
             ConnectionId = connectionId,
             JoinedAt = now,
         };
+
+        public static QuizSessionParticipant JoinAsGuest(int sessionId, Guid guestId, string guestName, string connectionId, DateTime now)
+        {
+            var trimmedName = guestName.Trim();
+            if (string.IsNullOrEmpty(trimmedName) || trimmedName.Length > MaxGuestNameLength)
+            {
+                throw new BadRequestException($"Display name must be between 1 and {MaxGuestNameLength} characters.");
+            }
+
+            return new QuizSessionParticipant
+            {
+                QuizSessionId = sessionId,
+                GuestId = guestId,
+                GuestName = trimmedName,
+                ConnectionId = connectionId,
+                JoinedAt = now,
+            };
+        }
 
         public void Rejoin(string connectionId, DateTime now)
         {

@@ -3,6 +3,7 @@ import { ParticipantList } from "../quiz-session";
 import { ParticipantJoinedEvent } from "@/services/signalr/hubs/quizSessionHub";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
 interface EndedStateProps {
     quizTitle: string;
@@ -17,6 +18,7 @@ export const EndedState = ({
     score = 0,
     hostId,
 }: EndedStateProps) => {
+    const { isAuthenticated } = useAuth();
     // Sort participants by score in descending order
     const sortedParticipants = [...participants].sort(
         (a, b) => (b.score || 0) - (a.score || 0)
@@ -87,7 +89,7 @@ export const EndedState = ({
                         Explore Quizzes
                     </Button>
                 </Link>
-                <Link to="/home">
+                <Link to={isAuthenticated ? "/home" : "/"}>
                     <Button
                         className="w-40 text-md py-6 bg-cyan-600 text-white cursor-pointer hover:shadow hover:bg-cyan-700 transition-colors"
                     >

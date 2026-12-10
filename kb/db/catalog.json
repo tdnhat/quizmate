@@ -1368,7 +1368,15 @@
         },
         {
           "name": "UserId",
-          "type": "int"
+          "type": "int?"
+        },
+        {
+          "name": "GuestId",
+          "type": "Guid?"
+        },
+        {
+          "name": "GuestName",
+          "type": "string?"
         },
         {
           "name": "ConnectionId",
@@ -1414,7 +1422,17 @@
             "UserId"
           ],
           "unique": true,
-          "name": "ux_quiz_session_participants_quiz_session_id_user_id"
+          "name": "ux_quiz_session_participants_quiz_session_id_user_id",
+          "filter": "\\"
+        },
+        {
+          "properties": [
+            "QuizSessionId",
+            "GuestId"
+          ],
+          "unique": true,
+          "name": "ux_quiz_session_participants_quiz_session_id_guest_id",
+          "filter": "\\"
         },
         {
           "properties": [
@@ -1424,7 +1442,9 @@
           "name": "ux_quiz_session_participants_connection_id"
         }
       ],
-      "check_constraints": [],
+      "check_constraints": [
+        "ck_quiz_session_participants_identity"
+      ],
       "foreign_keys": [
         {
           "navigation": "User",
@@ -1910,7 +1930,7 @@
       "route": "/hubs/websocket",
       "file": "backend/QuizMate.Api/Hubs/WebSocketHub.cs",
       "auth": [
-        "Authorize"
+        "Authorize(Policy = AuthPolicies.UserOrGuestSession)"
       ],
       "methods": [
         "OnConnectedAsync",

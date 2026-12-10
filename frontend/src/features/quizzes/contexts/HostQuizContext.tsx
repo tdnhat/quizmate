@@ -61,8 +61,7 @@ export const HostQuizProvider = ({
     error: actionError
   } = useQuizActions({
     hubConnection,
-    sessionId,
-    token
+    sessionId
   });
   
   // Combine loading states and errors

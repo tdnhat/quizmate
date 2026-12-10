@@ -27,6 +27,6 @@ export interface HostQuizContextType {
   quizResults: QuizResults | null;
   startSession: () => Promise<void>;
   nextQuestion: () => Promise<void>;
-  endSession: () => Promise<void>;
+  endSession: () => Promise<boolean>;
   error: string | null;
-} 
+}

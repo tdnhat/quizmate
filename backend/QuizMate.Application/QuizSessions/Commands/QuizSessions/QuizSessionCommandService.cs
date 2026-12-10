@@ -69,7 +69,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         public async Task StartAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
+            var session = await _sessions.FindWithPublicationAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.Start(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -95,7 +95,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         public async Task EndLiveAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
+            var session = await _sessions.FindWithPublicationAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.End(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

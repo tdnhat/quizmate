@@ -35,9 +35,11 @@ namespace QuizMate.Contracts.QuizSessions.Responses
             CurrentQuestionIndex = session.CurrentQuestionIndex,
             Participants = session.Participants.Where(participant => participant.IsActive).Select(participant => new SessionParticipantResponse
             {
-                UserId = participant.UserId,
-                Username = participant.User.UserName,
+                ParticipantId = participant.Id,
+                UserId = participant.UserId ?? -participant.Id,
+                Username = participant.User != null ? participant.User.UserName : participant.GuestName,
                 Score = participant.Answers.Sum(answer => answer.PointsEarned),
+                IsGuest = participant.UserId == null,
                 JoinedAt = participant.JoinedAt,
             }).ToList(),
         };

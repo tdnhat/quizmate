@@ -35,8 +35,8 @@ All live client actions go over REST (`QuizSessionController`, `QuizLeaderboardC
 
 ## Permissions
 
-- `WebSocketHub` requires `[Authorize]`; `AddApiAuthentication` extracts `?access_token=` from query string only on `/hubs/websocket`.
-- REST endpoints accepting `Ws-Connection-Id` verify connection ownership (`ICurrentUser.Id`) through `IWebSocketConnectionStore` (`400` if missing/unowned, `409` if closed).
+- `WebSocketHub` requires `[Authorize(Policy = AuthPolicies.UserOrGuestSession)]`; `AddApiAuthentication` extracts `?access_token=` from query string only on `/hubs/websocket` for both registered user JWTs and guest session JWTs.
+- REST endpoints accepting `Ws-Connection-Id` verify connection ownership (`ICurrentUser.WsOwnerKey`, either `userId` or `guest:{guestId}`) through `IWebSocketConnectionStore` (`400` if missing/unowned, `409` if closed).
 
 ## Run and test
 

@@ -132,10 +132,10 @@ export const useSessionDetails = ({
 /**
  * React Query hook for fetching session by join code
  */
-export const useSessionByJoinCode = (joinCode: string, token?: string) => {
+export const useSessionByJoinCode = (joinCode: string) => {
     return useQuery({
         queryKey: ['session', joinCode],
-        queryFn: () => getSessionByJoinCode(joinCode, token),
+        queryFn: () => getSessionByJoinCode(joinCode),
         enabled: !!joinCode,
         retry: (failureCount, error) => {
             // Don't retry on 404 errors
@@ -162,7 +162,7 @@ export const useJoinQuiz = ({
         data: sessionData, 
         isLoading: isQueryLoading, 
         error: queryError 
-    } = useSessionByJoinCode(joinCode || "", token);
+    } = useSessionByJoinCode(joinCode || "");
 
     // Update state when session data changes
     useEffect(() => {

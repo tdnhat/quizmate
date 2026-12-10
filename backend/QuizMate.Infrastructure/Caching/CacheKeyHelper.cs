@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace QuizMate.Infrastructure.Caching
 {
     public static class CacheKeyHelper
@@ -18,13 +20,23 @@ namespace QuizMate.Infrastructure.Caching
 
         public static string GetConnections(int userId)
         {
-            return string.Format(CacheConst.RedisCacheKeys.WS_USER_CONNECTION_IDS, RedisSettings.InstanceName, userId);
+            return GetConnections(userId.ToString(CultureInfo.InvariantCulture));
+        }
+
+        public static string GetConnections(string ownerKey)
+        {
+            return string.Format(CacheConst.RedisCacheKeys.WS_USER_CONNECTION_IDS, RedisSettings.InstanceName, ownerKey);
         }
 
         public static string GetConnections(int userId, string hubKey)
         {
+            return GetConnections(userId.ToString(CultureInfo.InvariantCulture), hubKey);
+        }
+
+        public static string GetConnections(string ownerKey, string hubKey)
+        {
             return string.Format(CacheConst.RedisCacheKeys.WS_USER_HUB_CONNECTION_IDS, RedisSettings.InstanceName,
-                userId, hubKey);
+                ownerKey, hubKey);
         }
 
         public static string GetHubConnections(string hubKey)

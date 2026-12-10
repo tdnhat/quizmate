@@ -14,6 +14,11 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
         {
         }
 
+        public Task<QuizSession?> FindWithPublicationAsync(int id, CancellationToken cancellationToken) =>
+            DbSet
+                .Include(session => session.Publication)
+                .FirstOrDefaultAsync(session => session.Id == id, cancellationToken);
+
         public Task<QuizSession?> FindLiveAsync(int id, CancellationToken cancellationToken) =>
             DbSet
                 .AsSplitQuery()

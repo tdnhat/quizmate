@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
+using QuizMate.Api.Infrastructure;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.QuizSessions.Commands.SessionParticipants;
 using QuizMate.Application.WebSockets.Commands.WebSocketConnections;
@@ -7,7 +8,7 @@ using QuizMate.Application.WebSockets.Commands.WebSocketConnections;
 namespace QuizMate.Api.Hubs
 {
     /// <summary>Manages connection lifetimes. Clients receive updates here and send session actions over REST.</summary>
-    [Authorize]
+    [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
     public class WebSocketHub : Hub
     {
         private readonly ICommandDispatcher _commands;

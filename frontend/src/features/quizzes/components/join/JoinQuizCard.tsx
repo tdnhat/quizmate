@@ -16,6 +16,8 @@ interface JoinQuizCardProps {
     children: ReactNode;
     buttonText: string;
     onButtonClick: () => void;
+    buttonDisabled?: boolean;
+    secondaryAction?: ReactNode;
 }
 
 export const JoinQuizCard = ({
@@ -24,6 +26,8 @@ export const JoinQuizCard = ({
     children,
     buttonText,
     onButtonClick,
+    buttonDisabled = false,
+    secondaryAction,
 }: JoinQuizCardProps) => {
     return (
         <Card className="w-full max-w-md shadow-lg">
@@ -47,14 +51,16 @@ export const JoinQuizCard = ({
                 {children}
             </CardContent>
 
-            <CardFooter>
+            <CardFooter className="flex flex-col gap-3">
                 <Button
                     className="w-full bg-cyan-600 text-white hover:bg-cyan-700 cursor-pointer transition-colors"
                     size="lg"
+                    disabled={buttonDisabled}
                     onClick={onButtonClick}
                 >
                     {buttonText}
                 </Button>
+                {secondaryAction}
             </CardFooter>
         </Card>
     );

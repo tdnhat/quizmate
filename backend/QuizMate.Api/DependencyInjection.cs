@@ -124,7 +124,14 @@ internal static class DependencyInjection
             options.DefaultScheme =
             options.DefaultSignInScheme =
             options.DefaultSignOutScheme = JwtBearerDefaults.AuthenticationScheme;
-        }).AddJwtBearer();
+        })
+        .AddJwtBearer()
+        .AddJwtBearer(AuthPolicies.GuestSessionScheme);
+
+        services.AddAuthorizationBuilder()
+            .AddPolicy(AuthPolicies.UserOrGuestSession, policy => policy
+                .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme, AuthPolicies.GuestSessionScheme)
+                .RequireAuthenticatedUser());
 
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtSettings>>((options, jwtOptions) =>
@@ -161,19 +168,55 @@ internal static class DependencyInjection
                             context.Fail("Your session has ended. Sign in again.");
                         }
                     },
-                    OnMessageReceived = context =>
-                    {
-                        var accessToken = context.Request.Query[SignalRAccessTokenQueryParameter];
-
-                        // Accept query-string tokens only on the SignalR endpoint.
-                        var path = context.HttpContext.Request.Path;
-                        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments(WebApplicationExtensions.WebSocketHubPath))
-                        {
-                            context.Token = accessToken;
-                        }
-                        return Task.CompletedTask;
-                    }
+                    OnMessageReceived = ExtractSignalRAccessToken
                 };
             });
+
+        services.AddOptions<JwtBearerOptions>(AuthPolicies.GuestSessionScheme)
+            .Configure<IOptions<JwtSettings>>((options, jwtOptions) =>
+            {
+                var jwt = jwtOptions.Value;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = jwt.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwt.Audience,
+                    ValidateIssuerSigningKey = true,
+                    ValidateLifetime = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey!))
+                };
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = context =>
+                    {
+                        var principal = context.Principal;
+                        if (principal == null
+                            || !principal.IsGuestSession()
+                            || !principal.TryGetGuestId(out _)
+                            || !principal.TryGetGuestSessionId(out _)
+                            || string.IsNullOrWhiteSpace(principal.GetUsername()))
+                        {
+                            context.Fail("Invalid guest session token.");
+                        }
+                        return Task.CompletedTask;
+                    },
+                    OnMessageReceived = ExtractSignalRAccessToken
+                };
+            });
+    }
+
+    private static Task ExtractSignalRAccessToken(MessageReceivedContext context)
+    {
+        var accessToken = context.Request.Query[SignalRAccessTokenQueryParameter];
+
+        // Accept query-string tokens only on the SignalR endpoint.
+        var path = context.HttpContext.Request.Path;
+        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments(WebApplicationExtensions.WebSocketHubPath))
+        {
+            context.Token = accessToken;
+        }
+        return Task.CompletedTask;
     }
 }

@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.QuizSessions.Mappers;
-using QuizMate.Application.QuizSessions.Queries.QuizSessions;
 using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.QuizSessions.Repositories;
@@ -40,10 +39,12 @@ namespace QuizMate.Application.QuizSessions.Realtime
             => PushRealtimeAsync(participant.QuizSessionId
                 , () => new QuizSessionParticipantJoinedMessage
                 {
-                    UserId = participant.UserId,
+                    ParticipantId = participant.Id,
+                    UserId = participant.DisplayUserId,
                     Username = userName,
                     Score = participant.Score,
                     IsActive = participant.IsActive,
+                    IsGuest = participant.IsGuest,
                     JoinedAt = participant.JoinedAt,
                 }
                 , WebSocketEnum.MessageContentType.QuizSessionParticipantJoined
@@ -54,8 +55,10 @@ namespace QuizMate.Application.QuizSessions.Realtime
             => PushRealtimeAsync(participant.QuizSessionId
                 , () => new QuizSessionParticipantLeftMessage
                 {
-                    UserId = participant.UserId,
-                    Username = participant.User?.UserName,
+                    ParticipantId = participant.Id,
+                    UserId = participant.DisplayUserId,
+                    Username = participant.DisplayName,
+                    IsGuest = participant.IsGuest,
                     LeftAt = participant.LeftAt,
                 }
                 , WebSocketEnum.MessageContentType.QuizSessionParticipantLeft
@@ -90,7 +93,8 @@ namespace QuizMate.Application.QuizSessions.Realtime
             => PushRealtimeAsync(participant.QuizSessionId
                 , () => new QuizSessionScoreUpdatedMessage
                 {
-                    UserId = participant.UserId,
+                    ParticipantId = participant.Id,
+                    UserId = participant.DisplayUserId,
                     Score = participant.Score,
                     LastPoints = answer.PointsEarned,
                     TimeTaken = timeTaken,
@@ -140,8 +144,8 @@ namespace QuizMate.Application.QuizSessions.Realtime
         {
             try
             {
-                var userIds = await GetSessionUserIdsAsync(sessionId, cancellationToken);
-                var connectionIds = await _connections.ListSubscribedConnectionsAsync(userIds
+                var ownerKeys = await GetSessionOwnerKeysAsync(sessionId, cancellationToken);
+                var connectionIds = await _connections.ListSubscribedConnectionsAsync(ownerKeys
                     , WebSocketEnum.ActionType.QuizSession
                     , WebSocketServiceExtensions.ToHubData(sessionId)
                     , cancellationToken);
@@ -168,7 +172,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             }
         }
 
-        private async Task<List<int>> GetSessionUserIdsAsync(int sessionId, CancellationToken cancellationToken)
+        private async Task<List<string>> GetSessionOwnerKeysAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await _sessionRepository.GetQuery()
                 .AsNoTracking()
@@ -176,15 +180,34 @@ namespace QuizMate.Application.QuizSessions.Realtime
                 .Select(s => new
                 {
                     s.HostId,
-                    ParticipantIds = s.Participants.Where(p => p.IsActive).Select(p => p.UserId).ToList(),
+                    Participants = s.Participants
+                        .Where(p => p.IsActive)
+                        .Select(p => new { p.UserId, p.GuestId })
+                        .ToList(),
                 })
                 .FirstOrDefaultAsync(cancellationToken);
             if (session == null)
             {
-                return new List<int>();
+                return [];
             }
 
-            return session.ParticipantIds.Append(session.HostId).Distinct().ToList();
+            var ownerKeys = new List<string>(session.Participants.Count + 1)
+            {
+                WebSocketOwnerKey.ForUser(session.HostId),
+            };
+            foreach (var participant in session.Participants)
+            {
+                if (participant.UserId.HasValue)
+                {
+                    ownerKeys.Add(WebSocketOwnerKey.ForUser(participant.UserId.Value));
+                }
+                else if (participant.GuestId.HasValue)
+                {
+                    ownerKeys.Add(WebSocketOwnerKey.ForGuest(participant.GuestId.Value));
+                }
+            }
+
+            return ownerKeys.Distinct(StringComparer.Ordinal).ToList();
         }
 
         private async Task<QuizSessionCompletedMessage> CreateCompletedAsync(QuizSession session

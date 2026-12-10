@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import type { NavigateFunction } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { SessionInfo } from "../../api/sessionApi";
+import { createGuestSessionToken, SessionInfo } from "../../api/sessionApi";
+import { saveGuestSession } from "../../utils/guestSessionStorage";
 import { useSessionByJoinCode } from "./useSessionByJoinCode";
 
 interface UseJoinQuizParams {
@@ -11,8 +12,11 @@ interface UseJoinQuizParams {
 interface UseJoinQuizResult {
     sessionInfo: SessionInfo | null;
     isLoading: boolean;
+    isJoiningGuest: boolean;
     error: string | null;
+    guestError: string | null;
     handleJoin: (navigate: NavigateFunction) => void;
+    handleJoinAsGuest: (displayName: string, navigate: NavigateFunction) => Promise<void>;
 }
 
 /**
@@ -21,16 +25,18 @@ interface UseJoinQuizResult {
 export const useJoinQuiz = ({
     joinCode,
 }: UseJoinQuizParams): UseJoinQuizResult => {
-    const { token, isAuthenticated, user } = useAuth();
+    const { isAuthenticated, user } = useAuth();
     const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [guestError, setGuestError] = useState<string | null>(null);
+    const [isJoiningGuest, setIsJoiningGuest] = useState(false);
 
     // Use the Query hook to fetch session data
     const { 
         data: sessionData, 
         isLoading: isQueryLoading, 
         error: queryError 
-    } = useSessionByJoinCode(joinCode || "", token);
+    } = useSessionByJoinCode(joinCode || "");
 
     // Update state when session data changes
     useEffect(() => {
@@ -66,20 +72,48 @@ export const useJoinQuiz = ({
         // If we have session info and are authenticated, navigate to participate
         if (sessionInfo && user) {
             navigate(`/quizzes/participate/${sessionInfo.id}`, { state: { joinCode } });
+        }
+    };
+
+    const handleJoinAsGuest = async (displayName: string, navigate: NavigateFunction) => {
+        if (!sessionInfo || !joinCode) {
+            setGuestError("Không tìm thấy thông tin phòng.");
             return;
         }
 
-        // If authenticated but no session info yet, try loading it
-        if (!sessionInfo && token && joinCode) {
-            // The query will handle loading the data
-            // The useEffect will update sessionInfo when data arrives
+        const trimmedName = displayName.trim();
+        if (!trimmedName) {
+            setGuestError("Vui lòng nhập tên hiển thị của bạn.");
+            return;
+        }
+
+        setGuestError(null);
+        setIsJoiningGuest(true);
+        try {
+            const guestToken = await createGuestSessionToken(sessionInfo.id, joinCode, trimmedName);
+            saveGuestSession({
+                sessionId: guestToken.sessionId,
+                joinCode,
+                guestId: guestToken.guestId,
+                displayName: guestToken.displayName,
+                token: guestToken.token,
+                expiresAt: guestToken.expiresAt,
+            });
+            navigate(`/quizzes/participate/${sessionInfo.id}`, { state: { joinCode } });
+        } catch (err) {
+            setGuestError((err as Error).message || "Không thể tham gia phiên quiz ẩn danh.");
+        } finally {
+            setIsJoiningGuest(false);
         }
     };
 
     return {
         sessionInfo,
         isLoading: isQueryLoading,
+        isJoiningGuest,
         error,
+        guestError,
         handleJoin,
+        handleJoinAsGuest,
     };
 }; 
