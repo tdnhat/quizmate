@@ -25,8 +25,14 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public double Rating { get; set; }
         public int Completions { get; set; }
 
-        public int CategoryId { get; set; }
-        public string CategoryName { get; set; } = string.Empty;
+        public string EducationStage { get; set; } = string.Empty;
+        public int? CurriculumId { get; set; }
+        public int? GradeId { get; set; }
+        public int SubjectId { get; set; }
+        public string SubjectName { get; set; } = string.Empty;
+        public string SubjectSlug { get; set; } = string.Empty;
+        public int? PrimaryTopicId { get; set; }
+        public string? PrimaryTopicName { get; set; }
         public UserResponse Owner { get; set; } = null!;
 
         public List<string> Tags { get; set; } = [];
@@ -51,8 +57,14 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 Status = quiz.Status.ToString(),
                 Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
                 Completions = quiz.Results.Count,
-                CategoryId = content.CategoryId,
-                CategoryName = content.Category != null ? content.Category.Name : "Unknown Category",
+                EducationStage = content.EducationStage.ToString(),
+                CurriculumId = content.CurriculumId,
+                GradeId = content.GradeId,
+                SubjectId = content.SubjectId,
+                SubjectName = content.Subject != null ? content.Subject.Name : string.Empty,
+                SubjectSlug = content.Subject != null ? content.Subject.Slug : string.Empty,
+                PrimaryTopicId = content.PrimaryTopicId,
+                PrimaryTopicName = content.PrimaryTopic != null ? content.PrimaryTopic.Name : null,
                 Owner = new UserResponse
                 {
                     Id = quiz.Owner.Id,

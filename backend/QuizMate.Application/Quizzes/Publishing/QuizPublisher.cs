@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Quizzes.Policies;
 using QuizMate.Application.Quizzes.Realtime;
 using QuizMate.Contracts.Quizzes.Responses;
-using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
@@ -14,7 +14,7 @@ namespace QuizMate.Application.Quizzes.Publishing
     internal sealed class QuizPublisher : IQuizPublisher
     {
         private readonly IQuizRepository _quizRepository;
-        private readonly ICategoryRepository _categoryRepository;
+        private readonly ISubjectRepository _subjectRepository;
         private readonly IQuizPublishTrackingRepository _trackingRepository;
         private readonly IQuizPublishRealtimePusher _realtimePusher;
         private readonly IUnitOfWork _unitOfWork;
@@ -22,7 +22,7 @@ namespace QuizMate.Application.Quizzes.Publishing
         private readonly ILogger<QuizPublisher> _logger;
 
         public QuizPublisher(IQuizRepository quizRepository
-            , ICategoryRepository categoryRepository
+            , ISubjectRepository subjectRepository
             , IQuizPublishTrackingRepository trackingRepository
             , IQuizPublishRealtimePusher realtimePusher
             , IUnitOfWork unitOfWork
@@ -30,7 +30,7 @@ namespace QuizMate.Application.Quizzes.Publishing
             , ILogger<QuizPublisher> logger)
         {
             _quizRepository = quizRepository;
-            _categoryRepository = categoryRepository;
+            _subjectRepository = subjectRepository;
             _trackingRepository = trackingRepository;
             _realtimePusher = realtimePusher;
             _unitOfWork = unitOfWork;
@@ -92,12 +92,12 @@ namespace QuizMate.Application.Quizzes.Publishing
                     throw new ConflictException(QuizPublishDefaults.StaleDraftMessage);
                 }
 
-                var hasActiveCategory = await _categoryRepository.GetQuery()
-                    .AnyAsync(category => category.Id == quiz.CategoryId && category.IsActive, token);
-                if (!hasActiveCategory)
+                var hasActiveSubject = await _subjectRepository.GetQuery()
+                    .AnyAsync(subject => subject.Id == quiz.SubjectId && subject.IsActive, token);
+                if (!hasActiveSubject)
                 {
                     throw new QuizPublishValidationException(
-                        [new QuizPublishError(null, "categoryId", QuizPublishDefaults.InactiveCategoryMessage)]);
+                        [new QuizPublishError(null, "subjectId", QuizPublishDefaults.InactiveSubjectMessage)]);
                 }
 
                 var copy = quiz.Publish(Now);

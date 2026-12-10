@@ -77,9 +77,6 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
         public IQueryable<Quiz> GetPublishedCopies(int quizId) =>
             DbSet.Where(copy => copy.Status == QuizStatus.PublishedCopy && copy.OriginalQuizId == quizId);
 
-        public IQueryable<Quiz> GetCategoryReferences(int categoryId) =>
-            DbSet.Where(quiz => quiz.CategoryId == categoryId);
-
         public Task DeleteAsync(int quizId, CancellationToken cancellationToken) =>
             GetQuery().Where(quiz => quiz.Id == quizId).ExecuteDeleteAsync(cancellationToken);
 

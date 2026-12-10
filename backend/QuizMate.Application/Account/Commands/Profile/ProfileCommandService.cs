@@ -8,6 +8,10 @@ using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.Account.Requests;
 using QuizMate.Contracts.Account.Responses;
 using QuizMate.Domain.Account.Entities;
+using QuizMate.Domain.Account.Repositories;
+using QuizMate.Domain.Common;
+using QuizMate.Domain.Curriculum.Repositories;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Account.Commands.Profile
@@ -20,6 +24,11 @@ namespace QuizMate.Application.Account.Commands.Profile
         private readonly IImageStorage _imageStorage;
         private readonly ILogger<ProfileCommandService> _logger;
         private readonly OnDeleteAvatarImageJob _onDeleteAvatarImageJob;
+        private readonly IStudentProfileRepository _studentProfileRepository;
+        private readonly ITeacherProfileRepository _teacherProfileRepository;
+        private readonly ICurriculumRepository _curriculumRepository;
+        private readonly IGradeRepository _gradeRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public ProfileCommandService(UserManager<AppUser> userManager
@@ -28,6 +37,11 @@ namespace QuizMate.Application.Account.Commands.Profile
             , IImageStorage imageStorage
             , ILogger<ProfileCommandService> logger
             , OnDeleteAvatarImageJob onDeleteAvatarImageJob
+            , IStudentProfileRepository studentProfileRepository
+            , ITeacherProfileRepository teacherProfileRepository
+            , ICurriculumRepository curriculumRepository
+            , IGradeRepository gradeRepository
+            , IUnitOfWork unitOfWork
             , IBackgroundJobManager? backgroundJobManager = null)
         {
             _userManager = userManager;
@@ -36,6 +50,11 @@ namespace QuizMate.Application.Account.Commands.Profile
             _imageStorage = imageStorage;
             _logger = logger;
             _onDeleteAvatarImageJob = onDeleteAvatarImageJob;
+            _studentProfileRepository = studentProfileRepository;
+            _teacherProfileRepository = teacherProfileRepository;
+            _curriculumRepository = curriculumRepository;
+            _gradeRepository = gradeRepository;
+            _unitOfWork = unitOfWork;
             _backgroundJobManager = backgroundJobManager;
         }
 
@@ -118,6 +137,114 @@ namespace QuizMate.Application.Account.Commands.Profile
             (await _userManager.UpdateAsync(user)).EnsureSucceeded();
             await DeleteAvatarImageAsync(user.Id, previousAvatarUrl, cancellationToken);
             return new AvatarResponse { AvatarUrl = user.AvatarUrl };
+        }
+
+        public async Task<UserResponse> ActivatePersonaAsync(ActivatePersonaRequest request, CancellationToken cancellationToken)
+        {
+            if (!Enum.IsDefined(request.Persona) || request.Persona == PersonaType.Admin)
+            {
+                throw new BadRequestException($"Persona '{request.Persona}' cannot be self-activated.");
+            }
+
+            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            var roleName = request.Persona.ToString();
+
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!await _userManager.IsInRoleAsync(user, roleName))
+            {
+                await _unitOfWork.ExecuteTransactionAsync(async ct =>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    (await _userManager.AddToRoleAsync(user, roleName)).EnsureSucceeded();
+
+                    if (request.Persona == PersonaType.Student
+                        && await _studentProfileRepository.FindByUserIdAsync(user.Id, ct) == null)
+                    {
+                        _studentProfileRepository.Add(StudentProfile.Create(user.Id));
+                    }
+                    else if (request.Persona == PersonaType.Teacher
+                        && await _teacherProfileRepository.FindByUserIdAsync(user.Id, ct) == null)
+                    {
+                        _teacherProfileRepository.Add(TeacherProfile.Create(user.Id));
+                    }
+
+                    await _unitOfWork.SaveChangesAsync(ct);
+                }, cancellationToken: cancellationToken);
+
+                await _securityStamps.InvalidateAsync(user.Id, cancellationToken);
+            }
+
+            return await _accountUsers.ToUserResponseAsync(user, cancellationToken);
+        }
+
+        public async Task SetDefaultPersonaAsync(SetDefaultPersonaRequest request, CancellationToken cancellationToken)
+        {
+            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!await _userManager.IsInRoleAsync(user, request.Persona.ToString()))
+            {
+                throw new ForbiddenException($"You have not activated the '{request.Persona}' persona.");
+            }
+
+            user.SetDefaultPersona(request.Persona);
+            (await _userManager.UpdateAsync(user)).EnsureSucceeded();
+        }
+
+        public async Task UpdateStudentProfileAsync(UpdateStudentProfileRequest request, CancellationToken cancellationToken)
+        {
+            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            if (request.CurriculumId.HasValue
+                && !await _curriculumRepository.AnyAsync(curriculum => curriculum.Id == request.CurriculumId.Value, cancellationToken))
+            {
+                throw new NotFoundException("Curriculum not found.");
+            }
+
+            if (request.GradeId.HasValue
+                && !await _gradeRepository.AnyAsync(grade => grade.Id == request.GradeId.Value, cancellationToken))
+            {
+                throw new NotFoundException("Grade not found.");
+            }
+
+            var profile = await _studentProfileRepository.FindByUserIdAsync(user.Id, cancellationToken);
+            if (profile == null)
+            {
+                profile = StudentProfile.Create(user.Id
+                    , request.EducationStage
+                    , request.CurriculumId
+                    , request.GradeId
+                    , request.LearningGoal);
+                _studentProfileRepository.Add(profile);
+            }
+            else
+            {
+                profile.Update(request.EducationStage
+                    , request.CurriculumId
+                    , request.GradeId
+                    , request.LearningGoal);
+            }
+
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task UpdateTeacherProfileAsync(UpdateTeacherProfileRequest request, CancellationToken cancellationToken)
+        {
+            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            var profile = await _teacherProfileRepository.FindByUserIdAsync(user.Id, cancellationToken);
+            if (profile == null)
+            {
+                profile = TeacherProfile.Create(user.Id
+                    , request.Bio
+                    , request.Specialization
+                    , request.OrganizationName);
+                _teacherProfileRepository.Add(profile);
+            }
+            else
+            {
+                profile.Update(request.Bio, request.Specialization, request.OrganizationName);
+            }
+
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         private async Task DeleteAvatarImageAsync(int userId, string avatarUrl, CancellationToken cancellationToken)

@@ -5,8 +5,8 @@ using QuizMate.Application.Quizzes.Jobs;
 using QuizMate.Application.Quizzes.Policies;
 using QuizMate.Application.Quizzes.Publishing;
 using QuizMate.Contracts.Quizzes.Responses;
-using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
@@ -21,7 +21,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
     internal sealed class QuizPublishCommandService : IQuizPublishCommandService
     {
         private readonly IQuizRepository _quizRepository;
-        private readonly ICategoryRepository _categoryRepository;
+        private readonly ISubjectRepository _subjectRepository;
         private readonly IQuizPublishTrackingRepository _trackingRepository;
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
@@ -30,7 +30,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
         private readonly IBackgroundJobManager? _jobs;
 
         public QuizPublishCommandService(IQuizRepository quizRepository
-            , ICategoryRepository categoryRepository
+            , ISubjectRepository subjectRepository
             , IQuizPublishTrackingRepository trackingRepository
             , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
@@ -39,7 +39,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
             , IBackgroundJobManager? jobs = null)
         {
             _quizRepository = quizRepository;
-            _categoryRepository = categoryRepository;
+            _subjectRepository = subjectRepository;
             _trackingRepository = trackingRepository;
             _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
@@ -61,11 +61,11 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
             }
 
             var errors = draft.GetPublishErrors().ToList();
-            var hasActiveCategory = await _categoryRepository.GetQuery()
-                .AnyAsync(category => category.Id == draft.CategoryId && category.IsActive, cancellationToken);
-            if (!hasActiveCategory)
+            var hasActiveSubject = await _subjectRepository.GetQuery()
+                .AnyAsync(subject => subject.Id == draft.SubjectId && subject.IsActive, cancellationToken);
+            if (!hasActiveSubject)
             {
-                errors.Insert(0, new QuizPublishError(null, "categoryId", QuizPublishDefaults.InactiveCategoryMessage));
+                errors.Insert(0, new QuizPublishError(null, "subjectId", QuizPublishDefaults.InactiveSubjectMessage));
             }
             if (errors.Count > 0)
             {

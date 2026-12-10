@@ -1,8 +1,8 @@
 using QuizMate.Domain.Account.Entities;
-using QuizMate.Domain.Categories.Entities;
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Results.Entities;
+using QuizMate.Domain.Curriculum.Entities;
 using QuizMate.Domain.Enums;
+using QuizMate.Domain.Results.Entities;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
@@ -19,7 +19,11 @@ namespace QuizMate.Domain.Quizzes.Entities
         public string Title { get; private set; } = string.Empty;
         public string? Description { get; private set; }
         public int OwnerId { get; private set; }
-        public int CategoryId { get; private set; }
+        public EducationStage EducationStage { get; private set; } = EducationStage.UpperSecondary;
+        public int? CurriculumId { get; private set; }
+        public int? GradeId { get; private set; }
+        public int SubjectId { get; private set; }
+        public int? PrimaryTopicId { get; private set; }
         public string Slug { get; private set; } = string.Empty;
         public string? Thumbnail { get; private set; }
         /// <summary>Null or 0 means no time limit.</summary>
@@ -40,7 +44,10 @@ namespace QuizMate.Domain.Quizzes.Entities
         public uint Version { get; private set; }
 
         public virtual AppUser Owner { get; protected set; } = null!;
-        public virtual Category Category { get; protected set; } = null!;
+        public virtual Curriculum.Entities.Curriculum? Curriculum { get; protected set; }
+        public virtual Grade? Grade { get; protected set; }
+        public virtual Subject Subject { get; protected set; } = null!;
+        public virtual Topic? PrimaryTopic { get; protected set; }
         /// <summary>The draft questions of an authoring quiz, or the frozen questions of a published copy.</summary>
         public virtual List<Question> Questions { get; protected set; } = [];
         public virtual Quiz? PublishedCopy { get; protected set; }

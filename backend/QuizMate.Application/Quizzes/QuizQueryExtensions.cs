@@ -2,7 +2,6 @@ using System.Linq.Expressions;
 using QuizMate.Application.Common;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Requests;
-using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
@@ -13,7 +12,12 @@ namespace QuizMate.Application.Quizzes
     {
         public static QuizListFilter ToFilter(this ListQuizzesRequest query) => new(
             query.Search,
-            query.CategorySlug,
+            query.EducationStage,
+            query.CurriculumId,
+            query.GradeId,
+            query.SubjectId,
+            query.SubjectSlug,
+            query.TopicId,
             query.Duration,
             query.IsPublic,
             query.Difficulty,
@@ -40,10 +44,36 @@ namespace QuizMate.Application.Quizzes
                 quizzes = quizzes.WhereContent(published, q => q.Title.Contains(search) ||
                     (q.Description != null && q.Description.Contains(search)));
             }
-            if (!string.IsNullOrEmpty(filter.CategorySlug))
+            if (filter.EducationStage.HasValue)
             {
-                var categorySlug = filter.CategorySlug;
-                quizzes = quizzes.WhereContent(published, q => q.Category.Slug == categorySlug && q.Category.IsActive);
+                var stage = filter.EducationStage.Value;
+                quizzes = quizzes.WhereContent(published, q => q.EducationStage == stage);
+            }
+            if (filter.CurriculumId.HasValue)
+            {
+                var curriculumId = filter.CurriculumId.Value;
+                quizzes = quizzes.WhereContent(published, q => q.CurriculumId == curriculumId);
+            }
+            if (filter.GradeId.HasValue)
+            {
+                var gradeId = filter.GradeId.Value;
+                quizzes = quizzes.WhereContent(published, q => q.GradeId == gradeId);
+            }
+            if (filter.SubjectId.HasValue)
+            {
+                var subjectId = filter.SubjectId.Value;
+                quizzes = quizzes.WhereContent(published, q => q.SubjectId == subjectId && q.Subject.IsActive);
+            }
+            if (!string.IsNullOrEmpty(filter.SubjectSlug))
+            {
+                var subjectSlug = filter.SubjectSlug;
+                quizzes = quizzes.WhereContent(published, q => q.Subject.Slug == subjectSlug && q.Subject.IsActive);
+            }
+            if (filter.TopicId.HasValue)
+            {
+                var topicId = filter.TopicId.Value;
+                quizzes = quizzes.WhereContent(published, q => q.PrimaryTopicId == topicId
+                    || q.Questions.Any(question => question.TopicId == topicId));
             }
             if (!string.IsNullOrEmpty(filter.Difficulty))
             {

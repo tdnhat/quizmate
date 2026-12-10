@@ -42,8 +42,8 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             return ListFilteredAsync(null, query.ToFilter(), cancellationToken);
         }
 
-        public Task<PagingResult<QuizSummaryResponse>> ListByCategoryAsync(string categorySlug, ListQuizzesRequest query, CancellationToken cancellationToken) =>
-            ListPublicAsync(query.ToFilter() with { CategorySlug = categorySlug }, cancellationToken);
+        public Task<PagingResult<QuizSummaryResponse>> ListBySubjectAsync(string subjectSlug, ListQuizzesRequest query, CancellationToken cancellationToken) =>
+            ListPublicAsync(query.ToFilter() with { SubjectSlug = subjectSlug }, cancellationToken);
 
         public Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
             GetTakeQuizAsync(_quizPermissions.GetReadableQuery().Where(quiz => quiz.Id == id), cancellationToken);

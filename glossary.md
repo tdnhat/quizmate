@@ -129,6 +129,64 @@ See [WebSockets area](kb/areas/websockets.md).
 | **Message** | One push to clients (`WebSocketEnum.MessageContentType`, `…Message` contracts). Numbers are part of the contract: never renumber. |
 | **Pusher** | The service that sends one area's messages after commit (`IQuizSessionRealtimePusher`, `IQuizLeaderboardRealtimePusher`, `IQuizPublishRealtimePusher`). |
 
+## Planned V2 domain terms (proposed)
+
+Proposed terms for QuizMate V2 ([V2 architecture plan](docs/v2-architecture-plan.md)). Active V1 code still follows the sections above until each V2 phase lands.
+
+### Curriculum
+
+| Term | Meaning |
+|---|---|
+| **Education stage** | International learning tier: `Primary`, `LowerSecondary`, `UpperSecondary`, `HigherEd`, or `Professional` (`EducationStage`). |
+| **Curriculum** | Regional or academic framework (`VN-MOET`, `US-K12`, `UK`, `IB`, `General`). |
+| **Grade** | Year or level within a curriculum and education stage. |
+| **Subject** | Academic discipline within a grade (e.g., Mathematics, Physics, English). |
+| **Topic** | Hierarchical knowledge unit under a subject used for tagging questions and tracking mastery. |
+| **Official topic** | Admin-curated topic shared across the platform for canonical mastery aggregation. |
+| **Custom topic** | Teacher-created topic scoped to their account or classroom under an official subject. |
+| **Cognitive level** | Bloom-aligned thinking tier on a question: `Remember`, `Understand`, `Apply`, or `Analyze` (`CognitiveLevel`). |
+
+### Personas and family
+
+| Term | Meaning |
+|---|---|
+| **Persona** | An active role profile on an `AppUser`: `Student`, `Teacher`, `Parent`, or `Admin`. |
+| **Student** | Learner persona with `StudentProfile` (`EducationStage`, `Grade`, learning goals). |
+| **Teacher** | Educator or tutor persona with `TeacherProfile` who authors content and manages classrooms. |
+| **Parent** | Guardian persona linked to one or more students to monitor progress. |
+| **Parent-student link** | Approved relationship connecting a `Parent` and a `Student` (`ParentStudentLink`). |
+| **Managed child account** | Student account created and managed by a parent (username + password/PIN, no email required), upgradable later. |
+
+### Question bank and authoring
+
+| Term | Meaning |
+|---|---|
+| **Question bank item** | Reusable standalone question owned by a teacher or admin (`QuestionBankItem`). |
+| **Copy-on-use** | Cloning a `QuestionBankItem` into a quiz draft so `PublishedCopy` immutability is preserved. |
+| **Exam matrix** | Rule set specifying topic and cognitive-level distribution to assemble a quiz from the question bank. |
+
+### Classrooms and assignments
+
+| Term | Meaning |
+|---|---|
+| **Classroom** | Virtual class or tutoring group owned by a teacher with a `JoinCode` (`Classroom`). |
+| **Classroom member** | A student enrolled in a classroom (`ClassroomMember`). |
+| **Classroom group** | A teacher-defined subset of classroom members (e.g., remedial or advanced group). |
+| **Assignment** | A `PublishedCopy` assigned to a classroom, group, or specific students with scheduling and attempt rules. |
+| **Practice mode** | Assignment mode showing correctness and explanations immediately during play. |
+| **Exam mode** | Assignment mode hiding correctness and explanations until due date or teacher release. |
+| **Assignment submission** | A student's `Result` linked to an `Assignment`. |
+
+### Analytics and companion
+
+| Term | Meaning |
+|---|---|
+| **Topic mastery** | Computed proficiency score for a student on a topic (`StudentTopicMastery`). |
+| **Mistake notebook** | Auto-collected queue of questions a student answered incorrectly for targeted review (`MistakeEntry`). |
+| **Smart practice** | Adaptive short quiz generated from a student's weak topics and mistake notebook. |
+| **Class heatmap** | Teacher matrix showing topic mastery across all students in a classroom. |
+| **Weekly digest** | Scheduled In-app/Email summary of a student's weekly activity and progress sent to parents. |
+
 ## Backend building blocks
 
 See [Backend digest](kb/digest.md) and [Coding conventions](kb/architecture/coding-conventions.md).

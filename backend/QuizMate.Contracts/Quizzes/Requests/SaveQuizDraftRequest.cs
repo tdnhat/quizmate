@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.Quizzes.Requests
@@ -10,8 +11,21 @@ namespace QuizMate.Contracts.Quizzes.Requests
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; } = string.Empty;
 
+        [Required]
+        public EducationStage EducationStage { get; set; } = EducationStage.UpperSecondary;
+
         [Range(1, int.MaxValue)]
-        public int CategoryId { get; set; }
+        public int? CurriculumId { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int? GradeId { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int SubjectId { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int? PrimaryTopicId { get; set; }
+
         public string? ThumbnailUrl { get; set; } = string.Empty;
         public int? TimeMinutes { get; set; } = 0;
 
@@ -32,12 +46,21 @@ namespace QuizMate.Contracts.Quizzes.Requests
             public string QuestionType { get; set; } = "SingleChoice";
 
             [Range(1, int.MaxValue)]
+            public int? TopicId { get; set; }
+            public string CognitiveLevel { get; set; } = "Understand";
+            public string ContentFormat { get; set; } = "MarkdownLatex";
+
+            [Range(1, int.MaxValue)]
             public int Points { get; set; } = 1;
 
             [Range(Question.MinTimeLimitSeconds, Question.MaxTimeLimitSeconds)]
             public int? TimeLimitSeconds { get; set; }
             public string? ImageUrl { get; set; } = string.Empty;
+
+            [MaxLength(Question.AudioUrlMaxLength)]
+            public string? AudioUrl { get; set; }
             public string? Explanation { get; set; } = string.Empty;
+            public string? GradingConfig { get; set; }
             public List<DraftAnswerRequest> Answers { get; set; } = [];
         }
 
@@ -46,6 +69,10 @@ namespace QuizMate.Contracts.Quizzes.Requests
             [Range(1, int.MaxValue)]
             public int? Id { get; set; }
             public string? Text { get; set; } = string.Empty;
+
+            [MaxLength(Answer.MatchTextMaxLength)]
+            public string? MatchText { get; set; }
+            public int? OrderIndex { get; set; }
             public bool IsCorrect { get; set; }
             public string? Explanation { get; set; } = string.Empty;
         }

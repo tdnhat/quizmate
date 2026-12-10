@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Api.Extensions;
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.QuestionBank.Commands.QuestionBank;
 using QuizMate.Application.Quizzes.Commands.QuizGeneration;
 using QuizMate.Application.Quizzes.Commands.QuizImages;
 using QuizMate.Application.Quizzes.Commands.QuizPublishing;
@@ -9,6 +10,7 @@ using QuizMate.Application.Quizzes.Commands.Quizzes;
 using QuizMate.Application.Quizzes.Queries.QuizPublishing;
 using QuizMate.Application.Quizzes.Queries.Quizzes;
 using QuizMate.Contracts.Common;
+using QuizMate.Contracts.QuestionBank.Requests;
 using QuizMate.Contracts.QuizGeneration.Requests;
 using QuizMate.Contracts.QuizGeneration.Responses;
 using QuizMate.Contracts.QuizImages.Responses;
@@ -55,9 +57,9 @@ namespace QuizMate.Api.Controllers
         public Task<TakeQuizResponse> GetQuizBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizBySlugQuery(slug), cancellationToken);
 
-        [HttpGet("by-category-slug/{slug}")]
-        public Task<PagingResult<QuizSummaryResponse>> GetQuizzesByCategorySlug([FromRoute] string slug, [FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
-            _queryDispatcher.QueryAsync(new GetQuizzesByCategoryQuery(slug, queryObject), cancellationToken);
+        [HttpGet("by-subject-slug/{slug}")]
+        public Task<PagingResult<QuizSummaryResponse>> GetQuizzesBySubjectSlug([FromRoute] string slug, [FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetQuizzesBySubjectQuery(slug, queryObject), cancellationToken);
 
         [HttpPost("thumbnails")]
         [Authorize]
@@ -172,6 +174,21 @@ namespace QuizMate.Api.Controllers
         [Authorize]
         public Task<GeneratedQuizDraftResponse> GenerateAiQuiz([FromBody] GenerateQuizRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new GenerateQuizCommand(request), cancellationToken);
+
+        [HttpPost("{quizId:int}/questions/import-from-bank")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public Task<SaveQuizDraftResponse> ImportQuestionsFromBank([FromRoute] int quizId
+            , [FromBody] ImportFromBankRequest request
+            , CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new ImportFromBankCommand(quizId, request), cancellationToken);
+
+        [HttpPost("generate-from-matrix")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public async Task<ActionResult<int>> GenerateQuizFromMatrix([FromBody] GenerateQuizFromMatrixRequest request, CancellationToken cancellationToken)
+        {
+            var id = await _commandDispatcher.SendAsync(new GenerateQuizFromMatrixCommand(request), cancellationToken);
+            return CreatedAtRoute(nameof(GetQuizForEdit), new { id }, id);
+        }
 
         [HttpGet("mine")]
         [Authorize]

@@ -23,6 +23,27 @@ namespace QuizMate.Infrastructure.Data.Configurations.Identity
                     Name = RoleNames.User,
                     NormalizedName = RoleNames.User.ToUpperInvariant(),
                     ConcurrencyStamp = null,
+                },
+                new IdentityRole<int>
+                {
+                    Id = 3,
+                    Name = RoleNames.Student,
+                    NormalizedName = RoleNames.Student.ToUpperInvariant(),
+                    ConcurrencyStamp = null,
+                },
+                new IdentityRole<int>
+                {
+                    Id = 4,
+                    Name = RoleNames.Teacher,
+                    NormalizedName = RoleNames.Teacher.ToUpperInvariant(),
+                    ConcurrencyStamp = null,
+                },
+                new IdentityRole<int>
+                {
+                    Id = 5,
+                    Name = RoleNames.Parent,
+                    NormalizedName = RoleNames.Parent.ToUpperInvariant(),
+                    ConcurrencyStamp = null,
                 });
         }
     }

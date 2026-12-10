@@ -37,7 +37,7 @@ namespace QuizMate.Application.Account
             var token = _tokenService.CreateToken(user, roles);
             return await _userManager.Users
                 .Where(candidate => candidate.Id == user.Id)
-                .Select(UserResponse.GetSelection(token, roles.ResolvePrimaryRole()))
+                .Select(UserResponse.GetSelection(token, roles.ResolvePrimaryRole(), roles))
                 .SingleAsync(cancellationToken);
         }
     }

@@ -5,7 +5,11 @@ namespace QuizMate.Domain.Constants
     {
         public const string Admin = "Admin";
 
-        /// <summary>The role every registered account gets.</summary>
+        /// <summary>The role every registered account gets in V1.</summary>
         public const string User = "User";
+
+        public const string Student = "Student";
+        public const string Teacher = "Teacher";
+        public const string Parent = "Parent";
     }
 }

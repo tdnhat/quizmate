@@ -4,8 +4,8 @@ using QuizMate.Application.Common;
 using QuizMate.Application.Quizzes.Commands.QuizImages;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
-using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Helpers;
@@ -17,7 +17,8 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     internal sealed class QuizCommandService : IQuizCommandService
     {
         private readonly IQuizRepository _quizRepository;
-        private readonly ICategoryRepository _categoryRepository;
+        private readonly ISubjectRepository _subjectRepository;
+        private readonly ITopicRepository _topicRepository;
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
@@ -25,7 +26,8 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         private readonly TimeProvider _timeProvider;
 
         public QuizCommandService(IQuizRepository quizRepository
-            , ICategoryRepository categoryRepository
+            , ISubjectRepository subjectRepository
+            , ITopicRepository topicRepository
             , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
@@ -33,7 +35,8 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             , TimeProvider timeProvider)
         {
             _quizRepository = quizRepository;
-            _categoryRepository = categoryRepository;
+            _subjectRepository = subjectRepository;
+            _topicRepository = topicRepository;
             _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
@@ -46,19 +49,23 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         public async Task<int> CreateAsync(CreateQuizRequest request, CancellationToken cancellationToken)
         {
             var ownerId = _currentUser.Id;
-            await EnsureCategoryIsActiveAsync(request.CategoryId, cancellationToken);
+            await EnsureSubjectIsActiveAsync(request.SubjectId, cancellationToken);
 
-            var details = new QuizDetails(request.Title, request.Description, request.CategoryId, request.ThumbnailUrl,
-                request.TimeMinutes, ParseDifficulty(request.Difficulty), request.PassingScore, request.IsPublic, request.Tags);
-            var questions = request.Questions.Select(q => new QuestionDraft(
-                null,
-                q.Text,
-                ParseQuestionType(q.QuestionType),
-                q.Points,
-                q.ImageUrl,
-                q.Explanation,
-                q.Answers.Select(a => new AnswerDraft(null, a.Text, a.IsCorrect, a.Explanation)).ToList(),
-                q.TimeLimitSeconds)).ToList();
+            var details = new QuizDetails(request.Title
+                , request.Description
+                , request.EducationStage
+                , request.CurriculumId
+                , request.GradeId
+                , request.SubjectId
+                , request.PrimaryTopicId
+                , request.ThumbnailUrl
+                , request.TimeMinutes
+                , ParseDifficulty(request.Difficulty)
+                , request.PassingScore
+                , request.IsPublic
+                , request.Tags);
+            var questions = request.Questions.Select(ToDraft).ToList();
+            await EnsureTopicsValidAsync(request.SubjectId, request.PrimaryTopicId, questions, ownerId, cancellationToken);
 
             var slug = await UniqueSlugAsync(request.Title, null, cancellationToken);
             return await _unitOfWork.ExecuteTransactionAsync(async token =>
@@ -80,14 +87,28 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         public async Task<int> UpdateAsync(int id, UpdateQuizRequest request, CancellationToken cancellationToken)
         {
             var quiz = await GetManagedDraftAsync(id, cancellationToken);
-            await EnsureCategoryIsActiveAsync(request.CategoryId, cancellationToken);
+            await EnsureSubjectIsActiveAsync(request.SubjectId, cancellationToken);
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
-            var details = new QuizDetails(request.Title, request.Description, request.CategoryId, request.ThumbnailUrl,
-                request.TimeMinutes, ParseDifficulty(request.Difficulty), request.PassingScore, request.IsPublic, request.Tags);
+            var details = new QuizDetails(request.Title
+                , request.Description
+                , request.EducationStage
+                , request.CurriculumId
+                , request.GradeId
+                , request.SubjectId
+                , request.PrimaryTopicId
+                , request.ThumbnailUrl
+                , request.TimeMinutes
+                , ParseDifficulty(request.Difficulty)
+                , request.PassingScore
+                , request.IsPublic
+                , request.Tags);
+            var drafts = request.Questions.Select(ToDraft).ToList();
+            await EnsureTopicsValidAsync(request.SubjectId, request.PrimaryTopicId, drafts, quiz.OwnerId, cancellationToken);
+
             quiz.SaveDraft(await SlugForDraftAsync(quiz, request.Title, cancellationToken)
                 , details
-                , request.Questions.Select(ToDraft).ToList()
+                , drafts
                 , strictValidation: true
                 , Now);
             if (quiz.IsPublished())
@@ -104,13 +125,25 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         /// <summary>Autosaves an incomplete draft. Published copies, sessions and results are untouched.</summary>
         public async Task<SaveQuizDraftResponse> SaveDraftAsync(int? quizId, SaveQuizDraftRequest request, CancellationToken cancellationToken)
         {
-            var details = new QuizDetails(request.Title, request.Description, request.CategoryId, request.ThumbnailUrl,
-                request.TimeMinutes, ParseDifficulty(request.Difficulty), request.PassingScore, request.IsPublic, request.Tags);
+            var details = new QuizDetails(request.Title
+                , request.Description
+                , request.EducationStage
+                , request.CurriculumId
+                , request.GradeId
+                , request.SubjectId
+                , request.PrimaryTopicId
+                , request.ThumbnailUrl
+                , request.TimeMinutes
+                , ParseDifficulty(request.Difficulty)
+                , request.PassingScore
+                , request.IsPublic
+                , request.Tags);
             var drafts = request.Questions.Select(ToDraft).ToList();
 
             if (!quizId.HasValue)
             {
-                await EnsureCategoryExistsAsync(request.CategoryId, cancellationToken);
+                await EnsureSubjectExistsAsync(request.SubjectId, cancellationToken);
+                await EnsureTopicsValidAsync(request.SubjectId, request.PrimaryTopicId, drafts, _currentUser.Id, cancellationToken);
                 var created = Quiz.Create(_currentUser.Id
                     , await UniqueSlugAsync(request.Title, null, cancellationToken)
                     , details
@@ -121,7 +154,8 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             }
 
             var quiz = await GetManagedDraftAsync(quizId.Value, cancellationToken);
-            await EnsureCategoryExistsAsync(request.CategoryId, cancellationToken);
+            await EnsureSubjectExistsAsync(request.SubjectId, cancellationToken);
+            await EnsureTopicsValidAsync(request.SubjectId, request.PrimaryTopicId, drafts, quiz.OwnerId, cancellationToken);
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
             quiz.SaveDraft(await SlugForDraftAsync(quiz, request.Title, cancellationToken)
@@ -178,7 +212,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 ? source
                 : await _quizRepository.FindPublishedCopyAsync(source.Id, publishedId, cancellationToken)
                     ?? throw new NotFoundException("Quiz not found.");
-            await EnsureCategoryIsActiveAsync(content.CategoryId, cancellationToken);
+            await EnsureSubjectIsActiveAsync(content.SubjectId, cancellationToken);
 
             var copySlug = await UniqueSlugAsync($"{content.Title} copy", null, cancellationToken);
             var copy = content.Duplicate(_currentUser.Id, copySlug);
@@ -216,22 +250,59 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             return quiz;
         }
 
-        private async Task EnsureCategoryIsActiveAsync(int categoryId, CancellationToken cancellationToken)
+        private async Task EnsureSubjectIsActiveAsync(int subjectId, CancellationToken cancellationToken)
         {
-            var category = await _categoryRepository.FindByIdAsync(categoryId, cancellationToken)
-                ?? throw new NotFoundException("Category not found.");
-            if (!category.IsActive)
+            var subject = await _subjectRepository.FindByIdAsync(subjectId, cancellationToken)
+                ?? throw new NotFoundException("Subject not found.");
+            if (!subject.IsActive)
             {
-                throw new BadRequestException("Selected category is inactive.");
+                throw new BadRequestException("Selected subject is inactive.");
             }
         }
 
-        // Drafts may keep an inactive category; publishing rejects it.
-        private async Task EnsureCategoryExistsAsync(int categoryId, CancellationToken cancellationToken)
+        private async Task EnsureSubjectExistsAsync(int subjectId, CancellationToken cancellationToken)
         {
-            if (await _categoryRepository.FindByIdAsync(categoryId, cancellationToken) == null)
+            if (await _subjectRepository.FindByIdAsync(subjectId, cancellationToken) == null)
             {
-                throw new NotFoundException("Category not found.");
+                throw new NotFoundException("Subject not found.");
+            }
+        }
+
+        private async Task EnsureTopicsValidAsync(int subjectId
+            , int? primaryTopicId
+            , IReadOnlyList<QuestionDraft> questions
+            , int ownerId
+            , CancellationToken cancellationToken)
+        {
+            var topicIds = questions
+                .Where(question => question.TopicId.HasValue)
+                .Select(question => question.TopicId!.Value)
+                .Concat(primaryTopicId.HasValue ? [primaryTopicId.Value] : [])
+                .Distinct()
+                .ToList();
+
+            if (topicIds.Count == 0)
+            {
+                return;
+            }
+
+            var topics = await _topicRepository.GetListAsync(topic => topicIds.Contains(topic.Id), cancellationToken);
+            if (topics.Count != topicIds.Count)
+            {
+                throw new NotFoundException("One or more referenced topics were not found.");
+            }
+
+            foreach (var topic in topics)
+            {
+                if (topic.SubjectId != subjectId)
+                {
+                    throw new BadRequestException($"Topic '{topic.Name}' does not belong to the selected subject.");
+                }
+
+                if (!topic.IsOfficial && !_currentUser.IsAdmin && topic.OwnerId != ownerId)
+                {
+                    throw new ForbiddenException($"You cannot use custom topic '{topic.Name}'.");
+                }
             }
         }
 
@@ -278,24 +349,59 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         private static QuestionType ParseQuestionType(string questionType) =>
             EnumValues.Parse<QuestionType>(questionType, "A question type");
 
-        private static QuestionDraft ToDraft(UpdateQuestionRequest q) => new(
-            q.Id,
-            q.Text,
-            ParseQuestionType(q.QuestionType),
-            q.Points,
-            q.ImageUrl,
-            q.Explanation,
-            q.Answers.Select(a => new AnswerDraft(a.Id, a.Text, a.IsCorrect, a.Explanation)).ToList(),
-            q.TimeLimitSeconds);
+        private static CognitiveLevel ParseCognitiveLevel(string cognitiveLevel) =>
+            string.IsNullOrWhiteSpace(cognitiveLevel)
+                ? CognitiveLevel.Understand
+                : EnumValues.Parse<CognitiveLevel>(cognitiveLevel, "A cognitive level");
 
-        private static QuestionDraft ToDraft(SaveQuizDraftRequest.DraftQuestionRequest q) => new(
-            q.Id,
-            q.Text ?? string.Empty,
-            ParseQuestionType(q.QuestionType),
-            q.Points,
-            q.ImageUrl,
-            q.Explanation,
-            q.Answers.Select(a => new AnswerDraft(a.Id, a.Text ?? string.Empty, a.IsCorrect, a.Explanation)).ToList(),
-            q.TimeLimitSeconds);
+        private static ContentFormat ParseContentFormat(string contentFormat) =>
+            string.IsNullOrWhiteSpace(contentFormat)
+                ? ContentFormat.MarkdownLatex
+                : EnumValues.Parse<ContentFormat>(contentFormat, "A content format");
+
+        private static QuestionDraft ToDraft(CreateQuestionRequest question) => new(
+            null,
+            question.Text,
+            ParseQuestionType(question.QuestionType),
+            question.Points,
+            question.ImageUrl,
+            question.Explanation,
+            question.Answers.Select(answer => new AnswerDraft(null, answer.Text, answer.IsCorrect, answer.Explanation, answer.MatchText, answer.OrderIndex)).ToList(),
+            question.TimeLimitSeconds,
+            question.TopicId,
+            ParseCognitiveLevel(question.CognitiveLevel),
+            ParseContentFormat(question.ContentFormat),
+            question.AudioUrl,
+            question.GradingConfig);
+
+        private static QuestionDraft ToDraft(UpdateQuestionRequest question) => new(
+            question.Id,
+            question.Text,
+            ParseQuestionType(question.QuestionType),
+            question.Points,
+            question.ImageUrl,
+            question.Explanation,
+            question.Answers.Select(answer => new AnswerDraft(answer.Id, answer.Text, answer.IsCorrect, answer.Explanation, answer.MatchText, answer.OrderIndex)).ToList(),
+            question.TimeLimitSeconds,
+            question.TopicId,
+            ParseCognitiveLevel(question.CognitiveLevel),
+            ParseContentFormat(question.ContentFormat),
+            question.AudioUrl,
+            question.GradingConfig);
+
+        private static QuestionDraft ToDraft(SaveQuizDraftRequest.DraftQuestionRequest question) => new(
+            question.Id,
+            question.Text ?? string.Empty,
+            ParseQuestionType(question.QuestionType),
+            question.Points,
+            question.ImageUrl,
+            question.Explanation,
+            question.Answers.Select(answer => new AnswerDraft(answer.Id, answer.Text ?? string.Empty, answer.IsCorrect, answer.Explanation, answer.MatchText, answer.OrderIndex)).ToList(),
+            question.TimeLimitSeconds,
+            question.TopicId,
+            ParseCognitiveLevel(question.CognitiveLevel),
+            ParseContentFormat(question.ContentFormat),
+            question.AudioUrl,
+            question.GradingConfig);
     }
 }

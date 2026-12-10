@@ -69,4 +69,77 @@ namespace QuizMate.Application.Account.Commands.Profile
         public Task<AvatarResponse> HandleAsync(DestroyAvatarCommand command, CancellationToken cancellationToken) =>
             _service.DestroyAvatarAsync(cancellationToken);
     }
+
+    public record ActivatePersonaCommand(ActivatePersonaRequest Request) : ICommand<UserResponse>;
+
+    internal sealed class ActivatePersonaCommandHandler
+        : ICommandHandler<ActivatePersonaCommand, UserResponse>
+    {
+        private readonly IProfileCommandService _service;
+
+        public ActivatePersonaCommandHandler(IProfileCommandService service)
+        {
+            _service = service;
+        }
+
+        public Task<UserResponse> HandleAsync(ActivatePersonaCommand command, CancellationToken cancellationToken) =>
+            _service.ActivatePersonaAsync(command.Request, cancellationToken);
+    }
+
+    public record SetDefaultPersonaCommand(SetDefaultPersonaRequest Request) : ICommand;
+
+    internal sealed class SetDefaultPersonaCommandHandler
+        : ICommandHandler<SetDefaultPersonaCommand, Unit>
+    {
+        private readonly IProfileCommandService _service;
+
+        public SetDefaultPersonaCommandHandler(IProfileCommandService service)
+        {
+            _service = service;
+        }
+
+        public async Task<Unit> HandleAsync(SetDefaultPersonaCommand command, CancellationToken cancellationToken)
+        {
+            await _service.SetDefaultPersonaAsync(command.Request, cancellationToken);
+            return Unit.Value;
+        }
+    }
+
+    public record UpdateStudentProfileCommand(UpdateStudentProfileRequest Request) : ICommand;
+
+    internal sealed class UpdateStudentProfileCommandHandler
+        : ICommandHandler<UpdateStudentProfileCommand, Unit>
+    {
+        private readonly IProfileCommandService _service;
+
+        public UpdateStudentProfileCommandHandler(IProfileCommandService service)
+        {
+            _service = service;
+        }
+
+        public async Task<Unit> HandleAsync(UpdateStudentProfileCommand command, CancellationToken cancellationToken)
+        {
+            await _service.UpdateStudentProfileAsync(command.Request, cancellationToken);
+            return Unit.Value;
+        }
+    }
+
+    public record UpdateTeacherProfileCommand(UpdateTeacherProfileRequest Request) : ICommand;
+
+    internal sealed class UpdateTeacherProfileCommandHandler
+        : ICommandHandler<UpdateTeacherProfileCommand, Unit>
+    {
+        private readonly IProfileCommandService _service;
+
+        public UpdateTeacherProfileCommandHandler(IProfileCommandService service)
+        {
+            _service = service;
+        }
+
+        public async Task<Unit> HandleAsync(UpdateTeacherProfileCommand command, CancellationToken cancellationToken)
+        {
+            await _service.UpdateTeacherProfileAsync(command.Request, cancellationToken);
+            return Unit.Value;
+        }
+    }
 }

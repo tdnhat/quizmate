@@ -11,5 +11,10 @@ namespace QuizMate.Domain.Quizzes.Entities
         string? ImageUrl,
         string? Explanation,
         IReadOnlyList<AnswerDraft> Answers,
-        int? TimeLimitSeconds = null);
+        int? TimeLimitSeconds = null,
+        int? TopicId = null,
+        CognitiveLevel CognitiveLevel = CognitiveLevel.Understand,
+        ContentFormat ContentFormat = ContentFormat.MarkdownLatex,
+        string? AudioUrl = null,
+        string? GradingConfig = null);
 }

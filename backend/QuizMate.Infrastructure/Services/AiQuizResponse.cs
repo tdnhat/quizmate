@@ -5,7 +5,7 @@ namespace QuizMate.Infrastructure.Services
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Difficulty { get; set; } = string.Empty;
-        public string CategoryId { get; set; } = string.Empty;
+        public string SubjectId { get; set; } = string.Empty;
         public int TimeMinutes { get; set; }
         public List<AiQuestion> Questions { get; set; } = [];
         public int PassingScore { get; set; }
@@ -16,6 +16,7 @@ namespace QuizMate.Infrastructure.Services
     {
         public string Text { get; set; } = string.Empty;
         public string QuestionType { get; set; } = string.Empty;
+        public string CognitiveLevel { get; set; } = "Understand";
         public int Points { get; set; }
         public List<AiAnswer> Answers { get; set; } = [];
         public string? Explanation { get; set; }

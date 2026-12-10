@@ -7,7 +7,12 @@ namespace QuizMate.Contracts.Quizzes.Requests
     {
         [Required]
         public string Text { get; set; } = string.Empty;
-        public string QuestionType { get; set; } = string.Empty;
+        public string QuestionType { get; set; } = "SingleChoice";
+
+        [Range(1, int.MaxValue)]
+        public int? TopicId { get; set; }
+        public string CognitiveLevel { get; set; } = "Understand";
+        public string ContentFormat { get; set; } = "MarkdownLatex";
 
         [Range(1, int.MaxValue)]
         public int Points { get; set; } = 1;
@@ -15,9 +20,13 @@ namespace QuizMate.Contracts.Quizzes.Requests
         [Range(Question.MinTimeLimitSeconds, Question.MaxTimeLimitSeconds)]
         public int? TimeLimitSeconds { get; set; }
         public string? ImageUrl { get; set; } = string.Empty;
-        public string? Explanation { get; set; } = string.Empty;
 
-        [MinLength(Question.MinAnswers)]
+        [MaxLength(Question.AudioUrlMaxLength)]
+        public string? AudioUrl { get; set; }
+        public string? Explanation { get; set; } = string.Empty;
+        public string? GradingConfig { get; set; }
+
+        [MinLength(1)]
         public List<CreateAnswerRequest> Answers { get; set; } = [];
     }
 }

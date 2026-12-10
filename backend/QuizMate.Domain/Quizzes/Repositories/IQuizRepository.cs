@@ -27,9 +27,6 @@ namespace QuizMate.Domain.Quizzes.Repositories
         /// <summary>Every published copy of the quiz, current and historical.</summary>
         IQueryable<Quiz> GetPublishedCopies(int quizId);
 
-        /// <summary>Authoring quizzes and published copies that use the category.</summary>
-        IQueryable<Quiz> GetCategoryReferences(int categoryId);
-
         /// <summary>Deletes the quiz; the database cascades its published copies, results and sessions.</summary>
         Task DeleteAsync(int quizId, CancellationToken cancellationToken);
     }

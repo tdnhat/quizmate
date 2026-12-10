@@ -53,20 +53,20 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             _service.ListManageAsync(query.Query, cancellationToken);
     }
 
-    public record GetQuizzesByCategoryQuery(string CategorySlug, ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
+    public record GetQuizzesBySubjectQuery(string SubjectSlug, ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
 
-    internal sealed class GetQuizzesByCategoryQueryHandler
-        : IQueryHandler<GetQuizzesByCategoryQuery, PagingResult<QuizSummaryResponse>>
+    internal sealed class GetQuizzesBySubjectQueryHandler
+        : IQueryHandler<GetQuizzesBySubjectQuery, PagingResult<QuizSummaryResponse>>
     {
         private readonly IQuizQueryService _service;
 
-        public GetQuizzesByCategoryQueryHandler(IQuizQueryService service)
+        public GetQuizzesBySubjectQueryHandler(IQuizQueryService service)
         {
             _service = service;
         }
 
-        public Task<PagingResult<QuizSummaryResponse>> HandleAsync(GetQuizzesByCategoryQuery query, CancellationToken cancellationToken) =>
-            _service.ListByCategoryAsync(query.CategorySlug, query.Query, cancellationToken);
+        public Task<PagingResult<QuizSummaryResponse>> HandleAsync(GetQuizzesBySubjectQuery query, CancellationToken cancellationToken) =>
+            _service.ListBySubjectAsync(query.SubjectSlug, query.Query, cancellationToken);
     }
 
     public record GetQuizByIdQuery(int Id) : IQuery<TakeQuizResponse>;

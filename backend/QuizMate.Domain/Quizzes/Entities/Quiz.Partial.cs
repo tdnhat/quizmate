@@ -33,7 +33,11 @@ namespace QuizMate.Domain.Quizzes.Entities
             Title = details.Title;
             Slug = slug;
             Description = details.Description;
-            CategoryId = details.CategoryId;
+            EducationStage = details.EducationStage;
+            CurriculumId = details.CurriculumId;
+            GradeId = details.GradeId;
+            SubjectId = details.SubjectId;
+            PrimaryTopicId = details.PrimaryTopicId;
             Thumbnail = details.Thumbnail;
             TimeMinutes = details.TimeMinutes;
             Difficulty = details.Difficulty;
@@ -47,6 +51,16 @@ namespace QuizMate.Domain.Quizzes.Entities
             if (string.IsNullOrWhiteSpace(details.Title) || details.Title.Length > TitleMaxLength)
             {
                 throw new BadRequestException($"A quiz title must have 1 to {TitleMaxLength} characters.");
+            }
+
+            if (!Enum.IsDefined(details.EducationStage))
+            {
+                throw new BadRequestException("A valid education stage is required.");
+            }
+
+            if (details.SubjectId <= 0)
+            {
+                throw new BadRequestException("A valid subject is required.");
             }
 
             if (details.PassingScore is < MinPassingScore or > MaxPassingScore)
@@ -68,8 +82,21 @@ namespace QuizMate.Domain.Quizzes.Entities
             , DateTime utcNow)
         {
             EnsureAuthoringQuiz();
-            Update(slug, details);
+            quiz.Update(slug, details);
             ReplaceQuestions(drafts, strictValidation);
+            HasUnpublishedChanges = IsPublished();
+            SetUpdatedAt(utcNow);
+        }
+
+        public void AppendQuestions(IReadOnlyList<QuestionDraft> newQuestions, DateTime utcNow)
+        {
+            EnsureAuthoringQuiz();
+            var startIndex = Questions.Count == 0 ? 0 : Questions.Max(question => question.Index) + 1;
+            for (var offset = 0; offset < newQuestions.Count; offset++)
+            {
+                Questions.Add(Question.Create(newQuestions[offset], startIndex + offset, strictValidation: false));
+            }
+
             HasUnpublishedChanges = IsPublished();
             SetUpdatedAt(utcNow);
         }
@@ -158,7 +185,19 @@ namespace QuizMate.Domain.Quizzes.Entities
         }
 
         private QuizDetails GetDetails() =>
-            new(Title, Description, CategoryId, Thumbnail, TimeMinutes, Difficulty, PassingScore, IsPublic, Tags);
+            new(Title
+                , Description
+                , EducationStage
+                , CurriculumId
+                , GradeId
+                , SubjectId
+                , PrimaryTopicId
+                , Thumbnail
+                , TimeMinutes
+                , Difficulty
+                , PassingScore
+                , IsPublic
+                , Tags);
 
         public void Archive()
         {
