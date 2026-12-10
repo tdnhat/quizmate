@@ -29,12 +29,14 @@ namespace QuizMate.Api.Controllers
         public Task<UserResponse> GetMe(CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetCurrentUserQuery(), cancellationToken);
 
-        [HttpPut("update-profile")]
+        [HttpPut("me")]
+        [HttpPut("update-profile")] // Compatibility route
         [Authorize]
         public Task<UserResponse> UpdateProfile([FromBody] UpdateProfileRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new UpdateProfileCommand(request), cancellationToken);
 
-        [HttpPost("upload-avatar")]
+        [HttpPost("me/avatar")]
+        [HttpPost("upload-avatar")] // Compatibility route
         [Authorize]
         public async Task<AvatarResponse> UploadAvatar(IFormFile? file, CancellationToken cancellationToken)
         {
@@ -42,7 +44,8 @@ namespace QuizMate.Api.Controllers
             return await _commandDispatcher.SendAsync(new UploadAvatarCommand(upload), cancellationToken);
         }
 
-        [HttpDelete("destroy-avatar")]
+        [HttpDelete("me/avatar")]
+        [HttpDelete("destroy-avatar")] // Compatibility route
         [Authorize]
         public Task<AvatarResponse> DestroyAvatar(CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new DestroyAvatarCommand(), cancellationToken);
@@ -55,7 +58,8 @@ namespace QuizMate.Api.Controllers
         public Task<UserResponse> Login([FromBody] LoginRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new LoginCommand(request), cancellationToken);
 
-        [HttpPost("change-password")]
+        [HttpPost("me/change-password")]
+        [HttpPost("change-password")] // Compatibility route
         [Authorize]
         public Task<UserResponse> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ChangePasswordCommand(request), cancellationToken);

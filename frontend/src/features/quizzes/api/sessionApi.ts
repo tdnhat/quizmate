@@ -35,7 +35,7 @@ export const getSessionByJoinCode = async (
             throw new Error("Authentication required to join a quiz session");
         }
 
-        const response = await api.get(`/quiz-sessions/join/${joinCode}`);
+        const response = await api.get(`/quiz-sessions/by-join-code/${joinCode}`);
         return response.data;
     } catch (error) {
         const axiosError = error as AxiosError;
@@ -159,7 +159,7 @@ export const startQuizSession = (sessionId: number, headers: Record<string, stri
     postLive<void>(`/quiz-sessions/${sessionId}/start`, headers, null, "Failed to start session");
 
 export const nextQuizSessionQuestion = (sessionId: number, headers: Record<string, string>) =>
-    postLive<void>(`/quiz-sessions/${sessionId}/next-question`, headers, null, "Failed to advance to next question");
+    postLive<void>(`/quiz-sessions/${sessionId}/advance-question`, headers, null, "Failed to advance to next question");
 
 export const endLiveQuizSession = (sessionId: number, headers: Record<string, string>) =>
     postLive<void>(`/quiz-sessions/${sessionId}/end`, headers, null, "Failed to end session");

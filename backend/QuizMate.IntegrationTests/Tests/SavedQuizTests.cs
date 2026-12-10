@@ -28,7 +28,7 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
         var client = api.Client(await api.CreateUserAsync());
 
         Assert.True((await ToggleAsync(client, quiz.Id)).IsSaved);
-        Assert.True((await client.GetAsync<SavedQuizStatusResponse>($"/api/saved-quizzes/is-saved/{quiz.Id}")).IsSaved);
+        Assert.True((await client.GetAsync<SavedQuizStatusResponse>($"/api/saved-quizzes/{quiz.Id}/status")).IsSaved);
         Assert.Contains(quiz.Id, (await ListAsync(client)).Items.Select(summary => summary.Id));
 
         Assert.False((await ToggleAsync(client, quiz.Id)).IsSaved);

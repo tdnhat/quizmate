@@ -20,17 +20,17 @@ export interface AvatarResponse {
 
 export const settingsApi = {
   updateProfile: async (data: UpdateProfileData) => {
-    const response = await api.put<User>("/auth/update-profile", data);
+    const response = await api.put<User>("/auth/me", data);
     return response.data;
   },
   
   changePassword: async (data: ChangePasswordData) => {
-    const response = await api.post<User>("/auth/change-password", data);
+    const response = await api.post<User>("/auth/me/change-password", data);
     return response.data;
   },
   
   uploadAvatar: async (formData: FormData) => {
-    const response = await api.post<AvatarResponse>("/auth/upload-avatar", formData, {
+    const response = await api.post<AvatarResponse>("/auth/me/avatar", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -39,7 +39,7 @@ export const settingsApi = {
   },
   
   deleteAvatar: async () => {
-    const response = await api.delete<AvatarResponse>("/auth/destroy-avatar");
+    const response = await api.delete<AvatarResponse>("/auth/me/avatar");
     return response.data;
   }
-}; 
+};

@@ -7,6 +7,8 @@ description: Implement or review a QuizMate backend change that affects an HTTP 
 
 Apply [Backend naming conventions](references/naming.md) alongside [Pitfalls and architecture gates](references/pitfalls-and-gates.md) before editing and before wrapping up. Start with the feature's existing vocabulary, then apply these conventions to new or moved symbols.
 
+For new or renamed HTTP routes, also use the [QuizMate API endpoints skill](../quizmate-api-endpoints/SKILL.md).
+
 1. **Orient & read rules:** From the repository root, read `backend/AGENTS.md` and `docs/architecture/coding-conventions.md`. Follow `docs/architecture/feature-development-guide.md` for new features, `docs/backend-development.md` for existing features, and `docs/backend-refactor-plan.md` for refactors.
 2. **Trace the flow & contracts:** Follow the endpoint or hub event end-to-end (controller/hub -> request DTO -> dispatcher -> handler -> service -> repository -> DB). Trace affected React callers and integration assertions for routes, status codes (`400/401/403/404/409`), and SignalR/persisted effects.
 3. **Reuse shared services & permissions:** Check existing area-root `IFeatureService` helpers, realtime extensions, and permission checkers (e.g., `IQuizPermissionChecker`) before duplicating rules. Extract a shared service only when 2+ callers share one contract. Keep cross-feature permissions in an injectable `: IFeatureService` permission checker (`internal interface`), and never inject `IUnitOfWork` into query or permission services. Remember: services injected into `public` Hangfire jobs must be `public interface` (registered explicitly in `DependencyInjection.cs`), not `: IFeatureService`.

@@ -15,7 +15,7 @@ The authoring row in `Quizzes` always holds the draft as relational questions an
 2. Validate the whole draft; return every problem at once (`QuizPublishValidationException` → `400` with `errors`).
 3. Record a `quiz_publish_trackings` row (one `InProgress` per quiz) with the caller's `Ws-Connection-Id`.
 4. Publish inline for small drafts, or enqueue `PublishQuizJob` above `QuizPublishDefaults.InlineQuestionLimit` (`202 Accepted`).
-5. `IQuizPublisher` rechecks `xmin`, clones and advances the pointer in one commit, then pushes `QuizPublishSucceeded` / `QuizPublishFailed` through `WebSocketHub`. `GET /api/quizzes/{id}/publish/{trackingId}` is the fallback.
+5. `IQuizPublisher` rechecks `xmin`, clones and advances the pointer in one commit, then pushes `QuizPublishSucceeded` / `QuizPublishFailed` through `WebSocketHub`. `GET /api/quizzes/{id}/publish-trackings/{trackingId}` is the fallback.
 
 Keep original quiz IDs for Library, Studio and saved quizzes; pin sessions and results to a published copy. See [the QuizMate reference](references/quizmate-application.md).
 

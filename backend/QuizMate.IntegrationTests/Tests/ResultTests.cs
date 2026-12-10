@@ -118,7 +118,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
         await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 0);
         var client = api.Client(taker);
 
-        var first = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/user?pageSize=1");
+        var first = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine?pageSize=1");
         var second = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/user?page=2&pageSize=1");
         var beyondLast = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/user?page=2147483647&pageSize=100");
 

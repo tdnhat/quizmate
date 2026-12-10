@@ -56,7 +56,7 @@ export function AIQuizDialog({
         setIsGenerating(true);
 
         try {
-            const response = await api.post("/quizzes/ai-generate", {
+            const response = await api.post("/quizzes/generate-draft", {
                 title,
                 difficulty,
                 categoryId: Number(categoryId),

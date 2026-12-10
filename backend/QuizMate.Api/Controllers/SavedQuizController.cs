@@ -26,11 +26,12 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost("{quizId:int}/toggle")]
-        public Task<SavedQuizStatusResponse> ToggleSaveQuiz(int quizId, CancellationToken cancellationToken) =>
+        public Task<SavedQuizStatusResponse> ToggleSaveQuiz([FromRoute] int quizId, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ToggleSavedQuizCommand(quizId), cancellationToken);
 
-        [HttpGet("is-saved/{quizId:int}")]
-        public Task<SavedQuizStatusResponse> IsQuizSaved(int quizId, CancellationToken cancellationToken) =>
+        [HttpGet("{quizId:int}/status")]
+        [HttpGet("is-saved/{quizId:int}")] // Compatibility route
+        public Task<SavedQuizStatusResponse> GetSavedQuizStatus([FromRoute] int quizId, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetSavedQuizStatusQuery(quizId), cancellationToken);
 
         [HttpGet]

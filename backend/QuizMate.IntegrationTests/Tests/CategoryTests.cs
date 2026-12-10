@@ -62,7 +62,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
     [Fact]
     public async Task GetBySlug_SeededCategory_ReturnsCategory()
     {
-        var body = await api.Client().GetAsync<CategoryResponse>($"/api/categories/slug/{TestApi.SeededCategorySlug}");
+        var body = await api.Client().GetAsync<CategoryResponse>($"/api/categories/by-slug/{TestApi.SeededCategorySlug}");
 
         Assert.Equal(TestApi.SeededCategoryId, body.Id);
         Assert.Equal("Literature", body.Name);
@@ -74,7 +74,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         var admin = await api.CreateAdminAsync();
         var category = await CreateCategoryAsync(admin);
 
-        var response = await api.Client(admin).PostAsync($"/api/categories/toggle-featured/{category.Id}", null);
+        var response = await api.Client(admin).PostAsync($"/api/categories/{category.Id}/toggle-featured", null);
 
         var body = await response.ShouldHaveStatus<CategoryResponse>(HttpStatusCode.OK);
         Assert.Equal(!category.IsFeatured, body.IsFeatured);
@@ -295,7 +295,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         var client = api.Client(admin);
         var category = await CreateCategoryAsync(admin);
 
-        var deactivated = await (await client.PatchAsync($"/api/categories/{category.Id}/active", null))
+        var deactivated = await (await client.PostAsync($"/api/categories/{category.Id}/toggle-active", null))
             .ShouldHaveStatus<CategoryResponse>(HttpStatusCode.OK);
         Assert.False(deactivated.IsActive);
 
@@ -304,7 +304,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         await api.Client().GetJsonAsync($"/api/categories/{category.Id}", HttpStatusCode.NotFound);
 
         var managePage = await client.GetAsync<PagingResult<CategoryResponse>>(
-            $"/api/categories/manage?search={Uri.EscapeDataString(category.Name)}&isActive=false");
+            $"/api/categories/management?search={Uri.EscapeDataString(category.Name)}&isActive=false");
         Assert.Contains(managePage.Items, item => item.Id == category.Id && !item.IsActive);
     }
 
@@ -316,7 +316,7 @@ public sealed class CategoryTests(QuizMateApiFactory api)
         var first = await CreateCategoryAsync(admin);
         var second = await CreateCategoryAsync(admin);
 
-        var response = await client.PutAsJsonAsync("/api/categories/reorder", new ReorderCategoriesRequest
+        var response = await client.PatchAsJsonAsync("/api/categories/display-order", new ReorderCategoriesRequest
         {
             Items =
             [

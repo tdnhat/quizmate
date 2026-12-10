@@ -16,7 +16,7 @@ export const getQuizzes = async (filters?: QuizFilters) => {
 };
 
 export const getQuizBySlug = async (slug: string | undefined) => {
-    const response = await api.get<Quiz>(`/quizzes/slug/${slug}`);
+    const response = await api.get<Quiz>(`/quizzes/by-slug/${slug}`);
     return response.data;
 };
 
@@ -26,7 +26,7 @@ export const getQuizById = async (id: string | undefined) => {
 };
 
 export const getQuizForEdit = async (id: number | string) => {
-    const response = await api.get<EditableQuiz>(`/quizzes/${id}/manage`);
+    const response = await api.get<EditableQuiz>(`/quizzes/${id}/draft`);
     return response.data;
 };
 
@@ -38,7 +38,7 @@ export const submitQuizResults = async (payload: QuizResultPayload) => {
 export const uploadQuizThumbnail = async (file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-    const response = await api.post("/quizzes/upload-thumbnail", formData, {
+    const response = await api.post("/quizzes/thumbnails", formData, {
         headers: {
             "Content-Type": "multipart/form-data",
         },
@@ -49,7 +49,7 @@ export const uploadQuizThumbnail = async (file: File) => {
 export const uploadQuestionImage = async (file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-    const response = await api.post("/quizzes/upload-question-image", formData, {
+    const response = await api.post("/quizzes/question-images", formData, {
         headers: {
             "Content-Type": "multipart/form-data",
         },
@@ -93,8 +93,9 @@ export const saveQuizDraft = async (
     payload: SaveQuizDraftPayload,
     quizId?: number | null
 ): Promise<EditableQuiz> => {
-    const url = quizId ? `/quizzes/${quizId}/draft` : "/quizzes/draft";
-    const response = await api.put<EditableQuiz>(url, payload);
+    const response = quizId
+        ? await api.put<EditableQuiz>(`/quizzes/${quizId}/draft`, payload)
+        : await api.post<EditableQuiz>("/quizzes/drafts", payload);
     return response.data;
 };
 
@@ -122,7 +123,7 @@ export const getQuizPublishStatus = async (
     quizId: number,
     trackingId: number
 ): Promise<QuizPublishResult> => {
-    const response = await api.get<QuizPublishResult>(`/quizzes/${quizId}/publish/${trackingId}`);
+    const response = await api.get<QuizPublishResult>(`/quizzes/${quizId}/publish-trackings/${trackingId}`);
     return response.data;
 };
 

@@ -90,9 +90,9 @@ public sealed class QuizTests(QuizMateApiFactory api)
 
         var anonymous = api.Client();
         Assert.Equal(title, (await GetQuizAsync(anonymous, id)).Title);
-        Assert.Equal(id, (await anonymous.GetAsync<TakeQuizResponse>($"/api/quizzes/slug/{quiz.Slug}")).Id);
+        Assert.Equal(id, (await anonymous.GetAsync<TakeQuizResponse>($"/api/quizzes/by-slug/{quiz.Slug}")).Id);
         Assert.Contains(id, await ListIdsAsync(anonymous, $"/api/quizzes?search={Uri.EscapeDataString(title)}"));
-        Assert.Contains(id, await ListIdsAsync(api.Client(owner), "/api/quizzes/my-quizzes"));
+        Assert.Contains(id, await ListIdsAsync(api.Client(owner), "/api/quizzes/mine"));
     }
 
     [Fact]
@@ -139,13 +139,18 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Empty(pastEnd.Items);
 
         var oldest = await anonymous.GetAsync<PagingResult<QuizSummaryResponse>>(
-            $"/api/quizzes/category/{TestApi.SeededCategorySlug}?search={search}&pageSize=1&sortBy=createdAt");
+            $"/api/quizzes/by-category-slug/{TestApi.SeededCategorySlug}?search={search}&pageSize=1&sortBy=createdAt");
         Assert.Equal(3, oldest.TotalCount);
         Assert.Equal(medium.Id, Assert.Single(oldest.Items).Id);
 
         var mine = await api.Client(owner).GetAsync<PagingResult<QuizSummaryResponse>>($"/api/quizzes/my-quizzes?search={search}&pageSize=1");
         Assert.Equal(4, mine.TotalCount);
         Assert.Single(mine.Items);
+
+        var managementUrl = $"/api/quizzes/management?search={search}";
+        await api.Client(owner).GetJsonAsync(managementUrl, HttpStatusCode.Forbidden);
+        var managed = await api.Client(await api.CreateAdminAsync()).GetAsync<PagingResult<QuizSummaryResponse>>(managementUrl);
+        Assert.Equal(4, managed.TotalCount);
     }
 
     [Fact]
@@ -225,8 +230,8 @@ public sealed class QuizTests(QuizMateApiFactory api)
         using var client = host.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", owner.Token);
 
-        var oldThumbnail = await UploadImageAsync("/api/quizzes/upload-thumbnail");
-        var oldQuestionImage = await UploadImageAsync("/api/quizzes/upload-question-image");
+        var oldThumbnail = await UploadImageAsync("/api/quizzes/thumbnails");
+        var oldQuestionImage = await UploadImageAsync("/api/quizzes/question-images");
         var retainedImage = await UploadImageAsync("/api/quizzes/upload-question-image");
         var create = JsonSerializer.SerializeToNode(TestApi.QuizRequest())!.AsObject();
         create["thumbnailUrl"] = oldThumbnail;
@@ -247,7 +252,9 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var storage = host.Services.GetRequiredService<JobStorage>();
         await WaitForImageCleanupAsync(storage, oldThumbnail);
         await WaitForImageCleanupAsync(storage, oldQuestionImage);
-        await (await client.DeleteAsync($"/api/quizzes/destroy-thumbnail/{Path.GetFileNameWithoutExtension(oldThumbnail)}"))
+        await (await client.DeleteAsync($"/api/quizzes/thumbnails/{Path.GetFileNameWithoutExtension(oldThumbnail)}"))
+            .ShouldHaveStatus(HttpStatusCode.Conflict);
+        await (await client.DeleteAsync($"/api/quizzes/question-images/{Path.GetFileNameWithoutExtension(oldQuestionImage)}"))
             .ShouldHaveStatus(HttpStatusCode.Conflict);
         Assert.True(api.Images.Exists(oldThumbnail));
         Assert.True(api.Images.Exists(oldQuestionImage));
@@ -391,7 +398,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
     {
         var user = await api.CreateUserAsync();
 
-        var response = await api.Client(user).PostAsJsonAsync("/api/quizzes/ai-generate", new GenerateQuizRequest
+        var response = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", new GenerateQuizRequest
         {
             Title = "Solar system",
             Difficulty = "Beginner",
@@ -773,7 +780,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
     {
         var owner = await api.CreateUserAsync();
         var other = await api.CreateUserAsync();
-        var draft = await (await api.Client(owner).PutAsJsonAsync("/api/quizzes/draft", new SaveQuizDraftRequest
+        var draft = await (await api.Client(owner).PostAsJsonAsync("/api/quizzes/drafts", new SaveQuizDraftRequest
         {
             Title = $"Draft {Guid.NewGuid():N}"[..20],
             CategoryId = TestApi.SeededCategoryId,
@@ -888,7 +895,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var accepted = await queued.ShouldHaveStatus<QuizPublishResponse>(HttpStatusCode.Accepted);
         Assert.Equal("InProgress", accepted.Status);
         Assert.Null(accepted.Quiz);
-        var statusUrl = $"/api/quizzes/{quiz.Id}/publish/{accepted.TrackingId}";
+        var statusUrl = $"/api/quizzes/{quiz.Id}/publish-trackings/{accepted.TrackingId}";
         Assert.NotNull(queued.Headers.Location);
         Assert.EndsWith(statusUrl, queued.Headers.Location!.ToString(), StringComparison.Ordinal);
         await (await client.PostAsync($"/api/quizzes/{quiz.Id}/publish", null)).ShouldHaveStatus(HttpStatusCode.Conflict);
@@ -912,7 +919,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.NotEqual(quiz.PublishedId, published.PublishedId);
         await api.Client().GetJsonAsync($"/api/quizzes/{published.PublishedId}", HttpStatusCode.NotFound);
 
-        var editable = await client.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/manage");
+        var editable = await client.GetAsync<QuizResponse>($"/api/quizzes/{quiz.Id}/draft");
         Assert.Equal(request.Questions.Select(question => question.Text), editable.Questions.Select(question => question.Text));
         Assert.Equal(request.Questions.SelectMany(question => question.Answers).Select(answer => (answer.Text, answer.IsCorrect))
             , editable.Questions.SelectMany(question => question.Answers).Select(answer => (answer.Text, answer.IsCorrect)));
@@ -1079,8 +1086,9 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var copier = await api.CreateUserAsync();
         var source = await api.CreateQuizAsync(owner);
 
-        var copy = await (await api.Client(copier).PostAsync($"/api/quizzes/{source.Id}/duplicate", null))
-            .ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+        var response = await api.Client(copier).PostAsync($"/api/quizzes/{source.Id}/duplicate", null);
+        var copy = await response.ShouldHaveStatus<QuizResponse>(HttpStatusCode.Created);
+        Assert.Equal($"/api/quizzes/{copy.Id}/draft", response.Headers.Location?.AbsolutePath);
 
         Assert.NotEqual(source.Id, copy.Id);
         Assert.Equal("Draft", copy.Status);

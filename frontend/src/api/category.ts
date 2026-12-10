@@ -10,14 +10,14 @@ export const getCategories = async (): Promise<Category[]> => {
 export const getManageCategories = async (
     filters?: CategoryManageFilters
 ): Promise<PagingResult<Category>> => {
-    const response = await api.get<PagingResult<Category>>("/categories/manage", {
+    const response = await api.get<PagingResult<Category>>("/categories/management", {
         params: filters,
     });
     return response.data;
 };
 
 export const getCategoryBySlug = async (slug: string): Promise<Category> => {
-    const response = await api.get<Category>(`/categories/slug/${slug}`);
+    const response = await api.get<Category>(`/categories/by-slug/${slug}`);
     return response.data;
 };
 
@@ -50,19 +50,19 @@ export const updateCategory = async (
 };
 
 export const toggleFeaturedCategory = async (id: number | string): Promise<Category> => {
-    const response = await api.post<Category>(`/categories/toggle-featured/${id}`);
+    const response = await api.post<Category>(`/categories/${id}/toggle-featured`);
     return response.data;
 };
 
 export const toggleActiveCategory = async (id: number): Promise<Category> => {
-    const response = await api.patch<Category>(`/categories/${id}/active`);
+    const response = await api.post<Category>(`/categories/${id}/toggle-active`);
     return response.data;
 };
 
 export const reorderCategories = async (
     items: Array<{ categoryId: number; displayOrder: number }>
 ): Promise<void> => {
-    await api.put("/categories/reorder", { items });
+    await api.patch("/categories/display-order", { items });
 };
 
 export const deleteCategory = async (

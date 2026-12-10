@@ -52,7 +52,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var participant = api.Client(await api.CreateUserAsync());
 
         Assert.Equal(session.Id, (await participant.GetAsync<QuizSessionDetailsResponse>($"/api/quiz-sessions/{session.Id}")).Id);
-        Assert.Equal(session.Id, (await participant.GetAsync<QuizSessionJoinInfoResponse>($"/api/quiz-sessions/join/{session.JoinCode}")).Id);
+        Assert.Equal(session.Id, (await participant.GetAsync<QuizSessionJoinInfoResponse>($"/api/quiz-sessions/by-join-code/{session.JoinCode}")).Id);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var url = $"/api/quiz-sessions/{session.Id}";
 
         await (await api.Client(await api.CreateUserAsync()).DeleteAsync(url)).ShouldHaveStatus(HttpStatusCode.Forbidden);
-        await (await api.Client(host).DeleteAsync(url)).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await (await api.Client(host).PostAsync($"{url}/close", null)).ShouldHaveStatus(HttpStatusCode.NoContent);
 
         var ended = await api.Client(host).GetAsync<QuizSessionDetailsResponse>(url);
         Assert.Equal("Completed", ended.Status);
@@ -83,7 +83,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     {
         var (host, quiz, session) = await CreateSessionAsync();
 
-        var sessions = await api.Client(host).GetAsync<List<HostedQuizSessionResponse>>("/api/quiz-sessions/my-sessions");
+        var sessions = await api.Client(host).GetAsync<List<HostedQuizSessionResponse>>("/api/quiz-sessions/mine");
 
         var mine = Assert.Single(sessions);
         Assert.Equal(session.Id, mine.Id);
@@ -168,7 +168,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         Assert.Equal("Active", started.GetProperty("state").GetString());
         Assert.Equal(quiz.Title, started.GetProperty("quizTitle").GetString());
 
-        await ControlAsync(host, sessionId, "/next-question");
+        await ControlAsync(host, sessionId, "/advance-question");
         var question = await player.NextAsync(WebSocketEnum.MessageContentType.QuizSessionQuestionStarted);
         var questionId = question.GetProperty("questionId").GetInt32();
         Assert.Equal(0, question.GetProperty("questionIndex").GetInt32());

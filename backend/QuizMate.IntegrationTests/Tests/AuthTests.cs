@@ -74,7 +74,7 @@ public sealed class AuthTests(QuizMateApiFactory api)
         var user = await api.CreateUserAsync();
         var client = api.Client(user);
 
-        var response = await client.PutAsJsonAsync("/api/auth/update-profile", new { displayName = "Quiz Master" });
+        var response = await client.PutAsJsonAsync("/api/auth/me", new { displayName = "Quiz Master" });
 
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
         Assert.Equal("Quiz Master", body.Str("displayName"));
@@ -87,7 +87,7 @@ public sealed class AuthTests(QuizMateApiFactory api)
         var user = await api.CreateUserAsync();
         const string newPassword = "Pw-changed1Aa1!";
 
-        var response = await api.Client(user).PostAsJsonAsync("/api/auth/change-password", new
+        var response = await api.Client(user).PostAsJsonAsync("/api/auth/me/change-password", new
         {
             currentPassword = user.Password,
             newPassword,
@@ -107,13 +107,13 @@ public sealed class AuthTests(QuizMateApiFactory api)
         var client = api.Client(user);
 
         using var file = TestApi.PngUpload("avatar.PNG");
-        var upload = await (await client.PostAsync("/api/auth/upload-avatar", file))
+        var upload = await (await client.PostAsync("/api/auth/me/avatar", file))
             .ShouldHaveStatus(HttpStatusCode.OK);
         var avatarUrl = upload.Str("avatarUrl");
         Assert.True(api.Images.Exists(avatarUrl));
         Assert.Equal(avatarUrl, (await client.GetJsonAsync("/api/auth/me")).Str("avatarUrl"));
 
-        var destroy = await (await client.DeleteAsync("/api/auth/destroy-avatar")).ShouldHaveStatus(HttpStatusCode.OK);
+        var destroy = await (await client.DeleteAsync("/api/auth/me/avatar")).ShouldHaveStatus(HttpStatusCode.OK);
 
         Assert.False(api.Images.Exists(avatarUrl));
         Assert.StartsWith("https://ui-avatars.com/api/", destroy.Str("avatarUrl"));

@@ -29,6 +29,7 @@ New features follow the [architecture standard](../docs/architecture/architectur
 
 ## Contracts, enums & runtime hygiene
 
+- Use the [API endpoints skill](../skills/quizmate-api-endpoints/SKILL.md) for HTTP endpoint design, naming and route migrations.
 - Suffix API DTOs with `Request` / `Response` (including list/paged items); return typed `Task<T>` / `ActionResult<T>` from controllers.
 - Put enums in `QuizMate.Domain/Enums/<Area>Enums.cs` (stored as strings with check constraints, kept as `string` in Contracts) and cross-feature/layer constants in `QuizMate.Domain/Constants/`. Keep entity limits as `const` on the entity and single-class constants `private`.
 - Propagate `CancellationToken` end-to-end; use `TimeProvider` instead of `DateTime.UtcNow`; convert `IFormFile` to `FileUpload` at the API boundary.

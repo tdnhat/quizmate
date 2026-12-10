@@ -9,7 +9,7 @@ export const libraryApi = {
     },
 
     getMyQuizzes: async (params: QuizQueryParams = {}): Promise<PagingResult<Quiz>> => {
-        const response = await api.get<PagingResult<Quiz>>(`/quizzes/my-quizzes`, { params });
+        const response = await api.get<PagingResult<Quiz>>(`/quizzes/mine`, { params });
         return response.data;
     },
 
@@ -30,7 +30,7 @@ export const libraryApi = {
 
     isQuizSaved: async (quizId: number): Promise<SavedQuizResponse> => {
         const response = await api.get<SavedQuizResponse>(
-            `/saved-quizzes/is-saved/${quizId}`
+            `/saved-quizzes/${quizId}/status`
         );
         return response.data;
     },

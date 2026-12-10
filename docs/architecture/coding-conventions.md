@@ -57,10 +57,8 @@ Use a regular constructor for injected dependencies. Assign dependencies used by
 
 ## HTTP routes
 
-- Plural, lowercase resources. Nest a child resource under its parent when it cannot exist without it: `api/quizzes/{quizId:int}/reviews`.
-- Constrain route IDs (`{reviewId:int}`).
-- Use verbs only for actions that are not CRUD. Prefer a sub-resource: `GET .../reviews/summary`.
-- `POST` returns `201 Created` (`ActionResult<T>` with `CreatedAtAction`) pointing at a `GET` for the new resource. `PUT` and `GET` return `Task<TResponse>` directly. `DELETE` returns `IActionResult` (`204 NoContent`).
+Follow the [HTTP endpoint conventions](api-endpoints.md) for resource names, methods, status codes and compatibility routes.
+
 - Lists return `PagingResult<T>` and take `[FromQuery] PagingRequest` (or a subtype such as `ListQuizzesRequest : PagingRequest`; `page`, `pageSize`, maximum 100).
 - File uploads convert `IFormFile` to `FileUpload` at the API boundary (`FormFileExtensions.ToFileUpload()`); `QuizMate.Application` never depends on `IFormFile` (`ReferenceLayoutTests.Application_DoesNotDependOnIFormFile`).
 - JSON is camelCase through System.Text.Json. Do not add `[JsonPropertyName]` unless a legacy contract needs it.

@@ -29,7 +29,8 @@ namespace QuizMate.Api.Controllers
         public Task<List<CategoryResponse>> GetAllCategories(CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetCategoriesQuery(), cancellationToken);
 
-        [HttpGet("manage")]
+        [HttpGet("management")]
+        [HttpGet("manage")] // Compatibility route
         [Authorize(Roles = RoleNames.Admin)]
         public Task<PagingResult<CategoryResponse>> GetManageCategories([FromQuery] ListCategoriesRequest request, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetManageCategoriesQuery(request), cancellationToken);
@@ -38,7 +39,8 @@ namespace QuizMate.Api.Controllers
         public Task<CategoryResponse> GetCategoryById([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetCategoryByIdQuery(id), cancellationToken);
 
-        [HttpGet("slug/{slug}")]
+        [HttpGet("by-slug/{slug}")]
+        [HttpGet("slug/{slug}")] // Compatibility route
         public Task<CategoryResponse> GetCategoryBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetCategoryBySlugQuery(slug), cancellationToken);
 
@@ -54,17 +56,20 @@ namespace QuizMate.Api.Controllers
         public Task<List<CategoryResponse>> GetRecentlyAddedCategories(CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetCategoriesQuery(CategoryListing.RecentlyAdded), cancellationToken);
 
-        [HttpPost("toggle-featured/{id:int}")]
+        [HttpPost("{id:int}/toggle-featured")]
+        [HttpPost("toggle-featured/{id:int}")] // Compatibility route
         [Authorize(Roles = RoleNames.Admin)]
         public Task<CategoryResponse> ToggleFeatured([FromRoute] int id, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ToggleFeaturedCategoryCommand(id), cancellationToken);
 
-        [HttpPatch("{id:int}/active")]
+        [HttpPost("{id:int}/toggle-active")]
+        [HttpPatch("{id:int}/active")] // Compatibility route
         [Authorize(Roles = RoleNames.Admin)]
         public Task<CategoryResponse> ToggleActive([FromRoute] int id, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ToggleActiveCategoryCommand(id), cancellationToken);
 
-        [HttpPut("reorder")]
+        [HttpPatch("display-order")]
+        [HttpPut("reorder")] // Compatibility route
         [Authorize(Roles = RoleNames.Admin)]
         public async Task<IActionResult> ReorderCategories([FromBody] ReorderCategoriesRequest request, CancellationToken cancellationToken)
         {

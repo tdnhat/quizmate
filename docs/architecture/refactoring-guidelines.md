@@ -215,9 +215,9 @@ The largest step. Run the hub tests against the [SignalR client](../../frontend/
 
 ### Step 9. Contract release
 
-- `GET /api/results` and `GET /api/results/user` accept `page` and `pageSize` (defaults `1` and `10`, maximum page size `100`). They return `{ items, totalCount, page, pageSize }`, newest attempt first with descending ID as the tie-breaker. Result detail and submission retain their existing response.
+- `GET /api/results` and `GET /api/results/mine` accept `page` and `pageSize` (defaults `1` and `10`, maximum page size `100`). They return `{ items, totalCount, page, pageSize }`, newest attempt first with descending ID as the tie-breaker. Result detail and submission retain their existing response.
 - Register and update profile return `409 ProblemDetails` with a `code` of `DuplicateEmail` or `DuplicateUserName`. React uses this code to display the error on the corresponding input. Before applying `EnforceUniqueAccountIdentity`, check for duplicate non-null values of `AspNetUsers.NormalizedEmail`. The migration fails on duplicates and preserves the existing accounts.
-- `DELETE /api/quizzes/destroy-thumbnail/{publicId}` and `DELETE /api/quizzes/destroy-question-image/{publicId}` return `204`. Avatar deletion still returns the replacement avatar URL.
+- `DELETE /api/quizzes/thumbnails/{publicId}` and `DELETE /api/quizzes/question-images/{publicId}` return `204`. Avatar deletion still returns the replacement avatar URL.
 
 The backend and React builds passed, along with 206 integration tests and 20 architecture tests. EF Core reported no pending model changes. A PostgreSQL 16 fixture verified that duplicate emails block index creation and leave the existing rows and indexes intact.
 

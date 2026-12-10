@@ -21,7 +21,7 @@ Write these answers down. They decide every later step.
 | What else changes when it changes? | No stored derived column; leaderboard updates react via `ResultSubmittedDomainEvent` |
 | Does an existing endpoint or frontend caller change? | No |
 
-If an existing contract changes, trace the React caller in `frontend/src/api` before going further.
+Design HTTP routes using the [HTTP endpoint conventions](api-endpoints.md). If an existing contract changes, trace the React callers in `frontend/src/api` and the feature API modules before going further.
 
 ## Step 1. Domain: entity
 
