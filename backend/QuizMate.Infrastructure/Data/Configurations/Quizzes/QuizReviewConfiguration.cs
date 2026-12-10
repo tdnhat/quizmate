@@ -39,7 +39,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 .HasColumnName("updated_at");
 
             entity.HasOne<Quiz>()
-                .WithMany()
+                .WithMany(quiz => quiz.Reviews)
                 .HasForeignKey(review => review.QuizId)
                 .HasConstraintName("fk_quiz_reviews_quizzes_quiz_id")
                 .OnDelete(DeleteBehavior.Cascade);

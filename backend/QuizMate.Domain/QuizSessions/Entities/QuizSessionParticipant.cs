@@ -15,12 +15,14 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public int QuizSessionId { get; private set; }
         public int UserId { get; private set; }
         public string ConnectionId { get; private set; } = string.Empty;
-        public int Score { get; private set; }
+        /// <summary>Sum of <see cref="Answers"/> points; not stored. Queries compute it with <c>Answers.Sum(a =&gt; a.PointsEarned)</c>.</summary>
+        public int Score => Answers.Sum(answer => answer.PointsEarned);
         public bool IsActive { get; private set; } = true;
         public DateTime JoinedAt { get; private set; }
         public DateTime? LeftAt { get; private set; }
 
         public virtual QuizSession QuizSession { get; protected set; } = null!;
         public virtual AppUser User { get; protected set; } = null!;
+        public virtual List<QuizSessionAnswer> Answers { get; protected set; } = [];
     }
 }

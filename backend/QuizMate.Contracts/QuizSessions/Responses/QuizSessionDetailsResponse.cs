@@ -37,7 +37,7 @@ namespace QuizMate.Contracts.QuizSessions.Responses
             {
                 UserId = participant.UserId,
                 Username = participant.User.UserName,
-                Score = participant.Score,
+                Score = participant.Answers.Sum(answer => answer.PointsEarned),
                 JoinedAt = participant.JoinedAt,
             }).ToList(),
         };

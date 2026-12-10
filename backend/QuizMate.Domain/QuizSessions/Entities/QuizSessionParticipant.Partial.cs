@@ -36,7 +36,6 @@ namespace QuizMate.Domain.QuizSessions.Entities
             }
 
             var points = answer.IsCorrect ? question.Points + timeBonus : 0;
-            Score += points;
             var sessionAnswer = QuizSessionAnswer.Create(
                 QuizSessionId,
                 question.QuizId,
@@ -47,6 +46,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
                 points,
                 TimeSpan.FromSeconds(Math.Max(0, timeTaken ?? 0)),
                 answeredAt);
+            Answers.Add(sessionAnswer);
 
             return (sessionAnswer, timeBonus);
         }

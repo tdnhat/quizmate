@@ -10,7 +10,5 @@ namespace QuizMate.Domain.QuizSessions.Repositories
         Task<QuizSessionParticipant?> FindByConnectionAsync(int userId, string connectionId, CancellationToken cancellationToken);
 
         Task<bool> HasAnsweredAsync(int sessionId, int participantId, int questionId, CancellationToken cancellationToken);
-
-        void AddAnswer(QuizSessionAnswer answer);
     }
 }

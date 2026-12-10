@@ -8,6 +8,8 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
     {
         public void Configure(EntityTypeBuilder<ResultAnswer> entity)
         {
+            entity.ToTable(table => table.HasCheckConstraint("ck_result_answers_earned_points", "\"EarnedPoints\" >= 0"));
+
             entity.HasIndex(r => new { r.ResultId, r.QuestionId })
                 .IsUnique()
                 .HasDatabaseName("ux_result_answers_result_id_question_id");

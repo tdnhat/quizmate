@@ -11,6 +11,12 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
 
         public void Configure(EntityTypeBuilder<QuizSessionAnswer> entity)
         {
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint("ck_quiz_session_answers_points_earned", "\"PointsEarned\" >= 0");
+                table.HasCheckConstraint("ck_quiz_session_answers_time_taken", "\"TimeTaken\" >= INTERVAL '0'");
+            });
+
             entity.HasIndex(a => new { a.QuizSessionId, a.ParticipantId, a.QuestionId })
                 .HasDatabaseName(UniqueAnswerIndex)
                 .IsUnique();
@@ -31,7 +37,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .HasDatabaseName("ix_quiz_session_answers_participant_id_quiz_session_id");
 
             entity.HasOne(a => a.Participant)
-                .WithMany()
+                .WithMany(p => p.Answers)
                 .HasForeignKey(a => new { a.ParticipantId, a.QuizSessionId })
                 .HasPrincipalKey(p => new { p.Id, p.QuizSessionId })
                 .HasConstraintName("fk_quiz_session_answers_participants_participant_id_quiz_session_id")

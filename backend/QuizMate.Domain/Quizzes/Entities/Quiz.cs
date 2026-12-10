@@ -22,10 +22,8 @@ namespace QuizMate.Domain.Quizzes.Entities
         public int CategoryId { get; private set; }
         public string Slug { get; private set; } = string.Empty;
         public string? Thumbnail { get; private set; }
+        /// <summary>Null or 0 means no time limit.</summary>
         public int? TimeMinutes { get; private set; }
-        public int QuestionCount { get; private set; }
-        public double Rating { get; private set; }
-        public int Completions { get; private set; }
         public QuizDifficulty Difficulty { get; private set; } = QuizDifficulty.Beginner;
         public int PassingScore { get; private set; }
         public bool IsPublic { get; private set; } = true;
@@ -35,5 +33,6 @@ namespace QuizMate.Domain.Quizzes.Entities
         public virtual Category Category { get; protected set; } = null!;
         public virtual List<Question> Questions { get; protected set; } = [];
         public virtual List<Result> Results { get; protected set; } = [];
+        public virtual List<QuizReview> Reviews { get; protected set; } = [];
     }
 }

@@ -31,13 +31,13 @@ namespace QuizMate.Contracts.QuizSessions.Responses
                 CompletedAt = session.EndedAt,
                 Participants = session.Participants
                     .Where(participant => participant.UserId != session.HostId)
-                    .OrderByDescending(participant => participant.Score)
+                    .OrderByDescending(participant => participant.Answers.Sum(answer => answer.PointsEarned))
                     .ThenBy(participant => participant.JoinedAt)
                     .Select(participant => new QuizSessionParticipantResultResponse
                     {
                         UserId = participant.UserId,
                         Username = participant.User.UserName ?? string.Empty,
-                        Score = participant.Score,
+                        Score = participant.Answers.Sum(answer => answer.PointsEarned),
                         IsActive = participant.IsActive,
                     })
                     .ToList(),

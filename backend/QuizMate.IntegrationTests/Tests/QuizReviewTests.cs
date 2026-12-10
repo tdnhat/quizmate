@@ -13,8 +13,8 @@ using QuizMate.IntegrationTests.Infrastructure;
 namespace QuizMate.IntegrationTests.Tests;
 
 /// <summary>
-/// The reference feature: <c>/api/quizzes/{quizId}/reviews</c> end to end, from HTTP through the domain event that
-/// keeps <c>Quiz.Rating</c> current, to PostgreSQL.
+/// The reference feature: <c>/api/quizzes/{quizId}/reviews</c> end to end, from HTTP to PostgreSQL, including the
+/// quiz rating that queries compute from the reviews.
 /// </summary>
 [Collection(ApiCollection.Name)]
 public sealed class QuizReviewTests(QuizMateApiFactory api)

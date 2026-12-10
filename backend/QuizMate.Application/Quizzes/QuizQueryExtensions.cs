@@ -54,8 +54,10 @@ namespace QuizMate.Application.Quizzes
             filter.SortBy?.ToLowerInvariant() switch
             {
                 "title" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Title) : quizzes.OrderBy(q => q.Title),
-                "rating" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Rating) : quizzes.OrderBy(q => q.Rating),
-                "completions" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Completions) : quizzes.OrderBy(q => q.Completions),
+                "rating" => filter.IsDescending
+                    ? quizzes.OrderByDescending(q => q.Reviews.Average(review => (double?)review.Rating) ?? 0)
+                    : quizzes.OrderBy(q => q.Reviews.Average(review => (double?)review.Rating) ?? 0),
+                "completions" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Results.Count) : quizzes.OrderBy(q => q.Results.Count),
                 "difficulty" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Difficulty) : quizzes.OrderBy(q => q.Difficulty),
                 "questioncount" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Questions.Count) : quizzes.OrderBy(q => q.Questions.Count),
                 _ => filter.IsDescending ? quizzes.OrderByDescending(q => q.CreatedAt) : quizzes.OrderBy(q => q.CreatedAt),

@@ -33,9 +33,14 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
             entity.Property(qs => qs.Status)
                 .HasConversion<string>();
 
-            entity.ToTable(table => table.HasCheckConstraint(
-                "ck_quiz_sessions_status",
-                EnumCheckConstraint.In<QuizSessionStatus>(nameof(QuizSession.Status))));
+            // CurrentQuestionIndex is -1 before the first question.
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "ck_quiz_sessions_status",
+                    EnumCheckConstraint.In<QuizSessionStatus>(nameof(QuizSession.Status)));
+                table.HasCheckConstraint("ck_quiz_sessions_current_question_index", "\"CurrentQuestionIndex\" >= -1");
+            });
 
             // xmin detects races between host actions and the abandoned-session cleanup job.
             entity.Property<uint>("xmin")

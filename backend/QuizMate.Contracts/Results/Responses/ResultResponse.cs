@@ -37,7 +37,7 @@ namespace QuizMate.Contracts.Results.Responses
                 IncorrectAnswersCount = result.IncorrectAnswersCount,
                 UnansweredCount = result.UnansweredCount,
                 IsPassed = result.IsPassed,
-                PassRate = result.PassRate,
+                PassRate = result.MaxScore > 0 ? (double)result.Score / result.MaxScore : 0,
                 AttemptedAt = result.AttemptedAt,
                 TimeTaken = result.TimeTaken,
                 ResultAnswers = result.ResultAnswers.Select(answer => new ResultAnswerResponse

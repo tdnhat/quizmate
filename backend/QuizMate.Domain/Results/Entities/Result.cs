@@ -20,7 +20,8 @@ namespace QuizMate.Domain.Results.Entities
         public DateTime AttemptedAt { get; private set; }
         public int TimeTaken { get; private set; } // Seconds
         public bool IsPassed { get; private set; }
-        public double PassRate { get; private set; }
+        /// <summary>Score as a fraction of MaxScore; not stored. Unlike Quiz.PassingScore, it is not a percentage.</summary>
+        public double PassRate => MaxScore > 0 ? (double)Score / MaxScore : 0;
 
         public virtual AppUser AppUser { get; protected set; } = null!;
         public virtual Quiz Quiz { get; protected set; } = null!;

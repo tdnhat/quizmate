@@ -21,8 +21,5 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
 
         public Task<bool> ExistsByAuthorAsync(int quizId, int authorId, CancellationToken cancellationToken) =>
             GetQueryByQuiz(quizId).AnyAsync(review => review.AuthorId == authorId, cancellationToken);
-
-        public Task<double?> GetAverageRatingAsync(int quizId, CancellationToken cancellationToken) =>
-            GetQueryByQuiz(quizId).AverageAsync(review => (double?)review.Rating, cancellationToken);
     }
 }

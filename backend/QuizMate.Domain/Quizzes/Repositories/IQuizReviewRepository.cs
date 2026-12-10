@@ -10,7 +10,5 @@ namespace QuizMate.Domain.Quizzes.Repositories
         Task<QuizReview?> FindByQuizAsync(int quizId, int id, CancellationToken cancellationToken);
 
         Task<bool> ExistsByAuthorAsync(int quizId, int authorId, CancellationToken cancellationToken);
-
-        Task<double?> GetAverageRatingAsync(int quizId, CancellationToken cancellationToken);
     }
 }

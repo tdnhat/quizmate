@@ -42,8 +42,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
             Difficulty = quiz.Difficulty.ToString(),
             PassingScore = quiz.PassingScore,
             IsPublic = quiz.IsPublic,
-            Rating = quiz.Rating,
-            Completions = quiz.Completions,
+            Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
+            Completions = quiz.Results.Count,
             CategoryName = quiz.Category != null ? quiz.Category.Name : "Unknown Category",
             AppUser = new UserResponse
             {

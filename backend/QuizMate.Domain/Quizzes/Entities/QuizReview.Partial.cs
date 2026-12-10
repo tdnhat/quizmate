@@ -1,5 +1,4 @@
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Quizzes.DomainEvents;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
@@ -14,24 +13,14 @@ namespace QuizMate.Domain.Quizzes.Entities
             };
             review.SetCreatedAt(submittedAt);
             review.SetContent(rating, comment);
-            review.AddDomainEvent(new QuizReviewChangedDomainEvent(quizId));
             return review;
         }
 
         public void Update(int rating, string? comment, DateTime updatedAt)
         {
-            var isRatingChanged = rating != Rating;
             SetContent(rating, comment);
             SetUpdatedAt(updatedAt);
-
-            if (isRatingChanged)
-            {
-                AddDomainEvent(new QuizReviewChangedDomainEvent(QuizId));
-            }
         }
-
-        /// <summary>Raises the rating recalculation event. The repository removes the review.</summary>
-        public void Delete() => AddDomainEvent(new QuizReviewChangedDomainEvent(QuizId));
 
         public bool IsAuthoredBy(int userId) => AuthorId == userId;
 

@@ -8,6 +8,9 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
     {
         public void Configure(EntityTypeBuilder<QuizSessionParticipant> entity)
         {
+            // Score is the sum of the participant's answers and is not stored.
+            entity.Ignore(p => p.Score);
+
             entity.HasOne(p => p.User)
                 .WithMany()
                 .HasForeignKey(p => p.UserId)

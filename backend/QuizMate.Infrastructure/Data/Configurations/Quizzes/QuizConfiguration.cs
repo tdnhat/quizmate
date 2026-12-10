@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Enums;
@@ -18,6 +17,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 table.HasCheckConstraint(
                     "ck_quizzes_difficulty",
                     EnumCheckConstraint.In<QuizDifficulty>(nameof(Quiz.Difficulty)));
+                table.HasCheckConstraint("ck_quizzes_time_minutes", "\"TimeMinutes\" >= 0");
             });
 
             entity.Property(q => q.Difficulty)
@@ -40,16 +40,10 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 .IsUnique()
                 .HasDatabaseName("ux_quizzes_slug");
 
-            var tagsComparer = new ValueComparer<List<string>>(
-                (left, right) => ReferenceEquals(left, right) || (left != null && right != null && left.SequenceEqual(right)),
-                list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, StringComparer.Ordinal.GetHashCode(item))),
-                list => list.ToList());
-
-            entity.Property(q => q.Tags)
-                .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList(),
-                    tagsComparer);
+            // Stored as text[] so a tag may contain commas and queries can filter by tag through the GIN index.
+            entity.HasIndex(q => q.Tags)
+                .HasMethod("gin")
+                .HasDatabaseName("ix_quizzes_tags");
         }
     }
 }

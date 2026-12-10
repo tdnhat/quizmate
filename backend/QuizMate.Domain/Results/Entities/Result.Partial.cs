@@ -1,6 +1,5 @@
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
-using QuizMate.Domain.Results.DomainEvents;
 
 namespace QuizMate.Domain.Results.Entities
 {
@@ -14,6 +13,11 @@ namespace QuizMate.Domain.Results.Entities
             IEnumerable<(int QuestionId, int AnswerId)> answers,
             DateTime attemptedAt)
         {
+            if (timeTaken < 0)
+            {
+                throw new BadRequestException("Time taken cannot be negative.");
+            }
+
             answers = answers.ToList();
             if (answers.GroupBy(a => a.QuestionId).Any(group => group.Count() > 1))
             {
@@ -35,7 +39,6 @@ namespace QuizMate.Domain.Results.Entities
                 ResultAnswers = answers.Select(a => ResultAnswer.Create(quiz.Id, a.QuestionId, a.AnswerId)).ToList(),
             };
             result.Grade(quiz);
-            result.AddDomainEvent(new QuizCompletedDomainEvent(quiz.Id));
             return result;
         }
 
@@ -69,7 +72,6 @@ namespace QuizMate.Domain.Results.Entities
             Score = ResultAnswers.Sum(ra => ra.EarnedPoints);
 
             // PassRate is a fraction. PassingScore is a percentage.
-            PassRate = MaxScore > 0 ? (double)Score / MaxScore : 0;
             IsPassed = PassRate * 100 >= quiz.PassingScore;
         }
     }

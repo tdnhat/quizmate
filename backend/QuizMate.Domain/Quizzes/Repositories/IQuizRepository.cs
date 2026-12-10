@@ -14,13 +14,5 @@ namespace QuizMate.Domain.Quizzes.Repositories
 
         /// <summary>Loads the tracked quiz with its questions and answers.</summary>
         Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
-
-        Task<int> IncrementCompletionsAsync(int quizId, CancellationToken cancellationToken);
-
-        /// <summary>
-        /// Loads a tracked quiz and locks its row until the current transaction ends, or returns null.
-        /// Concurrent writers of the quiz wait, so reads that follow see their committed changes.
-        /// </summary>
-        Task<Quiz?> LockForUpdateAsync(int id, CancellationToken cancellationToken);
     }
 }

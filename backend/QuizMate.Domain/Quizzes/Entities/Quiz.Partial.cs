@@ -26,6 +26,11 @@ namespace QuizMate.Domain.Quizzes.Entities
                 throw new BadRequestException($"A passing score must be between {MinPassingScore} and {MaxPassingScore}.");
             }
 
+            if (details.TimeMinutes < 0)
+            {
+                throw new BadRequestException("A time limit cannot be negative.");
+            }
+
             Title = details.Title;
             Slug = slug;
             Description = details.Description;
@@ -36,17 +41,6 @@ namespace QuizMate.Domain.Quizzes.Entities
             PassingScore = details.PassingScore;
             IsPublic = details.IsPublic;
             Tags = details.Tags;
-        }
-
-        public void UpdateRating(double averageRating)
-        {
-            if (averageRating is < 0 or > QuizReview.MaxRating)
-            {
-                throw new ArgumentOutOfRangeException(nameof(averageRating), averageRating,
-                    $"A quiz rating must be between 0 and {QuizReview.MaxRating}.");
-            }
-
-            Rating = averageRating;
         }
 
         public void ReplaceQuestions(IReadOnlyList<QuestionDraft> drafts)
@@ -68,8 +62,6 @@ namespace QuizMate.Domain.Quizzes.Entities
                     existing.Update(draft, index);
                 }
             }
-
-            QuestionCount = drafts.Count;
         }
     }
 }

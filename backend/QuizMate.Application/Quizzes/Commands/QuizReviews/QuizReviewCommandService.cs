@@ -84,7 +84,6 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
                 throw new ForbiddenException("You can only delete your own review.");
             }
 
-            review.Delete();
             _quizReviewRepository.Remove(review);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }

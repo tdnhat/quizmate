@@ -152,7 +152,6 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             }
 
             var (sessionAnswer, timeBonus) = participant.AnswerQuestion(question, answer, timeTaken, Now);
-            _participants.AddAnswer(sessionAnswer);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             await _quizSessionRealtimePusher.PushRealtimeWhenScoreUpdatedAsync(participant, sessionAnswer, timeTaken, cancellationToken);

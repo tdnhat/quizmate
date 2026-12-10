@@ -1,12 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
-using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -155,33 +152,6 @@ public sealed class ResultTests(QuizMateApiFactory api)
     #endregion
 
     #region Failure cases
-
-    [Fact]
-    public async Task Submit_WhenCompletionUpdateFails_RollsBackResult()
-    {
-        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
-        var quizId = quiz.Id;
-        var taker = api.Client(await api.CreateUserAsync());
-
-        await using (var scope = api.Services.CreateAsyncScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            // PostgreSQL rejects an integer increment past this value.
-            await db.Quizzes.Where(q => q.Id == quizId)
-                .ExecuteUpdateAsync(update => update.SetProperty(q => q.Completions, int.MaxValue));
-        }
-
-        var response = await taker.PostAsJsonAsync("/api/results", new
-        {
-            quizId,
-            timeTaken = 1,
-            resultAnswers = Array.Empty<object>(),
-        });
-
-        await response.ShouldHaveStatus(HttpStatusCode.InternalServerError);
-        Assert.Empty((await taker.GetAsync<PagingResult<ResultResponse>>("/api/results/user")).Items);
-        Assert.Equal(int.MaxValue, (await GetQuizAsync(quizId)).Completions);
-    }
 
     [Fact]
     public async Task GetById_OtherUser_ReturnsForbidden()
