@@ -8,7 +8,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
     {
         public void Configure(EntityTypeBuilder<QuizReview> entity)
         {
-            entity.ToTable("quiz_reviews", table => table.HasCheckConstraint(
+            entity.ToTable("quiz_review", table => table.HasCheckConstraint(
                 "ck_quiz_reviews_rating",
                 $"rating BETWEEN {QuizReview.MinRating} AND {QuizReview.MaxRating}"));
 

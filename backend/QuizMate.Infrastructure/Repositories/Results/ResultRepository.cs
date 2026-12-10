@@ -36,7 +36,7 @@ namespace QuizMate.Infrastructure.Repositories.Results
             // over ix_results_quiz_id_user_id.
             DbSet.FromSql($@"
                 SELECT DISTINCT ON (""UserId"") *
-                FROM ""Results""
+                FROM ""result""
                 WHERE ""QuizId"" = {quizId}
                 ORDER BY ""UserId"",
                          CASE WHEN ""MaxScore"" > 0 THEN ROUND((""Score""::numeric * 10000) / ""MaxScore"") ELSE 0 END DESC,
@@ -64,7 +64,7 @@ namespace QuizMate.Infrastructure.Repositories.Results
             // and Application composes Select(QuizLeaderboardEntryResponse.GetSelection()) on top.
             return DbSet.FromSql($@"
                 SELECT DISTINCT ON (""UserId"") *
-                FROM ""Results""
+                FROM ""result""
                 WHERE ""QuizId"" = {quizId}
                   AND ""UserId"" = ANY ({userIdArray})
                 ORDER BY ""UserId"",

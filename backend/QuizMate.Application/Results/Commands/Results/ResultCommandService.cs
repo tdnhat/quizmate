@@ -2,7 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Results.Requests;
+using QuizMate.Domain.Assignments.Entities;
+using QuizMate.Domain.Assignments.Repositories;
+using QuizMate.Domain.Classrooms.Repositories;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Results.Entities;
@@ -11,11 +15,13 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Results.Commands.Results
 {
-    /// <summary>Grading solo attempts. A quiz the caller cannot read is not found.</summary>
+    /// <summary>Grading solo and assignment attempts. A quiz the caller cannot read is not found.</summary>
     internal sealed class ResultCommandService : IResultCommandService
     {
         private readonly IResultRepository _resultRepository;
         private readonly IQuizRepository _quizRepository;
+        private readonly IAssignmentRepository _assignmentRepository;
+        private readonly IClassroomMemberRepository _memberRepository;
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
@@ -23,6 +29,8 @@ namespace QuizMate.Application.Results.Commands.Results
 
         public ResultCommandService(IResultRepository resultRepository
             , IQuizRepository quizRepository
+            , IAssignmentRepository assignmentRepository
+            , IClassroomMemberRepository memberRepository
             , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
@@ -30,6 +38,8 @@ namespace QuizMate.Application.Results.Commands.Results
         {
             _resultRepository = resultRepository;
             _quizRepository = quizRepository;
+            _assignmentRepository = assignmentRepository;
+            _memberRepository = memberRepository;
             _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
@@ -39,16 +49,58 @@ namespace QuizMate.Application.Results.Commands.Results
         public async Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            var quiz = await _quizPermissions.GetReadableQuery()
-                    .Where(candidate => candidate.Id == request.QuizId)
-                    .Select(candidate => new { candidate.Id, candidate.PublishedId })
-                    .FirstOrDefaultAsync(cancellationToken)
-                ?? throw new NotFoundException("Quiz not found.");
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            var source = request.Source;
+            int? pinnedPublishedId = null;
 
-            // An attempt started before a republish is graded against the copy it was taken from.
-            var publishedId = request.PublishedId ?? quiz.PublishedId
-                ?? throw new BadRequestException("Only published quizzes can be submitted.");
-            var publication = await _quizRepository.FindPublishedCopyAsync(quiz.Id, publishedId, cancellationToken)
+            if (request.AssignmentId.HasValue)
+            {
+                var assignment = await _assignmentRepository.GetWithTargetsAsync(request.AssignmentId.Value, cancellationToken)
+                    ?? throw new NotFoundException("Assignment not found.");
+
+                if (assignment.QuizId != request.QuizId)
+                {
+                    throw new BadRequestException("The submitted quiz does not match this assignment.");
+                }
+
+                assignment.EnsureSubmittable(now);
+
+                var isMember = await _memberRepository.IsActiveMemberAsync(assignment.ClassroomId, userId, cancellationToken);
+                if (!isMember || !IsStudentTargeted(assignment, userId))
+                {
+                    throw new ForbiddenException("You are not assigned to this assignment.");
+                }
+
+                if (assignment.MaxAttempts.HasValue)
+                {
+                    var attempts = await _resultRepository.GetQuery(candidate =>
+                            candidate.AssignmentId == assignment.Id && candidate.UserId == userId)
+                        .CountAsync(cancellationToken);
+                    if (attempts >= assignment.MaxAttempts.Value)
+                    {
+                        throw new ConflictException("You have reached the maximum number of attempts for this assignment.");
+                    }
+                }
+
+                pinnedPublishedId = assignment.PublishedId;
+                source = ResultSource.Assignment;
+            }
+
+            var publishedId = pinnedPublishedId;
+            if (!publishedId.HasValue)
+            {
+                var quiz = await _quizPermissions.GetReadableQuery()
+                        .Where(candidate => candidate.Id == request.QuizId)
+                        .Select(candidate => new { candidate.Id, candidate.PublishedId })
+                        .FirstOrDefaultAsync(cancellationToken)
+                    ?? throw new NotFoundException("Quiz not found.");
+
+                // An attempt started before a republish is graded against the copy it was taken from.
+                publishedId = request.PublishedId ?? quiz.PublishedId
+                    ?? throw new BadRequestException("Only published quizzes can be submitted.");
+            }
+
+            var publication = await _quizRepository.FindPublishedCopyAsync(request.QuizId, publishedId.Value, cancellationToken)
                 ?? throw new BadRequestException("The quiz version was not found.");
 
             var answers = (request.ResultAnswers ?? [])
@@ -62,18 +114,26 @@ namespace QuizMate.Application.Results.Commands.Results
                         .ToList(),
                     answer.OrderedAnswerIds));
 
-            var result = Result.Submit(quiz.Id
+            var result = Result.Submit(request.QuizId
                 , publication
                 , userId
                 , request.TimeTaken
                 , answers
-                , _timeProvider.GetUtcNow().UtcDateTime
-                , request.Source
+                , now
+                , source
                 , request.AssignmentId);
 
             _resultRepository.Add(result);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result.Id;
         }
+
+        private static bool IsStudentTargeted(Assignment assignment, int studentId) =>
+            assignment.TargetType switch
+            {
+                AssignmentTargetType.Group => assignment.TargetGroup?.GroupMembers.Any(member => member.StudentId == studentId) ?? false,
+                AssignmentTargetType.SelectedStudents => assignment.TargetStudentIds.Contains(studentId),
+                _ => true,
+            };
     }
 }

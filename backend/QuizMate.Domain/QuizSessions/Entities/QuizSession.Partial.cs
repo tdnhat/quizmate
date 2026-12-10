@@ -6,11 +6,12 @@ namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSession
     {
-        public static QuizSession Create(int quizId, int publishedId, int hostId) => new()
+        public static QuizSession Create(int quizId, int publishedId, int hostId, int? classroomId = null) => new()
         {
             QuizId = quizId,
             PublishedId = publishedId,
             HostId = hostId,
+            ClassroomId = classroomId,
             JoinCode = Guid.NewGuid().ToString("N")[..6],
             Status = QuizSessionStatus.Waiting,
         };

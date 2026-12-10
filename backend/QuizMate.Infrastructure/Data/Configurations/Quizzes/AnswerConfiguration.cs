@@ -8,7 +8,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
     {
         public void Configure(EntityTypeBuilder<Answer> entity)
         {
-            entity.ToTable(table => table.HasCheckConstraint("ck_answers_index", "\"Index\" >= 0"));
+            entity.ToTable("answer", table => table.HasCheckConstraint("ck_answers_index", "\"Index\" >= 0"));
 
             entity.Property(answer => answer.MatchText)
                 .HasColumnName("match_text")

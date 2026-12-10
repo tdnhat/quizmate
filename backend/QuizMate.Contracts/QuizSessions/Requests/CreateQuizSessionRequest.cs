@@ -6,5 +6,8 @@ namespace QuizMate.Contracts.QuizSessions.Requests
     {
         [Range(1, int.MaxValue)]
         public int QuizId { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int? ClassroomId { get; set; }
     }
 }

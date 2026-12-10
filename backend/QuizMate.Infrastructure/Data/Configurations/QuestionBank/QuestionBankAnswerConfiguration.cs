@@ -9,7 +9,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuestionBank
     {
         public void Configure(EntityTypeBuilder<QuestionBankAnswer> entity)
         {
-            entity.ToTable("question_bank_answers", table =>
+            entity.ToTable("question_bank_answer", table =>
                 table.HasCheckConstraint("ck_question_bank_answers_index", "\"index\" >= 0"));
 
             entity.HasKey(answer => answer.Id)

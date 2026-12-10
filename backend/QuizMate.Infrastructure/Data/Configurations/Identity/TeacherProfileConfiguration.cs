@@ -8,7 +8,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Identity
     {
         public void Configure(EntityTypeBuilder<TeacherProfile> entity)
         {
-            entity.ToTable("teacher_profiles");
+            entity.ToTable("teacher_profile");
 
             entity.HasKey(profile => profile.Id)
                 .HasName("pk_teacher_profiles");

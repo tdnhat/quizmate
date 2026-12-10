@@ -9,7 +9,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Classrooms
     {
         public void Configure(EntityTypeBuilder<Classroom> entity)
         {
-            entity.ToTable("classrooms", table => table.HasCheckConstraint(
+            entity.ToTable("classroom", table => table.HasCheckConstraint(
                 "ck_classrooms_education_stage",
                 EnumCheckConstraint.In<EducationStage>("education_stage")));
 

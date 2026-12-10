@@ -33,6 +33,18 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
             entity.Property(qs => qs.Status)
                 .HasConversion<string>();
 
+            entity.Property(qs => qs.ClassroomId)
+                .HasColumnName("classroom_id");
+
+            entity.HasOne(qs => qs.Classroom)
+                .WithMany()
+                .HasForeignKey(qs => qs.ClassroomId)
+                .HasConstraintName("fk_quiz_session_classroom_classroom_id")
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(qs => qs.ClassroomId)
+                .HasDatabaseName("ix_quiz_session_classroom_id");
+
             entity.HasIndex(session => session.QuizId);
             entity.HasIndex(session => session.PublishedId)
                 .HasDatabaseName("ix_quiz_sessions_published_id");
@@ -44,7 +56,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .OnDelete(DeleteBehavior.NoAction);
 
             // CurrentQuestionIndex is -1 before the first question.
-            entity.ToTable(table =>
+            entity.ToTable("quiz_session", table =>
             {
                 table.HasCheckConstraint(
                     "ck_quiz_sessions_status",

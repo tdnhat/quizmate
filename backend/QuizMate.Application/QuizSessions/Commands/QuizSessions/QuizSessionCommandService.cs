@@ -1,6 +1,7 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Classrooms;
 using QuizMate.Application.Quizzes;
 using QuizMate.Application.QuizSessions.Realtime;
 using QuizMate.Domain.Common;
@@ -15,6 +16,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
     {
         private readonly IQuizSessionRepository _sessions;
         private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IClassroomPermissionChecker _classroomPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -22,6 +24,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         public QuizSessionCommandService(IQuizSessionRepository sessions
             , IQuizPermissionChecker quizPermissions
+            , IClassroomPermissionChecker classroomPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider
@@ -29,6 +32,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         {
             _sessions = sessions;
             _quizPermissions = quizPermissions;
+            _classroomPermissions = classroomPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -37,10 +41,15 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
 
-        public Task<int> CreateAsync(int quizId, CancellationToken cancellationToken)
+        public async Task<int> CreateAsync(int quizId, int? classroomId, CancellationToken cancellationToken)
         {
             var hostId = _currentUser.Id;
-            return _unitOfWork.ExecuteTransactionAsync(async token =>
+            if (classroomId.HasValue)
+            {
+                await _classroomPermissions.EnsureCanManageAsync(classroomId.Value, cancellationToken);
+            }
+
+            return await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
                 var quiz = await _quizPermissions.GetReadableQuery()
                         .Where(candidate => candidate.Id == quizId)
@@ -52,7 +61,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
                     throw new BadRequestException("Only published quizzes can be hosted in a live session.");
                 }
 
-                var session = QuizSession.Create(quizId, version, hostId);
+                var session = QuizSession.Create(quizId, version, hostId, classroomId);
                 _sessions.Add(session);
                 await _unitOfWork.SaveChangesAsync(token);
                 return session.Id;

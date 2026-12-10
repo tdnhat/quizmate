@@ -42,7 +42,7 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
             // LINQ cannot request a shared row lock. It blocks session updates while allowing other participants to answer.
             var lockedIds = await database.SqlQuery<int>($"""
                 SELECT "Id" AS "Value"
-                FROM "QuizSessions"
+                FROM "quiz_session"
                 WHERE "Id" = {id}
                 FOR SHARE
                 """).ToListAsync(cancellationToken);

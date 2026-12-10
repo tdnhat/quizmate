@@ -1,8 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.Assignments.Commands.Assignments;
+using QuizMate.Application.Assignments.Queries.Assignments;
 using QuizMate.Application.Classrooms.Commands.Classrooms;
 using QuizMate.Application.Classrooms.Queries.Classrooms;
+using QuizMate.Contracts.Assignments.Requests;
+using QuizMate.Contracts.Assignments.Responses;
 using QuizMate.Contracts.Classrooms.Requests;
 using QuizMate.Contracts.Classrooms.Responses;
 using QuizMate.Contracts.Common;
@@ -146,5 +150,26 @@ namespace QuizMate.Api.Controllers
             await _commandDispatcher.SendAsync(new DeleteClassroomGroupCommand(id, groupId), cancellationToken);
             return NoContent();
         }
+
+        [HttpGet("{id:int}/assignments")]
+        public Task<PagingResult<AssignmentResponse>> GetClassroomAssignments([FromRoute] int id
+            , [FromQuery] ListAssignmentsRequest request
+            , CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetClassroomAssignmentsQuery(id, request), cancellationToken);
+
+        [HttpPost("{id:int}/assignments")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public async Task<ActionResult<int>> CreateAssignment([FromRoute] int id
+            , [FromBody] CreateAssignmentRequest request
+            , CancellationToken cancellationToken)
+        {
+            var assignmentId = await _commandDispatcher.SendAsync(new CreateAssignmentCommand(id, request), cancellationToken);
+            return CreatedAtAction(nameof(AssignmentController.GetAssignmentById), "Assignment", new { id = assignmentId }, assignmentId);
+        }
+
+        [HttpGet("{id:int}/gradebook")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public Task<ClassroomGradebookResponse> GetGradebook([FromRoute] int id, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetClassroomGradebookQuery(id), cancellationToken);
     }
 }

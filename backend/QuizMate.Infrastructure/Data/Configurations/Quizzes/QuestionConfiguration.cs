@@ -9,7 +9,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
     {
         public void Configure(EntityTypeBuilder<Question> entity)
         {
-            entity.ToTable(table =>
+            entity.ToTable("question", table =>
             {
                 table.HasCheckConstraint("ck_questions_points", "\"Points\" >= 1");
                 table.HasCheckConstraint(

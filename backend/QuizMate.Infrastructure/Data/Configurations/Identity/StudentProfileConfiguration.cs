@@ -9,7 +9,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Identity
     {
         public void Configure(EntityTypeBuilder<StudentProfile> entity)
         {
-            entity.ToTable("student_profiles", table => table.HasCheckConstraint(
+            entity.ToTable("student_profile", table => table.HasCheckConstraint(
                 "ck_student_profiles_education_stage",
                 "\"education_stage\" IS NULL OR " + EnumCheckConstraint.In<EducationStage>("education_stage")));
 

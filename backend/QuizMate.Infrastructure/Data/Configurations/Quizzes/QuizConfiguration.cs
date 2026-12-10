@@ -9,7 +9,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
     {
         public void Configure(EntityTypeBuilder<Quiz> entity)
         {
-            entity.ToTable("Quizzes", table =>
+            entity.ToTable("quiz", table =>
             {
                 table.HasCheckConstraint(
                     "ck_quizzes_passing_score",

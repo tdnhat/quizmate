@@ -8,7 +8,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Classrooms
     {
         public void Configure(EntityTypeBuilder<ClassroomGroup> entity)
         {
-            entity.ToTable("classroom_groups");
+            entity.ToTable("classroom_group");
 
             entity.HasKey(group => group.Id)
                 .HasName("pk_classroom_groups");

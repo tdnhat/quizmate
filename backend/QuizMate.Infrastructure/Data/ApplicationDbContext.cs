@@ -6,6 +6,7 @@ using QuizMate.Domain.Curriculum.Entities;
 using QuizMate.Domain.QuestionBank.Entities;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Account.Entities;
+using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Results.Entities;
 
@@ -37,6 +38,7 @@ namespace QuizMate.Infrastructure.Data
         public DbSet<ClassroomMember> ClassroomMembers { get; set; } = null!;
         public DbSet<ClassroomGroup> ClassroomGroups { get; set; } = null!;
         public DbSet<ClassroomGroupMember> ClassroomGroupMembers { get; set; } = null!;
+        public DbSet<Assignment> Assignments { get; set; } = null!;
         public DbSet<SavedQuiz> SavedQuizzes { get; set; } = null!;
         public DbSet<QuizSession> QuizSessions { get; set; } = null!;
         public DbSet<QuizSessionParticipant> QuizSessionParticipants { get; set; } = null!;

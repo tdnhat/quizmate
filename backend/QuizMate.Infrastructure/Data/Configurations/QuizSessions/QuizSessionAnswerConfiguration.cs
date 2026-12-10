@@ -11,7 +11,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
 
         public void Configure(EntityTypeBuilder<QuizSessionAnswer> entity)
         {
-            entity.ToTable(table =>
+            entity.ToTable("quiz_session_answer", table =>
             {
                 table.HasCheckConstraint("ck_quiz_session_answers_points_earned", "\"PointsEarned\" >= 0");
                 table.HasCheckConstraint("ck_quiz_session_answers_time_taken", "\"TimeTaken\" >= INTERVAL '0'");

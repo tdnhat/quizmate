@@ -9,7 +9,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
     {
         public void Configure(EntityTypeBuilder<Result> entity)
         {
-            entity.ToTable(table =>
+            entity.ToTable("result", table =>
             {
                 table.HasCheckConstraint("ck_results_max_score", "\"MaxScore\" >= 0");
                 table.HasCheckConstraint("ck_results_score", "\"Score\" BETWEEN 0 AND \"MaxScore\"");
@@ -49,6 +49,9 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
 
             entity.HasIndex(r => r.PublishedId)
                 .HasDatabaseName("ix_results_published_id");
+
+            entity.HasIndex(r => new { r.AssignmentId, r.UserId })
+                .HasDatabaseName("ix_result_assignment_user");
 
             entity.HasOne(r => r.Publication)
                 .WithMany()

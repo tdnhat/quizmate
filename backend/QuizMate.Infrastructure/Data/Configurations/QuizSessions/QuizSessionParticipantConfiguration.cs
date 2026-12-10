@@ -41,7 +41,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .IsUnique()
                 .HasDatabaseName("ux_quiz_session_participants_connection_id");
 
-            entity.ToTable(table => table.HasCheckConstraint(
+            entity.ToTable("quiz_session_participant", table => table.HasCheckConstraint(
                 "ck_quiz_session_participants_identity",
                 "(\"UserId\" IS NOT NULL AND \"GuestId\" IS NULL) OR (\"UserId\" IS NULL AND \"GuestId\" IS NOT NULL AND \"GuestName\" IS NOT NULL AND length(btrim(\"GuestName\")) > 0)"));
         }

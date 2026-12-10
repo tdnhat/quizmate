@@ -8,7 +8,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Curriculum
     {
         public void Configure(EntityTypeBuilder<Topic> entity)
         {
-            entity.ToTable("topics", table => table.HasCheckConstraint(
+            entity.ToTable("topic", table => table.HasCheckConstraint(
                 "ck_topics_ownership",
                 "(\"is_official\" = true AND \"owner_id\" IS NULL) OR (\"is_official\" = false AND \"owner_id\" IS NOT NULL)"));
 

@@ -9,7 +9,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Identity
     {
         public void Configure(EntityTypeBuilder<ParentStudentLink> entity)
         {
-            entity.ToTable("parent_student_links", table =>
+            entity.ToTable("parent_student_link", table =>
             {
                 table.HasCheckConstraint(
                     "ck_parent_student_links_type",

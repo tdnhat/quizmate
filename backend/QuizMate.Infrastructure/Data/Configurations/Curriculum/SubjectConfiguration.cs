@@ -8,7 +8,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Curriculum
     {
         public void Configure(EntityTypeBuilder<Subject> entity)
         {
-            entity.ToTable("subjects");
+            entity.ToTable("subject");
 
             entity.HasKey(subject => subject.Id)
                 .HasName("pk_subjects");

@@ -10,7 +10,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuestionBank
     {
         public void Configure(EntityTypeBuilder<QuestionBankItem> entity)
         {
-            entity.ToTable("question_bank_items", table =>
+            entity.ToTable("question_bank_item", table =>
             {
                 table.HasCheckConstraint("ck_question_bank_items_points", "\"points\" >= 1");
                 table.HasCheckConstraint(

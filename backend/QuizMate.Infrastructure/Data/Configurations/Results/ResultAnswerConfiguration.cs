@@ -8,7 +8,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
     {
         public void Configure(EntityTypeBuilder<ResultAnswer> entity)
         {
-            entity.ToTable(table => table.HasCheckConstraint("ck_result_answers_earned_points", "\"EarnedPoints\" >= 0"));
+            entity.ToTable("result_answer", table => table.HasCheckConstraint("ck_result_answers_earned_points", "\"EarnedPoints\" >= 0"));
 
             entity.Property(answer => answer.EarnedPoints)
                 .HasPrecision(8, 2);
