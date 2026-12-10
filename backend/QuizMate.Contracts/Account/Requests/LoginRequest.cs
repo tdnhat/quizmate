@@ -13,10 +13,5 @@ namespace QuizMate.Contracts.Account.Requests
         [Required]
         [MinLength(8)]
         public string Password { get; set; } = null!;
-
-        public string ResolveIdentifier() =>
-            !string.IsNullOrWhiteSpace(Identifier)
-                ? Identifier.Trim()
-                : Email?.Trim() ?? string.Empty;
     }
 }

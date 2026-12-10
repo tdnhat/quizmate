@@ -82,7 +82,7 @@ namespace QuizMate.Domain.Quizzes.Entities
             , DateTime utcNow)
         {
             EnsureAuthoringQuiz();
-            quiz.Update(slug, details);
+            Update(slug, details);
             ReplaceQuestions(drafts, strictValidation);
             HasUnpublishedChanges = IsPublished();
             SetUpdatedAt(utcNow);

@@ -6,6 +6,7 @@ using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Results.Entities;
+using QuizMate.Domain.Results.Grading;
 using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Results.Commands.Results
@@ -50,13 +51,25 @@ namespace QuizMate.Application.Results.Commands.Results
             var publication = await _quizRepository.FindPublishedCopyAsync(quiz.Id, publishedId, cancellationToken)
                 ?? throw new BadRequestException("The quiz version was not found.");
 
-            var answers = (request.ResultAnswers ?? []).Select(answer => (answer.QuestionId, answer.AnswerId));
+            var answers = (request.ResultAnswers ?? [])
+                .Select(answer => new SubmittedAnswerInput(
+                    answer.QuestionId,
+                    answer.AnswerId,
+                    answer.SelectedAnswerIds,
+                    answer.TextAnswer,
+                    answer.MatchingPairs?
+                        .Select(pair => new MatchingPairInput(pair.AnswerId, pair.MatchedText))
+                        .ToList(),
+                    answer.OrderedAnswerIds));
+
             var result = Result.Submit(quiz.Id
                 , publication
                 , userId
                 , request.TimeTaken
                 , answers
-                , _timeProvider.GetUtcNow().UtcDateTime);
+                , _timeProvider.GetUtcNow().UtcDateTime
+                , request.Source
+                , request.AssignmentId);
 
             _resultRepository.Add(result);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

@@ -10,12 +10,20 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
         {
             entity.ToTable(table => table.HasCheckConstraint("ck_result_answers_earned_points", "\"EarnedPoints\" >= 0"));
 
+            entity.Property(answer => answer.EarnedPoints)
+                .HasPrecision(8, 2);
+
+            entity.Property(answer => answer.SubmittedPayload)
+                .HasColumnName("submitted_payload")
+                .HasColumnType("jsonb")
+                .IsRequired();
+
             entity.HasIndex(r => new { r.ResultId, r.QuestionId })
                 .IsUnique()
                 .HasDatabaseName("ux_result_answers_result_id_question_id");
 
             // Composite keys chain the row to one published copy: the result must pin QuizId as its PublishedId,
-            // the question must belong to it, and the answer must belong to the question.
+            // the question must belong to it, and the answer (when single-select) must belong to the question.
             entity.HasIndex(r => new { r.ResultId, r.QuizId })
                 .HasDatabaseName("ix_result_answers_result_id_quiz_id");
 
@@ -46,6 +54,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 .HasForeignKey(r => new { r.AnswerId, r.QuestionId })
                 .HasPrincipalKey(a => new { a.Id, a.QuestionId })
                 .HasConstraintName("fk_result_answers_answers_answer_id_question_id")
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

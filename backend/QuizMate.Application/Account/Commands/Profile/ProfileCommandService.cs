@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Account;

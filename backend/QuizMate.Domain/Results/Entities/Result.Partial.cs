@@ -2,6 +2,7 @@ using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Results.DomainEvents;
+using QuizMate.Domain.Results.Grading;
 
 namespace QuizMate.Domain.Results.Entities
 {
@@ -13,16 +14,23 @@ namespace QuizMate.Domain.Results.Entities
             Quiz publication,
             int userId,
             int timeTaken,
-            IEnumerable<(int QuestionId, int AnswerId)> answers,
-            DateTime attemptedAt)
+            IEnumerable<SubmittedAnswerInput> answers,
+            DateTime attemptedAt,
+            ResultSource source = ResultSource.Solo,
+            int? assignmentId = null)
         {
             if (timeTaken < 0)
             {
                 throw new BadRequestException("Time taken cannot be negative.");
             }
 
-            answers = answers.ToList();
-            if (answers.GroupBy(a => a.QuestionId).Any(group => group.Count() > 1))
+            if (!Enum.IsDefined(source))
+            {
+                throw new BadRequestException("Invalid result source.");
+            }
+
+            var answerInputs = answers.ToList();
+            if (answerInputs.GroupBy(answer => answer.QuestionId).Any(group => group.Count() > 1))
             {
                 throw new BadRequestException("Each question can be answered only once.");
             }
@@ -33,10 +41,20 @@ namespace QuizMate.Domain.Results.Entities
             }
 
             var questions = publication.Questions;
-            if (answers.Any(a => !questions.Any(q => q.Id == a.QuestionId
-                    && q.Answers.Any(answer => answer.Id == a.AnswerId))))
+            var questionsById = questions.ToDictionary(question => question.Id);
+
+            var gradedAnswers = new List<ResultAnswer>(answerInputs.Count);
+            foreach (var input in answerInputs)
             {
-                throw new BadRequestException("Each answer must belong to its question in this quiz.");
+                if (!questionsById.TryGetValue(input.QuestionId, out var question))
+                {
+                    throw new BadRequestException("Each answer must belong to its question in this quiz.");
+                }
+
+                var outcome = QuestionGrader.Grade(question, input);
+                var resultAnswer = ResultAnswer.Create(publication.Id, question.Id, outcome.SingleAnswerId, outcome.SubmittedPayloadJson);
+                resultAnswer.ApplyGrade(outcome.IsCorrect, outcome.EarnedPoints);
+                gradedAnswers.Add(resultAnswer);
             }
 
             var result = new Result
@@ -44,43 +62,24 @@ namespace QuizMate.Domain.Results.Entities
                 QuizId = quizId,
                 PublishedId = publication.Id,
                 UserId = userId,
+                Source = source,
+                AssignmentId = assignmentId,
                 AttemptedAt = attemptedAt,
                 TimeTaken = timeTaken,
-                ResultAnswers = answers.Select(a => ResultAnswer.Create(publication.Id, a.QuestionId, a.AnswerId)).ToList(),
+                ResultAnswers = gradedAnswers,
             };
-            result.Grade(questions, publication.PassingScore);
+            result.FinalizeTotals(questions, publication.PassingScore);
             result.AddDomainEvent(new ResultSubmittedDomainEvent(quizId, userId));
             return result;
         }
 
-        private void Grade(IReadOnlyList<Question> questions, int passingScore)
+        private void FinalizeTotals(IReadOnlyList<Question> questions, int passingScore)
         {
-            MaxScore = questions.Sum(q => q.Points);
-            CorrectAnswersCount = 0;
-            IncorrectAnswersCount = 0;
-
-            foreach (var resultAnswer in ResultAnswers)
-            {
-                var question = questions.FirstOrDefault(q => q.Id == resultAnswer.QuestionId);
-                var selectedAnswer = question?.Answers.FirstOrDefault(a => a.Id == resultAnswer.AnswerId);
-                if (question == null || selectedAnswer == null)
-                {
-                    continue;
-                }
-
-                resultAnswer.Grade(selectedAnswer, question.Points);
-                if (selectedAnswer.IsCorrect)
-                {
-                    CorrectAnswersCount++;
-                }
-                else
-                {
-                    IncorrectAnswersCount++;
-                }
-            }
-
+            MaxScore = questions.Sum(question => question.Points);
+            CorrectAnswersCount = ResultAnswers.Count(answer => answer.IsCorrect);
+            IncorrectAnswersCount = ResultAnswers.Count - CorrectAnswersCount;
             UnansweredCount = questions.Count - ResultAnswers.Count;
-            Score = ResultAnswers.Sum(ra => ra.EarnedPoints);
+            Score = ResultAnswers.Sum(answer => answer.EarnedPoints);
 
             // PassRate is a fraction. PassingScore is a percentage.
             IsPassed = PassRate * 100 >= passingScore;

@@ -66,6 +66,24 @@ namespace QuizMate.Infrastructure.Migrations
                             Id = 2,
                             Name = "User",
                             NormalizedName = "USER"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Student",
+                            NormalizedName = "STUDENT"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Teacher",
+                            NormalizedName = "TEACHER"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Parent",
+                            NormalizedName = "PARENT"
                         });
                 });
 
@@ -194,6 +212,12 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("DefaultPersona")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("default_persona");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -204,6 +228,10 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<bool>("IsManagedChild")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_managed_child");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -228,6 +256,12 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("PreferredLocale")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("preferred_locale");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 
@@ -242,361 +276,698 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("NormalizedEmail")
                         .IsUnique()
-                        .HasDatabaseName("ux_asp_net_users_normalized_email");
+                        .HasDatabaseName("ux_asp_net_users_normalized_email")
+                        .HasFilter("\"NormalizedEmail\" IS NOT NULL");
 
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("ux_asp_net_users_normalized_user_name");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.ToTable("AspNetUsers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_asp_net_users_default_persona", "\"default_persona\" IN ('Student', 'Teacher', 'Parent', 'Admin')");
+                        });
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Categories.Entities.Category", b =>
+            modelBuilder.Entity("QuizMate.Domain.Account.Entities.ParentStudentLink", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ColorPreset")
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("InviteCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("invite_code");
+
+                    b.Property<DateTime?>("InviteExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("invite_expires_at");
+
+                    b.Property<string>("LinkType")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("link_type");
+
+                    b.Property<DateTime?>("LinkedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("linked_at");
+
+                    b.Property<int>("ParentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("parent_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<int?>("StudentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("student_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_parent_student_links");
+
+                    b.HasIndex("InviteCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_parent_student_links_invite_code")
+                        .HasFilter("\"invite_code\" IS NOT NULL AND \"status\" = 'Pending'");
+
+                    b.HasIndex("ParentId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_parent_student_links_active_pair")
+                        .HasFilter("\"status\" = 'Active'");
+
+                    b.HasIndex("StudentId", "Status")
+                        .HasDatabaseName("ix_parent_student_links_student_status");
+
+                    b.ToTable("parent_student_links", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_parent_student_links_not_self", "\"student_id\" IS NULL OR \"parent_id\" <> \"student_id\"");
+
+                            t.HasCheckConstraint("ck_parent_student_links_status", "\"status\" IN ('Pending', 'Active', 'Revoked')");
+
+                            t.HasCheckConstraint("ck_parent_student_links_type", "\"link_type\" IN ('Invited', 'ManagedChild')");
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Account.Entities.StudentProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("CurriculumId")
+                        .HasColumnType("integer")
+                        .HasColumnName("curriculum_id");
+
+                    b.Property<string>("EducationStage")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("education_stage");
+
+                    b.Property<int?>("GradeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("grade_id");
+
+                    b.Property<string>("LearningGoal")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("learning_goal");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_student_profiles");
+
+                    b.HasIndex("CurriculumId");
+
+                    b.HasIndex("GradeId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_student_profiles_user_id");
+
+                    b.ToTable("student_profiles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_student_profiles_education_stage", "\"education_stage\" IS NULL OR \"education_stage\" IN ('Primary', 'LowerSecondary', 'UpperSecondary', 'HigherEd', 'Professional')");
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Account.Entities.TeacherProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Bio")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("bio");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("OrganizationName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("organization_name");
+
+                    b.Property<string>("Specialization")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("specialization");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_teacher_profiles");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_teacher_profiles_user_id");
+
+                    b.ToTable("teacher_profiles", (string)null);
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Curriculum", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CountryCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
 
                     b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
 
                     b.Property<int>("DisplayOrder")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Icon")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("Image")
-                        .HasColumnType("text");
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsFeatured")
-                        .HasColumnType("boolean");
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
 
-                    b.Property<int?>("ParentCategoryId")
-                        .HasColumnType("integer");
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
 
-                    b.Property<string>("Slug")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.HasKey("Id")
+                        .HasName("pk_curriculums");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("Slug")
+                    b.HasIndex("Code")
                         .IsUnique()
-                        .HasDatabaseName("ux_categories_slug");
+                        .HasDatabaseName("ux_curriculums_code");
 
-                    b.HasIndex("ParentCategoryId", "DisplayOrder")
-                        .HasDatabaseName("ix_categories_parent_display_order");
+                    b.HasIndex("DisplayOrder")
+                        .HasDatabaseName("ix_curriculums_display_order");
 
-                    b.ToTable("Categories");
+                    b.ToTable("curriculums", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            ColorPreset = "blue",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4129),
-                            DisplayOrder = 0,
+                            Code = "VN-MOET",
+                            CountryCode = "VN",
+                            CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Standard Vietnamese K-12 curriculum by the Ministry of Education and Training.",
+                            DisplayOrder = 1,
                             IsActive = true,
-                            Description = "Quizzes about programming languages, concepts, and software development.",
-                            IsFeatured = false,
-                            Name = "Programming",
-                            Slug = "programming"
+                            Name = "Vietnam MOET Curriculum",
+                            UpdatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = 2,
-                            ColorPreset = "indigo",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4136),
-                            DisplayOrder = 0,
+                            Code = "US-K12",
+                            CountryCode = "US",
+                            CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "United States K-12 academic standards.",
+                            DisplayOrder = 2,
                             IsActive = true,
-                            Description = "Theoretical computer science, algorithms, data structures, and computing concepts.",
-                            IsFeatured = false,
-                            Name = "Computer Science",
-                            Slug = "computer-science"
+                            Name = "US K-12 Common Core",
+                            UpdatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = 3,
-                            ColorPreset = "teal",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4145),
-                            DisplayOrder = 0,
+                            Code = "GENERAL",
+                            CreatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "University, professional, and cross-border study tracks.",
+                            DisplayOrder = 3,
                             IsActive = true,
-                            Description = "Quizzes covering various mathematical concepts, from algebra to calculus.",
-                            IsFeatured = false,
-                            Name = "Mathematics",
-                            Slug = "mathematics"
-                        },
-                        new
+                            Name = "International & Higher Education",
+                            UpdatedAt = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Grade", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("CurriculumId")
+                        .HasColumnType("integer")
+                        .HasColumnName("curriculum_id");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<string>("EducationStage")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("education_stage");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("slug");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_grades");
+
+                    b.HasIndex("EducationStage")
+                        .HasDatabaseName("ix_grades_education_stage");
+
+                    b.HasIndex("CurriculumId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_grades_curriculum_id_code");
+
+                    b.HasIndex("CurriculumId", "DisplayOrder")
+                        .HasDatabaseName("ix_grades_curriculum_id_display_order");
+
+                    b.HasIndex("CurriculumId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_grades_curriculum_id_slug");
+
+                    b.ToTable("grades", null, t =>
                         {
-                            Id = 4,
-                            ColorPreset = "green",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4153),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "General science topics including physics, chemistry, and biology.",
-                            IsFeatured = false,
-                            Name = "Science",
-                            Slug = "science"
-                        },
-                        new
+                            t.HasCheckConstraint("ck_grades_education_stage", "\"education_stage\" IN ('Primary', 'LowerSecondary', 'UpperSecondary', 'HigherEd', 'Professional')");
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Subject", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ColorPreset")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("color_preset");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<int>("GradeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("grade_id");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("icon");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_featured");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("slug");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_subjects");
+
+                    b.HasIndex("GradeId", "DisplayOrder")
+                        .HasDatabaseName("ix_subjects_grade_id_display_order");
+
+                    b.HasIndex("GradeId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_subjects_grade_id_slug");
+
+                    b.ToTable("subjects", (string)null);
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Topic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsOfficial")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_official");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("name");
+
+                    b.Property<int?>("OwnerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owner_id");
+
+                    b.Property<int?>("ParentTopicId")
+                        .HasColumnType("integer")
+                        .HasColumnName("parent_topic_id");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("slug");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("integer")
+                        .HasColumnName("subject_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_topics");
+
+                    b.HasIndex("ParentTopicId");
+
+                    b.HasIndex("SubjectId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_topics_official_subject_slug")
+                        .HasFilter("\"is_official\" = true");
+
+                    b.HasIndex("OwnerId", "SubjectId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_topics_custom_owner_subject_slug")
+                        .HasFilter("\"is_official\" = false");
+
+                    b.HasIndex("SubjectId", "ParentTopicId", "DisplayOrder")
+                        .HasDatabaseName("ix_topics_subject_parent_order");
+
+                    b.ToTable("topics", null, t =>
                         {
-                            Id = 5,
-                            ColorPreset = "orange",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4162),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Historical events, figures, and time periods from around the world.",
-                            IsFeatured = false,
-                            Name = "History",
-                            Slug = "history"
-                        },
-                        new
+                            t.HasCheckConstraint("ck_topics_ownership", "(\"is_official\" = true AND \"owner_id\" IS NULL) OR (\"is_official\" = false AND \"owner_id\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.QuestionBank.Entities.QuestionBankAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("text")
+                        .HasColumnName("explanation");
+
+                    b.Property<int>("Index")
+                        .HasColumnType("integer")
+                        .HasColumnName("index");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_correct");
+
+                    b.Property<string>("MatchText")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("match_text");
+
+                    b.Property<int?>("OrderIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_index");
+
+                    b.Property<int>("QuestionBankItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("question_bank_item_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_question_bank_answers");
+
+                    b.HasIndex("QuestionBankItemId", "Index")
+                        .HasDatabaseName("ix_question_bank_answers_item_index");
+
+                    b.ToTable("question_bank_answers", null, t =>
                         {
-                            Id = 6,
-                            ColorPreset = "sky",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4185),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Frontend, backend, and full-stack web development topics.",
-                            IsFeatured = false,
-                            Name = "Web Development",
-                            Slug = "web-dev"
-                        },
-                        new
+                            t.HasCheckConstraint("ck_question_bank_answers_index", "\"index\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.QuestionBank.Entities.QuestionBankItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AudioUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("audio_url");
+
+                    b.Property<string>("CognitiveLevel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("cognitive_level");
+
+                    b.Property<string>("ContentFormat")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("content_format");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("text")
+                        .HasColumnName("explanation");
+
+                    b.Property<string>("GradingConfig")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("grading_config");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("image_url");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_public");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owner_id");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer")
+                        .HasColumnName("points");
+
+                    b.Property<string>("QuestionType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("question_type");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("integer")
+                        .HasColumnName("subject_id");
+
+                    b.Property<List<string>>("Tags")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("tags");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<int?>("TimeLimitSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("time_limit_seconds");
+
+                    b.Property<int?>("TopicId")
+                        .HasColumnType("integer")
+                        .HasColumnName("topic_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_question_bank_items");
+
+                    b.HasIndex("Tags")
+                        .HasDatabaseName("ix_question_bank_items_tags");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Tags"), "gin");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("OwnerId", "SubjectId", "TopicId")
+                        .HasDatabaseName("ix_question_bank_items_owner_subject_topic");
+
+                    b.HasIndex("SubjectId", "TopicId", "CognitiveLevel")
+                        .HasDatabaseName("ix_question_bank_items_public_subject_topic")
+                        .HasFilter("\"is_public\" = true");
+
+                    b.ToTable("question_bank_items", null, t =>
                         {
-                            Id = 7,
-                            ColorPreset = "purple",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4195),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Data analysis, machine learning, and statistical methods.",
-                            IsFeatured = false,
-                            Name = "Data Science",
-                            Slug = "data-science"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            ColorPreset = "violet",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4264),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "AI concepts, machine learning, neural networks, and their applications.",
-                            IsFeatured = false,
-                            Name = "Artificial Intelligence",
-                            Slug = "ai"
-                        },
-                        new
-                        {
-                            Id = 9,
-                            ColorPreset = "emerald",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4273),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "iOS, Android, and cross-platform mobile development.",
-                            IsFeatured = false,
-                            Name = "Mobile Development",
-                            Slug = "mobile-dev"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            ColorPreset = "red",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4283),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Computer security, network security, and ethical hacking.",
-                            IsFeatured = false,
-                            Name = "Cybersecurity",
-                            Slug = "cybersecurity"
-                        },
-                        new
-                        {
-                            Id = 11,
-                            ColorPreset = "slate",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4291),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Business concepts, management theories, and organizational behavior.",
-                            IsFeatured = false,
-                            Name = "Business & Management",
-                            Slug = "business"
-                        },
-                        new
-                        {
-                            Id = 12,
-                            ColorPreset = "green",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4300),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Personal finance, investing, accounting, and financial markets.",
-                            IsFeatured = false,
-                            Name = "Finance",
-                            Slug = "finance"
-                        },
-                        new
-                        {
-                            Id = 13,
-                            ColorPreset = "pink",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4308),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Marketing strategies, consumer behavior, and advertising techniques.",
-                            IsFeatured = false,
-                            Name = "Marketing",
-                            Slug = "marketing"
-                        },
-                        new
-                        {
-                            Id = 14,
-                            ColorPreset = "yellow",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4320),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Startup concepts, business models, and entrepreneurial mindset.",
-                            IsFeatured = false,
-                            Name = "Entrepreneurship",
-                            Slug = "entrepreneurship"
-                        },
-                        new
-                        {
-                            Id = 15,
-                            ColorPreset = "red",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4329),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Film history, TV shows, actors, directors, and cinema trivia.",
-                            IsFeatured = false,
-                            Name = "Movies & TV",
-                            Slug = "movies"
-                        },
-                        new
-                        {
-                            Id = 16,
-                            ColorPreset = "purple",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4336),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Musical genres, artists, bands, instruments, and music theory.",
-                            IsFeatured = false,
-                            Name = "Music",
-                            Slug = "music"
-                        },
-                        new
-                        {
-                            Id = 17,
-                            ColorPreset = "lime",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4345),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Video games, gaming platforms, game development, and gaming culture.",
-                            IsFeatured = false,
-                            Name = "Gaming",
-                            Slug = "gaming"
-                        },
-                        new
-                        {
-                            Id = 18,
-                            ColorPreset = "blue",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4355),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Various sports, athletes, championships, and sporting events.",
-                            IsFeatured = false,
-                            Name = "Sports",
-                            Slug = "sports"
-                        },
-                        new
-                        {
-                            Id = 19,
-                            ColorPreset = "teal",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4363),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Diverse topics testing overall knowledge and trivia.",
-                            IsFeatured = false,
-                            Name = "General Knowledge",
-                            Slug = "general-knowledge"
-                        },
-                        new
-                        {
-                            Id = 20,
-                            ColorPreset = "indigo",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4372),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Vocabulary, grammar, and linguistic concepts from various languages.",
-                            IsFeatured = false,
-                            Name = "Languages",
-                            Slug = "language"
-                        },
-                        new
-                        {
-                            Id = 21,
-                            ColorPreset = "emerald",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4380),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Countries, capitals, natural features, and global geography.",
-                            IsFeatured = false,
-                            Name = "Geography",
-                            Slug = "geography"
-                        },
-                        new
-                        {
-                            Id = 22,
-                            ColorPreset = "orange",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4390),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Culinary arts, cuisine, ingredients, and cooking techniques.",
-                            IsFeatured = false,
-                            Name = "Food & Cooking",
-                            Slug = "food-cooking"
-                        },
-                        new
-                        {
-                            Id = 23,
-                            ColorPreset = "violet",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4395),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Fine arts, design principles, art history, and creative techniques.",
-                            IsFeatured = false,
-                            Name = "Art & Design",
-                            Slug = "art-design"
-                        },
-                        new
-                        {
-                            Id = 24,
-                            ColorPreset = "yellow",
-                            CreatedAt = new DateTime(2025, 4, 20, 16, 34, 22, 349, DateTimeKind.Utc).AddTicks(4403),
-                            DisplayOrder = 0,
-                            IsActive = true,
-                            Description = "Books, authors, literary genres, and famous works.",
-                            IsFeatured = false,
-                            Name = "Literature",
-                            Slug = "literature"
+                            t.HasCheckConstraint("ck_question_bank_items_cognitive_level", "\"cognitive_level\" IN ('Remember', 'Understand', 'Apply', 'Analyze')");
+
+                            t.HasCheckConstraint("ck_question_bank_items_content_format", "\"content_format\" IN ('PlainText', 'MarkdownLatex')");
+
+                            t.HasCheckConstraint("ck_question_bank_items_points", "\"points\" >= 1");
+
+                            t.HasCheckConstraint("ck_question_bank_items_question_type", "\"question_type\" IN ('SingleChoice', 'MultipleChoice', 'TrueFalse', 'FillInTheBlank', 'Matching', 'Ordering')");
+
+                            t.HasCheckConstraint("ck_question_bank_items_time_limit_seconds", "\"time_limit_seconds\" IS NULL OR (\"time_limit_seconds\" BETWEEN 5 AND 600)");
                         });
                 });
 
@@ -705,17 +1076,17 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("QuestionId", "QuizId")
-                        .HasDatabaseName("ix_quiz_session_answers_question_id_quiz_id");
-
-                    b.HasIndex("QuizSessionId", "QuizId")
-                        .HasDatabaseName("ix_quiz_session_answers_quiz_session_id_quiz_id");
-
                     b.HasIndex("AnswerId", "QuestionId")
                         .HasDatabaseName("ix_quiz_session_answers_answer_id_question_id");
 
                     b.HasIndex("ParticipantId", "QuizSessionId")
                         .HasDatabaseName("ix_quiz_session_answers_participant_id_quiz_session_id");
+
+                    b.HasIndex("QuestionId", "QuizId")
+                        .HasDatabaseName("ix_quiz_session_answers_question_id_quiz_id");
+
+                    b.HasIndex("QuizSessionId", "QuizId")
+                        .HasDatabaseName("ix_quiz_session_answers_quiz_session_id_quiz_id");
 
                     b.HasIndex("QuizSessionId", "ParticipantId", "QuestionId")
                         .IsUnique()
@@ -801,11 +1172,20 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<string>("Explanation")
                         .HasColumnType("text");
 
+                    b.Property<int>("Index")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsCorrect")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("Index")
-                        .HasColumnType("integer");
+                    b.Property<string>("MatchText")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("match_text");
+
+                    b.Property<int?>("OrderIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_index");
 
                     b.Property<int>("QuestionId")
                         .HasColumnType("integer");
@@ -836,16 +1216,37 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AudioUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("audio_url");
+
+                    b.Property<string>("CognitiveLevel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("cognitive_level");
+
+                    b.Property<string>("ContentFormat")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("content_format");
+
                     b.Property<string>("Explanation")
                         .HasColumnType("text");
+
+                    b.Property<string>("GradingConfig")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("grading_config");
 
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
-                    b.Property<int>("Points")
+                    b.Property<int>("Index")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Index")
+                    b.Property<int>("Points")
                         .HasColumnType("integer");
 
                     b.Property<string>("QuestionType")
@@ -862,21 +1263,32 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int?>("TimeLimitSeconds")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("TopicId")
+                        .HasColumnType("integer")
+                        .HasColumnName("topic_id");
+
                     b.HasKey("Id");
 
                     b.HasAlternateKey("Id", "QuizId")
                         .HasName("ak_questions_id_quiz_id");
+
+                    b.HasIndex("TopicId")
+                        .HasDatabaseName("ix_questions_topic_id");
 
                     b.HasIndex("QuizId", "Index")
                         .HasDatabaseName("ix_questions_quiz_id_index");
 
                     b.ToTable("Questions", t =>
                         {
-                            t.HasCheckConstraint("ck_questions_points", "\"Points\" >= 1");
+                            t.HasCheckConstraint("ck_questions_cognitive_level", "\"cognitive_level\" IN ('Remember', 'Understand', 'Apply', 'Analyze')");
+
+                            t.HasCheckConstraint("ck_questions_content_format", "\"content_format\" IN ('PlainText', 'MarkdownLatex')");
 
                             t.HasCheckConstraint("ck_questions_index", "\"Index\" >= 0");
 
-                            t.HasCheckConstraint("ck_questions_question_type", "\"QuestionType\" IN ('SingleChoice', 'TrueFalse')");
+                            t.HasCheckConstraint("ck_questions_points", "\"Points\" >= 1");
+
+                            t.HasCheckConstraint("ck_questions_question_type", "\"QuestionType\" IN ('SingleChoice', 'MultipleChoice', 'TrueFalse', 'FillInTheBlank', 'Matching', 'Ordering')");
 
                             t.HasCheckConstraint("ck_questions_time_limit_seconds", "\"TimeLimitSeconds\" IS NULL OR (\"TimeLimitSeconds\" BETWEEN 5 AND 600)");
                         });
@@ -890,14 +1302,12 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("OwnerId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CurriculumId")
+                        .HasColumnType("integer")
+                        .HasColumnName("curriculum_id");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
@@ -905,6 +1315,16 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<string>("Difficulty")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("EducationStage")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("education_stage");
+
+                    b.Property<int?>("GradeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("grade_id");
 
                     b.Property<bool>("HasUnpublishedChanges")
                         .HasColumnType("boolean")
@@ -917,8 +1337,15 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("original_quiz_id");
 
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("PassingScore")
                         .HasColumnType("integer");
+
+                    b.Property<int?>("PrimaryTopicId")
+                        .HasColumnType("integer")
+                        .HasColumnName("primary_topic_id");
 
                     b.Property<int?>("PublishedId")
                         .HasColumnType("integer")
@@ -936,7 +1363,11 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.PrimitiveCollection<List<string>>("Tags")
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("integer")
+                        .HasColumnName("subject_id");
+
+                    b.Property<List<string>>("Tags")
                         .IsRequired()
                         .HasColumnType("text[]");
 
@@ -962,18 +1393,18 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OwnerId");
+                    b.HasIndex("CurriculumId");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("GradeId");
 
                     b.HasIndex("OriginalQuizId")
                         .HasDatabaseName("ix_quizzes_original_quiz_id");
 
+                    b.HasIndex("PrimaryTopicId")
+                        .HasDatabaseName("ix_quizzes_primary_topic_id");
+
                     b.HasIndex("PublishedId")
                         .HasDatabaseName("ix_quizzes_published_id");
-
-                    b.HasIndex("OwnerId", "Status")
-                        .HasDatabaseName("ix_quizzes_owner_status");
 
                     b.HasIndex("Slug")
                         .IsUnique()
@@ -985,9 +1416,17 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Tags"), "gin");
 
+                    b.HasIndex("OwnerId", "Status")
+                        .HasDatabaseName("ix_quizzes_owner_status");
+
+                    b.HasIndex("SubjectId", "EducationStage")
+                        .HasDatabaseName("ix_quizzes_subject_stage");
+
                     b.ToTable("Quizzes", null, t =>
                         {
                             t.HasCheckConstraint("ck_quizzes_difficulty", "\"Difficulty\" IN ('Beginner', 'Intermediate', 'Advanced')");
+
+                            t.HasCheckConstraint("ck_quizzes_education_stage", "\"education_stage\" IN ('Primary', 'LowerSecondary', 'UpperSecondary', 'HigherEd', 'Professional')");
 
                             t.HasCheckConstraint("ck_quizzes_passing_score", "\"PassingScore\" BETWEEN 0 AND 100");
 
@@ -1138,10 +1577,10 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("UserId")
+                    b.Property<int>("QuizId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("QuizId")
+                    b.Property<int>("UserId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -1163,8 +1602,9 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                    b.Property<int?>("AssignmentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("assignment_id");
 
                     b.Property<DateTime>("AttemptedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1178,8 +1618,9 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<bool>("IsPassed")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("MaxScore")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("MaxScore")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)");
 
                     b.Property<int>("PublishedId")
                         .HasColumnType("integer");
@@ -1187,8 +1628,15 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("QuizId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Score")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("Score")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("source");
 
                     b.Property<int>("TimeTaken")
                         .HasColumnType("integer");
@@ -1196,15 +1644,18 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("UnansweredCount")
                         .HasColumnType("integer");
 
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasAlternateKey("Id", "PublishedId")
                         .HasName("ak_results_id_published_id");
 
-                    b.HasIndex("UserId");
-
                     b.HasIndex("PublishedId")
                         .HasDatabaseName("ix_results_published_id");
+
+                    b.HasIndex("UserId");
 
                     b.HasIndex("QuizId", "UserId")
                         .HasDatabaseName("ix_results_quiz_id_user_id");
@@ -1216,6 +1667,8 @@ namespace QuizMate.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_results_max_score", "\"MaxScore\" >= 0");
 
                             t.HasCheckConstraint("ck_results_score", "\"Score\" BETWEEN 0 AND \"MaxScore\"");
+
+                            t.HasCheckConstraint("ck_results_source", "\"source\" IN ('Solo', 'Assignment', 'SmartPractice')");
 
                             t.HasCheckConstraint("ck_results_time_taken", "\"TimeTaken\" >= 0");
                         });
@@ -1229,11 +1682,12 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AnswerId")
+                    b.Property<int?>("AnswerId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("EarnedPoints")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("EarnedPoints")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)");
 
                     b.Property<bool>("IsCorrect")
                         .HasColumnType("boolean");
@@ -1247,20 +1701,25 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("ResultId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("SubmittedPayload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("submitted_payload");
+
                     b.HasKey("Id");
-
-                    b.HasIndex("QuestionId", "QuizId")
-                        .HasDatabaseName("ix_result_answers_question_id_quiz_id");
-
-                    b.HasIndex("ResultId", "QuizId")
-                        .HasDatabaseName("ix_result_answers_result_id_quiz_id");
 
                     b.HasIndex("AnswerId", "QuestionId")
                         .HasDatabaseName("ix_result_answers_answer_id_question_id");
 
+                    b.HasIndex("QuestionId", "QuizId")
+                        .HasDatabaseName("ix_result_answers_question_id_quiz_id");
+
                     b.HasIndex("ResultId", "QuestionId")
                         .IsUnique()
                         .HasDatabaseName("ux_result_answers_result_id_question_id");
+
+                    b.HasIndex("ResultId", "QuizId")
+                        .HasDatabaseName("ix_result_answers_result_id_quiz_id");
 
                     b.ToTable("ResultAnswers", t =>
                         {
@@ -1317,6 +1776,159 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Account.Entities.ParentStudentLink", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_parent_student_links_asp_net_users_parent_id");
+
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_parent_student_links_asp_net_users_student_id");
+
+                    b.Navigation("Parent");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Account.Entities.StudentProfile", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Curriculum", "Curriculum")
+                        .WithMany()
+                        .HasForeignKey("CurriculumId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_student_profiles_curriculums_curriculum_id");
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Grade", "Grade")
+                        .WithMany()
+                        .HasForeignKey("GradeId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_student_profiles_grades_grade_id");
+
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
+                        .WithOne("StudentProfile")
+                        .HasForeignKey("QuizMate.Domain.Account.Entities.StudentProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_student_profiles_asp_net_users_user_id");
+
+                    b.Navigation("Curriculum");
+
+                    b.Navigation("Grade");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Account.Entities.TeacherProfile", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
+                        .WithOne("TeacherProfile")
+                        .HasForeignKey("QuizMate.Domain.Account.Entities.TeacherProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_teacher_profiles_asp_net_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Grade", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Curriculum", "Curriculum")
+                        .WithMany("Grades")
+                        .HasForeignKey("CurriculumId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_grades_curriculums_curriculum_id");
+
+                    b.Navigation("Curriculum");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Subject", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Grade", "Grade")
+                        .WithMany("Subjects")
+                        .HasForeignKey("GradeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_subjects_grades_grade_id");
+
+                    b.Navigation("Grade");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Topic", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_topics_asp_net_users_owner_id");
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Topic", "ParentTopic")
+                        .WithMany("SubTopics")
+                        .HasForeignKey("ParentTopicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_topics_topics_parent_topic_id");
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Subject", "Subject")
+                        .WithMany("Topics")
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_topics_subjects_subject_id");
+
+                    b.Navigation("Owner");
+
+                    b.Navigation("ParentTopic");
+
+                    b.Navigation("Subject");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.QuestionBank.Entities.QuestionBankAnswer", b =>
+                {
+                    b.HasOne("QuizMate.Domain.QuestionBank.Entities.QuestionBankItem", "QuestionBankItem")
+                        .WithMany("Answers")
+                        .HasForeignKey("QuestionBankItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_question_bank_answers_item_id");
+
+                    b.Navigation("QuestionBankItem");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.QuestionBank.Entities.QuestionBankItem", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_question_bank_items_asp_net_users_owner_id");
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Subject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_question_bank_items_subjects_subject_id");
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_question_bank_items_topics_topic_id");
+
+                    b.Navigation("Owner");
+
+                    b.Navigation("Subject");
+
+                    b.Navigation("Topic");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSession", b =>
@@ -1425,32 +2037,30 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_questions_topics_topic_id");
+
                     b.Navigation("Quiz");
-                });
 
-            modelBuilder.Entity("QuizMate.Domain.Categories.Entities.Category", b =>
-                {
-                    b.HasOne("QuizMate.Domain.Categories.Entities.Category", "ParentCategory")
-                        .WithMany("SubCategories")
-                        .HasForeignKey("ParentCategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("ParentCategory");
+                    b.Navigation("Topic");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.Quiz", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "Owner")
-                        .WithMany("CreatedQuizzes")
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("QuizMate.Domain.Categories.Entities.Category", "Category")
-                        .WithMany("Quizzes")
-                        .HasForeignKey("CategoryId")
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Curriculum", "Curriculum")
+                        .WithMany()
+                        .HasForeignKey("CurriculumId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .HasConstraintName("fk_quizzes_curriculums_curriculum_id");
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Grade", "Grade")
+                        .WithMany()
+                        .HasForeignKey("GradeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_quizzes_grades_grade_id");
 
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "OriginalQuiz")
                         .WithMany()
@@ -1458,19 +2068,44 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_quizzes_original_quiz");
 
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "Owner")
+                        .WithMany("CreatedQuizzes")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Topic", "PrimaryTopic")
+                        .WithMany()
+                        .HasForeignKey("PrimaryTopicId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_quizzes_topics_primary_topic_id");
+
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "PublishedCopy")
                         .WithMany()
                         .HasForeignKey("PublishedId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("fk_quizzes_published_quiz");
 
-                    b.Navigation("Owner");
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Subject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quizzes_subjects_subject_id");
 
-                    b.Navigation("Category");
+                    b.Navigation("Curriculum");
+
+                    b.Navigation("Grade");
 
                     b.Navigation("OriginalQuiz");
 
+                    b.Navigation("Owner");
+
+                    b.Navigation("PrimaryTopic");
+
                     b.Navigation("PublishedCopy");
+
+                    b.Navigation("Subject");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizPublishTracking", b =>
@@ -1517,31 +2152,25 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.SavedQuiz", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
-                        .WithMany("SavedQuizzes")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "Quiz")
                         .WithMany()
                         .HasForeignKey("QuizId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
+                        .WithMany("SavedQuizzes")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Quiz");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Results.Entities.Result", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
-                        .WithMany("QuizResults")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "Publication")
                         .WithMany()
                         .HasForeignKey("PublishedId")
@@ -1555,11 +2184,17 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
+                        .WithMany("QuizResults")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.Navigation("Publication");
 
                     b.Navigation("Quiz");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Results.Entities.ResultAnswer", b =>
@@ -1569,7 +2204,6 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasForeignKey("AnswerId", "QuestionId")
                         .HasPrincipalKey("Id", "QuestionId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired()
                         .HasConstraintName("fk_result_answers_answers_answer_id_question_id");
 
                     b.HasOne("QuizMate.Domain.Quizzes.Entities.Question", "Question")
@@ -1602,13 +2236,35 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("QuizResults");
 
                     b.Navigation("SavedQuizzes");
+
+                    b.Navigation("StudentProfile");
+
+                    b.Navigation("TeacherProfile");
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Categories.Entities.Category", b =>
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Curriculum", b =>
                 {
-                    b.Navigation("Quizzes");
+                    b.Navigation("Grades");
+                });
 
-                    b.Navigation("SubCategories");
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Grade", b =>
+                {
+                    b.Navigation("Subjects");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Subject", b =>
+                {
+                    b.Navigation("Topics");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Curriculum.Entities.Topic", b =>
+                {
+                    b.Navigation("SubTopics");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.QuestionBank.Entities.QuestionBankItem", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.QuizSessions.Entities.QuizSession", b =>

@@ -9,8 +9,10 @@ namespace QuizMate.Contracts.Results.Responses
         public int Id { get; set; }
         public QuizResponse Quiz { get; set; } = null!;
         public int UserId { get; set; }
-        public int Score { get; set; }
-        public int MaxScore { get; set; }
+        public string Source { get; set; } = string.Empty;
+        public int? AssignmentId { get; set; }
+        public decimal Score { get; set; }
+        public decimal MaxScore { get; set; }
         public int CorrectAnswersCount { get; set; }
         public int IncorrectAnswersCount { get; set; }
         public int UnansweredCount { get; set; }
@@ -31,13 +33,15 @@ namespace QuizMate.Contracts.Results.Responses
                 Id = result.Id,
                 Quiz = quiz,
                 UserId = result.UserId,
+                Source = result.Source.ToString(),
+                AssignmentId = result.AssignmentId,
                 Score = result.Score,
                 MaxScore = result.MaxScore,
                 CorrectAnswersCount = result.CorrectAnswersCount,
                 IncorrectAnswersCount = result.IncorrectAnswersCount,
                 UnansweredCount = result.UnansweredCount,
                 IsPassed = result.IsPassed,
-                PassRate = result.MaxScore > 0 ? (double)result.Score / result.MaxScore : 0,
+                PassRate = result.MaxScore > 0 ? (double)(result.Score / result.MaxScore) : 0,
                 AttemptedAt = result.AttemptedAt,
                 TimeTaken = result.TimeTaken,
                 ResultAnswers = result.ResultAnswers.Select(answer => new ResultAnswerResponse
@@ -46,6 +50,7 @@ namespace QuizMate.Contracts.Results.Responses
                     ResultId = answer.ResultId,
                     QuestionId = answer.QuestionId,
                     AnswerId = answer.AnswerId,
+                    SubmittedPayload = answer.SubmittedPayload,
                     IsCorrect = answer.IsCorrect,
                     EarnedPoints = answer.EarnedPoints,
                 }).ToList(),
@@ -68,8 +73,9 @@ namespace QuizMate.Contracts.Results.Responses
         public int Id { get; set; }
         public int ResultId { get; set; }
         public int QuestionId { get; set; }
-        public int AnswerId { get; set; }
+        public int? AnswerId { get; set; }
+        public string SubmittedPayload { get; set; } = "{}";
         public bool IsCorrect { get; set; }
-        public int EarnedPoints { get; set; }
+        public decimal EarnedPoints { get; set; }
     }
 }

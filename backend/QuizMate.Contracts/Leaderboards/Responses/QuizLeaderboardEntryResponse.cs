@@ -10,8 +10,8 @@ namespace QuizMate.Contracts.Leaderboards.Responses
         public string Username { get; set; } = string.Empty;
         public string DisplayName { get; set; } = string.Empty;
         public string AvatarUrl { get; set; } = string.Empty;
-        public int Score { get; set; }
-        public int MaxScore { get; set; }
+        public decimal Score { get; set; }
+        public decimal MaxScore { get; set; }
         public double PassRate { get; set; }
         public int TimeTaken { get; set; }
         public DateTime AttemptedAt { get; set; }
@@ -24,7 +24,7 @@ namespace QuizMate.Contracts.Leaderboards.Responses
             AvatarUrl = result.User.AvatarUrl,
             Score = result.Score,
             MaxScore = result.MaxScore,
-            PassRate = result.MaxScore > 0 ? (double)result.Score / result.MaxScore : 0d,
+            PassRate = result.MaxScore > 0 ? (double)(result.Score / result.MaxScore) : 0d,
             TimeTaken = result.TimeTaken,
             AttemptedAt = result.AttemptedAt,
         };

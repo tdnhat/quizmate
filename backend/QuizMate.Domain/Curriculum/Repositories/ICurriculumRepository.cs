@@ -1,11 +1,11 @@
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Curriculum.Entities;
+using CurriculumEntity = QuizMate.Domain.Curriculum.Entities.Curriculum;
 
 namespace QuizMate.Domain.Curriculum.Repositories
 {
-    public interface ICurriculumRepository : IRepository<Curriculum>
+    public interface ICurriculumRepository : IRepository<CurriculumEntity>
     {
-        Task<Curriculum?> FindByIdAsync(int id, CancellationToken cancellationToken);
+        Task<CurriculumEntity?> FindByIdAsync(int id, CancellationToken cancellationToken);
 
         Task<bool> CodeExistsAsync(string code, int? exceptCurriculumId, CancellationToken cancellationToken);
     }

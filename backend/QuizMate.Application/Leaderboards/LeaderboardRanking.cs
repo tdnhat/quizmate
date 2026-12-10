@@ -10,9 +10,9 @@ namespace QuizMate.Application.Leaderboards
         public const double TimeBucketSize = 1e8;
         public const int MaxTimeTakenSeconds = 99_999_999;
 
-        public static double ComputeScore(int score, int maxScore, int timeTaken)
+        public static double ComputeScore(decimal score, decimal maxScore, int timeTaken)
         {
-            var ratio = maxScore > 0 ? Math.Clamp((double)score / maxScore, 0d, 1d) : 0d;
+            var ratio = maxScore > 0 ? Math.Clamp((double)(score / maxScore), 0d, 1d) : 0d;
             var scaledRatio = Math.Round(ratio * RatioScale, MidpointRounding.AwayFromZero);
             var clampedTime = Math.Clamp(timeTaken, 0, MaxTimeTakenSeconds);
             return scaledRatio * TimeBucketSize + (MaxTimeTakenSeconds - clampedTime);

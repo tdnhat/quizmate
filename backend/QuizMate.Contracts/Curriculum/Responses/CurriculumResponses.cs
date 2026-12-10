@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using QuizMate.Domain.Curriculum.Entities;
+using CurriculumEntity = QuizMate.Domain.Curriculum.Entities.Curriculum;
 
 namespace QuizMate.Contracts.Curriculum.Responses
 {
@@ -15,7 +16,7 @@ namespace QuizMate.Contracts.Curriculum.Responses
         public int GradeCount { get; set; }
         public DateTime CreatedAt { get; set; }
 
-        public static Expression<Func<Curriculum, CurriculumResponse>> GetSelection() =>
+        public static Expression<Func<CurriculumEntity, CurriculumResponse>> GetSelection() =>
             curriculum => new CurriculumResponse
             {
                 Id = curriculum.Id,

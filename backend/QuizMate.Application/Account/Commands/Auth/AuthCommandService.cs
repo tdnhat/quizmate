@@ -102,7 +102,9 @@ namespace QuizMate.Application.Account.Commands.Auth
         /// <summary>Failed sign-ins count for known and unknown identifiers. A successful sign-in resets the counter.</summary>
         public async Task<UserResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
         {
-            var identifier = request.ResolveIdentifier();
+            var identifier = !string.IsNullOrWhiteSpace(request.Identifier)
+                ? request.Identifier.Trim()
+                : request.Email?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(identifier))
             {
                 throw new BadRequestException("An email or username is required.");
