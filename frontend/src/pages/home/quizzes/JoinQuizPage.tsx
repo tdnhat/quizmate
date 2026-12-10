@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useJoinQuiz } from '@/features/quizzes/hooks';
+import { useJoinQuiz } from '@/features/quizzes/hooks/participant/useJoinQuiz';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
