@@ -90,7 +90,7 @@ const QuizLeaderboardPanel = ({ quizId, top = 10 }: QuizLeaderboardPanelProps) =
                     <h2 className="text-2xl font-semibold">Leaderboard</h2>
                     {data && data.totalRankedUsers > 0 && (
                         <span className="text-sm text-muted-foreground">
-                            ({data.totalRankedUsers} players)
+                            ({data.totalRankedUsers} users)
                         </span>
                     )}
                 </div>
@@ -122,7 +122,7 @@ const QuizLeaderboardPanel = ({ quizId, top = 10 }: QuizLeaderboardPanelProps) =
                         <TableHeader>
                             <TableRow>
                                 <TableHead className="w-16">Rank</TableHead>
-                                <TableHead>Player</TableHead>
+                                <TableHead>User</TableHead>
                                 <TableHead className="text-right">Score</TableHead>
                                 <TableHead className="text-right">Time</TableHead>
                             </TableRow>

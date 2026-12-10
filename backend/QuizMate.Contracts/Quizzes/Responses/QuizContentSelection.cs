@@ -16,7 +16,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
         internal static Expression<Func<QuizEntity, T>> ForPublished<T>(Expression<Func<QuizEntity, QuizEntity, T>> selection)
         {
             var quiz = Expression.Parameter(typeof(QuizEntity), "quiz");
-            var copy = Expression.Property(quiz, nameof(QuizEntity.PublishedQuiz));
+            var copy = Expression.Property(quiz, nameof(QuizEntity.PublishedCopy));
             // EF inlines the invocation when it translates the query.
             return Expression.Lambda<Func<QuizEntity, T>>(Expression.Invoke(selection, quiz, copy), quiz);
         }

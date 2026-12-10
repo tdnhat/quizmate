@@ -80,7 +80,7 @@ export const useQuizSession = ({
             onSuccess: (createdSessionId) => {
                 console.log("Session created with ID:", createdSessionId);
                 setSessionId(createdSessionId);
-                setHostId(quiz.appUser?.id ?? 0);
+                setHostId(quiz.owner?.id ?? 0);
             },
             onError: (err) => {
                 console.error("Failed to create session:", err);

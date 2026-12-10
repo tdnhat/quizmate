@@ -18,10 +18,10 @@ namespace QuizMate.Contracts.Leaderboards.Responses
 
         private static readonly Expression<Func<Result, QuizLeaderboardEntryResponse>> Selection = result => new QuizLeaderboardEntryResponse
         {
-            UserId = result.AppUserId,
-            Username = result.AppUser.UserName ?? string.Empty,
-            DisplayName = result.AppUser.DisplayName,
-            AvatarUrl = result.AppUser.AvatarUrl,
+            UserId = result.UserId,
+            Username = result.User.UserName ?? string.Empty,
+            DisplayName = result.User.DisplayName,
+            AvatarUrl = result.User.AvatarUrl,
             Score = result.Score,
             MaxScore = result.MaxScore,
             PassRate = result.MaxScore > 0 ? (double)result.Score / result.MaxScore : 0d,

@@ -1,9 +1,9 @@
-import LeaderboardTable from "./LeaderboardTable";
+import StandingsTable from "./StandingsTable";
 import StatsOverview from "./StatsOverview";
 import TopPerformers from "./TopPerformers";
 
 export {
-    LeaderboardTable,
+    StandingsTable,
     StatsOverview,
     TopPerformers
 };

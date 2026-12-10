@@ -2,6 +2,12 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/api` and `frontend/src/services/signalr/hubs/`.
 
+## 2026-12-10: User references named by role
+
+- Quiz responses (`QuizResponse`, `QuizSummaryResponse`, `TakeQuizResponse`) return the quiz's owner as `owner` instead of `appUser`. `ResultResponse` returns `userId` instead of `appUserId`. `frontend/src/types/quiz.ts`, `QuizResultsContext` and every `quiz.appUser` reader now use the new names.
+- `CreateQuizRequest` drops `appUserId`, which the server always ignored; clients that still send it are unaffected.
+- Database: `Quizzes.AppUserId` becomes `OwnerId`, and `Results.AppUserId` / `SavedQuizzes.AppUserId` become `UserId` (migration `RenameUserForeignKeysByRole`, renames only). Release the API and React together.
+
 ## 2026-12-10: Token revocation by security stamp
 
 - `POST /api/auth/me/change-password` now returns `UserResponse` (with a fresh `token`) instead of the user id. `frontend/src/features/settings/api/settingsApi.ts` stores the new token.

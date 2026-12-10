@@ -185,7 +185,7 @@
         {
           "entity": "Quiz",
           "properties": [
-            "AppUserId"
+            "OwnerId"
           ]
         },
         {
@@ -215,13 +215,13 @@
         {
           "entity": "Result",
           "properties": [
-            "AppUserId"
+            "UserId"
           ]
         },
         {
           "entity": "SavedQuiz",
           "properties": [
-            "AppUserId"
+            "UserId"
           ]
         }
       ]
@@ -507,7 +507,7 @@
           "type": "string?"
         },
         {
-          "name": "AppUserId",
+          "name": "OwnerId",
           "type": "int"
         },
         {
@@ -582,7 +582,7 @@
       ],
       "navigations": [
         {
-          "name": "AppUser",
+          "name": "Owner",
           "type": "AppUser",
           "many": false
         },
@@ -597,7 +597,7 @@
           "many": true
         },
         {
-          "name": "PublishedQuiz",
+          "name": "PublishedCopy",
           "type": "Quiz",
           "many": false
         },
@@ -642,7 +642,7 @@
         },
         {
           "properties": [
-            "AppUserId",
+            "OwnerId",
             "Status"
           ],
           "unique": false,
@@ -665,7 +665,7 @@
       ],
       "foreign_keys": [
         {
-          "navigation": "PublishedQuiz",
+          "navigation": "PublishedCopy",
           "properties": [
             "PublishedId"
           ],
@@ -684,9 +684,9 @@
         },
         {
           "properties": [
-            "AppUserId"
+            "OwnerId"
           ],
-          "navigation": "AppUser",
+          "navigation": "Owner",
           "target": "AppUser",
           "declared_on": "AppUser",
           "on_delete": "NoAction"
@@ -1498,7 +1498,7 @@
       ],
       "columns": [
         {
-          "name": "AppUserId",
+          "name": "UserId",
           "type": "int"
         },
         {
@@ -1547,7 +1547,7 @@
       ],
       "navigations": [
         {
-          "name": "AppUser",
+          "name": "User",
           "type": "AppUser",
           "many": false
         },
@@ -1571,10 +1571,10 @@
         {
           "properties": [
             "QuizId",
-            "AppUserId"
+            "UserId"
           ],
           "unique": false,
-          "name": "ix_results_quiz_id_app_user_id"
+          "name": "ix_results_quiz_id_user_id"
         },
         {
           "properties": [
@@ -1602,9 +1602,9 @@
         },
         {
           "properties": [
-            "AppUserId"
+            "UserId"
           ],
-          "navigation": "AppUser",
+          "navigation": "User",
           "target": "AppUser",
           "declared_on": "AppUser",
           "on_delete": "NoAction"
@@ -1790,7 +1790,7 @@
       ],
       "columns": [
         {
-          "name": "AppUserId",
+          "name": "UserId",
           "type": "int"
         },
         {
@@ -1803,7 +1803,7 @@
       ],
       "navigations": [
         {
-          "name": "AppUser",
+          "name": "User",
           "type": "AppUser",
           "many": false
         },
@@ -1816,19 +1816,19 @@
       "indexes": [
         {
           "properties": [
-            "AppUserId",
+            "UserId",
             "QuizId"
           ],
           "unique": true,
-          "name": "ux_saved_quizzes_app_user_id_quiz_id"
+          "name": "ux_saved_quizzes_user_id_quiz_id"
         }
       ],
       "check_constraints": [],
       "foreign_keys": [
         {
-          "navigation": "AppUser",
+          "navigation": "User",
           "properties": [
-            "AppUserId"
+            "UserId"
           ],
           "on_delete": "Cascade",
           "target": "AppUser"

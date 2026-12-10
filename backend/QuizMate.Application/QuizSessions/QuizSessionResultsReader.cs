@@ -14,7 +14,7 @@ namespace QuizMate.Application.QuizSessions
             _sessions = sessions;
         }
 
-        /// <summary>Rank ties favor the player who joined earlier. The host is excluded.</summary>
+        /// <summary>Rank ties favor the participant who joined earlier. The host is excluded.</summary>
         public async Task<QuizSessionResultResponse> GetAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetQuery()

@@ -96,27 +96,27 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         await using var host = CreateWorkerHost();
         var owner = await api.CreateUserAsync("owner");
         var quiz = await api.CreateQuizAsync(owner, questionCount: 4);
-        var player = await api.CreateUserAsync("player");
-        using var playerClient = host.Client(player);
+        var rankedUser = await api.CreateUserAsync();
+        using var rankedUserClient = host.Client(rankedUser);
 
-        await SubmitAsync(playerClient, quiz, correct: 2, timeTaken: 40);
+        await SubmitAsync(rankedUserClient, quiz, correct: 2, timeTaken: 40);
         var afterFirst = await WaitForLeaderboardAsync(
-            playerClient, quiz.Id, lb => lb.TotalRankedUsers == 1 && lb.Entries[0].Score == 2);
-        Assert.Equal(player.Id, afterFirst.Entries[0].UserId);
+            rankedUserClient, quiz.Id, lb => lb.TotalRankedUsers == 1 && lb.Entries[0].Score == 2);
+        Assert.Equal(rankedUser.Id, afterFirst.Entries[0].UserId);
         Assert.Equal(1, afterFirst.CurrentUserRank);
 
-        // Worse score must not overwrite the player's better score.
-        await SubmitAsync(playerClient, quiz, correct: 1, timeTaken: 10);
+        // Worse score must not overwrite the rankedUser's better score.
+        await SubmitAsync(rankedUserClient, quiz, correct: 1, timeTaken: 10);
         await Task.Delay(400);
-        var afterWorse = await playerClient.GetAsync<QuizLeaderboardResponse>($"/api/quizzes/{quiz.Id}/leaderboard");
+        var afterWorse = await rankedUserClient.GetAsync<QuizLeaderboardResponse>($"/api/quizzes/{quiz.Id}/leaderboard");
         Assert.Single(afterWorse.Entries);
         Assert.Equal(2, afterWorse.Entries[0].Score);
         Assert.Equal(40, afterWorse.Entries[0].TimeTaken);
 
-        // Higher score replaces the player's entry.
-        await SubmitAsync(playerClient, quiz, correct: 4, timeTaken: 50);
+        // Higher score replaces the rankedUser's entry.
+        await SubmitAsync(rankedUserClient, quiz, correct: 4, timeTaken: 50);
         var afterBetter = await WaitForLeaderboardAsync(
-            playerClient, quiz.Id, lb => lb.Entries.Count == 1 && lb.Entries[0].Score == 4);
+            rankedUserClient, quiz.Id, lb => lb.Entries.Count == 1 && lb.Entries[0].Score == 4);
         Assert.Equal(50, afterBetter.Entries[0].TimeTaken);
         Assert.Equal(1.0, afterBetter.Entries[0].PassRate, 3);
     }
@@ -172,13 +172,13 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         await using var host = CreateWorkerHost();
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 4);
         var viewer = await api.CreateUserAsync("viewer");
-        var player = await api.CreateUserAsync("player");
+        var rankedUser = await api.CreateUserAsync();
         await using var subscriber = await HubClient.ConnectAsync(host, viewer);
 
         await (await subscriber.PostAsync($"/api/quizzes/{quiz.Id}/leaderboard/subscription"))
             .ShouldHaveStatus(HttpStatusCode.NoContent);
 
-        await SubmitAsync(host.Client(player), quiz, correct: 3, timeTaken: 25);
+        await SubmitAsync(host.Client(rankedUser), quiz, correct: 3, timeTaken: 25);
 
         var envelope = await subscriber.NextEnvelopeAsync(WebSocketEnum.MessageContentType.QuizLeaderboardUpdated, timeoutSeconds: 15);
         Assert.Equal("QuizLeaderboardHub", envelope.GetProperty("action").GetString());
@@ -187,7 +187,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         Assert.Equal(1, payload.GetProperty("totalRankedUsers").GetInt32());
         var entries = payload.GetProperty("entries");
         Assert.Equal(1, entries.GetArrayLength());
-        Assert.Equal(player.Id, entries[0].GetProperty("userId").GetInt32());
+        Assert.Equal(rankedUser.Id, entries[0].GetProperty("userId").GetInt32());
 
         // Unsubscribe and verify subsequent updates no longer reach this connection.
         await (await subscriber.Http.DeleteAsync($"/api/quizzes/{quiz.Id}/leaderboard/subscription"))
@@ -231,8 +231,8 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
     public async Task UpdateJob_RunTwice_ChangesNothingAndDoesNotPushDuplicate()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 4);
-        var player = await api.CreateUserAsync("player");
-        await SubmitAsync(api.Client(player), quiz, correct: 3, timeTaken: 20);
+        var rankedUser = await api.CreateUserAsync();
+        await SubmitAsync(api.Client(rankedUser), quiz, correct: 3, timeTaken: 20);
 
         await using var subscriber = await HubClient.ConnectAsync(api, await api.CreateUserAsync("viewer"));
         await (await subscriber.PostAsync($"/api/quizzes/{quiz.Id}/leaderboard/subscription"))
@@ -241,11 +241,11 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         using (var scope = api.Services.CreateScope())
         {
             var job = scope.ServiceProvider.GetRequiredService<UpdateQuizLeaderboardJob>();
-            await job.ExecuteAsync(quiz.Id, player.Id, CancellationToken.None);
+            await job.ExecuteAsync(quiz.Id, rankedUser.Id, CancellationToken.None);
             await subscriber.NextAsync(WebSocketEnum.MessageContentType.QuizLeaderboardUpdated);
 
             // Second run with the same best score is a no-op and pushes nothing.
-            await job.ExecuteAsync(quiz.Id, player.Id, CancellationToken.None);
+            await job.ExecuteAsync(quiz.Id, rankedUser.Id, CancellationToken.None);
         }
 
         await Assert.ThrowsAsync<TimeoutException>(() =>
@@ -257,15 +257,15 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
     {
         await using var host = CreateWorkerHost();
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 4);
-        var player = await api.CreateUserAsync("concurrent");
+        var rankedUser = await api.CreateUserAsync("concurrent");
 
         await Task.WhenAll(
-            SubmitAsync(host.Client(player), quiz, correct: 1, timeTaken: 10),
-            SubmitAsync(host.Client(player), quiz, correct: 4, timeTaken: 25),
-            SubmitAsync(host.Client(player), quiz, correct: 2, timeTaken: 15));
+            SubmitAsync(host.Client(rankedUser), quiz, correct: 1, timeTaken: 10),
+            SubmitAsync(host.Client(rankedUser), quiz, correct: 4, timeTaken: 25),
+            SubmitAsync(host.Client(rankedUser), quiz, correct: 2, timeTaken: 15));
 
         var leaderboard = await WaitForLeaderboardAsync(
-            host.Client(player), quiz.Id, lb => lb.Entries.Count == 1 && lb.Entries[0].Score == 4);
+            host.Client(rankedUser), quiz.Id, lb => lb.Entries.Count == 1 && lb.Entries[0].Score == 4);
         Assert.Single(leaderboard.Entries);
         Assert.Equal(4, leaderboard.Entries[0].Score);
         Assert.Equal(25, leaderboard.Entries[0].TimeTaken);
@@ -275,8 +275,8 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
     public async Task RebuildQuizLeaderboardsJob_RebuildsRecentQuizAndPreservesBestScores()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 4);
-        var player = await api.CreateUserAsync("player");
-        await SubmitAsync(api.Client(player), quiz, correct: 3, timeTaken: 18);
+        var rankedUser = await api.CreateUserAsync();
+        await SubmitAsync(api.Client(rankedUser), quiz, correct: 3, timeTaken: 18);
 
         using (var scope = api.Services.CreateScope())
         {
@@ -290,7 +290,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
             Assert.True(await store.ExistsAsync(quiz.Id, CancellationToken.None));
             var top = await store.GetTopAsync(quiz.Id, 10, CancellationToken.None);
             Assert.Single(top);
-            Assert.Equal(player.Id, top[0].UserId);
+            Assert.Equal(rankedUser.Id, top[0].UserId);
         }
     }
 
@@ -304,7 +304,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         await using var host = CreateWorkerHost();
         var owner = await api.CreateUserAsync("owner");
         var quiz = await api.CreateQuizAsync(owner, questionCount: 2);
-        var player = await api.CreateUserAsync("rolledback");
+        var rankedUser = await api.CreateUserAsync("rolledback");
         var storage = host.Services.GetRequiredService<JobStorage>();
 
         await using var scope = host.Services.CreateAsyncScope();
@@ -320,7 +320,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(async ct =>
         {
             var answers = publication.Questions.Select(q => (q.Id, q.Answers.First(a => a.IsCorrect).Id));
-            var result = Result.Submit(quiz.Id, publication, player.Id, 12, answers, DateTime.UtcNow);
+            var result = Result.Submit(quiz.Id, publication, rankedUser.Id, 12, answers, DateTime.UtcNow);
             results.Add(result);
             await unitOfWork.SaveChangesAsync(ct);
             throw new InvalidOperationException("Simulated rollback after SaveChangesAsync");
@@ -390,8 +390,8 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
     public async Task UpdateJob_WhenRealtimePushFails_StillUpdatesRedisAndCompletes()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 2);
-        var player = await api.CreateUserAsync("player");
-        await SubmitAsync(api.Client(player), quiz, correct: 2, timeTaken: 15);
+        var rankedUser = await api.CreateUserAsync();
+        await SubmitAsync(api.Client(rankedUser), quiz, correct: 2, timeTaken: 15);
 
         await using var viewer = await HubClient.ConnectAsync(api, await api.CreateUserAsync("viewer"));
         await (await viewer.PostAsync($"/api/quizzes/{quiz.Id}/leaderboard/subscription"))
@@ -410,20 +410,20 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
 
         using var scope = app.Services.CreateScope();
         var job = scope.ServiceProvider.GetRequiredService<UpdateQuizLeaderboardJob>();
-        await job.ExecuteAsync(quiz.Id, player.Id, CancellationToken.None);
+        await job.ExecuteAsync(quiz.Id, rankedUser.Id, CancellationToken.None);
 
         Assert.Equal(1, failingWebSocket.Attempts);
-        var leaderboard = await api.Client(player).GetAsync<QuizLeaderboardResponse>($"/api/quizzes/{quiz.Id}/leaderboard");
+        var leaderboard = await api.Client(rankedUser).GetAsync<QuizLeaderboardResponse>($"/api/quizzes/{quiz.Id}/leaderboard");
         Assert.Single(leaderboard.Entries);
-        Assert.Equal(player.Id, leaderboard.Entries[0].UserId);
+        Assert.Equal(rankedUser.Id, leaderboard.Entries[0].UserId);
     }
 
     [Fact]
     public async Task UpdateJob_WhenRedisFails_ThrowsSoHangfireRetries()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 2);
-        var player = await api.CreateUserAsync("player");
-        await SubmitAsync(api.Client(player), quiz, correct: 1, timeTaken: 10);
+        var rankedUser = await api.CreateUserAsync();
+        await SubmitAsync(api.Client(rankedUser), quiz, correct: 1, timeTaken: 10);
 
         await using var app = api.WithWebHostBuilder(builder =>
         {
@@ -438,7 +438,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         using var scope = app.Services.CreateScope();
         var job = scope.ServiceProvider.GetRequiredService<UpdateQuizLeaderboardJob>();
         await Assert.ThrowsAsync<RedisConnectionException>(() =>
-            job.ExecuteAsync(quiz.Id, player.Id, CancellationToken.None));
+            job.ExecuteAsync(quiz.Id, rankedUser.Id, CancellationToken.None));
     }
 
     [Theory]

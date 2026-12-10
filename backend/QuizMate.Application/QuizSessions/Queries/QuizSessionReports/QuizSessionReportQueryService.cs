@@ -75,18 +75,18 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
             if (questions.Count > 0 && totalParticipants > 0)
             {
                 var questionIds = questions.Select(question => question.QuestionId).ToArray();
-                var submissions = participants
+                var submittedAnswers = participants
                     .SelectMany(participant => participant.Answers)
                     .Where(answer => questionIds.Contains(answer.QuestionId));
 
-                // The unique answer index allows one submission per participant and question.
-                var completedParticipantIds = submissions
+                // The unique answer index allows one submitted answer per participant and question.
+                var completedParticipantIds = submittedAnswers
                     .GroupBy(answer => answer.ParticipantId)
                     .Where(group => group.Count() == questionIds.Length)
                     .Select(group => group.Key);
 
-                // Read both totals from the same statement while players are still answering.
-                var selections = await submissions
+                // Read both totals from the same statement while participants are still answering.
+                var selections = await submittedAnswers
                     .GroupBy(answer => new { answer.QuestionId, answer.AnswerId, answer.IsCorrect })
                     .Select(group => new SelectionCount(group.Key.QuestionId
                         , group.Key.AnswerId

@@ -10,7 +10,7 @@ namespace QuizMate.Domain.Results.Entities
         {
         }
 
-        public int AppUserId { get; private set; }
+        public int UserId { get; private set; }
         public int QuizId { get; private set; }
         public int PublishedId { get; private set; }
         public int Score { get; private set; }
@@ -24,7 +24,7 @@ namespace QuizMate.Domain.Results.Entities
         /// <summary>Score as a fraction of MaxScore; not stored. Unlike Quiz.PassingScore, it is not a percentage.</summary>
         public double PassRate => MaxScore > 0 ? (double)Score / MaxScore : 0;
 
-        public virtual AppUser AppUser { get; protected set; } = null!;
+        public virtual AppUser User { get; protected set; } = null!;
         public virtual Quiz Quiz { get; protected set; } = null!;
         public virtual Quiz Publication { get; protected set; } = null!;
         public virtual List<ResultAnswer> ResultAnswers { get; protected set; } = [];

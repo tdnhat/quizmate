@@ -2,11 +2,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Participant } from "../../../types/session";
 import { ScoreBadge } from "../participants";
 
-interface LeaderboardTableProps {
+interface StandingsTableProps {
     participants: Participant[];
 }
 
-const LeaderboardTable = ({ participants }: LeaderboardTableProps) => {
+const StandingsTable = ({ participants }: StandingsTableProps) => {
     // Sort participants by score in descending order
     const sortedParticipants = [...participants]
         .filter(p => p.isActive)
@@ -49,4 +49,4 @@ const LeaderboardTable = ({ participants }: LeaderboardTableProps) => {
     );
 };
 
-export default LeaderboardTable; 
+export default StandingsTable; 

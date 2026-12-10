@@ -2,12 +2,12 @@ import { Loader2, CheckCircle, XCircle } from "lucide-react";
 import { QuizCard } from "./QuizCard";
 import { ScoreBadge } from "./ScoreBadge";
 import { FeedbackDisplay } from "./FeedbackDisplay";
-import { QuestionOptions } from "./QuestionOptions";
+import { QuestionAnswers } from "./QuestionAnswers";
 
 interface Question {
     text: string;
     imageUrl?: string;
-    options: { id: number; text: string }[];
+    answers: { id: number; text: string }[];
     timeLimit?: number;
 }
 
@@ -24,7 +24,7 @@ interface BetweenQuestionsStateProps {
     quizTitle: string;
     score: number;
     currentQuestion?: Question | null;
-    selectedOption?: number | null;
+    selectedAnswerId?: number | null;
     feedback?: Feedback | null;
 }
 
@@ -32,7 +32,7 @@ export const BetweenQuestionsState = ({
     quizTitle,
     score,
     currentQuestion,
-    selectedOption,
+    selectedAnswerId,
     feedback,
 }: BetweenQuestionsStateProps) => {
     if (!feedback) {
@@ -82,17 +82,17 @@ export const BetweenQuestionsState = ({
                             )}
                         </div>
 
-                        <QuestionOptions
-                            options={currentQuestion.options}
-                            selectedOption={selectedOption || undefined}
+                        <QuestionAnswers
+                            answers={currentQuestion.answers}
+                            selectedAnswerId={selectedAnswerId || undefined}
                             showFeedback={true}
                             isCorrect={!!feedback.isCorrect}
-                            onSelectOption={() => {}}
+                            onSelectAnswer={() => {}}
                         />
 
                         <FeedbackDisplay
                             feedback={feedback}
-                            selectedOption={selectedOption || undefined}
+                            selectedAnswerId={selectedAnswerId || undefined}
                         />
                     </div>
                 )}
@@ -100,7 +100,7 @@ export const BetweenQuestionsState = ({
                 {feedback && !currentQuestion && (
                     <FeedbackDisplay
                         feedback={feedback}
-                        selectedOption={selectedOption || undefined}
+                        selectedAnswerId={selectedAnswerId || undefined}
                     />
                 )}
             </div>

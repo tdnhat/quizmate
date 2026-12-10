@@ -8,9 +8,9 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
     {
         public void Configure(EntityTypeBuilder<SavedQuiz> entity)
         {
-            entity.HasOne(sq => sq.AppUser)
+            entity.HasOne(sq => sq.User)
                 .WithMany(u => u.SavedQuizzes)
-                .HasForeignKey(sq => sq.AppUserId)
+                .HasForeignKey(sq => sq.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasOne(sq => sq.Quiz)
@@ -18,9 +18,9 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 .HasForeignKey(sq => sq.QuizId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasIndex(sq => new { sq.AppUserId, sq.QuizId })
+            entity.HasIndex(sq => new { sq.UserId, sq.QuizId })
                 .IsUnique()
-                .HasDatabaseName("ux_saved_quizzes_app_user_id_quiz_id");
+                .HasDatabaseName("ux_saved_quizzes_user_id_quiz_id");
         }
     }
 }

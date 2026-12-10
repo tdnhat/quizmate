@@ -25,7 +25,7 @@ Quiz authoring, Draft/Publish lifecycle and publish tracking, AI draft generatio
 Tables: `Quizzes`, `Questions`, `Answers`, `quiz_publish_trackings`, `quiz_reviews`, `SavedQuizzes`.
 
 - **Draft/Publish copies:** Authoring quizzes hold editable questions/answers. Publishing clones into a `PublishedCopy` row (`OriginalQuizId` -> authoring row; authoring `PublishedId` -> latest copy), constrained by `ck_quizzes_published_copy` and filtered unique index `ux_quizzes_slug` (`"Status" <> 'PublishedCopy'`).
-- **Concurrency & uniqueness:** `Quiz.Version` (`xmin`), `ux_quiz_publish_trackings_quiz_id_in_progress`, `ux_quiz_reviews_quiz_id_author_id`, `ux_saved_quizzes_app_user_id_quiz_id`.
+- **Concurrency & uniqueness:** `Quiz.Version` (`xmin`), `ux_quiz_publish_trackings_quiz_id_in_progress`, `ux_quiz_reviews_quiz_id_author_id`, `ux_saved_quizzes_user_id_quiz_id`.
 - `QuizConfiguration` maps `Tags` (`List<string>`) with a `ValueComparer` and GIN index `ix_quizzes_tags`.
 
 ## Jobs and realtime

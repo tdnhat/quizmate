@@ -295,10 +295,6 @@
           "type": "bool"
         },
         {
-          "name": "AppUserId",
-          "type": "int"
-        },
-        {
           "name": "Tags",
           "type": "List<string>"
         },
@@ -965,7 +961,7 @@
           "type": "string"
         },
         {
-          "name": "AppUser",
+          "name": "Owner",
           "type": "UserResponse"
         },
         {
@@ -1428,7 +1424,7 @@
           "type": "string"
         },
         {
-          "name": "AppUser",
+          "name": "Owner",
           "type": "UserResponse"
         },
         {
@@ -1533,7 +1529,7 @@
           "type": "QuizResponse"
         },
         {
-          "name": "AppUserId",
+          "name": "UserId",
           "type": "int"
         },
         {
@@ -1953,7 +1949,7 @@
           "type": "string"
         },
         {
-          "name": "AppUser",
+          "name": "Owner",
           "type": "UserResponse"
         },
         {

@@ -36,7 +36,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
             var reviewedQuiz = await _quizPermissions.GetReadableQuery()
                     .AsNoTracking()
                     .Where(quiz => quiz.Id == quizId)
-                    .Select(quiz => new ReviewedQuiz(quiz.AppUserId, quiz.Results.Any(result => result.AppUserId == authorId)))
+                    .Select(quiz => new ReviewedQuiz(quiz.OwnerId, quiz.Results.Any(result => result.UserId == authorId)))
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
 

@@ -146,9 +146,9 @@ const QuizCard = ({ quiz, viewMode = "grid" }: QuizCardProps) => {
                             )}
                         >
                             <AuthorInfo
-                                userName={quiz.appUser.userName}
-                                displayName={quiz.appUser.displayName}
-                                avatarUrl={quiz.appUser.avatarUrl}
+                                userName={quiz.owner.userName}
+                                displayName={quiz.owner.displayName}
+                                avatarUrl={quiz.owner.avatarUrl}
                             />
 
                             <RatingDisplay rating={quiz.rating} />

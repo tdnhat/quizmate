@@ -12,7 +12,8 @@ Backend details live in the [KB](kb/digest.md) (`python3 tools/kb.py search <wor
 | **Role** | What a user may do across the app: `User` or `Admin` (`RoleNames`). Read the main one with `ResolvePrimaryRole()`, never `FirstOrDefault()`. |
 | **Admin** | A user with the `Admin` role: manages categories, sees every result, reads private quizzes. |
 | **Current user** | Whoever made the request, read from token claims without a DB call (`ICurrentUser`, `HttpCurrentUser`). |
-| **Owner** | The user who created a quiz (`Quiz.IsOwnedBy`, parameter `ownerId`; the column is still `AppUserId`). |
+| **Anonymous caller** | A request without any token (`[AllowAnonymous]` routes). Not a guest: a guest holds a guest token. |
+| **Owner** | The user who created a quiz (`Quiz.OwnerId`, `Quiz.Owner`, `IsOwnedBy`; `owner` in quiz responses). |
 | **Author** | The user who wrote a review (`QuizReview.AuthorId`, `IsAuthoredBy`). Only reviews have authors; quizzes have owners. |
 | **Guest** | Someone without an account who joins one quiz session by name. A guest exists only inside that session (`GuestId`, `GuestName`). |
 | **Guest token** | A JWT scoped to one quiz session, handed out by `POST {id}/guest-tokens` (`GuestSessionId` claim, `AuthPolicies.GuestSessionScheme`). |
@@ -50,12 +51,12 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 |---|---|
 | **Authoring quiz** | The quiz row its owner edits. Every library and listing query shows only authoring quizzes (`ExcludePublishedCopies()`). |
 | **Draft** | The editable content of an authoring quiz (`SaveDraft`, `PUT {id}/draft`, `QuestionDraft`, `AnswerDraft`). Also the status of a quiz never published (`QuizStatus.Draft`). |
-| **Unpublished changes** | Edits to a published quiz's draft that players do not see yet (`HasUnpublishedChanges`). |
+| **Unpublished changes** | Edits to the draft of an already published quiz that nobody playing it sees yet (`HasUnpublishedChanges`). |
 | **Draft version** | The row version an edit or publish was based on (`Version`, `xmin`, `expectedDraftVersion`); a stale one answers `409`. |
 | **Publish** | Turn the current draft into a new published copy (`Quiz.Publish`, `POST {id}/publish`). Inline for small quizzes, a job for large ones. |
 | **Publish error** | One reason a draft cannot be published yet (`QuizPublishError`); all of them come back at once (`QuizPublishValidationException`). |
 | **Publish tracking** | The progress record of one publish: `InProgress`, `Succeeded`, `Failed` (`QuizPublishTracking`, `QuizPublishStatus`, `GET {quizId}/status`). |
-| **Published copy** | The frozen quiz row a publish creates (`QuizStatus.PublishedCopy`, `OriginalQuizId`). Never edited, never listed. The authoring quiz points to its latest one (`PublishedId`). |
+| **Published copy** | The frozen quiz row a publish creates (`QuizStatus.PublishedCopy`, `OriginalQuizId`). Never edited, never listed. The authoring quiz points to its latest one (`PublishedId`, navigation `PublishedCopy`). Not a *published quiz*: that is an authoring quiz with status `Published`. |
 | **Publication** | The published copy one quiz session or result was played on (`QuizSession.Publication`, `Result.Publication`). Same row kind as a published copy; the word only marks it as pinned. |
 | **Pin** | Fix a quiz session or result to one published copy so later publishes never change it (`PublishedId`). |
 | **Archive** | Take a quiz out of play without deleting it (`QuizStatus.Archived`, `POST {id}/archive`); **reactivate** undoes it. |
@@ -171,7 +172,7 @@ How a term becomes a name. Full rules: [Coding conventions](kb/architecture/codi
 | **Type** | The glossary term, singular, PascalCase, with its area's prefix where the bare word is ambiguous: `QuizSession`, `QuizSessionParticipant`, `QuizLeaderboardEntryResponse`. No `Dto`, `Model`, `Info`, `Data`, `Manager`, `Helper`. |
 | **Method** | A verb from this page: `Join`, `Leave`, `Publish`, `AdvanceQuestion`, `EnsurePopulatedAsync`. Predicates read as questions: `IsHost`, `IsOwnedBy`, `CanChangeSlug`. Async methods end in `Async` and take `cancellationToken` last. |
 | **Variable / parameter** | The term in camelCase, ids named by role: `quizId`, `sessionId`, `participantId`, `hostId`, `ownerId`, `authorId`. Never `x`, `q`, `item` or `obj` in production lambdas. |
-| **Foreign key** | Named by role, not by type: `HostId`, `AuthorId`, `OwnerId`. `AppUserId` is legacy; do not add new ones. |
+| **Foreign key** | Named by role, not by type: `HostId`, `AuthorId`, `OwnerId`, `UserId`. Never `AppUserId`, never a navigation named `AppUser`. |
 | **Constant** | PascalCase `const` on the entity that owns the limit (`Quiz.TitleMaxLength`, `QuizSessionParticipant.AnswerTimeLimitSeconds`); cross-area values in `QuizMate.Domain/Constants/`; tuning values in `<Area>Defaults` / `<Area>Lifetime`. |
 | **Enum** | `<Area>Enums.cs` in `QuizMate.Domain/Enums/`; type named for what it classifies (`QuizSessionStatus`, `QuestionType`), members PascalCase nouns or past states. Stored and sent as the member name; contracts carry `string`. |
 | **Route** | `api/<plural-kebab-resource>`, ids as `{id:int}` or `{<resource>Id:int}`; transitions as `POST …/{id}/<verb>` using this page's verbs (`start`, `end`, `close`, `publish`, `archive`); `by-<key>`, `mine`, `management` for alternate reads. |
@@ -184,15 +185,16 @@ How a term becomes a name. Full rules: [Coding conventions](kb/architecture/codi
 | Avoid | Use |
 |---|---|
 | *player* (for someone in a quiz session) | **participant** |
-| *PIN*, *room code*, *session code* | **join code** |
+| *PIN*, *game PIN*, *room code*, *session code* | **join code** |
 | *room*, *lobby*, *game* | **quiz session** (*Waiting* status for the lobby) |
 | *attempt*, *submission* (as a type or entity) | **result** (solo), **submitted answer** (one answer) |
 | *option*, *choice* | **answer** |
-| *ranking*, *scoreboard* (inside one session) | **standings** |
+| *leaderboard*, *ranking*, *scoreboard* (inside one session) | **standings** |
 | *ranking*, *scoreboard* (across a quiz) | **leaderboard** |
-| *snapshot*, *version* (of a quiz's content) | **published copy** / **publication** |
-| *creator*, *author* (of a quiz) | **owner** |
+| *snapshot*, *version*, *published quiz*, `PublishedQuiz` (for the frozen row) | **published copy** / **publication** |
+| *creator*, *author*, `AppUser`, `AppUserId` (of a quiz) | **owner** (`OwnerId`) |
+| `AppUser`, `AppUserId` (of a result or saved quiz) | **user** (`UserId`) |
 | *bookmark*, *favourite* | **saved quiz** |
 | *finish*, *stop*, *terminate* (a session) | **end** (host, early) or **close** (complete) |
-| *anonymous user* | **guest** |
+| *anonymous user* (for someone in a quiz session) | **guest** |
 | *socket*, *channel id* | **connection** |

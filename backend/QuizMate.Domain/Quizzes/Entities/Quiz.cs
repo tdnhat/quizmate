@@ -18,7 +18,7 @@ namespace QuizMate.Domain.Quizzes.Entities
 
         public string Title { get; private set; } = string.Empty;
         public string? Description { get; private set; }
-        public int AppUserId { get; private set; }
+        public int OwnerId { get; private set; }
         public int CategoryId { get; private set; }
         public string Slug { get; private set; } = string.Empty;
         public string? Thumbnail { get; private set; }
@@ -39,11 +39,11 @@ namespace QuizMate.Domain.Quizzes.Entities
         public bool HasUnpublishedChanges { get; private set; }
         public uint Version { get; private set; }
 
-        public virtual AppUser AppUser { get; protected set; } = null!;
+        public virtual AppUser Owner { get; protected set; } = null!;
         public virtual Category Category { get; protected set; } = null!;
         /// <summary>The draft questions of an authoring quiz, or the frozen questions of a published copy.</summary>
         public virtual List<Question> Questions { get; protected set; } = [];
-        public virtual Quiz? PublishedQuiz { get; protected set; }
+        public virtual Quiz? PublishedCopy { get; protected set; }
         public virtual Quiz? OriginalQuiz { get; protected set; }
         public virtual List<Result> Results { get; protected set; } = [];
         public virtual List<QuizReview> Reviews { get; protected set; } = [];

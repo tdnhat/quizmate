@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Participant } from "../../types/session";
 import { BarChart3 } from "lucide-react";
 import { useState, useEffect } from "react";
-import { LeaderboardTable, StatsOverview, TopPerformers } from "./summarize";
+import { StandingsTable, StatsOverview, TopPerformers } from "./summarize";
 
 interface SessionSummarizeProps {
     participants: Participant[];
@@ -72,7 +72,7 @@ const SessionSummarize = ({
                         <TopPerformers participants={participants} />
                         
                         {/* All Participants */}
-                        <LeaderboardTable participants={participants} />
+                        <StandingsTable participants={participants} />
                     </div>
                     
                     <div className="flex-shrink-0 pt-4 mt-auto border-t flex justify-end">

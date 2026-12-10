@@ -14,13 +14,13 @@ namespace QuizMate.Domain.Quizzes.Entities
             , QuizDetails details
             , IEnumerable<QuestionDraft> questions)
         {
-            var quiz = new Quiz { AppUserId = ownerId, Status = QuizStatus.Draft };
+            var quiz = new Quiz { OwnerId = ownerId, Status = QuizStatus.Draft };
             quiz.Update(slug, details);
             quiz.Questions = CreateQuestions(questions);
             return quiz;
         }
 
-        public bool IsOwnedBy(int userId) => AppUserId == userId;
+        public bool IsOwnedBy(int userId) => OwnerId == userId;
 
         public bool IsPublished() => PublishedId != null;
 
@@ -131,7 +131,7 @@ namespace QuizMate.Domain.Quizzes.Entities
             }
 
             var copy = ClonePublishedCopy(utcNow);
-            PublishedQuiz = copy;
+            PublishedCopy = copy;
             PublishedOn = utcNow;
             HasUnpublishedChanges = false;
             if (Status == QuizStatus.Draft)
@@ -146,7 +146,7 @@ namespace QuizMate.Domain.Quizzes.Entities
         {
             var copy = new Quiz
             {
-                AppUserId = AppUserId,
+                OwnerId = OwnerId,
                 OriginalQuiz = this,
                 Status = QuizStatus.PublishedCopy,
                 PublishedOn = utcNow,

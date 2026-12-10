@@ -43,13 +43,13 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
             var isAdmin = _currentUser.IsAdmin;
             return await _sessions.GetQuery()
                 .AsNoTracking()
-                .Where(s => s.Id == id && (s.Quiz.IsPublic || s.HostId == userId || s.Quiz.AppUserId == userId ||
+                .Where(s => s.Id == id && (s.Quiz.IsPublic || s.HostId == userId || s.Quiz.OwnerId == userId ||
                     isAdmin || s.Participants.Any(p => p.UserId == userId)))
                 .Select(QuizSessionDetailsResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");
         }
 
-        /// <summary>The invitation resolves only while the session still accepts players.</summary>
+        /// <summary>The invitation resolves only while the session still accepts participants.</summary>
         public async Task<QuizSessionJoinInfoResponse> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken)
         {
             var session = await _sessions.GetQuery()

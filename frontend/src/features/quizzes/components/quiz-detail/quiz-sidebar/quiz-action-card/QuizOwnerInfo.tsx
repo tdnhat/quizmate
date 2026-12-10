@@ -3,11 +3,11 @@ import { getUserInitials } from "@/lib/utils";
 import { User } from "@/types/user";
 import { Link } from "react-router-dom";
 
-interface QuizAuthorInfoProps {
-    author: User;
+interface QuizOwnerInfoProps {
+    owner: User;
 }
 
-const QuizAuthorInfo = ({ author }: QuizAuthorInfoProps) => {
+const QuizOwnerInfo = ({ owner }: QuizOwnerInfoProps) => {
     return (
         <div>
             <h3 className="text-sm font-medium text-gray-500 mb-2">
@@ -15,26 +15,26 @@ const QuizAuthorInfo = ({ author }: QuizAuthorInfoProps) => {
             </h3>
             <div className="flex items-center">
                 <Avatar className="h-10 w-10 mr-3">
-                    {author.avatarUrl ? (
+                    {owner.avatarUrl ? (
                         <AvatarImage
-                            src={author.avatarUrl}
-                            alt={author.userName}
+                            src={owner.avatarUrl}
+                            alt={owner.userName}
                             onError={(e) => {
                                 (e.target as HTMLImageElement).style.display =
                                     "none";
                             }}
                         />
                     ) : null}
-                    <AvatarFallback>{getUserInitials(author)}</AvatarFallback>
+                    <AvatarFallback>{getUserInitials(owner)}</AvatarFallback>
                 </Avatar>
                 <div>
                     <p className="font-medium">
-                        {author.displayName
-                            ? author.displayName
-                            : author.userName}
+                        {owner.displayName
+                            ? owner.displayName
+                            : owner.userName}
                     </p>
                     <Link
-                        to={`/authors/${author.userName}`}
+                        to={`/authors/${owner.userName}`}
                         className="text-sm text-blue-600 hover:underline"
                     >
                         View profile
@@ -45,4 +45,4 @@ const QuizAuthorInfo = ({ author }: QuizAuthorInfoProps) => {
     );
 };
 
-export default QuizAuthorInfo;
+export default QuizOwnerInfo;

@@ -20,13 +20,13 @@ namespace QuizMate.Infrastructure.Data.Configurations.Identity
                 .HasDatabaseName(UniqueUserNameIndex);
 
             entity.HasMany(u => u.CreatedQuizzes)
-                .WithOne(q => q.AppUser)
-                .HasForeignKey(q => q.AppUserId)
+                .WithOne(q => q.Owner)
+                .HasForeignKey(q => q.OwnerId)
                 .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasMany(u => u.QuizResults)
-                .WithOne(r => r.AppUser)
-                .HasForeignKey(r => r.AppUserId)
+                .WithOne(r => r.User)
+                .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

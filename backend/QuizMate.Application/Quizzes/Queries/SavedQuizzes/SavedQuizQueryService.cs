@@ -33,11 +33,11 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
         public Task<PagingResult<QuizSummaryResponse>> ListAsync(ListQuizzesRequest query, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            return _savedQuizRepository.GetQuery(save => save.AppUserId == userId)
+            return _savedQuizRepository.GetQuery(save => save.UserId == userId)
                 .AsNoTracking()
                 .Select(save => save.Quiz)
                 .Where(_quizPermissions.GetReadFilter())
-                // Saved quizzes show what players take, so a quiz appears once it has a published copy.
+                // Saved quizzes show what callers can take, so a quiz appears once it has a published copy.
                 .Where(quiz => quiz.PublishedId != null)
                 .ListPageAsync(query.ToFilter(), QuizSummaryResponse.GetSelection(published: true), cancellationToken, published: true);
         }

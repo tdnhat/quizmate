@@ -26,7 +26,7 @@ namespace QuizMate.Application.Quizzes
             int? viewerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
             var isAdmin = _currentUser.IsAdmin;
             return quiz => (quiz.IsPublic && quiz.Status == QuizStatus.Published)
-                || quiz.AppUserId == viewerId
+                || quiz.OwnerId == viewerId
                 || isAdmin;
         }
 

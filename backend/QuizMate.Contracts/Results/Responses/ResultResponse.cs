@@ -8,7 +8,7 @@ namespace QuizMate.Contracts.Results.Responses
     {
         public int Id { get; set; }
         public QuizResponse Quiz { get; set; } = null!;
-        public int AppUserId { get; set; }
+        public int UserId { get; set; }
         public int Score { get; set; }
         public int MaxScore { get; set; }
         public int CorrectAnswersCount { get; set; }
@@ -30,7 +30,7 @@ namespace QuizMate.Contracts.Results.Responses
             {
                 Id = result.Id,
                 Quiz = quiz,
-                AppUserId = result.AppUserId,
+                UserId = result.UserId,
                 Score = result.Score,
                 MaxScore = result.MaxScore,
                 CorrectAnswersCount = result.CorrectAnswersCount,

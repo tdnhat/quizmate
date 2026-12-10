@@ -9,16 +9,16 @@ namespace QuizMate.Domain.Quizzes.Entities
         {
         }
 
-        public int AppUserId { get; private set; }
+        public int UserId { get; private set; }
         public int QuizId { get; private set; }
 
-        public virtual AppUser AppUser { get; protected set; } = null!;
+        public virtual AppUser User { get; protected set; } = null!;
         public virtual Quiz Quiz { get; protected set; } = null!;
 
         public static SavedQuiz Create(int quizId, int userId) => new()
         {
             QuizId = quizId,
-            AppUserId = userId,
+            UserId = userId,
         };
     }
 }

@@ -58,8 +58,8 @@ public static class TestApi
         using (var scope = factory.Services.CreateScope())
         {
             var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-            var appUser = await users.FindByEmailAsync(user.Email);
-            var result = await users.AddToRoleAsync(appUser!, "Admin");
+            var account = await users.FindByEmailAsync(user.Email);
+            var result = await users.AddToRoleAsync(account!, "Admin");
             Assert.True(result.Succeeded, string.Join(", ", result.Errors.Select(e => e.Description)));
         }
         // Log in again so the token carries the Admin role claim.
@@ -89,7 +89,7 @@ public static class TestApi
     }
 
     /// <summary>
-    /// The questions players answer. They belong to the quiz's published copy, so their ids differ from the
+    /// The questions participants and solo takers answer. They belong to the quiz's published copy, so their ids differ from the
     /// draft questions returned by the manage endpoint.
     /// </summary>
     public static async Task<List<QuestionResponse>> GetPublishedQuestionsAsync(this QuizMateApiFactory factory, QuizResponse quiz)
@@ -108,8 +108,6 @@ public static class TestApi
         title = title ?? $"Quiz {Guid.NewGuid():N}"[..16],
         description = "Integration test quiz",
         categoryId = SeededCategoryId,
-        // The DTO marks this non-nullable, so the model binder requires it; the server ignores the value.
-        appUserId = 0,
         thumbnailUrl = "",
         timeMinutes = 10,
         difficulty = "Beginner",

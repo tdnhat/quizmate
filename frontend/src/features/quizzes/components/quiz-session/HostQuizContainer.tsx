@@ -206,7 +206,7 @@ const HostQuizContainer = () => {
                                             Created By
                                         </p>
                                         <p className="font-medium">
-                                            {quiz.appUser?.displayName || "You"}
+                                            {quiz.owner?.displayName || "You"}
                                         </p>
                                     </div>
                                     <Link

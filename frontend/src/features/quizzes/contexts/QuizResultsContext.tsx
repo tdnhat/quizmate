@@ -17,7 +17,7 @@ export interface ResultAnswer {
 
 // Quiz with additional fields from backend
 export interface QuizWithDetails extends Quiz {
-    appUser: User;
+    owner: User;
     tags: string[];
     questions: Question[];
     passingScore: number;
@@ -31,7 +31,7 @@ export interface QuizWithDetails extends Quiz {
 export interface QuizResult {
     id: number;
     quiz: QuizWithDetails;
-    appUserId: number;
+    userId: number;
     score: number;
     maxScore: number;
     correctAnswersCount: number;

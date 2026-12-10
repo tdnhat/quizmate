@@ -51,7 +51,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
         public Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
             GetTakeQuizAsync(_quizPermissions.GetReadableQuery().Where(quiz => quiz.Slug == slug), cancellationToken);
 
-        /// <summary>Players get the current published copy; an owner previewing a never-published quiz gets its draft.</summary>
+        /// <summary>Callers taking the quiz get the current published copy; an owner previewing a never-published quiz gets its draft.</summary>
         private async Task<TakeQuizResponse> GetTakeQuizAsync(IQueryable<Quiz> readable, CancellationToken cancellationToken)
         {
             var published = await readable.Where(quiz => quiz.PublishedId != null)
@@ -77,7 +77,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             var callerId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
             var quiz = await _quizRepository.GetQuery(candidate => candidate.Id == id
-                    && (isAdmin || candidate.AppUserId == callerId))
+                    && (isAdmin || candidate.OwnerId == callerId))
                 .AsNoTracking()
                 .AsSplitQuery()
                 .Select(QuizResponse.GetSelection())
@@ -112,7 +112,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             var query = _quizRepository.GetQuery().AsNoTracking();
             if (ownerId != null)
             {
-                query = query.Where(quiz => quiz.AppUserId == ownerId);
+                query = query.Where(quiz => quiz.OwnerId == ownerId);
             }
             return query.ListPageAsync(filter, QuizSummaryResponse.GetSelection(), cancellationToken);
         }

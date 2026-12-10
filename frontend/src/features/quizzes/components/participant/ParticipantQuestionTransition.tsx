@@ -9,7 +9,7 @@ import { Clock } from "lucide-react";
 interface Question {
     text: string;
     imageUrl?: string;
-    options: { id: number; text: string }[];
+    answers: { id: number; text: string }[];
     timeLimit?: number;
 }
 
@@ -26,7 +26,7 @@ interface ParticipantQuestionTransitionProps {
     quizTitle: string;
     score: number;
     currentQuestion?: Question | null;
-    selectedOption?: number | null;
+    selectedAnswerId?: number | null;
     feedback?: Feedback | null;
     participants: ParticipantJoinedEvent[];
     hostId?: number;
@@ -36,18 +36,18 @@ export const ParticipantQuestionTransition = ({
     quizTitle,
     score,
     currentQuestion,
-    selectedOption,
+    selectedAnswerId,
     feedback,
     participants,
     hostId,
 }: ParticipantQuestionTransitionProps) => {
     const [timeRemaining, setTimeRemaining] = useState(5); // Fixed 5 seconds for BetweenQuestionsState
-    const [showLeaderboard, setShowLeaderboard] = useState(false);
+    const [showStandings, setShowStandings] = useState(false);
 
     // Timer effect
     useEffect(() => {
         if (timeRemaining <= 0) {
-            setShowLeaderboard(true);
+            setShowStandings(true);
             return;
         }
 
@@ -60,7 +60,7 @@ export const ParticipantQuestionTransition = ({
 
     return (
         <AnimatePresence mode="wait">
-            {!showLeaderboard ? (
+            {!showStandings ? (
                 // Show BetweenQuestionsState for the first 5 seconds
                 <motion.div
                     key="between-state"
@@ -73,14 +73,14 @@ export const ParticipantQuestionTransition = ({
                         quizTitle={quizTitle}
                         score={score}
                         currentQuestion={currentQuestion}
-                        selectedOption={selectedOption}
+                        selectedAnswerId={selectedAnswerId}
                         feedback={feedback}
                     />
                 </motion.div>
             ) : (
-                // Show Leaderboard until the host's new question is displayed
+                // Show standings until the host's new question is displayed
                 <motion.div
-                    key="leaderboard"
+                    key="standings"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}

@@ -30,16 +30,16 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 Completions = quiz.Results.Count,
                 CategoryId = content.CategoryId,
                 CategoryName = content.Category != null ? content.Category.Name : "Unknown Category",
-                AppUser = new UserResponse
+                Owner = new UserResponse
                 {
-                    Id = quiz.AppUser.Id,
-                    Email = quiz.AppUser.Email,
-                    UserName = quiz.AppUser.UserName,
-                    DisplayName = quiz.AppUser.DisplayName,
-                    AvatarUrl = quiz.AppUser.AvatarUrl,
-                    PhoneNumber = quiz.AppUser.PhoneNumber,
+                    Id = quiz.Owner.Id,
+                    Email = quiz.Owner.Email,
+                    UserName = quiz.Owner.UserName,
+                    DisplayName = quiz.Owner.DisplayName,
+                    AvatarUrl = quiz.Owner.AvatarUrl,
+                    PhoneNumber = quiz.Owner.PhoneNumber,
                     Role = "",
-                    CreatedAt = quiz.AppUser.CreatedAt,
+                    CreatedAt = quiz.Owner.CreatedAt,
                     Token = "",
                 },
                 Tags = content.Tags,
@@ -64,7 +64,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
         private static readonly Expression<Func<QuizEntity, TakeQuizResponse>> DraftSelection =
             QuizContentSelection.ForDraft(ContentSelection);
 
-        /// <summary>The current published copy that players take. Use it only on published quizzes.</summary>
+        /// <summary>The current published copy that callers take. Use it only on published quizzes.</summary>
         public new static Expression<Func<QuizEntity, TakeQuizResponse>> GetSelection() => PublishedSelection;
 
         /// <summary>The draft when <paramref name="published"/> is false, for an owner previewing an unpublished quiz.</summary>

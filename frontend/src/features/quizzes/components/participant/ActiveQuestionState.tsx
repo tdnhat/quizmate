@@ -3,14 +3,14 @@ import { cn } from "@/lib/utils";
 import { Clock } from "lucide-react";
 import { QuizCard } from "./QuizCard";
 import { ScoreBadge } from "./ScoreBadge";
-import { QuestionOptions } from "./QuestionOptions";
+import { QuestionAnswers } from "./QuestionAnswers";
 import DotLoader from "@/components/shared/components/loaders/DotLoader";
 import { SmoothProgress } from "@/components/ui/smooth-progress";
 
 interface Question {
     text: string;
     imageUrl?: string;
-    options: { id: number; text: string }[];
+    answers: { id: number; text: string }[];
     timeLimit?: number;
 }
 
@@ -18,10 +18,10 @@ interface ActiveQuestionStateProps {
     quizTitle: string;
     score: number;
     currentQuestion: Question | null;
-    selectedOption?: number | null;
+    selectedAnswerId?: number | null;
     hasSubmitted: boolean;
     timeRemaining: number;
-    onSelectOption: (optionId: number) => void;
+    onSelectAnswer: (answerId: number) => void;
     onSubmitAnswer: () => void;
 }
 
@@ -29,10 +29,10 @@ export const ActiveQuestionState = ({
     quizTitle,
     score,
     currentQuestion,
-    selectedOption,
+    selectedAnswerId,
     hasSubmitted,
     timeRemaining,
-    onSelectOption,
+    onSelectAnswer,
     onSubmitAnswer,
 }: ActiveQuestionStateProps) => {
     if (!currentQuestion) {
@@ -56,7 +56,7 @@ export const ActiveQuestionState = ({
             footerChildren={
                 <Button
                     className="w-full text-md py-6 bg-cyan-600 text-white cursor-pointer hover:shadow hover:bg-cyan-700 transition-colors"
-                    disabled={!selectedOption || hasSubmitted}
+                    disabled={!selectedAnswerId || hasSubmitted}
                     onClick={onSubmitAnswer}
                 >
                     Submit Answer
@@ -122,11 +122,11 @@ export const ActiveQuestionState = ({
                         )}
                     </div>
 
-                    <QuestionOptions
-                        options={currentQuestion.options}
-                        selectedOption={selectedOption || undefined}
+                    <QuestionAnswers
+                        answers={currentQuestion.answers}
+                        selectedAnswerId={selectedAnswerId || undefined}
                         disabled={hasSubmitted}
-                        onSelectOption={onSelectOption}
+                        onSelectAnswer={onSelectAnswer}
                     />
                 </div>
             </div>

@@ -5,7 +5,7 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Leaderboards.Jobs
 {
-    /// <summary>Rebuilds Redis leaderboards for quizzes with recent submissions.</summary>
+    /// <summary>Rebuilds Redis leaderboards for quizzes with recent results.</summary>
     public class RebuildQuizLeaderboardsJob : BaseJob
     {
         private readonly IResultRepository _resultRepository;

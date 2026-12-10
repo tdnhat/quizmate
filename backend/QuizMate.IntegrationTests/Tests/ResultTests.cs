@@ -51,7 +51,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.Equal(3, result.CorrectAnswersCount);
         Assert.Equal(1, result.IncorrectAnswersCount);
         Assert.Equal(0.75, result.PassRate, 3);
-        Assert.Equal(taker.Id, result.AppUserId);
+        Assert.Equal(taker.Id, result.UserId);
         Assert.Equal(42, result.TimeTaken);
         Assert.Equal(quiz.Id, result.Quiz.Id);
         Assert.Equal(4, result.Quiz.Questions.Count);

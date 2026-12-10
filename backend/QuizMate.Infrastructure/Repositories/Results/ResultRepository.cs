@@ -16,7 +16,7 @@ namespace QuizMate.Infrastructure.Repositories.Results
         public Task<BestQuizResult?> GetBestAsync(int quizId
             , int userId
             , CancellationToken cancellationToken) =>
-            GetQuery(result => result.QuizId == quizId && result.AppUserId == userId)
+            GetQuery(result => result.QuizId == quizId && result.UserId == userId)
                 .AsNoTracking()
                 .OrderByDescending(result => result.MaxScore > 0
                     ? Math.Round(((decimal)result.Score * 10000m) / result.MaxScore)
@@ -24,7 +24,7 @@ namespace QuizMate.Infrastructure.Repositories.Results
                 .ThenBy(result => result.TimeTaken)
                 .ThenBy(result => result.AttemptedAt)
                 .ThenBy(result => result.Id)
-                .Select(result => new BestQuizResult(result.AppUserId
+                .Select(result => new BestQuizResult(result.UserId
                     , result.Score
                     , result.MaxScore
                     , result.TimeTaken
@@ -33,18 +33,18 @@ namespace QuizMate.Infrastructure.Repositories.Results
 
         public Task<List<BestQuizResult>> ListBestByQuizAsync(int quizId, CancellationToken cancellationToken) =>
             // EF Core LINQ cannot express PostgreSQL DISTINCT ON, so the per-user best row selection uses FromSql
-            // over ix_results_quiz_id_app_user_id.
+            // over ix_results_quiz_id_user_id.
             DbSet.FromSql($@"
-                SELECT DISTINCT ON (""AppUserId"") *
+                SELECT DISTINCT ON (""UserId"") *
                 FROM ""Results""
                 WHERE ""QuizId"" = {quizId}
-                ORDER BY ""AppUserId"",
+                ORDER BY ""UserId"",
                          CASE WHEN ""MaxScore"" > 0 THEN ROUND((""Score""::numeric * 10000) / ""MaxScore"") ELSE 0 END DESC,
                          ""TimeTaken"" ASC,
                          ""AttemptedAt"" ASC,
                          ""Id"" ASC")
                 .AsNoTracking()
-                .Select(result => new BestQuizResult(result.AppUserId
+                .Select(result => new BestQuizResult(result.UserId
                     , result.Score
                     , result.MaxScore
                     , result.TimeTaken
@@ -63,11 +63,11 @@ namespace QuizMate.Infrastructure.Repositories.Results
             // EF Core LINQ cannot express PostgreSQL DISTINCT ON, so the per-user best row selection uses FromSql
             // and Application composes Select(QuizLeaderboardEntryResponse.GetSelection()) on top.
             return DbSet.FromSql($@"
-                SELECT DISTINCT ON (""AppUserId"") *
+                SELECT DISTINCT ON (""UserId"") *
                 FROM ""Results""
                 WHERE ""QuizId"" = {quizId}
-                  AND ""AppUserId"" = ANY ({userIdArray})
-                ORDER BY ""AppUserId"",
+                  AND ""UserId"" = ANY ({userIdArray})
+                ORDER BY ""UserId"",
                          CASE WHEN ""MaxScore"" > 0 THEN ROUND((""Score""::numeric * 10000) / ""MaxScore"") ELSE 0 END DESC,
                          ""TimeTaken"" ASC,
                          ""AttemptedAt"" ASC,

@@ -10,7 +10,7 @@ const NavbarJoinCode = () => {
         <div className="items-center hidden md:flex">
             {/* Hidden between md (768px) and custom (900px) breakpoint */}
             <h3 className="whitespace-nowrap mr-4 font-semibold text-cyan-600 hidden lg:block">
-                Join game? Enter PIN:
+                Join a session? Enter join code:
             </h3>
             <QuizCodeEntry onJoin={handleJoinQuiz} />
         </div>

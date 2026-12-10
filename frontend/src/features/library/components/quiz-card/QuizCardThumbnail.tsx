@@ -180,7 +180,7 @@ const QuizCardThumbnail = ({
                 </DropdownMenu>
             </div>
 
-            {/* Bookmark button */}
+            {/* Save button */}
             <button
                 onClick={onToggleSave}
                 className="absolute top-2 right-2 bg-white/80 rounded-full p-1 transition-all z-10"

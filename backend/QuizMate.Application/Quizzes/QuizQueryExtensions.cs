@@ -126,7 +126,7 @@ namespace QuizMate.Application.Quizzes
             }
 
             var quiz = Expression.Parameter(typeof(Quiz), "quiz");
-            var copy = Expression.Property(quiz, nameof(Quiz.PublishedQuiz));
+            var copy = Expression.Property(quiz, nameof(Quiz.PublishedCopy));
             return Expression.Lambda<Func<Quiz, TResult>>(Expression.Invoke(lambda, copy), quiz);
         }
     }

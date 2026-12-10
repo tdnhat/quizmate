@@ -43,7 +43,7 @@ namespace QuizMate.Domain.Results.Entities
             {
                 QuizId = quizId,
                 PublishedId = publication.Id,
-                AppUserId = userId,
+                UserId = userId,
                 AttemptedAt = attemptedAt,
                 TimeTaken = timeTaken,
                 ResultAnswers = answers.Select(a => ResultAnswer.Create(publication.Id, a.QuestionId, a.AnswerId)).ToList(),

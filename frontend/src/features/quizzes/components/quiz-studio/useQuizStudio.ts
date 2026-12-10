@@ -107,7 +107,7 @@ export const isQuestionPublishable = (q: StudioQuestion): string[] => {
         issues.push("At least 2 answers required");
     }
     if (q.answers.some((a) => !a.text.trim())) {
-        issues.push("All answer options must have text");
+        issues.push("All answers must have text");
     }
     if (!q.answers.some((a) => a.isCorrect)) {
         issues.push("Mark at least one correct answer");

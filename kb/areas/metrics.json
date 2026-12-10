@@ -106,8 +106,8 @@
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 112,
-      "migrations": 21,
+      "cs_files": 114,
+      "migrations": 22,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {

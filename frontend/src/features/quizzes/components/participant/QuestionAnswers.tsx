@@ -1,45 +1,45 @@
 import { cn } from "@/lib/utils";
 import { CheckCircle, XCircle } from "lucide-react";
 
-interface Option {
+interface LiveAnswer {
     id: number;
     text: string;
 }
 
-interface QuestionOptionsProps {
-    options: Option[];
-    selectedOption?: number;
+interface QuestionAnswersProps {
+    answers: LiveAnswer[];
+    selectedAnswerId?: number;
     disabled?: boolean;
     showFeedback?: boolean;
     isCorrect?: boolean;
-    onSelectOption: (optionId: number) => void;
+    onSelectAnswer: (answerId: number) => void;
 }
 
-export const QuestionOptions = ({
-    options,
-    selectedOption,
+export const QuestionAnswers = ({
+    answers,
+    selectedAnswerId,
     disabled = false,
     showFeedback = false,
     isCorrect = false,
-    onSelectOption,
-}: QuestionOptionsProps) => {
+    onSelectAnswer,
+}: QuestionAnswersProps) => {
     // For active question
     if (!showFeedback) {
         return (
             <div className="space-y-3">
-                {options.map((option) => (
+                {answers.map((answer) => (
                     <button
-                        key={option.id}
-                        onClick={() => onSelectOption(option.id)}
+                        key={answer.id}
+                        onClick={() => onSelectAnswer(answer.id)}
                         disabled={disabled}
                         className={cn(
                             "w-full p-4 rounded-md border text-left transition",
-                            selectedOption === option.id
+                            selectedAnswerId === answer.id
                                 ? "border-primary bg-primary/10"
                                 : "border-border hover:border-primary/50 hover:bg-muted"
                         )}
                     >
-                        {option.text}
+                        {answer.text}
                     </button>
                 ))}
             </div>
@@ -49,36 +49,36 @@ export const QuestionOptions = ({
     // For feedback display
     return (
         <div className="space-y-2">
-            {options.map((option) => {
-                // Determine if this is the selected option
-                const isSelectedOption = selectedOption === option.id;
+            {answers.map((answer) => {
+                // Determine if this is the selected answer
+                const isSelectedAnswer = selectedAnswerId === answer.id;
                 
-                let optionClassName = "p-3 rounded-md border";
+                let answerClassName = "p-3 rounded-md border";
                 
-                if (isSelectedOption && isCorrect) {
+                if (isSelectedAnswer && isCorrect) {
                     // Selected and correct
-                    optionClassName += " bg-green-50 border-green-300";
-                } else if (isSelectedOption && !isCorrect) {
+                    answerClassName += " bg-green-50 border-green-300";
+                } else if (isSelectedAnswer && !isCorrect) {
                     // Selected but wrong
-                    optionClassName += " bg-red-50 border-red-300";
+                    answerClassName += " bg-red-50 border-red-300";
                 } else {
                     // Not selected
-                    optionClassName += " border-gray-200";
+                    answerClassName += " border-gray-200";
                 }
                 
                 return (
-                    <div key={option.id} className={optionClassName}>
+                    <div key={answer.id} className={answerClassName}>
                         <div className="flex items-center">
                             <div className="flex-shrink-0 mr-2">
-                                {isSelectedOption && isCorrect && (
+                                {isSelectedAnswer && isCorrect && (
                                     <CheckCircle className="h-4 w-4 text-green-600" />
                                 )}
-                                {isSelectedOption && !isCorrect && (
+                                {isSelectedAnswer && !isCorrect && (
                                     <XCircle className="h-4 w-4 text-red-600" />
                                 )}
                             </div>
                             <div className="flex-grow">
-                                {option.text}
+                                {answer.text}
                             </div>
                         </div>
                     </div>

@@ -46,11 +46,11 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
 
             return await DbSet.AnyAsync(q =>
                         (!publishedCopiesOnly || q.Status == QuizStatus.PublishedCopy)
-                        && (excludedUserId == null || q.AppUserId != excludedUserId)
+                        && (excludedUserId == null || q.OwnerId != excludedUserId)
                         && q.Thumbnail != null && EF.Functions.Like(q.Thumbnail, pattern, "\\"), cancellationToken)
                 || await Context.Questions.AnyAsync(q =>
                     (!publishedCopiesOnly || q.Quiz.Status == QuizStatus.PublishedCopy)
-                    && (excludedUserId == null || q.Quiz.AppUserId != excludedUserId)
+                    && (excludedUserId == null || q.Quiz.OwnerId != excludedUserId)
                     && q.ImageUrl != null && EF.Functions.Like(q.ImageUrl, pattern, "\\"), cancellationToken);
         }
 

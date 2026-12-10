@@ -36,13 +36,13 @@ interface ParticipantState {
         id: number;
         text: string;
         imageUrl?: string;
-        options: {
+        answers: {
             id: number;
             text: string;
         }[];
         timeLimit: number;
     } | null;
-    selectedOption: number | null;
+    selectedAnswerId: number | null;
     sessionState: QuizSessionState;
     hasSubmitted: boolean;
     timeRemaining: number;
@@ -87,7 +87,7 @@ export const useParticipateQuiz = ({
         quizImageUrl: "",
         hostId: 0,
         currentQuestion: null,
-        selectedOption: null,
+        selectedAnswerId: null,
         sessionState: QuizSessionState.WaitingToStart,
         hasSubmitted: false,
         timeRemaining: 0,
@@ -171,17 +171,17 @@ export const useParticipateQuiz = ({
                             timerRef.current = null;
                         }
                         
-                        // Auto-submit if user has selected an option but not submitted yet
-                        if (prev.selectedOption && !prev.hasSubmitted) {
+                        // Auto-submit if user has selected an answer but not submitted yet
+                        if (prev.selectedAnswerId && !prev.hasSubmitted) {
                             submitAnswerHandler(
                                 connection,
                                 connectionState,
                                 sessionId,
                                 prev.currentQuestion?.id,
-                                prev.selectedOption
+                                prev.selectedAnswerId
                             );
                         } else if (!prev.hasSubmitted) {
-                            // If no option selected, just show timeout message and move to between questions
+                            // If no answer selected, just show timeout message and move to between questions
                             return {
                                 ...prev,
                                 hasSubmitted: true,
@@ -233,7 +233,7 @@ export const useParticipateQuiz = ({
         connectionState,
         connection,
         sessionId,
-        participantState.selectedOption,
+        participantState.selectedAnswerId,
     ]);
 
     // Shows a question pushed by the host, or the one being played when joining late
@@ -244,10 +244,10 @@ export const useParticipateQuiz = ({
                 id: questionData.questionId,
                 text: questionData.text,
                 imageUrl: questionData.imageUrl,
-                options: questionData.answers,
+                answers: questionData.answers,
                 timeLimit: questionData.timeLimit || 30,
             },
-            selectedOption: null,
+            selectedAnswerId: null,
             hasSubmitted: false,
             feedback: null,
             timeRemaining: questionData.timeLimit || 30,
@@ -256,7 +256,7 @@ export const useParticipateQuiz = ({
         }));
     }, []);
 
-    // Applies the answer result returned to the player who answered
+    // Applies the answer result returned to the participant who answered
     const showAnswerResult = useCallback((result: AnswerResult) => {
         setParticipantState((prev) => {
             // Use server-provided time taken if available, otherwise use client-side calculation
@@ -501,14 +501,14 @@ export const useParticipateQuiz = ({
         }
     }, [connection, connectionState, sessionId, joinCode, user?.id, isGuestMode, guestToken, setupHubHandlers, showQuestion]);
 
-    // Handle selecting an option
-    const selectOption = useCallback(
-        (optionId: number) => {
+    // Handle selecting an answer
+    const selectAnswer = useCallback(
+        (answerId: number) => {
             if (participantState.hasSubmitted) return;
 
             setParticipantState((prev) => ({
                 ...prev,
-                selectedOption: optionId,
+                selectedAnswerId: answerId,
             }));
         },
         [participantState.hasSubmitted]
@@ -521,12 +521,12 @@ export const useParticipateQuiz = ({
             connState: HubConnectionState,
             sessId: number | undefined,
             questionId: number | undefined,
-            optionId: number
+            answerId: number
         ) => {
             if (
                 !conn ||
                 connState !== HubConnectionState.Connected ||
-                !optionId ||
+                !answerId ||
                 !questionId ||
                 !sessId
             ) {
@@ -539,7 +539,7 @@ export const useParticipateQuiz = ({
                     Math.round((Date.now() - prev.questionStartTime) / 1000) : // convert to seconds
                     undefined;
 
-                conn.submitAnswer(sessId, questionId, optionId, timeTaken)
+                conn.submitAnswer(sessId, questionId, answerId, timeTaken)
                     .then(showAnswerResult)
                     .catch((err: Error) => {
                         console.error("Error submitting answer:", err);
@@ -564,7 +564,7 @@ export const useParticipateQuiz = ({
         if (
             !connection ||
             connectionState !== HubConnectionState.Connected ||
-            !participantState.selectedOption ||
+            !participantState.selectedAnswerId ||
             !participantState.currentQuestion ||
             participantState.hasSubmitted
         ) {
@@ -576,13 +576,13 @@ export const useParticipateQuiz = ({
             connectionState,
             sessionId,
             participantState.currentQuestion.id,
-            participantState.selectedOption
+            participantState.selectedAnswerId
         );
     }, [
         connection,
         connectionState,
         sessionId,
-        participantState.selectedOption,
+        participantState.selectedAnswerId,
         participantState.currentQuestion,
         participantState.hasSubmitted,
         submitAnswerHandler
@@ -592,7 +592,7 @@ export const useParticipateQuiz = ({
         quizTitle: participantState.quizTitle,
         quizImageUrl: participantState.quizImageUrl,
         currentQuestion: participantState.currentQuestion,
-        selectedOption: participantState.selectedOption,
+        selectedAnswerId: participantState.selectedAnswerId,
         sessionState: participantState.sessionState,
         hasSubmitted: participantState.hasSubmitted,
         timeRemaining: participantState.timeRemaining,
@@ -600,7 +600,7 @@ export const useParticipateQuiz = ({
         error: participantState.error || connectionError,
         isLoading,
         connectionState,
-        selectOption,
+        selectAnswer,
         submitAnswer,
         score: participantState.score,
         participants: participantState.participants,

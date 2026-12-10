@@ -890,7 +890,7 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AppUserId")
+                    b.Property<int>("OwnerId")
                         .HasColumnType("integer");
 
                     b.Property<int>("CategoryId")
@@ -962,7 +962,7 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AppUserId");
+                    b.HasIndex("OwnerId");
 
                     b.HasIndex("CategoryId");
 
@@ -972,7 +972,7 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasIndex("PublishedId")
                         .HasDatabaseName("ix_quizzes_published_id");
 
-                    b.HasIndex("AppUserId", "Status")
+                    b.HasIndex("OwnerId", "Status")
                         .HasDatabaseName("ix_quizzes_owner_status");
 
                     b.HasIndex("Slug")
@@ -1138,7 +1138,7 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AppUserId")
+                    b.Property<int>("UserId")
                         .HasColumnType("integer");
 
                     b.Property<int>("QuizId")
@@ -1148,9 +1148,9 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("QuizId");
 
-                    b.HasIndex("AppUserId", "QuizId")
+                    b.HasIndex("UserId", "QuizId")
                         .IsUnique()
-                        .HasDatabaseName("ux_saved_quizzes_app_user_id_quiz_id");
+                        .HasDatabaseName("ux_saved_quizzes_user_id_quiz_id");
 
                     b.ToTable("SavedQuizzes");
                 });
@@ -1163,7 +1163,7 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AppUserId")
+                    b.Property<int>("UserId")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("AttemptedAt")
@@ -1201,13 +1201,13 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasAlternateKey("Id", "PublishedId")
                         .HasName("ak_results_id_published_id");
 
-                    b.HasIndex("AppUserId");
+                    b.HasIndex("UserId");
 
                     b.HasIndex("PublishedId")
                         .HasDatabaseName("ix_results_published_id");
 
-                    b.HasIndex("QuizId", "AppUserId")
-                        .HasDatabaseName("ix_results_quiz_id_app_user_id");
+                    b.HasIndex("QuizId", "UserId")
+                        .HasDatabaseName("ix_results_quiz_id_user_id");
 
                     b.ToTable("Results", t =>
                         {
@@ -1440,9 +1440,9 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.Quiz", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "AppUser")
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "Owner")
                         .WithMany("CreatedQuizzes")
-                        .HasForeignKey("AppUserId")
+                        .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
@@ -1458,19 +1458,19 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_quizzes_original_quiz");
 
-                    b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "PublishedQuiz")
+                    b.HasOne("QuizMate.Domain.Quizzes.Entities.Quiz", "PublishedCopy")
                         .WithMany()
                         .HasForeignKey("PublishedId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("fk_quizzes_published_quiz");
 
-                    b.Navigation("AppUser");
+                    b.Navigation("Owner");
 
                     b.Navigation("Category");
 
                     b.Navigation("OriginalQuiz");
 
-                    b.Navigation("PublishedQuiz");
+                    b.Navigation("PublishedCopy");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.QuizPublishTracking", b =>
@@ -1517,9 +1517,9 @@ namespace QuizMate.Infrastructure.Migrations
 
             modelBuilder.Entity("QuizMate.Domain.Quizzes.Entities.SavedQuiz", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "AppUser")
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
                         .WithMany("SavedQuizzes")
-                        .HasForeignKey("AppUserId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1529,16 +1529,16 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("AppUser");
+                    b.Navigation("User");
 
                     b.Navigation("Quiz");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Results.Entities.Result", b =>
                 {
-                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "AppUser")
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
                         .WithMany("QuizResults")
-                        .HasForeignKey("AppUserId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
@@ -1555,7 +1555,7 @@ namespace QuizMate.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("AppUser");
+                    b.Navigation("User");
 
                     b.Navigation("Publication");
 

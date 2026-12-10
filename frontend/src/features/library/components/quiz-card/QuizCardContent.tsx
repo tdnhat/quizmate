@@ -109,9 +109,9 @@ const QuizCardContent = ({
             >
                 <div className="flex items-center w-full justify-between">
                     <AuthorInfo
-                        userName={quiz.appUser.userName}
-                        displayName={quiz.appUser.displayName}
-                        avatarUrl={quiz.appUser.avatarUrl}
+                        userName={quiz.owner.userName}
+                        displayName={quiz.owner.displayName}
+                        avatarUrl={quiz.owner.avatarUrl}
                     />
 
                     <RatingDisplay rating={quiz.rating} />

@@ -41,9 +41,9 @@ export default function QuestionTransition({
     isCorrect,
     participants,
     onNextQuestion,
-    autoTransitionDelay = 10000, // 10 seconds total (5 for answer, 5 for leaderboard)
+    autoTransitionDelay = 10000, // 10 seconds total (5 for answer, 5 for standings)
 }: QuestionTransitionProps) {
-    const [currentView, setCurrentView] = useState<"answer" | "leaderboard">(
+    const [currentView, setCurrentView] = useState<"answer" | "standings">(
         "answer"
     );
     const [timeRemaining, setTimeRemaining] = useState(
@@ -66,13 +66,13 @@ export default function QuestionTransition({
                 if (prev <= 1) {
                     clearInterval(timer);
 
-                    // If on answer view, switch to leaderboard
+                    // If on answer view, switch to standings
                     if (currentView === "answer") {
-                        setCurrentView("leaderboard");
-                        setTimeRemaining(5); // 5 seconds for leaderboard
+                        setCurrentView("standings");
+                        setTimeRemaining(5); // 5 seconds for standings
                         return 5;
                     }
-                    // If on leaderboard, move to next question
+                    // If on standings, move to next question
                     else {
                         setIsTransitioning(true);
                         setTimeout(() => {
@@ -197,10 +197,10 @@ export default function QuestionTransition({
                     </motion.div>
                 )}
 
-                {/* Leaderboard View */}
-                {currentView === "leaderboard" && !isTransitioning && (
+                {/* Standings view */}
+                {currentView === "standings" && !isTransitioning && (
                     <motion.div
-                        key="leaderboard"
+                        key="standings"
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
@@ -213,7 +213,7 @@ export default function QuestionTransition({
                                 <div className="flex items-center gap-2">
                                     <Trophy className="h-5 w-5" />
                                     <h2 className="text-xl font-bold">
-                                        Leaderboard
+                                        Standings
                                     </h2>
                                 </div>
                                 <div className="flex items-center gap-2 text-sm font-medium">
@@ -229,7 +229,7 @@ export default function QuestionTransition({
                             </p>
                         </div>
 
-                        {/* Leaderboard List */}
+                        {/* Standings list */}
                         <div className="divide-y divide-gray-100">
                             <AnimatePresence>
                                 {rankedParticipants.map(

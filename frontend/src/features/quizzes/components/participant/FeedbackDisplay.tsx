@@ -11,10 +11,10 @@ interface AnswerFeedback {
 
 interface FeedbackDisplayProps {
     feedback: AnswerFeedback;
-    selectedOption?: number;
+    selectedAnswerId?: number;
 }
 
-export const FeedbackDisplay = ({ feedback, selectedOption }: FeedbackDisplayProps) => {
+export const FeedbackDisplay = ({ feedback, selectedAnswerId }: FeedbackDisplayProps) => {
     return (
         <div
             className={cn(
@@ -34,7 +34,7 @@ export const FeedbackDisplay = ({ feedback, selectedOption }: FeedbackDisplayPro
                         : "Incorrect"}
             </p>
 
-            {feedback.timedOut && !selectedOption ? (
+            {feedback.timedOut && !selectedAnswerId ? (
                 <p>You didn't select an answer in time.</p>
             ) : (
                 <>

@@ -39,7 +39,7 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
                 throw new InvalidOperationException("Answer submission requires a transaction.");
             }
 
-            // LINQ cannot request a shared row lock. It blocks session updates while allowing other players to answer.
+            // LINQ cannot request a shared row lock. It blocks session updates while allowing other participants to answer.
             var lockedIds = await database.SqlQuery<int>($"""
                 SELECT "Id" AS "Value"
                 FROM "QuizSessions"

@@ -14,9 +14,9 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
         }
 
         public Task<bool> IsSavedAsync(int quizId, int userId, CancellationToken cancellationToken) =>
-            DbSet.AnyAsync(save => save.QuizId == quizId && save.AppUserId == userId, cancellationToken);
+            DbSet.AnyAsync(save => save.QuizId == quizId && save.UserId == userId, cancellationToken);
 
         public Task<SavedQuiz?> FindAsync(int quizId, int userId, CancellationToken cancellationToken) =>
-            DbSet.FirstOrDefaultAsync(save => save.QuizId == quizId && save.AppUserId == userId, cancellationToken);
+            DbSet.FirstOrDefaultAsync(save => save.QuizId == quizId && save.UserId == userId, cancellationToken);
     }
 }

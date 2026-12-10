@@ -25,8 +25,8 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
             entity.HasAlternateKey(r => new { r.Id, r.PublishedId })
                 .HasName("ak_results_id_published_id");
 
-            entity.HasIndex(r => new { r.QuizId, r.AppUserId })
-                .HasDatabaseName("ix_results_quiz_id_app_user_id");
+            entity.HasIndex(r => new { r.QuizId, r.UserId })
+                .HasDatabaseName("ix_results_quiz_id_user_id");
 
             entity.HasIndex(r => r.PublishedId)
                 .HasDatabaseName("ix_results_published_id");

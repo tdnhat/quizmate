@@ -35,7 +35,7 @@ namespace QuizMate.Application.Results.Queries.Results
         public Task<PagingResult<ResultResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            return ListPageAsync(_resultRepository.GetQuery(result => result.AppUserId == userId), request, cancellationToken);
+            return ListPageAsync(_resultRepository.GetQuery(result => result.UserId == userId), request, cancellationToken);
         }
 
         private static Task<PagingResult<ResultResponse>> ListPageAsync(
@@ -55,7 +55,7 @@ namespace QuizMate.Application.Results.Queries.Results
                 .AsSplitQuery();
             if (!_currentUser.IsAdmin)
             {
-                query = query.Where(result => result.AppUserId == callerId);
+                query = query.Where(result => result.UserId == callerId);
             }
 
             var response = await query.Select(ResultResponse.GetSelection()).FirstOrDefaultAsync(cancellationToken);

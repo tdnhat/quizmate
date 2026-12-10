@@ -12,7 +12,7 @@ const QuizCTAButtons = () => {
     const canEdit =
         !!quiz &&
         !!user &&
-        (user.id === quiz.appUser?.id || user.role?.toLowerCase() === "admin");
+        (user.id === quiz.owner?.id || user.role?.toLowerCase() === "admin");
 
     const handleHostQuiz = () => {
         navigate(`/quizzes/${quiz?.slug}/host`, {

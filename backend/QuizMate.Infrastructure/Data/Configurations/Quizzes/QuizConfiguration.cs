@@ -40,7 +40,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
             entity.Property(q => q.HasUnpublishedChanges).HasColumnName("has_unpublished_changes");
 
             entity.HasIndex(q => q.PublishedId).HasDatabaseName("ix_quizzes_published_id");
-            entity.HasOne(q => q.PublishedQuiz)
+            entity.HasOne(q => q.PublishedCopy)
                 .WithMany()
                 .HasForeignKey(q => q.PublishedId)
                 .HasConstraintName("fk_quizzes_published_quiz")
@@ -73,7 +73,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 .HasFilter("\"Status\" <> 'PublishedCopy'")
                 .HasDatabaseName("ux_quizzes_slug");
 
-            entity.HasIndex(q => new { q.AppUserId, q.Status })
+            entity.HasIndex(q => new { q.OwnerId, q.Status })
                 .HasDatabaseName("ix_quizzes_owner_status");
 
             // Stored as text[] so a tag may contain commas and queries can filter by tag through the GIN index.

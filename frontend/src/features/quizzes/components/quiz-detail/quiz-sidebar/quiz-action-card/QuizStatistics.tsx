@@ -3,7 +3,7 @@ import QuizQuestionCount from "./QuizQuestionCount";
 import QuizDifficultyBadge from "./QuizDifficultyBadge";
 import QuizTagsList from "./QuizTagsList";
 import { Separator } from "@/components/ui/separator";
-import QuizAuthorInfo from "./QuizAuthorInfo";
+import QuizOwnerInfo from "./QuizOwnerInfo";
 import { useTakeQuiz } from "@/features/quizzes/hooks/useTakeQuiz";
 
 const QuizStatistics = () => {
@@ -21,7 +21,7 @@ const QuizStatistics = () => {
 
             <Separator />
 
-            <QuizAuthorInfo author={quiz.appUser || {}} />
+            <QuizOwnerInfo owner={quiz.owner || {}} />
         </div>
     );
 };

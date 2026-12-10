@@ -10,4 +10,4 @@ export { ActiveQuestionState } from "./ActiveQuestionState";
 export { ScoreBadge } from "./ScoreBadge";
 export { QuizCard } from "./QuizCard";
 export { FeedbackDisplay } from "./FeedbackDisplay";
-export { QuestionOptions } from "./QuestionOptions";
+export { QuestionAnswers } from "./QuestionAnswers";

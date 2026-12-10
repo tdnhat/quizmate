@@ -81,7 +81,7 @@ export interface Quiz {
     description?: string;
     categoryId?: number;
     categoryName?: string;
-    appUser: User;
+    owner: User;
     thumbnail?: string;
     timeMinutes: number;
     questionCount: number;

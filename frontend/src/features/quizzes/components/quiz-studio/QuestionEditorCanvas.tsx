@@ -224,7 +224,7 @@ export const QuestionEditorCanvas = ({
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <Label className="text-sm font-semibold text-slate-700">
-                        Answer Options (click check icon to mark correct)
+                        Answers (click the check icon to mark the correct one)
                     </Label>
                     {question.questionType === "SingleChoice" &&
                         question.answers.length < 6 && (
@@ -249,7 +249,7 @@ export const QuestionEditorCanvas = ({
                                 }
                             >
                                 <Plus className="h-3.5 w-3.5 mr-1" />
-                                Add Option
+                                Add answer
                             </Button>
                         )}
                 </div>
@@ -290,7 +290,7 @@ export const QuestionEditorCanvas = ({
                                             ),
                                         }))
                                     }
-                                    placeholder={`Answer option ${ansIdx + 1}`}
+                                    placeholder={`Answer ${ansIdx + 1}`}
                                     className="bg-white"
                                 />
 
@@ -327,7 +327,7 @@ export const QuestionEditorCanvas = ({
                                         ),
                                     }))
                                 }
-                                placeholder="Optional feedback for this option..."
+                                placeholder="Optional explanation for this answer..."
                                 className="bg-white/80 text-xs h-8"
                             />
                         </div>

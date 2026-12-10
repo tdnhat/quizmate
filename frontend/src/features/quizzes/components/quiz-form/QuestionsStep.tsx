@@ -104,7 +104,7 @@ export const QuestionsStep = () => {
                                             {question.points === 1
                                                 ? "point"
                                                 : "points"}{" "}
-                                            • {question.answers.length} options
+                                            • {question.answers.length} answers
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">

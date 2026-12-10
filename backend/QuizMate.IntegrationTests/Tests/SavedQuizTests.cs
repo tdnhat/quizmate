@@ -50,7 +50,7 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
         Assert.Equal(quiz.Title, summary.Title);
         Assert.Equal(quiz.QuestionCount, summary.QuestionCount);
         Assert.Equal(quiz.CategoryName, summary.CategoryName);
-        Assert.Equal(owner.UserName, summary.AppUser.UserName);
+        Assert.Equal(owner.UserName, summary.Owner.UserName);
     }
 
     [Fact]
@@ -74,11 +74,11 @@ public sealed class SavedQuizTests(QuizMateApiFactory api)
         var responses = await Task.WhenAll(Enumerable.Range(0, 4)
             .Select(_ => api.Client(saver).PostAsync($"/api/saved-quizzes/{quiz.Id}/toggle", null)));
 
-        // Each toggle either wins (200) or loses the race to ux_saved_quizzes_app_user_id_quiz_id (409); none fails
+        // Each toggle either wins (200) or loses the race to ux_saved_quizzes_user_id_quiz_id (409); none fails
         Assert.All(responses, response => Assert.Contains(response.StatusCode, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict }));
         using var scope = api.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var saves = await context.Set<SavedQuiz>().CountAsync(save => save.AppUserId == saver.Id && save.QuizId == quiz.Id);
+        var saves = await context.Set<SavedQuiz>().CountAsync(save => save.UserId == saver.Id && save.QuizId == quiz.Id);
         Assert.InRange(saves, 0, 1);
     }
 
