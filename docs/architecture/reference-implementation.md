@@ -1,5 +1,7 @@
 # Reference implementation: Quiz Reviews
 
+> **Out of date.** `Quiz.Rating` is no longer stored: queries compute it from the reviews, and `QuizReviewChangedDomainEvent`, its handler and `IQuizRepository.LockForUpdateAsync` were removed. The sections on the domain event and the rating lock describe code that no longer exists. [Quiz Leaderboard](../quiz-leaderboard-plan.md) will replace this reference.
+
 Quiz Reviews is the feature that defines the QuizMate backend standard. It is deliberately small but touches every concern a feature can have: an API entry point, writes and reads, validation, business rules, a domain model, persistence, a domain event, concurrency, access control, error handling and tests. When this document and other code disagree, follow this feature.
 
 ## What it does
