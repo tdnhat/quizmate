@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Cors.Infrastructure;
@@ -14,6 +13,7 @@ using QuizMate.Api.Infrastructure;
 using QuizMate.Api.Infrastructure.Realtime;
 using QuizMate.Api.Settings;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Domain.Account.Entities;
 using QuizMate.Infrastructure.Caching;
@@ -142,16 +142,24 @@ internal static class DependencyInjection
 
                 options.Events = new JwtBearerEvents
                 {
-                    OnTokenValidated = context =>
+                    OnTokenValidated = async context =>
                     {
                         var principal = context.Principal;
-                        if (principal == null || !principal.HasClaim(TokenService.IdVersionClaim, TokenService.IdVersion) ||
-                            !int.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId) ||
-                            userId <= 0)
+                        if (principal == null
+                            || !principal.HasClaim(TokenService.IdVersionClaim, TokenService.IdVersion)
+                            || !principal.TryGetUserId(out var userId))
                         {
                             context.Fail("Sign in again to use this version of QuizMate.");
+                            return;
                         }
-                        return Task.CompletedTask;
+
+                        // Tokens issued before a password change (or any other security stamp rotation) are revoked.
+                        var stamps = context.HttpContext.RequestServices.GetRequiredService<IUserSecurityStampCache>();
+                        var tokenStamp = principal.FindFirst(TokenService.SecurityStampClaim)?.Value;
+                        if (!await stamps.IsCurrentAsync(userId, tokenStamp, context.HttpContext.RequestAborted))
+                        {
+                            context.Fail("Your session has ended. Sign in again.");
+                        }
                     },
                     OnMessageReceived = context =>
                     {

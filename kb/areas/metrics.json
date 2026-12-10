@@ -86,7 +86,7 @@
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 131,
+      "cs_files": 134,
       "migrations": 0,
       "tests": 0
     },
@@ -106,7 +106,7 @@
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 109,
+      "cs_files": 110,
       "migrations": 20,
       "tests": 0
     },

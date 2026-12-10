@@ -64,5 +64,14 @@ namespace QuizMate.Infrastructure.Caching
         }
 
         #endregion
+
+        #region Auth
+
+        public static string UserSecurityStamp(int userId)
+        {
+            return string.Format(CacheConst.RedisCacheKeys.USER_SECURITY_STAMP, RedisSettings.InstanceName, userId);
+        }
+
+        #endregion
     }
 }

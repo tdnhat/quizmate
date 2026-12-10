@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Application.Account;
 using QuizMate.Application.Interfaces;
@@ -20,18 +19,21 @@ namespace QuizMate.Application.Account.Commands.Auth
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
         private readonly ITokenService _tokenService;
+        private readonly IAccountUserReader _accountUsers;
         private readonly IRateLimitService _rateLimitService;
         private readonly IUnitOfWork _unitOfWork;
 
         public AuthCommandService(UserManager<AppUser> userManager
             , SignInManager<AppUser> signInManager
             , ITokenService tokenService
+            , IAccountUserReader accountUsers
             , IRateLimitService rateLimitService
             , IUnitOfWork unitOfWork)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _tokenService = tokenService;
+            _accountUsers = accountUsers;
             _rateLimitService = rateLimitService;
             _unitOfWork = unitOfWork;
         }
@@ -74,23 +76,12 @@ namespace QuizMate.Application.Account.Commands.Auth
             }
 
             await _rateLimitService.ResetAsync(RateLimitPolicy.LoginFailure, partition, cancellationToken);
-            return await ToUserResponseAsync(user, cancellationToken);
+            return await _accountUsers.ToUserResponseAsync(user, cancellationToken);
         }
 
         /// <summary>The normalized email, hashed so the cache key carries no address.</summary>
         private static string GetLoginPartition(string email) =>
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email.Trim().ToUpperInvariant())));
-
-        /// <summary>The profile’s role field prefers Admin when assigned alongside User.</summary>
-        private async Task<UserResponse> ToUserResponseAsync(AppUser user, CancellationToken cancellationToken)
-        {
-            var roles = await _userManager.GetRolesAsync(user);
-            var token = _tokenService.CreateToken(user, roles);
-            return await _userManager.Users
-                .Where(candidate => candidate.Id == user.Id)
-                .Select(UserResponse.GetSelection(token, roles.ResolvePrimaryRole()))
-                .SingleAsync(cancellationToken);
-        }
 
         private Task<AppUser?> FindByEmailAsync(string email, CancellationToken cancellationToken)
         {

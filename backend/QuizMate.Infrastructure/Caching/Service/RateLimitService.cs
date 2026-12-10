@@ -20,6 +20,14 @@ if ttl < 0 then
 end
 return { count, ttl }");
 
+    // Read the count and its remaining window together, so the window cannot expire between the two reads
+    private static readonly LuaScript PeekScript = LuaScript.Prepare(@"
+local count = redis.call('GET', @key)
+if not count then
+    return { 0, -2 }
+end
+return { tonumber(count), redis.call('PTTL', @key) }");
+
     private readonly IDatabase _db;
     private readonly RateLimitSettings _settings;
 
@@ -34,14 +42,11 @@ return { count, ttl }");
         cancellationToken.ThrowIfCancellationRequested();
         var (rule, key) = GetRuleAndKey(policy, partition);
 
-        var count = await _db.StringGetAsync(key);
-        if (count.IsNull || (long)count < rule.PermitLimit)
+        var (count, ttl) = await EvaluateAsync(PeekScript, key, rule);
+        if (count >= rule.PermitLimit)
         {
-            return;
+            throw new TooManyRequestsException(ttl);
         }
-
-        var ttl = await _db.KeyTimeToLiveAsync(key);
-        throw new TooManyRequestsException(ttl ?? TimeSpan.FromSeconds(rule.WindowSeconds));
     }
 
     public async Task HitAsync(RateLimitPolicy policy, string partition, CancellationToken cancellationToken)
@@ -49,14 +54,7 @@ return { count, ttl }");
         cancellationToken.ThrowIfCancellationRequested();
         var (rule, key) = GetRuleAndKey(policy, partition);
 
-        var result = (RedisResult[])(await _db.ScriptEvaluateAsync(HitScript, new
-        {
-            key = (RedisKey)key,
-            windowMilliseconds = rule.WindowSeconds * 1000L,
-        }))!;
-        var count = (long)result[0];
-        var ttl = TimeSpan.FromMilliseconds((long)result[1]);
-
+        var (count, ttl) = await EvaluateAsync(HitScript, key, rule);
         if (count > rule.PermitLimit)
         {
             throw new TooManyRequestsException(ttl);
@@ -68,6 +66,20 @@ return { count, ttl }");
         cancellationToken.ThrowIfCancellationRequested();
         var (_, key) = GetRuleAndKey(policy, partition);
         await _db.KeyDeleteAsync(key);
+    }
+
+    /// <summary>Runs a script returning <c>{ count, pttl }</c>; a missing or expiry-less key falls back to the full window.</summary>
+    private async Task<(long Count, TimeSpan RetryAfter)> EvaluateAsync(LuaScript script, string key, RateLimitRule rule)
+    {
+        var windowMilliseconds = rule.WindowSeconds * 1000L;
+        var result = (RedisResult[])(await _db.ScriptEvaluateAsync(script, new
+        {
+            key = (RedisKey)key,
+            windowMilliseconds,
+        }))!;
+
+        var ttlMilliseconds = (long)result[1];
+        return ((long)result[0], TimeSpan.FromMilliseconds(ttlMilliseconds > 0 ? ttlMilliseconds : windowMilliseconds));
     }
 
     private (RateLimitRule Rule, string Key) GetRuleAndKey(RateLimitPolicy policy, string partition)

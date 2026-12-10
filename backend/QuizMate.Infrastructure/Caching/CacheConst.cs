@@ -26,6 +26,7 @@ public static class CacheConst
         #region Rate limit
 
         public const string RATE_LIMIT_KEY = "{0}rate-limit:{1}:{2}";
+        public const string USER_SECURITY_STAMP = "{0}auth:security-stamp:{1}";
 
         #endregion
     }

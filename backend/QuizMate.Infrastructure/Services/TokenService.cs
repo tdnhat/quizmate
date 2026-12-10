@@ -13,7 +13,8 @@ namespace QuizMate.Infrastructure.Services
     public class TokenService : ITokenService
     {
         public const string IdVersionClaim = "quizmate_id_version";
-        public const string IdVersion = "2";
+        public const string IdVersion = "3";
+        public const string SecurityStampClaim = "quizmate_security_stamp";
 
         private readonly JwtSettings _settings;
         private readonly SymmetricSecurityKey _key;
@@ -31,10 +32,12 @@ namespace QuizMate.Infrastructure.Services
         {
             var email = user.Email ?? throw new InvalidOperationException("Cannot issue a token for a user without an email.");
             var userName = user.UserName ?? throw new InvalidOperationException("Cannot issue a token for a user without a username.");
+            var securityStamp = user.SecurityStamp ?? throw new InvalidOperationException("Cannot issue a token for a user without a security stamp.");
             var claims = new List<Claim>
             {
                 new Claim(JwtRegisteredClaimNames.NameId, user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
                 new Claim(IdVersionClaim, IdVersion),
+                new Claim(SecurityStampClaim, securityStamp),
                 new Claim(JwtRegisteredClaimNames.Email, email),
                 new Claim(JwtRegisteredClaimNames.GivenName, userName)
             };

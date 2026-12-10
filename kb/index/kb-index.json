@@ -107,6 +107,7 @@
         "Authentication and JWT",
         "Current user (`ICurrentUser`)",
         "Authorization and resource access",
+        "Rate limiting",
         "Read next"
       ],
       "title": "Identity, authentication, and permissions"

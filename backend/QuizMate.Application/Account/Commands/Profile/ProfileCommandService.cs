@@ -1,6 +1,5 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Identity;
-using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Account;
 using QuizMate.Application.Account.Jobs;
@@ -16,21 +15,24 @@ namespace QuizMate.Application.Account.Commands.Profile
     internal sealed class ProfileCommandService : IProfileCommandService
     {
         private readonly UserManager<AppUser> _userManager;
-        private readonly ICurrentUser _currentUser;
+        private readonly IAccountUserReader _accountUsers;
+        private readonly IUserSecurityStampCache _securityStamps;
         private readonly IImageStorage _imageStorage;
         private readonly ILogger<ProfileCommandService> _logger;
         private readonly OnDeleteAvatarImageJob _onDeleteAvatarImageJob;
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public ProfileCommandService(UserManager<AppUser> userManager
-            , ICurrentUser currentUser
+            , IAccountUserReader accountUsers
+            , IUserSecurityStampCache securityStamps
             , IImageStorage imageStorage
             , ILogger<ProfileCommandService> logger
             , OnDeleteAvatarImageJob onDeleteAvatarImageJob
             , IBackgroundJobManager? backgroundJobManager = null)
         {
             _userManager = userManager;
-            _currentUser = currentUser;
+            _accountUsers = accountUsers;
+            _securityStamps = securityStamps;
             _imageStorage = imageStorage;
             _logger = logger;
             _onDeleteAvatarImageJob = onDeleteAvatarImageJob;
@@ -39,7 +41,7 @@ namespace QuizMate.Application.Account.Commands.Profile
 
         public async Task<int> UpdateAsync(UpdateProfileRequest request, CancellationToken cancellationToken)
         {
-            var user = await LoadCurrentUserAsync(cancellationToken);
+            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
 
             if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.UserName &&
                 await _userManager.FindByNameAsync(request.UserName) is { } nameOwner && nameOwner.Id != user.Id)
@@ -57,16 +59,18 @@ namespace QuizMate.Application.Account.Commands.Profile
             return user.Id;
         }
 
-        public async Task<int> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken)
+        /// <summary>Identity rotates the security stamp on a password change, so every earlier token stops validating.</summary>
+        public async Task<UserResponse> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken)
         {
-            var user = await LoadCurrentUserAsync(cancellationToken);
+            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
             if (!await _userManager.CheckPasswordAsync(user, request.CurrentPassword))
             {
                 throw new BadRequestException("Current password is incorrect");
             }
 
             (await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword)).EnsureSucceeded();
-            return user.Id;
+            await _securityStamps.InvalidateAsync(user.Id, cancellationToken);
+            return await _accountUsers.ToUserResponseAsync(user, cancellationToken);
         }
 
         /// <summary>Retires the old image only after the profile update succeeds.</summary>
@@ -81,7 +85,7 @@ namespace QuizMate.Application.Account.Commands.Profile
                 throw new BadRequestException("Avatar must be a JPG, PNG, GIF, or WebP image with a matching file extension.");
             }
 
-            var user = await LoadCurrentUserAsync(cancellationToken);
+            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
             var previousAvatarUrl = user.HasDefaultAvatar ? null : user.AvatarUrl;
 
             var avatarUrl = await _imageStorage.UploadUserAvatarAsync(file, cancellationToken);
@@ -103,7 +107,7 @@ namespace QuizMate.Application.Account.Commands.Profile
 
         public async Task<AvatarResponse> DestroyAvatarAsync(CancellationToken cancellationToken)
         {
-            var user = await LoadCurrentUserAsync(cancellationToken);
+            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
             if (user.HasDefaultAvatar)
             {
                 throw new BadRequestException("No custom avatar to delete");
@@ -140,13 +144,6 @@ namespace QuizMate.Application.Account.Commands.Profile
             {
                 _logger.LogWarning(ex, "Could not delete an unused avatar image for user {UserId}", userId);
             }
-        }
-
-        private async Task<AppUser> LoadCurrentUserAsync(CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return await _userManager.FindByIdAsync(_currentUser.Id.ToString(CultureInfo.InvariantCulture))
-                ?? throw new UnauthorizedException("The user no longer exists.");
         }
     }
 }

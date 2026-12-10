@@ -21,10 +21,11 @@ namespace QuizMate.Application.Account.Commands.Profile
             _service.UpdateAsync(command.Request, cancellationToken);
     }
 
-    public record ChangePasswordCommand(ChangePasswordRequest Request) : ICommand<int>;
+    /// <summary>Rotates the security stamp, revoking every earlier token, and returns a fresh token for the caller.</summary>
+    public record ChangePasswordCommand(ChangePasswordRequest Request) : ICommand<UserResponse>;
 
     internal sealed class ChangePasswordCommandHandler
-        : ICommandHandler<ChangePasswordCommand, int>
+        : ICommandHandler<ChangePasswordCommand, UserResponse>
     {
         private readonly IProfileCommandService _service;
 
@@ -33,7 +34,7 @@ namespace QuizMate.Application.Account.Commands.Profile
             _service = service;
         }
 
-        public Task<int> HandleAsync(ChangePasswordCommand command, CancellationToken cancellationToken) =>
+        public Task<UserResponse> HandleAsync(ChangePasswordCommand command, CancellationToken cancellationToken) =>
             _service.ChangePasswordAsync(command.Request, cancellationToken);
     }
 

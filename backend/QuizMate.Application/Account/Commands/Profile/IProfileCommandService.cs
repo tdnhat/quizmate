@@ -8,7 +8,7 @@ namespace QuizMate.Application.Account.Commands.Profile
     {
         Task<int> UpdateAsync(UpdateProfileRequest request, CancellationToken cancellationToken);
 
-        Task<int> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken);
+        Task<UserResponse> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken);
 
         Task<AvatarResponse> UploadAvatarAsync(FileUpload? file, CancellationToken cancellationToken);
 

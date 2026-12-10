@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { settingsApi, UpdateProfileData, ChangePasswordData, AvatarResponse } from '../api/settingsApi';
+import { settingsApi, UpdateProfileData, ChangePasswordData, ChangePasswordResponse, AvatarResponse } from '../api/settingsApi';
 import { authApi } from '@/features/auth/api';
-import { getLocalStorageItem } from '@/utils/local-storage';
+import { getLocalStorageItem, setLocalStorageItem } from '@/utils/local-storage';
 import { toast } from 'react-hot-toast';
 
 export const useSettingsMutations = () => {
@@ -28,8 +28,13 @@ export const useSettingsMutations = () => {
     },
   });
 
-  const changePasswordMutation = useMutation<number, Error, ChangePasswordData>({
+  const changePasswordMutation = useMutation<ChangePasswordResponse, Error, ChangePasswordData>({
     mutationFn: settingsApi.changePassword,
+    onSuccess: (updatedUser) => {
+      // The old token stops working once the password changes; keep this session on the new one.
+      setLocalStorageItem('token', updatedUser.token);
+      queryClient.setQueryData(['auth'], updatedUser);
+    },
   });
 
   const uploadAvatarMutation = useMutation<AvatarResponse, Error, FormData>({

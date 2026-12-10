@@ -136,7 +136,7 @@
           "source": "body"
         }
       ],
-      "response": "int",
+      "response": "UserResponse",
       "auth": {
         "anonymous": false,
         "roles": [],

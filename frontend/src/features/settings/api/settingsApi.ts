@@ -1,4 +1,8 @@
 import { api } from "@/api";
+import { User } from "@/types/user";
+
+/** The signed-in profile with a fresh token. */
+export type ChangePasswordResponse = User & { token: string };
 
 export interface UpdateProfileData {
   displayName?: string;
@@ -23,8 +27,9 @@ export const settingsApi = {
     return response.data;
   },
   
+  /** Returns the profile with a fresh token; every token issued before the change is revoked. */
   changePassword: async (data: ChangePasswordData) => {
-    const response = await api.post<number>("/auth/me/change-password", data);
+    const response = await api.post<ChangePasswordResponse>("/auth/me/change-password", data);
     return response.data;
   },
   

@@ -57,7 +57,7 @@ namespace QuizMate.Api.Controllers
 
         [HttpPost("me/change-password")]
         [Authorize]
-        public Task<int> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken) =>
+        public Task<UserResponse> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new ChangePasswordCommand(request), cancellationToken);
     }
 }

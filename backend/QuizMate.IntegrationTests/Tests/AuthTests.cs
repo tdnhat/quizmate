@@ -82,12 +82,16 @@ public sealed class AuthTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task ChangePassword_ValidRequest_ReturnsIdAndReplacesPassword()
+    public async Task ChangePassword_ValidRequest_RevokesOldTokensAndReturnsFreshOne()
     {
         var user = await api.CreateUserAsync();
         const string newPassword = "Pw-changed1Aa1!";
 
+        // A second session (another device) signed in before the change.
+        var otherSession = await api.LoginAsync(user.Email, user.Password);
         var client = api.Client(user);
+        Assert.Equal(user.Id, (await client.GetJsonAsync("/api/auth/me")).Int("id"));
+
         var response = await client.PostAsJsonAsync("/api/auth/me/change-password", new
         {
             currentPassword = user.Password,
@@ -95,8 +99,15 @@ public sealed class AuthTests(QuizMateApiFactory api)
             confirmPassword = newPassword,
         });
 
-        Assert.Equal(user.Id, (await response.ShouldHaveStatus(HttpStatusCode.OK)).GetValue<int>());
-        Assert.Equal(user.Id, (await client.GetJsonAsync("/api/auth/me")).Int("id"));
+        var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.Equal(user.Id, body.Int("id"));
+        var freshToken = body.Str("token");
+        Assert.False(string.IsNullOrEmpty(freshToken));
+
+        await client.GetJsonAsync("/api/auth/me", HttpStatusCode.Unauthorized);
+        await api.Client(otherSession).GetJsonAsync("/api/auth/me", HttpStatusCode.Unauthorized);
+        Assert.Equal(user.Id, (await api.Client(user with { Token = freshToken }).GetJsonAsync("/api/auth/me")).Int("id"));
+
         await api.LoginAsync(user.Email, newPassword);
         var oldLogin = await api.Client().PostAsJsonAsync("/api/auth/login", new { email = user.Email, password = user.Password });
         await oldLogin.ShouldHaveStatus(HttpStatusCode.Unauthorized);
