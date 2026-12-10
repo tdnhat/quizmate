@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.Interfaces;
+using QuizMate.Application.Leaderboards;
 using QuizMate.Domain.Common;
 using QuizMate.Infrastructure.Caching;
 using QuizMate.Infrastructure.Caching.Service;
@@ -42,6 +43,7 @@ namespace QuizMate.Infrastructure
 
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<IWebSocketConnectionStore, RedisWebSocketConnectionStore>();
+            services.AddScoped<ILeaderboardStore, RedisLeaderboardStore>();
             if (imageStorage.UsesS3)
             {
                 services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));

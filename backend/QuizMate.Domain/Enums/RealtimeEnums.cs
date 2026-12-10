@@ -11,6 +11,9 @@ namespace QuizMate.Domain.Enums
 
             [StringValue("QuizSessionHub")]
             QuizSession = 1,
+
+            [StringValue("QuizLeaderboardHub")]
+            QuizLeaderboard = 2,
         }
 
         // Values are part of the client contract. Add new values without renumbering existing ones.
@@ -29,6 +32,8 @@ namespace QuizMate.Domain.Enums
             QuizSessionScoreUpdated = 105,
             QuizSessionCompleted = 106,
             QuizSessionEnded = 107,
+
+            QuizLeaderboardUpdated = 200,
         }
     }
 }

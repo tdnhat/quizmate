@@ -27,6 +27,33 @@ namespace QuizMate.Infrastructure.Caching
                 userId, hubKey);
         }
 
+        public static string GetHubConnections(string hubKey)
+        {
+            return string.Format(CacheConst.RedisCacheKeys.WS_HUB_CONNECTION_IDS, RedisSettings.InstanceName,
+                hubKey);
+        }
+
+        #endregion
+
+        #region Leaderboard
+
+        public static string QuizLeaderboard(int quizId)
+        {
+            return string.Format(CacheConst.RedisCacheKeys.QUIZ_LEADERBOARD, RedisSettings.InstanceName, quizId);
+        }
+
+        public static string QuizLeaderboardTemp(int quizId, string token)
+        {
+            return string.Format(CacheConst.RedisCacheKeys.QUIZ_LEADERBOARD_TEMP, RedisSettings.InstanceName,
+                quizId, token);
+        }
+
+        public static string QuizLeaderboardRebuildLock(int quizId)
+        {
+            return string.Format(CacheConst.RedisCacheKeys.QUIZ_LEADERBOARD_REBUILD_LOCK, RedisSettings.InstanceName,
+                quizId);
+        }
+
         #endregion
 
         #region Rate limit

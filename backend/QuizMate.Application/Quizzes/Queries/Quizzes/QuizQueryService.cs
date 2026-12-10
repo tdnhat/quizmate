@@ -1,11 +1,9 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Queries.Quizzes
@@ -14,12 +12,15 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     internal sealed class QuizQueryService : IQuizQueryService
     {
         private readonly IQuizRepository _quizRepository;
+        private readonly IQuizPermissionChecker _quizPermissions;
         private readonly ICurrentUser _currentUser;
 
         public QuizQueryService(IQuizRepository quizRepository
+            , IQuizPermissionChecker quizPermissions
             , ICurrentUser currentUser)
         {
             _quizRepository = quizRepository;
+            _quizPermissions = quizPermissions;
             _currentUser = currentUser;
         }
 
@@ -33,7 +34,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             ListPublicAsync(query.ToFilter() with { CategorySlug = categorySlug }, cancellationToken);
 
         public async Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await _quizRepository.GetQuery(GetQuizReadFilter())
+            await _quizPermissions.GetReadableQuery()
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Where(quiz => quiz.Id == id)
@@ -42,7 +43,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
                 ?? throw new NotFoundException("Quiz not found.");
 
         public async Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
-            await _quizRepository.GetQuery(GetQuizReadFilter())
+            await _quizPermissions.GetReadableQuery()
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Where(quiz => quiz.Slug == slug)
@@ -64,13 +65,6 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
                 query = query.Where(quiz => quiz.AppUserId == ownerId);
             }
             return query.ListPageAsync(filter, QuizSummaryResponse.GetSelection(), cancellationToken);
-        }
-
-        private Expression<Func<Quiz, bool>> GetQuizReadFilter()
-        {
-            int? viewerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
-            var isAdmin = _currentUser.IsAdmin;
-            return quiz => quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin;
         }
     }
 }

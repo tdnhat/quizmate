@@ -17,7 +17,7 @@ backend/
 
 ## Feature areas
 
-Code is grouped by **area**, then by **feature**. An area is a business module named after its aggregate root in the plural: `Quizzes`, `QuizSessions`, `Results`, `Categories`, `Account`. A feature is one resource or capability inside the area, named in the plural: `QuizReviews`. A feature that belongs to an aggregate goes in that aggregate's area. Quiz Reviews lives in `Quizzes` because every review belongs to one quiz and changes its rating.
+Code is grouped by **area**, then by **feature**. An area is a business module named after its aggregate root or capability in the plural: `Quizzes`, `QuizSessions`, `Results`, `Leaderboards`, `Categories`, `Account`. A feature is one resource or capability inside the area, named in the plural: `QuizReviews`. A feature that belongs to an aggregate goes in that aggregate's area. Quiz Reviews lives in `Quizzes` because every review belongs to one quiz.
 
 The same area and feature names appear in every project, so a search for `QuizReviews` finds the whole feature.
 
@@ -30,7 +30,7 @@ The paths use Quiz Reviews. Replace `Quizzes` with the area and `QuizReviews`/`Q
 | Kind | Path | Namespace |
 | --- | --- | --- |
 | Entity | `Quizzes/Entities/QuizReview.cs`, `QuizReview.Partial.cs` | `QuizMate.Domain.Quizzes.Entities` |
-| Domain event | `Quizzes/DomainEvents/QuizReviewChangedDomainEvent.cs` | `QuizMate.Domain.Quizzes.DomainEvents` |
+| Domain event | `Results/DomainEvents/ResultSubmittedDomainEvent.cs` | `QuizMate.Domain.Results.DomainEvents` |
 | Repository interface | `Quizzes/Repositories/IQuizReviewRepository.cs` | `QuizMate.Domain.Quizzes.Repositories` |
 | Base types (`IEntityBase`, `EntityBase`, `Entity`, `AuditEntity`, `FullAuditEntity`, `IAggregateRoot`, `IUnitOfWork`, `IRepository<T>`, `IDomainEvent`) | `Common/` | `QuizMate.Domain.Common` |
 | Exceptions mapped to status codes | `Exceptions/` | `QuizMate.Domain.Exceptions` |
@@ -59,7 +59,8 @@ Contracts are folded by feature, not by area, because clients consume them by re
 | Query service | `Quizzes/Queries/QuizReviews/QuizReviewQueryService.cs` | same |
 | Feature services and interfaces | `Quizzes/Commands/Quizzes/QuizCommandService.cs`, `Quizzes/Queries/Quizzes/QuizQueryService.cs`, `Quizzes/Commands/QuizReviews/...` | feature namespace |
 | Query extensions | `Quizzes/QuizQueryExtensions.cs` | `QuizMate.Application.Quizzes` |
-| Domain event handler | `DomainEventHandlers/QuizReviewChangedDomainEventHandler.cs` | `QuizMate.Application.DomainEventHandlers` |
+| Permission checker | `Quizzes/IQuizPermissionChecker.cs`, `Quizzes/QuizPermissionChecker.cs` | `QuizMate.Application.Quizzes` |
+| Domain event handler | `DomainEventHandlers/ResultSubmittedDomainEventHandler.cs` | `QuizMate.Application.DomainEventHandlers` |
 | Messaging & file upload abstractions | `Abstractions/Messaging/`, `Abstractions/FileUpload.cs`, `Abstractions/IFeatureService.cs` | `QuizMate.Application.Abstractions` |
 | Queryable helpers | `Common/QueryableExtensions.cs` | `QuizMate.Application.Common` |
 | Ports implemented by Infrastructure (`IImageStorage`, `ITokenService`, `IQuizAiService`) | `Interfaces/` | `QuizMate.Application.Interfaces` |
@@ -101,7 +102,6 @@ Domain event handlers sit in one folder because an event raised by one area is o
 
 ```
 QuizMate.Domain/Quizzes/
-├── DomainEvents/QuizReviewChangedDomainEvent.cs
 ├── Entities/QuizReview.cs
 ├── Entities/QuizReview.Partial.cs
 └── Repositories/IQuizReviewRepository.cs
@@ -112,13 +112,11 @@ QuizMate.Contracts/QuizReviews/
 ├── Responses/QuizReviewResponse.cs
 └── Responses/GetQuizReviewSummaryResponse.cs
 
-QuizMate.Application/
-├── DomainEventHandlers/QuizReviewChangedDomainEventHandler.cs
-└── Quizzes/
-    ├── Commands/QuizReviews/QuizReviewCommands.cs
-    ├── Commands/QuizReviews/QuizReviewCommandService.cs
-    ├── Queries/QuizReviews/QuizReviewQueries.cs
-    └── Queries/QuizReviews/QuizReviewQueryService.cs
+QuizMate.Application/Quizzes/
+├── Commands/QuizReviews/QuizReviewCommands.cs
+├── Commands/QuizReviews/QuizReviewCommandService.cs
+├── Queries/QuizReviews/QuizReviewQueries.cs
+└── Queries/QuizReviews/QuizReviewQueryService.cs
 
 QuizMate.Infrastructure/
 ├── Data/Configurations/Quizzes/QuizReviewConfiguration.cs
@@ -129,12 +127,12 @@ QuizMate.Api/Controllers/QuizReviewController.cs
 QuizMate.IntegrationTests/Tests/QuizReviewTests.cs
 ```
 
-Shared edits for this feature: one line each in `Application/DependencyInjection.cs` for the two services, `Quiz.UpdateRating` in the existing entity, and `IQuizRepository.LockForUpdateAsync`.
+Shared edits for Quiz Reviews: one line each in `Application/DependencyInjection.cs` for the two services (or automatic scanning via `IFeatureService`). For a cross-transaction feature, see [Quiz Leaderboard](reference-implementation.md#quiz-leaderboard-crossing-the-transaction-boundary), which adds `Domain/Results/DomainEvents/ResultSubmittedDomainEvent.cs`, `Application/DomainEventHandlers/ResultSubmittedDomainEventHandler.cs`, `Application/Leaderboards/`, `Infrastructure/Caching/Service/RedisLeaderboardStore.cs`, and `Api/Controllers/QuizLeaderboardController.cs`.
 
 ## Placement rules
 
 - **Split commands from queries at the folder level.** A command service may read. A query service may never write and never depends on `IUnitOfWork`. `ReferenceLayoutTests` checks both.
 - **One service per side per feature.** `QuizReviewCommandService` and `QuizReviewQueryService`. When a service passes roughly 300 lines or mixes unrelated rules, split the feature, not the service, into two features with their own folders.
-- **Share by area, not by "Common".** Keep shared application code in its area and resource access checks in the feature service. `Common` folders hold only area-independent helpers such as paging.
+- **Share by area, not by "Common".** Keep shared application code in its area — including shared area permission checkers implementing `IFeatureService` such as `IQuizPermissionChecker` — and keep feature-specific checks in the feature service. `Common` folders hold only area-independent helpers such as paging.
 - **Keep response selections on their DTOs.** A response in Contracts can reference its Domain entity for `GetSelection()`. Application owns the query.
 - **Keep generated and configuration code out of entities.** No EF attributes on new entities. Column names, keys and indexes live in the `IEntityTypeConfiguration`.

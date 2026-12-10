@@ -18,7 +18,7 @@ Write these answers down. They decide every later step.
 | Which invariants does the entity hold? | Rating 1 to 5. Comment trimmed, at most 1,000 characters |
 | Which rules need the database? | Quiz visibility, ownership, completion, one review per author |
 | Which races are possible? | Duplicate submit (unique index). Concurrent rating recalculation (row lock) |
-| What else changes when it changes? | `Quiz.Rating` → a domain event |
+| What else changes when it changes? | No stored derived column; leaderboard updates react via `ResultSubmittedDomainEvent` |
 | Does an existing endpoint or frontend caller change? | No |
 
 If an existing contract changes, trace the React caller in `frontend/src/api` before going further.
@@ -46,7 +46,6 @@ public partial class QuizReview
         var review = new QuizReview { QuizId = quizId, AuthorId = authorId };
         review.SetCreatedAt(submittedAt);
         review.SetContent(rating, comment);                                 // invariants in one place
-        review.AddDomainEvent(new QuizReviewChangedDomainEvent(quizId));   // tell others what happened
         return review;
     }
 }
@@ -68,18 +67,18 @@ When an existing entity needs to change for your feature, add a behaviour method
 
 ## Step 2. Domain: event (only if something else must react)
 
-Add an event only when a change in your entity must change another aggregate or trigger work outside it. Quiz Reviews needs one because `Quiz.Rating` depends on the reviews.
+Add an event only when a change in your entity must trigger work in another feature or across the transaction boundary. Solo submissions need one so `Result` stays decoupled from `Leaderboards` (`ResultSubmittedDomainEvent` enqueues a background job after commit).
 
 Create `QuizMate.Domain/<Area>/DomainEvents/<Entity><Fact>DomainEvent.cs`:
 
 ```csharp
-public sealed record QuizReviewChangedDomainEvent(int QuizId) : IDomainEvent;
+public sealed record ResultSubmittedDomainEvent(int QuizId, int UserId) : IDomainEvent;
 ```
 
 Rules:
 
-- A `record` carrying IDs and values, never entities. The handler reloads what it needs.
-- Name the fact in the past tense. Raise it from the entity method that causes it, and only when the fact is true (`Update` raises it only when the rating changed).
+- A `record` carrying IDs and values, never entities. The handler or job reloads what it needs.
+- Name the fact in the past tense. Raise it from the entity method that causes it, and only when the fact is true.
 
 ## Step 3. Domain: repository interface
 
@@ -91,7 +90,6 @@ public interface IQuizReviewRepository : IRepository<QuizReview>
     IQueryable<QuizReview> GetQueryByQuiz(int quizId);
     Task<QuizReview?> FindByQuizAsync(int quizId, int id, CancellationToken cancellationToken);
     Task<bool> ExistsByAuthorAsync(int quizId, int authorId, CancellationToken cancellationToken);
-    Task<double?> GetAverageRatingAsync(int quizId, CancellationToken cancellationToken);
 }
 ```
 
@@ -185,12 +183,12 @@ A command with no result implements `ICommand` and its handler returns `Unit.Val
 **Service.** Each method follows the same order:
 
 1. **Load what the rules need, scoped by access.** Project to a private record when you only need a few values (`ReviewedQuiz`). Load the tracked entity when you will change it (`LoadForChangeAsync`).
-2. **Check the rules in order: 404, then 403, then 409.** Apply the parent visibility filter in the service. A caller who cannot read the parent gets 404 for everything below it.
+2. **Check the rules in order: 404, then 403, then 409.** Check parent quiz visibility via `IQuizPermissionChecker` (`GetReadableQuery` or `EnsureCanReadAsync`). A caller who cannot read the parent gets 404 for everything below it.
 3. **Change state through the entity** (`QuizReview.Submit`, `review.Update`, `review.Delete`).
 4. **Stage and save once:** `repository.Add`/`Remove` (tracked changes need nothing), then `unitOfWork.SaveChangesAsync`.
 5. **Return the response by re-reading through the projection** (`GetResponseAsync`), so writes and reads return identical shapes.
 
-Dependencies come through the constructor: repositories, `IUnitOfWork` (`QuizMate.Domain.Common`), `ICurrentUser`, `TimeProvider`. Take the caller from `ICurrentUser`, never from the request.
+Dependencies come through the constructor: repositories, shared `IFeatureService` helpers (such as `IQuizPermissionChecker`), `IUnitOfWork` (`QuizMate.Domain.Common`), `ICurrentUser`, `TimeProvider`. Take the caller from `ICurrentUser`, never from the request.
 
 Define an interface for the command service next to its implementation, such as `IQuizReviewCommandService : IFeatureService`. The service implements that interface and the handler injects it. `AddApplication()` registers the implementation as scoped under the feature service interface.
 
@@ -201,7 +199,7 @@ Create `QuizMate.Application/<Area>/Queries/<Feature>/<Entity>Queries.cs` and `<
 ```csharp
 public async Task<PagingResult<QuizReviewResponse>> ListAsync(int quizId, PagingRequest request, CancellationToken cancellationToken)
 {
-    await EnsureQuizIsReadableAsync(quizId, cancellationToken);
+    await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
 
     return await _quizReviewRepository.GetQueryByQuiz(quizId)
         .OrderByDescending(review => review.CreatedAt)
@@ -213,7 +211,7 @@ public async Task<PagingResult<QuizReviewResponse>> ListAsync(int quizId, Paging
 
 Rules:
 
-- Apply access checks first in the feature service, using the same visibility rule as the command side.
+- Apply access checks first in the feature service via `IQuizPermissionChecker` (or the same visibility rule on the query), matching the command side.
 - Filter, order, aggregate and page in SQL. Order before `Select`, and always end the order with a unique key.
 - Aggregate in the database (`GroupBy` + `ToDictionaryAsync` in `GetSummaryAsync`), then shape the result in memory.
 - Never inject `IUnitOfWork`. `ReferenceLayoutTests.QueryServices_DoNotDependOnTheUnitOfWork` checks it.
@@ -222,17 +220,23 @@ Define a query service interface that extends `IFeatureService` and inject it in
 
 ## Step 9. Application: domain event handler (if you added an event)
 
-Create `QuizMate.Application/DomainEventHandlers/<Event>Handler.cs`. Copy [QuizReviewChangedDomainEventHandler](../../backend/QuizMate.Application/DomainEventHandlers/QuizReviewChangedDomainEventHandler.cs).
+Create `QuizMate.Application/DomainEventHandlers/<Event>Handler.cs`. Copy [ResultSubmittedDomainEventHandler](../../backend/QuizMate.Application/DomainEventHandlers/ResultSubmittedDomainEventHandler.cs).
 
 ```csharp
-internal sealed class QuizReviewChangedDomainEventHandler(IQuizRepository quizRepository, IQuizReviewRepository quizReviewRepository)
-    : IDomainEventHandler<QuizReviewChangedDomainEvent>
+internal sealed class ResultSubmittedDomainEventHandler : IDomainEventHandler<ResultSubmittedDomainEvent>
 {
-    public async Task HandleAsync(QuizReviewChangedDomainEvent domainEvent, CancellationToken cancellationToken)
+    private readonly IBackgroundJobManager? _backgroundJobManager;
+
+    public ResultSubmittedDomainEventHandler(IBackgroundJobManager? backgroundJobManager = null)
     {
-        var quiz = await quizRepository.LockForUpdateAsync(domainEvent.QuizId, cancellationToken) ?? throw ...;
-        var averageRating = await quizReviewRepository.GetAverageRatingAsync(domainEvent.QuizId, cancellationToken);
-        quiz.UpdateRating(averageRating ?? 0);
+        _backgroundJobManager = backgroundJobManager;
+    }
+
+    public Task HandleAsync(ResultSubmittedDomainEvent domainEvent, CancellationToken cancellationToken)
+    {
+        _backgroundJobManager?.Enqueue<UpdateQuizLeaderboardJob>(
+            job => job.ExecuteAsync(domainEvent.QuizId, domainEvent.UserId, CancellationToken.None));
+        return Task.CompletedTask;
     }
 }
 ```
@@ -240,15 +244,22 @@ internal sealed class QuizReviewChangedDomainEventHandler(IQuizRepository quizRe
 How it runs:
 
 - The unit of work sees events on tracked entities and runs the save in a transaction: save, dispatch, save again, then commit. A failure anywhere rolls everything back.
-- Handlers change tracked entities and **never save**.
+- Handlers change tracked entities or enqueue jobs via `IBackgroundJobManager` and **never save**.
 - Events raised by a handler are dispatched in the next round, up to five rounds.
 - Handlers are found by scanning. Nothing to register.
 
 Rules:
 
-- **Recompute derived values from the source, never increment.** A recalculation is idempotent and self-healing.
-- **Lock the row you recompute** when two requests can change its source at once. `LockForUpdateAsync` uses `FOR NO KEY UPDATE`, which does not block inserts of child rows that reference it. The second request waits, then reads a source that includes the first request's committed change.
-- **No outbound I/O** (HTTP, image storage, SignalR) in a domain event handler. It would run inside the transaction and could not be rolled back. Do that work in the service after `SaveChangesAsync` returns.
+- **Do not store derived columns.** Compute derived values in queries or cache them in rebuildable Redis keys ([ADR 0005](../adr/0005-derived-values-and-rebuildable-caches.md)).
+- **No direct outbound I/O** (HTTP, Redis, image storage, SignalR) inside a domain event handler. It would run inside the database transaction and could not be rolled back. Enqueue a Hangfire job via `IBackgroundJobManager` (`TransactionalJobFlushInterceptor` holds it until commit and deletes it on rollback), or run the I/O in the service after `SaveChangesAsync` returns.
+
+### Background jobs, Redis stores, and realtime pushes
+
+When a feature needs asynchronous work, cached rankings, or live updates (see [Quiz Leaderboard](reference-implementation.md#quiz-leaderboard-crossing-the-transaction-boundary)):
+
+- **Background jobs:** Derive from `BaseJob` in `Application/<Area>/Jobs/`. Inject the job's dependencies via constructor, pass small ID arguments to `ExecuteAsync(..., CancellationToken cancellationToken)`, log and rethrow unexpected failures so Hangfire retries, and mark recurring jobs with `[AutomaticRetry(Attempts = 0)]` and `[DisableConcurrentExecution]` before registering them in `Infrastructure/Hangfire/Bootstrapper.cs`.
+- **Redis stores:** Define the port interface in `Application/<Area>/` (e.g. `ILeaderboardStore`), build keys exclusively through `CacheKeyHelper` from `CacheConst.RedisCacheKeys`, set expirations on cached keys, and implement atomic replacements (`tempKey` + `RENAME`) and `SET NX` rebuild locks so caches remain disposable and self-healing.
+- **Realtime pushes:** Implement a dedicated `<Feature>RealtimePusher` in `Application/<Area>/Realtime/` backed by `IWebSocketConnectionStore` and `IWebSocketService`, adding new `WebSocketEnum.ActionType` and `MessageContentType` values without renumbering existing entries. Never inject `ICurrentUser` into a pusher invoked from a background job, and swallow/log transport send failures so a disconnected client does not fail a job or committed request.
 
 ## Step 10. Api: controller
 
@@ -282,7 +293,7 @@ Cover at least:
 
 | Region | Cases |
 | --- | --- |
-| Happy cases | Each endpoint's success, with the response body **and** the persisted effect. Every side effect of a domain event (`Quiz.Rating`). Admin paths. Paging order |
+| Happy cases | Each endpoint's success, with the response body **and** the persisted effect. Every side effect of a domain event or background job (`QuizLeaderboard`). Admin paths. Paging order |
 | Failure cases | Anonymous write → 401. Each 403 rule. Each 404 path, including a parent the caller cannot read and a child under the wrong parent. Each 409 rule, plus a concurrent duplicate. Concurrency for any row lock. Cascades from deleting the parent |
 | Validation cases | Each DataAnnotation boundary, asserting the `errors` key. Paging bounds |
 

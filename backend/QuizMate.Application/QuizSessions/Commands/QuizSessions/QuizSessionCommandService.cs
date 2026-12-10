@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Quizzes;
+using QuizMate.Application.QuizSessions.Realtime;
 using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Common;
-using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Application.QuizSessions.Realtime;
-using QuizMate.Domain.Quizzes.Repositories;
+using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
@@ -13,21 +13,21 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
     internal sealed class QuizSessionCommandService : IQuizSessionCommandService
     {
         private readonly IQuizSessionRepository _sessions;
-        private readonly IQuizRepository _quizzes;
+        private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
         private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
 
         public QuizSessionCommandService(IQuizSessionRepository sessions
-            , IQuizRepository quizzes
+            , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider
             , IQuizSessionRealtimePusher quizSessionRealtimePusher)
         {
             _sessions = sessions;
-            _quizzes = quizzes;
+            _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -39,15 +39,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         public async Task<CreateQuizSessionResponse> CreateAsync(int quizId, CancellationToken cancellationToken)
         {
             var hostId = _currentUser.Id;
-            int? viewerId = _currentUser.IsAuthenticated ? hostId : null;
-            var isAdmin = _currentUser.IsAdmin;
-            var quizIsReadable = await _quizzes.GetQuery(quiz =>
-                    quiz.Id == quizId && (quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin))
-                .AnyAsync(cancellationToken);
-            if (!quizIsReadable)
-            {
-                throw new NotFoundException("Quiz not found.");
-            }
+            await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
 
             var session = QuizSession.Create(quizId, hostId);
             _sessions.Add(session);

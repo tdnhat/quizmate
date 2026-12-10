@@ -9,6 +9,7 @@ import {
 export const WebSocketAction = {
     WsConnectionId: "NotifyConnectionId",
     QuizSession: "QuizSessionHub",
+    QuizLeaderboard: "QuizLeaderboardHub",
 } as const;
 
 /** What a message says happened. Mirrors the backend's WebSocketEnum.MessageContentType numbers. */
@@ -25,6 +26,8 @@ export enum MessageContentType {
     QuizSessionScoreUpdated = 105,
     QuizSessionCompleted = 106,
     QuizSessionEnded = 107,
+
+    QuizLeaderboardUpdated = 200,
 }
 
 export interface WebSocketMessageData<T> {

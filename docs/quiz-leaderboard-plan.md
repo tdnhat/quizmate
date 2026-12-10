@@ -1,6 +1,6 @@
 # Quiz Leaderboard plan
 
-Status: planned, not implemented. Last updated: 2026-12-10.
+Status: implemented. Last updated: 2026-12-10.
 
 Quiz Leaderboard replaces Quiz Reviews as the reference implementation for features that cross the transaction boundary. Each quiz gets a leaderboard of every user's best solo result, and it updates live while people submit. The feature uses a domain event, a background job, Redis and realtime, and each one has a reason to be there.
 

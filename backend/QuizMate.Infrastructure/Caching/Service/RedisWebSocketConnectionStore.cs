@@ -48,11 +48,14 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
         cancellationToken.ThrowIfCancellationRequested();
         var hubKey = GetHubKey(hub, hubData);
         var userHubKey = CacheKeyHelper.GetConnections(userId, hubKey);
+        var hubConnectionsKey = CacheKeyHelper.GetHubConnections(hubKey);
         var connectionHubsKey = CacheKeyHelper.GetHubs(connectionId);
         var transaction = _database.CreateTransaction();
         transaction.AddCondition(Condition.StringEqual(CacheKeyHelper.GetUser(connectionId), userId));
         var addConnection = transaction.SetAddAsync(userHubKey, connectionId);
         var expireConnections = transaction.KeyExpireAsync(userHubKey, SubscriptionLifetime);
+        var addHubConnection = transaction.SetAddAsync(hubConnectionsKey, connectionId);
+        var expireHubConnections = transaction.KeyExpireAsync(hubConnectionsKey, SubscriptionLifetime);
         var addHub = transaction.SetAddAsync(connectionHubsKey, hubKey);
         var expireHubs = transaction.KeyExpireAsync(connectionHubsKey, SubscriptionLifetime);
 
@@ -61,7 +64,29 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
             return false;
         }
 
-        await Task.WhenAll(addConnection, expireConnections, addHub, expireHubs);
+        await Task.WhenAll(addConnection, expireConnections, addHubConnection, expireHubConnections, addHub, expireHubs);
+        return true;
+    }
+
+    public async Task<bool> TryUnsubscribeAsync(int userId, string connectionId, WebSocketEnum.ActionType hub, string hubData, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var hubKey = GetHubKey(hub, hubData);
+        var userHubKey = CacheKeyHelper.GetConnections(userId, hubKey);
+        var hubConnectionsKey = CacheKeyHelper.GetHubConnections(hubKey);
+        var connectionHubsKey = CacheKeyHelper.GetHubs(connectionId);
+        var transaction = _database.CreateTransaction();
+        transaction.AddCondition(Condition.StringEqual(CacheKeyHelper.GetUser(connectionId), userId));
+        var removeUserHubConnection = transaction.SetRemoveAsync(userHubKey, connectionId);
+        var removeHubConnection = transaction.SetRemoveAsync(hubConnectionsKey, connectionId);
+        var removeHub = transaction.SetRemoveAsync(connectionHubsKey, hubKey);
+
+        if (!await transaction.ExecuteAsync())
+        {
+            return false;
+        }
+
+        await Task.WhenAll(removeUserHubConnection, removeHubConnection, removeHub);
         return true;
     }
 
@@ -76,6 +101,14 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
         var hubKey = GetHubKey(hub, hubData);
         var keys = userIds.Select(userId => (RedisKey)CacheKeyHelper.GetConnections(userId, hubKey)).ToArray();
         var connectionIds = await _database.SetCombineAsync(SetOperation.Union, keys);
+        return connectionIds.ToStringArray()!;
+    }
+
+    public async Task<string[]> ListSubscribedConnectionsAsync(WebSocketEnum.ActionType hub, string hubData, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var hubKey = GetHubKey(hub, hubData);
+        var connectionIds = await _database.SetMembersAsync(CacheKeyHelper.GetHubConnections(hubKey));
         return connectionIds.ToStringArray()!;
     }
 
@@ -104,6 +137,11 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
                 {
                     writes.Add(transaction.SetRemoveAsync(CacheKeyHelper.GetConnections(userId, hub.ToString()), connectionId));
                 }
+            }
+
+            foreach (var hub in hubs)
+            {
+                writes.Add(transaction.SetRemoveAsync(CacheKeyHelper.GetHubConnections(hub.ToString()), connectionId));
             }
 
             writes.Add(transaction.KeyDeleteAsync(new RedisKey[] { ownerKey, connectionHubsKey }));

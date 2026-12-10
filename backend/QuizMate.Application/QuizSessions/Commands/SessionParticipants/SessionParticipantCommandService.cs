@@ -85,8 +85,11 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             bool subscribed;
             try
             {
-                subscribed = await _connections.TrySubscribeAsync(userId, connectionId
-                    , WebSocketEnum.ActionType.QuizSession, QuizSessionRealtimePusher.GetHubData(sessionId), cancellationToken);
+                subscribed = await _connections.TrySubscribeAsync(userId
+                    , connectionId
+                    , WebSocketEnum.ActionType.QuizSession
+                    , WebSocketServiceExtensions.ToHubData(sessionId)
+                    , cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {

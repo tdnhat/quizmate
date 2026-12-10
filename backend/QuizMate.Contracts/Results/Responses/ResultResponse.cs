@@ -51,13 +51,13 @@ namespace QuizMate.Contracts.Results.Responses
                 }).ToList(),
             };
 
-            var resultParameter = resultSelection.Parameters[0];
-            var quizNavigation = Expression.Property(resultParameter, nameof(Result.Quiz));
+            var parameter = Expression.Parameter(typeof(Result), "r");
+            var quizNavigation = Expression.Property(parameter, nameof(Result.Quiz));
             var quiz = Expression.Invoke(QuizResponse.GetSelection(), quizNavigation);
 
             // EF can inline these lambda invocations when translating the query.
             return Expression.Lambda<Func<Result, ResultResponse>>(
-                Expression.Invoke(resultSelection, resultParameter, quiz), resultParameter);
+                Expression.Invoke(resultSelection, parameter, quiz), parameter);
         }
     }
 

@@ -24,6 +24,9 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
             // Result answers reference (Id, QuizId) to keep their questions inside the result's quiz.
             entity.HasAlternateKey(r => new { r.Id, r.QuizId })
                 .HasName("ak_results_id_quiz_id");
+
+            entity.HasIndex(r => new { r.QuizId, r.AppUserId })
+                .HasDatabaseName("ix_results_quiz_id_app_user_id");
         }
     }
 }

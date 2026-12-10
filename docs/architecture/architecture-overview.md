@@ -1,6 +1,6 @@
 # Architecture overview
 
-This folder defines the engineering standard for the QuizMate backend. New features follow it. Existing features move to it through the [refactoring guidelines](refactoring-guidelines.md). The [Quiz Reviews feature](reference-implementation.md) implements every rule here and is the code to copy.
+This folder defines the engineering standard for the QuizMate backend. New features follow it. Existing features move to it through the [refactoring guidelines](refactoring-guidelines.md). The [Quiz Leaderboard and Quiz Reviews reference](reference-implementation.md) illustrates both cross-transaction and CRUD flows.
 
 | Document | Read it to |
 | --- | --- |
@@ -8,7 +8,7 @@ This folder defines the engineering standard for the QuizMate backend. New featu
 | [Project structure](project-structure.md) | Decide which project, folder and namespace a class belongs in |
 | [Coding conventions](coding-conventions.md) | Name types, methods, routes, tables and tests |
 | [Feature development guide](feature-development-guide.md) | Build a feature step by step, with templates and a checklist |
-| [Reference implementation](reference-implementation.md) | See the rules applied end to end in Quiz Reviews |
+| [Reference implementation](reference-implementation.md) | See the rules applied end to end in Quiz Leaderboard and Quiz Reviews |
 | [Refactoring guidelines](refactoring-guidelines.md) | Migrate a legacy feature, and find the known anti-patterns |
 
 ## Principles
@@ -62,23 +62,24 @@ The frontend origins are configured under `Cors:AllowedOrigins` in `QuizMate.Api
 ## Request flow
 
 ```
-HTTP POST /api/quizzes/{quizId}/reviews
-  │ [ApiController] validates SubmitQuizReviewRequest (DataAnnotations) ───► 400 ValidationProblemDetails
+HTTP POST /api/results
+  │ [ApiController] validates SubmitResultRequest (DataAnnotations) ───► 400 ValidationProblemDetails
   ▼
-QuizReviewController.Submit            builds SubmitQuizReviewCommand(quizId, request)
+ResultController.SubmitQuiz             builds SubmitResultCommand(request)
   ▼ ICommandDispatcher.SendAsync
-SubmitQuizReviewCommandHandler          forwards to one service method
+SubmitResultCommandHandler              forwards to one service method
   ▼
-QuizReviewCommandService.SubmitAsync    access and business rules ───► NotFound / Forbidden / Conflict exceptions
-  │  QuizReview.Submit(...)               entity checks invariants and raises QuizReviewChangedDomainEvent
-  │  IQuizReviewRepository.Add(review)
+ResultCommandService.SubmitAsync        loads scoped quiz ───► NotFoundException
+  │  Result.Submit(...)                   grades attempt and raises ResultSubmittedDomainEvent
+  │  IResultRepository.Add(result)
   ▼ IUnitOfWork.SaveChangesAsync
-UnitOfWorkBase<ApplicationDbContext>    BEGIN; INSERT review; dispatch event ─► QuizReviewChangedDomainEventHandler
-  │                                       (locks the quiz row, updates Quiz.Rating); UPDATE quiz; COMMIT
+UnitOfWorkBase<ApplicationDbContext>    BEGIN; INSERT result; dispatch event ─► ResultSubmittedDomainEventHandler
+  │                                       (parks UpdateQuizLeaderboardJob via IBackgroundJobManager);
+  │                                       COMMIT ─► TransactionalJobFlushInterceptor enqueues job
   ▼
-QuizReviewCommandService                re-reads the review through QuizReviewResponse.GetSelection()
+ResultCommandService                    re-reads result through ResultResponse.GetSelection()
   ▼
-201 Created + Location + QuizReviewResponse
+201 Created + Location + ResultResponse
 ```
 
 Exceptions travel up unchanged. `ApiExceptionHandler` turns them into ProblemDetails.
@@ -88,7 +89,7 @@ Exceptions travel up unchanged. `ApiExceptionHandler` turns them into ProblemDet
 | Concern | Where | How |
 | --- | --- | --- |
 | Authentication | `QuizMate.Api/DependencyInjection.cs` (JWT bearer) | `[Authorize]` on the controller class, `[AllowAnonymous]` on public reads, `[Authorize(Roles = "Admin")]` when a whole endpoint is admin-only |
-| Resource access | Feature service | The service scopes its query for public quizzes, their owners and admins. Ownership checks use methods such as `review.IsAuthoredBy(currentUser.Id)` |
+| Resource access | `IQuizPermissionChecker` & feature service | Cross-feature quiz visibility and authoring checks use `IQuizPermissionChecker` (`GetReadFilter`, `GetReadableQuery`, `EnsureCanReadAsync`, `EnsureCanManage`). Feature-specific checks (such as `review.IsAuthoredBy(currentUser.Id)`) stay in the feature service |
 | Current user | `ICurrentUser` (`Application/Abstractions`) | Read from JWT claims by `HttpCurrentUser`. Never load the user entity to know who is calling |
 | Shape validation | Request DTO | DataAnnotations. `[ApiController]` returns 400 `ValidationProblemDetails` with `errors` before the action runs |
 | Business validation | Feature service | Existence, access, ownership, uniqueness and state checks that need the database |
@@ -96,7 +97,7 @@ Exceptions travel up unchanged. `ApiExceptionHandler` turns them into ProblemDet
 | Errors | `ApiExceptionHandler` | `NotFoundException` 404, `ForbiddenException` 403, `ConflictException` 409, `BadRequestException` 400, `UnauthorizedException` 401, anything else 500. RFC 7807 body with `traceId` |
 | Transactions | `IUnitOfWork` (`Domain/Common`) → `UnitOfWorkBase<TContext>` (`IDbFactory`) | One `SaveChangesAsync` per command. Saves that raise domain events run in a transaction automatically. `ExecuteTransactionAsync` wraps `CreateExecutionStrategy()` for retry-safe multi-save transactions |
 | Domain events | `EntityBase.AddDomainEvent` → `UnitOfWorkBase` → `IDomainEventHandler<T>` | Dispatched after the save, inside the same transaction. Handlers change tracked entities and the unit of work saves them |
-| Concurrency | Database | `ux_` unique indexes turn duplicate races into 409. Row locks (`LockForUpdateAsync`) serialise read-modify-write aggregates |
+| Concurrency | Database & Redis | `ux_` unique indexes turn duplicate races into 409; `xmin` row versions guard concurrent session mutations; Redis `SET NX` locks and `ZADD GT` keep cached leaderboards consistent |
 | Time | `TimeProvider` & `AuditSaveChangesInterceptor` | Injected into services and passed to entity methods; `AuditSaveChangesInterceptor` stamps `CreatedAt`/`UpdatedAt` on save |
 | Lazy loading | `UseLazyLoadingProxies()` | Enabled in `AddPersistence`; entities are unsealed with `protected` parameterless constructors and `virtual` navigations. Queries still prefer SQL projections |
 | Logging | `ILogger<T>` | Unhandled exceptions are logged by `ApiExceptionHandler` |

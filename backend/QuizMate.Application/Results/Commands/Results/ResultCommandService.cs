@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Domain.Common;
@@ -15,18 +16,21 @@ namespace QuizMate.Application.Results.Commands.Results
     {
         private readonly IResultRepository _resultRepository;
         private readonly IQuizRepository _quizRepository;
+        private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
         public ResultCommandService(IResultRepository resultRepository
             , IQuizRepository quizRepository
+            , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
             _resultRepository = resultRepository;
             _quizRepository = quizRepository;
+            _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -35,11 +39,9 @@ namespace QuizMate.Application.Results.Commands.Results
         public async Task<ResultResponse> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            int? viewerId = _currentUser.IsAuthenticated ? userId : null;
-            var isAdmin = _currentUser.IsAdmin;
             var quiz = await _quizRepository.GetWithQuestionsAsync(request.QuizId
                 , cancellationToken
-                , candidate => candidate.IsPublic || candidate.AppUserId == viewerId || isAdmin)
+                , _quizPermissions.GetReadFilter())
                 ?? throw new NotFoundException("Quiz not found.");
 
             var answers = (request.ResultAnswers ?? []).Select(answer => (answer.QuestionId, answer.AnswerId));

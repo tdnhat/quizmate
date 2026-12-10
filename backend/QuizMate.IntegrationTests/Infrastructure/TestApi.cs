@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Account.Entities;
@@ -19,7 +20,7 @@ public static class TestApi
     public const int SeededCategoryId = 24;
     public const string SeededCategorySlug = "literature";
 
-    public static HttpClient Client(this QuizMateApiFactory factory, TestUser? user = null)
+    public static HttpClient Client(this WebApplicationFactory<Program> factory, TestUser? user = null)
     {
         var client = factory.CreateClient();
         if (user != null)

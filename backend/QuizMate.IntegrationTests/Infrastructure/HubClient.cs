@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Channels;
 using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using QuizMate.Domain.Enums;
 
@@ -39,7 +40,7 @@ public sealed class HubClient : IAsyncDisposable
     public HttpClient Http { get; }
 
     /// <summary>Connects and waits until the server has stored the connection (its WsConnected message).</summary>
-    public static async Task<HubClient> ConnectAsync(QuizMateApiFactory api, TestUser? user)
+    public static async Task<HubClient> ConnectAsync(WebApplicationFactory<Program> api, TestUser? user)
     {
         var connection = new HubConnectionBuilder()
             .WithUrl(new Uri(api.Server.BaseAddress, "hubs/websocket"), options =>

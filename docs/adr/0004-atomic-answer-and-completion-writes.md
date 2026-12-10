@@ -2,7 +2,7 @@
 
 Date: 2026-12-09
 
-Status: Accepted
+Status: Superseded in part by [ADR 0005](0005-derived-values-and-rebuildable-caches.md) (the live-answer unique index remains Accepted; the stored `Quiz.Completions` counter and `QuizCompletedDomainEvent` were removed in favour of computing completions in queries and updating leaderboards asynchronously via `ResultSubmittedDomainEvent`)
 
 ## Context
 

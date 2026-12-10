@@ -1,5 +1,6 @@
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Results.DomainEvents;
 
 namespace QuizMate.Domain.Results.Entities
 {
@@ -39,6 +40,7 @@ namespace QuizMate.Domain.Results.Entities
                 ResultAnswers = answers.Select(a => ResultAnswer.Create(quiz.Id, a.QuestionId, a.AnswerId)).ToList(),
             };
             result.Grade(quiz);
+            result.AddDomainEvent(new ResultSubmittedDomainEvent(quiz.Id, userId));
             return result;
         }
 

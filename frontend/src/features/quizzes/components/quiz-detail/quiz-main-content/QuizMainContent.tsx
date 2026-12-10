@@ -3,6 +3,7 @@ import QuizTitle from "./QuizTitle";
 import QuizRating from "./QuizRating";
 import QuizDescription from "./QuizDescription";
 import QuizPreviewQuestions from "./QuizPreviewQuestions";
+import QuizLeaderboardPanel from "./QuizLeaderboardPanel";
 import { Separator } from "@/components/ui/separator";
 import { useTakeQuiz } from "@/features/quizzes/hooks/useTakeQuiz";
 
@@ -23,6 +24,10 @@ const QuizMainContent = () => {
             <Separator />
 
             <QuizPreviewQuestions questions={quiz.questions || []} />
+
+            <Separator />
+
+            <QuizLeaderboardPanel quizId={quiz.id} />
         </div>
     );
 };

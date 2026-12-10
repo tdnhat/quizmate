@@ -11,6 +11,15 @@ public static class CacheConst
         public const string WS_CONNECTION_HUBS = "{0}ws:connection:{1}:hubs";
         public const string WS_USER_CONNECTION_IDS = "{0}ws:user:{1}:connections";
         public const string WS_USER_HUB_CONNECTION_IDS = "{0}ws:user:{1}:hub-key:{2}:connections";
+        public const string WS_HUB_CONNECTION_IDS = "{0}ws:hub-key:{1}:connections";
+
+        #endregion
+
+        #region Leaderboard
+
+        public const string QUIZ_LEADERBOARD = "{0}leaderboard:{1}";
+        public const string QUIZ_LEADERBOARD_TEMP = "{0}leaderboard:{1}:tmp:{2}";
+        public const string QUIZ_LEADERBOARD_REBUILD_LOCK = "{0}leaderboard:{1}:rebuild-lock";
 
         #endregion
 

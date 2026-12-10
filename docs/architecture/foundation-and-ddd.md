@@ -15,7 +15,7 @@ This guide documents the shared backend foundation, Unit of Work lifecycle, repo
 | Unit of Work & `DbFactory` | `ELDesk.Utilities.EFCore/IDbFactory.cs`, `DbFactory.cs`, `IUnitOfWorkBase.cs`, `UnitOfWorkBase.cs` | **Adapt** | Replaced QuizMate's old repository-locator `UnitOfWork` wrapper with `IDbFactory` / `DbFactory<TContext>`, `IUnitOfWork` in `QuizMate.Domain/Common/IUnitOfWork.cs` (zero EF Core reference), and `UnitOfWorkBase<TContext>` in `QuizMate.Infrastructure/Data/UnitOfWorkBase.cs`. Stripped legacy raw SQL/SP/LSN/Outbox/Tenant/Cache methods; kept `CreateExecutionStrategy()` + `IsolationLevel` + nested transaction reuse + `ux_*` unique-violation -> `ConflictException`. |
 | Base `DbContext` chain | Multi-level context inheritance | **Skip** | Keep `ApplicationDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>` directly; audit stamping lives in `AuditSaveChangesInterceptor`. |
 | EF configurations | `CustomAppSharedDbContext.ApplyConfigurationsFromAssembly`, `EntitiesConfig/` | **Adopt** | `ApplicationDbContext.OnModelCreating` calls `ApplyConfigurationsFromAssembly`. New entities use `IEntityTypeConfiguration<T>` under `Data/Configurations/<Area>/`. |
-| EF Core interceptors | `AuditLogReleaseOnCommitInterceptor`, `TransactionalJobFlushInterceptor`, `ForUpdateQueryInterceptor` | **Adapt** | Adopted `SaveChangesInterceptor` pattern via `AuditSaveChangesInterceptor`. Skipped Hangfire/Mongo interceptors; kept `IQuizRepository.LockForUpdateAsync` (`FOR NO KEY UPDATE`) explicit. |
+| EF Core interceptors | `AuditLogReleaseOnCommitInterceptor`, `TransactionalJobFlushInterceptor`, `ForUpdateQueryInterceptor` | **Adapt** | Adopted `AuditSaveChangesInterceptor` and `TransactionalJobFlushInterceptor` (flushes deferred Hangfire jobs on commit and deletes them on rollback). Skipped Mongo/for-update interceptors. |
 | Query extensions & paging | `ELDesk.Utilities.EFCore/Extensions/CollectionExtensions.cs`, `EFPagingResult.cs` | **Adopt** | Kept `QueryableExtensions.ToPagingResultAsync` (`QuizMate.Application/Common/QueryableExtensions.cs`) and `PagingRequest`/`PagingResult<T>`. Skipped reflection-based `Order(SortInfo)` in favor of type-safe switch sorting (`QuizQueryExtensions`). |
 | Application service base | `SharedService`, `BaseService` | **Skip** | Keep explicit constructor injection on `*CommandService` and `*QueryService` so query services cannot accidentally inject `IUnitOfWork` and dependencies remain explicit. |
 | Transaction management | `UnitOfWorkBase.ExecuteTransactionAsync` + `EnableRetryOnFailure` | **Adopt** | Enabled `EnableRetryOnFailure(3, 5s, null)` in `DependencyInjection.AddPersistence` and wrapped explicit transactions with `DbContext.Database.CreateExecutionStrategy()` in `UnitOfWorkBase<TContext>.ExecuteTransactionAsync`. |
@@ -94,7 +94,7 @@ await unitOfWork.ExecuteTransactionAsync(async ct =>
 }, cancellationToken: cancellationToken);
 ```
 
-No feature needs this today. A reaction in another aggregate is a domain event instead: `SaveChangesAsync` opens the transaction itself when an entity raised one (see `ResultCommandService.SubmitAsync` and `QuizCompletedDomainEvent`).
+No feature needs this today. Cross-aggregate or out-of-transaction reactions use domain events instead: `SaveChangesAsync` opens the transaction itself when an entity raised one (see `ResultCommandService.SubmitAsync` and `ResultSubmittedDomainEvent`).
 
 Rules:
 - **Never call `DbContext.Database.BeginTransactionAsync` directly** — `EnableRetryOnFailure` rejects manual transactions outside `CreateExecutionStrategy()`, which `UnitOfWorkBase.ExecuteTransactionAsync` already wraps.
@@ -119,10 +119,9 @@ QuizMate uses an EF Core repository as the starting point for query composition.
    - Single & list loads: `GetAsync`, `GetWithIncludeAsync(..., asSplitQuery: ...)`, `GetListAsync`, `GetAllAsync`, `AnyAsync`.
    - Change staging (never saving): `Add`, `AddRange`, `Update`, `UpdateRange`, `Remove`, `RemoveRange`.
    - Explicit loading & filtered child queries: `LoadReferenceAsync`, `LoadCollectionAsync`, `QueryCollection`.
-2. **Specialized repositories (`IQuizReviewRepository`, `IQuizRepository`, etc.) extend `IRepository<TEntity>`** for:
+2. **Specialized repositories (`IQuizReviewRepository`, `IResultRepository`, `IQuizRepository`, etc.) extend `IRepository<TEntity>`** for:
    - Reusable domain-scoped predicates (`GetQueryByQuiz(int quizId)`, `FindByQuizAsync(int quizId, int id, ...)`).
-   - Domain-specific aggregates (`GetAverageRatingAsync`).
-   - Database-specific optimizations (`LockForUpdateAsync` using `FOR NO KEY UPDATE`, `IncrementCompletionsAsync` using `ExecuteUpdateAsync`, `RemoveWithDependentsAsync`).
+   - PostgreSQL-specific queries using interpolated `FromSql` (`IResultRepository.ListBestByQuizAsync`, `IResultRepository.GetBestQueryByQuiz`, while single-user `GetBestAsync` uses pure LINQ).
 3. **Tracking & splitting discipline:**
    - Projection reads (`.Select(QuizReviewResponse.GetSelection())`) do not materialize tracked entities.
    - Direct entity reads that do not intend to mutate should append `.AsNoTracking()` on `GetQuery()`.
@@ -174,7 +173,7 @@ public partial class QuizReview : FullAuditEntity, IAggregateRoot
 ```
 
 ```csharp
-// QuizReview.Partial.cs — factories, invariants, domain events
+// QuizReview.Partial.cs — factories, invariants
 public partial class QuizReview
 {
     public static QuizReview Submit(int quizId, int authorId, int rating, string? comment, DateTime submittedAt)
@@ -182,12 +181,13 @@ public partial class QuizReview
         var review = new QuizReview { QuizId = quizId, AuthorId = authorId };
         review.SetCreatedAt(submittedAt);
         review.SetContent(rating, comment);
-        review.AddDomainEvent(new QuizReviewChangedDomainEvent(quizId));
         return review;
     }
     ...
 }
 ```
+
+When another feature must react across the transaction boundary, raise a domain event (for example, `Result.Submit` raises `ResultSubmittedDomainEvent(quiz.Id, userId)` in `Result.Partial.cs`).
 
 ---
 
@@ -234,8 +234,8 @@ Aggregate boundaries protect **business consistency**, not artificially restrict
 
 - **Invariant-preserving writes:** When an operation checks rules spanning an aggregate and its children (e.g., `Quiz.ReplaceQuestions`, `Result.Submit`, `QuizSession.AdvanceQuestion`), load the required graph (`GetWithQuestionsAsync`, `GetLiveAsync`) and mutate through the aggregate's behaviour methods inside `IUnitOfWork`.
 - **Allowed pragmatic deviations:**
-  - **Direct child or sibling queries / targeted updates:** `IQuizRepository.IncrementCompletionsAsync` uses `ExecuteUpdateAsync` for atomic counter increments; `IQuizRepository.RemoveWithDependentsAsync` deletes dependent rows efficiently in one unit of work; `IQuizSessionRepository.GetParticipantAsync` loads a `QuizSessionParticipant` directly during high-frequency SignalR answer handling.
-  - **Direct repository access for child-scoped resources:** `QuizReview` implements `IAggregateRoot` and has `IQuizReviewRepository` scoped by `quizId` (`FindByQuizAsync`), updating `Quiz.Rating` asynchronously in-transaction via `QuizReviewChangedDomainEvent` + `LockForUpdateAsync` (`FOR NO KEY UPDATE`) instead of loading the entire `Quiz` and all its questions/reviews on every review write.
+  - **Interpolated SQL (`FromSql`) for PostgreSQL `DISTINCT ON`:** `IResultRepository.ListBestByQuizAsync` and `GetBestQueryByQuiz` use `DISTINCT ON ("AppUserId")` for per-user best solo results when rebuilding or hydrating leaderboard entries via `QuizLeaderboardEntryResponse.GetSelection()`.
+  - **Direct repository access for child-scoped resources:** `QuizReview` implements `IAggregateRoot` and has `IQuizReviewRepository` scoped by `quizId` (`FindByQuizAsync`). `Quiz.Rating` and `Quiz.Completions` are computed directly in SQL query projections rather than stored on `Quiz`.
 - **Non-negotiable write guardrails:** Any direct child write or targeted update MUST still enforce ownership/access checks, state invariants, transactional consistency (`IUnitOfWork.SaveChangesAsync` / `ExecuteTransactionAsync`), concurrency locks/unique indexes where races exist, and domain events when another aggregate depends on the change.
 
 ---

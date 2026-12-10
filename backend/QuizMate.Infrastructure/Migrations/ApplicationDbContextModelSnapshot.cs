@@ -988,7 +988,8 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("AppUserId");
 
-                    b.HasIndex("QuizId");
+                    b.HasIndex("QuizId", "AppUserId")
+                        .HasDatabaseName("ix_results_quiz_id_app_user_id");
 
                     b.ToTable("Results", t =>
                         {

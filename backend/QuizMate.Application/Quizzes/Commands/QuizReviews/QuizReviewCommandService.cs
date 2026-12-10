@@ -13,19 +13,19 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
     internal sealed class QuizReviewCommandService : IQuizReviewCommandService
     {
         private readonly IQuizReviewRepository _quizReviewRepository;
-        private readonly IQuizRepository _quizRepository;
+        private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
         public QuizReviewCommandService(IQuizReviewRepository quizReviewRepository
-            , IQuizRepository quizRepository
+            , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
             _quizReviewRepository = quizReviewRepository;
-            _quizRepository = quizRepository;
+            _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -34,7 +34,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
         public async Task<QuizReviewResponse> SubmitAsync(int quizId, SubmitQuizReviewRequest request, CancellationToken cancellationToken)
         {
             var authorId = _currentUser.Id;
-            var reviewedQuiz = await GetReadableQuizQuery()
+            var reviewedQuiz = await _quizPermissions.GetReadableQuery()
                     .AsNoTracking()
                     .Where(quiz => quiz.Id == quizId)
                     .Select(quiz => new ReviewedQuiz(quiz.AppUserId, quiz.Results.Any(result => result.AppUserId == authorId)))
@@ -90,20 +90,10 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
 
         private async Task<QuizReview> LoadForChangeAsync(int quizId, int reviewId, CancellationToken cancellationToken)
         {
-            if (!await GetReadableQuizQuery().AnyAsync(quiz => quiz.Id == quizId, cancellationToken))
-            {
-                throw new NotFoundException("Quiz not found.");
-            }
+            await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
 
             return await _quizReviewRepository.FindByQuizAsync(quizId, reviewId, cancellationToken)
                 ?? throw new NotFoundException("Quiz review not found.");
-        }
-
-        private IQueryable<Quiz> GetReadableQuizQuery()
-        {
-            int? viewerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
-            var isAdmin = _currentUser.IsAdmin;
-            return _quizRepository.GetQuery(quiz => quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin);
         }
 
         private Task<QuizReviewResponse> GetResponseAsync(int reviewId, CancellationToken cancellationToken) =>

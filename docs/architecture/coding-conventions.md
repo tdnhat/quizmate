@@ -16,8 +16,8 @@ These conventions apply to new code and to code moved during a migration. Keep t
 | Frontend response | `<Resource>Response` or `<Operation>Response`, including items in lists and paged results | `QuizReviewResponse`, `GetQuizReviewSummaryResponse`, `PagingResult<QuizSummaryResponse>` |
 | Nested response | `<Owner><Thing>Response` | `QuizRatingCountResponse` |
 | Entity | Singular noun | `QuizReview` |
-| Domain event | `<Entity><PastTenseFact>DomainEvent` | `QuizReviewChangedDomainEvent` |
-| Domain event handler | `<Event>Handler` | `QuizReviewChangedDomainEventHandler` |
+| Domain event | `<Entity><PastTenseFact>DomainEvent` | `ResultSubmittedDomainEvent` |
+| Domain event handler | `<Event>Handler` | `ResultSubmittedDomainEventHandler` |
 | Repository | `I<Entity>Repository`, `<Entity>Repository` | `IQuizReviewRepository`, `QuizReviewRepository` |
 | Entity configuration | `<Entity>Configuration` | `QuizReviewConfiguration` |
 | Projections | `GetSelection()` on the response DTO | `QuizReviewResponse.GetSelection()` |
@@ -33,16 +33,16 @@ Do not use `Dto`, `Model`, `Info`, `Data`, `Manager` or `Helper` in new type nam
 | Command service | Business verb + `Async` | `SubmitAsync`, `UpdateAsync`, `DeleteAsync` |
 | Query service | `ListAsync`, `GetByIdAsync`, `Get<Shape>Async` | `GetSummaryAsync` |
 | Entity, creating | Static factory named for the business act | `QuizReview.Submit(...)` |
-| Entity, changing | Verb for the business change | `Update`, `Delete`, `Quiz.UpdateRating` |
+| Entity, changing | Verb for the business change | `Update`, `Delete`, `QuizSession.AdvanceQuestion` |
 | Entity, asking | `Is…`/`Has…`/`Can…` | `IsAuthoredBy(userId)` |
 | Repository, query to compose | `GetQuery[By<Scope>]` returning `IQueryable<T>` | `GetQueryByQuiz(quizId)` |
 | Repository, tracked load or null | `Find[By<Scope>]Async` | `FindByQuizAsync(quizId, id, ct)` |
-| Repository, locked load | `LockForUpdateAsync` | `IQuizRepository.LockForUpdateAsync` |
 | Repository, check | `Exists[By<Key>]Async` | `ExistsByAuthorAsync` |
-| Repository, aggregate value | `Get<Value>Async` | `GetAverageRatingAsync` |
+| Repository, best or single aggregate read | `Get<Qualifier>Async` | `IResultRepository.GetBestAsync` |
+| Repository, collection read | `List<Qualifier>Async` | `IResultRepository.ListBestByQuizAsync` |
 | Repository, stage changes | `Add`, `Remove` (synchronous, never save) | `quizReviewRepository.Add(review)` |
 | Controller action | Short resource-relative name | `GetReviews`, `GetReview`, `GetSummary`, `Submit`, `Update`, `Delete` |
-| Guard that throws | `Ensure<Condition>Async` | `QuizReviewQueryService.EnsureQuizIsReadableAsync` |
+| Guard that throws | `Ensure<Condition>Async` | `IQuizPermissionChecker.EnsureCanReadAsync` |
 
 ### Parameters and variables
 
@@ -115,7 +115,7 @@ Rules for enums:
 - `async` methods end with `Async`, take a `CancellationToken cancellationToken` as the last parameter and pass it on. Entities never take one.
 - Expression-bodied members for one-line forwarding (handlers, controller actions, repository queries).
 - No `#region` in production code. Integration tests use `Happy cases`, `Failure cases` and `Validation cases` regions.
-- Comments explain why, not what. Put the rule a service enforces in its `<summary>`, and the reason for a non-obvious statement in a line comment (the lock in `QuizReviewChangedDomainEventHandler`).
+- Comments explain why, not what. Put the rule a service enforces in its `<summary>`, and the reason for a non-obvious statement in a line comment (the `ZADD GT CH` arguments in `RedisLeaderboardStore`).
 - Time comes from `TimeProvider.GetUtcNow().UtcDateTime`. Never `DateTime.UtcNow` in Application, Domain, or token issuance.
 
 ## Errors
@@ -136,7 +136,7 @@ Messages are complete English sentences ending with a period: "You have already 
 - **Integration test names** follow `<Action>_<Condition>_<Expected>`: `Submit_QuizNotCompleted_ReturnsForbidden`.
 - **Status codes** are asserted with `ShouldHaveStatus`. Validation failures also assert the failing field in `errors`.
 - **Bodies** are read as Contracts types (`ReadFromJsonAsync<QuizReviewResponse>`). Do not use `JsonNode` in new tests.
-- **Persisted effects** are read through a fresh scope's `ApplicationDbContext` with `AsNoTracking`, or through another public endpoint (`GetQuizRatingAsync`).
+- **Persisted effects** are read through a fresh scope's `ApplicationDbContext` with `AsNoTracking`, or through another public endpoint (`GET /api/quizzes/{quizId}/leaderboard`).
 - **Each test** creates its own users and quizzes through the API, so tests can run in any order against the shared container.
 - **Concurrency rules** (unique indexes, row locks) get a test that sends parallel requests.
 - **Architecture tests** name the rule and list offenders, for example `Entities_ChangeStateOnlyThroughBehaviourMethods`.

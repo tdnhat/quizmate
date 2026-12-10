@@ -1,12 +1,9 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.SavedQuizzes.Responses;
-using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
@@ -15,21 +12,21 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
     internal sealed class SavedQuizQueryService : ISavedQuizQueryService
     {
         private readonly ISavedQuizRepository _savedQuizRepository;
-        private readonly IQuizRepository _quizRepository;
+        private readonly IQuizPermissionChecker _quizPermissions;
         private readonly ICurrentUser _currentUser;
 
         public SavedQuizQueryService(ISavedQuizRepository savedQuizRepository
-            , IQuizRepository quizRepository
+            , IQuizPermissionChecker quizPermissions
             , ICurrentUser currentUser)
         {
             _savedQuizRepository = savedQuizRepository;
-            _quizRepository = quizRepository;
+            _quizPermissions = quizPermissions;
             _currentUser = currentUser;
         }
 
         public async Task<SavedQuizStatusResponse> GetStatusAsync(int quizId, CancellationToken cancellationToken)
         {
-            await EnsureQuizIsReadableAsync(quizId, cancellationToken);
+            await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
             return new SavedQuizStatusResponse(await _savedQuizRepository.IsSavedAsync(quizId, _currentUser.Id, cancellationToken));
         }
 
@@ -39,23 +36,8 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
             return _savedQuizRepository.GetQuery(save => save.AppUserId == userId)
                 .AsNoTracking()
                 .Select(save => save.Quiz)
-                .Where(GetQuizReadFilter())
+                .Where(_quizPermissions.GetReadFilter())
                 .ListPageAsync(query.ToFilter(), QuizSummaryResponse.GetSelection(), cancellationToken);
-        }
-
-        private async Task EnsureQuizIsReadableAsync(int quizId, CancellationToken cancellationToken)
-        {
-            if (!await _quizRepository.GetQuery(GetQuizReadFilter()).AnyAsync(quiz => quiz.Id == quizId, cancellationToken))
-            {
-                throw new NotFoundException("Quiz not found.");
-            }
-        }
-
-        private Expression<Func<Quiz, bool>> GetQuizReadFilter()
-        {
-            int? viewerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
-            var isAdmin = _currentUser.IsAdmin;
-            return quiz => quiz.IsPublic || quiz.AppUserId == viewerId || isAdmin;
         }
     }
 }

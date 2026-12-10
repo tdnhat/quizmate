@@ -1,13 +1,10 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.QuizSessions.Mappers;
 using QuizMate.Application.QuizSessions.Queries.QuizSessions;
 using QuizMate.Contracts.QuizSessions.Responses;
-using QuizMate.Contracts.Realtime.WebSockets;
 using QuizMate.Domain.QuizSessions.Entities;
-using QuizMate.Domain.Helpers;
 using QuizMate.Domain.QuizSessions.Repositories;
 using QuizMate.Domain.Enums;
 
@@ -145,24 +142,21 @@ namespace QuizMate.Application.QuizSessions.Realtime
             {
                 var userIds = await GetSessionUserIdsAsync(sessionId, cancellationToken);
                 var connectionIds = await _connections.ListSubscribedConnectionsAsync(userIds
-                    , WebSocketEnum.ActionType.QuizSession, GetHubData(sessionId), cancellationToken);
+                    , WebSocketEnum.ActionType.QuizSession
+                    , WebSocketServiceExtensions.ToHubData(sessionId)
+                    , cancellationToken);
                 if (connectionIds.Length == 0)
                 {
                     return;
                 }
 
-                var message = new WebSocketMessage<WebSocketMessageData<object>>
-                {
-                    Action = WebSocketEnum.ActionType.QuizSession.ToValue(),
-                    Data = new WebSocketMessageData<object>
-                    {
-                        SenderId = _currentUser.WsConnectionId,
-                        MessageContentType = messageType,
-                        Message = await createPayloadAsync(),
-                    },
-                };
-
-                await _webSocketService.SendAsync(connectionIds, message, cancellationToken);
+                var payload = await createPayloadAsync();
+                await _webSocketService.SendHubMessageAsync(connectionIds
+                    , WebSocketEnum.ActionType.QuizSession
+                    , messageType
+                    , payload
+                    , _currentUser.WsConnectionId
+                    , cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -209,7 +203,5 @@ namespace QuizMate.Application.QuizSessions.Realtime
             State = state.ToString(),
             QuizTitle = session.Quiz.Title,
         };
-
-        internal static string GetHubData(int sessionId) => sessionId.ToString(CultureInfo.InvariantCulture);
     }
 }

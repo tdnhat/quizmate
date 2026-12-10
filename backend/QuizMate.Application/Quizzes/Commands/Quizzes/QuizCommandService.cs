@@ -19,18 +19,21 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     {
         private readonly IQuizRepository _quizRepository;
         private readonly IQuizSessionRepository _quizSessionRepository;
+        private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly IQuizImageCleanupService _imageCleanup;
 
         public QuizCommandService(IQuizRepository quizRepository
             , IQuizSessionRepository quizSessionRepository
+            , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , IQuizImageCleanupService imageCleanup)
         {
             _quizRepository = quizRepository;
             _quizSessionRepository = quizSessionRepository;
+            _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _imageCleanup = imageCleanup;
@@ -54,7 +57,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         {
             var quiz = await _quizRepository.GetWithQuestionsAsync(id, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-            EnsureCanChange(quiz);
+            _quizPermissions.EnsureCanManage(quiz);
             await EnsureNoOpenSessionAsync(id, cancellationToken);
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
@@ -76,7 +79,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             var quiz = await _quizRepository.GetQuery(candidate => candidate.Id == id)
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-            EnsureCanChange(quiz);
+            _quizPermissions.EnsureCanManage(quiz);
 
             var imageUrls = await _quizRepository.GetQuery(candidate => candidate.Id == id)
                 .SelectImageUrls()
@@ -99,14 +102,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                     .Select(QuizResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-
-        private void EnsureCanChange(Quiz quiz)
-        {
-            if (!quiz.IsOwnedBy(_currentUser.Id) && !_currentUser.IsAdmin)
-            {
-                throw new ForbiddenException("Only the quiz owner or an admin can change this quiz.");
-            }
-        }
 
         // A live session addresses questions by their place in the quiz, so edits would move it to another question.
         private async Task EnsureNoOpenSessionAsync(int quizId, CancellationToken cancellationToken)

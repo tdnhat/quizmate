@@ -134,7 +134,7 @@ Result: implemented and verified locally. The migration preserves legacy rows th
 - Unique index on `QuizSessionAnswers(QuizSessionId, ParticipantId, QuestionId)` (closes the concurrent double-answer race).
 - Quiz discovery, category, created and saved lists return `PagingResult<T>` with `items`, `totalCount`, `page` and `pageSize`. The count uses the same visibility and filters as the items. The API accepts `page >= 1` and `pageSize` from 1 to 100, sorts by `createdAt` or `questionCount` alongside the existing options, and uses quiz ID to break ties.
 - Validate avatar uploads before storage. The API accepts JPEG, PNG, GIF and WebP when the file extension matches the image header. Invalid files return 400.
-- A graded solo submission raises `QuizCompleted`. The handler increments `Completions` in PostgreSQL after saving the result and before committing the same transaction. `Rating` keeps its current value pending a source for user ratings.
+- A graded solo submission originally raised `QuizCompleted` to increment a stored `Completions` column; later work ([ADR 0005](adr/0005-derived-values-and-rebuildable-caches.md)) dropped stored derived columns (`QuestionCount`, `Rating`, `Completions`), computed them in queries, and replaced `QuizCompletedDomainEvent` with `ResultSubmittedDomainEvent` for the Redis-backed leaderboard.
 - Business fields managed by domain methods use private setters. The AI adapter returns the existing unsaved draft response without constructing persisted entities.
 
 ### Phase 6: Cleanup
