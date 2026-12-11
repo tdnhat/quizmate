@@ -14,8 +14,8 @@ QuizMate is an ASP.NET Core 8 API with PostgreSQL, Identity and SignalR, a React
 | Coding & query standards | [Coding conventions](kb/architecture/coding-conventions.md) for formatting, naming, shared services, and LINQ vs raw SQL |
 | Backend refactor & ADRs | [Architecture decisions](kb/architecture/decisions.md) and [refactor plan](docs/backend-refactor-plan.md) |
 | HTTP endpoint design, naming, or URL migration | [QuizMate API endpoints skill](skills/quizmate-api-endpoints/SKILL.md) and [HTTP endpoint conventions](kb/architecture/api-endpoints.md) |
-| Frontend V2 foundation & architecture (proposed) | [Frontend V2 plan](docs/frontend-v2-plan.md) and [ADR 0006](docs/adr/0006-frontend-foundation-from-reference-design-system.md) |
-| REST or SignalR contract changes | [React API clients](frontend/src/api), the relevant feature's API client, and the SignalR hub clients ([webSocketHub.ts](frontend/src/services/signalr/hubs/webSocketHub.ts), [quizSessionHub.ts](frontend/src/services/signalr/hubs/quizSessionHub.ts)) |
+| Frontend V2 architecture & rules | [Frontend rules](frontend/AGENTS.md), [Frontend feature skill](skills/quizmate-frontend-feature/SKILL.md), and [Frontend V2 plan](docs/frontend-v2-plan.md) |
+| REST or SignalR contract changes | [httpClient](frontend/src/shared/api/http-client.ts), [api-endpoints.ts](frontend/src/config/api-endpoints.ts), the relevant `features/*/api/*.api.ts`, and [realtimeClient](frontend/src/shared/api/realtime/realtime-client.ts) |
 
 Use the [QuizMate backend change skill](skills/quizmate-backend-change/SKILL.md) when implementing or reviewing a backend change that affects a use case, its consumers, or a frontend contract, the [QuizMate EF migration skill](skills/quizmate-ef-migration/SKILL.md) when modifying domain entities, mappings, indexes, or EF migrations, and the [QuizMate draft/publish skill](skills/quizmate-draft-publish/SKILL.md) when designing or reviewing Draft/Publish versioning and lifecycle behaviour.
 

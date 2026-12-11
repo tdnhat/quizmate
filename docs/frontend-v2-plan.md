@@ -732,6 +732,7 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Scope**: §7.5; remaining old folders; `style.css`; `tailwindcss-animate`, `terser`, unused primitives; `AuthContext` adapter.
 - **Dependencies**: Phase 7.
 - **Target files**: deletions listed; `frontend/package.json`.
+- **Status (2026-12-11)**: implemented on `feature/frontend-v2`. Decoupled `landing` and `router.tsx` from V1 contexts/components, deleted all V1 folders (`App.tsx`, `api/`, `components/`, `hooks/`, `services/`, `types/`, `utils/`, `lib/utils.ts`, legacy layouts, `features/auth/`, `features/filters/`, legacy `categories/` & `quizzes/` files), and tightened `eslint.config.js` (`no-restricted-imports` + `exhaustive-deps` as errors) and `scripts/check-tailwind.mjs`.
 - **Breaking changes**: none new.
 - **Risks**: hidden imports — rely on `tsc` and the boundary lint.
 - **Acceptance**: `src/` contains only the §6 folders; dependency list matches §8; lint has no baselined boundary violations left.
@@ -743,6 +744,7 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Dependencies**: Phase 8.
 - **Target files**: `frontend/src/**/*.test.ts(x)`, `frontend/AGENTS.md` (frontend rules, exemplar, commands), `skills/quizmate-frontend-feature/SKILL.md`, `frontend/README.md`, `AGENTS.md` (Where to start rows), `README.md` (frontend commands), `CHANGELOG.md`, this plan's status.
 - **Technical decisions**: Vitest + Testing Library for foundation and exemplar; a manual end-to-end checklist for live sessions (browser automation is a follow-up).
+- **Status (2026-12-11)**: implemented on `feature/frontend-v2`. Added `frontend/AGENTS.md`, `skills/quizmate-frontend-feature/SKILL.md`, `frontend/README.md` (with manual E2E checklist), updated root `AGENTS.md`, expanded `join-session.container.test.tsx`, and verified all 15 test suites (37 tests), `build`, `lint`, and `check:tailwind`. Ready for Phase 10 (Astryx design system replacement).
 - **Risks**: test scope creep — cover foundation, exemplar and the guest flow only.
 - **Acceptance**: §14.
 

@@ -75,4 +75,41 @@ describe('JoinSessionContainer', () => {
 		expect(tokenSpy).toHaveBeenCalledWith(88, { joinCode: 'JOIN99', displayName: 'Bob' });
 		expect(sessionStorage.getItem('quizmate:guest-session:88')).toContain('guest-jwt-88');
 	});
+
+	it('disables guest join until a non-blank display name is entered', async () => {
+		const user = userEvent.setup();
+		renderJoin();
+
+		const submitButton = await screen.findByRole('button', {
+			name: QUIZ_SESSIONS_MESSAGES.join.joinGuestButton,
+		});
+		expect(submitButton).toBeDisabled();
+
+		const input = screen.getByLabelText(QUIZ_SESSIONS_MESSAGES.join.displayNameLabel);
+		await user.type(input, '   ');
+		expect(submitButton).toBeDisabled();
+
+		await user.type(input, 'Alice');
+		expect(submitButton).toBeEnabled();
+	});
+
+	it('shows ended message and hides join form when session is completed', async () => {
+		vi.spyOn(quizSessionsApi, 'getByJoinCode').mockResolvedValue({
+			id: 88,
+			quizId: 12,
+			quizTitle: 'Live Math Quiz',
+			hostId: 1,
+			hostName: 'Teacher',
+			status: 'Completed',
+		});
+
+		renderJoin();
+
+		expect(
+			await screen.findByText(QUIZ_SESSIONS_MESSAGES.join.sessionEndedMessage),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: QUIZ_SESSIONS_MESSAGES.join.joinGuestButton }),
+		).not.toBeInTheDocument();
+	});
 });
