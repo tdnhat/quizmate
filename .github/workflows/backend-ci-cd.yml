@@ -361,6 +361,10 @@ jobs:
               print("Failed to parse PostgreSQL connection string for pg_dump.", file=sys.stderr)
               sys.exit(1)
 
+          if env.get("PGSSLMODE") in ("verifyfull", "verify-full"):
+              env["PGSSLMODE"] = "verify-full"
+              env["PGSSLROOTCERT"] = "system"
+
           with open(dump_path, "wb") as out:
               res = subprocess.run(
                   [
@@ -371,6 +375,7 @@ jobs:
                       "-e", "PGUSER",
                       "-e", "PGPASSWORD",
                       "-e", "PGSSLMODE",
+                      "-e", "PGSSLROOTCERT",
                       "postgres:17-alpine",
                       "pg_dump", "--format=custom", "--no-owner", "--no-privileges",
                   ],
