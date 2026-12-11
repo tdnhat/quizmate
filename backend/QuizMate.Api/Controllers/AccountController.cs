@@ -48,10 +48,12 @@ namespace QuizMate.Api.Controllers
         public Task<AvatarResponse> DestroyAvatar(CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new DestroyAvatarCommand(), cancellationToken);
 
+        [AllowAnonymous]
         [HttpPost("register")]
         public Task<RegisterResponse> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new RegisterCommand(request), cancellationToken);
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public Task<UserResponse> Login([FromBody] LoginRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new LoginCommand(request), cancellationToken);

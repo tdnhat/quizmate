@@ -35,6 +35,7 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher = queryDispatcher;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public Task<PagingResult<QuizSummaryResponse>> GetAllQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizzesQuery(queryObject), cancellationToken);
@@ -44,6 +45,7 @@ namespace QuizMate.Api.Controllers
         public Task<PagingResult<QuizSummaryResponse>> GetManageQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetManageQuizzesQuery(queryObject), cancellationToken);
 
+        [AllowAnonymous]
         [HttpGet("{id:int}")]
         public Task<TakeQuizResponse> GetQuizById([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizByIdQuery(id), cancellationToken);
@@ -53,12 +55,14 @@ namespace QuizMate.Api.Controllers
         public Task<QuizResponse> GetQuizForEdit([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizForEditQuery(id), cancellationToken);
 
+        [AllowAnonymous]
         [HttpGet("by-slug/{slug}")]
         [Obsolete("Use GET /api/quizzes/{id}.")]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status410Gone)]
         public IActionResult GetQuizBySlug([FromRoute] string slug) =>
             Problem(statusCode: StatusCodes.Status410Gone, detail: "Use GET /api/quizzes/{id}.");
 
+        [AllowAnonymous]
         [HttpGet("by-subject-slug/{slug}")]
         public Task<PagingResult<QuizSummaryResponse>> GetQuizzesBySubjectSlug([FromRoute] string slug, [FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizzesBySubjectQuery(slug, queryObject), cancellationToken);

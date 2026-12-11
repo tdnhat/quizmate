@@ -8,7 +8,7 @@ import { Clock } from "lucide-react";
 
 interface Question {
     text: string;
-    imageUrl?: string;
+    imageUrl?: string | null;
     answers: { id: number; text: string }[];
     timeLimit?: number;
 }
