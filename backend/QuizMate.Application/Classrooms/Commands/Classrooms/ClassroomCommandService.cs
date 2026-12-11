@@ -156,7 +156,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             }
             else
             {
-                existing.Rejoin(classroom.RequireApproval, Now);
+                existing.Rejoin(Now);
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

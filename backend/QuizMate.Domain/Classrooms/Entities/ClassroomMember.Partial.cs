@@ -48,7 +48,7 @@ namespace QuizMate.Domain.Classrooms.Entities
             RemovedAt = now;
         }
 
-        public void Rejoin(bool requireApproval, DateTime now)
+        public void Rejoin(DateTime now)
         {
             if (Status == ClassroomMemberStatus.Active)
             {
@@ -60,7 +60,8 @@ namespace QuizMate.Domain.Classrooms.Entities
                 throw new ConflictException("Your request to join this classroom is already pending approval.");
             }
 
-            Status = requireApproval ? ClassroomMemberStatus.Pending : ClassroomMemberStatus.Active;
+            // A removed member may have been removed by the teacher, so coming back always needs approval.
+            Status = ClassroomMemberStatus.Pending;
             JoinedAt = now;
             RemovedAt = null;
         }

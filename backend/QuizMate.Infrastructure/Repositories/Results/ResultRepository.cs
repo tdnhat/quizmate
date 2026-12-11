@@ -8,9 +8,12 @@ namespace QuizMate.Infrastructure.Repositories.Results
     public sealed class ResultRepository
         : Repository<Result>, IResultRepository
     {
-        public ResultRepository(IDbFactory dbFactory)
+        private readonly IDbFactory<ApplicationDbContext> _dbFactory;
+
+        public ResultRepository(IDbFactory<ApplicationDbContext> dbFactory)
             : base(dbFactory)
         {
+            _dbFactory = dbFactory;
         }
 
         public Task<BestQuizResult?> GetBestAsync(int quizId
@@ -104,7 +107,17 @@ namespace QuizMate.Infrastructure.Repositories.Results
         public IQueryable<Result> GetByAssignmentsQuery(IReadOnlyCollection<int> assignmentIds) =>
             DbSet.Where(result => result.AssignmentId.HasValue && assignmentIds.Contains(result.AssignmentId.Value));
 
-        public Task<int> CountByAssignmentAndUserAsync(int assignmentId, int userId, CancellationToken cancellationToken) =>
-            DbSet.CountAsync(result => result.AssignmentId == assignmentId && result.UserId == userId, cancellationToken);
+        public async Task<int> LockAndCountByAssignmentAndUserAsync(int assignmentId, int userId, CancellationToken cancellationToken)
+        {
+            var database = _dbFactory.DbContext.Database;
+            if (database.CurrentTransaction == null)
+            {
+                throw new InvalidOperationException("Counting assignment attempts for a submission requires a transaction.");
+            }
+
+            // LINQ cannot take a PostgreSQL advisory lock. It serializes one student's submissions to one assignment until commit.
+            await database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({assignmentId}, {userId})", cancellationToken);
+            return await DbSet.CountAsync(result => result.AssignmentId == assignmentId && result.UserId == userId, cancellationToken);
+        }
     }
 }

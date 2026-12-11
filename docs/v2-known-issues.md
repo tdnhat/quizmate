@@ -65,8 +65,15 @@ Made on 2026-12-11 before the fixes started.
 | # | Severity | Issue | Where |
 |---|---|---|---|
 | A1 | Medium | A managed child can activate the `Teacher` or `Parent` persona. | `ProfileCommandService.ActivatePersonaAsync` |
-| A2 | Low | An upgraded child's link keeps the `ManagedChild` type, so the now-independent student still cannot unlink. A parent can revoke a managed child link, which leaves a managed account that no parent can reset or upgrade. The spec does not say what should happen. | `ParentStudentLink.Partial.cs` |
+| A2 | Low | A parent can revoke a managed child link, which leaves a managed account that no parent can reset or upgrade. The spec does not say what should happen. (Upgrading a child now turns its link into an ordinary link, so the upgraded student can unlink: test `FamilyTests.RevokeLink_UpgradedChildRevokesOwnLink_ChildNoLongerListed`.) | `ParentStudentLink.Partial.cs` |
 | A3 | Low | `PATCH api/auth/me/default-persona` with an undefined persona returns `403` instead of `400`, because the role check runs first. | `ProfileCommandService.cs` |
+| A4 | Medium | Upgrading a managed child keeps the password the parent chose, so the parent can still sign in to the now-independent account. The upgrade rotates the security stamp, which ends existing sessions, but does not hand the password over to the child. The email is also stored unverified: a parent can attach someone else's address, which then blocks that person from registering (`409`) and receives the child's password resets. Fixing it needs an email sender (none exists yet): send a confirmation link and let the child set a new password before the account counts as independent. | `FamilyCommandService.UpgradeManagedChildAsync`, `AppUser.UpgradeManagedChild` |
+
+## Live sessions
+
+| # | Severity | Issue | Where |
+|---|---|---|---|
+| S1 | Medium | The time bonus trusts the `timeTaken` the client sends, so a player who always sends `0` gets the maximum bonus (half the question's points) on every correct answer. The server also accepts answers after the question's time limit until the host moves on. Carried over from the V1 hub. Fixing it needs a schema change: store when the current question started on `QuizSession`, compute `timeTaken` on the server from that time and reject answers after the limit. | `QuizSessionParticipant.AnswerQuestion`, `SessionParticipantCommandService.SubmitAnswerAsync`, `QuizSession` |
 
 ## Plan items not implemented
 

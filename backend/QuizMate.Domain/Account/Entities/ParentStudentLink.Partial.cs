@@ -76,6 +76,17 @@ namespace QuizMate.Domain.Account.Entities
             LinkedAt = now;
         }
 
+        public void ConvertToOrdinaryLink()
+        {
+            if (LinkType != ParentStudentLinkType.ManagedChild)
+            {
+                return;
+            }
+
+            // An upgraded child is independent, so it may unlink itself like an invited student.
+            LinkType = ParentStudentLinkType.Invited;
+        }
+
         public void Revoke(int actorUserId, bool isAdmin)
         {
             if (Status == ParentStudentLinkStatus.Revoked)

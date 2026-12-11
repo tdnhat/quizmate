@@ -295,6 +295,21 @@ public sealed class FamilyTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task RevokeLink_UpgradedChildRevokesOwnLink_ChildNoLongerListed()
+    {
+        var parent = await CreateParentAsync();
+        var child = await CreateChildAsync(parent);
+        var email = $"{child.UserName}@example.test";
+        await (await UpgradeAsync(parent, child.StudentId, email)).ShouldHaveStatus(HttpStatusCode.NoContent);
+        var childUser = await api.LoginAsync(email, child.Password);
+
+        var response = await RevokeAsync(childUser, child.Response.LinkId);
+
+        await response.ShouldHaveStatus(HttpStatusCode.NoContent);
+        Assert.Empty(await GetChildrenAsync(parent));
+    }
+
+    [Fact]
     public async Task RevokeLink_AlreadyRevoked_ReturnsNoContent()
     {
         var parent = await CreateParentAsync();

@@ -116,6 +116,13 @@ namespace QuizMate.Application.Results.Queries.Results
         private static void HideAnswers(ResultResponse result)
         {
             result.AnswersRevealed = false;
+
+            // Totals change with each answer, so comparing attempts would reveal which answers are correct.
+            result.Score = 0m;
+            result.CorrectAnswersCount = 0;
+            result.IncorrectAnswersCount = 0;
+            result.IsPassed = false;
+            result.PassRate = 0d;
             foreach (var answer in result.ResultAnswers)
             {
                 answer.IsCorrect = null;

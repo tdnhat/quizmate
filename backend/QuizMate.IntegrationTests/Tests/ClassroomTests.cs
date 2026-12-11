@@ -370,6 +370,21 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task RemoveMember_ThenJoinAgain_WaitsForApproval()
+    {
+        var teacher = await CreateTeacherAsync();
+        var student = await CreateStudentAsync();
+        var classroom = await CreateClassroomAsync(teacher);
+        await JoinOkAsync(student, classroom);
+        await (await api.Client(teacher).DeleteAsync($"/api/classrooms/{classroom.Id}/members/{student.Id}"))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        var rejoined = await JoinOkAsync(student, classroom);
+
+        Assert.Equal("Pending", rejoined.Status);
+    }
+
+    [Fact]
     public async Task AdminCanManageAnyClassroom()
     {
         var teacher = await CreateTeacherAsync();

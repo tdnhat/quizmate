@@ -166,16 +166,24 @@ namespace QuizMate.Application.Account.Commands.Family
             , CancellationToken cancellationToken)
         {
             EnsureParentRole();
-            var child = await LoadManagedChildAsync(studentId, cancellationToken);
-
-            cancellationToken.ThrowIfCancellationRequested();
-            if (await _userManager.FindByEmailAsync(request.Email.Trim()) is { } existing && existing.Id != child.Id)
+            await _unitOfWork.ExecuteTransactionAsync(async transactionToken =>
             {
-                throw AccountConflictException.DuplicateEmail();
-            }
+                var (link, child) = await LoadManagedChildWithLinkAsync(studentId, transactionToken);
 
-            child.UpgradeManagedChild(request.Email);
-            (await _userManager.UpdateAsync(child)).EnsureSucceeded();
+                transactionToken.ThrowIfCancellationRequested();
+                if (await _userManager.FindByEmailAsync(request.Email.Trim()) is { } existing && existing.Id != child.Id)
+                {
+                    throw AccountConflictException.DuplicateEmail();
+                }
+
+                child.UpgradeManagedChild(request.Email);
+                link.ConvertToOrdinaryLink();
+                // A new security stamp ends the sessions signed in while the parent managed the account.
+                (await _userManager.UpdateSecurityStampAsync(child)).EnsureSucceeded();
+                await _unitOfWork.SaveChangesAsync(transactionToken);
+            }, cancellationToken: cancellationToken);
+
+            await _userSecurityStampCache.InvalidateAsync(studentId, cancellationToken);
         }
 
         public async Task RevokeLinkAsync(int linkId, CancellationToken cancellationToken)
@@ -187,7 +195,11 @@ namespace QuizMate.Application.Account.Commands.Family
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        private async Task<AppUser> LoadManagedChildAsync(int studentId, CancellationToken cancellationToken)
+        private async Task<AppUser> LoadManagedChildAsync(int studentId, CancellationToken cancellationToken) =>
+            (await LoadManagedChildWithLinkAsync(studentId, cancellationToken)).Child;
+
+        private async Task<(ParentStudentLink Link, AppUser Child)> LoadManagedChildWithLinkAsync(int studentId
+            , CancellationToken cancellationToken)
         {
             var link = await _parentStudentLinkRepo.FindActiveManagedChildLinkAsync(_currentUser.Id, studentId, cancellationToken)
                 ?? throw new NotFoundException("Managed child account not found.");
@@ -201,7 +213,7 @@ namespace QuizMate.Application.Account.Commands.Family
                 throw new BadRequestException("This child account has already been upgraded to an independent account.");
             }
 
-            return child;
+            return (link, child);
         }
 
         private void EnsureParentRole()

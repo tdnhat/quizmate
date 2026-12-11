@@ -49,7 +49,19 @@ namespace QuizMate.Application.Results.Commands.Results
             _timeProvider = timeProvider;
         }
 
-        public async Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
+        public Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
+        {
+            if (!request.AssignmentId.HasValue && request.Source == ResultSource.Assignment)
+            {
+                throw new BadRequestException("An assignment result requires an assignment ID.");
+            }
+
+            // The attempt count and the insert share one transaction so concurrent submissions cannot exceed MaxAttempts.
+            return _unitOfWork.ExecuteTransactionAsync(token => SubmitCoreAsync(request, token)
+                , cancellationToken: cancellationToken);
+        }
+
+        private async Task<int> SubmitCoreAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
             var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -77,7 +89,7 @@ namespace QuizMate.Application.Results.Commands.Results
 
                 if (assignment.MaxAttempts.HasValue)
                 {
-                    var attempts = await _resultRepo.CountByAssignmentAndUserAsync(assignment.Id, userId, cancellationToken);
+                    var attempts = await _resultRepo.LockAndCountByAssignmentAndUserAsync(assignment.Id, userId, cancellationToken);
                     if (attempts >= assignment.MaxAttempts.Value)
                     {
                         throw new ConflictException("You have reached the maximum number of attempts for this assignment.");

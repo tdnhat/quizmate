@@ -56,6 +56,8 @@ export function QuizResultsContainer() {
 
 	const quizId = result.quiz.id || rawQuizId || '';
 	const answersByQuestion = new Map(result.resultAnswers.map((ra) => [ra.questionId, ra]));
+	// An exam that has not released its answers also withholds its totals.
+	const totalsHidden = result.answersRevealed === false;
 
 	return (
 		<div className="container mx-auto max-w-4xl space-y-6 p-4">
@@ -64,36 +66,42 @@ export function QuizResultsContainer() {
 					<div
 						className={cn(
 							'flex h-14 w-14 items-center justify-center rounded-full',
-							result.isPassed
-								? 'bg-success-subtle text-success-foreground'
-								: 'bg-danger-subtle text-danger-foreground',
+							totalsHidden
+								? 'bg-surface-muted text-text-secondary'
+								: result.isPassed
+									? 'bg-success-subtle text-success-foreground'
+									: 'bg-danger-subtle text-danger-foreground',
 						)}
 					>
 						<Trophy className="h-7 w-7" aria-hidden="true" />
 					</div>
 
 					<div className="space-y-1">
-						<Badge
-							className={
-								result.isPassed
-									? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
-									: 'bg-danger-subtle text-danger-foreground hover:bg-danger-subtle'
-							}
-						>
-							{result.isPassed
-								? QUIZ_RESULTS_MESSAGES.passedBadge
-								: QUIZ_RESULTS_MESSAGES.failedBadge}
-						</Badge>
+						{!totalsHidden && (
+							<Badge
+								className={
+									result.isPassed
+										? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
+										: 'bg-danger-subtle text-danger-foreground hover:bg-danger-subtle'
+								}
+							>
+								{result.isPassed
+									? QUIZ_RESULTS_MESSAGES.passedBadge
+									: QUIZ_RESULTS_MESSAGES.failedBadge}
+							</Badge>
+						)}
 						<h1 className="text-2xl font-bold text-text-primary">
 							{result.quiz.title}
 						</h1>
 					</div>
 
 					<div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-						<span className="text-lg font-bold text-brand">
-							{QUIZ_RESULTS_MESSAGES.scoreSummary(result.score, result.maxScore)} (
-							{QUIZ_RESULTS_MESSAGES.passRate(result.passRate)})
-						</span>
+						{!totalsHidden && (
+							<span className="text-lg font-bold text-brand">
+								{QUIZ_RESULTS_MESSAGES.scoreSummary(result.score, result.maxScore)} (
+								{QUIZ_RESULTS_MESSAGES.passRate(result.passRate)})
+							</span>
+						)}
 						<span className="text-text-secondary">
 							{QUIZ_RESULTS_MESSAGES.timeTakenLabel(
 								formatDuration(result.timeTaken),
@@ -102,12 +110,16 @@ export function QuizResultsContainer() {
 					</div>
 
 					<div className="flex flex-wrap justify-center gap-3 text-xs">
-						<Badge variant="secondary">
-							{QUIZ_RESULTS_MESSAGES.correctCount(result.correctAnswersCount)}
-						</Badge>
-						<Badge variant="secondary">
-							{QUIZ_RESULTS_MESSAGES.incorrectCount(result.incorrectAnswersCount)}
-						</Badge>
+						{!totalsHidden && (
+							<>
+								<Badge variant="secondary">
+									{QUIZ_RESULTS_MESSAGES.correctCount(result.correctAnswersCount)}
+								</Badge>
+								<Badge variant="secondary">
+									{QUIZ_RESULTS_MESSAGES.incorrectCount(result.incorrectAnswersCount)}
+								</Badge>
+							</>
+						)}
 						<Badge variant="secondary">
 							{QUIZ_RESULTS_MESSAGES.unansweredCount(result.unansweredCount)}
 						</Badge>
