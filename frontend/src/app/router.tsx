@@ -17,8 +17,12 @@ import { RequireRole } from '@/shared/auth/require-role';
 import { useSession } from '@/shared/auth/use-session';
 
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
-const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
-const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
+const LoginPage = lazy(() =>
+	import('@/features/account/lazy').then((m) => ({ default: m.LoginPage })),
+);
+const RegisterPage = lazy(() =>
+	import('@/features/account/lazy').then((m) => ({ default: m.RegisterPage })),
+);
 const JoinQuizPage = lazy(() =>
 	import('@/pages/home/quizzes/JoinQuizPage').then((m) => ({ default: m.JoinQuizPage })),
 );
@@ -27,9 +31,13 @@ const ParticipateQuizPage = lazy(() =>
 		default: m.ParticipateQuizPage,
 	})),
 );
-const HomePage = lazy(() => import('@/pages/home/HomePage'));
+const HomePage = lazy(() =>
+	import('@/features/discover/lazy').then((m) => ({ default: m.HomePage })),
+);
 const LibraryPage = lazy(() => import('@/pages/home/LibraryPage'));
-const SettingsPage = lazy(() => import('@/pages/home/SettingsPage'));
+const SettingsPage = lazy(() =>
+	import('@/features/account/lazy').then((m) => ({ default: m.SettingsPage })),
+);
 const QuizzesPage = lazy(() => import('@/pages/home/quizzes/QuizzesPage'));
 const AllQuizzesPage = lazy(() => import('@/pages/home/quizzes/AllQuizzesPage'));
 const CreateQuizPage = lazy(() => import('@/pages/home/quizzes/CreateQuizPage'));
@@ -39,9 +47,15 @@ const TakeQuizPage = lazy(() => import('@/pages/home/quizzes/TakeQuizPage'));
 const HostQuizPage = lazy(() => import('@/pages/home/quizzes/HostQuizPage'));
 const QuizResultsPage = lazy(() => import('@/pages/home/quizzes/QuizResultsPage'));
 const QuizSessionReportPage = lazy(() => import('@/pages/home/quizzes/QuizSessionReportPage'));
-const CategoriesPage = lazy(() => import('@/pages/home/categories/CategoriesPage'));
-const AllCategoriesPage = lazy(() => import('@/pages/home/categories/AllCategoriesPage'));
-const CategoryDetailPage = lazy(() => import('@/pages/home/categories/CategoryDetailPage'));
+const CategoriesPage = lazy(() =>
+	import('@/features/categories/lazy').then((m) => ({ default: m.CategoriesPage })),
+);
+const AllCategoriesPage = lazy(() =>
+	import('@/features/categories/lazy').then((m) => ({ default: m.AllCategoriesPage })),
+);
+const CategoryDetailPage = lazy(() =>
+	import('@/features/categories/lazy').then((m) => ({ default: m.CategoryDetailPage })),
+);
 const CategoryManagementPage = lazy(() =>
 	import('@/features/category-management/lazy').then((m) => ({
 		default: m.CategoryManagementPage,

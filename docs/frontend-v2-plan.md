@@ -721,6 +721,7 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Rules**: the exemplar (§11) plus Appendix A.4 (lists), A.5 (dialogs), A.6 (permissions), A.7 (dates), `RoutedTabs` in A.1.
 - **Target files**: `frontend/src/features/**`; delete each migrated `pages/*`, `features/*` old folder and context.
 - **Technical decisions**: quiz studio on RHF + zod with field-level errors and the existing autosave/publish logic; quiz sessions on the shared realtime client, `participantId` keys, REST fallback via `GET {id}/results`, `play-layout` mobile-first; a realtime pattern card written from the quiz-sessions migration.
+- **Status (2026-12-11, in progress)**: `account` (login, register, settings), `categories` (browse, all, detail), and `discover` (home) migrated onto the V2 foundation on `feature/frontend-v2`; `quizzes`, `library`, `quiz-studio`, `leaderboards`, `quiz-sessions`, `reviews`, and `landing` remain.
 - **Breaking changes**: B6, B8, B11 (routes preserved).
 - **Risks**: Quiz Studio and live sessions are the largest and most stateful screens — migrate them behind the same routes in one PR each, with a manual test script (create → publish → host → guest join → answer → report).
 - **Acceptance**: no imports from `src/pages`, `src/components`, `src/api`, `src/services`; every screen is built from `shared/ui` and semantic tokens only and looks as before; live session works for a signed-in participant and a guest on a phone viewport.

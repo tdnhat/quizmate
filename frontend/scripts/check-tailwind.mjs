@@ -9,6 +9,11 @@ const DEFAULT_TARGETS = [
 	'src/layouts/public-layout',
 	'src/layouts/pages',
 	'src/features/category-management',
+	'src/features/account',
+	'src/features/discover',
+	'src/features/categories/configurations',
+	'src/features/categories/containers',
+	'src/features/categories/views',
 ];
 
 const PALETTE_RE =

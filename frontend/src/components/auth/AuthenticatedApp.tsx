@@ -2,20 +2,22 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import DotLoader from '@/components/shared/components/loaders/DotLoader';
 import HomeLayout from '@/layouts/HomeLayout';
-import HomePage from '@/pages/home/HomePage';
+import { HomePage } from '@/features/discover/lazy';
 import LibraryPage from '@/pages/home/LibraryPage';
 import QuizzesPage from '@/pages/home/quizzes/QuizzesPage';
 import CreateQuizPage from '@/pages/home/quizzes/CreateQuizPage';
-import CategoryDetailPage from '@/pages/home/categories/CategoryDetailPage';
+import {
+	AllCategoriesPage,
+	CategoriesPage,
+	CategoryDetailPage,
+} from '@/features/categories/lazy';
 import QuizDetailPage from '@/pages/home/quizzes/QuizDetailPage';
 import TakeQuizPage from '@/pages/home/quizzes/TakeQuizPage';
 import HostQuizPage from '@/pages/home/quizzes/HostQuizPage';
 import QuizSessionReportPage from '@/pages/home/quizzes/QuizSessionReportPage';
 import QuizResultsPage from '@/pages/home/quizzes/QuizResultsPage';
-import AllCategoriesPage from '@/pages/home/categories/AllCategoriesPage';
 import AllQuizzesPage from '@/pages/home/quizzes/AllQuizzesPage';
-import CategoriesPage from '@/pages/home/categories/CategoriesPage';
-import SettingsPage from '@/pages/home/SettingsPage';
+import { SettingsPage } from '@/features/account/lazy';
 import EditQuizPage from '@/pages/home/quizzes/EditQuizPage';
 import { CategoryManagementPage } from '@/features/category-management/lazy';
 export const AuthenticatedApp = () => {
