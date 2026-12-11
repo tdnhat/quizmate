@@ -1,0 +1,118 @@
+import axios from 'axios';
+import {
+	API_ERROR_MESSAGES,
+	ApiError,
+	isApiError,
+	type PublishValidationError,
+} from './api-error';
+
+interface ProblemDetailsPayload {
+	title?: string;
+	status?: number;
+	detail?: string;
+	code?: string;
+	errors?: Record<string, string[]> | PublishValidationError[];
+}
+
+function parseRetryAfter(headers: Record<string, unknown> | undefined): number | undefined {
+	if (!headers) return undefined;
+	const raw = headers['retry-after'] ?? headers['Retry-After'];
+	if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+		return Math.ceil(raw);
+	}
+	if (typeof raw === 'string') {
+		const parsed = Number(raw);
+		if (Number.isFinite(parsed) && parsed > 0) {
+			return Math.ceil(parsed);
+		}
+	}
+	return undefined;
+}
+
+function isPublishErrorArray(value: unknown): value is PublishValidationError[] {
+	return (
+		Array.isArray(value) &&
+		value.every(
+			(item) =>
+				item &&
+				typeof item === 'object' &&
+				'questionIndex' in item &&
+				'field' in item &&
+				'message' in item,
+		)
+	);
+}
+
+function isFieldErrorsRecord(value: unknown): value is Record<string, string[]> {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function resolveStatusMessage(
+	status: number,
+	detail: string | undefined,
+	retryAfter: number | undefined,
+	hasFieldErrors: boolean,
+): string {
+	if (status === 403) return API_ERROR_MESSAGES.forbidden;
+	if (status === 404) return API_ERROR_MESSAGES.notFound;
+	if (status === 429) return API_ERROR_MESSAGES.rateLimited(retryAfter);
+	if (status >= 500) return API_ERROR_MESSAGES.serverError;
+	if (hasFieldErrors && detail) return detail;
+	if (detail && detail.trim().length > 0) return detail;
+	return API_ERROR_MESSAGES.businessFallback;
+}
+
+export function parseAxiosErrorToApiError(error: unknown): ApiError {
+	if (isApiError(error)) {
+		return error;
+	}
+
+	if (axios.isCancel(error)) {
+		return new ApiError({
+			status: 0,
+			title: 'Cancelled',
+			message: '',
+			isCancelled: true,
+		});
+	}
+
+	if (axios.isAxiosError(error)) {
+		if (!error.response) {
+			return new ApiError({
+				status: 0,
+				title: 'Network error',
+				message: API_ERROR_MESSAGES.networkError,
+				isNetworkError: true,
+			});
+		}
+
+		const { status, data, headers } = error.response;
+		const payload = (data && typeof data === 'object' ? data : {}) as ProblemDetailsPayload;
+		const retryAfter = status === 429 ? parseRetryAfter(headers) : undefined;
+		const publishErrors = isPublishErrorArray(payload.errors) ? payload.errors : undefined;
+		const fieldErrors = isFieldErrorsRecord(payload.errors) ? payload.errors : undefined;
+		const detail =
+			status >= 500
+				? undefined
+				: typeof payload.detail === 'string'
+					? payload.detail
+					: undefined;
+
+		return new ApiError({
+			status,
+			title: typeof payload.title === 'string' ? payload.title : error.message,
+			message: resolveStatusMessage(status, detail, retryAfter, Boolean(fieldErrors)),
+			detail,
+			code: typeof payload.code === 'string' ? payload.code : undefined,
+			fieldErrors,
+			publishErrors,
+			retryAfter,
+		});
+	}
+
+	return new ApiError({
+		status: 500,
+		title: 'Unexpected error',
+		message: API_ERROR_MESSAGES.serverError,
+	});
+}

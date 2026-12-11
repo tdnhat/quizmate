@@ -1,6 +1,6 @@
 # Frontend V2 plan: foundation and architecture migration
 
-Status: **Approved. Phase 1 done; Phase 2 implemented on `feature/frontend-v2` (not yet built, linted or tested).** D2–D4 still open (needed from Phase 3/5). Last updated: 2026-12-10. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
+Status: **Approved. Phases 1–4 implemented on `feature/frontend-v2` (built, linted, and unit-tested).** D3–D4 still open (needed from Phase 5/7). Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
 
 Reorganise `frontend/` on a foundation modelled on an internal, production frontend (the **reference frontend**, written `$REF` below: a private repository checked out locally, paths relative to its root) and move every feature onto the V2 backend contracts on this branch. The principle is **Reuse first, Adapt second, Build last**, applied under two decisions taken on 2026-12-10: **rules only** (D1) — QuizMate copies no asset or source from the reference — and **keep the current look** (D7) — the QuizMate UI stays visually as it is; what QuizMate learns from the reference is how a frontend is *organised*: layers, feature layout, data layer, state, error handling, auth, shared components and behavioural UI rules. Reuse means reusing what QuizMate already has, adapt means re-implementing the reference's organisation and behaviour in React, and build covers the rest.
 
@@ -669,6 +669,7 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Rules**: Appendix A.1 (composite specs), A.2 (copy), A.9 (Tailwind check).
 - **Target files**: `frontend/scripts/check-tailwind.mjs`, `frontend/src/styles/{theme.css,tailwind.css}`, `frontend/src/shared/icons/index.ts`, `frontend/src/shared/ui/**`, `frontend/components.json` (paths); delete `frontend/src/style.css` and `frontend/src/components/ui/` once imports point to `shared/ui`.
 - **Technical decisions**: shadcn primitives and API unchanged; composites carry reference behaviour; tokens equal current values; stock spacing; lucide icons; a `/__ui` development-only route showing every composite and its states.
+- **Status (2026-12-11)**: implemented on `feature/frontend-v2`. `tw-animate-css` installed, `theme.css` + `tailwind.css` split, Embla CSS extracted, 28 primitives moved to `shared/ui`, all composites + `FormField` + `/__ui` gallery built, `check-tailwind.mjs` passing.
 - **Breaking changes**: B1 (none visible), B3.
 - **Risks**: a token or composite subtly changes rendering (colour space: shadcn uses oklch, Tailwind palettes in v4 are oklch too — map to the same values); mitigated by screenshot comparison.
 - **Acceptance**: before/after screenshots of every route match; every composite renders its states on `/__ui`; no imports from `src/components/ui`.
@@ -681,6 +682,7 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Rules**: Appendix A.3 (errors), A.6 (permissions), A.7 (dates), A.8 (state and Query defaults), A.10 (lazy loading and error boundaries).
 - **Target files**: `frontend/src/app/*`, `frontend/src/config/*`, `frontend/src/lib/*`, `frontend/src/shared/{api,auth,notify,forms,hooks,types}/**`, `frontend/src/layouts/**`, `frontend/src/main.tsx`.
 - **Technical decisions**: §5.2–5.3; data router with layout guards; one realtime connection; `ApiError`; server-date parsing.
+- **Status (2026-12-11)**: implemented on `feature/frontend-v2`. `config/`, `lib/`, `shared/{api,auth,notify,types}`, `layouts/`, `app/` (`router.tsx`, `query-client.ts`, `app-error-boundary.tsx`, `app.tsx`) built with V1 adapters (`AuthContext`, `src/api/index.ts`); 7 Vitest suites (22 tests) passing.
 - **Breaking changes**: B4, B5.
 - **Risks**: running old contexts (`AuthContext`, `CategoriesContext`, `QuizzesContext`) beside the new session during migration — keep `AuthContext` as a thin adapter over `useSession()` until Phase 7 ends.
 - **Acceptance**: unit tests for `problem-details` → `ApiError`, `server-date`, `token-storage` migration, `query-string`, realtime envelope parsing and reconnection callbacks; guarded routes redirect correctly; a forced 401 clears the session once.
@@ -765,7 +767,7 @@ The migration is done when all of these hold:
 | # | Decision | Recommendation |
 |---|---|---|
 | D1 | What may be taken from the reference | **Decided 2026-12-10: rules only.** No tokens, generator, class maps, icons or source are copied; QuizMate writes its own values |
-| D2 | UI language (today mostly English, 15 files Vietnamese) | One language for V2, strings in `messages.const.ts` so a second language can be added later without an i18n library now |
+| D2 | UI language (today mostly English, 15 files Vietnamese) | **Decided 2026-12-11:** English (`en`) for V2, with all strings centralized in `ui-messages.const.ts` / `messages.const.ts` so Vietnamese and other languages can be added later |
 | D3 | V2 product scope for unused capabilities: reviews, result history, admin quiz list | Include reviews and result history (contracts exist, small screens); defer admin quiz list |
 | D4 | Ask the backend to emit UTC timestamps with offset | Yes, as a separate backend task; the frontend parses offset-less values as UTC meanwhile |
 | D5 | Icon set | **Settled by D1:** `lucide-react`, re-exported from `shared/icons` |

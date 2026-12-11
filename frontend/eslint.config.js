@@ -104,7 +104,19 @@ export default tseslint.config(
 		},
 	},
 	{
+		files: [
+			'src/layouts/app-layout/**/*.{ts,tsx}',
+			'src/layouts/auth-layout/**/*.{ts,tsx}',
+			'src/layouts/play-layout/**/*.{ts,tsx}',
+			'src/layouts/public-layout/**/*.{ts,tsx}',
+			'src/layouts/pages/**/*.{ts,tsx}',
+		],
+		rules: { 'no-restricted-imports': ['error', restrict(['@/app/**', ...LEGACY])] },
+	},
+	{
 		files: ['src/app/**/*.{ts,tsx}'],
+		// Temporary Phase 4-7 exception: router.tsx mounts V1 pages and legacy contexts until Phase 7 migrates them.
+		ignores: ['src/app/router.tsx'],
 		rules: { 'no-restricted-imports': ['error', restrict(LEGACY)] },
 	},
 	{
