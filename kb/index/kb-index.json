@@ -11,6 +11,8 @@
     "architecture/cqrs.md",
     "architecture/decisions.md",
     "architecture/domain-model.md",
+    "architecture/frontend-design-system.md",
+    "architecture/frontend-ui-review.md",
     "architecture/identity-and-permissions.md",
     "architecture/jobs-and-realtime.md",
     "architecture/layering.md",
@@ -100,6 +102,23 @@
         "Read next"
       ],
       "title": "Domain model and Pragmatic DDD"
+    },
+    {
+      "file": "architecture/frontend-design-system.md",
+      "headings": [
+        "Frontend design system and Astryx adoption",
+        "Development workflow"
+      ],
+      "title": "Frontend design system and Astryx adoption"
+    },
+    {
+      "file": "architecture/frontend-ui-review.md",
+      "headings": [
+        "Frontend UI review",
+        "Development workflow",
+        "Skill source"
+      ],
+      "title": "Frontend UI review"
     },
     {
       "file": "architecture/identity-and-permissions.md",

@@ -1,8 +1,8 @@
 # Frontend V2 plan: foundation and architecture migration
 
-Status: **Proposed — awaiting review.** No application source has changed. Last updated: 2026-12-10. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
+Status: **Proposed — awaiting review.** The Astryx CLI is installed for planning. Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
 
-Reorganise `frontend/` on a foundation modelled on an internal, production frontend (the **reference frontend**, written `$REF` below: a private repository checked out locally, paths relative to its root) and move every feature onto the V2 backend contracts on this branch. The principle is **Reuse first, Adapt second, Build last**, applied under two decisions taken on 2026-12-10: **rules only** (D1) — QuizMate copies no asset or source from the reference — and **keep the current look** (D7) — the QuizMate UI stays visually as it is; what QuizMate learns from the reference is how a frontend is *organised*: layers, feature layout, data layer, state, error handling, auth, shared components and behavioural UI rules. Reuse means reusing what QuizMate already has, adapt means re-implementing the reference's organisation and behaviour in React, and build covers the rest.
+Reorganise `frontend/` on a foundation modelled on an internal, production frontend (the **reference frontend**, written `$REF` below: a private repository checked out locally, paths relative to its root) and move every feature onto the V2 backend contracts on this branch. The principle is **Reuse first, Adapt second, Build last**, applied under two decisions taken on 2026-12-10: **rules only** (D1) — QuizMate copies no asset or source from the reference — and **keep the current look** (D7) — the current QuizMate UI is the visual baseline; what QuizMate learns from the reference is how a frontend is *organised*: layers, feature layout, data layer, state, error handling, auth, shared components and behavioural UI rules. Reuse means reusing what QuizMate already has, adapt means re-implementing the reference's organisation and behaviour in React, and build covers the rest.
 
 How to read this document:
 
@@ -27,7 +27,7 @@ Contents: [1 Reference analysis](#1-reference-frontend-analysis) · [2 Current f
 | Styling | Tailwind 4.3 (CSS-only config) + global SCSS for DevExtreme overrides | Tailwind 4.0 + shadcn CSS variables |
 | Forms | Signal per field + input error props; DevExtreme validators | react-hook-form + zod |
 
-**Consequence:** no reference component, store, guard or interceptor can be copied into QuizMate. Framework-free assets (token theme, class maps, icons) could technically transfer, but the rules-only decision (D1) excludes them. What transfers is the component APIs, interaction rules, copy rules, token naming structure, layering and naming conventions — re-implemented in React on Radix primitives with QuizMate's own visual values.
+**Consequence:** no reference component, store, guard or interceptor can be copied into QuizMate. Framework-free assets (token theme, class maps, icons) could technically transfer, but the rules-only decision (D1) excludes them. What transfers is the component APIs, interaction rules, copy rules, token naming structure, layering and naming conventions — re-implemented in React using Astryx components and QuizMate's own visual values for V2.
 
 Rewriting QuizMate in Angular to reuse components directly was considered and rejected (see [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md)): the reference components wrap DevExtreme, which needs a commercial licence QuizMate does not have, so even an Angular rewrite would have to rebuild every input and popup.
 
@@ -144,7 +144,7 @@ All verified in `frontend/src` (356 files, about 28k lines).
 | Quality | no tests; ESLint flat config without `eslint-plugin-react`; Prettier installed without config; README is the Vite template | Add a minimal test and lint baseline |
 | Language | UI mostly English, 15 files with Vietnamese strings; `index.html` `lang="en"` | Needs one decision (§15) |
 
-**Keep** (verified useful): Vite + React + TypeScript; Tailwind 4; Radix primitives; TanStack Query; axios; react-hook-form + zod; `@microsoft/signalr`; `qrcode.react`; `utils/entity-id.ts`; `features/quizzes/utils/guestSessionStorage.ts` (logic); the realtime envelope parsing in `webSocketHub.ts`; the publish flow logic in `services/quizPublisher.ts` (200/202, `errors[]`, codes 300/301, polling fallback).
+**Keep** (verified useful): Vite + React + TypeScript; Tailwind 4; TanStack Query; axios; react-hook-form + zod; `@microsoft/signalr`; `qrcode.react`; `utils/entity-id.ts`; `features/quizzes/utils/guestSessionStorage.ts` (logic); the realtime envelope parsing in `webSocketHub.ts`; the publish flow logic in `services/quizPublisher.ts` (200/202, `errors[]`, codes 300/301, polling fallback).
 
 ---
 
@@ -209,7 +209,7 @@ From the reference, nothing is reused as-is. Reused as-is from **QuizMate itself
 
 | Source | Target | Notes |
 |---|---|---|
-| QuizMate's shadcn components in `frontend/src/components/ui/` (MIT, Radix-based) | `frontend/src/shared/ui/<component>/` | Moved as they are: same look, same shadcn API (`variant`, `size`, compound parts). Composite components with reference behaviour are built on top of them (4.2) |
+| Existing shadcn component usage and behaviour in `frontend/src/components/ui/` | Migration baseline for `frontend/src/shared/ui/<component>/` | Trace props, keyboard interactions and consumers before substituting Astryx. Retain temporary fallbacks for gaps during migration |
 | `lucide-react` | `frontend/src/shared/icons/` (re-export of the icons QuizMate uses) | Already in use; one icon set |
 | Inter font (already used) | `@fontsource/inter` | Same font, self-hosted instead of Google Fonts; no visual change |
 | `tw-animate-css` | `frontend/src/styles/tailwind.css` | Drop-in Tailwind 4 successor of `tailwindcss-animate` with the same class names, so existing animations look the same |
@@ -220,17 +220,17 @@ From the reference, nothing is reused as-is. Reused as-is from **QuizMate itself
 
 | Reference rule (source read) | Target | Adaptation |
 |---|---|---|
-| Rule: no hardcoded design values in features; semantic tokens only (`$REF/AGENTS.md` styling rules, `libs/styles/tailwind/tailwind.css`, rules only) | `frontend/src/styles/theme.css` | **Pixel-identical tokenisation**: name the values QuizMate already renders (brand cyan ramp, the gray/slate neutrals, state colours, the radii and shadows in use) as semantic tokens and replace hardcoded classes with them. A replacement that changes rendered output is out of scope. shadcn's existing variables (`--primary`, `--muted`…) stay |
+| Rule: no hardcoded design values in features; semantic tokens only (`$REF/AGENTS.md` styling rules, `libs/styles/tailwind/tailwind.css`, rules only) | `frontend/src/styles/theme.css` | **Pixel-identical tokenisation**: name the values QuizMate already renders (brand cyan ramp, the gray/slate neutrals, state colours, the radii and shadows in use) as semantic tokens and replace hardcoded classes with them. Map those values to the Astryx theme. Keep legacy variables while consumers use them |
 | Tailwind setup: CSS-only config, one global stylesheet (`libs/styles/tailwind/tailwind.css`, rules only) | `frontend/src/styles/tailwind.css` | Split today's `style.css` into `theme.css` + `tailwind.css`; carousel CSS moves next to its component; unused dark-mode block removed (never toggled, so no visual change) |
 | Guardrails (`tools/gates/check-tailwind-guardrails.mjs`, `tools/gates/lib/tailwind-v3-class-rules.mjs`) | `frontend/scripts/check-tailwind.mjs` (written fresh) | Ban hex and raw palette classes in features once tokenised; ban arbitrary colour values |
-| Shared component inventory and behaviour (`libs/shared/ui/*`, `$REF/dop/kb/patterns/{dialog,mgmt-table,copy-and-messages}.md`) | `frontend/src/shared/ui/*` | Keep shadcn primitives and their API; add the **composite** components the reference relies on, built from those primitives in QuizMate's current style (below) |
+| Shared component inventory and behaviour (`libs/shared/ui/*`, `$REF/dop/kb/patterns/{dialog,mgmt-table,copy-and-messages}.md`) | `frontend/src/shared/ui/*` | Build QuizMate's shared composites on Astryx with the documented interaction rules |
 | Text box with error, select, checkbox with title/description, search box | `shared/forms/form-field.tsx`, `shared/ui/search-box/` | Behaviour only: error text under the field, required marker, debounced search with clear button; built from existing `input`, `select`, `checkbox` |
-| Popup container, form layout | `shared/ui/form-dialog/` | One `FormDialog` (title, body, Cancel/Submit footer, submit disabled while invalid or saving, unsaved-changes prompt) on the existing shadcn `dialog` |
+| Popup container, form layout | `shared/ui/form-dialog/` | One `FormDialog` (title, body, Cancel/Submit footer, submit disabled while invalid or saving, unsaved-changes prompt) on an Astryx dialog primitive |
 | Confirm popup | `shared/ui/confirm-dialog/` | Reference behaviour on the existing `alert-dialog` look: danger variant, typed-name and **replacement picker** variants; `onConfirm` may return a promise and the dialog stays open with a loading button until it resolves |
-| Popover, action menu, tooltip, breadcrumb | existing shadcn `popover`, `dropdown-menu`, `tooltip`, `breadcrumb` | Unchanged; row action menus use one `RowActions` composite |
+| Popover, action menu, tooltip, breadcrumb | Astryx primitives where they cover the current behaviours | row action menus use one `RowActions` composite |
 | Routed tabs (`$REF/dop/kb/patterns/routed-tabs.md`) | `shared/ui/routed-tabs/` | Tabs bound to child routes, in the current look |
 | Empty placeholder, load panel, skeleton loader, defer-load-error | `shared/ui/{empty-state,loading,load-error}/`, existing `skeleton` | One `EmptyState` (none yet vs no results), one `PageLoader`, one `LoadError` (error boundary fallback, modes page/inline/toast), built from the current loaders, skeletons and alert styles |
-| Table (custom-app scope) | `shared/ui/data-table/` on the existing shadcn `table` | `columns` config, `isLoading` with skeleton rows, empty slot, `onRowClick`; no grid library |
+| Table (custom-app scope) | `shared/ui/data-table/` on Astryx table primitives | `columns` config, `isLoading` with skeleton rows, empty slot, `onRowClick`; no grid library |
 | Notification helper | `shared/notify/notify.ts` | `notify.success/error/info/warning` over react-hot-toast; keeps today's toast style and position; adds dedupe by message id |
 | API interceptor | `shared/api/http-client.ts` | 401 → clear session, redirect to `/login?returnUrl=…`; 403 → toast (route-level 403 → Forbidden page); normalise to `ApiError` (ProblemDetails aware) |
 | Error handler | `app/app-error-boundary.tsx` | Reload on chunk-load failure; log; no toast |
@@ -249,7 +249,7 @@ From the reference, nothing is reused as-is. Reused as-is from **QuizMate itself
 
 | Reference element | Replacement | Why |
 |---|---|---|
-| DevExtreme widgets and theme | Radix primitives | Commercial licence; not React |
+| DevExtreme widgets and theme | Astryx components and a QuizMate theme | React-compatible foundation |
 | NgXs / NgRx Signal Store | TanStack Query + `useReducer` | React; Query already in use and gives caching the reference lacks |
 | RxJS interceptors / `runRequest` | axios interceptors + Query `onError` | React |
 | Refresh-token interceptor | none | V2 has no refresh token (7-day access JWT, security-stamp revocation) |
@@ -310,9 +310,9 @@ container  ── useXQuery / useXMutation (features/<f>/hooks/<f>.queries.ts)
 
 ### 5.4 UI in code
 
-- **The look does not change** (D7). `styles/theme.css` names the values the app already renders; `styles/tailwind.css` is the entry. No other global CSS.
+- **Keep QuizMate's visual identity** (D7). `styles/theme.css` names the values the app already renders. Coordinate Astryx and Tailwind stylesheet layers in the frontend entry.
 - Features use semantic token classes and `shared/ui` components only; raw palette and hex classes are banned in features once a screen is migrated (check script).
-- Primitives keep the shadcn API. Composite components (`FormDialog`, `ConfirmDialog`, `EmptyState`, `LoadError`, `DataTable`, `RowActions`, `SearchBox`, `RoutedTabs`) carry the reference's behavioural rules.
+- V2 uses Astryx through `shared/ui`. Composite components (`FormDialog`, `ConfirmDialog`, `EmptyState`, `LoadError`, `DataTable`, `RowActions`, `SearchBox`, `RoutedTabs`) carry the reference's behavioural rules.
 
 ---
 
@@ -348,7 +348,7 @@ frontend/
       hooks/       use-debounced-value.ts  use-media-query.ts  use-unsaved-changes.ts
       types/       paging.ts  ids.ts  enums.ts (backend enum string unions)
       icons/       index.ts (re-exports the lucide icons QuizMate uses, one place to swap the set)
-      ui/          existing shadcn primitives, moved as-is (button, input, textarea, select, checkbox,
+      ui/          Astryx-backed primitives (button, input, textarea, select, checkbox,
                    radio-group, dialog, alert-dialog, popover, dropdown-menu, tooltip, tabs, table,
                    skeleton, badge, card, avatar, progress, breadcrumb, …)
                    + composites: form-dialog/ confirm-dialog/ empty-state/ load-error/ page-loader/
@@ -387,16 +387,16 @@ Paths starting with `frontend/` are QuizMate files. Other paths are under `$REF`
 
 | Rule source | Target | Action |
 |---|---|---|
-| "No hardcoded design values" (`$REF/AGENTS.md`, rules only) | `frontend/src/styles/theme.css` | Build: semantic tokens whose values equal what the app renders today (brand cyan ramp, neutrals, state colours, radii, shadows); shadcn variables kept |
+| "No hardcoded design values" (`$REF/AGENTS.md`, rules only) | `frontend/src/styles/theme.css` | Build: semantic tokens whose values equal what the app renders today (brand cyan ramp, neutrals, state colours, radii, shadows). Map to the Astryx theme and retire legacy variables after their last use |
 | CSS-only Tailwind setup in `libs/styles/tailwind/tailwind.css` (rules only) | `frontend/src/styles/tailwind.css` | Build: today's `@import`, `@theme inline`, base layer from `style.css`; `tw-animate-css` instead of `tailwindcss-animate`; unused `.dark` block dropped |
 | — | carousel CSS from `frontend/src/style.css` | Move next to `features/landing` carousel component; replace v3 `theme()` calls with CSS variables of the same value |
 | `tools/gates/check-tailwind-guardrails.mjs`, `tools/gates/lib/tailwind-v3-class-rules.mjs` (rules only) | `frontend/scripts/check-tailwind.mjs` | Build: no hex or raw palette classes in migrated features |
 | — | `frontend/src/style.css` | **Delete** after the split |
-| — | `frontend/components.json` | Keep (shadcn primitives stay; update its paths to `shared/ui`) |
+| — | `frontend/components.json` | Keep during coexistence and remove after the last shadcn consumer migrates |
 
 ### 7.2 Shared UI
 
-Primitives move unchanged from `frontend/src/components/ui/<name>.tsx` to `frontend/src/shared/ui/<name>/` (same look, same API). Composites are new QuizMate components built from those primitives; the first column names the reference component whose *behaviour* they re-implement.
+Expose supported Astryx primitives through `frontend/src/shared/ui/<name>/` and build QuizMate composites there. Compare each replacement against the callers of the current component. The first column names the reference behaviour to re-implement.
 
 | Behaviour source (`libs/shared/ui/…`, rules only) | Target composite (`frontend/src/shared/ui/…`) | Replaces |
 |---|---|---|
@@ -467,7 +467,9 @@ Versions verified in `frontend/package.json` and `$REF/package.json` on 2026-12-
 | `typescript` | 5.7 | keep (5.x) | — |
 | `tailwindcss`, `@tailwindcss/vite` | 4.0.9 | **4.x latest** | Bug fixes since 4.0; same major as the reference |
 | `tailwind-merge`, `clsx`, `class-variance-authority` | 3 / 2 / 0.7 | keep | `cn` + `cva` class maps |
-| `@radix-ui/react-*` (14 packages) | various | keep; drop only packages with 0 imports | Primitive layer, unchanged |
+| `@astryxdesign/cli` | 0.7.22 in `frontend/tools/astryx` | keep aligned with the chosen Core release | Separate tooling package for Node.js 22.13+ |
+| `@astryxdesign/core`, `@astryxdesign/theme-neutral`, `@stylexjs/stylex` | — | add after React 19 | Pin Core and theme to matching releases and satisfy the published StyleX peer range |
+| `@radix-ui/react-*` (14 packages) | various | retire unused packages after migration | Retain while shadcn or other importers need them |
 | `@tanstack/react-query` | 5.69 | keep | Server state |
 | `axios` | 1.8 | keep | `httpClient` |
 | `react-hook-form`, `@hookform/resolvers`, `zod` | 7 / 4 / 3 | keep (zod 3) | Forms; zod 4 later, not part of this migration |
@@ -488,7 +490,7 @@ Versions verified in `frontend/package.json` and `$REF/package.json` on 2026-12-
 | `eslint-plugin-react` | installed, unused | configure or remove | — |
 | `vitest`, `@testing-library/react`, `@testing-library/user-event`, `jsdom` | — | **add** | Foundation tests (§13 Phase 9) |
 
-Net: 4 unused runtime dependencies removed (`@headlessui/react`, `react-tooltip`, `uuid`, `date-fns`), `tailwindcss-animate` swapped for `tw-animate-css`, `terser` dropped; visual libraries kept.
+Net: 4 unused runtime dependencies removed (`@headlessui/react`, `react-tooltip`, `uuid`, `date-fns`), `tailwindcss-animate` swapped for `tw-animate-css`, `terser` dropped. Astryx replaces the shadcn/ui component layer incrementally.
 
 ---
 
@@ -535,7 +537,7 @@ A backend change that alters a contract follows `skills/quizmate-backend-change/
 
 | # | Change | Who notices | Mitigation |
 |---|---|---|---|
-| B1 | **No visual change** (D7). Tokenisation, file moves and composites must render the same pixels | Nobody | Before/after screenshots of every route in Phase 3 and per feature PR in Phase 7 |
+| B1 | **QuizMate visual identity retained** (D7). Review visible changes from the component migration against the baseline | Nobody | Before/after screenshots of every route in Phase 3 and per feature PR in Phase 7 |
 | B2 | Hardcoded palette classes (`cyan-*`, `gray-*`, `slate-*`…) banned in migrated features | Developers | Replaced by semantic tokens of identical value |
 | B3 | Unused dark-mode tokens and `.dark` variant removed | Nobody (never toggled) | — |
 | B4 | Token stored as a plain string instead of JSON-stringified under `localStorage["token"]` | Signed-in users after deploy | `token-storage.ts` reads both formats once and rewrites; or accept one forced sign-in |
@@ -628,6 +630,7 @@ These become `frontend/AGENTS.md` and a `skills/quizmate-frontend-feature/SKILL.
 14. **Realtime**: subscribe through `useRealtime`; write pushes into the Query cache; register a reconnect callback when the server-side subscription must be renewed.
 15. **Accessibility**: every interactive element has an accessible name; icon buttons require `ariaLabel`; tests locate by role and name.
 16. **Lazy routes** through `lazy.ts`; other features import only from `index.ts`.
+17. **UI review before handoff.** Apply the [frontend UI review workflow](../kb/architecture/frontend-ui-review.md) to the affected screens and interactions. Use the existing design and user flows as the baseline for migration work.
 
 ---
 
@@ -659,17 +662,17 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Risks**: React 19 incompatibility in Radix, embla or framer-motion (verify build).
 - **Acceptance**: `npm run build` and `npm run lint` pass; unused dependencies gone; boundary rules active (existing code may be baselined).
 
-### Phase 3 — UI foundation (current look kept)
+### Phase 3 — Astryx UI foundation
 
-- **Objectives**: tokens for the current look, the split stylesheet, `shared/ui` primitives moved and composites built, all without visual change.
+- **Objectives**: map QuizMate's tokens to an Astryx theme, integrate Core styles, and build the shared UI foundation.
 - **Scope**: §7.1, §7.2.
 - **Dependencies**: Phase 2.
-- **Rules**: Appendix A.1 (composite specs), A.2 (copy), A.9 (Tailwind check).
-- **Target files**: `frontend/scripts/check-tailwind.mjs`, `frontend/src/styles/{theme.css,tailwind.css}`, `frontend/src/shared/icons/index.ts`, `frontend/src/shared/ui/**`, `frontend/components.json` (paths); delete `frontend/src/style.css` and `frontend/src/components/ui/` once imports point to `shared/ui`.
-- **Technical decisions**: shadcn primitives and API unchanged; composites carry reference behaviour; tokens equal current values; stock spacing; lucide icons; a `/__ui` development-only route showing every composite and its states.
-- **Breaking changes**: B1 (none visible), B3.
-- **Risks**: a token or composite subtly changes rendering (colour space: shadcn uses oklch, Tailwind palettes in v4 are oklch too — map to the same values); mitigated by screenshot comparison.
-- **Acceptance**: before/after screenshots of every route match; every composite renders its states on `/__ui`; no imports from `src/components/ui`.
+- **Rules**: [Astryx development workflow](../kb/architecture/frontend-design-system.md), Appendix A.1 (composites), A.2 (copy), A.9 (Tailwind check).
+- **Target files**: `frontend/scripts/check-tailwind.mjs`, `frontend/src/styles/{theme.css,tailwind.css}`, `frontend/src/shared/icons/index.ts`, `frontend/src/shared/ui/**`, `frontend/package.json`, `frontend/package-lock.json` and the frontend entry. Retire legacy styles and components after migration.
+- **Technical decisions**: start from Astryx Neutral and map the QuizMate theme. Verify CSS layers with Tailwind and keep legacy styles during coexistence. Show shared components and states on the development-only `/__ui` route.
+- **Breaking changes**: B1, B3.
+- **Risks**: reset and layer precedence can affect legacy screens. Compare rendered states and check portal, focus and keyboard behaviour.
+- **Acceptance**: Core and theme work with React 19 and Tailwind. Representative components render on `/__ui` with QuizMate styling. Category Management validates real interactions in Phase 6 before broad migration.
 
 ### Phase 4 — Shared foundation and infrastructure migration
 
@@ -717,12 +720,12 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Technical decisions**: quiz studio on RHF + zod with field-level errors and the existing autosave/publish logic; quiz sessions on the shared realtime client, `participantId` keys, REST fallback via `GET {id}/results`, `play-layout` mobile-first; a realtime pattern card written from the quiz-sessions migration.
 - **Breaking changes**: B6, B8, B11 (routes preserved).
 - **Risks**: Quiz Studio and live sessions are the largest and most stateful screens — migrate them behind the same routes in one PR each, with a manual test script (create → publish → host → guest join → answer → report).
-- **Acceptance**: no imports from `src/pages`, `src/components`, `src/api`, `src/services`; every screen is built from `shared/ui` and semantic tokens only and looks as before; live session works for a signed-in participant and a guest on a phone viewport.
+- **Acceptance**: no imports from `src/pages`, `src/components`, `src/api`, `src/services`; every screen is built from `shared/ui` and semantic tokens only and preserves the QuizMate visual baseline; live session works for a signed-in participant and a guest on a phone viewport.
 
 ### Phase 8 — Legacy code and dependency cleanup
 
 - **Objectives**: nothing of V1 remains.
-- **Scope**: §7.5; remaining old folders; `style.css`; `tailwindcss-animate`, `terser`, unused primitives; `AuthContext` adapter.
+- **Scope**: §7.5; remaining old folders; `style.css`; shadcn generator config and unused shadcn/Radix dependencies; `tailwindcss-animate`, `terser`, unused primitives; `AuthContext` adapter.
 - **Dependencies**: Phase 7.
 - **Target files**: deletions listed; `frontend/package.json`.
 - **Breaking changes**: none new.
@@ -739,13 +742,30 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Risks**: test scope creep — cover foundation, exemplar and the guest flow only.
 - **Acceptance**: §14.
 
+### Phase 10 — Design system replacement with Astryx
+
+- **Objectives**: replace the `shadcn/ui` + `@radix-ui/react-*` primitive layer under `frontend/src/shared/ui` with [Meta's Astryx](https://github.com/meta/astryx) (`@astryx/*` Core + neutral theme + StyleX peer dependency), while preserving QuizMate's composite APIs, semantic tokens, routes, branding and user flows.
+- **Scope**: `frontend/src/styles/` (Astryx neutral theme + `defineTheme`/CSS custom properties + Tailwind v4 layer order), `frontend/src/shared/ui/` primitives and composite wrappers, `frontend/package.json` (Astryx Core, theme, StyleX peer dependency, CLI; remove `shadcn/ui` primitives, `components.json`, and unused `@radix-ui/react-*` packages once their last consumers are gone).
+- **Dependencies**: Phase 9 (cleanest after V1 code and legacy `components/ui` are removed; may optionally be pulled forward right after Phase 6 before Phase 7 feature rollout). Requires React 19+ (done in Phase 2) and Node.js 22.13+ for the Astryx CLI.
+- **Sources**: [Frontend design system and Astryx adoption](../kb/architecture/frontend-design-system.md), [QuizMate Astryx skill](../skills/quizmate-astryx/SKILL.md), [Frontend UI review workflow](../kb/architecture/frontend-ui-review.md).
+- **Target files**: `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/styles/{theme.css,tailwind.css}`, `frontend/src/shared/ui/**`, `frontend/src/app/ui-gallery.page.tsx`, `frontend/AGENTS.md`; delete `frontend/components.json` and unused `@radix-ui/react-*` packages at cleanup.
+- **Technical decisions**:
+  - Pin matching Astryx Core and theme releases alongside the published StyleX peer dependency; use the neutral theme as the starting point for QuizMate's semantic tokens.
+  - Verify stylesheet layer order with Tailwind v4 before adopting Astryx's reset and Core CSS; compare legacy/V2 screens for any CSS reset side effects.
+  - Look up actual component props via the pinned CLI (`npm --prefix frontend run astryx -- component <Name>`) before replacing any primitive; keep QuizMate's composite APIs (`FormDialog`, `ConfirmDialog`, `DataTable`, `EmptyState`, `LoadError`, `RowActions`, `SearchBox`, `Pagination`, `RoutedTabs`, `TagInput`) stable so feature code stays insulated.
+  - Validate the representative flow (`category-management` + `/__ui`) for table, form/confirmation dialogs, loading/empty states, keyboard focus, portal layering, and phone viewports before wider rollout.
+  - Record any UI control without a suitable Astryx equivalent (or needing swizzling) and keep its Radix primitive as a temporary fallback until an accessible replacement covers its behaviour.
+- **Breaking changes**: internal primitive implementation swaps from Radix/shadcn to Astryx; `components.json` removed; dev/CI Node image updated to 22.13+ for Astryx CLI usage.
+- **Risks**: Astryx is in beta and CSS reset/layer ordering may conflict with Tailwind v4 utilities or portal z-index stacking — mitigated by isolating the theme setup in `src/styles/`, validating on `/__ui` and `category-management` first, and applying `unslop-anything` in `review` mode to every migrated screen.
+- **Acceptance**: `category-management`, `/__ui`, and all migrated screens render with Astryx primitives and pass `unslop-anything` review (`kb/architecture/frontend-ui-review.md`); `npm run build`, `npm run lint`, `npm run check:tailwind`, and `npm run test` pass; `components.json` and unused `@radix-ui/react-*` dependencies are removed (or documented if temporarily retained).
+
 ---
 
 ## 14. Definition of Done
 
 The migration is done when all of these hold:
 
-1. **Look unchanged, organisation adopted**: every screen looks as it did before the migration (screenshot comparison) and follows the reference's organisation and interaction rules; no hex or raw palette class outside `frontend/src/styles` and `frontend/src/shared/ui` (`check-tailwind.mjs` passes).
+1. **QuizMate identity and Astryx adoption**: screens use the shared Astryx foundation and preserve the intended branding and user flows, verified with before/after screenshots and interaction review; no hex or raw palette class outside `frontend/src/styles` and `frontend/src/shared/ui` (`check-tailwind.mjs` passes).
 2. **Shared UI as code**: every composite in §7.2 exists in `frontend/src/shared/ui`, is shown on `/__ui`, and is used by at least one feature (or removed); no feature keeps its own copy of a shared component.
 3. **One way to do each thing**: one HTTP client, one realtime connection, one notification API, one confirm dialog, one empty/loading/error set, one form approach, one session source. No React context wraps server data.
 4. **Contracts**: every call matches V2 (`kb/api/catalog.json`); §3.1 fixed; endpoints only in `config/api-endpoints.ts`; types match `kb/api/dtos.json`.
@@ -768,7 +788,8 @@ The migration is done when all of these hold:
 | D4 | Ask the backend to emit UTC timestamps with offset | Yes, as a separate backend task; the frontend parses offset-less values as UTC meanwhile |
 | D5 | Icon set | **Settled by D1:** `lucide-react`, re-exported from `shared/icons` |
 | D6 | Integration branch | Continue on `docs/backend-refactor-plan` or cut `feature/frontend-v2` from it before Phase 2 |
-| D7 | Adopt the reference's visual language? | **Decided 2026-12-10: no.** Keep QuizMate's current look; learn the reference's organisation only |
+| D7 | Visual direction | Keep QuizMate's identity and use existing screens as the migration baseline. Review visible component differences during the switch to Astryx |
+| D8 | V2 component system | **Decided 2026-12-11 (Phase 10):** Adopt [Meta Astryx](https://github.com/meta/astryx) after React 19 (`kb/architecture/frontend-design-system.md`, `skills/quizmate-astryx/SKILL.md`). Migrate from shadcn/ui incrementally, keeping QuizMate's composite APIs, branding, routes, and user flows |
 
 ---
 
@@ -778,7 +799,7 @@ Everything an implementer needs from the reference frontend is restated here as 
 
 ### A.1 Composite components (`frontend/src/shared/ui`)
 
-All composites are built from the existing shadcn primitives, keep the current look, accept `className`, forward refs where they wrap a focusable element, and get their visible text from props (callers pass strings from their `messages.const.ts`; composites own no product copy except the generic defaults in `shared/ui/ui-messages.const.ts`).
+Composites are built on Astryx where it covers the required behaviour. They keep QuizMate's visual identity, accept `className`, forward refs where they wrap a focusable element, and get their visible text from props (callers pass strings from their `messages.const.ts`; composites own no product copy except the generic defaults in `shared/ui/ui-messages.const.ts`).
 
 #### `FormField` (`shared/forms/form-field.tsx`)
 

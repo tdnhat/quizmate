@@ -1,6 +1,6 @@
-# QuizMate backend knowledge base (`kb/`)
+# QuizMate knowledge base (`kb/`)
 
-What the QuizMate backend is and how changes are built here, organized as a structured code knowledge base: generated facts from code, curated judgement kept short, and command-line retrieval through `tools/kb.py` rather than loading large files whole.
+The knowledge base combines generated backend facts with curated engineering guidance and command-line retrieval through `tools/kb.py`. For frontend work, see the [design system](architecture/frontend-design-system.md) and [UI review workflow](architecture/frontend-ui-review.md).
 
 ## Rules
 
