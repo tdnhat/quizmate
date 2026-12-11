@@ -4486,7 +4486,7 @@
       "file": "backend/QuizMate.Application/Analytics/Jobs/AnalyticsJobs.cs",
       "base": "BaseJob",
       "recurring": [
-        "Cron.Weekly(DayOfWeek.Monday, 1)"
+        "0 1 * * 1"
       ]
     },
     {
@@ -4510,7 +4510,7 @@
       "file": "backend/QuizMate.Application/Leaderboards/Jobs/RebuildQuizLeaderboardsJob.cs",
       "base": "BaseJob",
       "recurring": [
-        "Cron.Hourly()"
+        "0 * * * *"
       ]
     },
     {
@@ -4527,7 +4527,7 @@
       "file": "backend/QuizMate.Application/QuizSessions/Jobs/CleanAbandonedQuizSessionsJob.cs",
       "base": "BaseJob",
       "recurring": [
-        "$\"*/{QuizSessionLifetime.CleanupIntervalMinutes} * * * *\""
+        "QuizSessionLifetime.CleanupIntervalMinutes"
       ]
     },
     {

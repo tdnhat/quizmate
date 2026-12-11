@@ -119,7 +119,7 @@ Quiz updates compare the saved thumbnail and question image URLs with their prev
 
 - Pass entity IDs or small argument values, then load current state in the job. Keep a job's type name, `ExecuteAsync` signature and arguments stable, because deployments can consume jobs persisted by earlier versions.
 - Make job effects idempotent, including when two attempts overlap. Pass an explicit actor ID when the job requires an identity.
-- Register a recurring job in [`Bootstrapper`](../backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs) with `IRecurringJobManager.AddOrUpdate<TJob>(nameof(TJob), job => job.ExecuteAsync(CancellationToken.None), cron, options)`. The job name is its stable ID. Give the time zone explicitly. `Bootstrapper` runs when background jobs are enabled, so every instance updates the same schedule.
+- Declare `[RecurringJobAttribute("StableJobId", "0 * * * *")]` on the job and expose `public Task ExecuteAsync(CancellationToken cancellationToken)`. [`Bootstrapper`](../backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs) discovers the job and registers its schedule in UTC when background jobs are enabled. Keep the ID stable across renames. When retiring a schedule, remove its stored ID from Hangfire as part of the release.
 
 ### Configuration
 

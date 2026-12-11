@@ -1439,6 +1439,13 @@ class DbScanner:
             file = self.primary_file_of(full)
             if file and "/QuizMate.IntegrationTests/" in ("/" + file):
                 continue
+            schedules = list(recurring.get(name, []))
+            for attribute, _ in self.sc.own_attrs(full):
+                if attr_name(attribute) == "RecurringJob":
+                    args = split_args(attr_args(attribute))
+                    if len(args) >= 2:
+                        schedule = args[1].strip()
+                        schedules.append(string_literal(schedule) or schedule)
             entry: dict = {
                 "name": name,
                 "full": full,
@@ -1446,8 +1453,8 @@ class DbScanner:
                 "file": file,
                 "base": (self.raw_bases(full) or [None])[0],
             }
-            if recurring.get(name):
-                entry["recurring"] = sorted(set(recurring[name]))
+            if schedules:
+                entry["recurring"] = sorted(set(schedules))
             out.append(entry)
         return sorted(out, key=lambda j: (j["area"], j["name"]))
 

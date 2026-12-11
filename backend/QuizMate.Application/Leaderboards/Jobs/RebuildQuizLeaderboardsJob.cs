@@ -5,6 +5,7 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Leaderboards.Jobs
 {
+    [RecurringJobAttribute("RebuildQuizLeaderboardsJob", "0 * * * *")]
     public class RebuildQuizLeaderboardsJob : BaseJob
     {
         private readonly IResultRepository _resultRepo;

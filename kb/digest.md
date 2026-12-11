@@ -65,7 +65,7 @@ QuizMate.Domain          Entities, domain events, repository interfaces, excepti
 ## 6. Domain events, jobs, and realtime
 
 - **Domain events.** Entities raise `IDomainEvent` records (IDs only) via `AddDomainEvent`. `UnitOfWorkBase.SaveChangesAsync` wraps saves with events in a transaction and dispatches `IDomainEventHandler<T>` inside the same transaction (up to 5 rounds).
-- **Hangfire jobs.** Handlers/services enqueue `BaseJob` subclasses via `IBackgroundJobManager`. When a `DbTransaction` is active, `BackgroundJobManager` parks jobs at `DateTimeOffset.MaxValue` and `TransactionalJobFlushInterceptor` enqueues them on commit or deletes them on rollback. Recurring jobs (`CleanAbandonedQuizSessionsJob`, `RebuildQuizLeaderboardsJob`) register in `backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs`.
+- **Hangfire jobs.** Handlers/services enqueue `BaseJob` subclasses via `IBackgroundJobManager`. When a `DbTransaction` is active, `BackgroundJobManager` parks jobs at `DateTimeOffset.MaxValue` and `TransactionalJobFlushInterceptor` enqueues them on commit or deletes them on rollback. `Bootstrapper` discovers recurring schedules declared with `[RecurringJobAttribute]` on jobs and registers them in UTC.
 - **SignalR.** `WebSocketHub` handles connection lifecycle; `QuizSessionRealtimePusher`, `QuizLeaderboardRealtimePusher`, and `QuizPublishRealtimePusher` push messages via `IWebSocketService` only after DB commit.
 
 ## 7. Tests, conventions, and hazards

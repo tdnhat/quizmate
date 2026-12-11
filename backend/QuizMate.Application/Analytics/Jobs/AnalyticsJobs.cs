@@ -64,6 +64,7 @@ namespace QuizMate.Application.Analytics.Jobs
         }
     }
 
+    [RecurringJobAttribute("GenerateParentWeeklyDigestsJob", "0 1 * * 1")]
     public sealed class GenerateParentWeeklyDigestsJob : BaseJob
     {
         private readonly IStudentAnalyticsManager _studentAnalyticsManager;

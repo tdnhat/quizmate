@@ -5,6 +5,7 @@ using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Jobs;
 
+[RecurringJobAttribute("CleanAbandonedQuizSessionsJob", QuizSessionLifetime.CleanupIntervalMinutes)]
 public class CleanAbandonedQuizSessionsJob : BaseJob
 {
     private readonly IQuizSessionRepository _quizSessionRepo;
