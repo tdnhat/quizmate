@@ -1,9 +1,9 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useSession } from '@/shared/auth/use-session';
 import { ChevronRightIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Navbar = () => {
-	const { isAuthenticated } = useAuth();
+	const { isAuthenticated } = useSession();
 
 	const scrollToSection = (sectionId: string) => {
 		const element = document.getElementById(sectionId);

@@ -1,6 +1,5 @@
 import { QUIZ_ENDPOINTS, SAVED_QUIZ_ENDPOINTS } from '@/config/api-endpoints';
-import type { ListQuizzesRequest } from '@/features/quizzes/models/request/quiz-list-filter.request';
-import type { QuizSummaryResponse } from '@/features/quizzes/models/response/quiz.response';
+import type { ListQuizzesRequest, QuizSummaryResponse } from '@/features/quizzes';
 import { buildQueryString } from '@/lib/query-string';
 import { httpClient } from '@/shared/api/http-client';
 import { normalizePagingParams } from '@/shared/api/paging';

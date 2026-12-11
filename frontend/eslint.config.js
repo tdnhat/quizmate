@@ -73,8 +73,6 @@ export default tseslint.config(
 	},
 	{
 		files: ['src/lib/**/*.{ts,tsx}'],
-		// V1 helpers that still import features; split into lib/cn.ts and feature utils in Phase 4.
-		ignores: ['src/lib/utils.ts'],
 		rules: { 'no-restricted-imports': ['error', restrict(['@/shared/**', ...SHARED_UP])] },
 	},
 	{
@@ -104,46 +102,26 @@ export default tseslint.config(
 		},
 	},
 	{
-		files: [
-			'src/layouts/app-layout/**/*.{ts,tsx}',
-			'src/layouts/auth-layout/**/*.{ts,tsx}',
-			'src/layouts/play-layout/**/*.{ts,tsx}',
-			'src/layouts/public-layout/**/*.{ts,tsx}',
-			'src/layouts/pages/**/*.{ts,tsx}',
-		],
+		files: ['src/layouts/**/*.{ts,tsx}'],
 		rules: { 'no-restricted-imports': ['error', restrict(['@/app/**', ...LEGACY])] },
 	},
 	{
 		files: ['src/app/**/*.{ts,tsx}'],
-		// Temporary Phase 4-7 exception: router.tsx mounts V1 pages and legacy contexts until Phase 7 migrates them.
-		ignores: ['src/app/router.tsx'],
 		rules: { 'no-restricted-imports': ['error', restrict(LEGACY)] },
 	},
 	{
-		files: ['src/{app,config,lib,shared}/**/*.{ts,tsx}'],
+		files: ['src/{app,config,lib,shared,layouts,features}/**/*.{ts,tsx}'],
 		rules: { 'react-hooks/exhaustive-deps': 'error' },
 	},
 
 	// Features: another feature only through its index (`@/features/<name>`); inside a feature
-	// use relative imports. Warnings until V1 code is migrated (Phase 8 turns them into errors).
+	// use relative imports.
 	{
 		files: ['src/features/**/*.{ts,tsx}'],
 		rules: {
 			'no-restricted-imports': [
-				'warn',
-				{
-					patterns: [
-						{
-							group: ['@/features/*/**'],
-							message:
-								'Import another feature only from @/features/<name> (its index.ts); use relative paths inside a feature.',
-						},
-						{
-							group: ['@/layouts/**', '@/app/**'],
-							message: 'Layer boundary: see docs/frontend-v2-plan.md §5.1.',
-						},
-					],
-				},
+				'error',
+				restrict(['@/features/*/**', '@/layouts/**', '@/app/**', ...LEGACY]),
 			],
 		},
 	},

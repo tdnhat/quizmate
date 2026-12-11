@@ -1,6 +1,6 @@
 import { QUIZ_ENDPOINTS } from '@/config/api-endpoints';
 import { buildQueryString } from '@/lib/query-string';
-import type { QuizResponse } from '@/features/quizzes/models/response/quiz.response';
+import type { QuizResponse } from '@/features/quizzes';
 import { httpClient } from '@/shared/api/http-client';
 import type { DraftVersion } from '@/shared/types/ids';
 import type {

@@ -1,9 +1,6 @@
 import { lazy, useEffect } from 'react';
 import { createBrowserRouter, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { AuthProvider } from '@/features/auth/contexts/AuthContext';
-import { CategoriesProvider } from '@/features/categories/contexts/CategoriesContext';
-import { QuizzesProvider } from '@/features/quizzes/contexts/QuizzesContext';
 import { AppLayout } from '@/layouts/app-layout/app-layout';
 import { AuthLayout } from '@/layouts/auth-layout/auth-layout';
 import { ForbiddenPage } from '@/layouts/pages/forbidden.page';
@@ -105,14 +102,10 @@ function UnauthorizedBridge() {
 
 function RootProviders() {
 	return (
-		<AuthProvider>
-			<CategoriesProvider>
-				<QuizzesProvider>
-					<UnauthorizedBridge />
-					<Outlet />
-				</QuizzesProvider>
-			</CategoriesProvider>
-		</AuthProvider>
+		<>
+			<UnauthorizedBridge />
+			<Outlet />
+		</>
 	);
 }
 

@@ -1,7 +1,6 @@
-import { testimonials } from '@/types/testimonials';
-import EmblaCarousel from '../../../components/shared/components/EmblaCarousel/EmblaCarousel';
+import { testimonials, type Testimonial } from '../configurations/testimonials.const';
+import EmblaCarousel from './embla-carousel/EmblaCarousel';
 import { EmblaOptionsType } from 'embla-carousel';
-import { Testimonial } from '@/types/testimonials';
 import { motion } from 'framer-motion';
 
 const OPTIONS: EmblaOptionsType = {
