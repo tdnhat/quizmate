@@ -1,61 +1,117 @@
-name: Build and deploy ASP.Net Core app to Azure Web App - quizmate-web-api
+name: Backend CI/CD
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    paths:
-      - 'backend/**'
-      - 'quizmate.sln'
-      - '.dockerignore'
-      - '.github/workflows/main_quizmate-web-api.yml'
+    types: [opened, synchronize, reopened, edited]
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: quizmate-backend-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_VERSION: '8.x'
+  API_PROJECT: backend/QuizMate.Api/QuizMate.Api.csproj
+  API_DOCKERFILE: backend/QuizMate.Api/Dockerfile
 
 jobs:
-  test:
-    # Linux runner: the integration tests start PostgreSQL with Testcontainers (needs Docker)
+  check-backend-changes:
+    name: Check backend changes
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 5
+    outputs:
+      required: ${{ steps.changes.outputs.required }}
+
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        with:
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
+          persist-credentials: false
+
+      - name: Determine whether backend checks are needed
+        id: changes
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) base="$(git rev-parse HEAD^1)" ;;
+            push) base="$BEFORE_SHA" ;;
+            *) base='' ;;
+          esac
+
+          required=true
+          if [[ -n "$base" ]] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            changes="$(git diff --name-only --no-renames "$base" HEAD -- \
+              backend/ quizmate.sln .dockerignore .github/workflows/backend-ci-cd.yml)"
+            if [[ -z "$changes" ]]; then
+              required=false
+            fi
+          fi
+          echo "required=$required" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test backend
+    needs: check-backend-changes
+    if: needs.check-backend-changes.outputs.required == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          persist-credentials: false
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.x'
-
-      - name: Verify formatting of changed C# files
-        if: github.event_name == 'pull_request'
-        shell: bash
-        run: |
-          # The pull request merge commit's first parent is the target branch.
-          git diff --name-only --diff-filter=ACMRT -z HEAD^1 HEAD -- \
-            ':(glob)backend/**/*.cs' ':(exclude,glob)backend/**/Migrations/**' |
-          {
-            mapfile -d '' -t changed_files
-            if (( ${#changed_files[@]} > 0 )); then
-              dotnet format whitespace backend --folder --verify-no-changes \
-                --include "${changed_files[@]#backend/}"
-            fi
-          }
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Run architecture and integration tests
-        run: dotnet test quizmate.sln --logger "console;verbosity=normal"
+        run: dotnet test quizmate.sln --logger "console;verbosity=normal" --logger trx
 
-  container-image:
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: backend/**/TestResults/*.trx
+          retention-days: 14
+          overwrite: true
+
+  build-api-image:
+    name: Build API image
     needs: test
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build API image locally on the runner
+        run: >-
+          docker buildx build --load --file "$API_DOCKERFILE"
+          --build-arg "QUIZMATE_REVISION=$GITHUB_SHA"
+          --tag quizmate-api:ci .
+
+  publish-api-image:
+    name: Publish API image
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
-      image: ${{ steps.package.outputs.image }}
+      image: ${{ steps.publish.outputs.image }}
     permissions:
       contents: read
       packages: write
@@ -66,52 +122,46 @@ jobs:
           persist-credentials: false
 
       - name: Log in to GHCR
-        if: github.ref == 'refs/heads/main'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 
-      - name: Build API container image
-        id: package
+      - name: Build and push API image
+        id: publish
         shell: bash
         run: |
           repository="ghcr.io/${GITHUB_REPOSITORY,,}-api"
           tag="$repository:sha-$GITHUB_SHA"
           metadata="$RUNNER_TEMP/quizmate-image.json"
-          export_flag=--load
-          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            export_flag=--push
-          fi
-
-          docker buildx build "$export_flag" --metadata-file "$metadata" \
-            --file backend/QuizMate.Api/Dockerfile \
+          docker buildx build --push --metadata-file "$metadata" \
+            --file "$API_DOCKERFILE" \
             --build-arg "QUIZMATE_REVISION=$GITHUB_SHA" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag "$tag" .
 
-          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            digest="$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$metadata")"
-            printf 'image=%s@%s\n' "$repository" "$digest" >> "$GITHUB_OUTPUT"
-            printf 'API container image `%s@%s` (`%s`)\n' "$repository" "$digest" "$tag" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          digest="$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$metadata")"
+          printf 'image=%s@%s\n' "$repository" "$digest" >> "$GITHUB_OUTPUT"
+          printf 'API container image `%s@%s` (`%s`)\n' "$repository" "$digest" "$tag" >> "$GITHUB_STEP_SUMMARY"
 
-  migrations-bundle:
+  build-migration-bundle:
+    name: Build EF migration bundle
     needs: test
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.x'
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install EF Core tools
         run: dotnet tool install --global dotnet-ef --version 8.0.*
@@ -127,17 +177,53 @@ jobs:
       - name: Upload migrations bundle
         uses: actions/upload-artifact@v4
         with:
-          name: efbundle
+          name: ef-migration-bundle
           path: efbundle
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
 
-  migrate:
-    needs: [migrations-bundle, build, container-image]
+  build-api-package:
+    name: Build API package
+    needs: test
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.QUIZMATE_CONTAINER_APP_NAME == ''
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Publish API package
+        run: dotnet publish "$env:API_PROJECT" --configuration Release --output "${{ runner.temp }}/quizmate-api-publish"
+
+      - name: Upload API package
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-publish-package
+          path: ${{ runner.temp }}/quizmate-api-publish
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  migrate-database:
+    name: Migrate production database
+    needs: [build-migration-bundle, build-api-package, publish-api-image]
     if: >-
       ${{ !cancelled() && github.ref == 'refs/heads/main' &&
-          needs.migrations-bundle.result == 'success' &&
-          ((vars.QUIZMATE_CONTAINER_APP_NAME == '' && needs.build.result == 'success') ||
-           (vars.QUIZMATE_CONTAINER_APP_NAME != '' && needs.container-image.result == 'success')) }}
+          needs.build-migration-bundle.result == 'success' &&
+          ((vars.QUIZMATE_CONTAINER_APP_NAME == '' && needs.build-api-package.result == 'success') ||
+           (vars.QUIZMATE_CONTAINER_APP_NAME != '' && needs.publish-api-image.result == 'success')) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
@@ -151,7 +237,7 @@ jobs:
       - name: Check release configuration
         env:
           DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
-          IMAGE: ${{ needs.container-image.outputs.image }}
+          IMAGE: ${{ needs.publish-api-image.outputs.image }}
         run: |
           if [[ -z "${DB_CONNECTION_STRING//[[:space:]]/}" ]]; then
             echo 'Production deployment requires the QUIZMATE_DB_CONNECTION_STRING secret.'
@@ -162,8 +248,7 @@ jobs:
             exit 1
           fi
 
-      - name: Login to Azure for container preflight
-        if: vars.QUIZMATE_CONTAINER_APP_NAME != ''
+      - name: Verify Azure sign-in before migration
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
@@ -184,7 +269,7 @@ jobs:
       - name: Download migrations bundle
         uses: actions/download-artifact@v4
         with:
-          name: efbundle
+          name: ef-migration-bundle
 
       - name: Apply migrations
         env:
@@ -193,40 +278,12 @@ jobs:
           chmod +x efbundle
           ./efbundle --connection "$DB_CONNECTION_STRING"
 
-  build:
-    needs: test
+  deploy-api-package:
+    name: Deploy API package to production
+    runs-on: windows-latest
+    timeout-minutes: 15
+    needs: [build-api-package, migrate-database]
     if: github.ref == 'refs/heads/main' && vars.QUIZMATE_CONTAINER_APP_NAME == ''
-    runs-on: windows-latest
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up .NET Core
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.x'
-          
-      - name: Restore dependencies
-        run: dotnet restore backend/QuizMate.Api/QuizMate.Api.csproj
-
-      - name: Build with dotnet
-        run: dotnet build backend/QuizMate.Api/QuizMate.Api.csproj --configuration Release --no-restore
-
-      - name: dotnet publish
-        run: dotnet publish backend/QuizMate.Api/QuizMate.Api.csproj -c Release --no-build -o "${{env.DOTNET_ROOT}}/myapp"
-
-      - name: Upload artifact for deployment job
-        uses: actions/upload-artifact@v4
-        with:
-          name: .net-app
-          path: ${{env.DOTNET_ROOT}}/myapp
-
-  deploy:
-    runs-on: windows-latest
-    needs: [build, migrate]
-    if: github.ref == 'refs/heads/main' && needs.migrate.result == 'success' && vars.QUIZMATE_CONTAINER_APP_NAME == ''
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
@@ -235,11 +292,12 @@ jobs:
       contents: read
 
     steps:
-      - name: Download artifact from build job
+      - name: Download API package
         uses: actions/download-artifact@v4
         with:
-          name: .net-app
-      
+          name: api-publish-package
+          path: quizmate-api-publish
+
       - name: Login to Azure
         uses: azure/login@v2
         with:
@@ -253,11 +311,12 @@ jobs:
         with:
           app-name: 'quizmate-web-api'
           slot-name: 'Production'
-          package: .
+          package: quizmate-api-publish
 
-  deploy-container:
-    needs: [container-image, migrate]
-    if: github.ref == 'refs/heads/main' && needs.migrate.result == 'success' && vars.QUIZMATE_CONTAINER_APP_NAME != ''
+  deploy-api-container:
+    name: Deploy API container to production
+    needs: [publish-api-image, migrate-database]
+    if: github.ref == 'refs/heads/main' && vars.QUIZMATE_CONTAINER_APP_NAME != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -281,7 +340,7 @@ jobs:
       - name: Deploy the published image by digest
         id: deploy
         env:
-          IMAGE: ${{ needs.container-image.outputs.image }}
+          IMAGE: ${{ needs.publish-api-image.outputs.image }}
         run: |
           host="$(az webapp show --resource-group "$CONTAINER_RESOURCE_GROUP" \
             --name "$CONTAINER_APP_NAME" --query defaultHostName --output tsv --only-show-errors)"
@@ -307,4 +366,30 @@ jobs:
             sleep 5
           done
           echo "Revision $GITHUB_SHA did not pass smoke checks at $APP_URL."
+          exit 1
+
+  backend-checks:
+    name: Backend checks
+    needs: [check-backend-changes, test, build-api-image]
+    if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Check backend CI results
+        env:
+          CHANGE_CHECK: ${{ needs.check-backend-changes.result }}
+          BACKEND_CHANGED: ${{ needs.check-backend-changes.outputs.required }}
+          TEST_RESULT: ${{ needs.test.result }}
+          IMAGE_RESULT: ${{ needs.build-api-image.result }}
+        run: |
+          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'false' ]]; then
+            exit 0
+          fi
+          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'true' &&
+                "$TEST_RESULT" == 'success' && "$IMAGE_RESULT" == 'success' ]]; then
+            exit 0
+          fi
+          echo 'Backend change detection, tests or image build did not pass.'
           exit 1

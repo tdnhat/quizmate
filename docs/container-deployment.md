@@ -1,6 +1,6 @@
 # QuizMate API container deployment
 
-The [backend workflow](../.github/workflows/main_quizmate-web-api.yml) tests the commit, publishes its .NET 8 image to GHCR and builds an EF Core migration bundle. With the container target configured, it checks the Azure target, applies the bundle, deploys the image by its digest, and verifies the running Git revision and the database-backed curriculum endpoint. Production releases run serially from `main`.
+The [backend workflow](../.github/workflows/backend-ci-cd.yml) tests the commit, publishes its .NET 8 image to GHCR and builds an EF Core migration bundle. With the container target configured, it checks the Azure target, applies the bundle, deploys the image by its digest, and verifies the running Git revision and the database-backed curriculum endpoint. Production releases run serially from `main`.
 
 ## Set up the target
 
@@ -13,8 +13,8 @@ See [Azure sidecar configuration](https://learn.microsoft.com/en-us/azure/app-se
 
 ## Verify a release
 
-Push to `main` or run the backend workflow manually on `main`. In Actions, confirm that `migrate` succeeds before `deploy-container`. The deploy job checks `/health/ready` for the expected revision and `GET /api/curriculums` for a JSON array. Record the Git SHA and GHCR digest from the job summaries.
+Push backend changes to `main` or run the backend workflow manually on `main`. In Actions, confirm that **Migrate production database** and **Deploy API container to production** succeed. The deploy job checks `/health/ready` for the expected revision and `GET /api/curriculums` for a JSON array. Record the Git SHA and GHCR digest from the job summaries.
 
-If the target has a new hostname, verify the container first. Set the GitHub repository variable `QUIZMATE_API_URL` to its HTTPS base URL and manually run the [frontend workflow](../.github/workflows/azure-static-web-apps-thankful-glacier-086d82100.yml) on `main`. Exercise sign-in and a SignalR session through the frontend after switching the URL. The frontend uses the original Azure URL when this variable is unset.
+If the target has a new hostname, verify the container first. Set the GitHub repository variable `QUIZMATE_API_URL` to its HTTPS base URL and manually run the [frontend workflow](../.github/workflows/frontend-ci-cd.yml) on `main`. Exercise sign-in and a SignalR session through the frontend after switching the URL. The frontend uses the original Azure URL when this variable is unset.
 
 For a failed release, check the failing Actions job and Azure container logs. To roll back the API, redeploy a previously verified image digest only if it supports the current database schema. For schema changes that break existing clients, use the maintenance and recovery steps in the [refactor plan](backend-refactor-plan.md#phase-4-migrate-entity-ids-to-auto-incrementing-integers).

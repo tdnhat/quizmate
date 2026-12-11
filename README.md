@@ -157,11 +157,24 @@ docker run --rm --network host -v /var/run/docker.sock:/var/run/docker.sock -v "
 
 `backend/QuizMate.ArchitectureTests` checks the layering rules of [the refactor plan](docs/backend-refactor-plan.md) by reflection (project references, controllers and hubs injecting only dispatchers, one handler per command/query); it needs no Docker.
 
-Tests named `*_KnownIssue` / `*_KnownGap` assert today's (wrong) behaviour on purpose; flip them when the bug is fixed. CI runs the suite on every pull request touching the backend and before every deploy.
+Tests named `*_KnownIssue` / `*_KnownGap` assert today's (wrong) behaviour on purpose; flip them when the bug is fixed. Backend CI runs the suite on pull requests that touch backend inputs and before every API release. The `backend-test-results` artifact contains the TRX reports.
 
 To work on the real AI service instead of the mock, run [quizmate-ai-service](https://github.com/tdnhat/quizmate-ai-service) and point `QuizAiService__BaseUrl` in `docker-compose.yml` at it.
 
 ## 🚀 Deployment
+
+### GitHub Actions
+
+Workflow filenames and job IDs use kebab-case. Workflow names identify the component, and job names describe the action shown in GitHub Checks.
+
+| Workflow | Pull requests | Production |
+| --- | --- | --- |
+| [Backend CI/CD](.github/workflows/backend-ci-cd.yml) | Reports `Backend checks` on every PR. Runs tests and builds the API image when backend inputs change. | Releases from `main` after backend checks, packaging and database migration |
+| [Frontend CI/CD](.github/workflows/frontend-ci-cd.yml) | Type-check and build PRs targeting `main`. Same-repository PRs can deploy a preview, which is removed on close. Fork and Dependabot PRs run build checks only. | Builds on Node.js 22 and deploys the resulting artifact from `main` |
+
+Both workflows start on pushes to `main` and check their inputs before building or deploying. Use **Run workflow** on `main` to release manually. Use the same action on a feature branch to run checks only.
+
+If `main` requires status checks, use `Backend checks` and `Build frontend` from GitHub Actions. Both checks also run for merge-queue commits. The backend check passes for PRs with no backend changes and reports failures from backend change detection, tests or the image build.
 
 ### Production API image
 
@@ -174,7 +187,7 @@ docker run --rm --env-file /path/to/quizmate.env -p 127.0.0.1:8080:8080 quizmate
 
 Provide the production settings below through the container environment and use service addresses reachable from the container. Apply the EF migrations bundle to the target database before starting the image. The image disables startup migrations by default.
 
-The [backend workflow](.github/workflows/main_quizmate-web-api.yml) builds the image after the backend tests pass. Runs on `main` publish `ghcr.io/tdnhat/quizmate-api:sha-<commit>` to GitHub Container Registry. Set up the Azure target and enable the [container release flow](docs/container-deployment.md) to deploy the published digest after applying database migrations. With the container target unset, production deploys the .NET publish artifact.
+The backend workflow builds the image after the backend tests pass. Runs on `main` publish `ghcr.io/tdnhat/quizmate-api:sha-<commit>` to GitHub Container Registry. Set up the Azure target and enable the [container release flow](docs/container-deployment.md) to deploy the published digest after applying database migrations. With the container target unset, production deploys the .NET publish artifact.
 
 ### Production configuration
 
@@ -187,7 +200,7 @@ To use an S3-compatible store (AWS S3, Cloudflare R2, MinIO, ...) instead of Clo
 
 ### Database migrations
 
-Production migrations run through GitHub Actions. Both package and container deployments require the `QUIZMATE_DB_CONNECTION_STRING` secret and wait for the EF migrations bundle to succeed. The GitHub-hosted runner must be able to reach PostgreSQL.
+Production migrations run through GitHub Actions. Both package and container deployments require the `QUIZMATE_DB_CONNECTION_STRING` secret from the `Production` GitHub environment or repository settings and wait for the EF migrations bundle to succeed. The GitHub-hosted runner must be able to reach PostgreSQL.
 
 Before the first V2 release, confirm that the CI secret and Azure `ConnectionStrings__DefaultConnection` point to the same database and that it is empty or has compatible V2 migration history. A V1 database needs a separate cutover before applying the V2 baseline.
 
