@@ -3,20 +3,22 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import DotLoader from '@/components/shared/components/loaders/DotLoader';
 import HomeLayout from '@/layouts/HomeLayout';
 import { HomePage } from '@/features/discover/lazy';
-import LibraryPage from '@/pages/home/LibraryPage';
-import QuizzesPage from '@/pages/home/quizzes/QuizzesPage';
+import { LibraryPage } from '@/features/library/lazy';
+import {
+	AllQuizzesPage,
+	QuizDetailPage,
+	QuizResultsPage,
+	QuizzesPage,
+	TakeQuizPage,
+} from '@/features/quizzes/lazy';
 import CreateQuizPage from '@/pages/home/quizzes/CreateQuizPage';
 import {
 	AllCategoriesPage,
 	CategoriesPage,
 	CategoryDetailPage,
 } from '@/features/categories/lazy';
-import QuizDetailPage from '@/pages/home/quizzes/QuizDetailPage';
-import TakeQuizPage from '@/pages/home/quizzes/TakeQuizPage';
 import HostQuizPage from '@/pages/home/quizzes/HostQuizPage';
 import QuizSessionReportPage from '@/pages/home/quizzes/QuizSessionReportPage';
-import QuizResultsPage from '@/pages/home/quizzes/QuizResultsPage';
-import AllQuizzesPage from '@/pages/home/quizzes/AllQuizzesPage';
 import { SettingsPage } from '@/features/account/lazy';
 import EditQuizPage from '@/pages/home/quizzes/EditQuizPage';
 import { CategoryManagementPage } from '@/features/category-management/lazy';

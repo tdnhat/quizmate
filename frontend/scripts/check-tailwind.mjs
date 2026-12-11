@@ -14,6 +14,12 @@ const DEFAULT_TARGETS = [
 	'src/features/categories/configurations',
 	'src/features/categories/containers',
 	'src/features/categories/views',
+	'src/features/leaderboards',
+	'src/features/reviews',
+	'src/features/library',
+	'src/features/quizzes/configurations',
+	'src/features/quizzes/containers',
+	'src/features/quizzes/views',
 ];
 
 const PALETTE_RE =

@@ -1,0 +1,113 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { quizSessionsApi } from '@/features/quiz-sessions';
+import { quizStudioApi } from '@/features/quiz-studio';
+import { type ListQuizzesRequest, quizzesApi } from '@/features/quizzes';
+import { notify } from '@/shared/notify';
+import { libraryApi } from '../api/library.api';
+import { LIBRARY_MESSAGES } from '../configurations/messages.const';
+import { libraryKeys } from './library.keys';
+
+export function useMyQuizzes(filter: ListQuizzesRequest) {
+	return useQuery({
+		queryKey: libraryKeys.mine(filter),
+		queryFn: () => libraryApi.listMyQuizzes(filter),
+		placeholderData: keepPreviousData,
+	});
+}
+
+export function useSavedQuizzes(page = 1) {
+	return useQuery({
+		queryKey: libraryKeys.saved(page),
+		queryFn: () => libraryApi.listSavedQuizzes({ page, pageSize: 12 }),
+		placeholderData: keepPreviousData,
+	});
+}
+
+export function useMyResults(page = 1) {
+	return useQuery({
+		queryKey: libraryKeys.results(page),
+		queryFn: () => quizzesApi.listMyResults({ page, pageSize: 10 }),
+		placeholderData: keepPreviousData,
+	});
+}
+
+export function useHostedSessions(page = 1) {
+	return useQuery({
+		queryKey: libraryKeys.sessions(page),
+		queryFn: () => quizSessionsApi.listMine({ page, pageSize: 10 }),
+		placeholderData: keepPreviousData,
+	});
+}
+
+export function useToggleSavedQuiz() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (quizId: number) => libraryApi.toggleSavedQuiz(quizId),
+		onSuccess: () => {
+			notify.success(LIBRARY_MESSAGES.toasts.unsaved);
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		},
+	});
+}
+
+export function useDuplicateQuiz() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (quizId: number) => quizStudioApi.duplicate(quizId),
+		onSuccess: () => {
+			notify.success(LIBRARY_MESSAGES.toasts.duplicated);
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		},
+	});
+}
+
+export function useArchiveQuiz() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (quizId: number) => quizStudioApi.archive(quizId),
+		onSuccess: () => {
+			notify.success(LIBRARY_MESSAGES.toasts.archived);
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		},
+	});
+}
+
+export function useReactivateQuiz() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (quizId: number) => quizStudioApi.reactivate(quizId),
+		onSuccess: () => {
+			notify.success(LIBRARY_MESSAGES.toasts.reactivated);
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		},
+	});
+}
+
+export function useToggleQuizVisibility() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({ quizId, isPublic }: { quizId: number; isPublic: boolean }) =>
+			quizStudioApi.updateVisibility(quizId, { isPublic }),
+		onSuccess: (_data, variables) => {
+			notify.success(LIBRARY_MESSAGES.toasts.visibilityUpdated(variables.isPublic));
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		},
+	});
+}
+
+export function useDeleteQuiz() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({ id }: { id: number; title: string }) => quizStudioApi.remove(id),
+		onSuccess: (_data, variables) => {
+			notify.success(LIBRARY_MESSAGES.toasts.deleted(variables.title));
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		},
+	});
+}

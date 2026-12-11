@@ -1,0 +1,114 @@
+import { Link } from 'react-router-dom';
+import { APP_ROUTES } from '@/config/app-routes';
+import type { ResultResponse } from '@/features/quizzes';
+import { formatDateTime, formatDuration } from '@/lib/format';
+import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { type ColumnConfig, DataTable } from '@/shared/ui/data-table';
+import { EmptyState } from '@/shared/ui/empty-state';
+import { LoadError } from '@/shared/ui/load-error';
+import { LIBRARY_MESSAGES } from '../configurations/messages.const';
+
+export interface MyResultsTabViewProps {
+	results: ResultResponse[];
+	isLoading: boolean;
+	isError: boolean;
+	onRetry: () => void;
+}
+
+const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
+	{
+		key: 'quiz',
+		header: LIBRARY_MESSAGES.results.columns.quiz,
+		cell: (row) => <span className="font-medium text-text-primary">{row.quiz.title}</span>,
+	},
+	{
+		key: 'score',
+		header: LIBRARY_MESSAGES.results.columns.score,
+		cell: (row) => (
+			<span className="text-sm text-text-primary">
+				{row.score} / {row.maxScore} ({Math.round(row.passRate)}%)
+			</span>
+		),
+	},
+	{
+		key: 'status',
+		header: LIBRARY_MESSAGES.results.columns.status,
+		align: 'center',
+		cell: (row) => (
+			<Badge
+				className={
+					row.isPassed
+						? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
+						: 'bg-danger-subtle text-danger-foreground hover:bg-danger-subtle'
+				}
+			>
+				{row.isPassed
+					? LIBRARY_MESSAGES.results.passedBadge
+					: LIBRARY_MESSAGES.results.failedBadge}
+			</Badge>
+		),
+	},
+	{
+		key: 'timeTaken',
+		header: LIBRARY_MESSAGES.results.columns.duration,
+		cell: (row) => (
+			<span className="text-sm text-text-secondary">{formatDuration(row.timeTaken)}</span>
+		),
+	},
+	{
+		key: 'attemptedAt',
+		header: LIBRARY_MESSAGES.results.columns.attemptedAt,
+		cell: (row) => (
+			<span className="text-sm text-text-secondary">
+				{formatDateTime(row.attemptedAt)}
+			</span>
+		),
+	},
+	{
+		key: 'actions',
+		header: LIBRARY_MESSAGES.results.columns.actions,
+		align: 'end',
+		cell: (row) => (
+			<Button asChild variant="outline" size="sm">
+				<Link to={APP_ROUTES.quizResults(row.quiz.slug, row.id)}>
+					{LIBRARY_MESSAGES.results.viewResult}
+				</Link>
+			</Button>
+		),
+	},
+];
+
+export function MyResultsTabView({
+	results,
+	isLoading,
+	isError,
+	onRetry,
+}: MyResultsTabViewProps) {
+	if (isError) {
+		return (
+			<LoadError
+				mode="inline"
+				title={LIBRARY_MESSAGES.results.loadErrorTitle}
+				message={LIBRARY_MESSAGES.results.loadErrorMessage}
+				onRetry={onRetry}
+			/>
+		);
+	}
+
+	return (
+		<DataTable
+			columns={RESULT_COLUMNS}
+			rows={results}
+			getRowId={(row) => row.id}
+			isLoading={isLoading}
+			empty={
+				<EmptyState
+					variant="none-yet"
+					title={LIBRARY_MESSAGES.results.emptyTitle}
+					description={LIBRARY_MESSAGES.results.emptyDescription}
+				/>
+			}
+		/>
+	);
+}
