@@ -27,7 +27,7 @@ Backend details live in the [KB](kb/digest.md) (`python3 tools/kb.py search <wor
 |---|---|
 | **Quiz** | A set of questions someone can play, solo or in a quiz session (`Quiz`). |
 | **Question** | One thing to answer in a quiz, with its answers (`Question`). Has a question type. |
-| **Question type** | How a question is answered: `SingleChoice`, `MultipleChoice`, `TrueFalse`, `ShortAnswer`, `FillInTheBlank`, or `Matching` (`QuestionType`). |
+| **Question type** | How a question is answered: `SingleChoice`, `MultipleChoice`, `TrueFalse`, `FillInTheBlank`, `Matching`, or `Ordering` (`QuestionType`). Type-specific rules live in question type strategies. |
 | **Answer** | One of a question's choices, right or wrong (`Answer`, `IsCorrect`). Not what a participant picked: that is a *submitted answer*. |
 | **Explanation** | Why an answer is right or wrong, shown after answering, never in player-facing reads. |
 | **Slug** | A URL-safe key derived from a grade, subject, or topic name. Quiz URLs use the quiz ID. |
@@ -210,6 +210,10 @@ See [Backend digest](kb/digest.md) and [Coding conventions](kb/architecture/codi
 | **Request** / **Response** | The shapes a route takes and returns (`<Verb><Resource>Request`, `<Resource>Response`), in `QuizMate.Contracts`. |
 | **Selection** | An EF-translatable projection from entity to response (`GetSelection()`). |
 | **Job** | Background work run by Hangfire after commit (`BaseJob`, `<Verb><Thing>Job`); **recurring job** when on a schedule. |
+| **Question type strategy** | One class per question type for a rule that differs by type, looked up in a static `<Strategy>Factory`. Kinds: question validator, question grader, take-quiz question preparer. |
+| **Question validator** | Checks a question draft's answers for one question type (`IQuestionValidator`, `QuestionValidatorFactory`). Every type has one. |
+| **Question grader** | Scores one submitted answer for a question type (`IQuestionGrader`, `QuestionGraderFactory`, called through `QuestionGrader.Grade`). Every type has one. |
+| **Take-quiz question preparer** | Rearranges a question in a take read before it is sent, such as shuffling ordering items or match options (`ITakeQuizQuestionPreparer`, `TakeQuizQuestionPreparerFactory`). Optional per type. |
 | **Permission checker** | Decides who may read or change a resource (`IQuizPermissionChecker`). |
 | **Paging** | `page` and `pageSize` in (`PagingRequest`), `PagingResult<T>` out. |
 

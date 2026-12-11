@@ -130,14 +130,14 @@
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 195,
+      "cs_files": 200,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.ArchitectureTests": {
-      "cs_files": 2,
+      "cs_files": 3,
       "migrations": 0,
-      "tests": 17
+      "tests": 22
     },
     "QuizMate.Contracts": {
       "cs_files": 80,
@@ -145,7 +145,7 @@
       "tests": 0
     },
     "QuizMate.Domain": {
-      "cs_files": 115,
+      "cs_files": 130,
       "migrations": 0,
       "tests": 0
     },

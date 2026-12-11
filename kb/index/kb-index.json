@@ -101,6 +101,7 @@
         "Encapsulation and partial classes",
         "Lazy-loading proxies",
         "Pragmatic DDD boundaries",
+        "Question type strategies",
         "Read next"
       ],
       "title": "Domain model and Pragmatic DDD"

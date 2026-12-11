@@ -40,6 +40,20 @@ Lazy loading is a fallback for single tracked entities inside an active scope; n
 - **Writes protect invariants:** Mutations spanning an aggregate and its children (`Quiz.ReplaceQuestions`, `Result.Submit`, `QuizSession.AdvanceQuestion`) load the required graph and mutate through the aggregate root inside `IUnitOfWork`.
 - **Domain events:** `IDomainEvent` records carry IDs only (never entities, enforced by `ReferenceLayoutTests.DomainEvents_AreRecordsCarryingNoEntities`) and are handled in `backend/QuizMate.Application/DomainEventHandlers/` within the saving transaction.
 
+## Question type strategies
+
+Rules that differ by `QuestionType` are one class per type, never a `switch` on the type:
+
+| Strategy | Interface | Registry | Coverage |
+|---|---|---|---|
+| Draft validation | `IQuestionValidator` (`QuizMate.Domain/Quizzes/Validation/`) | `QuestionValidatorFactory` | every type |
+| Grading | `IQuestionGrader` (`QuizMate.Domain/Results/Grading/`) | `QuestionGraderFactory` | every type |
+| Take preparation | `ITakeQuizQuestionPreparer` (`QuizMate.Application/Quizzes/Preparation/`) | `TakeQuizQuestionPreparerFactory` | optional |
+
+- Strategies are `internal sealed`, stateless, and declare `SupportedTypes` (one class may serve several types, as `SingleChoiceQuestionGrader` does for `TrueFalse`).
+- Registries are static classes holding a hand-written list; they throw at type initialisation if two strategies claim one type. They are not registered in DI, so a strategy must not take dependencies.
+- Adding a question type: add a validator and a grader, and a preparer only if the take read must change. `QuestionTypeStrategyTests` fails when a type has no validator or grader, or when a strategy class is missing from its registry.
+
 ## Read next
 
 - [Persistence](persistence.md)

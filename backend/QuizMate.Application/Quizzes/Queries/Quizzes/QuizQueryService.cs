@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Quizzes.Preparation;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
@@ -71,25 +72,12 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             var callerId = _currentUser.IsAuthenticated ? _currentUser.Id : 0;
             foreach (var question in takeQuiz.Questions)
             {
-                if (question.QuestionType == nameof(QuestionType.Ordering))
+                if (!Enum.TryParse<QuestionType>(question.QuestionType, out var questionType))
                 {
-                    Shuffle(question.Answers, question.Id, callerId);
+                    continue;
                 }
-                else if (question.QuestionType == nameof(QuestionType.Matching))
-                {
-                    Shuffle(question.MatchOptions, question.Id, callerId);
-                }
-            }
-        }
 
-        private static void Shuffle<T>(List<T> items, int questionId, int callerId)
-        {
-            // A seeded System.Random gives the same sequence on every run, unlike HashCode.Combine.
-            var random = new Random(unchecked((questionId * 397) ^ callerId));
-            for (var index = items.Count - 1; index > 0; index--)
-            {
-                var swapIndex = random.Next(index + 1);
-                (items[index], items[swapIndex]) = (items[swapIndex], items[index]);
+                TakeQuizQuestionPreparerFactory.Find(questionType)?.Prepare(question, callerId);
             }
         }
 

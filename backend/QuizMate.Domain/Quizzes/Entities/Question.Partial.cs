@@ -1,5 +1,6 @@
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Validation;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
@@ -167,85 +168,16 @@ namespace QuizMate.Domain.Quizzes.Entities
                 yield return ("answers", "An answer must have text.");
             }
 
-            switch (questionType)
+            var validator = QuestionValidatorFactory.Find(questionType);
+            if (validator == null)
             {
-                case QuestionType.SingleChoice:
-                    if (answers.Count < MinAnswers)
-                    {
-                        yield return ("answers", $"A single-choice question must have at least {MinAnswers} answers.");
-                    }
+                yield return ("questionType", $"Unsupported question type '{questionType}'.");
+                yield break;
+            }
 
-                    if (answers.Count(answer => answer.IsCorrect) != 1)
-                    {
-                        yield return ("answers", "A single-choice question must have exactly one correct answer.");
-                    }
-                    break;
-
-                case QuestionType.MultipleChoice:
-                    if (answers.Count < MinAnswers)
-                    {
-                        yield return ("answers", $"A multiple-choice question must have at least {MinAnswers} answers.");
-                    }
-
-                    if (!answers.Any(answer => answer.IsCorrect))
-                    {
-                        yield return ("answers", "A multiple-choice question must have at least one correct answer.");
-                    }
-                    break;
-
-                case QuestionType.TrueFalse:
-                    if (answers.Count != 2)
-                    {
-                        yield return ("answers", "A true/false question must have exactly 2 answers.");
-                    }
-
-                    if (answers.Count(answer => answer.IsCorrect) != 1)
-                    {
-                        yield return ("answers", "A true/false question must have exactly one correct answer.");
-                    }
-                    break;
-
-                case QuestionType.FillInTheBlank:
-                    if (answers.Count < 1)
-                    {
-                        yield return ("answers", "A fill-in-the-blank question must have at least 1 accepted answer.");
-                    }
-
-                    if (!answers.Any(answer => answer.IsCorrect))
-                    {
-                        yield return ("answers", "A fill-in-the-blank question must mark at least one accepted answer as correct.");
-                    }
-                    break;
-
-                case QuestionType.Matching:
-                    if (answers.Count < MinAnswers)
-                    {
-                        yield return ("answers", $"A matching question must have at least {MinAnswers} pairs.");
-                    }
-
-                    if (answers.Any(answer => string.IsNullOrWhiteSpace(answer.MatchText)))
-                    {
-                        yield return ("answers", "Every matching pair must have both left text and match text.");
-                    }
-                    break;
-
-                case QuestionType.Ordering:
-                    if (answers.Count < MinAnswers)
-                    {
-                        yield return ("answers", $"An ordering question must have at least {MinAnswers} items.");
-                    }
-
-                    var orderSet = answers
-                        .Where(answer => answer.OrderIndex.HasValue)
-                        .Select(answer => answer.OrderIndex!.Value)
-                        .ToHashSet();
-
-                    if (orderSet.Count != answers.Count
-                        || Enumerable.Range(0, answers.Count).Any(expected => !orderSet.Contains(expected)))
-                    {
-                        yield return ("answers", $"Ordering items must have unique orderIndex values from 0 to {answers.Count - 1}.");
-                    }
-                    break;
+            foreach (var problem in validator.Validate(answers))
+            {
+                yield return problem;
             }
         }
     }
