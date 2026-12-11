@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local-only development and synthetic test fixtures"
+paths = [
+  '''^docker-compose\.yml$''',
+  '''^dev/seed-test-accounts\.(sql|py)$''',
+  '''^dev/mock-ai-service/''',
+  '''^backend/QuizMate\.IntegrationTests/''',
+]

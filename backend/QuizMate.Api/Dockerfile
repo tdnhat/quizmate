@@ -1,5 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
+ARG RUNTIME_ID=linux-x64
 
 COPY backend/Directory.Build.props backend/
 COPY backend/QuizMate.Api/QuizMate.Api.csproj backend/QuizMate.Api/
@@ -7,11 +8,12 @@ COPY backend/QuizMate.Application/QuizMate.Application.csproj backend/QuizMate.A
 COPY backend/QuizMate.Contracts/QuizMate.Contracts.csproj backend/QuizMate.Contracts/
 COPY backend/QuizMate.Domain/QuizMate.Domain.csproj backend/QuizMate.Domain/
 COPY backend/QuizMate.Infrastructure/QuizMate.Infrastructure.csproj backend/QuizMate.Infrastructure/
-RUN dotnet restore backend/QuizMate.Api/QuizMate.Api.csproj
+RUN dotnet restore backend/QuizMate.Api/QuizMate.Api.csproj --runtime "$RUNTIME_ID"
 
 COPY backend/ backend/
 RUN dotnet publish backend/QuizMate.Api/QuizMate.Api.csproj \
-    --configuration Release --no-restore --output /app/publish -p:UseAppHost=false
+    --configuration Release --runtime "$RUNTIME_ID" --self-contained false \
+    --no-restore --output /app/publish -p:UseAppHost=false -p:PublishReadyToRun=true
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
