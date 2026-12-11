@@ -371,7 +371,7 @@ jobs:
                       "-e", "PGUSER",
                       "-e", "PGPASSWORD",
                       "-e", "PGSSLMODE",
-                      "postgres:16-alpine",
+                      "postgres:17-alpine",
                       "pg_dump", "--format=custom", "--no-owner", "--no-privileges",
                   ],
                   env=env,
