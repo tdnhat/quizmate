@@ -1,6 +1,6 @@
 # Frontend V2 plan: foundation and architecture migration
 
-Status: **Approved. Phases 1–4 implemented on `feature/frontend-v2` (built, linted, and unit-tested).** D3–D4 still open (needed from Phase 5/7). Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
+Status: **Approved. Phases 1–6 implemented on `feature/frontend-v2` (built, linted, and unit/component-tested).** D3–D4 still open (needed from Phase 7). Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
 
 Reorganise `frontend/` on a foundation modelled on an internal, production frontend (the **reference frontend**, written `$REF` below: a private repository checked out locally, paths relative to its root) and move every feature onto the V2 backend contracts on this branch. The principle is **Reuse first, Adapt second, Build last**, applied under two decisions taken on 2026-12-10: **rules only** (D1) — QuizMate copies no asset or source from the reference — and **keep the current look** (D7) — the QuizMate UI stays visually as it is; what QuizMate learns from the reference is how a frontend is *organised*: layers, feature layout, data layer, state, error handling, auth, shared components and behavioural UI rules. Reuse means reusing what QuizMate already has, adapt means re-implementing the reference's organisation and behaviour in React, and build covers the rest.
 
@@ -695,6 +695,7 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Sources** (QuizMate backend): `kb/api/catalog.json`, `kb/api/dtos.json`, `backend/QuizMate.Domain/Enums/RealtimeEnums.cs`, `backend/QuizMate.Api/Infrastructure/ApiExceptionHandler.cs`, `backend/QuizMate.Contracts/Common/PagingResult.cs`.
 - **Target files**: `frontend/src/config/api-endpoints.ts`, `frontend/src/shared/types/*`, `frontend/src/shared/api/realtime/realtime-codes.ts`, `frontend/src/features/*/api/*.api.ts`, `frontend/src/features/*/models/**`.
 - **Technical decisions**: only supported filter parameters; write responses treated as ids; 45s AI timeout; leaderboard only when signed in.
+- **Status (2026-12-11)**: implemented on `feature/frontend-v2`. Typed request/response models and `httpClient` API modules added for all 9 areas (`account`, `category-management`, `categories`, `quizzes`, `quiz-studio`, `library`, `leaderboards`, `reviews`, `quiz-sessions`).
 - **Breaking changes**: B7, B8.
 - **Risks**: contracts moving while the frontend migrates — freeze V2 contracts for the duration or follow §9.3.
 - **Acceptance**: every frontend call in §9.2 has one typed function; no string endpoint outside `config/api-endpoints.ts`; §3.1 mismatches fixed; `tsc` passes.
@@ -707,6 +708,7 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Rules**: §11 and Appendix A.1–A.5, A.8.
 - **Target files**: `frontend/src/features/category-management/**`; delete `frontend/src/pages/admin/CategoryManagementPage.tsx`, `frontend/src/features/categories/components/admin/*`.
 - **Technical decisions**: URL-backed filters; optimistic toggles; awaited confirm.
+- **Status (2026-12-11)**: implemented on `feature/frontend-v2`. `features/category-management/**` built per §11, wired into `app/router.tsx` via `lazy.ts`, legacy `pages/admin/CategoryManagementPage.tsx` and `features/categories/components/admin/*` deleted, and component tests added.
 - **Breaking changes**: none beyond B1.
 - **Risks**: over-abstracting from one example — keep anything used once inside the feature.
 - **Acceptance**: §11.4; component tests for the form container (validation, 409 mapping) and the delete confirm (replacement required).

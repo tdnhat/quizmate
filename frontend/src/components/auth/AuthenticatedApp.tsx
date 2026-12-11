@@ -17,7 +17,7 @@ import AllQuizzesPage from '@/pages/home/quizzes/AllQuizzesPage';
 import CategoriesPage from '@/pages/home/categories/CategoriesPage';
 import SettingsPage from '@/pages/home/SettingsPage';
 import EditQuizPage from '@/pages/home/quizzes/EditQuizPage';
-import CategoryManagementPage from '@/pages/admin/CategoryManagementPage';
+import { CategoryManagementPage } from '@/features/category-management/lazy';
 export const AuthenticatedApp = () => {
 	const { isAuthenticated, isLoading } = useAuth();
 	const location = useLocation();

@@ -42,7 +42,11 @@ const QuizSessionReportPage = lazy(() => import('@/pages/home/quizzes/QuizSessio
 const CategoriesPage = lazy(() => import('@/pages/home/categories/CategoriesPage'));
 const AllCategoriesPage = lazy(() => import('@/pages/home/categories/AllCategoriesPage'));
 const CategoryDetailPage = lazy(() => import('@/pages/home/categories/CategoryDetailPage'));
-const CategoryManagementPage = lazy(() => import('@/pages/admin/CategoryManagementPage'));
+const CategoryManagementPage = lazy(() =>
+	import('@/features/category-management/lazy').then((m) => ({
+		default: m.CategoryManagementPage,
+	})),
+);
 const UiGalleryPage = lazy(() => import('./ui-gallery.page'));
 
 function UnauthorizedBridge() {

@@ -8,6 +8,7 @@ const DEFAULT_TARGETS = [
 	'src/layouts/play-layout',
 	'src/layouts/public-layout',
 	'src/layouts/pages',
+	'src/features/category-management',
 ];
 
 const PALETTE_RE =
