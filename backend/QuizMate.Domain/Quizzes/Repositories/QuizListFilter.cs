@@ -1,8 +1,15 @@
+using QuizMate.Domain.Enums;
+
 namespace QuizMate.Domain.Quizzes.Repositories
 {
     public record QuizListFilter(
         string? Search = null,
-        string? CategorySlug = null,
+        EducationStage? EducationStage = null,
+        int? CurriculumId = null,
+        int? GradeId = null,
+        int? SubjectId = null,
+        string? SubjectSlug = null,
+        int? TopicId = null,
         int? Duration = null,
         bool? IsPublic = null,
         string? Difficulty = null,

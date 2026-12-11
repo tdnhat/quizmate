@@ -7,14 +7,14 @@ namespace QuizMate.Application.Quizzes.Queries.QuizPublishing
 
     internal sealed class GetQuizPublishStatusQueryHandler : IQueryHandler<GetQuizPublishStatusQuery, QuizPublishResponse>
     {
-        private readonly IQuizPublishQueryService _service;
+        private readonly IQuizPublishQueryService _quizPublishQueryService;
 
-        public GetQuizPublishStatusQueryHandler(IQuizPublishQueryService service)
+        public GetQuizPublishStatusQueryHandler(IQuizPublishQueryService quizPublishQueryService)
         {
-            _service = service;
+            _quizPublishQueryService = quizPublishQueryService;
         }
 
         public Task<QuizPublishResponse> HandleAsync(GetQuizPublishStatusQuery query, CancellationToken cancellationToken) =>
-            _service.GetPublishStatusAsync(query.QuizId, query.TrackingId, cancellationToken);
+            _quizPublishQueryService.GetPublishStatusAsync(query.QuizId, query.TrackingId, cancellationToken);
     }
 }

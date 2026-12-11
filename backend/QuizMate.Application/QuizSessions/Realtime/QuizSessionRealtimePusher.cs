@@ -11,25 +11,25 @@ namespace QuizMate.Application.QuizSessions.Realtime
 {
     internal sealed class QuizSessionRealtimePusher : IQuizSessionRealtimePusher
     {
-        private readonly IWebSocketConnectionStore _connections;
+        private readonly IWebSocketConnectionStore _webSocketConnectionStore;
         private readonly IWebSocketService _webSocketService;
         private readonly ILogger<QuizSessionRealtimePusher> _logger;
-        private readonly IQuizSessionRepository _sessionRepository;
-        private readonly IQuizSessionResultsReader _resultsReader;
+        private readonly IQuizSessionRepository _quizSessionRepo;
+        private readonly IQuizSessionResultsProvider _quizSessionResultsProvider;
         private readonly ICurrentUser _currentUser;
 
-        public QuizSessionRealtimePusher(IWebSocketConnectionStore connections
+        public QuizSessionRealtimePusher(IWebSocketConnectionStore webSocketConnectionStore
             , IWebSocketService webSocketService
             , ILogger<QuizSessionRealtimePusher> logger
-            , IQuizSessionRepository sessionRepository
-            , IQuizSessionResultsReader resultsReader
+            , IQuizSessionRepository quizSessionRepo
+            , IQuizSessionResultsProvider quizSessionResultsProvider
             , ICurrentUser currentUser)
         {
-            _connections = connections;
+            _webSocketConnectionStore = webSocketConnectionStore;
             _webSocketService = webSocketService;
             _logger = logger;
-            _sessionRepository = sessionRepository;
-            _resultsReader = resultsReader;
+            _quizSessionRepo = quizSessionRepo;
+            _quizSessionResultsProvider = quizSessionResultsProvider;
             _currentUser = currentUser;
         }
 
@@ -81,7 +81,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             }
 
             await PushRealtimeAsync(session.Id
-                , () => LiveQuestionMapper.Map(session.CurrentQuestion!, session.CurrentQuestionIndex)
+                , () => LiveQuestionMapper.Map(session.CurrentQuestion!, session.CurrentQuestionIndex, session.Id)
                 , WebSocketEnum.MessageContentType.QuizSessionQuestionStarted
                 , cancellationToken);
         }
@@ -96,7 +96,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
                     ParticipantId = participant.Id,
                     UserId = participant.DisplayUserId,
                     Score = participant.Score,
-                    LastPoints = answer.PointsEarned,
+                    LastPoints = answer.EarnedPoints,
                     TimeTaken = timeTaken,
                 }
                 , WebSocketEnum.MessageContentType.QuizSessionScoreUpdated
@@ -145,7 +145,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             try
             {
                 var ownerKeys = await GetSessionOwnerKeysAsync(sessionId, cancellationToken);
-                var connectionIds = await _connections.ListSubscribedConnectionsAsync(ownerKeys
+                var connectionIds = await _webSocketConnectionStore.ListSubscribedConnectionsAsync(ownerKeys
                     , WebSocketEnum.ActionType.QuizSession
                     , WebSocketServiceExtensions.ToHubData(sessionId)
                     , cancellationToken);
@@ -174,15 +174,15 @@ namespace QuizMate.Application.QuizSessions.Realtime
 
         private async Task<List<string>> GetSessionOwnerKeysAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessionRepository.GetQuery()
+            var session = await _quizSessionRepo.GetQuery()
                 .AsNoTracking()
-                .Where(s => s.Id == sessionId)
-                .Select(s => new
+                .Where(session => session.Id == sessionId)
+                .Select(session => new
                 {
-                    s.HostId,
-                    Participants = s.Participants
-                        .Where(p => p.IsActive)
-                        .Select(p => new { p.UserId, p.GuestId })
+                    session.HostId,
+                    Participants = session.Participants
+                        .Where(participant => participant.IsActive)
+                        .Select(participant => new { participant.UserId, participant.GuestId })
                         .ToList(),
                 })
                 .FirstOrDefaultAsync(cancellationToken);
@@ -217,7 +217,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             SessionId = session.Id,
             State = state.ToString(),
             QuizTitle = session.Publication.Title,
-            Results = await _resultsReader.GetAsync(session.Id, cancellationToken),
+            Results = await _quizSessionResultsProvider.GetAsync(session.Id, cancellationToken),
         };
 
         private static QuizSessionStateMessage CreateState(QuizSession session, LiveSessionState state) => new()

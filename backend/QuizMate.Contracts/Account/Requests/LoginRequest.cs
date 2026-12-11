@@ -4,9 +4,9 @@ namespace QuizMate.Contracts.Account.Requests
 {
     public class LoginRequest
     {
-        [Required]
-        [EmailAddress]
-        public string Email { get; set; } = null!;
+        public string? Identifier { get; set; }
+
+        public string? Email { get; set; }
 
         [Required]
         [MinLength(8)]

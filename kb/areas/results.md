@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Results/Commands/Results/ResultCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## Owns
@@ -34,6 +34,7 @@ Tables: `Results`, `ResultAnswers` configured in `backend/QuizMate.Infrastructur
 ## Permissions
 
 - All `ResultController` routes require `[Authorize]`. `GET /api/results` requires `[Authorize(Roles = RoleNames.Admin)]`.
+- A student reading their own result of an `Exam` assignment gets it with `answersRevealed = false` and no correctness, points per answer or explanations until `Assignment.AreAnswersRevealed` (see [Assignments area](assignments.md)).
 - `GET /api/results/mine` filters to `ICurrentUser.Id`.
 - `GET /api/results/{id:int}` checks existence (`404`) then ownership/admin (`403 ForbiddenException` for another user's result, preserving the established contract).
 

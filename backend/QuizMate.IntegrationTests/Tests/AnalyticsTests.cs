@@ -1,0 +1,496 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Hangfire;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Application.Analytics.Jobs;
+using QuizMate.Contracts.Account.Responses;
+using QuizMate.Contracts.Analytics.Requests;
+using QuizMate.Contracts.Analytics.Responses;
+using QuizMate.Contracts.Assignments.Responses;
+using QuizMate.Contracts.Classrooms.Responses;
+using QuizMate.Contracts.Common;
+using QuizMate.Contracts.Curriculum.Requests;
+using QuizMate.Contracts.QuestionBank.Requests;
+using QuizMate.Contracts.Quizzes.Responses;
+using QuizMate.Contracts.Results.Requests;
+using QuizMate.Domain.Enums;
+using QuizMate.IntegrationTests.Infrastructure;
+
+namespace QuizMate.IntegrationTests.Tests;
+
+/// <summary>
+/// Topic mastery, mistake notebook, smart practice, class heatmap, remedial assignments, parent dashboard and weekly digests.
+/// Mastery and mistakes are written by Hangfire jobs after commit: the shared host runs without Hangfire, so results that must
+/// feed analytics are submitted through a worker host and reads poll until the job has run.
+/// </summary>
+[Collection(ApiCollection.Name)]
+public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
+{
+    private WebApplicationFactory<Program>? _worker;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_worker != null)
+        {
+            await _worker.DisposeAsync();
+        }
+    }
+
+    #region Helpers
+
+    /// <summary>A host with the Hangfire client and one worker, sharing the collection's database and Redis.</summary>
+    private WebApplicationFactory<Program> Worker => _worker ??= api.WithWebHostBuilder(builder =>
+    {
+        builder.UseSetting("BackgroundJobs:Enabled", "true");
+        builder.UseSetting("BackgroundJobs:WorkerCount", "1");
+        builder.UseSetting("Database:MigrateOnStartup", "false");
+    });
+
+    /// <summary>A published quiz whose questions inherit the seeded topic through the quiz's primary topic.</summary>
+    private async Task<QuizResponse> CreateTopicQuizAsync(TestUser owner, int questionCount = 2)
+    {
+        var request = JsonSerializer.SerializeToNode(TestApi.QuizRequest(questionCount: questionCount))!.AsObject();
+        request["primaryTopicId"] = TestApi.SeededTopicId;
+        var client = api.Client(owner);
+        var quizId = await (await client.PostAsJsonAsync("/api/quizzes", request)).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        return await client.GetAsync<QuizResponse>($"/api/quizzes/{quizId}/draft");
+    }
+
+    private async Task SubmitAsync(TestUser taker, QuizResponse quiz, bool correct, ResultSource source = ResultSource.Solo)
+    {
+        var questions = await api.GetPublishedQuestionsAsync(quiz);
+        var request = new SubmitResultRequest
+        {
+            QuizId = quiz.Id,
+            Source = source,
+            TimeTaken = 30,
+            ResultAnswers = questions.Select(question => new SubmitResultAnswerRequest
+            {
+                QuestionId = question.Id,
+                AnswerId = question.Answers.First(answer => answer.IsCorrect == correct).Id,
+            }).ToList(),
+        };
+        await (await Worker.Client(taker).PostAsJsonAsync("/api/results", request)).ShouldHaveStatus(HttpStatusCode.Created);
+    }
+
+    private async Task CreateBankItemsAsync(TestUser teacher, int count, int? subjectId = null, int? topicId = null)
+    {
+        for (var index = 0; index < count; index++)
+        {
+            var response = await api.Client(teacher).PostAsJsonAsync("/api/question-bank", new CreateQuestionBankItemRequest
+            {
+                SubjectId = subjectId ?? TestApi.SeededSubjectId,
+                TopicId = topicId ?? TestApi.SeededTopicId,
+                IsPublic = true,
+                QuestionType = QuestionType.SingleChoice,
+                CognitiveLevel = CognitiveLevel.Apply,
+                Text = $"Bank question {Guid.NewGuid():N}?",
+                Answers =
+                [
+                    new QuestionBankAnswerRequest { Text = "Right", IsCorrect = true },
+                    new QuestionBankAnswerRequest { Text = "Wrong", IsCorrect = false },
+                ],
+            });
+            await response.ShouldHaveStatus(HttpStatusCode.Created);
+        }
+    }
+
+    private async Task<T> WaitForAsync<T>(Func<Task<T>> read, Func<T, bool> done, string what)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        while (true)
+        {
+            var value = await read();
+            if (done(value))
+            {
+                return value;
+            }
+
+            if (timeout.IsCancellationRequested)
+            {
+                throw new TimeoutException($"Timed out waiting for {what}. {DescribeFailedAnalyticsJobs()}");
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(100));
+        }
+    }
+
+    /// <summary>Hangfire retries failed jobs, so a timeout reports the latest analytics job failure instead of hiding it.</summary>
+    private string DescribeFailedAnalyticsJobs()
+    {
+        var monitoring = Worker.Services.GetRequiredService<JobStorage>().GetMonitoringApi();
+        var analytics = monitoring.FailedJobs(0, 50)
+            .Where(entry => entry.Value.Job?.Type.Namespace == typeof(UpdateStudentAnalyticsFromResultJob).Namespace)
+            .Select(entry => $"{entry.Value.Job!.Type.Name}: {entry.Value.ExceptionMessage}")
+            .ToList();
+        return analytics.Count == 0
+            ? "No failed analytics job."
+            : "Failed analytics jobs: " + string.Join(" | ", analytics.Take(3));
+    }
+
+    private Task<StudentSkillMapResponse> WaitForMasteryAsync(TestUser student) =>
+        WaitForAsync(() => api.Client(student).GetAsync<StudentSkillMapResponse>(
+                $"/api/analytics/skill-map/mine?subjectId={TestApi.SeededSubjectId}"),
+            map => map.Items.Any(item => item.TopicId == TestApi.SeededTopicId),
+            "topic mastery");
+
+    private async Task<(int ClassroomId, string JoinCode)> CreateClassroomAsync(TestUser teacher)
+    {
+        var client = api.Client(teacher);
+        var classroomId = await (await client.PostAsJsonAsync("/api/classrooms", new
+        {
+            name = $"Class {Guid.NewGuid():N}"[..16],
+            educationStage = EducationStage.UpperSecondary,
+            subjectId = TestApi.SeededSubjectId,
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        var classroom = await client.GetAsync<ClassroomResponse>($"/api/classrooms/{classroomId}");
+        return (classroomId, classroom.JoinCode);
+    }
+
+    private async Task JoinClassroomAsync(TestUser student, string joinCode) =>
+        await (await api.Client(student).PostAsJsonAsync("/api/classrooms/join", new { joinCode }))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+
+    private async Task LinkParentAsync(TestUser parent, TestUser student)
+    {
+        var invite = await (await api.Client(parent).PostAsync("/api/family/invite-codes", null))
+            .ShouldHaveStatus<FamilyInviteResponse>(HttpStatusCode.OK);
+        await (await api.Client(student).PostAsJsonAsync("/api/family/links/accept", new { inviteCode = invite.InviteCode }))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+    }
+
+    #endregion
+
+    #region Happy cases
+
+    [Fact]
+    public async Task WrongThenCorrectAttempt_TracksMasteryAndResolvesMistakes()
+    {
+        var owner = await api.CreateUserAsync();
+        var student = await api.CreateUserAsync("student");
+        var quiz = await CreateTopicQuizAsync(owner, questionCount: 2);
+        var client = api.Client(student);
+
+        await SubmitAsync(student, quiz, correct: false);
+
+        var map = await WaitForMasteryAsync(student);
+        var item = Assert.Single(map.Items);
+        Assert.Equal(2, item.TotalAttempted);
+        Assert.Equal(0, item.TotalCorrect);
+        Assert.Equal(0m, item.MasteryScore);
+        Assert.Contains(map.Weaknesses, weakness => weakness.TopicId == TestApi.SeededTopicId);
+
+        var mistakes = await WaitForAsync(() => client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine"),
+            page => page.TotalCount == 2, "two mistakes");
+        Assert.All(mistakes.Items, mistake =>
+        {
+            Assert.False(mistake.IsResolved);
+            Assert.Equal(TestApi.SeededTopicId, mistake.TopicId);
+            Assert.StartsWith("Question", mistake.QuestionText);
+        });
+
+        await SubmitAsync(student, quiz, correct: true);
+
+        await WaitForAsync(() => client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine"),
+            page => page.TotalCount == 0, "mistakes resolved");
+        var all = await client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine?includeResolved=true");
+        Assert.Equal(2, all.TotalCount);
+        Assert.All(all.Items, mistake => Assert.True(mistake.IsResolved));
+
+        var updated = await client.GetAsync<StudentSkillMapResponse>($"/api/analytics/skill-map/mine?subjectId={TestApi.SeededSubjectId}");
+        Assert.Equal(4, Assert.Single(updated.Items).TotalAttempted);
+        Assert.True(updated.OverallMastery > 0m);
+    }
+
+    [Fact]
+    public async Task ExamMistakes_StayOutOfTheNotebookUntilTheExamRevealsItsAnswers()
+    {
+        var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var student = await api.CreateUserAsync("student");
+        var quiz = await CreateTopicQuizAsync(teacher, questionCount: 2);
+        var (classroomId, joinCode) = await CreateClassroomAsync(teacher);
+        await JoinClassroomAsync(student, joinCode);
+        var assignmentId = await (await api.Client(teacher).PostAsJsonAsync($"/api/classrooms/{classroomId}/assignments", new
+        {
+            quizId = quiz.Id,
+            title = "Exam",
+            mode = AssignmentMode.Exam,
+            dueAt = DateTime.UtcNow.AddDays(1),
+            showCorrectAnswersAfterDue = true,
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        var questions = await api.GetPublishedQuestionsAsync(quiz);
+        await (await Worker.Client(student).PostAsJsonAsync("/api/results", new SubmitResultRequest
+        {
+            QuizId = quiz.Id,
+            AssignmentId = assignmentId,
+            TimeTaken = 30,
+            ResultAnswers = questions.Select(question => new SubmitResultAnswerRequest
+            {
+                QuestionId = question.Id,
+                AnswerId = question.Answers.First(answer => !answer.IsCorrect).Id,
+            }).ToList(),
+        })).ShouldHaveStatus(HttpStatusCode.Created);
+
+        // The job writes mastery and mistakes in one save, so once mastery shows, the mistakes are stored.
+        await WaitForMasteryAsync(student);
+        var client = api.Client(student);
+        Assert.Equal(0, (await client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine")).TotalCount);
+
+        await (await api.Client(teacher).PostAsync($"/api/assignments/{assignmentId}/close", null))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+
+        Assert.Equal(2, (await client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine")).TotalCount);
+    }
+
+    [Fact]
+    public async Task SmartPractice_WithMistakes_BuildsPrivatePublishedQuizThatCanBeSubmitted()
+    {
+        var owner = await api.CreateUserAsync();
+        var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var student = await api.CreateUserAsync("student");
+        var quiz = await CreateTopicQuizAsync(owner, questionCount: 2);
+        await CreateBankItemsAsync(teacher, 3);
+        await SubmitAsync(student, quiz, correct: false);
+        await WaitForAsync(() => api.Client(student).GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine"),
+            page => page.TotalCount == 2, "two mistakes");
+
+        var practice = await (await api.Client(student).PostAsJsonAsync("/api/analytics/smart-practice", new CreateSmartPracticeRequest
+        {
+            SubjectId = TestApi.SeededSubjectId,
+            QuestionCount = 4,
+        })).ShouldHaveStatus<SmartPracticeResponse>(HttpStatusCode.OK);
+
+        Assert.Equal(4, practice.QuestionCount);
+        Assert.Equal(2, practice.FromMistakesCount);
+        Assert.Equal(2, practice.FromQuestionBankCount);
+        Assert.Contains(TestApi.SeededTopicId, practice.FocusTopicIds);
+        Assert.True(practice.PublishedId > 0);
+
+        // The practice quiz is private to the student.
+        await api.Client().GetJsonAsync($"/api/quizzes/{practice.QuizId}", HttpStatusCode.NotFound);
+        var practiceQuiz = await api.Client(student).GetAsync<QuizResponse>($"/api/quizzes/{practice.QuizId}/draft");
+        Assert.False(practiceQuiz.IsPublic);
+        Assert.Equal(practice.PublishedId, practiceQuiz.PublishedId);
+
+        await SubmitAsync(student, practiceQuiz, correct: true, ResultSource.SmartPractice);
+    }
+
+    [Fact]
+    public async Task Heatmap_AndRemedialAssignment_TargetOnlyStudentsBelowThreshold()
+    {
+        var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var weak = await api.CreateUserAsync("weak");
+        var strong = await api.CreateUserAsync("strong");
+        var (classroomId, joinCode) = await CreateClassroomAsync(teacher);
+        await JoinClassroomAsync(weak, joinCode);
+        await JoinClassroomAsync(strong, joinCode);
+        var quiz = await CreateTopicQuizAsync(teacher, questionCount: 2);
+        await CreateBankItemsAsync(teacher, 2);
+
+        await SubmitAsync(weak, quiz, correct: false);
+        await SubmitAsync(strong, quiz, correct: true);
+
+        var heatmap = await WaitForAsync(
+            () => api.Client(teacher).GetAsync<ClassKnowledgeHeatmapResponse>($"/api/classrooms/{classroomId}/heatmap"),
+            map => map.Students.Count == 2 && map.Students.All(row => row.Cells.Any(cell => cell.MasteryScore != null)),
+            "mastery for both students");
+        var topic = Assert.Single(heatmap.Topics);
+        Assert.Equal(TestApi.SeededTopicId, topic.TopicId);
+        var weakCell = heatmap.Students.Single(row => row.StudentId == weak.Id).Cells.Single();
+        var strongCell = heatmap.Students.Single(row => row.StudentId == strong.Id).Cells.Single();
+        Assert.Equal(0m, weakCell.MasteryScore);
+        Assert.True(strongCell.MasteryScore > 60m);
+        Assert.Equal(2, weakCell.TotalAttempted);
+
+        var response = await api.Client(teacher).PostAsJsonAsync($"/api/classrooms/{classroomId}/remedial-assignments",
+            new CreateRemedialAssignmentRequest { TopicId = TestApi.SeededTopicId, MasteryThreshold = 60m, QuestionCount = 2 });
+        var remedial = await response.ShouldHaveStatus<RemedialAssignmentResponse>(HttpStatusCode.Created);
+
+        Assert.Equal(new[] { weak.Id }, remedial.TargetedStudentIds);
+        Assert.Equal(2, remedial.QuestionCount);
+        Assert.Equal($"/api/assignments/{remedial.AssignmentId}", response.Headers.Location?.AbsolutePath);
+        var weakAssignments = await api.Client(weak).GetAsync<PagingResult<AssignmentResponse>>("/api/assignments/mine");
+        Assert.Contains(weakAssignments.Items, assignment => assignment.Id == remedial.AssignmentId);
+        var strongAssignments = await api.Client(strong).GetAsync<PagingResult<AssignmentResponse>>("/api/assignments/mine");
+        Assert.DoesNotContain(strongAssignments.Items, assignment => assignment.Id == remedial.AssignmentId);
+    }
+
+    [Fact]
+    public async Task ParentDashboard_AndWeeklyDigest_ShowLinkedChildProgress()
+    {
+        var owner = await api.CreateUserAsync();
+        var parent = await api.CreateUserAsync("parent", PersonaType.Parent);
+        var student = await api.CreateUserAsync("child");
+        await LinkParentAsync(parent, student);
+        var quiz = await CreateTopicQuizAsync(owner, questionCount: 2);
+        await SubmitAsync(student, quiz, correct: false);
+        await WaitForMasteryAsync(student);
+
+        var dashboard = await api.Client(parent).GetAsync<ParentChildDashboardResponse>(
+            $"/api/analytics/children/{student.Id}/dashboard");
+
+        Assert.Equal(student.Id, dashboard.StudentId);
+        Assert.Equal(1, dashboard.QuizzesCompletedLast7Days);
+        Assert.Equal(30, dashboard.StudySecondsLast7Days);
+        Assert.Equal(0m, dashboard.AveragePassRateLast7Days);
+        Assert.Contains(dashboard.SkillMap.Items, item => item.TopicId == TestApi.SeededTopicId);
+
+        using (var scope = api.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<GenerateParentWeeklyDigestsJob>().ExecuteAsync(CancellationToken.None);
+        }
+
+        var parentClient = api.Client(parent);
+        var digests = await parentClient.GetAsync<PagingResult<ParentWeeklyDigestResponse>>(
+            $"/api/analytics/weekly-digests/mine?studentId={student.Id}&unreadOnly=true");
+        var digest = Assert.Single(digests.Items);
+        Assert.Equal(student.Id, digest.StudentId);
+        Assert.False(digest.IsRead);
+        Assert.Contains("weakTopics", digest.SummaryJson);
+
+        await (await parentClient.PostAsync($"/api/analytics/weekly-digests/{digest.Id}/read", null))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        var unread = await parentClient.GetAsync<PagingResult<ParentWeeklyDigestResponse>>(
+            $"/api/analytics/weekly-digests/mine?studentId={student.Id}&unreadOnly=true");
+        Assert.Empty(unread.Items);
+    }
+
+    #endregion
+
+    #region Failure cases
+
+    [Fact]
+    public async Task ChildDashboard_UnlinkedParent_ReturnsNotFound()
+    {
+        var parent = await api.CreateUserAsync("parent", PersonaType.Parent);
+        var student = await api.CreateUserAsync("child");
+
+        await api.Client(parent).GetJsonAsync($"/api/analytics/children/{student.Id}/dashboard", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task ParentEndpoints_StudentOnly_ReturnForbidden()
+    {
+        var student = await api.CreateUserAsync("child");
+        var client = api.Client(student);
+
+        await client.GetJsonAsync($"/api/analytics/children/{student.Id}/dashboard", HttpStatusCode.Forbidden);
+        await client.GetJsonAsync("/api/analytics/weekly-digests/mine", HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task MarkDigestAsRead_AnotherParentsDigest_ReturnsNotFound()
+    {
+        var parent = await api.CreateUserAsync("parent", PersonaType.Parent);
+        var other = await api.CreateUserAsync("other", PersonaType.Parent);
+        var student = await api.CreateUserAsync("child");
+        await LinkParentAsync(parent, student);
+        using (var scope = api.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<GenerateParentWeeklyDigestsJob>().ExecuteAsync(CancellationToken.None);
+        }
+
+        var digest = (await api.Client(parent).GetAsync<PagingResult<ParentWeeklyDigestResponse>>(
+            $"/api/analytics/weekly-digests/mine?studentId={student.Id}")).Items.Single();
+
+        await (await api.Client(other).PostAsync($"/api/analytics/weekly-digests/{digest.Id}/read", null))
+            .ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Heatmap_AnotherTeacher_ReturnsForbiddenAndStudentRoleIsForbidden()
+    {
+        var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var otherTeacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var student = await api.CreateUserAsync("student");
+        var (classroomId, _) = await CreateClassroomAsync(teacher);
+
+        await api.Client(otherTeacher).GetJsonAsync($"/api/classrooms/{classroomId}/heatmap", HttpStatusCode.Forbidden);
+        await api.Client(student).GetJsonAsync($"/api/classrooms/{classroomId}/heatmap", HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task RemedialAssignment_NoStudentBelowThreshold_ReturnsBadRequest()
+    {
+        var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var (classroomId, _) = await CreateClassroomAsync(teacher);
+
+        var response = await api.Client(teacher).PostAsJsonAsync($"/api/classrooms/{classroomId}/remedial-assignments",
+            new CreateRemedialAssignmentRequest { TopicId = TestApi.SeededTopicId });
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task SmartPractice_SubjectWithoutQuestions_ReturnsBadRequest()
+    {
+        var admin = await api.CreateAdminAsync();
+        var emptySubjectId = await (await api.Client(admin).PostAsJsonAsync("/api/subjects", new CreateSubjectRequest
+        {
+            GradeId = TestApi.SeededGradeId,
+            Name = $"Empty {Guid.NewGuid():N}"[..16],
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        var student = await api.CreateUserAsync("student");
+
+        var response = await api.Client(student).PostAsJsonAsync("/api/analytics/smart-practice",
+            new CreateSmartPracticeRequest { SubjectId = emptySubjectId });
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task SmartPractice_UnknownSubject_ReturnsNotFound()
+    {
+        var student = await api.CreateUserAsync("student");
+
+        var response = await api.Client(student).PostAsJsonAsync("/api/analytics/smart-practice",
+            new CreateSmartPracticeRequest { SubjectId = int.MaxValue });
+
+        await response.ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task AnalyticsEndpoints_Anonymous_ReturnUnauthorized()
+    {
+        var client = api.Client();
+
+        await client.GetJsonAsync("/api/analytics/skill-map/mine", HttpStatusCode.Unauthorized);
+        await client.GetJsonAsync("/api/analytics/mistakes/mine", HttpStatusCode.Unauthorized);
+        await (await client.PostAsJsonAsync("/api/analytics/smart-practice", new CreateSmartPracticeRequest { SubjectId = 1 }))
+            .ShouldHaveStatus(HttpStatusCode.Unauthorized);
+    }
+
+    #endregion
+
+    #region Validation cases
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(31)]
+    public async Task SmartPractice_QuestionCountOutOfRange_ReturnsBadRequest(int questionCount)
+    {
+        var student = await api.CreateUserAsync("student");
+
+        var response = await api.Client(student).PostAsJsonAsync("/api/analytics/smart-practice",
+            new CreateSmartPracticeRequest { SubjectId = TestApi.SeededSubjectId, QuestionCount = questionCount });
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task RemedialAssignment_ThresholdOutOfRange_ReturnsBadRequest()
+    {
+        var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var (classroomId, _) = await CreateClassroomAsync(teacher);
+
+        var response = await api.Client(teacher).PostAsJsonAsync($"/api/classrooms/{classroomId}/remedial-assignments",
+            new CreateRemedialAssignmentRequest { TopicId = TestApi.SeededTopicId, MasteryThreshold = 101m });
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    #endregion
+}

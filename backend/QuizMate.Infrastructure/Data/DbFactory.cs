@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace QuizMate.Infrastructure.Data
 {
-    /// <summary>The DI scope owns and disposes the context.</summary>
     public sealed class DbFactory<TContext> : IDbFactory<TContext>
         where TContext : DbContext
     {

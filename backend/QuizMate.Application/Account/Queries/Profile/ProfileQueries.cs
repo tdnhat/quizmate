@@ -3,20 +3,19 @@ using QuizMate.Contracts.Account.Responses;
 
 namespace QuizMate.Application.Account.Queries.Profile
 {
-    /// <summary>The current user's profile with a fresh token.</summary>
     public record GetCurrentUserQuery : IQuery<UserResponse>;
 
     internal sealed class GetCurrentUserQueryHandler
         : IQueryHandler<GetCurrentUserQuery, UserResponse>
     {
-        private readonly IProfileQueryService _service;
+        private readonly IProfileQueryService _profileQueryService;
 
-        public GetCurrentUserQueryHandler(IProfileQueryService service)
+        public GetCurrentUserQueryHandler(IProfileQueryService profileQueryService)
         {
-            _service = service;
+            _profileQueryService = profileQueryService;
         }
 
         public Task<UserResponse> HandleAsync(GetCurrentUserQuery query, CancellationToken cancellationToken) =>
-            _service.GetCurrentAsync(cancellationToken);
+            _profileQueryService.GetCurrentAsync(cancellationToken);
     }
 }

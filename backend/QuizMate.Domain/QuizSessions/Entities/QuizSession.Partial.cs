@@ -6,11 +6,12 @@ namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSession
     {
-        public static QuizSession Create(int quizId, int publishedId, int hostId) => new()
+        public static QuizSession Create(int quizId, int publishedId, int hostId, int? classroomId = null) => new()
         {
             QuizId = quizId,
             PublishedId = publishedId,
             HostId = hostId,
+            ClassroomId = classroomId,
             JoinCode = Guid.NewGuid().ToString("N")[..6],
             Status = QuizSessionStatus.Waiting,
         };
@@ -19,7 +20,6 @@ namespace QuizMate.Domain.QuizSessions.Entities
 
         public bool IsHost(int userId) => HostId == userId;
 
-        /// <summary>CurrentQuestionIndex counts questions in Index order, whatever order they were loaded in.</summary>
         public Question? CurrentQuestion => CurrentQuestionIndex >= 0
             ? Publication.Questions.OrderBy(question => question.Index).ElementAtOrDefault(CurrentQuestionIndex)
             : null;
@@ -62,14 +62,14 @@ namespace QuizMate.Domain.QuizSessions.Entities
             Complete(now);
         }
 
-        /// <summary>Closing an already completed session refreshes its end time.</summary>
         public void Close(int userId, DateTime now)
         {
             EnsureHost(userId, "Only the host can end the session");
             Complete(now);
         }
 
-        public (Question Question, Answer Answer) GetAnswerableQuestion(int questionId, int answerId)
+        /// <summary>The open question, when it is the one being answered. The grader checks the submitted answers.</summary>
+        public Question GetAnswerableQuestion(int questionId)
         {
             var question = CurrentQuestion;
             if (question == null || question.Id != questionId)
@@ -77,9 +77,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
                 throw new BadRequestException("Invalid question");
             }
 
-            var answer = question.Answers.FirstOrDefault(candidate => candidate.Id == answerId)
-                ?? throw new BadRequestException("Invalid answer");
-            return (question, answer);
+            return question;
         }
 
         public void EnsureActive()

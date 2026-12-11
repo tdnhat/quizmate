@@ -5,7 +5,6 @@ using QuizMate.Application.Quizzes.Jobs;
 using QuizMate.Application.Quizzes.Policies;
 using QuizMate.Application.Quizzes.Publishing;
 using QuizMate.Contracts.Quizzes.Responses;
-using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
@@ -20,68 +19,58 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
 
     internal sealed class QuizPublishCommandService : IQuizPublishCommandService
     {
-        private readonly IQuizRepository _quizRepository;
-        private readonly ICategoryRepository _categoryRepository;
-        private readonly IQuizPublishTrackingRepository _trackingRepository;
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IQuizRepository _quizRepo;
+        private readonly IQuizPublishTrackingRepository _quizPublishTrackingRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
-        private readonly IQuizPublisher _publisher;
-        private readonly IBackgroundJobManager? _jobs;
+        private readonly IQuizPublishExecutor _quizPublishExecutor;
+        private readonly IQuizPublishValidator _quizPublishValidator;
+        private readonly IBackgroundJobManager? _backgroundJobManager;
 
-        public QuizPublishCommandService(IQuizRepository quizRepository
-            , ICategoryRepository categoryRepository
-            , IQuizPublishTrackingRepository trackingRepository
-            , IQuizPermissionChecker quizPermissions
+        public QuizPublishCommandService(IQuizRepository quizRepo
+            , IQuizPublishTrackingRepository quizPublishTrackingRepo
+            , IQuizPermissionChecker quizPermissionChecker
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
-            , IQuizPublisher publisher
-            , IBackgroundJobManager? jobs = null)
+            , IQuizPublishExecutor quizPublishExecutor
+            , IQuizPublishValidator quizPublishValidator
+            , IBackgroundJobManager? backgroundJobManager = null)
         {
-            _quizRepository = quizRepository;
-            _categoryRepository = categoryRepository;
-            _trackingRepository = trackingRepository;
-            _quizPermissions = quizPermissions;
+            _quizRepo = quizRepo;
+            _quizPublishTrackingRepo = quizPublishTrackingRepo;
+            _quizPermissionChecker = quizPermissionChecker;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
-            _publisher = publisher;
-            _jobs = jobs;
+            _quizPublishExecutor = quizPublishExecutor;
+            _quizPublishValidator = quizPublishValidator;
+            _backgroundJobManager = backgroundJobManager;
         }
 
         public async Task<QuizPublishResponse> PublishAsync(int quizId
             , uint? expectedDraftVersion
             , CancellationToken cancellationToken)
         {
-            var draft = await _quizRepository.FindDraftWithQuestionsAsync(quizId, cancellationToken)
+            var draft = await _quizRepo.FindDraftWithQuestionsAsync(quizId, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(draft);
+            _quizPermissionChecker.EnsureCanManage(draft);
             if (expectedDraftVersion.HasValue && draft.Version != expectedDraftVersion.Value)
             {
                 throw new ConflictException(QuizPublishDefaults.StaleDraftMessage);
             }
 
-            var errors = draft.GetPublishErrors().ToList();
-            var hasActiveCategory = await _categoryRepository.GetQuery()
-                .AnyAsync(category => category.Id == draft.CategoryId && category.IsActive, cancellationToken);
-            if (!hasActiveCategory)
-            {
-                errors.Insert(0, new QuizPublishError(null, "categoryId", QuizPublishDefaults.InactiveCategoryMessage));
-            }
-            if (errors.Count > 0)
-            {
-                throw new QuizPublishValidationException(errors);
-            }
+            await _quizPublishValidator.EnsurePublishableAsync(draft, cancellationToken);
 
-            var jobs = _jobs;
+            var jobs = _backgroundJobManager;
             var (trackingId, accepted) = await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
                 // The filtered unique index guards against a second in-progress publish for this quiz.
                 var tracking = QuizPublishTracking.Start(quizId, _currentUser.Id, draft.Version, _currentUser.WsConnectionId);
-                _trackingRepository.Add(tracking);
+                _quizPublishTrackingRepo.Add(tracking);
                 await _unitOfWork.SaveChangesAsync(token);
 
                 // Another publish may have finished between preflight and acquiring the tracking slot.
-                var isCurrentDraft = await _quizRepository.GetQuery()
+                var isCurrentDraft = await _quizRepo.GetQuery()
                     .AnyAsync(quiz => quiz.Id == quizId && quiz.Version == draft.Version, token);
                 if (!isCurrentDraft)
                 {
@@ -97,7 +86,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
                 await _unitOfWork.SaveChangesAsync(token);
 
                 // Read the accepted state before commit, while the job is still parked.
-                var response = await _trackingRepository.GetQuery(candidate => candidate.Id == tracking.Id)
+                var response = await _quizPublishTrackingRepo.GetQuery(candidate => candidate.Id == tracking.Id)
                     .AsNoTracking()
                     .Select(QuizPublishResponse.GetSelection())
                     .FirstAsync(token);
@@ -105,7 +94,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
             }, cancellationToken: cancellationToken);
 
             // Once tracking is committed, finish an inline publish even if the HTTP client disconnects.
-            return accepted ?? await _publisher.RunAsync(trackingId, throwOnFailure: true, CancellationToken.None);
+            return accepted ?? await _quizPublishExecutor.RunAsync(trackingId, throwOnFailure: true, CancellationToken.None);
         }
     }
 }

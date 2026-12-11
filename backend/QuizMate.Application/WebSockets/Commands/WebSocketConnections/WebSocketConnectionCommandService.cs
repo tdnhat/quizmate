@@ -10,24 +10,23 @@ namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
     {
         private readonly ILogger<WebSocketConnectionCommandService> _logger;
         private readonly ICurrentUser _currentUser;
-        private readonly IWebSocketConnectionStore _connections;
-        private readonly IWebSocketService _wsService;
+        private readonly IWebSocketConnectionStore _webSocketConnectionStore;
+        private readonly IWebSocketService _webSocketService;
 
         public WebSocketConnectionCommandService(ILogger<WebSocketConnectionCommandService> logger
             , ICurrentUser currentUser
-            , IWebSocketConnectionStore connections
-            , IWebSocketService wsService)
+            , IWebSocketConnectionStore webSocketConnectionStore
+            , IWebSocketService webSocketService)
         {
             _logger = logger;
             _currentUser = currentUser;
-            _connections = connections;
-            _wsService = wsService;
+            _webSocketConnectionStore = webSocketConnectionStore;
+            _webSocketService = webSocketService;
         }
 
-        /// <summary>Stores the connection before revealing its ID to clients that use it in REST requests.</summary>
         public async Task ConnectAsync(string connectionId, CancellationToken cancellationToken)
         {
-            await _connections.StoreConnectionAsync(_currentUser.WsOwnerKey, connectionId, cancellationToken);
+            await _webSocketConnectionStore.StoreConnectionAsync(_currentUser.WsOwnerKey, connectionId, cancellationToken);
             _logger.LogDebug("WS connected connection: {ConnectionId}", connectionId);
 
             var message = new WebSocketMessage<WebSocketMessageData<string>>
@@ -40,12 +39,12 @@ namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
                     SenderId = connectionId,
                 },
             };
-            await _wsService.SendAsync(connectionId, message, cancellationToken);
+            await _webSocketService.SendAsync(connectionId, message, cancellationToken);
         }
 
         public async Task DisconnectAsync(string connectionId, CancellationToken cancellationToken)
         {
-            await _connections.RemoveConnectionAsync(connectionId, cancellationToken);
+            await _webSocketConnectionStore.RemoveConnectionAsync(connectionId, cancellationToken);
             _logger.LogDebug("WS disconnected connection: {ConnectionId}", connectionId);
         }
     }

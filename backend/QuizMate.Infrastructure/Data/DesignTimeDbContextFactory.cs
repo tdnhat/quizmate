@@ -4,7 +4,6 @@ using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Data
 {
-    /// <summary>Lets EF tooling run without starting the API or loading its secrets. The bundle accepts <c>--connection</c>.</summary>
     public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
     {
         public ApplicationDbContext CreateDbContext(string[] args)

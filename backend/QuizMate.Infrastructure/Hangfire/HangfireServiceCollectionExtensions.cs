@@ -8,7 +8,6 @@ namespace QuizMate.Infrastructure.Hangfire;
 
 internal static class HangfireServiceCollectionExtensions
 {
-    /// <summary>Registers Hangfire when enabled. Client-only hosts can disable the worker.</summary>
     public static IServiceCollection AddBackgroundJobs(this IServiceCollection services, IConfiguration configuration)
     {
         var settings = configuration.GetSection(BackgroundJobSettings.SectionName).Get<BackgroundJobSettings>()

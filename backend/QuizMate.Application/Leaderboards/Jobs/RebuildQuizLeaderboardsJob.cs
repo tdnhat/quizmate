@@ -5,21 +5,21 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Leaderboards.Jobs
 {
-    /// <summary>Rebuilds Redis leaderboards for quizzes with recent results.</summary>
+    [RecurringJobAttribute("RebuildQuizLeaderboardsJob", "0 * * * *")]
     public class RebuildQuizLeaderboardsJob : BaseJob
     {
-        private readonly IResultRepository _resultRepository;
-        private readonly IQuizLeaderboardRebuilder _rebuilder;
+        private readonly IResultRepository _resultRepo;
+        private readonly IQuizLeaderboardManager _quizLeaderboardManager;
         private readonly TimeProvider _timeProvider;
         private readonly ILogger<RebuildQuizLeaderboardsJob> _logger;
 
-        public RebuildQuizLeaderboardsJob(IResultRepository resultRepository
-            , IQuizLeaderboardRebuilder rebuilder
+        public RebuildQuizLeaderboardsJob(IResultRepository resultRepo
+            , IQuizLeaderboardManager quizLeaderboardManager
             , TimeProvider timeProvider
             , ILogger<RebuildQuizLeaderboardsJob> logger)
         {
-            _resultRepository = resultRepository;
-            _rebuilder = rebuilder;
+            _resultRepo = resultRepo;
+            _quizLeaderboardManager = quizLeaderboardManager;
             _timeProvider = timeProvider;
             _logger = logger;
         }
@@ -31,12 +31,12 @@ namespace QuizMate.Application.Leaderboards.Jobs
             try
             {
                 var sinceUtc = _timeProvider.GetUtcNow().UtcDateTime - QuizLeaderboardDefaults.RecentResultsWindow;
-                var quizIds = await _resultRepository.ListQuizIdsWithResultsSinceAsync(sinceUtc, cancellationToken);
+                var quizIds = await _resultRepo.ListQuizIdsWithResultsSinceAsync(sinceUtc, cancellationToken);
 
                 var rebuiltCount = 0;
                 foreach (var quizId in quizIds)
                 {
-                    if (await _rebuilder.TryRebuildAsync(quizId, onlyIfMissing: false, cancellationToken))
+                    if (await _quizLeaderboardManager.TryRebuildAsync(quizId, onlyIfMissing: false, cancellationToken))
                     {
                         rebuiltCount++;
                     }

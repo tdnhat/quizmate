@@ -26,6 +26,10 @@
     <PackageReference Include="Hangfire.Core" Version="1.8.25" />
   </ItemGroup>
   <ItemGroup>
+    <!-- QuestionTypeStrategyTests checks the internal take-quiz question preparer registry -->
+    <InternalsVisibleTo Include="QuizMate.ArchitectureTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\QuizMate.Contracts\QuizMate.Contracts.csproj" />
     <ProjectReference Include="..\QuizMate.Domain\QuizMate.Domain.csproj" />
   </ItemGroup>

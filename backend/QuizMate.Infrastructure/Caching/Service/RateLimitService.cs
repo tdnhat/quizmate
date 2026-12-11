@@ -28,13 +28,13 @@ if not count then
 end
 return { tonumber(count), redis.call('PTTL', @key) }");
 
-    private readonly IDatabase _db;
-    private readonly RateLimitSettings _settings;
+    private readonly IDatabase _database;
+    private readonly RateLimitSettings _rateLimitSettings;
 
     public RateLimitService(IConnectionMultiplexer connection, IOptions<RateLimitSettings> settings)
     {
-        _db = connection.GetDatabase();
-        _settings = settings.Value;
+        _database = connection.GetDatabase();
+        _rateLimitSettings = settings.Value;
     }
 
     public async Task EnsureNotLimitedAsync(RateLimitPolicy policy, string partition, CancellationToken cancellationToken)
@@ -65,14 +65,13 @@ return { tonumber(count), redis.call('PTTL', @key) }");
     {
         cancellationToken.ThrowIfCancellationRequested();
         var (_, key) = GetRuleAndKey(policy, partition);
-        await _db.KeyDeleteAsync(key);
+        await _database.KeyDeleteAsync(key);
     }
 
-    /// <summary>Runs a script returning <c>{ count, pttl }</c>; a missing or expiry-less key falls back to the full window.</summary>
     private async Task<(long Count, TimeSpan RetryAfter)> EvaluateAsync(LuaScript script, string key, RateLimitRule rule)
     {
         var windowMilliseconds = rule.WindowSeconds * 1000L;
-        var result = (RedisResult[])(await _db.ScriptEvaluateAsync(script, new
+        var result = (RedisResult[])(await _database.ScriptEvaluateAsync(script, new
         {
             key = (RedisKey)key,
             windowMilliseconds,
@@ -86,11 +85,11 @@ return { tonumber(count), redis.call('PTTL', @key) }");
     {
         var (rule, policyName) = policy switch
         {
-            RateLimitPolicy.LoginFailure => (_settings.LoginFailure, "login-failure"),
-            RateLimitPolicy.QuizGeneration => (_settings.QuizGeneration, "quiz-generation"),
+            RateLimitPolicy.LoginFailure => (_rateLimitSettings.LoginFailure, "login-failure"),
+            RateLimitPolicy.QuizGeneration => (_rateLimitSettings.QuizGeneration, "quiz-generation"),
             _ => throw new ArgumentOutOfRangeException(nameof(policy), policy, null),
         };
 
-        return (rule, CacheKeyHelper.RateLimitKey(policyName, partition));
+        return (rule, CacheKeys.RateLimitKey(policyName, partition));
     }
 }

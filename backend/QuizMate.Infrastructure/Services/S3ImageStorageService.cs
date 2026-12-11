@@ -12,7 +12,6 @@ using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
 {
-    /// <summary>Stores images as <c>{folder}/{publicId}.{ext}</c>, served from <c>S3:PublicBaseUrl</c>.</summary>
     public class S3ImageStorageService : IImageStorage, IDisposable
     {
         private const string QUIZ_THUMBNAILS_FOLDER = "thumbnails";
@@ -30,7 +29,7 @@ namespace QuizMate.Infrastructure.Services
         };
         private static readonly Regex SafePublicId = new("^[A-Za-z0-9_-]+$", RegexOptions.Compiled);
 
-        private readonly IAmazonS3 _s3;
+        private readonly IAmazonS3 _amazonS3;
         private readonly string _bucket;
         private readonly string _publicBaseUrl;
         private readonly ILogger<S3ImageStorageService> _logger;
@@ -51,7 +50,7 @@ namespace QuizMate.Infrastructure.Services
                 RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
                 ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
             };
-            _s3 = new AmazonS3Client(
+            _amazonS3 = new AmazonS3Client(
                 new BasicAWSCredentials(settings.AccessKey, settings.SecretKey),
                 config);
         }
@@ -75,7 +74,6 @@ namespace QuizMate.Infrastructure.Services
         public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) =>
             DeleteAsync(QUESTION_IMAGES_FOLDER, publicId, cancellationToken);
 
-        /// <summary>For local MinIO, retries bucket creation and makes the objects publicly readable.</summary>
         public async Task EnsureBucketAsync(CancellationToken cancellationToken = default)
         {
             for (var attempt = 1; ; attempt++)
@@ -84,7 +82,7 @@ namespace QuizMate.Infrastructure.Services
                 {
                     if (!await BucketExistsAsync(cancellationToken))
                     {
-                        await _s3.PutBucketAsync(new PutBucketRequest { BucketName = _bucket }, cancellationToken);
+                        await _amazonS3.PutBucketAsync(new PutBucketRequest { BucketName = _bucket }, cancellationToken);
                         _logger.LogInformation("Created bucket {Bucket}", _bucket);
                     }
 
@@ -102,7 +100,7 @@ namespace QuizMate.Infrastructure.Services
                             },
                         },
                     });
-                    await _s3.PutBucketPolicyAsync(
+                    await _amazonS3.PutBucketPolicyAsync(
                         new PutBucketPolicyRequest { BucketName = _bucket, Policy = policy }, cancellationToken);
                     return;
                 }
@@ -116,8 +114,8 @@ namespace QuizMate.Infrastructure.Services
 
         private async Task<bool> BucketExistsAsync(CancellationToken cancellationToken)
         {
-            var buckets = await _s3.ListBucketsAsync(cancellationToken);
-            return buckets.Buckets?.Any(b => b.BucketName == _bucket) == true;
+            var buckets = await _amazonS3.ListBucketsAsync(cancellationToken);
+            return buckets.Buckets?.Any(bucket => bucket.BucketName == _bucket) == true;
         }
 
         private async Task<string> UploadAsync(FileUpload file, string folder, CancellationToken cancellationToken)
@@ -134,7 +132,7 @@ namespace QuizMate.Infrastructure.Services
             // The object name (without extension) doubles as the "public id" used by the destroy endpoints.
             var key = $"{folder}/{Guid.NewGuid():N}{extension}";
 
-            await _s3.PutObjectAsync(new PutObjectRequest
+            await _amazonS3.PutObjectAsync(new PutObjectRequest
             {
                 BucketName = _bucket,
                 Key = key,
@@ -151,7 +149,7 @@ namespace QuizMate.Infrastructure.Services
             if (string.IsNullOrWhiteSpace(publicId) || !SafePublicId.IsMatch(publicId))
                 return "invalid";
 
-            var listing = await _s3.ListObjectsV2Async(new ListObjectsV2Request
+            var listing = await _amazonS3.ListObjectsV2Async(new ListObjectsV2Request
             {
                 BucketName = _bucket,
                 Prefix = $"{folder}/{publicId}.",
@@ -160,11 +158,11 @@ namespace QuizMate.Infrastructure.Services
             var keys = listing.S3Objects ?? new List<S3Object>();
             foreach (var obj in keys)
             {
-                await _s3.DeleteObjectAsync(_bucket, obj.Key, cancellationToken);
+                await _amazonS3.DeleteObjectAsync(_bucket, obj.Key, cancellationToken);
             }
             return keys.Count > 0 ? "ok" : "not found";
         }
 
-        public void Dispose() => _s3.Dispose();
+        public void Dispose() => _amazonS3.Dispose();
     }
 }

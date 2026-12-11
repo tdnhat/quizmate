@@ -47,17 +47,29 @@ INDEX = KB / "index" / "kb-index.json"
 
 AREA_KEYS = (
     "account",
-    "categories",
+    "curriculum",
     "quizzes",
+    "question-bank",
+    "classrooms",
+    "assignments",
     "quiz-sessions",
     "results",
+    "analytics",
     "leaderboards",
     "websockets",
 )
 
 CONTROLLER_AREAS = {
     "AccountController": "account",
-    "CategoryController": "categories",
+    "FamilyController": "account",
+    "CurriculumController": "curriculum",
+    "GradeController": "curriculum",
+    "SubjectController": "curriculum",
+    "TopicController": "curriculum",
+    "QuestionBankController": "question-bank",
+    "ClassroomController": "classrooms",
+    "AssignmentController": "assignments",
+    "AnalyticsController": "analytics",
     "QuizController": "quizzes",
     "QuizReviewController": "quizzes",
     "SavedQuizController": "quizzes",
@@ -69,7 +81,11 @@ CONTROLLER_AREAS = {
 PATH_AREA_SEGMENTS = [
     ("/Account/", "account"),
     ("/Identity/", "account"),
-    ("/Categories/", "categories"),
+    ("/Curriculum/", "curriculum"),
+    ("/QuestionBank/", "question-bank"),
+    ("/Classrooms/", "classrooms"),
+    ("/Assignments/", "assignments"),
+    ("/Analytics/", "analytics"),
     ("/Quizzes/", "quizzes"),
     ("/QuizReviews/", "quizzes"),
     ("/SavedQuizzes/", "quizzes"),
@@ -1463,6 +1479,13 @@ class DbScanner:
             file = self.primary_file_of(full)
             if file and "/QuizMate.IntegrationTests/" in ("/" + file):
                 continue
+            schedules = list(recurring.get(name, []))
+            for attribute, _ in self.sc.own_attrs(full):
+                if attr_name(attribute) == "RecurringJob":
+                    args = split_args(attr_args(attribute))
+                    if len(args) >= 2:
+                        schedule = args[1].strip()
+                        schedules.append(string_literal(schedule) or schedule)
             entry: dict = {
                 "name": name,
                 "full": full,
@@ -1470,8 +1493,8 @@ class DbScanner:
                 "file": file,
                 "base": (self.raw_bases(full) or [None])[0],
             }
-            if recurring.get(name):
-                entry["recurring"] = sorted(set(recurring[name]))
+            if schedules:
+                entry["recurring"] = sorted(set(schedules))
             out.append(entry)
         return sorted(out, key=lambda j: (j["area"], j["name"]))
 

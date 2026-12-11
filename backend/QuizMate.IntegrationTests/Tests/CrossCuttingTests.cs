@@ -105,7 +105,7 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
         {
             Title = "Signed",
             Difficulty = "Beginner",
-            CategoryId = TestApi.SeededCategoryId,
+            SubjectId = TestApi.SeededSubjectId,
             NumQuestions = 1,
         });
 
@@ -115,7 +115,7 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
         var timestamp = sent.Headers[RequestHeader.XTimestamp];
         Assert.InRange(long.Parse(timestamp, System.Globalization.CultureInfo.InvariantCulture),
             DateTimeOffset.UtcNow.AddMinutes(-1).ToUnixTimeSeconds(), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-        Assert.Equal(AuthorizationHelper.GenerateHmacSignature(sent.Body, timestamp, secretKey), sent.Headers[RequestHeader.XHMACSignature]);
+        Assert.Equal(HmacSignatureProvider.GenerateHmacSignature(sent.Body, timestamp, secretKey), sent.Headers[RequestHeader.XHMACSignature]);
     }
 
     /// <summary>A token issued before the integer ID cutover.</summary>

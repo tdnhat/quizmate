@@ -3,14 +3,10 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.Quizzes.Responses
 {
-    /// <summary>
-    /// The state of one publish request, shared by the publish endpoint, status endpoint and realtime notice.
-    /// </summary>
     public sealed class QuizPublishResponse
     {
         public int TrackingId { get; set; }
         public int QuizId { get; set; }
-        /// <summary>InProgress, Succeeded or Failed.</summary>
         public string Status { get; set; } = string.Empty;
         public int? PublishedId { get; set; }
         public string? ErrorMessage { get; set; }

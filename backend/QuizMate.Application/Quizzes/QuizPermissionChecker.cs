@@ -8,16 +8,15 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes
 {
-    /// <summary>Evaluates quiz readability and management permissions for the current user.</summary>
     internal sealed class QuizPermissionChecker : IQuizPermissionChecker
     {
-        private readonly IQuizRepository _quizRepository;
+        private readonly IQuizRepository _quizRepo;
         private readonly ICurrentUser _currentUser;
 
-        public QuizPermissionChecker(IQuizRepository quizRepository
+        public QuizPermissionChecker(IQuizRepository quizRepo
             , ICurrentUser currentUser)
         {
-            _quizRepository = quizRepository;
+            _quizRepo = quizRepo;
             _currentUser = currentUser;
         }
 
@@ -31,7 +30,7 @@ namespace QuizMate.Application.Quizzes
         }
 
         public IQueryable<Quiz> GetReadableQuery() =>
-            _quizRepository.GetQuery(GetReadFilter());
+            _quizRepo.GetQuery(GetReadFilter());
 
         public Task<bool> CanReadAsync(int quizId, CancellationToken cancellationToken) =>
             GetReadableQuery().AnyAsync(quiz => quiz.Id == quizId, cancellationToken);

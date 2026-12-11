@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
@@ -17,7 +18,7 @@ namespace QuizMate.Infrastructure.Services
 
         private readonly HttpClient _httpClient;
         private readonly ILogger<QuizAiService> _logger;
-        private readonly QuizAiServiceSettings _settings;
+        private readonly QuizAiServiceSettings _quizAiServiceSettings;
 
         public QuizAiService(
             HttpClient httpClient,
@@ -26,10 +27,10 @@ namespace QuizMate.Infrastructure.Services
         {
             _httpClient = httpClient;
             _logger = logger;
-            _settings = settings.Value;
+            _quizAiServiceSettings = settings.Value;
 
-            _httpClient.BaseAddress = new Uri(_settings.BaseUrl);
-            _httpClient.Timeout = TimeSpan.FromSeconds(_settings.TimeoutSeconds);
+            _httpClient.BaseAddress = new Uri(_quizAiServiceSettings.BaseUrl);
+            _httpClient.Timeout = TimeSpan.FromSeconds(_quizAiServiceSettings.TimeoutSeconds);
         }
 
         public async Task<GeneratedQuizDraftResponse> GenerateQuizAsync(
@@ -42,9 +43,11 @@ namespace QuizMate.Infrastructure.Services
                 {
                     title = request.Title,
                     difficulty = request.Difficulty,
+                    education_stage = request.EducationStage.ToString(),
+                    subject_id = request.SubjectId.ToString(CultureInfo.InvariantCulture),
+                    topic_id = request.TopicId?.ToString(CultureInfo.InvariantCulture),
                     num_questions = request.NumQuestions,
                     include_explanations = request.IncludeExplanations,
-                    categoryId = request.CategoryId.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 };
 
                 var content = new StringContent(
@@ -53,8 +56,8 @@ namespace QuizMate.Infrastructure.Services
                     "application/json");
 
                 _logger.LogInformation(
-                    "Sending request to AI service for category {CategoryId} ({NumQuestions} questions)",
-                    request.CategoryId,
+                    "Sending request to AI service for subject {SubjectId} ({NumQuestions} questions)",
+                    request.SubjectId,
                     request.NumQuestions);
 
                 var response = await _httpClient.PostAsync("/api/quiz", content, cancellationToken);
@@ -78,10 +81,23 @@ namespace QuizMate.Infrastructure.Services
                 }
 
                 return new GeneratedQuizDraftResponse(
-                    aiResponse.Title, aiResponse.Description, request.CategoryId, aiResponse.Difficulty,
-                    aiResponse.TimeMinutes, aiResponse.PassingScore, true, [],
+                    aiResponse.Title,
+                    aiResponse.Description,
+                    request.EducationStage.ToString(),
+                    request.SubjectId,
+                    request.TopicId,
+                    aiResponse.Difficulty,
+                    aiResponse.TimeMinutes,
+                    aiResponse.PassingScore,
+                    true,
+                    [],
                     aiResponse.Questions.Select(question => new GeneratedQuizQuestionResponse(
-                        question.Text, question.QuestionType, question.Points, question.ImageUrl, question.Explanation,
+                        question.Text,
+                        question.QuestionType,
+                        question.CognitiveLevel,
+                        question.Points,
+                        question.ImageUrl,
+                        question.Explanation,
                         question.Answers.Select(answer => new GeneratedQuizAnswerResponse(
                             answer.Text, answer.IsCorrect, answer.Explanation)).ToList())).ToList());
             }

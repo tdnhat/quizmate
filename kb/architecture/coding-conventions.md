@@ -16,10 +16,11 @@ related: [architecture/layering, architecture/cqrs, architecture/domain-model, a
 | Feature service | `I<Feature>CommandService`, `I<Feature>QueryService` (`internal : IFeatureService`) | `QuizReviewCommandService`, `QuizReviewQueryService` |
 | Contracts DTOs | `<Verb><Resource>Request`, `<Resource>Response` / `<Operation>Response` | `SubmitQuizReviewRequest`, `QuizReviewResponse` |
 | Entity & events | Singular noun; `<Entity><PastTenseFact>DomainEvent` | `QuizReview`, `ResultSubmittedDomainEvent` |
-| Repository & config | `I<Entity>Repository`, `<Entity>Repository`, `<Entity>Configuration` | `IQuizReviewRepository`, `QuizReviewConfiguration` |
+| Repository & config | `I<Entity>Repository` (`_<name>Repo`), `<Entity>Repository`, `<Entity>Configuration` | `IQuizReviewRepository _quizReviewRepo` |
+| Shared service | `<Resource><VerbSuffix>` (`Provider`, `Enricher`, `Remover`, `Executor`, `Handler`, `Checker`, `Cloner`, `Manager`, `Cleaner`) | `IQuizPermissionChecker`, `IQuizPublishExecutor`, `IAccountUserProvider` |
 | Projections | `public static Expression<Func<TEntity, TResponse>> GetSelection()` | `QuizReviewResponse.GetSelection()` |
 
-Avoid `Dto`, `Model`, `Info`, `Data`, `Manager`, or `Helper` suffixes in new type names. Name IDs by role (`quizId`, `reviewId`, `authorId`); never use single-letter lambda parameters like `x` or `q` in production code (`review => review.QuizId == quizId`).
+Avoid `Dto`, `Model`, `Info`, `Data`, `Helper`, or `Util` suffixes in new type names, and avoid inventing new rare verb suffixes for shared services. Name repository fields `I<Name>Repository _<name>Repo;` (constructor param `<name>Repo`), and name injected service fields `I<Name> _<name>;` (constructor param `<name>`) keeping the full descriptive name and verb suffix (e.g., `IQuizPermissionChecker _quizPermissionChecker`, `IQuizCommandService _quizCommandService`; never `_service`, `_quizPermissions`, `_connections`, `_jobs`). Name IDs by role (`quizId`, `reviewId`, `authorId`); never use single-letter lambda parameters like `x` or `q` in production code (`review => review.QuizId == quizId`).
 
 ## C# formatting and visibility
 
@@ -30,6 +31,8 @@ Follow `backend/.editorconfig`: 4-space indentation, Allman braces, leading-comm
 - Use `TimeProvider.GetUtcNow().UtcDateTime` instead of `DateTime.UtcNow`.
 - Propagate `CancellationToken cancellationToken` as the last parameter on async Application/Infrastructure methods (never on entities).
 - Avoid `#region` in production code; integration tests use `Happy cases`, `Failure cases`, and `Validation cases`.
+- Omit redundant `///` XML doc comments and trivial `//` comments that restate the symbol or next line; keep only concise `//` "why" comments for non-obvious invariants, concurrency/locking, EF translation, or raw SQL rationale.
+- Move verbose or repeated LINQ filters, `.Include(...)` chains, and aggregations into `I<Entity>Repository` (`IQueryable<TEntity>` or `Task<...>`) so services stay readable.
 
 ## Database naming and enums
 

@@ -5,7 +5,6 @@ namespace QuizMate.Application.Common
 {
     public static class QueryableExtensions
     {
-        /// <summary>End the sort order with a unique key before projecting to keep pages stable.</summary>
         public static async Task<PagingResult<T>> ToPagingResultAsync<T>(
             this IQueryable<T> query, PagingRequest request, CancellationToken cancellationToken)
         {

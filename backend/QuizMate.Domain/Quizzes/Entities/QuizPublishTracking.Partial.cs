@@ -27,7 +27,6 @@ namespace QuizMate.Domain.Quizzes.Entities
             CompletedAt = utcNow;
         }
 
-        /// <summary>Failures are recorded with a bulk update, outside the change tracker of the failed publish.</summary>
         public static string ToErrorMessage(string message) =>
             message.Length > ErrorMessageMaxLength ? message[..ErrorMessageMaxLength] : message;
     }

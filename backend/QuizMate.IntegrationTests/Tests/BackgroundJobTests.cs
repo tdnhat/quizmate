@@ -1,12 +1,18 @@
 using Hangfire;
 using Hangfire.States;
+using Hangfire.Storage;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Application.Abstractions.Jobs;
+using QuizMate.Application.Analytics.Jobs;
+using QuizMate.Application.Leaderboards.Jobs;
+using QuizMate.Application.QuizSessions.Jobs;
+using QuizMate.Application.QuizSessions.Policies;
 using QuizMate.Domain.Common;
 using QuizMate.Infrastructure.Data;
+using QuizMate.Infrastructure.Hangfire;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -83,10 +89,69 @@ public sealed class BackgroundJobTests
         Assert.Equal(DeletedState.StateName, GetStateName(storage, jobId));
     }
 
-    private WebApplicationFactory<Program> CreateHost(TaskCompletionSource<JobExecution> completion) =>
+    [Fact]
+    public async Task Startup_RegistersRecurringJobsWithExistingHangfireContracts()
+    {
+        await using var firstHost = CreateHost(NewCompletion(), workerEnabled: false);
+        AssertRecurringJobs(firstHost.Services.GetRequiredService<JobStorage>());
+
+        await using var restartedHost = CreateHost(NewCompletion(), workerEnabled: false);
+        AssertRecurringJobs(restartedHost.Services.GetRequiredService<JobStorage>());
+    }
+
+    [Fact]
+    public async Task Registration_DiscoversAttributedJobAndRejectsDuplicateIdsBeforeWriting()
+    {
+        await using var host = CreateHost(NewCompletion(), workerEnabled: false);
+        var manager = host.Services.GetRequiredService<IRecurringJobManager>();
+        var bootstrapper = new Bootstrapper(manager);
+        using var connection = host.Services.GetRequiredService<JobStorage>().GetConnection();
+
+        var exception = Assert.Throws<InvalidOperationException>(() => bootstrapper.RegisterRecurringJobs(
+            [typeof(RecurringProbeJob), typeof(DuplicateRecurringProbeJob)], CancellationToken.None));
+        Assert.Contains("RecurringProbeJob", exception.Message);
+        Assert.DoesNotContain(connection.GetRecurringJobs(), job => job.Id == "RecurringProbeJob");
+
+        try
+        {
+            bootstrapper.RegisterRecurringJobs([typeof(RecurringProbeJob), typeof(ProbeJob)], CancellationToken.None);
+            var schedules = connection.GetRecurringJobs();
+            var schedule = Assert.Single(schedules, job => job.Id == "RecurringProbeJob");
+            Assert.Equal(typeof(RecurringProbeJob), schedule.Job.Type);
+            Assert.DoesNotContain(schedules, job => job.Id == nameof(ProbeJob));
+        }
+        finally
+        {
+            manager.RemoveIfExists("RecurringProbeJob");
+        }
+    }
+
+    private static void AssertRecurringJobs(JobStorage storage)
+    {
+        using var connection = storage.GetConnection();
+        var schedules = connection.GetRecurringJobs();
+
+        Assert.Equal(3, schedules.Count);
+        AssertSchedule<CleanAbandonedQuizSessionsJob>("CleanAbandonedQuizSessionsJob", $"*/{QuizSessionLifetime.CleanupIntervalMinutes} * * * *");
+        AssertSchedule<RebuildQuizLeaderboardsJob>("RebuildQuizLeaderboardsJob", Cron.Hourly());
+        AssertSchedule<GenerateParentWeeklyDigestsJob>("GenerateParentWeeklyDigestsJob", Cron.Weekly(DayOfWeek.Monday, 1));
+
+        void AssertSchedule<TJob>(string id, string cron) where TJob : BaseJob
+        {
+            var schedule = Assert.Single(schedules, job => job.Id == id);
+            Assert.Equal(cron, schedule.Cron);
+            Assert.Equal(TimeZoneInfo.Utc.Id, schedule.TimeZoneId);
+            Assert.Equal(typeof(TJob), schedule.Job.Type);
+            Assert.Equal("ExecuteAsync", schedule.Job.Method.Name);
+            Assert.Equal(typeof(CancellationToken), Assert.Single(schedule.Job.Method.GetParameters()).ParameterType);
+        }
+    }
+
+    private WebApplicationFactory<Program> CreateHost(TaskCompletionSource<JobExecution> completion, bool workerEnabled = true) =>
         _api.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("BackgroundJobs:Enabled", "true");
+            builder.UseSetting("BackgroundJobs:WorkerEnabled", workerEnabled ? "true" : "false");
             builder.UseSetting("BackgroundJobs:WorkerCount", "1");
             builder.UseSetting("Database:MigrateOnStartup", "false");
             builder.ConfigureTestServices(services => services.AddSingleton(completion));
@@ -104,6 +169,18 @@ public sealed class BackgroundJobTests
     public sealed record ProbeArguments(int QuizId);
 
     public sealed record JobExecution(ProbeArguments Arguments, Guid DbContextId, bool HasWorkerCancellationToken);
+
+    [RecurringJobAttribute("RecurringProbeJob", "0 0 * * *")]
+    public sealed class RecurringProbeJob : BaseJob
+    {
+        public Task ExecuteAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    [RecurringJobAttribute("RecurringProbeJob", "0 1 * * *")]
+    public sealed class DuplicateRecurringProbeJob : BaseJob
+    {
+        public Task ExecuteAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    }
 
     public sealed class ProbeJob : BaseJob
     {

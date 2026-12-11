@@ -3,7 +3,9 @@ namespace QuizMate.Contracts.QuizGeneration.Responses
     public sealed record GeneratedQuizDraftResponse(
         string Title,
         string? Description,
-        int CategoryId,
+        string EducationStage,
+        int SubjectId,
+        int? TopicId,
         string Difficulty,
         int? TimeMinutes,
         int PassingScore,
@@ -14,6 +16,7 @@ namespace QuizMate.Contracts.QuizGeneration.Responses
     public sealed record GeneratedQuizQuestionResponse(
         string Text,
         string QuestionType,
+        string CognitiveLevel,
         int Points,
         string? ImageUrl,
         string? Explanation,

@@ -10,15 +10,15 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
     internal sealed class QuizImageCommandService : IQuizImageCommandService
     {
         private readonly IImageStorage _imageStorage;
-        private readonly IQuizRepository _quizRepository;
+        private readonly IQuizRepository _quizRepo;
         private readonly ICurrentUser _currentUser;
 
         public QuizImageCommandService(IImageStorage imageStorage
-            , IQuizRepository quizRepository
+            , IQuizRepository quizRepo
             , ICurrentUser currentUser)
         {
             _imageStorage = imageStorage;
-            _quizRepository = quizRepository;
+            _quizRepo = quizRepo;
             _currentUser = currentUser;
         }
 
@@ -39,22 +39,18 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
             };
         }
 
-        /// <summary>
-        /// Deletes a stored quiz image unless another user's quiz uses it (admins may delete any) or a published copy
-        /// still shows it.
-        /// </summary>
         public async Task DestroyAsync(string publicId, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(publicId) || publicId.Contains('/'))
             {
                 throw new ForbiddenException("The image id is invalid.");
             }
-            if (!_currentUser.IsAdmin && await _quizRepository.IsImageUsedByOtherUserAsync(publicId, _currentUser.Id, cancellationToken))
+            if (!_currentUser.IsAdmin && await _quizRepo.IsImageUsedByOtherUserAsync(publicId, _currentUser.Id, cancellationToken))
             {
                 throw new ForbiddenException("The image is used by another user's quiz.");
             }
 
-            if (await _quizRepository.IsImageUsedByPublishedCopyAsync(publicId, cancellationToken))
+            if (await _quizRepo.IsImageUsedByPublishedCopyAsync(publicId, cancellationToken))
             {
                 throw new ConflictException("The image is used by a published quiz version.");
             }

@@ -4,18 +4,17 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Jobs;
 
-/// <summary>Deletes retired images once no quiz or question references them.</summary>
 public class OnDeleteQuizThumbnailJob : BaseJob
 {
-    private readonly IQuizRepository _quizRepository;
+    private readonly IQuizRepository _quizRepo;
     private readonly IImageStorage _imageStorage;
     private readonly ILogger<OnDeleteQuizThumbnailJob> _logger;
 
-    public OnDeleteQuizThumbnailJob(IQuizRepository quizRepository
+    public OnDeleteQuizThumbnailJob(IQuizRepository quizRepo
         , IImageStorage imageStorage
         , ILogger<OnDeleteQuizThumbnailJob> logger)
     {
-        _quizRepository = quizRepository;
+        _quizRepo = quizRepo;
         _imageStorage = imageStorage;
         _logger = logger;
     }
@@ -25,7 +24,7 @@ public class OnDeleteQuizThumbnailJob : BaseJob
         try
         {
             if (string.IsNullOrWhiteSpace(publicId) ||
-                await _quizRepository.IsImageInUseAsync(publicId, cancellationToken))
+                await _quizRepo.IsImageInUseAsync(publicId, cancellationToken))
             {
                 return;
             }

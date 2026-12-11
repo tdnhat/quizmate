@@ -27,16 +27,17 @@ namespace QuizMate.Application
 
         public static IServiceCollection AddJobsFromAssembly(this IServiceCollection services, Assembly assembly)
         {
-            var jobs = assembly.GetTypes().Where(type =>
-                type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false } &&
-                typeof(BaseJob).IsAssignableFrom(type));
-
-            foreach (var job in jobs)
+            foreach (var job in FindJobs(assembly))
             {
                 services.AddScoped(job);
             }
             return services;
         }
+
+        public static IEnumerable<Type> FindJobs(Assembly assembly) =>
+            assembly.GetTypes().Where(type =>
+                type is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false } &&
+                typeof(BaseJob).IsAssignableFrom(type));
 
         private static IServiceCollection AddScopedServicesFromAssembly<TMarker>(this IServiceCollection services, Assembly assembly)
         {

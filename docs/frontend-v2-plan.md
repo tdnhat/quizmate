@@ -1,6 +1,6 @@
 # Frontend V2 plan: foundation and architecture migration
 
-Status: **Approved. Phases 1–9 implemented on `feature/frontend-v2`; Phase 10 (Astryx) in progress; Phase 11 (quality gates and verification) implemented on `feature/frontend-v2-phase-11`.** D3 implemented as recommended (reviews and result history in V2); D4 is open (backend task). Status audit: [§13.1](#131-status-audit-2026-12-11). Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
+Status: **Phases 1–9 and 11 implemented; Phase 10 (Astryx) in progress; Phase 12 (port to the backend V2 contracts) needed before release.** On 2026-12-11 the frontend V2 work and branch `v2` (backend V2: curriculum, classrooms, assignments, analytics) were combined on `docs/backend-refactor-plan`; the frontend still targets the V1 contracts, see [§13.2](#132-integration-with-backend-v2-2026-12-11). D4 is open. Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
 
 Reorganise `frontend/` on a foundation modelled on an internal, production frontend (the **reference frontend**, written `$REF` below: a private repository checked out locally, paths relative to its root) and move every feature onto the V2 backend contracts on this branch. The principle is **Reuse first, Adapt second, Build last**, applied under two decisions taken on 2026-12-10: **rules only** (D1) — QuizMate copies no asset or source from the reference — and **keep the current look** (D7) — the current QuizMate UI is the visual baseline; what QuizMate learns from the reference is how a frontend is *organised*: layers, feature layout, data layer, state, error handling, auth, shared components and behavioural UI rules. Reuse means reusing what QuizMate already has, adapt means re-implementing the reference's organisation and behaviour in React, and build covers the rest.
 
@@ -803,6 +803,26 @@ Checked against the code on `feature/frontend-v2` (commit `27c524d` plus the unc
 | DoD 1 | `scripts/check-tailwind.mjs` excludes `src/features/landing/components`, which still uses raw palette classes | Phase 11: replaced by a shrink-only baseline (35 violations in 7 landing files) |
 | DoD 9 | CI (`.github/workflows/azure-static-web-apps-*.yml`) runs only `npm run build`; lint, tests and `check:tailwind` run locally only | Phase 11 |
 | Frontend KB | `kb/frontend/` (generated facts, area pages, patterns) exists only on `docs/frontend-v2-plan` and describes V1 | Phase 11: merge, then remap areas to V2 feature folders and regenerate |
+
+### 13.2 Integration with backend V2 (2026-12-11)
+
+`feature/frontend-v2` (Phases 1–11) and `v2` (backend V2, see [V2 architecture plan](v2-architecture-plan.md)) were merged into `docs/backend-refactor-plan`. Conflicts were resolved this way: the V1 frontend files that `v2` still edited stay deleted, and `v2`'s V1 frontend changes (live answer input, guest-aware join hook, nullable live question images) were **not** ported. The plan and ADR 0006 keep the frontend branch version.
+
+`python3 tools/kb.py fe-api` on the combined branch: 67 HTTP call sites, **53 matched, 14 unmatched**; 94 backend operations have no frontend caller.
+
+| Drift | Where in the frontend | Backend V2 |
+|---|---|---|
+| `api/categories*` and `quizzes/by-category-slug/*` removed (14 call sites) | `features/categories`, `features/category-management`, discover sections built on categories | Curriculum → grade → subject → topic (`api/curriculums`, `api/grades`, `api/subjects`, `api/topics`) |
+| Quiz draft takes `subjectId` and `primaryTopicId`, not `categoryId` | `quiz-studio/models/request/quiz-draft.request.ts`, studio form and schema, AI draft dialog | `SaveQuizDraftRequest` |
+| New question types `FillInTheBlank`, `Matching`, `Ordering`; points may be fractional | Studio editor (three types only), take quiz, live participate, results | `QuestionType`, `SubmitQuizSessionAnswerRequest` (`selectedAnswerIds`, `textAnswer`, `matchingPairs`, `orderedAnswerIds`) |
+| Publish dry run `GET api/quizzes/{id}/publish-validation` | `validateForPublish` mirrors V1 rules only | Unified publish validator |
+| New areas with no screens | — | classrooms, assignments, analytics, question-bank, family accounts |
+
+### Phase 12 — Port to the backend V2 contracts
+
+- **Objectives**: make every frontend call match a backend V2 operation (`fe-api` reports 0 unmatched) and support the V2 question types.
+- **Scope**: replace `categories` and `category-management` with a `curriculum` browse feature and an admin `curriculum-management` feature (subjects, topics); switch Quiz Studio to subject/topic and the six question types; extend take, participate and results views for the new answer shapes and fractional points; call `publish-validation` before publishing and keep `validateForPublish` for instant feedback. Screens for classrooms, assignments, analytics and the question bank are separate features planned in the [V2 architecture plan](v2-architecture-plan.md).
+- **Acceptance**: `python3 tools/kb.py fe-api` shows no unmatched call; `kb/frontend/overlay.json` marks removed category code dead; `VERIFICATION.md` rows B3, D1–D7, F5 and G1–G3 are rewritten for curriculum and pass.
 
 ---
 

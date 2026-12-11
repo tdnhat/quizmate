@@ -20,8 +20,9 @@ public static class InfrastructureInitializationExtensions
         var s3 = imageStorage.UsesS3 ? services.GetRequiredService<IOptions<S3Settings>>().Value : null;
         ValidateRequiredConfiguration(services, s3);
 
-        // Production applies the CI migrations bundle and sets Database__MigrateOnStartup=false.
-        if (services.GetRequiredService<IOptions<DatabaseSettings>>().Value.MigrateOnStartup)
+        // Production schema changes must run through the CI migrations bundle.
+        if (!services.GetRequiredService<IHostEnvironment>().IsProduction()
+            && services.GetRequiredService<IOptions<DatabaseSettings>>().Value.MigrateOnStartup)
         {
             using var scope = services.CreateScope();
             scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.Migrate();

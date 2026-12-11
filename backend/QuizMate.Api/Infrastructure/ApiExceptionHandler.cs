@@ -5,19 +5,18 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Api.Infrastructure
 {
-    /// <summary>Unexpected errors expose details only in Development.</summary>
     public sealed class ApiExceptionHandler : IExceptionHandler
     {
         private readonly IProblemDetailsService _problemDetailsService;
-        private readonly IHostEnvironment _environment;
+        private readonly IHostEnvironment _hostEnvironment;
         private readonly ILogger<ApiExceptionHandler> _logger;
 
         public ApiExceptionHandler(IProblemDetailsService problemDetailsService
-            , IHostEnvironment environment
+            , IHostEnvironment hostEnvironment
             , ILogger<ApiExceptionHandler> logger)
         {
             _problemDetailsService = problemDetailsService;
-            _environment = environment;
+            _hostEnvironment = hostEnvironment;
             _logger = logger;
         }
 
@@ -53,7 +52,7 @@ namespace QuizMate.Api.Infrastructure
 
             var detail = exception is DbUpdateConcurrencyException
                 ? "The record was modified by another request. Please retry."
-                : status < StatusCodes.Status500InternalServerError || _environment.IsDevelopment()
+                : status < StatusCodes.Status500InternalServerError || _hostEnvironment.IsDevelopment()
                     ? exception.Message
                     : null;
 
@@ -72,7 +71,7 @@ namespace QuizMate.Api.Infrastructure
             {
                 // The Studio shows every problem at once, keyed by question index and field.
                 problem.Extensions["errors"] = publishValidation.Errors
-                    .Select(error => new { error.QuestionIndex, error.Field, error.Message })
+                    .Select(error => new { error.QuestionIndex, error.QuestionId, error.Field, error.Message, error.IsBroken })
                     .ToList();
             }
 

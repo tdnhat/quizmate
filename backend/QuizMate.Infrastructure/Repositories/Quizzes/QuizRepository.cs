@@ -22,9 +22,6 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
 
         public override IQueryable<Quiz> GetQuery() => DbSet.Where(quiz => quiz.Status != QuizStatus.PublishedCopy);
 
-        public Task<bool> SlugExistsAsync(string slug, int? exceptQuizId, CancellationToken cancellationToken) =>
-            GetQuery().AnyAsync(q => q.Slug == slug && q.Id != exceptQuizId, cancellationToken);
-
         public Task<bool> IsImageUsedByOtherUserAsync(string publicId, int userId, CancellationToken cancellationToken) =>
             IsImageInUseAsync(publicId, userId, publishedCopiesOnly: false, cancellationToken);
 
@@ -44,14 +41,14 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
             var escaped = publicId.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
             var pattern = $"%/{escaped}.%";
 
-            return await DbSet.AnyAsync(q =>
-                        (!publishedCopiesOnly || q.Status == QuizStatus.PublishedCopy)
-                        && (excludedUserId == null || q.OwnerId != excludedUserId)
-                        && q.Thumbnail != null && EF.Functions.Like(q.Thumbnail, pattern, "\\"), cancellationToken)
-                || await Context.Questions.AnyAsync(q =>
-                    (!publishedCopiesOnly || q.Quiz.Status == QuizStatus.PublishedCopy)
-                    && (excludedUserId == null || q.Quiz.OwnerId != excludedUserId)
-                    && q.ImageUrl != null && EF.Functions.Like(q.ImageUrl, pattern, "\\"), cancellationToken);
+            return await DbSet.AnyAsync(quiz =>
+                        (!publishedCopiesOnly || quiz.Status == QuizStatus.PublishedCopy)
+                        && (excludedUserId == null || quiz.OwnerId != excludedUserId)
+                        && quiz.Thumbnail != null && EF.Functions.Like(quiz.Thumbnail, pattern, "\\"), cancellationToken)
+                || await Context.Questions.AnyAsync(question =>
+                    (!publishedCopiesOnly || question.Quiz.Status == QuizStatus.PublishedCopy)
+                    && (excludedUserId == null || question.Quiz.OwnerId != excludedUserId)
+                    && question.ImageUrl != null && EF.Functions.Like(question.ImageUrl, pattern, "\\"), cancellationToken);
         }
 
         public Task<Quiz?> GetWithQuestionsAsync(int id
@@ -76,9 +73,6 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
 
         public IQueryable<Quiz> GetPublishedCopies(int quizId) =>
             DbSet.Where(copy => copy.Status == QuizStatus.PublishedCopy && copy.OriginalQuizId == quizId);
-
-        public IQueryable<Quiz> GetCategoryReferences(int categoryId) =>
-            DbSet.Where(quiz => quiz.CategoryId == categoryId);
 
         public Task DeleteAsync(int quizId, CancellationToken cancellationToken) =>
             GetQuery().Where(quiz => quiz.Id == quizId).ExecuteDeleteAsync(cancellationToken);

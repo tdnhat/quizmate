@@ -7,7 +7,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public string Status { get; set; } = string.Empty;
         public int? PublishedId { get; set; }
         public bool HasUnpublishedChanges { get; set; }
-        /// <summary>Question and answer IDs in the order submitted by the editor.</summary>
         public List<DraftQuestionResponse> Questions { get; set; } = [];
 
         public sealed class DraftQuestionResponse

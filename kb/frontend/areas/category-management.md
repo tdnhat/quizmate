@@ -2,7 +2,7 @@
 kind: fe-area
 area: category-management
 routes: ["/admin/categories"]
-backend_areas: [categories]
+backend_areas: [curriculum]
 exemplar: frontend/src/features/category-management/containers/category-management.container.tsx
 target: "features/category-management, the V2 reference feature — Frontend V2 plan §11"
 owner: frontend
@@ -11,6 +11,8 @@ updated: 2026-12-11
 ---
 
 ## Owns
+
+> **Contract drift (2026-12-11, after merging `v2`):** the backend no longer serves `api/categories*` or `api/quizzes/by-category-slug/*`; the V1 category taxonomy became curriculum → grade → subject → topic (glossary). Every call in this area is unmatched in `kb/frontend/api/usage.json` and fails at runtime until the area is ported to the curriculum API. See Frontend V2 plan §13.2.
 
 Admin maintenance of categories: the paged, searchable, filterable table; create and edit in a form dialog; toggle featured and active; reorder; delete with reassignment of the category's quizzes. It is the **reference feature**: copy its shape for any new feature (`frontend/AGENTS.md`, `skills/quizmate-frontend-feature/SKILL.md`).
 

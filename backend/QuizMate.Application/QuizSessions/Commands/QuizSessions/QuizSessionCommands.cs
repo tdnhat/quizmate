@@ -2,92 +2,89 @@ using QuizMate.Application.Abstractions.Messaging;
 
 namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 {
-    public record CreateQuizSessionCommand(int QuizId) : ICommand<int>;
+    public record CreateQuizSessionCommand(int QuizId, int? ClassroomId = null) : ICommand<int>;
 
-    /// <summary>Allows repeated closes without broadcasting standings.</summary>
     public record EndQuizSessionCommand(int SessionId) : ICommand;
 
     public record StartQuizSessionCommand(int SessionId) : ICommand;
 
-    /// <summary>Completes the session when the host moves past the last question.</summary>
     public record NextQuestionCommand(int SessionId) : ICommand;
 
-    /// <summary>Rejects completed sessions and broadcasts the final standings on success.</summary>
     public record EndLiveQuizSessionCommand(int SessionId) : ICommand;
 
     internal sealed class CreateQuizSessionCommandHandler : ICommandHandler<CreateQuizSessionCommand, int>
     {
-        private readonly IQuizSessionCommandService _service;
+        private readonly IQuizSessionCommandService _quizSessionCommandService;
 
-        public CreateQuizSessionCommandHandler(IQuizSessionCommandService service)
+        public CreateQuizSessionCommandHandler(IQuizSessionCommandService quizSessionCommandService)
         {
-            _service = service;
+            _quizSessionCommandService = quizSessionCommandService;
         }
 
         public Task<int> HandleAsync(CreateQuizSessionCommand command, CancellationToken cancellationToken) =>
-            _service.CreateAsync(command.QuizId, cancellationToken);
+            _quizSessionCommandService.CreateAsync(command.QuizId, command.ClassroomId, cancellationToken);
     }
 
     internal sealed class EndQuizSessionCommandHandler : ICommandHandler<EndQuizSessionCommand, Unit>
     {
-        private readonly IQuizSessionCommandService _service;
+        private readonly IQuizSessionCommandService _quizSessionCommandService;
 
-        public EndQuizSessionCommandHandler(IQuizSessionCommandService service)
+        public EndQuizSessionCommandHandler(IQuizSessionCommandService quizSessionCommandService)
         {
-            _service = service;
+            _quizSessionCommandService = quizSessionCommandService;
         }
 
         public async Task<Unit> HandleAsync(EndQuizSessionCommand command, CancellationToken cancellationToken)
         {
-            await _service.EndAsync(command.SessionId, cancellationToken);
+            await _quizSessionCommandService.EndAsync(command.SessionId, cancellationToken);
             return Unit.Value;
         }
     }
 
     internal sealed class StartQuizSessionCommandHandler : ICommandHandler<StartQuizSessionCommand, Unit>
     {
-        private readonly IQuizSessionCommandService _service;
+        private readonly IQuizSessionCommandService _quizSessionCommandService;
 
-        public StartQuizSessionCommandHandler(IQuizSessionCommandService service)
+        public StartQuizSessionCommandHandler(IQuizSessionCommandService quizSessionCommandService)
         {
-            _service = service;
+            _quizSessionCommandService = quizSessionCommandService;
         }
 
         public async Task<Unit> HandleAsync(StartQuizSessionCommand command, CancellationToken cancellationToken)
         {
-            await _service.StartAsync(command.SessionId, cancellationToken);
+            await _quizSessionCommandService.StartAsync(command.SessionId, cancellationToken);
             return Unit.Value;
         }
     }
 
     internal sealed class NextQuestionCommandHandler : ICommandHandler<NextQuestionCommand, Unit>
     {
-        private readonly IQuizSessionCommandService _service;
+        private readonly IQuizSessionCommandService _quizSessionCommandService;
 
-        public NextQuestionCommandHandler(IQuizSessionCommandService service)
+        public NextQuestionCommandHandler(IQuizSessionCommandService quizSessionCommandService)
         {
-            _service = service;
+            _quizSessionCommandService = quizSessionCommandService;
         }
 
         public async Task<Unit> HandleAsync(NextQuestionCommand command, CancellationToken cancellationToken)
         {
-            await _service.NextQuestionAsync(command.SessionId, cancellationToken);
+            await _quizSessionCommandService.NextQuestionAsync(command.SessionId, cancellationToken);
             return Unit.Value;
         }
     }
 
     internal sealed class EndLiveQuizSessionCommandHandler : ICommandHandler<EndLiveQuizSessionCommand, Unit>
     {
-        private readonly IQuizSessionCommandService _service;
+        private readonly IQuizSessionCommandService _quizSessionCommandService;
 
-        public EndLiveQuizSessionCommandHandler(IQuizSessionCommandService service)
+        public EndLiveQuizSessionCommandHandler(IQuizSessionCommandService quizSessionCommandService)
         {
-            _service = service;
+            _quizSessionCommandService = quizSessionCommandService;
         }
 
         public async Task<Unit> HandleAsync(EndLiveQuizSessionCommand command, CancellationToken cancellationToken)
         {
-            await _service.EndLiveAsync(command.SessionId, cancellationToken);
+            await _quizSessionCommandService.EndLiveAsync(command.SessionId, cancellationToken);
             return Unit.Value;
         }
     }

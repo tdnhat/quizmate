@@ -1,6 +1,6 @@
 # Backend refactor plan
 
-Status: Phases 0–6 and the subsequent convention migration are implemented. Runtime verification on the combined branch and the production cutover are pending. Last updated: 2026-12-09. Current architecture standards and ADR status live in [architecture decisions](../kb/architecture/decisions.md).
+Status: **Complete.** Phases 0–6 and the convention migration are implemented. On 2026-12-11 this branch also received the frontend V2 work and branch `v2`, whose [V2 architecture plan](v2-architecture-plan.md) now drives backend work (open items in [V2 known issues](v2-known-issues.md)). Pending before `main`: runtime verification on the combined branch, the production cutover with the greenfield `InitialV2` migration, and the frontend port to the V2 contracts ([Frontend V2 plan §13.2](frontend-v2-plan.md#132-integration-with-backend-v2-2026-12-11)). Last updated: 2026-12-11. Current architecture standards and ADR status live in [architecture decisions](../kb/architecture/decisions.md).
 
 Move `backend/QuizMate.Api` from a single project where controllers talk to repositories directly to a layered, CQRS-style architecture with thin controllers, a behaviour-rich domain and an integration test suite. Preserve the frontend contract during the structural refactor and coordinate the change from string IDs to numeric IDs in a dedicated migration phase.
 
@@ -75,7 +75,7 @@ Result: done. The suite found and fixed four bugs: the `quizEnded` payload dropp
 - Split into the five projects above by moving code only (no behaviour change).
 - Stop applying migrations at startup in production: run an EF migrations bundle from CI; keep a `Database:MigrateOnStartup` flag for the docker-compose stack.
 
-Result: done. Generating a migration before and after the split gives the same output, so the EF model did not change. CI builds the migrations bundle on every deploy and applies it once the `QUIZMATE_DB_CONNECTION_STRING` secret exists; the flag defaults to `true` until production sets `Database__MigrateOnStartup=false`. The EF tools use `DesignTimeDbContextFactory`, so they do not need the API's secrets.
+Generating a migration before and after the split gave the same output. CI now requires `QUIZMATE_DB_CONNECTION_STRING` and a successful migration bundle before both production deploy paths. Startup migrations default to off and production always skips them. The EF tools use `DesignTimeDbContextFactory` and require only the database connection to apply the bundle.
 
 Found: the EF model has drifted from the `InitialCreate` snapshot. Any new migration picks up `timestamp with time zone` → `without time zone` changes (from `Npgsql.EnableLegacyTimestampBehavior`) and re-seeds roles and categories (seed data uses `Guid.NewGuid()` and `DateTime.UtcNow`). Fix this in Phase 4, before generating its migration: fixed seed values and an explicit timestamp column type.
 

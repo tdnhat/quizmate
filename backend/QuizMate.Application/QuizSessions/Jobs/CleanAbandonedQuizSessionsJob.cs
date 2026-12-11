@@ -5,23 +5,22 @@ using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Jobs;
 
-/// <summary>Releases abandoned join codes without notifying connected clients.</summary>
+[RecurringJobAttribute("CleanAbandonedQuizSessionsJob", QuizSessionLifetime.CleanupIntervalMinutes)]
 public class CleanAbandonedQuizSessionsJob : BaseJob
 {
-    private readonly IQuizSessionRepository _quizSessionRepository;
+    private readonly IQuizSessionRepository _quizSessionRepo;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<CleanAbandonedQuizSessionsJob> _logger;
 
-    public CleanAbandonedQuizSessionsJob(IQuizSessionRepository quizSessionRepository
+    public CleanAbandonedQuizSessionsJob(IQuizSessionRepository quizSessionRepo
         , TimeProvider timeProvider
         , ILogger<CleanAbandonedQuizSessionsJob> logger)
     {
-        _quizSessionRepository = quizSessionRepository;
+        _quizSessionRepo = quizSessionRepo;
         _timeProvider = timeProvider;
         _logger = logger;
     }
 
-    /// <summary>The next scheduled run handles any sessions left by a failed run.</summary>
     [AutomaticRetry(Attempts = 0)]
     [DisableConcurrentExecution(timeoutInSeconds: 60)]
     public async Task ExecuteAsync(CancellationToken cancellationToken)
@@ -29,7 +28,7 @@ public class CleanAbandonedQuizSessionsJob : BaseJob
         try
         {
             var now = _timeProvider.GetUtcNow().UtcDateTime;
-            var completed = await _quizSessionRepository.CompleteAbandonedAsync(now - QuizSessionLifetime.WaitingTimeout
+            var completed = await _quizSessionRepo.CompleteAbandonedAsync(now - QuizSessionLifetime.WaitingTimeout
                 , now - QuizSessionLifetime.ActiveTimeout
                 , now
                 , cancellationToken);

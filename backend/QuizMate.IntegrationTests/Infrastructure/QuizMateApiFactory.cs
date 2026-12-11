@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using QuizMate.Application.Interfaces;
+using QuizMate.Domain.Curriculum.Entities;
+using QuizMate.Domain.Enums;
+using QuizMate.Infrastructure.Data;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
 
@@ -34,6 +37,34 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
         await Task.WhenAll(_database.StartAsync(), _redis.StartAsync());
         // Starts the host now: applies migrations and seed data once for the whole collection.
         _ = Server;
+        await SeedCurriculumAsync();
+    }
+
+    /// <summary>
+    /// Migrations seed only curricula, so the collection adds one grade, subject and official topic
+    /// for the quizzes the tests create.
+    /// </summary>
+    private async Task SeedCurriculumAsync()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var grade = Grade.Create(TestApi.SeededCurriculumId, EducationStage.UpperSecondary, "TEST-10", "Test Grade 10");
+        db.Grades.Add(grade);
+        await db.SaveChangesAsync();
+
+        var subject = Subject.Create(grade.Id, TestApi.SeededSubjectName, "Integration test subject");
+        db.Subjects.Add(subject);
+        await db.SaveChangesAsync();
+
+        var topic = Topic.CreateOfficial(subject.Id, "Test Topic");
+        db.Topics.Add(topic);
+        await db.SaveChangesAsync();
+
+        TestApi.SeededGradeId = grade.Id;
+        TestApi.SeededSubjectId = subject.Id;
+        TestApi.SeededSubjectSlug = subject.Slug;
+        TestApi.SeededTopicId = topic.Id;
     }
 
     public new async Task DisposeAsync()
@@ -51,6 +82,7 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
 
         // UseSetting values are visible to Program.cs before the app is built (required-config checks).
         builder.UseSetting("ConnectionStrings:DefaultConnection", _database.GetConnectionString());
+        builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("RedisSettings:InstanceName", "quizmate-integration:");
         builder.UseSetting("RedisSettings:ConnectionString", _redis.GetConnectionString());
         builder.UseSetting("JWT:SigningKey", JwtSigningKey);

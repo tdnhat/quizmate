@@ -149,17 +149,17 @@ jobs:
 
     steps:
       - name: Check release configuration
-        id: configuration
         env:
           DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
           IMAGE: ${{ needs.container-image.outputs.image }}
         run: |
-          if [[ -n "$CONTAINER_APP_NAME" && ( -z "$DB_CONNECTION_STRING" || -z "$CONTAINER_RESOURCE_GROUP" || -z "$IMAGE" ) ]]; then
-            echo 'Container deployment requires the DB secret, resource group and published image digest.'
+          if [[ -z "${DB_CONNECTION_STRING//[[:space:]]/}" ]]; then
+            echo 'Production deployment requires the QUIZMATE_DB_CONNECTION_STRING secret.'
             exit 1
           fi
-          if [[ -n "$DB_CONNECTION_STRING" ]]; then
-            echo 'apply-migrations=true' >> "$GITHUB_OUTPUT"
+          if [[ -n "$CONTAINER_APP_NAME" && ( -z "$CONTAINER_RESOURCE_GROUP" || -z "$IMAGE" ) ]]; then
+            echo 'Container deployment requires the resource group and published image digest.'
+            exit 1
           fi
 
       - name: Login to Azure for container preflight
@@ -182,13 +182,11 @@ jobs:
           fi
 
       - name: Download migrations bundle
-        if: steps.configuration.outputs.apply-migrations == 'true'
         uses: actions/download-artifact@v4
         with:
           name: efbundle
 
       - name: Apply migrations
-        if: steps.configuration.outputs.apply-migrations == 'true'
         env:
           DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
         run: |
@@ -228,7 +226,7 @@ jobs:
   deploy:
     runs-on: windows-latest
     needs: [build, migrate]
-    if: vars.QUIZMATE_CONTAINER_APP_NAME == ''
+    if: github.ref == 'refs/heads/main' && needs.migrate.result == 'success' && vars.QUIZMATE_CONTAINER_APP_NAME == ''
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
@@ -259,7 +257,7 @@ jobs:
 
   deploy-container:
     needs: [container-image, migrate]
-    if: github.ref == 'refs/heads/main' && vars.QUIZMATE_CONTAINER_APP_NAME != ''
+    if: github.ref == 'refs/heads/main' && needs.migrate.result == 'success' && vars.QUIZMATE_CONTAINER_APP_NAME != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -301,7 +299,7 @@ jobs:
           for attempt in {1..24}; do
             if curl --fail --silent --max-time 10 "$APP_URL/health/ready" |
                 jq -e --arg revision "$GITHUB_SHA" '.revision == $revision' >/dev/null &&
-                curl --fail --silent --max-time 10 "$APP_URL/api/categories" |
+                curl --fail --silent --max-time 10 "$APP_URL/api/curriculums" |
                 jq -e 'type == "array"' >/dev/null; then
               printf 'Verified API revision `%s` at %s\n' "$GITHUB_SHA" "$APP_URL" >> "$GITHUB_STEP_SUMMARY"
               exit 0

@@ -11,5 +11,8 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
             : base(dbFactory)
         {
         }
+
+        public IQueryable<QuizPublishTracking> GetByIdForQuizQuery(int trackingId, int quizId) =>
+            DbSet.Where(tracking => tracking.Id == trackingId && tracking.QuizId == quizId);
     }
 }

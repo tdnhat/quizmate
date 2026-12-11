@@ -20,21 +20,20 @@ namespace QuizMate.Infrastructure.Services
         public const string GuestIdClaim = "quizmate_guest_id";
         public const string GuestSessionIdClaim = "quizmate_session_id";
 
-        private readonly JwtSettings _settings;
-        private readonly SymmetricSecurityKey _key;
+        private readonly JwtSettings _jwtSettings;
+        private readonly SymmetricSecurityKey _symmetricSecurityKey;
         private readonly TimeProvider _timeProvider;
 
         public TokenService(IOptions<JwtSettings> options, TimeProvider timeProvider)
         {
-            _settings = options.Value;
+            _jwtSettings = options.Value;
             _timeProvider = timeProvider;
-            var signingKey = _settings.SigningKey
+            var signingKey = _jwtSettings.SigningKey
                 ?? throw new InvalidOperationException($"{JwtSettings.SectionName}:{nameof(JwtSettings.SigningKey)} is required.");
-            _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
+            _symmetricSecurityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey));
         }
         public string CreateToken(AppUser user, IEnumerable<string> roles)
         {
-            var email = user.Email ?? throw new InvalidOperationException("Cannot issue a token for a user without an email.");
             var userName = user.UserName ?? throw new InvalidOperationException("Cannot issue a token for a user without a username.");
             var securityStamp = user.SecurityStamp ?? throw new InvalidOperationException("Cannot issue a token for a user without a security stamp.");
             var claims = new List<Claim>
@@ -42,20 +41,24 @@ namespace QuizMate.Infrastructure.Services
                 new Claim(JwtRegisteredClaimNames.NameId, user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
                 new Claim(IdVersionClaim, IdVersion),
                 new Claim(SecurityStampClaim, securityStamp),
-                new Claim(JwtRegisteredClaimNames.Email, email),
                 new Claim(JwtRegisteredClaimNames.GivenName, userName)
             };
+            // A managed child signs in with a username and has no email, so the claim is optional.
+            if (!string.IsNullOrEmpty(user.Email))
+            {
+                claims.Add(new Claim(JwtRegisteredClaimNames.Email, user.Email));
+            }
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
-            var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha512Signature);
+            var creds = new SigningCredentials(_symmetricSecurityKey, SecurityAlgorithms.HmacSha512Signature);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
                 Expires = _timeProvider.GetUtcNow().UtcDateTime.AddDays(7),
                 SigningCredentials = creds,
-                Issuer = _settings.Issuer,
-                Audience = _settings.Audience
+                Issuer = _jwtSettings.Issuer,
+                Audience = _jwtSettings.Audience
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();
@@ -76,14 +79,14 @@ namespace QuizMate.Infrastructure.Services
                 new Claim(JwtRegisteredClaimNames.GivenName, displayName),
             };
 
-            var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha512Signature);
+            var creds = new SigningCredentials(_symmetricSecurityKey, SecurityAlgorithms.HmacSha512Signature);
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
                 Expires = expiresAt,
                 SigningCredentials = creds,
-                Issuer = _settings.Issuer,
-                Audience = _settings.Audience
+                Issuer = _jwtSettings.Issuer,
+                Audience = _jwtSettings.Audience
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();

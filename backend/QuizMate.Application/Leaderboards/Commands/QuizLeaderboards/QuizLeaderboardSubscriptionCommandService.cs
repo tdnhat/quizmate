@@ -6,22 +6,21 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Leaderboards.Commands.QuizLeaderboards
 {
-    /// <summary>Manages realtime leaderboard subscriptions for an active WebSocket connection.</summary>
     internal sealed class QuizLeaderboardSubscriptionCommandService : IQuizLeaderboardSubscriptionCommandService
     {
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly ICurrentUser _currentUser;
-        private readonly IWebSocketConnectionStore _connections;
+        private readonly IWebSocketConnectionStore _webSocketConnectionStore;
         private readonly ILogger<QuizLeaderboardSubscriptionCommandService> _logger;
 
-        public QuizLeaderboardSubscriptionCommandService(IQuizPermissionChecker quizPermissions
+        public QuizLeaderboardSubscriptionCommandService(IQuizPermissionChecker quizPermissionChecker
             , ICurrentUser currentUser
-            , IWebSocketConnectionStore connections
+            , IWebSocketConnectionStore webSocketConnectionStore
             , ILogger<QuizLeaderboardSubscriptionCommandService> logger)
         {
-            _quizPermissions = quizPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
             _currentUser = currentUser;
-            _connections = connections;
+            _webSocketConnectionStore = webSocketConnectionStore;
             _logger = logger;
         }
 
@@ -31,13 +30,13 @@ namespace QuizMate.Application.Leaderboards.Commands.QuizLeaderboards
             var userId = _currentUser.Id;
             var connectionId = RequireConnectionId(action);
 
-            await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
+            await _quizPermissionChecker.EnsureCanReadAsync(quizId, cancellationToken);
             await EnsureConnectionOwnedAsync(userId, connectionId, action, cancellationToken);
 
             bool subscribed;
             try
             {
-                subscribed = await _connections.TrySubscribeAsync(userId
+                subscribed = await _webSocketConnectionStore.TrySubscribeAsync(userId
                     , connectionId
                     , WebSocketEnum.ActionType.QuizLeaderboard
                     , WebSocketServiceExtensions.ToHubData(quizId)
@@ -63,7 +62,7 @@ namespace QuizMate.Application.Leaderboards.Commands.QuizLeaderboards
 
             await EnsureConnectionOwnedAsync(userId, connectionId, action, cancellationToken);
 
-            await _connections.TryUnsubscribeAsync(userId
+            await _webSocketConnectionStore.TryUnsubscribeAsync(userId
                 , connectionId
                 , WebSocketEnum.ActionType.QuizLeaderboard
                 , WebSocketServiceExtensions.ToHubData(quizId)
@@ -86,7 +85,7 @@ namespace QuizMate.Application.Leaderboards.Commands.QuizLeaderboards
             , string action
             , CancellationToken cancellationToken)
         {
-            if (!await _connections.IsOwnedByAsync(userId, connectionId, cancellationToken))
+            if (!await _webSocketConnectionStore.IsOwnedByAsync(userId, connectionId, cancellationToken))
             {
                 throw new BadRequestException($"An active realtime connection for the current user is required to {action} a leaderboard.");
             }

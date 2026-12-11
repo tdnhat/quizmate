@@ -5,6 +5,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSessionParticipant : Entity, IAggregateRoot
     {
+        /// <summary>Answer time limit for a question without its own <c>TimeLimitSeconds</c>.</summary>
         public const int AnswerTimeLimitSeconds = 30;
         public const int MaxGuestNameLength = 50;
         public const string AlreadyAnsweredMessage = "You have already answered this question";
@@ -18,8 +19,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public Guid? GuestId { get; private set; }
         public string? GuestName { get; private set; }
         public string ConnectionId { get; private set; } = string.Empty;
-        /// <summary>Sum of <see cref="Answers"/> points; not stored. Queries compute it with <c>Answers.Sum(a =&gt; a.PointsEarned)</c>.</summary>
-        public int Score => Answers.Sum(answer => answer.PointsEarned);
+        public decimal Score => Answers.Sum(answer => answer.EarnedPoints);
         public bool IsGuest => !UserId.HasValue;
         public int DisplayUserId => UserId ?? -Id;
         public string DisplayName => User?.UserName ?? GuestName ?? string.Empty;

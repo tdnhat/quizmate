@@ -10,15 +10,15 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     internal sealed class GetQuizzesQueryHandler
         : IQueryHandler<GetQuizzesQuery, PagingResult<QuizSummaryResponse>>
     {
-        private readonly IQuizQueryService _service;
+        private readonly IQuizQueryService _quizQueryService;
 
-        public GetQuizzesQueryHandler(IQuizQueryService service)
+        public GetQuizzesQueryHandler(IQuizQueryService quizQueryService)
         {
-            _service = service;
+            _quizQueryService = quizQueryService;
         }
 
         public Task<PagingResult<QuizSummaryResponse>> HandleAsync(GetQuizzesQuery query, CancellationToken cancellationToken) =>
-            _service.ListAsync(query.Query, cancellationToken);
+            _quizQueryService.ListAsync(query.Query, cancellationToken);
     }
 
     public record GetMyQuizzesQuery(ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
@@ -26,15 +26,15 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     internal sealed class GetMyQuizzesQueryHandler
         : IQueryHandler<GetMyQuizzesQuery, PagingResult<QuizSummaryResponse>>
     {
-        private readonly IQuizQueryService _service;
+        private readonly IQuizQueryService _quizQueryService;
 
-        public GetMyQuizzesQueryHandler(IQuizQueryService service)
+        public GetMyQuizzesQueryHandler(IQuizQueryService quizQueryService)
         {
-            _service = service;
+            _quizQueryService = quizQueryService;
         }
 
         public Task<PagingResult<QuizSummaryResponse>> HandleAsync(GetMyQuizzesQuery query, CancellationToken cancellationToken) =>
-            _service.ListMineAsync(query.Query, cancellationToken);
+            _quizQueryService.ListMineAsync(query.Query, cancellationToken);
     }
 
     public record GetManageQuizzesQuery(ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
@@ -42,31 +42,31 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     internal sealed class GetManageQuizzesQueryHandler
         : IQueryHandler<GetManageQuizzesQuery, PagingResult<QuizSummaryResponse>>
     {
-        private readonly IQuizQueryService _service;
+        private readonly IQuizQueryService _quizQueryService;
 
-        public GetManageQuizzesQueryHandler(IQuizQueryService service)
+        public GetManageQuizzesQueryHandler(IQuizQueryService quizQueryService)
         {
-            _service = service;
+            _quizQueryService = quizQueryService;
         }
 
         public Task<PagingResult<QuizSummaryResponse>> HandleAsync(GetManageQuizzesQuery query, CancellationToken cancellationToken) =>
-            _service.ListManageAsync(query.Query, cancellationToken);
+            _quizQueryService.ListManageAsync(query.Query, cancellationToken);
     }
 
-    public record GetQuizzesByCategoryQuery(string CategorySlug, ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
+    public record GetQuizzesBySubjectQuery(string SubjectSlug, ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
 
-    internal sealed class GetQuizzesByCategoryQueryHandler
-        : IQueryHandler<GetQuizzesByCategoryQuery, PagingResult<QuizSummaryResponse>>
+    internal sealed class GetQuizzesBySubjectQueryHandler
+        : IQueryHandler<GetQuizzesBySubjectQuery, PagingResult<QuizSummaryResponse>>
     {
-        private readonly IQuizQueryService _service;
+        private readonly IQuizQueryService _quizQueryService;
 
-        public GetQuizzesByCategoryQueryHandler(IQuizQueryService service)
+        public GetQuizzesBySubjectQueryHandler(IQuizQueryService quizQueryService)
         {
-            _service = service;
+            _quizQueryService = quizQueryService;
         }
 
-        public Task<PagingResult<QuizSummaryResponse>> HandleAsync(GetQuizzesByCategoryQuery query, CancellationToken cancellationToken) =>
-            _service.ListByCategoryAsync(query.CategorySlug, query.Query, cancellationToken);
+        public Task<PagingResult<QuizSummaryResponse>> HandleAsync(GetQuizzesBySubjectQuery query, CancellationToken cancellationToken) =>
+            _quizQueryService.ListBySubjectAsync(query.SubjectSlug, query.Query, cancellationToken);
     }
 
     public record GetQuizByIdQuery(int Id) : IQuery<TakeQuizResponse>;
@@ -74,31 +74,15 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     internal sealed class GetQuizByIdQueryHandler
         : IQueryHandler<GetQuizByIdQuery, TakeQuizResponse>
     {
-        private readonly IQuizQueryService _service;
+        private readonly IQuizQueryService _quizQueryService;
 
-        public GetQuizByIdQueryHandler(IQuizQueryService service)
+        public GetQuizByIdQueryHandler(IQuizQueryService quizQueryService)
         {
-            _service = service;
+            _quizQueryService = quizQueryService;
         }
 
         public Task<TakeQuizResponse> HandleAsync(GetQuizByIdQuery query, CancellationToken cancellationToken) =>
-            _service.GetByIdAsync(query.Id, cancellationToken);
-    }
-
-    public record GetQuizBySlugQuery(string Slug) : IQuery<TakeQuizResponse>;
-
-    internal sealed class GetQuizBySlugQueryHandler
-        : IQueryHandler<GetQuizBySlugQuery, TakeQuizResponse>
-    {
-        private readonly IQuizQueryService _service;
-
-        public GetQuizBySlugQueryHandler(IQuizQueryService service)
-        {
-            _service = service;
-        }
-
-        public Task<TakeQuizResponse> HandleAsync(GetQuizBySlugQuery query, CancellationToken cancellationToken) =>
-            _service.GetBySlugAsync(query.Slug, cancellationToken);
+            _quizQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
 
     public record GetQuizForEditQuery(int Id) : IQuery<QuizResponse>;
@@ -106,14 +90,14 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     internal sealed class GetQuizForEditQueryHandler
         : IQueryHandler<GetQuizForEditQuery, QuizResponse>
     {
-        private readonly IQuizQueryService _service;
+        private readonly IQuizQueryService _quizQueryService;
 
-        public GetQuizForEditQueryHandler(IQuizQueryService service)
+        public GetQuizForEditQueryHandler(IQuizQueryService quizQueryService)
         {
-            _service = service;
+            _quizQueryService = quizQueryService;
         }
 
         public Task<QuizResponse> HandleAsync(GetQuizForEditQuery query, CancellationToken cancellationToken) =>
-            _service.GetForEditAsync(query.Id, cancellationToken);
+            _quizQueryService.GetForEditAsync(query.Id, cancellationToken);
     }
 }

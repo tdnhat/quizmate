@@ -43,6 +43,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\QuizMate.Application\QuizMate.Application.csproj" />
+    <InternalsVisibleTo Include="QuizMate.IntegrationTests" />
   </ItemGroup>
 
 </Project>

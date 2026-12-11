@@ -3,13 +3,13 @@ using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Application;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Domain.Categories.Entities;
-using QuizMate.Domain.Categories.Repositories;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
+using CurriculumEntity = QuizMate.Domain.Curriculum.Entities.Curriculum;
 
 namespace QuizMate.IntegrationTests.Tests;
 
@@ -80,6 +80,10 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
         }
     }
 
+    /// <summary>A curriculum is the simplest aggregate with no required parents; the code only has to be unique.</summary>
+    private static CurriculumEntity NewCurriculum(string name) =>
+        CurriculumEntity.Create(Guid.NewGuid().ToString("N"), name);
+
     private static IServiceProvider Dispatchers() => new ServiceCollection()
         .AddApplication()
         .AddHandlersFromAssembly(typeof(PlumbingTests).Assembly)
@@ -110,17 +114,17 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
         using (var scope = api.Services.CreateScope())
         {
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-            var categories = scope.ServiceProvider.GetRequiredService<ICategoryRepository>();
+            var curriculums = scope.ServiceProvider.GetRequiredService<ICurriculumRepository>();
             await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(async ct =>
             {
-                categories.Add(Category.Create(name, null, null, null));
+                curriculums.Add(NewCurriculum(name));
                 await unitOfWork.SaveChangesAsync(ct);
                 throw new InvalidOperationException("abort");
             }));
         }
 
         using var verify = api.Services.CreateScope();
-        Assert.False(await verify.ServiceProvider.GetRequiredService<ApplicationDbContext>().Categories.AnyAsync(c => c.Name == name));
+        Assert.False(await verify.ServiceProvider.GetRequiredService<ApplicationDbContext>().Curriculums.AnyAsync(curriculum => curriculum.Name == name));
     }
 
     [Fact]
@@ -131,15 +135,15 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
         using (var scope = api.Services.CreateScope())
         {
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-            var categories = scope.ServiceProvider.GetRequiredService<ICategoryRepository>();
+            var curriculums = scope.ServiceProvider.GetRequiredService<ICurriculumRepository>();
             await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(async ct =>
             {
-                categories.Add(Category.Create(outerName, null, null, null));
+                curriculums.Add(NewCurriculum(outerName));
                 await unitOfWork.SaveChangesAsync(ct);
 
                 await unitOfWork.ExecuteTransactionAsync(async innerCt =>
                 {
-                    categories.Add(Category.Create(innerName, null, null, null));
+                    curriculums.Add(NewCurriculum(innerName));
                     await unitOfWork.SaveChangesAsync(innerCt);
                 }, cancellationToken: ct);
 
@@ -149,7 +153,7 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
 
         using var verify = api.Services.CreateScope();
         var db = verify.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        Assert.False(await db.Categories.AnyAsync(c => c.Name == outerName || c.Name == innerName));
+        Assert.False(await db.Curriculums.AnyAsync(curriculum => curriculum.Name == outerName || curriculum.Name == innerName));
     }
 
     [Fact]
@@ -159,20 +163,20 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
         using (var scope = api.Services.CreateScope())
         {
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-            var categories = scope.ServiceProvider.GetRequiredService<ICategoryRepository>();
-            var genericCategories = scope.ServiceProvider.GetRequiredService<IRepository<Category>>();
+            var curriculums = scope.ServiceProvider.GetRequiredService<ICurriculumRepository>();
+            var genericCurriculums = scope.ServiceProvider.GetRequiredService<IRepository<CurriculumEntity>>();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-            var category = Category.Create(name, null, null, null);
-            categories.Add(category);
+            var curriculum = NewCurriculum(name);
+            curriculums.Add(curriculum);
 
-            Assert.Same(genericCategories.GetQuery(), genericCategories.GetQuery());
-            Assert.Contains(db.ChangeTracker.Entries<Category>(), entry => ReferenceEquals(entry.Entity, category));
+            Assert.Same(genericCurriculums.GetQuery(), genericCurriculums.GetQuery());
+            Assert.Contains(db.ChangeTracker.Entries<CurriculumEntity>(), entry => ReferenceEquals(entry.Entity, curriculum));
             Assert.True(await unitOfWork.SaveChangesAsync() > 0);
         }
 
         using var verify = api.Services.CreateScope();
-        Assert.True(await verify.ServiceProvider.GetRequiredService<ApplicationDbContext>().Categories.AnyAsync(c => c.Name == name));
+        Assert.True(await verify.ServiceProvider.GetRequiredService<ApplicationDbContext>().Curriculums.AnyAsync(curriculum => curriculum.Name == name));
     }
 
     [Fact]
@@ -180,14 +184,14 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
     {
         using var scope = api.Services.CreateScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var categories = scope.ServiceProvider.GetRequiredService<ICategoryRepository>();
-        var category = Category.Create($"Stamped {Guid.NewGuid():N}", null, null, null);
-        Assert.Equal(default, category.CreatedAt);
+        var curriculums = scope.ServiceProvider.GetRequiredService<ICurriculumRepository>();
+        var curriculum = NewCurriculum($"Stamped {Guid.NewGuid():N}");
+        Assert.Equal(default, curriculum.CreatedAt);
 
-        categories.Add(category);
+        curriculums.Add(curriculum);
         await unitOfWork.SaveChangesAsync();
 
-        Assert.InRange(category.CreatedAt, DateTime.UtcNow.AddMinutes(-1), DateTime.UtcNow.AddMinutes(1));
+        Assert.InRange(curriculum.CreatedAt, DateTime.UtcNow.AddMinutes(-1), DateTime.UtcNow.AddMinutes(1));
     }
 
     [Fact]
@@ -202,8 +206,8 @@ public sealed class PlumbingTests(QuizMateApiFactory api)
         Assert.NotNull(quiz);
 
         // Lazy-loading proxy loads virtual reference navigation inside the active scope.
-        Assert.NotNull(quiz.Category);
-        Assert.Equal(quiz.CategoryId, quiz.Category.Id);
+        Assert.NotNull(quiz.Subject);
+        Assert.Equal(quiz.SubjectId, quiz.Subject.Id);
 
         // Explicit collection loading and QueryCollection work through the base Repository<T>.
         var questionCount = await quizzes.QueryCollection(quiz, q => q.Questions).CountAsync();

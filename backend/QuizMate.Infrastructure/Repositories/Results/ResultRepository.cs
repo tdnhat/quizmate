@@ -36,7 +36,7 @@ namespace QuizMate.Infrastructure.Repositories.Results
             // over ix_results_quiz_id_user_id.
             DbSet.FromSql($@"
                 SELECT DISTINCT ON (""UserId"") *
-                FROM ""Results""
+                FROM ""result""
                 WHERE ""QuizId"" = {quizId}
                 ORDER BY ""UserId"",
                          CASE WHEN ""MaxScore"" > 0 THEN ROUND((""Score""::numeric * 10000) / ""MaxScore"") ELSE 0 END DESC,
@@ -64,7 +64,7 @@ namespace QuizMate.Infrastructure.Repositories.Results
             // and Application composes Select(QuizLeaderboardEntryResponse.GetSelection()) on top.
             return DbSet.FromSql($@"
                 SELECT DISTINCT ON (""UserId"") *
-                FROM ""Results""
+                FROM ""result""
                 WHERE ""QuizId"" = {quizId}
                   AND ""UserId"" = ANY ({userIdArray})
                 ORDER BY ""UserId"",
@@ -80,5 +80,31 @@ namespace QuizMate.Infrastructure.Repositories.Results
                 .Select(result => result.QuizId)
                 .Distinct()
                 .ToListAsync(cancellationToken);
+
+        public Task<Result?> FindLatestWithAnswersAsync(int quizId, int userId, CancellationToken cancellationToken) =>
+            DbSet.Where(result => result.QuizId == quizId && result.UserId == userId)
+                .OrderByDescending(result => result.AttemptedAt)
+                .ThenByDescending(result => result.Id)
+                .Include(result => result.Publication)
+                .Include(result => result.ResultAnswers)
+                    .ThenInclude(answer => answer.Question)
+                .FirstOrDefaultAsync(cancellationToken);
+
+        public IQueryable<Result> GetByStudentSinceQuery(int studentId, DateTime sinceUtc) =>
+            DbSet.Where(result => result.UserId == studentId && result.AttemptedAt >= sinceUtc);
+
+        public IQueryable<Result> GetByStudentsInPeriodQuery(IReadOnlyCollection<int> studentIds, DateTime fromUtc, DateTime toUtc) =>
+            DbSet.Where(result => studentIds.Contains(result.UserId)
+                && result.AttemptedAt >= fromUtc
+                && result.AttemptedAt < toUtc);
+
+        public IQueryable<Result> GetByAssignmentQuery(int assignmentId) =>
+            DbSet.Where(result => result.AssignmentId == assignmentId);
+
+        public IQueryable<Result> GetByAssignmentsQuery(IReadOnlyCollection<int> assignmentIds) =>
+            DbSet.Where(result => result.AssignmentId.HasValue && assignmentIds.Contains(result.AssignmentId.Value));
+
+        public Task<int> CountByAssignmentAndUserAsync(int assignmentId, int userId, CancellationToken cancellationToken) =>
+            DbSet.CountAsync(result => result.AssignmentId == assignmentId && result.UserId == userId, cancellationToken);
     }
 }

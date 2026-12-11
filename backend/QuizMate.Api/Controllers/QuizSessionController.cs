@@ -11,7 +11,6 @@ using QuizMate.Contracts.QuizSessions.Responses;
 
 namespace QuizMate.Api.Controllers
 {
-    /// <summary>Live session actions use REST. Joining requires the caller’s realtime connection ID.</summary>
     [Route("api/quiz-sessions")]
     [ApiController]
     [Authorize]
@@ -30,7 +29,7 @@ namespace QuizMate.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<int>> CreateQuizSession([FromBody] CreateQuizSessionRequest request, CancellationToken cancellationToken)
         {
-            var id = await _commandDispatcher.SendAsync(new CreateQuizSessionCommand(request.QuizId), cancellationToken);
+            var id = await _commandDispatcher.SendAsync(new CreateQuizSessionCommand(request.QuizId, request.ClassroomId), cancellationToken);
             return CreatedAtAction(nameof(GetSessionById), new { id }, id);
         }
 
@@ -41,7 +40,7 @@ namespace QuizMate.Api.Controllers
 
         [AllowAnonymous]
         [HttpGet("by-join-code/{joinCode}")]
-        public Task<QuizSessionJoinInfoResponse> GetSessionByJoinCode([FromRoute] string joinCode, CancellationToken cancellationToken) =>
+        public Task<QuizSessionJoinResponse> GetSessionByJoinCode([FromRoute] string joinCode, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizSessionByJoinCodeQuery(joinCode), cancellationToken);
 
         [AllowAnonymous]
@@ -88,7 +87,6 @@ namespace QuizMate.Api.Controllers
         public Task<SubmitQuizSessionAnswerResponse> SubmitAnswer([FromRoute] int id, [FromBody] SubmitQuizSessionAnswerRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new SubmitQuizSessionAnswerCommand(id, request), cancellationToken);
 
-        /// <summary>Ends the live session and broadcasts standings. Completed sessions return 409.</summary>
         [HttpPost("{id:int}/end")]
         public async Task<IActionResult> EndLiveSession([FromRoute] int id, CancellationToken cancellationToken)
         {

@@ -29,7 +29,7 @@ QuizMate uses in-house dispatchers in `backend/QuizMate.Application/Abstractions
 
 - **Command side:** `<Feature>CommandService` implements `internal interface I<Feature>CommandService : IFeatureService`. It validates existence (`404`), access/eligibility (`403`), and conflicts (`409`), mutates entities through behaviour methods, and commits through `IUnitOfWork`.
 - **Query side:** `<Feature>QueryService` implements `internal interface I<Feature>QueryService : IFeatureService`. It enforces read access first, composes EF Core LINQ on `GetQuery()`, projects via `DTO.GetSelection()`, and **never** injects `IUnitOfWork` (`ReferenceLayoutTests.QueryServices_DoNotDependOnTheUnitOfWork`).
-- **Public Hangfire job dependencies:** Because Hangfire `BaseJob` classes are `public` with `public` constructors, any Application helper injected into a job (such as `IQuizLeaderboardRebuilder`, `IQuizLeaderboardEntryReader`, `IQuizPublisher`) must be a `public interface` without `: IFeatureService` and registered explicitly in `AddApplication()` to avoid `CS0051`/`CS0061`.
+- **Public Hangfire job dependencies:** Because Hangfire `BaseJob` classes are `public` with `public` constructors, any Application helper injected into a job (such as `IQuizLeaderboardManager`, `IQuizLeaderboardEntryProvider`, `IQuizPublishExecutor`) must be a `public interface` without `: IFeatureService` and registered explicitly in `AddApplication()` to avoid `CS0051`/`CS0061`.
 
 ## Read next
 

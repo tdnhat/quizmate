@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace QuizMate.Api.Infrastructure
 {
-    /// <summary>Captures the caller per invocation because IHttpContextAccessor is unreliable during hub events.</summary>
     public sealed class HubCallerFilter : IHubFilter
     {
         public ValueTask<object?> InvokeMethodAsync(HubInvocationContext invocationContext, Func<HubInvocationContext, ValueTask<object?>> next)

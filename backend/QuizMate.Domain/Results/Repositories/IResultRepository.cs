@@ -9,5 +9,17 @@ namespace QuizMate.Domain.Results.Repositories
         Task<List<BestQuizResult>> ListBestByQuizAsync(int quizId, CancellationToken cancellationToken);
         IQueryable<Result> GetBestQueryByQuiz(int quizId, IReadOnlyCollection<int> userIds);
         Task<List<int>> ListQuizIdsWithResultsSinceAsync(DateTime sinceUtc, CancellationToken cancellationToken);
+
+        Task<Result?> FindLatestWithAnswersAsync(int quizId, int userId, CancellationToken cancellationToken);
+
+        IQueryable<Result> GetByStudentSinceQuery(int studentId, DateTime sinceUtc);
+
+        IQueryable<Result> GetByStudentsInPeriodQuery(IReadOnlyCollection<int> studentIds, DateTime fromUtc, DateTime toUtc);
+
+        IQueryable<Result> GetByAssignmentQuery(int assignmentId);
+
+        IQueryable<Result> GetByAssignmentsQuery(IReadOnlyCollection<int> assignmentIds);
+
+        Task<int> CountByAssignmentAndUserAsync(int assignmentId, int userId, CancellationToken cancellationToken);
     }
 }

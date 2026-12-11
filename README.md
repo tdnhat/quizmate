@@ -187,11 +187,11 @@ To use an S3-compatible store (AWS S3, Cloudflare R2, MinIO, ...) instead of Clo
 
 ### Database migrations
 
-The API applies EF Core migrations on startup unless `Database__MigrateOnStartup=false`. To apply them from CI instead:
+Production migrations run through GitHub Actions. Both package and container deployments require the `QUIZMATE_DB_CONNECTION_STRING` secret and wait for the EF migrations bundle to succeed. The GitHub-hosted runner must be able to reach PostgreSQL.
 
-1. Add the repository secret `QUIZMATE_DB_CONNECTION_STRING` (the production connection string; the database must accept connections from GitHub-hosted runners).
-2. The workflow then builds an EF migrations bundle and runs it before every deploy.
-3. Set `Database__MigrateOnStartup=false` in the App Service settings.
+Before the first V2 release, confirm that the CI secret and Azure `ConnectionStrings__DefaultConnection` point to the same database and that it is empty or has compatible V2 migration history. A V1 database needs a separate cutover before applying the V2 baseline.
+
+The API skips startup migrations in `Production`. Development, Docker Compose and the integration test host opt in through `Database:MigrateOnStartup` (`Database__MigrateOnStartup` as an environment variable).
 
 Add a migration with the EF Core 8 tools (`dotnet tool install -g dotnet-ef --version 8.0.*`):
 

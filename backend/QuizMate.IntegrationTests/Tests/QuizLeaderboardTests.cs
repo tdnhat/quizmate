@@ -23,6 +23,7 @@ using QuizMate.Domain.Results.Entities;
 using QuizMate.Domain.Results.Repositories;
 using QuizMate.Infrastructure.Caching;
 using QuizMate.Infrastructure.Data;
+using QuizMate.Domain.Quizzes.Grading;
 using QuizMate.IntegrationTests.Infrastructure;
 using StackExchange.Redis;
 
@@ -218,7 +219,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         using (var scope = api.Services.CreateScope())
         {
             var redis = scope.ServiceProvider.GetRequiredService<IConnectionMultiplexer>().GetDatabase();
-            await redis.KeyDeleteAsync(CacheKeyHelper.QuizLeaderboard(quiz.Id));
+            await redis.KeyDeleteAsync(CacheKeys.QuizLeaderboard(quiz.Id));
         }
 
         var rebuilt = await host.Client(playerA).GetAsync<QuizLeaderboardResponse>($"/api/quizzes/{quiz.Id}/leaderboard");
@@ -281,7 +282,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         using (var scope = api.Services.CreateScope())
         {
             var redis = scope.ServiceProvider.GetRequiredService<IConnectionMultiplexer>().GetDatabase();
-            await redis.KeyDeleteAsync(CacheKeyHelper.QuizLeaderboard(quiz.Id));
+            await redis.KeyDeleteAsync(CacheKeys.QuizLeaderboard(quiz.Id));
 
             var job = scope.ServiceProvider.GetRequiredService<RebuildQuizLeaderboardsJob>();
             await job.ExecuteAsync(CancellationToken.None);
@@ -319,7 +320,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(async ct =>
         {
-            var answers = publication.Questions.Select(q => (q.Id, q.Answers.First(a => a.IsCorrect).Id));
+            var answers = publication.Questions.Select(q => new SubmittedAnswerInput(q.Id, q.Answers.First(a => a.IsCorrect).Id));
             var result = Result.Submit(quiz.Id, publication, rankedUser.Id, 12, answers, DateTime.UtcNow);
             results.Add(result);
             await unitOfWork.SaveChangesAsync(ct);

@@ -2,36 +2,69 @@
   "schema": "quizmate-be-kb-metrics/1",
   "areas": {
     "account": {
-      "controllers": 1,
-      "operations": 7,
+      "controllers": 2,
+      "operations": 19,
       "compatibility_routes": 0,
-      "commands": 6,
-      "queries": 1,
-      "entities": 1,
+      "commands": 16,
+      "queries": 3,
+      "entities": 4,
       "events": 0,
       "jobs": 1,
       "hubs": 0
     },
-    "categories": {
-      "controllers": 1,
-      "operations": 13,
+    "curriculum": {
+      "controllers": 4,
+      "operations": 31,
       "compatibility_routes": 0,
-      "commands": 6,
-      "queries": 4,
-      "entities": 1,
+      "commands": 21,
+      "queries": 10,
+      "entities": 4,
       "events": 0,
       "jobs": 0,
       "hubs": 0
     },
     "quizzes": {
       "controllers": 3,
-      "operations": 32,
+      "operations": 35,
       "compatibility_routes": 0,
       "commands": 16,
       "queries": 13,
       "entities": 6,
       "events": 0,
       "jobs": 2,
+      "hubs": 0
+    },
+    "question-bank": {
+      "controllers": 1,
+      "operations": 5,
+      "compatibility_routes": 0,
+      "commands": 5,
+      "queries": 2,
+      "entities": 2,
+      "events": 0,
+      "jobs": 0,
+      "hubs": 0
+    },
+    "classrooms": {
+      "controllers": 1,
+      "operations": 23,
+      "compatibility_routes": 0,
+      "commands": 13,
+      "queries": 5,
+      "entities": 4,
+      "events": 0,
+      "jobs": 0,
+      "hubs": 0
+    },
+    "assignments": {
+      "controllers": 1,
+      "operations": 7,
+      "compatibility_routes": 0,
+      "commands": 5,
+      "queries": 5,
+      "entities": 1,
+      "events": 0,
+      "jobs": 0,
       "hubs": 0
     },
     "quiz-sessions": {
@@ -54,6 +87,17 @@
       "entities": 2,
       "events": 1,
       "jobs": 0,
+      "hubs": 0
+    },
+    "analytics": {
+      "controllers": 1,
+      "operations": 6,
+      "compatibility_routes": 0,
+      "commands": 3,
+      "queries": 5,
+      "entities": 3,
+      "events": 0,
+      "jobs": 3,
       "hubs": 0
     },
     "leaderboards": {
@@ -81,39 +125,39 @@
   },
   "projects": {
     "QuizMate.Api": {
-      "cs_files": 23,
+      "cs_files": 31,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 138,
+      "cs_files": 202,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.ArchitectureTests": {
-      "cs_files": 2,
+      "cs_files": 3,
       "migrations": 0,
-      "tests": 17
+      "tests": 24
     },
     "QuizMate.Contracts": {
-      "cs_files": 70,
+      "cs_files": 82,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Domain": {
-      "cs_files": 64,
+      "cs_files": 130,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 114,
-      "migrations": 22,
+      "cs_files": 106,
+      "migrations": 3,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
-      "cs_files": 17,
+      "cs_files": 25,
       "migrations": 0,
-      "tests": 205
+      "tests": 531
     }
   }
 }

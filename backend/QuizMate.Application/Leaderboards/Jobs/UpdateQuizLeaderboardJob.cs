@@ -8,25 +8,25 @@ namespace QuizMate.Application.Leaderboards.Jobs
 {
     public class UpdateQuizLeaderboardJob : BaseJob
     {
-        private readonly IResultRepository _resultRepository;
+        private readonly IResultRepository _resultRepo;
         private readonly ILeaderboardStore _leaderboardStore;
-        private readonly IQuizLeaderboardRebuilder _rebuilder;
-        private readonly IQuizLeaderboardEntryReader _entryReader;
-        private readonly IQuizLeaderboardRealtimePusher _realtimePusher;
+        private readonly IQuizLeaderboardManager _quizLeaderboardManager;
+        private readonly IQuizLeaderboardEntryProvider _quizLeaderboardEntryProvider;
+        private readonly IQuizLeaderboardRealtimePusher _quizLeaderboardRealtimePusher;
         private readonly ILogger<UpdateQuizLeaderboardJob> _logger;
 
-        public UpdateQuizLeaderboardJob(IResultRepository resultRepository
+        public UpdateQuizLeaderboardJob(IResultRepository resultRepo
             , ILeaderboardStore leaderboardStore
-            , IQuizLeaderboardRebuilder rebuilder
-            , IQuizLeaderboardEntryReader entryReader
-            , IQuizLeaderboardRealtimePusher realtimePusher
+            , IQuizLeaderboardManager quizLeaderboardManager
+            , IQuizLeaderboardEntryProvider quizLeaderboardEntryProvider
+            , IQuizLeaderboardRealtimePusher quizLeaderboardRealtimePusher
             , ILogger<UpdateQuizLeaderboardJob> logger)
         {
-            _resultRepository = resultRepository;
+            _resultRepo = resultRepo;
             _leaderboardStore = leaderboardStore;
-            _rebuilder = rebuilder;
-            _entryReader = entryReader;
-            _realtimePusher = realtimePusher;
+            _quizLeaderboardManager = quizLeaderboardManager;
+            _quizLeaderboardEntryProvider = quizLeaderboardEntryProvider;
+            _quizLeaderboardRealtimePusher = quizLeaderboardRealtimePusher;
             _logger = logger;
         }
 
@@ -35,7 +35,7 @@ namespace QuizMate.Application.Leaderboards.Jobs
         {
             try
             {
-                var best = await _resultRepository.GetBestAsync(quizId, userId, cancellationToken);
+                var best = await _resultRepo.GetBestAsync(quizId, userId, cancellationToken);
                 if (best == null)
                 {
                     return;
@@ -61,7 +61,7 @@ namespace QuizMate.Application.Leaderboards.Jobs
 
                     // Wait for a concurrent rebuild instead of writing a lone score into a missing key,
                     // which a lock holder running onlyIfMissing would then treat as already populated.
-                    await _rebuilder.EnsurePopulatedAsync(quizId, cancellationToken);
+                    await _quizLeaderboardManager.EnsurePopulatedAsync(quizId, cancellationToken);
                     await _leaderboardStore.AddIfBetterAsync(quizId, userId, score, cancellationToken);
                 }
 
@@ -73,14 +73,14 @@ namespace QuizMate.Application.Leaderboards.Jobs
                     return;
                 }
 
-                var entries = await _entryReader.ListRankedAsync(quizId, currentTop, cancellationToken);
+                var entries = await _quizLeaderboardEntryProvider.ListRankedAsync(quizId, currentTop, cancellationToken);
                 if (entries.Count == 0)
                 {
                     return;
                 }
 
                 var totalRankedUsers = await _leaderboardStore.GetTotalCountAsync(quizId, cancellationToken);
-                await _realtimePusher.PushLeaderboardUpdatedAsync(quizId
+                await _quizLeaderboardRealtimePusher.PushLeaderboardUpdatedAsync(quizId
                     , entries
                     , totalRankedUsers
                     , cancellationToken);

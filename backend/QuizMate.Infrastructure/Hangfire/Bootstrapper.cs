@@ -1,35 +1,78 @@
+using System.Reflection;
 using Hangfire;
+using Hangfire.Common;
 using Microsoft.Extensions.Hosting;
-using QuizMate.Application.Leaderboards.Jobs;
-using QuizMate.Application.QuizSessions.Jobs;
-using QuizMate.Application.QuizSessions.Policies;
+using QuizMate.Application.Abstractions.Jobs;
+using ApplicationDependencyInjection = QuizMate.Application.DependencyInjection;
 
-namespace QuizMate.Infrastructure.Hangfire;
-
-/// <summary>Registers the recurring jobs at startup. Each job keeps a stable ID, so every instance updates the same schedule.</summary>
-public class Bootstrapper : IHostedService
+namespace QuizMate.Infrastructure.Hangfire
 {
-    private readonly IRecurringJobManager _recurringJobManager;
-
-    public Bootstrapper(IRecurringJobManager recurringJobManager)
+    internal sealed class Bootstrapper : IHostedService
     {
-        _recurringJobManager = recurringJobManager;
+        private readonly IRecurringJobManager _recurringJobManager;
+
+        public Bootstrapper(IRecurringJobManager recurringJobManager)
+        {
+            _recurringJobManager = recurringJobManager;
+        }
+
+        public Task StartAsync(CancellationToken cancellationToken)
+        {
+            RegisterRecurringJobs(ApplicationDependencyInjection.FindJobs(typeof(BaseJob).Assembly), cancellationToken);
+            return Task.CompletedTask;
+        }
+
+        internal void RegisterRecurringJobs(IEnumerable<Type> jobTypes, CancellationToken cancellationToken)
+        {
+            var registrations = new Dictionary<string, (Job Job, string Cron)>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var jobType in jobTypes)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var schedule = jobType.GetCustomAttribute<RecurringJobAttribute>(inherit: false);
+                if (schedule is null)
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(schedule.Id) || string.IsNullOrWhiteSpace(schedule.Cron))
+                {
+                    throw new InvalidOperationException($"Recurring job '{jobType.FullName}' must declare an ID and a schedule.");
+                }
+
+                var method = jobType.GetMethod("ExecuteAsync"
+                    , BindingFlags.Public | BindingFlags.Instance
+                    , binder: null
+                    , types: [typeof(CancellationToken)]
+                    , modifiers: null);
+                if (method is null || method.IsGenericMethod || method.ReturnType != typeof(Task))
+                {
+                    throw new InvalidOperationException(
+                        $"Recurring job '{schedule.Id}' ({jobType.FullName}) must declare public Task ExecuteAsync(CancellationToken).");
+                }
+
+                var job = new Job(jobType, method, new object[] { CancellationToken.None });
+                if (!registrations.TryAdd(schedule.Id, (job, schedule.Cron)))
+                {
+                    throw new InvalidOperationException(
+                        $"Recurring job ID '{schedule.Id}' is shared by '{registrations[schedule.Id].Job.Type.FullName}' and '{jobType.FullName}'.");
+                }
+            }
+
+            foreach (var (id, (job, cron)) in registrations)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    _recurringJobManager.AddOrUpdate(id, job, cron, new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    throw new InvalidOperationException($"Failed to register recurring job '{id}' ({job.Type.FullName}).", exception);
+                }
+            }
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
-
-    public Task StartAsync(CancellationToken cancellationToken)
-    {
-        _recurringJobManager.AddOrUpdate<CleanAbandonedQuizSessionsJob>(nameof(CleanAbandonedQuizSessionsJob)
-            , _ => _.ExecuteAsync(CancellationToken.None)
-            , $"*/{QuizSessionLifetime.CleanupIntervalMinutes} * * * *"
-            , new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
-
-        _recurringJobManager.AddOrUpdate<RebuildQuizLeaderboardsJob>(nameof(RebuildQuizLeaderboardsJob)
-            , _ => _.ExecuteAsync(CancellationToken.None)
-            , Cron.Hourly()
-            , new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
-
-        return Task.CompletedTask;
-    }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

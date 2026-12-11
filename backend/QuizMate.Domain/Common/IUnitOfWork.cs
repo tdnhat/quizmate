@@ -6,10 +6,6 @@ namespace QuizMate.Domain.Common
     {
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
-        /// <summary>
-        /// Runs <paramref name="action"/> in a database transaction, committing only if it completes.
-        /// Load and stage changes inside the action because a retry starts with a clear change tracker.
-        /// </summary>
         Task ExecuteTransactionAsync(
             Func<CancellationToken, Task> action,
             IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,

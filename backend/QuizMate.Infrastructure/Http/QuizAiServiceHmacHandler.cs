@@ -4,27 +4,26 @@ using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Http;
 
-/// <summary>Signs the exact request body when both keys are configured. Requests are unsigned otherwise.</summary>
 public sealed class QuizAiServiceHmacHandler : DelegatingHandler
 {
-    private readonly IOptions<QuizAiServiceSettings> _settings;
+    private readonly IOptions<QuizAiServiceSettings> _quizAiServiceOptions;
     private readonly TimeProvider _timeProvider;
 
-    public QuizAiServiceHmacHandler(IOptions<QuizAiServiceSettings> settings, TimeProvider timeProvider)
+    public QuizAiServiceHmacHandler(IOptions<QuizAiServiceSettings> quizAiServiceOptions, TimeProvider timeProvider)
     {
-        _settings = settings;
+        _quizAiServiceOptions = quizAiServiceOptions;
         _timeProvider = timeProvider;
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var settings = _settings.Value;
+        var settings = _quizAiServiceOptions.Value;
         if (!string.IsNullOrEmpty(settings.ApiKey) && !string.IsNullOrEmpty(settings.SecretKey))
         {
             // The content is buffered (StringContent), so reading it here leaves it intact for sending
             var body = request.Content == null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
             var timestamp = _timeProvider.GetUtcNow().ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
-            var signature = AuthorizationHelper.GenerateHmacSignature(body, timestamp, settings.SecretKey);
+            var signature = HmacSignatureProvider.GenerateHmacSignature(body, timestamp, settings.SecretKey);
 
             SetHeader(request, RequestHeader.XApiKey, settings.ApiKey);
             SetHeader(request, RequestHeader.XTimestamp, timestamp);

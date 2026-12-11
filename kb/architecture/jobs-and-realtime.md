@@ -21,9 +21,9 @@ Cross-transaction side effects never run inside a database transaction directly 
 
 Hangfire runs on PostgreSQL storage (`backend/QuizMate.Infrastructure/Hangfire/HangfireServiceCollectionExtensions.cs`) and executes concrete subclasses of `BaseJob` (`backend/QuizMate.Application/Abstractions/Jobs/BaseJob.cs`).
 
-- **Public contracts:** Because Hangfire activates `public` job classes via DI, services injected into a job constructor (`IQuizLeaderboardRebuilder`, `IQuizLeaderboardEntryReader`, `IQuizPublisher`) must be `public interface` contracts registered explicitly in `AddApplication()`, not `internal` `: IFeatureService` interfaces.
+- **Public contracts:** Because Hangfire activates `public` job classes via DI, services injected into a job constructor (`IQuizLeaderboardManager`, `IQuizLeaderboardEntryProvider`, `IQuizPublishExecutor`) must be `public interface` contracts registered explicitly in `AddApplication()`, not `internal` `: IFeatureService` interfaces.
 - **Idempotency & retries:** Pass small IDs, re-load state from PostgreSQL, let transient storage/Redis errors throw so Hangfire retries, and swallow/log non-fatal SignalR push errors.
-- **Recurring jobs:** Mark recurring jobs with `[AutomaticRetry(Attempts = 0)]` and `[DisableConcurrentExecution]` and register them in `Bootstrapper` (`backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs`): `CleanAbandonedQuizSessionsJob` and `RebuildQuizLeaderboardsJob`.
+- **Recurring jobs:** Declare the stable ID and schedule in `[RecurringJobAttribute]` on the job. `Bootstrapper` discovers and registers the schedules in UTC for `CleanAbandonedQuizSessionsJob`, `RebuildQuizLeaderboardsJob`, and `GenerateParentWeeklyDigestsJob`.
 
 ## SignalR (`WebSocketHub`) and Redis backplane
 

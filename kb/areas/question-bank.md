@@ -1,0 +1,46 @@
+---
+kind: area
+area: question-bank
+route_prefix: api/question-bank
+style: cqrs
+test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
+exemplar: backend/QuizMate.Application/QuestionBank/Commands/QuestionBank/QuestionBankCommandService.cs
+owner: backend team
+status: current
+updated: 2026-12-10
+---
+
+## Owns
+
+Reusable questions tagged by subject, topic and cognitive level (`QuestionBankController`, `api/question-bank`), plus the two quiz routes that consume them: `POST api/quizzes/{quizId:int}/questions/import-from-bank` and `POST api/quizzes/generate-from-matrix`.
+
+## Layout and features
+
+- **Domain (`backend/QuizMate.Domain/QuestionBank/`):** `QuestionBankItem` and `QuestionBankAnswer`. `QuestionBankItem.ToQuestionDraft` copies an item into a quiz draft.
+- **Application:** `backend/QuizMate.Application/QuestionBank/{Commands,Queries}/QuestionBank/`.
+- **Contracts:** `backend/QuizMate.Contracts/QuestionBank/{Requests,Responses}/`.
+
+## Persistence
+
+Tables `question_bank_item` and `question_bank_answer` (`backend/QuizMate.Infrastructure/Data/Configurations/QuestionBank/`). Questions are copied on use: editing a bank item never changes quiz questions or published copies made from it.
+
+## Jobs and realtime
+
+None.
+
+## Permissions
+
+The controller requires `Teacher`/`Admin`. Owners and admins edit items; public items are readable by every teacher. Matrix generation and remedial assignments draw from public items plus the caller's own; smart practice draws from public items only.
+
+## Run and test
+
+No dedicated test class yet; `AnalyticsTests` creates bank items through the API.
+
+## Hazards
+
+- Matrix generation fails with `400` when a rule cannot be filled; it does not fall back to fewer questions.
+
+## Read next
+
+- [Curriculum area](curriculum.md)
+- [Draft/publish pattern](../patterns/draft-publish.md)

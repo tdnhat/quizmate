@@ -2,7 +2,7 @@
 kind: fe-area
 area: categories
 routes: ["/categories", "/categories/all", "/categories/:slug"]
-backend_areas: [categories, quizzes]
+backend_areas: [curriculum, quizzes]
 exemplar: frontend/src/features/categories/containers/category-detail.container.tsx
 target: "features/categories (browse) — Frontend V2 plan §6"
 owner: frontend
@@ -11,6 +11,8 @@ updated: 2026-12-11
 ---
 
 ## Owns
+
+> **Contract drift (2026-12-11, after merging `v2`):** the backend no longer serves `api/categories*` or `api/quizzes/by-category-slug/*`; the V1 category taxonomy became curriculum → grade → subject → topic (glossary). Every call in this area is unmatched in `kb/frontend/api/usage.json` and fails at runtime until the area is ported to the curriculum API. See Frontend V2 plan §13.2.
 
 Browsing categories as a signed-in user: the overview (featured, popular, recently added), the full list, and a category's detail page with its paged, filtered quizzes. Admin maintenance is the separate [category-management](category-management.md) feature.
 
@@ -47,4 +49,4 @@ Done. Browse cards are views shared through `index.ts`; no context holds server 
 
 - [Query hooks pattern](../patterns/query-hooks.md)
 - [List states pattern](../patterns/list-states.md)
-- [Backend categories area](../../areas/categories.md)
+- [Backend curriculum area](../../areas/curriculum.md)

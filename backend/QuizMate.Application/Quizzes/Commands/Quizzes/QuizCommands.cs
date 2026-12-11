@@ -9,15 +9,15 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     internal sealed class CreateQuizCommandHandler
         : ICommandHandler<CreateQuizCommand, int>
     {
-        private readonly IQuizCommandService _service;
+        private readonly IQuizCommandService _quizCommandService;
 
-        public CreateQuizCommandHandler(IQuizCommandService service)
+        public CreateQuizCommandHandler(IQuizCommandService quizCommandService)
         {
-            _service = service;
+            _quizCommandService = quizCommandService;
         }
 
         public Task<int> HandleAsync(CreateQuizCommand command, CancellationToken cancellationToken) =>
-            _service.CreateAsync(command.Request, cancellationToken);
+            _quizCommandService.CreateAsync(command.Request, cancellationToken);
     }
 
     public record UpdateQuizCommand(int Id, UpdateQuizRequest Request) : ICommand<int>;
@@ -25,15 +25,15 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     internal sealed class UpdateQuizCommandHandler
         : ICommandHandler<UpdateQuizCommand, int>
     {
-        private readonly IQuizCommandService _service;
+        private readonly IQuizCommandService _quizCommandService;
 
-        public UpdateQuizCommandHandler(IQuizCommandService service)
+        public UpdateQuizCommandHandler(IQuizCommandService quizCommandService)
         {
-            _service = service;
+            _quizCommandService = quizCommandService;
         }
 
         public Task<int> HandleAsync(UpdateQuizCommand command, CancellationToken cancellationToken) =>
-            _service.UpdateAsync(command.Id, command.Request, cancellationToken);
+            _quizCommandService.UpdateAsync(command.Id, command.Request, cancellationToken);
     }
 
     public record SaveQuizDraftCommand(int? QuizId, SaveQuizDraftRequest Request) : ICommand<SaveQuizDraftResponse>;
@@ -41,15 +41,15 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     internal sealed class SaveQuizDraftCommandHandler
         : ICommandHandler<SaveQuizDraftCommand, SaveQuizDraftResponse>
     {
-        private readonly IQuizCommandService _service;
+        private readonly IQuizCommandService _quizCommandService;
 
-        public SaveQuizDraftCommandHandler(IQuizCommandService service)
+        public SaveQuizDraftCommandHandler(IQuizCommandService quizCommandService)
         {
-            _service = service;
+            _quizCommandService = quizCommandService;
         }
 
         public Task<SaveQuizDraftResponse> HandleAsync(SaveQuizDraftCommand command, CancellationToken cancellationToken) =>
-            _service.SaveDraftAsync(command.QuizId, command.Request, cancellationToken);
+            _quizCommandService.SaveDraftAsync(command.QuizId, command.Request, cancellationToken);
     }
 
     public record ArchiveQuizCommand(int Id) : ICommand<int>;
@@ -57,30 +57,30 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     internal sealed class ArchiveQuizCommandHandler
         : ICommandHandler<ArchiveQuizCommand, int>
     {
-        private readonly IQuizCommandService _service;
+        private readonly IQuizCommandService _quizCommandService;
 
-        public ArchiveQuizCommandHandler(IQuizCommandService service)
+        public ArchiveQuizCommandHandler(IQuizCommandService quizCommandService)
         {
-            _service = service;
+            _quizCommandService = quizCommandService;
         }
 
         public Task<int> HandleAsync(ArchiveQuizCommand command, CancellationToken cancellationToken) =>
-            _service.ArchiveAsync(command.Id, cancellationToken);
+            _quizCommandService.ArchiveAsync(command.Id, cancellationToken);
     }
 
     public record ReactivateQuizCommand(int Id) : ICommand<int>;
 
     internal sealed class ReactivateQuizCommandHandler : ICommandHandler<ReactivateQuizCommand, int>
     {
-        private readonly IQuizCommandService _service;
+        private readonly IQuizCommandService _quizCommandService;
 
-        public ReactivateQuizCommandHandler(IQuizCommandService service)
+        public ReactivateQuizCommandHandler(IQuizCommandService quizCommandService)
         {
-            _service = service;
+            _quizCommandService = quizCommandService;
         }
 
         public Task<int> HandleAsync(ReactivateQuizCommand command, CancellationToken cancellationToken) =>
-            _service.ReactivateAsync(command.Id, cancellationToken);
+            _quizCommandService.ReactivateAsync(command.Id, cancellationToken);
     }
 
     public record UpdateQuizVisibilityCommand(int Id, bool IsPublic) : ICommand<int>;
@@ -88,15 +88,15 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     internal sealed class UpdateQuizVisibilityCommandHandler
         : ICommandHandler<UpdateQuizVisibilityCommand, int>
     {
-        private readonly IQuizCommandService _service;
+        private readonly IQuizCommandService _quizCommandService;
 
-        public UpdateQuizVisibilityCommandHandler(IQuizCommandService service)
+        public UpdateQuizVisibilityCommandHandler(IQuizCommandService quizCommandService)
         {
-            _service = service;
+            _quizCommandService = quizCommandService;
         }
 
         public Task<int> HandleAsync(UpdateQuizVisibilityCommand command, CancellationToken cancellationToken) =>
-            _service.SetVisibilityAsync(command.Id, command.IsPublic, cancellationToken);
+            _quizCommandService.SetVisibilityAsync(command.Id, command.IsPublic, cancellationToken);
     }
 
     public record DuplicateQuizCommand(int Id) : ICommand<int>;
@@ -104,15 +104,15 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     internal sealed class DuplicateQuizCommandHandler
         : ICommandHandler<DuplicateQuizCommand, int>
     {
-        private readonly IQuizCommandService _service;
+        private readonly IQuizCommandService _quizCommandService;
 
-        public DuplicateQuizCommandHandler(IQuizCommandService service)
+        public DuplicateQuizCommandHandler(IQuizCommandService quizCommandService)
         {
-            _service = service;
+            _quizCommandService = quizCommandService;
         }
 
         public Task<int> HandleAsync(DuplicateQuizCommand command, CancellationToken cancellationToken) =>
-            _service.DuplicateAsync(command.Id, cancellationToken);
+            _quizCommandService.DuplicateAsync(command.Id, cancellationToken);
     }
 
     public record DeleteQuizCommand(int Id) : ICommand;
@@ -120,16 +120,16 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
     internal sealed class DeleteQuizCommandHandler
         : ICommandHandler<DeleteQuizCommand, Unit>
     {
-        private readonly IQuizCommandService _service;
+        private readonly IQuizCommandService _quizCommandService;
 
-        public DeleteQuizCommandHandler(IQuizCommandService service)
+        public DeleteQuizCommandHandler(IQuizCommandService quizCommandService)
         {
-            _service = service;
+            _quizCommandService = quizCommandService;
         }
 
         public async Task<Unit> HandleAsync(DeleteQuizCommand command, CancellationToken cancellationToken)
         {
-            await _service.DeleteAsync(command.Id, cancellationToken);
+            await _quizCommandService.DeleteAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }

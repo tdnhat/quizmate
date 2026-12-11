@@ -10,7 +10,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
     {
         public void Configure(EntityTypeBuilder<QuizPublishTracking> entity)
         {
-            entity.ToTable("quiz_publish_trackings", table =>
+            entity.ToTable("quiz_publish_tracking", table =>
             {
                 table.HasCheckConstraint("ck_quiz_publish_trackings_status",
                     EnumCheckConstraint.In<QuizPublishStatus>("status"));

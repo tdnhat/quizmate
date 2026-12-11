@@ -23,7 +23,7 @@ Dependency direction and layout rules are enforced by `backend/QuizMate.Architec
 
 ## Feature placement
 
-Code is grouped by **area** (`Account`, `Categories`, `Quizzes`, `QuizSessions`, `Results`, `Leaderboards`, `WebSockets`), then by **feature** (plural resource name, e.g. `QuizReviews` under `Quizzes`).
+Code is grouped by **area** (`Account`, `Curriculum`, `Quizzes`, `QuestionBank`, `Classrooms`, `Assignments`, `QuizSessions`, `Results`, `Analytics`, `Leaderboards`, `WebSockets`), then by **feature** (plural resource name, e.g. `QuizReviews` under `Quizzes`).
 
 | Layer | Path pattern | Examples |
 |---|---|---|
@@ -31,7 +31,7 @@ Code is grouped by **area** (`Account`, `Categories`, `Quizzes`, `QuizSessions`,
 | Domain repositories | `backend/QuizMate.Domain/<Area>/Repositories/` | `IQuizReviewRepository.cs` |
 | Contracts DTOs | `backend/QuizMate.Contracts/<Feature>/{Requests,Responses}/` | `SubmitQuizReviewRequest.cs`, `QuizReviewResponse.cs` |
 | Application commands & queries | `backend/QuizMate.Application/<Area>/{Commands,Queries}/<Feature>/` | `QuizReviewCommands.cs`, `QuizReviewCommandService.cs`, `QuizReviewQueries.cs`, `QuizReviewQueryService.cs` |
-| Area-shared services | `backend/QuizMate.Application/<Area>/` | `IQuizPermissionChecker.cs`, `IQuizLeaderboardRebuilder.cs`, `QuizQueryExtensions.cs` |
+| Area-shared services | `backend/QuizMate.Application/<Area>/` | `IQuizPermissionChecker.cs`, `IQuizLeaderboardManager.cs`, `QuizQueryExtensions.cs` |
 | Domain event handlers | `backend/QuizMate.Application/DomainEventHandlers/` | `ResultSubmittedDomainEventHandler.cs` |
 | EF configs & repositories | `backend/QuizMate.Infrastructure/Data/Configurations/<Area>/`, `Repositories/<Area>/` | `QuizReviewConfiguration.cs`, `QuizReviewRepository.cs` |
 | API controllers & hubs | `backend/QuizMate.Api/Controllers/`, `Hubs/` | `QuizReviewController.cs`, `WebSocketHub.cs` |

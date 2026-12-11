@@ -56,7 +56,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.Equal(quiz.Id, result.Quiz.Id);
         Assert.Equal(4, result.Quiz.Questions.Count);
         Assert.Equal(4, result.ResultAnswers.Count);
-        Assert.Equal(3, result.ResultAnswers.Count(answer => answer.IsCorrect));
+        Assert.Equal(3, result.ResultAnswers.Count(answer => answer.IsCorrect == true));
     }
 
     [Fact]

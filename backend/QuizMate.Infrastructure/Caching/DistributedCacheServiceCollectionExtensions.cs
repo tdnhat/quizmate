@@ -8,7 +8,6 @@ namespace QuizMate.Infrastructure.Caching;
 
 public static class DistributedCacheServiceCollectionExtensions
 {
-    /// <summary>Creates the shared Redis connection on first use.</summary>
     public static IServiceCollection AddDistributedCache(this IServiceCollection services, IConfiguration config)
     {
         config.GetSection(RedisSettings.SectionName).Get<RedisSettings>(options => options.BindNonPublicProperties = true);
@@ -28,7 +27,6 @@ public static class DistributedCacheServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Reuses the cache multiplexer to deliver SignalR events across API instances.</summary>
     public static ISignalRServerBuilder AddRedisBackplane(this ISignalRServerBuilder builder)
     {
         builder.AddStackExchangeRedis();

@@ -7,23 +7,22 @@ using QuizMate.Application.WebSockets.Commands.WebSocketConnections;
 
 namespace QuizMate.Api.Hubs
 {
-    /// <summary>Manages connection lifetimes. Clients receive updates here and send session actions over REST.</summary>
     [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
     public class WebSocketHub : Hub
     {
-        private readonly ICommandDispatcher _commands;
+        private readonly ICommandDispatcher _commandDispatcher;
         private readonly ILogger<WebSocketHub> _logger;
 
-        public WebSocketHub(ICommandDispatcher commands
+        public WebSocketHub(ICommandDispatcher commandDispatcher
             , ILogger<WebSocketHub> logger)
         {
-            _commands = commands;
+            _commandDispatcher = commandDispatcher;
             _logger = logger;
         }
 
         public override async Task OnConnectedAsync()
         {
-            await _commands.SendAsync(new ConnectWebSocketCommand(Context.ConnectionId), Context.ConnectionAborted);
+            await _commandDispatcher.SendAsync(new ConnectWebSocketCommand(Context.ConnectionId), Context.ConnectionAborted);
             await base.OnConnectedAsync();
         }
 
@@ -32,7 +31,7 @@ namespace QuizMate.Api.Hubs
             var connectionId = Context.ConnectionId;
             try
             {
-                await _commands.SendAsync(new LeaveQuizSessionCommand(connectionId));
+                await _commandDispatcher.SendAsync(new LeaveQuizSessionCommand(connectionId));
             }
             catch (Exception ex)
             {
@@ -40,7 +39,7 @@ namespace QuizMate.Api.Hubs
             }
             finally
             {
-                await _commands.SendAsync(new DisconnectWebSocketCommand(connectionId));
+                await _commandDispatcher.SendAsync(new DisconnectWebSocketCommand(connectionId));
             }
             await base.OnDisconnectedAsync(exception);
         }

@@ -1,18 +1,59 @@
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Validation;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
     public partial class Question
     {
         internal static void EnsurePublishable(QuestionDraft draft) =>
-            EnsureValid(draft.Text, draft.Points, draft.TimeLimitSeconds, draft.Answers.Count
-                , draft.Answers.Select(answer => (answer.Text, answer.IsCorrect)));
+            EnsureValid(draft.Text
+                , draft.QuestionType
+                , draft.Points
+                , draft.TimeLimitSeconds
+                , draft.Answers);
 
-        internal QuestionDraft ToDraft() => new(Id, Text, QuestionType, Points, ImageUrl, Explanation
+        internal QuestionDraft ToDraft() => new(Id
+            , Text
+            , QuestionType
+            , Points
+            , ImageUrl
+            , Explanation
             , Answers.OrderBy(answer => answer.Index)
-                .Select(answer => new AnswerDraft(answer.Id, answer.Text, answer.IsCorrect, answer.Explanation))
+                .Select(answer => new AnswerDraft(answer.Id
+                    , answer.Text
+                    , answer.IsCorrect
+                    , answer.Explanation
+                    , answer.MatchText
+                    , answer.OrderIndex))
                 .ToList()
-            , TimeLimitSeconds);
+            , TimeLimitSeconds
+            , TopicId
+            , CognitiveLevel
+            , ContentFormat
+            , AudioUrl
+            , GradingConfig);
+
+        public QuestionDraft ToNewQuestionDraft() => new(null
+            , Text
+            , QuestionType
+            , Points
+            , ImageUrl
+            , Explanation
+            , Answers.OrderBy(answer => answer.Index)
+                .Select(answer => new AnswerDraft(null
+                    , answer.Text
+                    , answer.IsCorrect
+                    , answer.Explanation
+                    , answer.MatchText
+                    , answer.OrderIndex))
+                .ToList()
+            , TimeLimitSeconds
+            , TopicId
+            , CognitiveLevel
+            , ContentFormat
+            , AudioUrl
+            , GradingConfig);
 
         internal static Question Create(QuestionDraft draft, int index, bool strictValidation = true)
         {
@@ -26,13 +67,13 @@ namespace QuizMate.Domain.Quizzes.Entities
         {
             UpdateContent(draft, index, strictValidation);
 
-            var keep = draft.Answers.Where(a => a.Id.HasValue).Select(a => a.Id!.Value).ToHashSet();
-            Answers.RemoveAll(a => !keep.Contains(a.Id));
+            var keep = draft.Answers.Where(answer => answer.Id.HasValue).Select(answer => answer.Id!.Value).ToHashSet();
+            Answers.RemoveAll(answer => !keep.Contains(answer.Id));
 
             for (var answerIndex = 0; answerIndex < draft.Answers.Count; answerIndex++)
             {
                 var answerDraft = draft.Answers[answerIndex];
-                var existing = answerDraft.Id.HasValue ? Answers.FirstOrDefault(a => a.Id == answerDraft.Id) : null;
+                var existing = answerDraft.Id.HasValue ? Answers.FirstOrDefault(answer => answer.Id == answerDraft.Id) : null;
                 if (existing == null)
                 {
                     Answers.Add(Answer.Create(answerDraft, answerIndex));
@@ -68,34 +109,43 @@ namespace QuizMate.Domain.Quizzes.Entities
             Points = draft.Points;
             TimeLimitSeconds = draft.TimeLimitSeconds;
             ImageUrl = draft.ImageUrl;
+            AudioUrl = string.IsNullOrWhiteSpace(draft.AudioUrl) ? null : draft.AudioUrl.Trim();
             Explanation = draft.Explanation;
+            TopicId = draft.TopicId;
+            CognitiveLevel = Enum.IsDefined(draft.CognitiveLevel) ? draft.CognitiveLevel : CognitiveLevel.Understand;
+            ContentFormat = Enum.IsDefined(draft.ContentFormat) ? draft.ContentFormat : ContentFormat.MarkdownLatex;
+            GradingConfig = string.IsNullOrWhiteSpace(draft.GradingConfig) ? null : draft.GradingConfig.Trim();
         }
 
         internal IReadOnlyList<QuizPublishError> GetPublishErrors(int questionIndex) =>
-            FindProblems(Text, Points, TimeLimitSeconds, Answers.Count
-                    , Answers.OrderBy(answer => answer.Index).Select(answer => (answer.Text, answer.IsCorrect)))
-                .Select(problem => new QuizPublishError(questionIndex, problem.Field, problem.Message))
+            FindProblems(Text
+                    , QuestionType
+                    , Points
+                    , TimeLimitSeconds
+                    , Answers.OrderBy(answer => answer.Index)
+                        .Select(answer => new AnswerDraft(answer.Id, answer.Text, answer.IsCorrect, answer.Explanation, answer.MatchText, answer.OrderIndex))
+                        .ToList())
+                .Select(problem => new QuizPublishError(questionIndex, problem.Field, problem.Message, Id > 0 ? Id : null))
                 .ToList();
 
         private static void EnsureValid(string text
+            , QuestionType questionType
             , int points
             , int? timeLimitSeconds
-            , int answerCount
-            , IEnumerable<(string Text, bool IsCorrect)> answers)
+            , IReadOnlyList<AnswerDraft> answers)
         {
-            var problem = FindProblems(text, points, timeLimitSeconds, answerCount, answers).FirstOrDefault();
+            var problem = FindProblems(text, questionType, points, timeLimitSeconds, answers).FirstOrDefault();
             if (problem != default)
             {
                 throw new BadRequestException(problem.Message);
             }
         }
 
-        /// <summary>Lists every reason the question cannot be published, so authors see them all at once.</summary>
         private static IEnumerable<(string Field, string Message)> FindProblems(string text
+            , QuestionType questionType
             , int points
             , int? timeLimitSeconds
-            , int answerCount
-            , IEnumerable<(string Text, bool IsCorrect)> answers)
+            , IReadOnlyList<AnswerDraft> answers)
         {
             if (string.IsNullOrWhiteSpace(text))
             {
@@ -113,20 +163,21 @@ namespace QuizMate.Domain.Quizzes.Entities
                     , $"A question time limit must be between {MinTimeLimitSeconds} and {MaxTimeLimitSeconds} seconds.");
             }
 
-            if (answerCount < MinAnswers)
-            {
-                yield return ("answers", $"A question must have at least {MinAnswers} answers.");
-            }
-
-            var answerList = answers.ToList();
-            if (answerList.Any(answer => string.IsNullOrWhiteSpace(answer.Text)))
+            if (answers.Any(answer => string.IsNullOrWhiteSpace(answer.Text)))
             {
                 yield return ("answers", "An answer must have text.");
             }
 
-            if (!answerList.Any(answer => answer.IsCorrect))
+            var validator = QuestionValidatorFactory.Find(questionType);
+            if (validator == null)
             {
-                yield return ("answers", "A question must have a correct answer.");
+                yield return ("questionType", $"Unsupported question type '{questionType}'.");
+                yield break;
+            }
+
+            foreach (var problem in validator.Validate(answers))
+            {
+                yield return problem;
             }
         }
     }

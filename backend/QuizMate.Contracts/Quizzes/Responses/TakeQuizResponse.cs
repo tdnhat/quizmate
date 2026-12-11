@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using QuizMate.Contracts.Account.Responses;
+using QuizMate.Domain.Enums;
 using QuizEntity = QuizMate.Domain.Quizzes.Entities.Quiz;
 
 namespace QuizMate.Contracts.Quizzes.Responses
@@ -13,7 +14,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
             {
                 Id = quiz.Id,
                 Title = content.Title,
-                Slug = quiz.Slug,
                 Description = content.Description,
                 CreatedAt = quiz.CreatedAt,
                 UpdatedAt = quiz.UpdatedAt,
@@ -28,8 +28,14 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 Status = quiz.Status.ToString(),
                 Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
                 Completions = quiz.Results.Count,
-                CategoryId = content.CategoryId,
-                CategoryName = content.Category != null ? content.Category.Name : "Unknown Category",
+                EducationStage = content.EducationStage.ToString(),
+                CurriculumId = content.CurriculumId,
+                GradeId = content.GradeId,
+                SubjectId = content.SubjectId,
+                SubjectName = content.Subject != null ? content.Subject.Name : string.Empty,
+                SubjectSlug = content.Subject != null ? content.Subject.Slug : string.Empty,
+                PrimaryTopicId = content.PrimaryTopicId,
+                PrimaryTopicName = content.PrimaryTopic != null ? content.PrimaryTopic.Name : null,
                 Owner = new UserResponse
                 {
                     Id = quiz.Owner.Id,
@@ -49,12 +55,24 @@ namespace QuizMate.Contracts.Quizzes.Responses
                         question.Id,
                         question.Text,
                         question.QuestionType.ToString(),
+                        question.ContentFormat.ToString(),
                         question.Points,
                         question.TimeLimitSeconds,
                         question.ImageUrl,
-                        question.Answers.OrderBy(answer => answer.Index)
-                            .Select(answer => new TakeQuizAnswerResponse(answer.Id, answer.Text))
-                            .ToList()))
+                        question.AudioUrl,
+                        // A fill-in-the-blank question's answer rows are its accepted answers, so the taker gets none.
+                        question.QuestionType == QuestionType.FillInTheBlank
+                            ? new List<TakeQuizAnswerResponse>()
+                            : question.Answers.OrderBy(answer => answer.Index)
+                                .Select(answer => new TakeQuizAnswerResponse(answer.Id, answer.Text))
+                                .ToList(),
+                        question.QuestionType == QuestionType.Matching
+                            ? question.Answers
+                                .Where(answer => answer.MatchText != null)
+                                .OrderBy(answer => answer.MatchText)
+                                .Select(answer => answer.MatchText!)
+                                .ToList()
+                            : new List<string>()))
                     .ToList(),
             };
 
@@ -64,10 +82,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
         private static readonly Expression<Func<QuizEntity, TakeQuizResponse>> DraftSelection =
             QuizContentSelection.ForDraft(ContentSelection);
 
-        /// <summary>The current published copy that callers take. Use it only on published quizzes.</summary>
         public new static Expression<Func<QuizEntity, TakeQuizResponse>> GetSelection() => PublishedSelection;
 
-        /// <summary>The draft when <paramref name="published"/> is false, for an owner previewing an unpublished quiz.</summary>
         public new static Expression<Func<QuizEntity, TakeQuizResponse>> GetSelection(bool published) =>
             published ? PublishedSelection : DraftSelection;
     }
@@ -76,10 +92,13 @@ namespace QuizMate.Contracts.Quizzes.Responses
         int Id,
         string Text,
         string QuestionType,
+        string ContentFormat,
         int Points,
         int? TimeLimitSeconds,
         string? ImageUrl,
-        List<TakeQuizAnswerResponse> Answers);
+        string? AudioUrl,
+        List<TakeQuizAnswerResponse> Answers,
+        List<string> MatchOptions);
 
     public sealed record TakeQuizAnswerResponse(int Id, string Text);
 }

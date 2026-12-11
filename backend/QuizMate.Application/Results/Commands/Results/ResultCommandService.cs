@@ -1,35 +1,49 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Assignments;
 using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Results.Requests;
+using QuizMate.Domain.Assignments.Entities;
+using QuizMate.Domain.Assignments.Repositories;
+using QuizMate.Domain.Classrooms.Repositories;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Results.Entities;
+using QuizMate.Domain.Quizzes.Grading;
 using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Results.Commands.Results
 {
-    /// <summary>Grading solo attempts. A quiz the caller cannot read is not found.</summary>
     internal sealed class ResultCommandService : IResultCommandService
     {
-        private readonly IResultRepository _resultRepository;
-        private readonly IQuizRepository _quizRepository;
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IResultRepository _resultRepo;
+        private readonly IQuizRepository _quizRepo;
+        private readonly IAssignmentRepository _assignmentRepo;
+        private readonly IClassroomMemberRepository _classroomMemberRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
+        private readonly IUnrevealedExamProvider _unrevealedExamProvider;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
-        public ResultCommandService(IResultRepository resultRepository
-            , IQuizRepository quizRepository
-            , IQuizPermissionChecker quizPermissions
+        public ResultCommandService(IResultRepository resultRepo
+            , IQuizRepository quizRepo
+            , IAssignmentRepository assignmentRepo
+            , IClassroomMemberRepository classroomMemberRepo
+            , IQuizPermissionChecker quizPermissionChecker
+            , IUnrevealedExamProvider unrevealedExamProvider
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
-            _resultRepository = resultRepository;
-            _quizRepository = quizRepository;
-            _quizPermissions = quizPermissions;
+            _resultRepo = resultRepo;
+            _quizRepo = quizRepo;
+            _assignmentRepo = assignmentRepo;
+            _classroomMemberRepo = classroomMemberRepo;
+            _quizPermissionChecker = quizPermissionChecker;
+            _unrevealedExamProvider = unrevealedExamProvider;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -38,27 +52,87 @@ namespace QuizMate.Application.Results.Commands.Results
         public async Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            var quiz = await _quizPermissions.GetReadableQuery()
-                    .Where(candidate => candidate.Id == request.QuizId)
-                    .Select(candidate => new { candidate.Id, candidate.PublishedId })
-                    .FirstOrDefaultAsync(cancellationToken)
-                ?? throw new NotFoundException("Quiz not found.");
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            var source = request.Source;
+            int? pinnedPublishedId = null;
 
-            // An attempt started before a republish is graded against the copy it was taken from.
-            var publishedId = request.PublishedId ?? quiz.PublishedId
-                ?? throw new BadRequestException("Only published quizzes can be submitted.");
-            var publication = await _quizRepository.FindPublishedCopyAsync(quiz.Id, publishedId, cancellationToken)
+            if (request.AssignmentId.HasValue)
+            {
+                var assignment = await _assignmentRepo.GetWithTargetsAsync(request.AssignmentId.Value, cancellationToken)
+                    ?? throw new NotFoundException("Assignment not found.");
+
+                if (assignment.QuizId != request.QuizId)
+                {
+                    throw new BadRequestException("The submitted quiz does not match this assignment.");
+                }
+
+                // Access before state, so an outsider cannot learn whether the assignment is open.
+                var isMember = await _classroomMemberRepo.IsActiveMemberAsync(assignment.ClassroomId, userId, cancellationToken);
+                if (!isMember || !assignment.IsTargetedToStudent(userId))
+                {
+                    throw new ForbiddenException("You are not assigned to this assignment.");
+                }
+
+                assignment.EnsureSubmittable(now);
+
+                if (assignment.MaxAttempts.HasValue)
+                {
+                    var attempts = await _resultRepo.CountByAssignmentAndUserAsync(assignment.Id, userId, cancellationToken);
+                    if (attempts >= assignment.MaxAttempts.Value)
+                    {
+                        throw new ConflictException("You have reached the maximum number of attempts for this assignment.");
+                    }
+                }
+
+                pinnedPublishedId = assignment.PublishedId;
+                source = ResultSource.Assignment;
+            }
+
+            var publishedId = pinnedPublishedId;
+            if (!publishedId.HasValue)
+            {
+                var quiz = await _quizPermissionChecker.GetReadableQuery()
+                        .Where(candidate => candidate.Id == request.QuizId)
+                        .Select(candidate => new { candidate.Id, candidate.PublishedId })
+                        .FirstOrDefaultAsync(cancellationToken)
+                    ?? throw new NotFoundException("Quiz not found.");
+
+                // A solo attempt would grade the exam's questions before the exam reveals its answers.
+                var unrevealedExamQuizIds = await _unrevealedExamProvider.GetQuizIdsAsync(userId, cancellationToken);
+                if (unrevealedExamQuizIds.Contains(quiz.Id))
+                {
+                    throw new ConflictException("This quiz is assigned to you as an exam. Take it from the assignment until the exam's answers are released.");
+                }
+
+                // An attempt started before a republish is graded against the copy it was taken from.
+                publishedId = request.PublishedId ?? quiz.PublishedId
+                    ?? throw new BadRequestException("Only published quizzes can be submitted.");
+            }
+
+            var publication = await _quizRepo.FindPublishedCopyAsync(request.QuizId, publishedId.Value, cancellationToken)
                 ?? throw new BadRequestException("The quiz version was not found.");
 
-            var answers = (request.ResultAnswers ?? []).Select(answer => (answer.QuestionId, answer.AnswerId));
-            var result = Result.Submit(quiz.Id
+            var answers = (request.ResultAnswers ?? [])
+                .Select(answer => new SubmittedAnswerInput(
+                    answer.QuestionId,
+                    answer.AnswerId,
+                    answer.SelectedAnswerIds,
+                    answer.TextAnswer,
+                    answer.MatchingPairs?
+                        .Select(pair => new MatchingPairInput(pair.AnswerId, pair.MatchedText))
+                        .ToList(),
+                    answer.OrderedAnswerIds));
+
+            var result = Result.Submit(request.QuizId
                 , publication
                 , userId
                 , request.TimeTaken
                 , answers
-                , _timeProvider.GetUtcNow().UtcDateTime);
+                , now
+                , source
+                , request.AssignmentId);
 
-            _resultRepository.Add(result);
+            _resultRepo.Add(result);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result.Id;
         }

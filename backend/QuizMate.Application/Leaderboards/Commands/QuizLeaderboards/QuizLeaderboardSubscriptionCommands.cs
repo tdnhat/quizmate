@@ -6,16 +6,16 @@ namespace QuizMate.Application.Leaderboards.Commands.QuizLeaderboards
 
     internal sealed class SubscribeQuizLeaderboardCommandHandler : ICommandHandler<SubscribeQuizLeaderboardCommand, Unit>
     {
-        private readonly IQuizLeaderboardSubscriptionCommandService _service;
+        private readonly IQuizLeaderboardSubscriptionCommandService _quizLeaderboardSubscriptionCommandService;
 
-        public SubscribeQuizLeaderboardCommandHandler(IQuizLeaderboardSubscriptionCommandService service)
+        public SubscribeQuizLeaderboardCommandHandler(IQuizLeaderboardSubscriptionCommandService quizLeaderboardSubscriptionCommandService)
         {
-            _service = service;
+            _quizLeaderboardSubscriptionCommandService = quizLeaderboardSubscriptionCommandService;
         }
 
         public async Task<Unit> HandleAsync(SubscribeQuizLeaderboardCommand command, CancellationToken cancellationToken)
         {
-            await _service.SubscribeAsync(command.QuizId, cancellationToken);
+            await _quizLeaderboardSubscriptionCommandService.SubscribeAsync(command.QuizId, cancellationToken);
             return Unit.Value;
         }
     }
@@ -24,16 +24,16 @@ namespace QuizMate.Application.Leaderboards.Commands.QuizLeaderboards
 
     internal sealed class UnsubscribeQuizLeaderboardCommandHandler : ICommandHandler<UnsubscribeQuizLeaderboardCommand, Unit>
     {
-        private readonly IQuizLeaderboardSubscriptionCommandService _service;
+        private readonly IQuizLeaderboardSubscriptionCommandService _quizLeaderboardSubscriptionCommandService;
 
-        public UnsubscribeQuizLeaderboardCommandHandler(IQuizLeaderboardSubscriptionCommandService service)
+        public UnsubscribeQuizLeaderboardCommandHandler(IQuizLeaderboardSubscriptionCommandService quizLeaderboardSubscriptionCommandService)
         {
-            _service = service;
+            _quizLeaderboardSubscriptionCommandService = quizLeaderboardSubscriptionCommandService;
         }
 
         public async Task<Unit> HandleAsync(UnsubscribeQuizLeaderboardCommand command, CancellationToken cancellationToken)
         {
-            await _service.UnsubscribeAsync(command.QuizId, cancellationToken);
+            await _quizLeaderboardSubscriptionCommandService.UnsubscribeAsync(command.QuizId, cancellationToken);
             return Unit.Value;
         }
     }

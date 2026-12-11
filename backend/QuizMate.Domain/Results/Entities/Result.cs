@@ -1,5 +1,6 @@
 using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Common;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Domain.Results.Entities
@@ -13,16 +14,17 @@ namespace QuizMate.Domain.Results.Entities
         public int UserId { get; private set; }
         public int QuizId { get; private set; }
         public int PublishedId { get; private set; }
-        public int Score { get; private set; }
-        public int MaxScore { get; private set; }
+        public ResultSource Source { get; private set; } = ResultSource.Solo;
+        public int? AssignmentId { get; private set; }
+        public decimal Score { get; private set; }
+        public decimal MaxScore { get; private set; }
         public int CorrectAnswersCount { get; private set; }
         public int IncorrectAnswersCount { get; private set; }
         public int UnansweredCount { get; private set; }
         public DateTime AttemptedAt { get; private set; }
         public int TimeTaken { get; private set; } // Seconds
         public bool IsPassed { get; private set; }
-        /// <summary>Score as a fraction of MaxScore; not stored. Unlike Quiz.PassingScore, it is not a percentage.</summary>
-        public double PassRate => MaxScore > 0 ? (double)Score / MaxScore : 0;
+        public double PassRate => MaxScore > 0 ? (double)(Score / MaxScore) : 0;
 
         public virtual AppUser User { get; protected set; } = null!;
         public virtual Quiz Quiz { get; protected set; } = null!;

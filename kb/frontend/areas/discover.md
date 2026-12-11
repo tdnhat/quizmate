@@ -2,7 +2,7 @@
 kind: fe-area
 area: discover
 routes: ["/home"]
-backend_areas: [categories, quizzes]
+backend_areas: [curriculum, quizzes]
 exemplar: frontend/src/features/discover/containers/discover.container.tsx
 target: "features/discover, a thin page over shared cards — Frontend V2 plan §6"
 owner: frontend
@@ -11,6 +11,8 @@ updated: 2026-12-11
 ---
 
 ## Owns
+
+> **Contract drift (2026-12-11, after merging `v2`):** the backend no longer serves `api/categories*` or `api/quizzes/by-category-slug/*`; the V1 category taxonomy became curriculum → grade → subject → topic (glossary). Every call in this area is unmatched in `kb/frontend/api/usage.json` and fails at runtime until the area is ported to the curriculum API. See Frontend V2 plan §13.2.
 
 The signed-in home page: up to six featured categories (falling back to the first six of all categories) and six popular public quizzes.
 

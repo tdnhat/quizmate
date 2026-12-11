@@ -34,7 +34,6 @@ namespace QuizMate.Infrastructure.Data
 
         protected TContext DbContext => _dbFactory.DbContext;
 
-        /// <summary>Persists changes and their domain event effects in the same transaction.</summary>
         public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             if (!HasDomainEvents())

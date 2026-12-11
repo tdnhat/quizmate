@@ -8,7 +8,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
     {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
-        public string Slug { get; set; } = string.Empty;
 
         public string? Description { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -25,8 +24,14 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public double Rating { get; set; }
         public int Completions { get; set; }
 
-        public int CategoryId { get; set; }
-        public string CategoryName { get; set; } = string.Empty;
+        public string EducationStage { get; set; } = string.Empty;
+        public int? CurriculumId { get; set; }
+        public int? GradeId { get; set; }
+        public int SubjectId { get; set; }
+        public string SubjectName { get; set; } = string.Empty;
+        public string SubjectSlug { get; set; } = string.Empty;
+        public int? PrimaryTopicId { get; set; }
+        public string? PrimaryTopicName { get; set; }
         public UserResponse Owner { get; set; } = null!;
 
         public List<string> Tags { get; set; } = [];
@@ -36,7 +41,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
             {
                 Id = quiz.Id,
                 Title = content.Title,
-                Slug = quiz.Slug,
                 Description = content.Description,
                 CreatedAt = quiz.CreatedAt,
                 UpdatedAt = quiz.UpdatedAt,
@@ -51,8 +55,14 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 Status = quiz.Status.ToString(),
                 Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
                 Completions = quiz.Results.Count,
-                CategoryId = content.CategoryId,
-                CategoryName = content.Category != null ? content.Category.Name : "Unknown Category",
+                EducationStage = content.EducationStage.ToString(),
+                CurriculumId = content.CurriculumId,
+                GradeId = content.GradeId,
+                SubjectId = content.SubjectId,
+                SubjectName = content.Subject != null ? content.Subject.Name : string.Empty,
+                SubjectSlug = content.Subject != null ? content.Subject.Slug : string.Empty,
+                PrimaryTopicId = content.PrimaryTopicId,
+                PrimaryTopicName = content.PrimaryTopic != null ? content.PrimaryTopic.Name : null,
                 Owner = new UserResponse
                 {
                     Id = quiz.Owner.Id,
@@ -74,10 +84,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
         private static readonly Expression<Func<QuizEntity, QuizSummaryResponse>> PublishedSelection =
             QuizContentSelection.ForPublished(ContentSelection);
 
-        /// <summary>The draft content, for the owner's library and admin management.</summary>
         public static Expression<Func<QuizEntity, QuizSummaryResponse>> GetSelection() => DraftSelection;
 
-        /// <summary>The current published copy when <paramref name="published"/> is set; use it only on published quizzes.</summary>
         public static Expression<Func<QuizEntity, QuizSummaryResponse>> GetSelection(bool published) =>
             published ? PublishedSelection : DraftSelection;
     }

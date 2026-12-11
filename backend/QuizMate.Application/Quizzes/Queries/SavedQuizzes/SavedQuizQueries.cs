@@ -11,15 +11,15 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
     internal sealed class GetSavedQuizStatusQueryHandler
         : IQueryHandler<GetSavedQuizStatusQuery, SavedQuizStatusResponse>
     {
-        private readonly ISavedQuizQueryService _service;
+        private readonly ISavedQuizQueryService _savedQuizQueryService;
 
-        public GetSavedQuizStatusQueryHandler(ISavedQuizQueryService service)
+        public GetSavedQuizStatusQueryHandler(ISavedQuizQueryService savedQuizQueryService)
         {
-            _service = service;
+            _savedQuizQueryService = savedQuizQueryService;
         }
 
         public Task<SavedQuizStatusResponse> HandleAsync(GetSavedQuizStatusQuery query, CancellationToken cancellationToken) =>
-            _service.GetStatusAsync(query.QuizId, cancellationToken);
+            _savedQuizQueryService.GetStatusAsync(query.QuizId, cancellationToken);
     }
 
     public record GetSavedQuizzesQuery(ListQuizzesRequest Query) : IQuery<PagingResult<QuizSummaryResponse>>;
@@ -27,14 +27,14 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
     internal sealed class GetSavedQuizzesQueryHandler
         : IQueryHandler<GetSavedQuizzesQuery, PagingResult<QuizSummaryResponse>>
     {
-        private readonly ISavedQuizQueryService _service;
+        private readonly ISavedQuizQueryService _savedQuizQueryService;
 
-        public GetSavedQuizzesQueryHandler(ISavedQuizQueryService service)
+        public GetSavedQuizzesQueryHandler(ISavedQuizQueryService savedQuizQueryService)
         {
-            _service = service;
+            _savedQuizQueryService = savedQuizQueryService;
         }
 
         public Task<PagingResult<QuizSummaryResponse>> HandleAsync(GetSavedQuizzesQuery query, CancellationToken cancellationToken) =>
-            _service.ListAsync(query.Query, cancellationToken);
+            _savedQuizQueryService.ListAsync(query.Query, cancellationToken);
     }
 }

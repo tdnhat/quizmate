@@ -6,21 +6,20 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Commands.SavedQuizzes
 {
-    /// <summary>Saving and unsaving quizzes for the current user. A quiz the caller cannot read is not found.</summary>
     internal sealed class SavedQuizCommandService : ISavedQuizCommandService
     {
-        private readonly ISavedQuizRepository _savedQuizRepository;
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly ISavedQuizRepository _savedQuizRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 
-        public SavedQuizCommandService(ISavedQuizRepository savedQuizRepository
-            , IQuizPermissionChecker quizPermissions
+        public SavedQuizCommandService(ISavedQuizRepository savedQuizRepo
+            , IQuizPermissionChecker quizPermissionChecker
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser)
         {
-            _savedQuizRepository = savedQuizRepository;
-            _quizPermissions = quizPermissions;
+            _savedQuizRepo = savedQuizRepo;
+            _quizPermissionChecker = quizPermissionChecker;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
         }
@@ -28,16 +27,16 @@ namespace QuizMate.Application.Quizzes.Commands.SavedQuizzes
         public async Task<SavedQuizStatusResponse> ToggleAsync(int quizId, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
+            await _quizPermissionChecker.EnsureCanReadAsync(quizId, cancellationToken);
 
-            var existing = await _savedQuizRepository.FindAsync(quizId, userId, cancellationToken);
+            var existing = await _savedQuizRepo.FindAsync(quizId, userId, cancellationToken);
             if (existing != null)
             {
-                _savedQuizRepository.Remove(existing);
+                _savedQuizRepo.Remove(existing);
             }
             else
             {
-                _savedQuizRepository.Add(SavedQuiz.Create(quizId, userId));
+                _savedQuizRepo.Add(SavedQuiz.Create(quizId, userId));
             }
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return new SavedQuizStatusResponse(existing == null);

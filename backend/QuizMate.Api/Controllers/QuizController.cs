@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Api.Extensions;
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.QuestionBank.Commands.QuestionBank;
 using QuizMate.Application.Quizzes.Commands.QuizGeneration;
 using QuizMate.Application.Quizzes.Commands.QuizImages;
 using QuizMate.Application.Quizzes.Commands.QuizPublishing;
@@ -9,6 +10,7 @@ using QuizMate.Application.Quizzes.Commands.Quizzes;
 using QuizMate.Application.Quizzes.Queries.QuizPublishing;
 using QuizMate.Application.Quizzes.Queries.Quizzes;
 using QuizMate.Contracts.Common;
+using QuizMate.Contracts.QuestionBank.Requests;
 using QuizMate.Contracts.QuizGeneration.Requests;
 using QuizMate.Contracts.QuizGeneration.Responses;
 using QuizMate.Contracts.QuizImages.Responses;
@@ -33,6 +35,7 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher = queryDispatcher;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public Task<PagingResult<QuizSummaryResponse>> GetAllQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizzesQuery(queryObject), cancellationToken);
@@ -42,6 +45,7 @@ namespace QuizMate.Api.Controllers
         public Task<PagingResult<QuizSummaryResponse>> GetManageQuizzes([FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetManageQuizzesQuery(queryObject), cancellationToken);
 
+        [AllowAnonymous]
         [HttpGet("{id:int}")]
         public Task<TakeQuizResponse> GetQuizById([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizByIdQuery(id), cancellationToken);
@@ -51,13 +55,17 @@ namespace QuizMate.Api.Controllers
         public Task<QuizResponse> GetQuizForEdit([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizForEditQuery(id), cancellationToken);
 
+        [AllowAnonymous]
         [HttpGet("by-slug/{slug}")]
-        public Task<TakeQuizResponse> GetQuizBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
-            _queryDispatcher.QueryAsync(new GetQuizBySlugQuery(slug), cancellationToken);
+        [Obsolete("Use GET /api/quizzes/{id}.")]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status410Gone)]
+        public IActionResult GetQuizBySlug([FromRoute] string slug) =>
+            Problem(statusCode: StatusCodes.Status410Gone, detail: "Use GET /api/quizzes/{id}.");
 
-        [HttpGet("by-category-slug/{slug}")]
-        public Task<PagingResult<QuizSummaryResponse>> GetQuizzesByCategorySlug([FromRoute] string slug, [FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
-            _queryDispatcher.QueryAsync(new GetQuizzesByCategoryQuery(slug, queryObject), cancellationToken);
+        [AllowAnonymous]
+        [HttpGet("by-subject-slug/{slug}")]
+        public Task<PagingResult<QuizSummaryResponse>> GetQuizzesBySubjectSlug([FromRoute] string slug, [FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetQuizzesBySubjectQuery(slug, queryObject), cancellationToken);
 
         [HttpPost("thumbnails")]
         [Authorize]
@@ -114,10 +122,6 @@ namespace QuizMate.Api.Controllers
         public Task<int> UpdateQuiz([FromRoute] int id, [FromBody] UpdateQuizRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new UpdateQuizCommand(id, request), cancellationToken);
 
-        /// <summary>
-        /// Returns publish tracking with 200 for inline completion or 202 for a pending background job.
-        /// The caller's realtime connection receives the outcome either way.
-        /// </summary>
         [HttpPost("{id:int}/publish")]
         [Authorize]
         public async Task<ActionResult<QuizPublishResponse>> PublishQuiz([FromRoute] int id
@@ -136,6 +140,11 @@ namespace QuizMate.Api.Controllers
             , [FromRoute] int trackingId
             , CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizPublishStatusQuery(id, trackingId), cancellationToken);
+
+        [HttpGet("{id:int}/publish-validation")]
+        [Authorize]
+        public Task<QuizPublishValidationResponse> ValidatePublish([FromRoute] int id, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new ValidateQuizPublishQuery(id), cancellationToken);
 
         [HttpPost("{id:int}/archive")]
         [Authorize]
@@ -172,6 +181,21 @@ namespace QuizMate.Api.Controllers
         [Authorize]
         public Task<GeneratedQuizDraftResponse> GenerateAiQuiz([FromBody] GenerateQuizRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new GenerateQuizCommand(request), cancellationToken);
+
+        [HttpPost("{quizId:int}/questions/import-from-bank")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public Task<SaveQuizDraftResponse> ImportQuestionsFromBank([FromRoute] int quizId
+            , [FromBody] ImportFromBankRequest request
+            , CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new ImportFromBankCommand(quizId, request), cancellationToken);
+
+        [HttpPost("generate-from-matrix")]
+        [Authorize(Roles = $"{RoleNames.Teacher},{RoleNames.Admin}")]
+        public async Task<ActionResult<int>> GenerateQuizFromMatrix([FromBody] GenerateQuizFromMatrixRequest request, CancellationToken cancellationToken)
+        {
+            var id = await _commandDispatcher.SendAsync(new GenerateQuizFromMatrixCommand(request), cancellationToken);
+            return CreatedAtRoute(nameof(GetQuizForEdit), new { id }, id);
+        }
 
         [HttpGet("mine")]
         [Authorize]

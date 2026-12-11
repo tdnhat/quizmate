@@ -2,11 +2,11 @@
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
     "callSites": 67,
-    "matched": 67,
-    "unmatched": 0,
+    "matched": 53,
+    "unmatched": 14,
     "dynamic": 0,
-    "operationsCalled": 65,
-    "operationsUncalled": 7
+    "operationsCalled": 52,
+    "operationsUncalled": 94
   },
   "calls": [
     {
@@ -86,8 +86,7 @@
       "line": 7,
       "function": null,
       "area": "categories",
-      "operationId": "Category.GetAllCategories",
-      "route": "api/categories"
+      "operationId": null
     },
     {
       "verb": "GET",
@@ -96,8 +95,7 @@
       "line": 14,
       "function": null,
       "area": "categories",
-      "operationId": "Category.GetCategoryBySlug",
-      "route": "api/categories/by-slug/{slug}"
+      "operationId": null
     },
     {
       "verb": "GET",
@@ -106,8 +104,7 @@
       "line": 22,
       "function": null,
       "area": "categories",
-      "operationId": "Category.GetFeaturedCategories",
-      "route": "api/categories/featured"
+      "operationId": null
     },
     {
       "verb": "GET",
@@ -116,8 +113,7 @@
       "line": 29,
       "function": null,
       "area": "categories",
-      "operationId": "Category.GetPopularCategories",
-      "route": "api/categories/popular"
+      "operationId": null
     },
     {
       "verb": "GET",
@@ -126,8 +122,7 @@
       "line": 36,
       "function": null,
       "area": "categories",
-      "operationId": "Category.GetRecentlyAddedCategories",
-      "route": "api/categories/recently-added"
+      "operationId": null
     },
     {
       "verb": "GET",
@@ -136,8 +131,7 @@
       "line": 32,
       "function": null,
       "area": "category-management",
-      "operationId": "Category.GetManageCategories",
-      "route": "api/categories/management"
+      "operationId": null
     },
     {
       "verb": "GET",
@@ -146,8 +140,7 @@
       "line": 39,
       "function": null,
       "area": "category-management",
-      "operationId": "Category.GetAllCategories",
-      "route": "api/categories"
+      "operationId": null
     },
     {
       "verb": "POST",
@@ -156,8 +149,7 @@
       "line": 44,
       "function": null,
       "area": "category-management",
-      "operationId": "Category.CreateCategory",
-      "route": "api/categories"
+      "operationId": null
     },
     {
       "verb": "PUT",
@@ -166,8 +158,7 @@
       "line": 49,
       "function": null,
       "area": "category-management",
-      "operationId": "Category.UpdateCategory",
-      "route": "api/categories/{id:int}"
+      "operationId": null
     },
     {
       "verb": "POST",
@@ -176,8 +167,7 @@
       "line": 54,
       "function": null,
       "area": "category-management",
-      "operationId": "Category.ToggleFeatured",
-      "route": "api/categories/{id:int}/toggle-featured"
+      "operationId": null
     },
     {
       "verb": "POST",
@@ -186,8 +176,7 @@
       "line": 59,
       "function": null,
       "area": "category-management",
-      "operationId": "Category.ToggleActive",
-      "route": "api/categories/{id:int}/toggle-active"
+      "operationId": null
     },
     {
       "verb": "PATCH",
@@ -196,8 +185,7 @@
       "line": 66,
       "function": null,
       "area": "category-management",
-      "operationId": "Category.ReorderCategories",
-      "route": "api/categories/display-order"
+      "operationId": null
     },
     {
       "verb": "DELETE",
@@ -206,8 +194,7 @@
       "line": 71,
       "function": null,
       "area": "category-management",
-      "operationId": "Category.DeleteCategory",
-      "route": "api/categories/{id:int}"
+      "operationId": null
     },
     {
       "verb": "GET",
@@ -586,8 +573,7 @@
       "line": 61,
       "function": null,
       "area": "quizzes",
-      "operationId": "Quiz.GetQuizzesByCategorySlug",
-      "route": "api/quizzes/by-category-slug/{slug}"
+      "operationId": null
     },
     {
       "verb": "POST",
@@ -682,15 +668,411 @@
   ],
   "uncalled": [
     {
-      "operationId": "Category.GetCategoryById",
+      "operationId": "Account.ActivatePersona",
+      "verb": "POST",
+      "route": "api/auth/me/personas",
+      "area": "account"
+    },
+    {
+      "operationId": "Account.SetDefaultPersona",
+      "verb": "PATCH",
+      "route": "api/auth/me/default-persona",
+      "area": "account"
+    },
+    {
+      "operationId": "Account.UpdateStudentProfile",
+      "verb": "PUT",
+      "route": "api/auth/me/student-profile",
+      "area": "account"
+    },
+    {
+      "operationId": "Account.UpdateTeacherProfile",
+      "verb": "PUT",
+      "route": "api/auth/me/teacher-profile",
+      "area": "account"
+    },
+    {
+      "operationId": "Analytics.CreateSmartPractice",
+      "verb": "POST",
+      "route": "api/analytics/smart-practice",
+      "area": "analytics"
+    },
+    {
+      "operationId": "Analytics.GetChildDashboard",
       "verb": "GET",
-      "route": "api/categories/{id:int}",
-      "area": "categories"
+      "route": "api/analytics/children/{studentId:int}/dashboard",
+      "area": "analytics"
+    },
+    {
+      "operationId": "Analytics.GetMyMistakes",
+      "verb": "GET",
+      "route": "api/analytics/mistakes/mine",
+      "area": "analytics"
+    },
+    {
+      "operationId": "Analytics.GetMySkillMap",
+      "verb": "GET",
+      "route": "api/analytics/skill-map/mine",
+      "area": "analytics"
+    },
+    {
+      "operationId": "Analytics.GetMyWeeklyDigests",
+      "verb": "GET",
+      "route": "api/analytics/weekly-digests/mine",
+      "area": "analytics"
+    },
+    {
+      "operationId": "Analytics.MarkWeeklyDigestAsRead",
+      "verb": "POST",
+      "route": "api/analytics/weekly-digests/{id:int}/read",
+      "area": "analytics"
+    },
+    {
+      "operationId": "Assignment.CloseAssignment",
+      "verb": "POST",
+      "route": "api/assignments/{id:int}/close",
+      "area": "assignments"
+    },
+    {
+      "operationId": "Assignment.DeleteAssignment",
+      "verb": "DELETE",
+      "route": "api/assignments/{id:int}",
+      "area": "assignments"
+    },
+    {
+      "operationId": "Assignment.GetAssignmentById",
+      "verb": "GET",
+      "route": "api/assignments/{id:int}",
+      "area": "assignments"
+    },
+    {
+      "operationId": "Assignment.GetMyAssignments",
+      "verb": "GET",
+      "route": "api/assignments/mine",
+      "area": "assignments"
+    },
+    {
+      "operationId": "Assignment.GetSubmissions",
+      "verb": "GET",
+      "route": "api/assignments/{id:int}/submissions",
+      "area": "assignments"
+    },
+    {
+      "operationId": "Assignment.ReopenAssignment",
+      "verb": "POST",
+      "route": "api/assignments/{id:int}/reopen",
+      "area": "assignments"
+    },
+    {
+      "operationId": "Assignment.UpdateAssignment",
+      "verb": "PUT",
+      "route": "api/assignments/{id:int}",
+      "area": "assignments"
+    },
+    {
+      "operationId": "Classroom.ApproveMember",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/members/{studentId:int}/approve",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.ArchiveClassroom",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/archive",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.CreateAssignment",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/assignments",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.CreateClassroom",
+      "verb": "POST",
+      "route": "api/classrooms",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.CreateGroup",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/groups",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.CreateRemedialAssignment",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/remedial-assignments",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.DeleteClassroom",
+      "verb": "DELETE",
+      "route": "api/classrooms/{id:int}",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.DeleteGroup",
+      "verb": "DELETE",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetClassroomAssignments",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/assignments",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetClassroomById",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetEnrolledClassrooms",
+      "verb": "GET",
+      "route": "api/classrooms/enrolled",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetGradebook",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/gradebook",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetGroups",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/groups",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetHeatmap",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/heatmap",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetMembers",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/members",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.GetTeachingClassrooms",
+      "verb": "GET",
+      "route": "api/classrooms/teaching",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.JoinClassroom",
+      "verb": "POST",
+      "route": "api/classrooms/join",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.ReactivateClassroom",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/reactivate",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.RegenerateJoinCode",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/regenerate-join-code",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.RemoveMember",
+      "verb": "DELETE",
+      "route": "api/classrooms/{id:int}/members/{studentId:int}",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.SetGroupMembers",
+      "verb": "PUT",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}/members",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.UpdateClassroom",
+      "verb": "PUT",
+      "route": "api/classrooms/{id:int}",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Classroom.UpdateGroup",
+      "verb": "PUT",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}",
+      "area": "classrooms"
+    },
+    {
+      "operationId": "Curriculum.CreateCurriculum",
+      "verb": "POST",
+      "route": "api/curriculums",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.DeleteCurriculum",
+      "verb": "DELETE",
+      "route": "api/curriculums/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.GetAllCurriculums",
+      "verb": "GET",
+      "route": "api/curriculums",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.GetCurriculumById",
+      "verb": "GET",
+      "route": "api/curriculums/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.GetGradesByCurriculum",
+      "verb": "GET",
+      "route": "api/curriculums/{curriculumId:int}/grades",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.ToggleActive",
+      "verb": "POST",
+      "route": "api/curriculums/{id:int}/toggle-active",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Curriculum.UpdateCurriculum",
+      "verb": "PUT",
+      "route": "api/curriculums/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Family.AcceptInvite",
+      "verb": "POST",
+      "route": "api/family/links/accept",
+      "area": "account"
+    },
+    {
+      "operationId": "Family.CreateInviteCode",
+      "verb": "POST",
+      "route": "api/family/invite-codes",
+      "area": "account"
+    },
+    {
+      "operationId": "Family.CreateManagedChild",
+      "verb": "POST",
+      "route": "api/family/children",
+      "area": "account"
+    },
+    {
+      "operationId": "Family.GetChildren",
+      "verb": "GET",
+      "route": "api/family/children",
+      "area": "account"
+    },
+    {
+      "operationId": "Family.GetParents",
+      "verb": "GET",
+      "route": "api/family/parents",
+      "area": "account"
+    },
+    {
+      "operationId": "Family.ResetManagedChildPassword",
+      "verb": "POST",
+      "route": "api/family/children/{studentId:int}/reset-password",
+      "area": "account"
+    },
+    {
+      "operationId": "Family.RevokeLink",
+      "verb": "DELETE",
+      "route": "api/family/links/{linkId:int}",
+      "area": "account"
+    },
+    {
+      "operationId": "Family.UpgradeManagedChild",
+      "verb": "POST",
+      "route": "api/family/children/{studentId:int}/upgrade",
+      "area": "account"
+    },
+    {
+      "operationId": "Grade.CreateGrade",
+      "verb": "POST",
+      "route": "api/grades",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.DeleteGrade",
+      "verb": "DELETE",
+      "route": "api/grades/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.GetGradeById",
+      "verb": "GET",
+      "route": "api/grades/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.GetSubjectsByGrade",
+      "verb": "GET",
+      "route": "api/grades/{gradeId:int}/subjects",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.ToggleActive",
+      "verb": "POST",
+      "route": "api/grades/{id:int}/toggle-active",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Grade.UpdateGrade",
+      "verb": "PUT",
+      "route": "api/grades/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "QuestionBank.CreateItem",
+      "verb": "POST",
+      "route": "api/question-bank",
+      "area": "question-bank"
+    },
+    {
+      "operationId": "QuestionBank.DeleteItem",
+      "verb": "DELETE",
+      "route": "api/question-bank/{id:int}",
+      "area": "question-bank"
+    },
+    {
+      "operationId": "QuestionBank.GetItemById",
+      "verb": "GET",
+      "route": "api/question-bank/{id:int}",
+      "area": "question-bank"
+    },
+    {
+      "operationId": "QuestionBank.GetItems",
+      "verb": "GET",
+      "route": "api/question-bank",
+      "area": "question-bank"
+    },
+    {
+      "operationId": "QuestionBank.UpdateItem",
+      "verb": "PUT",
+      "route": "api/question-bank/{id:int}",
+      "area": "question-bank"
     },
     {
       "operationId": "Quiz.CreateQuiz",
       "verb": "POST",
       "route": "api/quizzes",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.GenerateQuizFromMatrix",
+      "verb": "POST",
+      "route": "api/quizzes/generate-from-matrix",
       "area": "quizzes"
     },
     {
@@ -706,9 +1088,27 @@
       "area": "quizzes"
     },
     {
+      "operationId": "Quiz.GetQuizzesBySubjectSlug",
+      "verb": "GET",
+      "route": "api/quizzes/by-subject-slug/{slug}",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.ImportQuestionsFromBank",
+      "verb": "POST",
+      "route": "api/quizzes/{quizId:int}/questions/import-from-bank",
+      "area": "quizzes"
+    },
+    {
       "operationId": "Quiz.UpdateQuiz",
       "verb": "PUT",
       "route": "api/quizzes/{id:int}",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.ValidatePublish",
+      "verb": "GET",
+      "route": "api/quizzes/{id:int}/publish-validation",
       "area": "quizzes"
     },
     {
@@ -722,6 +1122,114 @@
       "verb": "GET",
       "route": "api/results",
       "area": "results"
+    },
+    {
+      "operationId": "Subject.CreateSubject",
+      "verb": "POST",
+      "route": "api/subjects",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.DeleteSubject",
+      "verb": "DELETE",
+      "route": "api/subjects/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.GetSubjectById",
+      "verb": "GET",
+      "route": "api/subjects/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.GetSubjectBySlug",
+      "verb": "GET",
+      "route": "api/subjects/by-slug/{slug}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.GetSubjects",
+      "verb": "GET",
+      "route": "api/subjects",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.GetTopicsBySubject",
+      "verb": "GET",
+      "route": "api/subjects/{subjectId:int}/topics",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.ReorderSubjects",
+      "verb": "PATCH",
+      "route": "api/subjects/display-order",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.ToggleActive",
+      "verb": "POST",
+      "route": "api/subjects/{id:int}/toggle-active",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.ToggleFeatured",
+      "verb": "POST",
+      "route": "api/subjects/{id:int}/toggle-featured",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Subject.UpdateSubject",
+      "verb": "PUT",
+      "route": "api/subjects/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.CreateCustomTopic",
+      "verb": "POST",
+      "route": "api/topics/custom",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.CreateOfficialTopic",
+      "verb": "POST",
+      "route": "api/topics",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.DeleteCustomTopic",
+      "verb": "DELETE",
+      "route": "api/topics/custom/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.DeleteOfficialTopic",
+      "verb": "DELETE",
+      "route": "api/topics/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.GetTopicById",
+      "verb": "GET",
+      "route": "api/topics/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.ToggleActive",
+      "verb": "POST",
+      "route": "api/topics/{id:int}/toggle-active",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.UpdateCustomTopic",
+      "verb": "PUT",
+      "route": "api/topics/custom/{id:int}",
+      "area": "curriculum"
+    },
+    {
+      "operationId": "Topic.UpdateOfficialTopic",
+      "verb": "PUT",
+      "route": "api/topics/{id:int}",
+      "area": "curriculum"
     }
   ],
   "realtime": {

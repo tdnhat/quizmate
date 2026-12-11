@@ -18,7 +18,7 @@ Per-quiz best-score leaderboards backed by PostgreSQL `Results` as source of tru
 
 - **Application (`backend/QuizMate.Application/Leaderboards/`):**
   - `Queries/QuizLeaderboards/` (`QuizLeaderboardQueryService`) and `Commands/QuizLeaderboards/` (`QuizLeaderboardSubscriptionCommandService`).
-  - Shared public components for Hangfire jobs: `ILeaderboardStore`, `IQuizLeaderboardRebuilder`, `IQuizLeaderboardEntryReader`, `LeaderboardRanking`, `QuizLeaderboardDefaults`, `IQuizLeaderboardRealtimePusher`.
+  - Shared public components for Hangfire jobs: `ILeaderboardStore`, `IQuizLeaderboardManager`, `IQuizLeaderboardEntryProvider`, `LeaderboardRanking`, `QuizLeaderboardDefaults`, `IQuizLeaderboardRealtimePusher`.
   - Jobs: `UpdateQuizLeaderboardJob` and `RebuildQuizLeaderboardsJob`.
 - **Infrastructure:** `RedisLeaderboardStore` (`backend/QuizMate.Infrastructure/Caching/Service/RedisLeaderboardStore.cs`).
 - **Contracts:** `backend/QuizMate.Contracts/Leaderboards/{Requests,Responses}/` (`GetQuizLeaderboardRequest`, `QuizLeaderboardResponse`, `QuizLeaderboardEntryResponse`).
@@ -27,7 +27,7 @@ Per-quiz best-score leaderboards backed by PostgreSQL `Results` as source of tru
 
 No dedicated SQL tables; derived from `Results` via `IResultRepository` ([ADR 0005](../../docs/adr/0005-derived-values-and-rebuildable-caches.md)).
 
-- `LeaderboardRanking.ToRankedEntries` assigns 1-based ranks to hydrated entries in Redis order (shared by the query service and `QuizLeaderboardEntryReader`).
+- `LeaderboardRanking.ToRankedEntries` assigns 1-based ranks to hydrated entries in Redis order (shared by the query service and `QuizLeaderboardEntryProvider`).
 - `LeaderboardRanking` packs accuracy ratio and tie-break elapsed time into a single `double` score (`round(ratio * 10000) * 1e8 + (99_999_999 - TimeTaken)`).
 - `RedisLeaderboardStore` updates scores atomically using `ZADD ... GT CH`, acquires `SET NX` rebuild locks, and swaps full rebuilds with `tempKey` + `RENAME`.
 
@@ -47,8 +47,8 @@ No dedicated SQL tables; derived from `Results` via `IResultRepository` ([ADR 00
 
 ## Hazards
 
-- `IQuizLeaderboardRebuilder` and `IQuizLeaderboardEntryReader` are `public` and extend `IBackgroundJobService` (auto-registered by `AddApplication()`), not `IFeatureService`, because `UpdateQuizLeaderboardJob` and `RebuildQuizLeaderboardsJob` are `public`.
-- Never write a score into a missing Redis key: call `IQuizLeaderboardRebuilder.EnsurePopulatedAsync` first, otherwise a concurrent `onlyIfMissing` rebuild treats the lone entry as a full leaderboard.
+- `IQuizLeaderboardManager` and `IQuizLeaderboardEntryProvider` are `public` and extend `IBackgroundJobService` (auto-registered by `AddApplication()`), not `IFeatureService`, because `UpdateQuizLeaderboardJob` and `RebuildQuizLeaderboardsJob` are `public`.
+- Never write a score into a missing Redis key: call `IQuizLeaderboardManager.EnsurePopulatedAsync` first, otherwise a concurrent `onlyIfMissing` rebuild treats the lone entry as a full leaderboard.
 - Jobs must swallow/log realtime push errors (never fail a job because a socket disconnected) and rethrow Redis errors so Hangfire retries.
 
 ## Read next

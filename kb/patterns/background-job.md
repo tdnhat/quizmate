@@ -24,7 +24,7 @@ Deferring slow, cross-boundary, or outbound work (Redis updates, image deletion,
 2. Pass only small IDs/keys to `ExecuteAsync(..., CancellationToken cancellationToken)`. Re-read current state from PostgreSQL rather than trusting stale snapshots.
 3. Ensure idempotency: a duplicate execution or retry must leave the system in the same valid state. Let transient storage/Redis exceptions rethrow so Hangfire retries; swallow and log non-fatal SignalR push failures.
 4. Enqueue via `IBackgroundJobManager.Enqueue<TJob>(...)` from a domain event handler or inside `ExecuteTransactionAsync` so `TransactionalJobFlushInterceptor` flushes on commit and deletes on rollback.
-5. For recurring jobs, add `[AutomaticRetry(Attempts = 0)]` and `[DisableConcurrentExecution(...)]` and register with `IRecurringJobManager.AddOrUpdate<TJob>` in `backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs`.
+5. For recurring jobs, add `[RecurringJobAttribute("StableJobId", "0 * * * *")]` to the job and expose `public Task ExecuteAsync(CancellationToken cancellationToken)`. The Hangfire bootstrapper discovers it and registers the schedule in UTC. Use `[AutomaticRetry(Attempts = 0)]` and `[DisableConcurrentExecution(...)]` on the execution method for recurring work that can wait for its next run.
 
 ## Checks
 
@@ -33,7 +33,7 @@ Deferring slow, cross-boundary, or outbound work (Redis updates, image deletion,
 
 ## Gotchas
 
-- **Public DI visibility (`CS0051`):** Hangfire `BaseJob` classes are `public`, so constructor dependencies cannot be `internal : IFeatureService` interfaces. Extract `public interface` contracts registered explicitly in `backend/QuizMate.Application/DependencyInjection.cs` (e.g., `IQuizLeaderboardRebuilder`).
+- **Public DI visibility (`CS0051`):** Hangfire `BaseJob` classes are `public`, so constructor dependencies cannot be `internal : IFeatureService` interfaces. Extract `public interface` contracts registered explicitly in `backend/QuizMate.Application/DependencyInjection.cs` (e.g., `IQuizLeaderboardManager`).
 - Never inject `ICurrentUser` into a job or a pusher called by a job; pass `userId` explicitly if needed.
 
 ## Related

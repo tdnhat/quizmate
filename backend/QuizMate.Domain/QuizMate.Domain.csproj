@@ -10,4 +10,9 @@
     <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="8.0.13" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- QuestionTypeStrategyTests checks the internal question validator and grader registries cover every question type -->
+    <InternalsVisibleTo Include="QuizMate.ArchitectureTests" />
+  </ItemGroup>
+
 </Project>

@@ -2,7 +2,6 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Domain.Exceptions
 {
-    /// <summary>Carries every publish error so the Studio can show them together.</summary>
     public sealed class QuizPublishValidationException : BadRequestException
     {
         public QuizPublishValidationException(IReadOnlyList<QuizPublishError> errors)

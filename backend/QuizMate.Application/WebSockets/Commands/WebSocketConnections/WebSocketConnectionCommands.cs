@@ -8,32 +8,32 @@ namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
 
     internal sealed class ConnectWebSocketCommandHandler : ICommandHandler<ConnectWebSocketCommand, Unit>
     {
-        private readonly IWebSocketConnectionCommandService _service;
+        private readonly IWebSocketConnectionCommandService _webSocketConnectionCommandService;
 
-        public ConnectWebSocketCommandHandler(IWebSocketConnectionCommandService service)
+        public ConnectWebSocketCommandHandler(IWebSocketConnectionCommandService webSocketConnectionCommandService)
         {
-            _service = service;
+            _webSocketConnectionCommandService = webSocketConnectionCommandService;
         }
 
         public async Task<Unit> HandleAsync(ConnectWebSocketCommand command, CancellationToken cancellationToken)
         {
-            await _service.ConnectAsync(command.ConnectionId, cancellationToken);
+            await _webSocketConnectionCommandService.ConnectAsync(command.ConnectionId, cancellationToken);
             return Unit.Value;
         }
     }
 
     internal sealed class DisconnectWebSocketCommandHandler : ICommandHandler<DisconnectWebSocketCommand, Unit>
     {
-        private readonly IWebSocketConnectionCommandService _service;
+        private readonly IWebSocketConnectionCommandService _webSocketConnectionCommandService;
 
-        public DisconnectWebSocketCommandHandler(IWebSocketConnectionCommandService service)
+        public DisconnectWebSocketCommandHandler(IWebSocketConnectionCommandService webSocketConnectionCommandService)
         {
-            _service = service;
+            _webSocketConnectionCommandService = webSocketConnectionCommandService;
         }
 
         public async Task<Unit> HandleAsync(DisconnectWebSocketCommand command, CancellationToken cancellationToken)
         {
-            await _service.DisconnectAsync(command.ConnectionId, cancellationToken);
+            await _webSocketConnectionCommandService.DisconnectAsync(command.ConnectionId, cancellationToken);
             return Unit.Value;
         }
     }
