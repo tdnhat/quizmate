@@ -1,6 +1,6 @@
 # Frontend V2 plan: foundation and architecture migration
 
-Status: **Approved. Phases 1–7 implemented on `feature/frontend-v2` (built, linted, and tested).** D3–D4 still open. Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
+Status: **Approved. Phases 1–9 implemented on `feature/frontend-v2`; Phase 10 (Astryx) in progress; Phase 11 (quality gates and verification) planned.** D3 implemented as recommended (reviews and result history in V2); D4 is open (backend task). Status audit: [§13.1](#131-status-audit-2026-12-11). Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
 
 Reorganise `frontend/` on a foundation modelled on an internal, production frontend (the **reference frontend**, written `$REF` below: a private repository checked out locally, paths relative to its root) and move every feature onto the V2 backend contracts on this branch. The principle is **Reuse first, Adapt second, Build last**, applied under two decisions taken on 2026-12-10: **rules only** (D1) — QuizMate copies no asset or source from the reference — and **keep the current look** (D7) — the QuizMate UI stays visually as it is; what QuizMate learns from the reference is how a frontend is *organised*: layers, feature layout, data layer, state, error handling, auth, shared components and behavioural UI rules. Reuse means reusing what QuizMate already has, adapt means re-implementing the reference's organisation and behaviour in React, and build covers the rest.
 
@@ -629,6 +629,9 @@ These become `frontend/AGENTS.md` and a `skills/quizmate-frontend-feature/SKILL.
 14. **Realtime**: subscribe through `useRealtime`; write pushes into the Query cache; register a reconnect callback when the server-side subscription must be renewed.
 15. **Accessibility**: every interactive element has an accessible name; icon buttons require `ariaLabel`; tests locate by role and name.
 16. **Lazy routes** through `lazy.ts`; other features import only from `index.ts`.
+17. **No silent failures.** A request outside TanStack Query either rethrows, reports through `notify.error`, or carries a comment saying why the failure is safe to ignore; `.catch(() => {})` alone is not allowed (A.8 rule 6).
+18. **One validator per rule set.** When the client checks something the backend also checks (publish readiness), the rules live in one pure function; the UI renders its result and the backend's `errors[]` the same way, and the backend's answer is final.
+19. **Verify by flow and role.** A feature that changes a user flow adds or updates its rows in `frontend/VERIFICATION.md` (one row per criterion and per role, with the text actually seen).
 
 ---
 
@@ -721,7 +724,7 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Rules**: the exemplar (§11) plus Appendix A.4 (lists), A.5 (dialogs), A.6 (permissions), A.7 (dates), `RoutedTabs` in A.1.
 - **Target files**: `frontend/src/features/**`; delete each migrated `pages/*`, `features/*` old folder and context.
 - **Technical decisions**: quiz studio on RHF + zod with field-level errors and the existing autosave/publish logic; quiz sessions on the shared realtime client, `participantId` keys, REST fallback via `GET {id}/results`, `play-layout` mobile-first; a realtime pattern card written from the quiz-sessions migration.
-- **Status (2026-12-11, complete)**: all Phase 7 features (`account`, `categories`, `discover`, `leaderboards`, `reviews`, `quizzes`, `library`, `quiz-studio`, `quiz-sessions`, `landing`) migrated onto the V2 foundation on `feature/frontend-v2`; `src/pages/` removed. Phase 8 (legacy cleanup) and Phase 9 (final docs/validation) remain.
+- **Status (2026-12-11, complete)**: all Phase 7 features (`account`, `categories`, `discover`, `leaderboards`, `reviews`, `quizzes`, `library`, `quiz-studio`, `quiz-sessions`, `landing`) migrated onto the V2 foundation on `feature/frontend-v2`; `src/pages/` removed.
 - **Breaking changes**: B6, B8, B11 (routes preserved).
 - **Risks**: Quiz Studio and live sessions are the largest and most stateful screens — migrate them behind the same routes in one PR each, with a manual test script (create → publish → host → guest join → answer → report).
 - **Acceptance**: no imports from `src/pages`, `src/components`, `src/api`, `src/services`; every screen is built from `shared/ui` and semantic tokens only and looks as before; live session works for a signed-in participant and a guest on a phone viewport.
@@ -765,6 +768,37 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Risks**: Astryx is in beta and CSS reset/layer ordering may conflict with Tailwind v4 utilities or portal z-index stacking — mitigated by isolating the theme setup in `src/styles/`, validating on `/__ui` and `category-management` first, and applying `unslop-anything` in `review` mode to every migrated screen.
 - **Acceptance**: `category-management`, `/__ui`, and all migrated screens render with Astryx primitives and pass `unslop-anything` review (`kb/architecture/frontend-ui-review.md`); `npm run build`, `npm run lint`, `npm run check:tailwind`, and `npm run test` pass; `components.json` and unused `@radix-ui/react-*` dependencies are removed (or documented if temporarily retained).
 
+### Phase 11 — Quality gates and verification
+
+- **Objectives**: keep the V2 rules from eroding once the migration ends, and make behaviour checks repeatable.
+- **Scope**: CI, lint baselines, the frontend knowledge base, Quiz Studio publish, error handling, a verification table.
+- **Dependencies**: Phase 9; independent of Phase 10 except where both touch `quiz-studio.container.tsx`.
+- **Target files**: `.github/workflows/` (frontend check job), `frontend/package.json` (`check` script), `tools/kb_frontend.py` and `kb/frontend/**`, `frontend/src/features/quiz-studio/**`, `frontend/src/features/leaderboards/hooks/leaderboards.queries.ts`, `frontend/src/features/quiz-sessions/containers/participate-session.container.tsx`, `frontend/VERIFICATION.md`, `frontend/AGENTS.md`.
+- **Technical decisions**:
+  - **Gates in CI.** A frontend job runs `npm ci`, `npm run lint`, `npm run test`, `npm run check:tailwind` and `npm run build` on pull requests that touch `frontend/`, and `python3 tools/kb.py check` on every pull request. Any future lint exception lives in a committed baseline that may only shrink: CI fails when it grows.
+  - **Knowledge base current with the code.** After merging `docs/frontend-v2-plan`, map `AREA_PREFIXES` in `tools/kb_frontend.py` to the V2 feature folders, point the scanner at `httpClient` and `realtimeClient`, rewrite `kb/frontend` area pages and pattern exemplars against V2 files, and record legacy, duplicate and dead code in `kb/frontend/overlay.json`.
+  - **Publish checklist.** Move Quiz Studio's client checks into one pure `validateForPublish(values)` in `features/quiz-studio/utils/`; render its result and the backend's `errors[]` in one checklist grouped by question, where each item focuses that question's field; disable Publish while the client list is non-empty; restore polling of the publish tracking every 3 s until a final status or 120 s.
+  - **No silent failures** (A.8 rule 6): replace the bare `.catch(() => {})` calls; a failed re-subscribe shows the leaderboard as not live.
+  - **Verification table.** `frontend/VERIFICATION.md` lists, per flow (sign-in, browse, take and results, studio draft/AI/publish, library, host, join as user and as guest, participate, session report, admin categories), the criterion, the role, the expected text and the last check date; it absorbs the manual E2E checklist from `frontend/README.md`.
+- **Breaking changes**: none for users; pull requests now fail on lint, test, Tailwind or KB check errors.
+- **Risks**: CI time on every frontend pull request (cache `~/.npm`); Node version for the Astryx CLI (Phase 10) must match the CI image.
+- **Acceptance**: the CI job is required on `main`; `python3 tools/kb.py check` passes with V2 area keys; a publish with backend errors shows one grouped checklist and each item focuses its question; `grep -rn "catch(() => {})" frontend/src` returns nothing; `VERIFICATION.md` has a row per flow and role and replaces the README checklist.
+
+### 13.1 Status audit (2026-12-11)
+
+Checked against the code on `feature/frontend-v2` (commit `27c524d` plus the uncommitted Phase 10 work in its worktree). Build, lint and tests were not re-run for this audit.
+
+| Item | Finding | Action |
+|---|---|---|
+| Phases 1–9 | Folder structure matches §6; V1 folders gone; 11 feature folders; one `RealtimeClient` (`shared/api/realtime/realtime-client.ts`); 15 test files; no `eslint-disable` in `src`; no Vietnamese strings left (D2) | Done |
+| D3 | `features/reviews` exists; Library has a results tab (`library/views/my-results-tab.view.tsx`) | Done; admin quiz list stays deferred |
+| Publish flow (§2 "Keep") | `quiz-studio.container.tsx` listens for 300/301 but polls the tracking **once** after 3 s; if the publish is still running and the push is missed, the button stays busy. The V1 publisher polled until a 120 s timeout | Restore the polling loop with a timeout (Phase 11) |
+| Publish errors | Backend `errors[]` render as an alert list; items do not lead to the question, and client checks are separate from it | Phase 11, §12 rule 18 |
+| Silent failures | `.catch(() => {})` in `features/leaderboards/hooks/leaderboards.queries.ts` (subscribe and re-subscribe) and on re-join in `quiz-sessions/containers/participate-session.container.tsx` | Phase 11, A.8 rule 6 |
+| DoD 1 | `scripts/check-tailwind.mjs` excludes `src/features/landing/components`, which still uses raw palette classes | Record the exception in §14 or tokenise landing |
+| DoD 9 | CI (`.github/workflows/azure-static-web-apps-*.yml`) runs only `npm run build`; lint, tests and `check:tailwind` run locally only | Phase 11 |
+| Frontend KB | `kb/frontend/` (generated facts, area pages, patterns) exists only on `docs/frontend-v2-plan` and describes V1 | Phase 11: merge, then remap areas to V2 feature folders and regenerate |
+
 ---
 
 ## 14. Definition of Done
@@ -779,7 +813,7 @@ The migration is done when all of these hold:
 6. **Exemplar**: `features/category-management` meets §11.4 and is referenced from `frontend/AGENTS.md` and the frontend feature skill.
 7. **Business behaviour preserved**: auth, browse, take, results, library, studio (draft, AI draft, publish), leaderboard, host/join/participate (including guests), session report and admin categories work end to end; public routes in B11 unchanged.
 8. **Dependencies** match §8; no unused packages.
-9. **Quality**: `npm run build`, `npm run lint`, `npm run test` pass; the manual live-session checklist passes on desktop and phone viewports.
+9. **Quality**: `npm run build`, `npm run lint`, `npm run test` and `npm run check:tailwind` pass **in CI** on every frontend pull request; `python3 tools/kb.py check` passes; every row of `frontend/VERIFICATION.md` passes on desktop and phone viewports.
 10. **Docs**: `frontend/AGENTS.md`, the feature skill, `frontend/README.md`, root `AGENTS.md` and `CHANGELOG.md` updated; this plan marked implemented; no reference repository name, private path, value or source in this repository.
 
 ---
@@ -999,6 +1033,7 @@ Applies to every page that lists records with search, filter and row actions (ad
 3. UI state in a feature reducer created by `createInitialState()` (a factory, never a shared object); state values are never mutated — copy, then change.
 4. Realtime pushes are written into the Query cache with `setQueryData`; views never subscribe to the hub directly.
 5. React context only for UI state shared across a deep tree (live session screen); never to hold server data.
+6. A failure is never swallowed: requests outside Query (realtime re-subscribe, unsubscribe on unmount, best-effort polling) rethrow, call `notify.error`, or log with a one-line comment explaining why ignoring is safe (for example, unsubscribe during unmount). A load whose view must tell empty from failed exposes the Query error state, not an empty list.
 
 ### A.9 Lint, format and boundaries
 

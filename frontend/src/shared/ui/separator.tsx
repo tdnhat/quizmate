@@ -1,21 +1,25 @@
 import * as React from 'react';
-import * as SeparatorPrimitive from '@radix-ui/react-separator';
-
+import { Divider } from '@astryxdesign/core/Divider';
 import { cn } from '@/lib/cn';
+
+type SeparatorProps = React.ComponentProps<'div'> & {
+	orientation?: 'horizontal' | 'vertical';
+	decorative?: boolean;
+};
 
 function Separator({
 	className,
 	orientation = 'horizontal',
 	decorative = true,
 	...props
-}: React.ComponentProps<typeof SeparatorPrimitive.Root>) {
+}: SeparatorProps) {
 	return (
-		<SeparatorPrimitive.Root
+		<Divider
 			data-slot="separator-root"
-			decorative={decorative}
 			orientation={orientation}
+			aria-hidden={decorative || undefined}
 			className={cn(
-				'bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px',
+				orientation === 'horizontal' ? 'w-full' : 'h-full',
 				className,
 			)}
 			{...props}

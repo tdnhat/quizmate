@@ -1,39 +1,53 @@
 import * as React from 'react';
-import * as AvatarPrimitive from '@radix-ui/react-avatar';
-
+import { Avatar as AstryxAvatar } from '@astryxdesign/core/Avatar';
 import { cn } from '@/lib/cn';
 
-function Avatar({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Root>) {
-	return (
-		<AvatarPrimitive.Root
-			data-slot="avatar"
-			className={cn('relative flex size-8 shrink-0 overflow-hidden rounded-full', className)}
-			{...props}
-		/>
-	);
+interface AvatarImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+	src?: string;
+	alt?: string;
 }
 
-function AvatarImage({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
-	return (
-		<AvatarPrimitive.Image
-			data-slot="avatar-image"
-			className={cn('aspect-square size-full', className)}
-			{...props}
-		/>
-	);
+interface AvatarFallbackProps extends React.HTMLAttributes<HTMLSpanElement> {
+	children?: React.ReactNode;
 }
 
-function AvatarFallback({
+const AvatarImage: React.FC<AvatarImageProps> = () => null;
+AvatarImage.displayName = 'AvatarImage';
+
+const AvatarFallback: React.FC<AvatarFallbackProps> = () => null;
+AvatarFallback.displayName = 'AvatarFallback';
+
+function Avatar({
 	className,
+	children,
 	...props
-}: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
+}: React.HTMLAttributes<HTMLDivElement>) {
+	let src: string | undefined;
+	let alt: string | undefined;
+	let fallbackName: string | undefined;
+
+	React.Children.forEach(children, (child) => {
+		if (!React.isValidElement(child)) return;
+		if (child.type === AvatarImage) {
+			const imgProps = child.props as AvatarImageProps;
+			src = imgProps.src;
+			alt = imgProps.alt;
+		} else if (child.type === AvatarFallback) {
+			const fbProps = child.props as AvatarFallbackProps;
+			if (typeof fbProps.children === 'string') {
+				fallbackName = fbProps.children;
+			}
+		}
+	});
+
 	return (
-		<AvatarPrimitive.Fallback
-			data-slot="avatar-fallback"
-			className={cn(
-				'bg-muted flex size-full items-center justify-center rounded-full',
-				className,
-			)}
+		<AstryxAvatar
+			data-slot="avatar"
+			src={src}
+			alt={alt}
+			name={alt ?? fallbackName}
+			tooltip={false}
+			className={cn('shrink-0', className)}
 			{...props}
 		/>
 	);

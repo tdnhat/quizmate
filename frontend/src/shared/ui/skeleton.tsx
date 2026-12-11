@@ -1,10 +1,13 @@
+import * as React from 'react';
+import { Skeleton as AstryxSkeleton } from '@astryxdesign/core/Skeleton';
 import { cn } from '@/lib/cn';
 
 function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
 	return (
-		<div
+		<AstryxSkeleton
 			data-slot="skeleton"
-			className={cn('bg-primary/10 animate-pulse rounded-md', className)}
+			radius={2}
+			className={cn('rounded-md', className)}
 			{...props}
 		/>
 	);

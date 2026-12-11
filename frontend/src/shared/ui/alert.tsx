@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Banner, type BannerStatus } from '@astryxdesign/core/Banner';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
 
@@ -18,14 +19,6 @@ const alertVariants = cva(
 	},
 );
 
-const Alert = React.forwardRef<
-	HTMLDivElement,
-	React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
->(({ className, variant, ...props }, ref) => (
-	<div ref={ref} role="alert" className={cn(alertVariants({ variant }), className)} {...props} />
-));
-Alert.displayName = 'Alert';
-
 const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
 	({ className, ...props }, ref) => (
 		<h5
@@ -44,5 +37,56 @@ const AlertDescription = React.forwardRef<
 	<div ref={ref} className={cn('text-sm [&_p]:leading-relaxed', className)} {...props} />
 ));
 AlertDescription.displayName = 'AlertDescription';
+
+const STATUS_MAP: Record<NonNullable<VariantProps<typeof alertVariants>['variant']>, BannerStatus> =
+	{
+		default: 'info',
+		destructive: 'error',
+	};
+
+const Alert = React.forwardRef<
+	HTMLDivElement,
+	React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
+>(({ className, variant = 'default', children, ...props }, ref) => {
+	let title: React.ReactNode = null;
+	let description: React.ReactNode = null;
+
+	React.Children.forEach(children, (child) => {
+		if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return;
+		if (child.type === AlertTitle) {
+			title = child.props.children;
+		} else if (child.type === AlertDescription) {
+			description = child.props.children;
+		}
+	});
+
+	if (title !== null || description !== null) {
+		const status = variant ? STATUS_MAP[variant] : 'info';
+		return (
+			<Banner
+				ref={ref}
+				role="alert"
+				status={status}
+				title={title ?? description}
+				description={title !== null ? description : undefined}
+				collapsible={false}
+				className={className}
+				{...props}
+			/>
+		);
+	}
+
+	return (
+		<div
+			ref={ref}
+			role="alert"
+			className={cn(alertVariants({ variant }), className)}
+			{...props}
+		>
+			{children}
+		</div>
+	);
+});
+Alert.displayName = 'Alert';
 
 export { Alert, AlertTitle, AlertDescription };

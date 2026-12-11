@@ -143,11 +143,11 @@ describe('CategoryManagementContainer', () => {
 		const confirmButton = await screen.findByRole('button', {
 			name: CATEGORY_DELETE_MESSAGES.confirmButton,
 		});
-		expect(confirmButton).toBeDisabled();
+		expect(confirmButton).toHaveAttribute('aria-disabled', 'true');
 
 		await user.click(await screen.findByRole('option', { name: 'General' }));
 
-		expect(confirmButton).toBeEnabled();
+		expect(confirmButton).not.toHaveAttribute('aria-disabled', 'true');
 		await user.click(confirmButton);
 
 		expect(deleteSpy).toHaveBeenCalledWith(1, 2);
