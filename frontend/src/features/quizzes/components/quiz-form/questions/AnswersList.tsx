@@ -1,6 +1,6 @@
 import { UseFormReturn, useFieldArray } from 'react-hook-form';
 import { QuestionFormValues } from '../../../schemas/quizFormSchema';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { PlusIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { AnswerItem } from './AnswerItem';

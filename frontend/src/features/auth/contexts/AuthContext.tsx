@@ -1,13 +1,9 @@
 import { User } from '@/types/user';
-import {
-	getLocalStorageItem,
-	removeLocalStorageItem,
-	setLocalStorageItem,
-} from '@/utils/local-storage';
-import { createContext, ReactNode, useState, useEffect, useMemo } from 'react';
+import { createContext, ReactNode, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { useAuthQuery } from '../hooks/useAuthQuery';
+import { useSession } from '@/shared/auth/use-session';
+import type { SessionUser } from '@/shared/auth/session.queries';
 import { useAuthMutations } from '../hooks/useAuthMutations';
 
 interface AuthContextType {
@@ -42,55 +38,51 @@ interface AuthProviderProps {
 	children: ReactNode;
 }
 
+function toLegacyUser(sessionUser: SessionUser | null): User | null {
+	if (!sessionUser) return null;
+	return {
+		id: sessionUser.id,
+		email: sessionUser.email ?? '',
+		avatarUrl: sessionUser.avatarUrl,
+		userName: sessionUser.userName ?? '',
+		displayName: sessionUser.displayName,
+		phoneNumber: sessionUser.phoneNumber ?? '',
+		role: sessionUser.role,
+		savedQuizzes: [],
+		completedQuizzes: [],
+		createdQuizzes: [],
+	};
+}
+
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-	const [user, setUser] = useState<User | null>(null);
-	const [returnUrl, setReturnUrl] = useState<string | null>(null);
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
-
-	const { isLoading, data: currentUser, isFetching } = useAuthQuery();
+	const { user: sessionUser, isAuthenticated, isLoading, token, setSession, clearSession } =
+		useSession();
 	const { loginMutation, registerMutation } = useAuthMutations();
 
-	// Update user when currentUser changes
-	useEffect(() => {
-		if (currentUser) {
-			setUser(currentUser);
-		} else if (currentUser === null && !isLoading && !isFetching) {
-			// Only clear user if we're sure they're not authenticated
-			setUser(null);
-		}
-	}, [currentUser, isLoading, isFetching]);
+	const legacyUser = useMemo(() => toLegacyUser(sessionUser), [sessionUser]);
 
-	const token = getLocalStorageItem('token');
-
-	// Memoize the context value to prevent unnecessary re-renders
-	const contextValue = useMemo(
+	const contextValue = useMemo<AuthContextType>(
 		() => ({
-			user,
-			isAuthenticated: !!user,
-			isLoading: isLoading || isFetching,
+			user: legacyUser,
+			isAuthenticated,
+			isLoading,
 			token: token ?? undefined,
-			returnUrl: returnUrl ?? undefined,
+			returnUrl: undefined,
 			login: async (email: string, password: string, redirectUrl?: string) => {
-				try {
-					const result = await loginMutation.mutateAsync({
-						email,
-						password,
-						redirectUrl,
-					});
+				const result = (await loginMutation.mutateAsync({
+					email,
+					password,
+					redirectUrl,
+				})) as unknown as { token: string; user?: SessionUser } & Partial<SessionUser>;
 
-					setLocalStorageItem('token', result.token);
-					setUser(result.user);
-					queryClient.setQueryData(['currentUser'], result.user);
-					await queryClient.invalidateQueries({ queryKey: ['auth'] });
+				const nextUser = result.user ?? (result.id ? (result as SessionUser) : undefined);
+				setSession(result.token, nextUser);
+				await queryClient.invalidateQueries({ queryKey: ['auth'] });
 
-					const targetUrl = redirectUrl || '/home';
-					setReturnUrl(targetUrl);
-					navigate(targetUrl, { replace: true });
-				} catch (error) {
-					console.error('[AuthContext] Login error:', error);
-					throw error;
-				}
+				const targetUrl = redirectUrl || '/home';
+				navigate(targetUrl, { replace: true });
 			},
 			register: async (
 				username: string,
@@ -99,44 +91,36 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 				confirmPassword: string,
 				redirectUrl?: string,
 			) => {
-				try {
-					const result = await registerMutation.mutateAsync({
-						username,
-						email,
-						password,
-						confirmPassword,
-						redirectUrl,
-					});
+				const result = (await registerMutation.mutateAsync({
+					username,
+					email,
+					password,
+					confirmPassword,
+					redirectUrl,
+				})) as unknown as { token: string; user?: SessionUser } & Partial<SessionUser>;
 
-					setLocalStorageItem('token', result.token);
-					setUser(result.user);
-					queryClient.setQueryData(['currentUser'], result.user);
-					await queryClient.invalidateQueries({ queryKey: ['auth'] });
+				const nextUser = result.user ?? (result.id ? (result as SessionUser) : undefined);
+				setSession(result.token, nextUser);
+				await queryClient.invalidateQueries({ queryKey: ['auth'] });
 
-					const targetUrl = redirectUrl || '/home';
-					setReturnUrl(targetUrl);
-					navigate(targetUrl, { replace: true });
-				} catch (error) {
-					console.error('[AuthContext] Registration error:', error);
-					throw error;
-				}
+				const targetUrl = redirectUrl || '/home';
+				navigate(targetUrl, { replace: true });
 			},
 			logout: () => {
-				removeLocalStorageItem('token');
-				setUser(null);
-				queryClient.setQueryData(['currentUser'], null);
+				clearSession();
 				queryClient.removeQueries({ queryKey: ['auth'] });
 				navigate('/login', { replace: true });
 			},
 		}),
 		[
-			user,
+			legacyUser,
+			isAuthenticated,
 			isLoading,
-			isFetching,
 			token,
-			returnUrl,
 			loginMutation,
 			registerMutation,
+			setSession,
+			clearSession,
 			queryClient,
 			navigate,
 		],

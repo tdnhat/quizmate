@@ -20,7 +20,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 	useSidebar,
-} from '@/components/ui/sidebar';
+} from '@/shared/ui/sidebar';
 import { cn } from '@/lib/utils';
 
 interface AppSidebarProps {

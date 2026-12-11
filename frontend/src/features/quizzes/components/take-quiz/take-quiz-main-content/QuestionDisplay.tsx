@@ -1,4 +1,4 @@
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent } from '@/shared/ui/card';
 import { useTakeQuiz } from '@/features/quizzes/hooks/useTakeQuiz';
 import QuestionNumber from './QuestionNumber';
 import QuestionText from './QuestionText';

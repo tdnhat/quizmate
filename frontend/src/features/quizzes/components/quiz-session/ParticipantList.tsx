@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Participant } from '../../types/session';
 import { filterParticipants, sortParticipants } from '@/lib/utils';
 import { useDebounce } from '@/components/shared/hooks/useDebounce';
-import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 import { AnimatePresence } from 'framer-motion';
 import { EmptyRow, ListHeader, ParticipantRow, RefreshButton, SearchInput } from './participants';
 

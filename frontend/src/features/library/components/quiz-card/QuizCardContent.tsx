@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import AuthorInfo from '@/features/quizzes/components/quiz-card/AuthorInfo';
 import RatingDisplay from '@/features/quizzes/components/quiz-card/RatingDisplay';
 import QuizStatistics from '@/features/quizzes/components/quiz-card/QuizStatistics';
-import { CardContent, CardFooter } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { CardContent, CardFooter } from '@/shared/ui/card';
+import { Badge } from '@/shared/ui/badge';
 import { cn } from '@/lib/utils';
 import { Lock } from 'lucide-react';
 

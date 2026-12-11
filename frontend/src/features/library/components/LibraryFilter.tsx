@@ -1,12 +1,12 @@
 import { ChevronDown, Filter } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+import { Separator } from '@/shared/ui/separator';
+import { Badge } from '@/shared/ui/badge';
 import { useLibraryContext } from '../context/LibraryContext';
 import { useState } from 'react';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/shared/ui/radio-group';
+import { Label } from '@/shared/ui/label';
+import { Input } from '@/shared/ui/input';
 import { cn } from '@/lib/utils';
 
 const LibraryFilter = () => {

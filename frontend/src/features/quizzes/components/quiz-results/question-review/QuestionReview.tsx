@@ -3,11 +3,11 @@ import {
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
-} from '@/components/ui/accordion';
+} from '@/shared/ui/accordion';
 import { CheckCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { useQuizResults } from '@/features/quizzes/hooks/useQuizResults';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { getQuestionReviewData } from '@/features/quizzes/utils';
 
 const QuestionReview = () => {

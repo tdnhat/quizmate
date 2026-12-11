@@ -5,7 +5,7 @@ import {
 	BreadcrumbItem,
 	BreadcrumbSeparator,
 	BreadcrumbPage,
-} from '@/components/ui/breadcrumb';
+} from '@/shared/ui/breadcrumb';
 import { useTakeQuiz } from '../../hooks/useTakeQuiz';
 
 const QuizDetailBreadcrumb = () => {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import LibrarySearchInput from './LibrarySearchInput';
 import LibraryFilter from './LibraryFilter';

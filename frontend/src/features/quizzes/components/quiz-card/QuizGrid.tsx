@@ -8,7 +8,7 @@ import { ViewModeToggle } from '../ViewModeToggle';
 import SortCombobox from '@/features/categories/components/category-detail/SortCombobox';
 import FilterDropdown from '@/features/categories/components/category-detail/FilterDropdown';
 import SearchBar from '@/features/categories/components/category-detail/SearchBar';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { CategoryDetailContext } from '@/features/categories/contexts/CategoryDetailContext';
 import { QuizzesContext } from '@/features/quizzes/contexts/QuizzesContext';

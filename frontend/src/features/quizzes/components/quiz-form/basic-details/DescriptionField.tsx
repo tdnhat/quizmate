@@ -1,5 +1,5 @@
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Textarea } from '@/components/ui/textarea';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
+import { Textarea } from '@/shared/ui/textarea';
 import { QuizFormValues } from '@/features/quizzes/schemas/quizFormSchema';
 import { Control } from 'react-hook-form';
 

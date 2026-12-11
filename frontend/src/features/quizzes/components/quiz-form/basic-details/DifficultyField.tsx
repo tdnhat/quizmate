@@ -1,7 +1,7 @@
 import { Control } from 'react-hook-form';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
 import { QuizFormValues } from '@/features/quizzes/schemas/quizFormSchema';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { RadioGroup, RadioGroupItem } from '@/shared/ui/radio-group';
 import clsx from 'clsx';
 
 interface DifficultyFieldProps {

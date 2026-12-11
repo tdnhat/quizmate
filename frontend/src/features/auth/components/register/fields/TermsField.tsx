@@ -1,5 +1,5 @@
 import { UseFormReturn } from 'react-hook-form';
-import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { FormControl, FormField, FormItem, FormMessage } from '@/shared/ui/form';
 import { Link } from 'react-router-dom';
 import { RegisterFormValues } from '@/features/auth/schemas/registerFormSchema';
 

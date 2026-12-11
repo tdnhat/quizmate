@@ -1,7 +1,7 @@
 import { TakeQuizQuestion } from '@/types/quiz';
-import { Card, CardContent } from '@/components/ui/card';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
+import { Card, CardContent } from '@/shared/ui/card';
+import { RadioGroup, RadioGroupItem } from '@/shared/ui/radio-group';
+import { Label } from '@/shared/ui/label';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';

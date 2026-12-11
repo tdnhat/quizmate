@@ -1,12 +1,8 @@
 import { Participant } from '@/features/quizzes/types/session';
 import { DifficultyLevel } from '@/types/quiz';
 import { User } from '@/types/user';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 
-export function cn(...inputs: ClassValue[]) {
-	return twMerge(clsx(inputs));
-}
+export { cn } from './cn';
 
 // Get difficulty color
 export const getDifficultyColor = (difficulty: DifficultyLevel) => {

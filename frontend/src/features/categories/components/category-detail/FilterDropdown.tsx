@@ -1,12 +1,12 @@
 import { ChevronDown, Filter } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
+import { Separator } from '@/shared/ui/separator';
+import { Badge } from '@/shared/ui/badge';
 import { useFilter } from '@/features/filters/hooks/useFilter';
 import { useState } from 'react';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { RadioGroup, RadioGroupItem } from '@/shared/ui/radio-group';
 import { DifficultyLevel } from '@/types/quiz';
-import { Label } from '@/components/ui/label';
+import { Label } from '@/shared/ui/label';
 import { cn } from '@/lib/utils';
 
 const FilterDropdown = () => {

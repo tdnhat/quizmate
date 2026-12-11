@@ -1,11 +1,11 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { Play, RefreshCcw, ExternalLink, Pause } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import ParticipantsList from './ParticipantList';
 import { useHostQuiz } from '../../hooks';
 import QuestionDisplay from './QuestionDisplay';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import JoinInformation from './JoinInformation';
 import DotLoader from '@/components/shared/components/loaders/DotLoader';
 import QuizSessionBreadcrumb from './QuizSessionBreadcrumb';

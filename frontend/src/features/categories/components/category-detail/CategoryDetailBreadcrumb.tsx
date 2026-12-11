@@ -4,7 +4,7 @@ import {
 	BreadcrumbItem,
 	BreadcrumbList,
 	BreadcrumbPage,
-} from '@/components/ui/breadcrumb';
+} from '@/shared/ui/breadcrumb';
 import { Link } from 'react-router-dom';
 
 interface CategoryDetailBreadcrumbProps {

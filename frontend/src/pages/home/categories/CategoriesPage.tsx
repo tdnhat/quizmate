@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Clock, List, Crown, TrendingUp, ArrowRight } from 'lucide-react';
 import CategoryDetailBreadcrumb from '@/features/categories/components/category-detail/CategoryDetailBreadcrumb';
 import { CategoryCarousel } from '@/features/categories/components/category-card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { useEffect } from 'react';
 const CategoriesPage = () => {
 	const {

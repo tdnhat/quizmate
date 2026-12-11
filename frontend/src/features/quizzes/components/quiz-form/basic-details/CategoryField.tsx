@@ -1,5 +1,5 @@
 import { Control } from 'react-hook-form';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
 import { QuizFormValues } from '@/features/quizzes/schemas/quizFormSchema';
 import {
 	Select,
@@ -7,7 +7,7 @@ import {
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from '@/components/ui/select';
+} from '@/shared/ui/select';
 import { useCategories } from '@/features/categories/hooks/useCategories';
 
 interface CategoryFieldProps {

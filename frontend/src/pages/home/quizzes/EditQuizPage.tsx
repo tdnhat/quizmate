@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getQuizForEdit } from '@/api/quiz';
 import { QuizStudioLayout } from '@/features/quizzes/components/quiz-studio/QuizStudioLayout';
 import DotLoader from '@/components/shared/components/loaders/DotLoader';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 
 const EditQuizPage = () => {
 	const { id } = useParams<{ id: string }>();

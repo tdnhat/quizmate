@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { LayoutGrid, List } from 'lucide-react';
 import { useViewportSize } from '@/hooks/useViewportSize';
 import { useEffect, useState } from 'react';

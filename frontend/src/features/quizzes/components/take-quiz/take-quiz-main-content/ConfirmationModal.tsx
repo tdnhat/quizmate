@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const ConfirmationModal = () => {

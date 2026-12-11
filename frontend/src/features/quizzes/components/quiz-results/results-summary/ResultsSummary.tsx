@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import ResultStatistics from './ResultsStatistics';
 import { useQuizResults } from '@/features/quizzes/hooks/useQuizResults';
 import { Link } from 'react-router-dom';

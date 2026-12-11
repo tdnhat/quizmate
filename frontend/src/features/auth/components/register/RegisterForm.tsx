@@ -1,7 +1,7 @@
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Form } from '@/components/ui/form';
+import { Form } from '@/shared/ui/form';
 import { useNavigate } from 'react-router-dom';
 import { FormError } from '@/features/auth/components/shared/FormError';
 import { FormFooter } from '@/features/auth/components/shared/FormFooter';

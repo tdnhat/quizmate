@@ -1,5 +1,5 @@
 import { ProfileSection, PasswordSection, SettingsProvider } from '@/features/settings';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import SettingsBreadcrumb from '@/features/settings/components/SettingsBreadcrumb';
 
 const SettingsPage = () => {

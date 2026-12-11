@@ -4,7 +4,7 @@ import QuizRating from './QuizRating';
 import QuizDescription from './QuizDescription';
 import QuizPreviewQuestions from './QuizPreviewQuestions';
 import QuizLeaderboardPanel from './QuizLeaderboardPanel';
-import { Separator } from '@/components/ui/separator';
+import { Separator } from '@/shared/ui/separator';
 import { useTakeQuiz } from '@/features/quizzes/hooks/useTakeQuiz';
 
 const QuizMainContent = () => {

@@ -4,7 +4,7 @@ import QuizThumbnail from './QuizThumbnail';
 import AuthorInfo from './AuthorInfo';
 import RatingDisplay from './RatingDisplay';
 import QuizStatistics from './QuizStatistics';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/shared/ui/card';
 import { cn } from '@/lib/utils';
 import { BookmarkIcon, Bookmark } from 'lucide-react';
 import { useSaveQuizMutation } from '../../hooks/useSaveQuizMutation';

@@ -15,15 +15,15 @@ import {
 	updateCategory,
 } from '@/api/category';
 import { Category, CategoryPayload } from '@/types/category';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from '@/components/ui/select';
+} from '@/shared/ui/select';
 import Pagination from '@/components/shared/components/Pagination';
 import { CategoryAdminTable } from '@/features/categories/components/admin/CategoryAdminTable';
 import { CategoryFormDialog } from '@/features/categories/components/admin/CategoryFormDialog';

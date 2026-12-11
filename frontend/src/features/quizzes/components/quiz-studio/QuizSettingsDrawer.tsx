@@ -5,19 +5,19 @@ import {
 	SheetDescription,
 	SheetHeader,
 	SheetTitle,
-} from '@/components/ui/sheet';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+} from '@/shared/ui/sheet';
+import { Label } from '@/shared/ui/label';
+import { Input } from '@/shared/ui/input';
+import { Textarea } from '@/shared/ui/textarea';
+import { Button } from '@/shared/ui/button';
+import { Badge } from '@/shared/ui/badge';
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from '@/components/ui/select';
+} from '@/shared/ui/select';
 import { ImagePlus, X } from 'lucide-react';
 import { useCategories } from '@/features/categories/hooks/useCategories';
 import { DifficultyLevel } from '@/types/quiz';

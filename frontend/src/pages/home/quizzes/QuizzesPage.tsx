@@ -5,7 +5,7 @@ import { Clock, TrendingUp, ArrowRight, List } from 'lucide-react';
 import QuizGrid from '@/features/quizzes/components/quiz-card/QuizGrid';
 import QuizzesBreadcrumb from '@/features/quizzes/components/quizzes/QuizzesBreadcrumb';
 import QuizCarousel from '@/features/quizzes/components/quiz-card/QuizCarousel';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 
 const QuizzesPage = () => {
 	// Fetch all quizzes

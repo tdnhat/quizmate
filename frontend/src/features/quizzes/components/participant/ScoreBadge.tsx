@@ -1,5 +1,5 @@
 import { Award } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/shared/ui/badge';
 
 interface ScoreBadgeProps {
 	score: number;

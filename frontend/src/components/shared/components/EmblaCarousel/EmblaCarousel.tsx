@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { EmblaCarouselType, EmblaEventType, EmblaOptionsType } from 'embla-carousel';
 import useEmblaCarousel from 'embla-carousel-react';
 import { DotButton, useDotButton } from './EmblaCarouselDotButtons';
+import './embla-carousel.css';
 
 const TWEEN_FACTOR_BASE = 0.52;
 

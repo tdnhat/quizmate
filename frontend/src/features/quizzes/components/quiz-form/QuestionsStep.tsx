@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { ChevronLeftIcon, ChevronRightIcon, PlusCircleIcon, Pencil, Trash2 } from 'lucide-react';
 import { useQuizForm } from '../../hooks/useQuizForm';
 import { QuestionFormValues } from '../../schemas/quizFormSchema';

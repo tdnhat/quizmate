@@ -1,7 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import QuestionGrid from './QuestionGrid';
-import { Separator } from '@/components/ui/separator';
-import { Button } from '@/components/ui/button';
+import { Separator } from '@/shared/ui/separator';
+import { Button } from '@/shared/ui/button';
 import QuestionLegend from './QuestionLegend';
 import { useTakeQuiz } from '@/features/quizzes/hooks/useTakeQuiz';
 import { useNavigate } from 'react-router-dom';

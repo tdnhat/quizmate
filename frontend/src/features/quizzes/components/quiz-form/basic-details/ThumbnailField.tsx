@@ -9,8 +9,8 @@ import {
 	FormLabel,
 	FormMessage,
 	FormDescription,
-} from '@/components/ui/form';
-import { Button } from '@/components/ui/button';
+} from '@/shared/ui/form';
+import { Button } from '@/shared/ui/button';
 import { X, Upload } from 'lucide-react';
 
 interface ThumbnailFieldProps {

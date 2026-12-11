@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSettingsContext } from '../contexts/SettingsContext';
 import { passwordChangeSchema, PasswordChangeValues } from '../schemas/settingsSchema';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import {
 	Form,
 	FormControl,
@@ -11,8 +11,8 @@ import {
 	FormItem,
 	FormLabel,
 	FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+} from '@/shared/ui/form';
+import { Input } from '@/shared/ui/input';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import PasswordRequirements from '@/features/auth/components/register/PasswordRequirements';

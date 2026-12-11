@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { useSessionDetails } from '../../hooks/session';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Check, Copy } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { toast } from 'react-hot-toast';
 
 interface JoinInformationProps {

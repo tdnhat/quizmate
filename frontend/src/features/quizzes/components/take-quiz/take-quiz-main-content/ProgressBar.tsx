@@ -1,5 +1,5 @@
 import { useTakeQuiz } from '@/features/quizzes/hooks/useTakeQuiz';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/shared/ui/progress';
 const ProgressBar = () => {
 	const { quiz, getAnsweredQuestionsCount } = useTakeQuiz();
 

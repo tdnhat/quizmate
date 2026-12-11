@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
+import { Input } from '@/shared/ui/input';
 import { QuizFormValues } from '@/features/quizzes/schemas/quizFormSchema';
 import { Control } from 'react-hook-form';
 import { Clock } from 'lucide-react';
@@ -10,7 +10,7 @@ import {
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from '@/components/ui/select';
+} from '@/shared/ui/select';
 
 interface TimeFieldProps {
 	control: Control<QuizFormValues>;

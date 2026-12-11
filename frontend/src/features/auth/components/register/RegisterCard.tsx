@@ -1,4 +1,4 @@
-import { Card, CardTitle, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardTitle, CardContent, CardHeader } from '@/shared/ui/card';
 
 import RegisterForm from './RegisterForm';
 

@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { getUserInitials } from '@/lib/utils';
 import { User } from '@/types/user';
 import { Link } from 'react-router-dom';

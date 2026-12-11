@@ -1,5 +1,5 @@
-import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Separator } from '@/shared/ui/separator';
+import { Skeleton } from '@/shared/ui/skeleton';
 
 const QuizDetailSkeleton = () => {
 	return (

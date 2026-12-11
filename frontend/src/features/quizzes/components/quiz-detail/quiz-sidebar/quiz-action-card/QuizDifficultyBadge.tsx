@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/shared/ui/badge';
 import { getDifficultyColor } from '@/lib/utils';
 import { DifficultyLevel } from '@/types/quiz';
 

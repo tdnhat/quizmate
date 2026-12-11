@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/shared/ui/badge';
 import { getScoreGradientColors } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Award } from 'lucide-react';

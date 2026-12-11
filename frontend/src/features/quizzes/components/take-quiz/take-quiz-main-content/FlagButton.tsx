@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { useTakeQuiz } from '@/features/quizzes/hooks/useTakeQuiz';
 import { Flag } from 'lucide-react';
 

@@ -1,11 +1,11 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { cn } from '@/lib/utils';
 import { Clock } from 'lucide-react';
 import { QuizCard } from './QuizCard';
 import { ScoreBadge } from './ScoreBadge';
 import { QuestionAnswers } from './QuestionAnswers';
 import DotLoader from '@/components/shared/components/loaders/DotLoader';
-import { SmoothProgress } from '@/components/ui/smooth-progress';
+import { SmoothProgress } from '@/shared/ui/smooth-progress';
 
 interface Question {
 	text: string;

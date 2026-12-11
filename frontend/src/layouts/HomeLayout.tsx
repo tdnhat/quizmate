@@ -1,6 +1,6 @@
 // src/layouts/HomeLayout.tsx
 import { Outlet } from 'react-router-dom';
-import { SidebarProvider } from '@/components/ui/sidebar';
+import { SidebarProvider } from '@/shared/ui/sidebar';
 import { AppSidebar } from '@/components/shared/components/sidebar/AppSidebar';
 import { useState } from 'react';
 

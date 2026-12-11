@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/shared/ui/button';
+import { Card, CardContent } from '@/shared/ui/card';
 import { Link } from 'lucide-react';
 import QuizShareOptions from './QuizShareOptions';
 import { toast } from 'react-hot-toast';

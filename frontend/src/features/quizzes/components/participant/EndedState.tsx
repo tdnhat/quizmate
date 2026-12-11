@@ -1,7 +1,7 @@
 import { CheckCircle, Award } from 'lucide-react';
 import { ParticipantList } from '../quiz-session';
 import { ParticipantJoinedEvent } from '@/services/signalr/hubs/quizSessionHub';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 

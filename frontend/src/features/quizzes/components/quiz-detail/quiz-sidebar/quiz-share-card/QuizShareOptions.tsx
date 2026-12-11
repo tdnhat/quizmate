@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { Twitter, Facebook } from 'lucide-react';
 
 const QuizShareOptions = () => {

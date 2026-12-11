@@ -1,4 +1,4 @@
-import { TableCell } from '@/components/ui/table';
+import { TableCell } from '@/shared/ui/table';
 import { motion } from 'framer-motion';
 import { Participant } from '../../../types/session';
 import { getTimeSince } from '@/lib/utils';

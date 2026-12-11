@@ -2,7 +2,7 @@ import QuizDuration from './QuizDuration';
 import QuizQuestionCount from './QuizQuestionCount';
 import QuizDifficultyBadge from './QuizDifficultyBadge';
 import QuizTagsList from './QuizTagsList';
-import { Separator } from '@/components/ui/separator';
+import { Separator } from '@/shared/ui/separator';
 import QuizOwnerInfo from './QuizOwnerInfo';
 import { useTakeQuiz } from '@/features/quizzes/hooks/useTakeQuiz';
 

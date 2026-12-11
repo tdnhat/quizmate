@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
+import { Button } from '@/shared/ui/button';
+import { Form } from '@/shared/ui/form';
 import { useQuizForm } from '../../../hooks/useQuizForm';
 import {
 	questionFormSchema,

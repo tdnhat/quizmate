@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Badge } from '@/shared/ui/badge';
 import { ArrowLeft, CheckCircle2, Loader2, Save, Send, Settings2, Sparkles } from 'lucide-react';
 import { EditableQuiz } from '@/types/quiz';
 import { QuizFormValues } from '../../schemas/quizFormSchema';

@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import { useQuizzes } from '@/features/quizzes/hooks/useQuizzes';
 import QuizCarousel from '@/features/quizzes/components/quiz-card/QuizCarousel';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/shared/ui/skeleton';
 
 const RecommendedSkeleton = () => {
 	return (

@@ -1,4 +1,4 @@
-import { RadioGroup } from '@/components/ui/radio-group';
+import { RadioGroup } from '@/shared/ui/radio-group';
 import { useTakeQuiz } from '@/features/quizzes/hooks/useTakeQuiz';
 import AnswerOption from './AnswerOption';
 

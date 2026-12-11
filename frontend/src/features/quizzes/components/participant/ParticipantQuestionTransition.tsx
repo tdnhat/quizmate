@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { BetweenQuestionsState } from './BetweenQuestionsState';
 import ParticipantList from '../quiz-session/ParticipantList';
-import { Card } from '@/components/ui/card';
+import { Card } from '@/shared/ui/card';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ParticipantJoinedEvent } from '@/services/signalr/hubs/quizSessionHub';
 import { Clock } from 'lucide-react';

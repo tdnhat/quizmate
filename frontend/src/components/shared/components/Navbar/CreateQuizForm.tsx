@@ -1,8 +1,8 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Form } from '@/components/ui/form';
-import { DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Form } from '@/shared/ui/form';
+import { DialogFooter } from '@/shared/ui/dialog';
+import { Button } from '@/shared/ui/button';
 import LoadingIndicator from '../LoadingIndicator';
 import { QuizBasicDetails } from '@/features/quizzes/components/quiz-form/basic-details/QuizBasicDetails';
 import { quizFormSchema, QuizFormValues } from '@/features/quizzes/schemas/quizFormSchema';

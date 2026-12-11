@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { useCategoryDetail } from '../../hooks/useCategoryDetail';
 import { cn } from '@/lib/utils';
 import { List, Grid } from 'lucide-react';

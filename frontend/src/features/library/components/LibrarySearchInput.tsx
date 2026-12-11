@@ -1,4 +1,4 @@
-import { Input } from '@/components/ui/input';
+import { Input } from '@/shared/ui/input';
 import { useState, KeyboardEvent, useEffect } from 'react';
 import { Search, X, Loader2 } from 'lucide-react';
 import { useLibraryContext } from '../context/LibraryContext';

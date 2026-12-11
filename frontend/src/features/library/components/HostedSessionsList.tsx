@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { BarChart3, Clock, Hash, Users } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Card, CardContent } from '@/shared/ui/card';
 import DotLoader from '@/components/shared/components/loaders/DotLoader';
 import { useMyHostedSessionsQuery } from '@/features/quizzes/hooks/session/useSessionReportHooks';
 

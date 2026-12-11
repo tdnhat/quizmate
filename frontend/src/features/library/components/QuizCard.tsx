@@ -1,5 +1,5 @@
 import { Quiz } from '@/types/quiz';
-import { Card } from '@/components/ui/card';
+import { Card } from '@/shared/ui/card';
 import { cn } from '@/lib/utils';
 import { useIsSaved } from '../hooks/useIsSaved';
 import { useState, useEffect, useCallback } from 'react';

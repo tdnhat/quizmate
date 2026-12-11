@@ -1,16 +1,16 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import LoadingIndicator from '@/components/shared/components/LoadingIndicator';
 import { useQuizForm } from '../../hooks/useQuizForm';
 import { ChevronDownIcon, ChevronLeftIcon, Tag } from 'lucide-react';
 import { useCategories } from '@/features/categories/hooks/useCategories';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/shared/ui/badge';
 import { useEffect, useState } from 'react';
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/shared/ui/dropdown-menu';
 
 interface ReviewStepProps {
 	onSubmit: (isDraft: boolean) => Promise<void>;

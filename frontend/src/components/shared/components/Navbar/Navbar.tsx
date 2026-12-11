@@ -9,7 +9,7 @@ import {
 	LogOut,
 	BookOpen,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import NavbarLogo from './NavbarLogo';
 import { NavbarCreate } from './NavbarCreate';
 import { useAuth } from '@/features/auth/hooks/useAuth';

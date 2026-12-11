@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, XCircle, Trophy, ChevronRight, Clock } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/shared/ui/progress';
 
 interface Participant {
 	id: number;

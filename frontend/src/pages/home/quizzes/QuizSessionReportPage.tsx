@@ -10,9 +10,9 @@ import {
 	Users,
 	XCircle,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import DotLoader from '@/components/shared/components/loaders/DotLoader';
 import { useSessionReportQuery } from '@/features/quizzes/hooks/session/useSessionReportHooks';
 import { QuizSessionQuestionReport } from '@/features/quizzes/api/sessionApi';

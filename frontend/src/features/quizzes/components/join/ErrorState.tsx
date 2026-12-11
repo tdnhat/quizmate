@@ -1,7 +1,7 @@
 import { AlertTriangle, Home, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
+import { Button } from '@/shared/ui/button';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface ErrorStateProps {

@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { QuestionData } from '@/services/signalr/hubs/quizSessionHub';
 import { ChevronRight, Play } from 'lucide-react';
 import SessionSummarize from './SessionSummarize';

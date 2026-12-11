@@ -1,10 +1,10 @@
 import { UseFormReturn } from 'react-hook-form';
 import { QuestionFormValues } from '../../../schemas/quizFormSchema';
-import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Button } from '@/components/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { Button } from '@/shared/ui/button';
 import { Trash2 } from 'lucide-react';
-import { FormControl, FormField, FormItem } from '@/components/ui/form';
+import { FormControl, FormField, FormItem } from '@/shared/ui/form';
 
 interface AnswerItemProps {
 	form: UseFormReturn<QuestionFormValues>;

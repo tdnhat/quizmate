@@ -4,7 +4,7 @@ import {
 	BreadcrumbList,
 	BreadcrumbSeparator,
 	BreadcrumbPage,
-} from '@/components/ui/breadcrumb';
+} from '@/shared/ui/breadcrumb';
 import { Link } from 'react-router-dom';
 
 type QuizzesBreadcrumbProps = {

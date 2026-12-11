@@ -1,5 +1,5 @@
 import { FieldValues, Path, UseFormReturn } from 'react-hook-form';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form';
 import { PasswordInput } from '@/features/auth/components/shared/PasswordInput';
 import { Link } from 'react-router-dom';
 import PasswordRequirements from '../../register/PasswordRequirements';

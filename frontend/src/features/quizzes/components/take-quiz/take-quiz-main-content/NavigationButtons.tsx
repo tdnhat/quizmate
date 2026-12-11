@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTakeQuiz } from '@/features/quizzes/hooks/useTakeQuiz';
 

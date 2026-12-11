@@ -1,4 +1,4 @@
-import { TableCell, TableRow } from '@/components/ui/table';
+import { TableCell, TableRow } from '@/shared/ui/table';
 
 interface EmptyRowProps {
 	colSpan: number;

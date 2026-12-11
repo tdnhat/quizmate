@@ -1,5 +1,5 @@
 import { RefreshCcw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 
 interface RefreshButtonProps {
 	onClick: () => void;

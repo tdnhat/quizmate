@@ -5,7 +5,7 @@ import {
 	BreadcrumbItem,
 	BreadcrumbSeparator,
 	BreadcrumbPage,
-} from '@/components/ui/breadcrumb';
+} from '@/shared/ui/breadcrumb';
 import { Quiz } from '@/types/quiz';
 
 interface QuizSessionBreadcrumbProps {

@@ -1,4 +1,4 @@
-import { Card, CardTitle, CardHeader, CardContent } from '@/components/ui/card';
+import { Card, CardTitle, CardHeader, CardContent } from '@/shared/ui/card';
 import LoginForm from './LoginForm';
 
 interface LoginCardProps {

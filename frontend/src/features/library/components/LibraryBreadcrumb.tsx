@@ -4,7 +4,7 @@ import {
 	BreadcrumbSeparator,
 	BreadcrumbPage,
 	BreadcrumbList,
-} from '@/components/ui/breadcrumb';
+} from '@/shared/ui/breadcrumb';
 import { Link } from 'react-router-dom';
 
 const LibraryBreadcrumb = () => {

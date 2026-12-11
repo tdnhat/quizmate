@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Clock } from 'lucide-react';
-import { SmoothProgress } from '@/components/ui/smooth-progress';
+import { SmoothProgress } from '@/shared/ui/smooth-progress';
 
 interface AutoTransitionTimerProps {
 	defaultDuration?: number; // Duration in seconds

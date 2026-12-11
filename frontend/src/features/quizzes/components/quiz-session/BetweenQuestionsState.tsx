@@ -1,6 +1,6 @@
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent } from '@/shared/ui/card';
 import BetweenQuestionsCountdown from './BetweenQuestionsCountdown';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/ui/button';
 
 interface BetweenQuestionsStateProps {
 	onNextQuestion: () => void;

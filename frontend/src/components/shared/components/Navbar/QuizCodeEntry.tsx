@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Search, ArrowRight, Check } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Button } from '@/shared/ui/button';
 import { cn } from '@/lib/utils';
 import { useSessionByJoinCode } from '@/features/quizzes/hooks/participant/useSessionByJoinCode';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shared/ui/tooltip';
 import { AlertCircle } from 'lucide-react';
 
 interface QuizCodeEntryProps {

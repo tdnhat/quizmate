@@ -5,8 +5,8 @@ import { useContext, useState } from 'react';
 import { AuthContext } from '@/features/auth/contexts/AuthContext';
 import { useSettingsContext } from '../contexts/SettingsContext';
 import { profileUpdateSchema, ProfileUpdateValues } from '../schemas/settingsSchema';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/shared/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import {
 	Form,
 	FormControl,
@@ -14,8 +14,8 @@ import {
 	FormItem,
 	FormLabel,
 	FormMessage,
-} from '@/components/ui/form';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+} from '@/shared/ui/form';
+import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { Camera, Trash2 } from 'lucide-react';
 import { AxiosError } from 'axios';
 import { LoadingButton } from '@/features/auth/components/shared/LoadingButton';

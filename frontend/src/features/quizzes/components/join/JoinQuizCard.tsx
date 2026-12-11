@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Button } from '@/shared/ui/button';
 import { BrainCircuit } from 'lucide-react';
 import { SessionInfo as SessionInfoType } from '../../api/sessionApi';
 

@@ -5,7 +5,7 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from '@/components/ui/table';
+} from '@/shared/ui/table';
 import { Participant } from '../../../types/session';
 import { ScoreBadge } from '../participants';
 
