@@ -128,7 +128,9 @@ How it stays local:
 - Images go to MinIO (`ImageStorage__Provider=S3`) instead of Cloudinary and are served from `http://localhost:9000/quizmate/...`. The official `minio/minio` image is no longer published, so the stack uses [Chainguard's MinIO image](https://images.chainguard.dev/directory/image/minio/overview).
 - All credentials in [docker-compose.yml](docker-compose.yml) are local-only development values. The API refuses to start with the dev JWT key outside Development.
 
-The first start restores NuGet and npm packages and takes a few minutes. Useful commands:
+The first start restores NuGet and npm packages and takes a few minutes. After the API applies its migrations, Compose seeds the local test accounts `admin`, `user`, `student`, `teacher`, and `parent`. Sign in with the username or `<username>@quizmate.test`. Each new fixture uses `Quizmate1!` as its initial password. Later starts preserve existing accounts and their passwords.
+
+Useful commands:
 
 ```bash
 docker compose logs -f api        # follow API logs
