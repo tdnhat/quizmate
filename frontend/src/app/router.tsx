@@ -3,6 +3,26 @@ import { createBrowserRouter, Outlet, useLocation, useNavigate } from 'react-rou
 import { APP_ROUTES } from '@/config/app-routes';
 import { AppLayout } from '@/layouts/app-layout/app-layout';
 import { AuthLayout } from '@/layouts/auth-layout/auth-layout';
+import { LoginPage, RegisterPage, SettingsPage } from '@/features/account/lazy';
+import { SubjectDetailPage, SubjectsPage } from '@/features/curriculum/lazy';
+import { CurriculumManagementPage } from '@/features/curriculum-management/lazy';
+import { HomePage } from '@/features/discover/lazy';
+import { LandingPage } from '@/features/landing/lazy';
+import { LibraryPage } from '@/features/library/lazy';
+import {
+	HostQuizPage,
+	JoinQuizPage,
+	ParticipateQuizPage,
+	QuizSessionReportPage,
+} from '@/features/quiz-sessions/lazy';
+import { CreateQuizPage, EditQuizPage } from '@/features/quiz-studio/lazy';
+import {
+	AllQuizzesPage,
+	QuizDetailPage,
+	QuizResultsPage,
+	QuizzesPage,
+	TakeQuizPage,
+} from '@/features/quizzes/lazy';
 import { ForbiddenPage } from '@/layouts/pages/forbidden.page';
 import { NotFoundPage } from '@/layouts/pages/not-found.page';
 import { PlayLayout } from '@/layouts/play-layout/play-layout';
@@ -13,72 +33,6 @@ import { RequireGuest } from '@/shared/auth/require-guest';
 import { RequireRole } from '@/shared/auth/require-role';
 import { useSession } from '@/shared/auth/use-session';
 
-const LandingPage = lazy(() =>
-	import('@/features/landing/lazy').then((m) => ({ default: m.LandingPage })),
-);
-const LoginPage = lazy(() =>
-	import('@/features/account/lazy').then((m) => ({ default: m.LoginPage })),
-);
-const RegisterPage = lazy(() =>
-	import('@/features/account/lazy').then((m) => ({ default: m.RegisterPage })),
-);
-const JoinQuizPage = lazy(() =>
-	import('@/features/quiz-sessions/lazy').then((m) => ({ default: m.JoinQuizPage })),
-);
-const ParticipateQuizPage = lazy(() =>
-	import('@/features/quiz-sessions/lazy').then((m) => ({
-		default: m.ParticipateQuizPage,
-	})),
-);
-const HomePage = lazy(() =>
-	import('@/features/discover/lazy').then((m) => ({ default: m.HomePage })),
-);
-const LibraryPage = lazy(() =>
-	import('@/features/library/lazy').then((m) => ({ default: m.LibraryPage })),
-);
-const SettingsPage = lazy(() =>
-	import('@/features/account/lazy').then((m) => ({ default: m.SettingsPage })),
-);
-const QuizzesPage = lazy(() =>
-	import('@/features/quizzes/lazy').then((m) => ({ default: m.QuizzesPage })),
-);
-const AllQuizzesPage = lazy(() =>
-	import('@/features/quizzes/lazy').then((m) => ({ default: m.AllQuizzesPage })),
-);
-const CreateQuizPage = lazy(() =>
-	import('@/features/quiz-studio/lazy').then((m) => ({ default: m.CreateQuizPage })),
-);
-const EditQuizPage = lazy(() =>
-	import('@/features/quiz-studio/lazy').then((m) => ({ default: m.EditQuizPage })),
-);
-const QuizDetailPage = lazy(() =>
-	import('@/features/quizzes/lazy').then((m) => ({ default: m.QuizDetailPage })),
-);
-const TakeQuizPage = lazy(() =>
-	import('@/features/quizzes/lazy').then((m) => ({ default: m.TakeQuizPage })),
-);
-const HostQuizPage = lazy(() =>
-	import('@/features/quiz-sessions/lazy').then((m) => ({ default: m.HostQuizPage })),
-);
-const QuizResultsPage = lazy(() =>
-	import('@/features/quizzes/lazy').then((m) => ({ default: m.QuizResultsPage })),
-);
-const QuizSessionReportPage = lazy(() =>
-	import('@/features/quiz-sessions/lazy').then((m) => ({
-		default: m.QuizSessionReportPage,
-	})),
-);
-const SubjectsPage = lazy(() =>
-	import('@/features/curriculum/lazy').then((m) => ({ default: m.SubjectsPage })),
-);
-const SubjectDetailPage = lazy(() =>
-	import('@/features/curriculum/lazy').then((m) => ({ default: m.SubjectDetailPage })),
-);
-const CurriculumManagementPage = lazy(() =>
-	import('@/features/curriculum-management/lazy').then((m) => ({
-		default: m.CurriculumManagementPage,
-	})),
-);
 const UiGalleryPage = lazy(() => import('./ui-gallery.page'));
 
 function UnauthorizedBridge() {

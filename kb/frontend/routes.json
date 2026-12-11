@@ -8,242 +8,242 @@
     {
       "path": "/",
       "element": "LandingPage",
-      "file": "frontend/src/features/landing/containers/landing.container.tsx",
+      "file": "frontend/src/features/landing/lazy.ts",
       "area": "landing",
       "layouts": [
         "PublicLayout"
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 119
+      "line": 73
     },
     {
       "path": "/join/:joinCode",
       "element": "JoinQuizPage",
-      "file": "frontend/src/features/quiz-sessions/containers/join-session.container.tsx",
+      "file": "frontend/src/features/quiz-sessions/lazy.ts",
       "area": "quiz-sessions",
       "layouts": [
         "PlayLayout"
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 124
+      "line": 78
     },
     {
       "path": "/quizzes/participate/:sessionId",
       "element": "ParticipateQuizPage",
-      "file": "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx",
+      "file": "frontend/src/features/quiz-sessions/lazy.ts",
       "area": "quiz-sessions",
       "layouts": [
         "PlayLayout"
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 125
+      "line": 79
     },
     {
       "path": "/login",
       "element": "LoginPage",
-      "file": "frontend/src/features/account/containers/login.container.tsx",
+      "file": "frontend/src/features/account/lazy.ts",
       "area": "account",
       "layouts": [
         "AuthLayout"
       ],
       "gate": "RequireGuest",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 134
+      "line": 88
     },
     {
       "path": "/register",
       "element": "RegisterPage",
-      "file": "frontend/src/features/account/containers/register.container.tsx",
+      "file": "frontend/src/features/account/lazy.ts",
       "area": "account",
       "layouts": [
         "AuthLayout"
       ],
       "gate": "RequireGuest",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 135
+      "line": 89
     },
     {
       "path": "/home",
       "element": "HomePage",
-      "file": "frontend/src/features/discover/containers/discover.container.tsx",
+      "file": "frontend/src/features/discover/lazy.ts",
       "area": "discover",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 146
+      "line": 100
     },
     {
       "path": "/library",
       "element": "LibraryPage",
-      "file": "frontend/src/features/library/containers/library.container.tsx",
+      "file": "frontend/src/features/library/lazy.ts",
       "area": "library",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 147
+      "line": 101
     },
     {
       "path": "/settings",
       "element": "SettingsPage",
-      "file": "frontend/src/features/account/containers/settings.container.tsx",
+      "file": "frontend/src/features/account/lazy.ts",
       "area": "account",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 148
+      "line": 102
     },
     {
       "path": "/quizzes",
       "element": "QuizzesPage",
-      "file": "frontend/src/features/quizzes/containers/quizzes-overview.container.tsx",
+      "file": "frontend/src/features/quizzes/lazy.ts",
       "area": "quizzes",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 149
+      "line": 103
     },
     {
       "path": "/quizzes/all",
       "element": "AllQuizzesPage",
-      "file": "frontend/src/features/quizzes/containers/all-quizzes.container.tsx",
+      "file": "frontend/src/features/quizzes/lazy.ts",
       "area": "quizzes",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 150
+      "line": 104
     },
     {
       "path": "/quizzes/create",
       "element": "CreateQuizPage",
-      "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
+      "file": "frontend/src/features/quiz-studio/lazy.ts",
       "area": "quiz-studio",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 151
+      "line": 105
     },
     {
       "path": "/quizzes/:id/edit",
       "element": "EditQuizPage",
-      "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
+      "file": "frontend/src/features/quiz-studio/lazy.ts",
       "area": "quiz-studio",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 152
+      "line": 106
     },
     {
       "path": "/quizzes/:quizId",
       "element": "QuizDetailPage",
-      "file": "frontend/src/features/quizzes/containers/quiz-detail.container.tsx",
+      "file": "frontend/src/features/quizzes/lazy.ts",
       "area": "quizzes",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 153
+      "line": 107
     },
     {
       "path": "/quizzes/:quizId/take",
       "element": "TakeQuizPage",
-      "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
+      "file": "frontend/src/features/quizzes/lazy.ts",
       "area": "quizzes",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 154
+      "line": 108
     },
     {
       "path": "/quizzes/:quizId/host",
       "element": "HostQuizPage",
-      "file": "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
+      "file": "frontend/src/features/quiz-sessions/lazy.ts",
       "area": "quiz-sessions",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 155
+      "line": 109
     },
     {
       "path": "/quizzes/:quizId/results/:resultId",
       "element": "QuizResultsPage",
-      "file": "frontend/src/features/quizzes/containers/quiz-results.container.tsx",
+      "file": "frontend/src/features/quizzes/lazy.ts",
       "area": "quizzes",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 156
+      "line": 110
     },
     {
       "path": "/quiz-sessions/:sessionId/report",
       "element": "QuizSessionReportPage",
-      "file": "frontend/src/features/quiz-sessions/containers/session-report.container.tsx",
+      "file": "frontend/src/features/quiz-sessions/lazy.ts",
       "area": "quiz-sessions",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 160
+      "line": 114
     },
     {
       "path": "/subjects",
       "element": "SubjectsPage",
-      "file": "frontend/src/features/curriculum/containers/subjects-overview.container.tsx",
+      "file": "frontend/src/features/curriculum/lazy.ts",
       "area": "curriculum",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 164
+      "line": 118
     },
     {
       "path": "/subjects/:slug",
       "element": "SubjectDetailPage",
-      "file": "frontend/src/features/curriculum/containers/subject-detail.container.tsx",
+      "file": "frontend/src/features/curriculum/lazy.ts",
       "area": "curriculum",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 165
+      "line": 119
     },
     {
       "path": "/admin/curriculum",
       "element": "CurriculumManagementPage",
-      "file": "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
+      "file": "frontend/src/features/curriculum-management/lazy.ts",
       "area": "curriculum-management",
       "layouts": [
         "AppLayout"
       ],
       "gate": "RequireAuth > RequireRole(Admin)",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 169
+      "line": 123
     },
     {
       "path": "/forbidden",
@@ -253,7 +253,7 @@
       "layouts": [],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 180
+      "line": 134
     },
     {
       "path": "/404",
@@ -263,7 +263,7 @@
       "layouts": [],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 181
+      "line": 135
     },
     {
       "path": "*",
@@ -273,7 +273,7 @@
       "layouts": [],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 182
+      "line": 136
     }
   ]
 }

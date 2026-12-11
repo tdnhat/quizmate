@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 14,
-        "lines": 1115,
+        "lines": 1069,
         "components": 11,
         "useState": 13
       },
