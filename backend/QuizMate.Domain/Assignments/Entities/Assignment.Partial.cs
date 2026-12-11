@@ -141,6 +141,21 @@ namespace QuizMate.Domain.Assignments.Entities
             {
                 throw new BadRequestException("This assignment has not started yet.");
             }
+
+            // Once an exam's answers are released, a new attempt could copy them.
+            if (Mode == AssignmentMode.Exam && AreAnswersRevealed(now))
+            {
+                throw new ConflictException("This exam's answers have been released, so it no longer accepts submissions.");
+            }
         }
+
+        /// <summary>
+        /// Practice assignments give feedback at once. An exam keeps correctness and explanations hidden from students until
+        /// its due date passes or the teacher closes it, and never shows them when <see cref="ShowCorrectAnswersAfterDue"/> is off.
+        /// </summary>
+        public bool AreAnswersRevealed(DateTime now) =>
+            Mode == AssignmentMode.Practice
+            || (ShowCorrectAnswersAfterDue
+                && (Status == AssignmentStatus.Closed || (DueAt.HasValue && now >= DueAt.Value)));
     }
 }

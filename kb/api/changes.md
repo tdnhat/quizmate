@@ -2,6 +2,11 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/api` and `frontend/src/services/signalr/hubs/`.
 
+## 2026-12-11: Exam mode hides answers
+
+- `ResultResponse` gains `answersRevealed`. `resultAnswers[].isCorrect` and `earnedPoints` become nullable: `null` while the caller's own exam assignment result keeps its answers hidden, when the quiz content also drops explanations, grading config, match text and order positions and reports every option as not correct. Admins reading another user's result see the full review. `frontend/src/features/quizzes/contexts/QuizResultsContext.tsx` types updated.
+- `POST api/results` for an `Exam` assignment returns `409` once its answers are revealed (past `DueAt` or closed, with `showCorrectAnswersAfterDue`).
+
 ## 2026-12-10: V2 phase 3 analytics
 
 - New `api/analytics` routes: `GET skill-map/mine`, `GET mistakes/mine`, `POST smart-practice`, `GET children/{studentId:int}/dashboard`, `GET weekly-digests/mine`, `POST weekly-digests/{id:int}/read` (the last three need `Parent`/`Admin`).

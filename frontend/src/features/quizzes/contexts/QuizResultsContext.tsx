@@ -11,8 +11,9 @@ export interface ResultAnswer {
     resultId: number;
     questionId: number;
     answerId: number;
-    isCorrect: boolean;
-    earnedPoints: number;
+    // Null while an exam assignment keeps its answers hidden.
+    isCorrect: boolean | null;
+    earnedPoints: number | null;
 }
 
 // Quiz with additional fields from backend
@@ -41,6 +42,8 @@ export interface QuizResult {
     passRate: number;
     attemptedAt: string;
     timeTaken: number;
+    // False while an exam assignment keeps correctness, points per answer and explanations hidden.
+    answersRevealed: boolean;
     resultAnswers: ResultAnswer[];
 }
 

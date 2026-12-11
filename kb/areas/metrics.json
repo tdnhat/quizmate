@@ -155,9 +155,9 @@
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
-      "cs_files": 18,
+      "cs_files": 19,
       "migrations": 0,
-      "tests": 205
+      "tests": 212
     }
   }
 }

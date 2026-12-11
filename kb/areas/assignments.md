@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Assignments/Commands/Assignments/AssignmentCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 ## Owns
@@ -16,7 +16,7 @@ Homework pinned to a published quiz copy (`AssignmentController`, `api/assignmen
 
 ## Layout and features
 
-- **Domain:** `backend/QuizMate.Domain/Assignments/Entities/Assignment.cs` with `Create`, `Update`, `Close`, `Reopen`. Targets: whole class, one group, or selected students. Modes: `Practice` (immediate feedback) and `Exam` (answers hidden until due or release).
+- **Domain:** `backend/QuizMate.Domain/Assignments/Entities/Assignment.cs` with `Create`, `Update`, `Close`, `Reopen`. Targets: whole class, one group, or selected students. Modes: `Practice` (immediate feedback) and `Exam`. `Assignment.AreAnswersRevealed(now)` is the one rule: an exam reveals answers once `DueAt` passes or the teacher closes it, and only when `ShowCorrectAnswersAfterDue` is on. `EnsureSubmittable` refuses an exam attempt (`409`) once its answers are revealed.
 - **Application:** `backend/QuizMate.Application/Assignments/{Commands,Queries}/Assignments/`.
 - **Contracts:** `backend/QuizMate.Contracts/Assignments/{Requests,Responses}/`.
 
@@ -34,11 +34,13 @@ Writes require `Teacher`/`Admin` and classroom management rights. `GET api/assig
 
 ## Run and test
 
-No dedicated test class yet; `AnalyticsTests` checks remedial assignment targeting through `api/assignments/mine`.
+`AssignmentExamModeTests` covers exam answer hiding and release. `AnalyticsTests` checks remedial assignment targeting through `api/assignments/mine`.
 
 ## Hazards
 
 - Only published quizzes can be assigned; the quiz must be readable by the teacher.
+- Exam answers are hidden only in `api/results` reads by the result's owner (`ResultQueryService`). A public quiz can still be taken solo for full feedback, and the mistake notebook lists wrong questions straight after an attempt; assign private quizzes for exams.
+- Reopening a closed exam, or moving `DueAt` later, hides its answers again and accepts new attempts from students who may have seen them.
 
 ## Read next
 

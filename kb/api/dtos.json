@@ -3267,11 +3267,11 @@
         },
         {
           "name": "IsCorrect",
-          "type": "bool"
+          "type": "bool?"
         },
         {
           "name": "EarnedPoints",
-          "type": "decimal"
+          "type": "decimal?"
         }
       ]
     },
@@ -3333,6 +3333,10 @@
         {
           "name": "TimeTaken",
           "type": "int"
+        },
+        {
+          "name": "AnswersRevealed",
+          "type": "bool"
         },
         {
           "name": "ResultAnswers",

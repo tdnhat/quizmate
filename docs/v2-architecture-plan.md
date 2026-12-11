@@ -163,7 +163,7 @@ erDiagram
 ### Implementation progress (branch `v2`)
 
 - **Phase 1:** done (slices 1A–1D, results grading, greenfield `InitialV2` migration).
-- **Phase 2:** done (slice 2A classrooms, slice 2B assignments + classroom sessions). `IQuizAiService` curriculum upgrade not started.
+- **Phase 2:** done (slice 2A classrooms, slice 2B assignments + classroom sessions). `IQuizAiService` curriculum upgrade not started. `Exam` mode hides answers from students until due date or teacher close and refuses attempts once they are revealed.
 - **Phase 3:** backend code written; app projects build and `InitialV2` is regenerated with the analytics tables. `analytics` entities, repositories and Hangfire jobs; `api/analytics` (skill map, mistake notebook, smart practice, parent child dashboard, weekly digests) and `api/classrooms/{id}/heatmap` + `remedial-assignments`. Integration tests (`AnalyticsTests`) and `kb/` area docs added; the whole suite passes. Open: email delivery of the Weekly Digest.
 
 ### Definition of Done (per phase)

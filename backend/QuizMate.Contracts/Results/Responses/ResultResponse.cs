@@ -20,6 +20,8 @@ namespace QuizMate.Contracts.Results.Responses
         public double PassRate { get; set; }
         public DateTime AttemptedAt { get; set; }
         public int TimeTaken { get; set; }
+        /// <summary>False while an exam assignment keeps correctness, points per answer and explanations hidden.</summary>
+        public bool AnswersRevealed { get; set; } = true;
         public List<ResultAnswerResponse> ResultAnswers { get; set; } = [];
 
         private static readonly Expression<Func<Result, ResultResponse>> Selection = CreateSelection();
@@ -44,6 +46,7 @@ namespace QuizMate.Contracts.Results.Responses
                 PassRate = result.MaxScore > 0 ? (double)(result.Score / result.MaxScore) : 0,
                 AttemptedAt = result.AttemptedAt,
                 TimeTaken = result.TimeTaken,
+                AnswersRevealed = true,
                 ResultAnswers = result.ResultAnswers.Select(answer => new ResultAnswerResponse
                 {
                     Id = answer.Id,
@@ -75,7 +78,9 @@ namespace QuizMate.Contracts.Results.Responses
         public int QuestionId { get; set; }
         public int? AnswerId { get; set; }
         public string SubmittedPayload { get; set; } = "{}";
-        public bool IsCorrect { get; set; }
-        public decimal EarnedPoints { get; set; }
+        /// <summary>Null while the result's answers are hidden.</summary>
+        public bool? IsCorrect { get; set; }
+        /// <summary>Null while the result's answers are hidden.</summary>
+        public decimal? EarnedPoints { get; set; }
     }
 }
