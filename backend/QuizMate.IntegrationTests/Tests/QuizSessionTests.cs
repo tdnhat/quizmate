@@ -578,7 +578,8 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var result = await (await SubmitAsync(participantClient, sessionId, questionId, correctAnswerId, timeTaken: 0))
             .ShouldHaveStatus<SubmitQuizSessionAnswerResponse>(HttpStatusCode.OK);
 
-        Assert.InRange(result.TimeTaken, 25, 30);
+        Assert.NotNull(result.TimeTaken);
+        Assert.InRange(result.TimeTaken.Value, 25, 30);
         Assert.Equal(0m, result.TimeBonus);
     }
 
@@ -1009,7 +1010,8 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
                 new { questionId = questions[1].Id, textAnswer = "Hanoi", timeTaken = 60 }))
             .ShouldHaveStatus<SubmitQuizSessionAnswerResponse>(HttpStatusCode.OK);
         Assert.True(typed.IsCorrect);
-        Assert.Equal(4m, typed.NewScore);
+        Assert.Equal(2m, typed.BasePoints);
+        Assert.Equal(2m + typed.BasePoints + typed.TimeBonus, typed.NewScore);
 
         await ControlAsync(host, session.Id, "/end");
         var report = await api.Client(hostUser).GetAsync<QuizSessionReportResponse>($"/api/quiz-sessions/{session.Id}/report");

@@ -560,7 +560,7 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, shuffleQuestions: false, shuffleAnswers: false));
 
         var take = await api.Client(setup.Students[0]).GetAsync<TakeQuizResponse>($"/api/assignments/{assignmentId}/take");
-        var solo = await api.Client(setup.Students[0]).GetAsync<TakeQuizResponse>($"/api/quizzes/{setup.Quiz.Id}");
+        var solo = await api.Client(setup.Teacher).GetAsync<TakeQuizResponse>($"/api/quizzes/{setup.Quiz.Id}");
 
         Assert.Equal(solo.Questions.Select(q => q.Id), take.Questions.Select(q => q.Id));
     }
