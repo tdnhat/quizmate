@@ -20,6 +20,8 @@ const DEFAULT_TARGETS = [
 	'src/features/quizzes/configurations',
 	'src/features/quizzes/containers',
 	'src/features/quizzes/views',
+	'src/features/quiz-studio',
+	'src/features/quiz-sessions',
 ];
 
 const PALETTE_RE =

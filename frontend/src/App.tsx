@@ -1,11 +1,10 @@
 import { Routes, Route } from 'react-router-dom';
-import LandingPage from './pages/LandingPage';
+import { LandingPage } from './features/landing/lazy';
 import { LoginPage, RegisterPage } from './features/account/lazy';
 import AuthLayout from './layouts/AuthLayout';
 import MainLayout from './layouts/MainLayout';
-import NotFoundPage from './pages/NotFoundPage';
-import { JoinQuizPage } from './pages/home/quizzes/JoinQuizPage';
-import { ParticipateQuizPage } from './pages/home/quizzes/ParticipateQuizPage';
+import { NotFoundPage } from './layouts/pages/not-found.page';
+import { JoinQuizPage, ParticipateQuizPage } from './features/quiz-sessions/lazy';
 import { AuthenticatedApp } from './components/auth/AuthenticatedApp';
 
 function App() {

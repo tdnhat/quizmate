@@ -1,0 +1,193 @@
+import { Link, useParams } from 'react-router-dom';
+import { APP_ROUTES } from '@/config/app-routes';
+import { cn } from '@/lib/cn';
+import { parseEntityId } from '@/lib/entity-id';
+import { BarChart3, CheckCircle2 } from '@/shared/icons';
+import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { LoadError } from '@/shared/ui/load-error';
+import { PageLoader } from '@/shared/ui/page-loader';
+import { Progress } from '@/shared/ui/progress';
+import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
+import { useSessionReport } from '../hooks/quiz-sessions.queries';
+
+export function SessionReportContainer() {
+	const { sessionId: rawId } = useParams<{ sessionId: string }>();
+	const sessionId = parseEntityId(rawId);
+	const reportQuery = useSessionReport(sessionId);
+
+	if (!sessionId) {
+		return (
+			<div className="container mx-auto max-w-5xl p-4">
+				<LoadError
+					mode="page"
+					title={QUIZ_SESSIONS_MESSAGES.report.loadErrorTitle}
+					message={QUIZ_SESSIONS_MESSAGES.report.loadErrorMessage}
+				/>
+			</div>
+		);
+	}
+
+	if (reportQuery.isLoading) {
+		return <PageLoader />;
+	}
+
+	const report = reportQuery.data;
+	if (reportQuery.isError || !report) {
+		return (
+			<div className="container mx-auto max-w-5xl p-4">
+				<LoadError
+					mode="page"
+					title={QUIZ_SESSIONS_MESSAGES.report.loadErrorTitle}
+					message={QUIZ_SESSIONS_MESSAGES.report.loadErrorMessage}
+					onRetry={() => void reportQuery.refetch()}
+				/>
+			</div>
+		);
+	}
+
+	return (
+		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<h1 className="flex items-center gap-2 text-2xl font-bold text-brand">
+						<BarChart3 className="h-6 w-6" aria-hidden="true" />
+						<span>{QUIZ_SESSIONS_MESSAGES.report.title}</span>
+					</h1>
+					<p className="text-sm text-text-secondary">{report.quizTitle}</p>
+				</div>
+
+				<Button asChild variant="outline">
+					<Link to={`${APP_ROUTES.library}?tab=sessions`}>
+						{QUIZ_SESSIONS_MESSAGES.report.backToLibrary}
+					</Link>
+				</Button>
+			</div>
+
+			<div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+				<Card className="border-border-default bg-surface">
+					<CardContent className="p-4">
+						<div className="text-xs text-text-muted">
+							{QUIZ_SESSIONS_MESSAGES.report.totalParticipants}
+						</div>
+						<div className="mt-1 text-2xl font-bold text-text-primary">
+							{report.totalParticipants}
+						</div>
+					</CardContent>
+				</Card>
+				<Card className="border-border-default bg-surface">
+					<CardContent className="p-4">
+						<div className="text-xs text-text-muted">
+							{QUIZ_SESSIONS_MESSAGES.report.completedParticipants}
+						</div>
+						<div className="mt-1 text-2xl font-bold text-text-primary">
+							{report.completedParticipants}
+						</div>
+					</CardContent>
+				</Card>
+				<Card className="border-border-default bg-surface">
+					<CardContent className="p-4">
+						<div className="text-xs text-text-muted">
+							{QUIZ_SESSIONS_MESSAGES.report.questionsOpened}
+						</div>
+						<div className="mt-1 text-2xl font-bold text-text-primary">
+							{report.openedQuestionCount} / {report.totalQuestionCount}
+						</div>
+					</CardContent>
+				</Card>
+				<Card className="border-border-default bg-surface">
+					<CardContent className="p-4">
+						<div className="text-xs text-text-muted">
+							{QUIZ_SESSIONS_MESSAGES.report.statusLabel}
+						</div>
+						<div className="mt-1">
+							<Badge variant="secondary">{report.status}</Badge>
+						</div>
+					</CardContent>
+				</Card>
+			</div>
+
+			<div className="space-y-4">
+				{report.questions.map((q) => {
+					const totalResponses =
+						q.correctCount + q.incorrectCount + q.unansweredCount;
+					return (
+						<Card key={q.questionId} className="border-border-default bg-surface">
+							<CardHeader className="pb-3">
+								<div className="flex flex-wrap items-start justify-between gap-2">
+									<CardTitle className="text-base text-text-primary">
+										{q.index + 1}. {q.text}
+									</CardTitle>
+									<div className="flex flex-wrap gap-2 text-xs">
+										<Badge className="bg-success-subtle text-success-foreground hover:bg-success-subtle">
+											{QUIZ_SESSIONS_MESSAGES.report.correctLabel(
+												q.correctCount,
+											)}
+										</Badge>
+										<Badge className="bg-danger-subtle text-danger-foreground hover:bg-danger-subtle">
+											{QUIZ_SESSIONS_MESSAGES.report.incorrectLabel(
+												q.incorrectCount,
+											)}
+										</Badge>
+										<Badge variant="secondary">
+											{QUIZ_SESSIONS_MESSAGES.report.unansweredLabel(
+												q.unansweredCount,
+											)}
+										</Badge>
+									</div>
+								</div>
+							</CardHeader>
+
+							<CardContent className="space-y-3">
+								{q.answers.map((ans) => {
+									const pct =
+										totalResponses > 0
+											? Math.round((ans.selectionCount / totalResponses) * 100)
+											: 0;
+									return (
+										<div key={ans.answerId} className="space-y-1">
+											<div className="flex items-center justify-between text-xs">
+												<span
+													className={cn(
+														'flex items-center gap-1.5',
+														ans.isCorrect
+															? 'font-semibold text-success-foreground'
+															: 'text-text-secondary',
+													)}
+												>
+													{ans.isCorrect && (
+														<CheckCircle2
+															className="h-3.5 w-3.5"
+															aria-hidden="true"
+														/>
+													)}
+													{ans.text}
+												</span>
+												<span className="text-text-muted">
+													{ans.selectionCount} ({pct}%)
+												</span>
+											</div>
+											<Progress value={pct} className="h-2" />
+										</div>
+									);
+								})}
+
+								{q.mostCommonWrongAnswer && (
+									<p className="text-xs text-text-muted">
+										{QUIZ_SESSIONS_MESSAGES.report.commonWrongAnswer(
+											q.mostCommonWrongAnswer.text,
+											q.mostCommonWrongAnswer.selectionCount,
+										)}
+									</p>
+								)}
+							</CardContent>
+						</Card>
+					);
+				})}
+			</div>
+		</div>
+	);
+}
+
+export default SessionReportContainer;

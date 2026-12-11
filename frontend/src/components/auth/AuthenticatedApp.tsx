@@ -11,16 +11,14 @@ import {
 	QuizzesPage,
 	TakeQuizPage,
 } from '@/features/quizzes/lazy';
-import CreateQuizPage from '@/pages/home/quizzes/CreateQuizPage';
+import { CreateQuizPage, EditQuizPage } from '@/features/quiz-studio/lazy';
 import {
 	AllCategoriesPage,
 	CategoriesPage,
 	CategoryDetailPage,
 } from '@/features/categories/lazy';
-import HostQuizPage from '@/pages/home/quizzes/HostQuizPage';
-import QuizSessionReportPage from '@/pages/home/quizzes/QuizSessionReportPage';
+import { HostQuizPage, QuizSessionReportPage } from '@/features/quiz-sessions/lazy';
 import { SettingsPage } from '@/features/account/lazy';
-import EditQuizPage from '@/pages/home/quizzes/EditQuizPage';
 import { CategoryManagementPage } from '@/features/category-management/lazy';
 export const AuthenticatedApp = () => {
 	const { isAuthenticated, isLoading } = useAuth();

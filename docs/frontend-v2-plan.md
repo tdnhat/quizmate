@@ -1,6 +1,6 @@
 # Frontend V2 plan: foundation and architecture migration
 
-Status: **Approved. Phases 1–6 implemented on `feature/frontend-v2` (built, linted, and unit/component-tested).** D3–D4 still open (needed from Phase 7). Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
+Status: **Approved. Phases 1–7 implemented on `feature/frontend-v2` (built, linted, and tested).** D3–D4 still open. Last updated: 2026-12-11. Decision record: [ADR 0006](adr/0006-frontend-foundation-from-reference-design-system.md).
 
 Reorganise `frontend/` on a foundation modelled on an internal, production frontend (the **reference frontend**, written `$REF` below: a private repository checked out locally, paths relative to its root) and move every feature onto the V2 backend contracts on this branch. The principle is **Reuse first, Adapt second, Build last**, applied under two decisions taken on 2026-12-10: **rules only** (D1) — QuizMate copies no asset or source from the reference — and **keep the current look** (D7) — the QuizMate UI stays visually as it is; what QuizMate learns from the reference is how a frontend is *organised*: layers, feature layout, data layer, state, error handling, auth, shared components and behavioural UI rules. Reuse means reusing what QuizMate already has, adapt means re-implementing the reference's organisation and behaviour in React, and build covers the rest.
 
@@ -721,7 +721,7 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Rules**: the exemplar (§11) plus Appendix A.4 (lists), A.5 (dialogs), A.6 (permissions), A.7 (dates), `RoutedTabs` in A.1.
 - **Target files**: `frontend/src/features/**`; delete each migrated `pages/*`, `features/*` old folder and context.
 - **Technical decisions**: quiz studio on RHF + zod with field-level errors and the existing autosave/publish logic; quiz sessions on the shared realtime client, `participantId` keys, REST fallback via `GET {id}/results`, `play-layout` mobile-first; a realtime pattern card written from the quiz-sessions migration.
-- **Status (2026-12-11, in progress)**: `account` (login, register, settings), `categories` (browse, all, detail), `discover` (home), `leaderboards`, `reviews`, `quizzes` (browse, all, detail, take, results), and `library` (my quizzes, saved, my results, hosted sessions) migrated onto the V2 foundation on `feature/frontend-v2`; `quiz-studio`, `quiz-sessions`, and `landing` remain.
+- **Status (2026-12-11, complete)**: all Phase 7 features (`account`, `categories`, `discover`, `leaderboards`, `reviews`, `quizzes`, `library`, `quiz-studio`, `quiz-sessions`, `landing`) migrated onto the V2 foundation on `feature/frontend-v2`; `src/pages/` removed. Phase 8 (legacy cleanup) and Phase 9 (final docs/validation) remain.
 - **Breaking changes**: B6, B8, B11 (routes preserved).
 - **Risks**: Quiz Studio and live sessions are the largest and most stateful screens — migrate them behind the same routes in one PR each, with a manual test script (create → publish → host → guest join → answer → report).
 - **Acceptance**: no imports from `src/pages`, `src/components`, `src/api`, `src/services`; every screen is built from `shared/ui` and semantic tokens only and looks as before; live session works for a signed-in participant and a guest on a phone viewport.

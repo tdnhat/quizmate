@@ -1,0 +1,196 @@
+import { type FormEvent, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { APP_ROUTES } from '@/config/app-routes';
+import { saveGuestSession } from '@/shared/auth/guest-token-storage';
+import { useSession } from '@/shared/auth/use-session';
+import { Loader2, Users } from '@/shared/icons';
+import { notify } from '@/shared/notify';
+import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
+import { LoadError } from '@/shared/ui/load-error';
+import { PageLoader } from '@/shared/ui/page-loader';
+import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
+import {
+	useCreateGuestTokenMutation,
+	useSessionByJoinCode,
+} from '../hooks/quiz-sessions.queries';
+
+const MAX_GUEST_NAME_LENGTH = 50;
+
+export function JoinSessionContainer() {
+	const { joinCode = '' } = useParams<{ joinCode: string }>();
+	const navigate = useNavigate();
+	const { isAuthenticated } = useSession();
+
+	const [displayName, setDisplayName] = useState('');
+	const [guestError, setGuestError] = useState<string | null>(null);
+
+	const sessionQuery = useSessionByJoinCode(joinCode);
+	const guestTokenMutation = useCreateGuestTokenMutation();
+
+	if (sessionQuery.isLoading) {
+		return <PageLoader />;
+	}
+
+	const session = sessionQuery.data;
+	if (sessionQuery.isError || !session) {
+		return (
+			<div className="flex min-h-screen items-center justify-center p-4">
+				<LoadError
+					mode="page"
+					title={QUIZ_SESSIONS_MESSAGES.join.notFoundTitle}
+					message={QUIZ_SESSIONS_MESSAGES.join.notFoundMessage}
+					onRetry={() => void sessionQuery.refetch()}
+				/>
+			</div>
+		);
+	}
+
+	const isCompleted = session.status === 'Completed';
+	const trimmedName = displayName.trim();
+
+	const handleJoinSubmit = async (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		if (isCompleted) return;
+
+		if (isAuthenticated) {
+			navigate(APP_ROUTES.participateSession(session.id), {
+				state: { joinCode },
+			});
+			return;
+		}
+
+		if (!trimmedName) {
+			setGuestError(QUIZ_SESSIONS_MESSAGES.join.guestNameRequired);
+			return;
+		}
+
+		setGuestError(null);
+		try {
+			const res = await guestTokenMutation.mutateAsync({
+				sessionId: session.id,
+				request: { joinCode, displayName: trimmedName },
+			});
+			saveGuestSession({
+				sessionId: res.sessionId,
+				joinCode,
+				guestId: res.guestId,
+				displayName: res.displayName,
+				token: res.token,
+				expiresAt: res.expiresAt,
+			});
+			navigate(APP_ROUTES.participateSession(res.sessionId), {
+				state: { joinCode },
+			});
+		} catch (error) {
+			notify.error(error);
+		}
+	};
+
+	const handleSignIn = () => {
+		const returnUrl = encodeURIComponent(APP_ROUTES.joinSession(joinCode));
+		navigate(`${APP_ROUTES.login}?returnUrl=${returnUrl}`);
+	};
+
+	return (
+		<div className="flex min-h-screen items-center justify-center p-4">
+			<Card className="w-full max-w-md border-border-default bg-surface shadow-sm">
+				<CardHeader className="text-center">
+					<div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-brand-subtle text-brand">
+						<Users className="h-6 w-6" aria-hidden="true" />
+					</div>
+					<CardTitle className="text-xl text-text-primary">
+						{QUIZ_SESSIONS_MESSAGES.join.title}
+					</CardTitle>
+					<CardDescription className="text-text-secondary">
+						{session.quizTitle}
+					</CardDescription>
+				</CardHeader>
+
+				<CardContent className="space-y-5">
+					<div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-surface-subtle p-3 text-xs">
+						{session.hostName && (
+							<span className="text-text-secondary">
+								{QUIZ_SESSIONS_MESSAGES.join.hostLabel(session.hostName)}
+							</span>
+						)}
+						<Badge variant="secondary">
+							{QUIZ_SESSIONS_MESSAGES.join.statusLabel(session.status)}
+						</Badge>
+					</div>
+
+					{isCompleted ? (
+						<p className="text-center text-sm text-danger">
+							{QUIZ_SESSIONS_MESSAGES.join.sessionEndedMessage}
+						</p>
+					) : (
+						<form onSubmit={(e) => void handleJoinSubmit(e)} className="space-y-4">
+							{!isAuthenticated && (
+								<div className="space-y-1.5">
+									<Label htmlFor="guest-display-name">
+										{QUIZ_SESSIONS_MESSAGES.join.displayNameLabel}
+									</Label>
+									<Input
+										id="guest-display-name"
+										value={displayName}
+										onChange={(e) => {
+											setDisplayName(e.target.value);
+											if (guestError) setGuestError(null);
+										}}
+										maxLength={MAX_GUEST_NAME_LENGTH}
+										placeholder={
+											QUIZ_SESSIONS_MESSAGES.join.displayNamePlaceholder
+										}
+										disabled={guestTokenMutation.isPending}
+									/>
+									{guestError && (
+										<p className="text-xs font-medium text-danger">
+											{guestError}
+										</p>
+									)}
+								</div>
+							)}
+
+							<Button
+								type="submit"
+								disabled={
+									guestTokenMutation.isPending ||
+									(!isAuthenticated && !trimmedName)
+								}
+								className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
+							>
+								{guestTokenMutation.isPending && (
+									<Loader2
+										className="mr-2 h-4 w-4 animate-spin"
+										aria-hidden="true"
+									/>
+								)}
+								{guestTokenMutation.isPending
+									? QUIZ_SESSIONS_MESSAGES.join.joiningButton
+									: isAuthenticated
+										? QUIZ_SESSIONS_MESSAGES.join.joinButton
+										: QUIZ_SESSIONS_MESSAGES.join.joinGuestButton}
+							</Button>
+
+							{!isAuthenticated && (
+								<Button
+									type="button"
+									variant="ghost"
+									onClick={handleSignIn}
+									className="w-full text-sm text-text-secondary"
+								>
+									{QUIZ_SESSIONS_MESSAGES.join.signInToSave}
+								</Button>
+							)}
+						</form>
+					)}
+				</CardContent>
+			</Card>
+		</div>
+	);
+}
+
+export default JoinSessionContainer;

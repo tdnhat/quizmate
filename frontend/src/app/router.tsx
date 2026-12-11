@@ -16,7 +16,9 @@ import { RequireGuest } from '@/shared/auth/require-guest';
 import { RequireRole } from '@/shared/auth/require-role';
 import { useSession } from '@/shared/auth/use-session';
 
-const LandingPage = lazy(() => import('@/pages/LandingPage'));
+const LandingPage = lazy(() =>
+	import('@/features/landing/lazy').then((m) => ({ default: m.LandingPage })),
+);
 const LoginPage = lazy(() =>
 	import('@/features/account/lazy').then((m) => ({ default: m.LoginPage })),
 );
@@ -24,10 +26,10 @@ const RegisterPage = lazy(() =>
 	import('@/features/account/lazy').then((m) => ({ default: m.RegisterPage })),
 );
 const JoinQuizPage = lazy(() =>
-	import('@/pages/home/quizzes/JoinQuizPage').then((m) => ({ default: m.JoinQuizPage })),
+	import('@/features/quiz-sessions/lazy').then((m) => ({ default: m.JoinQuizPage })),
 );
 const ParticipateQuizPage = lazy(() =>
-	import('@/pages/home/quizzes/ParticipateQuizPage').then((m) => ({
+	import('@/features/quiz-sessions/lazy').then((m) => ({
 		default: m.ParticipateQuizPage,
 	})),
 );
@@ -46,19 +48,29 @@ const QuizzesPage = lazy(() =>
 const AllQuizzesPage = lazy(() =>
 	import('@/features/quizzes/lazy').then((m) => ({ default: m.AllQuizzesPage })),
 );
-const CreateQuizPage = lazy(() => import('@/pages/home/quizzes/CreateQuizPage'));
-const EditQuizPage = lazy(() => import('@/pages/home/quizzes/EditQuizPage'));
+const CreateQuizPage = lazy(() =>
+	import('@/features/quiz-studio/lazy').then((m) => ({ default: m.CreateQuizPage })),
+);
+const EditQuizPage = lazy(() =>
+	import('@/features/quiz-studio/lazy').then((m) => ({ default: m.EditQuizPage })),
+);
 const QuizDetailPage = lazy(() =>
 	import('@/features/quizzes/lazy').then((m) => ({ default: m.QuizDetailPage })),
 );
 const TakeQuizPage = lazy(() =>
 	import('@/features/quizzes/lazy').then((m) => ({ default: m.TakeQuizPage })),
 );
-const HostQuizPage = lazy(() => import('@/pages/home/quizzes/HostQuizPage'));
+const HostQuizPage = lazy(() =>
+	import('@/features/quiz-sessions/lazy').then((m) => ({ default: m.HostQuizPage })),
+);
 const QuizResultsPage = lazy(() =>
 	import('@/features/quizzes/lazy').then((m) => ({ default: m.QuizResultsPage })),
 );
-const QuizSessionReportPage = lazy(() => import('@/pages/home/quizzes/QuizSessionReportPage'));
+const QuizSessionReportPage = lazy(() =>
+	import('@/features/quiz-sessions/lazy').then((m) => ({
+		default: m.QuizSessionReportPage,
+	})),
+);
 const CategoriesPage = lazy(() =>
 	import('@/features/categories/lazy').then((m) => ({ default: m.CategoriesPage })),
 );
