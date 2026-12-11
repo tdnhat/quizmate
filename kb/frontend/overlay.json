@@ -1,0 +1,149 @@
+{
+  "schema": "quizmate-fe-kb-overlay/1",
+  "note": "Curated judgement about frontend components, hooks and files; the generator never writes here. Keys: a name from components.json, Name@frontend/src/... when the name is declared in several files, or a file or folder path. status: current (use it) | legacy (works, do not extend; replacedBy says what to use) | duplicate (one of several copies; replacedBy names the copy to reuse) | dead (no live caller; delete when touching the area). Reseeded 2026-12-11 for the V2 layout from kb/frontend/components.json (unreferencedFiles, unused items) and the Frontend V2 plan §13.1.",
+  "items": {
+    "ConfirmDialog": {
+      "status": "current",
+      "note": "The one confirmation dialog (danger tone, typed confirmation, replacement select, async confirm). See the dialog-and-confirm pattern."
+    },
+    "FormDialog": {
+      "status": "current",
+      "note": "The one form dialog; the container closes it on success."
+    },
+    "AlertDialog": {
+      "status": "legacy",
+      "replacedBy": "frontend/src/shared/ui/confirm-dialog/confirm-dialog.tsx",
+      "note": "Radix primitive behind ConfirmDialog; features use ConfirmDialog."
+    },
+    "DataTable": {
+      "status": "current"
+    },
+    "EmptyState": {
+      "status": "current",
+      "note": "variant none-yet vs no-results; see the list-states pattern."
+    },
+    "LoadError": {
+      "status": "current"
+    },
+    "PageLoader": {
+      "status": "current"
+    },
+    "Pagination": {
+      "status": "current"
+    },
+    "SearchBox": {
+      "status": "current"
+    },
+    "RowActions": {
+      "status": "current"
+    },
+    "TagInput": {
+      "status": "current"
+    },
+    "QuizCardView": {
+      "status": "current",
+      "note": "The one quiz card, shared through @/features/quizzes by discover and library. Subject pages use SubjectQuizCardView from curriculum to avoid a feature cycle."
+    },
+    "useQuizLeaderboard": {
+      "status": "current",
+      "note": "Reference for realtime: query + REST subscription + useRealtime + setQueryData + re-subscribe on reconnect."
+    },
+    "useRealtime": {
+      "status": "current",
+      "note": "Registers a handler only; the screen must also call realtimeClient.connect."
+    },
+    "FormField@frontend/src/shared/forms/form-field.tsx": {
+      "status": "current",
+      "note": "Use this FormField; the one in shared/ui/form.tsx is dead."
+    },
+    "frontend/src/shared/ui/form.tsx": {
+      "status": "dead",
+      "replacedBy": "frontend/src/shared/forms/form-field.tsx",
+      "note": "Old Form* kit; no importer."
+    },
+    "frontend/src/shared/ui/switch.tsx": {
+      "status": "dead",
+      "note": "No importer. Keep only if a screen adopts it and it appears on /__ui (plan §14 DoD 2)."
+    },
+    "RoutedTabs": {
+      "status": "dead",
+      "note": "No importer; library renders its own ?tab= buttons. Adopt it in library or delete it (plan §14 DoD 2)."
+    },
+    "frontend/src/shared/hooks/use-debounced-value.ts": {
+      "status": "dead",
+      "note": "No importer; SearchBox debounces internally."
+    },
+    "frontend/src/shared/forms/zod-messages.ts": {
+      "status": "dead",
+      "note": "No importer; schemas take their messages from each feature's messages.const.ts. Use it for shared zod messages or delete it."
+    },
+    "useSessionDetails": {
+      "status": "dead",
+      "note": "No caller; host-session.container.tsx calls quizSessionsApi.getById directly."
+    },
+    "useCreateSessionMutation": {
+      "status": "dead",
+      "note": "No caller; host-session.container.tsx calls quizSessionsApi.create directly."
+    },
+    "frontend/src/features/account/index.ts": {
+      "status": "current",
+      "note": "Public API with no importer yet; not dead."
+    },
+    "frontend/src/features/curriculum-management/index.ts": {
+      "status": "current",
+      "note": "Public API of the reference feature (curriculumManagementKeys) with no importer yet; not dead."
+    },
+    "frontend/src/features/discover/index.ts": {
+      "status": "current",
+      "note": "Exports discoverKeys only; no importer yet."
+    },
+    "frontend/src/features/landing/components": {
+      "status": "legacy",
+      "note": "Marketing sections still use raw palette classes (cyan-*, gray-*, slate-*) and default exports in a components/ folder. scripts/check-tailwind.mjs tolerates the existing ones as a recorded exception (excluded prefix, replaced in Phase 11 by a shrink-only baseline). Do not add more; tokenise with identical pixels (plan §14 DoD 1)."
+    }
+  },
+  "removed": {
+    "note": "Code deleted in Phase 12 (plan §13.2) when the V1 category taxonomy became curriculum → grade → subject → topic. status dead: do not restore; replacedBy names the live code. Paths no longer exist, so these entries sit outside `items`, which kb.py check resolves against the tree.",
+    "items": {
+      "frontend/src/features/categories/": {
+        "status": "dead",
+        "replacedBy": "frontend/src/features/curriculum/",
+        "note": "Category browse (overview, all, detail) against api/categories*, which the backend no longer serves."
+      },
+      "frontend/src/features/category-management/": {
+        "status": "dead",
+        "replacedBy": "frontend/src/features/curriculum-management/",
+        "note": "Admin categories; moved with git mv and rewritten for subjects and topics."
+      },
+      "CategoryGridView": {
+        "status": "dead",
+        "replacedBy": "SubjectGridView"
+      },
+      "CategoryCardView": {
+        "status": "dead",
+        "replacedBy": "SubjectCardView"
+      },
+      "categoriesApi": {
+        "status": "dead",
+        "replacedBy": "curriculumApi"
+      },
+      "categoriesKeys": {
+        "status": "dead",
+        "replacedBy": "curriculumKeys"
+      },
+      "categoryManagementKeys": {
+        "status": "dead",
+        "replacedBy": "curriculumManagementKeys"
+      },
+      "quizzesApi.getBySlug": {
+        "status": "dead",
+        "replacedBy": "quizzesApi.getById",
+        "note": "GET quizzes/by-slug/{slug} returns 410; routes use :quizId."
+      },
+      "quizzesApi.getByCategorySlug": {
+        "status": "dead",
+        "replacedBy": "curriculumApi.listSubjectQuizzes"
+      }
+    }
+  }
+}

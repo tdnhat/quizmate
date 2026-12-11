@@ -1,0 +1,38 @@
+name: Production release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quizmate-production-release
+  queue: max
+
+jobs:
+  release-api:
+    name: Release API
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/backend-ci-cd.yml
+    with:
+      release: true
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+  release-frontend:
+    name: Release frontend
+    needs: release-api
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/frontend-ci-cd.yml
+    with:
+      release: true
+    secrets: inherit
+    permissions:
+      contents: read
+      pull-requests: write

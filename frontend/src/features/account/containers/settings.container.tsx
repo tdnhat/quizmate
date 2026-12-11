@@ -1,0 +1,193 @@
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { APP_ROUTES } from '@/config/app-routes';
+import { isApiError } from '@/shared/api/api-error';
+import { useSession } from '@/shared/auth/use-session';
+import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
+import { notify } from '@/shared/notify';
+import {
+	Breadcrumb,
+	BreadcrumbItem,
+	BreadcrumbLink,
+	BreadcrumbList,
+	BreadcrumbPage,
+	BreadcrumbSeparator,
+} from '@/shared/ui/breadcrumb';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import {
+	type ChangePasswordFormValues,
+	changePasswordSchema,
+	type ProfileFormValues,
+	profileSchema,
+} from '../configurations/account.schemas';
+import { ACCOUNT_SETTINGS_MESSAGES } from '../configurations/messages.const';
+import {
+	useChangePasswordMutation,
+	useDeleteAvatarMutation,
+	useUpdateProfileMutation,
+	useUploadAvatarMutation,
+} from '../hooks/account.queries';
+import { PasswordSectionView } from '../views/password-section.view';
+import { ProfileSectionView } from '../views/profile-section.view';
+
+const PROFILE_FIELDS = ['displayName', 'userName', 'email', 'phoneNumber'] as const;
+const PASSWORD_FIELDS = ['currentPassword', 'newPassword', 'confirmPassword'] as const;
+
+export function SettingsContainer() {
+	const { user } = useSession();
+	const updateProfileMutation = useUpdateProfileMutation();
+	const uploadAvatarMutation = useUploadAvatarMutation();
+	const deleteAvatarMutation = useDeleteAvatarMutation();
+	const changePasswordMutation = useChangePasswordMutation();
+
+	const profileForm = useForm<ProfileFormValues>({
+		resolver: zodResolver(profileSchema),
+		defaultValues: {
+			displayName: user?.displayName ?? '',
+			userName: user?.userName ?? '',
+			email: user?.email ?? '',
+			phoneNumber: user?.phoneNumber ?? '',
+		},
+		mode: 'onTouched',
+	});
+
+	useEffect(() => {
+		if (!user) return;
+		profileForm.reset({
+			displayName: user.displayName ?? '',
+			userName: user.userName ?? '',
+			email: user.email ?? '',
+			phoneNumber: user.phoneNumber ?? '',
+		});
+	}, [user, profileForm]);
+
+	const passwordForm = useForm<ChangePasswordFormValues>({
+		resolver: zodResolver(changePasswordSchema),
+		defaultValues: {
+			currentPassword: '',
+			newPassword: '',
+			confirmPassword: '',
+		},
+		mode: 'onTouched',
+	});
+
+	const handleProfileSubmit = profileForm.handleSubmit(async (values) => {
+		try {
+			await updateProfileMutation.mutateAsync({
+				displayName: values.displayName,
+				userName: values.userName,
+				email: values.email,
+				phoneNumber: values.phoneNumber || null,
+			});
+			profileForm.reset(values);
+		} catch (error) {
+			if (isApiError(error)) {
+				const mapped = applyApiFormErrors(error, {
+					setError: profileForm.setError,
+					knownFields: PROFILE_FIELDS,
+					codeFieldMap: {
+						DuplicateEmail: 'email',
+						DuplicateUserName: 'userName',
+					},
+				});
+				if (mapped) return;
+			}
+			notify.error(error);
+		}
+	});
+
+	const handlePasswordSubmit = passwordForm.handleSubmit(async (values) => {
+		try {
+			await changePasswordMutation.mutateAsync(values);
+			passwordForm.reset();
+		} catch (error) {
+			if (isApiError(error)) {
+				const mapped = applyApiFormErrors(error, {
+					setError: passwordForm.setError,
+					knownFields: PASSWORD_FIELDS,
+				});
+				if (mapped) return;
+			}
+			notify.error(error);
+		}
+	});
+
+	const handleUploadAvatar = (file: File) => {
+		uploadAvatarMutation.mutate(file, {
+			onError: (error) => notify.error(error),
+		});
+	};
+
+	const handleDeleteAvatar = () => {
+		deleteAvatarMutation.mutate(undefined, {
+			onError: (error) => notify.error(error),
+		});
+	};
+
+	return (
+		<div className="container mx-auto max-w-6xl space-y-6 p-4">
+			<Breadcrumb>
+				<BreadcrumbList>
+					<BreadcrumbItem>
+						<BreadcrumbLink asChild>
+							<Link to={APP_ROUTES.home}>{ACCOUNT_SETTINGS_MESSAGES.breadcrumbHome}</Link>
+						</BreadcrumbLink>
+					</BreadcrumbItem>
+					<BreadcrumbSeparator />
+					<BreadcrumbItem>
+						<BreadcrumbPage>{ACCOUNT_SETTINGS_MESSAGES.breadcrumbCurrent}</BreadcrumbPage>
+					</BreadcrumbItem>
+				</BreadcrumbList>
+			</Breadcrumb>
+
+			<div>
+				<h1 className="text-2xl font-bold text-brand">{ACCOUNT_SETTINGS_MESSAGES.title}</h1>
+				<p className="text-text-secondary">{ACCOUNT_SETTINGS_MESSAGES.subtitle}</p>
+			</div>
+
+			<div className="space-y-6">
+				<Card>
+					<CardHeader>
+						<CardTitle className="text-brand">
+							{ACCOUNT_SETTINGS_MESSAGES.profileTitle}
+						</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<ProfileSectionView
+							control={profileForm.control}
+							avatarUrl={user?.avatarUrl ?? ''}
+							displayName={user?.displayName || user?.userName || ''}
+							isSaving={updateProfileMutation.isPending}
+							isAvatarBusy={
+								uploadAvatarMutation.isPending || deleteAvatarMutation.isPending
+							}
+							isDirty={profileForm.formState.isDirty}
+							onSubmit={handleProfileSubmit}
+							onUploadAvatar={handleUploadAvatar}
+							onDeleteAvatar={handleDeleteAvatar}
+						/>
+					</CardContent>
+				</Card>
+
+				<Card>
+					<CardHeader>
+						<CardTitle className="text-brand">
+							{ACCOUNT_SETTINGS_MESSAGES.securityTitle}
+						</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<PasswordSectionView
+							control={passwordForm.control}
+							isSubmitting={changePasswordMutation.isPending}
+							onSubmit={handlePasswordSubmit}
+						/>
+					</CardContent>
+				</Card>
+			</div>
+		</div>
+	);
+}
+
+export default SettingsContainer;

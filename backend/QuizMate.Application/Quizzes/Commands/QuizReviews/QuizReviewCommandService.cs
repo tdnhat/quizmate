@@ -1,0 +1,99 @@
+using Microsoft.EntityFrameworkCore;
+using QuizMate.Application.Abstractions;
+using QuizMate.Contracts.QuizReviews.Requests;
+using QuizMate.Domain.Common;
+using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Quizzes.Repositories;
+
+namespace QuizMate.Application.Quizzes.Commands.QuizReviews
+{
+    internal sealed class QuizReviewCommandService : IQuizReviewCommandService
+    {
+        private readonly IQuizReviewRepository _quizReviewRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUser _currentUser;
+        private readonly TimeProvider _timeProvider;
+
+        public QuizReviewCommandService(IQuizReviewRepository quizReviewRepo
+            , IQuizPermissionChecker quizPermissionChecker
+            , IUnitOfWork unitOfWork
+            , ICurrentUser currentUser
+            , TimeProvider timeProvider)
+        {
+            _quizReviewRepo = quizReviewRepo;
+            _quizPermissionChecker = quizPermissionChecker;
+            _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
+            _timeProvider = timeProvider;
+        }
+
+        public async Task<int> SubmitAsync(int quizId, SubmitQuizReviewRequest request, CancellationToken cancellationToken)
+        {
+            var authorId = _currentUser.Id;
+            var reviewedQuiz = await _quizPermissionChecker.GetReadableQuery()
+                    .AsNoTracking()
+                    .Where(quiz => quiz.Id == quizId)
+                    .Select(quiz => new ReviewedQuiz(quiz.OwnerId, quiz.Results.Any(result => result.UserId == authorId)))
+                    .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new NotFoundException("Quiz not found.");
+
+            if (reviewedQuiz.OwnerId == authorId)
+            {
+                throw new ForbiddenException("You cannot review your own quiz.");
+            }
+            if (!reviewedQuiz.IsCompletedByAuthor)
+            {
+                throw new ForbiddenException("Complete the quiz before reviewing it.");
+            }
+            // The unique index on (quiz, author) also rejects a concurrent duplicate with 409.
+            if (await _quizReviewRepo.ExistsByAuthorAsync(quizId, authorId, cancellationToken))
+            {
+                throw new ConflictException("You have already reviewed this quiz.");
+            }
+
+            var review = QuizReview.Submit(quizId, authorId, request.Rating, request.Comment, _timeProvider.GetUtcNow().UtcDateTime);
+            _quizReviewRepo.Add(review);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return review.Id;
+        }
+
+        public async Task<int> UpdateAsync(int quizId, int reviewId, UpdateQuizReviewRequest request, CancellationToken cancellationToken)
+        {
+            var review = await LoadForChangeAsync(quizId, reviewId, cancellationToken);
+            if (!review.IsAuthoredBy(_currentUser.Id))
+            {
+                throw new ForbiddenException("You can only update your own review.");
+            }
+
+            review.Update(request.Rating, request.Comment, _timeProvider.GetUtcNow().UtcDateTime);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return review.Id;
+        }
+
+        public async Task DeleteAsync(int quizId, int reviewId, CancellationToken cancellationToken)
+        {
+            var review = await LoadForChangeAsync(quizId, reviewId, cancellationToken);
+            if (!review.IsAuthoredBy(_currentUser.Id) && !_currentUser.IsAdmin)
+            {
+                throw new ForbiddenException("You can only delete your own review.");
+            }
+
+            _quizReviewRepo.Remove(review);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
+        private async Task<QuizReview> LoadForChangeAsync(int quizId, int reviewId, CancellationToken cancellationToken)
+        {
+            await _quizPermissionChecker.EnsureCanReadAsync(quizId, cancellationToken);
+
+            return await _quizReviewRepo.FindByQuizAsync(quizId, reviewId, cancellationToken)
+                ?? throw new NotFoundException("Quiz review not found.");
+        }
+
+        private sealed record ReviewedQuiz(int OwnerId, bool IsCompletedByAuthor);
+    }
+}

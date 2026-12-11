@@ -1,0 +1,302 @@
+{
+  "schema": "quizmate-fe-kb-areas/1",
+  "areas": {
+    "app-shell": {
+      "metrics": {
+        "files": 14,
+        "lines": 1115,
+        "components": 11,
+        "useState": 13
+      },
+      "folders": [
+        "app/app-error-boundary.tsx",
+        "app/app.tsx",
+        "app/query-client.ts",
+        "app/router.tsx",
+        "app/ui-gallery.page.tsx",
+        "layouts/app-layout",
+        "layouts/auth-layout",
+        "layouts/pages",
+        "layouts/play-layout",
+        "layouts/public-layout",
+        "main.tsx"
+      ]
+    },
+    "shared": {
+      "metrics": {
+        "files": 84,
+        "lines": 5307,
+        "filesOver300": 1,
+        "components": 143,
+        "hooks": 9,
+        "providers": 2,
+        "useQuery": 1,
+        "useState": 10,
+        "createContext": 3,
+        "httpCallSites": 1,
+        "toast": 4,
+        "testFiles": 9,
+        "unusedExports": 58,
+        "unreferencedFiles": 6
+      },
+      "folders": [
+        "config/api-endpoints.ts",
+        "config/app-routes.ts",
+        "config/env.ts",
+        "lib/cn.ts",
+        "lib/entity-id.ts",
+        "lib/format.ts",
+        "lib/query-string.test.ts",
+        "lib/query-string.ts",
+        "lib/server-date.test.ts",
+        "lib/server-date.ts",
+        "shared/api",
+        "shared/auth",
+        "shared/forms",
+        "shared/hooks",
+        "shared/icons",
+        "shared/notify",
+        "shared/types",
+        "shared/ui",
+        "test/mock-select.tsx",
+        "test/setup.ts",
+        "vite-env.d.ts"
+      ]
+    },
+    "account": {
+      "metrics": {
+        "files": 16,
+        "lines": 1293,
+        "components": 7,
+        "hooks": 6,
+        "useMutation": 6,
+        "useState": 2,
+        "httpCallSites": 7,
+        "testFiles": 2,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "features/account",
+        "features/account/api",
+        "features/account/configurations",
+        "features/account/containers",
+        "features/account/hooks",
+        "features/account/models",
+        "features/account/utils",
+        "features/account/views"
+      ]
+    },
+    "curriculum": {
+      "metrics": {
+        "files": 16,
+        "lines": 1372,
+        "components": 6,
+        "hooks": 8,
+        "useQuery": 8,
+        "useState": 2,
+        "httpCallSites": 8
+      },
+      "folders": [
+        "features/curriculum",
+        "features/curriculum/api",
+        "features/curriculum/configurations",
+        "features/curriculum/containers",
+        "features/curriculum/hooks",
+        "features/curriculum/models",
+        "features/curriculum/views"
+      ]
+    },
+    "curriculum-management": {
+      "metrics": {
+        "files": 22,
+        "lines": 2094,
+        "components": 10,
+        "hooks": 11,
+        "useQuery": 2,
+        "useMutation": 7,
+        "useState": 5,
+        "httpCallSites": 10,
+        "testFiles": 3,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "features/curriculum-management",
+        "features/curriculum-management/api",
+        "features/curriculum-management/configurations",
+        "features/curriculum-management/containers",
+        "features/curriculum-management/hooks",
+        "features/curriculum-management/mappers",
+        "features/curriculum-management/models",
+        "features/curriculum-management/views"
+      ]
+    },
+    "discover": {
+      "metrics": {
+        "files": 8,
+        "lines": 261,
+        "components": 3,
+        "hooks": 2,
+        "useQuery": 2,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "features/discover",
+        "features/discover/configurations",
+        "features/discover/containers",
+        "features/discover/hooks",
+        "features/discover/views"
+      ]
+    },
+    "landing": {
+      "metrics": {
+        "files": 12,
+        "lines": 1179,
+        "components": 10,
+        "hooks": 1,
+        "useState": 2,
+        "paletteClasses": 55
+      },
+      "folders": [
+        "features/landing",
+        "features/landing/components",
+        "features/landing/configurations",
+        "features/landing/containers"
+      ]
+    },
+    "leaderboards": {
+      "metrics": {
+        "files": 8,
+        "lines": 310,
+        "components": 2,
+        "hooks": 1,
+        "useQuery": 1,
+        "useState": 1,
+        "httpCallSites": 3
+      },
+      "folders": [
+        "features/leaderboards",
+        "features/leaderboards/api",
+        "features/leaderboards/configurations",
+        "features/leaderboards/containers",
+        "features/leaderboards/hooks",
+        "features/leaderboards/models",
+        "features/leaderboards/views"
+      ]
+    },
+    "library": {
+      "metrics": {
+        "files": 12,
+        "lines": 1043,
+        "filesOver300": 1,
+        "components": 5,
+        "hooks": 10,
+        "useQuery": 4,
+        "useMutation": 6,
+        "useState": 7,
+        "httpCallSites": 4,
+        "testFiles": 1
+      },
+      "folders": [
+        "features/library",
+        "features/library/api",
+        "features/library/configurations",
+        "features/library/containers",
+        "features/library/hooks",
+        "features/library/models",
+        "features/library/views"
+      ]
+    },
+    "quiz-sessions": {
+      "metrics": {
+        "files": 12,
+        "lines": 1669,
+        "filesOver300": 2,
+        "components": 4,
+        "hooks": 6,
+        "useQuery": 4,
+        "useMutation": 2,
+        "useState": 21,
+        "httpCallSites": 13,
+        "testFiles": 1,
+        "unusedExports": 2
+      },
+      "folders": [
+        "features/quiz-sessions",
+        "features/quiz-sessions/api",
+        "features/quiz-sessions/configurations",
+        "features/quiz-sessions/containers",
+        "features/quiz-sessions/hooks",
+        "features/quiz-sessions/models"
+      ]
+    },
+    "quiz-studio": {
+      "metrics": {
+        "files": 16,
+        "lines": 2457,
+        "filesOver300": 3,
+        "components": 6,
+        "hooks": 4,
+        "useQuery": 1,
+        "useMutation": 3,
+        "useState": 9,
+        "httpCallSites": 16,
+        "testFiles": 4
+      },
+      "folders": [
+        "features/quiz-studio",
+        "features/quiz-studio/api",
+        "features/quiz-studio/configurations",
+        "features/quiz-studio/containers",
+        "features/quiz-studio/hooks",
+        "features/quiz-studio/mappers",
+        "features/quiz-studio/models",
+        "features/quiz-studio/utils",
+        "features/quiz-studio/views"
+      ]
+    },
+    "quizzes": {
+      "metrics": {
+        "files": 23,
+        "lines": 2364,
+        "components": 9,
+        "hooks": 7,
+        "useQuery": 4,
+        "useMutation": 2,
+        "useState": 1,
+        "httpCallSites": 5,
+        "testFiles": 2
+      },
+      "folders": [
+        "features/quizzes",
+        "features/quizzes/api",
+        "features/quizzes/configurations",
+        "features/quizzes/containers",
+        "features/quizzes/hooks",
+        "features/quizzes/models",
+        "features/quizzes/utils",
+        "features/quizzes/views"
+      ]
+    },
+    "reviews": {
+      "metrics": {
+        "files": 11,
+        "lines": 665,
+        "components": 3,
+        "hooks": 5,
+        "useQuery": 2,
+        "useMutation": 3,
+        "useState": 2,
+        "httpCallSites": 5
+      },
+      "folders": [
+        "features/reviews",
+        "features/reviews/api",
+        "features/reviews/configurations",
+        "features/reviews/containers",
+        "features/reviews/hooks",
+        "features/reviews/models",
+        "features/reviews/views"
+      ]
+    }
+  }
+}

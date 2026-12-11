@@ -1,0 +1,276 @@
+import { useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useCurriculums, useGrades } from '@/features/curriculum';
+import { GraduationCap, Plus } from '@/shared/icons';
+import { notify } from '@/shared/notify';
+import { Button } from '@/shared/ui/button';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
+import { Pagination } from '@/shared/ui/pagination';
+import { SearchBox } from '@/shared/ui/search-box';
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/shared/ui/select';
+import {
+	SUBJECT_DELETE_MESSAGES,
+	SUBJECT_FILTER_MESSAGES,
+	SUBJECT_LIST_MESSAGES,
+} from '../configurations/messages.const';
+import { createSubjectTableColumns } from '../configurations/subject-table-columns.const';
+import {
+	useDeleteSubject,
+	useManagedSubjects,
+	useReorderSubjects,
+	useToggleSubjectActive,
+	useToggleSubjectFeatured,
+} from '../hooks/curriculum-management.queries';
+import { useCurriculumManagementState } from '../hooks/use-curriculum-management-state';
+import {
+	isSubjectFilterNarrowing,
+	parseSubjectFilterFromSearchParams,
+	type SubjectFilterState,
+	toSubjectListRequest,
+	toSubjectSearchParams,
+} from '../models/view/subject-filter.model';
+import { SubjectFilterPopoverView } from '../views/subject-filter-popover.view';
+import { SubjectTableView } from '../views/subject-table.view';
+import { SubjectFormContainer } from './subject-form.container';
+import { TopicsDialogContainer } from './topics-dialog.container';
+
+const ALL = 'all';
+
+export function CurriculumManagementContainer() {
+	const [searchParams, setSearchParams] = useSearchParams();
+	const [state, dispatch] = useCurriculumManagementState();
+
+	const filter = useMemo(() => parseSubjectFilterFromSearchParams(searchParams), [searchParams]);
+	const requestFilter = useMemo(() => toSubjectListRequest(filter), [filter]);
+	const isNarrowing = useMemo(() => isSubjectFilterNarrowing(filter), [filter]);
+
+	const { data: subjectPage, isLoading, isError, refetch } = useManagedSubjects(requestFilter);
+	const curriculums = useCurriculums();
+	const grades = useGrades(filter.curriculumId);
+
+	const toggleFeaturedMutation = useToggleSubjectFeatured();
+	const toggleActiveMutation = useToggleSubjectActive();
+	const reorderMutation = useReorderSubjects();
+	const deleteMutation = useDeleteSubject();
+
+	const updateFilter = useCallback(
+		(patch: Partial<SubjectFilterState>, resetPage = true) => {
+			const next: SubjectFilterState = {
+				...filter,
+				...patch,
+				page: resetPage ? 1 : (patch.page ?? filter.page),
+			};
+			setSearchParams(toSubjectSearchParams(next), { replace: true });
+		},
+		[filter, setSearchParams],
+	);
+
+	const clearAllFilters = useCallback(() => {
+		setSearchParams(new URLSearchParams(), { replace: true });
+	}, [setSearchParams]);
+
+	const runRowAction = useCallback(
+		async (subjectId: number, action: () => Promise<unknown>) => {
+			dispatch({ type: 'addBusy', id: subjectId });
+			try {
+				await action();
+			} catch (error) {
+				notify.error(error);
+			} finally {
+				dispatch({ type: 'removeBusy', id: subjectId });
+			}
+		},
+		[dispatch],
+	);
+
+	const busyRowIds = useMemo(() => new Set(state.busyIds), [state.busyIds]);
+
+	const columns = useMemo(
+		() =>
+			createSubjectTableColumns({
+				busyIds: busyRowIds,
+				onMoveOrder: (subject, delta) => {
+					const nextOrder = Math.max(0, (subject.displayOrder ?? 0) + delta);
+					void runRowAction(subject.id, () =>
+						reorderMutation.mutateAsync([
+							{ subjectId: subject.id, displayOrder: nextOrder },
+						]),
+					);
+				},
+				onEdit: (subject) => dispatch({ type: 'openEdit', subject }),
+				onTopics: (subject) => dispatch({ type: 'openTopics', subject }),
+				onToggleFeatured: (subject) => {
+					void runRowAction(subject.id, () =>
+						toggleFeaturedMutation.mutateAsync({ subject }),
+					);
+				},
+				onToggleActive: (subject) => {
+					void runRowAction(subject.id, () =>
+						toggleActiveMutation.mutateAsync({ subject }),
+					);
+				},
+				onDelete: (subject) => dispatch({ type: 'openDelete', subject }),
+			}),
+		[
+			busyRowIds,
+			dispatch,
+			reorderMutation,
+			runRowAction,
+			toggleActiveMutation,
+			toggleFeaturedMutation,
+		],
+	);
+
+	const dialog = state.dialog;
+	const closeDialog = (open: boolean) => {
+		if (!open) dispatch({ type: 'closeDialog' });
+	};
+
+	return (
+		<div className="container mx-auto max-w-6xl space-y-6 py-6">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<h1 className="flex items-center gap-2 text-2xl font-bold text-text-primary">
+						<GraduationCap className="h-6 w-6 text-brand" aria-hidden="true" />
+						<span>{SUBJECT_LIST_MESSAGES.title}</span>
+					</h1>
+					<p className="mt-1 text-sm text-text-secondary">{SUBJECT_LIST_MESSAGES.subtitle}</p>
+				</div>
+
+				<Button
+					type="button"
+					className="bg-brand text-brand-foreground hover:bg-brand-hover"
+					onClick={() => dispatch({ type: 'openCreate' })}
+				>
+					<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+					{SUBJECT_LIST_MESSAGES.createButton}
+				</Button>
+			</div>
+
+			<div className="flex flex-col items-stretch gap-3 rounded-lg border border-border-default bg-surface p-4 lg:flex-row lg:items-center">
+				<SearchBox
+					value={filter.search}
+					onChange={(search) => updateFilter({ search })}
+					placeholder={SUBJECT_LIST_MESSAGES.searchPlaceholder}
+					ariaLabel={SUBJECT_LIST_MESSAGES.searchAriaLabel}
+					className="flex-1 lg:max-w-sm"
+				/>
+
+				<div className="flex flex-wrap items-center gap-3 lg:ml-auto">
+					<Select
+						value={filter.curriculumId ? String(filter.curriculumId) : ALL}
+						onValueChange={(value) =>
+							updateFilter({
+								curriculumId: value === ALL ? undefined : Number(value),
+								gradeId: undefined,
+							})
+						}
+					>
+						<SelectTrigger
+							className="w-44"
+							aria-label={SUBJECT_FILTER_MESSAGES.curriculumLabel}
+						>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value={ALL}>{SUBJECT_FILTER_MESSAGES.curriculumAll}</SelectItem>
+							{(curriculums.data ?? []).map((curriculum) => (
+								<SelectItem key={curriculum.id} value={String(curriculum.id)}>
+									{curriculum.name}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+
+					<Select
+						value={filter.gradeId ? String(filter.gradeId) : ALL}
+						onValueChange={(value) =>
+							updateFilter({ gradeId: value === ALL ? undefined : Number(value) })
+						}
+						disabled={!filter.curriculumId}
+					>
+						<SelectTrigger className="w-36" aria-label={SUBJECT_FILTER_MESSAGES.gradeLabel}>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value={ALL}>{SUBJECT_FILTER_MESSAGES.gradeAll}</SelectItem>
+							{(grades.data ?? []).map((grade) => (
+								<SelectItem key={grade.id} value={String(grade.id)}>
+									{grade.name}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+
+					<SubjectFilterPopoverView
+						filter={filter}
+						onApply={(patch) => updateFilter(patch)}
+						onReset={() => updateFilter({ showInactive: false, isFeatured: undefined })}
+					/>
+				</div>
+			</div>
+
+			<SubjectTableView
+				columns={columns}
+				rows={subjectPage?.items ?? []}
+				isLoading={isLoading}
+				isError={isError}
+				isNarrowing={isNarrowing}
+				busyRowIds={busyRowIds}
+				onRetry={() => void refetch()}
+				onCreate={() => dispatch({ type: 'openCreate' })}
+				onClearFilters={clearAllFilters}
+			/>
+
+			{subjectPage && (
+				<Pagination
+					page={subjectPage.page}
+					pageSize={subjectPage.pageSize}
+					totalCount={subjectPage.totalCount}
+					pageSizeOptions={[10, 15, 25, 50]}
+					onPageChange={(page) => updateFilter({ page }, false)}
+					onPageSizeChange={(pageSize) => updateFilter({ pageSize })}
+				/>
+			)}
+
+			{dialog && (dialog.kind === 'create' || dialog.kind === 'edit') && (
+				<SubjectFormContainer
+					open
+					editingSubject={dialog.kind === 'edit' ? dialog.subject : null}
+					onOpenChange={closeDialog}
+				/>
+			)}
+
+			{dialog?.kind === 'topics' && (
+				<TopicsDialogContainer subject={dialog.subject} onOpenChange={closeDialog} />
+			)}
+
+			{dialog?.kind === 'delete' && (
+				<ConfirmDialog
+					open
+					onOpenChange={closeDialog}
+					title={SUBJECT_DELETE_MESSAGES.title}
+					message={SUBJECT_DELETE_MESSAGES.message(dialog.subject.name)}
+					confirmText={SUBJECT_DELETE_MESSAGES.confirmButton}
+					tone="danger"
+					onConfirm={async () => {
+						try {
+							await deleteMutation.mutateAsync({ subject: dialog.subject });
+						} catch (error) {
+							notify.error(error);
+							throw error;
+						}
+					}}
+				/>
+			)}
+		</div>
+	);
+}
+
+export default CurriculumManagementContainer;

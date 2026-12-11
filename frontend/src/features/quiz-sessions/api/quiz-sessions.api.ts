@@ -1,0 +1,124 @@
+import { QUIZ_SESSION_ENDPOINTS } from '@/config/api-endpoints';
+import { buildQueryString } from '@/lib/query-string';
+import { httpClient } from '@/shared/api/http-client';
+import { normalizePagingParams } from '@/shared/api/paging';
+import type { PagingParams, PagingResult } from '@/shared/types/paging';
+import type {
+	CreateGuestSessionTokenRequest,
+	CreateQuizSessionRequest,
+	JoinQuizSessionRequest,
+	SubmitQuizSessionAnswerRequest,
+} from '../models/request/quiz-session.request';
+import type {
+	CreateGuestSessionTokenResponse,
+	HostedQuizSessionResponse,
+	JoinQuizSessionResponse,
+	QuizSessionDetailsResponse,
+	QuizSessionJoinInfoResponse,
+	QuizSessionReportResponse,
+	QuizSessionResultResponse,
+	SubmitQuizSessionAnswerResponse,
+} from '../models/response/quiz-session.response';
+
+export const quizSessionsApi = {
+	async create(request: CreateQuizSessionRequest): Promise<number> {
+		const response = await httpClient.post<number>(QUIZ_SESSION_ENDPOINTS.create, request);
+		return response.data;
+	},
+
+	async getById(id: number): Promise<QuizSessionDetailsResponse> {
+		const response = await httpClient.get<QuizSessionDetailsResponse>(
+			QUIZ_SESSION_ENDPOINTS.byId(id),
+		);
+		return response.data;
+	},
+
+	async getByJoinCode(code: string): Promise<QuizSessionJoinInfoResponse> {
+		const response = await httpClient.get<QuizSessionJoinInfoResponse>(
+			QUIZ_SESSION_ENDPOINTS.byJoinCode(code),
+			{ authMode: 'none' },
+		);
+		return response.data;
+	},
+
+	async createGuestToken(
+		id: number,
+		request: CreateGuestSessionTokenRequest,
+	): Promise<CreateGuestSessionTokenResponse> {
+		const response = await httpClient.post<CreateGuestSessionTokenResponse>(
+			QUIZ_SESSION_ENDPOINTS.guestTokens(id),
+			request,
+			{ authMode: 'none' },
+		);
+		return response.data;
+	},
+
+	async listMine(params: PagingParams = {}): Promise<PagingResult<HostedQuizSessionResponse>> {
+		const paging = normalizePagingParams(params);
+		const qs = buildQueryString(paging);
+		const response = await httpClient.get<PagingResult<HostedQuizSessionResponse>>(
+			`${QUIZ_SESSION_ENDPOINTS.mine}${qs}`,
+		);
+		return response.data;
+	},
+
+	async getResults(
+		id: number,
+		guestSessionId?: number,
+	): Promise<QuizSessionResultResponse> {
+		const response = await httpClient.get<QuizSessionResultResponse>(
+			QUIZ_SESSION_ENDPOINTS.results(id),
+			guestSessionId ? { authMode: 'guest', guestSessionId } : undefined,
+		);
+		return response.data;
+	},
+
+	async getReport(id: number): Promise<QuizSessionReportResponse> {
+		const response = await httpClient.get<QuizSessionReportResponse>(
+			QUIZ_SESSION_ENDPOINTS.report(id),
+		);
+		return response.data;
+	},
+
+	async join(
+		id: number,
+		request: JoinQuizSessionRequest = {},
+		guestSessionId?: number,
+	): Promise<JoinQuizSessionResponse> {
+		const response = await httpClient.post<JoinQuizSessionResponse>(
+			QUIZ_SESSION_ENDPOINTS.join(id),
+			request,
+			guestSessionId ? { authMode: 'guest', guestSessionId } : undefined,
+		);
+		return response.data;
+	},
+
+	async start(id: number): Promise<void> {
+		await httpClient.post(QUIZ_SESSION_ENDPOINTS.start(id));
+	},
+
+	async advanceQuestion(id: number): Promise<void> {
+		await httpClient.post(QUIZ_SESSION_ENDPOINTS.advanceQuestion(id));
+	},
+
+	async end(id: number): Promise<void> {
+		await httpClient.post(QUIZ_SESSION_ENDPOINTS.end(id));
+	},
+
+	async close(id: number): Promise<void> {
+		await httpClient.post(QUIZ_SESSION_ENDPOINTS.close(id));
+	},
+
+	async submitAnswer(
+		id: number,
+		request: SubmitQuizSessionAnswerRequest,
+		guestSessionId?: number,
+	): Promise<SubmitQuizSessionAnswerResponse> {
+		const response = await httpClient.post<SubmitQuizSessionAnswerResponse>(
+			QUIZ_SESSION_ENDPOINTS.answers(id),
+			request,
+			guestSessionId ? { authMode: 'guest', guestSessionId } : undefined,
+		);
+		return response.data;
+	},
+};

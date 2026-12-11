@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- The implicit usings the Web SDK added when this code lived in QuizMate.Api -->
+  <ItemGroup>
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="System.Net.Http.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Feature services compose and materialize repository queries (GetQuery) with EF Core's async operators -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.13" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.13" />
+    <!-- Job attributes only ([AutomaticRetry], [DisableConcurrentExecution]); storage and servers stay in Infrastructure -->
+    <PackageReference Include="Hangfire.Core" Version="1.8.25" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- QuestionTypeStrategyTests checks the internal take-quiz question preparer registry -->
+    <InternalsVisibleTo Include="QuizMate.ArchitectureTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\QuizMate.Contracts\QuizMate.Contracts.csproj" />
+    <ProjectReference Include="..\QuizMate.Domain\QuizMate.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

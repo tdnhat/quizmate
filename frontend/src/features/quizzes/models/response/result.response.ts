@@ -1,0 +1,34 @@
+import type { QuizResponse } from './quiz.response';
+
+export interface ResultAnswerResponse {
+	id: number;
+	resultId: number;
+	questionId: number;
+	/** Set for single-choice and true/false answers only. */
+	answerId: number | null;
+	/** JSON written by the grader; read it with `parseSubmittedPayload`. */
+	submittedPayload: string;
+	isCorrect: boolean | null;
+	/** Fractional with partial credit. */
+	earnedPoints: number | null;
+}
+
+export interface ResultResponse {
+	id: number;
+	quiz: QuizResponse;
+	userId: number;
+	source: string;
+	assignmentId: number | null;
+	score: number;
+	maxScore: number;
+	correctAnswersCount: number;
+	incorrectAnswersCount: number;
+	unansweredCount: number;
+	isPassed: boolean;
+	passRate: number;
+	attemptedAt: string;
+	timeTaken: number;
+	/** False while an assignment keeps the correct answers hidden. */
+	answersRevealed: boolean;
+	resultAnswers: ResultAnswerResponse[];
+}

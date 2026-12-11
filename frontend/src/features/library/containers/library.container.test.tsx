@@ -1,0 +1,140 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { quizSessionsApi } from '@/features/quiz-sessions';
+import { quizStudioApi } from '@/features/quiz-studio';
+import { quizzesApi } from '@/features/quizzes';
+import { libraryApi } from '../api/library.api';
+import { LIBRARY_MESSAGES } from '../configurations/messages.const';
+import { LibraryContainer } from './library.container';
+
+function renderLibrary() {
+	const queryClient = new QueryClient({
+		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+	});
+	return render(
+		<QueryClientProvider client={queryClient}>
+			<MemoryRouter initialEntries={['/library']}>
+				<LibraryContainer />
+			</MemoryRouter>
+		</QueryClientProvider>,
+	);
+}
+
+describe('LibraryContainer', () => {
+	beforeEach(() => {
+		vi.restoreAllMocks();
+		vi.spyOn(libraryApi, 'listMyQuizzes').mockResolvedValue({
+			items: [
+				{
+					id: 7,
+					title: 'TypeScript Quiz',
+					description: null,
+					createdAt: '2026-12-01T00:00:00Z',
+					updatedAt: null,
+					publishedAt: null,
+					publishedId: null,
+					thumbnail: null,
+					timeMinutes: 5,
+					questionCount: 5,
+					difficulty: 'Beginner',
+					rating: 0,
+					completions: 0,
+					passingScore: 70,
+					isPublic: true,
+					status: 'Draft',
+					educationStage: 'UpperSecondary',
+					curriculumId: null,
+					gradeId: null,
+					subjectId: 1,
+					subjectName: 'Programming',
+					subjectSlug: 'programming',
+					primaryTopicId: null,
+					primaryTopicName: null,
+					owner: {
+						id: 1,
+						email: null,
+						userName: 'alice',
+						displayName: 'Alice',
+						avatarUrl: '',
+						phoneNumber: null,
+						role: 'User',
+						createdAt: '2026-12-01T00:00:00Z',
+					},
+					tags: [],
+				},
+			],
+			totalCount: 1,
+			page: 1,
+			pageSize: 12,
+		});
+		vi.spyOn(libraryApi, 'listSavedQuizzes').mockResolvedValue({
+			items: [],
+			totalCount: 0,
+			page: 1,
+			pageSize: 12,
+		});
+		vi.spyOn(quizzesApi, 'listMyResults').mockResolvedValue({
+			items: [],
+			totalCount: 0,
+			page: 1,
+			pageSize: 10,
+		});
+		vi.spyOn(quizSessionsApi, 'listMine').mockResolvedValue({
+			items: [
+				{
+					id: 99,
+					quizId: 7,
+					quizTitle: 'TypeScript Live',
+					joinCode: 'ABC123',
+					status: 'Completed',
+					createdAt: '2026-12-05T10:00:00Z',
+					startedAt: '2026-12-05T10:01:00Z',
+					endedAt: '2026-12-05T10:15:00Z',
+					participantCount: 14,
+				},
+			],
+			totalCount: 1,
+			page: 1,
+			pageSize: 10,
+		});
+	});
+
+	it('renders tabs and switches to Hosted Sessions', async () => {
+		const user = userEvent.setup();
+		renderLibrary();
+
+		expect(await screen.findByText('TypeScript Quiz')).toBeInTheDocument();
+
+		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
+		expect(await screen.findByText('TypeScript Live')).toBeInTheDocument();
+		expect(screen.getByText('ABC123')).toBeInTheDocument();
+	});
+
+	it('awaits delete confirmation before closing dialog', async () => {
+		const user = userEvent.setup();
+		const removeSpy = vi.spyOn(quizStudioApi, 'remove').mockResolvedValue(undefined);
+
+		renderLibrary();
+
+		const actionsBtn = await screen.findByRole('button', {
+			name: LIBRARY_MESSAGES.mine.rowActionsAriaLabel('TypeScript Quiz'),
+		});
+		await user.click(actionsBtn);
+		await user.click(
+			screen.getByRole('menuitem', { name: LIBRARY_MESSAGES.mine.actions.delete }),
+		);
+
+		await user.click(
+			await screen.findByRole('button', {
+				name: LIBRARY_MESSAGES.deleteDialog.confirmButton,
+			}),
+		);
+
+		await waitFor(() => {
+			expect(removeSpy).toHaveBeenCalledWith(7);
+		});
+	});
+});

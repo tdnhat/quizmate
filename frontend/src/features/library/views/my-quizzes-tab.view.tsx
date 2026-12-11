@@ -1,0 +1,170 @@
+import { QuizCardView, type QuizSummaryResponse } from '@/features/quizzes';
+import {
+	Archive,
+	ArchiveRestore,
+	Copy,
+	Globe,
+	Lock,
+	Pencil,
+	Radio,
+	Trash2,
+} from '@/shared/icons';
+import { Badge } from '@/shared/ui/badge';
+import { EmptyState } from '@/shared/ui/empty-state';
+import { LoadError } from '@/shared/ui/load-error';
+import { RowActions, type RowActionItem } from '@/shared/ui/row-actions';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { LIBRARY_MESSAGES } from '../configurations/messages.const';
+
+export interface MyQuizzesTabViewProps {
+	quizzes: QuizSummaryResponse[];
+	isLoading: boolean;
+	isError: boolean;
+	isNarrowing: boolean;
+	onRetry: () => void;
+	onCreate: () => void;
+	onClearFilters: () => void;
+	onEdit: (quiz: QuizSummaryResponse) => void;
+	onHost: (quiz: QuizSummaryResponse) => void;
+	onToggleVisibility: (quiz: QuizSummaryResponse) => void;
+	onDuplicate: (quiz: QuizSummaryResponse) => void;
+	onArchive: (quiz: QuizSummaryResponse) => void;
+	onReactivate: (quiz: QuizSummaryResponse) => void;
+	onDelete: (quiz: QuizSummaryResponse) => void;
+}
+
+export function MyQuizzesTabView({
+	quizzes,
+	isLoading,
+	isError,
+	isNarrowing,
+	onRetry,
+	onCreate,
+	onClearFilters,
+	onEdit,
+	onHost,
+	onToggleVisibility,
+	onDuplicate,
+	onArchive,
+	onReactivate,
+	onDelete,
+}: MyQuizzesTabViewProps) {
+	if (isError) {
+		return (
+			<LoadError
+				mode="inline"
+				title={LIBRARY_MESSAGES.mine.loadErrorTitle}
+				message={LIBRARY_MESSAGES.mine.loadErrorMessage}
+				onRetry={onRetry}
+			/>
+		);
+	}
+
+	if (isLoading) {
+		return (
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{Array.from({ length: 6 }).map((_, idx) => (
+					<Skeleton key={idx} className="h-60 w-full rounded-xl" />
+				))}
+			</div>
+		);
+	}
+
+	if (quizzes.length === 0) {
+		return isNarrowing ? (
+			<EmptyState
+				variant="no-results"
+				title={LIBRARY_MESSAGES.mine.emptyNoResultsTitle}
+				description={LIBRARY_MESSAGES.mine.emptyNoResultsDescription}
+				onClearFilters={onClearFilters}
+			/>
+		) : (
+			<EmptyState
+				variant="none-yet"
+				title={LIBRARY_MESSAGES.mine.emptyNoneTitle}
+				description={LIBRARY_MESSAGES.mine.emptyNoneDescription}
+				action={{
+					label: LIBRARY_MESSAGES.createQuizButton,
+					onClick: onCreate,
+				}}
+			/>
+		);
+	}
+
+	return (
+		<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			{quizzes.map((quiz) => {
+				const isArchived = quiz.status === 'Archived';
+				const items: RowActionItem[] = [
+					{
+						key: 'edit',
+						label: LIBRARY_MESSAGES.mine.actions.edit,
+						icon: Pencil,
+						onSelect: () => onEdit(quiz),
+					},
+					{
+						key: 'host',
+						label: LIBRARY_MESSAGES.mine.actions.host,
+						icon: Radio,
+						disabled: quiz.status !== 'Published',
+						onSelect: () => onHost(quiz),
+					},
+					{
+						key: 'visibility',
+						label: quiz.isPublic
+							? LIBRARY_MESSAGES.mine.actions.makePrivate
+							: LIBRARY_MESSAGES.mine.actions.makePublic,
+						icon: quiz.isPublic ? Lock : Globe,
+						onSelect: () => onToggleVisibility(quiz),
+					},
+					{
+						key: 'duplicate',
+						label: LIBRARY_MESSAGES.mine.actions.duplicate,
+						icon: Copy,
+						onSelect: () => onDuplicate(quiz),
+					},
+					isArchived
+						? {
+								key: 'reactivate',
+								label: LIBRARY_MESSAGES.mine.actions.reactivate,
+								icon: ArchiveRestore,
+								onSelect: () => onReactivate(quiz),
+							}
+						: {
+								key: 'archive',
+								label: LIBRARY_MESSAGES.mine.actions.archive,
+								icon: Archive,
+								onSelect: () => onArchive(quiz),
+							},
+					{
+						key: 'delete',
+						label: LIBRARY_MESSAGES.mine.actions.delete,
+						icon: Trash2,
+						tone: 'danger',
+						onSelect: () => onDelete(quiz),
+					},
+				];
+
+				return (
+					<QuizCardView
+						key={quiz.id}
+						quiz={quiz}
+						actions={
+							<div className="flex items-center gap-1">
+								<Badge variant="outline" className="text-[11px]">
+									{quiz.status}
+								</Badge>
+								<RowActions
+									ariaLabel={LIBRARY_MESSAGES.mine.rowActionsAriaLabel(
+										quiz.title,
+									)}
+									items={items}
+								/>
+							</div>
+						}
+					/>
+				);
+			})}
+		</div>
+	);
+}

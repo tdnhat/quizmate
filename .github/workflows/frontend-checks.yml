@@ -1,0 +1,84 @@
+name: Frontend checks
+
+on:
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'kb/**'
+      - 'tools/kb*.py'
+      - 'backend/**/*.cs'
+      - '.github/workflows/frontend-checks.yml'
+  push:
+    branches:
+      - main
+      - feature/frontend-v2
+    paths:
+      - 'frontend/**'
+      - 'kb/**'
+      - 'tools/kb*.py'
+      - '.github/workflows/frontend-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Lint, test, Tailwind and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit and component tests
+        run: npm run test
+
+      - name: Tailwind guardrails (shrink-only baseline)
+        run: npm run check:tailwind
+
+      - name: Build
+        run: npm run build
+
+  knowledge-base:
+    name: Knowledge base check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Generated files are current
+        run: |
+          python3 tools/kb.py generate
+          git diff --exit-code -- kb || {
+            echo "::error::kb/ is out of date. Run 'python3 tools/kb.py generate' and commit the result."
+            exit 1
+          }
+
+      - name: Check links, paths and overlay keys
+        run: python3 tools/kb.py check

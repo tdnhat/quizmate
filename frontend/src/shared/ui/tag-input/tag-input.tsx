@@ -1,0 +1,103 @@
+import { type KeyboardEvent, useState } from 'react';
+import { cn } from '@/lib/cn';
+import { X } from '@/shared/icons';
+import { Badge } from '../badge';
+import { UI_MESSAGES } from '../ui-messages.const';
+
+export interface TagInputProps {
+	value: string[];
+	onChange: (tags: string[]) => void;
+	placeholder?: string;
+	maxTags?: number;
+	maxLength?: number;
+	invalid?: boolean;
+	disabled?: boolean;
+	ariaLabel?: string;
+	className?: string;
+}
+
+export function TagInput({
+	value,
+	onChange,
+	placeholder,
+	maxTags,
+	maxLength,
+	invalid = false,
+	disabled = false,
+	ariaLabel,
+	className,
+}: TagInputProps) {
+	const [inputValue, setInputValue] = useState('');
+
+	const addTag = (raw: string) => {
+		const trimmed = raw.trim();
+		if (!trimmed) return;
+		if (maxLength && trimmed.length > maxLength) return;
+		if (maxTags && value.length >= maxTags) return;
+
+		const lower = trimmed.toLowerCase();
+		if (value.some((tag) => tag.toLowerCase() === lower)) {
+			setInputValue('');
+			return;
+		}
+
+		onChange([...value, trimmed]);
+		setInputValue('');
+	};
+
+	const removeTag = (index: number) => {
+		onChange(value.filter((_, idx) => idx !== index));
+	};
+
+	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+		if (disabled) return;
+		if (event.key === 'Enter' || event.key === ',') {
+			event.preventDefault();
+			addTag(inputValue);
+		} else if (event.key === 'Backspace' && inputValue === '' && value.length > 0) {
+			removeTag(value.length - 1);
+		}
+	};
+
+	const isMaxReached = Boolean(maxTags && value.length >= maxTags);
+
+	return (
+		<div
+			className={cn(
+				'flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-surface px-2.5 py-1.5 text-sm shadow-xs focus-within:border-ring focus-within:ring-1 focus-within:ring-ring',
+				invalid && 'border-danger focus-within:border-danger focus-within:ring-danger',
+				disabled && 'cursor-not-allowed opacity-50',
+				className,
+			)}
+		>
+			{value.map((tag, index) => (
+				<Badge key={tag} variant="secondary" className="gap-1 pr-1 font-normal">
+					<span>{tag}</span>
+					{!disabled && (
+						<button
+							type="button"
+							onClick={() => removeTag(index)}
+							aria-label={UI_MESSAGES.tagInput.removeTag(tag)}
+							className="rounded-sm p-0.5 text-text-muted hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+						>
+							<X className="h-3 w-3" aria-hidden="true" />
+						</button>
+					)}
+				</Badge>
+			))}
+			<input
+				type="text"
+				value={inputValue}
+				onChange={(event) => setInputValue(event.target.value)}
+				onKeyDown={handleKeyDown}
+				onBlur={() => addTag(inputValue)}
+				placeholder={isMaxReached ? undefined : placeholder}
+				disabled={disabled || isMaxReached}
+				aria-label={ariaLabel}
+				aria-invalid={invalid || undefined}
+				maxLength={maxLength}
+				className="min-w-[120px] flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+			/>
+		</div>
+	);
+}

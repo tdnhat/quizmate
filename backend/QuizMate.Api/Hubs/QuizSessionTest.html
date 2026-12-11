@@ -20,8 +20,7 @@
         <script>
             const connection = new signalR.HubConnectionBuilder()
                 .withUrl("http://localhost:5118/hubs/quiz-session", {
-                    accessTokenFactory: () =>
-                        "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InRkbjI4M0BnbWFpbC5jb20iLCJnaXZlbl9uYW1lIjoidGRuMjgzIiwibmJmIjoxNzQzNTg4OTk2LCJleHAiOjE3NDQxOTM3OTYsImlhdCI6MTc0MzU4ODk5NiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo1MTE4IiwiYXVkIjoiaHR0cDovL2xvY2FsaG9zdDo1MTE4In0.uEA2iyB3s5Cr3uwrj4Xjzo9hHFX-iuTBAbF0Ts_o10cqx1SNU3JZAerD5KfSNc7wPXZ65mi0ESJKULwGBS-kBw",
+                    accessTokenFactory: () => "<PASTE_LOCAL_DEV_JWT_TOKEN>",
                 })
                 .build();
 

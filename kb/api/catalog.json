@@ -1,0 +1,3911 @@
+{
+  "schema": "quizmate-be-kb-catalog/1",
+  "counts": {
+    "operations": 148,
+    "compatibility_routes": 0,
+    "unresolved": 0,
+    "controllers": 16
+  },
+  "operations": [
+    {
+      "operationId": "Account.CompleteManagedUpgrade",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "CompleteManagedUpgrade",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "POST",
+      "route": "api/auth/complete-managed-upgrade",
+      "params": [
+        {
+          "name": "request",
+          "type": "CompleteManagedChildUpgradeRequest",
+          "source": "body"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.Login",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "Login",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "POST",
+      "route": "api/auth/login",
+      "params": [
+        {
+          "name": "request",
+          "type": "LoginRequest",
+          "source": "body"
+        }
+      ],
+      "response": "UserResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.GetMe",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "GetMe",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "GET",
+      "route": "api/auth/me",
+      "params": [],
+      "response": "UserResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.UpdateProfile",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "UpdateProfile",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "PUT",
+      "route": "api/auth/me",
+      "params": [
+        {
+          "name": "request",
+          "type": "UpdateProfileRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.DestroyAvatar",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "DestroyAvatar",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "DELETE",
+      "route": "api/auth/me/avatar",
+      "params": [],
+      "response": "AvatarResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.UploadAvatar",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "UploadAvatar",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "POST",
+      "route": "api/auth/me/avatar",
+      "params": [
+        {
+          "name": "file",
+          "type": "IFormFile?",
+          "source": "form"
+        }
+      ],
+      "response": "AvatarResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.ChangePassword",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "ChangePassword",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "POST",
+      "route": "api/auth/me/change-password",
+      "params": [
+        {
+          "name": "request",
+          "type": "ChangePasswordRequest",
+          "source": "body"
+        }
+      ],
+      "response": "UserResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.SetDefaultPersona",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "SetDefaultPersona",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "PATCH",
+      "route": "api/auth/me/default-persona",
+      "params": [
+        {
+          "name": "request",
+          "type": "SetDefaultPersonaRequest",
+          "source": "body"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.ActivatePersona",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "ActivatePersona",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "POST",
+      "route": "api/auth/me/personas",
+      "params": [
+        {
+          "name": "request",
+          "type": "ActivatePersonaRequest",
+          "source": "body"
+        }
+      ],
+      "response": "UserResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.UpdateStudentProfile",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "UpdateStudentProfile",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "PUT",
+      "route": "api/auth/me/student-profile",
+      "params": [
+        {
+          "name": "request",
+          "type": "UpdateStudentProfileRequest",
+          "source": "body"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.UpdateTeacherProfile",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "UpdateTeacherProfile",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "PUT",
+      "route": "api/auth/me/teacher-profile",
+      "params": [
+        {
+          "name": "request",
+          "type": "UpdateTeacherProfileRequest",
+          "source": "body"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Account.Register",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "Register",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "POST",
+      "route": "api/auth/register",
+      "params": [
+        {
+          "name": "request",
+          "type": "RegisterRequest",
+          "source": "body"
+        }
+      ],
+      "response": "RegisterResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Family.GetChildren",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "FamilyController",
+      "action": "GetChildren",
+      "file": "backend/QuizMate.Api/Controllers/FamilyController.cs",
+      "verb": "GET",
+      "route": "api/family/children",
+      "params": [],
+      "response": "List<LinkedChildResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Family.CreateManagedChild",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "FamilyController",
+      "action": "CreateManagedChild",
+      "file": "backend/QuizMate.Api/Controllers/FamilyController.cs",
+      "verb": "POST",
+      "route": "api/family/children",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateManagedChildRequest",
+          "source": "body"
+        }
+      ],
+      "response": "ManagedChildResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Family.ResetManagedChildPassword",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "FamilyController",
+      "action": "ResetManagedChildPassword",
+      "file": "backend/QuizMate.Api/Controllers/FamilyController.cs",
+      "verb": "POST",
+      "route": "api/family/children/{studentId:int}/reset-password",
+      "params": [
+        {
+          "name": "studentId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "ResetManagedChildPasswordRequest",
+          "source": "body"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Family.UpgradeManagedChild",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "FamilyController",
+      "action": "UpgradeManagedChild",
+      "file": "backend/QuizMate.Api/Controllers/FamilyController.cs",
+      "verb": "POST",
+      "route": "api/family/children/{studentId:int}/upgrade",
+      "params": [
+        {
+          "name": "studentId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpgradeManagedChildRequest",
+          "source": "body"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Family.CreateInviteCode",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "FamilyController",
+      "action": "CreateInviteCode",
+      "file": "backend/QuizMate.Api/Controllers/FamilyController.cs",
+      "verb": "POST",
+      "route": "api/family/invite-codes",
+      "params": [],
+      "response": "FamilyInviteResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Family.AcceptInvite",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "FamilyController",
+      "action": "AcceptInvite",
+      "file": "backend/QuizMate.Api/Controllers/FamilyController.cs",
+      "verb": "POST",
+      "route": "api/family/links/accept",
+      "params": [
+        {
+          "name": "request",
+          "type": "AcceptFamilyInviteRequest",
+          "source": "body"
+        }
+      ],
+      "response": "ParentStudentLinkResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Family.RevokeLink",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "FamilyController",
+      "action": "RevokeLink",
+      "file": "backend/QuizMate.Api/Controllers/FamilyController.cs",
+      "verb": "DELETE",
+      "route": "api/family/links/{linkId:int}",
+      "params": [
+        {
+          "name": "linkId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Family.GetParents",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "FamilyController",
+      "action": "GetParents",
+      "file": "backend/QuizMate.Api/Controllers/FamilyController.cs",
+      "verb": "GET",
+      "route": "api/family/parents",
+      "params": [],
+      "response": "List<LinkedParentResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Analytics.GetChildDashboard",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "GetChildDashboard",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "GET",
+      "route": "api/analytics/children/{studentId:int}/dashboard",
+      "params": [
+        {
+          "name": "studentId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ParentChildDashboardResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Analytics.GetMyMistakes",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "GetMyMistakes",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "GET",
+      "route": "api/analytics/mistakes/mine",
+      "params": [
+        {
+          "name": "request",
+          "type": "ListMistakesRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<MistakeEntryResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Analytics.GetMySkillMap",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "GetMySkillMap",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "GET",
+      "route": "api/analytics/skill-map/mine",
+      "params": [
+        {
+          "name": "subjectId",
+          "type": "int?",
+          "source": "query"
+        }
+      ],
+      "response": "StudentSkillMapResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Analytics.CreateSmartPractice",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "CreateSmartPractice",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "POST",
+      "route": "api/analytics/smart-practice",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateSmartPracticeRequest",
+          "source": "body"
+        }
+      ],
+      "response": "SmartPracticeResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Analytics.GetMyWeeklyDigests",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "GetMyWeeklyDigests",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "GET",
+      "route": "api/analytics/weekly-digests/mine",
+      "params": [
+        {
+          "name": "request",
+          "type": "ListWeeklyDigestsRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<ParentWeeklyDigestResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Analytics.MarkWeeklyDigestAsRead",
+      "area": "analytics",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AnalyticsController",
+      "action": "MarkWeeklyDigestAsRead",
+      "file": "backend/QuizMate.Api/Controllers/AnalyticsController.cs",
+      "verb": "POST",
+      "route": "api/analytics/weekly-digests/{id:int}/read",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.GetMyAssignments",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "GetMyAssignments",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "GET",
+      "route": "api/assignments/mine",
+      "params": [
+        {
+          "name": "request",
+          "type": "ListAssignmentsRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<AssignmentResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.DeleteAssignment",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "DeleteAssignment",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "DELETE",
+      "route": "api/assignments/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.GetAssignmentById",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "GetAssignmentById",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "GET",
+      "route": "api/assignments/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "AssignmentResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.UpdateAssignment",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "UpdateAssignment",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "PUT",
+      "route": "api/assignments/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateAssignmentRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.CloseAssignment",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "CloseAssignment",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "POST",
+      "route": "api/assignments/{id:int}/close",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.ReopenAssignment",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "ReopenAssignment",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "POST",
+      "route": "api/assignments/{id:int}/reopen",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.GetSubmissions",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "GetSubmissions",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "GET",
+      "route": "api/assignments/{id:int}/submissions",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "List<AssignmentSubmissionSummaryResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.TakeAssignment",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "TakeAssignment",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "GET",
+      "route": "api/assignments/{id:int}/take",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "TakeQuizResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.CreateClassroom",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "CreateClassroom",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "POST",
+      "route": "api/classrooms",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateClassroomRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.GetEnrolledClassrooms",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "GetEnrolledClassrooms",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "GET",
+      "route": "api/classrooms/enrolled",
+      "params": [
+        {
+          "name": "request",
+          "type": "ListClassroomsRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<ClassroomResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.JoinClassroom",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "JoinClassroom",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "POST",
+      "route": "api/classrooms/join",
+      "params": [
+        {
+          "name": "request",
+          "type": "JoinClassroomRequest",
+          "source": "body"
+        }
+      ],
+      "response": "JoinClassroomResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.GetTeachingClassrooms",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "GetTeachingClassrooms",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "GET",
+      "route": "api/classrooms/teaching",
+      "params": [
+        {
+          "name": "request",
+          "type": "ListClassroomsRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<ClassroomResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.DeleteClassroom",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "DeleteClassroom",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "DELETE",
+      "route": "api/classrooms/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.GetClassroomById",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "GetClassroomById",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ClassroomResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.UpdateClassroom",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "UpdateClassroom",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "PUT",
+      "route": "api/classrooms/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateClassroomRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.ArchiveClassroom",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "ArchiveClassroom",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/archive",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.GetClassroomAssignments",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "GetClassroomAssignments",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/assignments",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "ListAssignmentsRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<AssignmentResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.CreateAssignment",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "CreateAssignment",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/assignments",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "CreateAssignmentRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.GetGradebook",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "GetGradebook",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/gradebook",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ClassroomGradebookResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.GetGroups",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "GetGroups",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/groups",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "List<ClassroomGroupResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.CreateGroup",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "CreateGroup",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/groups",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "CreateClassroomGroupRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.DeleteGroup",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "DeleteGroup",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "DELETE",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "groupId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.UpdateGroup",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "UpdateGroup",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "PUT",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "groupId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateClassroomGroupRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.SetGroupMembers",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "SetGroupMembers",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "PUT",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}/members",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "groupId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "SetClassroomGroupMembersRequest",
+          "source": "body"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.GetHeatmap",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "GetHeatmap",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/heatmap",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "subjectId",
+          "type": "int?",
+          "source": "query"
+        }
+      ],
+      "response": "ClassKnowledgeHeatmapResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.GetMembers",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "GetMembers",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "GET",
+      "route": "api/classrooms/{id:int}/members",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "List<ClassroomMemberResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.RemoveMember",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "RemoveMember",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "DELETE",
+      "route": "api/classrooms/{id:int}/members/{studentId:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "studentId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.ApproveMember",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "ApproveMember",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/members/{studentId:int}/approve",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "studentId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.ReactivateClassroom",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "ReactivateClassroom",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/reactivate",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.RegenerateJoinCode",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "RegenerateJoinCode",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/regenerate-join-code",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "string",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Classroom.CreateRemedialAssignment",
+      "area": "classrooms",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ClassroomController",
+      "action": "CreateRemedialAssignment",
+      "file": "backend/QuizMate.Api/Controllers/ClassroomController.cs",
+      "verb": "POST",
+      "route": "api/classrooms/{id:int}/remedial-assignments",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "CreateRemedialAssignmentRequest",
+          "source": "body"
+        }
+      ],
+      "response": "RemedialAssignmentResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Curriculum.GetAllCurriculums",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "CurriculumController",
+      "action": "GetAllCurriculums",
+      "file": "backend/QuizMate.Api/Controllers/CurriculumController.cs",
+      "verb": "GET",
+      "route": "api/curriculums",
+      "params": [],
+      "response": "List<CurriculumResponse>",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Curriculum.CreateCurriculum",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "CurriculumController",
+      "action": "CreateCurriculum",
+      "file": "backend/QuizMate.Api/Controllers/CurriculumController.cs",
+      "verb": "POST",
+      "route": "api/curriculums",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateCurriculumRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Curriculum.GetGradesByCurriculum",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "CurriculumController",
+      "action": "GetGradesByCurriculum",
+      "file": "backend/QuizMate.Api/Controllers/CurriculumController.cs",
+      "verb": "GET",
+      "route": "api/curriculums/{curriculumId:int}/grades",
+      "params": [
+        {
+          "name": "curriculumId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "educationStage",
+          "type": "EducationStage?",
+          "source": "query"
+        }
+      ],
+      "response": "List<GradeResponse>",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Curriculum.DeleteCurriculum",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "CurriculumController",
+      "action": "DeleteCurriculum",
+      "file": "backend/QuizMate.Api/Controllers/CurriculumController.cs",
+      "verb": "DELETE",
+      "route": "api/curriculums/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Curriculum.GetCurriculumById",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "CurriculumController",
+      "action": "GetCurriculumById",
+      "file": "backend/QuizMate.Api/Controllers/CurriculumController.cs",
+      "verb": "GET",
+      "route": "api/curriculums/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "CurriculumResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Curriculum.UpdateCurriculum",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "CurriculumController",
+      "action": "UpdateCurriculum",
+      "file": "backend/QuizMate.Api/Controllers/CurriculumController.cs",
+      "verb": "PUT",
+      "route": "api/curriculums/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateCurriculumRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Curriculum.ToggleActive",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "CurriculumController",
+      "action": "ToggleActive",
+      "file": "backend/QuizMate.Api/Controllers/CurriculumController.cs",
+      "verb": "POST",
+      "route": "api/curriculums/{id:int}/toggle-active",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ToggleActiveCurriculumItemResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Grade.CreateGrade",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "GradeController",
+      "action": "CreateGrade",
+      "file": "backend/QuizMate.Api/Controllers/GradeController.cs",
+      "verb": "POST",
+      "route": "api/grades",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateGradeRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Grade.GetSubjectsByGrade",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "GradeController",
+      "action": "GetSubjectsByGrade",
+      "file": "backend/QuizMate.Api/Controllers/GradeController.cs",
+      "verb": "GET",
+      "route": "api/grades/{gradeId:int}/subjects",
+      "params": [
+        {
+          "name": "gradeId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "List<SubjectResponse>",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Grade.DeleteGrade",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "GradeController",
+      "action": "DeleteGrade",
+      "file": "backend/QuizMate.Api/Controllers/GradeController.cs",
+      "verb": "DELETE",
+      "route": "api/grades/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Grade.GetGradeById",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "GradeController",
+      "action": "GetGradeById",
+      "file": "backend/QuizMate.Api/Controllers/GradeController.cs",
+      "verb": "GET",
+      "route": "api/grades/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "GradeResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Grade.UpdateGrade",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "GradeController",
+      "action": "UpdateGrade",
+      "file": "backend/QuizMate.Api/Controllers/GradeController.cs",
+      "verb": "PUT",
+      "route": "api/grades/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateGradeRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Grade.ToggleActive",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "GradeController",
+      "action": "ToggleActive",
+      "file": "backend/QuizMate.Api/Controllers/GradeController.cs",
+      "verb": "POST",
+      "route": "api/grades/{id:int}/toggle-active",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ToggleActiveCurriculumItemResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.GetSubjects",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "GetSubjects",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "GET",
+      "route": "api/subjects",
+      "params": [
+        {
+          "name": "request",
+          "type": "ListSubjectsRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<SubjectResponse>",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.CreateSubject",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "CreateSubject",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "POST",
+      "route": "api/subjects",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateSubjectRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.GetSubjectBySlug",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "GetSubjectBySlug",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "GET",
+      "route": "api/subjects/by-slug/{slug}",
+      "params": [
+        {
+          "name": "slug",
+          "type": "string",
+          "source": "route"
+        }
+      ],
+      "response": "SubjectResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.ReorderSubjects",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "ReorderSubjects",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "PATCH",
+      "route": "api/subjects/display-order",
+      "params": [
+        {
+          "name": "request",
+          "type": "ReorderSubjectsRequest",
+          "source": "body"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.DeleteSubject",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "DeleteSubject",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "DELETE",
+      "route": "api/subjects/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.GetSubjectById",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "GetSubjectById",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "GET",
+      "route": "api/subjects/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "SubjectResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.UpdateSubject",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "UpdateSubject",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "PUT",
+      "route": "api/subjects/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateSubjectRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.ToggleActive",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "ToggleActive",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "POST",
+      "route": "api/subjects/{id:int}/toggle-active",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ToggleActiveCurriculumItemResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.ToggleFeatured",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "ToggleFeatured",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "POST",
+      "route": "api/subjects/{id:int}/toggle-featured",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Subject.GetTopicsBySubject",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SubjectController",
+      "action": "GetTopicsBySubject",
+      "file": "backend/QuizMate.Api/Controllers/SubjectController.cs",
+      "verb": "GET",
+      "route": "api/subjects/{subjectId:int}/topics",
+      "params": [
+        {
+          "name": "subjectId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "List<TopicResponse>",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Topic.CreateOfficialTopic",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "TopicController",
+      "action": "CreateOfficialTopic",
+      "file": "backend/QuizMate.Api/Controllers/TopicController.cs",
+      "verb": "POST",
+      "route": "api/topics",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateTopicRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Topic.CreateCustomTopic",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "TopicController",
+      "action": "CreateCustomTopic",
+      "file": "backend/QuizMate.Api/Controllers/TopicController.cs",
+      "verb": "POST",
+      "route": "api/topics/custom",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateTopicRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Topic.DeleteCustomTopic",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "TopicController",
+      "action": "DeleteCustomTopic",
+      "file": "backend/QuizMate.Api/Controllers/TopicController.cs",
+      "verb": "DELETE",
+      "route": "api/topics/custom/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Topic.UpdateCustomTopic",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "TopicController",
+      "action": "UpdateCustomTopic",
+      "file": "backend/QuizMate.Api/Controllers/TopicController.cs",
+      "verb": "PUT",
+      "route": "api/topics/custom/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateTopicRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Topic.DeleteOfficialTopic",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "TopicController",
+      "action": "DeleteOfficialTopic",
+      "file": "backend/QuizMate.Api/Controllers/TopicController.cs",
+      "verb": "DELETE",
+      "route": "api/topics/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Topic.GetTopicById",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "TopicController",
+      "action": "GetTopicById",
+      "file": "backend/QuizMate.Api/Controllers/TopicController.cs",
+      "verb": "GET",
+      "route": "api/topics/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "TopicResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Topic.UpdateOfficialTopic",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "TopicController",
+      "action": "UpdateOfficialTopic",
+      "file": "backend/QuizMate.Api/Controllers/TopicController.cs",
+      "verb": "PUT",
+      "route": "api/topics/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateTopicRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Topic.ToggleActive",
+      "area": "curriculum",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "TopicController",
+      "action": "ToggleActive",
+      "file": "backend/QuizMate.Api/Controllers/TopicController.cs",
+      "verb": "POST",
+      "route": "api/topics/{id:int}/toggle-active",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ToggleActiveCurriculumItemResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizLeaderboard.GetLeaderboard",
+      "area": "leaderboards",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizLeaderboardController",
+      "action": "GetLeaderboard",
+      "file": "backend/QuizMate.Api/Controllers/QuizLeaderboardController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/{quizId:int}/leaderboard",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "GetQuizLeaderboardRequest",
+          "source": "query"
+        }
+      ],
+      "response": "QuizLeaderboardResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizLeaderboard.Unsubscribe",
+      "area": "leaderboards",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizLeaderboardController",
+      "action": "Unsubscribe",
+      "file": "backend/QuizMate.Api/Controllers/QuizLeaderboardController.cs",
+      "verb": "DELETE",
+      "route": "api/quizzes/{quizId:int}/leaderboard/subscription",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizLeaderboard.Subscribe",
+      "area": "leaderboards",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizLeaderboardController",
+      "action": "Subscribe",
+      "file": "backend/QuizMate.Api/Controllers/QuizLeaderboardController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/{quizId:int}/leaderboard/subscription",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuestionBank.GetItems",
+      "area": "question-bank",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuestionBankController",
+      "action": "GetItems",
+      "file": "backend/QuizMate.Api/Controllers/QuestionBankController.cs",
+      "verb": "GET",
+      "route": "api/question-bank",
+      "params": [
+        {
+          "name": "request",
+          "type": "ListQuestionBankRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<QuestionBankItemResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuestionBank.CreateItem",
+      "area": "question-bank",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuestionBankController",
+      "action": "CreateItem",
+      "file": "backend/QuizMate.Api/Controllers/QuestionBankController.cs",
+      "verb": "POST",
+      "route": "api/question-bank",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateQuestionBankItemRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuestionBank.DeleteItem",
+      "area": "question-bank",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuestionBankController",
+      "action": "DeleteItem",
+      "file": "backend/QuizMate.Api/Controllers/QuestionBankController.cs",
+      "verb": "DELETE",
+      "route": "api/question-bank/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuestionBank.GetItemById",
+      "area": "question-bank",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuestionBankController",
+      "action": "GetItemById",
+      "file": "backend/QuizMate.Api/Controllers/QuestionBankController.cs",
+      "verb": "GET",
+      "route": "api/question-bank/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuestionBankItemResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuestionBank.UpdateItem",
+      "area": "question-bank",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuestionBankController",
+      "action": "UpdateItem",
+      "file": "backend/QuizMate.Api/Controllers/QuestionBankController.cs",
+      "verb": "PUT",
+      "route": "api/question-bank/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateQuestionBankItemRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.CreateQuizSession",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "CreateQuizSession",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateQuizSessionRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.GetSessionByJoinCode",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "GetSessionByJoinCode",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "GET",
+      "route": "api/quiz-sessions/by-join-code/{joinCode}",
+      "params": [
+        {
+          "name": "joinCode",
+          "type": "string",
+          "source": "route"
+        }
+      ],
+      "response": "QuizSessionJoinResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.GetMyHostedSessions",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "GetMyHostedSessions",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "GET",
+      "route": "api/quiz-sessions/mine",
+      "params": [],
+      "response": "List<HostedQuizSessionResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.GetSessionById",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "GetSessionById",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "GET",
+      "route": "api/quiz-sessions/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuizSessionDetailsResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": "UserOrGuestSession",
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.NextQuestion",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "NextQuestion",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/advance-question",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.SubmitAnswer",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "SubmitAnswer",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/answers",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "SubmitQuizSessionAnswerRequest",
+          "source": "body"
+        }
+      ],
+      "response": "SubmitQuizSessionAnswerResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": "UserOrGuestSession",
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.CloseSession",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "CloseSession",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/close",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.EndLiveSession",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "EndLiveSession",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/end",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.CreateGuestSessionToken",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "CreateGuestSessionToken",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/guest-tokens",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "CreateGuestSessionTokenRequest",
+          "source": "body"
+        }
+      ],
+      "response": "CreateGuestSessionTokenResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.JoinSession",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "JoinSession",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/join",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "JoinQuizSessionRequest?",
+          "source": "body"
+        }
+      ],
+      "response": "JoinQuizSessionResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": "UserOrGuestSession",
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.GetSessionReport",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "GetSessionReport",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "GET",
+      "route": "api/quiz-sessions/{id:int}/report",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuizSessionReportResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.GetSessionResults",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "GetSessionResults",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "GET",
+      "route": "api/quiz-sessions/{id:int}/results",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuizSessionResultResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": "UserOrGuestSession",
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.StartSession",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "StartSession",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/start",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GetAllQuizzes",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GetAllQuizzes",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes",
+      "params": [
+        {
+          "name": "queryObject",
+          "type": "ListQuizzesRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<QuizSummaryResponse>",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.CreateQuiz",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "CreateQuiz",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes",
+      "params": [
+        {
+          "name": "request",
+          "type": "CreateQuizRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GetQuizBySlug",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GetQuizBySlug",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/by-slug/{slug}",
+      "params": [
+        {
+          "name": "slug",
+          "type": "string",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GetQuizzesBySubjectSlug",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GetQuizzesBySubjectSlug",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/by-subject-slug/{slug}",
+      "params": [
+        {
+          "name": "slug",
+          "type": "string",
+          "source": "route"
+        },
+        {
+          "name": "queryObject",
+          "type": "ListQuizzesRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<QuizSummaryResponse>",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.CreateDraft",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "CreateDraft",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/drafts",
+      "params": [
+        {
+          "name": "request",
+          "type": "SaveQuizDraftRequest",
+          "source": "body"
+        }
+      ],
+      "response": "SaveQuizDraftResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GenerateAiQuiz",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GenerateAiQuiz",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/generate-draft",
+      "params": [
+        {
+          "name": "request",
+          "type": "GenerateQuizRequest",
+          "source": "body"
+        }
+      ],
+      "response": "GeneratedQuizDraftResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GenerateQuizFromMatrix",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GenerateQuizFromMatrix",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/generate-from-matrix",
+      "params": [
+        {
+          "name": "request",
+          "type": "GenerateQuizFromMatrixRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GetManageQuizzes",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GetManageQuizzes",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/management",
+      "params": [
+        {
+          "name": "queryObject",
+          "type": "ListQuizzesRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<QuizSummaryResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GetMyQuizzes",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GetMyQuizzes",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/mine",
+      "params": [
+        {
+          "name": "queryObject",
+          "type": "ListQuizzesRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<QuizSummaryResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.UploadQuestionImage",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "UploadQuestionImage",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/question-images",
+      "params": [
+        {
+          "name": "file",
+          "type": "IFormFile?",
+          "source": "form"
+        }
+      ],
+      "response": "ThumbnailResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.DestroyQuestionImage",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "DestroyQuestionImage",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "DELETE",
+      "route": "api/quizzes/question-images/{publicId}",
+      "params": [
+        {
+          "name": "publicId",
+          "type": "string",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.UploadQuizThumbnail",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "UploadQuizThumbnail",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/thumbnails",
+      "params": [
+        {
+          "name": "file",
+          "type": "IFormFile?",
+          "source": "form"
+        }
+      ],
+      "response": "ThumbnailResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.DestroyQuizThumbnail",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "DestroyQuizThumbnail",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "DELETE",
+      "route": "api/quizzes/thumbnails/{publicId}",
+      "params": [
+        {
+          "name": "publicId",
+          "type": "string",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.DeleteQuiz",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "DeleteQuiz",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "DELETE",
+      "route": "api/quizzes/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GetQuizById",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GetQuizById",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "TakeQuizResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.UpdateQuiz",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "UpdateQuiz",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "PUT",
+      "route": "api/quizzes/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateQuizRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.ArchiveQuiz",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "ArchiveQuiz",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/{id:int}/archive",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GetQuizForEdit",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GetQuizForEdit",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/{id:int}/draft",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuizResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs",
+      "routeName": "GetQuizForEdit"
+    },
+    {
+      "operationId": "Quiz.UpdateDraft",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "UpdateDraft",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "PUT",
+      "route": "api/quizzes/{id:int}/draft",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "SaveQuizDraftRequest",
+          "source": "body"
+        }
+      ],
+      "response": "SaveQuizDraftResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.DuplicateQuiz",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "DuplicateQuiz",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/{id:int}/duplicate",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.PublishQuiz",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "PublishQuiz",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/{id:int}/publish",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "expectedDraftVersion",
+          "type": "uint?",
+          "source": "query"
+        }
+      ],
+      "response": "QuizPublishResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.GetPublishStatus",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "GetPublishStatus",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/{id:int}/publish-trackings/{trackingId:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "trackingId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuizPublishResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs",
+      "routeName": "GetPublishStatus"
+    },
+    {
+      "operationId": "Quiz.ValidatePublish",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "ValidatePublish",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/{id:int}/publish-validation",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuizPublishValidationResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.ReactivateQuiz",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "ReactivateQuiz",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/{id:int}/reactivate",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.UpdateQuizVisibility",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "UpdateQuizVisibility",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "PATCH",
+      "route": "api/quizzes/{id:int}/visibility",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateQuizVisibilityRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.ImportQuestionsFromBank",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "ImportQuestionsFromBank",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/{quizId:int}/questions/import-from-bank",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "ImportFromBankRequest",
+          "source": "body"
+        }
+      ],
+      "response": "SaveQuizDraftResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizReview.GetReviews",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizReviewController",
+      "action": "GetReviews",
+      "file": "backend/QuizMate.Api/Controllers/QuizReviewController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/{quizId:int}/reviews",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "PagingRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<QuizReviewResponse>",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizReview.Submit",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizReviewController",
+      "action": "Submit",
+      "file": "backend/QuizMate.Api/Controllers/QuizReviewController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/{quizId:int}/reviews",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "SubmitQuizReviewRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizReview.GetSummary",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizReviewController",
+      "action": "GetSummary",
+      "file": "backend/QuizMate.Api/Controllers/QuizReviewController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/{quizId:int}/reviews/summary",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "GetQuizReviewSummaryResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizReview.Delete",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizReviewController",
+      "action": "Delete",
+      "file": "backend/QuizMate.Api/Controllers/QuizReviewController.cs",
+      "verb": "DELETE",
+      "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "reviewId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizReview.GetReview",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizReviewController",
+      "action": "GetReview",
+      "file": "backend/QuizMate.Api/Controllers/QuizReviewController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "reviewId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuizReviewResponse",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizReview.Update",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizReviewController",
+      "action": "Update",
+      "file": "backend/QuizMate.Api/Controllers/QuizReviewController.cs",
+      "verb": "PUT",
+      "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "reviewId",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "UpdateQuizReviewRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "SavedQuiz.GetSavedQuizzes",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SavedQuizController",
+      "action": "GetSavedQuizzes",
+      "file": "backend/QuizMate.Api/Controllers/SavedQuizController.cs",
+      "verb": "GET",
+      "route": "api/saved-quizzes",
+      "params": [
+        {
+          "name": "queryObject",
+          "type": "ListQuizzesRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<QuizSummaryResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "SavedQuiz.GetSavedQuizStatus",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SavedQuizController",
+      "action": "GetSavedQuizStatus",
+      "file": "backend/QuizMate.Api/Controllers/SavedQuizController.cs",
+      "verb": "GET",
+      "route": "api/saved-quizzes/{quizId:int}/status",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "SavedQuizStatusResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "SavedQuiz.ToggleSaveQuiz",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "SavedQuizController",
+      "action": "ToggleSaveQuiz",
+      "file": "backend/QuizMate.Api/Controllers/SavedQuizController.cs",
+      "verb": "POST",
+      "route": "api/saved-quizzes/{quizId:int}/toggle",
+      "params": [
+        {
+          "name": "quizId",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "SavedQuizStatusResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Result.GetAllResults",
+      "area": "results",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ResultController",
+      "action": "GetAllResults",
+      "file": "backend/QuizMate.Api/Controllers/ResultController.cs",
+      "verb": "GET",
+      "route": "api/results",
+      "params": [
+        {
+          "name": "request",
+          "type": "PagingRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<ResultResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Result.SubmitQuiz",
+      "area": "results",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ResultController",
+      "action": "SubmitQuiz",
+      "file": "backend/QuizMate.Api/Controllers/ResultController.cs",
+      "verb": "POST",
+      "route": "api/results",
+      "params": [
+        {
+          "name": "request",
+          "type": "SubmitResultRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Result.GetMyResults",
+      "area": "results",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ResultController",
+      "action": "GetMyResults",
+      "file": "backend/QuizMate.Api/Controllers/ResultController.cs",
+      "verb": "GET",
+      "route": "api/results/mine",
+      "params": [
+        {
+          "name": "request",
+          "type": "PagingRequest",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<ResultResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Result.GetResultById",
+      "area": "results",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ResultController",
+      "action": "GetResultById",
+      "file": "backend/QuizMate.Api/Controllers/ResultController.cs",
+      "verb": "GET",
+      "route": "api/results/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ResultResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    }
+  ]
+}

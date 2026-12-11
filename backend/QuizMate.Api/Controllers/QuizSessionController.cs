@@ -1,223 +1,103 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using QuizMate.Api.DTOs.QuizSession;
-using QuizMate.Api.Extensions;
-using QuizMate.Api.Interfaces;
-using QuizMate.Api.Models;
-using System.Security.Claims;
-using System.Threading.Tasks;
+using QuizMate.Api.Infrastructure;
+using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.QuizSessions.Commands.QuizSessions;
+using QuizMate.Application.QuizSessions.Queries.QuizSessions;
+using QuizMate.Application.QuizSessions.Queries.QuizSessionReports;
+using QuizMate.Application.QuizSessions.Commands.SessionParticipants;
+using QuizMate.Contracts.QuizSessions.Requests;
+using QuizMate.Contracts.QuizSessions.Responses;
 
 namespace QuizMate.Api.Controllers
 {
     [Route("api/quiz-sessions")]
     [ApiController]
     [Authorize]
-    public class QuizSessionController : ControllerBase
+    public sealed class QuizSessionController : ControllerBase
     {
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<AppUser> _userManager;
+        private readonly ICommandDispatcher _commandDispatcher;
+        private readonly IQueryDispatcher _queryDispatcher;
 
-        public QuizSessionController(IUnitOfWork unitOfWork, UserManager<AppUser> userManager)
+        public QuizSessionController(ICommandDispatcher commandDispatcher
+            , IQueryDispatcher queryDispatcher)
         {
-            _unitOfWork = unitOfWork;
-            _userManager = userManager;
+            _commandDispatcher = commandDispatcher;
+            _queryDispatcher = queryDispatcher;
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateQuizSession([FromBody] CreateQuizSessionRequestDto createQuizSessionDto)
+        public async Task<ActionResult<int>> CreateQuizSession([FromBody] CreateQuizSessionRequest request, CancellationToken cancellationToken)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
-
-            var quiz = await _unitOfWork.QuizRepository.GetQuizByIdAsync(createQuizSessionDto.QuizId);
-            if (quiz == null)
-            {
-                return NotFound("Quiz not found");
-            }
-
-            var session = await _unitOfWork.QuizSessionRepository.CreateSessionAsync(createQuizSessionDto.QuizId, user.Id);
-            await _unitOfWork.SaveAsync();
-
-            return CreatedAtAction(nameof(GetSessionById), new { id = session.Id }, new
-            {
-                id = session.Id,
-                quizId = session.QuizId,
-                quizTitle = quiz.Title,
-                hostId = session.HostId,
-                hostName = user.UserName,
-                joinCode = session.JoinCode,
-                status = session.Status,
-                createdAt = session.CreatedAt
-            });
+            var id = await _commandDispatcher.SendAsync(new CreateQuizSessionCommand(request.QuizId, request.ClassroomId), cancellationToken);
+            return CreatedAtAction(nameof(GetSessionById), new { id }, id);
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetSessionById([FromRoute] string id)
+        [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
+        [HttpGet("{id:int}")]
+        public Task<QuizSessionDetailsResponse> GetSessionById([FromRoute] int id, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetQuizSessionQuery(id), cancellationToken);
+
+        [AllowAnonymous]
+        [HttpGet("by-join-code/{joinCode}")]
+        public Task<QuizSessionJoinResponse> GetSessionByJoinCode([FromRoute] string joinCode, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetQuizSessionByJoinCodeQuery(joinCode), cancellationToken);
+
+        [AllowAnonymous]
+        [HttpPost("{id:int}/guest-tokens")]
+        public Task<CreateGuestSessionTokenResponse> CreateGuestSessionToken([FromRoute] int id
+            , [FromBody] CreateGuestSessionTokenRequest request
+            , CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new CreateGuestSessionTokenCommand(id, request.JoinCode, request.DisplayName), cancellationToken);
+
+        [HttpGet("mine")]
+        public Task<List<HostedQuizSessionResponse>> GetMyHostedSessions(CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetHostedQuizSessionsQuery(), cancellationToken);
+
+        [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
+        [HttpGet("{id:int}/results")]
+        public Task<QuizSessionResultResponse> GetSessionResults([FromRoute] int id, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetQuizSessionResultsQuery(id), cancellationToken);
+
+        [HttpGet("{id:int}/report")]
+        public Task<QuizSessionReportResponse> GetSessionReport([FromRoute] int id, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetQuizSessionReportQuery(id), cancellationToken);
+
+        [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
+        [HttpPost("{id:int}/join")]
+        public Task<JoinQuizSessionResponse> JoinSession([FromRoute] int id, [FromBody] JoinQuizSessionRequest? request, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new JoinQuizSessionCommand(id, request?.JoinCode), cancellationToken);
+
+        [HttpPost("{id:int}/start")]
+        public async Task<IActionResult> StartSession([FromRoute] int id, CancellationToken cancellationToken)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(id);
-            if (session == null)
-            {
-                return NotFound();
-            }
-
-            return Ok(new
-            {
-                id = session.Id,
-                quizId = session.QuizId,
-                quizTitle = session.Quiz.Title,
-                hostId = session.HostId,
-                hostName = session.Host.UserName,
-                joinCode = session.JoinCode,
-                status = session.Status,
-                createdAt = session.CreatedAt,
-                startedAt = session.StartedAt,
-                endedAt = session.EndedAt,
-                currentQuestionIndex = session.CurrentQuestionIndex,
-                participants = session.Participants.Where(p => p.IsActive).Select(p => new
-                {
-                    userId = p.UserId,
-                    username = p.User.UserName,
-                    score = p.Score,
-                    joinedAt = p.JoinedAt
-                })
-            });
+            await _commandDispatcher.SendAsync(new StartQuizSessionCommand(id), cancellationToken);
+            return NoContent();
         }
 
-        [HttpGet("join/{joinCode}")]
-        public async Task<IActionResult> GetSessionByJoinCode([FromRoute] string joinCode)
+        [HttpPost("{id:int}/advance-question")]
+        public async Task<IActionResult> NextQuestion([FromRoute] int id, CancellationToken cancellationToken)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var session = await _unitOfWork.QuizSessionRepository.GetSessionByJoinCodeAsync(joinCode);
-            if (session == null)
-            {
-                return NotFound();
-            }
-
-            if (session.Status != "Waiting" && session.Status != "Active")
-            {
-                return BadRequest("This session is no longer accepting participants");
-            }
-
-            return Ok(new
-            {
-                id = session.Id,
-                quizId = session.QuizId,
-                quizTitle = session.Quiz.Title,
-                hostId = session.HostId,
-                hostName = session.Host.UserName,
-                status = session.Status
-            });
+            await _commandDispatcher.SendAsync(new NextQuestionCommand(id), cancellationToken);
+            return NoContent();
         }
 
-        [HttpGet("my-sessions")]
-        public async Task<IActionResult> GetMyHostedSessions()
+        [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
+        [HttpPost("{id:int}/answers")]
+        public Task<SubmitQuizSessionAnswerResponse> SubmitAnswer([FromRoute] int id, [FromBody] SubmitQuizSessionAnswerRequest request, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new SubmitQuizSessionAnswerCommand(id, request), cancellationToken);
+
+        [HttpPost("{id:int}/end")]
+        public async Task<IActionResult> EndLiveSession([FromRoute] int id, CancellationToken cancellationToken)
         {
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
-
-            var sessions = await _unitOfWork.QuizSessionRepository.GetSessionsByHostIdAsync(user.Id);
-
-            return Ok(sessions.Select(s => new
-            {
-                id = s.Id,
-                quizId = s.QuizId,
-                quizTitle = s.Quiz.Title,
-                joinCode = s.JoinCode,
-                status = s.Status,
-                createdAt = s.CreatedAt,
-                startedAt = s.StartedAt,
-                endedAt = s.EndedAt,
-                participantCount = s.Participants.Count(p => p.IsActive)
-            }));
+            await _commandDispatcher.SendAsync(new EndLiveQuizSessionCommand(id), cancellationToken);
+            return NoContent();
         }
 
-        [HttpGet("{id}/results")]
-        public async Task<IActionResult> GetSessionResults([FromRoute] string id)
+        [HttpPost("{id:int}/close")]
+        public async Task<IActionResult> CloseSession([FromRoute] int id, CancellationToken cancellationToken)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
-
-            var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(id);
-            if (session == null)
-            {
-                return NotFound();
-            }
-
-            // Only host or participants can view results
-            if (session.HostId != user.Id && !session.Participants.Any(p => p.UserId == user.Id))
-            {
-                return Forbid();
-            }
-
-            var results = await _unitOfWork.QuizSessionRepository.GetSessionResultsAsync(id);
-            return Ok(results);
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> EndSession([FromRoute] string id)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var userEmail = User.GetEmail();
-            var user = await _userManager.FindByEmailAsync(userEmail);
-            if (user == null)
-            {
-                return BadRequest("User not found");
-            }
-
-            var session = await _unitOfWork.QuizSessionRepository.GetSessionByIdAsync(id);
-            if (session == null)
-            {
-                return NotFound();
-            }
-
-            if (session.HostId != user.Id)
-            {
-                return Forbid();
-            }
-
-            var success = await _unitOfWork.QuizSessionRepository.EndSessionAsync(id);
-            if (!success)
-            {
-                return BadRequest("Failed to end session");
-            }
-
-            await _unitOfWork.SaveAsync();
+            await _commandDispatcher.SendAsync(new EndQuizSessionCommand(id), cancellationToken);
             return NoContent();
         }
     }

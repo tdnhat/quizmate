@@ -1,0 +1,703 @@
+name: Backend CI/CD
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        description: Release this component to production
+        required: true
+        type: boolean
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quizmate-backend-${{ inputs.release && 'release' || 'checks' }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_VERSION: '8.x'
+  API_PROJECT: backend/QuizMate.Api/QuizMate.Api.csproj
+  API_DOCKERFILE: backend/QuizMate.Api/Dockerfile
+
+jobs:
+  check-backend-changes:
+    name: Check backend changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      required: ${{ steps.changes.outputs.required }}
+
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        with:
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
+          persist-credentials: false
+
+      - name: Determine whether backend checks are needed
+        id: changes
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) base="$(git rev-parse HEAD^1)" ;;
+            push) base="$BEFORE_SHA" ;;
+            *) base='' ;;
+          esac
+
+          required=true
+          if [[ -n "$base" ]] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            changes="$(git diff --name-only --no-renames "$base" HEAD -- \
+              backend/ quizmate.sln .dockerignore .github/workflows/backend-ci-cd.yml)"
+            if [[ -z "$changes" ]]; then
+              required=false
+            fi
+          fi
+          echo "required=$required" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test backend
+    needs: check-backend-changes
+    if: needs.check-backend-changes.outputs.required == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Run architecture and integration tests
+        run: dotnet test quizmate.sln --logger "console;verbosity=normal" --logger trx
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: backend/**/TestResults/*.trx
+          retention-days: 14
+          overwrite: true
+
+  build-api-image:
+    name: Build API image
+    needs: test
+    if: ${{ !inputs.release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build API image locally on the runner
+        run: >-
+          docker buildx build --load --file "$API_DOCKERFILE"
+          --build-arg "QUIZMATE_REVISION=$GITHUB_SHA"
+          --tag quizmate-api:ci .
+
+      - name: Scan API image for vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: quizmate-api:ci
+          format: table
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
+  publish-api-image:
+    name: Publish API image
+    needs: test
+    if: github.ref == 'refs/heads/main' && inputs.release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build API image locally for security scan
+        run: >-
+          docker buildx build --load --file "$API_DOCKERFILE"
+          --build-arg "QUIZMATE_REVISION=$GITHUB_SHA"
+          --tag quizmate-api:release .
+
+      - name: Scan API image before push
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: quizmate-api:release
+          format: table
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push API image
+        id: publish
+        shell: bash
+        run: |
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}-api"
+          tag="$repository:sha-$GITHUB_SHA"
+          metadata="$RUNNER_TEMP/quizmate-image.json"
+          docker buildx build --push --metadata-file "$metadata" \
+            --file "$API_DOCKERFILE" \
+            --build-arg "QUIZMATE_REVISION=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$tag" .
+
+          digest="$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$metadata")"
+          printf 'image=%s@%s\n' "$repository" "$digest" >> "$GITHUB_OUTPUT"
+          printf 'API container image `%s@%s` (`%s`)\n' "$repository" "$digest" "$tag" >> "$GITHUB_STEP_SUMMARY"
+
+  build-migration-bundle:
+    name: Build EF migration bundle
+    needs: test
+    if: github.ref == 'refs/heads/main' && inputs.release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install EF Core tools
+        run: dotnet tool install --global dotnet-ef --version 8.0.*
+
+      - name: Build migrations bundle
+        run: >
+          dotnet ef migrations bundle
+          --project backend/QuizMate.Infrastructure
+          --startup-project backend/QuizMate.Infrastructure
+          --runtime linux-x64 --self-contained
+          --output efbundle
+
+      - name: Upload migrations bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ef-migration-bundle
+          path: efbundle
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  build-api-package:
+    name: Build API package
+    needs: test
+    if: >-
+      github.ref == 'refs/heads/main' && inputs.release &&
+      vars.QUIZMATE_CONTAINER_APP_NAME == ''
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Publish API package
+        run: dotnet publish "$env:API_PROJECT" --configuration Release --output "${{ runner.temp }}/quizmate-api-publish"
+
+      - name: Upload API package
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-publish-package
+          path: ${{ runner.temp }}/quizmate-api-publish
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  migrate-database:
+    name: Migrate production database
+    needs: [build-migration-bundle, build-api-package, publish-api-image]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.release &&
+          needs.build-migration-bundle.result == 'success' &&
+          ((vars.QUIZMATE_CONTAINER_APP_NAME == '' && needs.build-api-package.result == 'success') ||
+           (vars.QUIZMATE_CONTAINER_APP_NAME != '' && needs.publish-api-image.result == 'success')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: 'Production'
+    env:
+      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
+      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
+      CONTAINER_STAGING_SLOT: ${{ vars.QUIZMATE_CONTAINER_STAGING_SLOT }}
+
+    steps:
+      - name: Check release configuration
+        env:
+          DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
+          IMAGE: ${{ needs.publish-api-image.outputs.image }}
+        run: |
+          if [[ -z "${DB_CONNECTION_STRING//[[:space:]]/}" ]]; then
+            echo 'Production deployment requires the QUIZMATE_DB_CONNECTION_STRING secret.'
+            exit 1
+          fi
+          if [[ -n "$CONTAINER_APP_NAME" && ( -z "$CONTAINER_RESOURCE_GROUP" || -z "$IMAGE" ) ]]; then
+            echo 'Container deployment requires the resource group and published image digest.'
+            exit 1
+          fi
+
+      - name: Verify Azure sign-in before migration
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
+
+      - name: Check Azure container target
+        if: vars.QUIZMATE_CONTAINER_APP_NAME != ''
+        run: |
+          main_container="$(az webapp sitecontainers show --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --container-name quizmate-api \
+            --query 'isMain || properties.isMain' --only-show-errors --output tsv)"
+          if [[ "${main_container,,}" != true ]]; then
+            echo 'Azure must have quizmate-api configured as its main container.'
+            exit 1
+          fi
+          if [[ -n "$CONTAINER_STAGING_SLOT" ]]; then
+            staging_container="$(az webapp sitecontainers show --resource-group "$CONTAINER_RESOURCE_GROUP" \
+              --name "$CONTAINER_APP_NAME" --slot "$CONTAINER_STAGING_SLOT" --container-name quizmate-api \
+              --query 'isMain || properties.isMain' --only-show-errors --output tsv)"
+            if [[ "${staging_container,,}" != true ]]; then
+              echo "Azure slot '$CONTAINER_STAGING_SLOT' must have quizmate-api configured as its main container."
+              exit 1
+            fi
+          fi
+
+      - name: Download migrations bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: ef-migration-bundle
+
+      - name: Back up production database before migration
+        id: backup
+        if: vars.QUIZMATE_SKIP_PRE_MIGRATION_BACKUP != 'true'
+        env:
+          DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
+          BACKUP_PASSPHRASE: ${{ secrets.QUIZMATE_DB_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          dump="$RUNNER_TEMP/pre-migration-$GITHUB_SHA.dump"
+          enc="$dump.enc"
+
+          python3 - "$dump" <<'PY'
+          import os
+          import subprocess
+          import sys
+          import urllib.parse
+
+          dump_path = sys.argv[1]
+          conn = os.environ["DB_CONNECTION_STRING"].strip()
+          env = os.environ.copy()
+
+          if conn.startswith(("postgres://", "postgresql://")):
+              parsed = urllib.parse.urlparse(conn)
+              query = urllib.parse.parse_qs(parsed.query)
+              env["PGHOST"] = parsed.hostname or ""
+              env["PGPORT"] = str(parsed.port or 5432)
+              env["PGDATABASE"] = parsed.path.lstrip("/")
+              env["PGUSER"] = urllib.parse.unquote(parsed.username or "")
+              env["PGPASSWORD"] = urllib.parse.unquote(parsed.password or "")
+              if "sslmode" in query and query["sslmode"]:
+                  env["PGSSLMODE"] = query["sslmode"][0]
+          else:
+              parts = {}
+              for item in conn.split(";"):
+                  if "=" in item:
+                      k, v = item.split("=", 1)
+                      parts[k.strip().lower()] = v.strip()
+              env["PGHOST"] = parts.get("host") or parts.get("server") or ""
+              env["PGPORT"] = parts.get("port") or "5432"
+              env["PGDATABASE"] = parts.get("database") or parts.get("initial catalog") or ""
+              env["PGUSER"] = parts.get("username") or parts.get("user id") or parts.get("uid") or ""
+              env["PGPASSWORD"] = parts.get("password") or parts.get("pwd") or ""
+              ssl_mode = parts.get("ssl mode") or parts.get("sslmode") or ""
+              if ssl_mode:
+                  env["PGSSLMODE"] = ssl_mode.lower()
+
+          if not env.get("PGHOST") or not env.get("PGDATABASE") or not env.get("PGUSER"):
+              print("Failed to parse PostgreSQL connection string for pg_dump.", file=sys.stderr)
+              sys.exit(1)
+
+          with open(dump_path, "wb") as out:
+              res = subprocess.run(
+                  [
+                      "docker", "run", "--rm",
+                      "-e", "PGHOST",
+                      "-e", "PGPORT",
+                      "-e", "PGDATABASE",
+                      "-e", "PGUSER",
+                      "-e", "PGPASSWORD",
+                      "-e", "PGSSLMODE",
+                      "postgres:16-alpine",
+                      "pg_dump", "--format=custom", "--no-owner", "--no-privileges",
+                  ],
+                  env=env,
+                  stdout=out,
+                  check=False,
+              )
+          if res.returncode != 0:
+              sys.exit(res.returncode)
+          if os.path.getsize(dump_path) == 0:
+              print("pg_dump produced an empty file.", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+          if [[ -n "${BACKUP_PASSPHRASE:-}" ]]; then
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in "$dump" -out "$enc" -pass env:BACKUP_PASSPHRASE
+            rm -f "$dump"
+            echo "encrypted_backup=$enc" >> "$GITHUB_OUTPUT"
+            printf 'Pre-migration `pg_dump` succeeded and was uploaded as an encrypted artifact.\n' >> "$GITHUB_STEP_SUMMARY"
+          else
+            rm -f "$dump"
+            printf 'Pre-migration `pg_dump` succeeded (plaintext dump discarded). Set `QUIZMATE_DB_BACKUP_PASSPHRASE` to retain encrypted backup artifacts.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload encrypted database backup
+        if: steps.backup.outputs.encrypted_backup != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pre-migration-db-backup
+          path: ${{ steps.backup.outputs.encrypted_backup }}
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+      - name: Apply migrations
+        env:
+          DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
+        run: |
+          chmod +x efbundle
+          ./efbundle --connection "$DB_CONNECTION_STRING"
+
+  deploy-api-package:
+    name: Deploy API package to production
+    runs-on: windows-latest
+    timeout-minutes: 15
+    needs: [build-api-package, migrate-database]
+    if: github.ref == 'refs/heads/main' && inputs.release && vars.QUIZMATE_CONTAINER_APP_NAME == ''
+    environment:
+      name: 'Production'
+      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Download API package
+        uses: actions/download-artifact@v4
+        with:
+          name: api-publish-package
+          path: quizmate-api-publish
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
+
+      - name: Deploy to Azure Web App
+        id: deploy-to-webapp
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: 'quizmate-web-api'
+          slot-name: 'Production'
+          package: quizmate-api-publish
+
+      - name: Wait for API readiness and verify curriculums
+        env:
+          APP_URL: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+        run: |
+          if (-not $env:APP_URL) {
+            throw 'Azure did not return the deployed API URL.'
+          }
+          $url = $env:APP_URL.TrimEnd('/')
+          for ($attempt = 1; $attempt -le 24; $attempt++) {
+            try {
+              Invoke-WebRequest "$url/health/ready" -TimeoutSec 10 | Out-Null
+              $response = Invoke-WebRequest "$url/api/curriculums" -TimeoutSec 10
+              $curriculums = ConvertFrom-Json -InputObject $response.Content -NoEnumerate
+              if ($curriculums -is [array]) {
+                exit 0
+              }
+            } catch {
+              Write-Host "API smoke check attempt $attempt did not pass."
+            }
+            Start-Sleep -Seconds 5
+          }
+          throw "The API did not pass smoke checks at $url."
+
+  deploy-api-container:
+    name: Deploy API container to production
+    needs: [publish-api-image, migrate-database]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      inputs.release &&
+      vars.QUIZMATE_CONTAINER_APP_NAME != '' &&
+      vars.QUIZMATE_CONTAINER_STAGING_SLOT == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: 'Production'
+      url: ${{ steps.deploy.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
+      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
+
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
+
+      - name: Deploy the published image by digest
+        id: deploy
+        env:
+          IMAGE: ${{ needs.publish-api-image.outputs.image }}
+        run: |
+          host="$(az webapp show --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --query defaultHostName --output tsv --only-show-errors)"
+          test -n "$host"
+          az webapp sitecontainers update --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --container-name quizmate-api \
+            --image "$IMAGE" --target-port 8080 --only-show-errors --output none
+          printf 'url=https://%s\n' "$host" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the deployed revision and database-backed endpoint
+        env:
+          APP_URL: ${{ steps.deploy.outputs.url }}
+        shell: bash
+        run: |
+          for attempt in {1..24}; do
+            if curl --fail --silent --max-time 10 "$APP_URL/health/ready" |
+                jq -e --arg revision "$GITHUB_SHA" '.revision == $revision' >/dev/null &&
+                curl --fail --silent --max-time 10 "$APP_URL/api/curriculums" |
+                jq -e 'type == "array"' >/dev/null; then
+              printf 'Verified API revision `%s` at %s\n' "$GITHUB_SHA" "$APP_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Revision $GITHUB_SHA did not pass smoke checks at $APP_URL."
+          exit 1
+
+  deploy-api-staging:
+    name: Deploy API container to staging slot
+    needs: [publish-api-image, migrate-database]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      inputs.release &&
+      vars.QUIZMATE_CONTAINER_APP_NAME != '' &&
+      vars.QUIZMATE_CONTAINER_STAGING_SLOT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: 'Staging'
+      url: ${{ steps.deploy.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
+      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
+      CONTAINER_STAGING_SLOT: ${{ vars.QUIZMATE_CONTAINER_STAGING_SLOT }}
+
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
+
+      - name: Deploy the published image to staging slot
+        id: deploy
+        env:
+          IMAGE: ${{ needs.publish-api-image.outputs.image }}
+        run: |
+          host="$(az webapp show --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --slot "$CONTAINER_STAGING_SLOT" \
+            --query defaultHostName --output tsv --only-show-errors)"
+          test -n "$host"
+          az webapp sitecontainers update --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --slot "$CONTAINER_STAGING_SLOT" \
+            --container-name quizmate-api --image "$IMAGE" --target-port 8080 \
+            --only-show-errors --output none
+          printf 'url=https://%s\n' "$host" >> "$GITHUB_OUTPUT"
+
+      - name: Verify staging slot revision and database-backed endpoint
+        env:
+          APP_URL: ${{ steps.deploy.outputs.url }}
+        shell: bash
+        run: |
+          for attempt in {1..24}; do
+            if curl --fail --silent --max-time 10 "$APP_URL/health/ready" |
+                jq -e --arg revision "$GITHUB_SHA" '.revision == $revision' >/dev/null &&
+                curl --fail --silent --max-time 10 "$APP_URL/api/curriculums" |
+                jq -e 'type == "array"' >/dev/null; then
+              printf 'Verified staging revision `%s` at %s\n' "$GITHUB_SHA" "$APP_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Staging revision $GITHUB_SHA did not pass smoke checks at $APP_URL."
+          exit 1
+
+  switch-api-traffic:
+    name: Switch traffic to production
+    needs: [deploy-api-staging]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      inputs.release &&
+      vars.QUIZMATE_CONTAINER_APP_NAME != '' &&
+      vars.QUIZMATE_CONTAINER_STAGING_SLOT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: 'Production'
+      url: ${{ steps.swap.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
+      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
+      CONTAINER_STAGING_SLOT: ${{ vars.QUIZMATE_CONTAINER_STAGING_SLOT }}
+
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
+
+      - name: Swap staging slot into production
+        id: swap
+        run: |
+          az webapp deployment slot swap --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --slot "$CONTAINER_STAGING_SLOT" \
+            --target-slot production --only-show-errors
+          host="$(az webapp show --resource-group "$CONTAINER_RESOURCE_GROUP" \
+            --name "$CONTAINER_APP_NAME" --query defaultHostName --output tsv --only-show-errors)"
+          test -n "$host"
+          printf 'url=https://%s\n' "$host" >> "$GITHUB_OUTPUT"
+
+      - name: Verify production revision and database-backed endpoint
+        env:
+          APP_URL: ${{ steps.swap.outputs.url }}
+        shell: bash
+        run: |
+          for attempt in {1..24}; do
+            if curl --fail --silent --max-time 10 "$APP_URL/health/ready" |
+                jq -e --arg revision "$GITHUB_SHA" '.revision == $revision' >/dev/null &&
+                curl --fail --silent --max-time 10 "$APP_URL/api/curriculums" |
+                jq -e 'type == "array"' >/dev/null; then
+              printf 'Swapped and verified API revision `%s` at %s\n' "$GITHUB_SHA" "$APP_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Production revision $GITHUB_SHA did not pass post-swap smoke checks at $APP_URL."
+          exit 1
+
+  confirm-api-release:
+    name: Confirm API release
+    needs: [check-backend-changes, deploy-api-package, deploy-api-container, switch-api-traffic]
+    if: ${{ !cancelled() && inputs.release && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Require a successful API deployment when backend inputs change
+        env:
+          CHANGE_CHECK: ${{ needs.check-backend-changes.result }}
+          BACKEND_CHANGED: ${{ needs.check-backend-changes.outputs.required }}
+          PACKAGE_DEPLOY: ${{ needs.deploy-api-package.result }}
+          CONTAINER_DEPLOY: ${{ needs.deploy-api-container.result }}
+          TRAFFIC_SWITCH: ${{ needs.switch-api-traffic.result }}
+        run: |
+          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'false' ]]; then
+            exit 0
+          fi
+          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'true' &&
+                ( "$PACKAGE_DEPLOY" == 'success' || "$CONTAINER_DEPLOY" == 'success' || "$TRAFFIC_SWITCH" == 'success' ) ]]; then
+            exit 0
+          fi
+          echo 'The required API deployment did not succeed.'
+          exit 1
+
+  backend-checks:
+    name: Backend checks
+    needs: [check-backend-changes, test, build-api-image]
+    if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Check backend CI results
+        env:
+          CHANGE_CHECK: ${{ needs.check-backend-changes.result }}
+          BACKEND_CHANGED: ${{ needs.check-backend-changes.outputs.required }}
+          TEST_RESULT: ${{ needs.test.result }}
+          IMAGE_RESULT: ${{ needs.build-api-image.result }}
+        run: |
+          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'false' ]]; then
+            exit 0
+          fi
+          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'true' &&
+                "$TEST_RESULT" == 'success' && "$IMAGE_RESULT" == 'success' ]]; then
+            exit 0
+          fi
+          echo 'Backend change detection, tests or image build did not pass.'
+          exit 1

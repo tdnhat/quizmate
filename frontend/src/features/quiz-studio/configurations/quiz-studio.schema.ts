@@ -1,0 +1,93 @@
+import { z } from 'zod';
+import { QUIZ_STUDIO_MESSAGES } from './messages.const';
+
+const QUESTION_TYPE_VALUES = [
+	'SingleChoice',
+	'MultipleChoice',
+	'TrueFalse',
+	'FillInTheBlank',
+	'Matching',
+	'Ordering',
+] as const;
+
+const EDUCATION_STAGE_NAMES = [
+	'Primary',
+	'LowerSecondary',
+	'UpperSecondary',
+	'HigherEd',
+	'Professional',
+] as const;
+
+export const COGNITIVE_LEVEL_VALUES = ['Remember', 'Understand', 'Apply', 'Analyze'] as const;
+
+const DIFFICULTY_VALUES = ['Beginner', 'Intermediate', 'Advanced'] as const;
+
+/** One answer row. Matching uses `matchText`; ordering takes its `orderIndex` from the row position. */
+export const studioAnswerSchema = z.object({
+	id: z.number().nullable().optional(),
+	text: z.string().default(''),
+	matchText: z.string().default(''),
+	isCorrect: z.boolean().default(false),
+	explanation: z.string().default(''),
+});
+
+export const studioQuestionSchema = z.object({
+	id: z.number().nullable().optional(),
+	text: z.string().default(''),
+	questionType: z.enum(QUESTION_TYPE_VALUES).default('SingleChoice'),
+	topicId: z.number().int().positive().nullable().default(null),
+	cognitiveLevel: z.enum(COGNITIVE_LEVEL_VALUES).default('Understand'),
+	contentFormat: z.string().default('MarkdownLatex'),
+	points: z.coerce.number().int().min(1).default(10),
+	timeLimitSeconds: z.coerce.number().int().min(5).max(600).nullable().optional(),
+	imageUrl: z.string().nullable().optional(),
+	audioUrl: z.string().nullable().optional(),
+	explanation: z.string().default(''),
+	/** Fill-in-the-blank: compare accepted answers case-sensitively. */
+	caseSensitive: z.boolean().default(false),
+	/** Multiple choice, matching and ordering: award a share of the points. */
+	allowPartialCredit: z.boolean().default(false),
+	/** The saved grading JSON, kept so keys the studio does not edit survive a save. */
+	gradingConfig: z.string().nullable().default(null),
+	answers: z.array(studioAnswerSchema).min(1, QUIZ_STUDIO_MESSAGES.validation.minAnswers),
+});
+
+export const quizStudioSchema = z.object({
+	title: z.string().trim().min(1, QUIZ_STUDIO_MESSAGES.validation.titleRequired).max(200),
+	description: z.string().max(2000).default(''),
+	educationStage: z.enum(EDUCATION_STAGE_NAMES).default('UpperSecondary'),
+	curriculumId: z.number().int().positive().nullable().default(null),
+	gradeId: z.number().int().positive().nullable().default(null),
+	subjectId: z.coerce.number().int().min(1, QUIZ_STUDIO_MESSAGES.validation.subjectRequired),
+	primaryTopicId: z.number().int().positive().nullable().default(null),
+	thumbnailUrl: z.string().nullable().optional(),
+	timeMinutes: z.coerce.number().int().min(1).nullable().optional(),
+	difficulty: z.enum(DIFFICULTY_VALUES).default('Beginner'),
+	passingScore: z.coerce.number().int().min(0).max(100).default(70),
+	isPublic: z.boolean().default(true),
+	tags: z.array(z.string()).default([]),
+	questions: z
+		.array(studioQuestionSchema)
+		.min(1, QUIZ_STUDIO_MESSAGES.validation.questionRequired),
+});
+
+export type QuizStudioFormValues = z.infer<typeof quizStudioSchema>;
+export type StudioQuestionValues = QuizStudioFormValues['questions'][number];
+export type StudioAnswerValues = StudioQuestionValues['answers'][number];
+
+export const aiDraftSchema = z.object({
+	title: z.string().trim().min(3, QUIZ_STUDIO_MESSAGES.validation.aiTitleLength).max(200),
+	educationStage: z.enum(EDUCATION_STAGE_NAMES).default('UpperSecondary'),
+	subjectId: z.coerce.number().int().min(1, QUIZ_STUDIO_MESSAGES.validation.subjectRequired),
+	topicId: z.number().int().positive().nullable().default(null),
+	difficulty: z.enum(DIFFICULTY_VALUES).default('Beginner'),
+	numQuestions: z.coerce
+		.number()
+		.int()
+		.min(1, QUIZ_STUDIO_MESSAGES.validation.numQuestionsRange)
+		.max(20, QUIZ_STUDIO_MESSAGES.validation.numQuestionsRange)
+		.default(5),
+	includeExplanations: z.boolean().default(true),
+});
+
+export type AiDraftFormValues = z.infer<typeof aiDraftSchema>;

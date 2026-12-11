@@ -1,0 +1,225 @@
+import { useState } from 'react';
+import { notify } from '@/shared/notify';
+import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
+import { type ColumnConfig, DataTable } from '@/shared/ui/data-table';
+import { EmptyState } from '@/shared/ui/empty-state';
+import { FormDialog } from '@/shared/ui/form-dialog';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
+import { LoadError } from '@/shared/ui/load-error';
+import { PageLoader } from '@/shared/ui/page-loader';
+import { Pagination } from '@/shared/ui/pagination';
+import { RowActions } from '@/shared/ui/row-actions';
+import { SearchBox } from '@/shared/ui/search-box';
+import { TagInput } from '@/shared/ui/tag-input';
+
+interface SampleRow {
+	id: number;
+	name: string;
+	status: string;
+}
+
+const SAMPLE_ROWS: SampleRow[] = [
+	{ id: 1, name: 'Science & Nature', status: 'Active' },
+	{ id: 2, name: 'World History', status: 'Draft' },
+];
+
+export function UiGalleryPage() {
+	const [search, setSearch] = useState('');
+	const [tags, setTags] = useState<string[]>(['quiz', 'react']);
+	const [page, setPage] = useState(1);
+	const [pageSize, setPageSize] = useState(10);
+	const [confirmOpen, setConfirmOpen] = useState(false);
+	const [dangerOpen, setDangerOpen] = useState(false);
+	const [formOpen, setFormOpen] = useState(false);
+	const [formName, setFormName] = useState('');
+
+	const columns: ColumnConfig<SampleRow>[] = [
+		{ key: 'id', header: 'ID', width: '64px' },
+		{ key: 'name', header: 'Name' },
+		{
+			key: 'status',
+			header: 'Status',
+			cell: (row) => <Badge variant="secondary">{row.status}</Badge>,
+		},
+		{
+			key: 'actions',
+			header: '',
+			align: 'end',
+			cell: (row) => (
+				<RowActions
+					ariaLabel={`Actions for ${row.name}`}
+					items={[
+						{
+							key: 'edit',
+							label: 'Edit',
+							onSelect: () => notify.info(`Edit ${row.name}`),
+						},
+						{
+							key: 'delete',
+							label: 'Delete',
+							tone: 'danger',
+							onSelect: () => setDangerOpen(true),
+						},
+					]}
+				/>
+			),
+		},
+	];
+
+	return (
+		<div className="mx-auto max-w-5xl space-y-8 p-8">
+			<div>
+				<h1 className="text-2xl font-bold text-text-primary">QuizMate V2 UI Gallery</h1>
+				<p className="text-sm text-text-secondary">
+					Development-only showcase of shared UI composites and semantic tokens.
+				</p>
+			</div>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Dialogs & Notifications</CardTitle>
+				</CardHeader>
+				<CardContent className="flex flex-wrap gap-3">
+					<Button onClick={() => setFormOpen(true)}>Open FormDialog</Button>
+					<Button variant="outline" onClick={() => setConfirmOpen(true)}>
+						Open ConfirmDialog
+					</Button>
+					<Button variant="destructive" onClick={() => setDangerOpen(true)}>
+						Open Danger Confirm (Replacement)
+					</Button>
+					<Button variant="secondary" onClick={() => notify.success('Action succeeded')}>
+						Toast Success
+					</Button>
+					<Button variant="secondary" onClick={() => notify.error('Something failed')}>
+						Toast Error
+					</Button>
+				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Inputs: SearchBox & TagInput</CardTitle>
+				</CardHeader>
+				<CardContent className="space-y-4">
+					<SearchBox
+						value={search}
+						onChange={setSearch}
+						placeholder="Search items..."
+						ariaLabel="Search items"
+						width="320px"
+					/>
+					<TagInput
+						value={tags}
+						onChange={setTags}
+						placeholder="Add a tag..."
+						ariaLabel="Tags"
+					/>
+				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>DataTable & Pagination</CardTitle>
+				</CardHeader>
+				<CardContent className="space-y-4">
+					<DataTable columns={columns} rows={SAMPLE_ROWS} getRowId={(r) => r.id} />
+					<Pagination
+						page={page}
+						pageSize={pageSize}
+						totalCount={42}
+						onPageChange={setPage}
+						onPageSizeChange={setPageSize}
+					/>
+				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>States: EmptyState, LoadError, PageLoader</CardTitle>
+				</CardHeader>
+				<CardContent className="space-y-6">
+					<div className="grid gap-4 md:grid-cols-2">
+						<EmptyState
+							variant="none-yet"
+							title="No items yet"
+							description="Create your first item to get started."
+							action={{
+								label: 'Create item',
+								onClick: () => setFormOpen(true),
+							}}
+						/>
+						<EmptyState
+							variant="no-results"
+							title="No matching items"
+							description="Try adjusting your search or filters."
+							onClearFilters={() => setSearch('')}
+						/>
+					</div>
+					<LoadError
+						mode="inline"
+						message="Failed to fetch records."
+						onRetry={() => notify.info('Retrying...')}
+					/>
+					<PageLoader className="min-h-[100px]" />
+				</CardContent>
+			</Card>
+
+			<FormDialog
+				open={formOpen}
+				onOpenChange={setFormOpen}
+				title="Sample Form"
+				isDirty={formName.length > 0}
+				onSubmit={async () => {
+					await new Promise((r) => setTimeout(r, 400));
+					notify.success(`Saved ${formName || 'item'}`);
+					setFormName('');
+					setFormOpen(false);
+				}}
+			>
+				<div className="space-y-1.5">
+					<Label htmlFor="gallery-name">Name</Label>
+					<Input
+						id="gallery-name"
+						value={formName}
+						onChange={(e) => setFormName(e.target.value)}
+						placeholder="Type something to test dirty check..."
+					/>
+				</div>
+			</FormDialog>
+
+			<ConfirmDialog
+				open={confirmOpen}
+				onOpenChange={setConfirmOpen}
+				title="Confirm action"
+				message="Proceed with this operation?"
+				onConfirm={() => notify.success('Confirmed')}
+			/>
+
+			<ConfirmDialog
+				open={dangerOpen}
+				onOpenChange={setDangerOpen}
+				title="Delete subject"
+				message="Choose a replacement subject before deleting. This action cannot be undone."
+				tone="danger"
+				confirmText="Delete"
+				replacement={{
+					label: 'Reassign quizzes to',
+					required: true,
+					options: [
+						{ id: 1, label: 'Science & Nature' },
+						{ id: 2, label: 'World History' },
+					],
+				}}
+				onConfirm={async ({ replacementId }) => {
+					await new Promise((r) => setTimeout(r, 500));
+					notify.success(`Reassigned to #${replacementId} and deleted`);
+				}}
+			/>
+		</div>
+	);
+}
+export default UiGalleryPage;

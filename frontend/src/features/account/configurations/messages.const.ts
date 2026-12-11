@@ -1,0 +1,91 @@
+export const ACCOUNT_LOGIN_MESSAGES = {
+	title: 'Welcome back',
+	subtitle: 'Sign in to your QuizMate account to continue',
+	emailLabel: 'Email',
+	emailPlaceholder: 'you@example.com',
+	passwordLabel: 'Password',
+	passwordPlaceholder: 'Enter your password',
+	submitButton: 'Sign in',
+	submittingButton: 'Signing in...',
+	noAccountPrompt: "Don't have an account?",
+	registerLink: 'Create one',
+	invalidCredentials: 'Invalid email or password.',
+	rateLimited: (seconds?: number) =>
+		seconds
+			? `Too many login attempts. Try again in ${seconds} seconds.`
+			: 'Too many login attempts. Please try again later.',
+	validation: {
+		emailRequired: 'Email is required.',
+		emailInvalid: 'Enter a valid email address.',
+		passwordRequired: 'Password is required.',
+	},
+} as const;
+
+export const ACCOUNT_REGISTER_MESSAGES = {
+	title: 'Create an account',
+	subtitle: 'Join QuizMate to create, share, and play quizzes',
+	usernameLabel: 'Username',
+	usernamePlaceholder: 'your_username',
+	emailLabel: 'Email',
+	emailPlaceholder: 'you@example.com',
+	passwordLabel: 'Password',
+	passwordPlaceholder: 'At least 8 characters',
+	confirmPasswordLabel: 'Confirm password',
+	confirmPasswordPlaceholder: 'Re-enter your password',
+	submitButton: 'Create account',
+	submittingButton: 'Creating account...',
+	hasAccountPrompt: 'Already have an account?',
+	loginLink: 'Sign in',
+	validation: {
+		usernameRequired: 'Username is required.',
+		usernameMin: 'Username must be at least 3 characters.',
+		usernameMax: 'Username must be at most 30 characters.',
+		emailRequired: 'Email is required.',
+		emailInvalid: 'Enter a valid email address.',
+		passwordMin: 'Password must be at least 8 characters.',
+		confirmPasswordRequired: 'Please confirm your password.',
+		passwordsMismatch: 'Passwords do not match.',
+	},
+} as const;
+
+export const ACCOUNT_SETTINGS_MESSAGES = {
+	breadcrumbHome: 'Home',
+	breadcrumbCurrent: 'Settings',
+	title: 'Account Settings',
+	subtitle: 'Manage your profile information and security settings',
+	profileTitle: 'Profile Information',
+	securityTitle: 'Security Settings',
+	avatarLabel: 'Profile picture',
+	uploadAvatarButton: 'Upload photo',
+	removeAvatarButton: 'Remove',
+	displayNameLabel: 'Display name',
+	displayNamePlaceholder: 'Your display name',
+	usernameLabel: 'Username',
+	emailLabel: 'Email',
+	phoneLabel: 'Phone number',
+	phonePlaceholder: '+1 555 000 0000',
+	saveProfileButton: 'Save changes',
+	savingProfileButton: 'Saving...',
+	currentPasswordLabel: 'Current password',
+	newPasswordLabel: 'New password',
+	confirmPasswordLabel: 'Confirm new password',
+	changePasswordButton: 'Update password',
+	changingPasswordButton: 'Updating...',
+	validation: {
+		displayNameRequired: 'Display name is required.',
+		usernameRequired: 'Username is required.',
+		emailInvalid: 'Enter a valid email address.',
+		currentPasswordRequired: 'Current password is required.',
+		newPasswordMin: 'New password must be at least 8 characters.',
+		passwordsMismatch: 'Passwords do not match.',
+	},
+} as const;
+
+export const ACCOUNT_TOAST_MESSAGES = {
+	loginSucceeded: 'Signed in successfully',
+	registerSucceeded: 'Account created successfully',
+	profileUpdated: 'Updated profile',
+	avatarUploaded: 'Updated profile picture',
+	avatarDeleted: 'Removed profile picture',
+	passwordChanged: 'Updated password',
+} as const;

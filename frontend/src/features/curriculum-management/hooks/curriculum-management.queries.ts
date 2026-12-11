@@ -1,0 +1,197 @@
+import {
+	keepPreviousData,
+	type QueryClient,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from '@tanstack/react-query';
+import {
+	curriculumApi,
+	curriculumKeys,
+	type ListSubjectsRequest,
+	type SubjectResponse,
+	type TopicResponse,
+} from '@/features/curriculum';
+import { notify } from '@/shared/notify';
+import type { PagingResult } from '@/shared/types/paging';
+import { curriculumManagementApi } from '../api/curriculum-management.api';
+import {
+	SUBJECT_TOAST_MESSAGES,
+	TOPIC_TOAST_MESSAGES,
+} from '../configurations/messages.const';
+import type {
+	SaveSubjectRequest,
+	SaveTopicRequest,
+	SubjectOrderItem,
+} from '../models/request/save-curriculum-item.request';
+import { curriculumManagementKeys } from './curriculum-management.keys';
+
+/** Admin edits change what the browse pages and the studio picker show too. */
+function invalidateCurriculum(queryClient: QueryClient) {
+	void queryClient.invalidateQueries({ queryKey: curriculumManagementKeys.all });
+	void queryClient.invalidateQueries({ queryKey: curriculumKeys.all });
+}
+
+export function useManagedSubjects(filter: ListSubjectsRequest) {
+	return useQuery({
+		queryKey: curriculumManagementKeys.subjectList(filter),
+		queryFn: () => curriculumApi.listSubjects(filter),
+		placeholderData: keepPreviousData,
+	});
+}
+
+export function useManagedTopics(subjectId: number) {
+	return useQuery({
+		queryKey: curriculumManagementKeys.topics(subjectId),
+		queryFn: () => curriculumApi.listTopics(subjectId),
+	});
+}
+
+export function useSaveSubject() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: async ({ id, request }: { id?: number; request: SaveSubjectRequest }) => {
+			if (id) {
+				await curriculumManagementApi.updateSubject(id, request);
+				return id;
+			}
+			return curriculumManagementApi.createSubject(request);
+		},
+		onSuccess: (_data, variables) => {
+			notify.success(
+				variables.id
+					? SUBJECT_TOAST_MESSAGES.updated(variables.request.name)
+					: SUBJECT_TOAST_MESSAGES.created(variables.request.name),
+			);
+			invalidateCurriculum(queryClient);
+		},
+	});
+}
+
+/** Optimistic flip of one boolean on every cached subject page; rolled back on error. Callers report the error. */
+function useToggleSubjectFlag(
+	flag: 'isFeatured' | 'isActive',
+	request: (subject: SubjectResponse) => Promise<unknown>,
+	successMessage: (subject: SubjectResponse) => string,
+) {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({ subject }: { subject: SubjectResponse }) => request(subject),
+		onMutate: async ({ subject }) => {
+			const listKey = curriculumManagementKeys.subjectLists();
+			await queryClient.cancelQueries({ queryKey: listKey });
+			const snapshots = queryClient.getQueriesData<PagingResult<SubjectResponse>>({
+				queryKey: listKey,
+			});
+			queryClient.setQueriesData<PagingResult<SubjectResponse>>({ queryKey: listKey }, (old) =>
+				old
+					? {
+							...old,
+							items: old.items.map((item) =>
+								item.id === subject.id ? { ...item, [flag]: !item[flag] } : item,
+							),
+						}
+					: old,
+			);
+			return { snapshots };
+		},
+		onError: (_error, _vars, context) => {
+			context?.snapshots.forEach(([key, data]) =>
+				queryClient.setQueryData<PagingResult<SubjectResponse>>(key, data),
+			);
+		},
+		onSuccess: (_data, { subject }) => notify.success(successMessage(subject)),
+		onSettled: () => invalidateCurriculum(queryClient),
+	});
+}
+
+export function useToggleSubjectFeatured() {
+	return useToggleSubjectFlag(
+		'isFeatured',
+		(subject) => curriculumManagementApi.toggleSubjectFeatured(subject.id),
+		(subject) => SUBJECT_TOAST_MESSAGES.featuredUpdated(subject.name),
+	);
+}
+
+export function useToggleSubjectActive() {
+	return useToggleSubjectFlag(
+		'isActive',
+		(subject) => curriculumManagementApi.toggleSubjectActive(subject.id),
+		(subject) =>
+			subject.isActive
+				? SUBJECT_TOAST_MESSAGES.deactivated(subject.name)
+				: SUBJECT_TOAST_MESSAGES.activated(subject.name),
+	);
+}
+
+export function useReorderSubjects() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (items: SubjectOrderItem[]) => curriculumManagementApi.reorderSubjects(items),
+		onSuccess: () => invalidateCurriculum(queryClient),
+	});
+}
+
+export function useDeleteSubject() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({ subject }: { subject: SubjectResponse }) =>
+			curriculumManagementApi.deleteSubject(subject.id),
+		onSuccess: (_data, { subject }) => {
+			notify.success(SUBJECT_TOAST_MESSAGES.deleted(subject.name));
+			invalidateCurriculum(queryClient);
+		},
+	});
+}
+
+export function useSaveTopic() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: async ({ id, request }: { id?: number; request: SaveTopicRequest }) => {
+			if (id) {
+				await curriculumManagementApi.updateTopic(id, request);
+				return id;
+			}
+			return curriculumManagementApi.createTopic(request);
+		},
+		onSuccess: (_data, variables) => {
+			notify.success(
+				variables.id
+					? TOPIC_TOAST_MESSAGES.updated(variables.request.name)
+					: TOPIC_TOAST_MESSAGES.created(variables.request.name),
+			);
+			invalidateCurriculum(queryClient);
+		},
+	});
+}
+
+export function useDeactivateTopic() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({ topic }: { topic: TopicResponse }) =>
+			curriculumManagementApi.toggleTopicActive(topic.id),
+		onSuccess: (_data, { topic }) => {
+			notify.success(TOPIC_TOAST_MESSAGES.deactivated(topic.name));
+			invalidateCurriculum(queryClient);
+		},
+	});
+}
+
+export function useDeleteTopic() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({ topic }: { topic: TopicResponse }) =>
+			curriculumManagementApi.deleteTopic(topic.id),
+		onSuccess: (_data, { topic }) => {
+			notify.success(TOPIC_TOAST_MESSAGES.deleted(topic.name));
+			invalidateCurriculum(queryClient);
+		},
+	});
+}

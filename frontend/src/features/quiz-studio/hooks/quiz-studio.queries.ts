@@ -1,0 +1,62 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { libraryKeys } from '@/features/library';
+import { notify } from '@/shared/notify';
+import type { DraftVersion } from '@/shared/types/ids';
+import { quizStudioApi } from '../api/quiz-studio.api';
+import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
+import type {
+	GenerateQuizRequest,
+	SaveQuizDraftRequest,
+} from '../models/request/quiz-draft.request';
+import { quizStudioKeys } from './quiz-studio.keys';
+
+export function useQuizDraft(id: number | undefined) {
+	return useQuery({
+		queryKey: quizStudioKeys.draft(id ?? 0),
+		queryFn: () => quizStudioApi.getDraft(id!),
+		enabled: Boolean(id && id > 0),
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
+	});
+}
+
+export function useSaveDraftMutation() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({ id, request }: { id?: number; request: SaveQuizDraftRequest }) =>
+			id ? quizStudioApi.saveDraft(id, request) : quizStudioApi.createDraft(request),
+		onSuccess: (response) => {
+			notify.success(QUIZ_STUDIO_MESSAGES.toasts.draftSaved);
+			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(response.id) });
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		},
+	});
+}
+
+export function usePublishQuizMutation() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({
+			id,
+			expectedDraftVersion,
+		}: {
+			id: number;
+			expectedDraftVersion?: DraftVersion;
+		}) => quizStudioApi.publish(id, expectedDraftVersion),
+		onSuccess: (_data, variables) => {
+			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(variables.id) });
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		},
+	});
+}
+
+export function useGenerateAiDraftMutation() {
+	return useMutation({
+		mutationFn: (request: GenerateQuizRequest) => quizStudioApi.generateDraft(request),
+		onSuccess: () => {
+			notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);
+		},
+	});
+}

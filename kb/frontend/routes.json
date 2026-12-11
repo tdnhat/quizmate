@@ -1,0 +1,279 @@
+{
+  "schema": "quizmate-fe-kb-routes/2",
+  "counts": {
+    "routes": 23,
+    "gated": 17
+  },
+  "routes": [
+    {
+      "path": "/",
+      "element": "LandingPage",
+      "file": "frontend/src/features/landing/containers/landing.container.tsx",
+      "area": "landing",
+      "layouts": [
+        "PublicLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 119
+    },
+    {
+      "path": "/join/:joinCode",
+      "element": "JoinQuizPage",
+      "file": "frontend/src/features/quiz-sessions/containers/join-session.container.tsx",
+      "area": "quiz-sessions",
+      "layouts": [
+        "PlayLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 124
+    },
+    {
+      "path": "/quizzes/participate/:sessionId",
+      "element": "ParticipateQuizPage",
+      "file": "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx",
+      "area": "quiz-sessions",
+      "layouts": [
+        "PlayLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 125
+    },
+    {
+      "path": "/login",
+      "element": "LoginPage",
+      "file": "frontend/src/features/account/containers/login.container.tsx",
+      "area": "account",
+      "layouts": [
+        "AuthLayout"
+      ],
+      "gate": "RequireGuest",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 134
+    },
+    {
+      "path": "/register",
+      "element": "RegisterPage",
+      "file": "frontend/src/features/account/containers/register.container.tsx",
+      "area": "account",
+      "layouts": [
+        "AuthLayout"
+      ],
+      "gate": "RequireGuest",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 135
+    },
+    {
+      "path": "/home",
+      "element": "HomePage",
+      "file": "frontend/src/features/discover/containers/discover.container.tsx",
+      "area": "discover",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 146
+    },
+    {
+      "path": "/library",
+      "element": "LibraryPage",
+      "file": "frontend/src/features/library/containers/library.container.tsx",
+      "area": "library",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 147
+    },
+    {
+      "path": "/settings",
+      "element": "SettingsPage",
+      "file": "frontend/src/features/account/containers/settings.container.tsx",
+      "area": "account",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 148
+    },
+    {
+      "path": "/quizzes",
+      "element": "QuizzesPage",
+      "file": "frontend/src/features/quizzes/containers/quizzes-overview.container.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 149
+    },
+    {
+      "path": "/quizzes/all",
+      "element": "AllQuizzesPage",
+      "file": "frontend/src/features/quizzes/containers/all-quizzes.container.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 150
+    },
+    {
+      "path": "/quizzes/create",
+      "element": "CreateQuizPage",
+      "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
+      "area": "quiz-studio",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 151
+    },
+    {
+      "path": "/quizzes/:id/edit",
+      "element": "EditQuizPage",
+      "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
+      "area": "quiz-studio",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 152
+    },
+    {
+      "path": "/quizzes/:quizId",
+      "element": "QuizDetailPage",
+      "file": "frontend/src/features/quizzes/containers/quiz-detail.container.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 153
+    },
+    {
+      "path": "/quizzes/:quizId/take",
+      "element": "TakeQuizPage",
+      "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 154
+    },
+    {
+      "path": "/quizzes/:quizId/host",
+      "element": "HostQuizPage",
+      "file": "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
+      "area": "quiz-sessions",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 155
+    },
+    {
+      "path": "/quizzes/:quizId/results/:resultId",
+      "element": "QuizResultsPage",
+      "file": "frontend/src/features/quizzes/containers/quiz-results.container.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 156
+    },
+    {
+      "path": "/quiz-sessions/:sessionId/report",
+      "element": "QuizSessionReportPage",
+      "file": "frontend/src/features/quiz-sessions/containers/session-report.container.tsx",
+      "area": "quiz-sessions",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 160
+    },
+    {
+      "path": "/subjects",
+      "element": "SubjectsPage",
+      "file": "frontend/src/features/curriculum/containers/subjects-overview.container.tsx",
+      "area": "curriculum",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 164
+    },
+    {
+      "path": "/subjects/:slug",
+      "element": "SubjectDetailPage",
+      "file": "frontend/src/features/curriculum/containers/subject-detail.container.tsx",
+      "area": "curriculum",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 165
+    },
+    {
+      "path": "/admin/curriculum",
+      "element": "CurriculumManagementPage",
+      "file": "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
+      "area": "curriculum-management",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth > RequireRole(Admin)",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 169
+    },
+    {
+      "path": "/forbidden",
+      "element": "ForbiddenPage",
+      "file": "frontend/src/layouts/pages/forbidden.page.tsx",
+      "area": "app-shell",
+      "layouts": [],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 180
+    },
+    {
+      "path": "/404",
+      "element": "NotFoundPage",
+      "file": "frontend/src/layouts/pages/not-found.page.tsx",
+      "area": "app-shell",
+      "layouts": [],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 181
+    },
+    {
+      "path": "*",
+      "element": "NotFoundPage",
+      "file": "frontend/src/layouts/pages/not-found.page.tsx",
+      "area": "app-shell",
+      "layouts": [],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 182
+    }
+  ]
+}

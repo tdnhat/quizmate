@@ -1,0 +1,155 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { curriculumApi } from '@/features/curriculum';
+import { ApiError } from '@/shared/api/api-error';
+import { quizStudioApi } from '../api/quiz-studio.api';
+import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
+import { QuizStudioContainer } from './quiz-studio.container';
+
+vi.mock('@/shared/ui/select', () => import('@/test/mock-select'));
+
+function renderEditStudio() {
+	const queryClient = new QueryClient({
+		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+	});
+	return render(
+		<QueryClientProvider client={queryClient}>
+			<MemoryRouter initialEntries={['/quizzes/15/edit']}>
+				<Routes>
+					<Route
+						path="/quizzes/:id/edit"
+						element={<QuizStudioContainer mode="edit" />}
+					/>
+				</Routes>
+			</MemoryRouter>
+		</QueryClientProvider>,
+	);
+}
+
+describe('QuizStudioContainer', () => {
+	beforeEach(() => {
+		vi.restoreAllMocks();
+		vi.spyOn(curriculumApi, 'listCurriculums').mockResolvedValue([]);
+		vi.spyOn(curriculumApi, 'listGrades').mockResolvedValue([]);
+		vi.spyOn(curriculumApi, 'listGradeSubjects').mockResolvedValue([]);
+		vi.spyOn(curriculumApi, 'listTopics').mockResolvedValue([]);
+		vi.spyOn(curriculumApi, 'getSubjectById').mockRejectedValue(new Error('not needed'));
+		vi.spyOn(quizStudioApi, 'getDraft').mockResolvedValue({
+			id: 15,
+			title: 'Draft Quiz',
+			description: null,
+			createdAt: '2026-12-01T00:00:00Z',
+			updatedAt: null,
+			publishedAt: null,
+			publishedId: null,
+			thumbnail: null,
+			timeMinutes: 10,
+			questionCount: 1,
+			difficulty: 'Beginner',
+			passingScore: 70,
+			isPublic: true,
+			status: 'Draft',
+			hasUnpublishedChanges: true,
+			rating: 0,
+			completions: 0,
+			educationStage: 'UpperSecondary',
+			curriculumId: 1,
+			gradeId: 2,
+			subjectId: 3,
+			subjectName: 'Chemistry',
+			subjectSlug: 'chemistry',
+			primaryTopicId: null,
+			primaryTopicName: null,
+			owner: {
+				id: 1,
+				email: null,
+				userName: 'alice',
+				displayName: 'Alice',
+				avatarUrl: '',
+				phoneNumber: null,
+				role: 'User',
+				createdAt: '2026-12-01T00:00:00Z',
+			},
+			tags: [],
+			questions: [
+				{
+					id: 1,
+					text: 'Q1',
+					questionType: 'SingleChoice',
+					topicId: null,
+					cognitiveLevel: 'Understand',
+					contentFormat: 'MarkdownLatex',
+					points: 10,
+					timeLimitSeconds: null,
+					imageUrl: null,
+					audioUrl: null,
+					explanation: null,
+					gradingConfig: null,
+					answers: [
+						{ id: 11, text: 'A', matchText: null, orderIndex: null, isCorrect: true, explanation: '' },
+						{ id: 12, text: 'B', matchText: null, orderIndex: null, isCorrect: false, explanation: '' },
+					],
+				},
+			],
+		});
+	});
+
+	it('shows stale draft reload banner on 409 conflict during save', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(quizStudioApi, 'saveDraft').mockRejectedValue(
+			new ApiError({
+				status: 409,
+				title: 'Conflict',
+				message: 'Stale draft',
+			}),
+		);
+
+		renderEditStudio();
+
+		const saveButton = await screen.findByRole('button', {
+			name: QUIZ_STUDIO_MESSAGES.saveDraftButton,
+		});
+		await user.click(saveButton);
+
+		expect(
+			await screen.findByText(QUIZ_STUDIO_MESSAGES.staleDraftBanner),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.reloadDraftButton }),
+		).toBeInTheDocument();
+	});
+
+	it('shows backend publish-validation errors before publishing', async () => {
+		const user = userEvent.setup();
+		const publish = vi.spyOn(quizStudioApi, 'publish');
+		vi.spyOn(quizStudioApi, 'validatePublish').mockResolvedValue({
+			isValid: false,
+			hasBrokenReferences: true,
+			errors: [
+				{
+					questionIndex: null,
+					questionId: null,
+					field: 'subjectId',
+					message: 'The quiz subject is inactive.',
+					isBroken: true,
+				},
+			],
+		});
+
+		renderEditStudio();
+
+		const publishButton = await screen.findByRole('button', {
+			name: QUIZ_STUDIO_MESSAGES.publishButton,
+		});
+		await user.click(publishButton);
+
+		expect(
+			await screen.findByText(QUIZ_STUDIO_MESSAGES.brokenReferencesTitle),
+		).toBeInTheDocument();
+		expect(screen.getByText(/The quiz subject is inactive\./)).toBeInTheDocument();
+		expect(publish).not.toHaveBeenCalled();
+	});
+});

@@ -1,0 +1,73 @@
+export interface PublishValidationError {
+	/** Zero-based question position; null when the error is about the quiz details. */
+	questionIndex: number | null;
+	field: string;
+	message: string;
+	/** Set by the backend when the error points at an inactive or mismatched subject, grade, curriculum or topic. */
+	isBroken?: boolean;
+}
+
+export interface ApiErrorInit {
+	status: number;
+	title: string;
+	message: string;
+	detail?: string;
+	code?: string;
+	fieldErrors?: Record<string, string[]>;
+	publishErrors?: PublishValidationError[];
+	retryAfter?: number;
+	isCancelled?: boolean;
+	isNetworkError?: boolean;
+}
+
+export class ApiError extends Error {
+	readonly status: number;
+	readonly title: string;
+	readonly detail?: string;
+	readonly code?: string;
+	readonly fieldErrors?: Record<string, string[]>;
+	readonly publishErrors?: PublishValidationError[];
+	readonly retryAfter?: number;
+	readonly isCancelled: boolean;
+	readonly isNetworkError: boolean;
+
+	constructor(init: ApiErrorInit) {
+		super(init.message);
+		this.name = 'ApiError';
+		this.status = init.status;
+		this.title = init.title;
+		this.detail = init.detail;
+		this.code = init.code;
+		this.fieldErrors = init.fieldErrors;
+		this.publishErrors = init.publishErrors;
+		this.retryAfter = init.retryAfter;
+		this.isCancelled = init.isCancelled ?? false;
+		this.isNetworkError = init.isNetworkError ?? false;
+	}
+}
+
+export function isApiError(error: unknown): error is ApiError {
+	return error instanceof ApiError;
+}
+
+export const API_ERROR_MESSAGES = {
+	forbidden: "You don't have permission to do this.",
+	notFound: 'This item no longer exists.',
+	rateLimited: (seconds?: number) =>
+		seconds
+			? `Too many attempts. Try again in ${seconds} seconds.`
+			: 'Too many attempts. Please try again later.',
+	serverError: 'Something went wrong. Please try again.',
+	networkError: "Can't reach QuizMate. Check your connection.",
+	businessFallback: 'Unable to complete this action. Please try again.',
+} as const;
+
+export function getApiErrorMessage(error: unknown): string {
+	if (isApiError(error)) {
+		return error.message;
+	}
+	if (error instanceof Error && error.message.trim().length > 0) {
+		return error.message;
+	}
+	return API_ERROR_MESSAGES.serverError;
+}

@@ -1,0 +1,10 @@
+{
+  "name": "quizmate-astryx-tools",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.22"
+  }
+}

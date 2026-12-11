@@ -8,6 +8,7 @@
 #   Frontend  http://localhost:3000
 #   API       http://localhost:5118   (Swagger: /swagger)
 #   Database  127.0.0.1:5433          (quizmate / quizmate_dev)
+#   Redis     127.0.0.1:6379          (realtime connection store and SignalR backplane)
 #   MinIO     http://localhost:9000   (S3 API; images at /quizmate/...)
 #             http://localhost:9001   (web console, quizmate / quizmate_dev)
 #
@@ -35,6 +36,19 @@ services:
       timeout: 3s
       retries: 10
 
+  # Realtime connection store, distributed cache and SignalR backplane
+  redis:
+    image: redis:7-alpine
+    container_name: quizmate-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${QUIZMATE_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   # S3-compatible object storage for images (replaces Cloudinary locally).
   # The official minio/minio image is no longer published; Chainguard's build is free and kept up to date.
   minio:
@@ -57,6 +71,9 @@ services:
     container_name: quizmate-ai
     restart: unless-stopped
     command: ["python", "-u", "/app/server.py"]
+    environment:
+      QUIZMATE_AI_API_KEY: quizmate-dev-ai-key
+      QUIZMATE_AI_SECRET_KEY: quizmate-dev-ai-secret
     volumes:
       - ./dev/mock-ai-service:/app:ro
 
@@ -64,7 +81,7 @@ services:
     image: mcr.microsoft.com/dotnet/sdk:8.0
     container_name: quizmate-api
     restart: unless-stopped
-    working_dir: /src
+    working_dir: /src/QuizMate.Api
     command: ["dotnet", "watch", "run", "--no-launch-profile", "--non-interactive"]
     environment:
       ASPNETCORE_ENVIRONMENT: Development
@@ -74,6 +91,9 @@ services:
       # Build output goes to a Docker volume instead of bin/ and obj/ in the source tree
       QUIZMATE_ARTIFACTS_PATH: /artifacts
       ConnectionStrings__DefaultConnection: *dev-db
+      Database__MigrateOnStartup: "true"
+      RedisSettings__InstanceName: "quizmate:dev:"
+      RedisSettings__ConnectionString: redis:6379
       JWT__SigningKey: quizmate-local-development-only-signing-key-never-use-in-production-000000
       ImageStorage__Provider: S3
       S3__ServiceUrl: http://minio:9000
@@ -83,19 +103,47 @@ services:
       S3__SecretKey: quizmate_dev
       S3__CreateBucket: "true"
       QuizAiService__BaseUrl: http://ai:8000
+      QuizAiService__ApiKey: quizmate-dev-ai-key
+      QuizAiService__SecretKey: quizmate-dev-ai-secret
     ports:
       - "127.0.0.1:5118:5118"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:5118/health/ready"]
+      interval: 5s
+      timeout: 3s
+      start_period: 2m
+      retries: 12
     volumes:
-      - ./backend/QuizMate.Api:/src
+      - ./backend:/src
       - api-artifacts:/artifacts
       - nuget-packages:/root/.nuget/packages
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
       ai:
         condition: service_started
       minio:
         condition: service_started
+
+  # Runs after startup migrations on each local Compose up.
+  seed:
+    image: postgres:16-alpine
+    restart: "no"
+    entrypoint: ["psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1", "-f", "/seed/seed-test-accounts.sql"]
+    environment:
+      PGHOST: db
+      PGDATABASE: quizmate_dev
+      PGUSER: quizmate
+      PGPASSWORD: quizmate_dev
+    volumes:
+      - ./dev/seed-test-accounts.sql:/seed/seed-test-accounts.sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
 
   web:
     image: node:20-alpine
@@ -123,7 +171,8 @@ services:
       - ./frontend:/app
       - web-node-modules:/app/node_modules
     depends_on:
-      - api
+      seed:
+        condition: service_completed_successfully
 
 volumes:
   quizmate-db-data:

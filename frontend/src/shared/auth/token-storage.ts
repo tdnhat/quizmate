@@ -1,0 +1,42 @@
+const TOKEN_STORAGE_KEY = 'token';
+
+/**
+ * Reads the access token as a plain string.
+ * Migrates legacy JSON-stringified values (e.g. `"eyJ..."`) in place once (B4).
+ */
+export function getAccessToken(): string | null {
+	try {
+		const raw = window.localStorage.getItem(TOKEN_STORAGE_KEY);
+		if (!raw) return null;
+
+		if (raw.startsWith('"') && raw.endsWith('"')) {
+			const parsed: unknown = JSON.parse(raw);
+			if (typeof parsed === 'string' && parsed.length > 0) {
+				window.localStorage.setItem(TOKEN_STORAGE_KEY, parsed);
+				return parsed;
+			}
+			window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+			return null;
+		}
+
+		return raw;
+	} catch {
+		return null;
+	}
+}
+
+export function setAccessToken(token: string): void {
+	try {
+		window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+	} catch {
+		// Ignore storage errors
+	}
+}
+
+export function clearAccessToken(): void {
+	try {
+		window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+	} catch {
+		// Ignore storage errors
+	}
+}
