@@ -13,16 +13,12 @@ namespace QuizMate.Domain.Quizzes.Grading
             , QuestionGradingConfig config)
         {
             var rawText = input.TextAnswer ?? string.Empty;
-            var candidate = config.TrimWhitespace ? rawText.Trim() : rawText;
-            var comparison = config.CaseSensitive ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+            var candidate = config.NormalizeText(rawText);
+            var comparison = config.TextComparison;
 
             var isCorrect = question.Answers
                 .Where(answer => answer.IsCorrect)
-                .Any(answer =>
-                {
-                    var expected = config.TrimWhitespace ? answer.Text.Trim() : answer.Text;
-                    return string.Equals(candidate, expected, comparison);
-                });
+                .Any(answer => string.Equals(candidate, config.NormalizeText(answer.Text), comparison));
 
             var earnedPoints = isCorrect ? question.Points : 0m;
             var payload = JsonSerializer.Serialize(new { text = rawText });

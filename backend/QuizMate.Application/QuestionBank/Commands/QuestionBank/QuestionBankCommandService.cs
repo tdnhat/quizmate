@@ -22,6 +22,8 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
         private readonly IQuestionBankRepository _questionBankRepo;
         private readonly IQuizRepository _quizRepo;
         private readonly IQuizPermissionChecker _quizPermissionChecker;
+        private readonly ICurriculumRepository _curriculumRepo;
+        private readonly IGradeRepository _gradeRepo;
         private readonly ISubjectRepository _subjectRepo;
         private readonly ITopicRepository _topicRepo;
         private readonly IUnitOfWork _unitOfWork;
@@ -31,6 +33,8 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
         public QuestionBankCommandService(IQuestionBankRepository questionBankRepo
             , IQuizRepository quizRepo
             , IQuizPermissionChecker quizPermissionChecker
+            , ICurriculumRepository curriculumRepo
+            , IGradeRepository gradeRepo
             , ISubjectRepository subjectRepo
             , ITopicRepository topicRepo
             , IUnitOfWork unitOfWork
@@ -40,6 +44,8 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             _questionBankRepo = questionBankRepo;
             _quizRepo = quizRepo;
             _quizPermissionChecker = quizPermissionChecker;
+            _curriculumRepo = curriculumRepo;
+            _gradeRepo = gradeRepo;
             _subjectRepo = subjectRepo;
             _topicRepo = topicRepo;
             _unitOfWork = unitOfWork;
@@ -154,6 +160,11 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
                 throw new NotFoundException("One or more requested question bank items were not found.");
             }
 
+            if (accessibleById.Values.Any(bankItem => bankItem.SubjectId != quiz.SubjectId))
+            {
+                throw new BadRequestException("Question bank items must belong to the same subject as the quiz.");
+            }
+
             var drafts = requestedIds
                 .Select(itemId => accessibleById[itemId].ToQuestionDraft())
                 .ToList();
@@ -184,6 +195,16 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             var ownerId = _currentUser.Id;
             await EnsureSubjectIsActiveAsync(request.SubjectId, cancellationToken);
             await EnsureTopicValidAsync(request.SubjectId, request.PrimaryTopicId, ownerId, cancellationToken);
+
+            if (request.CurriculumId.HasValue && !await _curriculumRepo.ExistsAsync(request.CurriculumId.Value, cancellationToken))
+            {
+                throw new NotFoundException("Curriculum not found.");
+            }
+
+            if (request.GradeId.HasValue && !await _gradeRepo.ExistsAsync(request.GradeId.Value, cancellationToken))
+            {
+                throw new NotFoundException("Grade not found.");
+            }
 
             var baseQuery = _questionBankRepo.GetQuery(bankItem => bankItem.SubjectId == request.SubjectId);
             baseQuery = ApplyScopeFilter(baseQuery, request.Scope, ownerId, _currentUser.IsAdmin);
@@ -297,6 +318,11 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
 
             var topic = await _topicRepo.FindByIdAsync(topicId.Value, cancellationToken)
                 ?? throw new NotFoundException("Topic not found.");
+
+            if (!topic.IsActive)
+            {
+                throw new BadRequestException("Selected topic is inactive.");
+            }
 
             if (topic.SubjectId != subjectId)
             {

@@ -253,14 +253,13 @@ public sealed class AccountPersonaTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task SetDefaultPersona_UndefinedPersona_ReturnsForbidden()
+    public async Task SetDefaultPersona_UndefinedPersona_ReturnsBadRequest()
     {
         var user = await api.CreateUserAsync("persona");
 
-        // The role check runs before the persona is validated, so an unknown value reads as "not activated".
         var response = await api.Client(user).PatchAsJsonAsync(DefaultPersonaUrl, new { persona = 99 });
 
-        await response.ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
     }
 
     [Fact]

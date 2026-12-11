@@ -1,6 +1,7 @@
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Quizzes.Grading;
 
 namespace QuizMate.Domain.QuestionBank.Entities
 {
@@ -96,7 +97,7 @@ namespace QuizMate.Domain.QuestionBank.Entities
             ImageUrl = string.IsNullOrWhiteSpace(imageUrl) ? null : imageUrl.Trim();
             AudioUrl = string.IsNullOrWhiteSpace(audioUrl) ? null : audioUrl.Trim();
             Explanation = string.IsNullOrWhiteSpace(explanation) ? null : explanation.Trim();
-            GradingConfig = string.IsNullOrWhiteSpace(gradingConfig) ? null : gradingConfig.Trim();
+            GradingConfig = QuestionGradingConfig.NormalizeAndValidate(gradingConfig);
             Tags = tags
                 .Where(tag => !string.IsNullOrWhiteSpace(tag))
                 .Select(tag => tag.Trim())

@@ -289,6 +289,41 @@ public sealed class QuestionTypeGradingTests(QuizMateApiFactory api)
         Assert.Equal(text ?? string.Empty, Payload(answer)["text"]!.GetValue<string>());
     }
 
+    [Theory]
+    [InlineData(null, "Ha   Noi", true)]
+    [InlineData("""{"trimWhitespace":false}""", "Ha   Noi", false)]
+    public async Task Submit_FillInTheBlank_InternalWhitespace_NormalizedOnlyWhenTrimWhitespaceEnabled(
+        string? gradingConfig,
+        string text,
+        bool expectedCorrect)
+    {
+        var quiz = await CreateQuizAsync(FillInTheBlank(points: 2, gradingConfig: gradingConfig));
+        var question = quiz.Question;
+
+        var result = await SubmitAsync(await api.CreateUserAsync(), quiz, Fill(question, text));
+
+        AssertGraded(result, question, expectedCorrect, expectedCorrect ? 2m : 0m);
+    }
+
+    [Theory]
+    [InlineData("""{"caseSensitive":true}""", "woof", false)]
+    [InlineData("""{"caseSensitive":true}""", "Woof", true)]
+    [InlineData("""{"trimWhitespace":false}""", " Woof ", false)]
+    [InlineData("""{"trimWhitespace":false}""", "Woof", true)]
+    public async Task Submit_Matching_RespectsCaseSensitiveAndTrimWhitespaceConfig(
+        string gradingConfig,
+        string dogMatchText,
+        bool expectedCorrect)
+    {
+        var quiz = await CreateQuizAsync(Matching(points: 3, gradingConfig: gradingConfig));
+        var question = quiz.Question;
+
+        var result = await SubmitAsync(await api.CreateUserAsync(), quiz,
+            Match(question, ("Dog", dogMatchText), ("Cat", "Meow"), ("Cow", "Moo")));
+
+        AssertGraded(result, question, expectedCorrect, expectedCorrect ? 3m : 0m);
+    }
+
     [Fact]
     public async Task Submit_Matching_EveryPairMatched_IsCorrect()
     {
@@ -652,6 +687,19 @@ public sealed class QuestionTypeGradingTests(QuizMateApiFactory api)
 
         var problem = await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
         Assert.Contains(expectedMessage, problem.ToJsonString());
+    }
+
+    [Theory]
+    [InlineData("{bad")]
+    [InlineData("[1,2]")]
+    [InlineData("""{"allowPartialCredit":"yes"}""")]
+    public async Task Create_InvalidGradingConfig_ReturnsBadRequest(string gradingConfig)
+    {
+        var owner = await api.CreateUserAsync("author");
+
+        var response = await PostQuizAsync(owner, FillInTheBlank(points: 2, gradingConfig: gradingConfig));
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
     }
 
     [Fact]

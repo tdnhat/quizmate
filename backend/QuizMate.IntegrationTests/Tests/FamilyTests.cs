@@ -283,10 +283,18 @@ public sealed class FamilyTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task RevokeLink_ParentRevokesManagedChildLink_ChildNoLongerListed()
+    public async Task RevokeLink_ParentRevokesManagedChildLink_ReturnsConflictUntilUpgraded()
     {
         var parent = await CreateParentAsync();
         var child = await CreateChildAsync(parent);
+
+        var blocked = await RevokeAsync(parent, child.Response.LinkId);
+
+        await blocked.ShouldHaveStatus(HttpStatusCode.Conflict);
+        Assert.Single(await GetChildrenAsync(parent));
+
+        await (await UpgradeAsync(parent, child.StudentId, $"{child.UserName}@example.test"))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
 
         var response = await RevokeAsync(parent, child.Response.LinkId);
 
@@ -514,13 +522,28 @@ public sealed class FamilyTests(QuizMateApiFactory api)
     [Fact]
     public async Task ResetManagedChildPassword_RevokedLink_ReturnsNotFound()
     {
+        var admin = await api.CreateAdminAsync();
         var parent = await CreateParentAsync();
         var child = await CreateChildAsync(parent);
-        await (await RevokeAsync(parent, child.Response.LinkId)).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await (await RevokeAsync(admin, child.Response.LinkId)).ShouldHaveStatus(HttpStatusCode.NoContent);
 
         var response = await ResetPasswordAsync(parent, child.StudentId, NewPassword());
 
         await response.ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData(PersonaType.Teacher)]
+    [InlineData(PersonaType.Parent)]
+    public async Task ActivatePersona_ManagedChildActivatingTeacherOrParent_ReturnsForbidden(PersonaType persona)
+    {
+        var parent = await CreateParentAsync();
+        var child = await CreateChildAsync(parent);
+        var childUser = await api.LoginAsync(child.UserName, child.Password);
+
+        var response = await api.Client(childUser).PostAsJsonAsync("/api/auth/me/personas", new { persona });
+
+        await response.ShouldHaveStatus(HttpStatusCode.Forbidden);
     }
 
     [Fact]

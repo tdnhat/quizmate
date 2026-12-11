@@ -28,6 +28,15 @@ Issues found by reading the code on branch `v2` while writing the V2 integration
 | C4: removing a member returned `403` to a caller outside the classroom, while read routes return `404`. | `RemoveMemberAsync` returns `404` to outsiders and `403` to members who do not own the classroom. Test `ClassroomTests.ManagementRoutes_NonOwnerTeacher_*`. |
 | C5: `AssignmentResponse.TargetStudentIds` exposed classmates' user ids to targeted students. | Students get an empty list; the teacher and admins see the ids. Test `AssignmentTests.Create_SelectedStudents_VisibleOnlyToSelected`. |
 | C6: a removed member stayed in their groups. | `RemoveMemberAsync` also removes them from the classroom's groups. Test `ClassroomTests.RemoveMember_AlsoRemovesThemFromTheirGroups`. |
+| Q1: `generate-from-matrix` did not check that `GradeId` and `CurriculumId` exist. | `QuestionBankCommandService.GenerateQuizFromMatrixAsync` checks both and returns `404`. Tests `QuestionBankTests.GenerateFromMatrix_Unknown*_ReturnsNotFound`. |
+| Q2: importing from the bank did not check that the item's subject matches the quiz's subject. | `QuestionBankCommandService.ImportIntoQuizDraftAsync` returns `400` on mismatch. Test `QuestionBankTests.ImportFromBank_ItemFromDifferentSubject_ReturnsBadRequest`. |
+| Q3: bank items could use an inactive topic. | `QuestionBankCommandService.EnsureTopicValidAsync` rejects inactive topics (`400`). Test `QuestionBankTests.Create_InactiveTopic_ReturnsBadRequest`. |
+| G1: an invalid `GradingConfig` JSON string was accepted when authoring and silently fell back to defaults. | `QuestionGradingConfig.NormalizeAndValidate` validates JSON objects on quiz and bank-item authoring (`400`). Test `QuestionTypeGradingTests.Create_InvalidGradingConfig_ReturnsBadRequest`. |
+| G2: `FillInTheBlank` trimmed only outer whitespace, so "Ha  Noi" did not match "Ha Noi". | `QuestionGradingConfig.NormalizeText` collapses internal whitespace when `TrimWhitespace` is enabled. Test `QuestionTypeGradingTests.Submit_FillInTheBlank_InternalWhitespace_NormalizedOnlyWhenTrimWhitespaceEnabled`. |
+| G3: `Matching` always ignored case and outer whitespace instead of reading `CaseSensitive`/`TrimWhitespace`. | `MatchingQuestionGrader` uses `QuestionGradingConfig.NormalizeText` and `TextComparison`. Test `QuestionTypeGradingTests.Submit_Matching_RespectsCaseSensitiveAndTrimWhitespaceConfig`. |
+| A1: a managed child could activate the `Teacher` or `Parent` persona. | `ProfileCommandService.ActivatePersonaAsync` returns `403` for managed children activating non-`Student` personas. Test `FamilyTests.ActivatePersona_ManagedChildActivatingTeacherOrParent_ReturnsForbidden`. |
+| A2: a parent could revoke a `ManagedChild` link before upgrading the child. | `ParentStudentLink.Revoke` returns `409` for parents until upgraded (admins can still revoke). Tests `FamilyTests.RevokeLink_ParentRevokesManagedChildLink_ReturnsConflictUntilUpgraded`, `FamilyTests.ResetManagedChildPassword_RevokedLink_ReturnsNotFound`. |
+| A3: `PATCH api/auth/me/default-persona` with an undefined persona returned `403` instead of `400`. | `ProfileCommandService.SetDefaultPersonaAsync` validates `Enum.IsDefined` before checking roles (`400`). Test `AccountPersonaTests.SetDefaultPersona_UndefinedPersona_ReturnsBadRequest`. |
 
 ## Decisions
 
@@ -44,29 +53,10 @@ Made on 2026-12-11 before the fixes started.
 |---|---|---|---|
 | C7 | Low | `ShuffleQuestions` and `ShuffleAnswers` are stored but nothing applies them when a student takes the quiz. The take view `GET api/quizzes/{id}` does not know which assignment the student is taking, so applying them needs an assignment-aware take route. | `Assignment.cs`, `QuizQueryService.GetTakeQuizAsync` |
 
-## Question bank
-
-| # | Severity | Issue | Where |
-|---|---|---|---|
-| Q1 | Medium | `generate-from-matrix` does not check that `GradeId` and `CurriculumId` exist; an unknown id probably hits the foreign key and returns `500`. | `QuestionBankCommandService.GenerateQuizFromMatrixAsync` |
-| Q2 | Low | Importing from the bank does not check that the item's subject matches the quiz's subject. | `QuestionBankCommandService.ImportIntoQuizDraftAsync` |
-| Q3 | Low | Bank items can use an inactive topic. | `QuestionBankCommandService.EnsureTopicValidAsync` |
-
-## Grading
-
-| # | Severity | Issue | Where |
-|---|---|---|---|
-| G1 | Low | An invalid `GradingConfig` JSON string is accepted when authoring and silently falls back to the defaults. | `QuestionGradingConfig.cs` |
-| G2 | Low | `FillInTheBlank` trims only outer whitespace, so "Ha  Noi" does not match "Ha Noi". | `backend/QuizMate.Domain/Quizzes/Grading/FillInTheBlankQuestionGrader.cs` |
-| G3 | Low | `Matching` always ignores case and outer whitespace and does not read `CaseSensitive`/`TrimWhitespace` from `GradingConfig`. | `QuestionGrader.cs` |
-
 ## Account and family
 
 | # | Severity | Issue | Where |
 |---|---|---|---|
-| A1 | Medium | A managed child can activate the `Teacher` or `Parent` persona. | `ProfileCommandService.ActivatePersonaAsync` |
-| A2 | Low | A parent can revoke a managed child link, which leaves a managed account that no parent can reset or upgrade. The spec does not say what should happen. (Upgrading a child now turns its link into an ordinary link, so the upgraded student can unlink: test `FamilyTests.RevokeLink_UpgradedChildRevokesOwnLink_ChildNoLongerListed`.) | `ParentStudentLink.Partial.cs` |
-| A3 | Low | `PATCH api/auth/me/default-persona` with an undefined persona returns `403` instead of `400`, because the role check runs first. | `ProfileCommandService.cs` |
 | A4 | Medium | Upgrading a managed child keeps the password the parent chose, so the parent can still sign in to the now-independent account. The upgrade rotates the security stamp, which ends existing sessions, but does not hand the password over to the child. The email is also stored unverified: a parent can attach someone else's address, which then blocks that person from registering (`409`) and receives the child's password resets. Fixing it needs an email sender (none exists yet): send a confirmation link and let the child set a new password before the account counts as independent. | `FamilyCommandService.UpgradeManagedChildAsync`, `AppUser.UpgradeManagedChild` |
 
 ## Live sessions

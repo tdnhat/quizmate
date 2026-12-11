@@ -1,5 +1,6 @@
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Grading;
 using QuizMate.Domain.Quizzes.Validation;
 
 namespace QuizMate.Domain.Quizzes.Entities
@@ -114,7 +115,7 @@ namespace QuizMate.Domain.Quizzes.Entities
             TopicId = draft.TopicId;
             CognitiveLevel = Enum.IsDefined(draft.CognitiveLevel) ? draft.CognitiveLevel : CognitiveLevel.Understand;
             ContentFormat = Enum.IsDefined(draft.ContentFormat) ? draft.ContentFormat : ContentFormat.MarkdownLatex;
-            GradingConfig = string.IsNullOrWhiteSpace(draft.GradingConfig) ? null : draft.GradingConfig.Trim();
+            GradingConfig = QuestionGradingConfig.NormalizeAndValidate(draft.GradingConfig);
         }
 
         internal IReadOnlyList<QuizPublishError> GetPublishErrors(int questionIndex) =>

@@ -94,16 +94,21 @@ namespace QuizMate.Domain.Account.Entities
                 return;
             }
 
-            if (!isAdmin && actorUserId != ParentId)
+            if (!isAdmin)
             {
-                if (actorUserId != StudentId)
+                if (actorUserId != ParentId && actorUserId != StudentId)
                 {
                     throw new ForbiddenException("You do not have permission to revoke this link.");
                 }
 
                 if (LinkType == ParentStudentLinkType.ManagedChild)
                 {
-                    throw new ForbiddenException("A managed child account cannot unlink itself from its parent.");
+                    if (actorUserId == StudentId)
+                    {
+                        throw new ForbiddenException("A managed child account cannot unlink itself from its parent.");
+                    }
+
+                    throw new ConflictException("Upgrade the managed child to an independent account before unlinking.");
                 }
             }
 

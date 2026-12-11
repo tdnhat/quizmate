@@ -28,9 +28,9 @@ namespace QuizMate.Domain.Quizzes.Grading
                     throw new BadRequestException("Each matching pair must belong to its question in this quiz.");
                 }
 
-                var submitted = (pair.MatchedText ?? string.Empty).Trim();
-                var expected = (answer.MatchText ?? string.Empty).Trim();
-                if (string.Equals(submitted, expected, StringComparison.OrdinalIgnoreCase))
+                var submitted = config.NormalizeText(pair.MatchedText);
+                var expected = config.NormalizeText(answer.MatchText);
+                if (string.Equals(submitted, expected, config.TextComparison))
                 {
                     matchedCount++;
                 }

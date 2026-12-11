@@ -599,6 +599,58 @@ public sealed class QuestionBankTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task ImportFromBank_ItemFromDifferentSubject_ReturnsBadRequest()
+    {
+        var teacher = await CreateTeacherAsync();
+        var otherSubject = await CreateSubjectWithTopicsAsync(topicCount: 1);
+        var quiz = await api.CreateQuizAsync(teacher, questionCount: 1, isPublic: false);
+        var otherItemId = await CreateItemAsync(teacher, ItemRequest(otherSubject.SubjectId, otherSubject.TopicIds[0]));
+
+        var response = await ImportAsync(teacher, quiz.Id, otherItemId);
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Create_InactiveTopic_ReturnsBadRequest()
+    {
+        var admin = await api.CreateAdminAsync();
+        var subject = await CreateSubjectWithTopicsAsync(topicCount: 1);
+        var topicId = subject.TopicIds[0];
+        await (await api.Client(admin).PostAsync($"/api/topics/{topicId}/toggle-active", null))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        var teacher = await CreateTeacherAsync();
+        var response = await api.Client(teacher).PostAsJsonAsync("/api/question-bank", ItemRequest(subject.SubjectId, topicId));
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task GenerateFromMatrix_UnknownCurriculum_ReturnsNotFound()
+    {
+        var teacher = await CreateTeacherAsync();
+        var request = MatrixRequest(TestApi.SeededSubjectId, Rule(TestApi.SeededTopicId, null, 1));
+        request.CurriculumId = int.MaxValue;
+
+        var response = await GenerateAsync(teacher, request);
+
+        await response.ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GenerateFromMatrix_UnknownGrade_ReturnsNotFound()
+    {
+        var teacher = await CreateTeacherAsync();
+        var request = MatrixRequest(TestApi.SeededSubjectId, Rule(TestApi.SeededTopicId, null, 1));
+        request.GradeId = int.MaxValue;
+
+        var response = await GenerateAsync(teacher, request);
+
+        await response.ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task GenerateFromMatrix_NotEnoughBankQuestions_ReturnsBadRequest()
     {
         var subject = await CreateSubjectWithTopicsAsync(topicCount: 1);

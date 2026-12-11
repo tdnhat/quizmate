@@ -146,6 +146,11 @@ namespace QuizMate.Application.Account.Commands.Profile
             }
 
             var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
+            if (user.IsManagedChild && request.Persona != PersonaType.Student)
+            {
+                throw new ForbiddenException("A managed child account cannot activate other personas.");
+            }
+
             var roleName = request.Persona.ToString();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -178,6 +183,11 @@ namespace QuizMate.Application.Account.Commands.Profile
 
         public async Task SetDefaultPersonaAsync(SetDefaultPersonaRequest request, CancellationToken cancellationToken)
         {
+            if (!Enum.IsDefined(request.Persona))
+            {
+                throw new BadRequestException($"Persona '{request.Persona}' is not valid.");
+            }
+
             var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
 
