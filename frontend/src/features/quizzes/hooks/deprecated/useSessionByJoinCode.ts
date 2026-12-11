@@ -5,10 +5,10 @@ import { getSessionByJoinCode } from "../../api/sessionApi";
  * @deprecated Use hooks from the session folder instead
  * React Query hook for fetching session by join code
  */
-export const useSessionByJoinCode = (joinCode: string, token?: string) => {
+export const useSessionByJoinCode = (joinCode: string) => {
     return useQuery({
         queryKey: ['session', joinCode],
-        queryFn: () => getSessionByJoinCode(joinCode, token),
+        queryFn: () => getSessionByJoinCode(joinCode),
         enabled: !!joinCode,
         retry: (failureCount, error) => {
             // Don't retry on 404 errors

@@ -7,6 +7,8 @@ export * from './host';
 
 // Export participant hooks
 export * from './participant/useParticipateQuiz';
+export * from './participant/useJoinQuiz';
+export * from './participant/useSessionByJoinCode';
 
 // Export other specialized hooks
 export { useQuizResults } from './useQuizResults';

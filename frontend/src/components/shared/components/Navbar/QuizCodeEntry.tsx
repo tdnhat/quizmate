@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useSessionByJoinCode } from "@/features/quizzes/hooks/participant/useSessionByJoinCode";
-import { useAuth } from "@/features/auth/hooks/useAuth";
 import {
     Tooltip,
     TooltipContent,
@@ -19,7 +18,6 @@ interface QuizCodeEntryProps {
 }
 
 const QuizCodeEntry = ({ onJoin, className }: QuizCodeEntryProps) => {
-    const { token } = useAuth();
     const [joinCode, setJoinCode] = useState("");
     const [debouncedCode, setDebouncedCode] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
@@ -62,7 +60,7 @@ const QuizCodeEntry = ({ onJoin, className }: QuizCodeEntryProps) => {
         isError,
         error,
         isSuccess,
-    } = useSessionByJoinCode(isValidFormat ? debouncedCode : "", token);
+    } = useSessionByJoinCode(isValidFormat ? debouncedCode : "");
 
     // Set error message when query fails
     useEffect(() => {

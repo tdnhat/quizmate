@@ -43,10 +43,7 @@ export const useJoinQuiz = ({
             try {
                 setIsLoading(true);
                 setError(null);
-                const data = await getSessionByJoinCode(
-                    joinCode,
-                    token || undefined
-                );
+                const data = await getSessionByJoinCode(joinCode);
                 setSessionInfo(data);
             } catch (err) {
                 console.error("Failed to fetch session info:", err);
@@ -76,7 +73,7 @@ export const useJoinQuiz = ({
         // If authenticated but no session info yet, try to fetch it
         if (!sessionInfo && token) {
             setIsLoading(true);
-            getSessionByJoinCode(joinCode || "", token)
+            getSessionByJoinCode(joinCode || "")
                 .then((data) => {
                     setSessionInfo(data);
                     navigate(`/quizzes/participate/${data.id}`);
