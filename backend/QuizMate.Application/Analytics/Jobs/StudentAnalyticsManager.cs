@@ -5,6 +5,7 @@ using QuizMate.Domain.Analytics.Entities;
 using QuizMate.Domain.Analytics.Repositories;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Enums;
+using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.QuizSessions.Repositories;
 using QuizMate.Domain.Results.Repositories;
 
@@ -21,10 +22,13 @@ namespace QuizMate.Application.Analytics.Jobs
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
 
-        // One result or session can hold several answers for the same topic/level or question;
-        // these caches keep rows staged earlier in the run visible, so they are updated instead of inserted twice.
-        private readonly Dictionary<(int StudentId, int TopicId, CognitiveLevel Level), StudentTopicMastery?> _masteryCache = [];
-        private readonly Dictionary<(int StudentId, int QuestionId), MistakeEntry?> _mistakeCache = [];
+        private const int DigestChunkSize = 500;
+        private const int DigestWeakTopicCount = 3;
+
+        // Each run preloads the rows it may touch, so a missing key means no row exists yet.
+        // Rows created during the run are added too, so a second answer updates them instead of inserting twice.
+        private readonly Dictionary<(int StudentId, int TopicId, CognitiveLevel Level), StudentTopicMastery> _masteryCache = [];
+        private readonly Dictionary<(int StudentId, int QuestionId), MistakeEntry> _mistakeCache = [];
 
         public StudentAnalyticsManager(IResultRepository resultRepo
             , IQuizSessionRepository quizSessionRepo
@@ -68,6 +72,9 @@ namespace QuizMate.Application.Analytics.Jobs
             var fallbackTopicId = latestResult.Publication.PrimaryTopicId;
             var now = latestResult.AttemptedAt;
 
+            var questions = latestResult.ResultAnswers.Select(answer => answer.Question).ToList();
+            await PreloadAsync([userId], questions, fallbackTopicId, cancellationToken);
+
             foreach (var resultAnswer in latestResult.ResultAnswers)
             {
                 var question = resultAnswer.Question;
@@ -75,24 +82,22 @@ namespace QuizMate.Application.Analytics.Jobs
 
                 if (topicId.HasValue)
                 {
-                    await UpsertMasteryAsync(userId
+                    UpsertMastery(userId
                         , subjectId
                         , topicId.Value
                         , question.CognitiveLevel
                         , resultAnswer.IsCorrect
                         , sourceWeight
-                        , now
-                        , cancellationToken);
+                        , now);
                 }
 
-                await UpsertMistakeAsync(userId
+                UpsertMistake(userId
                     , latestResult.QuizId
                     , question.Id
                     , topicId
                     , question.CognitiveLevel
                     , resultAnswer.IsCorrect
-                    , now
-                    , cancellationToken);
+                    , now);
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -112,14 +117,15 @@ namespace QuizMate.Application.Analytics.Jobs
             var fallbackTopicId = session.Publication.PrimaryTopicId;
             var now = session.EndedAt ?? Now;
 
-            foreach (var participant in session.Participants)
-            {
-                if (!participant.UserId.HasValue)
-                {
-                    continue;
-                }
+            var students = session.Participants.Where(participant => participant.UserId.HasValue).ToList();
+            await PreloadAsync(students.Select(participant => participant.UserId!.Value).ToList()
+                , students.SelectMany(participant => participant.Answers).Select(answer => answer.Question).ToList()
+                , fallbackTopicId
+                , cancellationToken);
 
-                var studentId = participant.UserId.Value;
+            foreach (var participant in students)
+            {
+                var studentId = participant.UserId!.Value;
                 foreach (var sessionAnswer in participant.Answers)
                 {
                     var question = sessionAnswer.Question;
@@ -127,24 +133,22 @@ namespace QuizMate.Application.Analytics.Jobs
 
                     if (topicId.HasValue)
                     {
-                        await UpsertMasteryAsync(studentId
+                        UpsertMastery(studentId
                             , subjectId
                             , topicId.Value
                             , question.CognitiveLevel
                             , sessionAnswer.IsCorrect
                             , 0.75m
-                            , now
-                            , cancellationToken);
+                            , now);
                     }
 
-                    await UpsertMistakeAsync(studentId
+                    UpsertMistake(studentId
                         , session.QuizId
                         , question.Id
                         , topicId
                         , question.CognitiveLevel
                         , sessionAnswer.IsCorrect
-                        , now
-                        , cancellationToken);
+                        , now);
                 }
             }
 
@@ -158,63 +162,89 @@ namespace QuizMate.Application.Analytics.Jobs
 
             var activeLinks = await _parentStudentLinkRepo.GetAllActiveWithStudentsQuery()
                 .AsNoTracking()
+                .OrderBy(link => link.ParentId)
+                .ThenBy(link => link.StudentId)
                 .Select(link => new { link.ParentId, StudentId = link.StudentId!.Value })
                 .ToListAsync(cancellationToken);
 
-            foreach (var link in activeLinks)
+            // Three queries per chunk, whatever the number of links in it.
+            foreach (var chunk in activeLinks.Chunk(DigestChunkSize))
             {
-                if (await _parentWeeklyDigestRepo.ExistsForWeekAsync(link.ParentId, link.StudentId, weekStart, cancellationToken))
+                var parentIds = chunk.Select(link => link.ParentId).Distinct().ToList();
+                var studentIds = chunk.Select(link => link.StudentId).Distinct().ToList();
+
+                var existingPairs = await _parentWeeklyDigestRepo.GetExistingPairsForWeekAsync(weekStart, parentIds, cancellationToken);
+
+                var resultsByStudent = (await _resultRepo.GetByStudentsInPeriodQuery(studentIds, weekStart, weekEnd)
+                        .AsNoTracking()
+                        .Select(result => new
+                        {
+                            result.UserId,
+                            result.TimeTaken,
+                            result.Source,
+                            result.Score,
+                            result.MaxScore,
+                        })
+                        .ToListAsync(cancellationToken))
+                    .ToLookup(result => result.UserId);
+
+                var weakTopicsByStudent = (await _studentTopicMasteryRepo.GetWeakestByStudentsQuery(studentIds, DigestWeakTopicCount)
+                        .AsNoTracking()
+                        .Select(mastery => new
+                        {
+                            mastery.StudentId,
+                            mastery.TopicId,
+                            TopicName = mastery.Topic.Name,
+                            mastery.MasteryScore,
+                            mastery.Id,
+                        })
+                        .ToListAsync(cancellationToken))
+                    .ToLookup(mastery => mastery.StudentId);
+
+                foreach (var link in chunk)
                 {
-                    continue;
+                    if (existingPairs.Contains((link.ParentId, link.StudentId)))
+                    {
+                        continue;
+                    }
+
+                    var weekResults = resultsByStudent[link.StudentId].ToList();
+                    var totalStudySeconds = weekResults.Sum(result => result.TimeTaken);
+                    var quizzesCompleted = weekResults.Count;
+                    var assignmentsCompleted = weekResults.Count(result => result.Source == ResultSource.Assignment);
+                    var avgPassRate = weekResults.Count > 0
+                        ? weekResults.Average(result => result.MaxScore > 0 ? (result.Score / result.MaxScore) * 100m : 0m)
+                        : 0m;
+
+                    var weakTopics = weakTopicsByStudent[link.StudentId]
+                        .OrderBy(mastery => mastery.MasteryScore)
+                        .ThenBy(mastery => mastery.Id)
+                        .Select(mastery => new
+                        {
+                            topicId = mastery.TopicId,
+                            topicName = mastery.TopicName,
+                            masteryScore = mastery.MasteryScore,
+                        })
+                        .ToList();
+
+                    var summaryJson = JsonSerializer.Serialize(new
+                    {
+                        weakTopics,
+                        generatedAtUtc = Now,
+                    });
+
+                    var digest = ParentWeeklyDigest.Create(link.ParentId
+                        , link.StudentId
+                        , weekStart
+                        , weekEnd
+                        , totalStudySeconds
+                        , quizzesCompleted
+                        , assignmentsCompleted
+                        , avgPassRate
+                        , summaryJson);
+
+                    _parentWeeklyDigestRepo.Add(digest);
                 }
-
-                var weekResults = await _resultRepo.GetByStudentInPeriodQuery(link.StudentId, weekStart, weekEnd)
-                    .AsNoTracking()
-                    .Select(result => new
-                    {
-                        result.TimeTaken,
-                        result.Source,
-                        result.Score,
-                        result.MaxScore,
-                    })
-                    .ToListAsync(cancellationToken);
-
-                var totalStudySeconds = weekResults.Sum(result => result.TimeTaken);
-                var quizzesCompleted = weekResults.Count;
-                var assignmentsCompleted = weekResults.Count(result => result.Source == ResultSource.Assignment);
-                var avgPassRate = weekResults.Count > 0
-                    ? weekResults.Average(result => result.MaxScore > 0 ? (result.Score / result.MaxScore) * 100m : 0m)
-                    : 0m;
-
-                var weakTopics = await _studentTopicMasteryRepo.GetByStudentQuery(link.StudentId)
-                    .AsNoTracking()
-                    .OrderBy(mastery => mastery.MasteryScore)
-                    .Take(3)
-                    .Select(mastery => new
-                    {
-                        topicId = mastery.TopicId,
-                        topicName = mastery.Topic.Name,
-                        masteryScore = mastery.MasteryScore,
-                    })
-                    .ToListAsync(cancellationToken);
-
-                var summaryJson = JsonSerializer.Serialize(new
-                {
-                    weakTopics,
-                    generatedAtUtc = Now,
-                });
-
-                var digest = ParentWeeklyDigest.Create(link.ParentId
-                    , link.StudentId
-                    , weekStart
-                    , weekEnd
-                    , totalStudySeconds
-                    , quizzesCompleted
-                    , assignmentsCompleted
-                    , avgPassRate
-                    , summaryJson);
-
-                _parentWeeklyDigestRepo.Add(digest);
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -226,50 +256,69 @@ namespace QuizMate.Application.Analytics.Jobs
             _mistakeCache.Clear();
         }
 
-        private async Task UpsertMasteryAsync(int studentId
+        private async Task PreloadAsync(IReadOnlyCollection<int> studentIds
+            , IReadOnlyCollection<Question> questions
+            , int? fallbackTopicId
+            , CancellationToken cancellationToken)
+        {
+            if (studentIds.Count == 0 || questions.Count == 0)
+            {
+                return;
+            }
+
+            var topicIds = questions
+                .Select(question => question.TopicId ?? fallbackTopicId)
+                .OfType<int>()
+                .Distinct()
+                .ToList();
+            if (topicIds.Count > 0)
+            {
+                var masteries = await _studentTopicMasteryRepo.GetForBatchAsync(studentIds, topicIds, cancellationToken);
+                foreach (var mastery in masteries)
+                {
+                    _masteryCache[(mastery.StudentId, mastery.TopicId, mastery.CognitiveLevel)] = mastery;
+                }
+            }
+
+            var questionIds = questions.Select(question => question.Id).Distinct().ToList();
+            var mistakes = await _mistakeEntryRepo.GetForBatchAsync(studentIds, questionIds, cancellationToken);
+            foreach (var mistake in mistakes)
+            {
+                _mistakeCache[(mistake.StudentId, mistake.QuestionId)] = mistake;
+            }
+        }
+
+        private void UpsertMastery(int studentId
             , int subjectId
             , int topicId
             , CognitiveLevel cognitiveLevel
             , bool isCorrect
             , decimal sourceWeight
-            , DateTime now
-            , CancellationToken cancellationToken)
+            , DateTime now)
         {
             var key = (studentId, topicId, cognitiveLevel);
-            if (!_masteryCache.TryGetValue(key, out var existing))
-            {
-                existing = await _studentTopicMasteryRepo.FindAsync(studentId, topicId, cognitiveLevel, cancellationToken);
-            }
-
-            if (existing == null)
-            {
-                var created = StudentTopicMastery.Create(
-                    studentId, subjectId, topicId, cognitiveLevel, isCorrect, sourceWeight, now);
-                _studentTopicMasteryRepo.Add(created);
-                _masteryCache[key] = created;
-            }
-            else
+            if (_masteryCache.TryGetValue(key, out var existing))
             {
                 existing.RecordAttempt(isCorrect, sourceWeight, now);
-                _masteryCache[key] = existing;
+                return;
             }
+
+            var created = StudentTopicMastery.Create(
+                studentId, subjectId, topicId, cognitiveLevel, isCorrect, sourceWeight, now);
+            _studentTopicMasteryRepo.Add(created);
+            _masteryCache[key] = created;
         }
 
-        private async Task UpsertMistakeAsync(int studentId
+        private void UpsertMistake(int studentId
             , int quizId
             , int questionId
             , int? topicId
             , CognitiveLevel cognitiveLevel
             , bool isCorrect
-            , DateTime now
-            , CancellationToken cancellationToken)
+            , DateTime now)
         {
             var key = (studentId, questionId);
-            if (!_mistakeCache.TryGetValue(key, out var existing))
-            {
-                existing = await _mistakeEntryRepo.FindAsync(studentId, questionId, cancellationToken);
-                _mistakeCache[key] = existing;
-            }
+            _mistakeCache.TryGetValue(key, out var existing);
 
             if (isCorrect)
             {

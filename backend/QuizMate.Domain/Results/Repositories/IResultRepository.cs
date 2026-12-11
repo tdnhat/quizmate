@@ -14,7 +14,7 @@ namespace QuizMate.Domain.Results.Repositories
 
         IQueryable<Result> GetByStudentSinceQuery(int studentId, DateTime sinceUtc);
 
-        IQueryable<Result> GetByStudentInPeriodQuery(int studentId, DateTime fromUtc, DateTime toUtc);
+        IQueryable<Result> GetByStudentsInPeriodQuery(IReadOnlyCollection<int> studentIds, DateTime fromUtc, DateTime toUtc);
 
         IQueryable<Result> GetByAssignmentQuery(int assignmentId);
 

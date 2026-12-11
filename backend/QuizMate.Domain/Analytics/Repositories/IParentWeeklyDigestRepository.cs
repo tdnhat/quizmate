@@ -7,6 +7,9 @@ namespace QuizMate.Domain.Analytics.Repositories
     {
         Task<ParentWeeklyDigest?> FindByIdAsync(int id, CancellationToken cancellationToken);
 
-        Task<bool> ExistsForWeekAsync(int parentId, int studentId, DateTime weekStartUtc, CancellationToken cancellationToken);
+        /// <summary>The (parent, student) pairs among <paramref name="parentIds"/> that already have a digest for the week.</summary>
+        Task<HashSet<(int ParentId, int StudentId)>> GetExistingPairsForWeekAsync(DateTime weekStartUtc
+            , IReadOnlyCollection<int> parentIds
+            , CancellationToken cancellationToken);
     }
 }

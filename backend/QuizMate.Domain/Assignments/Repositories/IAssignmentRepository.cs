@@ -11,7 +11,11 @@ namespace QuizMate.Domain.Assignments.Repositories
 
         IQueryable<Assignment> GetExamsForStudentQuery(int studentId);
 
-        IQueryable<Assignment> GetActiveByStudentQuery(int studentId);
+        /// <summary>Assignments that target the student, in any classroom. Callers add the classroom or ID filter.</summary>
+        IQueryable<Assignment> GetTargetedToStudentQuery(int studentId);
+
+        /// <summary>Assignments targeting the student in non-archived classrooms where they are an active member.</summary>
+        IQueryable<Assignment> GetActiveTargetedByStudentQuery(int studentId);
 
         IQueryable<Assignment> GetByClassroomQuery(int classroomId);
 

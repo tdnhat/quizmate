@@ -93,8 +93,8 @@ namespace QuizMate.Infrastructure.Repositories.Results
         public IQueryable<Result> GetByStudentSinceQuery(int studentId, DateTime sinceUtc) =>
             DbSet.Where(result => result.UserId == studentId && result.AttemptedAt >= sinceUtc);
 
-        public IQueryable<Result> GetByStudentInPeriodQuery(int studentId, DateTime fromUtc, DateTime toUtc) =>
-            DbSet.Where(result => result.UserId == studentId
+        public IQueryable<Result> GetByStudentsInPeriodQuery(IReadOnlyCollection<int> studentIds, DateTime fromUtc, DateTime toUtc) =>
+            DbSet.Where(result => studentIds.Contains(result.UserId)
                 && result.AttemptedAt >= fromUtc
                 && result.AttemptedAt < toUtc);
 

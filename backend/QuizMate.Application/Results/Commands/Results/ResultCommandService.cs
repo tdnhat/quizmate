@@ -68,7 +68,7 @@ namespace QuizMate.Application.Results.Commands.Results
 
                 // Access before state, so an outsider cannot learn whether the assignment is open.
                 var isMember = await _classroomMemberRepo.IsActiveMemberAsync(assignment.ClassroomId, userId, cancellationToken);
-                if (!isMember || !IsStudentTargeted(assignment, userId))
+                if (!isMember || !assignment.IsTargetedToStudent(userId))
                 {
                     throw new ForbiddenException("You are not assigned to this assignment.");
                 }
@@ -136,13 +136,5 @@ namespace QuizMate.Application.Results.Commands.Results
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result.Id;
         }
-
-        private static bool IsStudentTargeted(Assignment assignment, int studentId) =>
-            assignment.TargetType switch
-            {
-                AssignmentTargetType.Group => assignment.TargetGroup?.GroupMembers.Any(member => member.StudentId == studentId) ?? false,
-                AssignmentTargetType.SelectedStudents => assignment.TargetStudentIds.Contains(studentId),
-                _ => true,
-            };
     }
 }

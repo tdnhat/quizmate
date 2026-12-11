@@ -186,6 +186,39 @@ namespace QuizMate.Domain.Assignments.Entities
             }
         }
 
+        /// <summary>
+        /// Whether the assignment targets the student. Needs <see cref="TargetGroup"/> and its members loaded
+        /// (see <c>IAssignmentRepository.GetWithTargetsAsync</c>); queries use the repository's SQL form.
+        /// </summary>
+        public bool IsTargetedToStudent(int studentId) =>
+            TargetType switch
+            {
+                AssignmentTargetType.Group => TargetGroup?.GroupMembers.Any(member => member.StudentId == studentId) ?? false,
+                AssignmentTargetType.SelectedStudents => TargetStudentIds.Contains(studentId),
+                _ => true,
+            };
+
+        /// <summary>
+        /// The targeted students: <paramref name="allActiveStudentIds"/> for the whole class, otherwise the explicit targets.
+        /// Needs <see cref="TargetGroup"/> and its members loaded.
+        /// </summary>
+        public HashSet<int> ResolveTargetedStudentIds(IEnumerable<int> allActiveStudentIds) =>
+            ResolveExplicitTargetIds(TargetType
+                , TargetGroup?.GroupMembers.Select(member => member.StudentId) ?? []
+                , TargetStudentIds)
+            ?? allActiveStudentIds.ToHashSet();
+
+        /// <summary>The explicitly targeted students, or <c>null</c> when the assignment targets the whole class.</summary>
+        public static HashSet<int>? ResolveExplicitTargetIds(AssignmentTargetType targetType
+            , IEnumerable<int> groupStudentIds
+            , IEnumerable<int> targetStudentIds) =>
+            targetType switch
+            {
+                AssignmentTargetType.Group => groupStudentIds.ToHashSet(),
+                AssignmentTargetType.SelectedStudents => targetStudentIds.ToHashSet(),
+                _ => null,
+            };
+
         public bool AreAnswersRevealed(DateTime now) =>
             IsAnswersRevealed(Mode, ShowCorrectAnswersAfterDue, Status, DueAt, now);
 

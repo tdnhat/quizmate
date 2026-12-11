@@ -1,12 +1,14 @@
 using QuizMate.Domain.Analytics.Entities;
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Enums;
 
 namespace QuizMate.Domain.Analytics.Repositories
 {
     public interface IStudentTopicMasteryRepository : IRepository<StudentTopicMastery>
     {
-        Task<StudentTopicMastery?> FindAsync(int studentId, int topicId, CognitiveLevel cognitiveLevel, CancellationToken cancellationToken);
+        /// <summary>Tracked rows for every student and topic pair in the two sets (a superset of the pairs the caller needs).</summary>
+        Task<List<StudentTopicMastery>> GetForBatchAsync(IReadOnlyCollection<int> studentIds
+            , IReadOnlyCollection<int> topicIds
+            , CancellationToken cancellationToken);
 
         Task<List<int>> GetWeakestTopicIdsAsync(int studentId, int subjectId, int limit, CancellationToken cancellationToken);
 
@@ -15,6 +17,7 @@ namespace QuizMate.Domain.Analytics.Repositories
             , decimal threshold
             , CancellationToken cancellationToken);
 
-        IQueryable<StudentTopicMastery> GetByStudentQuery(int studentId);
+        /// <summary>The <paramref name="take"/> lowest-scoring rows of each student, ranked in SQL.</summary>
+        IQueryable<StudentTopicMastery> GetWeakestByStudentsQuery(IReadOnlyCollection<int> studentIds, int take);
     }
 }

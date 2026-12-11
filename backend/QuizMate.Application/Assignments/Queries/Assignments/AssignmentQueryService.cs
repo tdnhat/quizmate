@@ -8,7 +8,6 @@ using QuizMate.Contracts.Common;
 using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Classrooms.Repositories;
-using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Results.Repositories;
 
@@ -43,13 +42,11 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             var isManager = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
             var callerId = _currentUser.Id;
 
-            var query = _assignmentRepo.GetQuery(assignment => assignment.ClassroomId == classroomId)
+            var query = (isManager
+                    ? _assignmentRepo.GetByClassroomQuery(classroomId)
+                    : _assignmentRepo.GetTargetedToStudentQuery(callerId)
+                        .Where(assignment => assignment.ClassroomId == classroomId))
                 .AsNoTracking();
-
-            if (!isManager)
-            {
-                query = FilterTargetedToStudent(query, callerId);
-            }
 
             var page = await ApplyFiltersAndPageAsync(query, request, cancellationToken);
             if (!isManager)
@@ -63,10 +60,8 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
         public async Task<PagingResult<AssignmentResponse>> ListMineAsync(ListAssignmentsRequest request, CancellationToken cancellationToken)
         {
             var studentId = _currentUser.Id;
-            var query = _assignmentRepo.GetActiveByStudentQuery(studentId)
+            var query = _assignmentRepo.GetActiveTargetedByStudentQuery(studentId)
                 .AsNoTracking();
-
-            query = FilterTargetedToStudent(query, studentId);
             var page = await ApplyFiltersAndPageAsync(query, request, cancellationToken);
             HideTargetStudents(page.Items);
             return page;
@@ -84,9 +79,8 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             var isManager = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
             if (!isManager)
             {
-                var visible = await FilterTargetedToStudent(
-                        _assignmentRepo.GetQuery(candidate => candidate.Id == id), _currentUser.Id)
-                    .AnyAsync(cancellationToken);
+                var visible = await _assignmentRepo.GetTargetedToStudentQuery(_currentUser.Id)
+                    .AnyAsync(candidate => candidate.Id == id, cancellationToken);
                 if (!visible)
                 {
                     throw new NotFoundException("Assignment not found.");
@@ -126,7 +120,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                 .ThenBy(member => member.StudentId)
                 .ToListAsync(cancellationToken);
 
-            var targetedIds = ResolveTargetedStudentIds(assignment, activeMembers.Select(member => member.StudentId));
+            var targetedIds = assignment.ResolveTargetedStudentIds(activeMembers.Select(member => member.StudentId));
 
             var results = await _resultRepo.GetByAssignmentQuery(assignmentId)
                 .AsNoTracking()
@@ -210,12 +204,8 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                 .ToListAsync(cancellationToken);
             var assignments = assignmentRows.Select(row => row.Column).ToList();
             // A null set means the assignment targets the whole class.
-            var targetedByAssignment = assignmentRows.ToDictionary(row => row.Column.AssignmentId, row => row.TargetType switch
-            {
-                AssignmentTargetType.Group => row.GroupStudentIds.ToHashSet(),
-                AssignmentTargetType.SelectedStudents => row.TargetStudentIds.ToHashSet(),
-                _ => (HashSet<int>?)null,
-            });
+            var targetedByAssignment = assignmentRows.ToDictionary(row => row.Column.AssignmentId
+                , row => Assignment.ResolveExplicitTargetIds(row.TargetType, row.GroupStudentIds, row.TargetStudentIds));
 
             var students = await _classroomMemberRepo.GetActiveByClassroomQuery(classroomId)
                 .AsNoTracking()
@@ -297,24 +287,6 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                 Students = rows,
             };
         }
-
-        private static IQueryable<Assignment> FilterTargetedToStudent(IQueryable<Assignment> query, int studentId) =>
-            query.Where(assignment =>
-                assignment.TargetType == AssignmentTargetType.WholeClass
-                || (assignment.TargetType == AssignmentTargetType.SelectedStudents && assignment.TargetStudentIds.Contains(studentId))
-                || (assignment.TargetType == AssignmentTargetType.Group
-                    && assignment.TargetGroup != null
-                    && assignment.TargetGroup.GroupMembers.Any(member => member.StudentId == studentId)));
-
-        private static HashSet<int> ResolveTargetedStudentIds(Assignment assignment, IEnumerable<int> allActiveStudentIds) =>
-            assignment.TargetType switch
-            {
-                AssignmentTargetType.Group => assignment.TargetGroup?.GroupMembers
-                    .Select(member => member.StudentId)
-                    .ToHashSet() ?? [],
-                AssignmentTargetType.SelectedStudents => assignment.TargetStudentIds.ToHashSet(),
-                _ => allActiveStudentIds.ToHashSet(),
-            };
 
         private static Task<PagingResult<AssignmentResponse>> ApplyFiltersAndPageAsync(IQueryable<Assignment> query
             , ListAssignmentsRequest request

@@ -16,12 +16,15 @@ namespace QuizMate.Infrastructure.Repositories.Analytics
         public Task<ParentWeeklyDigest?> FindByIdAsync(int id, CancellationToken cancellationToken) =>
             DbSet.FirstOrDefaultAsync(digest => digest.Id == id, cancellationToken);
 
-        public Task<bool> ExistsForWeekAsync(int parentId
-            , int studentId
-            , DateTime weekStartUtc
-            , CancellationToken cancellationToken) =>
-            DbSet.AnyAsync(digest => digest.ParentId == parentId
-                && digest.StudentId == studentId
-                && digest.WeekStartUtc == weekStartUtc, cancellationToken);
+        public async Task<HashSet<(int ParentId, int StudentId)>> GetExistingPairsForWeekAsync(DateTime weekStartUtc
+            , IReadOnlyCollection<int> parentIds
+            , CancellationToken cancellationToken)
+        {
+            var pairs = await DbSet.AsNoTracking()
+                .Where(digest => digest.WeekStartUtc == weekStartUtc && parentIds.Contains(digest.ParentId))
+                .Select(digest => new { digest.ParentId, digest.StudentId })
+                .ToListAsync(cancellationToken);
+            return pairs.Select(pair => (pair.ParentId, pair.StudentId)).ToHashSet();
+        }
     }
 }

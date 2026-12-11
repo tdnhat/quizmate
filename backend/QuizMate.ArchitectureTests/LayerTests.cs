@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
 using System.Reflection;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.SignalR;
 using QuizMate.Application;
 using QuizMate.Application.Abstractions.Messaging;
@@ -103,6 +105,33 @@ public sealed class LayerTests
 
         Assert.Empty(stale);
     }
+
+    [Fact]
+    public void Api_DoesNotDeclareRequestOrResponseDtos()
+    {
+        var offenders = Api.GetTypes()
+            .Where(t => t.IsPublic && !IsCompilerGenerated(t))
+            .Where(t => t.Name.EndsWith("Request", StringComparison.Ordinal) || t.Name.EndsWith("Response", StringComparison.Ordinal))
+            .Select(t => t.FullName);
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void ApiEndpoints_DeclareExplicitAuthorization()
+    {
+        var offenders = Api.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(ControllerBase).IsAssignableFrom(t))
+            .SelectMany(controller => controller.GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                .Where(action => action.IsDefined(typeof(HttpMethodAttribute), inherit: true))
+                .Where(action => !DeclaresAuthorization(action) && !DeclaresAuthorization(controller))
+                .Select(action => $"{controller.Name}.{action.Name}"));
+
+        Assert.Empty(offenders);
+    }
+
+    private static bool DeclaresAuthorization(MemberInfo member) =>
+        member.GetCustomAttributes(inherit: true).Any(attribute => attribute is IAuthorizeData or IAllowAnonymous);
 
     private static IEnumerable<Type> EntryPoints() =>
         Api.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } &&

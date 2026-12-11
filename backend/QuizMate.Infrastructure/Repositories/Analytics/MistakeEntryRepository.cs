@@ -13,8 +13,11 @@ namespace QuizMate.Infrastructure.Repositories.Analytics
         {
         }
 
-        public Task<MistakeEntry?> FindAsync(int studentId, int questionId, CancellationToken cancellationToken) =>
-            DbSet.FirstOrDefaultAsync(entry => entry.StudentId == studentId && entry.QuestionId == questionId, cancellationToken);
+        public Task<List<MistakeEntry>> GetForBatchAsync(IReadOnlyCollection<int> studentIds
+            , IReadOnlyCollection<int> questionIds
+            , CancellationToken cancellationToken) =>
+            DbSet.Where(entry => studentIds.Contains(entry.StudentId) && questionIds.Contains(entry.QuestionId))
+                .ToListAsync(cancellationToken);
 
         public Task<List<MistakeEntry>> GetTopUnresolvedForSubjectAsync(int studentId
             , int subjectId
