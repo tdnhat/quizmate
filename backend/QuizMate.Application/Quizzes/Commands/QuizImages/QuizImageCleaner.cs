@@ -4,16 +4,16 @@ using QuizMate.Application.Quizzes.Jobs;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizImages
 {
-    internal sealed class QuizImageCleanupService : IQuizImageCleanupService
+    internal sealed class QuizImageCleaner : IQuizImageCleaner
     {
         private readonly IImageStorage _imageStorage;
         private readonly OnDeleteQuizThumbnailJob _deleteImageJob;
-        private readonly ILogger<QuizImageCleanupService> _logger;
+        private readonly ILogger<QuizImageCleaner> _logger;
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
-        public QuizImageCleanupService(IImageStorage imageStorage
+        public QuizImageCleaner(IImageStorage imageStorage
             , OnDeleteQuizThumbnailJob deleteImageJob
-            , ILogger<QuizImageCleanupService> logger
+            , ILogger<QuizImageCleaner> logger
             , IBackgroundJobManager? backgroundJobManager = null)
         {
             _imageStorage = imageStorage;

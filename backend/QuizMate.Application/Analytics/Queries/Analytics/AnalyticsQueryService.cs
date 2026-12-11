@@ -18,39 +18,39 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
 {
     internal sealed class AnalyticsQueryService : IAnalyticsQueryService
     {
-        private readonly IStudentTopicMasteryRepository _masteryRepository;
-        private readonly IMistakeEntryRepository _mistakeRepository;
-        private readonly IParentWeeklyDigestRepository _digestRepository;
-        private readonly IParentStudentLinkRepository _linkRepository;
-        private readonly IClassroomMemberRepository _memberRepository;
-        private readonly IAssignmentRepository _assignmentRepository;
-        private readonly IResultRepository _resultRepository;
+        private readonly IStudentTopicMasteryRepository studentTopicMasteryRepo;
+        private readonly IMistakeEntryRepository mistakeEntryRepo;
+        private readonly IParentWeeklyDigestRepository parentWeeklyDigestRepo;
+        private readonly IParentStudentLinkRepository parentStudentLinkRepo;
+        private readonly IClassroomMemberRepository classroomMemberRepo;
+        private readonly IAssignmentRepository assignmentRepo;
+        private readonly IResultRepository resultRepo;
         private readonly IClassroomPermissionChecker _classroomPermissions;
-        private readonly IUnrevealedExamReader _unrevealedExams;
+        private readonly IUnrevealedExamProvider _unrevealedExamProvider;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
-        public AnalyticsQueryService(IStudentTopicMasteryRepository masteryRepository
-            , IMistakeEntryRepository mistakeRepository
-            , IParentWeeklyDigestRepository digestRepository
-            , IParentStudentLinkRepository linkRepository
-            , IClassroomMemberRepository memberRepository
-            , IAssignmentRepository assignmentRepository
-            , IResultRepository resultRepository
+        public AnalyticsQueryService(IStudentTopicMasteryRepository studentTopicMasteryRepo
+            , IMistakeEntryRepository mistakeEntryRepo
+            , IParentWeeklyDigestRepository parentWeeklyDigestRepo
+            , IParentStudentLinkRepository parentStudentLinkRepo
+            , IClassroomMemberRepository classroomMemberRepo
+            , IAssignmentRepository assignmentRepo
+            , IResultRepository resultRepo
             , IClassroomPermissionChecker classroomPermissions
-            , IUnrevealedExamReader unrevealedExams
+            , IUnrevealedExamProvider unrevealedExamProvider
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
-            _masteryRepository = masteryRepository;
-            _mistakeRepository = mistakeRepository;
-            _digestRepository = digestRepository;
-            _linkRepository = linkRepository;
-            _memberRepository = memberRepository;
-            _assignmentRepository = assignmentRepository;
-            _resultRepository = resultRepository;
+            _studentTopicMasteryRepo = studentTopicMasteryRepo;
+            _mistakeEntryRepo = mistakeEntryRepo;
+            _parentWeeklyDigestRepo = parentWeeklyDigestRepo;
+            _parentStudentLinkRepo = parentStudentLinkRepo;
+            _classroomMemberRepo = classroomMemberRepo;
+            _assignmentRepo = assignmentRepo;
+            _resultRepo = resultRepo;
             _classroomPermissions = classroomPermissions;
-            _unrevealedExams = unrevealedExams;
+            _unrevealedExamProvider = unrevealedExamProvider;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
         }
@@ -68,8 +68,8 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         {
             EnsureAuthenticated();
             var studentId = _currentUser.Id;
-            var hiddenQuizIds = await _unrevealedExams.GetQuizIdsAsync(studentId, cancellationToken);
-            var query = _mistakeRepository.GetQuery(entry => entry.StudentId == studentId
+            var hiddenQuizIds = await _unrevealedExamProvider.GetQuizIdsAsync(studentId, cancellationToken);
+            var query = mistakeEntryRepo.GetQuery(entry => entry.StudentId == studentId
                     && !hiddenQuizIds.Contains(entry.QuizId))
                 .AsNoTracking();
 
@@ -104,7 +104,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             var classroom = await _classroomPermissions.EnsureCanManageAsync(classroomId, cancellationToken);
             var effectiveSubjectId = subjectId ?? classroom.SubjectId;
 
-            var students = await _memberRepository.GetQuery(member => member.ClassroomId == classroomId
+            var students = await _classroomMemberRepo.GetQuery(member => member.ClassroomId == classroomId
                     && member.Status == ClassroomMemberStatus.Active)
                 .AsNoTracking()
                 .OrderBy(member => member.Student.DisplayName)
@@ -118,7 +118,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
                 .ToListAsync(cancellationToken);
 
             var studentIds = students.Select(student => student.StudentId).ToList();
-            var masteryQuery = _masteryRepository.GetQuery(mastery => studentIds.Contains(mastery.StudentId))
+            var masteryQuery = studentTopicMasteryRepo.GetQuery(mastery => studentIds.Contains(mastery.StudentId))
                 .AsNoTracking();
             if (effectiveSubjectId.HasValue)
             {
@@ -193,13 +193,13 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
 
             var now = Now;
             var since = now.AddDays(-MasteryThresholds.RecentDays);
-            var recentResults = await _resultRepository.GetQuery(result => result.UserId == studentId
+            var recentResults = await _resultRepo.GetQuery(result => result.UserId == studentId
                     && result.AttemptedAt >= since)
                 .AsNoTracking()
                 .Select(result => new { result.TimeTaken, result.Source, result.Score, result.MaxScore })
                 .ToListAsync(cancellationToken);
 
-            var pendingAssignments = await _assignmentRepository.GetQuery(assignment =>
+            var pendingAssignments = await _assignmentRepo.GetQuery(assignment =>
                     assignment.Status == AssignmentStatus.Published
                     && !assignment.Classroom.IsArchived
                     && assignment.Classroom.Members.Any(member =>
@@ -235,7 +235,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         {
             EnsureAuthenticated();
             var parentId = _currentUser.Id;
-            var query = _digestRepository.GetQuery(digest => digest.ParentId == parentId)
+            var query = parentWeeklyDigestRepo.GetQuery(digest => digest.ParentId == parentId)
                 .AsNoTracking();
 
             if (request.StudentId.HasValue)
@@ -260,7 +260,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             , int? subjectId
             , CancellationToken cancellationToken)
         {
-            var query = _masteryRepository.GetQuery(mastery => mastery.StudentId == studentId)
+            var query = studentTopicMasteryRepo.GetQuery(mastery => mastery.StudentId == studentId)
                 .AsNoTracking();
             if (subjectId.HasValue)
             {
@@ -304,7 +304,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         private async Task<string> GetLinkedChildDisplayNameAsync(int studentId, CancellationToken cancellationToken)
         {
             var parentId = _currentUser.Id;
-            var displayName = await _linkRepository.GetQuery(link => link.StudentId == studentId
+            var displayName = await _parentStudentLinkRepo.GetQuery(link => link.StudentId == studentId
                     && link.Status == ParentStudentLinkStatus.Active
                     && (_currentUser.IsAdmin || link.ParentId == parentId))
                 .AsNoTracking()

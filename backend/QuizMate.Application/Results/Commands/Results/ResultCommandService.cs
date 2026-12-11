@@ -19,32 +19,32 @@ namespace QuizMate.Application.Results.Commands.Results
     /// <summary>Grading solo and assignment attempts. A quiz the caller cannot read is not found.</summary>
     internal sealed class ResultCommandService : IResultCommandService
     {
-        private readonly IResultRepository _resultRepository;
-        private readonly IQuizRepository _quizRepository;
-        private readonly IAssignmentRepository _assignmentRepository;
-        private readonly IClassroomMemberRepository _memberRepository;
+        private readonly IResultRepository resultRepo;
+        private readonly IQuizRepository quizRepo;
+        private readonly IAssignmentRepository assignmentRepo;
+        private readonly IClassroomMemberRepository classroomMemberRepo;
         private readonly IQuizPermissionChecker _quizPermissions;
-        private readonly IUnrevealedExamReader _unrevealedExams;
+        private readonly IUnrevealedExamProvider _unrevealedExamProvider;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
-        public ResultCommandService(IResultRepository resultRepository
-            , IQuizRepository quizRepository
-            , IAssignmentRepository assignmentRepository
-            , IClassroomMemberRepository memberRepository
+        public ResultCommandService(IResultRepository resultRepo
+            , IQuizRepository quizRepo
+            , IAssignmentRepository assignmentRepo
+            , IClassroomMemberRepository classroomMemberRepo
             , IQuizPermissionChecker quizPermissions
-            , IUnrevealedExamReader unrevealedExams
+            , IUnrevealedExamProvider unrevealedExamProvider
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
-            _resultRepository = resultRepository;
-            _quizRepository = quizRepository;
-            _assignmentRepository = assignmentRepository;
-            _memberRepository = memberRepository;
+            _resultRepo = resultRepo;
+            _quizRepo = quizRepo;
+            _assignmentRepo = assignmentRepo;
+            _classroomMemberRepo = classroomMemberRepo;
             _quizPermissions = quizPermissions;
-            _unrevealedExams = unrevealedExams;
+            _unrevealedExamProvider = unrevealedExamProvider;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -59,7 +59,7 @@ namespace QuizMate.Application.Results.Commands.Results
 
             if (request.AssignmentId.HasValue)
             {
-                var assignment = await _assignmentRepository.GetWithTargetsAsync(request.AssignmentId.Value, cancellationToken)
+                var assignment = await _assignmentRepo.GetWithTargetsAsync(request.AssignmentId.Value, cancellationToken)
                     ?? throw new NotFoundException("Assignment not found.");
 
                 if (assignment.QuizId != request.QuizId)
@@ -69,7 +69,7 @@ namespace QuizMate.Application.Results.Commands.Results
 
                 assignment.EnsureSubmittable(now);
 
-                var isMember = await _memberRepository.IsActiveMemberAsync(assignment.ClassroomId, userId, cancellationToken);
+                var isMember = await _classroomMemberRepo.IsActiveMemberAsync(assignment.ClassroomId, userId, cancellationToken);
                 if (!isMember || !IsStudentTargeted(assignment, userId))
                 {
                     throw new ForbiddenException("You are not assigned to this assignment.");
@@ -77,7 +77,7 @@ namespace QuizMate.Application.Results.Commands.Results
 
                 if (assignment.MaxAttempts.HasValue)
                 {
-                    var attempts = await _resultRepository.GetQuery(candidate =>
+                    var attempts = await _resultRepo.GetQuery(candidate =>
                             candidate.AssignmentId == assignment.Id && candidate.UserId == userId)
                         .CountAsync(cancellationToken);
                     if (attempts >= assignment.MaxAttempts.Value)
@@ -100,7 +100,7 @@ namespace QuizMate.Application.Results.Commands.Results
                     ?? throw new NotFoundException("Quiz not found.");
 
                 // A solo attempt would grade the exam's questions before the exam reveals its answers.
-                var unrevealedExamQuizIds = await _unrevealedExams.GetQuizIdsAsync(userId, cancellationToken);
+                var unrevealedExamQuizIds = await _unrevealedExamProvider.GetQuizIdsAsync(userId, cancellationToken);
                 if (unrevealedExamQuizIds.Contains(quiz.Id))
                 {
                     throw new ConflictException("This quiz is assigned to you as an exam. Take it from the assignment until the exam's answers are released.");
@@ -111,7 +111,7 @@ namespace QuizMate.Application.Results.Commands.Results
                     ?? throw new BadRequestException("Only published quizzes can be submitted.");
             }
 
-            var publication = await _quizRepository.FindPublishedCopyAsync(request.QuizId, publishedId.Value, cancellationToken)
+            var publication = await _quizRepo.FindPublishedCopyAsync(request.QuizId, publishedId.Value, cancellationToken)
                 ?? throw new BadRequestException("The quiz version was not found.");
 
             var answers = (request.ResultAnswers ?? [])
@@ -134,7 +134,7 @@ namespace QuizMate.Application.Results.Commands.Results
                 , source
                 , request.AssignmentId);
 
-            _resultRepository.Add(result);
+            _resultRepo.Add(result);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result.Id;
         }

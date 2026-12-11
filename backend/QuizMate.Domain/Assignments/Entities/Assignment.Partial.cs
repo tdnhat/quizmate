@@ -24,7 +24,7 @@ namespace QuizMate.Domain.Assignments.Entities
         {
             if (classroomId <= 0 || quizId <= 0 || publishedId <= 0 || createdById <= 0)
             {
-                throw new BadRequestException("Valid classroom, quiz, published copy, and creator IDs are required.");
+                throw new BadRequestException("Valid classroom, quiz, published copy, and teacher IDs are required.");
             }
 
             var assignment = new Assignment

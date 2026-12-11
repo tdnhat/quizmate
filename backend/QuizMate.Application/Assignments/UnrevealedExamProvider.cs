@@ -4,22 +4,22 @@ using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.Assignments
 {
-    internal sealed class UnrevealedExamReader : IUnrevealedExamReader
+    internal sealed class UnrevealedExamProvider : IUnrevealedExamProvider
     {
-        private readonly IAssignmentRepository _assignmentRepository;
+        private readonly IAssignmentRepository assignmentRepo;
         private readonly TimeProvider _timeProvider;
 
-        public UnrevealedExamReader(IAssignmentRepository assignmentRepository
+        public UnrevealedExamProvider(IAssignmentRepository assignmentRepo
             , TimeProvider timeProvider)
         {
-            _assignmentRepository = assignmentRepository;
+            _assignmentRepo = assignmentRepo;
             _timeProvider = timeProvider;
         }
 
         public async Task<List<int>> GetQuizIdsAsync(int studentId, CancellationToken cancellationToken)
         {
             // SQL narrows to the student's exams; the reveal rule stays in Assignment.AreAnswersRevealed.
-            var exams = await _assignmentRepository.GetQuery(assignment => assignment.Mode == AssignmentMode.Exam
+            var exams = await _assignmentRepo.GetQuery(assignment => assignment.Mode == AssignmentMode.Exam
                     && assignment.Classroom.Members.Any(member => member.StudentId == studentId
                         && member.Status == ClassroomMemberStatus.Active)
                     && (assignment.TargetType == AssignmentTargetType.WholeClass

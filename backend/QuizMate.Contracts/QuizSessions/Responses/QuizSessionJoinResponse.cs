@@ -3,7 +3,7 @@ using QuizSessionEntity = QuizMate.Domain.QuizSessions.Entities.QuizSession;
 
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
-    public class QuizSessionJoinInfoResponse
+    public class QuizSessionJoinResponse
     {
         public int Id { get; set; }
         public int QuizId { get; set; }
@@ -12,7 +12,7 @@ namespace QuizMate.Contracts.QuizSessions.Responses
         public string? HostName { get; set; }
         public string Status { get; set; } = string.Empty;
 
-        private static readonly Expression<Func<QuizSessionEntity, QuizSessionJoinInfoResponse>> Selection = session => new QuizSessionJoinInfoResponse
+        private static readonly Expression<Func<QuizSessionEntity, QuizSessionJoinResponse>> Selection = session => new QuizSessionJoinResponse
         {
             Id = session.Id,
             QuizId = session.QuizId,
@@ -22,6 +22,6 @@ namespace QuizMate.Contracts.QuizSessions.Responses
             Status = session.Status.ToString(),
         };
 
-        public static Expression<Func<QuizSessionEntity, QuizSessionJoinInfoResponse>> GetSelection() => Selection;
+        public static Expression<Func<QuizSessionEntity, QuizSessionJoinResponse>> GetSelection() => Selection;
     }
 }

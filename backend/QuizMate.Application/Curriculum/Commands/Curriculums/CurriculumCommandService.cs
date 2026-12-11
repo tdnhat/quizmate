@@ -9,18 +9,18 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
 {
     internal sealed class CurriculumCommandService : ICurriculumCommandService
     {
-        private readonly ICurriculumRepository _curriculumRepository;
-        private readonly IGradeRepository _gradeRepository;
+        private readonly ICurriculumRepository curriculumRepo;
+        private readonly IGradeRepository gradeRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 
-        public CurriculumCommandService(ICurriculumRepository curriculumRepository
-            , IGradeRepository gradeRepository
+        public CurriculumCommandService(ICurriculumRepository curriculumRepo
+            , IGradeRepository gradeRepo
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser)
         {
-            _curriculumRepository = curriculumRepository;
-            _gradeRepository = gradeRepository;
+            _curriculumRepo = curriculumRepo;
+            _gradeRepo = gradeRepo;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
         }
@@ -35,7 +35,7 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
                 , request.DisplayOrder);
 
             await EnsureCodeIsFreeAsync(curriculum.Code, null, cancellationToken);
-            _curriculumRepository.Add(curriculum);
+            _curriculumRepo.Add(curriculum);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return curriculum.Id;
         }
@@ -65,25 +65,25 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var curriculum = await LoadForChangeAsync(id, cancellationToken);
-            if (await _gradeRepository.AnyAsync(grade => grade.CurriculumId == id, cancellationToken))
+            if (await _gradeRepo.AnyAsync(grade => grade.CurriculumId == id, cancellationToken))
             {
                 throw new ConflictException("Cannot delete a curriculum that has grades.");
             }
 
-            _curriculumRepository.Remove(curriculum);
+            _curriculumRepo.Remove(curriculum);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         private async Task<Domain.Curriculum.Entities.Curriculum> LoadForChangeAsync(int id, CancellationToken cancellationToken)
         {
             EnsureAdmin();
-            return await _curriculumRepository.FindByIdAsync(id, cancellationToken)
+            return await _curriculumRepo.FindByIdAsync(id, cancellationToken)
                 ?? throw new NotFoundException("Curriculum not found.");
         }
 
         private async Task EnsureCodeIsFreeAsync(string code, int? exceptCurriculumId, CancellationToken cancellationToken)
         {
-            if (await _curriculumRepository.CodeExistsAsync(code, exceptCurriculumId, cancellationToken))
+            if (await _curriculumRepo.CodeExistsAsync(code, exceptCurriculumId, cancellationToken))
             {
                 throw new ConflictException($"A curriculum with code '{code}' already exists.");
             }

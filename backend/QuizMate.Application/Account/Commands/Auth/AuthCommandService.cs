@@ -20,28 +20,28 @@ namespace QuizMate.Application.Account.Commands.Auth
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
         private readonly ITokenService _tokenService;
-        private readonly IAccountUserReader _accountUsers;
+        private readonly IAccountUserProvider _accountUserProvider;
         private readonly IRateLimitService _rateLimitService;
-        private readonly IStudentProfileRepository _studentProfileRepository;
-        private readonly ITeacherProfileRepository _teacherProfileRepository;
+        private readonly IStudentProfileRepository studentProfileRepo;
+        private readonly ITeacherProfileRepository teacherProfileRepo;
         private readonly IUnitOfWork _unitOfWork;
 
         public AuthCommandService(UserManager<AppUser> userManager
             , SignInManager<AppUser> signInManager
             , ITokenService tokenService
-            , IAccountUserReader accountUsers
+            , IAccountUserProvider accountUserProvider
             , IRateLimitService rateLimitService
-            , IStudentProfileRepository studentProfileRepository
-            , ITeacherProfileRepository teacherProfileRepository
+            , IStudentProfileRepository studentProfileRepo
+            , ITeacherProfileRepository teacherProfileRepo
             , IUnitOfWork unitOfWork)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _tokenService = tokenService;
-            _accountUsers = accountUsers;
+            _accountUserProvider = accountUserProvider;
             _rateLimitService = rateLimitService;
-            _studentProfileRepository = studentProfileRepository;
-            _teacherProfileRepository = teacherProfileRepository;
+            _studentProfileRepo = studentProfileRepo;
+            _teacherProfileRepo = teacherProfileRepo;
             _unitOfWork = unitOfWork;
         }
 
@@ -75,7 +75,7 @@ namespace QuizMate.Application.Account.Commands.Auth
                         , request.StudentProfile?.CurriculumId
                         , request.StudentProfile?.GradeId
                         , request.StudentProfile?.LearningGoal);
-                    _studentProfileRepository.Add(studentProfile);
+                    _studentProfileRepo.Add(studentProfile);
                 }
 
                 if (personas.Contains(PersonaType.Teacher))
@@ -84,7 +84,7 @@ namespace QuizMate.Application.Account.Commands.Auth
                         , request.TeacherProfile?.Bio
                         , request.TeacherProfile?.Specialization
                         , request.TeacherProfile?.OrganizationName);
-                    _teacherProfileRepository.Add(teacherProfile);
+                    _teacherProfileRepo.Add(teacherProfile);
                 }
 
                 await _unitOfWork.SaveChangesAsync(ct);
@@ -121,7 +121,7 @@ namespace QuizMate.Application.Account.Commands.Auth
             }
 
             await _rateLimitService.ResetAsync(RateLimitPolicy.LoginFailure, partition, cancellationToken);
-            return await _accountUsers.ToUserResponseAsync(user, cancellationToken);
+            return await _accountUserProvider.ToUserResponseAsync(user, cancellationToken);
         }
 
         private static List<PersonaType> ResolveRegistrationPersonas(RegisterRequest request)

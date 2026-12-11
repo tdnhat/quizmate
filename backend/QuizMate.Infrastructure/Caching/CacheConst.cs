@@ -2,7 +2,7 @@ namespace QuizMate.Infrastructure.Caching;
 
 public static class CacheConst
 {
-    /// <summary>Build direct Redis keys through <see cref="CacheKeyHelper"/>. The distributed cache adds its own prefix.</summary>
+    /// <summary>Build direct Redis keys through <see cref="CacheKeys"/>. The distributed cache adds its own prefix.</summary>
     public static class RedisCacheKeys
     {
         #region Websocket Client Store

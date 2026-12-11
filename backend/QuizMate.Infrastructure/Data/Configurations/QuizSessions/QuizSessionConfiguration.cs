@@ -25,8 +25,8 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasMany(qs => qs.Participants)
-                .WithOne(p => p.QuizSession)
-                .HasForeignKey(p => p.QuizSessionId)
+                .WithOne(participant => participant.QuizSession)
+                .HasForeignKey(participant => participant.QuizSessionId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             // Stored by name; the check keeps bulk updates such as CompleteAbandonedAsync to the enum's members.

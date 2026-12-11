@@ -23,6 +23,11 @@ public sealed class QuestionTypeGradingTests(QuizMateApiFactory api)
 
     private const string PartialCredit = """{"allowPartialCredit":true}""";
 
+    /// <summary>The column is <c>jsonb</c>, which PostgreSQL stores normalized, so whitespace in the JSON can change.</summary>
+    private static void AssertSameJson(string expected, string? actual) =>
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(expected), JsonNode.Parse(actual ?? "null")),
+            $"Expected JSON {expected} but got {actual}.");
+
     private sealed record PublishedQuiz(QuizResponse Quiz, List<QuestionResponse> Questions)
     {
         public QuestionResponse Question => Assert.Single(Questions);
@@ -240,7 +245,7 @@ public sealed class QuestionTypeGradingTests(QuizMateApiFactory api)
     {
         var quiz = await CreateQuizAsync(MultipleChoice(points: 4, gradingConfig: PartialCredit));
         var question = quiz.Question;
-        Assert.Equal(PartialCredit, question.GradingConfig);
+        AssertSameJson(PartialCredit, question.GradingConfig);
 
         var result = await SubmitAsync(await api.CreateUserAsync(), quiz, Pick(question, selected));
 
@@ -658,7 +663,7 @@ public sealed class QuestionTypeGradingTests(QuizMateApiFactory api)
 
         var matching = quiz.Questions[4];
         var ordering = quiz.Questions[5];
-        Assert.Equal(PartialCredit, quiz.Questions[1].GradingConfig);
+        AssertSameJson(PartialCredit, quiz.Questions[1].GradingConfig);
         Assert.Equal(new[] { "Woof", "Meow", "Moo" }, matching.Answers.Select(answer => answer.MatchText));
         Assert.Equal(new int?[] { 2, 0, 1 }, ordering.Answers.Select(answer => answer.OrderIndex));
     }

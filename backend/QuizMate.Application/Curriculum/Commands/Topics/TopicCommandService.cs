@@ -12,18 +12,18 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 {
     internal sealed class TopicCommandService : ITopicCommandService
     {
-        private readonly ITopicRepository _topicRepository;
-        private readonly ISubjectRepository _subjectRepository;
+        private readonly ITopicRepository topicRepo;
+        private readonly ISubjectRepository subjectRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 
-        public TopicCommandService(ITopicRepository topicRepository
-            , ISubjectRepository subjectRepository
+        public TopicCommandService(ITopicRepository topicRepo
+            , ISubjectRepository subjectRepo
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser)
         {
-            _topicRepository = topicRepository;
-            _subjectRepository = subjectRepository;
+            _topicRepo = topicRepo;
+            _subjectRepo = subjectRepo;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
         }
@@ -42,7 +42,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             await ValidateParentAsync(topic, request.ParentTopicId, cancellationToken);
             await EnsureOfficialSlugIsFreeAsync(topic.SubjectId, topic.Slug, null, cancellationToken);
 
-            _topicRepository.Add(topic);
+            _topicRepo.Add(topic);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return topic.Id;
         }
@@ -50,7 +50,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
         public async Task<int> UpdateOfficialAsync(int id, UpdateTopicRequest request, CancellationToken cancellationToken)
         {
             EnsureAdmin();
-            var topic = await _topicRepository.FindByIdAsync(id, cancellationToken)
+            var topic = await _topicRepo.FindByIdAsync(id, cancellationToken)
                 ?? throw new NotFoundException("Topic not found.");
 
             if (!topic.IsOfficial)
@@ -76,7 +76,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
         public async Task DeleteOfficialAsync(int id, CancellationToken cancellationToken)
         {
             EnsureAdmin();
-            var topic = await _topicRepository.FindByIdAsync(id, cancellationToken)
+            var topic = await _topicRepo.FindByIdAsync(id, cancellationToken)
                 ?? throw new NotFoundException("Topic not found.");
 
             if (!topic.IsOfficial)
@@ -85,7 +85,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             }
 
             await EnsureNoChildrenAsync(id, cancellationToken);
-            _topicRepository.Remove(topic);
+            _topicRepo.Remove(topic);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
@@ -105,7 +105,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             await ValidateParentAsync(topic, request.ParentTopicId, cancellationToken);
             await EnsureCustomSlugIsFreeAsync(ownerId, topic.SubjectId, topic.Slug, null, cancellationToken);
 
-            _topicRepository.Add(topic);
+            _topicRepo.Add(topic);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return topic.Id;
         }
@@ -136,14 +136,14 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             var topic = await LoadCustomForChangeAsync(id, cancellationToken);
 
             await EnsureNoChildrenAsync(id, cancellationToken);
-            _topicRepository.Remove(topic);
+            _topicRepo.Remove(topic);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task<ToggleActiveCurriculumItemResponse> ToggleActiveAsync(int id, CancellationToken cancellationToken)
         {
             EnsureAdmin();
-            var topic = await _topicRepository.FindByIdAsync(id, cancellationToken)
+            var topic = await _topicRepo.FindByIdAsync(id, cancellationToken)
                 ?? throw new NotFoundException("Topic not found.");
 
             topic.ToggleActive();
@@ -153,7 +153,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 
         private async Task<Topic> LoadCustomForChangeAsync(int id, CancellationToken cancellationToken)
         {
-            var topic = await _topicRepository.FindByIdAsync(id, cancellationToken)
+            var topic = await _topicRepo.FindByIdAsync(id, cancellationToken)
                 ?? throw new NotFoundException("Topic not found.");
 
             if (topic.IsOfficial || (!_currentUser.IsAdmin && !topic.IsOwnedBy(_currentUser.Id)))
@@ -166,7 +166,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 
         private async Task EnsureSubjectExistsAsync(int subjectId, CancellationToken cancellationToken)
         {
-            if (!await _subjectRepository.AnyAsync(subject => subject.Id == subjectId, cancellationToken))
+            if (!await _subjectRepo.AnyAsync(subject => subject.Id == subjectId, cancellationToken))
             {
                 throw new NotFoundException("Subject not found.");
             }
@@ -179,7 +179,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
                 return;
             }
 
-            var parent = await _topicRepository.FindByIdAsync(parentTopicId.Value, cancellationToken)
+            var parent = await _topicRepo.FindByIdAsync(parentTopicId.Value, cancellationToken)
                 ?? throw new NotFoundException("Parent topic not found.");
             topic.EnsureValidParent(parent);
             await EnsureNotOwnAncestorAsync(topic, parent, cancellationToken);
@@ -204,7 +204,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
                 }
 
                 var currentId = ancestorId.Value;
-                ancestorId = await _topicRepository.GetQuery(candidate => candidate.Id == currentId)
+                ancestorId = await _topicRepo.GetQuery(candidate => candidate.Id == currentId)
                     .Select(candidate => candidate.ParentTopicId)
                     .FirstOrDefaultAsync(cancellationToken);
             }
@@ -214,7 +214,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
         private async Task EnsureChildrenStayInSubjectAsync(Topic topic, int newSubjectId, CancellationToken cancellationToken)
         {
             if (newSubjectId != topic.SubjectId
-                && await _topicRepository.AnyAsync(child => child.ParentTopicId == topic.Id, cancellationToken))
+                && await _topicRepo.AnyAsync(child => child.ParentTopicId == topic.Id, cancellationToken))
             {
                 throw new BadRequestException("A topic with subtopics cannot move to another subject. Move or delete its subtopics first.");
             }
@@ -222,7 +222,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 
         private async Task EnsureNoChildrenAsync(int topicId, CancellationToken cancellationToken)
         {
-            if (await _topicRepository.AnyAsync(child => child.ParentTopicId == topicId, cancellationToken))
+            if (await _topicRepo.AnyAsync(child => child.ParentTopicId == topicId, cancellationToken))
             {
                 throw new ConflictException("Cannot delete a topic that has child topics.");
             }
@@ -230,7 +230,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 
         private async Task EnsureOfficialSlugIsFreeAsync(int subjectId, string slug, int? exceptTopicId, CancellationToken cancellationToken)
         {
-            if (await _topicRepository.OfficialSlugExistsAsync(subjectId, slug, exceptTopicId, cancellationToken))
+            if (await _topicRepo.OfficialSlugExistsAsync(subjectId, slug, exceptTopicId, cancellationToken))
             {
                 throw new ConflictException($"An official topic with slug '{slug}' already exists in this subject.");
             }
@@ -238,7 +238,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 
         private async Task EnsureCustomSlugIsFreeAsync(int ownerId, int subjectId, string slug, int? exceptTopicId, CancellationToken cancellationToken)
         {
-            if (await _topicRepository.CustomSlugExistsAsync(ownerId, subjectId, slug, exceptTopicId, cancellationToken))
+            if (await _topicRepo.CustomSlugExistsAsync(ownerId, subjectId, slug, exceptTopicId, cancellationToken))
             {
                 throw new ConflictException($"You already have a custom topic with slug '{slug}' in this subject.");
             }

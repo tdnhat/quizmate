@@ -38,24 +38,24 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 .HasPrecision(8, 2);
 
             // PassRate is derived from Score and MaxScore.
-            entity.Ignore(r => r.PassRate);
+            entity.Ignore(result => result.PassRate);
 
             // Result answers reference (Id, PublishedId) to keep their questions inside the graded published copy.
-            entity.HasAlternateKey(r => new { r.Id, r.PublishedId })
+            entity.HasAlternateKey(result => new { result.Id, result.PublishedId })
                 .HasName("ak_results_id_published_id");
 
-            entity.HasIndex(r => new { r.QuizId, r.UserId })
+            entity.HasIndex(result => new { result.QuizId, result.UserId })
                 .HasDatabaseName("ix_results_quiz_id_user_id");
 
-            entity.HasIndex(r => r.PublishedId)
+            entity.HasIndex(result => result.PublishedId)
                 .HasDatabaseName("ix_results_published_id");
 
-            entity.HasIndex(r => new { r.AssignmentId, r.UserId })
+            entity.HasIndex(result => new { result.AssignmentId, result.UserId })
                 .HasDatabaseName("ix_result_assignment_user");
 
-            entity.HasOne(r => r.Publication)
+            entity.HasOne(result => result.Publication)
                 .WithMany()
-                .HasForeignKey(r => r.PublishedId)
+                .HasForeignKey(result => result.PublishedId)
                 .HasConstraintName("fk_results_published_quiz")
                 .OnDelete(DeleteBehavior.NoAction);
         }

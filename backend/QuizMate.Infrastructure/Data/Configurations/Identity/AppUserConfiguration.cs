@@ -39,14 +39,14 @@ namespace QuizMate.Infrastructure.Data.Configurations.Identity
                 .IsUnique()
                 .HasDatabaseName(UniqueUserNameIndex);
 
-            entity.HasMany(u => u.CreatedQuizzes)
-                .WithOne(q => q.Owner)
-                .HasForeignKey(q => q.OwnerId)
+            entity.HasMany(user => user.CreatedQuizzes)
+                .WithOne(quiz => quiz.Owner)
+                .HasForeignKey(quiz => quiz.OwnerId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            entity.HasMany(u => u.QuizResults)
-                .WithOne(r => r.User)
-                .HasForeignKey(r => r.UserId)
+            entity.HasMany(user => user.QuizResults)
+                .WithOne(result => result.User)
+                .HasForeignKey(result => result.UserId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

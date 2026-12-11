@@ -34,7 +34,6 @@ namespace QuizMate.Infrastructure.Services
         }
         public string CreateToken(AppUser user, IEnumerable<string> roles)
         {
-            var email = user.Email ?? throw new InvalidOperationException("Cannot issue a token for a user without an email.");
             var userName = user.UserName ?? throw new InvalidOperationException("Cannot issue a token for a user without a username.");
             var securityStamp = user.SecurityStamp ?? throw new InvalidOperationException("Cannot issue a token for a user without a security stamp.");
             var claims = new List<Claim>
@@ -42,9 +41,13 @@ namespace QuizMate.Infrastructure.Services
                 new Claim(JwtRegisteredClaimNames.NameId, user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
                 new Claim(IdVersionClaim, IdVersion),
                 new Claim(SecurityStampClaim, securityStamp),
-                new Claim(JwtRegisteredClaimNames.Email, email),
                 new Claim(JwtRegisteredClaimNames.GivenName, userName)
             };
+            // A managed child signs in with a username and has no email, so the claim is optional.
+            if (!string.IsNullOrEmpty(user.Email))
+            {
+                claims.Add(new Claim(JwtRegisteredClaimNames.Email, user.Email));
+            }
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
             var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha512Signature);

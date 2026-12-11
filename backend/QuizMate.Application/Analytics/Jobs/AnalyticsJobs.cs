@@ -5,13 +5,13 @@ namespace QuizMate.Application.Analytics.Jobs
 {
     public sealed class UpdateStudentAnalyticsFromResultJob : BaseJob
     {
-        private readonly IStudentAnalyticsUpdater _updater;
+        private readonly IStudentAnalyticsManager _analyticsManager;
         private readonly ILogger<UpdateStudentAnalyticsFromResultJob> _logger;
 
-        public UpdateStudentAnalyticsFromResultJob(IStudentAnalyticsUpdater updater
+        public UpdateStudentAnalyticsFromResultJob(IStudentAnalyticsManager analyticsManager
             , ILogger<UpdateStudentAnalyticsFromResultJob> logger)
         {
-            _updater = updater;
+            _analyticsManager = analyticsManager;
             _logger = logger;
         }
 
@@ -20,7 +20,7 @@ namespace QuizMate.Application.Analytics.Jobs
         {
             try
             {
-                await _updater.UpdateFromLatestResultAsync(quizId, userId, cancellationToken);
+                await _analyticsManager.UpdateFromLatestResultAsync(quizId, userId, cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
@@ -36,13 +36,13 @@ namespace QuizMate.Application.Analytics.Jobs
 
     public sealed class UpdateStudentAnalyticsFromSessionJob : BaseJob
     {
-        private readonly IStudentAnalyticsUpdater _updater;
+        private readonly IStudentAnalyticsManager _analyticsManager;
         private readonly ILogger<UpdateStudentAnalyticsFromSessionJob> _logger;
 
-        public UpdateStudentAnalyticsFromSessionJob(IStudentAnalyticsUpdater updater
+        public UpdateStudentAnalyticsFromSessionJob(IStudentAnalyticsManager analyticsManager
             , ILogger<UpdateStudentAnalyticsFromSessionJob> logger)
         {
-            _updater = updater;
+            _analyticsManager = analyticsManager;
             _logger = logger;
         }
 
@@ -51,7 +51,7 @@ namespace QuizMate.Application.Analytics.Jobs
         {
             try
             {
-                await _updater.UpdateFromSessionAsync(quizSessionId, cancellationToken);
+                await _analyticsManager.UpdateFromSessionAsync(quizSessionId, cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
@@ -66,13 +66,13 @@ namespace QuizMate.Application.Analytics.Jobs
 
     public sealed class GenerateParentWeeklyDigestsJob : BaseJob
     {
-        private readonly IStudentAnalyticsUpdater _updater;
+        private readonly IStudentAnalyticsManager _analyticsManager;
         private readonly ILogger<GenerateParentWeeklyDigestsJob> _logger;
 
-        public GenerateParentWeeklyDigestsJob(IStudentAnalyticsUpdater updater
+        public GenerateParentWeeklyDigestsJob(IStudentAnalyticsManager analyticsManager
             , ILogger<GenerateParentWeeklyDigestsJob> logger)
         {
-            _updater = updater;
+            _analyticsManager = analyticsManager;
             _logger = logger;
         }
 
@@ -81,7 +81,7 @@ namespace QuizMate.Application.Analytics.Jobs
         {
             try
             {
-                await _updater.GenerateWeeklyDigestsAsync(cancellationToken);
+                await _analyticsManager.GenerateWeeklyDigestsAsync(cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {

@@ -10,14 +10,14 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Analytics.Jobs
 {
-    internal sealed class StudentAnalyticsUpdater : IStudentAnalyticsUpdater
+    internal sealed class StudentAnalyticsManager : IStudentAnalyticsManager
     {
-        private readonly IResultRepository _resultRepository;
-        private readonly IQuizSessionRepository _sessionRepository;
-        private readonly IStudentTopicMasteryRepository _masteryRepository;
-        private readonly IMistakeEntryRepository _mistakeRepository;
-        private readonly IParentStudentLinkRepository _linkRepository;
-        private readonly IParentWeeklyDigestRepository _digestRepository;
+        private readonly IResultRepository resultRepo;
+        private readonly IQuizSessionRepository quizSessionRepo;
+        private readonly IStudentTopicMasteryRepository studentTopicMasteryRepo;
+        private readonly IMistakeEntryRepository mistakeEntryRepo;
+        private readonly IParentStudentLinkRepository parentStudentLinkRepo;
+        private readonly IParentWeeklyDigestRepository parentWeeklyDigestRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
 
@@ -26,21 +26,21 @@ namespace QuizMate.Application.Analytics.Jobs
         private readonly Dictionary<(int StudentId, int TopicId, CognitiveLevel Level), StudentTopicMastery?> _masteryCache = [];
         private readonly Dictionary<(int StudentId, int QuestionId), MistakeEntry?> _mistakeCache = [];
 
-        public StudentAnalyticsUpdater(IResultRepository resultRepository
-            , IQuizSessionRepository sessionRepository
-            , IStudentTopicMasteryRepository masteryRepository
-            , IMistakeEntryRepository mistakeRepository
-            , IParentStudentLinkRepository linkRepository
-            , IParentWeeklyDigestRepository digestRepository
+        public StudentAnalyticsManager(IResultRepository resultRepo
+            , IQuizSessionRepository quizSessionRepo
+            , IStudentTopicMasteryRepository studentTopicMasteryRepo
+            , IMistakeEntryRepository mistakeEntryRepo
+            , IParentStudentLinkRepository parentStudentLinkRepo
+            , IParentWeeklyDigestRepository parentWeeklyDigestRepo
             , IUnitOfWork unitOfWork
             , TimeProvider timeProvider)
         {
-            _resultRepository = resultRepository;
-            _sessionRepository = sessionRepository;
-            _masteryRepository = masteryRepository;
-            _mistakeRepository = mistakeRepository;
-            _linkRepository = linkRepository;
-            _digestRepository = digestRepository;
+            _resultRepo = resultRepo;
+            _quizSessionRepo = quizSessionRepo;
+            _studentTopicMasteryRepo = studentTopicMasteryRepo;
+            _mistakeEntryRepo = mistakeEntryRepo;
+            _parentStudentLinkRepo = parentStudentLinkRepo;
+            _parentWeeklyDigestRepo = parentWeeklyDigestRepo;
             _unitOfWork = unitOfWork;
             _timeProvider = timeProvider;
         }
@@ -50,7 +50,7 @@ namespace QuizMate.Application.Analytics.Jobs
         public async Task UpdateFromLatestResultAsync(int quizId, int userId, CancellationToken cancellationToken)
         {
             ClearCaches();
-            var latestResult = await _resultRepository.GetQuery(result =>
+            var latestResult = await _resultRepo.GetQuery(result =>
                     result.QuizId == quizId && result.UserId == userId)
                 .OrderByDescending(result => result.AttemptedAt)
                 .ThenByDescending(result => result.Id)
@@ -108,7 +108,7 @@ namespace QuizMate.Application.Analytics.Jobs
         public async Task UpdateFromSessionAsync(int quizSessionId, CancellationToken cancellationToken)
         {
             ClearCaches();
-            var session = await _sessionRepository.GetQuery(candidate => candidate.Id == quizSessionId)
+            var session = await _quizSessionRepo.GetQuery(candidate => candidate.Id == quizSessionId)
                 .Include(candidate => candidate.Publication)
                 .Include(candidate => candidate.Participants)
                     .ThenInclude(participant => participant.Answers)
@@ -169,7 +169,7 @@ namespace QuizMate.Application.Analytics.Jobs
             var weekEnd = Now.Date;
             var weekStart = weekEnd.AddDays(-7);
 
-            var activeLinks = await _linkRepository.GetQuery(link =>
+            var activeLinks = await _parentStudentLinkRepo.GetQuery(link =>
                     link.Status == ParentStudentLinkStatus.Active && link.StudentId != null)
                 .AsNoTracking()
                 .Select(link => new { link.ParentId, StudentId = link.StudentId!.Value })
@@ -177,12 +177,12 @@ namespace QuizMate.Application.Analytics.Jobs
 
             foreach (var link in activeLinks)
             {
-                if (await _digestRepository.ExistsForWeekAsync(link.ParentId, link.StudentId, weekStart, cancellationToken))
+                if (await _parentWeeklyDigestRepo.ExistsForWeekAsync(link.ParentId, link.StudentId, weekStart, cancellationToken))
                 {
                     continue;
                 }
 
-                var weekResults = await _resultRepository.GetQuery(result =>
+                var weekResults = await _resultRepo.GetQuery(result =>
                         result.UserId == link.StudentId
                         && result.AttemptedAt >= weekStart
                         && result.AttemptedAt < weekEnd)
@@ -203,7 +203,7 @@ namespace QuizMate.Application.Analytics.Jobs
                     ? weekResults.Average(result => result.MaxScore > 0 ? (result.Score / result.MaxScore) * 100m : 0m)
                     : 0m;
 
-                var weakTopics = await _masteryRepository.GetQuery(mastery => mastery.StudentId == link.StudentId)
+                var weakTopics = await _studentTopicMasteryRepo.GetQuery(mastery => mastery.StudentId == link.StudentId)
                     .AsNoTracking()
                     .OrderBy(mastery => mastery.MasteryScore)
                     .Take(3)
@@ -231,7 +231,7 @@ namespace QuizMate.Application.Analytics.Jobs
                     , avgPassRate
                     , summaryJson);
 
-                _digestRepository.Add(digest);
+                _parentWeeklyDigestRepo.Add(digest);
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -255,14 +255,14 @@ namespace QuizMate.Application.Analytics.Jobs
             var key = (studentId, topicId, cognitiveLevel);
             if (!_masteryCache.TryGetValue(key, out var existing))
             {
-                existing = await _masteryRepository.FindAsync(studentId, topicId, cognitiveLevel, cancellationToken);
+                existing = await _studentTopicMasteryRepo.FindAsync(studentId, topicId, cognitiveLevel, cancellationToken);
             }
 
             if (existing == null)
             {
                 var created = StudentTopicMastery.Create(
                     studentId, subjectId, topicId, cognitiveLevel, isCorrect, sourceWeight, now);
-                _masteryRepository.Add(created);
+                _studentTopicMasteryRepo.Add(created);
                 _masteryCache[key] = created;
             }
             else
@@ -284,7 +284,7 @@ namespace QuizMate.Application.Analytics.Jobs
             var key = (studentId, questionId);
             if (!_mistakeCache.TryGetValue(key, out var existing))
             {
-                existing = await _mistakeRepository.FindAsync(studentId, questionId, cancellationToken);
+                existing = await _mistakeEntryRepo.FindAsync(studentId, questionId, cancellationToken);
                 _mistakeCache[key] = existing;
             }
 
@@ -297,7 +297,7 @@ namespace QuizMate.Application.Analytics.Jobs
             if (existing == null)
             {
                 var created = MistakeEntry.Create(studentId, quizId, questionId, topicId, cognitiveLevel, now);
-                _mistakeRepository.Add(created);
+                _mistakeEntryRepo.Add(created);
                 _mistakeCache[key] = created;
             }
             else

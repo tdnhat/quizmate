@@ -45,7 +45,7 @@ namespace QuizMate.Domain.Curriculum.Entities
                 throw new BadRequestException($"A grade name must have 1 to {NameMaxLength} characters.");
             }
 
-            var slug = SlugHelper.GenerateSlug(normalizedName);
+            var slug = SlugProvider.GenerateSlug(normalizedName);
             if (slug.Trim('-').Length == 0)
             {
                 throw new BadRequestException("A grade name must contain a letter or a digit.");

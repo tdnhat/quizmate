@@ -25,47 +25,47 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
         private const int SmartPracticeFocusTopicCount = 3;
         private const int GeneratedQuizPassingScore = 50;
 
-        private readonly IStudentTopicMasteryRepository _masteryRepository;
-        private readonly IMistakeEntryRepository _mistakeRepository;
-        private readonly IParentWeeklyDigestRepository _digestRepository;
-        private readonly IQuestionBankRepository _bankRepository;
-        private readonly IQuizRepository _quizRepository;
-        private readonly ISubjectRepository _subjectRepository;
-        private readonly ITopicRepository _topicRepository;
-        private readonly IClassroomMemberRepository _memberRepository;
-        private readonly IAssignmentRepository _assignmentRepository;
+        private readonly IStudentTopicMasteryRepository studentTopicMasteryRepo;
+        private readonly IMistakeEntryRepository mistakeEntryRepo;
+        private readonly IParentWeeklyDigestRepository parentWeeklyDigestRepo;
+        private readonly IQuestionBankRepository questionBankRepo;
+        private readonly IQuizRepository quizRepo;
+        private readonly ISubjectRepository subjectRepo;
+        private readonly ITopicRepository topicRepo;
+        private readonly IClassroomMemberRepository classroomMemberRepo;
+        private readonly IAssignmentRepository assignmentRepo;
         private readonly IClassroomPermissionChecker _classroomPermissions;
-        private readonly IUnrevealedExamReader _unrevealedExams;
+        private readonly IUnrevealedExamProvider _unrevealedExamProvider;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
-        public AnalyticsCommandService(IStudentTopicMasteryRepository masteryRepository
-            , IMistakeEntryRepository mistakeRepository
-            , IParentWeeklyDigestRepository digestRepository
-            , IQuestionBankRepository bankRepository
-            , IQuizRepository quizRepository
-            , ISubjectRepository subjectRepository
-            , ITopicRepository topicRepository
-            , IClassroomMemberRepository memberRepository
-            , IAssignmentRepository assignmentRepository
+        public AnalyticsCommandService(IStudentTopicMasteryRepository studentTopicMasteryRepo
+            , IMistakeEntryRepository mistakeEntryRepo
+            , IParentWeeklyDigestRepository parentWeeklyDigestRepo
+            , IQuestionBankRepository questionBankRepo
+            , IQuizRepository quizRepo
+            , ISubjectRepository subjectRepo
+            , ITopicRepository topicRepo
+            , IClassroomMemberRepository classroomMemberRepo
+            , IAssignmentRepository assignmentRepo
             , IClassroomPermissionChecker classroomPermissions
-            , IUnrevealedExamReader unrevealedExams
+            , IUnrevealedExamProvider unrevealedExamProvider
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
-            _masteryRepository = masteryRepository;
-            _mistakeRepository = mistakeRepository;
-            _digestRepository = digestRepository;
-            _bankRepository = bankRepository;
-            _quizRepository = quizRepository;
-            _subjectRepository = subjectRepository;
-            _topicRepository = topicRepository;
-            _memberRepository = memberRepository;
-            _assignmentRepository = assignmentRepository;
+            _studentTopicMasteryRepo = studentTopicMasteryRepo;
+            _mistakeEntryRepo = mistakeEntryRepo;
+            _parentWeeklyDigestRepo = parentWeeklyDigestRepo;
+            _questionBankRepo = questionBankRepo;
+            _quizRepo = quizRepo;
+            _subjectRepo = subjectRepo;
+            _topicRepo = topicRepo;
+            _classroomMemberRepo = classroomMemberRepo;
+            _assignmentRepo = assignmentRepo;
             _classroomPermissions = classroomPermissions;
-            _unrevealedExams = unrevealedExams;
+            _unrevealedExamProvider = unrevealedExamProvider;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -92,8 +92,8 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                 if (request.PrioritizeMistakes)
                 {
                     // Practising a hidden exam's mistakes would tell the student which of their answers were wrong.
-                    var hiddenQuizIds = await _unrevealedExams.GetQuizIdsAsync(studentId, token);
-                    var mistakes = await _mistakeRepository.GetQuery(entry => entry.StudentId == studentId
+                    var hiddenQuizIds = await _unrevealedExamProvider.GetQuizIdsAsync(studentId, token);
+                    var mistakes = await _mistakeEntryRepo.GetQuery(entry => entry.StudentId == studentId
                             && !entry.IsResolved
                             && !hiddenQuizIds.Contains(entry.QuizId)
                             && entry.Quiz.SubjectId == subject.Id)
@@ -111,7 +111,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                         .ToList();
                 }
 
-                var focusTopicIds = await _masteryRepository.GetQuery(mastery => mastery.StudentId == studentId
+                var focusTopicIds = await _studentTopicMasteryRepo.GetQuery(mastery => mastery.StudentId == studentId
                         && mastery.SubjectId == subject.Id)
                     .GroupBy(mastery => mastery.TopicId)
                     .Select(group => new { TopicId = group.Key, Score = group.Average(mastery => mastery.MasteryScore) })
@@ -132,7 +132,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                     , token);
                 var mistakeCount = Math.Min(mistakeDrafts.Count, questionCount - bankIds.Count);
 
-                var bankItems = await _bankRepository.GetListWithAnswersAsync(bankIds, token);
+                var bankItems = await _questionBankRepo.GetListWithAnswersAsync(bankIds, token);
                 var itemsById = bankItems.ToDictionary(bankItem => bankItem.Id);
                 var drafts = mistakeDrafts.Take(mistakeCount)
                     .Concat(bankIds.Select(bankId => itemsById[bankId].ToQuestionDraft()))
@@ -184,7 +184,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                     throw new BadRequestException("Cannot create assignments in an archived classroom.");
                 }
 
-                var topic = await _topicRepository.FindByIdAsync(request.TopicId, token)
+                var topic = await _topicRepo.FindByIdAsync(request.TopicId, token)
                     ?? throw new NotFoundException("Topic not found.");
                 if (!topic.IsActive)
                 {
@@ -198,14 +198,14 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
                 var subject = await GetActiveSubjectAsync(topic.SubjectId, token);
 
-                var activeStudentIds = await _memberRepository.GetQuery(member => member.ClassroomId == classroomId
+                var activeStudentIds = await _classroomMemberRepo.GetQuery(member => member.ClassroomId == classroomId
                         && member.Status == ClassroomMemberStatus.Active)
                     .Select(member => member.StudentId)
                     .ToListAsync(token);
 
                 var threshold = request.MasteryThreshold;
                 var topicId = topic.Id;
-                var weakStudentIds = await _masteryRepository.GetQuery(mastery => mastery.TopicId == topicId
+                var weakStudentIds = await _studentTopicMasteryRepo.GetQuery(mastery => mastery.TopicId == topicId
                         && activeStudentIds.Contains(mastery.StudentId))
                     .GroupBy(mastery => mastery.StudentId)
                     .Select(group => new { StudentId = group.Key, Score = group.Average(mastery => mastery.MasteryScore) })
@@ -219,7 +219,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                     throw new BadRequestException("No active student in this classroom is below the mastery threshold for this topic.");
                 }
 
-                var candidateIds = await _bankRepository.GetQuery(bankItem => bankItem.TopicId == topicId
+                var candidateIds = await _questionBankRepo.GetQuery(bankItem => bankItem.TopicId == topicId
                         && (isAdmin || bankItem.IsPublic || bankItem.OwnerId == teacherId))
                     .Select(bankItem => bankItem.Id)
                     .ToListAsync(token);
@@ -230,7 +230,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
                 ShuffleInPlace(candidateIds);
                 var pickedIds = candidateIds.Take(request.QuestionCount).ToList();
-                var bankItems = await _bankRepository.GetListWithAnswersAsync(pickedIds, token);
+                var bankItems = await _questionBankRepo.GetListWithAnswersAsync(pickedIds, token);
                 var itemsById = bankItems.ToDictionary(bankItem => bankItem.Id);
                 var drafts = pickedIds.Select(bankId => itemsById[bankId].ToQuestionDraft()).ToList();
 
@@ -267,7 +267,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                     , shuffleAnswers: true
                     , showCorrectAnswersAfterDue: true);
 
-                _assignmentRepository.Add(assignment);
+                _assignmentRepo.Add(assignment);
                 await _unitOfWork.SaveChangesAsync(token);
 
                 return new RemedialAssignmentResponse
@@ -283,7 +283,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
         public async Task MarkWeeklyDigestAsReadAsync(int digestId, CancellationToken cancellationToken)
         {
             EnsureAuthenticated();
-            var digest = await _digestRepository.FindByIdAsync(digestId, cancellationToken);
+            var digest = await _parentWeeklyDigestRepo.FindByIdAsync(digestId, cancellationToken);
             if (digest == null || digest.ParentId != _currentUser.Id)
             {
                 throw new NotFoundException("Weekly digest not found.");
@@ -306,7 +306,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             var picked = new List<int>();
             if (focusTopicIds.Count > 0)
             {
-                var focusIds = await _bankRepository.GetQuery(bankItem => bankItem.SubjectId == subjectId
+                var focusIds = await _questionBankRepo.GetQuery(bankItem => bankItem.SubjectId == subjectId
                         && bankItem.IsPublic
                         && bankItem.TopicId != null
                         && focusTopicIds.Contains(bankItem.TopicId.Value))
@@ -318,7 +318,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
             if (picked.Count < count)
             {
-                var otherIds = await _bankRepository.GetQuery(bankItem => bankItem.SubjectId == subjectId
+                var otherIds = await _questionBankRepo.GetQuery(bankItem => bankItem.SubjectId == subjectId
                         && bankItem.IsPublic
                         && !picked.Contains(bankItem.Id))
                     .Select(bankItem => bankItem.Id)
@@ -337,7 +337,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
         private async Task<(Quiz Quiz, Quiz Publication)> CreatePublishedPrivateQuizAsync(int ownerId
             , string title
             , string description
-            , SubjectSnapshot subject
+            , ActiveSubject subject
             , int? primaryTopicId
             , IReadOnlyCollection<QuestionDraft> drafts
             , CancellationToken cancellationToken)
@@ -358,7 +358,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
             var slug = await UniqueSlugAsync(title, cancellationToken);
             var quiz = Quiz.Create(ownerId, slug, details, drafts);
-            _quizRepository.Add(quiz);
+            _quizRepo.Add(quiz);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             var publication = quiz.Publish(Now);
@@ -366,10 +366,10 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             return (quiz, publication);
         }
 
-        private async Task<SubjectSnapshot> GetActiveSubjectAsync(int subjectId, CancellationToken cancellationToken)
+        private async Task<ActiveSubject> GetActiveSubjectAsync(int subjectId, CancellationToken cancellationToken)
         {
-            var subject = await _subjectRepository.GetQuery(candidate => candidate.Id == subjectId)
-                    .Select(candidate => new SubjectSnapshot(candidate.Id
+            var subject = await _subjectRepo.GetQuery(candidate => candidate.Id == subjectId)
+                    .Select(candidate => new ActiveSubject(candidate.Id
                         , candidate.Name
                         , candidate.IsActive
                         , candidate.GradeId
@@ -388,9 +388,9 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
         private async Task<string> UniqueSlugAsync(string title, CancellationToken cancellationToken)
         {
-            var baseSlug = SlugHelper.GenerateSlug(title);
+            var baseSlug = SlugProvider.GenerateSlug(title);
             var slug = baseSlug;
-            while (await _quizRepository.SlugExistsAsync(slug, null, cancellationToken))
+            while (await _quizRepo.SlugExistsAsync(slug, null, cancellationToken))
             {
                 slug = $"{baseSlug}-{Guid.NewGuid().ToString("N")[..4]}";
             }
@@ -424,7 +424,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             }
         }
 
-        private sealed record SubjectSnapshot(int Id
+        private sealed record ActiveSubject(int Id
             , string Name
             , bool IsActive
             , int GradeId

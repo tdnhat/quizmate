@@ -21,6 +21,8 @@ Issues found by reading the code on branch `v2` while writing the V2 integration
 | T1: slugs dropped accented letters, so "Lớp 10" became `lp-10`. | `SlugHelper` keeps each letter's base form ("lop-10"); existing slugs are unchanged. Tests `CurriculumTests.CreateOfficialTopic_VietnameseName_*`, `*_NamesDifferingOnlyInAccents_*`. |
 | T2: two topics could become each other's parent. | `TopicCommandService` walks the new parent's ancestors and returns `400` on a loop. Tests `CurriculumTests.Update*Topic_ParentIsItsOwn*`. |
 | T3: moving a topic to another subject left its children under a parent in another subject. | A topic with subtopics cannot change subject (`400`). Tests `CurriculumTests.UpdateOfficialTopic_WithChildrenToAnotherSubject_ReturnsBadRequest`, `*_ChildlessTopic_MovesToAnotherSubject`. |
+| A managed child could not sign in (`500`): the token required an email, and a managed child has none. | `TokenService.CreateToken` adds the email claim only when the user has one. Tests `FamilyTests` (managed child sign-in). |
+| `QuestionTypeGradingTests` compared `GradingConfig` as a string, but the `jsonb` column returns normalized JSON (`{"allowPartialCredit": true}`). | The tests compare the JSON by content. |
 
 ## Decisions
 

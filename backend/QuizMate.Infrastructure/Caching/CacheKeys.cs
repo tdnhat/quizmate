@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace QuizMate.Infrastructure.Caching
 {
-    public static class CacheKeyHelper
+    public static class CacheKeys
     {
         #region Websocket Client Store
 

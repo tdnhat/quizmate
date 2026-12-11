@@ -7,16 +7,16 @@ namespace QuizMate.Application.Classrooms
 {
     internal sealed class ClassroomPermissionChecker : IClassroomPermissionChecker
     {
-        private readonly IClassroomRepository _classroomRepository;
-        private readonly IClassroomMemberRepository _memberRepository;
+        private readonly IClassroomRepository classroomRepo;
+        private readonly IClassroomMemberRepository classroomMemberRepo;
         private readonly ICurrentUser _currentUser;
 
-        public ClassroomPermissionChecker(IClassroomRepository classroomRepository
-            , IClassroomMemberRepository memberRepository
+        public ClassroomPermissionChecker(IClassroomRepository classroomRepo
+            , IClassroomMemberRepository classroomMemberRepo
             , ICurrentUser currentUser)
         {
-            _classroomRepository = classroomRepository;
-            _memberRepository = memberRepository;
+            _classroomRepo = classroomRepo;
+            _classroomMemberRepo = classroomMemberRepo;
             _currentUser = currentUser;
         }
 
@@ -32,7 +32,7 @@ namespace QuizMate.Application.Classrooms
 
         public async Task<Classroom> EnsureCanManageAsync(int classroomId, CancellationToken cancellationToken)
         {
-            var classroom = await _classroomRepository.FindByIdAsync(classroomId, cancellationToken)
+            var classroom = await _classroomRepo.FindByIdAsync(classroomId, cancellationToken)
                 ?? throw new NotFoundException("Classroom not found.");
             EnsureCanManage(classroom);
             return classroom;
@@ -40,7 +40,7 @@ namespace QuizMate.Application.Classrooms
 
         public async Task<Classroom> EnsureCanAccessAsync(int classroomId, CancellationToken cancellationToken)
         {
-            var classroom = await _classroomRepository.FindByIdAsync(classroomId, cancellationToken)
+            var classroom = await _classroomRepo.FindByIdAsync(classroomId, cancellationToken)
                 ?? throw new NotFoundException("Classroom not found.");
 
             if (_currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id))
@@ -48,7 +48,7 @@ namespace QuizMate.Application.Classrooms
                 return classroom;
             }
 
-            if (await _memberRepository.IsActiveMemberAsync(classroomId, _currentUser.Id, cancellationToken))
+            if (await _classroomMemberRepo.IsActiveMemberAsync(classroomId, _currentUser.Id, cancellationToken))
             {
                 return classroom;
             }

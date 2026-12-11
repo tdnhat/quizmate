@@ -117,7 +117,7 @@ namespace QuizMate.Infrastructure.Services
         private async Task<bool> BucketExistsAsync(CancellationToken cancellationToken)
         {
             var buckets = await _s3.ListBucketsAsync(cancellationToken);
-            return buckets.Buckets?.Any(b => b.BucketName == _bucket) == true;
+            return buckets.Buckets?.Any(bucket => bucket.BucketName == _bucket) == true;
         }
 
         private async Task<string> UploadAsync(FileUpload file, string folder, CancellationToken cancellationToken)

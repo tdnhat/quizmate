@@ -4,13 +4,13 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Leaderboards
 {
-    internal sealed class QuizLeaderboardEntryReader : IQuizLeaderboardEntryReader
+    internal sealed class QuizLeaderboardEntryProvider : IQuizLeaderboardEntryProvider
     {
-        private readonly IResultRepository _resultRepository;
+        private readonly IResultRepository resultRepo;
 
-        public QuizLeaderboardEntryReader(IResultRepository resultRepository)
+        public QuizLeaderboardEntryProvider(IResultRepository resultRepo)
         {
-            _resultRepository = resultRepository;
+            _resultRepo = resultRepo;
         }
 
         public async Task<Dictionary<int, QuizLeaderboardEntryResponse>> GetByUsersAsync(int quizId
@@ -22,7 +22,7 @@ namespace QuizMate.Application.Leaderboards
                 return new Dictionary<int, QuizLeaderboardEntryResponse>();
             }
 
-            return await _resultRepository
+            return await _resultRepo
                 .GetBestQueryByQuiz(quizId, userIds)
                 .AsNoTracking()
                 .Select(QuizLeaderboardEntryResponse.GetSelection())

@@ -26,11 +26,11 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
     public async Task StoreConnectionAsync(string ownerKey, string connectionId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var userConnectionsKey = CacheKeyHelper.GetConnections(ownerKey);
+        var userConnectionsKey = CacheKeys.GetConnections(ownerKey);
         var transaction = _database.CreateTransaction();
         var addConnection = transaction.SetAddAsync(userConnectionsKey, connectionId);
         var expireConnections = transaction.KeyExpireAsync(userConnectionsKey, SubscriptionLifetime);
-        var setOwner = transaction.StringSetAsync(CacheKeyHelper.GetUser(connectionId), ownerKey, OwnerLifetime);
+        var setOwner = transaction.StringSetAsync(CacheKeys.GetUser(connectionId), ownerKey, OwnerLifetime);
 
         if (!await transaction.ExecuteAsync())
         {
@@ -46,7 +46,7 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
     public async Task<bool> IsOwnedByAsync(string ownerKey, string connectionId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var owner = await _database.StringGetAsync(CacheKeyHelper.GetUser(connectionId));
+        var owner = await _database.StringGetAsync(CacheKeys.GetUser(connectionId));
         return owner == (RedisValue)ownerKey;
     }
 
@@ -57,11 +57,11 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
     {
         cancellationToken.ThrowIfCancellationRequested();
         var hubKey = GetHubKey(hub, hubData);
-        var userHubKey = CacheKeyHelper.GetConnections(ownerKey, hubKey);
-        var hubConnectionsKey = CacheKeyHelper.GetHubConnections(hubKey);
-        var connectionHubsKey = CacheKeyHelper.GetHubs(connectionId);
+        var userHubKey = CacheKeys.GetConnections(ownerKey, hubKey);
+        var hubConnectionsKey = CacheKeys.GetHubConnections(hubKey);
+        var connectionHubsKey = CacheKeys.GetHubs(connectionId);
         var transaction = _database.CreateTransaction();
-        transaction.AddCondition(Condition.StringEqual(CacheKeyHelper.GetUser(connectionId), ownerKey));
+        transaction.AddCondition(Condition.StringEqual(CacheKeys.GetUser(connectionId), ownerKey));
         var addConnection = transaction.SetAddAsync(userHubKey, connectionId);
         var expireConnections = transaction.KeyExpireAsync(userHubKey, SubscriptionLifetime);
         var addHubConnection = transaction.SetAddAsync(hubConnectionsKey, connectionId);
@@ -85,11 +85,11 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
     {
         cancellationToken.ThrowIfCancellationRequested();
         var hubKey = GetHubKey(hub, hubData);
-        var userHubKey = CacheKeyHelper.GetConnections(ownerKey, hubKey);
-        var hubConnectionsKey = CacheKeyHelper.GetHubConnections(hubKey);
-        var connectionHubsKey = CacheKeyHelper.GetHubs(connectionId);
+        var userHubKey = CacheKeys.GetConnections(ownerKey, hubKey);
+        var hubConnectionsKey = CacheKeys.GetHubConnections(hubKey);
+        var connectionHubsKey = CacheKeys.GetHubs(connectionId);
         var transaction = _database.CreateTransaction();
-        transaction.AddCondition(Condition.StringEqual(CacheKeyHelper.GetUser(connectionId), ownerKey));
+        transaction.AddCondition(Condition.StringEqual(CacheKeys.GetUser(connectionId), ownerKey));
         var removeUserHubConnection = transaction.SetRemoveAsync(userHubKey, connectionId);
         var removeHubConnection = transaction.SetRemoveAsync(hubConnectionsKey, connectionId);
         var removeHub = transaction.SetRemoveAsync(connectionHubsKey, hubKey);
@@ -115,7 +115,7 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
         }
 
         var hubKey = GetHubKey(hub, hubData);
-        var keys = ownerKeys.Select(ownerKey => (RedisKey)CacheKeyHelper.GetConnections(ownerKey, hubKey)).ToArray();
+        var keys = ownerKeys.Select(ownerKey => (RedisKey)CacheKeys.GetConnections(ownerKey, hubKey)).ToArray();
         var connectionIds = await _database.SetCombineAsync(SetOperation.Union, keys);
         return connectionIds.ToStringArray()!;
     }
@@ -124,14 +124,14 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
     {
         cancellationToken.ThrowIfCancellationRequested();
         var hubKey = GetHubKey(hub, hubData);
-        var connectionIds = await _database.SetMembersAsync(CacheKeyHelper.GetHubConnections(hubKey));
+        var connectionIds = await _database.SetMembersAsync(CacheKeys.GetHubConnections(hubKey));
         return connectionIds.ToStringArray()!;
     }
 
     public async Task RemoveConnectionAsync(string connectionId, CancellationToken cancellationToken)
     {
-        var ownerKey = CacheKeyHelper.GetUser(connectionId);
-        var connectionHubsKey = CacheKeyHelper.GetHubs(connectionId);
+        var ownerKey = CacheKeys.GetUser(connectionId);
+        var connectionHubsKey = CacheKeys.GetHubs(connectionId);
 
         while (true)
         {
@@ -148,16 +148,16 @@ internal sealed class RedisWebSocketConnectionStore : IWebSocketConnectionStore
             if (!owner.IsNull)
             {
                 var ownerId = owner.ToString();
-                writes.Add(transaction.SetRemoveAsync(CacheKeyHelper.GetConnections(ownerId), connectionId));
+                writes.Add(transaction.SetRemoveAsync(CacheKeys.GetConnections(ownerId), connectionId));
                 foreach (var hub in hubs)
                 {
-                    writes.Add(transaction.SetRemoveAsync(CacheKeyHelper.GetConnections(ownerId, hub.ToString()), connectionId));
+                    writes.Add(transaction.SetRemoveAsync(CacheKeys.GetConnections(ownerId, hub.ToString()), connectionId));
                 }
             }
 
             foreach (var hub in hubs)
             {
-                writes.Add(transaction.SetRemoveAsync(CacheKeyHelper.GetHubConnections(hub.ToString()), connectionId));
+                writes.Add(transaction.SetRemoveAsync(CacheKeys.GetHubConnections(hub.ToString()), connectionId));
             }
 
             writes.Add(transaction.KeyDeleteAsync(new RedisKey[] { ownerKey, connectionHubsKey }));

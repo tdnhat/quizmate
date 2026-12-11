@@ -11,27 +11,27 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Publishing
 {
-    internal sealed class QuizPublisher : IQuizPublisher
+    internal sealed class QuizPublishExecutor : IQuizPublishExecutor
     {
-        private readonly IQuizRepository _quizRepository;
-        private readonly ISubjectRepository _subjectRepository;
-        private readonly IQuizPublishTrackingRepository _trackingRepository;
+        private readonly IQuizRepository quizRepo;
+        private readonly ISubjectRepository subjectRepo;
+        private readonly IQuizPublishTrackingRepository quizPublishTrackingRepo;
         private readonly IQuizPublishRealtimePusher _realtimePusher;
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
-        private readonly ILogger<QuizPublisher> _logger;
+        private readonly ILogger<QuizPublishExecutor> _logger;
 
-        public QuizPublisher(IQuizRepository quizRepository
-            , ISubjectRepository subjectRepository
-            , IQuizPublishTrackingRepository trackingRepository
+        public QuizPublishExecutor(IQuizRepository quizRepo
+            , ISubjectRepository subjectRepo
+            , IQuizPublishTrackingRepository quizPublishTrackingRepo
             , IQuizPublishRealtimePusher realtimePusher
             , IUnitOfWork unitOfWork
             , TimeProvider timeProvider
-            , ILogger<QuizPublisher> logger)
+            , ILogger<QuizPublishExecutor> logger)
         {
-            _quizRepository = quizRepository;
-            _subjectRepository = subjectRepository;
-            _trackingRepository = trackingRepository;
+            _quizRepo = quizRepo;
+            _subjectRepo = subjectRepo;
+            _quizPublishTrackingRepo = quizPublishTrackingRepo;
             _realtimePusher = realtimePusher;
             _unitOfWork = unitOfWork;
             _timeProvider = timeProvider;
@@ -77,7 +77,7 @@ namespace QuizMate.Application.Quizzes.Publishing
         private Task PublishAsync(int trackingId, CancellationToken cancellationToken) =>
             _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                var tracking = await _trackingRepository.GetAsync(candidate => candidate.Id == trackingId, token)
+                var tracking = await _quizPublishTrackingRepo.GetAsync(candidate => candidate.Id == trackingId, token)
                     ?? throw new NotFoundException("Publish request not found.");
                 if (!tracking.IsInProgress())
                 {
@@ -85,14 +85,14 @@ namespace QuizMate.Application.Quizzes.Publishing
                     return;
                 }
 
-                var quiz = await _quizRepository.GetWithQuestionsAsync(tracking.QuizId, token)
+                var quiz = await _quizRepo.GetWithQuestionsAsync(tracking.QuizId, token)
                     ?? throw new NotFoundException("Quiz not found.");
                 if (quiz.Version != tracking.ExpectedVersion)
                 {
                     throw new ConflictException(QuizPublishDefaults.StaleDraftMessage);
                 }
 
-                var hasActiveSubject = await _subjectRepository.GetQuery()
+                var hasActiveSubject = await _subjectRepo.GetQuery()
                     .AnyAsync(subject => subject.Id == quiz.SubjectId && subject.IsActive, token);
                 if (!hasActiveSubject)
                 {
@@ -111,7 +111,7 @@ namespace QuizMate.Application.Quizzes.Publishing
         {
             var errorMessage = QuizPublishTracking.ToErrorMessage(message);
             var completedAt = Now;
-            return _trackingRepository.GetQuery(tracking => tracking.Id == trackingId
+            return _quizPublishTrackingRepo.GetQuery(tracking => tracking.Id == trackingId
                     && tracking.Status == QuizPublishStatus.InProgress)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(tracking => tracking.Status, QuizPublishStatus.Failed)
@@ -122,7 +122,7 @@ namespace QuizMate.Application.Quizzes.Publishing
         /// <summary>Runs after commit, so the Studio never hears about a publish that rolled back.</summary>
         private async Task<QuizPublishResponse> NotifyAsync(int trackingId, CancellationToken cancellationToken)
         {
-            var recipient = await _trackingRepository.GetQuery(tracking => tracking.Id == trackingId)
+            var recipient = await _quizPublishTrackingRepo.GetQuery(tracking => tracking.Id == trackingId)
                 .AsNoTracking()
                 .Select(tracking => new { tracking.RequestedById, tracking.ConnectionId })
                 .FirstOrDefaultAsync(cancellationToken);
@@ -135,7 +135,7 @@ namespace QuizMate.Application.Quizzes.Publishing
         }
 
         private async Task<QuizPublishResponse> ReadAsync(int trackingId, CancellationToken cancellationToken) =>
-            await _trackingRepository.GetQuery(tracking => tracking.Id == trackingId)
+            await _quizPublishTrackingRepo.GetQuery(tracking => tracking.Id == trackingId)
                     .AsNoTracking()
                     .Select(QuizPublishResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)

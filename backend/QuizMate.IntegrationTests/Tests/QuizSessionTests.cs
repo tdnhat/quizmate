@@ -64,7 +64,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var participant = api.Client(await api.CreateUserAsync());
 
         Assert.Equal(session.Id, (await participant.GetAsync<QuizSessionDetailsResponse>($"/api/quiz-sessions/{session.Id}")).Id);
-        Assert.Equal(session.Id, (await participant.GetAsync<QuizSessionJoinInfoResponse>($"/api/quiz-sessions/by-join-code/{session.JoinCode}")).Id);
+        Assert.Equal(session.Id, (await participant.GetAsync<QuizSessionJoinResponse>($"/api/quiz-sessions/by-join-code/{session.JoinCode}")).Id);
     }
 
     [Fact]
@@ -578,7 +578,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var session = await CreateSessionAsync(api.Client(host), request);
         var sessionId = session.Id;
         await api.Client(participantUser).GetJsonAsync($"/api/quiz-sessions/{sessionId}", HttpStatusCode.NotFound);
-        var invitation = await api.Client(participantUser).GetAsync<QuizSessionJoinInfoResponse>($"/api/quiz-sessions/by-join-code/{session.JoinCode}");
+        var invitation = await api.Client(participantUser).GetAsync<QuizSessionJoinResponse>($"/api/quiz-sessions/by-join-code/{session.JoinCode}");
         Assert.Equal(sessionId, invitation.Id);
 
         await using var connection = await HubClient.ConnectAsync(api, participantUser);
@@ -801,7 +801,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     {
         var (_, _, session) = await CreateSessionAsync();
 
-        var info = await api.Client().GetAsync<QuizSessionJoinInfoResponse>($"/api/quiz-sessions/by-join-code/{session.JoinCode}");
+        var info = await api.Client().GetAsync<QuizSessionJoinResponse>($"/api/quiz-sessions/by-join-code/{session.JoinCode}");
 
         Assert.Equal(session.Id, info.Id);
         Assert.Equal(session.QuizId, info.QuizId);

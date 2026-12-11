@@ -5,21 +5,21 @@ using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions
 {
-    internal sealed class QuizSessionResultsReader : IQuizSessionResultsReader
+    internal sealed class QuizSessionResultsProvider : IQuizSessionResultsProvider
     {
-        private readonly IQuizSessionRepository _sessions;
+        private readonly IQuizSessionRepository quizSessionRepo;
 
-        public QuizSessionResultsReader(IQuizSessionRepository sessions)
+        public QuizSessionResultsProvider(IQuizSessionRepository quizSessionRepo)
         {
-            _sessions = sessions;
+            _quizSessionRepo = quizSessionRepo;
         }
 
         /// <summary>Rank ties favor the participant who joined earlier. The host is excluded.</summary>
         public async Task<QuizSessionResultResponse> GetAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.GetQuery()
+            var session = await _quizSessionRepo.GetQuery()
                 .AsNoTracking()
-                .Where(s => s.Id == sessionId)
+                .Where(session => session.Id == sessionId)
                 .Select(QuizSessionResultResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");
 

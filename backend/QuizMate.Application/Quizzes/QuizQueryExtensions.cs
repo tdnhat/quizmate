@@ -41,66 +41,66 @@ namespace QuizMate.Application.Quizzes
             var search = filter.Search;
             if (!string.IsNullOrEmpty(search))
             {
-                quizzes = quizzes.WhereContent(published, q => q.Title.Contains(search) ||
-                    (q.Description != null && q.Description.Contains(search)));
+                quizzes = quizzes.WhereContent(published, quiz => quiz.Title.Contains(search) ||
+                    (quiz.Description != null && quiz.Description.Contains(search)));
             }
             if (filter.EducationStage.HasValue)
             {
                 var stage = filter.EducationStage.Value;
-                quizzes = quizzes.WhereContent(published, q => q.EducationStage == stage);
+                quizzes = quizzes.WhereContent(published, quiz => quiz.EducationStage == stage);
             }
             if (filter.CurriculumId.HasValue)
             {
                 var curriculumId = filter.CurriculumId.Value;
-                quizzes = quizzes.WhereContent(published, q => q.CurriculumId == curriculumId);
+                quizzes = quizzes.WhereContent(published, quiz => quiz.CurriculumId == curriculumId);
             }
             if (filter.GradeId.HasValue)
             {
                 var gradeId = filter.GradeId.Value;
-                quizzes = quizzes.WhereContent(published, q => q.GradeId == gradeId);
+                quizzes = quizzes.WhereContent(published, quiz => quiz.GradeId == gradeId);
             }
             if (filter.SubjectId.HasValue)
             {
                 var subjectId = filter.SubjectId.Value;
-                quizzes = quizzes.WhereContent(published, q => q.SubjectId == subjectId && q.Subject.IsActive);
+                quizzes = quizzes.WhereContent(published, quiz => quiz.SubjectId == subjectId && quiz.Subject.IsActive);
             }
             if (!string.IsNullOrEmpty(filter.SubjectSlug))
             {
                 var subjectSlug = filter.SubjectSlug;
-                quizzes = quizzes.WhereContent(published, q => q.Subject.Slug == subjectSlug && q.Subject.IsActive);
+                quizzes = quizzes.WhereContent(published, quiz => quiz.Subject.Slug == subjectSlug && quiz.Subject.IsActive);
             }
             if (filter.TopicId.HasValue)
             {
                 var topicId = filter.TopicId.Value;
-                quizzes = quizzes.WhereContent(published, q => q.PrimaryTopicId == topicId
-                    || q.Questions.Any(question => question.TopicId == topicId));
+                quizzes = quizzes.WhereContent(published, quiz => quiz.PrimaryTopicId == topicId
+                    || quiz.Questions.Any(question => question.TopicId == topicId));
             }
             if (!string.IsNullOrEmpty(filter.Difficulty))
             {
                 // A name that is not a difficulty matches no quiz, as the string comparison did
                 quizzes = EnumValues.TryParse<QuizDifficulty>(filter.Difficulty, out var difficulty)
-                    ? quizzes.WhereContent(published, q => q.Difficulty == difficulty)
-                    : quizzes.Where(q => false);
+                    ? quizzes.WhereContent(published, quiz => quiz.Difficulty == difficulty)
+                    : quizzes.Where(quiz => false);
             }
             if (!string.IsNullOrEmpty(filter.Status))
             {
                 quizzes = EnumValues.TryParse<QuizStatus>(filter.Status, out var status) && status != QuizStatus.PublishedCopy
-                    ? quizzes.Where(q => q.Status == status)
-                    : quizzes.Where(q => false);
+                    ? quizzes.Where(quiz => quiz.Status == status)
+                    : quizzes.Where(quiz => false);
             }
             if (!string.IsNullOrWhiteSpace(filter.Tag))
             {
                 var tag = filter.Tag.Trim();
-                quizzes = quizzes.WhereContent(published, q => q.Tags.Contains(tag));
+                quizzes = quizzes.WhereContent(published, quiz => quiz.Tags.Contains(tag));
             }
             if (filter.Duration != null)
             {
                 var duration = filter.Duration;
-                quizzes = quizzes.WhereContent(published, q => q.TimeMinutes <= duration);
+                quizzes = quizzes.WhereContent(published, quiz => quiz.TimeMinutes <= duration);
             }
             if (filter.IsPublic != null)
             {
-                quizzes = quizzes.Where(q => q.IsPublic == filter.IsPublic);
+                quizzes = quizzes.Where(quiz => quiz.IsPublic == filter.IsPublic);
             }
 
             return quizzes;
@@ -109,15 +109,15 @@ namespace QuizMate.Application.Quizzes
         private static IOrderedQueryable<Quiz> ApplySort(IQueryable<Quiz> quizzes, QuizListFilter filter, bool published) =>
             filter.SortBy?.ToLowerInvariant() switch
             {
-                "title" => quizzes.OrderByContent(published, q => q.Title, filter.IsDescending),
+                "title" => quizzes.OrderByContent(published, quiz => quiz.Title, filter.IsDescending),
                 "rating" => filter.IsDescending
-                    ? quizzes.OrderByDescending(q => q.Reviews.Average(review => (double?)review.Rating) ?? 0)
-                    : quizzes.OrderBy(q => q.Reviews.Average(review => (double?)review.Rating) ?? 0),
-                "completions" => filter.IsDescending ? quizzes.OrderByDescending(q => q.Results.Count) : quizzes.OrderBy(q => q.Results.Count),
-                "difficulty" => quizzes.OrderByContent(published, q => q.Difficulty, filter.IsDescending),
-                "questioncount" => quizzes.OrderByContent(published, q => q.Questions.Count, filter.IsDescending),
-                "updatedat" => filter.IsDescending ? quizzes.OrderByDescending(q => q.UpdatedAt ?? q.CreatedAt) : quizzes.OrderBy(q => q.UpdatedAt ?? q.CreatedAt),
-                _ => filter.IsDescending ? quizzes.OrderByDescending(q => q.CreatedAt) : quizzes.OrderBy(q => q.CreatedAt),
+                    ? quizzes.OrderByDescending(quiz => quiz.Reviews.Average(review => (double?)review.Rating) ?? 0)
+                    : quizzes.OrderBy(quiz => quiz.Reviews.Average(review => (double?)review.Rating) ?? 0),
+                "completions" => filter.IsDescending ? quizzes.OrderByDescending(quiz => quiz.Results.Count) : quizzes.OrderBy(quiz => quiz.Results.Count),
+                "difficulty" => quizzes.OrderByContent(published, quiz => quiz.Difficulty, filter.IsDescending),
+                "questioncount" => quizzes.OrderByContent(published, quiz => quiz.Questions.Count, filter.IsDescending),
+                "updatedat" => filter.IsDescending ? quizzes.OrderByDescending(quiz => quiz.UpdatedAt ?? quiz.CreatedAt) : quizzes.OrderBy(quiz => quiz.UpdatedAt ?? quiz.CreatedAt),
+                _ => filter.IsDescending ? quizzes.OrderByDescending(quiz => quiz.CreatedAt) : quizzes.OrderBy(quiz => quiz.CreatedAt),
             };
 
         /// <summary>Pages authoring quizzes. Set <paramref name="published"/> only on quizzes that have a published copy.</summary>

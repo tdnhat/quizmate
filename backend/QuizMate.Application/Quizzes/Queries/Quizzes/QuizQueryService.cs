@@ -13,15 +13,15 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
     /// <summary>Single-quiz reads allow the owner and admins to read private/draft quizzes; authoring reads enforce ownership.</summary>
     internal sealed class QuizQueryService : IQuizQueryService
     {
-        private readonly IQuizRepository _quizRepository;
+        private readonly IQuizRepository quizRepo;
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly ICurrentUser _currentUser;
 
-        public QuizQueryService(IQuizRepository quizRepository
+        public QuizQueryService(IQuizRepository quizRepo
             , IQuizPermissionChecker quizPermissions
             , ICurrentUser currentUser)
         {
-            _quizRepository = quizRepository;
+            _quizRepo = quizRepo;
             _quizPermissions = quizPermissions;
             _currentUser = currentUser;
         }
@@ -107,7 +107,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
         {
             var callerId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
-            var quiz = await _quizRepository.GetQuery(candidate => candidate.Id == id
+            var quiz = await _quizRepo.GetQuery(candidate => candidate.Id == id
                     && (isAdmin || candidate.OwnerId == callerId))
                 .AsNoTracking()
                 .AsSplitQuery()
@@ -118,7 +118,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
                 return quiz;
             }
 
-            if (await _quizRepository.AnyAsync(candidate => candidate.Id == id, cancellationToken))
+            if (await _quizRepo.AnyAsync(candidate => candidate.Id == id, cancellationToken))
             {
                 throw new ForbiddenException("Only the quiz owner or an admin can change this quiz.");
             }
@@ -130,7 +130,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
         private Task<PagingResult<QuizSummaryResponse>> ListPublicAsync(QuizListFilter filter, CancellationToken cancellationToken) =>
             filter.IsPublic == false
                 ? Task.FromResult(new PagingResult<QuizSummaryResponse>([], 0, filter.Page, filter.PageSize))
-                : _quizRepository.GetQuery(quiz => quiz.PublishedId != null)
+                : _quizRepo.GetQuery(quiz => quiz.PublishedId != null)
                     .AsNoTracking()
                     .ListPageAsync(filter with { IsPublic = true, Status = nameof(QuizStatus.Published) }
                         , QuizSummaryResponse.GetSelection(published: true)
@@ -140,7 +140,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
         /// <summary>Owner and admin lists show the draft, which is what the Studio edits.</summary>
         private Task<PagingResult<QuizSummaryResponse>> ListFilteredAsync(int? ownerId, QuizListFilter filter, CancellationToken cancellationToken)
         {
-            var query = _quizRepository.GetQuery().AsNoTracking();
+            var query = quizRepo.GetQuery().AsNoTracking();
             if (ownerId != null)
             {
                 query = query.Where(quiz => quiz.OwnerId == ownerId);

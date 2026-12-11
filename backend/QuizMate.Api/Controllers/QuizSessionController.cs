@@ -41,7 +41,7 @@ namespace QuizMate.Api.Controllers
 
         [AllowAnonymous]
         [HttpGet("by-join-code/{joinCode}")]
-        public Task<QuizSessionJoinInfoResponse> GetSessionByJoinCode([FromRoute] string joinCode, CancellationToken cancellationToken) =>
+        public Task<QuizSessionJoinResponse> GetSessionByJoinCode([FromRoute] string joinCode, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizSessionByJoinCodeQuery(joinCode), cancellationToken);
 
         [AllowAnonymous]

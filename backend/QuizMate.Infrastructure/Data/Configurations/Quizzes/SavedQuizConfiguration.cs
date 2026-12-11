@@ -11,7 +11,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
             entity.ToTable("saved_quiz");
 
             entity.HasOne(sq => sq.User)
-                .WithMany(u => u.SavedQuizzes)
+                .WithMany(user => user.SavedQuizzes)
                 .HasForeignKey(sq => sq.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 

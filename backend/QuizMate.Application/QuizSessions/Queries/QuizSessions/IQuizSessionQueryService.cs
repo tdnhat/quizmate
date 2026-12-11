@@ -7,7 +7,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
     {
         Task<QuizSessionDetailsResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
 
-        Task<QuizSessionJoinInfoResponse> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken);
+        Task<QuizSessionJoinResponse> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken);
 
         Task<List<HostedQuizSessionResponse>> ListHostedAsync(CancellationToken cancellationToken);
 

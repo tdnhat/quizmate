@@ -20,31 +20,31 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
 
     internal sealed class QuizPublishCommandService : IQuizPublishCommandService
     {
-        private readonly IQuizRepository _quizRepository;
-        private readonly ISubjectRepository _subjectRepository;
-        private readonly IQuizPublishTrackingRepository _trackingRepository;
+        private readonly IQuizRepository quizRepo;
+        private readonly ISubjectRepository subjectRepo;
+        private readonly IQuizPublishTrackingRepository quizPublishTrackingRepo;
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
-        private readonly IQuizPublisher _publisher;
+        private readonly IQuizPublishExecutor _publishExecutor;
         private readonly IBackgroundJobManager? _jobs;
 
-        public QuizPublishCommandService(IQuizRepository quizRepository
-            , ISubjectRepository subjectRepository
-            , IQuizPublishTrackingRepository trackingRepository
+        public QuizPublishCommandService(IQuizRepository quizRepo
+            , ISubjectRepository subjectRepo
+            , IQuizPublishTrackingRepository quizPublishTrackingRepo
             , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
-            , IQuizPublisher publisher
+            , IQuizPublishExecutor publishExecutor
             , IBackgroundJobManager? jobs = null)
         {
-            _quizRepository = quizRepository;
-            _subjectRepository = subjectRepository;
-            _trackingRepository = trackingRepository;
+            _quizRepo = quizRepo;
+            _subjectRepo = subjectRepo;
+            _quizPublishTrackingRepo = quizPublishTrackingRepo;
             _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
-            _publisher = publisher;
+            _publishExecutor = publishExecutor;
             _jobs = jobs;
         }
 
@@ -52,7 +52,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
             , uint? expectedDraftVersion
             , CancellationToken cancellationToken)
         {
-            var draft = await _quizRepository.FindDraftWithQuestionsAsync(quizId, cancellationToken)
+            var draft = await _quizRepo.FindDraftWithQuestionsAsync(quizId, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
             _quizPermissions.EnsureCanManage(draft);
             if (expectedDraftVersion.HasValue && draft.Version != expectedDraftVersion.Value)
@@ -61,7 +61,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
             }
 
             var errors = draft.GetPublishErrors().ToList();
-            var hasActiveSubject = await _subjectRepository.GetQuery()
+            var hasActiveSubject = await _subjectRepo.GetQuery()
                 .AnyAsync(subject => subject.Id == draft.SubjectId && subject.IsActive, cancellationToken);
             if (!hasActiveSubject)
             {
@@ -77,11 +77,11 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
             {
                 // The filtered unique index guards against a second in-progress publish for this quiz.
                 var tracking = QuizPublishTracking.Start(quizId, _currentUser.Id, draft.Version, _currentUser.WsConnectionId);
-                _trackingRepository.Add(tracking);
+                _quizPublishTrackingRepo.Add(tracking);
                 await _unitOfWork.SaveChangesAsync(token);
 
                 // Another publish may have finished between preflight and acquiring the tracking slot.
-                var isCurrentDraft = await _quizRepository.GetQuery()
+                var isCurrentDraft = await _quizRepo.GetQuery()
                     .AnyAsync(quiz => quiz.Id == quizId && quiz.Version == draft.Version, token);
                 if (!isCurrentDraft)
                 {
@@ -97,7 +97,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
                 await _unitOfWork.SaveChangesAsync(token);
 
                 // Read the accepted state before commit, while the job is still parked.
-                var response = await _trackingRepository.GetQuery(candidate => candidate.Id == tracking.Id)
+                var response = await _quizPublishTrackingRepo.GetQuery(candidate => candidate.Id == tracking.Id)
                     .AsNoTracking()
                     .Select(QuizPublishResponse.GetSelection())
                     .FirstAsync(token);
@@ -105,7 +105,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
             }, cancellationToken: cancellationToken);
 
             // Once tracking is committed, finish an inline publish even if the HTTP client disconnects.
-            return accepted ?? await _publisher.RunAsync(trackingId, throwOnFailure: true, CancellationToken.None);
+            return accepted ?? await _publishExecutor.RunAsync(trackingId, throwOnFailure: true, CancellationToken.None);
         }
     }
 }

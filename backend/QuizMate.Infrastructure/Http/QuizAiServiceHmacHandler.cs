@@ -24,7 +24,7 @@ public sealed class QuizAiServiceHmacHandler : DelegatingHandler
             // The content is buffered (StringContent), so reading it here leaves it intact for sending
             var body = request.Content == null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
             var timestamp = _timeProvider.GetUtcNow().ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
-            var signature = AuthorizationHelper.GenerateHmacSignature(body, timestamp, settings.SecretKey);
+            var signature = HmacSignatureProvider.GenerateHmacSignature(body, timestamp, settings.SecretKey);
 
             SetHeader(request, RequestHeader.XApiKey, settings.ApiKey);
             SetHeader(request, RequestHeader.XTimestamp, timestamp);

@@ -35,7 +35,7 @@ namespace QuizMate.Domain.Curriculum.Entities
                 throw new BadRequestException($"A subject name must have 1 to {NameMaxLength} characters.");
             }
 
-            var slug = SlugHelper.GenerateSlug(normalizedName);
+            var slug = SlugProvider.GenerateSlug(normalizedName);
             if (slug.Trim('-').Length == 0)
             {
                 throw new BadRequestException("A subject name must contain a letter or a digit.");
@@ -59,7 +59,7 @@ namespace QuizMate.Domain.Curriculum.Entities
             }
 
             var resolvedColorPreset = string.IsNullOrWhiteSpace(colorPreset)
-                ? ColorHelper.GetRandomColorPreset()
+                ? ColorPresets.GetRandomColorPreset()
                 : colorPreset.Trim();
             if (resolvedColorPreset.Length > ColorPresetMaxLength)
             {

@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace QuizMate.Domain.Helpers
 {
-    public static class SlugHelper
+    public static class SlugProvider
     {
         public static string GenerateSlug(string title, string id) => $"{GenerateSlug(title)}-{id}";
 

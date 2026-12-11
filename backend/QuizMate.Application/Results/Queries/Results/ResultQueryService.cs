@@ -16,18 +16,18 @@ namespace QuizMate.Application.Results.Queries.Results
     /// </summary>
     internal sealed class ResultQueryService : IResultQueryService
     {
-        private readonly IResultRepository _resultRepository;
-        private readonly IAssignmentRepository _assignmentRepository;
+        private readonly IResultRepository resultRepo;
+        private readonly IAssignmentRepository assignmentRepo;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
-        public ResultQueryService(IResultRepository resultRepository
-            , IAssignmentRepository assignmentRepository
+        public ResultQueryService(IResultRepository resultRepo
+            , IAssignmentRepository assignmentRepo
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
-            _resultRepository = resultRepository;
-            _assignmentRepository = assignmentRepository;
+            _resultRepo = resultRepo;
+            _assignmentRepo = assignmentRepo;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
         }
@@ -39,13 +39,13 @@ namespace QuizMate.Application.Results.Queries.Results
                 throw new ForbiddenException("Only administrators can list every result.");
             }
 
-            return ListPageAsync(_resultRepository.GetQuery(), request, cancellationToken);
+            return ListPageAsync(_resultRepo.GetQuery(), request, cancellationToken);
         }
 
         public Task<PagingResult<ResultResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            return ListPageAsync(_resultRepository.GetQuery(result => result.UserId == userId), request, cancellationToken);
+            return ListPageAsync(_resultRepo.GetQuery(result => result.UserId == userId), request, cancellationToken);
         }
 
         private async Task<PagingResult<ResultResponse>> ListPageAsync(
@@ -64,7 +64,7 @@ namespace QuizMate.Application.Results.Queries.Results
         public async Task<ResultResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             var callerId = _currentUser.Id;
-            var query = _resultRepository.GetQuery(result => result.Id == id)
+            var query = resultRepo.GetQuery(result => result.Id == id)
                 .AsNoTracking()
                 .AsSplitQuery();
             if (!_currentUser.IsAdmin)
@@ -79,7 +79,7 @@ namespace QuizMate.Application.Results.Queries.Results
                 return response;
             }
 
-            if (!_currentUser.IsAdmin && await _resultRepository.AnyAsync(result => result.Id == id, cancellationToken))
+            if (!_currentUser.IsAdmin && await _resultRepo.AnyAsync(result => result.Id == id, cancellationToken))
             {
                 throw new ForbiddenException("You can only read your own results.");
             }
@@ -101,7 +101,7 @@ namespace QuizMate.Application.Results.Queries.Results
             }
 
             var now = _timeProvider.GetUtcNow().UtcDateTime;
-            var assignments = await _assignmentRepository.GetQuery(assignment => assignmentIds.Contains(assignment.Id))
+            var assignments = await _assignmentRepo.GetQuery(assignment => assignmentIds.Contains(assignment.Id))
                 .AsNoTracking()
                 .ToListAsync(cancellationToken);
             var hiddenAssignmentIds = assignments

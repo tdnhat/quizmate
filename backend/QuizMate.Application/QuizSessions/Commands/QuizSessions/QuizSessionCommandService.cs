@@ -16,7 +16,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 {
     internal sealed class QuizSessionCommandService : IQuizSessionCommandService
     {
-        private readonly IQuizSessionRepository _sessions;
+        private readonly IQuizSessionRepository quizSessionRepo;
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IClassroomPermissionChecker _classroomPermissions;
         private readonly IUnitOfWork _unitOfWork;
@@ -25,7 +25,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
-        public QuizSessionCommandService(IQuizSessionRepository sessions
+        public QuizSessionCommandService(IQuizSessionRepository quizSessionRepo
             , IQuizPermissionChecker quizPermissions
             , IClassroomPermissionChecker classroomPermissions
             , IUnitOfWork unitOfWork
@@ -34,7 +34,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             , IQuizSessionRealtimePusher quizSessionRealtimePusher
             , IBackgroundJobManager? backgroundJobManager = null)
         {
-            _sessions = sessions;
+            _quizSessionRepo = quizSessionRepo;
             _quizPermissions = quizPermissions;
             _classroomPermissions = classroomPermissions;
             _unitOfWork = unitOfWork;
@@ -67,7 +67,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
                 }
 
                 var session = QuizSession.Create(quizId, version, hostId, classroomId);
-                _sessions.Add(session);
+                _quizSessionRepo.Add(session);
                 await _unitOfWork.SaveChangesAsync(token);
                 return session.Id;
             }, IsolationLevel.Serializable, cancellationToken: cancellationToken);
@@ -76,14 +76,14 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         /// <summary>Allows closing a session that has already completed.</summary>
         public async Task EndAsync(int id, CancellationToken cancellationToken)
         {
-            var session = await _sessions.GetAsync(s => s.Id == id, cancellationToken) ?? throw new NotFoundException("Session not found");
+            var session = await _quizSessionRepo.GetAsync(session => session.Id == id, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.Close(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task StartAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.FindWithPublicationAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
+            var session = await _quizSessionRepo.FindWithPublicationAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.Start(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -92,7 +92,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         public async Task NextQuestionAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
+            var session = await _quizSessionRepo.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             var hadQuestion = session.CurrentQuestionIndex >= 0;
             var hasNext = session.AdvanceQuestion(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -111,7 +111,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 
         public async Task EndLiveAsync(int sessionId, CancellationToken cancellationToken)
         {
-            var session = await _sessions.FindWithPublicationAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
+            var session = await _quizSessionRepo.FindWithPublicationAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             session.End(_currentUser.Id, Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

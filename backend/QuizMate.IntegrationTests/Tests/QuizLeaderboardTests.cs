@@ -219,7 +219,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         using (var scope = api.Services.CreateScope())
         {
             var redis = scope.ServiceProvider.GetRequiredService<IConnectionMultiplexer>().GetDatabase();
-            await redis.KeyDeleteAsync(CacheKeyHelper.QuizLeaderboard(quiz.Id));
+            await redis.KeyDeleteAsync(CacheKeys.QuizLeaderboard(quiz.Id));
         }
 
         var rebuilt = await host.Client(playerA).GetAsync<QuizLeaderboardResponse>($"/api/quizzes/{quiz.Id}/leaderboard");
@@ -282,7 +282,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         using (var scope = api.Services.CreateScope())
         {
             var redis = scope.ServiceProvider.GetRequiredService<IConnectionMultiplexer>().GetDatabase();
-            await redis.KeyDeleteAsync(CacheKeyHelper.QuizLeaderboard(quiz.Id));
+            await redis.KeyDeleteAsync(CacheKeys.QuizLeaderboard(quiz.Id));
 
             var job = scope.ServiceProvider.GetRequiredService<RebuildQuizLeaderboardsJob>();
             await job.ExecuteAsync(CancellationToken.None);

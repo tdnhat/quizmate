@@ -8,16 +8,16 @@ namespace QuizMate.Application.Curriculum.Queries.Grades
 {
     internal sealed class GradeQueryService : IGradeQueryService
     {
-        private readonly IGradeRepository _gradeRepository;
+        private readonly IGradeRepository gradeRepo;
 
-        public GradeQueryService(IGradeRepository gradeRepository)
+        public GradeQueryService(IGradeRepository gradeRepo)
         {
-            _gradeRepository = gradeRepository;
+            _gradeRepo = gradeRepo;
         }
 
         public Task<List<GradeResponse>> ListByCurriculumAsync(int curriculumId, EducationStage? educationStage, CancellationToken cancellationToken)
         {
-            var query = _gradeRepository.GetQuery(grade => grade.IsActive && grade.CurriculumId == curriculumId)
+            var query = gradeRepo.GetQuery(grade => grade.IsActive && grade.CurriculumId == curriculumId)
                 .AsNoTracking();
 
             if (educationStage.HasValue)
@@ -33,7 +33,7 @@ namespace QuizMate.Application.Curriculum.Queries.Grades
         }
 
         public async Task<GradeResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await _gradeRepository.GetQuery(grade => grade.Id == id && grade.IsActive)
+            await _gradeRepo.GetQuery(grade => grade.Id == id && grade.IsActive)
                     .AsNoTracking()
                     .Select(GradeResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)

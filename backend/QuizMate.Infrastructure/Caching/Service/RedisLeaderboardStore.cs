@@ -19,7 +19,7 @@ internal sealed class RedisLeaderboardStore : ILeaderboardStore
     public async Task<bool> AddIfBetterAsync(int quizId, int userId, double score, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var key = CacheKeyHelper.QuizLeaderboard(quizId);
+        var key = CacheKeys.QuizLeaderboard(quizId);
         // CH returns 1 when the element is added or its score improves, rather than only on inserts.
         var changed = (long)await _database.ExecuteAsync("ZADD", key, "GT", "CH", (RedisValue)score, FormatMember(userId));
         await _database.KeyExpireAsync(key, KeyLifetime);
@@ -34,7 +34,7 @@ internal sealed class RedisLeaderboardStore : ILeaderboardStore
             return Array.Empty<LeaderboardScoreEntry>();
         }
 
-        var key = CacheKeyHelper.QuizLeaderboard(quizId);
+        var key = CacheKeys.QuizLeaderboard(quizId);
         var entries = await _database.SortedSetRangeByRankWithScoresAsync(key, 0, count - 1, Order.Descending);
         if (entries.Length > 0)
         {
@@ -55,7 +55,7 @@ internal sealed class RedisLeaderboardStore : ILeaderboardStore
     public async Task<int?> GetRankAsync(int quizId, int userId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var key = CacheKeyHelper.QuizLeaderboard(quizId);
+        var key = CacheKeys.QuizLeaderboard(quizId);
         var rank = await _database.SortedSetRankAsync(key, FormatMember(userId), Order.Descending);
         if (!rank.HasValue)
         {
@@ -69,27 +69,27 @@ internal sealed class RedisLeaderboardStore : ILeaderboardStore
     public async Task<int> GetTotalCountAsync(int quizId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var key = CacheKeyHelper.QuizLeaderboard(quizId);
+        var key = CacheKeys.QuizLeaderboard(quizId);
         return (int)await _database.SortedSetLengthAsync(key);
     }
 
     public async Task<bool> ExistsAsync(int quizId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return await _database.KeyExistsAsync(CacheKeyHelper.QuizLeaderboard(quizId));
+        return await _database.KeyExistsAsync(CacheKeys.QuizLeaderboard(quizId));
     }
 
     public async Task ReplaceAsync(int quizId, IReadOnlyCollection<LeaderboardScoreEntry> entries, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var key = CacheKeyHelper.QuizLeaderboard(quizId);
+        var key = CacheKeys.QuizLeaderboard(quizId);
         if (entries.Count == 0)
         {
             await _database.KeyDeleteAsync(key);
             return;
         }
 
-        var tempKey = CacheKeyHelper.QuizLeaderboardTemp(quizId, Guid.NewGuid().ToString("N"));
+        var tempKey = CacheKeys.QuizLeaderboardTemp(quizId, Guid.NewGuid().ToString("N"));
         try
         {
             var sortedSetEntries = entries
@@ -109,7 +109,7 @@ internal sealed class RedisLeaderboardStore : ILeaderboardStore
     public async Task<IAsyncDisposable?> TryAcquireRebuildLockAsync(int quizId, TimeSpan ttl, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var lockKey = CacheKeyHelper.QuizLeaderboardRebuildLock(quizId);
+        var lockKey = CacheKeys.QuizLeaderboardRebuildLock(quizId);
         var token = Guid.NewGuid().ToString("N");
         var acquired = await _database.StringSetAsync(lockKey, token, ttl, When.NotExists);
         return acquired ? new RedisRebuildLock(_database, lockKey, token) : null;

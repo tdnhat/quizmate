@@ -91,6 +91,6 @@ return { tonumber(count), redis.call('PTTL', @key) }");
             _ => throw new ArgumentOutOfRangeException(nameof(policy), policy, null),
         };
 
-        return (rule, CacheKeyHelper.RateLimitKey(policyName, partition));
+        return (rule, CacheKeys.RateLimitKey(policyName, partition));
     }
 }

@@ -10,16 +10,16 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
 {
     internal sealed class SubjectQueryService : ISubjectQueryService
     {
-        private readonly ISubjectRepository _subjectRepository;
+        private readonly ISubjectRepository subjectRepo;
 
-        public SubjectQueryService(ISubjectRepository subjectRepository)
+        public SubjectQueryService(ISubjectRepository subjectRepo)
         {
-            _subjectRepository = subjectRepository;
+            _subjectRepo = subjectRepo;
         }
 
         public Task<PagingResult<SubjectResponse>> ListAsync(ListSubjectsRequest request, CancellationToken cancellationToken)
         {
-            var query = _subjectRepository.GetQuery().AsNoTracking();
+            var query = subjectRepo.GetQuery().AsNoTracking();
 
             query = request.IsActive.HasValue
                 ? query.Where(subject => subject.IsActive == request.IsActive.Value)
@@ -60,7 +60,7 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
         }
 
         public Task<List<SubjectResponse>> ListByGradeAsync(int gradeId, CancellationToken cancellationToken) =>
-            _subjectRepository.GetQuery(subject => subject.IsActive && subject.GradeId == gradeId)
+            _subjectRepo.GetQuery(subject => subject.IsActive && subject.GradeId == gradeId)
                 .AsNoTracking()
                 .OrderBy(subject => subject.DisplayOrder)
                 .ThenBy(subject => subject.Id)
@@ -68,14 +68,14 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
                 .ToListAsync(cancellationToken);
 
         public async Task<SubjectResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await _subjectRepository.GetQuery(subject => subject.Id == id && subject.IsActive)
+            await _subjectRepo.GetQuery(subject => subject.Id == id && subject.IsActive)
                     .AsNoTracking()
                     .Select(SubjectResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Subject not found.");
 
         public async Task<SubjectResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
-            await _subjectRepository.GetQuery(subject => subject.Slug == slug && subject.IsActive)
+            await _subjectRepo.GetQuery(subject => subject.Slug == slug && subject.IsActive)
                     .AsNoTracking()
                     .Select(SubjectResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)

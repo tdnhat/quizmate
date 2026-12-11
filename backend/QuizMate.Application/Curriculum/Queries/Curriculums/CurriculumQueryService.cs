@@ -7,15 +7,15 @@ namespace QuizMate.Application.Curriculum.Queries.Curriculums
 {
     internal sealed class CurriculumQueryService : ICurriculumQueryService
     {
-        private readonly ICurriculumRepository _curriculumRepository;
+        private readonly ICurriculumRepository curriculumRepo;
 
-        public CurriculumQueryService(ICurriculumRepository curriculumRepository)
+        public CurriculumQueryService(ICurriculumRepository curriculumRepo)
         {
-            _curriculumRepository = curriculumRepository;
+            _curriculumRepo = curriculumRepo;
         }
 
         public Task<List<CurriculumResponse>> ListAsync(CancellationToken cancellationToken) =>
-            _curriculumRepository.GetQuery(curriculum => curriculum.IsActive)
+            _curriculumRepo.GetQuery(curriculum => curriculum.IsActive)
                 .AsNoTracking()
                 .OrderBy(curriculum => curriculum.DisplayOrder)
                 .ThenBy(curriculum => curriculum.Id)
@@ -23,7 +23,7 @@ namespace QuizMate.Application.Curriculum.Queries.Curriculums
                 .ToListAsync(cancellationToken);
 
         public async Task<CurriculumResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await _curriculumRepository.GetQuery(curriculum => curriculum.Id == id && curriculum.IsActive)
+            await _curriculumRepo.GetQuery(curriculum => curriculum.Id == id && curriculum.IsActive)
                     .AsNoTracking()
                     .Select(CurriculumResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)

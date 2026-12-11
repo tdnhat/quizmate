@@ -5,7 +5,7 @@ using QuizMate.Domain.Account.Entities;
 namespace QuizMate.Application.Account
 {
     /// <summary>Account-area reads shared by the Auth and Profile features.</summary>
-    internal interface IAccountUserReader : IFeatureService
+    internal interface IAccountUserProvider : IFeatureService
     {
         /// <summary>Loads the signed-in user. Throws <c>UnauthorizedException</c> when the account no longer exists.</summary>
         Task<AppUser> GetCurrentAsync(CancellationToken cancellationToken);

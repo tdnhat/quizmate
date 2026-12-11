@@ -20,29 +20,29 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
 {
     internal sealed class QuestionBankCommandService : IQuestionBankCommandService
     {
-        private readonly IQuestionBankRepository _bankRepository;
-        private readonly IQuizRepository _quizRepository;
+        private readonly IQuestionBankRepository questionBankRepo;
+        private readonly IQuizRepository quizRepo;
         private readonly IQuizPermissionChecker _quizPermissions;
-        private readonly ISubjectRepository _subjectRepository;
-        private readonly ITopicRepository _topicRepository;
+        private readonly ISubjectRepository subjectRepo;
+        private readonly ITopicRepository topicRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
-        public QuestionBankCommandService(IQuestionBankRepository bankRepository
-            , IQuizRepository quizRepository
+        public QuestionBankCommandService(IQuestionBankRepository questionBankRepo
+            , IQuizRepository quizRepo
             , IQuizPermissionChecker quizPermissions
-            , ISubjectRepository subjectRepository
-            , ITopicRepository topicRepository
+            , ISubjectRepository subjectRepo
+            , ITopicRepository topicRepo
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
-            _bankRepository = bankRepository;
-            _quizRepository = quizRepository;
+            _questionBankRepo = questionBankRepo;
+            _quizRepo = quizRepo;
             _quizPermissions = quizPermissions;
-            _subjectRepository = subjectRepository;
-            _topicRepository = topicRepository;
+            _subjectRepo = subjectRepo;
+            _topicRepo = topicRepo;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -75,7 +75,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
                 , request.Tags
                 , answers);
 
-            _bankRepository.Add(bankItem);
+            _questionBankRepo.Add(bankItem);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return bankItem.Id;
         }
@@ -83,7 +83,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
         public async Task<int> UpdateAsync(int id, UpdateQuestionBankItemRequest request, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            var bankItem = await _bankRepository.GetWithAnswersAsync(id, cancellationToken)
+            var bankItem = await _questionBankRepo.GetWithAnswersAsync(id, cancellationToken)
                 ?? throw new NotFoundException("Question bank item not found.");
 
             EnsureCanManage(bankItem);
@@ -119,11 +119,11 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            var bankItem = await _bankRepository.GetAsync(candidate => candidate.Id == id, cancellationToken)
+            var bankItem = await _questionBankRepo.GetAsync(candidate => candidate.Id == id, cancellationToken)
                 ?? throw new NotFoundException("Question bank item not found.");
 
             EnsureCanManage(bankItem);
-            _bankRepository.Remove(bankItem);
+            _questionBankRepo.Remove(bankItem);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
@@ -132,7 +132,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             , CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            var quiz = await _quizRepository.GetWithQuestionsAsync(quizId, cancellationToken)
+            var quiz = await _quizRepo.GetWithQuestionsAsync(quizId, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
             _quizPermissions.EnsureCanManage(quiz);
 
@@ -142,7 +142,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             }
 
             var requestedIds = request.QuestionBankItemIds.Distinct().ToList();
-            var bankItems = await _bankRepository.GetListWithAnswersAsync(requestedIds, cancellationToken);
+            var bankItems = await _questionBankRepo.GetListWithAnswersAsync(requestedIds, cancellationToken);
 
             var callerId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
@@ -186,7 +186,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             await EnsureSubjectIsActiveAsync(request.SubjectId, cancellationToken);
             await EnsureTopicValidAsync(request.SubjectId, request.PrimaryTopicId, ownerId, cancellationToken);
 
-            var baseQuery = _bankRepository.GetQuery(bankItem => bankItem.SubjectId == request.SubjectId);
+            var baseQuery = questionBankRepo.GetQuery(bankItem => bankItem.SubjectId == request.SubjectId);
             baseQuery = ApplyScopeFilter(baseQuery, request.Scope, ownerId, _currentUser.IsAdmin);
 
             var selectedIds = new HashSet<int>();
@@ -233,7 +233,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
                 }
             }
 
-            var loadedItems = await _bankRepository.GetListWithAnswersAsync(pickedItemIds, cancellationToken);
+            var loadedItems = await _questionBankRepo.GetListWithAnswersAsync(pickedItemIds, cancellationToken);
             var itemsById = loadedItems.ToDictionary(bankItem => bankItem.Id);
             var questionDrafts = pickedItemIds
                 .Select(itemId => itemsById[itemId].ToQuestionDraft())
@@ -257,7 +257,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             var slug = await UniqueSlugAsync(request.Title, cancellationToken);
             var quiz = Quiz.Create(ownerId, slug, details, questionDrafts);
 
-            _quizRepository.Add(quiz);
+            _quizRepo.Add(quiz);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return quiz.Id;
         }
@@ -279,7 +279,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
 
         private async Task EnsureSubjectIsActiveAsync(int subjectId, CancellationToken cancellationToken)
         {
-            var subject = await _subjectRepository.FindByIdAsync(subjectId, cancellationToken)
+            var subject = await _subjectRepo.FindByIdAsync(subjectId, cancellationToken)
                 ?? throw new NotFoundException("Subject not found.");
             if (!subject.IsActive)
             {
@@ -297,7 +297,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
                 return;
             }
 
-            var topic = await _topicRepository.FindByIdAsync(topicId.Value, cancellationToken)
+            var topic = await _topicRepo.FindByIdAsync(topicId.Value, cancellationToken)
                 ?? throw new NotFoundException("Topic not found.");
 
             if (topic.SubjectId != subjectId)
@@ -313,9 +313,9 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
 
         private async Task<string> UniqueSlugAsync(string title, CancellationToken cancellationToken)
         {
-            var baseSlug = SlugHelper.GenerateSlug(title);
+            var baseSlug = SlugProvider.GenerateSlug(title);
             var slug = baseSlug;
-            while (await _quizRepository.SlugExistsAsync(slug, null, cancellationToken))
+            while (await _quizRepo.SlugExistsAsync(slug, null, cancellationToken))
             {
                 slug = $"{baseSlug}-{Guid.NewGuid().ToString("N")[..4]}";
             }

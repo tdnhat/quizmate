@@ -1,6 +1,6 @@
 namespace QuizMate.Domain.Helpers
 {
-    public static class ColorHelper
+    public static class ColorPresets
     {
         private static readonly List<string> RandomColorPresets = new()
         {

@@ -11,15 +11,15 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
     /// <summary>The current user's saved quizzes. Quizzes the caller can no longer read are left out.</summary>
     internal sealed class SavedQuizQueryService : ISavedQuizQueryService
     {
-        private readonly ISavedQuizRepository _savedQuizRepository;
+        private readonly ISavedQuizRepository savedQuizRepo;
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly ICurrentUser _currentUser;
 
-        public SavedQuizQueryService(ISavedQuizRepository savedQuizRepository
+        public SavedQuizQueryService(ISavedQuizRepository savedQuizRepo
             , IQuizPermissionChecker quizPermissions
             , ICurrentUser currentUser)
         {
-            _savedQuizRepository = savedQuizRepository;
+            _savedQuizRepo = savedQuizRepo;
             _quizPermissions = quizPermissions;
             _currentUser = currentUser;
         }
@@ -27,13 +27,13 @@ namespace QuizMate.Application.Quizzes.Queries.SavedQuizzes
         public async Task<SavedQuizStatusResponse> GetStatusAsync(int quizId, CancellationToken cancellationToken)
         {
             await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
-            return new SavedQuizStatusResponse(await _savedQuizRepository.IsSavedAsync(quizId, _currentUser.Id, cancellationToken));
+            return new SavedQuizStatusResponse(await _savedQuizRepo.IsSavedAsync(quizId, _currentUser.Id, cancellationToken));
         }
 
         public Task<PagingResult<QuizSummaryResponse>> ListAsync(ListQuizzesRequest query, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            return _savedQuizRepository.GetQuery(save => save.UserId == userId)
+            return _savedQuizRepo.GetQuery(save => save.UserId == userId)
                 .AsNoTracking()
                 .Select(save => save.Quiz)
                 .Where(_quizPermissions.GetReadFilter())

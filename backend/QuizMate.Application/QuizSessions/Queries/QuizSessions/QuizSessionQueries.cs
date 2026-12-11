@@ -5,7 +5,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 {
     public record GetQuizSessionQuery(int SessionId) : IQuery<QuizSessionDetailsResponse>;
 
-    public record GetQuizSessionByJoinCodeQuery(string JoinCode) : IQuery<QuizSessionJoinInfoResponse>;
+    public record GetQuizSessionByJoinCodeQuery(string JoinCode) : IQuery<QuizSessionJoinResponse>;
 
     public record GetHostedQuizSessionsQuery : IQuery<List<HostedQuizSessionResponse>>;
 
@@ -24,7 +24,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
             _service.GetByIdAsync(query.SessionId, cancellationToken);
     }
 
-    internal sealed class GetQuizSessionByJoinCodeQueryHandler : IQueryHandler<GetQuizSessionByJoinCodeQuery, QuizSessionJoinInfoResponse>
+    internal sealed class GetQuizSessionByJoinCodeQueryHandler : IQueryHandler<GetQuizSessionByJoinCodeQuery, QuizSessionJoinResponse>
     {
         private readonly IQuizSessionQueryService _service;
 
@@ -33,7 +33,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
             _service = service;
         }
 
-        public Task<QuizSessionJoinInfoResponse> HandleAsync(GetQuizSessionByJoinCodeQuery query, CancellationToken cancellationToken) =>
+        public Task<QuizSessionJoinResponse> HandleAsync(GetQuizSessionByJoinCodeQuery query, CancellationToken cancellationToken) =>
             _service.GetByJoinCodeAsync(query.JoinCode, cancellationToken);
     }
 

@@ -13,27 +13,27 @@ namespace QuizMate.Application.Quizzes.Queries.QuizPublishing
 
     internal sealed class QuizPublishQueryService : IQuizPublishQueryService
     {
-        private readonly IQuizRepository _quizRepository;
-        private readonly IQuizPublishTrackingRepository _trackingRepository;
+        private readonly IQuizRepository quizRepo;
+        private readonly IQuizPublishTrackingRepository quizPublishTrackingRepo;
         private readonly IQuizPermissionChecker _quizPermissions;
 
-        public QuizPublishQueryService(IQuizRepository quizRepository
-            , IQuizPublishTrackingRepository trackingRepository
+        public QuizPublishQueryService(IQuizRepository quizRepo
+            , IQuizPublishTrackingRepository quizPublishTrackingRepo
             , IQuizPermissionChecker quizPermissions)
         {
-            _quizRepository = quizRepository;
-            _trackingRepository = trackingRepository;
+            _quizRepo = quizRepo;
+            _quizPublishTrackingRepo = quizPublishTrackingRepo;
             _quizPermissions = quizPermissions;
         }
 
         /// <summary>The fallback for a Studio that missed the realtime publish notice.</summary>
         public async Task<QuizPublishResponse> GetPublishStatusAsync(int quizId, int trackingId, CancellationToken cancellationToken)
         {
-            var quiz = await _quizRepository.GetAsync(candidate => candidate.Id == quizId, cancellationToken)
+            var quiz = await _quizRepo.GetAsync(candidate => candidate.Id == quizId, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
             _quizPermissions.EnsureCanManage(quiz);
 
-            return await _trackingRepository.GetQuery(tracking => tracking.Id == trackingId && tracking.QuizId == quizId)
+            return await _quizPublishTrackingRepo.GetQuery(tracking => tracking.Id == trackingId && tracking.QuizId == quizId)
                     .AsNoTracking()
                     .Select(QuizPublishResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)

@@ -2,7 +2,7 @@ using QuizMate.Application.Abstractions.Jobs;
 
 namespace QuizMate.Application.Analytics.Jobs
 {
-    public interface IStudentAnalyticsUpdater : IBackgroundJobService
+    public interface IStudentAnalyticsManager : IBackgroundJobService
     {
         Task UpdateFromLatestResultAsync(int quizId, int userId, CancellationToken cancellationToken);
 

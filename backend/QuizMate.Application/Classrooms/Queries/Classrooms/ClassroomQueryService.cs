@@ -14,21 +14,21 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
 {
     internal sealed class ClassroomQueryService : IClassroomQueryService
     {
-        private readonly IClassroomRepository _classroomRepository;
-        private readonly IClassroomMemberRepository _memberRepository;
-        private readonly IClassroomGroupRepository _groupRepository;
+        private readonly IClassroomRepository classroomRepo;
+        private readonly IClassroomMemberRepository classroomMemberRepo;
+        private readonly IClassroomGroupRepository classroomGroupRepo;
         private readonly IClassroomPermissionChecker _permissions;
         private readonly ICurrentUser _currentUser;
 
-        public ClassroomQueryService(IClassroomRepository classroomRepository
-            , IClassroomMemberRepository memberRepository
-            , IClassroomGroupRepository groupRepository
+        public ClassroomQueryService(IClassroomRepository classroomRepo
+            , IClassroomMemberRepository classroomMemberRepo
+            , IClassroomGroupRepository classroomGroupRepo
             , IClassroomPermissionChecker permissions
             , ICurrentUser currentUser)
         {
-            _classroomRepository = classroomRepository;
-            _memberRepository = memberRepository;
-            _groupRepository = groupRepository;
+            _classroomRepo = classroomRepo;
+            _classroomMemberRepo = classroomMemberRepo;
+            _classroomGroupRepo = classroomGroupRepo;
             _permissions = permissions;
             _currentUser = currentUser;
         }
@@ -41,7 +41,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
             }
 
             var teacherId = _currentUser.Id;
-            var query = _classroomRepository.GetQuery(classroom => _currentUser.IsAdmin || classroom.TeacherId == teacherId)
+            var query = classroomRepo.GetQuery(classroom => _currentUser.IsAdmin || classroom.TeacherId == teacherId)
                 .AsNoTracking();
 
             return ApplyFiltersAndPageAsync(query, request, cancellationToken);
@@ -50,7 +50,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
         public Task<PagingResult<ClassroomResponse>> ListEnrolledAsync(ListClassroomsRequest request, CancellationToken cancellationToken)
         {
             var studentId = _currentUser.Id;
-            var query = _classroomRepository.GetQuery(classroom => classroom.Members.Any(member => member.StudentId == studentId
+            var query = classroomRepo.GetQuery(classroom => classroom.Members.Any(member => member.StudentId == studentId
                     && (member.Status == ClassroomMemberStatus.Active || member.Status == ClassroomMemberStatus.Pending)))
                 .AsNoTracking();
 
@@ -61,7 +61,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
         {
             await _permissions.EnsureCanAccessAsync(id, cancellationToken);
 
-            return await _classroomRepository.GetQuery(classroom => classroom.Id == id)
+            return await _classroomRepo.GetQuery(classroom => classroom.Id == id)
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Select(ClassroomResponse.GetSelection())
@@ -74,7 +74,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
             var classroom = await _permissions.EnsureCanAccessAsync(classroomId, cancellationToken);
             var canManage = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
 
-            var query = _memberRepository.GetQuery(member => member.ClassroomId == classroomId
+            var query = classroomMemberRepo.GetQuery(member => member.ClassroomId == classroomId
                     && (canManage
                         ? member.Status == ClassroomMemberStatus.Active || member.Status == ClassroomMemberStatus.Pending
                         : member.Status == ClassroomMemberStatus.Active))
@@ -92,7 +92,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
         {
             await _permissions.EnsureCanManageAsync(classroomId, cancellationToken);
 
-            return await _groupRepository.GetQuery(group => group.ClassroomId == classroomId)
+            return await _classroomGroupRepo.GetQuery(group => group.ClassroomId == classroomId)
                 .AsNoTracking()
                 .AsSplitQuery()
                 .OrderBy(group => group.Name)

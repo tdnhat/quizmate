@@ -20,48 +20,48 @@ namespace QuizMate.Application.Account.Commands.Profile
     internal sealed class ProfileCommandService : IProfileCommandService
     {
         private readonly UserManager<AppUser> _userManager;
-        private readonly IAccountUserReader _accountUsers;
+        private readonly IAccountUserProvider _accountUserProvider;
         private readonly IUserSecurityStampCache _securityStamps;
         private readonly IImageStorage _imageStorage;
         private readonly ILogger<ProfileCommandService> _logger;
         private readonly OnDeleteAvatarImageJob _onDeleteAvatarImageJob;
-        private readonly IStudentProfileRepository _studentProfileRepository;
-        private readonly ITeacherProfileRepository _teacherProfileRepository;
-        private readonly ICurriculumRepository _curriculumRepository;
-        private readonly IGradeRepository _gradeRepository;
+        private readonly IStudentProfileRepository studentProfileRepo;
+        private readonly ITeacherProfileRepository teacherProfileRepo;
+        private readonly ICurriculumRepository curriculumRepo;
+        private readonly IGradeRepository gradeRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public ProfileCommandService(UserManager<AppUser> userManager
-            , IAccountUserReader accountUsers
+            , IAccountUserProvider accountUserProvider
             , IUserSecurityStampCache securityStamps
             , IImageStorage imageStorage
             , ILogger<ProfileCommandService> logger
             , OnDeleteAvatarImageJob onDeleteAvatarImageJob
-            , IStudentProfileRepository studentProfileRepository
-            , ITeacherProfileRepository teacherProfileRepository
-            , ICurriculumRepository curriculumRepository
-            , IGradeRepository gradeRepository
+            , IStudentProfileRepository studentProfileRepo
+            , ITeacherProfileRepository teacherProfileRepo
+            , ICurriculumRepository curriculumRepo
+            , IGradeRepository gradeRepo
             , IUnitOfWork unitOfWork
             , IBackgroundJobManager? backgroundJobManager = null)
         {
             _userManager = userManager;
-            _accountUsers = accountUsers;
+            _accountUserProvider = accountUserProvider;
             _securityStamps = securityStamps;
             _imageStorage = imageStorage;
             _logger = logger;
             _onDeleteAvatarImageJob = onDeleteAvatarImageJob;
-            _studentProfileRepository = studentProfileRepository;
-            _teacherProfileRepository = teacherProfileRepository;
-            _curriculumRepository = curriculumRepository;
-            _gradeRepository = gradeRepository;
+            _studentProfileRepo = studentProfileRepo;
+            _teacherProfileRepo = teacherProfileRepo;
+            _curriculumRepo = curriculumRepo;
+            _gradeRepo = gradeRepo;
             _unitOfWork = unitOfWork;
             _backgroundJobManager = backgroundJobManager;
         }
 
         public async Task<int> UpdateAsync(UpdateProfileRequest request, CancellationToken cancellationToken)
         {
-            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
 
             if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.UserName &&
                 await _userManager.FindByNameAsync(request.UserName) is { } nameOwner && nameOwner.Id != user.Id)
@@ -82,7 +82,7 @@ namespace QuizMate.Application.Account.Commands.Profile
         /// <summary>Identity rotates the security stamp on a password change, so every earlier token stops validating.</summary>
         public async Task<UserResponse> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken)
         {
-            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
             if (!await _userManager.CheckPasswordAsync(user, request.CurrentPassword))
             {
                 throw new BadRequestException("Current password is incorrect");
@@ -90,7 +90,7 @@ namespace QuizMate.Application.Account.Commands.Profile
 
             (await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword)).EnsureSucceeded();
             await _securityStamps.InvalidateAsync(user.Id, cancellationToken);
-            return await _accountUsers.ToUserResponseAsync(user, cancellationToken);
+            return await _accountUserProvider.ToUserResponseAsync(user, cancellationToken);
         }
 
         /// <summary>Retires the old image only after the profile update succeeds.</summary>
@@ -105,7 +105,7 @@ namespace QuizMate.Application.Account.Commands.Profile
                 throw new BadRequestException("Avatar must be a JPG, PNG, GIF, or WebP image with a matching file extension.");
             }
 
-            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
             var previousAvatarUrl = user.HasDefaultAvatar ? null : user.AvatarUrl;
 
             var avatarUrl = await _imageStorage.UploadUserAvatarAsync(file, cancellationToken);
@@ -127,7 +127,7 @@ namespace QuizMate.Application.Account.Commands.Profile
 
         public async Task<AvatarResponse> DestroyAvatarAsync(CancellationToken cancellationToken)
         {
-            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
             if (user.HasDefaultAvatar)
             {
                 throw new BadRequestException("No custom avatar to delete");
@@ -147,7 +147,7 @@ namespace QuizMate.Application.Account.Commands.Profile
                 throw new BadRequestException($"Persona '{request.Persona}' cannot be self-activated.");
             }
 
-            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
             var roleName = request.Persona.ToString();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -159,14 +159,14 @@ namespace QuizMate.Application.Account.Commands.Profile
                     (await _userManager.AddToRoleAsync(user, roleName)).EnsureSucceeded();
 
                     if (request.Persona == PersonaType.Student
-                        && await _studentProfileRepository.FindByUserIdAsync(user.Id, ct) == null)
+                        && await _studentProfileRepo.FindByUserIdAsync(user.Id, ct) == null)
                     {
-                        _studentProfileRepository.Add(StudentProfile.Create(user.Id));
+                        _studentProfileRepo.Add(StudentProfile.Create(user.Id));
                     }
                     else if (request.Persona == PersonaType.Teacher
-                        && await _teacherProfileRepository.FindByUserIdAsync(user.Id, ct) == null)
+                        && await _teacherProfileRepo.FindByUserIdAsync(user.Id, ct) == null)
                     {
-                        _teacherProfileRepository.Add(TeacherProfile.Create(user.Id));
+                        _teacherProfileRepo.Add(TeacherProfile.Create(user.Id));
                     }
 
                     await _unitOfWork.SaveChangesAsync(ct);
@@ -175,12 +175,12 @@ namespace QuizMate.Application.Account.Commands.Profile
                 await _securityStamps.InvalidateAsync(user.Id, cancellationToken);
             }
 
-            return await _accountUsers.ToUserResponseAsync(user, cancellationToken);
+            return await _accountUserProvider.ToUserResponseAsync(user, cancellationToken);
         }
 
         public async Task SetDefaultPersonaAsync(SetDefaultPersonaRequest request, CancellationToken cancellationToken)
         {
-            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
 
             if (!await _userManager.IsInRoleAsync(user, request.Persona.ToString()))
@@ -194,20 +194,20 @@ namespace QuizMate.Application.Account.Commands.Profile
 
         public async Task UpdateStudentProfileAsync(UpdateStudentProfileRequest request, CancellationToken cancellationToken)
         {
-            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
+            var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
             if (request.CurriculumId.HasValue
-                && !await _curriculumRepository.AnyAsync(curriculum => curriculum.Id == request.CurriculumId.Value, cancellationToken))
+                && !await _curriculumRepo.AnyAsync(curriculum => curriculum.Id == request.CurriculumId.Value, cancellationToken))
             {
                 throw new NotFoundException("Curriculum not found.");
             }
 
             if (request.GradeId.HasValue
-                && !await _gradeRepository.AnyAsync(grade => grade.Id == request.GradeId.Value, cancellationToken))
+                && !await _gradeRepo.AnyAsync(grade => grade.Id == request.GradeId.Value, cancellationToken))
             {
                 throw new NotFoundException("Grade not found.");
             }
 
-            var profile = await _studentProfileRepository.FindByUserIdAsync(user.Id, cancellationToken);
+            var profile = await _studentProfileRepo.FindByUserIdAsync(user.Id, cancellationToken);
             if (profile == null)
             {
                 profile = StudentProfile.Create(user.Id
@@ -215,7 +215,7 @@ namespace QuizMate.Application.Account.Commands.Profile
                     , request.CurriculumId
                     , request.GradeId
                     , request.LearningGoal);
-                _studentProfileRepository.Add(profile);
+                _studentProfileRepo.Add(profile);
             }
             else
             {
@@ -230,15 +230,15 @@ namespace QuizMate.Application.Account.Commands.Profile
 
         public async Task UpdateTeacherProfileAsync(UpdateTeacherProfileRequest request, CancellationToken cancellationToken)
         {
-            var user = await _accountUsers.GetCurrentAsync(cancellationToken);
-            var profile = await _teacherProfileRepository.FindByUserIdAsync(user.Id, cancellationToken);
+            var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
+            var profile = await _teacherProfileRepo.FindByUserIdAsync(user.Id, cancellationToken);
             if (profile == null)
             {
                 profile = TeacherProfile.Create(user.Id
                     , request.Bio
                     , request.Specialization
                     , request.OrganizationName);
-                _teacherProfileRepository.Add(profile);
+                _teacherProfileRepo.Add(profile);
             }
             else
             {

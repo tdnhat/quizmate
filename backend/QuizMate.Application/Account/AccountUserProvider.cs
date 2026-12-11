@@ -9,13 +9,13 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Application.Account
 {
-    internal sealed class AccountUserReader : IAccountUserReader
+    internal sealed class AccountUserProvider : IAccountUserProvider
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly ITokenService _tokenService;
         private readonly ICurrentUser _currentUser;
 
-        public AccountUserReader(UserManager<AppUser> userManager
+        public AccountUserProvider(UserManager<AppUser> userManager
             , ITokenService tokenService
             , ICurrentUser currentUser)
         {

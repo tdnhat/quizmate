@@ -7,16 +7,16 @@ namespace QuizMate.Application.Quizzes.Jobs
     /// <summary>Publishes drafts too large to clone during the request. The outcome is tracked, never retried.</summary>
     public sealed class PublishQuizJob : BaseJob
     {
-        private readonly IQuizPublisher _publisher;
+        private readonly IQuizPublishExecutor _publishExecutor;
 
-        public PublishQuizJob(IQuizPublisher publisher)
+        public PublishQuizJob(IQuizPublishExecutor publishExecutor)
         {
-            _publisher = publisher;
+            _publishExecutor = publishExecutor;
         }
 
         // A retry could publish a draft the author has since changed; the author publishes again instead.
         [AutomaticRetry(Attempts = 0)]
         public Task ExecuteAsync(int trackingId, CancellationToken cancellationToken) =>
-            _publisher.RunAsync(trackingId, throwOnFailure: false, cancellationToken);
+            _publishExecutor.RunAsync(trackingId, throwOnFailure: false, cancellationToken);
     }
 }

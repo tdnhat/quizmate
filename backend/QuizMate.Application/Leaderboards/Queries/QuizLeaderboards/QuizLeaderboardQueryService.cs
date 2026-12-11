@@ -10,20 +10,20 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
     {
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly ILeaderboardStore _leaderboardStore;
-        private readonly IQuizLeaderboardRebuilder _rebuilder;
-        private readonly IQuizLeaderboardEntryReader _entryReader;
+        private readonly IQuizLeaderboardManager _leaderboardManager;
+        private readonly IQuizLeaderboardEntryProvider _entryProvider;
         private readonly ICurrentUser _currentUser;
 
         public QuizLeaderboardQueryService(IQuizPermissionChecker quizPermissions
             , ILeaderboardStore leaderboardStore
-            , IQuizLeaderboardRebuilder rebuilder
-            , IQuizLeaderboardEntryReader entryReader
+            , IQuizLeaderboardManager leaderboardManager
+            , IQuizLeaderboardEntryProvider entryProvider
             , ICurrentUser currentUser)
         {
             _quizPermissions = quizPermissions;
             _leaderboardStore = leaderboardStore;
-            _rebuilder = rebuilder;
-            _entryReader = entryReader;
+            _leaderboardManager = leaderboardManager;
+            _entryProvider = entryProvider;
             _currentUser = currentUser;
         }
 
@@ -32,7 +32,7 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
             , CancellationToken cancellationToken)
         {
             await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
-            await _rebuilder.EnsurePopulatedAsync(quizId, cancellationToken);
+            await _leaderboardManager.EnsurePopulatedAsync(quizId, cancellationToken);
 
             var currentUserId = _currentUser.Id;
             var topEntries = await _leaderboardStore.GetTopAsync(quizId, request.Top, cancellationToken);
@@ -57,7 +57,7 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
                 };
             }
 
-            var entriesByUser = await _entryReader.GetByUsersAsync(quizId, userIdsToLoad, cancellationToken);
+            var entriesByUser = await _entryProvider.GetByUsersAsync(quizId, userIdsToLoad, cancellationToken);
             var entries = LeaderboardRanking.ToRankedEntries(topEntries, entriesByUser);
 
             QuizLeaderboardEntryResponse? currentUserEntry = null;

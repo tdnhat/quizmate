@@ -26,7 +26,7 @@ internal sealed class UserSecurityStampCache : IUserSecurityStampCache
             return false;
         }
 
-        var key = CacheKeyHelper.UserSecurityStamp(userId);
+        var key = CacheKeys.UserSecurityStamp(userId);
         var cached = await _redis.StringGetAsync(key);
         if (cached.HasValue && string.Equals((string?)cached, tokenStamp, StringComparison.Ordinal))
         {
@@ -51,6 +51,6 @@ internal sealed class UserSecurityStampCache : IUserSecurityStampCache
     public async Task InvalidateAsync(int userId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await _redis.KeyDeleteAsync(CacheKeyHelper.UserSecurityStamp(userId));
+        await _redis.KeyDeleteAsync(CacheKeys.UserSecurityStamp(userId));
     }
 }

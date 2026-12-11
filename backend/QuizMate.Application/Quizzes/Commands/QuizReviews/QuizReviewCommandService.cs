@@ -11,19 +11,19 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
     /// <summary>Review writes return not found when the caller cannot read the parent quiz.</summary>
     internal sealed class QuizReviewCommandService : IQuizReviewCommandService
     {
-        private readonly IQuizReviewRepository _quizReviewRepository;
+        private readonly IQuizReviewRepository quizReviewRepo;
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
-        public QuizReviewCommandService(IQuizReviewRepository quizReviewRepository
+        public QuizReviewCommandService(IQuizReviewRepository quizReviewRepo
             , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
-            _quizReviewRepository = quizReviewRepository;
+            _quizReviewRepo = quizReviewRepo;
             _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
@@ -49,13 +49,13 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
                 throw new ForbiddenException("Complete the quiz before reviewing it.");
             }
             // The unique index on (quiz, author) also rejects a concurrent duplicate with 409.
-            if (await _quizReviewRepository.ExistsByAuthorAsync(quizId, authorId, cancellationToken))
+            if (await _quizReviewRepo.ExistsByAuthorAsync(quizId, authorId, cancellationToken))
             {
                 throw new ConflictException("You have already reviewed this quiz.");
             }
 
             var review = QuizReview.Submit(quizId, authorId, request.Rating, request.Comment, _timeProvider.GetUtcNow().UtcDateTime);
-            _quizReviewRepository.Add(review);
+            _quizReviewRepo.Add(review);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return review.Id;
@@ -83,7 +83,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
                 throw new ForbiddenException("You can only delete your own review.");
             }
 
-            _quizReviewRepository.Remove(review);
+            _quizReviewRepo.Remove(review);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
@@ -91,7 +91,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
         {
             await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
 
-            return await _quizReviewRepository.FindByQuizAsync(quizId, reviewId, cancellationToken)
+            return await _quizReviewRepo.FindByQuizAsync(quizId, reviewId, cancellationToken)
                 ?? throw new NotFoundException("Quiz review not found.");
         }
 

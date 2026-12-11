@@ -17,8 +17,8 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
     internal sealed class SessionParticipantCommandService : ISessionParticipantCommandService
     {
         private readonly ILogger<SessionParticipantCommandService> _logger;
-        private readonly IQuizSessionRepository _sessions;
-        private readonly IQuizSessionParticipantRepository _participants;
+        private readonly IQuizSessionRepository quizSessionRepo;
+        private readonly IQuizSessionParticipantRepository quizSessionParticipantRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -26,8 +26,8 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
         private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
         private readonly ITokenService _tokenService;
 
-        public SessionParticipantCommandService(IQuizSessionRepository sessions
-            , IQuizSessionParticipantRepository participants
+        public SessionParticipantCommandService(IQuizSessionRepository quizSessionRepo
+            , IQuizSessionParticipantRepository quizSessionParticipantRepo
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider
@@ -37,8 +37,8 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             , ILogger<SessionParticipantCommandService> logger)
         {
             _logger = logger;
-            _sessions = sessions;
-            _participants = participants;
+            _quizSessionRepo = quizSessionRepo;
+            _quizSessionParticipantRepo = quizSessionParticipantRepo;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -61,7 +61,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             }
 
             var trimmedJoinCode = (joinCode ?? string.Empty).Trim();
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
+            var session = await _quizSessionRepo.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             if (string.IsNullOrEmpty(trimmedJoinCode) || !string.Equals(trimmedJoinCode, session.JoinCode, StringComparison.Ordinal))
             {
                 throw new NotFoundException("Session not found");
@@ -102,7 +102,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new ForbiddenException("This guest token is not valid for the requested session.");
             }
 
-            var session = await _sessions.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
+            var session = await _quizSessionRepo.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
             var ownerKey = _currentUser.WsOwnerKey;
 
             QuizSessionParticipant? participant;
@@ -114,12 +114,12 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                     throw new NotFoundException("Session not found");
                 }
 
-                participant = await _participants.FindBySessionAndGuestAsync(sessionId, guestId, cancellationToken);
+                participant = await _quizSessionParticipantRepo.FindBySessionAndGuestAsync(sessionId, guestId, cancellationToken);
             }
             else
             {
                 var userId = _currentUser.Id;
-                participant = await _participants.FindBySessionAndUserAsync(sessionId, userId, cancellationToken);
+                participant = await _quizSessionParticipantRepo.FindBySessionAndUserAsync(sessionId, userId, cancellationToken);
                 var needsInvitation = !session.Quiz.IsPublic && !session.IsHost(userId) && participant == null;
                 if (joinCode != session.JoinCode && (needsInvitation || joinCode != null))
                 {
@@ -142,7 +142,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 participant = isGuest
                     ? QuizSessionParticipant.JoinAsGuest(sessionId, _currentUser.GuestId!.Value, _currentUser.UserName, connectionId, Now)
                     : QuizSessionParticipant.Join(sessionId, _currentUser.Id, connectionId, Now);
-                _participants.Add(participant);
+                _quizSessionParticipantRepo.Add(participant);
             }
             else
             {
@@ -199,9 +199,9 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 
             var participant = _currentUser.IsGuest
                 ? (_currentUser.GuestId.HasValue
-                    ? await _participants.FindByGuestConnectionAsync(_currentUser.GuestId.Value, connectionId, cancellationToken)
+                    ? await _quizSessionParticipantRepo.FindByGuestConnectionAsync(_currentUser.GuestId.Value, connectionId, cancellationToken)
                     : null)
-                : await _participants.FindByConnectionAsync(_currentUser.Id, connectionId, cancellationToken);
+                : await _quizSessionParticipantRepo.FindByConnectionAsync(_currentUser.Id, connectionId, cancellationToken);
 
             if (participant == null)
             {
@@ -224,20 +224,20 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 
             var (participant, sessionAnswer, response) = await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                var session = await _sessions.FindForAnswerSubmissionAsync(sessionId, token)
+                var session = await _quizSessionRepo.FindForAnswerSubmissionAsync(sessionId, token)
                     ?? throw new NotFoundException("Session not found");
                 session.EnsureActive();
 
                 var currentParticipant = _currentUser.IsGuest
-                    ? await _participants.FindBySessionAndGuestAsync(sessionId, _currentUser.GuestId ?? Guid.Empty, token)
-                    : await _participants.FindBySessionAndUserAsync(sessionId, _currentUser.Id, token);
+                    ? await _quizSessionParticipantRepo.FindBySessionAndGuestAsync(sessionId, _currentUser.GuestId ?? Guid.Empty, token)
+                    : await _quizSessionParticipantRepo.FindBySessionAndUserAsync(sessionId, _currentUser.Id, token);
                 if (currentParticipant == null)
                 {
                     throw new ForbiddenException("Not a participant in this session");
                 }
 
                 var (question, answer) = session.GetAnswerableQuestion(questionId, answerId);
-                if (await _participants.HasAnsweredAsync(sessionId, currentParticipant.Id, questionId, token))
+                if (await _quizSessionParticipantRepo.HasAnsweredAsync(sessionId, currentParticipant.Id, questionId, token))
                 {
                     throw new ConflictException(QuizSessionParticipant.AlreadyAnsweredMessage);
                 }

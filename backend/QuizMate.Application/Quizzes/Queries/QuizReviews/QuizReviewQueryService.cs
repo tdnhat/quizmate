@@ -11,13 +11,13 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
     /// <summary>Review reads. Anyone who can read the quiz can read its reviews.</summary>
     internal sealed class QuizReviewQueryService : IQuizReviewQueryService
     {
-        private readonly IQuizReviewRepository _quizReviewRepository;
+        private readonly IQuizReviewRepository quizReviewRepo;
         private readonly IQuizPermissionChecker _quizPermissions;
 
-        public QuizReviewQueryService(IQuizReviewRepository quizReviewRepository
+        public QuizReviewQueryService(IQuizReviewRepository quizReviewRepo
             , IQuizPermissionChecker quizPermissions)
         {
-            _quizReviewRepository = quizReviewRepository;
+            _quizReviewRepo = quizReviewRepo;
             _quizPermissions = quizPermissions;
         }
 
@@ -25,7 +25,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
         {
             await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
 
-            return await _quizReviewRepository.GetQueryByQuiz(quizId)
+            return await _quizReviewRepo.GetQueryByQuiz(quizId)
                 .OrderByDescending(review => review.CreatedAt)
                 .ThenByDescending(review => review.Id)
                 .Select(QuizReviewResponse.GetSelection())
@@ -36,7 +36,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
         {
             await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
 
-            return await _quizReviewRepository.GetQueryByQuiz(quizId)
+            return await _quizReviewRepo.GetQueryByQuiz(quizId)
                     .Where(review => review.Id == reviewId)
                     .Select(QuizReviewResponse.GetSelection())
                     .SingleOrDefaultAsync(cancellationToken)
@@ -47,7 +47,7 @@ namespace QuizMate.Application.Quizzes.Queries.QuizReviews
         {
             await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
 
-            var countsByRating = await _quizReviewRepository.GetQueryByQuiz(quizId)
+            var countsByRating = await _quizReviewRepo.GetQueryByQuiz(quizId)
                 .GroupBy(review => review.Rating)
                 .Select(group => new { Rating = group.Key, Count = group.Count() })
                 .ToDictionaryAsync(group => group.Rating, group => group.Count, cancellationToken);

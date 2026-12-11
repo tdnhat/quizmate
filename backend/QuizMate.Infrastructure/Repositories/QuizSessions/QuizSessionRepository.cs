@@ -25,11 +25,11 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
         public Task<QuizSession?> FindLiveAsync(int id, CancellationToken cancellationToken) =>
             DbSet
                 .AsSplitQuery()
-                .Include(s => s.Quiz)
-                .Include(s => s.Publication)
+                .Include(session => session.Quiz)
+                .Include(session => session.Publication)
                     .ThenInclude(publication => publication.Questions.OrderBy(question => question.Index))
-                        .ThenInclude(q => q.Answers.OrderBy(answer => answer.Index))
-                .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+                        .ThenInclude(question => question.Answers.OrderBy(answer => answer.Index))
+                .FirstOrDefaultAsync(session => session.Id == id, cancellationToken);
 
         public async Task<QuizSession?> FindForAnswerSubmissionAsync(int id, CancellationToken cancellationToken)
         {
@@ -56,11 +56,11 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
             , DateTime now
             , CancellationToken cancellationToken) =>
             DbSet
-                .Where(s => (s.Status == QuizSessionStatus.Waiting && s.CreatedAt < waitingCreatedBefore)
-                    || (s.Status == QuizSessionStatus.Active && s.StartedAt < activeStartedBefore))
+                .Where(session => (session.Status == QuizSessionStatus.Waiting && session.CreatedAt < waitingCreatedBefore)
+                    || (session.Status == QuizSessionStatus.Active && session.StartedAt < activeStartedBefore))
                 .ExecuteUpdateAsync(setters => setters
-                        .SetProperty(s => s.Status, QuizSessionStatus.Completed)
-                        .SetProperty(s => s.EndedAt, (DateTime?)now),
+                        .SetProperty(session => session.Status, QuizSessionStatus.Completed)
+                        .SetProperty(session => session.EndedAt, (DateTime?)now),
                     cancellationToken);
     }
 }

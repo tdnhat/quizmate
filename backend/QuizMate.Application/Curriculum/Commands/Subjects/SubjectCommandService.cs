@@ -10,21 +10,21 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
 {
     internal sealed class SubjectCommandService : ISubjectCommandService
     {
-        private readonly ISubjectRepository _subjectRepository;
-        private readonly IGradeRepository _gradeRepository;
-        private readonly ITopicRepository _topicRepository;
+        private readonly ISubjectRepository subjectRepo;
+        private readonly IGradeRepository gradeRepo;
+        private readonly ITopicRepository topicRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 
-        public SubjectCommandService(ISubjectRepository subjectRepository
-            , IGradeRepository gradeRepository
-            , ITopicRepository topicRepository
+        public SubjectCommandService(ISubjectRepository subjectRepo
+            , IGradeRepository gradeRepo
+            , ITopicRepository topicRepo
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser)
         {
-            _subjectRepository = subjectRepository;
-            _gradeRepository = gradeRepository;
-            _topicRepository = topicRepository;
+            _subjectRepo = subjectRepo;
+            _gradeRepo = gradeRepo;
+            _topicRepo = topicRepo;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
         }
@@ -42,7 +42,7 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
                 , request.DisplayOrder);
 
             await EnsureSlugIsFreeAsync(subject, null, cancellationToken);
-            _subjectRepository.Add(subject);
+            _subjectRepo.Add(subject);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return subject.Id;
         }
@@ -89,7 +89,7 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
             }
 
             var subjectIds = request.Items.Select(entry => entry.SubjectId).Distinct().ToList();
-            var subjects = await _subjectRepository.GetListAsync(subject => subjectIds.Contains(subject.Id), cancellationToken);
+            var subjects = await _subjectRepo.GetListAsync(subject => subjectIds.Contains(subject.Id), cancellationToken);
             if (subjects.Count != subjectIds.Count)
             {
                 throw new NotFoundException("Subject not found.");
@@ -107,25 +107,25 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var subject = await LoadForChangeAsync(id, cancellationToken);
-            if (await _topicRepository.AnyAsync(topic => topic.SubjectId == id, cancellationToken))
+            if (await _topicRepo.AnyAsync(topic => topic.SubjectId == id, cancellationToken))
             {
                 throw new ConflictException("Cannot delete a subject that has topics.");
             }
 
-            _subjectRepository.Remove(subject);
+            _subjectRepo.Remove(subject);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         private async Task<Subject> LoadForChangeAsync(int id, CancellationToken cancellationToken)
         {
             EnsureAdmin();
-            return await _subjectRepository.FindByIdAsync(id, cancellationToken)
+            return await _subjectRepo.FindByIdAsync(id, cancellationToken)
                 ?? throw new NotFoundException("Subject not found.");
         }
 
         private async Task EnsureGradeExistsAsync(int gradeId, CancellationToken cancellationToken)
         {
-            if (!await _gradeRepository.AnyAsync(grade => grade.Id == gradeId, cancellationToken))
+            if (!await _gradeRepo.AnyAsync(grade => grade.Id == gradeId, cancellationToken))
             {
                 throw new NotFoundException("Grade not found.");
             }
@@ -133,7 +133,7 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
 
         private async Task EnsureSlugIsFreeAsync(Subject subject, int? exceptSubjectId, CancellationToken cancellationToken)
         {
-            if (await _subjectRepository.SlugExistsAsync(subject.GradeId, subject.Slug, exceptSubjectId, cancellationToken))
+            if (await _subjectRepo.SlugExistsAsync(subject.GradeId, subject.Slug, exceptSubjectId, cancellationToken))
             {
                 throw new ConflictException($"A subject with slug '{subject.Slug}' already exists in this grade.");
             }

@@ -3,15 +3,15 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Leaderboards
 {
-    internal sealed class QuizLeaderboardRebuilder : IQuizLeaderboardRebuilder
+    internal sealed class QuizLeaderboardManager : IQuizLeaderboardManager
     {
-        private readonly IResultRepository _resultRepository;
+        private readonly IResultRepository resultRepo;
         private readonly ILeaderboardStore _leaderboardStore;
 
-        public QuizLeaderboardRebuilder(IResultRepository resultRepository
+        public QuizLeaderboardManager(IResultRepository resultRepo
             , ILeaderboardStore leaderboardStore)
         {
-            _resultRepository = resultRepository;
+            _resultRepo = resultRepo;
             _leaderboardStore = leaderboardStore;
         }
 
@@ -30,7 +30,7 @@ namespace QuizMate.Application.Leaderboards
                 return true;
             }
 
-            var bestResults = await _resultRepository.ListBestByQuizAsync(quizId, cancellationToken);
+            var bestResults = await _resultRepo.ListBestByQuizAsync(quizId, cancellationToken);
             var entries = bestResults
                 .Select(result => new LeaderboardScoreEntry(result.UserId, LeaderboardRanking.ComputeScore(result)))
                 .ToList();

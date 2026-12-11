@@ -20,30 +20,30 @@ namespace QuizMate.Application.Account.Commands.Family
         private static readonly TimeSpan InviteLifetime = TimeSpan.FromHours(24);
 
         private readonly UserManager<AppUser> _userManager;
-        private readonly IParentStudentLinkRepository _linkRepository;
-        private readonly IStudentProfileRepository _studentProfileRepository;
-        private readonly ICurriculumRepository _curriculumRepository;
-        private readonly IGradeRepository _gradeRepository;
+        private readonly IParentStudentLinkRepository parentStudentLinkRepo;
+        private readonly IStudentProfileRepository studentProfileRepo;
+        private readonly ICurriculumRepository curriculumRepo;
+        private readonly IGradeRepository gradeRepo;
         private readonly IUserSecurityStampCache _securityStamps;
         private readonly ICurrentUser _currentUser;
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
 
         public FamilyCommandService(UserManager<AppUser> userManager
-            , IParentStudentLinkRepository linkRepository
-            , IStudentProfileRepository studentProfileRepository
-            , ICurriculumRepository curriculumRepository
-            , IGradeRepository gradeRepository
+            , IParentStudentLinkRepository parentStudentLinkRepo
+            , IStudentProfileRepository studentProfileRepo
+            , ICurriculumRepository curriculumRepo
+            , IGradeRepository gradeRepo
             , IUserSecurityStampCache securityStamps
             , ICurrentUser currentUser
             , IUnitOfWork unitOfWork
             , TimeProvider timeProvider)
         {
             _userManager = userManager;
-            _linkRepository = linkRepository;
-            _studentProfileRepository = studentProfileRepository;
-            _curriculumRepository = curriculumRepository;
-            _gradeRepository = gradeRepository;
+            _parentStudentLinkRepo = parentStudentLinkRepo;
+            _studentProfileRepo = studentProfileRepo;
+            _curriculumRepo = curriculumRepo;
+            _gradeRepo = gradeRepo;
             _securityStamps = securityStamps;
             _currentUser = currentUser;
             _unitOfWork = unitOfWork;
@@ -57,7 +57,7 @@ namespace QuizMate.Application.Account.Commands.Family
             var code = GenerateInviteCode(8);
             var link = ParentStudentLink.CreateInvite(_currentUser.Id, code, now, InviteLifetime);
 
-            _linkRepository.Add(link);
+            _parentStudentLinkRepo.Add(link);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return new FamilyInviteResponse
@@ -73,10 +73,10 @@ namespace QuizMate.Application.Account.Commands.Family
             EnsureStudentRole();
             var now = _timeProvider.GetUtcNow().UtcDateTime;
 
-            var link = await _linkRepository.FindPendingByInviteCodeAsync(request.InviteCode, cancellationToken)
+            var link = await _parentStudentLinkRepo.FindPendingByInviteCodeAsync(request.InviteCode, cancellationToken)
                 ?? throw new NotFoundException("Invite code not found or already used.");
 
-            if (await _linkRepository.HasActiveLinkAsync(link.ParentId, _currentUser.Id, cancellationToken))
+            if (await _parentStudentLinkRepo.HasActiveLinkAsync(link.ParentId, _currentUser.Id, cancellationToken))
             {
                 throw new ConflictException("You are already linked with this parent.");
             }
@@ -100,13 +100,13 @@ namespace QuizMate.Application.Account.Commands.Family
             EnsureParentRole();
 
             if (request.CurriculumId.HasValue
-                && !await _curriculumRepository.AnyAsync(curriculum => curriculum.Id == request.CurriculumId.Value, cancellationToken))
+                && !await _curriculumRepo.AnyAsync(curriculum => curriculum.Id == request.CurriculumId.Value, cancellationToken))
             {
                 throw new NotFoundException("Curriculum not found.");
             }
 
             if (request.GradeId.HasValue
-                && !await _gradeRepository.AnyAsync(grade => grade.Id == request.GradeId.Value, cancellationToken))
+                && !await _gradeRepo.AnyAsync(grade => grade.Id == request.GradeId.Value, cancellationToken))
             {
                 throw new NotFoundException("Grade not found.");
             }
@@ -132,10 +132,10 @@ namespace QuizMate.Application.Account.Commands.Family
                     , request.CurriculumId
                     , request.GradeId
                     , request.LearningGoal);
-                _studentProfileRepository.Add(studentProfile);
+                _studentProfileRepo.Add(studentProfile);
 
                 var childLink = ParentStudentLink.CreateManagedChildLink(parentId, childUser.Id, now);
-                _linkRepository.Add(childLink);
+                _parentStudentLinkRepo.Add(childLink);
 
                 await _unitOfWork.SaveChangesAsync(ct);
                 return (childUser, childLink);
@@ -182,7 +182,7 @@ namespace QuizMate.Application.Account.Commands.Family
 
         public async Task RevokeLinkAsync(int linkId, CancellationToken cancellationToken)
         {
-            var link = await _linkRepository.FindByIdAsync(linkId, cancellationToken)
+            var link = await _parentStudentLinkRepo.FindByIdAsync(linkId, cancellationToken)
                 ?? throw new NotFoundException("Parent-student link not found.");
 
             link.Revoke(_currentUser.Id, _currentUser.IsAdmin);
@@ -191,7 +191,7 @@ namespace QuizMate.Application.Account.Commands.Family
 
         private async Task<AppUser> LoadManagedChildAsync(int studentId, CancellationToken cancellationToken)
         {
-            var link = await _linkRepository.FindActiveManagedChildLinkAsync(_currentUser.Id, studentId, cancellationToken)
+            var link = await _parentStudentLinkRepo.FindActiveManagedChildLinkAsync(_currentUser.Id, studentId, cancellationToken)
                 ?? throw new NotFoundException("Managed child account not found.");
 
             cancellationToken.ThrowIfCancellationRequested();

@@ -8,13 +8,13 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
 {
     internal sealed class TopicQueryService : ITopicQueryService
     {
-        private readonly ITopicRepository _topicRepository;
+        private readonly ITopicRepository topicRepo;
         private readonly ICurrentUser _currentUser;
 
-        public TopicQueryService(ITopicRepository topicRepository
+        public TopicQueryService(ITopicRepository topicRepo
             , ICurrentUser currentUser)
         {
-            _topicRepository = topicRepository;
+            _topicRepo = topicRepo;
             _currentUser = currentUser;
         }
 
@@ -23,7 +23,7 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
             var isAuthenticated = _currentUser.IsAuthenticated;
             var currentUserId = isAuthenticated ? _currentUser.Id : 0;
 
-            return _topicRepository.GetQuery(topic => topic.IsActive
+            return _topicRepo.GetQuery(topic => topic.IsActive
                     && topic.SubjectId == subjectId
                     && (topic.IsOfficial || (isAuthenticated && topic.OwnerId == currentUserId)))
                 .AsNoTracking()
@@ -39,7 +39,7 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
             var isAdmin = _currentUser.IsAdmin;
             var currentUserId = isAuthenticated ? _currentUser.Id : 0;
 
-            return await _topicRepository.GetQuery(topic => topic.Id == id
+            return await _topicRepo.GetQuery(topic => topic.Id == id
                         && topic.IsActive
                         && (topic.IsOfficial || isAdmin || (isAuthenticated && topic.OwnerId == currentUserId)))
                     .AsNoTracking()
