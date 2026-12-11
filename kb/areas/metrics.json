@@ -28,7 +28,7 @@
       "operations": 34,
       "compatibility_routes": 0,
       "commands": 16,
-      "queries": 13,
+      "queries": 12,
       "entities": 6,
       "events": 0,
       "jobs": 2,
@@ -130,7 +130,7 @@
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 192,
+      "cs_files": 194,
       "migrations": 0,
       "tests": 0
     },
@@ -150,14 +150,14 @@
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 102,
-      "migrations": 1,
+      "cs_files": 104,
+      "migrations": 2,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
       "cs_files": 25,
       "migrations": 0,
-      "tests": 506
+      "tests": 526
     }
   }
 }

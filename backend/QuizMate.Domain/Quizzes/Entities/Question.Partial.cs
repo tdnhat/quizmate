@@ -140,7 +140,6 @@ namespace QuizMate.Domain.Quizzes.Entities
             }
         }
 
-        /// <summary>Lists every reason the question cannot be published, so authors see them all at once.</summary>
         private static IEnumerable<(string Field, string Message)> FindProblems(string text
             , QuestionType questionType
             , int points

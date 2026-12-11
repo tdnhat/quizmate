@@ -16,12 +16,7 @@ export const getQuizzes = async (filters?: QuizFilters) => {
     return response.data;
 };
 
-export const getQuizBySlug = async (slug: string | undefined) => {
-    const response = await api.get<Quiz>(`/quizzes/by-slug/${slug}`);
-    return response.data;
-};
-
-export const getQuizById = async (id: string | undefined) => {
+export const getQuizById = async (id: number) => {
     const response = await api.get<Quiz>(`/quizzes/${id}`);
     return response.data;
 };

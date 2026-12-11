@@ -9,8 +9,8 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
 {
     internal sealed class CurriculumCommandService : ICurriculumCommandService
     {
-        private readonly ICurriculumRepository curriculumRepo;
-        private readonly IGradeRepository gradeRepo;
+        private readonly ICurriculumRepository _curriculumRepo;
+        private readonly IGradeRepository _gradeRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 

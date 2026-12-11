@@ -7,7 +7,6 @@ using QuizMate.Application.QuizSessions.Policies;
 
 namespace QuizMate.Infrastructure.Hangfire;
 
-/// <summary>Registers the recurring jobs at startup. Each job keeps a stable ID, so every instance updates the same schedule.</summary>
 public class Bootstrapper : IHostedService
 {
     private readonly IRecurringJobManager _recurringJobManager;

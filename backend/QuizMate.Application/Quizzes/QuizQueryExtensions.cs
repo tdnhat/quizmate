@@ -32,10 +32,6 @@ namespace QuizMate.Application.Quizzes
             quizzes.Select(quiz => quiz.Thumbnail)
                 .Concat(quizzes.SelectMany(quiz => quiz.Questions.Select(question => question.ImageUrl)));
 
-        /// <summary>
-        /// Filters on versioned content: the draft, or the current published copy when <paramref name="published"/> is set.
-        /// Lifecycle filters (status, visibility) always read the authoring quiz.
-        /// </summary>
         private static IQueryable<Quiz> ApplyFilters(IQueryable<Quiz> quizzes, QuizListFilter filter, bool published)
         {
             var search = filter.Search;
@@ -120,7 +116,6 @@ namespace QuizMate.Application.Quizzes
                 _ => filter.IsDescending ? quizzes.OrderByDescending(quiz => quiz.CreatedAt) : quizzes.OrderBy(quiz => quiz.CreatedAt),
             };
 
-        /// <summary>Pages authoring quizzes. Set <paramref name="published"/> only on quizzes that have a published copy.</summary>
         public static Task<PagingResult<T>> ListPageAsync<T>(
             this IQueryable<Quiz> quizzes, QuizListFilter filter, Expression<Func<Quiz, T>> selection,
             CancellationToken cancellationToken, bool published = false)

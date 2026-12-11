@@ -10,9 +10,9 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
 {
     internal sealed class GradeCommandService : IGradeCommandService
     {
-        private readonly IGradeRepository gradeRepo;
-        private readonly ICurriculumRepository curriculumRepo;
-        private readonly ISubjectRepository subjectRepo;
+        private readonly IGradeRepository _gradeRepo;
+        private readonly ICurriculumRepository _curriculumRepo;
+        private readonly ISubjectRepository _subjectRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 

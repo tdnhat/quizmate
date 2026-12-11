@@ -7,8 +7,8 @@ namespace QuizMate.Application.Classrooms
 {
     internal sealed class ClassroomPermissionChecker : IClassroomPermissionChecker
     {
-        private readonly IClassroomRepository classroomRepo;
-        private readonly IClassroomMemberRepository classroomMemberRepo;
+        private readonly IClassroomRepository _classroomRepo;
+        private readonly IClassroomMemberRepository _classroomMemberRepo;
         private readonly ICurrentUser _currentUser;
 
         public ClassroomPermissionChecker(IClassroomRepository classroomRepo

@@ -3,7 +3,6 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Leaderboards
 {
-    /// <summary>Packs accuracy ratio and time taken into one Redis sorted-set score.</summary>
     public static class LeaderboardRanking
     {
         public const int RatioScale = 10_000;
@@ -21,10 +20,6 @@ namespace QuizMate.Application.Leaderboards
         public static double ComputeScore(BestQuizResult result) =>
             ComputeScore(result.Score, result.MaxScore, result.TimeTaken);
 
-        /// <summary>
-        /// Orders hydrated entries by their Redis position and assigns 1-based ranks.
-        /// Users missing from <paramref name="entriesByUser"/> are skipped.
-        /// </summary>
         public static List<QuizLeaderboardEntryResponse> ToRankedEntries(IReadOnlyList<LeaderboardScoreEntry> rankedScores
             , IReadOnlyDictionary<int, QuizLeaderboardEntryResponse> entriesByUser)
         {

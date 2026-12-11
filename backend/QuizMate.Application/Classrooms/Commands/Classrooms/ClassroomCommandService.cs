@@ -18,14 +18,14 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
     {
         private const string JoinCodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-        private readonly IClassroomRepository classroomRepo;
-        private readonly IClassroomMemberRepository classroomMemberRepo;
-        private readonly IClassroomGroupRepository classroomGroupRepo;
-        private readonly IAssignmentRepository assignmentRepo;
-        private readonly IClassroomPermissionChecker _permissions;
-        private readonly ICurriculumRepository curriculumRepo;
-        private readonly IGradeRepository gradeRepo;
-        private readonly ISubjectRepository subjectRepo;
+        private readonly IClassroomRepository _classroomRepo;
+        private readonly IClassroomMemberRepository _classroomMemberRepo;
+        private readonly IClassroomGroupRepository _classroomGroupRepo;
+        private readonly IAssignmentRepository _assignmentRepo;
+        private readonly IClassroomPermissionChecker _classroomPermissionChecker;
+        private readonly ICurriculumRepository _curriculumRepo;
+        private readonly IGradeRepository _gradeRepo;
+        private readonly ISubjectRepository _subjectRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -34,7 +34,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             , IClassroomMemberRepository classroomMemberRepo
             , IClassroomGroupRepository classroomGroupRepo
             , IAssignmentRepository assignmentRepo
-            , IClassroomPermissionChecker permissions
+            , IClassroomPermissionChecker classroomPermissionChecker
             , ICurriculumRepository curriculumRepo
             , IGradeRepository gradeRepo
             , ISubjectRepository subjectRepo
@@ -46,7 +46,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             _classroomMemberRepo = classroomMemberRepo;
             _classroomGroupRepo = classroomGroupRepo;
             _assignmentRepo = assignmentRepo;
-            _permissions = permissions;
+            _classroomPermissionChecker = classroomPermissionChecker;
             _curriculumRepo = curriculumRepo;
             _gradeRepo = gradeRepo;
             _subjectRepo = subjectRepo;
@@ -81,7 +81,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         public async Task<int> UpdateAsync(int id, UpdateClassroomRequest request, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            var classroom = await _permissions.EnsureCanManageAsync(id, cancellationToken);
+            var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(id, cancellationToken);
             await ValidateTaxonomyAsync(request.CurriculumId, request.GradeId, request.SubjectId, cancellationToken);
 
             classroom.Update(request.Name
@@ -99,7 +99,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         public async Task<string> RegenerateJoinCodeAsync(int id, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            var classroom = await _permissions.EnsureCanManageAsync(id, cancellationToken);
+            var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(id, cancellationToken);
             var joinCode = await GenerateUniqueJoinCodeAsync(cancellationToken);
             classroom.RegenerateJoinCode(joinCode);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -109,7 +109,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         public async Task<int> ArchiveAsync(int id, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            var classroom = await _permissions.EnsureCanManageAsync(id, cancellationToken);
+            var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(id, cancellationToken);
             classroom.Archive();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return classroom.Id;
@@ -118,7 +118,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         public async Task<int> ReactivateAsync(int id, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            var classroom = await _permissions.EnsureCanManageAsync(id, cancellationToken);
+            var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(id, cancellationToken);
             classroom.Reactivate();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return classroom.Id;
@@ -127,7 +127,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            var classroom = await _permissions.EnsureCanManageAsync(id, cancellationToken);
+            var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(id, cancellationToken);
             _classroomRepo.Remove(classroom);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
@@ -171,7 +171,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         public async Task ApproveMemberAsync(int classroomId, int studentId, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            await _permissions.EnsureCanManageAsync(classroomId, cancellationToken);
+            await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken);
 
             var member = await _classroomMemberRepo.FindAsync(classroomId, studentId, cancellationToken)
                 ?? throw new NotFoundException("Classroom member not found.");
@@ -182,26 +182,35 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
 
         public async Task RemoveMemberAsync(int classroomId, int studentId, CancellationToken cancellationToken)
         {
-            var classroom = await _classroomRepo.FindByIdAsync(classroomId, cancellationToken)
-                ?? throw new NotFoundException("Classroom not found.");
-
             var isSelfLeave = _currentUser.Id == studentId;
-            if (!isSelfLeave)
+            if (isSelfLeave)
             {
-                _permissions.EnsureCanManage(classroom);
+                _ = await _classroomRepo.FindByIdAsync(classroomId, cancellationToken)
+                    ?? throw new NotFoundException("Classroom not found.");
+            }
+            else
+            {
+                // Matches the read routes: a caller outside the classroom gets 404, a member who does not own it 403.
+                var classroom = await _classroomPermissionChecker.EnsureCanAccessAsync(classroomId, cancellationToken);
+                _classroomPermissionChecker.EnsureCanManage(classroom);
             }
 
             var member = await _classroomMemberRepo.FindAsync(classroomId, studentId, cancellationToken)
                 ?? throw new NotFoundException("Classroom member not found.");
 
             member.Remove(Now);
+            foreach (var group in await _classroomGroupRepo.ListWithStudentAsync(classroomId, studentId, cancellationToken))
+            {
+                group.RemoveMember(studentId);
+            }
+
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task<int> CreateGroupAsync(int classroomId, CreateClassroomGroupRequest request, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            await _permissions.EnsureCanManageAsync(classroomId, cancellationToken);
+            await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken);
             await EnsureActiveStudentsAsync(classroomId, request.StudentIds, cancellationToken);
 
             var group = ClassroomGroup.Create(classroomId, request.Name, request.Description);
@@ -221,9 +230,9 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             , CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            await _permissions.EnsureCanManageAsync(classroomId, cancellationToken);
+            await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken);
 
-            var group = await _classroomGroupRepo.GetAsync(candidate => candidate.Id == groupId && candidate.ClassroomId == classroomId, cancellationToken)
+            var group = await _classroomGroupRepo.FindInClassroomAsync(groupId, classroomId, cancellationToken)
                 ?? throw new NotFoundException("Classroom group not found.");
 
             group.Update(request.Name, request.Description);
@@ -237,7 +246,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             , CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            await _permissions.EnsureCanManageAsync(classroomId, cancellationToken);
+            await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken);
             await EnsureActiveStudentsAsync(classroomId, request.StudentIds, cancellationToken);
 
             var group = await _classroomGroupRepo.GetWithMembersAsync(groupId, cancellationToken);
@@ -253,9 +262,9 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         public async Task DeleteGroupAsync(int classroomId, int groupId, CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            await _permissions.EnsureCanManageAsync(classroomId, cancellationToken);
+            await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken);
 
-            var group = await _classroomGroupRepo.GetAsync(candidate => candidate.Id == groupId && candidate.ClassroomId == classroomId, cancellationToken)
+            var group = await _classroomGroupRepo.FindInClassroomAsync(groupId, classroomId, cancellationToken)
                 ?? throw new NotFoundException("Classroom group not found.");
 
             // The target_group_id foreign key would set the assignment's group to null and leave it targeting nobody.
@@ -278,10 +287,9 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
                 return;
             }
 
-            var activeCount = await _classroomMemberRepo.GetQuery(member => member.ClassroomId == classroomId
-                    && member.Status == ClassroomMemberStatus.Active
-                    && distinctIds.Contains(member.StudentId))
-                .CountAsync(cancellationToken);
+            var activeCount = await _classroomMemberRepo.CountActiveByClassroomAsync(classroomId
+                , distinctIds
+                , cancellationToken);
 
             if (activeCount != distinctIds.Count)
             {
@@ -294,20 +302,17 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             , int? subjectId
             , CancellationToken cancellationToken)
         {
-            if (curriculumId.HasValue
-                && !await _curriculumRepo.AnyAsync(curriculum => curriculum.Id == curriculumId.Value, cancellationToken))
+            if (curriculumId.HasValue && !await _curriculumRepo.ExistsAsync(curriculumId.Value, cancellationToken))
             {
                 throw new NotFoundException("Curriculum not found.");
             }
 
-            if (gradeId.HasValue
-                && !await _gradeRepo.AnyAsync(grade => grade.Id == gradeId.Value, cancellationToken))
+            if (gradeId.HasValue && !await _gradeRepo.ExistsAsync(gradeId.Value, cancellationToken))
             {
                 throw new NotFoundException("Grade not found.");
             }
 
-            if (subjectId.HasValue
-                && !await _subjectRepo.AnyAsync(subject => subject.Id == subjectId.Value, cancellationToken))
+            if (subjectId.HasValue && !await _subjectRepo.ExistsAsync(subjectId.Value, cancellationToken))
             {
                 throw new NotFoundException("Subject not found.");
             }

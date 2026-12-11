@@ -115,7 +115,7 @@ const QuizCard = ({ quiz, viewMode = "grid" }: QuizCardProps) => {
                     <CardContent
                         className={cn("p-4", isListView ? "mb-auto" : "")}
                     >
-                        <Link to={`/quizzes/${quiz.slug}`} className="block">
+                        <Link to={`/quizzes/id/${quiz.id}`} className="block">
                             <h3 className="font-semibold text-gray-800 line-clamp-1 group-hover:text-indigo-600 transition-colors">
                                 {quiz.title}
                             </h3>

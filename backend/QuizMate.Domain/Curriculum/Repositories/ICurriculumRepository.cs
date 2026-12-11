@@ -8,5 +8,9 @@ namespace QuizMate.Domain.Curriculum.Repositories
         Task<CurriculumEntity?> FindByIdAsync(int id, CancellationToken cancellationToken);
 
         Task<bool> CodeExistsAsync(string code, int? exceptCurriculumId, CancellationToken cancellationToken);
+
+        IQueryable<CurriculumEntity> GetActiveQuery();
+
+        Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);
     }
 }

@@ -9,15 +9,15 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
     internal sealed class CreateCurriculumCommandHandler
         : ICommandHandler<CreateCurriculumCommand, int>
     {
-        private readonly ICurriculumCommandService _service;
+        private readonly ICurriculumCommandService _curriculumCommandService;
 
-        public CreateCurriculumCommandHandler(ICurriculumCommandService service)
+        public CreateCurriculumCommandHandler(ICurriculumCommandService curriculumCommandService)
         {
-            _service = service;
+            _curriculumCommandService = curriculumCommandService;
         }
 
         public Task<int> HandleAsync(CreateCurriculumCommand command, CancellationToken cancellationToken) =>
-            _service.CreateAsync(command.Request, cancellationToken);
+            _curriculumCommandService.CreateAsync(command.Request, cancellationToken);
     }
 
     public record UpdateCurriculumCommand(int Id, UpdateCurriculumRequest Request) : ICommand<int>;
@@ -25,15 +25,15 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
     internal sealed class UpdateCurriculumCommandHandler
         : ICommandHandler<UpdateCurriculumCommand, int>
     {
-        private readonly ICurriculumCommandService _service;
+        private readonly ICurriculumCommandService _curriculumCommandService;
 
-        public UpdateCurriculumCommandHandler(ICurriculumCommandService service)
+        public UpdateCurriculumCommandHandler(ICurriculumCommandService curriculumCommandService)
         {
-            _service = service;
+            _curriculumCommandService = curriculumCommandService;
         }
 
         public Task<int> HandleAsync(UpdateCurriculumCommand command, CancellationToken cancellationToken) =>
-            _service.UpdateAsync(command.Id, command.Request, cancellationToken);
+            _curriculumCommandService.UpdateAsync(command.Id, command.Request, cancellationToken);
     }
 
     public record ToggleActiveCurriculumCommand(int Id) : ICommand<ToggleActiveCurriculumItemResponse>;
@@ -41,15 +41,15 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
     internal sealed class ToggleActiveCurriculumCommandHandler
         : ICommandHandler<ToggleActiveCurriculumCommand, ToggleActiveCurriculumItemResponse>
     {
-        private readonly ICurriculumCommandService _service;
+        private readonly ICurriculumCommandService _curriculumCommandService;
 
-        public ToggleActiveCurriculumCommandHandler(ICurriculumCommandService service)
+        public ToggleActiveCurriculumCommandHandler(ICurriculumCommandService curriculumCommandService)
         {
-            _service = service;
+            _curriculumCommandService = curriculumCommandService;
         }
 
         public Task<ToggleActiveCurriculumItemResponse> HandleAsync(ToggleActiveCurriculumCommand command, CancellationToken cancellationToken) =>
-            _service.ToggleActiveAsync(command.Id, cancellationToken);
+            _curriculumCommandService.ToggleActiveAsync(command.Id, cancellationToken);
     }
 
     public record DeleteCurriculumCommand(int Id) : ICommand;
@@ -57,16 +57,16 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
     internal sealed class DeleteCurriculumCommandHandler
         : ICommandHandler<DeleteCurriculumCommand, Unit>
     {
-        private readonly ICurriculumCommandService _service;
+        private readonly ICurriculumCommandService _curriculumCommandService;
 
-        public DeleteCurriculumCommandHandler(ICurriculumCommandService service)
+        public DeleteCurriculumCommandHandler(ICurriculumCommandService curriculumCommandService)
         {
-            _service = service;
+            _curriculumCommandService = curriculumCommandService;
         }
 
         public async Task<Unit> HandleAsync(DeleteCurriculumCommand command, CancellationToken cancellationToken)
         {
-            await _service.DeleteAsync(command.Id, cancellationToken);
+            await _curriculumCommandService.DeleteAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }

@@ -8,7 +8,7 @@ namespace QuizMate.Application.Account.Queries.Family
 {
     internal sealed class FamilyQueryService : IFamilyQueryService
     {
-        private readonly IParentStudentLinkRepository parentStudentLinkRepo;
+        private readonly IParentStudentLinkRepository _parentStudentLinkRepo;
         private readonly ICurrentUser _currentUser;
 
         public FamilyQueryService(IParentStudentLinkRepository parentStudentLinkRepo
@@ -19,9 +19,7 @@ namespace QuizMate.Application.Account.Queries.Family
         }
 
         public Task<List<LinkedChildResponse>> ListChildrenAsync(CancellationToken cancellationToken) =>
-            _parentStudentLinkRepo.GetQuery(link => link.ParentId == _currentUser.Id
-                    && link.Status == ParentStudentLinkStatus.Active
-                    && link.StudentId != null)
+            _parentStudentLinkRepo.GetActiveByParentQuery(_currentUser.Id)
                 .AsNoTracking()
                 .OrderByDescending(link => link.LinkedAt)
                 .ThenBy(link => link.Id)
@@ -29,8 +27,7 @@ namespace QuizMate.Application.Account.Queries.Family
                 .ToListAsync(cancellationToken);
 
         public Task<List<LinkedParentResponse>> ListParentsAsync(CancellationToken cancellationToken) =>
-            _parentStudentLinkRepo.GetQuery(link => link.StudentId == _currentUser.Id
-                    && link.Status == ParentStudentLinkStatus.Active)
+            _parentStudentLinkRepo.GetActiveByStudentQuery(_currentUser.Id)
                 .AsNoTracking()
                 .OrderByDescending(link => link.LinkedAt)
                 .ThenBy(link => link.Id)

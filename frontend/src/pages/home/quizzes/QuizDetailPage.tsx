@@ -1,5 +1,6 @@
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { getQuizBySlug } from "@/api/quiz";
+import { getQuizById } from "@/api/quiz";
+import { parseEntityId } from "@/utils/entity-id";
 import QuizDetailContainer from "@/features/quizzes/components/quiz-detail/QuizDetailContainer";
 import QuizDetailSkeleton from "@/features/quizzes/components/quiz-detail/QuizDetailSkeleton";
 import { TakeQuizProvider } from "@/features/quizzes/contexts/TakeQuizContext";
@@ -7,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 
 const QuizDetailPage = () => {
-    const { quizSlug } = useParams();
+    const quizId = parseEntityId(useParams<"quizId">().quizId);
     const { user } = useAuth();
 
     const {
@@ -15,12 +16,12 @@ const QuizDetailPage = () => {
         isLoading,
         error,
     } = useQuery({
-        queryKey: ["quiz", quizSlug, user?.id],
+        queryKey: ["quiz", quizId, user?.id],
         queryFn: async () => {
             await new Promise((resolve) => setTimeout(resolve, 300));
-            return getQuizBySlug(quizSlug);
+            return getQuizById(quizId!);
         },
-        enabled: !!quizSlug,
+        enabled: !!quizId,
     });
 
     if (isLoading) {

@@ -411,7 +411,7 @@
         "quizzes"
       ],
       "exemplar": [
-        "backend/QuizMate.Application/Quizzes/Publishing/QuizPublisher.cs",
+        "backend/QuizMate.Application/Quizzes/Publishing/QuizPublishExecutor.cs",
         "backend/QuizMate.Domain/Quizzes/Entities/QuizPublishTracking.cs",
         "backend/QuizMate.Infrastructure/Data/Configurations/Quizzes/QuizConfiguration.cs"
       ]

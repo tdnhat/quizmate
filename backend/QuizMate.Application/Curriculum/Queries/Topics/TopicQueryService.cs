@@ -8,7 +8,7 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
 {
     internal sealed class TopicQueryService : ITopicQueryService
     {
-        private readonly ITopicRepository topicRepo;
+        private readonly ITopicRepository _topicRepo;
         private readonly ICurrentUser _currentUser;
 
         public TopicQueryService(ITopicRepository topicRepo
@@ -20,12 +20,9 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
 
         public Task<List<TopicResponse>> ListBySubjectAsync(int subjectId, CancellationToken cancellationToken)
         {
-            var isAuthenticated = _currentUser.IsAuthenticated;
-            var currentUserId = isAuthenticated ? _currentUser.Id : 0;
+            int? callerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
 
-            return _topicRepo.GetQuery(topic => topic.IsActive
-                    && topic.SubjectId == subjectId
-                    && (topic.IsOfficial || (isAuthenticated && topic.OwnerId == currentUserId)))
+            return _topicRepo.GetActiveVisibleBySubjectQuery(subjectId, callerId)
                 .AsNoTracking()
                 .OrderBy(topic => topic.DisplayOrder)
                 .ThenBy(topic => topic.Id)
@@ -35,13 +32,9 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
 
         public async Task<TopicResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
-            var isAuthenticated = _currentUser.IsAuthenticated;
-            var isAdmin = _currentUser.IsAdmin;
-            var currentUserId = isAuthenticated ? _currentUser.Id : 0;
+            int? callerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
 
-            return await _topicRepo.GetQuery(topic => topic.Id == id
-                        && topic.IsActive
-                        && (topic.IsOfficial || isAdmin || (isAuthenticated && topic.OwnerId == currentUserId)))
+            return await _topicRepo.GetActiveVisibleByIdQuery(id, callerId, _currentUser.IsAdmin)
                     .AsNoTracking()
                     .Select(TopicResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)

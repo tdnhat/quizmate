@@ -517,7 +517,7 @@ Source of truth: `kb/api/catalog.json` and `kb/api/dtos.json` (`python3 tools/kb
 | account | `GET/PUT auth/me`, `POST/DELETE auth/me/avatar`, `POST auth/register`, `POST auth/login`, `POST auth/me/change-password` | `account` | Seed session from the login response; handle 429 on login with `Retry-After` |
 | categories | `GET categories`, `GET categories/by-slug/{slug}`, `GET categories/featured|popular|recently-added` | `categories`, `discover` | — |
 | categories (admin) | `GET categories/management`, `POST categories`, `PUT categories/{id}`, `POST {id}/toggle-featured`, `POST {id}/toggle-active`, `PATCH categories/display-order`, `DELETE {id}?reassignToCategoryId=` | `category-management` | §11 |
-| quizzes (read) | `GET quizzes`, `GET quizzes/by-slug/{slug}`, `GET quizzes/by-category-slug/{slug}` | `quizzes`, `categories` | Send only supported filters |
+| quizzes (read) | `GET quizzes`, `GET quizzes/{id}`, `GET quizzes/by-category-slug/{slug}` | `quizzes`, `categories` | Send only supported filters |
 | quizzes (authoring) | `GET quizzes/{id}/draft`, `POST quizzes/drafts`, `PUT quizzes/{id}/draft`, `POST {id}/publish?expectedDraftVersion=`, `GET {id}/publish-trackings/{trackingId}`, `POST {id}/archive|reactivate|duplicate`, `PATCH {id}/visibility`, `DELETE {id}`, `POST/DELETE quizzes/thumbnails`, `POST/DELETE quizzes/question-images`, `POST quizzes/generate-draft` | `quiz-studio`, `library` | Keep the id maps from `SaveQuizDraftResponse`; 409 on stale draft version → reload prompt; AI call gets a 45s timeout and 429 message; drop `POST quizzes` (create+publish) in favour of draft + publish |
 | saved quizzes | `GET saved-quizzes`, `POST saved-quizzes/{id}/toggle`, `GET saved-quizzes/{id}/status`, `GET quizzes/mine` | `library`, `quizzes` | — |
 | results | `POST results` (with `publishedId`), `GET results/{id}`, `GET results/mine` | `quizzes`, `library` | — |
@@ -545,7 +545,7 @@ A backend change that alters a contract follows `skills/quizmate-backend-change/
 | B8 | Participants keyed by `participantId` | Host/participant screens | Fixes guest collisions |
 | B9 | React 19 | Developers | Phase 2, before component work |
 | B10 | Frontend file layout, imports and naming conventions | Developers, open branches | Freeze frontend feature work on other branches during Phases 3–7, or rebase onto the new layout |
-| B11 | Public routes **preserved**: `/join/:joinCode`, `/quizzes/participate/:sessionId`, `/quizzes/:quizSlug`, `/categories/:slug`, `/quiz-sessions/:sessionId/report` | Shared links and printed QR codes keep working | Route paths are not renamed in this migration; `/quizzes/all` and `/categories/all` may merge into their parents with redirects |
+| B11 | Public and shareable routes: `/join/:joinCode`, `/quizzes/participate/:sessionId`, `/quizzes/id/:quizId`, `/categories/:slug`, `/quiz-sessions/:sessionId/report` | Join links and printed QR codes keep working | Quiz detail links use `/quizzes/id/:quizId`; `/quizzes/all` and `/categories/all` may merge into their parents with redirects |
 | B12 | UI language unified (§15 D2) | Users of mixed-language screens | Copy reviewed in Phase 9 |
 
 ---

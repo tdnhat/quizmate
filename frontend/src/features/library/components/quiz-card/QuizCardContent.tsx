@@ -25,7 +25,7 @@ const QuizCardContent = ({
     const detailLink =
         showStatusBadges && quiz.status === "Draft"
             ? `/quizzes/${quiz.id}/edit`
-            : `/quizzes/${quiz.slug}`;
+            : `/quizzes/id/${quiz.id}`;
 
     return (
         <div

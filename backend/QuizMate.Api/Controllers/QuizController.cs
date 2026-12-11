@@ -54,8 +54,10 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher.QueryAsync(new GetQuizForEditQuery(id), cancellationToken);
 
         [HttpGet("by-slug/{slug}")]
-        public Task<TakeQuizResponse> GetQuizBySlug([FromRoute] string slug, CancellationToken cancellationToken) =>
-            _queryDispatcher.QueryAsync(new GetQuizBySlugQuery(slug), cancellationToken);
+        [Obsolete("Use GET /api/quizzes/{id}.")]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status410Gone)]
+        public IActionResult GetQuizBySlug([FromRoute] string slug) =>
+            Problem(statusCode: StatusCodes.Status410Gone, detail: "Use GET /api/quizzes/{id}.");
 
         [HttpGet("by-subject-slug/{slug}")]
         public Task<PagingResult<QuizSummaryResponse>> GetQuizzesBySubjectSlug([FromRoute] string slug, [FromQuery] ListQuizzesRequest queryObject, CancellationToken cancellationToken) =>
@@ -116,10 +118,6 @@ namespace QuizMate.Api.Controllers
         public Task<int> UpdateQuiz([FromRoute] int id, [FromBody] UpdateQuizRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new UpdateQuizCommand(id, request), cancellationToken);
 
-        /// <summary>
-        /// Returns publish tracking with 200 for inline completion or 202 for a pending background job.
-        /// The caller's realtime connection receives the outcome either way.
-        /// </summary>
         [HttpPost("{id:int}/publish")]
         [Authorize]
         public async Task<ActionResult<QuizPublishResponse>> PublishQuiz([FromRoute] int id

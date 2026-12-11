@@ -7,7 +7,6 @@ using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizGeneration
 {
-    /// <summary>Every request consumes a generation permit, including failed AI calls.</summary>
     internal sealed class QuizGenerationCommandService : IQuizGenerationCommandService
     {
         private readonly IQuizAiService _quizAiService;

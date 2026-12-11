@@ -10,5 +10,9 @@ namespace QuizMate.Domain.Classrooms.Repositories
         Task<Classroom?> FindByJoinCodeAsync(string joinCode, CancellationToken cancellationToken);
 
         Task<bool> JoinCodeExistsAsync(string joinCode, CancellationToken cancellationToken);
+
+        IQueryable<Classroom> GetManagedByQuery(int teacherId, bool isAdmin);
+
+        IQueryable<Classroom> GetEnrolledByStudentQuery(int studentId);
     }
 }

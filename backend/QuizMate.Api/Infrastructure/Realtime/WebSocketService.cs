@@ -7,7 +7,6 @@ namespace QuizMate.Api.Infrastructure.Realtime
 {
     public sealed class WebSocketService : IWebSocketService
     {
-        /// <summary>SignalR client callback for every realtime message.</summary>
         public const string ReceiveMessageMethod = "ReceiveMessage";
 
         private readonly IHubContext<WebSocketHub> _hubContext;

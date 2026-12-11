@@ -17,8 +17,6 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
 
         Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
 
-        Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken);
-
         Task<QuizResponse> GetForEditAsync(int id, CancellationToken cancellationToken);
     }
 }

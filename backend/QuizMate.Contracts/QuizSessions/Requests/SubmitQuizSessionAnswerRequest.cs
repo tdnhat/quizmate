@@ -10,7 +10,6 @@ namespace QuizMate.Contracts.QuizSessions.Requests
         [Range(1, int.MaxValue)]
         public int AnswerId { get; set; }
 
-        /// <summary>Time taken in seconds.</summary>
         public int? TimeTaken { get; set; }
     }
 }

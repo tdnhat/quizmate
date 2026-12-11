@@ -10,14 +10,10 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Results.Queries.Results
 {
-    /// <summary>
-    /// A result owned by another user returns 403 to non-admin callers. A student reading their own attempt at an exam
-    /// assignment gets it without correctness, points per answer or explanations until the assignment reveals its answers.
-    /// </summary>
     internal sealed class ResultQueryService : IResultQueryService
     {
-        private readonly IResultRepository resultRepo;
-        private readonly IAssignmentRepository assignmentRepo;
+        private readonly IResultRepository _resultRepo;
+        private readonly IAssignmentRepository _assignmentRepo;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
@@ -64,7 +60,7 @@ namespace QuizMate.Application.Results.Queries.Results
         public async Task<ResultResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             var callerId = _currentUser.Id;
-            var query = resultRepo.GetQuery(result => result.Id == id)
+            var query = _resultRepo.GetQuery(result => result.Id == id)
                 .AsNoTracking()
                 .AsSplitQuery();
             if (!_currentUser.IsAdmin)
@@ -86,7 +82,6 @@ namespace QuizMate.Application.Results.Queries.Results
             throw new NotFoundException("Result not found.");
         }
 
-        /// <summary>Teachers and admins reading another user's attempt keep the full review.</summary>
         private async Task HideUnrevealedAnswersAsync(IReadOnlyCollection<ResultResponse> results, CancellationToken cancellationToken)
         {
             var callerId = _currentUser.Id;

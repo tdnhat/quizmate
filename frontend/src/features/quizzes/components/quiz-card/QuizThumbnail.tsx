@@ -14,7 +14,7 @@ const QuizThumbnail = ({ quiz, viewMode = "grid" }: QuizThumbnailProps) => {
         <div
             className={`relative overflow-hidden ${isListView ? "h-full min-h-[9rem]" : "h-36"}`}
         >
-            <Link to={`/quizzes/${quiz.slug}`}>
+            <Link to={`/quizzes/id/${quiz.id}`}>
                 <img
                     src={quiz.thumbnail}
                     alt={quiz.title}

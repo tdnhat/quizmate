@@ -3,19 +3,14 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Domain.Quizzes.Entities
 {
-    /// <summary>
-    /// An authoring quiz always holds the editable draft. Publishing clones the draft into a new
-    /// <see cref="QuizStatus.PublishedCopy"/> row that sessions and results pin; published copies never change.
-    /// </summary>
     public partial class Quiz
     {
         public static Quiz Create(int ownerId
-            , string slug
             , QuizDetails details
             , IEnumerable<QuestionDraft> questions)
         {
             var quiz = new Quiz { OwnerId = ownerId, Status = QuizStatus.Draft };
-            quiz.Update(slug, details);
+            quiz.Update(details);
             quiz.Questions = CreateQuestions(questions);
             return quiz;
         }
@@ -24,14 +19,10 @@ namespace QuizMate.Domain.Quizzes.Entities
 
         public bool IsPublished() => PublishedId != null;
 
-        /// <summary>The slug stays stable once the quiz has been published, so shared links keep working.</summary>
-        public bool CanChangeSlug() => PublishedId == null;
-
-        public void Update(string slug, QuizDetails details)
+        public void Update(QuizDetails details)
         {
             EnsureValidDetails(details);
             Title = details.Title;
-            Slug = slug;
             Description = details.Description;
             EducationStage = details.EducationStage;
             CurriculumId = details.CurriculumId;
@@ -74,15 +65,13 @@ namespace QuizMate.Domain.Quizzes.Entities
             }
         }
 
-        /// <summary>Edits only the draft. Live sessions and results keep using their published copy.</summary>
-        public void SaveDraft(string slug
-            , QuizDetails details
+        public void SaveDraft(QuizDetails details
             , IReadOnlyList<QuestionDraft> drafts
             , bool strictValidation
             , DateTime utcNow)
         {
             EnsureAuthoringQuiz();
-            Update(slug, details);
+            Update(details);
             ReplaceQuestions(drafts, strictValidation);
             HasUnpublishedChanges = IsPublished();
             SetUpdatedAt(utcNow);
@@ -122,7 +111,6 @@ namespace QuizMate.Domain.Quizzes.Entities
             }
         }
 
-        /// <summary>Lists every reason the draft cannot be published. Category availability is checked by the caller.</summary>
         public IReadOnlyList<QuizPublishError> GetPublishErrors()
         {
             var errors = new List<QuizPublishError>();
@@ -144,10 +132,6 @@ namespace QuizMate.Domain.Quizzes.Entities
             return errors;
         }
 
-        /// <summary>
-        /// Clones the draft into a new published copy and points this quiz at it. The first publish makes the
-        /// quiz live; later publishes keep an archived quiz archived.
-        /// </summary>
         public Quiz Publish(DateTime utcNow)
         {
             EnsureAuthoringQuiz();
@@ -178,7 +162,7 @@ namespace QuizMate.Domain.Quizzes.Entities
                 Status = QuizStatus.PublishedCopy,
                 PublishedOn = utcNow,
             };
-            copy.Update(Slug, GetDetails() with { Tags = Tags.ToList() });
+            copy.Update(GetDetails() with { Tags = Tags.ToList() });
             copy.Questions = CreateQuestions(Questions.OrderBy(question => question.Index)
                 .Select(question => question.ToDraft()));
             return copy;
@@ -205,7 +189,6 @@ namespace QuizMate.Domain.Quizzes.Entities
             Status = QuizStatus.Archived;
         }
 
-        /// <summary>Restores the current published copy. Unpublished draft edits stay in the draft.</summary>
         public void Reactivate()
         {
             EnsureAuthoringQuiz();
@@ -217,21 +200,18 @@ namespace QuizMate.Domain.Quizzes.Entities
             Status = QuizStatus.Published;
         }
 
-        /// <summary>Visibility controls availability, so it applies at once rather than at the next publish.</summary>
         public void SetVisibility(bool isPublic)
         {
             EnsureAuthoringQuiz();
             IsPublic = isPublic;
         }
 
-        /// <summary>Starts a new private draft from this quiz's content: a draft or a published copy.</summary>
-        public Quiz Duplicate(int newOwnerId, string newSlug)
+        public Quiz Duplicate(int newOwnerId)
         {
             const string copySuffix = " (Copy)";
             var maxBaseLength = TitleMaxLength - copySuffix.Length;
             var baseTitle = Title.Length > maxBaseLength ? Title[..maxBaseLength].TrimEnd() : Title;
             return Create(newOwnerId
-                , newSlug
                 , GetDetails() with
                 {
                     Title = $"{baseTitle}{copySuffix}",

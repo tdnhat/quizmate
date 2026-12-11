@@ -17,7 +17,7 @@ Live classroom quiz sessions: creating sessions from published quizzes, join cod
 ## Layout and features
 
 - **Domain (`backend/QuizMate.Domain/QuizSessions/`):** `QuizSession` (+ `QuizSession.Partial.cs`), `QuizSessionParticipant` (+ `QuizSessionParticipant.Partial.cs`), `QuizSessionAnswer`, and repositories (`IQuizSessionRepository`, `IQuizSessionParticipantRepository`).
-- **Application (`backend/QuizMate.Application/QuizSessions/`):** `QuizSessions` commands/queries (session lifecycle and host/participant reads), `QuizSessionReports` queries (host report), `SessionParticipants` commands (join, leave, answer), `LiveQuestionMapper`, `QuizSessionLifetime`, `IQuizSessionResultsReader`, `IQuizSessionRealtimePusher`, and `CleanAbandonedQuizSessionsJob`.
+- **Application (`backend/QuizMate.Application/QuizSessions/`):** `QuizSessions` commands/queries (session lifecycle and host/participant reads), `QuizSessionReports` queries (host report), `SessionParticipants` commands (join, leave, answer), `LiveQuestionMapper`, `QuizSessionLifetime`, `IQuizSessionResultsProvider`, `IQuizSessionRealtimePusher`, and `CleanAbandonedQuizSessionsJob`.
 - **Contracts:** `backend/QuizMate.Contracts/QuizSessions/{Requests,Responses}/`.
 
 ## Persistence
@@ -46,7 +46,7 @@ Tables: `QuizSessions`, `QuizSessionParticipants`, `QuizSessionAnswers`.
 
 - `end` rejects already completed sessions (`409 Conflict`) and broadcasts standings; `close` is idempotent for completed sessions.
 - `QuizSessionParticipant` is its own aggregate root so joining/answering touches one participant row rather than loading the entire session roster.
-- `IQuizSessionResultsReader` is shared by REST reads and `QuizSessionRealtimePusher`.
+- `IQuizSessionResultsProvider` is shared by REST reads and `QuizSessionRealtimePusher`.
 
 ## Read next
 

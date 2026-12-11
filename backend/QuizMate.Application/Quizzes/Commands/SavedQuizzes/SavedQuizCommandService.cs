@@ -6,21 +6,20 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Commands.SavedQuizzes
 {
-    /// <summary>Saving and unsaving quizzes for the current user. A quiz the caller cannot read is not found.</summary>
     internal sealed class SavedQuizCommandService : ISavedQuizCommandService
     {
-        private readonly ISavedQuizRepository savedQuizRepo;
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly ISavedQuizRepository _savedQuizRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 
         public SavedQuizCommandService(ISavedQuizRepository savedQuizRepo
-            , IQuizPermissionChecker quizPermissions
+            , IQuizPermissionChecker quizPermissionChecker
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser)
         {
             _savedQuizRepo = savedQuizRepo;
-            _quizPermissions = quizPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
         }
@@ -28,7 +27,7 @@ namespace QuizMate.Application.Quizzes.Commands.SavedQuizzes
         public async Task<SavedQuizStatusResponse> ToggleAsync(int quizId, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
+            await _quizPermissionChecker.EnsureCanReadAsync(quizId, cancellationToken);
 
             var existing = await _savedQuizRepo.FindAsync(quizId, userId, cancellationToken);
             if (existing != null)

@@ -523,9 +523,7 @@ export const useQuizStudio = ({
             void queryClient.invalidateQueries({ queryKey: ["quizzes"], refetchType: "none" });
             void queryClient.invalidateQueries({ queryKey: ["all-quizzes"], refetchType: "none" });
             void queryClient.invalidateQueries({ queryKey: ["savedQuizzes"], refetchType: "none" });
-            if (initialQuiz?.slug) {
-                void queryClient.invalidateQueries({ queryKey: ["quiz", initialQuiz.slug], refetchType: "none" });
-            }
+            void queryClient.invalidateQueries({ queryKey: ["quiz", draft.id], refetchType: "none" });
             toast.success(
                 publishedStatus === "Archived" ? "Version published. Quiz remains archived." : "Quiz published!",
                 { id: progressToast }
@@ -539,7 +537,7 @@ export const useQuizStudio = ({
             isWritingRef.current = false;
             setIsSubmitting(false);
         }
-    }, [validationErrors, persistDraft, invalidateDraftQueries, initialQuiz?.slug, queryClient, navigate]);
+    }, [validationErrors, persistDraft, invalidateDraftQueries, queryClient, navigate]);
 
     const handleUploadThumbnail = useCallback(
         async (file: File) => {

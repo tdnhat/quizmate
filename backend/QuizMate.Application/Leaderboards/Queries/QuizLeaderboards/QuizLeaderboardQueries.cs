@@ -8,14 +8,14 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
 
     internal sealed class GetQuizLeaderboardQueryHandler : IQueryHandler<GetQuizLeaderboardQuery, QuizLeaderboardResponse>
     {
-        private readonly IQuizLeaderboardQueryService _service;
+        private readonly IQuizLeaderboardQueryService _quizLeaderboardQueryService;
 
-        public GetQuizLeaderboardQueryHandler(IQuizLeaderboardQueryService service)
+        public GetQuizLeaderboardQueryHandler(IQuizLeaderboardQueryService quizLeaderboardQueryService)
         {
-            _service = service;
+            _quizLeaderboardQueryService = quizLeaderboardQueryService;
         }
 
         public Task<QuizLeaderboardResponse> HandleAsync(GetQuizLeaderboardQuery query, CancellationToken cancellationToken) =>
-            _service.GetAsync(query.QuizId, query.Request, cancellationToken);
+            _quizLeaderboardQueryService.GetAsync(query.QuizId, query.Request, cancellationToken);
     }
 }

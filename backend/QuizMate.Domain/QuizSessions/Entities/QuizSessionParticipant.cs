@@ -18,7 +18,6 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public Guid? GuestId { get; private set; }
         public string? GuestName { get; private set; }
         public string ConnectionId { get; private set; } = string.Empty;
-        /// <summary>Sum of <see cref="Answers"/> points; not stored. Queries compute it with <c>Answers.Sum(a =&gt; a.PointsEarned)</c>.</summary>
         public int Score => Answers.Sum(answer => answer.PointsEarned);
         public bool IsGuest => !UserId.HasValue;
         public int DisplayUserId => UserId ?? -Id;

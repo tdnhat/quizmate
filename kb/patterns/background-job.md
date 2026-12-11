@@ -33,7 +33,7 @@ Deferring slow, cross-boundary, or outbound work (Redis updates, image deletion,
 
 ## Gotchas
 
-- **Public DI visibility (`CS0051`):** Hangfire `BaseJob` classes are `public`, so constructor dependencies cannot be `internal : IFeatureService` interfaces. Extract `public interface` contracts registered explicitly in `backend/QuizMate.Application/DependencyInjection.cs` (e.g., `IQuizLeaderboardRebuilder`).
+- **Public DI visibility (`CS0051`):** Hangfire `BaseJob` classes are `public`, so constructor dependencies cannot be `internal : IFeatureService` interfaces. Extract `public interface` contracts registered explicitly in `backend/QuizMate.Application/DependencyInjection.cs` (e.g., `IQuizLeaderboardManager`).
 - Never inject `ICurrentUser` into a job or a pusher called by a job; pass `userId` explicitly if needed.
 
 ## Related

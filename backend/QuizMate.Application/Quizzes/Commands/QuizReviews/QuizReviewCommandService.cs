@@ -8,23 +8,22 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizReviews
 {
-    /// <summary>Review writes return not found when the caller cannot read the parent quiz.</summary>
     internal sealed class QuizReviewCommandService : IQuizReviewCommandService
     {
-        private readonly IQuizReviewRepository quizReviewRepo;
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IQuizReviewRepository _quizReviewRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
         public QuizReviewCommandService(IQuizReviewRepository quizReviewRepo
-            , IQuizPermissionChecker quizPermissions
+            , IQuizPermissionChecker quizPermissionChecker
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
             _quizReviewRepo = quizReviewRepo;
-            _quizPermissions = quizPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -33,7 +32,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
         public async Task<int> SubmitAsync(int quizId, SubmitQuizReviewRequest request, CancellationToken cancellationToken)
         {
             var authorId = _currentUser.Id;
-            var reviewedQuiz = await _quizPermissions.GetReadableQuery()
+            var reviewedQuiz = await _quizPermissionChecker.GetReadableQuery()
                     .AsNoTracking()
                     .Where(quiz => quiz.Id == quizId)
                     .Select(quiz => new ReviewedQuiz(quiz.OwnerId, quiz.Results.Any(result => result.UserId == authorId)))
@@ -89,7 +88,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizReviews
 
         private async Task<QuizReview> LoadForChangeAsync(int quizId, int reviewId, CancellationToken cancellationToken)
         {
-            await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
+            await _quizPermissionChecker.EnsureCanReadAsync(quizId, cancellationToken);
 
             return await _quizReviewRepo.FindByQuizAsync(quizId, reviewId, cancellationToken)
                 ?? throw new NotFoundException("Quiz review not found.");

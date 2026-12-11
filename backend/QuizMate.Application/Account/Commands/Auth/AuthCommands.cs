@@ -4,21 +4,20 @@ using QuizMate.Contracts.Account.Responses;
 
 namespace QuizMate.Application.Account.Commands.Auth
 {
-    /// <summary>Creates an account with the default role and returns its first token.</summary>
     public record RegisterCommand(RegisterRequest Request) : ICommand<RegisterResponse>;
 
     internal sealed class RegisterCommandHandler
         : ICommandHandler<RegisterCommand, RegisterResponse>
     {
-        private readonly IAuthCommandService _service;
+        private readonly IAuthCommandService _authCommandService;
 
-        public RegisterCommandHandler(IAuthCommandService service)
+        public RegisterCommandHandler(IAuthCommandService authCommandService)
         {
-            _service = service;
+            _authCommandService = authCommandService;
         }
 
         public Task<RegisterResponse> HandleAsync(RegisterCommand command, CancellationToken cancellationToken) =>
-            _service.RegisterAsync(command.Request, cancellationToken);
+            _authCommandService.RegisterAsync(command.Request, cancellationToken);
     }
 
     public record LoginCommand(LoginRequest Request) : ICommand<UserResponse>;
@@ -26,14 +25,14 @@ namespace QuizMate.Application.Account.Commands.Auth
     internal sealed class LoginCommandHandler
         : ICommandHandler<LoginCommand, UserResponse>
     {
-        private readonly IAuthCommandService _service;
+        private readonly IAuthCommandService _authCommandService;
 
-        public LoginCommandHandler(IAuthCommandService service)
+        public LoginCommandHandler(IAuthCommandService authCommandService)
         {
-            _service = service;
+            _authCommandService = authCommandService;
         }
 
         public Task<UserResponse> HandleAsync(LoginCommand command, CancellationToken cancellationToken) =>
-            _service.LoginAsync(command.Request, cancellationToken);
+            _authCommandService.LoginAsync(command.Request, cancellationToken);
     }
 }

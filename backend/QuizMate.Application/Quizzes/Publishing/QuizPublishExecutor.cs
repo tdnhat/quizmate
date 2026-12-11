@@ -13,10 +13,10 @@ namespace QuizMate.Application.Quizzes.Publishing
 {
     internal sealed class QuizPublishExecutor : IQuizPublishExecutor
     {
-        private readonly IQuizRepository quizRepo;
-        private readonly ISubjectRepository subjectRepo;
-        private readonly IQuizPublishTrackingRepository quizPublishTrackingRepo;
-        private readonly IQuizPublishRealtimePusher _realtimePusher;
+        private readonly IQuizRepository _quizRepo;
+        private readonly ISubjectRepository _subjectRepo;
+        private readonly IQuizPublishTrackingRepository _quizPublishTrackingRepo;
+        private readonly IQuizPublishRealtimePusher _quizPublishRealtimePusher;
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
         private readonly ILogger<QuizPublishExecutor> _logger;
@@ -24,7 +24,7 @@ namespace QuizMate.Application.Quizzes.Publishing
         public QuizPublishExecutor(IQuizRepository quizRepo
             , ISubjectRepository subjectRepo
             , IQuizPublishTrackingRepository quizPublishTrackingRepo
-            , IQuizPublishRealtimePusher realtimePusher
+            , IQuizPublishRealtimePusher quizPublishRealtimePusher
             , IUnitOfWork unitOfWork
             , TimeProvider timeProvider
             , ILogger<QuizPublishExecutor> logger)
@@ -32,7 +32,7 @@ namespace QuizMate.Application.Quizzes.Publishing
             _quizRepo = quizRepo;
             _subjectRepo = subjectRepo;
             _quizPublishTrackingRepo = quizPublishTrackingRepo;
-            _realtimePusher = realtimePusher;
+            _quizPublishRealtimePusher = quizPublishRealtimePusher;
             _unitOfWork = unitOfWork;
             _timeProvider = timeProvider;
             _logger = logger;
@@ -92,8 +92,7 @@ namespace QuizMate.Application.Quizzes.Publishing
                     throw new ConflictException(QuizPublishDefaults.StaleDraftMessage);
                 }
 
-                var hasActiveSubject = await _subjectRepo.GetQuery()
-                    .AnyAsync(subject => subject.Id == quiz.SubjectId && subject.IsActive, token);
+                var hasActiveSubject = await _subjectRepo.ExistsActiveAsync(quiz.SubjectId, token);
                 if (!hasActiveSubject)
                 {
                     throw new QuizPublishValidationException(
@@ -119,7 +118,6 @@ namespace QuizMate.Application.Quizzes.Publishing
                     .SetProperty(tracking => tracking.CompletedAt, completedAt), cancellationToken);
         }
 
-        /// <summary>Runs after commit, so the Studio never hears about a publish that rolled back.</summary>
         private async Task<QuizPublishResponse> NotifyAsync(int trackingId, CancellationToken cancellationToken)
         {
             var recipient = await _quizPublishTrackingRepo.GetQuery(tracking => tracking.Id == trackingId)
@@ -129,7 +127,7 @@ namespace QuizMate.Application.Quizzes.Publishing
             var response = await ReadAsync(trackingId, cancellationToken);
             if (recipient != null)
             {
-                await _realtimePusher.PushOutcomeAsync(recipient.RequestedById, recipient.ConnectionId, response, cancellationToken);
+                await _quizPublishRealtimePusher.PushOutcomeAsync(recipient.RequestedById, recipient.ConnectionId, response, cancellationToken);
             }
             return response;
         }

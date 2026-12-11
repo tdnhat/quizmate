@@ -1,6 +1,5 @@
 namespace QuizMate.Application.Analytics
 {
-    /// <summary>Shared cut-offs for reading a 0–100 topic mastery score.</summary>
     internal static class MasteryThresholds
     {
         public const decimal Strong = 80m;

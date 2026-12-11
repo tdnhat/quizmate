@@ -4,21 +4,20 @@ using QuizMate.Contracts.Results.Responses;
 
 namespace QuizMate.Application.Results.Queries.Results
 {
-    /// <summary>Every user's results (admin only).</summary>
     public record GetAllResultsQuery(PagingRequest Request) : IQuery<PagingResult<ResultResponse>>;
 
     internal sealed class GetAllResultsQueryHandler
         : IQueryHandler<GetAllResultsQuery, PagingResult<ResultResponse>>
     {
-        private readonly IResultQueryService _service;
+        private readonly IResultQueryService _resultQueryService;
 
-        public GetAllResultsQueryHandler(IResultQueryService service)
+        public GetAllResultsQueryHandler(IResultQueryService resultQueryService)
         {
-            _service = service;
+            _resultQueryService = resultQueryService;
         }
 
         public Task<PagingResult<ResultResponse>> HandleAsync(GetAllResultsQuery query, CancellationToken cancellationToken) =>
-            _service.ListAllAsync(query.Request, cancellationToken);
+            _resultQueryService.ListAllAsync(query.Request, cancellationToken);
     }
 
     public record GetMyResultsQuery(PagingRequest Request) : IQuery<PagingResult<ResultResponse>>;
@@ -26,15 +25,15 @@ namespace QuizMate.Application.Results.Queries.Results
     internal sealed class GetMyResultsQueryHandler
         : IQueryHandler<GetMyResultsQuery, PagingResult<ResultResponse>>
     {
-        private readonly IResultQueryService _service;
+        private readonly IResultQueryService _resultQueryService;
 
-        public GetMyResultsQueryHandler(IResultQueryService service)
+        public GetMyResultsQueryHandler(IResultQueryService resultQueryService)
         {
-            _service = service;
+            _resultQueryService = resultQueryService;
         }
 
         public Task<PagingResult<ResultResponse>> HandleAsync(GetMyResultsQuery query, CancellationToken cancellationToken) =>
-            _service.ListMineAsync(query.Request, cancellationToken);
+            _resultQueryService.ListMineAsync(query.Request, cancellationToken);
     }
 
     public record GetResultByIdQuery(int Id) : IQuery<ResultResponse>;
@@ -42,14 +41,14 @@ namespace QuizMate.Application.Results.Queries.Results
     internal sealed class GetResultByIdQueryHandler
         : IQueryHandler<GetResultByIdQuery, ResultResponse>
     {
-        private readonly IResultQueryService _service;
+        private readonly IResultQueryService _resultQueryService;
 
-        public GetResultByIdQueryHandler(IResultQueryService service)
+        public GetResultByIdQueryHandler(IResultQueryService resultQueryService)
         {
-            _service = service;
+            _resultQueryService = resultQueryService;
         }
 
         public Task<ResultResponse> HandleAsync(GetResultByIdQuery query, CancellationToken cancellationToken) =>
-            _service.GetByIdAsync(query.Id, cancellationToken);
+            _resultQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
 }

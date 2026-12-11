@@ -2291,10 +2291,6 @@
           "column": "primary_topic_id"
         },
         {
-          "name": "Slug",
-          "type": "string"
-        },
-        {
           "name": "Thumbnail",
           "type": "string?"
         },
@@ -2437,14 +2433,6 @@
           ],
           "unique": false,
           "name": "ix_quizzes_original_quiz_id"
-        },
-        {
-          "properties": [
-            "Slug"
-          ],
-          "unique": true,
-          "name": "ux_quizzes_slug",
-          "filter": "\\"
         },
         {
           "properties": [

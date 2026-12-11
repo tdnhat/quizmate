@@ -56,13 +56,13 @@ export const AuthenticatedApp = () => {
                     path="/categories/:slug"
                     element={<CategoryDetailPage />}
                 />
-                <Route path="quizzes/:quizSlug" element={<QuizDetailPage />} />
+                <Route path="quizzes/id/:quizId" element={<QuizDetailPage />} />
                 <Route
-                    path="quizzes/:quizSlug/take"
+                    path="quizzes/id/:quizId/take"
                     element={<TakeQuizPage />}
                 />
                 <Route
-                    path="quizzes/:quizSlug/host"
+                    path="quizzes/id/:quizId/host"
                     element={<HostQuizPage />}
                 />
                 <Route
@@ -70,9 +70,10 @@ export const AuthenticatedApp = () => {
                     element={<QuizSessionReportPage />}
                 />
                 <Route
-                    path="quizzes/:quizSlug/results/:resultId"
+                    path="quizzes/id/:quizId/results/:resultId"
                     element={<QuizResultsPage />}
                 />
+                <Route path="quizzes/*" element={<Navigate to="/404" replace />} />
             </Route>
         </Routes>
     );

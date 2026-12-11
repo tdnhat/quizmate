@@ -10,15 +10,15 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
     internal sealed class GetSubjectsQueryHandler
         : IQueryHandler<GetSubjectsQuery, PagingResult<SubjectResponse>>
     {
-        private readonly ISubjectQueryService _service;
+        private readonly ISubjectQueryService _subjectQueryService;
 
-        public GetSubjectsQueryHandler(ISubjectQueryService service)
+        public GetSubjectsQueryHandler(ISubjectQueryService subjectQueryService)
         {
-            _service = service;
+            _subjectQueryService = subjectQueryService;
         }
 
         public Task<PagingResult<SubjectResponse>> HandleAsync(GetSubjectsQuery query, CancellationToken cancellationToken) =>
-            _service.ListAsync(query.Request, cancellationToken);
+            _subjectQueryService.ListAsync(query.Request, cancellationToken);
     }
 
     public record GetSubjectsByGradeQuery(int GradeId) : IQuery<List<SubjectResponse>>;
@@ -26,15 +26,15 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
     internal sealed class GetSubjectsByGradeQueryHandler
         : IQueryHandler<GetSubjectsByGradeQuery, List<SubjectResponse>>
     {
-        private readonly ISubjectQueryService _service;
+        private readonly ISubjectQueryService _subjectQueryService;
 
-        public GetSubjectsByGradeQueryHandler(ISubjectQueryService service)
+        public GetSubjectsByGradeQueryHandler(ISubjectQueryService subjectQueryService)
         {
-            _service = service;
+            _subjectQueryService = subjectQueryService;
         }
 
         public Task<List<SubjectResponse>> HandleAsync(GetSubjectsByGradeQuery query, CancellationToken cancellationToken) =>
-            _service.ListByGradeAsync(query.GradeId, cancellationToken);
+            _subjectQueryService.ListByGradeAsync(query.GradeId, cancellationToken);
     }
 
     public record GetSubjectByIdQuery(int Id) : IQuery<SubjectResponse>;
@@ -42,15 +42,15 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
     internal sealed class GetSubjectByIdQueryHandler
         : IQueryHandler<GetSubjectByIdQuery, SubjectResponse>
     {
-        private readonly ISubjectQueryService _service;
+        private readonly ISubjectQueryService _subjectQueryService;
 
-        public GetSubjectByIdQueryHandler(ISubjectQueryService service)
+        public GetSubjectByIdQueryHandler(ISubjectQueryService subjectQueryService)
         {
-            _service = service;
+            _subjectQueryService = subjectQueryService;
         }
 
         public Task<SubjectResponse> HandleAsync(GetSubjectByIdQuery query, CancellationToken cancellationToken) =>
-            _service.GetByIdAsync(query.Id, cancellationToken);
+            _subjectQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
 
     public record GetSubjectBySlugQuery(string Slug) : IQuery<SubjectResponse>;
@@ -58,14 +58,14 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
     internal sealed class GetSubjectBySlugQueryHandler
         : IQueryHandler<GetSubjectBySlugQuery, SubjectResponse>
     {
-        private readonly ISubjectQueryService _service;
+        private readonly ISubjectQueryService _subjectQueryService;
 
-        public GetSubjectBySlugQueryHandler(ISubjectQueryService service)
+        public GetSubjectBySlugQueryHandler(ISubjectQueryService subjectQueryService)
         {
-            _service = service;
+            _subjectQueryService = subjectQueryService;
         }
 
         public Task<SubjectResponse> HandleAsync(GetSubjectBySlugQuery query, CancellationToken cancellationToken) =>
-            _service.GetBySlugAsync(query.Slug, cancellationToken);
+            _subjectQueryService.GetBySlugAsync(query.Slug, cancellationToken);
     }
 }

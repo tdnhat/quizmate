@@ -8,15 +8,15 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
     internal sealed class CreateAssignmentCommandHandler
         : ICommandHandler<CreateAssignmentCommand, int>
     {
-        private readonly IAssignmentCommandService _service;
+        private readonly IAssignmentCommandService _assignmentCommandService;
 
-        public CreateAssignmentCommandHandler(IAssignmentCommandService service)
+        public CreateAssignmentCommandHandler(IAssignmentCommandService assignmentCommandService)
         {
-            _service = service;
+            _assignmentCommandService = assignmentCommandService;
         }
 
         public Task<int> HandleAsync(CreateAssignmentCommand command, CancellationToken cancellationToken) =>
-            _service.CreateAsync(command.ClassroomId, command.Request, cancellationToken);
+            _assignmentCommandService.CreateAsync(command.ClassroomId, command.Request, cancellationToken);
     }
 
     public record UpdateAssignmentCommand(int Id, UpdateAssignmentRequest Request) : ICommand<int>;
@@ -24,15 +24,15 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
     internal sealed class UpdateAssignmentCommandHandler
         : ICommandHandler<UpdateAssignmentCommand, int>
     {
-        private readonly IAssignmentCommandService _service;
+        private readonly IAssignmentCommandService _assignmentCommandService;
 
-        public UpdateAssignmentCommandHandler(IAssignmentCommandService service)
+        public UpdateAssignmentCommandHandler(IAssignmentCommandService assignmentCommandService)
         {
-            _service = service;
+            _assignmentCommandService = assignmentCommandService;
         }
 
         public Task<int> HandleAsync(UpdateAssignmentCommand command, CancellationToken cancellationToken) =>
-            _service.UpdateAsync(command.Id, command.Request, cancellationToken);
+            _assignmentCommandService.UpdateAsync(command.Id, command.Request, cancellationToken);
     }
 
     public record CloseAssignmentCommand(int Id) : ICommand<int>;
@@ -40,15 +40,15 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
     internal sealed class CloseAssignmentCommandHandler
         : ICommandHandler<CloseAssignmentCommand, int>
     {
-        private readonly IAssignmentCommandService _service;
+        private readonly IAssignmentCommandService _assignmentCommandService;
 
-        public CloseAssignmentCommandHandler(IAssignmentCommandService service)
+        public CloseAssignmentCommandHandler(IAssignmentCommandService assignmentCommandService)
         {
-            _service = service;
+            _assignmentCommandService = assignmentCommandService;
         }
 
         public Task<int> HandleAsync(CloseAssignmentCommand command, CancellationToken cancellationToken) =>
-            _service.CloseAsync(command.Id, cancellationToken);
+            _assignmentCommandService.CloseAsync(command.Id, cancellationToken);
     }
 
     public record ReopenAssignmentCommand(int Id) : ICommand<int>;
@@ -56,15 +56,15 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
     internal sealed class ReopenAssignmentCommandHandler
         : ICommandHandler<ReopenAssignmentCommand, int>
     {
-        private readonly IAssignmentCommandService _service;
+        private readonly IAssignmentCommandService _assignmentCommandService;
 
-        public ReopenAssignmentCommandHandler(IAssignmentCommandService service)
+        public ReopenAssignmentCommandHandler(IAssignmentCommandService assignmentCommandService)
         {
-            _service = service;
+            _assignmentCommandService = assignmentCommandService;
         }
 
         public Task<int> HandleAsync(ReopenAssignmentCommand command, CancellationToken cancellationToken) =>
-            _service.ReopenAsync(command.Id, cancellationToken);
+            _assignmentCommandService.ReopenAsync(command.Id, cancellationToken);
     }
 
     public record DeleteAssignmentCommand(int Id) : ICommand;
@@ -72,16 +72,16 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
     internal sealed class DeleteAssignmentCommandHandler
         : ICommandHandler<DeleteAssignmentCommand, Unit>
     {
-        private readonly IAssignmentCommandService _service;
+        private readonly IAssignmentCommandService _assignmentCommandService;
 
-        public DeleteAssignmentCommandHandler(IAssignmentCommandService service)
+        public DeleteAssignmentCommandHandler(IAssignmentCommandService assignmentCommandService)
         {
-            _service = service;
+            _assignmentCommandService = assignmentCommandService;
         }
 
         public async Task<Unit> HandleAsync(DeleteAssignmentCommand command, CancellationToken cancellationToken)
         {
-            await _service.DeleteAsync(command.Id, cancellationToken);
+            await _assignmentCommandService.DeleteAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }

@@ -20,11 +20,11 @@ namespace QuizMate.Application.Account.Commands.Family
         private static readonly TimeSpan InviteLifetime = TimeSpan.FromHours(24);
 
         private readonly UserManager<AppUser> _userManager;
-        private readonly IParentStudentLinkRepository parentStudentLinkRepo;
-        private readonly IStudentProfileRepository studentProfileRepo;
-        private readonly ICurriculumRepository curriculumRepo;
-        private readonly IGradeRepository gradeRepo;
-        private readonly IUserSecurityStampCache _securityStamps;
+        private readonly IParentStudentLinkRepository _parentStudentLinkRepo;
+        private readonly IStudentProfileRepository _studentProfileRepo;
+        private readonly ICurriculumRepository _curriculumRepo;
+        private readonly IGradeRepository _gradeRepo;
+        private readonly IUserSecurityStampCache _userSecurityStampCache;
         private readonly ICurrentUser _currentUser;
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
@@ -34,7 +34,7 @@ namespace QuizMate.Application.Account.Commands.Family
             , IStudentProfileRepository studentProfileRepo
             , ICurriculumRepository curriculumRepo
             , IGradeRepository gradeRepo
-            , IUserSecurityStampCache securityStamps
+            , IUserSecurityStampCache userSecurityStampCache
             , ICurrentUser currentUser
             , IUnitOfWork unitOfWork
             , TimeProvider timeProvider)
@@ -44,7 +44,7 @@ namespace QuizMate.Application.Account.Commands.Family
             _studentProfileRepo = studentProfileRepo;
             _curriculumRepo = curriculumRepo;
             _gradeRepo = gradeRepo;
-            _securityStamps = securityStamps;
+            _userSecurityStampCache = userSecurityStampCache;
             _currentUser = currentUser;
             _unitOfWork = unitOfWork;
             _timeProvider = timeProvider;
@@ -99,14 +99,12 @@ namespace QuizMate.Application.Account.Commands.Family
         {
             EnsureParentRole();
 
-            if (request.CurriculumId.HasValue
-                && !await _curriculumRepo.AnyAsync(curriculum => curriculum.Id == request.CurriculumId.Value, cancellationToken))
+            if (request.CurriculumId.HasValue && !await _curriculumRepo.ExistsAsync(request.CurriculumId.Value, cancellationToken))
             {
                 throw new NotFoundException("Curriculum not found.");
             }
 
-            if (request.GradeId.HasValue
-                && !await _gradeRepo.AnyAsync(grade => grade.Id == request.GradeId.Value, cancellationToken))
+            if (request.GradeId.HasValue && !await _gradeRepo.ExistsAsync(request.GradeId.Value, cancellationToken))
             {
                 throw new NotFoundException("Grade not found.");
             }
@@ -160,7 +158,7 @@ namespace QuizMate.Application.Account.Commands.Family
             cancellationToken.ThrowIfCancellationRequested();
             var resetToken = await _userManager.GeneratePasswordResetTokenAsync(child);
             (await _userManager.ResetPasswordAsync(child, resetToken, request.NewPassword)).EnsureSucceeded();
-            await _securityStamps.InvalidateAsync(child.Id, cancellationToken);
+            await _userSecurityStampCache.InvalidateAsync(child.Id, cancellationToken);
         }
 
         public async Task UpgradeManagedChildAsync(int studentId

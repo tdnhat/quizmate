@@ -7,17 +7,17 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
     internal sealed class QuizImageCleaner : IQuizImageCleaner
     {
         private readonly IImageStorage _imageStorage;
-        private readonly OnDeleteQuizThumbnailJob _deleteImageJob;
+        private readonly OnDeleteQuizThumbnailJob _onDeleteQuizThumbnailJob;
         private readonly ILogger<QuizImageCleaner> _logger;
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public QuizImageCleaner(IImageStorage imageStorage
-            , OnDeleteQuizThumbnailJob deleteImageJob
+            , OnDeleteQuizThumbnailJob onDeleteQuizThumbnailJob
             , ILogger<QuizImageCleaner> logger
             , IBackgroundJobManager? backgroundJobManager = null)
         {
             _imageStorage = imageStorage;
-            _deleteImageJob = deleteImageJob;
+            _onDeleteQuizThumbnailJob = onDeleteQuizThumbnailJob;
             _logger = logger;
             _backgroundJobManager = backgroundJobManager;
         }
@@ -40,7 +40,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
                     }
                     else
                     {
-                        await _deleteImageJob.ExecuteAsync(publicId, cancellationToken);
+                        await _onDeleteQuizThumbnailJob.ExecuteAsync(publicId, cancellationToken);
                     }
                 }
                 catch (Exception exception)

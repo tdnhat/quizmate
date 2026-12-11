@@ -6,7 +6,7 @@ namespace QuizMate.Application.Assignments
 {
     internal sealed class UnrevealedExamProvider : IUnrevealedExamProvider
     {
-        private readonly IAssignmentRepository assignmentRepo;
+        private readonly IAssignmentRepository _assignmentRepo;
         private readonly TimeProvider _timeProvider;
 
         public UnrevealedExamProvider(IAssignmentRepository assignmentRepo
@@ -19,15 +19,7 @@ namespace QuizMate.Application.Assignments
         public async Task<List<int>> GetQuizIdsAsync(int studentId, CancellationToken cancellationToken)
         {
             // SQL narrows to the student's exams; the reveal rule stays in Assignment.AreAnswersRevealed.
-            var exams = await _assignmentRepo.GetQuery(assignment => assignment.Mode == AssignmentMode.Exam
-                    && assignment.Classroom.Members.Any(member => member.StudentId == studentId
-                        && member.Status == ClassroomMemberStatus.Active)
-                    && (assignment.TargetType == AssignmentTargetType.WholeClass
-                        || (assignment.TargetType == AssignmentTargetType.SelectedStudents
-                            && assignment.TargetStudentIds.Contains(studentId))
-                        || (assignment.TargetType == AssignmentTargetType.Group
-                            && assignment.TargetGroup != null
-                            && assignment.TargetGroup.GroupMembers.Any(member => member.StudentId == studentId))))
+            var exams = await _assignmentRepo.GetExamsForStudentQuery(studentId)
                 .AsNoTracking()
                 .ToListAsync(cancellationToken);
 

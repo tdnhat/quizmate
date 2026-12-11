@@ -8,14 +8,14 @@ namespace QuizMate.Application.Quizzes.Commands.SavedQuizzes
     internal sealed class ToggleSavedQuizCommandHandler
         : ICommandHandler<ToggleSavedQuizCommand, SavedQuizStatusResponse>
     {
-        private readonly ISavedQuizCommandService _service;
+        private readonly ISavedQuizCommandService _savedQuizCommandService;
 
-        public ToggleSavedQuizCommandHandler(ISavedQuizCommandService service)
+        public ToggleSavedQuizCommandHandler(ISavedQuizCommandService savedQuizCommandService)
         {
-            _service = service;
+            _savedQuizCommandService = savedQuizCommandService;
         }
 
         public Task<SavedQuizStatusResponse> HandleAsync(ToggleSavedQuizCommand command, CancellationToken cancellationToken) =>
-            _service.ToggleAsync(command.QuizId, cancellationToken);
+            _savedQuizCommandService.ToggleAsync(command.QuizId, cancellationToken);
     }
 }

@@ -16,7 +16,6 @@ namespace QuizMate.Domain.Quizzes.Entities
         public int? OrderIndex { get; private set; }
         public bool IsCorrect { get; private set; }
         public string? Explanation { get; private set; }
-        /// <summary>Zero-based place of the answer in its question.</summary>
         public int Index { get; private set; }
 
         public virtual Question Question { get; protected set; } = null!;

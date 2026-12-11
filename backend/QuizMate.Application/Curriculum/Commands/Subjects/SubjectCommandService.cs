@@ -10,9 +10,9 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
 {
     internal sealed class SubjectCommandService : ISubjectCommandService
     {
-        private readonly ISubjectRepository subjectRepo;
-        private readonly IGradeRepository gradeRepo;
-        private readonly ITopicRepository topicRepo;
+        private readonly ISubjectRepository _subjectRepo;
+        private readonly IGradeRepository _gradeRepo;
+        private readonly ITopicRepository _topicRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 

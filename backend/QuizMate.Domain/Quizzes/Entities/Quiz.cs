@@ -24,7 +24,6 @@ namespace QuizMate.Domain.Quizzes.Entities
         public int? GradeId { get; private set; }
         public int SubjectId { get; private set; }
         public int? PrimaryTopicId { get; private set; }
-        public string Slug { get; private set; } = string.Empty;
         public string? Thumbnail { get; private set; }
         /// <summary>Null or 0 means no time limit.</summary>
         public int? TimeMinutes { get; private set; }

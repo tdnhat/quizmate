@@ -20,10 +20,6 @@ namespace QuizMate.Domain.Helpers
             return slug;
         }
 
-        /// <summary>
-        /// Keeps the base letter of accented Latin letters, so Vietnamese names such as "Lớp 10" give "lop-10" rather than
-        /// losing the letter. "đ" is a letter of its own in Unicode, not "d" with a mark, so it is mapped by hand.
-        /// </summary>
         private static string RemoveDiacritics(string text)
         {
             var decomposed = text.Replace('đ', 'd').Replace('Đ', 'D').Normalize(NormalizationForm.FormD);

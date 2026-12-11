@@ -18,7 +18,7 @@ namespace QuizMate.Infrastructure.Services
 
         private readonly HttpClient _httpClient;
         private readonly ILogger<QuizAiService> _logger;
-        private readonly QuizAiServiceSettings _settings;
+        private readonly QuizAiServiceSettings _quizAiServiceSettings;
 
         public QuizAiService(
             HttpClient httpClient,
@@ -27,10 +27,10 @@ namespace QuizMate.Infrastructure.Services
         {
             _httpClient = httpClient;
             _logger = logger;
-            _settings = settings.Value;
+            _quizAiServiceSettings = settings.Value;
 
-            _httpClient.BaseAddress = new Uri(_settings.BaseUrl);
-            _httpClient.Timeout = TimeSpan.FromSeconds(_settings.TimeoutSeconds);
+            _httpClient.BaseAddress = new Uri(_quizAiServiceSettings.BaseUrl);
+            _httpClient.Timeout = TimeSpan.FromSeconds(_quizAiServiceSettings.TimeoutSeconds);
         }
 
         public async Task<GeneratedQuizDraftResponse> GenerateQuizAsync(

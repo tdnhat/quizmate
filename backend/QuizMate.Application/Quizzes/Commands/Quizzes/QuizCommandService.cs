@@ -8,7 +8,6 @@ using QuizMate.Domain.Common;
 using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Helpers;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
 
@@ -16,31 +15,31 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
 {
     internal sealed class QuizCommandService : IQuizCommandService
     {
-        private readonly IQuizRepository quizRepo;
-        private readonly ISubjectRepository subjectRepo;
-        private readonly ITopicRepository topicRepo;
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IQuizRepository _quizRepo;
+        private readonly ISubjectRepository _subjectRepo;
+        private readonly ITopicRepository _topicRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
-        private readonly IQuizImageCleaner _imageCleaner;
+        private readonly IQuizImageCleaner _quizImageCleaner;
         private readonly TimeProvider _timeProvider;
 
         public QuizCommandService(IQuizRepository quizRepo
             , ISubjectRepository subjectRepo
             , ITopicRepository topicRepo
-            , IQuizPermissionChecker quizPermissions
+            , IQuizPermissionChecker quizPermissionChecker
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
-            , IQuizImageCleaner imageCleaner
+            , IQuizImageCleaner quizImageCleaner
             , TimeProvider timeProvider)
         {
             _quizRepo = quizRepo;
             _subjectRepo = subjectRepo;
             _topicRepo = topicRepo;
-            _quizPermissions = quizPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
-            _imageCleaner = imageCleaner;
+            _quizImageCleaner = quizImageCleaner;
             _timeProvider = timeProvider;
         }
 
@@ -67,10 +66,9 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             var questions = request.Questions.Select(ToDraft).ToList();
             await EnsureTopicsValidAsync(request.SubjectId, request.PrimaryTopicId, questions, ownerId, cancellationToken);
 
-            var slug = await UniqueSlugAsync(request.Title, null, cancellationToken);
             return await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                var quiz = Quiz.Create(ownerId, slug, details, questions);
+                var quiz = Quiz.Create(ownerId, details, questions);
                 _quizRepo.Add(quiz);
                 // The quiz row must exist before its copy can point back at it.
                 await _unitOfWork.SaveChangesAsync(token);
@@ -83,7 +81,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             }, cancellationToken: cancellationToken);
         }
 
-        /// <summary>Saves a complete draft. A published quiz is republished in the same commit.</summary>
         public async Task<int> UpdateAsync(int id, UpdateQuizRequest request, CancellationToken cancellationToken)
         {
             var quiz = await GetManagedDraftAsync(id, cancellationToken);
@@ -106,8 +103,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             var drafts = request.Questions.Select(ToDraft).ToList();
             await EnsureTopicsValidAsync(request.SubjectId, request.PrimaryTopicId, drafts, quiz.OwnerId, cancellationToken);
 
-            quiz.SaveDraft(await SlugForDraftAsync(quiz, request.Title, cancellationToken)
-                , details
+            quiz.SaveDraft(details
                 , drafts
                 , strictValidation: true
                 , Now);
@@ -117,12 +113,11 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            await _imageCleaner.DeleteUnusedAsync(previousImageUrls.Except(GetImageUrls(quiz), StringComparer.Ordinal)
+            await _quizImageCleaner.DeleteUnusedAsync(previousImageUrls.Except(GetImageUrls(quiz), StringComparer.Ordinal)
                 , cancellationToken);
             return quiz.Id;
         }
 
-        /// <summary>Autosaves an incomplete draft. Published copies, sessions and results are untouched.</summary>
         public async Task<SaveQuizDraftResponse> SaveDraftAsync(int? quizId, SaveQuizDraftRequest request, CancellationToken cancellationToken)
         {
             var details = new QuizDetails(request.Title
@@ -145,7 +140,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 await EnsureSubjectExistsAsync(request.SubjectId, cancellationToken);
                 await EnsureTopicsValidAsync(request.SubjectId, request.PrimaryTopicId, drafts, _currentUser.Id, cancellationToken);
                 var created = Quiz.Create(_currentUser.Id
-                    , await UniqueSlugAsync(request.Title, null, cancellationToken)
                     , details
                     , drafts);
                 _quizRepo.Add(created);
@@ -158,13 +152,12 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             await EnsureTopicsValidAsync(request.SubjectId, request.PrimaryTopicId, drafts, quiz.OwnerId, cancellationToken);
 
             var previousImageUrls = GetImageUrls(quiz).ToList();
-            quiz.SaveDraft(await SlugForDraftAsync(quiz, request.Title, cancellationToken)
-                , details
+            quiz.SaveDraft(details
                 , drafts
                 , strictValidation: false
                 , Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            await _imageCleaner.DeleteUnusedAsync(previousImageUrls.Except(GetImageUrls(quiz), StringComparer.Ordinal)
+            await _quizImageCleaner.DeleteUnusedAsync(previousImageUrls.Except(GetImageUrls(quiz), StringComparer.Ordinal)
                 , cancellationToken);
 
             return ToSaveDraftResponse(quiz);
@@ -174,18 +167,17 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         {
             var quiz = await _quizRepo.GetAsync(candidate => candidate.Id == id, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
+            _quizPermissionChecker.EnsureCanManage(quiz);
             quiz.Archive();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return quiz.Id;
         }
 
-        /// <summary>Makes the current published copy live again; draft edits still need an explicit publish.</summary>
         public async Task<int> ReactivateAsync(int id, CancellationToken cancellationToken)
         {
             var quiz = await _quizRepo.GetAsync(candidate => candidate.Id == id, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
+            _quizPermissionChecker.EnsureCanManage(quiz);
 
             quiz.Reactivate();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -196,17 +188,16 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         {
             var quiz = await _quizRepo.GetAsync(candidate => candidate.Id == id, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
+            _quizPermissionChecker.EnsureCanManage(quiz);
 
             quiz.SetVisibility(isPublic);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return quiz.Id;
         }
 
-        /// <summary>Owners copy their draft; everyone else copies what they can take, the current published copy.</summary>
         public async Task<int> DuplicateAsync(int id, CancellationToken cancellationToken)
         {
-            var source = await _quizRepo.GetWithQuestionsAsync(id, cancellationToken, _quizPermissions.GetReadFilter())
+            var source = await _quizRepo.GetWithQuestionsAsync(id, cancellationToken, _quizPermissionChecker.GetReadFilter())
                 ?? throw new NotFoundException("Quiz not found.");
             var content = source.IsOwnedBy(_currentUser.Id) || source.PublishedId is not int publishedId
                 ? source
@@ -214,21 +205,19 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                     ?? throw new NotFoundException("Quiz not found.");
             await EnsureSubjectIsActiveAsync(content.SubjectId, cancellationToken);
 
-            var copySlug = await UniqueSlugAsync($"{content.Title} copy", null, cancellationToken);
-            var copy = content.Duplicate(_currentUser.Id, copySlug);
+            var copy = content.Duplicate(_currentUser.Id);
             _quizRepo.Add(copy);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return copy.Id;
         }
 
-        /// <summary>Removes images no longer used once the quiz, its published copies and their history are deleted.</summary>
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var imageUrls = await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
                 var quiz = await _quizRepo.GetAsync(candidate => candidate.Id == id, token)
                     ?? throw new NotFoundException("Quiz not found.");
-                _quizPermissions.EnsureCanManage(quiz);
+                _quizPermissionChecker.EnsureCanManage(quiz);
 
                 var urls = await _quizRepo.GetQuery(candidate => candidate.Id == id)
                     .SelectImageUrls()
@@ -239,14 +228,14 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 await _quizRepo.DeleteAsync(id, token);
                 return urls;
             }, cancellationToken: cancellationToken);
-            await _imageCleaner.DeleteUnusedAsync(imageUrls, cancellationToken);
+            await _quizImageCleaner.DeleteUnusedAsync(imageUrls, cancellationToken);
         }
 
         private async Task<Quiz> GetManagedDraftAsync(int quizId, CancellationToken cancellationToken)
         {
             var quiz = await _quizRepo.GetWithQuestionsAsync(quizId, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
+            _quizPermissionChecker.EnsureCanManage(quiz);
             return quiz;
         }
 
@@ -306,11 +295,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             }
         }
 
-        private Task<string> SlugForDraftAsync(Quiz quiz, string title, CancellationToken cancellationToken) =>
-            quiz.CanChangeSlug()
-                ? UniqueSlugAsync(title, quiz.Id, cancellationToken)
-                : Task.FromResult(quiz.Slug);
-
         private static IEnumerable<string> GetImageUrls(Quiz quiz) =>
             quiz.Questions.Select(question => question.ImageUrl)
                 .Append(quiz.Thumbnail)
@@ -330,18 +314,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                     AnswerIds = question.Answers.OrderBy(answer => answer.Index).Select(answer => answer.Id).ToList(),
                 }).ToList(),
         };
-
-        private async Task<string> UniqueSlugAsync(string title, int? quizId, CancellationToken cancellationToken)
-        {
-            var baseSlug = SlugProvider.GenerateSlug(title);
-            var slug = baseSlug;
-            while (await _quizRepo.SlugExistsAsync(slug, quizId, cancellationToken))
-            {
-                // Suffix after the length limit, so long titles still become unique
-                slug = $"{baseSlug}-{Guid.NewGuid().ToString("N")[..4]}";
-            }
-            return slug;
-        }
 
         private static QuizDifficulty ParseDifficulty(string difficulty) =>
             EnumValues.Parse<QuizDifficulty>(difficulty, "A quiz difficulty");

@@ -10,15 +10,15 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
     internal sealed class GetMySkillMapQueryHandler
         : IQueryHandler<GetMySkillMapQuery, StudentSkillMapResponse>
     {
-        private readonly IAnalyticsQueryService _service;
+        private readonly IAnalyticsQueryService _analyticsQueryService;
 
-        public GetMySkillMapQueryHandler(IAnalyticsQueryService service)
+        public GetMySkillMapQueryHandler(IAnalyticsQueryService analyticsQueryService)
         {
-            _service = service;
+            _analyticsQueryService = analyticsQueryService;
         }
 
         public Task<StudentSkillMapResponse> HandleAsync(GetMySkillMapQuery query, CancellationToken cancellationToken) =>
-            _service.GetMySkillMapAsync(query.SubjectId, cancellationToken);
+            _analyticsQueryService.GetMySkillMapAsync(query.SubjectId, cancellationToken);
     }
 
     public record GetMyMistakesQuery(ListMistakesRequest Request) : IQuery<PagingResult<MistakeEntryResponse>>;
@@ -26,15 +26,15 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
     internal sealed class GetMyMistakesQueryHandler
         : IQueryHandler<GetMyMistakesQuery, PagingResult<MistakeEntryResponse>>
     {
-        private readonly IAnalyticsQueryService _service;
+        private readonly IAnalyticsQueryService _analyticsQueryService;
 
-        public GetMyMistakesQueryHandler(IAnalyticsQueryService service)
+        public GetMyMistakesQueryHandler(IAnalyticsQueryService analyticsQueryService)
         {
-            _service = service;
+            _analyticsQueryService = analyticsQueryService;
         }
 
         public Task<PagingResult<MistakeEntryResponse>> HandleAsync(GetMyMistakesQuery query, CancellationToken cancellationToken) =>
-            _service.ListMyMistakesAsync(query.Request, cancellationToken);
+            _analyticsQueryService.ListMyMistakesAsync(query.Request, cancellationToken);
     }
 
     public record GetClassroomHeatmapQuery(int ClassroomId, int? SubjectId) : IQuery<ClassKnowledgeHeatmapResponse>;
@@ -42,15 +42,15 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
     internal sealed class GetClassroomHeatmapQueryHandler
         : IQueryHandler<GetClassroomHeatmapQuery, ClassKnowledgeHeatmapResponse>
     {
-        private readonly IAnalyticsQueryService _service;
+        private readonly IAnalyticsQueryService _analyticsQueryService;
 
-        public GetClassroomHeatmapQueryHandler(IAnalyticsQueryService service)
+        public GetClassroomHeatmapQueryHandler(IAnalyticsQueryService analyticsQueryService)
         {
-            _service = service;
+            _analyticsQueryService = analyticsQueryService;
         }
 
         public Task<ClassKnowledgeHeatmapResponse> HandleAsync(GetClassroomHeatmapQuery query, CancellationToken cancellationToken) =>
-            _service.GetClassroomHeatmapAsync(query.ClassroomId, query.SubjectId, cancellationToken);
+            _analyticsQueryService.GetClassroomHeatmapAsync(query.ClassroomId, query.SubjectId, cancellationToken);
     }
 
     public record GetChildDashboardQuery(int StudentId) : IQuery<ParentChildDashboardResponse>;
@@ -58,15 +58,15 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
     internal sealed class GetChildDashboardQueryHandler
         : IQueryHandler<GetChildDashboardQuery, ParentChildDashboardResponse>
     {
-        private readonly IAnalyticsQueryService _service;
+        private readonly IAnalyticsQueryService _analyticsQueryService;
 
-        public GetChildDashboardQueryHandler(IAnalyticsQueryService service)
+        public GetChildDashboardQueryHandler(IAnalyticsQueryService analyticsQueryService)
         {
-            _service = service;
+            _analyticsQueryService = analyticsQueryService;
         }
 
         public Task<ParentChildDashboardResponse> HandleAsync(GetChildDashboardQuery query, CancellationToken cancellationToken) =>
-            _service.GetChildDashboardAsync(query.StudentId, cancellationToken);
+            _analyticsQueryService.GetChildDashboardAsync(query.StudentId, cancellationToken);
     }
 
     public record GetMyWeeklyDigestsQuery(ListWeeklyDigestsRequest Request) : IQuery<PagingResult<ParentWeeklyDigestResponse>>;
@@ -74,14 +74,14 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
     internal sealed class GetMyWeeklyDigestsQueryHandler
         : IQueryHandler<GetMyWeeklyDigestsQuery, PagingResult<ParentWeeklyDigestResponse>>
     {
-        private readonly IAnalyticsQueryService _service;
+        private readonly IAnalyticsQueryService _analyticsQueryService;
 
-        public GetMyWeeklyDigestsQueryHandler(IAnalyticsQueryService service)
+        public GetMyWeeklyDigestsQueryHandler(IAnalyticsQueryService analyticsQueryService)
         {
-            _service = service;
+            _analyticsQueryService = analyticsQueryService;
         }
 
         public Task<PagingResult<ParentWeeklyDigestResponse>> HandleAsync(GetMyWeeklyDigestsQuery query, CancellationToken cancellationToken) =>
-            _service.ListMyWeeklyDigestsAsync(query.Request, cancellationToken);
+            _analyticsQueryService.ListMyWeeklyDigestsAsync(query.Request, cancellationToken);
     }
 }

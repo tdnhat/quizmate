@@ -7,7 +7,7 @@ namespace QuizMate.Application.Curriculum.Queries.Curriculums
 {
     internal sealed class CurriculumQueryService : ICurriculumQueryService
     {
-        private readonly ICurriculumRepository curriculumRepo;
+        private readonly ICurriculumRepository _curriculumRepo;
 
         public CurriculumQueryService(ICurriculumRepository curriculumRepo)
         {
@@ -15,7 +15,7 @@ namespace QuizMate.Application.Curriculum.Queries.Curriculums
         }
 
         public Task<List<CurriculumResponse>> ListAsync(CancellationToken cancellationToken) =>
-            _curriculumRepo.GetQuery(curriculum => curriculum.IsActive)
+            _curriculumRepo.GetActiveQuery()
                 .AsNoTracking()
                 .OrderBy(curriculum => curriculum.DisplayOrder)
                 .ThenBy(curriculum => curriculum.Id)
@@ -23,8 +23,9 @@ namespace QuizMate.Application.Curriculum.Queries.Curriculums
                 .ToListAsync(cancellationToken);
 
         public async Task<CurriculumResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await _curriculumRepo.GetQuery(curriculum => curriculum.Id == id && curriculum.IsActive)
+            await _curriculumRepo.GetActiveQuery()
                     .AsNoTracking()
+                    .Where(curriculum => curriculum.Id == id)
                     .Select(CurriculumResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Curriculum not found.");

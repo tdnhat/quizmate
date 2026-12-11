@@ -9,13 +9,16 @@ const QuizCTAButtons = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
 
+    if (!quiz) {
+        return null;
+    }
+
     const canEdit =
-        !!quiz &&
         !!user &&
         (user.id === quiz.owner?.id || user.role?.toLowerCase() === "admin");
 
     const handleHostQuiz = () => {
-        navigate(`/quizzes/${quiz?.slug}/host`, {
+        navigate(`/quizzes/id/${quiz.id}/host`, {
             state: {
                 quiz,
             },
@@ -23,14 +26,14 @@ const QuizCTAButtons = () => {
     };
 
     const handleTakeQuiz = () => {
-        navigate(`/quizzes/${quiz?.slug}/take`, {
+        navigate(`/quizzes/id/${quiz.id}/take`, {
             state: { quiz },
         });
     };
 
     return (
         <>
-            {quiz?.status !== "Draft" && quiz?.status !== "Archived" && (
+            {quiz.status !== "Draft" && quiz.status !== "Archived" && (
                 <Button
                     className="w-full text-lg py-6 bg-cyan-600 text-white cursor-pointer hover:shadow hover:bg-cyan-700 transition-colors"
                     size="lg"

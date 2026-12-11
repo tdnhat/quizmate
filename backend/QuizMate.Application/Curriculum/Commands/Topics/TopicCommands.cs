@@ -9,15 +9,15 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
     internal sealed class CreateOfficialTopicCommandHandler
         : ICommandHandler<CreateOfficialTopicCommand, int>
     {
-        private readonly ITopicCommandService _service;
+        private readonly ITopicCommandService _topicCommandService;
 
-        public CreateOfficialTopicCommandHandler(ITopicCommandService service)
+        public CreateOfficialTopicCommandHandler(ITopicCommandService topicCommandService)
         {
-            _service = service;
+            _topicCommandService = topicCommandService;
         }
 
         public Task<int> HandleAsync(CreateOfficialTopicCommand command, CancellationToken cancellationToken) =>
-            _service.CreateOfficialAsync(command.Request, cancellationToken);
+            _topicCommandService.CreateOfficialAsync(command.Request, cancellationToken);
     }
 
     public record UpdateOfficialTopicCommand(int Id, UpdateTopicRequest Request) : ICommand<int>;
@@ -25,15 +25,15 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
     internal sealed class UpdateOfficialTopicCommandHandler
         : ICommandHandler<UpdateOfficialTopicCommand, int>
     {
-        private readonly ITopicCommandService _service;
+        private readonly ITopicCommandService _topicCommandService;
 
-        public UpdateOfficialTopicCommandHandler(ITopicCommandService service)
+        public UpdateOfficialTopicCommandHandler(ITopicCommandService topicCommandService)
         {
-            _service = service;
+            _topicCommandService = topicCommandService;
         }
 
         public Task<int> HandleAsync(UpdateOfficialTopicCommand command, CancellationToken cancellationToken) =>
-            _service.UpdateOfficialAsync(command.Id, command.Request, cancellationToken);
+            _topicCommandService.UpdateOfficialAsync(command.Id, command.Request, cancellationToken);
     }
 
     public record DeleteOfficialTopicCommand(int Id) : ICommand;
@@ -41,16 +41,16 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
     internal sealed class DeleteOfficialTopicCommandHandler
         : ICommandHandler<DeleteOfficialTopicCommand, Unit>
     {
-        private readonly ITopicCommandService _service;
+        private readonly ITopicCommandService _topicCommandService;
 
-        public DeleteOfficialTopicCommandHandler(ITopicCommandService service)
+        public DeleteOfficialTopicCommandHandler(ITopicCommandService topicCommandService)
         {
-            _service = service;
+            _topicCommandService = topicCommandService;
         }
 
         public async Task<Unit> HandleAsync(DeleteOfficialTopicCommand command, CancellationToken cancellationToken)
         {
-            await _service.DeleteOfficialAsync(command.Id, cancellationToken);
+            await _topicCommandService.DeleteOfficialAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }
@@ -60,15 +60,15 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
     internal sealed class CreateCustomTopicCommandHandler
         : ICommandHandler<CreateCustomTopicCommand, int>
     {
-        private readonly ITopicCommandService _service;
+        private readonly ITopicCommandService _topicCommandService;
 
-        public CreateCustomTopicCommandHandler(ITopicCommandService service)
+        public CreateCustomTopicCommandHandler(ITopicCommandService topicCommandService)
         {
-            _service = service;
+            _topicCommandService = topicCommandService;
         }
 
         public Task<int> HandleAsync(CreateCustomTopicCommand command, CancellationToken cancellationToken) =>
-            _service.CreateCustomAsync(command.Request, cancellationToken);
+            _topicCommandService.CreateCustomAsync(command.Request, cancellationToken);
     }
 
     public record UpdateCustomTopicCommand(int Id, UpdateTopicRequest Request) : ICommand<int>;
@@ -76,15 +76,15 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
     internal sealed class UpdateCustomTopicCommandHandler
         : ICommandHandler<UpdateCustomTopicCommand, int>
     {
-        private readonly ITopicCommandService _service;
+        private readonly ITopicCommandService _topicCommandService;
 
-        public UpdateCustomTopicCommandHandler(ITopicCommandService service)
+        public UpdateCustomTopicCommandHandler(ITopicCommandService topicCommandService)
         {
-            _service = service;
+            _topicCommandService = topicCommandService;
         }
 
         public Task<int> HandleAsync(UpdateCustomTopicCommand command, CancellationToken cancellationToken) =>
-            _service.UpdateCustomAsync(command.Id, command.Request, cancellationToken);
+            _topicCommandService.UpdateCustomAsync(command.Id, command.Request, cancellationToken);
     }
 
     public record DeleteCustomTopicCommand(int Id) : ICommand;
@@ -92,16 +92,16 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
     internal sealed class DeleteCustomTopicCommandHandler
         : ICommandHandler<DeleteCustomTopicCommand, Unit>
     {
-        private readonly ITopicCommandService _service;
+        private readonly ITopicCommandService _topicCommandService;
 
-        public DeleteCustomTopicCommandHandler(ITopicCommandService service)
+        public DeleteCustomTopicCommandHandler(ITopicCommandService topicCommandService)
         {
-            _service = service;
+            _topicCommandService = topicCommandService;
         }
 
         public async Task<Unit> HandleAsync(DeleteCustomTopicCommand command, CancellationToken cancellationToken)
         {
-            await _service.DeleteCustomAsync(command.Id, cancellationToken);
+            await _topicCommandService.DeleteCustomAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }
@@ -111,14 +111,14 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
     internal sealed class ToggleActiveTopicCommandHandler
         : ICommandHandler<ToggleActiveTopicCommand, ToggleActiveCurriculumItemResponse>
     {
-        private readonly ITopicCommandService _service;
+        private readonly ITopicCommandService _topicCommandService;
 
-        public ToggleActiveTopicCommandHandler(ITopicCommandService service)
+        public ToggleActiveTopicCommandHandler(ITopicCommandService topicCommandService)
         {
-            _service = service;
+            _topicCommandService = topicCommandService;
         }
 
         public Task<ToggleActiveCurriculumItemResponse> HandleAsync(ToggleActiveTopicCommand command, CancellationToken cancellationToken) =>
-            _service.ToggleActiveAsync(command.Id, cancellationToken);
+            _topicCommandService.ToggleActiveAsync(command.Id, cancellationToken);
     }
 }

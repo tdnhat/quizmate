@@ -8,10 +8,9 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes
 {
-    /// <summary>Evaluates quiz readability and management permissions for the current user.</summary>
     internal sealed class QuizPermissionChecker : IQuizPermissionChecker
     {
-        private readonly IQuizRepository quizRepo;
+        private readonly IQuizRepository _quizRepo;
         private readonly ICurrentUser _currentUser;
 
         public QuizPermissionChecker(IQuizRepository quizRepo

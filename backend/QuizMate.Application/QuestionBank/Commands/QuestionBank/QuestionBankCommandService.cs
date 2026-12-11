@@ -10,7 +10,6 @@ using QuizMate.Domain.Constants;
 using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Helpers;
 using QuizMate.Domain.QuestionBank.Entities;
 using QuizMate.Domain.QuestionBank.Repositories;
 using QuizMate.Domain.Quizzes.Entities;
@@ -20,18 +19,18 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
 {
     internal sealed class QuestionBankCommandService : IQuestionBankCommandService
     {
-        private readonly IQuestionBankRepository questionBankRepo;
-        private readonly IQuizRepository quizRepo;
-        private readonly IQuizPermissionChecker _quizPermissions;
-        private readonly ISubjectRepository subjectRepo;
-        private readonly ITopicRepository topicRepo;
+        private readonly IQuestionBankRepository _questionBankRepo;
+        private readonly IQuizRepository _quizRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
+        private readonly ISubjectRepository _subjectRepo;
+        private readonly ITopicRepository _topicRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
         public QuestionBankCommandService(IQuestionBankRepository questionBankRepo
             , IQuizRepository quizRepo
-            , IQuizPermissionChecker quizPermissions
+            , IQuizPermissionChecker quizPermissionChecker
             , ISubjectRepository subjectRepo
             , ITopicRepository topicRepo
             , IUnitOfWork unitOfWork
@@ -40,7 +39,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
         {
             _questionBankRepo = questionBankRepo;
             _quizRepo = quizRepo;
-            _quizPermissions = quizPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
             _subjectRepo = subjectRepo;
             _topicRepo = topicRepo;
             _unitOfWork = unitOfWork;
@@ -134,7 +133,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             EnsureTeacherOrAdmin();
             var quiz = await _quizRepo.GetWithQuestionsAsync(quizId, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
+            _quizPermissionChecker.EnsureCanManage(quiz);
 
             if (request.ExpectedDraftVersion.HasValue && quiz.Version != request.ExpectedDraftVersion.Value)
             {
@@ -186,7 +185,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             await EnsureSubjectIsActiveAsync(request.SubjectId, cancellationToken);
             await EnsureTopicValidAsync(request.SubjectId, request.PrimaryTopicId, ownerId, cancellationToken);
 
-            var baseQuery = questionBankRepo.GetQuery(bankItem => bankItem.SubjectId == request.SubjectId);
+            var baseQuery = _questionBankRepo.GetQuery(bankItem => bankItem.SubjectId == request.SubjectId);
             baseQuery = ApplyScopeFilter(baseQuery, request.Scope, ownerId, _currentUser.IsAdmin);
 
             var selectedIds = new HashSet<int>();
@@ -254,8 +253,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
                 , request.IsPublic
                 , []);
 
-            var slug = await UniqueSlugAsync(request.Title, cancellationToken);
-            var quiz = Quiz.Create(ownerId, slug, details, questionDrafts);
+            var quiz = Quiz.Create(ownerId, details, questionDrafts);
 
             _quizRepo.Add(quiz);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -309,18 +307,6 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             {
                 throw new ForbiddenException("You cannot use another teacher's custom topic.");
             }
-        }
-
-        private async Task<string> UniqueSlugAsync(string title, CancellationToken cancellationToken)
-        {
-            var baseSlug = SlugProvider.GenerateSlug(title);
-            var slug = baseSlug;
-            while (await _quizRepo.SlugExistsAsync(slug, null, cancellationToken))
-            {
-                slug = $"{baseSlug}-{Guid.NewGuid().ToString("N")[..4]}";
-            }
-
-            return slug;
         }
 
         private void EnsureTeacherOrAdmin()

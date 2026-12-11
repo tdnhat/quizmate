@@ -25,5 +25,13 @@ namespace QuizMate.Infrastructure.Repositories.Curriculum
             DbSet.AnyAsync(grade => grade.CurriculumId == curriculumId
                 && grade.Slug == slug
                 && grade.Id != exceptGradeId, cancellationToken);
+
+        public IQueryable<Grade> GetActiveQuery(int? curriculumId = null) =>
+            curriculumId.HasValue
+                ? DbSet.Where(grade => grade.IsActive && grade.CurriculumId == curriculumId.Value)
+                : DbSet.Where(grade => grade.IsActive);
+
+        public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) =>
+            DbSet.AnyAsync(grade => grade.Id == id, cancellationToken);
     }
 }

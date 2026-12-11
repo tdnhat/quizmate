@@ -1927,10 +1927,6 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_on");
 
-                    b.Property<string>("Slug")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1977,11 +1973,6 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("PublishedId")
                         .HasDatabaseName("ix_quizzes_published_id");
-
-                    b.HasIndex("Slug")
-                        .IsUnique()
-                        .HasDatabaseName("ux_quizzes_slug")
-                        .HasFilter("\"Status\" <> 'PublishedCopy'");
 
                     b.HasIndex("Tags")
                         .HasDatabaseName("ix_quizzes_tags");

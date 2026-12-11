@@ -9,7 +9,6 @@ internal static class TracingServiceCollectionExtensions
 {
     private const string NpgsqlActivitySource = "Npgsql";
 
-    /// <summary>Exports HTTP and PostgreSQL spans. Outbound trace context links the AI service spans.</summary>
     public static IServiceCollection AddTracing(this IServiceCollection services, IConfiguration configuration)
     {
         var settings = configuration.GetSection(TracingSettings.SectionName).Get<TracingSettings>() ?? new TracingSettings();

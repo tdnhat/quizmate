@@ -13,7 +13,6 @@ using QuizMate.Domain.Constants;
 using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Helpers;
 using QuizMate.Domain.QuestionBank.Repositories;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
@@ -25,16 +24,16 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
         private const int SmartPracticeFocusTopicCount = 3;
         private const int GeneratedQuizPassingScore = 50;
 
-        private readonly IStudentTopicMasteryRepository studentTopicMasteryRepo;
-        private readonly IMistakeEntryRepository mistakeEntryRepo;
-        private readonly IParentWeeklyDigestRepository parentWeeklyDigestRepo;
-        private readonly IQuestionBankRepository questionBankRepo;
-        private readonly IQuizRepository quizRepo;
-        private readonly ISubjectRepository subjectRepo;
-        private readonly ITopicRepository topicRepo;
-        private readonly IClassroomMemberRepository classroomMemberRepo;
-        private readonly IAssignmentRepository assignmentRepo;
-        private readonly IClassroomPermissionChecker _classroomPermissions;
+        private readonly IStudentTopicMasteryRepository _studentTopicMasteryRepo;
+        private readonly IMistakeEntryRepository _mistakeEntryRepo;
+        private readonly IParentWeeklyDigestRepository _parentWeeklyDigestRepo;
+        private readonly IQuestionBankRepository _questionBankRepo;
+        private readonly IQuizRepository _quizRepo;
+        private readonly ISubjectRepository _subjectRepo;
+        private readonly ITopicRepository _topicRepo;
+        private readonly IClassroomMemberRepository _classroomMemberRepo;
+        private readonly IAssignmentRepository _assignmentRepo;
+        private readonly IClassroomPermissionChecker _classroomPermissionChecker;
         private readonly IUnrevealedExamProvider _unrevealedExamProvider;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
@@ -49,7 +48,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             , ITopicRepository topicRepo
             , IClassroomMemberRepository classroomMemberRepo
             , IAssignmentRepository assignmentRepo
-            , IClassroomPermissionChecker classroomPermissions
+            , IClassroomPermissionChecker classroomPermissionChecker
             , IUnrevealedExamProvider unrevealedExamProvider
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
@@ -64,7 +63,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             _topicRepo = topicRepo;
             _classroomMemberRepo = classroomMemberRepo;
             _assignmentRepo = assignmentRepo;
-            _classroomPermissions = classroomPermissions;
+            _classroomPermissionChecker = classroomPermissionChecker;
             _unrevealedExamProvider = unrevealedExamProvider;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
@@ -73,10 +72,6 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
 
-        /// <summary>
-        /// Builds a private quiz from the student's unresolved mistakes and public question bank items on their
-        /// weakest topics, then publishes it so the attempt can be submitted with <see cref="ResultSource.SmartPractice"/>.
-        /// </summary>
         public Task<SmartPracticeResponse> CreateSmartPracticeAsync(CreateSmartPracticeRequest request
             , CancellationToken cancellationToken)
         {
@@ -93,33 +88,21 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                 {
                     // Practising a hidden exam's mistakes would tell the student which of their answers were wrong.
                     var hiddenQuizIds = await _unrevealedExamProvider.GetQuizIdsAsync(studentId, token);
-                    var mistakes = await _mistakeEntryRepo.GetQuery(entry => entry.StudentId == studentId
-                            && !entry.IsResolved
-                            && !hiddenQuizIds.Contains(entry.QuizId)
-                            && entry.Quiz.SubjectId == subject.Id)
-                        .OrderByDescending(entry => entry.WrongCount)
-                        .ThenByDescending(entry => entry.LastWrongAt)
-                        .ThenBy(entry => entry.Id)
-                        .Take(questionCount)
-                        .Include(entry => entry.Question)
-                            .ThenInclude(question => question.Answers)
-                        .AsSplitQuery()
-                        .ToListAsync(token);
+                    var mistakes = await _mistakeEntryRepo.GetTopUnresolvedForSubjectAsync(studentId
+                        , subject.Id
+                        , hiddenQuizIds
+                        , questionCount
+                        , token);
 
                     mistakeDrafts = mistakes
                         .Select(entry => entry.Question.ToNewQuestionDraft())
                         .ToList();
                 }
 
-                var focusTopicIds = await _studentTopicMasteryRepo.GetQuery(mastery => mastery.StudentId == studentId
-                        && mastery.SubjectId == subject.Id)
-                    .GroupBy(mastery => mastery.TopicId)
-                    .Select(group => new { TopicId = group.Key, Score = group.Average(mastery => mastery.MasteryScore) })
-                    .OrderBy(topic => topic.Score)
-                    .ThenBy(topic => topic.TopicId)
-                    .Take(SmartPracticeFocusTopicCount)
-                    .Select(topic => topic.TopicId)
-                    .ToListAsync(token);
+                var focusTopicIds = await _studentTopicMasteryRepo.GetWeakestTopicIdsAsync(studentId
+                    , subject.Id
+                    , SmartPracticeFocusTopicCount
+                    , token);
 
                 // Mistakes fill at most half the quiz up front; the question bank fills the rest,
                 // and leftover mistakes top up whatever the bank cannot supply.
@@ -164,10 +147,6 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             }, cancellationToken: cancellationToken);
         }
 
-        /// <summary>
-        /// Targets active classroom members whose mastery of the topic is below the threshold with a private,
-        /// published quiz drawn from the question bank items the teacher may use.
-        /// </summary>
         public Task<RemedialAssignmentResponse> CreateRemedialAssignmentAsync(int classroomId
             , CreateRemedialAssignmentRequest request
             , CancellationToken cancellationToken)
@@ -178,7 +157,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
             return _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                var classroom = await _classroomPermissions.EnsureCanManageAsync(classroomId, cancellationToken: token);
+                var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken: token);
                 if (classroom.IsArchived)
                 {
                     throw new BadRequestException("Cannot create assignments in an archived classroom.");
@@ -198,31 +177,24 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
                 var subject = await GetActiveSubjectAsync(topic.SubjectId, token);
 
-                var activeStudentIds = await _classroomMemberRepo.GetQuery(member => member.ClassroomId == classroomId
-                        && member.Status == ClassroomMemberStatus.Active)
-                    .Select(member => member.StudentId)
-                    .ToListAsync(token);
+                var activeStudentIds = await _classroomMemberRepo.GetActiveStudentIdsAsync(classroomId, token);
 
                 var threshold = request.MasteryThreshold;
                 var topicId = topic.Id;
-                var weakStudentIds = await _studentTopicMasteryRepo.GetQuery(mastery => mastery.TopicId == topicId
-                        && activeStudentIds.Contains(mastery.StudentId))
-                    .GroupBy(mastery => mastery.StudentId)
-                    .Select(group => new { StudentId = group.Key, Score = group.Average(mastery => mastery.MasteryScore) })
-                    .Where(student => student.Score < threshold)
-                    .OrderBy(student => student.StudentId)
-                    .Select(student => student.StudentId)
-                    .ToListAsync(token);
+                var weakStudentIds = await _studentTopicMasteryRepo.GetWeakStudentIdsAsync(topicId
+                    , activeStudentIds
+                    , threshold
+                    , token);
 
                 if (weakStudentIds.Count == 0)
                 {
                     throw new BadRequestException("No active student in this classroom is below the mastery threshold for this topic.");
                 }
 
-                var candidateIds = await _questionBankRepo.GetQuery(bankItem => bankItem.TopicId == topicId
-                        && (isAdmin || bankItem.IsPublic || bankItem.OwnerId == teacherId))
-                    .Select(bankItem => bankItem.Id)
-                    .ToListAsync(token);
+                var candidateIds = await _questionBankRepo.GetAccessibleIdsByTopicAsync(topicId
+                    , teacherId
+                    , isAdmin
+                    , token);
                 if (candidateIds.Count == 0)
                 {
                     throw new BadRequestException("The question bank has no questions for this topic.");
@@ -306,23 +278,20 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             var picked = new List<int>();
             if (focusTopicIds.Count > 0)
             {
-                var focusIds = await _questionBankRepo.GetQuery(bankItem => bankItem.SubjectId == subjectId
-                        && bankItem.IsPublic
-                        && bankItem.TopicId != null
-                        && focusTopicIds.Contains(bankItem.TopicId.Value))
-                    .Select(bankItem => bankItem.Id)
-                    .ToListAsync(cancellationToken);
+                var focusIds = await _questionBankRepo.GetPublicIdsBySubjectAsync(subjectId
+                    , focusTopicIds
+                    , null
+                    , cancellationToken);
                 ShuffleInPlace(focusIds);
                 picked.AddRange(focusIds.Take(count));
             }
 
             if (picked.Count < count)
             {
-                var otherIds = await _questionBankRepo.GetQuery(bankItem => bankItem.SubjectId == subjectId
-                        && bankItem.IsPublic
-                        && !picked.Contains(bankItem.Id))
-                    .Select(bankItem => bankItem.Id)
-                    .ToListAsync(cancellationToken);
+                var otherIds = await _questionBankRepo.GetPublicIdsBySubjectAsync(subjectId
+                    , null
+                    , picked
+                    , cancellationToken);
                 ShuffleInPlace(otherIds);
                 picked.AddRange(otherIds.Take(count - picked.Count));
             }
@@ -330,10 +299,6 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             return picked;
         }
 
-        /// <summary>
-        /// Saves the draft before publishing: the draft and its published copy reference each other,
-        /// so they cannot be inserted in one SaveChanges.
-        /// </summary>
         private async Task<(Quiz Quiz, Quiz Publication)> CreatePublishedPrivateQuizAsync(int ownerId
             , string title
             , string description
@@ -356,8 +321,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                 , false
                 , []);
 
-            var slug = await UniqueSlugAsync(title, cancellationToken);
-            var quiz = Quiz.Create(ownerId, slug, details, drafts);
+            var quiz = Quiz.Create(ownerId, details, drafts);
             _quizRepo.Add(quiz);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -384,18 +348,6 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             }
 
             return subject;
-        }
-
-        private async Task<string> UniqueSlugAsync(string title, CancellationToken cancellationToken)
-        {
-            var baseSlug = SlugProvider.GenerateSlug(title);
-            var slug = baseSlug;
-            while (await _quizRepo.SlugExistsAsync(slug, null, cancellationToken))
-            {
-                slug = $"{baseSlug}-{Guid.NewGuid().ToString("N")[..4]}";
-            }
-
-            return slug;
         }
 
         private static void ShuffleInPlace<T>(IList<T> list)

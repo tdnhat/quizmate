@@ -3,7 +3,6 @@ using QuizMate.Domain.QuizSessions.Entities;
 
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
-    /// <summary>Final standings shared by the results endpoint and session completion messages.</summary>
     public class QuizSessionResultResponse
     {
         public const int TopParticipantCount = 5;

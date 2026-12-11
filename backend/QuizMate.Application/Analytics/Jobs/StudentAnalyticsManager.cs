@@ -12,12 +12,12 @@ namespace QuizMate.Application.Analytics.Jobs
 {
     internal sealed class StudentAnalyticsManager : IStudentAnalyticsManager
     {
-        private readonly IResultRepository resultRepo;
-        private readonly IQuizSessionRepository quizSessionRepo;
-        private readonly IStudentTopicMasteryRepository studentTopicMasteryRepo;
-        private readonly IMistakeEntryRepository mistakeEntryRepo;
-        private readonly IParentStudentLinkRepository parentStudentLinkRepo;
-        private readonly IParentWeeklyDigestRepository parentWeeklyDigestRepo;
+        private readonly IResultRepository _resultRepo;
+        private readonly IQuizSessionRepository _quizSessionRepo;
+        private readonly IStudentTopicMasteryRepository _studentTopicMasteryRepo;
+        private readonly IMistakeEntryRepository _mistakeEntryRepo;
+        private readonly IParentStudentLinkRepository _parentStudentLinkRepo;
+        private readonly IParentWeeklyDigestRepository _parentWeeklyDigestRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
 
@@ -50,14 +50,7 @@ namespace QuizMate.Application.Analytics.Jobs
         public async Task UpdateFromLatestResultAsync(int quizId, int userId, CancellationToken cancellationToken)
         {
             ClearCaches();
-            var latestResult = await _resultRepo.GetQuery(result =>
-                    result.QuizId == quizId && result.UserId == userId)
-                .OrderByDescending(result => result.AttemptedAt)
-                .ThenByDescending(result => result.Id)
-                .Include(result => result.Publication)
-                .Include(result => result.ResultAnswers)
-                    .ThenInclude(answer => answer.Question)
-                .FirstOrDefaultAsync(cancellationToken);
+            var latestResult = await _resultRepo.FindLatestWithAnswersAsync(quizId, userId, cancellationToken);
 
             if (latestResult == null)
             {
@@ -108,13 +101,7 @@ namespace QuizMate.Application.Analytics.Jobs
         public async Task UpdateFromSessionAsync(int quizSessionId, CancellationToken cancellationToken)
         {
             ClearCaches();
-            var session = await _quizSessionRepo.GetQuery(candidate => candidate.Id == quizSessionId)
-                .Include(candidate => candidate.Publication)
-                .Include(candidate => candidate.Participants)
-                    .ThenInclude(participant => participant.Answers)
-                        .ThenInclude(answer => answer.Question)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(cancellationToken);
+            var session = await _quizSessionRepo.FindWithQuestionsAndAnswersAsync(quizSessionId, cancellationToken);
 
             if (session == null)
             {
@@ -169,8 +156,7 @@ namespace QuizMate.Application.Analytics.Jobs
             var weekEnd = Now.Date;
             var weekStart = weekEnd.AddDays(-7);
 
-            var activeLinks = await _parentStudentLinkRepo.GetQuery(link =>
-                    link.Status == ParentStudentLinkStatus.Active && link.StudentId != null)
+            var activeLinks = await _parentStudentLinkRepo.GetAllActiveWithStudentsQuery()
                 .AsNoTracking()
                 .Select(link => new { link.ParentId, StudentId = link.StudentId!.Value })
                 .ToListAsync(cancellationToken);
@@ -182,10 +168,7 @@ namespace QuizMate.Application.Analytics.Jobs
                     continue;
                 }
 
-                var weekResults = await _resultRepo.GetQuery(result =>
-                        result.UserId == link.StudentId
-                        && result.AttemptedAt >= weekStart
-                        && result.AttemptedAt < weekEnd)
+                var weekResults = await _resultRepo.GetByStudentInPeriodQuery(link.StudentId, weekStart, weekEnd)
                     .AsNoTracking()
                     .Select(result => new
                     {
@@ -203,7 +186,7 @@ namespace QuizMate.Application.Analytics.Jobs
                     ? weekResults.Average(result => result.MaxScore > 0 ? (result.Score / result.MaxScore) * 100m : 0m)
                     : 0m;
 
-                var weakTopics = await _studentTopicMasteryRepo.GetQuery(mastery => mastery.StudentId == link.StudentId)
+                var weakTopics = await _studentTopicMasteryRepo.GetByStudentQuery(link.StudentId)
                     .AsNoTracking()
                     .OrderBy(mastery => mastery.MasteryScore)
                     .Take(3)

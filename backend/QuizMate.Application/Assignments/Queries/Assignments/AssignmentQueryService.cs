@@ -16,22 +16,22 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
 {
     internal sealed class AssignmentQueryService : IAssignmentQueryService
     {
-        private readonly IAssignmentRepository assignmentRepo;
-        private readonly IClassroomMemberRepository classroomMemberRepo;
-        private readonly IResultRepository resultRepo;
-        private readonly IClassroomPermissionChecker _classroomPermissions;
+        private readonly IAssignmentRepository _assignmentRepo;
+        private readonly IClassroomMemberRepository _classroomMemberRepo;
+        private readonly IResultRepository _resultRepo;
+        private readonly IClassroomPermissionChecker _classroomPermissionChecker;
         private readonly ICurrentUser _currentUser;
 
         public AssignmentQueryService(IAssignmentRepository assignmentRepo
             , IClassroomMemberRepository classroomMemberRepo
             , IResultRepository resultRepo
-            , IClassroomPermissionChecker classroomPermissions
+            , IClassroomPermissionChecker classroomPermissionChecker
             , ICurrentUser currentUser)
         {
             _assignmentRepo = assignmentRepo;
             _classroomMemberRepo = classroomMemberRepo;
             _resultRepo = resultRepo;
-            _classroomPermissions = classroomPermissions;
+            _classroomPermissionChecker = classroomPermissionChecker;
             _currentUser = currentUser;
         }
 
@@ -39,11 +39,11 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             , ListAssignmentsRequest request
             , CancellationToken cancellationToken)
         {
-            var classroom = await _classroomPermissions.EnsureCanAccessAsync(classroomId, cancellationToken);
+            var classroom = await _classroomPermissionChecker.EnsureCanAccessAsync(classroomId, cancellationToken);
             var isManager = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
             var callerId = _currentUser.Id;
 
-            var query = assignmentRepo.GetQuery(assignment => assignment.ClassroomId == classroomId)
+            var query = _assignmentRepo.GetQuery(assignment => assignment.ClassroomId == classroomId)
                 .AsNoTracking();
 
             if (!isManager)
@@ -51,20 +51,25 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                 query = FilterTargetedToStudent(query, callerId);
             }
 
-            return await ApplyFiltersAndPageAsync(query, request, cancellationToken);
+            var page = await ApplyFiltersAndPageAsync(query, request, cancellationToken);
+            if (!isManager)
+            {
+                HideTargetStudents(page.Items);
+            }
+
+            return page;
         }
 
-        public Task<PagingResult<AssignmentResponse>> ListMineAsync(ListAssignmentsRequest request, CancellationToken cancellationToken)
+        public async Task<PagingResult<AssignmentResponse>> ListMineAsync(ListAssignmentsRequest request, CancellationToken cancellationToken)
         {
             var studentId = _currentUser.Id;
-            var query = assignmentRepo.GetQuery(assignment =>
-                    !assignment.Classroom.IsArchived
-                    && assignment.Classroom.Members.Any(member =>
-                        member.StudentId == studentId && member.Status == ClassroomMemberStatus.Active))
+            var query = _assignmentRepo.GetActiveByStudentQuery(studentId)
                 .AsNoTracking();
 
             query = FilterTargetedToStudent(query, studentId);
-            return ApplyFiltersAndPageAsync(query, request, cancellationToken);
+            var page = await ApplyFiltersAndPageAsync(query, request, cancellationToken);
+            HideTargetStudents(page.Items);
+            return page;
         }
 
         public async Task<AssignmentResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
@@ -75,7 +80,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Assignment not found.");
 
-            var classroom = await _classroomPermissions.EnsureCanAccessAsync(assignment.ClassroomId, cancellationToken);
+            var classroom = await _classroomPermissionChecker.EnsureCanAccessAsync(assignment.ClassroomId, cancellationToken);
             var isManager = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
             if (!isManager)
             {
@@ -86,9 +91,20 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                 {
                     throw new NotFoundException("Assignment not found.");
                 }
+
+                HideTargetStudents([assignment]);
             }
 
             return assignment;
+        }
+
+        // Students see that they are targeted, not which classmates are.
+        private static void HideTargetStudents(IEnumerable<AssignmentResponse> assignments)
+        {
+            foreach (var assignment in assignments)
+            {
+                assignment.TargetStudentIds = [];
+            }
         }
 
         public async Task<List<AssignmentSubmissionSummaryResponse>> GetSubmissionsAsync(int assignmentId, CancellationToken cancellationToken)
@@ -96,10 +112,9 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             var assignment = await _assignmentRepo.GetWithTargetsAsync(assignmentId, cancellationToken)
                 ?? throw new NotFoundException("Assignment not found.");
 
-            await _classroomPermissions.EnsureCanManageAsync(assignment.ClassroomId, cancellationToken);
+            await _classroomPermissionChecker.EnsureCanManageAsync(assignment.ClassroomId, cancellationToken);
 
-            var activeMembers = await _classroomMemberRepo.GetQuery(member =>
-                    member.ClassroomId == assignment.ClassroomId && member.Status == ClassroomMemberStatus.Active)
+            var activeMembers = await _classroomMemberRepo.GetActiveByClassroomQuery(assignment.ClassroomId)
                 .AsNoTracking()
                 .Select(member => new
                 {
@@ -113,7 +128,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
 
             var targetedIds = ResolveTargetedStudentIds(assignment, activeMembers.Select(member => member.StudentId));
 
-            var results = await _resultRepo.GetQuery(result => result.AssignmentId == assignmentId)
+            var results = await _resultRepo.GetByAssignmentQuery(assignmentId)
                 .AsNoTracking()
                 .Select(result => new
                 {
@@ -170,23 +185,39 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
 
         public async Task<ClassroomGradebookResponse> GetClassroomGradebookAsync(int classroomId, CancellationToken cancellationToken)
         {
-            await _classroomPermissions.EnsureCanManageAsync(classroomId, cancellationToken);
+            await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken);
 
-            var assignments = await _assignmentRepo.GetQuery(assignment => assignment.ClassroomId == classroomId)
+            var assignmentRows = await _assignmentRepo.GetByClassroomQuery(classroomId)
                 .AsNoTracking()
                 .OrderBy(assignment => assignment.CreatedAt)
                 .ThenBy(assignment => assignment.Id)
-                .Select(assignment => new GradebookAssignmentColumn
+                .Select(assignment => new
                 {
-                    AssignmentId = assignment.Id,
-                    Title = assignment.Title,
-                    DueAt = assignment.DueAt,
-                    Mode = assignment.Mode.ToString(),
+                    Column = new GradebookAssignmentColumn
+                    {
+                        AssignmentId = assignment.Id,
+                        Title = assignment.Title,
+                        DueAt = assignment.DueAt,
+                        Mode = assignment.Mode.ToString(),
+                    },
+                    assignment.TargetType,
+                    assignment.TargetStudentIds,
+                    GroupStudentIds = assignment.TargetGroup != null
+                        ? assignment.TargetGroup.GroupMembers.Select(member => member.StudentId).ToList()
+                        : new List<int>(),
                 })
+                .AsSplitQuery()
                 .ToListAsync(cancellationToken);
+            var assignments = assignmentRows.Select(row => row.Column).ToList();
+            // A null set means the assignment targets the whole class.
+            var targetedByAssignment = assignmentRows.ToDictionary(row => row.Column.AssignmentId, row => row.TargetType switch
+            {
+                AssignmentTargetType.Group => row.GroupStudentIds.ToHashSet(),
+                AssignmentTargetType.SelectedStudents => row.TargetStudentIds.ToHashSet(),
+                _ => (HashSet<int>?)null,
+            });
 
-            var students = await _classroomMemberRepo.GetQuery(member =>
-                    member.ClassroomId == classroomId && member.Status == ClassroomMemberStatus.Active)
+            var students = await _classroomMemberRepo.GetActiveByClassroomQuery(classroomId)
                 .AsNoTracking()
                 .OrderBy(member => member.Student.DisplayName)
                 .ThenBy(member => member.StudentId)
@@ -201,8 +232,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             var assignmentIds = assignments.Select(column => column.AssignmentId).ToList();
             var results = assignmentIds.Count == 0
                 ? []
-                : await _resultRepo.GetQuery(result =>
-                        result.AssignmentId.HasValue && assignmentIds.Contains(result.AssignmentId.Value))
+                : await _resultRepo.GetByAssignmentsQuery(assignmentIds)
                     .AsNoTracking()
                     .Select(result => new
                     {
@@ -225,11 +255,12 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                 {
                     if (!lookup.TryGetValue((student.StudentId, column.AssignmentId), out var attempts) || attempts.Count == 0)
                     {
+                        var targeted = targetedByAssignment[column.AssignmentId];
                         return new GradebookCell
                         {
                             AssignmentId = column.AssignmentId,
                             AttemptCount = 0,
-                            SubmissionStatus = "NotStarted",
+                            SubmissionStatus = targeted == null || targeted.Contains(student.StudentId) ? "NotStarted" : "NotAssigned",
                         };
                     }
 

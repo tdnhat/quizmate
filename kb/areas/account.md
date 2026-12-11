@@ -17,7 +17,7 @@ User registration, JWT login, current user profile reads/updates, password chang
 ## Layout and features
 
 - **Domain:** `backend/QuizMate.Domain/Account/Entities/AppUser.cs` and `AppUser.Partial.cs`. `AppUser` derives from `IdentityUser<int>` (the one exception to `EntityBase`) and keeps `protected` parameterless ctor + `virtual` navigations for lazy-loading proxies.
-- **Application:** Split into `Auth` (`backend/QuizMate.Application/Account/Commands/Auth/`) and `Profile` (`backend/QuizMate.Application/Account/Commands/Profile/`, `backend/QuizMate.Application/Account/Queries/Profile/`), plus `AccountRoleExtensions` (`ResolvePrimaryRole`), `IdentityResultExtensions`, and `IAccountUserReader` (`backend/QuizMate.Application/Account/IAccountUserReader.cs`), which loads the current `AppUser` (`401` if deleted) and builds `UserResponse` with a fresh token for login and `GetMe`.
+- **Application:** Split into `Auth` (`backend/QuizMate.Application/Account/Commands/Auth/`) and `Profile` (`backend/QuizMate.Application/Account/Commands/Profile/`, `backend/QuizMate.Application/Account/Queries/Profile/`), plus `AccountRoleExtensions` (`ResolvePrimaryRole`), `IdentityResultExtensions`, and `IAccountUserProvider` (`backend/QuizMate.Application/Account/IAccountUserProvider.cs`), which loads the current `AppUser` (`401` if deleted) and builds `UserResponse` with a fresh token for login and `GetMe`.
 - **Contracts:** `backend/QuizMate.Contracts/Account/{Requests,Responses}/` (`RegisterRequest`, `LoginRequest`, `UpdateProfileRequest`, `ChangePasswordRequest`, `UserResponse`, `RegisterResponse`, `AvatarResponse`).
 
 ## Persistence

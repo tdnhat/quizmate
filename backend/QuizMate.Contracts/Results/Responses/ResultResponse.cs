@@ -20,7 +20,6 @@ namespace QuizMate.Contracts.Results.Responses
         public double PassRate { get; set; }
         public DateTime AttemptedAt { get; set; }
         public int TimeTaken { get; set; }
-        /// <summary>False while an exam assignment keeps correctness, points per answer and explanations hidden.</summary>
         public bool AnswersRevealed { get; set; } = true;
         public List<ResultAnswerResponse> ResultAnswers { get; set; } = [];
 
@@ -78,9 +77,7 @@ namespace QuizMate.Contracts.Results.Responses
         public int QuestionId { get; set; }
         public int? AnswerId { get; set; }
         public string SubmittedPayload { get; set; } = "{}";
-        /// <summary>Null while the result's answers are hidden.</summary>
         public bool? IsCorrect { get; set; }
-        /// <summary>Null while the result's answers are hidden.</summary>
         public decimal? EarnedPoints { get; set; }
     }
 }

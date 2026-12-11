@@ -2,10 +2,10 @@ import { Button } from "@/components/ui/button";
 import { useNavigate, useParams } from "react-router-dom";
 
 const ConfirmationModal = () => {
-    const { quizSlug } = useParams();
+    const { quizId } = useParams();
     const navigate = useNavigate();
     const handleExitQuiz = () => {
-        navigate(`/quizzes/${quizSlug}`);
+        navigate(`/quizzes/id/${quizId}`);
     };
 
     return (

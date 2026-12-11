@@ -10,7 +10,6 @@ namespace QuizMate.Domain.Results.Entities
         }
 
         public int ResultId { get; private set; }
-        /// <summary>The result's published copy. Foreign keys use it to keep the question inside that copy.</summary>
         public int QuizId { get; private set; }
         public int QuestionId { get; private set; }
         public int? AnswerId { get; private set; }

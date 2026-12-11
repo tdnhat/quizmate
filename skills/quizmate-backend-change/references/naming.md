@@ -18,6 +18,10 @@ Use the business operation as the common name across the layers. Carry the resou
 - Use the repository's `HandleAsync`, `SendAsync` and `QueryAsync` APIs. Name every new handler after its message (`<Message>Handler`, so `GetResultByIdQueryHandler`). Legacy handlers such as `GetResultByIdHandler` keep their names during behavioural edits and are renamed when their feature moves.
 - Use the `Response` suffix for frontend response types, including items returned directly in lists and paged results, and the `Request` suffix for request bodies. Reuse the response type when operations return the same shape. Put new contracts in `QuizMate.Contracts/<Feature>/Requests` and `Responses`.
 - Distinguish IDs by role when several appear together, such as `resultId`, `callerId` and `ownerId`. Use `id` where the surrounding method already identifies the resource. Use `request`, `command`, `query` and `cancellationToken` where they match the actual parameter type.
+- Name injected repository fields `I<Name>Repository _<name>Repo;` and constructor parameters `<name>Repo`.
+- Name injected service fields `I<Name> _<name>;` and constructor parameters `<name>`, keeping the full descriptive name and verb suffix (e.g., `IQuizPermissionChecker _quizPermissionChecker`, `IQuizCommandService _quizCommandService`). Never shorten to bare nouns (`_quizPermissions`, `_connections`, `_jobs`) or generic names (`_service`, `_db`, `_s3`).
+- Name shared services `<Resource><VerbSuffix>` using familiar suffixes (`Provider`, `Enricher`, `Remover`, `Executor`, `Handler`, `Checker`, `Cloner`, `Manager`, `Cleaner`). Avoid inventing new rare verb suffixes or `*Helper` / `*Util` classes.
+- Omit redundant `///` XML doc comments and trivial `//` comments; keep only concise `//` "why" comments for non-obvious invariants, concurrency/locking, EF translation, or raw SQL rationale.
 - Use a purpose prefix for new branches, such as `feat/`, `fix/` or `chore/`, followed by a short description.
 
 ## Distinguish similar operations

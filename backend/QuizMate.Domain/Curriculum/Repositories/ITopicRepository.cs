@@ -10,5 +10,11 @@ namespace QuizMate.Domain.Curriculum.Repositories
         Task<bool> OfficialSlugExistsAsync(int subjectId, string slug, int? exceptTopicId, CancellationToken cancellationToken);
 
         Task<bool> CustomSlugExistsAsync(int ownerId, int subjectId, string slug, int? exceptTopicId, CancellationToken cancellationToken);
+
+        IQueryable<Topic> GetActiveVisibleBySubjectQuery(int subjectId, int? callerId);
+
+        IQueryable<Topic> GetActiveVisibleByIdQuery(int id, int? callerId, bool isAdmin);
+
+        Task<bool> HasChildrenAsync(int topicId, CancellationToken cancellationToken);
     }
 }

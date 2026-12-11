@@ -3,7 +3,6 @@ using QuizEntity = QuizMate.Domain.Quizzes.Entities.Quiz;
 
 namespace QuizMate.Contracts.Quizzes.Responses
 {
-    /// <summary>Binds a (quiz, content) projection to the quiz's draft or to its current published copy.</summary>
     internal static class QuizContentSelection
     {
         internal static Expression<Func<QuizEntity, T>> ForDraft<T>(Expression<Func<QuizEntity, QuizEntity, T>> selection)
@@ -12,7 +11,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
             return Expression.Lambda<Func<QuizEntity, T>>(Expression.Invoke(selection, quiz, quiz), quiz);
         }
 
-        /// <summary>Use only on quizzes that have a published copy.</summary>
         internal static Expression<Func<QuizEntity, T>> ForPublished<T>(Expression<Func<QuizEntity, QuizEntity, T>> selection)
         {
             var quiz = Expression.Parameter(typeof(QuizEntity), "quiz");

@@ -62,5 +62,25 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
                         .SetProperty(session => session.Status, QuizSessionStatus.Completed)
                         .SetProperty(session => session.EndedAt, (DateTime?)now),
                     cancellationToken);
+
+        public IQueryable<QuizSession> GetAccessibleByIdQuery(int id, int userId, bool isAdmin) =>
+            DbSet.Where(session => session.Id == id
+                && (session.Quiz.IsPublic
+                    || session.HostId == userId
+                    || session.Quiz.OwnerId == userId
+                    || isAdmin
+                    || session.Participants.Any(participant => participant.UserId == userId)));
+
+        public IQueryable<QuizSession> GetByHostQuery(int hostId) =>
+            DbSet.Where(session => session.HostId == hostId);
+
+        public Task<QuizSession?> FindWithQuestionsAndAnswersAsync(int sessionId, CancellationToken cancellationToken) =>
+            DbSet.Where(session => session.Id == sessionId)
+                .Include(session => session.Publication)
+                .Include(session => session.Participants)
+                    .ThenInclude(participant => participant.Answers)
+                        .ThenInclude(answer => answer.Question)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(cancellationToken);
     }
 }

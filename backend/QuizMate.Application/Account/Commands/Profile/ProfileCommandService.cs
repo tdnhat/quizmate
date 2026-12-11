@@ -21,20 +21,20 @@ namespace QuizMate.Application.Account.Commands.Profile
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly IAccountUserProvider _accountUserProvider;
-        private readonly IUserSecurityStampCache _securityStamps;
+        private readonly IUserSecurityStampCache _userSecurityStampCache;
         private readonly IImageStorage _imageStorage;
         private readonly ILogger<ProfileCommandService> _logger;
         private readonly OnDeleteAvatarImageJob _onDeleteAvatarImageJob;
-        private readonly IStudentProfileRepository studentProfileRepo;
-        private readonly ITeacherProfileRepository teacherProfileRepo;
-        private readonly ICurriculumRepository curriculumRepo;
-        private readonly IGradeRepository gradeRepo;
+        private readonly IStudentProfileRepository _studentProfileRepo;
+        private readonly ITeacherProfileRepository _teacherProfileRepo;
+        private readonly ICurriculumRepository _curriculumRepo;
+        private readonly IGradeRepository _gradeRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public ProfileCommandService(UserManager<AppUser> userManager
             , IAccountUserProvider accountUserProvider
-            , IUserSecurityStampCache securityStamps
+            , IUserSecurityStampCache userSecurityStampCache
             , IImageStorage imageStorage
             , ILogger<ProfileCommandService> logger
             , OnDeleteAvatarImageJob onDeleteAvatarImageJob
@@ -47,7 +47,7 @@ namespace QuizMate.Application.Account.Commands.Profile
         {
             _userManager = userManager;
             _accountUserProvider = accountUserProvider;
-            _securityStamps = securityStamps;
+            _userSecurityStampCache = userSecurityStampCache;
             _imageStorage = imageStorage;
             _logger = logger;
             _onDeleteAvatarImageJob = onDeleteAvatarImageJob;
@@ -79,7 +79,6 @@ namespace QuizMate.Application.Account.Commands.Profile
             return user.Id;
         }
 
-        /// <summary>Identity rotates the security stamp on a password change, so every earlier token stops validating.</summary>
         public async Task<UserResponse> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken)
         {
             var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
@@ -89,11 +88,10 @@ namespace QuizMate.Application.Account.Commands.Profile
             }
 
             (await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword)).EnsureSucceeded();
-            await _securityStamps.InvalidateAsync(user.Id, cancellationToken);
+            await _userSecurityStampCache.InvalidateAsync(user.Id, cancellationToken);
             return await _accountUserProvider.ToUserResponseAsync(user, cancellationToken);
         }
 
-        /// <summary>Retires the old image only after the profile update succeeds.</summary>
         public async Task<AvatarResponse> UploadAvatarAsync(FileUpload? file, CancellationToken cancellationToken)
         {
             if (file == null || file.Length == 0)
@@ -172,7 +170,7 @@ namespace QuizMate.Application.Account.Commands.Profile
                     await _unitOfWork.SaveChangesAsync(ct);
                 }, cancellationToken: cancellationToken);
 
-                await _securityStamps.InvalidateAsync(user.Id, cancellationToken);
+                await _userSecurityStampCache.InvalidateAsync(user.Id, cancellationToken);
             }
 
             return await _accountUserProvider.ToUserResponseAsync(user, cancellationToken);
@@ -195,14 +193,12 @@ namespace QuizMate.Application.Account.Commands.Profile
         public async Task UpdateStudentProfileAsync(UpdateStudentProfileRequest request, CancellationToken cancellationToken)
         {
             var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
-            if (request.CurriculumId.HasValue
-                && !await _curriculumRepo.AnyAsync(curriculum => curriculum.Id == request.CurriculumId.Value, cancellationToken))
+            if (request.CurriculumId.HasValue && !await _curriculumRepo.ExistsAsync(request.CurriculumId.Value, cancellationToken))
             {
                 throw new NotFoundException("Curriculum not found.");
             }
 
-            if (request.GradeId.HasValue
-                && !await _gradeRepo.AnyAsync(grade => grade.Id == request.GradeId.Value, cancellationToken))
+            if (request.GradeId.HasValue && !await _gradeRepo.ExistsAsync(request.GradeId.Value, cancellationToken))
             {
                 throw new NotFoundException("Grade not found.");
             }

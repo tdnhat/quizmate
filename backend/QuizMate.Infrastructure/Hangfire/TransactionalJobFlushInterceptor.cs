@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace QuizMate.Infrastructure.Hangfire;
 
-/// <summary>Enqueues deferred jobs on commit and deletes them on rollback.</summary>
 internal sealed class TransactionalJobFlushInterceptor : DbTransactionInterceptor
 {
     private readonly BackgroundJobManager _backgroundJobManager;

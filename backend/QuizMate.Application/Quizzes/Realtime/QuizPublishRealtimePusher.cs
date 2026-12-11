@@ -6,15 +6,15 @@ namespace QuizMate.Application.Quizzes.Realtime
 {
     internal sealed class QuizPublishRealtimePusher : IQuizPublishRealtimePusher
     {
-        private readonly IWebSocketConnectionStore _connections;
+        private readonly IWebSocketConnectionStore _webSocketConnectionStore;
         private readonly IWebSocketService _webSocketService;
         private readonly ILogger<QuizPublishRealtimePusher> _logger;
 
-        public QuizPublishRealtimePusher(IWebSocketConnectionStore connections
+        public QuizPublishRealtimePusher(IWebSocketConnectionStore webSocketConnectionStore
             , IWebSocketService webSocketService
             , ILogger<QuizPublishRealtimePusher> logger)
         {
-            _connections = connections;
+            _webSocketConnectionStore = webSocketConnectionStore;
             _webSocketService = webSocketService;
             _logger = logger;
         }
@@ -32,7 +32,7 @@ namespace QuizMate.Application.Quizzes.Realtime
             try
             {
                 // The connection may have closed or been reused since the request; the status endpoint covers that.
-                if (!await _connections.IsOwnedByAsync(userId, connectionId, cancellationToken))
+                if (!await _webSocketConnectionStore.IsOwnedByAsync(userId, connectionId, cancellationToken))
                 {
                     return;
                 }

@@ -325,6 +325,51 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task GetGradebook_StudentOutsideTheTarget_ShowsNotAssigned()
+    {
+        var teacher = await CreateTeacherAsync();
+        var selected = await CreateStudentAsync();
+        var other = await CreateStudentAsync();
+        var classroom = await CreateClassroomAsync(teacher);
+        await JoinOkAsync(selected, classroom);
+        await JoinOkAsync(other, classroom);
+        var teacherClient = api.Client(teacher);
+        var quizId = await (await teacherClient.PostAsJsonAsync("/api/quizzes", TestApi.QuizRequest(isPublic: false)))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+        await (await teacherClient.PostAsJsonAsync($"/api/classrooms/{classroom.Id}/assignments", new
+        {
+            quizId,
+            title = "Selected only",
+            targetType = AssignmentTargetType.SelectedStudents,
+            targetStudentIds = new[] { selected.Id },
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        var gradebook = await teacherClient.GetAsync<ClassroomGradebookResponse>($"/api/classrooms/{classroom.Id}/gradebook");
+
+        Assert.Equal("NotStarted", Assert.Single(gradebook.Students.Single(row => row.StudentId == selected.Id).Cells).SubmissionStatus);
+        Assert.Equal("NotAssigned", Assert.Single(gradebook.Students.Single(row => row.StudentId == other.Id).Cells).SubmissionStatus);
+    }
+
+    [Fact]
+    public async Task RemoveMember_AlsoRemovesThemFromTheirGroups()
+    {
+        var teacher = await CreateTeacherAsync();
+        var leaving = await CreateStudentAsync();
+        var staying = await CreateStudentAsync();
+        var classroom = await CreateClassroomAsync(teacher);
+        await JoinOkAsync(leaving, classroom);
+        await JoinOkAsync(staying, classroom);
+        await CreateGroupAsync(teacher, classroom.Id, leaving.Id, staying.Id);
+        var client = api.Client(teacher);
+
+        await (await client.DeleteAsync($"/api/classrooms/{classroom.Id}/members/{leaving.Id}"))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        var group = Assert.Single(await client.GetAsync<List<ClassroomGroupResponse>>($"/api/classrooms/{classroom.Id}/groups"));
+        Assert.Equal(new[] { staying.Id }, group.StudentIds);
+    }
+
+    [Fact]
     public async Task AdminCanManageAnyClassroom()
     {
         var teacher = await CreateTeacherAsync();
@@ -391,7 +436,6 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
         await (await client.PostAsync($"{url}/reactivate", null)).ShouldHaveStatus(HttpStatusCode.Forbidden);
         await (await client.PostAsync($"{url}/regenerate-join-code", null)).ShouldHaveStatus(HttpStatusCode.Forbidden);
         await (await client.PostAsync($"{url}/members/{student.Id}/approve", null)).ShouldHaveStatus(HttpStatusCode.Forbidden);
-        await (await client.DeleteAsync($"{url}/members/{student.Id}")).ShouldHaveStatus(HttpStatusCode.Forbidden);
         await client.GetJsonAsync($"{url}/groups", HttpStatusCode.Forbidden);
         await (await client.PostAsJsonAsync($"{url}/groups", new { name = "Mine" })).ShouldHaveStatus(HttpStatusCode.Forbidden);
         await (await client.PutAsJsonAsync($"{url}/groups/{groupId}", new { name = "Mine" })).ShouldHaveStatus(HttpStatusCode.Forbidden);
@@ -403,6 +447,7 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
         // Read routes hide a classroom the caller neither owns nor belongs to.
         await client.GetJsonAsync(url, HttpStatusCode.NotFound);
         await client.GetJsonAsync($"{url}/members", HttpStatusCode.NotFound);
+        await (await client.DeleteAsync($"{url}/members/{student.Id}")).ShouldHaveStatus(HttpStatusCode.NotFound);
 
         // Nothing changed.
         var afterwards = await api.Client(owner).GetAsync<ClassroomResponse>(url);

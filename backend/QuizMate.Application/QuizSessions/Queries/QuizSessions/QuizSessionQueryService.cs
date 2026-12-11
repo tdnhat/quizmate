@@ -10,16 +10,16 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 {
     internal sealed class QuizSessionQueryService : IQuizSessionQueryService
     {
-        private readonly IQuizSessionRepository quizSessionRepo;
-        private readonly IQuizSessionResultsProvider _resultsProvider;
+        private readonly IQuizSessionRepository _quizSessionRepo;
+        private readonly IQuizSessionResultsProvider _quizSessionResultsProvider;
         private readonly ICurrentUser _currentUser;
 
         public QuizSessionQueryService(IQuizSessionRepository quizSessionRepo
-            , IQuizSessionResultsProvider resultsProvider
+            , IQuizSessionResultsProvider quizSessionResultsProvider
             , ICurrentUser currentUser)
         {
             _quizSessionRepo = quizSessionRepo;
-            _resultsProvider = resultsProvider;
+            _quizSessionResultsProvider = quizSessionResultsProvider;
             _currentUser = currentUser;
         }
 
@@ -41,15 +41,12 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 
             var userId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
-            return await _quizSessionRepo.GetQuery()
+            return await _quizSessionRepo.GetAccessibleByIdQuery(id, userId, isAdmin)
                 .AsNoTracking()
-                .Where(session => session.Id == id && (session.Quiz.IsPublic || session.HostId == userId || session.Quiz.OwnerId == userId ||
-                    isAdmin || session.Participants.Any(participant => participant.UserId == userId)))
                 .Select(QuizSessionDetailsResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");
         }
 
-        /// <summary>The invitation resolves only while the session still accepts participants.</summary>
         public async Task<QuizSessionJoinResponse> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken)
         {
             var session = await _quizSessionRepo.GetQuery()
@@ -68,9 +65,8 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
         public Task<List<HostedQuizSessionResponse>> ListHostedAsync(CancellationToken cancellationToken)
         {
             var hostId = _currentUser.Id;
-            return _quizSessionRepo.GetQuery()
+            return _quizSessionRepo.GetByHostQuery(hostId)
                 .AsNoTracking()
-                .Where(session => session.HostId == hostId)
                 .OrderByDescending(session => session.CreatedAt)
                 .ThenByDescending(session => session.Id)
                 .Select(HostedQuizSessionResponse.GetSelection())
@@ -98,7 +94,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                     throw new ForbiddenException("Only the host or participants can view the results");
                 }
 
-                return await _resultsProvider.GetAsync(id, cancellationToken);
+                return await _quizSessionResultsProvider.GetAsync(id, cancellationToken);
             }
 
             var userId = _currentUser.Id;
@@ -112,7 +108,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
             {
                 throw new ForbiddenException("Only the host or participants can view the results");
             }
-            return await _resultsProvider.GetAsync(id, cancellationToken);
+            return await _quizSessionResultsProvider.GetAsync(id, cancellationToken);
         }
     }
 }

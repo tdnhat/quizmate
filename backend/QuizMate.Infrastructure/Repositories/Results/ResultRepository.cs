@@ -80,5 +80,31 @@ namespace QuizMate.Infrastructure.Repositories.Results
                 .Select(result => result.QuizId)
                 .Distinct()
                 .ToListAsync(cancellationToken);
+
+        public Task<Result?> FindLatestWithAnswersAsync(int quizId, int userId, CancellationToken cancellationToken) =>
+            DbSet.Where(result => result.QuizId == quizId && result.UserId == userId)
+                .OrderByDescending(result => result.AttemptedAt)
+                .ThenByDescending(result => result.Id)
+                .Include(result => result.Publication)
+                .Include(result => result.ResultAnswers)
+                    .ThenInclude(answer => answer.Question)
+                .FirstOrDefaultAsync(cancellationToken);
+
+        public IQueryable<Result> GetByStudentSinceQuery(int studentId, DateTime sinceUtc) =>
+            DbSet.Where(result => result.UserId == studentId && result.AttemptedAt >= sinceUtc);
+
+        public IQueryable<Result> GetByStudentInPeriodQuery(int studentId, DateTime fromUtc, DateTime toUtc) =>
+            DbSet.Where(result => result.UserId == studentId
+                && result.AttemptedAt >= fromUtc
+                && result.AttemptedAt < toUtc);
+
+        public IQueryable<Result> GetByAssignmentQuery(int assignmentId) =>
+            DbSet.Where(result => result.AssignmentId == assignmentId);
+
+        public IQueryable<Result> GetByAssignmentsQuery(IReadOnlyCollection<int> assignmentIds) =>
+            DbSet.Where(result => result.AssignmentId.HasValue && assignmentIds.Contains(result.AssignmentId.Value));
+
+        public Task<int> CountByAssignmentAndUserAsync(int assignmentId, int userId, CancellationToken cancellationToken) =>
+            DbSet.CountAsync(result => result.AssignmentId == assignmentId && result.UserId == userId, cancellationToken);
     }
 }

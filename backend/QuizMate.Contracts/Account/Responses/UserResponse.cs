@@ -3,7 +3,6 @@ using QuizMate.Domain.Account.Entities;
 
 namespace QuizMate.Contracts.Account.Responses
 {
-    /// <summary>Quiz responses embed the author with an empty token and role.</summary>
     public class UserResponse
     {
         public int Id { get; set; }

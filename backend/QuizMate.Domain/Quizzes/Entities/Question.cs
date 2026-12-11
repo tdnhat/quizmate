@@ -27,7 +27,6 @@ namespace QuizMate.Domain.Quizzes.Entities
         public ContentFormat ContentFormat { get; private set; } = ContentFormat.MarkdownLatex;
         public string? GradingConfig { get; private set; }
         public int QuizId { get; private set; }
-        /// <summary>Zero-based place of the question in its quiz.</summary>
         public int Index { get; private set; }
 
         public virtual Quiz Quiz { get; protected set; } = null!;

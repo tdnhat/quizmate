@@ -22,9 +22,6 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
 
         public override IQueryable<Quiz> GetQuery() => DbSet.Where(quiz => quiz.Status != QuizStatus.PublishedCopy);
 
-        public Task<bool> SlugExistsAsync(string slug, int? exceptQuizId, CancellationToken cancellationToken) =>
-            GetQuery().AnyAsync(quiz => quiz.Slug == slug && quiz.Id != exceptQuizId, cancellationToken);
-
         public Task<bool> IsImageUsedByOtherUserAsync(string publicId, int userId, CancellationToken cancellationToken) =>
             IsImageInUseAsync(publicId, userId, publishedCopiesOnly: false, cancellationToken);
 

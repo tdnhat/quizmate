@@ -17,7 +17,6 @@ namespace QuizMate.Contracts.QuizSessions.Responses
         public DateTime? EndedAt { get; set; }
         public int CurrentQuestionIndex { get; set; }
 
-        /// <summary>Active participants only.</summary>
         public List<SessionParticipantResponse> Participants { get; set; } = [];
 
         private static readonly Expression<Func<QuizSessionEntity, QuizSessionDetailsResponse>> Selection = session => new QuizSessionDetailsResponse

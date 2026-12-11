@@ -16,7 +16,7 @@ const QuestionOverview = () => {
         try {
             const resultId = await submitQuiz();
             await new Promise((resolve) => setTimeout(resolve, 500));
-            navigate(`/quizzes/${quiz.slug}/results/${resultId}`);
+            navigate(`/quizzes/id/${quiz.id}/results/${resultId}`);
         } catch (error) {
             console.error("Error submitting quiz:", error);
             toast.error("Error submitting quiz");

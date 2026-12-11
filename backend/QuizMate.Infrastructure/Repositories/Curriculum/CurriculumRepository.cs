@@ -18,5 +18,11 @@ namespace QuizMate.Infrastructure.Repositories.Curriculum
 
         public Task<bool> CodeExistsAsync(string code, int? exceptCurriculumId, CancellationToken cancellationToken) =>
             DbSet.AnyAsync(curriculum => curriculum.Code == code && curriculum.Id != exceptCurriculumId, cancellationToken);
+
+        public IQueryable<Domain.Curriculum.Entities.Curriculum> GetActiveQuery() =>
+            DbSet.Where(curriculum => curriculum.IsActive);
+
+        public Task<bool> ExistsAsync(int id, CancellationToken cancellationToken) =>
+            DbSet.AnyAsync(curriculum => curriculum.Id == id, cancellationToken);
     }
 }

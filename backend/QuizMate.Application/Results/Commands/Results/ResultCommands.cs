@@ -8,14 +8,14 @@ namespace QuizMate.Application.Results.Commands.Results
     internal sealed class SubmitResultCommandHandler
         : ICommandHandler<SubmitResultCommand, int>
     {
-        private readonly IResultCommandService _service;
+        private readonly IResultCommandService _resultCommandService;
 
-        public SubmitResultCommandHandler(IResultCommandService service)
+        public SubmitResultCommandHandler(IResultCommandService resultCommandService)
         {
-            _service = service;
+            _resultCommandService = resultCommandService;
         }
 
         public Task<int> HandleAsync(SubmitResultCommand command, CancellationToken cancellationToken) =>
-            _service.SubmitAsync(command.Request, cancellationToken);
+            _resultCommandService.SubmitAsync(command.Request, cancellationToken);
     }
 }

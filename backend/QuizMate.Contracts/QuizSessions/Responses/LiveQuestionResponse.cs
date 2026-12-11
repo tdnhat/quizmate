@@ -1,6 +1,5 @@
 namespace QuizMate.Contracts.QuizSessions.Responses
 {
-    /// <summary>Answer options omit correctness.</summary>
     public class LiveQuestionResponse
     {
         public int QuestionIndex { get; set; }

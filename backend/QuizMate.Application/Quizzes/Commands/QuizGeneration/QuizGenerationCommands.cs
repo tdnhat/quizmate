@@ -4,20 +4,19 @@ using QuizMate.Contracts.QuizGeneration.Responses;
 
 namespace QuizMate.Application.Quizzes.Commands.QuizGeneration
 {
-    /// <summary>Generates a draft quiz with the AI service without saving it.</summary>
     public record GenerateQuizCommand(GenerateQuizRequest Request) : ICommand<GeneratedQuizDraftResponse>;
 
     internal sealed class GenerateQuizCommandHandler
         : ICommandHandler<GenerateQuizCommand, GeneratedQuizDraftResponse>
     {
-        private readonly IQuizGenerationCommandService _service;
+        private readonly IQuizGenerationCommandService _quizGenerationCommandService;
 
-        public GenerateQuizCommandHandler(IQuizGenerationCommandService service)
+        public GenerateQuizCommandHandler(IQuizGenerationCommandService quizGenerationCommandService)
         {
-            _service = service;
+            _quizGenerationCommandService = quizGenerationCommandService;
         }
 
         public Task<GeneratedQuizDraftResponse> HandleAsync(GenerateQuizCommand command, CancellationToken cancellationToken) =>
-            _service.GenerateAsync(command.Request, cancellationToken);
+            _quizGenerationCommandService.GenerateAsync(command.Request, cancellationToken);
     }
 }

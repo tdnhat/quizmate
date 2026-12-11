@@ -1,6 +1,11 @@
 {
   "schema": "quizmate-be-kb-overlay/1",
-  "operations": {},
+  "operations": {
+    "Quiz.GetQuizBySlug": {
+      "status": "deprecated",
+      "note": "Returns 410 Gone. Use GET /api/quizzes/{id:int} with the authoring quiz ID."
+    }
+  },
   "prefixes": {
     "api/auth": {
       "status": "current",

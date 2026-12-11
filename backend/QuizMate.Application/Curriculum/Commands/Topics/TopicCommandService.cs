@@ -12,8 +12,8 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 {
     internal sealed class TopicCommandService : ITopicCommandService
     {
-        private readonly ITopicRepository topicRepo;
-        private readonly ISubjectRepository subjectRepo;
+        private readonly ITopicRepository _topicRepo;
+        private readonly ISubjectRepository _subjectRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
 
@@ -185,7 +185,6 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             await EnsureNotOwnAncestorAsync(topic, parent, cancellationToken);
         }
 
-        /// <summary>A new topic has no descendants; an existing one must not be nested under one of its own descendants.</summary>
         private async Task EnsureNotOwnAncestorAsync(Topic topic, Topic parent, CancellationToken cancellationToken)
         {
             if (topic.Id == 0)
@@ -210,11 +209,10 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             }
         }
 
-        /// <summary>Child topics must share their parent's subject, so a topic with children cannot move to another subject.</summary>
         private async Task EnsureChildrenStayInSubjectAsync(Topic topic, int newSubjectId, CancellationToken cancellationToken)
         {
             if (newSubjectId != topic.SubjectId
-                && await _topicRepo.AnyAsync(child => child.ParentTopicId == topic.Id, cancellationToken))
+                && await _topicRepo.HasChildrenAsync(topic.Id, cancellationToken))
             {
                 throw new BadRequestException("A topic with subtopics cannot move to another subject. Move or delete its subtopics first.");
             }
@@ -222,7 +220,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 
         private async Task EnsureNoChildrenAsync(int topicId, CancellationToken cancellationToken)
         {
-            if (await _topicRepo.AnyAsync(child => child.ParentTopicId == topicId, cancellationToken))
+            if (await _topicRepo.HasChildrenAsync(topicId, cancellationToken))
             {
                 throw new ConflictException("Cannot delete a topic that has child topics.");
             }

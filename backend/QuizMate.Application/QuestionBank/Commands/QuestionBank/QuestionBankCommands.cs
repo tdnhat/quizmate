@@ -9,15 +9,15 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
     internal sealed class CreateQuestionBankItemCommandHandler
         : ICommandHandler<CreateQuestionBankItemCommand, int>
     {
-        private readonly IQuestionBankCommandService _service;
+        private readonly IQuestionBankCommandService _questionBankCommandService;
 
-        public CreateQuestionBankItemCommandHandler(IQuestionBankCommandService service)
+        public CreateQuestionBankItemCommandHandler(IQuestionBankCommandService questionBankCommandService)
         {
-            _service = service;
+            _questionBankCommandService = questionBankCommandService;
         }
 
         public Task<int> HandleAsync(CreateQuestionBankItemCommand command, CancellationToken cancellationToken) =>
-            _service.CreateAsync(command.Request, cancellationToken);
+            _questionBankCommandService.CreateAsync(command.Request, cancellationToken);
     }
 
     public record UpdateQuestionBankItemCommand(int Id, UpdateQuestionBankItemRequest Request) : ICommand<int>;
@@ -25,15 +25,15 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
     internal sealed class UpdateQuestionBankItemCommandHandler
         : ICommandHandler<UpdateQuestionBankItemCommand, int>
     {
-        private readonly IQuestionBankCommandService _service;
+        private readonly IQuestionBankCommandService _questionBankCommandService;
 
-        public UpdateQuestionBankItemCommandHandler(IQuestionBankCommandService service)
+        public UpdateQuestionBankItemCommandHandler(IQuestionBankCommandService questionBankCommandService)
         {
-            _service = service;
+            _questionBankCommandService = questionBankCommandService;
         }
 
         public Task<int> HandleAsync(UpdateQuestionBankItemCommand command, CancellationToken cancellationToken) =>
-            _service.UpdateAsync(command.Id, command.Request, cancellationToken);
+            _questionBankCommandService.UpdateAsync(command.Id, command.Request, cancellationToken);
     }
 
     public record DeleteQuestionBankItemCommand(int Id) : ICommand;
@@ -41,16 +41,16 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
     internal sealed class DeleteQuestionBankItemCommandHandler
         : ICommandHandler<DeleteQuestionBankItemCommand, Unit>
     {
-        private readonly IQuestionBankCommandService _service;
+        private readonly IQuestionBankCommandService _questionBankCommandService;
 
-        public DeleteQuestionBankItemCommandHandler(IQuestionBankCommandService service)
+        public DeleteQuestionBankItemCommandHandler(IQuestionBankCommandService questionBankCommandService)
         {
-            _service = service;
+            _questionBankCommandService = questionBankCommandService;
         }
 
         public async Task<Unit> HandleAsync(DeleteQuestionBankItemCommand command, CancellationToken cancellationToken)
         {
-            await _service.DeleteAsync(command.Id, cancellationToken);
+            await _questionBankCommandService.DeleteAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }
@@ -60,15 +60,15 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
     internal sealed class ImportFromBankCommandHandler
         : ICommandHandler<ImportFromBankCommand, SaveQuizDraftResponse>
     {
-        private readonly IQuestionBankCommandService _service;
+        private readonly IQuestionBankCommandService _questionBankCommandService;
 
-        public ImportFromBankCommandHandler(IQuestionBankCommandService service)
+        public ImportFromBankCommandHandler(IQuestionBankCommandService questionBankCommandService)
         {
-            _service = service;
+            _questionBankCommandService = questionBankCommandService;
         }
 
         public Task<SaveQuizDraftResponse> HandleAsync(ImportFromBankCommand command, CancellationToken cancellationToken) =>
-            _service.ImportIntoQuizDraftAsync(command.QuizId, command.Request, cancellationToken);
+            _questionBankCommandService.ImportIntoQuizDraftAsync(command.QuizId, command.Request, cancellationToken);
     }
 
     public record GenerateQuizFromMatrixCommand(GenerateQuizFromMatrixRequest Request) : ICommand<int>;
@@ -76,14 +76,14 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
     internal sealed class GenerateQuizFromMatrixCommandHandler
         : ICommandHandler<GenerateQuizFromMatrixCommand, int>
     {
-        private readonly IQuestionBankCommandService _service;
+        private readonly IQuestionBankCommandService _questionBankCommandService;
 
-        public GenerateQuizFromMatrixCommandHandler(IQuestionBankCommandService service)
+        public GenerateQuizFromMatrixCommandHandler(IQuestionBankCommandService questionBankCommandService)
         {
-            _service = service;
+            _questionBankCommandService = questionBankCommandService;
         }
 
         public Task<int> HandleAsync(GenerateQuizFromMatrixCommand command, CancellationToken cancellationToken) =>
-            _service.GenerateQuizFromMatrixAsync(command.Request, cancellationToken);
+            _questionBankCommandService.GenerateQuizFromMatrixAsync(command.Request, cancellationToken);
     }
 }

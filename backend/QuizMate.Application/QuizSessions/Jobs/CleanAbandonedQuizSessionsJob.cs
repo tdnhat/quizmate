@@ -5,10 +5,9 @@ using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Jobs;
 
-/// <summary>Releases abandoned join codes without notifying connected clients.</summary>
 public class CleanAbandonedQuizSessionsJob : BaseJob
 {
-    private readonly IQuizSessionRepository quizSessionRepo;
+    private readonly IQuizSessionRepository _quizSessionRepo;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<CleanAbandonedQuizSessionsJob> _logger;
 
@@ -21,7 +20,6 @@ public class CleanAbandonedQuizSessionsJob : BaseJob
         _logger = logger;
     }
 
-    /// <summary>The next scheduled run handles any sessions left by a failed run.</summary>
     [AutomaticRetry(Attempts = 0)]
     [DisableConcurrentExecution(timeoutInSeconds: 60)]
     public async Task ExecuteAsync(CancellationToken cancellationToken)

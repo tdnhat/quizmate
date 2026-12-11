@@ -2,9 +2,18 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/api` and `frontend/src/services/signalr/hubs/`.
 
+## 2026-12-11: Quiz links use IDs
+
+| Retired route | Current route | Retirement |
+| --- | --- | --- |
+| `GET /api/quizzes/by-slug/{slug}` | `GET /api/quizzes/{id:int}` | The retired route is marked `Obsolete` and returns `410 Gone`. Remove the route after clients have moved to IDs. |
+
+- React uses `/quizzes/id/:quizId` and its take, host and result subroutes. The `id` segment keeps old numeric slugs from resolving as quiz IDs. The quiz response payloads drop `slug`. Curriculum slugs and join codes retain their API contracts.
+- The `RemoveQuizSlug` migration drops the quiz slug column and its unique index. A schema rollback generates replacement slugs from quiz IDs. Previously issued slug values require a database backup to recover.
+
 ## 2026-12-11: Take view hides fill-in-the-blank answers
 
-- `TakeQuizResponse` (`GET api/quizzes/{id:int}`, `by-slug/{slug}`) returns an empty `answers` list for `FillInTheBlank` questions: their answer rows are the accepted answers. Takers submit `textAnswer`. No frontend caller uses fill-in-the-blank yet.
+- `TakeQuizResponse` (`GET api/quizzes/{id:int}`) returns an empty `answers` list for `FillInTheBlank` questions: their answer rows are the accepted answers. Takers submit `textAnswer`. No frontend caller uses fill-in-the-blank yet.
 
 ## 2026-12-11: Exam mode hides answers
 

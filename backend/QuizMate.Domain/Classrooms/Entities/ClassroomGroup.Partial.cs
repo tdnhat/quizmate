@@ -34,6 +34,8 @@ namespace QuizMate.Domain.Classrooms.Entities
             Description = normalizedDescription;
         }
 
+        public void RemoveMember(int studentId) => GroupMembers.RemoveAll(member => member.StudentId == studentId);
+
         public void SetMembers(IEnumerable<int> studentIds)
         {
             var desired = studentIds.Distinct().ToHashSet();

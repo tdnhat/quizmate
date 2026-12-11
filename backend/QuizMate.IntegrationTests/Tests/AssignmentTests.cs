@@ -187,6 +187,14 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         Assert.Contains(assignmentId, await MineAsync(selected));
         Assert.DoesNotContain(assignmentId, await MineAsync(other));
         await api.Client(other).GetJsonAsync($"/api/assignments/{assignmentId}", HttpStatusCode.NotFound);
+
+        // A targeted student does not see which classmates the assignment targets.
+        var studentClient = api.Client(selected);
+        Assert.Empty((await studentClient.GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}")).TargetStudentIds);
+        Assert.Empty((await studentClient.GetAsync<PagingResult<AssignmentResponse>>("/api/assignments/mine")).Items
+            .Single(item => item.Id == assignmentId).TargetStudentIds);
+        Assert.Empty((await studentClient.GetAsync<PagingResult<AssignmentResponse>>($"/api/classrooms/{setup.ClassroomId}/assignments")).Items
+            .Single(item => item.Id == assignmentId).TargetStudentIds);
     }
 
     [Fact]
@@ -420,6 +428,18 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
             , targetGroupId: groupId));
 
         await (await SubmitAsync(setup, setup.Students[1], assignmentId)).ShouldHaveStatus(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Submit_NonMemberToClosedAssignment_ReturnsForbiddenNotConflict()
+    {
+        var setup = await CreateClassAsync();
+        var assignmentId = await CreateAssignmentAsync(setup);
+        await (await api.Client(setup.Teacher).PostAsync($"/api/assignments/{assignmentId}/close", null))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+        var outsider = await api.CreateUserAsync("student");
+
+        await (await SubmitAsync(setup, outsider, assignmentId)).ShouldHaveStatus(HttpStatusCode.Forbidden);
     }
 
     [Fact]

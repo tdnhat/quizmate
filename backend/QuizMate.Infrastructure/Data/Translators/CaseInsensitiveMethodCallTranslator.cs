@@ -4,7 +4,6 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Query;
 
 namespace QuizMate.Infrastructure.Data.Translators
 {
-    /// <summary>Translates string searches to PostgreSQL ILIKE, escaping wildcard characters in the input.</summary>
     public sealed class CaseInsensitiveMethodCallTranslator(NpgsqlSqlExpressionFactory sql)
     {
         private static readonly MethodInfo StringContains =

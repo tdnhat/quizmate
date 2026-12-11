@@ -16,14 +16,13 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Results.Commands.Results
 {
-    /// <summary>Grading solo and assignment attempts. A quiz the caller cannot read is not found.</summary>
     internal sealed class ResultCommandService : IResultCommandService
     {
-        private readonly IResultRepository resultRepo;
-        private readonly IQuizRepository quizRepo;
-        private readonly IAssignmentRepository assignmentRepo;
-        private readonly IClassroomMemberRepository classroomMemberRepo;
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IResultRepository _resultRepo;
+        private readonly IQuizRepository _quizRepo;
+        private readonly IAssignmentRepository _assignmentRepo;
+        private readonly IClassroomMemberRepository _classroomMemberRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly IUnrevealedExamProvider _unrevealedExamProvider;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
@@ -33,7 +32,7 @@ namespace QuizMate.Application.Results.Commands.Results
             , IQuizRepository quizRepo
             , IAssignmentRepository assignmentRepo
             , IClassroomMemberRepository classroomMemberRepo
-            , IQuizPermissionChecker quizPermissions
+            , IQuizPermissionChecker quizPermissionChecker
             , IUnrevealedExamProvider unrevealedExamProvider
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
@@ -43,7 +42,7 @@ namespace QuizMate.Application.Results.Commands.Results
             _quizRepo = quizRepo;
             _assignmentRepo = assignmentRepo;
             _classroomMemberRepo = classroomMemberRepo;
-            _quizPermissions = quizPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
             _unrevealedExamProvider = unrevealedExamProvider;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
@@ -67,19 +66,18 @@ namespace QuizMate.Application.Results.Commands.Results
                     throw new BadRequestException("The submitted quiz does not match this assignment.");
                 }
 
-                assignment.EnsureSubmittable(now);
-
+                // Access before state, so an outsider cannot learn whether the assignment is open.
                 var isMember = await _classroomMemberRepo.IsActiveMemberAsync(assignment.ClassroomId, userId, cancellationToken);
                 if (!isMember || !IsStudentTargeted(assignment, userId))
                 {
                     throw new ForbiddenException("You are not assigned to this assignment.");
                 }
 
+                assignment.EnsureSubmittable(now);
+
                 if (assignment.MaxAttempts.HasValue)
                 {
-                    var attempts = await _resultRepo.GetQuery(candidate =>
-                            candidate.AssignmentId == assignment.Id && candidate.UserId == userId)
-                        .CountAsync(cancellationToken);
+                    var attempts = await _resultRepo.CountByAssignmentAndUserAsync(assignment.Id, userId, cancellationToken);
                     if (attempts >= assignment.MaxAttempts.Value)
                     {
                         throw new ConflictException("You have reached the maximum number of attempts for this assignment.");
@@ -93,7 +91,7 @@ namespace QuizMate.Application.Results.Commands.Results
             var publishedId = pinnedPublishedId;
             if (!publishedId.HasValue)
             {
-                var quiz = await _quizPermissions.GetReadableQuery()
+                var quiz = await _quizPermissionChecker.GetReadableQuery()
                         .Where(candidate => candidate.Id == request.QuizId)
                         .Select(candidate => new { candidate.Id, candidate.PublishedId })
                         .FirstOrDefaultAsync(cancellationToken)

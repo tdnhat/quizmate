@@ -2518,7 +2518,7 @@
           "source": "route"
         }
       ],
-      "response": "QuizSessionJoinInfoResponse",
+      "response": "QuizSessionJoinResponse",
       "auth": {
         "anonymous": true,
         "roles": [],
@@ -2877,7 +2877,7 @@
           "source": "route"
         }
       ],
-      "response": "TakeQuizResponse",
+      "response": "IActionResult",
       "auth": {
         "anonymous": true,
         "roles": [],

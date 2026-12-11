@@ -9,15 +9,15 @@ namespace QuizMate.Application.Curriculum.Queries.Grades
     internal sealed class GetGradesByCurriculumQueryHandler
         : IQueryHandler<GetGradesByCurriculumQuery, List<GradeResponse>>
     {
-        private readonly IGradeQueryService _service;
+        private readonly IGradeQueryService _gradeQueryService;
 
-        public GetGradesByCurriculumQueryHandler(IGradeQueryService service)
+        public GetGradesByCurriculumQueryHandler(IGradeQueryService gradeQueryService)
         {
-            _service = service;
+            _gradeQueryService = gradeQueryService;
         }
 
         public Task<List<GradeResponse>> HandleAsync(GetGradesByCurriculumQuery query, CancellationToken cancellationToken) =>
-            _service.ListByCurriculumAsync(query.CurriculumId, query.EducationStage, cancellationToken);
+            _gradeQueryService.ListByCurriculumAsync(query.CurriculumId, query.EducationStage, cancellationToken);
     }
 
     public record GetGradeByIdQuery(int Id) : IQuery<GradeResponse>;
@@ -25,14 +25,14 @@ namespace QuizMate.Application.Curriculum.Queries.Grades
     internal sealed class GetGradeByIdQueryHandler
         : IQueryHandler<GetGradeByIdQuery, GradeResponse>
     {
-        private readonly IGradeQueryService _service;
+        private readonly IGradeQueryService _gradeQueryService;
 
-        public GetGradeByIdQueryHandler(IGradeQueryService service)
+        public GetGradeByIdQueryHandler(IGradeQueryService gradeQueryService)
         {
-            _service = service;
+            _gradeQueryService = gradeQueryService;
         }
 
         public Task<GradeResponse> HandleAsync(GetGradeByIdQuery query, CancellationToken cancellationToken) =>
-            _service.GetByIdAsync(query.Id, cancellationToken);
+            _gradeQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
 }

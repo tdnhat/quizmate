@@ -4,7 +4,6 @@ using QuizMate.Domain.Common;
 
 namespace QuizMate.Infrastructure.Data.Interceptors
 {
-    /// <summary>Also stamps direct saves such as ASP.NET Core Identity operations.</summary>
     public sealed class AuditSaveChangesInterceptor : SaveChangesInterceptor
     {
         private readonly TimeProvider _timeProvider;

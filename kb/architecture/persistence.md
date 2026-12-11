@@ -23,7 +23,7 @@ related: [architecture/domain-model, architecture/jobs-and-realtime, patterns/tr
 
 ## LINQ vs raw SQL
 
-Default to pure EF Core LINQ on `GetQuery()`, applying `.AsNoTracking()` on reads, `.AsSplitQuery()` on multi-collection projections, and deterministic `.ThenBy(e => e.Id)` ordering before paging. Drop to parameterized `FromSql` raw SQL only inside a repository method when LINQ cannot express or optimize the query (e.g., PostgreSQL `DISTINCT ON` in `ResultRepository`), and comment why.
+Default to pure EF Core LINQ on `GetQuery()`, applying `.AsNoTracking()` on reads, `.AsSplitQuery()` on multi-collection projections, and deterministic `.ThenBy(e => e.Id)` ordering before paging. Move verbose or repeated LINQ predicates, `.Include(...)` chains, and aggregations into `I<Entity>Repository` as `IQueryable<TEntity>` or `Task<...>` methods (never returning Contracts DTOs from Domain) so Application services stay concise. Drop to parameterized `FromSql` raw SQL only inside a repository method when LINQ cannot express or optimize the query (e.g., PostgreSQL `DISTINCT ON` in `ResultRepository`), and comment why.
 
 ## Delete behaviour and migrations
 
@@ -31,7 +31,7 @@ QuizMate uses hard deletes with explicit FK delete behaviours (no global soft-de
 
 ## Redis caching and locks
 
-`backend/QuizMate.Infrastructure/Caching/` configures one shared `IConnectionMultiplexer`, `IDistributedCache`, and `IDistributedCacheRepository`. Keys are built via `CacheKeyHelper` from `CacheConst.RedisCacheKeys`. `RedisLeaderboardStore` uses sorted sets (`ZADD GT CH`), `SET NX` rebuild locks, and atomic `tempKey` + `RENAME` swaps; PostgreSQL remains the source of truth.
+`backend/QuizMate.Infrastructure/Caching/` configures one shared `IConnectionMultiplexer`, `IDistributedCache`, and `IDistributedCacheRepository`. Keys are built via `CacheKeys` from `CacheConst.RedisCacheKeys`. `RedisLeaderboardStore` uses sorted sets (`ZADD GT CH`), `SET NX` rebuild locks, and atomic `tempKey` + `RENAME` swaps; PostgreSQL remains the source of truth.
 
 ## Read next
 

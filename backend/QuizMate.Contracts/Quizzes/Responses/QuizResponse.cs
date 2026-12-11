@@ -5,12 +5,10 @@ using QuizEntity = QuizMate.Domain.Quizzes.Entities.Quiz;
 
 namespace QuizMate.Contracts.Quizzes.Responses
 {
-    /// <summary>The authoring view: the draft content of the quiz, or the content of one published copy.</summary>
     public class QuizResponse
     {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
-        public string Slug { get; set; } = string.Empty;
 
         public string? Description { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -44,16 +42,11 @@ namespace QuizMate.Contracts.Quizzes.Responses
 
         public List<QuestionResponse> Questions { get; set; } = [];
 
-        /// <summary>
-        /// Reads identity, availability and statistics from the authoring quiz and everything versioned from
-        /// <c>content</c>: the quiz itself for its draft, or one of its published copies.
-        /// </summary>
         internal static readonly Expression<Func<QuizEntity, QuizEntity, QuizResponse>> ContentSelection =
             (quiz, content) => new QuizResponse
             {
                 Id = quiz.Id,
                 Title = content.Title,
-                Slug = quiz.Slug,
                 Description = content.Description,
                 CreatedAt = quiz.CreatedAt,
                 UpdatedAt = quiz.UpdatedAt,
@@ -121,7 +114,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
         private static readonly Expression<Func<QuizEntity, QuizResponse>> DraftSelection =
             QuizContentSelection.ForDraft(ContentSelection);
 
-        /// <summary>The draft of an authoring quiz.</summary>
         public static Expression<Func<QuizEntity, QuizResponse>> GetSelection() => DraftSelection;
     }
 }

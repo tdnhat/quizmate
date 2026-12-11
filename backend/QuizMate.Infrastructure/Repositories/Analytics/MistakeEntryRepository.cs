@@ -15,5 +15,52 @@ namespace QuizMate.Infrastructure.Repositories.Analytics
 
         public Task<MistakeEntry?> FindAsync(int studentId, int questionId, CancellationToken cancellationToken) =>
             DbSet.FirstOrDefaultAsync(entry => entry.StudentId == studentId && entry.QuestionId == questionId, cancellationToken);
+
+        public Task<List<MistakeEntry>> GetTopUnresolvedForSubjectAsync(int studentId
+            , int subjectId
+            , IReadOnlyCollection<int> excludedQuizIds
+            , int limit
+            , CancellationToken cancellationToken) =>
+            DbSet.Where(entry => entry.StudentId == studentId
+                    && !entry.IsResolved
+                    && !excludedQuizIds.Contains(entry.QuizId)
+                    && entry.Quiz.SubjectId == subjectId)
+                .OrderByDescending(entry => entry.WrongCount)
+                .ThenByDescending(entry => entry.LastWrongAt)
+                .ThenBy(entry => entry.Id)
+                .Take(limit)
+                .Include(entry => entry.Question)
+                    .ThenInclude(question => question.Answers)
+                .AsSplitQuery()
+                .ToListAsync(cancellationToken);
+
+        public IQueryable<MistakeEntry> GetByStudentQuery(int studentId
+            , bool includeResolved
+            , int? subjectId
+            , int? topicId
+            , IReadOnlyCollection<int> excludedQuizIds)
+        {
+            var query = DbSet.Where(entry => entry.StudentId == studentId
+                && !excludedQuizIds.Contains(entry.QuizId));
+
+            if (!includeResolved)
+            {
+                query = query.Where(entry => !entry.IsResolved);
+            }
+
+            if (subjectId.HasValue)
+            {
+                var filterSubjectId = subjectId.Value;
+                query = query.Where(entry => entry.Quiz.SubjectId == filterSubjectId);
+            }
+
+            if (topicId.HasValue)
+            {
+                var filterTopicId = topicId.Value;
+                query = query.Where(entry => entry.TopicId == filterTopicId);
+            }
+
+            return query;
+        }
     }
 }

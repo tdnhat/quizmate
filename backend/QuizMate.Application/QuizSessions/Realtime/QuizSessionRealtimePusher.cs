@@ -11,25 +11,25 @@ namespace QuizMate.Application.QuizSessions.Realtime
 {
     internal sealed class QuizSessionRealtimePusher : IQuizSessionRealtimePusher
     {
-        private readonly IWebSocketConnectionStore _connections;
+        private readonly IWebSocketConnectionStore _webSocketConnectionStore;
         private readonly IWebSocketService _webSocketService;
         private readonly ILogger<QuizSessionRealtimePusher> _logger;
-        private readonly IQuizSessionRepository quizSessionRepo;
-        private readonly IQuizSessionResultsProvider _resultsProvider;
+        private readonly IQuizSessionRepository _quizSessionRepo;
+        private readonly IQuizSessionResultsProvider _quizSessionResultsProvider;
         private readonly ICurrentUser _currentUser;
 
-        public QuizSessionRealtimePusher(IWebSocketConnectionStore connections
+        public QuizSessionRealtimePusher(IWebSocketConnectionStore webSocketConnectionStore
             , IWebSocketService webSocketService
             , ILogger<QuizSessionRealtimePusher> logger
             , IQuizSessionRepository quizSessionRepo
-            , IQuizSessionResultsProvider resultsProvider
+            , IQuizSessionResultsProvider quizSessionResultsProvider
             , ICurrentUser currentUser)
         {
-            _connections = connections;
+            _webSocketConnectionStore = webSocketConnectionStore;
             _webSocketService = webSocketService;
             _logger = logger;
             _quizSessionRepo = quizSessionRepo;
-            _resultsProvider = resultsProvider;
+            _quizSessionResultsProvider = quizSessionResultsProvider;
             _currentUser = currentUser;
         }
 
@@ -145,7 +145,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             try
             {
                 var ownerKeys = await GetSessionOwnerKeysAsync(sessionId, cancellationToken);
-                var connectionIds = await _connections.ListSubscribedConnectionsAsync(ownerKeys
+                var connectionIds = await _webSocketConnectionStore.ListSubscribedConnectionsAsync(ownerKeys
                     , WebSocketEnum.ActionType.QuizSession
                     , WebSocketServiceExtensions.ToHubData(sessionId)
                     , cancellationToken);
@@ -217,7 +217,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             SessionId = session.Id,
             State = state.ToString(),
             QuizTitle = session.Publication.Title,
-            Results = await _resultsProvider.GetAsync(session.Id, cancellationToken),
+            Results = await _quizSessionResultsProvider.GetAsync(session.Id, cancellationToken),
         };
 
         private static QuizSessionStateMessage CreateState(QuizSession session, LiveSessionState state) => new()

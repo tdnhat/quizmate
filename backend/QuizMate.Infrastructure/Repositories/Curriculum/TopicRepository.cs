@@ -28,5 +28,18 @@ namespace QuizMate.Infrastructure.Repositories.Curriculum
                 && topic.SubjectId == subjectId
                 && topic.Slug == slug
                 && topic.Id != exceptTopicId, cancellationToken);
+
+        public IQueryable<Topic> GetActiveVisibleBySubjectQuery(int subjectId, int? callerId) =>
+            DbSet.Where(topic => topic.IsActive
+                && topic.SubjectId == subjectId
+                && (topic.IsOfficial || (callerId.HasValue && topic.OwnerId == callerId.Value)));
+
+        public IQueryable<Topic> GetActiveVisibleByIdQuery(int id, int? callerId, bool isAdmin) =>
+            DbSet.Where(topic => topic.Id == id
+                && topic.IsActive
+                && (topic.IsOfficial || isAdmin || (callerId.HasValue && topic.OwnerId == callerId.Value)));
+
+        public Task<bool> HasChildrenAsync(int topicId, CancellationToken cancellationToken) =>
+            DbSet.AnyAsync(child => child.ParentTopicId == topicId, cancellationToken);
     }
 }

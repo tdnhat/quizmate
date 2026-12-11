@@ -5,25 +5,24 @@ using QuizMate.Contracts.Leaderboards.Responses;
 
 namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
 {
-    /// <summary>Leaderboard reads. Anyone who can read the quiz can read its leaderboard (ADR 0003).</summary>
     internal sealed class QuizLeaderboardQueryService : IQuizLeaderboardQueryService
     {
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly ILeaderboardStore _leaderboardStore;
-        private readonly IQuizLeaderboardManager _leaderboardManager;
-        private readonly IQuizLeaderboardEntryProvider _entryProvider;
+        private readonly IQuizLeaderboardManager _quizLeaderboardManager;
+        private readonly IQuizLeaderboardEntryProvider _quizLeaderboardEntryProvider;
         private readonly ICurrentUser _currentUser;
 
-        public QuizLeaderboardQueryService(IQuizPermissionChecker quizPermissions
+        public QuizLeaderboardQueryService(IQuizPermissionChecker quizPermissionChecker
             , ILeaderboardStore leaderboardStore
-            , IQuizLeaderboardManager leaderboardManager
-            , IQuizLeaderboardEntryProvider entryProvider
+            , IQuizLeaderboardManager quizLeaderboardManager
+            , IQuizLeaderboardEntryProvider quizLeaderboardEntryProvider
             , ICurrentUser currentUser)
         {
-            _quizPermissions = quizPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
             _leaderboardStore = leaderboardStore;
-            _leaderboardManager = leaderboardManager;
-            _entryProvider = entryProvider;
+            _quizLeaderboardManager = quizLeaderboardManager;
+            _quizLeaderboardEntryProvider = quizLeaderboardEntryProvider;
             _currentUser = currentUser;
         }
 
@@ -31,8 +30,8 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
             , GetQuizLeaderboardRequest request
             , CancellationToken cancellationToken)
         {
-            await _quizPermissions.EnsureCanReadAsync(quizId, cancellationToken);
-            await _leaderboardManager.EnsurePopulatedAsync(quizId, cancellationToken);
+            await _quizPermissionChecker.EnsureCanReadAsync(quizId, cancellationToken);
+            await _quizLeaderboardManager.EnsurePopulatedAsync(quizId, cancellationToken);
 
             var currentUserId = _currentUser.Id;
             var topEntries = await _leaderboardStore.GetTopAsync(quizId, request.Top, cancellationToken);
@@ -57,7 +56,7 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
                 };
             }
 
-            var entriesByUser = await _entryProvider.GetByUsersAsync(quizId, userIdsToLoad, cancellationToken);
+            var entriesByUser = await _quizLeaderboardEntryProvider.GetByUsersAsync(quizId, userIdsToLoad, cancellationToken);
             var entries = LeaderboardRanking.ToRankedEntries(topEntries, entriesByUser);
 
             QuizLeaderboardEntryResponse? currentUserEntry = null;

@@ -8,7 +8,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
     {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
-        public string Slug { get; set; } = string.Empty;
 
         public string? Description { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -42,7 +41,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
             {
                 Id = quiz.Id,
                 Title = content.Title,
-                Slug = quiz.Slug,
                 Description = content.Description,
                 CreatedAt = quiz.CreatedAt,
                 UpdatedAt = quiz.UpdatedAt,
@@ -86,10 +84,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
         private static readonly Expression<Func<QuizEntity, QuizSummaryResponse>> PublishedSelection =
             QuizContentSelection.ForPublished(ContentSelection);
 
-        /// <summary>The draft content, for the owner's library and admin management.</summary>
         public static Expression<Func<QuizEntity, QuizSummaryResponse>> GetSelection() => DraftSelection;
 
-        /// <summary>The current published copy when <paramref name="published"/> is set; use it only on published quizzes.</summary>
         public static Expression<Func<QuizEntity, QuizSummaryResponse>> GetSelection(bool published) =>
             published ? PublishedSelection : DraftSelection;
     }

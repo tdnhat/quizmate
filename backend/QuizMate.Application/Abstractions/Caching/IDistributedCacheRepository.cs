@@ -1,6 +1,5 @@
 namespace QuizMate.Application.Abstractions.Caching
 {
-    /// <summary>Defaults to eight hours of absolute expiry and four hours of sliding expiry.</summary>
     public interface IDistributedCacheRepository
     {
         string? Get(string key);

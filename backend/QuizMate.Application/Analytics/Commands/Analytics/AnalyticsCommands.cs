@@ -9,15 +9,15 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
     internal sealed class CreateSmartPracticeCommandHandler
         : ICommandHandler<CreateSmartPracticeCommand, SmartPracticeResponse>
     {
-        private readonly IAnalyticsCommandService _service;
+        private readonly IAnalyticsCommandService _analyticsCommandService;
 
-        public CreateSmartPracticeCommandHandler(IAnalyticsCommandService service)
+        public CreateSmartPracticeCommandHandler(IAnalyticsCommandService analyticsCommandService)
         {
-            _service = service;
+            _analyticsCommandService = analyticsCommandService;
         }
 
         public Task<SmartPracticeResponse> HandleAsync(CreateSmartPracticeCommand command, CancellationToken cancellationToken) =>
-            _service.CreateSmartPracticeAsync(command.Request, cancellationToken);
+            _analyticsCommandService.CreateSmartPracticeAsync(command.Request, cancellationToken);
     }
 
     public record CreateRemedialAssignmentCommand(int ClassroomId, CreateRemedialAssignmentRequest Request) : ICommand<RemedialAssignmentResponse>;
@@ -25,15 +25,15 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
     internal sealed class CreateRemedialAssignmentCommandHandler
         : ICommandHandler<CreateRemedialAssignmentCommand, RemedialAssignmentResponse>
     {
-        private readonly IAnalyticsCommandService _service;
+        private readonly IAnalyticsCommandService _analyticsCommandService;
 
-        public CreateRemedialAssignmentCommandHandler(IAnalyticsCommandService service)
+        public CreateRemedialAssignmentCommandHandler(IAnalyticsCommandService analyticsCommandService)
         {
-            _service = service;
+            _analyticsCommandService = analyticsCommandService;
         }
 
         public Task<RemedialAssignmentResponse> HandleAsync(CreateRemedialAssignmentCommand command, CancellationToken cancellationToken) =>
-            _service.CreateRemedialAssignmentAsync(command.ClassroomId, command.Request, cancellationToken);
+            _analyticsCommandService.CreateRemedialAssignmentAsync(command.ClassroomId, command.Request, cancellationToken);
     }
 
     public record MarkWeeklyDigestAsReadCommand(int Id) : ICommand;
@@ -41,16 +41,16 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
     internal sealed class MarkWeeklyDigestAsReadCommandHandler
         : ICommandHandler<MarkWeeklyDigestAsReadCommand, Unit>
     {
-        private readonly IAnalyticsCommandService _service;
+        private readonly IAnalyticsCommandService _analyticsCommandService;
 
-        public MarkWeeklyDigestAsReadCommandHandler(IAnalyticsCommandService service)
+        public MarkWeeklyDigestAsReadCommandHandler(IAnalyticsCommandService analyticsCommandService)
         {
-            _service = service;
+            _analyticsCommandService = analyticsCommandService;
         }
 
         public async Task<Unit> HandleAsync(MarkWeeklyDigestAsReadCommand command, CancellationToken cancellationToken)
         {
-            await _service.MarkWeeklyDigestAsReadAsync(command.Id, cancellationToken);
+            await _analyticsCommandService.MarkWeeklyDigestAsReadAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }

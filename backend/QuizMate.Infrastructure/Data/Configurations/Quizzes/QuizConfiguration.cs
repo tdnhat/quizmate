@@ -111,12 +111,6 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
                 .HasForeignKey(question => question.QuizId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Published copies repeat their quiz's slug; only authoring quizzes must be unique.
-            entity.HasIndex(quiz => quiz.Slug)
-                .IsUnique()
-                .HasFilter("\"Status\" <> 'PublishedCopy'")
-                .HasDatabaseName("ux_quizzes_slug");
-
             entity.HasIndex(quiz => new { quiz.OwnerId, quiz.Status })
                 .HasDatabaseName("ix_quizzes_owner_status");
 

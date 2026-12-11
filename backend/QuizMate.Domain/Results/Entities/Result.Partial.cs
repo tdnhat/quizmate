@@ -8,7 +8,6 @@ namespace QuizMate.Domain.Results.Entities
 {
     public partial class Result
     {
-        /// <summary>Grades against a published copy with its questions and answers loaded.</summary>
         public static Result Submit(
             int quizId,
             Quiz publication,

@@ -8,15 +8,15 @@ namespace QuizMate.Application.Curriculum.Queries.Curriculums
     internal sealed class GetCurriculumsQueryHandler
         : IQueryHandler<GetCurriculumsQuery, List<CurriculumResponse>>
     {
-        private readonly ICurriculumQueryService _service;
+        private readonly ICurriculumQueryService _curriculumQueryService;
 
-        public GetCurriculumsQueryHandler(ICurriculumQueryService service)
+        public GetCurriculumsQueryHandler(ICurriculumQueryService curriculumQueryService)
         {
-            _service = service;
+            _curriculumQueryService = curriculumQueryService;
         }
 
         public Task<List<CurriculumResponse>> HandleAsync(GetCurriculumsQuery query, CancellationToken cancellationToken) =>
-            _service.ListAsync(cancellationToken);
+            _curriculumQueryService.ListAsync(cancellationToken);
     }
 
     public record GetCurriculumByIdQuery(int Id) : IQuery<CurriculumResponse>;
@@ -24,14 +24,14 @@ namespace QuizMate.Application.Curriculum.Queries.Curriculums
     internal sealed class GetCurriculumByIdQueryHandler
         : IQueryHandler<GetCurriculumByIdQuery, CurriculumResponse>
     {
-        private readonly ICurriculumQueryService _service;
+        private readonly ICurriculumQueryService _curriculumQueryService;
 
-        public GetCurriculumByIdQueryHandler(ICurriculumQueryService service)
+        public GetCurriculumByIdQueryHandler(ICurriculumQueryService curriculumQueryService)
         {
-            _service = service;
+            _curriculumQueryService = curriculumQueryService;
         }
 
         public Task<CurriculumResponse> HandleAsync(GetCurriculumByIdQuery query, CancellationToken cancellationToken) =>
-            _service.GetByIdAsync(query.Id, cancellationToken);
+            _curriculumQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
 }

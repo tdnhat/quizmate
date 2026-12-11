@@ -7,14 +7,13 @@ namespace QuizMate.Application.QuizSessions
 {
     internal sealed class QuizSessionResultsProvider : IQuizSessionResultsProvider
     {
-        private readonly IQuizSessionRepository quizSessionRepo;
+        private readonly IQuizSessionRepository _quizSessionRepo;
 
         public QuizSessionResultsProvider(IQuizSessionRepository quizSessionRepo)
         {
             _quizSessionRepo = quizSessionRepo;
         }
 
-        /// <summary>Rank ties favor the participant who joined earlier. The host is excluded.</summary>
         public async Task<QuizSessionResultResponse> GetAsync(int sessionId, CancellationToken cancellationToken)
         {
             var session = await _quizSessionRepo.GetQuery()

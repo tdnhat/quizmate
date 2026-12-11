@@ -52,7 +52,6 @@ namespace QuizMate.Domain.Assignments.Entities
             return assignment;
         }
 
-        /// <param name="hasAttempts">Whether any student has submitted an attempt, and so may have seen the answers.</param>
         public void Update(string title
             , string? instructions
             , AssignmentTargetType targetType
@@ -160,7 +159,6 @@ namespace QuizMate.Domain.Assignments.Entities
 
         public void Close() => Status = AssignmentStatus.Closed;
 
-        /// <param name="hasAttempts">Whether any student has submitted an attempt, and so may have seen the answers.</param>
         public void Reopen(DateTime now, bool hasAttempts)
         {
             EnsureAnswersStayRevealed(IsAnswersRevealed(Mode, ShowCorrectAnswersAfterDue, AssignmentStatus.Published, DueAt, now)
@@ -188,10 +186,6 @@ namespace QuizMate.Domain.Assignments.Entities
             }
         }
 
-        /// <summary>
-        /// Practice assignments give feedback at once. An exam keeps correctness and explanations hidden from students until
-        /// its due date passes or the teacher closes it, and never shows them when <see cref="ShowCorrectAnswersAfterDue"/> is off.
-        /// </summary>
         public bool AreAnswersRevealed(DateTime now) =>
             IsAnswersRevealed(Mode, ShowCorrectAnswersAfterDue, Status, DueAt, now);
 
@@ -204,11 +198,6 @@ namespace QuizMate.Domain.Assignments.Entities
             || (showCorrectAnswersAfterDue
                 && (status == AssignmentStatus.Closed || (dueAt.HasValue && now >= dueAt.Value)));
 
-        /// <summary>
-        /// Students who submitted while the answers were out have seen them, so once there are attempts a change that would hide
-        /// the answers again (reopening, moving the due date later, turning a practice assignment into an exam, or turning off
-        /// <see cref="ShowCorrectAnswersAfterDue"/>) is refused: it would let those students resubmit with the answers in hand.
-        /// </summary>
         private void EnsureAnswersStayRevealed(bool revealedAfterChange, DateTime now, bool hasAttempts)
         {
             if (hasAttempts && AreAnswersRevealed(now) && !revealedAfterChange)

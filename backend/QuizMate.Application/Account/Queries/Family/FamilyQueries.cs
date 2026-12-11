@@ -8,15 +8,15 @@ namespace QuizMate.Application.Account.Queries.Family
     internal sealed class GetLinkedChildrenQueryHandler
         : IQueryHandler<GetLinkedChildrenQuery, List<LinkedChildResponse>>
     {
-        private readonly IFamilyQueryService _service;
+        private readonly IFamilyQueryService _familyQueryService;
 
-        public GetLinkedChildrenQueryHandler(IFamilyQueryService service)
+        public GetLinkedChildrenQueryHandler(IFamilyQueryService familyQueryService)
         {
-            _service = service;
+            _familyQueryService = familyQueryService;
         }
 
         public Task<List<LinkedChildResponse>> HandleAsync(GetLinkedChildrenQuery query, CancellationToken cancellationToken) =>
-            _service.ListChildrenAsync(cancellationToken);
+            _familyQueryService.ListChildrenAsync(cancellationToken);
     }
 
     public record GetLinkedParentsQuery : IQuery<List<LinkedParentResponse>>;
@@ -24,14 +24,14 @@ namespace QuizMate.Application.Account.Queries.Family
     internal sealed class GetLinkedParentsQueryHandler
         : IQueryHandler<GetLinkedParentsQuery, List<LinkedParentResponse>>
     {
-        private readonly IFamilyQueryService _service;
+        private readonly IFamilyQueryService _familyQueryService;
 
-        public GetLinkedParentsQueryHandler(IFamilyQueryService service)
+        public GetLinkedParentsQueryHandler(IFamilyQueryService familyQueryService)
         {
-            _service = service;
+            _familyQueryService = familyQueryService;
         }
 
         public Task<List<LinkedParentResponse>> HandleAsync(GetLinkedParentsQuery query, CancellationToken cancellationToken) =>
-            _service.ListParentsAsync(cancellationToken);
+            _familyQueryService.ListParentsAsync(cancellationToken);
     }
 }

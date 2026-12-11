@@ -20,7 +20,6 @@ namespace QuizMate.Domain.QuizSessions.Entities
 
         public bool IsHost(int userId) => HostId == userId;
 
-        /// <summary>CurrentQuestionIndex counts questions in Index order, whatever order they were loaded in.</summary>
         public Question? CurrentQuestion => CurrentQuestionIndex >= 0
             ? Publication.Questions.OrderBy(question => question.Index).ElementAtOrDefault(CurrentQuestionIndex)
             : null;
@@ -63,7 +62,6 @@ namespace QuizMate.Domain.QuizSessions.Entities
             Complete(now);
         }
 
-        /// <summary>Closing an already completed session refreshes its end time.</summary>
         public void Close(int userId, DateTime now)
         {
             EnsureHost(userId, "Only the host can end the session");

@@ -18,7 +18,7 @@ The study companion: topic mastery, the mistake notebook, smart practice, the cl
 
 - **Domain (`backend/QuizMate.Domain/Analytics/`):** `StudentTopicMastery` (one row per student, topic and cognitive level; `RecordAttempt` keeps a 0–100 exponential moving average weighted by source), `MistakeEntry` (one row per student and question; `RecordWrong`, `RecordCorrect` resolves it), `ParentWeeklyDigest` (one row per parent, student and week).
 - **Application:** `backend/QuizMate.Application/Analytics/Queries/Analytics/AnalyticsQueryService.cs` (skill map, mistakes, heatmap, child dashboard, digests) and `backend/QuizMate.Application/Analytics/Commands/Analytics/AnalyticsCommandService.cs` (smart practice, remedial assignment, mark digest read). Score cut-offs live in `backend/QuizMate.Application/Analytics/MasteryThresholds.cs`.
-- **Jobs:** `backend/QuizMate.Application/Analytics/Jobs/StudentAnalyticsUpdater.cs` behind `UpdateStudentAnalyticsFromResultJob`, `UpdateStudentAnalyticsFromSessionJob` and the recurring `GenerateParentWeeklyDigestsJob`.
+- **Jobs:** `backend/QuizMate.Application/Analytics/Jobs/StudentAnalyticsManager.cs` behind `UpdateStudentAnalyticsFromResultJob`, `UpdateStudentAnalyticsFromSessionJob` and the recurring `GenerateParentWeeklyDigestsJob`.
 - **Contracts:** `backend/QuizMate.Contracts/Analytics/{Requests,Responses}/`.
 
 ## Persistence
@@ -46,7 +46,7 @@ Smart practice and remedial assignments create a private quiz and publish it at 
 ## Hazards
 
 - A successful job that runs twice double-counts an attempt; Hangfire retries only failed runs, which roll back.
-- `StudentAnalyticsUpdater` caches rows staged in one run. Without the cache, two answers on the same topic and level insert duplicate mastery rows and break the unique index.
+- `StudentAnalyticsManager` caches rows staged in one run. Without the cache, two answers on the same topic and level insert duplicate mastery rows and break the unique index.
 - `UpdateFromLatestResultAsync` reads the newest result for the quiz and user, because `ResultSubmittedDomainEvent` carries no result id.
 
 ## Read next

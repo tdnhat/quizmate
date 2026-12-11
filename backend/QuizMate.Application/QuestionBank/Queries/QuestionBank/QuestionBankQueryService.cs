@@ -11,7 +11,7 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
 {
     internal sealed class QuestionBankQueryService : IQuestionBankQueryService
     {
-        private readonly IQuestionBankRepository questionBankRepo;
+        private readonly IQuestionBankRepository _questionBankRepo;
         private readonly ICurrentUser _currentUser;
 
         public QuestionBankQueryService(IQuestionBankRepository questionBankRepo
@@ -25,7 +25,7 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
         {
             var callerId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
-            var query = questionBankRepo.GetQuery().AsNoTracking();
+            var query = _questionBankRepo.GetQuery().AsNoTracking();
 
             query = request.Scope?.ToLowerInvariant() switch
             {
@@ -79,8 +79,7 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
             var callerId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
 
-            return await _questionBankRepo.GetQuery(bankItem => bankItem.Id == id
-                        && (bankItem.IsPublic || isAdmin || bankItem.OwnerId == callerId))
+            return await _questionBankRepo.GetAccessibleByIdQuery(id, callerId, isAdmin)
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Select(QuestionBankItemResponse.GetSelection())

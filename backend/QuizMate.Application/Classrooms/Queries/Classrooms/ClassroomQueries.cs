@@ -10,15 +10,15 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
     internal sealed class GetTeachingClassroomsQueryHandler
         : IQueryHandler<GetTeachingClassroomsQuery, PagingResult<ClassroomResponse>>
     {
-        private readonly IClassroomQueryService _service;
+        private readonly IClassroomQueryService _classroomQueryService;
 
-        public GetTeachingClassroomsQueryHandler(IClassroomQueryService service)
+        public GetTeachingClassroomsQueryHandler(IClassroomQueryService classroomQueryService)
         {
-            _service = service;
+            _classroomQueryService = classroomQueryService;
         }
 
         public Task<PagingResult<ClassroomResponse>> HandleAsync(GetTeachingClassroomsQuery query, CancellationToken cancellationToken) =>
-            _service.ListTeachingAsync(query.Request, cancellationToken);
+            _classroomQueryService.ListTeachingAsync(query.Request, cancellationToken);
     }
 
     public record GetEnrolledClassroomsQuery(ListClassroomsRequest Request) : IQuery<PagingResult<ClassroomResponse>>;
@@ -26,15 +26,15 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
     internal sealed class GetEnrolledClassroomsQueryHandler
         : IQueryHandler<GetEnrolledClassroomsQuery, PagingResult<ClassroomResponse>>
     {
-        private readonly IClassroomQueryService _service;
+        private readonly IClassroomQueryService _classroomQueryService;
 
-        public GetEnrolledClassroomsQueryHandler(IClassroomQueryService service)
+        public GetEnrolledClassroomsQueryHandler(IClassroomQueryService classroomQueryService)
         {
-            _service = service;
+            _classroomQueryService = classroomQueryService;
         }
 
         public Task<PagingResult<ClassroomResponse>> HandleAsync(GetEnrolledClassroomsQuery query, CancellationToken cancellationToken) =>
-            _service.ListEnrolledAsync(query.Request, cancellationToken);
+            _classroomQueryService.ListEnrolledAsync(query.Request, cancellationToken);
     }
 
     public record GetClassroomByIdQuery(int Id) : IQuery<ClassroomResponse>;
@@ -42,15 +42,15 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
     internal sealed class GetClassroomByIdQueryHandler
         : IQueryHandler<GetClassroomByIdQuery, ClassroomResponse>
     {
-        private readonly IClassroomQueryService _service;
+        private readonly IClassroomQueryService _classroomQueryService;
 
-        public GetClassroomByIdQueryHandler(IClassroomQueryService service)
+        public GetClassroomByIdQueryHandler(IClassroomQueryService classroomQueryService)
         {
-            _service = service;
+            _classroomQueryService = classroomQueryService;
         }
 
         public Task<ClassroomResponse> HandleAsync(GetClassroomByIdQuery query, CancellationToken cancellationToken) =>
-            _service.GetByIdAsync(query.Id, cancellationToken);
+            _classroomQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
 
     public record GetClassroomMembersQuery(int ClassroomId) : IQuery<List<ClassroomMemberResponse>>;
@@ -58,15 +58,15 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
     internal sealed class GetClassroomMembersQueryHandler
         : IQueryHandler<GetClassroomMembersQuery, List<ClassroomMemberResponse>>
     {
-        private readonly IClassroomQueryService _service;
+        private readonly IClassroomQueryService _classroomQueryService;
 
-        public GetClassroomMembersQueryHandler(IClassroomQueryService service)
+        public GetClassroomMembersQueryHandler(IClassroomQueryService classroomQueryService)
         {
-            _service = service;
+            _classroomQueryService = classroomQueryService;
         }
 
         public Task<List<ClassroomMemberResponse>> HandleAsync(GetClassroomMembersQuery query, CancellationToken cancellationToken) =>
-            _service.ListMembersAsync(query.ClassroomId, cancellationToken);
+            _classroomQueryService.ListMembersAsync(query.ClassroomId, cancellationToken);
     }
 
     public record GetClassroomGroupsQuery(int ClassroomId) : IQuery<List<ClassroomGroupResponse>>;
@@ -74,14 +74,14 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
     internal sealed class GetClassroomGroupsQueryHandler
         : IQueryHandler<GetClassroomGroupsQuery, List<ClassroomGroupResponse>>
     {
-        private readonly IClassroomQueryService _service;
+        private readonly IClassroomQueryService _classroomQueryService;
 
-        public GetClassroomGroupsQueryHandler(IClassroomQueryService service)
+        public GetClassroomGroupsQueryHandler(IClassroomQueryService classroomQueryService)
         {
-            _service = service;
+            _classroomQueryService = classroomQueryService;
         }
 
         public Task<List<ClassroomGroupResponse>> HandleAsync(GetClassroomGroupsQuery query, CancellationToken cancellationToken) =>
-            _service.ListGroupsAsync(query.ClassroomId, cancellationToken);
+            _classroomQueryService.ListGroupsAsync(query.ClassroomId, cancellationToken);
     }
 }

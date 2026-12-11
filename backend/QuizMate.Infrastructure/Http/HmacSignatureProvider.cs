@@ -5,7 +5,6 @@ namespace QuizMate.Infrastructure.Http;
 
 public static class HmacSignatureProvider
 {
-    /// <summary>Upper-case hex HMAC-SHA256 of <c>{timestamp}.{raw body}</c>.</summary>
     public static string GenerateHmacSignature(string data, string timestamp, string secretKey)
     {
         var message = $"{timestamp}.{data}";

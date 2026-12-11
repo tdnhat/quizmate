@@ -38,7 +38,7 @@ const QuizSessionBreadcrumb = ({ quiz }: QuizSessionBreadcrumbProps) => {
 
                 <BreadcrumbItem>
                     <Link
-                        to={`/quizzes/${quiz.slug}`}
+                        to={`/quizzes/id/${quiz.id}`}
                         className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
                     >
                         {quiz?.title}

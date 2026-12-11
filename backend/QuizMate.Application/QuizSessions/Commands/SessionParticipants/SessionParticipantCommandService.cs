@@ -17,12 +17,12 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
     internal sealed class SessionParticipantCommandService : ISessionParticipantCommandService
     {
         private readonly ILogger<SessionParticipantCommandService> _logger;
-        private readonly IQuizSessionRepository quizSessionRepo;
-        private readonly IQuizSessionParticipantRepository quizSessionParticipantRepo;
+        private readonly IQuizSessionRepository _quizSessionRepo;
+        private readonly IQuizSessionParticipantRepository _quizSessionParticipantRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
-        private readonly IWebSocketConnectionStore _connections;
+        private readonly IWebSocketConnectionStore _webSocketConnectionStore;
         private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
         private readonly ITokenService _tokenService;
 
@@ -31,7 +31,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider
-            , IWebSocketConnectionStore connections
+            , IWebSocketConnectionStore webSocketConnectionStore
             , IQuizSessionRealtimePusher quizSessionRealtimePusher
             , ITokenService tokenService
             , ILogger<SessionParticipantCommandService> logger)
@@ -42,7 +42,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
-            _connections = connections;
+            _webSocketConnectionStore = webSocketConnectionStore;
             _quizSessionRealtimePusher = quizSessionRealtimePusher;
             _tokenService = tokenService;
         }
@@ -132,7 +132,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new ConflictException("Cannot join this session");
             }
 
-            if (!await _connections.IsOwnedByAsync(ownerKey, connectionId, cancellationToken))
+            if (!await _webSocketConnectionStore.IsOwnedByAsync(ownerKey, connectionId, cancellationToken))
             {
                 throw new BadRequestException("An active realtime connection for the current user is required to join a session");
             }
@@ -153,7 +153,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             bool subscribed;
             try
             {
-                subscribed = await _connections.TrySubscribeAsync(ownerKey
+                subscribed = await _webSocketConnectionStore.TrySubscribeAsync(ownerKey
                     , connectionId
                     , WebSocketEnum.ActionType.QuizSession
                     , WebSocketServiceExtensions.ToHubData(sessionId)

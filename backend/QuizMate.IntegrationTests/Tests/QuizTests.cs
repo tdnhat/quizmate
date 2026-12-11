@@ -77,7 +77,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
     #region Happy cases
 
     [Fact]
-    public async Task Create_ValidRequest_IsReadableByIdSlugListAndMyQuizzes()
+    public async Task Create_ValidRequest_IsReadableByIdListAndMyQuizzes()
     {
         var owner = await api.CreateUserAsync();
         var title = $"Findable {Guid.NewGuid():N}"[..24];
@@ -89,8 +89,9 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Equal(owner.Id, quiz.Owner.Id);
 
         var anonymous = api.Client();
-        Assert.Equal(title, (await GetQuizAsync(anonymous, id)).Title);
-        Assert.Equal(id, (await anonymous.GetAsync<TakeQuizResponse>($"/api/quizzes/by-slug/{quiz.Slug}")).Id);
+        var readable = await GetQuizAsync(anonymous, id);
+        Assert.Equal(title, readable.Title);
+        Assert.Equal(id, readable.Id);
         Assert.Contains(id, await ListIdsAsync(anonymous, $"/api/quizzes?search={Uri.EscapeDataString(title)}"));
         Assert.Contains(id, await ListIdsAsync(api.Client(owner), "/api/quizzes/mine"));
     }
@@ -213,7 +214,6 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Equal(quiz.Id, quizId);
         var body = await client.GetAsync<QuizResponse>($"/api/quizzes/{quizId}/draft");
         Assert.Equal(title, body.Title);
-        Assert.Equal(quiz.Slug, body.Slug);
         Assert.Equal(owner.Id, body.Owner.Id);
         Assert.NotNull(body.PublishedId);
         Assert.NotEqual(quiz.PublishedId, body.PublishedId);
@@ -278,7 +278,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task Create_ConcurrentSameTitle_PersistsOnlyUniqueSlugs()
+    public async Task Create_ConcurrentSameTitle_PersistsBothWithDistinctIds()
     {
         var user = await api.CreateUserAsync();
         var client = api.Client(user);
@@ -289,26 +289,11 @@ public sealed class QuizTests(QuizMateApiFactory api)
             client.PostAsJsonAsync("/api/quizzes", request),
             client.PostAsJsonAsync("/api/quizzes", request));
 
-        Assert.Contains(responses, response => response.StatusCode == HttpStatusCode.Created);
-        Assert.All(responses, response => Assert.True(response.StatusCode is HttpStatusCode.Created or HttpStatusCode.Conflict));
-        var quizzes = await client.GetAsync<PagingResult<QuizSummaryResponse>>("/api/quizzes/mine");
-        var slugs = quizzes.Items.Where(quiz => quiz.Title == title).Select(quiz => quiz.Slug).ToList();
-        Assert.Equal(responses.Count(response => response.StatusCode == HttpStatusCode.Created), slugs.Count);
-        Assert.Equal(slugs.Count, slugs.Distinct().Count());
-    }
-
-    [Fact]
-    public async Task Update_SameTitle_KeepsTheSlug()
-    {
-        var owner = await api.CreateUserAsync();
-        var quiz = await api.CreateQuizAsync(owner);
-
-        var client = api.Client(owner);
-        var updatedId = await (await client.PutAsJsonAsync($"/api/quizzes/{quiz.Id}", AsUpdateRequest(quiz, quiz.Title)))
-            .ShouldHaveStatus<int>(HttpStatusCode.OK);
-        var body = await client.GetAsync<QuizResponse>($"/api/quizzes/{updatedId}/draft");
-
-        Assert.Equal(quiz.Slug, body.Slug);
+        var firstId = await responses[0].ShouldHaveStatus<int>(HttpStatusCode.Created);
+        var secondId = await responses[1].ShouldHaveStatus<int>(HttpStatusCode.Created);
+        Assert.NotEqual(firstId, secondId);
+        Assert.Equal(title, (await GetQuizAsync(client, firstId)).Title);
+        Assert.Equal(title, (await GetQuizAsync(client, secondId)).Title);
     }
 
     [Fact]
@@ -705,33 +690,38 @@ public sealed class QuizTests(QuizMateApiFactory api)
     #endregion
 
     [Fact]
-    public async Task GetByIdAndSlug_TakeQuizOmitsSolutions()
+    public async Task GetById_TakeQuizOmitsSolutionsAndSlug()
     {
         var owner = await api.CreateUserAsync();
         var quiz = await api.CreateQuizAsync(owner);
         Assert.Contains(quiz.Questions[0].Answers, answer => answer.IsCorrect);
 
-        foreach (var url in new[] { $"/api/quizzes/{quiz.Id}", $"/api/quizzes/by-slug/{quiz.Slug}" })
+        // Read as JSON: the test checks that the solutions are absent from the payload, not only from the type
+        var body = await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Id}");
+        Assert.False(body.AsObject().ContainsKey("slug"));
+        var questions = body["questions"]!.AsArray();
+        Assert.NotEmpty(questions);
+        foreach (var item in questions)
         {
-            // Read as JSON: the test checks that the solutions are absent from the payload, not only from the type
-            var body = await api.Client().GetJsonAsync(url);
-            var questions = body["questions"]!.AsArray();
-            Assert.NotEmpty(questions);
-            foreach (var item in questions)
+            var question = item!.AsObject();
+            Assert.False(question.ContainsKey("explanation"));
+            var answers = question["answers"]!.AsArray();
+            Assert.NotEmpty(answers);
+            foreach (var option in answers)
             {
-                var question = item!.AsObject();
-                Assert.False(question.ContainsKey("explanation"));
-                var answers = question["answers"]!.AsArray();
-                Assert.NotEmpty(answers);
-                foreach (var option in answers)
-                {
-                    var answer = option!.AsObject();
-                    Assert.True(answer.Int("id") > 0);
-                    Assert.False(answer.ContainsKey("isCorrect"));
-                    Assert.False(answer.ContainsKey("explanation"));
-                }
+                var answer = option!.AsObject();
+                Assert.True(answer.Int("id") > 0);
+                Assert.False(answer.ContainsKey("isCorrect"));
+                Assert.False(answer.ContainsKey("explanation"));
             }
         }
+    }
+
+    [Fact]
+    public async Task GetBySlug_RetiredEndpoint_ReturnsGone()
+    {
+        var problem = await api.Client().GetJsonAsync("/api/quizzes/by-slug/old-quiz", HttpStatusCode.Gone);
+        Assert.Contains("/api/quizzes/{id}", problem["detail"]!.GetValue<string>());
     }
 
     [Fact]
@@ -743,13 +733,11 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var quiz = await api.CreateQuizAsync(owner, isPublic: false);
         var id = quiz.Id;
 
-        foreach (var url in new[] { $"/api/quizzes/{id}", $"/api/quizzes/by-slug/{quiz.Slug}" })
-        {
-            await api.Client().GetJsonAsync(url, HttpStatusCode.NotFound);
-            await api.Client(other).GetJsonAsync(url, HttpStatusCode.NotFound);
-            Assert.Equal(id, (await api.Client(owner).GetAsync<TakeQuizResponse>(url)).Id);
-            Assert.Equal(id, (await api.Client(admin).GetAsync<TakeQuizResponse>(url)).Id);
-        }
+        var quizUrl = $"/api/quizzes/{id}";
+        await api.Client().GetJsonAsync(quizUrl, HttpStatusCode.NotFound);
+        await api.Client(other).GetJsonAsync(quizUrl, HttpStatusCode.NotFound);
+        Assert.Equal(id, (await GetQuizAsync(api.Client(owner), id)).Id);
+        Assert.Equal(id, (await GetQuizAsync(api.Client(admin), id)).Id);
 
         var search = Uri.EscapeDataString(quiz.Title);
         foreach (var url in new[] { $"/api/quizzes?search={search}", $"/api/quizzes?search={search}&isPublic=false", $"/api/quizzes/by-subject-slug/{TestApi.SeededSubjectSlug}" })
@@ -987,7 +975,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         var participantUser = await api.CreateUserAsync();
         var client = api.Client(owner);
         var quiz = await api.CreateQuizAsync(owner, questionCount: 1);
-        var runtimeUrl = $"/api/quizzes/by-slug/{quiz.Slug}";
+        var runtimeUrl = $"/api/quizzes/{quiz.Id}";
         var draftUrl = $"/api/quizzes/{quiz.Id}/draft";
         var publishUrl = $"/api/quizzes/{quiz.Id}/publish";
         var request = new SaveQuizDraftRequest

@@ -14,7 +14,6 @@ namespace QuizMate.Contracts.Quizzes.Responses
             {
                 Id = quiz.Id,
                 Title = content.Title,
-                Slug = quiz.Slug,
                 Description = content.Description,
                 CreatedAt = quiz.CreatedAt,
                 UpdatedAt = quiz.UpdatedAt,
@@ -83,10 +82,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
         private static readonly Expression<Func<QuizEntity, TakeQuizResponse>> DraftSelection =
             QuizContentSelection.ForDraft(ContentSelection);
 
-        /// <summary>The current published copy that callers take. Use it only on published quizzes.</summary>
         public new static Expression<Func<QuizEntity, TakeQuizResponse>> GetSelection() => PublishedSelection;
 
-        /// <summary>The draft when <paramref name="published"/> is false, for an owner previewing an unpublished quiz.</summary>
         public new static Expression<Func<QuizEntity, TakeQuizResponse>> GetSelection(bool published) =>
             published ? PublishedSelection : DraftSelection;
     }

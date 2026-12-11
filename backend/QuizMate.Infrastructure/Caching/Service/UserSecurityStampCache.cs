@@ -10,12 +10,12 @@ internal sealed class UserSecurityStampCache : IUserSecurityStampCache
 {
     private static readonly TimeSpan CacheLifetime = TimeSpan.FromMinutes(10);
 
-    private readonly IDatabase _redis;
+    private readonly IDatabase _database;
     private readonly IDbFactory<ApplicationDbContext> _dbFactory;
 
     public UserSecurityStampCache(IConnectionMultiplexer connection, IDbFactory<ApplicationDbContext> dbFactory)
     {
-        _redis = connection.GetDatabase();
+        _database = connection.GetDatabase();
         _dbFactory = dbFactory;
     }
 
@@ -27,7 +27,7 @@ internal sealed class UserSecurityStampCache : IUserSecurityStampCache
         }
 
         var key = CacheKeys.UserSecurityStamp(userId);
-        var cached = await _redis.StringGetAsync(key);
+        var cached = await _database.StringGetAsync(key);
         if (cached.HasValue && string.Equals((string?)cached, tokenStamp, StringComparison.Ordinal))
         {
             return true;
@@ -40,17 +40,17 @@ internal sealed class UserSecurityStampCache : IUserSecurityStampCache
             .SingleOrDefaultAsync(cancellationToken);
         if (string.IsNullOrEmpty(current))
         {
-            await _redis.KeyDeleteAsync(key);
+            await _database.KeyDeleteAsync(key);
             return false;
         }
 
-        await _redis.StringSetAsync(key, current, CacheLifetime);
+        await _database.StringSetAsync(key, current, CacheLifetime);
         return string.Equals(current, tokenStamp, StringComparison.Ordinal);
     }
 
     public async Task InvalidateAsync(int userId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await _redis.KeyDeleteAsync(CacheKeys.UserSecurityStamp(userId));
+        await _database.KeyDeleteAsync(CacheKeys.UserSecurityStamp(userId));
     }
 }

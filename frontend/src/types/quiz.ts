@@ -76,7 +76,6 @@ export interface Question extends TakeQuizQuestion {
 
 export interface Quiz {
     id: number;
-    slug: string;
     title: string;
     description?: string;
     categoryId?: number;

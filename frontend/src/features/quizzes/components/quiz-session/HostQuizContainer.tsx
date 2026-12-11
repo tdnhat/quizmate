@@ -55,7 +55,7 @@ const HostQuizContainer = () => {
             navigate(`/quiz-sessions/${sessionId}/report`);
             return;
         }
-        navigate(`/quizzes/${quiz.slug}`);
+        navigate(`/quizzes/id/${quiz.id}`);
     };
 
     // Refresh participants only instead of full page reload
@@ -210,7 +210,7 @@ const HostQuizContainer = () => {
                                         </p>
                                     </div>
                                     <Link
-                                        to={`/quizzes/${quiz.slug}`}
+                                        to={`/quizzes/id/${quiz.id}`}
                                         className="cursor-pointer text-sm hover:underline text-blue-500 hover:text-blue-600 flex items-center"
                                     >
                                         View Quiz Details

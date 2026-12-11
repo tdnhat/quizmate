@@ -13,27 +13,26 @@ namespace QuizMate.Application.Quizzes.Queries.QuizPublishing
 
     internal sealed class QuizPublishQueryService : IQuizPublishQueryService
     {
-        private readonly IQuizRepository quizRepo;
-        private readonly IQuizPublishTrackingRepository quizPublishTrackingRepo;
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IQuizRepository _quizRepo;
+        private readonly IQuizPublishTrackingRepository _quizPublishTrackingRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
 
         public QuizPublishQueryService(IQuizRepository quizRepo
             , IQuizPublishTrackingRepository quizPublishTrackingRepo
-            , IQuizPermissionChecker quizPermissions)
+            , IQuizPermissionChecker quizPermissionChecker)
         {
             _quizRepo = quizRepo;
             _quizPublishTrackingRepo = quizPublishTrackingRepo;
-            _quizPermissions = quizPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
         }
 
-        /// <summary>The fallback for a Studio that missed the realtime publish notice.</summary>
         public async Task<QuizPublishResponse> GetPublishStatusAsync(int quizId, int trackingId, CancellationToken cancellationToken)
         {
             var quiz = await _quizRepo.GetAsync(candidate => candidate.Id == quizId, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
-            _quizPermissions.EnsureCanManage(quiz);
+            _quizPermissionChecker.EnsureCanManage(quiz);
 
-            return await _quizPublishTrackingRepo.GetQuery(tracking => tracking.Id == trackingId && tracking.QuizId == quizId)
+            return await _quizPublishTrackingRepo.GetByIdForQuizQuery(trackingId, quizId)
                     .AsNoTracking()
                     .Select(QuizPublishResponse.GetSelection())
                     .FirstOrDefaultAsync(cancellationToken)

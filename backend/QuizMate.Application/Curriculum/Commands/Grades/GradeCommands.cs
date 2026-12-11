@@ -9,15 +9,15 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
     internal sealed class CreateGradeCommandHandler
         : ICommandHandler<CreateGradeCommand, int>
     {
-        private readonly IGradeCommandService _service;
+        private readonly IGradeCommandService _gradeCommandService;
 
-        public CreateGradeCommandHandler(IGradeCommandService service)
+        public CreateGradeCommandHandler(IGradeCommandService gradeCommandService)
         {
-            _service = service;
+            _gradeCommandService = gradeCommandService;
         }
 
         public Task<int> HandleAsync(CreateGradeCommand command, CancellationToken cancellationToken) =>
-            _service.CreateAsync(command.Request, cancellationToken);
+            _gradeCommandService.CreateAsync(command.Request, cancellationToken);
     }
 
     public record UpdateGradeCommand(int Id, UpdateGradeRequest Request) : ICommand<int>;
@@ -25,15 +25,15 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
     internal sealed class UpdateGradeCommandHandler
         : ICommandHandler<UpdateGradeCommand, int>
     {
-        private readonly IGradeCommandService _service;
+        private readonly IGradeCommandService _gradeCommandService;
 
-        public UpdateGradeCommandHandler(IGradeCommandService service)
+        public UpdateGradeCommandHandler(IGradeCommandService gradeCommandService)
         {
-            _service = service;
+            _gradeCommandService = gradeCommandService;
         }
 
         public Task<int> HandleAsync(UpdateGradeCommand command, CancellationToken cancellationToken) =>
-            _service.UpdateAsync(command.Id, command.Request, cancellationToken);
+            _gradeCommandService.UpdateAsync(command.Id, command.Request, cancellationToken);
     }
 
     public record ToggleActiveGradeCommand(int Id) : ICommand<ToggleActiveCurriculumItemResponse>;
@@ -41,15 +41,15 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
     internal sealed class ToggleActiveGradeCommandHandler
         : ICommandHandler<ToggleActiveGradeCommand, ToggleActiveCurriculumItemResponse>
     {
-        private readonly IGradeCommandService _service;
+        private readonly IGradeCommandService _gradeCommandService;
 
-        public ToggleActiveGradeCommandHandler(IGradeCommandService service)
+        public ToggleActiveGradeCommandHandler(IGradeCommandService gradeCommandService)
         {
-            _service = service;
+            _gradeCommandService = gradeCommandService;
         }
 
         public Task<ToggleActiveCurriculumItemResponse> HandleAsync(ToggleActiveGradeCommand command, CancellationToken cancellationToken) =>
-            _service.ToggleActiveAsync(command.Id, cancellationToken);
+            _gradeCommandService.ToggleActiveAsync(command.Id, cancellationToken);
     }
 
     public record DeleteGradeCommand(int Id) : ICommand;
@@ -57,16 +57,16 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
     internal sealed class DeleteGradeCommandHandler
         : ICommandHandler<DeleteGradeCommand, Unit>
     {
-        private readonly IGradeCommandService _service;
+        private readonly IGradeCommandService _gradeCommandService;
 
-        public DeleteGradeCommandHandler(IGradeCommandService service)
+        public DeleteGradeCommandHandler(IGradeCommandService gradeCommandService)
         {
-            _service = service;
+            _gradeCommandService = gradeCommandService;
         }
 
         public async Task<Unit> HandleAsync(DeleteGradeCommand command, CancellationToken cancellationToken)
         {
-            await _service.DeleteAsync(command.Id, cancellationToken);
+            await _gradeCommandService.DeleteAsync(command.Id, cancellationToken);
             return Unit.Value;
         }
     }

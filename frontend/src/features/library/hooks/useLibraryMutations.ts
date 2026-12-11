@@ -35,7 +35,7 @@ const invalidateQuizLists = (queryClient: ReturnType<typeof useQueryClient>) => 
 const invalidateChangedQuiz = (queryClient: ReturnType<typeof useQueryClient>, quiz: Quiz) => {
     invalidateQuizLists(queryClient);
     void queryClient.invalidateQueries({ queryKey: ["all-quizzes"], refetchType: "none" });
-    void queryClient.invalidateQueries({ queryKey: ["quiz", quiz.slug], refetchType: "none" });
+    void queryClient.invalidateQueries({ queryKey: ["quiz", quiz.id], refetchType: "none" });
     void queryClient.invalidateQueries({ queryKey: ["quiz-manage", String(quiz.id)], refetchType: "none" });
 };
 

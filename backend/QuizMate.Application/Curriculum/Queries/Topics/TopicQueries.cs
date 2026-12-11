@@ -8,15 +8,15 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
     internal sealed class GetTopicsBySubjectQueryHandler
         : IQueryHandler<GetTopicsBySubjectQuery, List<TopicResponse>>
     {
-        private readonly ITopicQueryService _service;
+        private readonly ITopicQueryService _topicQueryService;
 
-        public GetTopicsBySubjectQueryHandler(ITopicQueryService service)
+        public GetTopicsBySubjectQueryHandler(ITopicQueryService topicQueryService)
         {
-            _service = service;
+            _topicQueryService = topicQueryService;
         }
 
         public Task<List<TopicResponse>> HandleAsync(GetTopicsBySubjectQuery query, CancellationToken cancellationToken) =>
-            _service.ListBySubjectAsync(query.SubjectId, cancellationToken);
+            _topicQueryService.ListBySubjectAsync(query.SubjectId, cancellationToken);
     }
 
     public record GetTopicByIdQuery(int Id) : IQuery<TopicResponse>;
@@ -24,14 +24,14 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
     internal sealed class GetTopicByIdQueryHandler
         : IQueryHandler<GetTopicByIdQuery, TopicResponse>
     {
-        private readonly ITopicQueryService _service;
+        private readonly ITopicQueryService _topicQueryService;
 
-        public GetTopicByIdQueryHandler(ITopicQueryService service)
+        public GetTopicByIdQueryHandler(ITopicQueryService topicQueryService)
         {
-            _service = service;
+            _topicQueryService = topicQueryService;
         }
 
         public Task<TopicResponse> HandleAsync(GetTopicByIdQuery query, CancellationToken cancellationToken) =>
-            _service.GetByIdAsync(query.Id, cancellationToken);
+            _topicQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
 }

@@ -14,15 +14,20 @@ Issues found by reading the code on branch `v2` while writing the V2 integration
 | Resetting a managed child's password needed a token provider that Identity did not register (expected `500`). | `.AddDefaultTokenProviders()` in `backend/QuizMate.Api/DependencyInjection.cs`. Tests `FamilyTests.ResetManagedChildPassword_*`. |
 | `Exam` assignments showed correctness and explanations straight after submission. | `Assignment.AreAnswersRevealed` and `ResultQueryService`. Tests `AssignmentExamModeTests`. |
 | L1: the take view listed `Ordering` items in authored order and sorted `Matching` right-hand items alphabetically. | `QuizQueryService` shuffles both, seeded by question and caller. Tests `QuestionTypeGradingTests.TakeView_*_AuthoredInOrder_*`. |
-| L2: the mistake notebook and smart practice showed an exam's wrong answers before the exam revealed them. | Both skip quizzes from `IUnrevealedExamReader`. Test `AnalyticsTests.ExamMistakes_StayOutOfTheNotebookUntilTheExamRevealsItsAnswers`. |
+| L2: the mistake notebook and smart practice showed an exam's wrong answers before the exam revealed them. | Both skip quizzes from `IUnrevealedExamProvider`. Test `AnalyticsTests.ExamMistakes_StayOutOfTheNotebookUntilTheExamRevealsItsAnswers`. |
 | L3: a student could take an assigned exam's quiz solo for full feedback. | `ResultCommandService.SubmitAsync` returns `409` while the exam hides its answers. Tests `AssignmentExamModeTests.SoloAttempt_*`. |
 | L4: reopening an exam or moving `DueAt` later hid released answers again. | Once an assignment has attempts, `Assignment.Update` and `Reopen` refuse a change that hides released answers (`409`). Tests `AssignmentExamModeTests.ReopenExam*`, `MovingDueLater*`, `Practice*`. |
 | C1: deleting a group that an assignment targets left the assignment targeting nobody. | `ClassroomCommandService.DeleteGroupAsync` returns `409`. Test `AssignmentTests.DeleteGroup_TargetedByAnAssignment_ReturnsConflictUntilTheAssignmentIsGone`. |
-| T1: slugs dropped accented letters, so "Lớp 10" became `lp-10`. | `SlugHelper` keeps each letter's base form ("lop-10"); existing slugs are unchanged. Tests `CurriculumTests.CreateOfficialTopic_VietnameseName_*`, `*_NamesDifferingOnlyInAccents_*`. |
+| T1: slugs dropped accented letters, so "Lớp 10" became `lp-10`. | `SlugProvider` keeps each letter's base form ("lop-10"); existing slugs are unchanged. Tests `CurriculumTests.CreateOfficialTopic_VietnameseName_*`, `*_NamesDifferingOnlyInAccents_*`. |
 | T2: two topics could become each other's parent. | `TopicCommandService` walks the new parent's ancestors and returns `400` on a loop. Tests `CurriculumTests.Update*Topic_ParentIsItsOwn*`. |
 | T3: moving a topic to another subject left its children under a parent in another subject. | A topic with subtopics cannot change subject (`400`). Tests `CurriculumTests.UpdateOfficialTopic_WithChildrenToAnotherSubject_ReturnsBadRequest`, `*_ChildlessTopic_MovesToAnotherSubject`. |
 | A managed child could not sign in (`500`): the token required an email, and a managed child has none. | `TokenService.CreateToken` adds the email claim only when the user has one. Tests `FamilyTests` (managed child sign-in). |
 | `QuestionTypeGradingTests` compared `GradingConfig` as a string, but the `jsonb` column returns normalized JSON (`{"allowPartialCredit": true}`). | The tests compare the JSON by content. |
+| C2: the gradebook showed `NotStarted` for students a `Group` or `SelectedStudents` assignment does not target. | Those cells show `NotAssigned`. Test `ClassroomTests.GetGradebook_StudentOutsideTheTarget_ShowsNotAssigned`. |
+| C3: a non-member could probe an assignment's state, because `EnsureSubmittable` ran before the access check. | `ResultCommandService.SubmitAsync` checks membership and target first. Test `AssignmentTests.Submit_NonMemberToClosedAssignment_ReturnsForbiddenNotConflict`. |
+| C4: removing a member returned `403` to a caller outside the classroom, while read routes return `404`. | `RemoveMemberAsync` returns `404` to outsiders and `403` to members who do not own the classroom. Test `ClassroomTests.ManagementRoutes_NonOwnerTeacher_*`. |
+| C5: `AssignmentResponse.TargetStudentIds` exposed classmates' user ids to targeted students. | Students get an empty list; the teacher and admins see the ids. Test `AssignmentTests.Create_SelectedStudents_VisibleOnlyToSelected`. |
+| C6: a removed member stayed in their groups. | `RemoveMemberAsync` also removes them from the classroom's groups. Test `ClassroomTests.RemoveMember_AlsoRemovesThemFromTheirGroups`. |
 
 ## Decisions
 
@@ -37,11 +42,6 @@ Made on 2026-12-11 before the fixes started.
 
 | # | Severity | Issue | Where |
 |---|---|---|---|
-| C2 | Medium | The gradebook builds a cell for every active member and every assignment. Students outside a `Group` or `SelectedStudents` assignment show `NotStarted`. `GetSubmissionsAsync` filters by target correctly. | `AssignmentQueryService.GetClassroomGradebookAsync` |
-| C3 | Low | Submitting runs `EnsureSubmittable` (`409`/`400`) before the membership and target check (`403`), so a non-member can probe whether an assignment exists and whether it is closed or not yet started. | `ResultCommandService.SubmitAsync` |
-| C4 | Low | Removing a member returns `403` to a non-member who is not the owner, while the read routes hide the classroom with `404`. | `ClassroomCommandService.RemoveMemberAsync`, `ClassroomPermissionChecker.cs` |
-| C5 | Low | `AssignmentResponse.TargetStudentIds` is shown to every targeted student, which exposes classmates' user ids. | `backend/QuizMate.Contracts/Assignments/Responses/AssignmentResponses.cs` |
-| C6 | Low | Removing a member does not remove them from their groups, so `GET groups` still lists their ids. | `ClassroomCommandService.RemoveMemberAsync` |
 | C7 | Low | `ShuffleQuestions` and `ShuffleAnswers` are stored but nothing applies them when a student takes the quiz. The take view `GET api/quizzes/{id}` does not know which assignment the student is taking, so applying them needs an assignment-aware take route. | `Assignment.cs`, `QuizQueryService.GetTakeQuizAsync` |
 
 ## Question bank

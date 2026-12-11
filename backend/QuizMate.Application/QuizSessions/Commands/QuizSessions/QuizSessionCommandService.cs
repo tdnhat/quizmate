@@ -16,9 +16,9 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 {
     internal sealed class QuizSessionCommandService : IQuizSessionCommandService
     {
-        private readonly IQuizSessionRepository quizSessionRepo;
-        private readonly IQuizPermissionChecker _quizPermissions;
-        private readonly IClassroomPermissionChecker _classroomPermissions;
+        private readonly IQuizSessionRepository _quizSessionRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
+        private readonly IClassroomPermissionChecker _classroomPermissionChecker;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -26,8 +26,8 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public QuizSessionCommandService(IQuizSessionRepository quizSessionRepo
-            , IQuizPermissionChecker quizPermissions
-            , IClassroomPermissionChecker classroomPermissions
+            , IQuizPermissionChecker quizPermissionChecker
+            , IClassroomPermissionChecker classroomPermissionChecker
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider
@@ -35,8 +35,8 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             , IBackgroundJobManager? backgroundJobManager = null)
         {
             _quizSessionRepo = quizSessionRepo;
-            _quizPermissions = quizPermissions;
-            _classroomPermissions = classroomPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
+            _classroomPermissionChecker = classroomPermissionChecker;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -51,12 +51,12 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             var hostId = _currentUser.Id;
             if (classroomId.HasValue)
             {
-                await _classroomPermissions.EnsureCanManageAsync(classroomId.Value, cancellationToken);
+                await _classroomPermissionChecker.EnsureCanManageAsync(classroomId.Value, cancellationToken);
             }
 
             return await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                var quiz = await _quizPermissions.GetReadableQuery()
+                var quiz = await _quizPermissionChecker.GetReadableQuery()
                         .Where(candidate => candidate.Id == quizId)
                         .Select(candidate => new { candidate.Status, candidate.PublishedId })
                         .FirstOrDefaultAsync(token)
@@ -73,7 +73,6 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             }, IsolationLevel.Serializable, cancellationToken: cancellationToken);
         }
 
-        /// <summary>Allows closing a session that has already completed.</summary>
         public async Task EndAsync(int id, CancellationToken cancellationToken)
         {
             var session = await _quizSessionRepo.GetAsync(session => session.Id == id, cancellationToken) ?? throw new NotFoundException("Session not found");

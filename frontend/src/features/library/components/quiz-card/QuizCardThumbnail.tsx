@@ -81,7 +81,7 @@ const QuizCardThumbnail = ({
                     <DropdownMenuContent align="start" className="w-52">
                         <DropdownMenuItem asChild>
                             <Link
-                                to={`/quizzes/${quiz.slug}`}
+                                to={`/quizzes/id/${quiz.id}`}
                                 className="flex items-center cursor-pointer"
                             >
                                 <Eye className="mr-2 h-4 w-4" />

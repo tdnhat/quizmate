@@ -2545,10 +2545,6 @@
           "type": "string"
         },
         {
-          "name": "Slug",
-          "type": "string"
-        },
-        {
           "name": "Description",
           "type": "string?"
         },
@@ -2773,8 +2769,8 @@
         }
       ]
     },
-    "QuizSessionJoinInfoResponse": {
-      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionJoinInfoResponse.cs",
+    "QuizSessionJoinResponse": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionJoinResponse.cs",
       "fields": [
         {
           "name": "Id",
@@ -3033,10 +3029,6 @@
         },
         {
           "name": "Title",
-          "type": "string"
-        },
-        {
-          "name": "Slug",
           "type": "string"
         },
         {
@@ -3899,10 +3891,6 @@
         },
         {
           "name": "Title",
-          "type": "string"
-        },
-        {
-          "name": "Slug",
           "type": "string"
         },
         {

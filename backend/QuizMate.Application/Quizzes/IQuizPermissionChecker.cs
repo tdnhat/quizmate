@@ -4,7 +4,6 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Application.Quizzes
 {
-    /// <summary>Shared permission checks and visibility filters for quizzes.</summary>
     internal interface IQuizPermissionChecker : IFeatureService
     {
         Expression<Func<Quiz, bool>> GetReadFilter();

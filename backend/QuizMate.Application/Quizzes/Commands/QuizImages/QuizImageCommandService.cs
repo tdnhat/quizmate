@@ -10,7 +10,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
     internal sealed class QuizImageCommandService : IQuizImageCommandService
     {
         private readonly IImageStorage _imageStorage;
-        private readonly IQuizRepository quizRepo;
+        private readonly IQuizRepository _quizRepo;
         private readonly ICurrentUser _currentUser;
 
         public QuizImageCommandService(IImageStorage imageStorage
@@ -39,10 +39,6 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
             };
         }
 
-        /// <summary>
-        /// Deletes a stored quiz image unless another user's quiz uses it (admins may delete any) or a published copy
-        /// still shows it.
-        /// </summary>
         public async Task DestroyAsync(string publicId, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(publicId) || publicId.Contains('/'))

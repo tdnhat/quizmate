@@ -5,7 +5,6 @@ namespace QuizMate.Application.Abstractions
         bool IsAuthenticated { get; }
         bool IsGuest { get; }
 
-        /// <summary>The user's id. Throws <see cref="QuizMate.Domain.Exceptions.UnauthorizedException"/> when the request is anonymous or a guest session.</summary>
         int Id { get; }
 
         Guid? GuestId { get; }
@@ -17,7 +16,6 @@ namespace QuizMate.Application.Abstractions
         bool IsAdmin { get; }
         bool IsInRole(string role);
 
-        /// <summary>From the HTTP connection header or the current hub event, when available.</summary>
         string? WsConnectionId { get; }
     }
 }

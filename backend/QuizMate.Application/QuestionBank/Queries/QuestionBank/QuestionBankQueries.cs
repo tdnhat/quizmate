@@ -10,15 +10,15 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
     internal sealed class GetQuestionBankItemsQueryHandler
         : IQueryHandler<GetQuestionBankItemsQuery, PagingResult<QuestionBankItemResponse>>
     {
-        private readonly IQuestionBankQueryService _service;
+        private readonly IQuestionBankQueryService _questionBankQueryService;
 
-        public GetQuestionBankItemsQueryHandler(IQuestionBankQueryService service)
+        public GetQuestionBankItemsQueryHandler(IQuestionBankQueryService questionBankQueryService)
         {
-            _service = service;
+            _questionBankQueryService = questionBankQueryService;
         }
 
         public Task<PagingResult<QuestionBankItemResponse>> HandleAsync(GetQuestionBankItemsQuery query, CancellationToken cancellationToken) =>
-            _service.ListAsync(query.Request, cancellationToken);
+            _questionBankQueryService.ListAsync(query.Request, cancellationToken);
     }
 
     public record GetQuestionBankItemByIdQuery(int Id) : IQuery<QuestionBankItemResponse>;
@@ -26,14 +26,14 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
     internal sealed class GetQuestionBankItemByIdQueryHandler
         : IQueryHandler<GetQuestionBankItemByIdQuery, QuestionBankItemResponse>
     {
-        private readonly IQuestionBankQueryService _service;
+        private readonly IQuestionBankQueryService _questionBankQueryService;
 
-        public GetQuestionBankItemByIdQueryHandler(IQuestionBankQueryService service)
+        public GetQuestionBankItemByIdQueryHandler(IQuestionBankQueryService questionBankQueryService)
         {
-            _service = service;
+            _questionBankQueryService = questionBankQueryService;
         }
 
         public Task<QuestionBankItemResponse> HandleAsync(GetQuestionBankItemByIdQuery query, CancellationToken cancellationToken) =>
-            _service.GetByIdAsync(query.Id, cancellationToken);
+            _questionBankQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
 }

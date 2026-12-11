@@ -9,8 +9,8 @@ Backend details live in the [KB](kb/digest.md) (`python3 tools/kb.py search <wor
 | Term | Meaning |
 |---|---|
 | **User** | A registered account (`AppUser`, `AspNetUsers`). A user may hold several roles. |
-| **Role** | What a user may do across the app: `User` or `Admin` (`RoleNames`). Read the main one with `ResolvePrimaryRole()`, never `FirstOrDefault()`. |
-| **Admin** | A user with the `Admin` role: manages categories, sees every result, reads private quizzes. |
+| **Role** | What a user may do across the app: `User`, `Student`, `Teacher`, `Parent`, or `Admin` (`RoleNames`). Read the main one with `ResolvePrimaryRole()`, never `FirstOrDefault()`. |
+| **Admin** | A user with the `Admin` role: manages curriculum taxonomy, sees every result, reads private quizzes. |
 | **Current user** | Whoever made the request, read from token claims without a DB call (`ICurrentUser`, `HttpCurrentUser`). |
 | **Anonymous caller** | A request without any token (`[AllowAnonymous]` routes). Not a guest: a guest holds a guest token. |
 | **Owner** | The user who created a quiz (`Quiz.OwnerId`, `Quiz.Owner`, `IsOwnedBy`; `owner` in quiz responses). |
@@ -27,11 +27,10 @@ Backend details live in the [KB](kb/digest.md) (`python3 tools/kb.py search <wor
 |---|---|
 | **Quiz** | A set of questions someone can play, solo or in a quiz session (`Quiz`). |
 | **Question** | One thing to answer in a quiz, with its answers (`Question`). Has a question type. |
-| **Question type** | How a question is answered: `SingleChoice` or `TrueFalse` (`QuestionType`). |
+| **Question type** | How a question is answered: `SingleChoice`, `MultipleChoice`, `TrueFalse`, `ShortAnswer`, `FillInTheBlank`, or `Matching` (`QuestionType`). |
 | **Answer** | One of a question's choices, right or wrong (`Answer`, `IsCorrect`). Not what a participant picked: that is a *submitted answer*. |
 | **Explanation** | Why an answer is right or wrong, shown after answering, never in player-facing reads. |
-| **Category** | A topic quizzes are filed under, possibly nested under a parent (`Category`, `ParentCategoryId`). |
-| **Slug** | The URL-safe unique key of a quiz or category (`by-slug/{slug}`). A quiz's slug is fixed once it is published (`CanChangeSlug`). |
+| **Slug** | A URL-safe key derived from a grade, subject, or topic name. Quiz URLs use the quiz ID. |
 | **Tag** | A free word on a quiz for search (`Quiz.Tags`). Not a category. |
 | **Difficulty** | How hard a quiz is: `Beginner`, `Intermediate`, `Advanced` (`QuizDifficulty`). |
 | **Passing score** | The percentage a solo result needs to count as passed (`Quiz.PassingScore`, 0–100). |
@@ -88,7 +87,7 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 | **Standings** | Participants ranked by score inside one quiz session, sent when it ends. Not a *leaderboard*. |
 | **End** | The host stops a quiz session early; refuses one already completed (`End`, `POST {id}/end`). |
 | **Close** | Complete a quiz session; safe to repeat (`Close`, `POST {id}/close`). |
-| **Session results** | Final standings and each participant's answers (`GET {id}/results`, `IQuizSessionResultsReader`). |
+| **Session results** | Final standings and each participant's answers (`GET {id}/results`, `IQuizSessionResultsProvider`). |
 | **Session report** | The host's per-question breakdown after a session (`GET {id}/report`, `QuizSessionReportResponse`). |
 | **Abandoned session** | A quiz session nobody finished, cleaned up by a recurring job (`CleanAbandonedQuizSessionsJob`, `QuizSessionLifetime`). |
 
@@ -113,7 +112,7 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 | **Rank** | An entry's 1-based place (`LeaderboardRanking.ToRankedEntries`). |
 | **Leaderboard score** | Accuracy and time packed into one sortable number (`LeaderboardRanking`). Never shown. |
 | **Populate** | Fill a missing leaderboard from results before writing to it (`EnsurePopulatedAsync`). |
-| **Rebuild** | Replace a leaderboard wholesale from results (`IQuizLeaderboardRebuilder`, `RebuildQuizLeaderboardsJob`). |
+| **Rebuild** | Replace a leaderboard wholesale from results (`IQuizLeaderboardManager`, `RebuildQuizLeaderboardsJob`). |
 
 ## Realtime
 
@@ -129,9 +128,9 @@ See [WebSockets area](kb/areas/websockets.md).
 | **Message** | One push to clients (`WebSocketEnum.MessageContentType`, `…Message` contracts). Numbers are part of the contract: never renumber. |
 | **Pusher** | The service that sends one area's messages after commit (`IQuizSessionRealtimePusher`, `IQuizLeaderboardRealtimePusher`, `IQuizPublishRealtimePusher`). |
 
-## Planned V2 domain terms (proposed)
+## V2 domain terms
 
-Proposed terms for QuizMate V2 ([V2 architecture plan](docs/v2-architecture-plan.md)). Active V1 code still follows the sections above until each V2 phase lands.
+Active V2 domain terms ([V2 architecture plan](docs/v2-architecture-plan.md)).
 
 ### Curriculum
 
@@ -176,6 +175,8 @@ Proposed terms for QuizMate V2 ([V2 architecture plan](docs/v2-architecture-plan
 | **Practice mode** | Assignment mode showing correctness and explanations immediately during play. |
 | **Exam mode** | Assignment mode hiding correctness, points per answer and explanations from the student until the due date passes or the teacher closes the assignment (never, when answers are not shown after due). Once answers are out the exam refuses new attempts. |
 | **Assignment submission** | A student's `Result` linked to an `Assignment`. |
+| **Gradebook** | Teacher grid of every active classroom member against every assignment of the classroom, one cell per pair (`ClassroomGradebookResponse`). |
+| **Submission status** | A gradebook or submissions cell's state: `NotStarted` (assigned, no attempt), `Submitted`, `Late` (last attempt after the due date), or `NotAssigned` (the assignment does not target that student and they have no attempt). |
 
 ### Analytics and companion
 
@@ -193,7 +194,7 @@ See [Backend digest](kb/digest.md) and [Coding conventions](kb/architecture/codi
 
 | Term | Meaning |
 |---|---|
-| **Area** | A slice of the product with its own routes and KB page: `account`, `categories`, `quizzes`, `quiz-sessions`, `results`, `leaderboards`, `websockets`. |
+| **Area** | A slice of the product with its own routes and KB page: `account`, `curriculum`, `quizzes`, `quiz-sessions`, `question-bank`, `classrooms`, `assignments`, `results`, `analytics`, `leaderboards`, `websockets`. |
 | **Feature** | A folder of one area's commands or queries about one thing (`QuizSessions`, `SessionParticipants`, `QuizPublishing`). |
 | **Use case** | One thing a caller can do, one path end to end: controller → dispatcher → handler → feature service. |
 | **Command** | A use case that changes state (`<Verb><Resource>Command`). |
@@ -227,8 +228,11 @@ How a term becomes a name. Full rules: [Coding conventions](kb/architecture/codi
 
 | Thing | Rule |
 |---|---|
-| **Type** | The glossary term, singular, PascalCase, with its area's prefix where the bare word is ambiguous: `QuizSession`, `QuizSessionParticipant`, `QuizLeaderboardEntryResponse`. No `Dto`, `Model`, `Info`, `Data`, `Manager`, `Helper`. |
-| **Method** | A verb from this page: `Join`, `Leave`, `Publish`, `AdvanceQuestion`, `EnsurePopulatedAsync`. Predicates read as questions: `IsHost`, `IsOwnedBy`, `CanChangeSlug`. Async methods end in `Async` and take `cancellationToken` last. |
+| **Type** | The glossary term, singular, PascalCase, with its area's prefix where the bare word is ambiguous: `QuizSession`, `QuizSessionParticipant`, `QuizLeaderboardEntryResponse`. No `Dto`, `Model`, `Info`, `Data`, `Helper`, `Util`. |
+| **Shared service** | `<Resource><VerbSuffix>` using familiar suffixes (`Provider`, `Enricher`, `Remover`, `Executor`, `Handler`, `Checker`, `Cloner`, `Manager`, `Cleaner`), e.g. `IQuizPermissionChecker`, `IQuizPublishExecutor`, `IAccountUserProvider`. Avoid inventing new rare verb suffixes. |
+| **Repository field** | `private readonly I<Name>Repository _<name>Repo;` and constructor parameter `<name>Repo` (e.g., `IQuizRepository _quizRepo`, `IQuizSessionRepository _quizSessionRepo`). |
+| **Service field** | `private readonly I<Name> _<name>;` and constructor parameter `<name>` keeping the full descriptive name and verb suffix (e.g., `IQuizPermissionChecker _quizPermissionChecker`, `IQuizCommandService _quizCommandService`). Never shorten to bare nouns (`_quizPermissions`, `_connections`, `_jobs`) or generic names (`_service`, `_db`, `_s3`). |
+| **Method** | A verb from this page: `Join`, `Leave`, `Publish`, `AdvanceQuestion`, `EnsurePopulatedAsync`. Predicates read as questions: `IsHost`, `IsOwnedBy`, `IsPublished`. Async methods end in `Async` and take `cancellationToken` last. |
 | **Variable / parameter** | The term in camelCase, ids named by role: `quizId`, `sessionId`, `participantId`, `hostId`, `ownerId`, `authorId`. Never `x`, `q`, `item` or `obj` in production lambdas. |
 | **Foreign key** | Named by role, not by type: `HostId`, `AuthorId`, `OwnerId`, `UserId`. Never `AppUserId`, never a navigation named `AppUser`. |
 | **Constant** | PascalCase `const` on the entity that owns the limit (`Quiz.TitleMaxLength`, `QuizSessionParticipant.AnswerTimeLimitSeconds`); cross-area values in `QuizMate.Domain/Constants/`; tuning values in `<Area>Defaults` / `<Area>Lifetime`. |
@@ -245,7 +249,7 @@ How a term becomes a name. Full rules: [Coding conventions](kb/architecture/codi
 | *player* (for someone in a quiz session) | **participant** |
 | *PIN*, *game PIN*, *room code*, *session code* | **join code** |
 | *room*, *lobby*, *game* | **quiz session** (*Waiting* status for the lobby) |
-| *attempt*, *submission* (as a type or entity) | **result** (solo), **submitted answer** (one answer) |
+| *attempt*, *submission* (as a solo type or entity) | **result** (`Result`) for solo play; **assignment submission** for an assignment-linked `Result`; **submitted answer** for one session answer |
 | *option*, *choice* | **answer** |
 | *leaderboard*, *ranking*, *scoreboard* (inside one session) | **standings** |
 | *ranking*, *scoreboard* (across a quiz) | **leaderboard** |
@@ -256,3 +260,9 @@ How a term becomes a name. Full rules: [Coding conventions](kb/architecture/codi
 | *finish*, *stop*, *terminate* (a session) | **end** (host, early) or **close** (complete) |
 | *anonymous user* (for someone in a quiz session) | **guest** |
 | *socket*, *channel id* | **connection** |
+| *category* (legacy V1 taxonomy) | **curriculum** / **grade** / **subject** / **topic** |
+| `*Helper`, `*Util`, `*Utils`, `*Dto`, `*Model`, `*Info`, `*Data` (in type names) | domain term or preferred service suffix (`Provider`, `Presets`, etc.) |
+| Rare/ad-hoc service suffixes (`*CleanupService`, `*Updater`, `*Rebuilder`, `*Reader`, `*Publisher`) | familiar suffixes (`Provider`, `Enricher`, `Remover`, `Executor`, `Handler`, `Checker`, `Cloner`, `Manager`, `Cleaner`) |
+| `_<name>Repository` or plural repo fields (`_sessions`, `_participants`) | `_<name>Repo` (`I<Name>Repository _<name>Repo;`) |
+| Shortened or generic service fields (`_quizPermissions`, `_service`, `_connections`, `_jobs`, `_db`, `_s3`) | full descriptive name with verb suffix (`I<Name> _<name>;`, e.g., `_quizPermissionChecker`, `_quizCommandService`) |
+| Single-letter lambda parameters (`x`, `s`, `p`, `q`, `e`) in production code | descriptive domain names (`quiz`, `session`, `participant`, `answer`, `result`) |

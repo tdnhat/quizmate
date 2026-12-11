@@ -8,7 +8,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
 {
     internal sealed class QuizSessionReportQueryService : IQuizSessionReportQueryService
     {
-        private readonly IQuizSessionRepository quizSessionRepo;
+        private readonly IQuizSessionRepository _quizSessionRepo;
         private readonly ICurrentUser _currentUser;
 
         public QuizSessionReportQueryService(IQuizSessionRepository quizSessionRepo, ICurrentUser currentUser)
@@ -19,7 +19,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
 
         public async Task<QuizSessionReportResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
-            var sessionQuery = quizSessionRepo.GetQuery().AsNoTracking().Where(candidate => candidate.Id == id);
+            var sessionQuery = _quizSessionRepo.GetQuery().AsNoTracking().Where(candidate => candidate.Id == id);
             var session = await sessionQuery
                     .Select(candidate => new
                     {

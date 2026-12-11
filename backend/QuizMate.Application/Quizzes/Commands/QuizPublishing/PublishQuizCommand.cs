@@ -7,14 +7,14 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
 
     internal sealed class PublishQuizCommandHandler : ICommandHandler<PublishQuizCommand, QuizPublishResponse>
     {
-        private readonly IQuizPublishCommandService _service;
+        private readonly IQuizPublishCommandService _quizPublishCommandService;
 
-        public PublishQuizCommandHandler(IQuizPublishCommandService service)
+        public PublishQuizCommandHandler(IQuizPublishCommandService quizPublishCommandService)
         {
-            _service = service;
+            _quizPublishCommandService = quizPublishCommandService;
         }
 
         public Task<QuizPublishResponse> HandleAsync(PublishQuizCommand command, CancellationToken cancellationToken) =>
-            _service.PublishAsync(command.QuizId, command.ExpectedDraftVersion, cancellationToken);
+            _quizPublishCommandService.PublishAsync(command.QuizId, command.ExpectedDraftVersion, cancellationToken);
     }
 }

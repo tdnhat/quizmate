@@ -5,7 +5,7 @@ namespace QuizMate.Application.Leaderboards
 {
     internal sealed class QuizLeaderboardManager : IQuizLeaderboardManager
     {
-        private readonly IResultRepository resultRepo;
+        private readonly IResultRepository _resultRepo;
         private readonly ILeaderboardStore _leaderboardStore;
 
         public QuizLeaderboardManager(IResultRepository resultRepo

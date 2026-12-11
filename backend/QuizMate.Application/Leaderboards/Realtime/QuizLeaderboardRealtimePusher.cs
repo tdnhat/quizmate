@@ -6,15 +6,15 @@ namespace QuizMate.Application.Leaderboards.Realtime
 {
     internal sealed class QuizLeaderboardRealtimePusher : IQuizLeaderboardRealtimePusher
     {
-        private readonly IWebSocketConnectionStore _connections;
+        private readonly IWebSocketConnectionStore _webSocketConnectionStore;
         private readonly IWebSocketService _webSocketService;
         private readonly ILogger<QuizLeaderboardRealtimePusher> _logger;
 
-        public QuizLeaderboardRealtimePusher(IWebSocketConnectionStore connections
+        public QuizLeaderboardRealtimePusher(IWebSocketConnectionStore webSocketConnectionStore
             , IWebSocketService webSocketService
             , ILogger<QuizLeaderboardRealtimePusher> logger)
         {
-            _connections = connections;
+            _webSocketConnectionStore = webSocketConnectionStore;
             _webSocketService = webSocketService;
             _logger = logger;
         }
@@ -26,7 +26,7 @@ namespace QuizMate.Application.Leaderboards.Realtime
         {
             try
             {
-                var connectionIds = await _connections.ListSubscribedConnectionsAsync(
+                var connectionIds = await _webSocketConnectionStore.ListSubscribedConnectionsAsync(
                     WebSocketEnum.ActionType.QuizLeaderboard
                     , WebSocketServiceExtensions.ToHubData(quizId)
                     , cancellationToken);

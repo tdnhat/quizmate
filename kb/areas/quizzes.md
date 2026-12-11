@@ -24,13 +24,13 @@ Quiz authoring, Draft/Publish lifecycle and publish tracking, AI draft generatio
 
 Tables: `Quizzes`, `Questions`, `Answers`, `quiz_publish_trackings`, `quiz_reviews`, `SavedQuizzes`.
 
-- **Draft/Publish copies:** Authoring quizzes hold editable questions/answers. Publishing clones into a `PublishedCopy` row (`OriginalQuizId` -> authoring row; authoring `PublishedId` -> latest copy), constrained by `ck_quizzes_published_copy` and filtered unique index `ux_quizzes_slug` (`"Status" <> 'PublishedCopy'`).
+- **Draft/Publish copies:** Authoring quizzes hold editable questions/answers. Publishing clones into a `PublishedCopy` row (`OriginalQuizId` -> authoring row; authoring `PublishedId` -> latest copy), constrained by `ck_quizzes_published_copy`. Quiz URLs use the ID of the authoring row.
 - **Concurrency & uniqueness:** `Quiz.Version` (`xmin`), `ux_quiz_publish_trackings_quiz_id_in_progress`, `ux_quiz_reviews_quiz_id_author_id`, `ux_saved_quizzes_user_id_quiz_id`.
 - `QuizConfiguration` maps `Tags` (`List<string>`) with a `ValueComparer` and GIN index `ix_quizzes_tags`.
 
 ## Jobs and realtime
 
-- `PublishQuizJob` handles publishes exceeding `QuizPublishDefaults.InlineQuestionLimit`, delegating to `IQuizPublisher` and pushing `QuizPublishSucceeded` / `QuizPublishFailed` via `IQuizPublishRealtimePusher`.
+- `PublishQuizJob` handles publishes exceeding `QuizPublishDefaults.InlineQuestionLimit`, delegating to `IQuizPublishExecutor` and pushing `QuizPublishSucceeded` / `QuizPublishFailed` via `IQuizPublishRealtimePusher`.
 - `OnDeleteQuizThumbnailJob` removes unreferenced images from `IImageStorage` after commit.
 
 ## Permissions
@@ -45,7 +45,7 @@ Tables: `Quizzes`, `Questions`, `Answers`, `quiz_publish_trackings`, `quiz_revie
 
 - Authoring/library queries MUST apply `ExcludePublishedCopies()` (`QuizQueryExtensions`) so `PublishedCopy` rows never leak into listings.
 - Deleting questions/answers already referenced by `ResultAnswer` or `QuizSessionAnswer` hits `NoAction` FK guards (`UnitOfWorkBase` translates to `409 Conflict`).
-- `IQuizPublisher` is injected into `PublishQuizJob` (`public`), so it is a `public interface` registered explicitly in `AddApplication()`.
+- `IQuizPublishExecutor` is injected into `PublishQuizJob` (`public`), so it is a `public interface` registered explicitly in `AddApplication()`.
 
 ## Read next
 

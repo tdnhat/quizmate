@@ -10,29 +10,29 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
 
     internal sealed class UploadQuizImageCommandHandler : ICommandHandler<UploadQuizImageCommand, ThumbnailResponse>
     {
-        private readonly IQuizImageCommandService _service;
+        private readonly IQuizImageCommandService _quizImageCommandService;
 
-        public UploadQuizImageCommandHandler(IQuizImageCommandService service)
+        public UploadQuizImageCommandHandler(IQuizImageCommandService quizImageCommandService)
         {
-            _service = service;
+            _quizImageCommandService = quizImageCommandService;
         }
 
         public Task<ThumbnailResponse> HandleAsync(UploadQuizImageCommand command, CancellationToken cancellationToken) =>
-            _service.UploadAsync(command.File, cancellationToken);
+            _quizImageCommandService.UploadAsync(command.File, cancellationToken);
     }
 
     internal sealed class DestroyQuizImageCommandHandler : ICommandHandler<DestroyQuizImageCommand, Unit>
     {
-        private readonly IQuizImageCommandService _service;
+        private readonly IQuizImageCommandService _quizImageCommandService;
 
-        public DestroyQuizImageCommandHandler(IQuizImageCommandService service)
+        public DestroyQuizImageCommandHandler(IQuizImageCommandService quizImageCommandService)
         {
-            _service = service;
+            _quizImageCommandService = quizImageCommandService;
         }
 
         public async Task<Unit> HandleAsync(DestroyQuizImageCommand command, CancellationToken cancellationToken)
         {
-            await _service.DestroyAsync(command.PublicId, cancellationToken);
+            await _quizImageCommandService.DestroyAsync(command.PublicId, cancellationToken);
             return Unit.Value;
         }
     }

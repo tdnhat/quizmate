@@ -7,14 +7,14 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
 
     internal sealed class GetQuizSessionReportQueryHandler : IQueryHandler<GetQuizSessionReportQuery, QuizSessionReportResponse>
     {
-        private readonly IQuizSessionReportQueryService _service;
+        private readonly IQuizSessionReportQueryService _quizSessionReportQueryService;
 
-        public GetQuizSessionReportQueryHandler(IQuizSessionReportQueryService service)
+        public GetQuizSessionReportQueryHandler(IQuizSessionReportQueryService quizSessionReportQueryService)
         {
-            _service = service;
+            _quizSessionReportQueryService = quizSessionReportQueryService;
         }
 
         public Task<QuizSessionReportResponse> HandleAsync(GetQuizSessionReportQuery query, CancellationToken cancellationToken) =>
-            _service.GetByIdAsync(query.SessionId, cancellationToken);
+            _quizSessionReportQueryService.GetByIdAsync(query.SessionId, cancellationToken);
     }
 }

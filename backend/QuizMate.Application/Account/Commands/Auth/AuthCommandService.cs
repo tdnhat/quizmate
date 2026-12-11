@@ -22,8 +22,8 @@ namespace QuizMate.Application.Account.Commands.Auth
         private readonly ITokenService _tokenService;
         private readonly IAccountUserProvider _accountUserProvider;
         private readonly IRateLimitService _rateLimitService;
-        private readonly IStudentProfileRepository studentProfileRepo;
-        private readonly ITeacherProfileRepository teacherProfileRepo;
+        private readonly IStudentProfileRepository _studentProfileRepo;
+        private readonly ITeacherProfileRepository _teacherProfileRepo;
         private readonly IUnitOfWork _unitOfWork;
 
         public AuthCommandService(UserManager<AppUser> userManager
@@ -99,7 +99,6 @@ namespace QuizMate.Application.Account.Commands.Auth
             };
         }
 
-        /// <summary>Failed sign-ins count for known and unknown identifiers. A successful sign-in resets the counter.</summary>
         public async Task<UserResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
         {
             var identifier = !string.IsNullOrWhiteSpace(request.Identifier)
@@ -171,7 +170,6 @@ namespace QuizMate.Application.Account.Commands.Auth
                 ?? await _userManager.FindByEmailAsync(identifier);
         }
 
-        /// <summary>The normalized identifier, hashed so the cache key carries no address or username.</summary>
         private static string GetLoginPartition(string identifier) =>
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identifier.Trim().ToUpperInvariant())));
 

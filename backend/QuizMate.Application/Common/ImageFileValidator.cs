@@ -4,7 +4,6 @@ namespace QuizMate.Application.Common
 {
     internal static class ImageFileValidator
     {
-        /// <summary>Checks the signature against the extension, then rewinds seekable streams for upload.</summary>
         public static async Task<bool> IsSupportedImageAsync(FileUpload file, CancellationToken cancellationToken)
         {
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();

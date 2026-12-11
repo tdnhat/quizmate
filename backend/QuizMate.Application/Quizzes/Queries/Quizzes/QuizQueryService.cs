@@ -10,19 +10,18 @@ using QuizMate.Domain.Quizzes.Repositories;
 
 namespace QuizMate.Application.Quizzes.Queries.Quizzes
 {
-    /// <summary>Single-quiz reads allow the owner and admins to read private/draft quizzes; authoring reads enforce ownership.</summary>
     internal sealed class QuizQueryService : IQuizQueryService
     {
-        private readonly IQuizRepository quizRepo;
-        private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IQuizRepository _quizRepo;
+        private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly ICurrentUser _currentUser;
 
         public QuizQueryService(IQuizRepository quizRepo
-            , IQuizPermissionChecker quizPermissions
+            , IQuizPermissionChecker quizPermissionChecker
             , ICurrentUser currentUser)
         {
             _quizRepo = quizRepo;
-            _quizPermissions = quizPermissions;
+            _quizPermissionChecker = quizPermissionChecker;
             _currentUser = currentUser;
         }
 
@@ -46,12 +45,8 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             ListPublicAsync(query.ToFilter() with { SubjectSlug = subjectSlug }, cancellationToken);
 
         public Task<TakeQuizResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            GetTakeQuizAsync(_quizPermissions.GetReadableQuery().Where(quiz => quiz.Id == id), cancellationToken);
+            GetTakeQuizAsync(_quizPermissionChecker.GetReadableQuery().Where(quiz => quiz.Id == id), cancellationToken);
 
-        public Task<TakeQuizResponse> GetBySlugAsync(string slug, CancellationToken cancellationToken) =>
-            GetTakeQuizAsync(_quizPermissions.GetReadableQuery().Where(quiz => quiz.Slug == slug), cancellationToken);
-
-        /// <summary>Callers taking the quiz get the current published copy; an owner previewing a never-published quiz gets its draft.</summary>
         private async Task<TakeQuizResponse> GetTakeQuizAsync(IQueryable<Quiz> readable, CancellationToken cancellationToken)
         {
             var published = await readable.Where(quiz => quiz.PublishedId != null)
@@ -71,11 +66,6 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             return takeQuiz;
         }
 
-        /// <summary>
-        /// The author enters ordering items in their correct order and matching options next to their pairs, so the take view
-        /// shuffles both. The seed depends on the question and the caller, so a reload shows the same order and does not let
-        /// the caller compare several orders.
-        /// </summary>
         private void ShuffleAnswerKeyOrder(TakeQuizResponse takeQuiz)
         {
             var callerId = _currentUser.IsAuthenticated ? _currentUser.Id : 0;
@@ -126,7 +116,6 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             throw new NotFoundException("Quiz not found.");
         }
 
-        /// <summary>Public lists expose only published public quizzes; requests for private/unpublished quizzes return empty.</summary>
         private Task<PagingResult<QuizSummaryResponse>> ListPublicAsync(QuizListFilter filter, CancellationToken cancellationToken) =>
             filter.IsPublic == false
                 ? Task.FromResult(new PagingResult<QuizSummaryResponse>([], 0, filter.Page, filter.PageSize))
@@ -137,10 +126,9 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
                         , cancellationToken
                         , published: true);
 
-        /// <summary>Owner and admin lists show the draft, which is what the Studio edits.</summary>
         private Task<PagingResult<QuizSummaryResponse>> ListFilteredAsync(int? ownerId, QuizListFilter filter, CancellationToken cancellationToken)
         {
-            var query = quizRepo.GetQuery().AsNoTracking();
+            var query = _quizRepo.GetQuery().AsNoTracking();
             if (ownerId != null)
             {
                 query = query.Where(quiz => quiz.OwnerId == ownerId);

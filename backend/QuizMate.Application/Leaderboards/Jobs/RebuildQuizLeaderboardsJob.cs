@@ -5,21 +5,20 @@ using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Leaderboards.Jobs
 {
-    /// <summary>Rebuilds Redis leaderboards for quizzes with recent results.</summary>
     public class RebuildQuizLeaderboardsJob : BaseJob
     {
-        private readonly IResultRepository resultRepo;
-        private readonly IQuizLeaderboardManager _leaderboardManager;
+        private readonly IResultRepository _resultRepo;
+        private readonly IQuizLeaderboardManager _quizLeaderboardManager;
         private readonly TimeProvider _timeProvider;
         private readonly ILogger<RebuildQuizLeaderboardsJob> _logger;
 
         public RebuildQuizLeaderboardsJob(IResultRepository resultRepo
-            , IQuizLeaderboardManager leaderboardManager
+            , IQuizLeaderboardManager quizLeaderboardManager
             , TimeProvider timeProvider
             , ILogger<RebuildQuizLeaderboardsJob> logger)
         {
             _resultRepo = resultRepo;
-            _leaderboardManager = leaderboardManager;
+            _quizLeaderboardManager = quizLeaderboardManager;
             _timeProvider = timeProvider;
             _logger = logger;
         }
@@ -36,7 +35,7 @@ namespace QuizMate.Application.Leaderboards.Jobs
                 var rebuiltCount = 0;
                 foreach (var quizId in quizIds)
                 {
-                    if (await _leaderboardManager.TryRebuildAsync(quizId, onlyIfMissing: false, cancellationToken))
+                    if (await _quizLeaderboardManager.TryRebuildAsync(quizId, onlyIfMissing: false, cancellationToken))
                     {
                         rebuiltCount++;
                     }
