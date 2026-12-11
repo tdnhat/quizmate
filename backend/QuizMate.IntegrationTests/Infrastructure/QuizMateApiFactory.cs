@@ -82,6 +82,7 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
 
         // UseSetting values are visible to Program.cs before the app is built (required-config checks).
         builder.UseSetting("ConnectionStrings:DefaultConnection", _database.GetConnectionString());
+        builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("RedisSettings:InstanceName", "quizmate-integration:");
         builder.UseSetting("RedisSettings:ConnectionString", _redis.GetConnectionString());
         builder.UseSetting("JWT:SigningKey", JwtSigningKey);
