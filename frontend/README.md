@@ -46,9 +46,9 @@ npm run format          # Format src/ with Prettier
 npm run test            # Run Vitest unit and component tests
 ```
 
-## Manual E2E Checklist (Live Session & Studio)
+## Verification
 
-1. **Create & Publish Quiz**: Sign in → navigate to `/quizzes/create` → add title, category, and questions → save draft → publish quiz (verify publish status transitions and validation errors if incomplete).
-2. **Host Live Session**: Open published quiz → click Host → verify join code & QR code render on `/quizzes/:quizSlug/host`.
-3. **Guest Join (Phone Viewport)**: Open `/join/:joinCode` in an incognito/mobile viewport → enter display name → join as guest → verify redirect to `/quizzes/participate/:sessionId` and waiting screen.
-4. **Live Play & Report**: Start session on host → advance questions → submit answer as guest → verify live leaderboard & score feedback → end session → open `/quiz-sessions/:sessionId/report` and verify stats.
+Behaviour checks by flow and role live in [VERIFICATION.md](VERIFICATION.md). Run the rows a change touches on desktop and phone viewports before handing it off.
+
+CI (`.github/workflows/frontend-checks.yml`) runs `npm run lint`, `npm run test`, `npm run check:tailwind`, `npm run build` and `python3 tools/kb.py check` on every pull request that touches the frontend or the knowledge base. Run `npm run check` to do the same locally (except the KB check).
+

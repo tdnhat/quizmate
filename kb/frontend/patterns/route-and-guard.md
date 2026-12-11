@@ -2,8 +2,8 @@
 kind: fe-pattern
 name: route-and-guard
 applies_to: [app-shell]
-exemplar: [frontend/src/App.tsx, frontend/src/components/auth/AuthenticatedApp.tsx]
-target: "app/router.tsx with RequireAuth, RequireGuest, RequireRole layout routes and lazy feature routes — Frontend V2 plan §5.3"
+exemplar: [frontend/src/app/router.tsx, frontend/src/shared/auth/require-auth.tsx, frontend/src/shared/auth/require-guest.tsx, frontend/src/shared/auth/require-role.tsx]
+target: "layout-route guards and lazy feature routes — Frontend V2 plan §5.3, Appendix A.6, A.10"
 related: [frontend/patterns/page-and-container]
 owner: frontend
 status: as-built
@@ -12,33 +12,33 @@ updated: 2026-12-11
 
 ## When
 
-Adding, moving or protecting a route.
+Adding a route, or changing who may open one.
 
 ## Exemplar
 
-`App.tsx` holds public routes under `MainLayout`; `AuthenticatedApp.tsx` is mounted at `/*`, gates on `useAuth()`, and declares every signed-in route under `HomeLayout`.
+`router.tsx` nests element-only layout routes: `RequireGuest` > `AuthLayout` for login and register; `RequireAuth` > `AppLayout` for signed-in pages; `RequireRole role="Admin"` inside that for `/admin/categories`; `PublicLayout` and `PlayLayout` without a guard. Each guard shows `PageLoader` while the session loads, then renders `Outlet` or redirects.
 
 ## Steps
 
-1. Signed-in screen: add `<Route path="/<path>" element={<Page />} />` inside `AuthenticatedApp`. Public screen (including guest play): add it in `App.tsx` under `MainLayout`.
-2. Use glossary nouns and existing shapes: `/<resources>`, `/<resources>/:slug`, `/<resources>/:id/<action>`.
-3. If the path starts a new top-level segment, add it to `isHomePath` in `frontend/src/layouts/MainLayout.tsx`.
-4. Role-restricted screen: check the role in the page and `Navigate` away (as `CategoryManagementPage` does); the backend's `[Authorize(Roles = …)]` is the real guard.
-5. Link with `<Link to>` or `navigate()`; pass return targets as `state.from` or `returnUrl`.
-6. Run `python3 tools/kb.py generate`; `fe-routes <prefix>` must show the route with the expected gate.
+1. Add the path or path builder to `frontend/src/config/app-routes.ts` (`APP_ROUTES`).
+2. Export the page from the feature's `lazy.ts`.
+3. Register it in `frontend/src/app/router.tsx` under the right layout and guard, importing from `@/features/<f>/lazy`.
+4. Role-gated pages go inside `RequireRole`; per-record checks (`user.id === quiz.owner.id`) stay in the container and only hide actions.
+5. Navigation entries go in `frontend/src/layouts/app-layout/navigation-rail.tsx` (admin links behind `isAdmin`).
+6. Run `python3 tools/kb.py generate` and confirm the route and its gate with `fe-routes`.
 
 ## Checks
 
-- `python3 tools/kb.py fe-routes` lists the path once, with `gate:AuthenticatedApp` for signed-in routes.
-- Signed out, the URL redirects to `/login` and returns after login.
+- Signed out on a `RequireAuth` route: redirect to `/login?returnUrl=<path>`; after sign-in the user lands back (`return-url.utility.ts` accepts relative paths only).
+- Wrong role: redirect to `/forbidden`. Unknown path: `NotFoundPage`.
 
 ## Gotchas
 
-- `layouts/ProtectedRoute.tsx` is unused; do not revive it.
-- No catch-all exists inside `AuthenticatedApp`; unknown paths render an empty layout.
-- Paths inside `AuthenticatedApp` resolve relative to `/`; a missing leading slash behaves the same.
+- Guards are convenience; the backend decides and its 403/404 must still be shown.
+- Play routes are public on purpose so guests can join; do not wrap them in `RequireAuth`.
+- The dev-only `/__ui` gallery is added only when `import.meta.env.DEV` is true.
 
 ## Related
 
 - [Page and container](page-and-container.md)
-- [Frontend app shell](../areas/app-shell.md)
+- [App shell area](../areas/app-shell.md)

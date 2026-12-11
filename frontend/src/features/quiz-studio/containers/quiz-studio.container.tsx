@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Controller, type Control, useFieldArray, useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -48,6 +48,15 @@ import {
 } from '../hooks/quiz-studio.queries';
 import type { SaveQuizDraftRequest } from '../models/request/quiz-draft.request';
 import type { GeneratedQuizDraftResponse } from '../models/response/quiz-draft.response';
+import {
+	pollPublishTracking,
+	type PublishPollOutcome,
+} from '../utils/poll-publish-tracking.utility';
+import {
+	publishErrorFieldPath,
+	validateForPublish,
+} from '../utils/validate-for-publish.utility';
+import { PublishChecklistView } from '../views/publish-checklist.view';
 import { AiDraftDialogContainer } from './ai-draft-dialog.container';
 
 const STUDIO_FIELDS = [
@@ -176,7 +185,7 @@ function QuestionCard({
 	});
 
 	return (
-		<Card className="border-border-default bg-surface">
+		<Card id={`studio-question-${questionIndex}`} className="border-border-default bg-surface">
 			<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
 				<CardTitle className="text-base text-text-primary">
 					{QUIZ_STUDIO_MESSAGES.fields.questionText} {questionIndex + 1}
@@ -339,6 +348,9 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	const [publishErrors, setPublishErrors] = useState<PublishValidationError[]>([]);
 	const [isPublishing, setIsPublishing] = useState(false);
 	const [aiOpen, setAiOpen] = useState(false);
+	const publishPollRef = useRef<AbortController | null>(null);
+
+	useEffect(() => () => publishPollRef.current?.abort(), []);
 
 	const draftQuery = useQuizDraft(mode === 'edit' ? parsedId : undefined);
 	const categoriesQuery = useQuery({
@@ -370,20 +382,31 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		}
 	}, [mode, draftQuery.data, form]);
 
+	/** Ends a publish from whichever source answers first: the response, a realtime push, or polling. */
+	function finishPublish(id: number, succeeded: boolean, errorMessage?: string | null) {
+		publishPollRef.current?.abort();
+		publishPollRef.current = null;
+		setIsPublishing(false);
+		if (succeeded) {
+			setHasUnpublishedChanges(false);
+			notify.success(QUIZ_STUDIO_MESSAGES.toasts.publishSucceeded);
+			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(id) });
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		} else {
+			notify.error(errorMessage || QUIZ_STUDIO_MESSAGES.toasts.publishFailed);
+		}
+	}
+
 	useRealtime<{ quizId?: number; errorMessage?: string }>(
 		WebSocketAction.QuizPublish,
 		[MessageContentType.QuizPublishSucceeded, MessageContentType.QuizPublishFailed],
 		(payload, envelope) => {
 			if (!quizId || (payload?.quizId && payload.quizId !== quizId)) return;
-			setIsPublishing(false);
-			if (envelope.data.messageContentType === MessageContentType.QuizPublishSucceeded) {
-				setHasUnpublishedChanges(false);
-				notify.success(QUIZ_STUDIO_MESSAGES.toasts.publishSucceeded);
-				void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(quizId) });
-				void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
-			} else {
-				notify.error(payload?.errorMessage || QUIZ_STUDIO_MESSAGES.toasts.publishFailed);
-			}
+			finishPublish(
+				quizId,
+				envelope.data.messageContentType === MessageContentType.QuizPublishSucceeded,
+				payload?.errorMessage,
+			);
 		},
 		{ enabled: Boolean(quizId) },
 	);
@@ -469,6 +492,10 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	});
 
 	const handlePublish = form.handleSubmit(async (values) => {
+		const clientErrors = validateForPublish(values);
+		setPublishErrors(clientErrors);
+		if (clientErrors.length > 0) return;
+
 		const savedId = form.formState.isDirty || !quizId ? await saveCurrentDraft(values) : quizId;
 		if (!savedId) return;
 
@@ -486,30 +513,38 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 				id: savedId,
 				expectedDraftVersion: draftVersion,
 			});
-			if (res.status === 'Succeeded') {
-				setIsPublishing(false);
-				setHasUnpublishedChanges(false);
-				notify.success(QUIZ_STUDIO_MESSAGES.toasts.publishSucceeded);
+			if (res.status === 'Succeeded' || res.status === 'Failed') {
+				finishPublish(savedId, res.status === 'Succeeded', res.errorMessage);
 				return;
 			}
 			notify.info(QUIZ_STUDIO_MESSAGES.toasts.publishStarted);
-			window.setTimeout(() => {
-				void quizStudioApi
-					.getPublishTracking(savedId, String(res.trackingId))
-					.then((tracking) => {
-						setIsPublishing(false);
-						if (tracking.status === 'Succeeded') {
-							setHasUnpublishedChanges(false);
-							notify.success(QUIZ_STUDIO_MESSAGES.toasts.publishSucceeded);
-						} else if (tracking.status === 'Failed') {
-							notify.error(
-								tracking.errorMessage ||
-									QUIZ_STUDIO_MESSAGES.toasts.publishFailed,
-							);
-						}
-					})
-					.catch(() => setIsPublishing(false));
-			}, 3000);
+			publishPollRef.current?.abort();
+			const controller = new AbortController();
+			publishPollRef.current = controller;
+			pollPublishTracking(
+				() => quizStudioApi.getPublishTracking(savedId, String(res.trackingId)),
+				{ signal: controller.signal },
+			)
+				.then((outcome: PublishPollOutcome) => {
+					if (outcome.kind === 'cancelled') return;
+					if (outcome.kind === 'final') {
+						finishPublish(
+							savedId,
+							outcome.tracking.status === 'Succeeded',
+							outcome.tracking.errorMessage,
+						);
+						return;
+					}
+					publishPollRef.current = null;
+					setIsPublishing(false);
+					notify.info(QUIZ_STUDIO_MESSAGES.toasts.publishTimedOut);
+				})
+				.catch((error: unknown) => {
+					if (controller.signal.aborted) return;
+					publishPollRef.current = null;
+					setIsPublishing(false);
+					notify.error(error);
+				});
 		} catch (error) {
 			setIsPublishing(false);
 			if (isApiError(error)) {
@@ -562,6 +597,16 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	};
 
 	const busy = saveMutation.isPending || isPublishing;
+
+	const handleSelectPublishError = (error: PublishValidationError) => {
+		const path = publishErrorFieldPath(error, form.getValues());
+		if (error.questionIndex !== null) {
+			document
+				.getElementById(`studio-question-${error.questionIndex}`)
+				?.scrollIntoView({ block: 'center' });
+		}
+		if (path) form.setFocus(path as Parameters<typeof form.setFocus>[0]);
+	};
 
 	return (
 		<div className="container mx-auto max-w-5xl space-y-6 py-4">
@@ -648,27 +693,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 				</Alert>
 			)}
 
-			{publishErrors.length > 0 && (
-				<Alert variant="destructive">
-					<AlertCircle className="h-4 w-4" aria-hidden="true" />
-					<AlertTitle>
-						{QUIZ_STUDIO_MESSAGES.publishErrorsTitle(publishErrors.length)}
-					</AlertTitle>
-					<AlertDescription>
-						<ul className="mt-1 list-disc pl-5 text-xs">
-							{publishErrors.map((err, idx) => (
-								<li key={idx}>
-									{QUIZ_STUDIO_MESSAGES.publishErrorItem(
-										err.questionIndex,
-										err.field,
-										err.message,
-									)}
-								</li>
-							))}
-						</ul>
-					</AlertDescription>
-				</Alert>
-			)}
+			<PublishChecklistView errors={publishErrors} onSelect={handleSelectPublishError} />
 
 			<Card className="border-border-default bg-surface">
 				<CardHeader>

@@ -28,7 +28,7 @@ Sending live updates to connected SignalR clients after a database commit or bac
 
 ## Checks
 
-- Verify `frontend/src/services/signalr/hubs/webSocketHub.ts` and `quizSessionHub.ts` handle the action and numeric `MessageContentType`.
+- Verify `frontend/src/shared/api/realtime/realtime-codes.ts` lists the code and that the feature handlers found by `python3 tools/kb.py fe-api <CodeName>` handle the action and numeric `MessageContentType`.
 - `QuizLeaderboardTests` / `QuizSessionTests` assert SignalR payloads via `HubClient`.
 
 ## Gotchas

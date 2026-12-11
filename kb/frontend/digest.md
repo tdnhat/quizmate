@@ -1,116 +1,131 @@
 # Frontend digest
 
-The one frontend page to read whole. Retrieve everything else through the CLI: `python3 tools/kb.py fe-area <key>`, `fe-routes [prefix]`, `fe-api [text] [--uncalled]`, `fe-show <Component|hook|pattern>`, `fe-search <words>`, and `exemplar <pattern>`. Rules and file formats: [kb/README.md](../README.md). Backend orientation: [backend digest](../digest.md).
+The one frontend page to read whole. Retrieve everything else through the CLI: `python3 tools/kb.py fe-area <key>`, `fe-routes [prefix]`, `fe-api [text] [--uncalled]`, `fe-show <Component|hook>`, `fe-search <words>`, and `exemplar <pattern>`. Rules and file formats: [kb/README.md](../README.md). Backend orientation: [backend digest](../digest.md). Layer rules: [frontend/AGENTS.md](../../frontend/AGENTS.md); feature checklist: [frontend feature skill](../../skills/quizmate-frontend-feature/SKILL.md).
 
-This knowledge base describes the frontend **as built** on this branch. Where the code is due to change, pages name the target from the [Frontend V2 plan](../../docs/frontend-v2-plan.md) and say so; they never describe planned code as if it existed.
+This knowledge base describes the frontend **as built** on this branch (the V2 layout of the [Frontend V2 plan](../../docs/frontend-v2-plan.md)). Where code is still due to change, pages name the target and say so.
 
 ## 1. What this is
 
-`frontend/` is a single-page React 18 + TypeScript app built by Vite 6, styled with Tailwind 4 and shadcn/ui on Radix primitives. It talks to the backend over one axios instance and one SignalR connection type. There is no test suite; `npm run lint` (ESLint flat config) and `npm run build` (`tsc -b && vite build`) are the only static checks. Per `AGENTS.md`, run them only when asked.
+`frontend/` is a single-page React + TypeScript app built by Vite, styled with Tailwind 4 and semantic tokens, with shared UI on Astryx (`@astryxdesign/core`) plus a few Radix fallbacks. It talks to the backend through one axios instance (`httpClient`) and one SignalR connection (`realtimeClient`). Checks: `npm run lint` (ESLint with layer boundaries), `npm run test` (Vitest), `npm run check:tailwind`, `npm run build`. Per `AGENTS.md`, run them only when asked.
 
 | Concern | Library | Where |
 |---|---|---|
-| Routing | react-router-dom 7 (declarative `<Routes>`) | `frontend/src/App.tsx`, `frontend/src/components/auth/AuthenticatedApp.tsx` |
-| Server state | TanStack Query 5 (`staleTime` 5 min, `retry` 1) | `frontend/src/main.tsx` |
-| HTTP | axios, base `VITE_API_URL + /api`, 10 s timeout | `frontend/src/api/index.ts` |
-| Realtime | `@microsoft/signalr`, `/hubs/websocket` | `frontend/src/services/signalr/hubs/webSocketHub.ts` |
-| Forms | react-hook-form + zod (auth, settings, legacy quiz form) | `frontend/src/components/ui/form.tsx` |
-| Feedback | react-hot-toast; `<Toaster>` inside `MainLayout` only | `frontend/src/layouts/MainLayout.tsx` |
-| UI kit | shadcn/ui copies in `components/ui`, lucide icons, framer-motion | `frontend/components.json` |
+| Providers | Astryx `Theme`, TanStack Query, React Router data router | `frontend/src/app/app.tsx` |
+| Routing | `createBrowserRouter`, lazy feature routes, guard layout routes | `frontend/src/app/router.tsx` |
+| Server state | TanStack Query 5 (`staleTime` 30 s, `retry` 1/0, global `onError`) | `frontend/src/app/query-client.ts` |
+| HTTP | axios, base `VITE_API_URL + /api`, 15 s timeout, `ApiError` | `frontend/src/shared/api/http-client.ts` |
+| Endpoints | One dictionary per backend area | `frontend/src/config/api-endpoints.ts` |
+| Realtime | `@microsoft/signalr`, `/hubs/websocket` | `frontend/src/shared/api/realtime/realtime-client.ts` |
+| Session | Token storage, `useSession`, guards, `hasRole` | `frontend/src/shared/auth/` |
+| Feedback | `notify` over react-hot-toast, one `AppToaster` | `frontend/src/shared/notify/notify.ts` |
+| Forms | react-hook-form + zod, `FormField`, `applyApiFormErrors` | `frontend/src/shared/forms/` |
+| UI kit | Primitives and composites | `frontend/src/shared/ui/` |
+| Tokens | Semantic CSS variables | `frontend/src/styles/theme.css` |
 
-## 2. Areas
+## 2. Folder map and layers
 
-Frontend areas group files by what the user does, not by folder: a page under `pages/`, its components under `features/`, and its API module under `api/` belong to one area. `tools/kb_frontend.py` holds the path-to-area table (`AREA_PREFIXES`); `fe-area <key>` prints metrics, routes and backend operations per area.
+```text
+src/
+  config/     env.ts  api-endpoints.ts  app-routes.ts
+  lib/        cn  entity-id  format  query-string  server-date
+  shared/     api/ (+ realtime/)  auth/  forms/  hooks/  icons/  notify/  types/  ui/
+  features/   <feature>/ api/ models/{request,response,view}/ configurations/ hooks/
+              containers/ views/ [mappers/ utils/] index.ts lazy.ts
+  layouts/    app-layout/ auth-layout/ play-layout/ public-layout/ pages/
+  app/        app.tsx  router.tsx  query-client.ts  app-error-boundary.tsx  ui-gallery.page.tsx
+  styles/     theme.css  tailwind.css
+  test/       setup.ts
+```
+
+Dependencies flow `config → lib → shared → shared/ui → features → layouts → app`, enforced by `no-restricted-imports` in `frontend/eslint.config.js`. Features import each other only through `@/features/<f>` (`index.ts`); the router imports only `@/features/<f>/lazy`. Only `shared/api` may import `axios` and `@microsoft/signalr`; only `shared/notify` may import `react-hot-toast`.
+
+## 3. How a feature is laid out
+
+Copy `frontend/src/features/category-management/` (the reference feature, plan §11):
+
+- `api/<f>.api.ts`: async functions over `httpClient`, URLs from `api-endpoints.ts`, returning response models.
+- `models/`: request and response types matching `kb/api/dtos.json`; `view/` for URL filters and view state.
+- `configurations/`: `messages.const.ts` (all visible English copy), zod schemas, table columns.
+- `hooks/`: `<f>.keys.ts` (key factory from `all`), `<f>.queries.ts` (one hook per query or mutation), reducers with `createInitialState()`.
+- `containers/`: call hooks, own dialogs, navigate, notify. `views/`: props in, callbacks out; never import `api/` or `hooks/`.
+- `index.ts`: what other features may use. `lazy.ts`: route pages.
+
+## 4. Areas
+
+`tools/kb_frontend.py` maps paths to areas (`AREA_PREFIXES`: one per feature folder, plus `app-shell` and `shared`); `fe-area <key>` prints metrics, routes and backend operations.
 
 | Key | Scope | Backend areas |
 |---|---|---|
-| `app-shell` | Providers, route tree, layouts, navbar, auth gate, 404 | — |
-| `shared` | `components/ui`, shared components, axios instance, realtime client, utilities | `websockets` |
-| `auth` | Login, register, current user (`AuthContext`) | `account` |
-| `settings` | Profile, avatar, password | `account` |
-| `landing` | Public marketing page at `/` | — |
-| `discover` | Signed-in home (`/home`) | `categories`, `quizzes` |
-| `categories` | Category browse and detail, admin category management | `categories`, `quizzes` |
-| `library` | The user's quizzes, saved quizzes, hosted sessions | `quizzes`, `quiz-sessions` |
-| `quizzes` | Quiz browse, detail, take, results, leaderboard | `quizzes`, `results`, `leaderboards` |
-| `quiz-studio` | Create/edit drafts, AI draft, image upload, publish | `quizzes` |
-| `quiz-sessions` | Host, join (users and guests), participate, session report | `quiz-sessions`, `websockets` |
+| [`app-shell`](areas/app-shell.md) | Providers, router, layouts, error pages | — |
+| [`shared`](areas/shared.md) | config, lib, http and realtime clients, auth, notify, forms, UI kit | `websockets`, `account` |
+| [`account`](areas/account.md) | Login, register, settings | `account` |
+| [`landing`](areas/landing.md) | Public marketing page at `/` | — |
+| [`discover`](areas/discover.md) | Signed-in home (`/home`) | `categories`, `quizzes` |
+| [`categories`](areas/categories.md) | Category browse and detail | `categories`, `quizzes` |
+| [`category-management`](areas/category-management.md) | Admin categories; the reference feature | `categories` |
+| [`quizzes`](areas/quizzes.md) | Quiz browse, detail, take, results | `quizzes`, `results` |
+| [`leaderboards`](areas/leaderboards.md) | Live quiz leaderboard inside quiz detail | `leaderboards`, `websockets` |
+| [`reviews`](areas/reviews.md) | Quiz reviews inside quiz detail | `quizzes` |
+| [`library`](areas/library.md) | Own quizzes, saved quizzes, results, hosted sessions | `quizzes`, `results`, `quiz-sessions` |
+| [`quiz-studio`](areas/quiz-studio.md) | Drafts, AI draft, publish | `quizzes`, `websockets` |
+| [`quiz-sessions`](areas/quiz-sessions.md) | Host, join (users and guests), participate, report | `quiz-sessions`, `websockets` |
 
-`quizzes`, `quiz-studio` and `quiz-sessions` all live under `frontend/src/features/quizzes` today; the V2 plan splits them into separate feature folders.
+## 5. Routes and auth
 
-## 3. Layout and layers
+`fe-routes` prints the composed table. Shape: `/` under `PublicLayout`; `/join/:joinCode` and `/quizzes/participate/:sessionId` under `PlayLayout` with no guard (guests play); `/login`, `/register` under `RequireGuest` > `AuthLayout`; every other page under `RequireAuth` > `AppLayout`; `/admin/categories` also under `RequireRole role="Admin"`; `/forbidden`, `/404` and `*` at the root; `/__ui` (shared UI gallery) in dev builds only.
 
-```text
-main.tsx      QueryClientProvider > BrowserRouter > AuthProvider > CategoriesProvider > QuizzesProvider > App
-App.tsx       route tree; protected routes are mounted by AuthenticatedApp
-pages/        one component per route; fetches with useQuery or wraps a context provider
-features/<f>/ api/ components/ contexts|context/ hooks/ schemas/ types/ utils/ (each optional)
-components/   ui/ (shadcn copies), shared/ (Navbar, sidebar, Pagination, loaders), auth/ (AuthenticatedApp)
-api/          axios instance + category, quiz, leaderboard, result, user modules
-services/     signalr/hubs: WebSocketHubConnection and QuizSessionHubConnection
-hooks/ lib/ utils/ types/   viewport hooks, cn(), localStorage helpers, shared types
-```
+The token lives in `localStorage` (`frontend/src/shared/auth/token-storage.ts`); `httpClient` adds it unless the call sets `authMode: 'guest'` (per-session guest token from `guest-token-storage.ts`) or `'none'`. A 401 clears the session and redirects to `/login?returnUrl=`.
 
-No lint rule enforces layers. In practice `components/ui` imports nothing from features, pages import features, and features import each other freely (for example `library` imports `quizzes/services/quizPublisher.ts`). The V2 plan (§5.1) introduces `config → lib → shared → shared/ui → features → layouts → app` with ESLint zones. Until then: **do not add new imports from `components/ui` into features' internals, and do not add new cross-feature imports except through a feature's `index.ts`.**
+## 6. Data and the backend
 
-## 4. Routes and auth
+- **Every call site is joined to a backend operation**: `fe-api <text>` lists them; `python3 tools/kb.py show <operationId>` prints the frontend callers under the backend contract; `fe-api --uncalled` lists operations no screen uses (admin quiz list, single-item reads, legacy create/update). Before changing a contract, run `show <operationId>` and update every caller.
+- **Server data only in TanStack Query**, keys only from factories, invalidation through the narrowest key; a mutation that affects another feature invalidates that feature's exported `<f>Keys.all`.
+- **Errors**: `httpClient` turns every failure into `ApiError` with the user-facing message already chosen (plan Appendix A.3); the global `onError` calls `notify.error` once.
 
-`fe-routes` prints the composed table (22 routes). Shape:
+## 7. Realtime
 
-- `/` landing (no layout). Everything else sits under `MainLayout` (fixed navbar, toaster).
-- `/login`, `/register` under `AuthLayout`; `/join/:joinCode`, `/quizzes/participate/:sessionId` are public so guests can play; `/404` is public.
-- `/*` mounts `AuthenticatedApp`, which shows a loader while `useAuth().isLoading`, redirects to `/login` with `state.from` when signed out, then renders its own `<Routes>` under `HomeLayout` (sidebar). Every route it declares is **auth-gated** (`gate: AuthenticatedApp` in `kb/frontend/routes.json`).
-- No role guard exists: `/admin/categories` checks `user.role` inside the page and redirects to `/home`. Unknown signed-in paths render an empty `HomeLayout`.
+One message shape, `WebSocketMessage { action, data { messageContentType, message } }`, on the client method `ReceiveMessage`. Codes in `frontend/src/shared/api/realtime/realtime-codes.ts`: 0–2 control, 100–107 session, 200 leaderboard, 300–301 publish. Clients never call hub methods: they send REST requests (with `Ws-Connection-Id` once connected) and the backend pushes to that connection or its groups. A screen calls `realtimeClient.connect(token)`, listens with `useRealtime`, and writes pushes into the Query cache. `fe-api <CodeName>` lists the files that handle a code.
 
-The token lives in `localStorage["token"]`, read by the axios request interceptor. A 401 with a token removes it and hard-navigates to `/login`. Guest players carry a per-session token in `sessionStorage` (`quizmate:guest-session:<id>`), passed as an explicit `Authorization` header by the quiz-session calls.
+## 8. Phase 11 rules
 
-## 5. Data and the backend
+- **No silent failures** (plan §12 rule 17, A.8 rule 6): no bare `.catch(() => {})`. Requests outside Query rethrow, call `notify.error`, set a visible state, or carry a one-line comment saying why ignoring is safe. The `silentCatches` metric per area in `kb/frontend/areas.json` tracks empty catch bodies (comment-only ones included); it must not grow.
+- **One validator per rule set** (rule 18): a rule the backend also checks lives in one pure function (quiz-studio's `validateForPublish`); client results and the backend's `errors[]` render the same way, and the backend's answer is final.
+- **Verify by flow and role** (rule 19): a change to a user flow updates its rows in [frontend/VERIFICATION.md](../../frontend/VERIFICATION.md).
+- **Gates**: Phase 11 runs lint, tests, the Tailwind check and the build (`npm run check` in `frontend/`) plus `python3 tools/kb.py check` on pull requests (plan §13 Phase 11).
 
-- **API modules** are plain async functions returning `response.data`, in two homes: `frontend/src/api/*.ts` and `features/<f>/api/`. One stray call lives in a component (`AIQuizDialog.tsx`) and one in a hook (`useParticipateQuiz.ts`).
-- **Every call site is joined to a backend operation**: `fe-api <text>` lists them, `python3 tools/kb.py show <operationId>` prints the frontend callers under the backend contract, and `fe-api --uncalled` lists backend operations no frontend code uses (reviews, result history, session close and results, image deletes, admin quiz list). Before changing a backend contract, run `show <operationId>` and update every caller.
-- **Query keys** are inline arrays, not factories, and they disagree (`["quiz", slug, userId]` vs `["quiz", slug]`; `["isQuizSaved", …]` read but `["isSaved", …]` written). The one factory is `quizLeaderboardQueryKey` in `useQuizLeaderboard.ts`; copy it. Invalidation lists are copied between mutations.
-- **Server data in context.** Ten context providers wrap queries or local state (`CategoriesContext`, `QuizzesContext`, `LibraryContext`, `TakeQuizContext`, `HostQuizContext`, …). Three sit at the app root, so their queries run on every page.
-- **Errors** are parsed ad hoc: `getAccountConflict` (auth), `toLiveSessionError` (sessions), `toPublishFailure` (publish). Backend errors are RFC 7807 `ProblemDetails` (see [errors pattern](../patterns/errors-and-status-codes.md)).
+## 9. UI, copy and states
 
-## 6. Realtime
+- **Look**: keep QuizMate's current look; semantic token classes only (`bg-surface`, `text-text-primary`, `bg-brand`). Landing is the one recorded exception (see `kb/frontend/overlay.json`). See the [design system](../architecture/frontend-design-system.md).
+- **Components**: compose from `frontend/src/shared/ui/`; `fe-show <Name>` prints importers and the overlay judgement (current, legacy, duplicate, dead).
+- **Copy**: English, in `messages.const.ts` per feature; nouns from the [glossary](../../glossary.md).
+- **States**: loading, none yet, no results, error on every list ([list states](patterns/list-states.md)).
+- **Review**: before handing off a screen change, apply the [UI review workflow](../architecture/frontend-ui-review.md).
 
-One message shape, `WebSocketMessage { action, data { senderId, messageContentType, message } }`, arrives on the client method `ReceiveMessage`. `WebSocketHubConnection` routes by `MessageContentType` (0–2 control, 100–107 session, 200 leaderboard, 300–301 publish) and reports the connection id from the `WsConnected` (2) message. Clients never call hub methods: they send REST requests with the `Ws-Connection-Id` header (`hub.requestHeaders()`) and the backend pushes results to that connection. Each feature opens its own connection (leaderboard, publisher, session); the V2 plan replaces that with one client per tab. `fe-api <CodeName>` lists the files that handle a code.
-
-## 7. UI, copy and states
-
-- **Look.** QuizMate's cyan brand is hardcoded (`cyan-*`, `gray-*`, `slate-*` classes, counted as `paletteClasses` per area). Frontend V2 keeps the current look and moves values into semantic tokens; see the [design system](../architecture/frontend-design-system.md). Do not restyle while fixing behaviour.
-- **Components.** Build from `components/ui`. Duplicates exist (three `QuizCard`, per-feature `ErrorState`/`LoadingState`/`ScoreBadge`); `kb/frontend/overlay.json` marks which copy is current, legacy, duplicate or dead, and `fe-show <Name>` prints it.
-- **Copy.** Mostly English with Vietnamese in 15 files (session flows, library). No string constants file. Use the [glossary](../../glossary.md) for nouns.
-- **States.** Lists have skeletons (`QuizSkeleton`, `CategorySkeleton`) but error and empty states vary per screen. See [list states](patterns/list-states.md).
-- **Review.** Before handing off a screen change, apply the [UI review workflow](../architecture/frontend-ui-review.md).
-
-## 8. Patterns
+## 10. Patterns
 
 `python3 tools/kb.py exemplar <name>` prints a pattern's exemplar files.
 
 | Pattern | Use for |
 |---|---|
 | [`api-module`](patterns/api-module.md) | Calling a backend operation |
-| [`query-hooks`](patterns/query-hooks.md) | Reading and changing server state with TanStack Query |
-| [`page-and-container`](patterns/page-and-container.md) | Adding a screen |
-| [`route-and-guard`](patterns/route-and-guard.md) | Adding a route, public or signed-in |
+| [`query-hooks`](patterns/query-hooks.md) | Key factories, queries, mutations, invalidation |
+| [`page-and-container`](patterns/page-and-container.md) | Adding a screen or an embedded section |
+| [`route-and-guard`](patterns/route-and-guard.md) | Adding a route, public, signed-in or role-gated |
 | [`zod-form`](patterns/zod-form.md) | Forms with validation and server field errors |
 | [`dialog-and-confirm`](patterns/dialog-and-confirm.md) | Form dialogs and destructive confirmation |
 | [`admin-table`](patterns/admin-table.md) | Paged, filtered management tables |
-| [`api-errors-and-feedback`](patterns/api-errors-and-feedback.md) | Turning failures into messages and toasts |
+| [`api-errors-and-feedback`](patterns/api-errors-and-feedback.md) | Failures, toasts, no silent catches |
 | [`list-states`](patterns/list-states.md) | Loading, empty, no-results and error states |
 | [`realtime-subscription`](patterns/realtime-subscription.md) | Listening to pushes and writing them into the cache |
 
-## 9. Generated facts and their limits
+## 11. Generated facts and their limits
 
-`python3 tools/kb.py generate` writes `kb/frontend/{components,routes,areas}.json` and `kb/frontend/api/usage.json` from a regex scan of `frontend/src`; `check` fails when they are stale. The scanner knows the `api.<verb>(url)` call shape, the `postLive` wrapper (`HTTP_WRAPPERS`), `<Route>` JSX, and the `@/` alias. A call through any other wrapper or a URL held in a variable shows up as `dynamic`, not as a guess. "Unused" means no static import was found; check the file before deleting it.
+`python3 tools/kb.py generate` writes `kb/frontend/{components,routes,areas}.json` and `kb/frontend/api/usage.json` from a regex scan of `frontend/src`; `check` fails when they are stale. The scanner knows `httpClient.<verb>(url)` with URLs from `api-endpoints.ts`, the `createBrowserRouter` object table, `realtime-codes.ts`, and the `@/` alias. "Unused" means no static import was found; check the file, and `kb/frontend/overlay.json`, before deleting it.
 
-## 10. Hazards
+## 12. Hazards
 
-- Login and register responses are flat (`UserResponse` with `token`); `AuthContext` reads `result.user` and survives only because it refetches `auth/me` afterwards.
 - Guest participants have **negative** `userId`s; key session lists by `participantId`.
-- Session enums in `features/quizzes/types/quizSession.ts` lag the backend (`WaitingToStart`, `Paused` do not exist server-side).
-- The quiz list sends filters the backend ignores (`categoryId`, `searchText`, `limit`); check `dtos.json` (`python3 tools/kb.py show ListQuizzesRequest`) before adding one.
-- The 10 s axios timeout is shorter than the AI draft's 30 s upstream timeout.
-- Backend timestamps may lack an offset; parse them as UTC.
-- `QuizzesProvider` and `CategoriesProvider` wrap the whole app, including the landing page.
+- `useRealtime` does not connect; the leaderboard on quiz detail gets pushes only if another screen in the tab connected.
+- Feature cycle between `library` and `quiz-studio`; do not add to it.
+- Backend timestamps may lack an offset; parse with `parseServerDate` (`frontend/src/lib/server-date.ts`).
+- Data cached under two key factories (discover vs quizzes and categories) does not refresh together.

@@ -31,16 +31,18 @@
     "digest.md",
     "frontend/api/usage.json",
     "frontend/areas.json",
+    "frontend/areas/account.md",
     "frontend/areas/app-shell.md",
-    "frontend/areas/auth.md",
     "frontend/areas/categories.md",
+    "frontend/areas/category-management.md",
     "frontend/areas/discover.md",
     "frontend/areas/landing.md",
+    "frontend/areas/leaderboards.md",
     "frontend/areas/library.md",
     "frontend/areas/quiz-sessions.md",
     "frontend/areas/quiz-studio.md",
     "frontend/areas/quizzes.md",
-    "frontend/areas/settings.md",
+    "frontend/areas/reviews.md",
     "frontend/areas/shared.md",
     "frontend/components.json",
     "frontend/digest.md",
@@ -575,6 +577,24 @@
   "frontend": {
     "areas": [
       {
+        "file": "frontend/areas/account.md",
+        "headings": [
+          "Owns",
+          "Layout",
+          "Data and state",
+          "Routes and access",
+          "Hazards",
+          "V2 target",
+          "Read next"
+        ],
+        "area": "account",
+        "routes": [
+          "/login",
+          "/register",
+          "/settings"
+        ]
+      },
+      {
         "file": "frontend/areas/app-shell.md",
         "headings": [
           "Owns",
@@ -587,25 +607,9 @@
         ],
         "area": "app-shell",
         "routes": [
-          "/*",
-          "/404"
-        ]
-      },
-      {
-        "file": "frontend/areas/auth.md",
-        "headings": [
-          "Owns",
-          "Layout",
-          "Data and state",
-          "Routes and access",
-          "Hazards",
-          "V2 target",
-          "Read next"
-        ],
-        "area": "auth",
-        "routes": [
-          "/login",
-          "/register"
+          "/forbidden",
+          "/404",
+          "*"
         ]
       },
       {
@@ -623,7 +627,22 @@
         "routes": [
           "/categories",
           "/categories/all",
-          "/categories/:slug",
+          "/categories/:slug"
+        ]
+      },
+      {
+        "file": "frontend/areas/category-management.md",
+        "headings": [
+          "Owns",
+          "Layout",
+          "Data and state",
+          "Routes and access",
+          "Hazards",
+          "V2 target",
+          "Read next"
+        ],
+        "area": "category-management",
+        "routes": [
           "/admin/categories"
         ]
       },
@@ -658,6 +677,20 @@
         "routes": [
           "/"
         ]
+      },
+      {
+        "file": "frontend/areas/leaderboards.md",
+        "headings": [
+          "Owns",
+          "Layout",
+          "Data and state",
+          "Routes and access",
+          "Hazards",
+          "V2 target",
+          "Read next"
+        ],
+        "area": "leaderboards",
+        "routes": []
       },
       {
         "file": "frontend/areas/library.md",
@@ -732,7 +765,7 @@
         ]
       },
       {
-        "file": "frontend/areas/settings.md",
+        "file": "frontend/areas/reviews.md",
         "headings": [
           "Owns",
           "Layout",
@@ -742,10 +775,8 @@
           "V2 target",
           "Read next"
         ],
-        "area": "settings",
-        "routes": [
-          "/settings"
-        ]
+        "area": "reviews",
+        "routes": []
       },
       {
         "file": "frontend/areas/shared.md",
@@ -775,9 +806,9 @@
         ],
         "name": "admin-table",
         "exemplar": [
-          "frontend/src/pages/admin/CategoryManagementPage.tsx",
-          "frontend/src/features/categories/components/admin/CategoryAdminTable.tsx",
-          "frontend/src/components/shared/components/Pagination.tsx"
+          "frontend/src/features/category-management/containers/category-management.container.tsx",
+          "frontend/src/features/category-management/views/category-table.view.tsx",
+          "frontend/src/features/category-management/models/view/category-filter.model.ts"
         ]
       },
       {
@@ -792,9 +823,10 @@
         ],
         "name": "api-errors-and-feedback",
         "exemplar": [
-          "frontend/src/features/quizzes/services/quizPublisher.ts",
-          "frontend/src/features/quizzes/api/sessionApi.ts",
-          "frontend/src/features/auth/utils/index.ts"
+          "frontend/src/shared/api/http-client.ts",
+          "frontend/src/shared/api/problem-details.ts",
+          "frontend/src/shared/notify/notify.ts",
+          "frontend/src/app/query-client.ts"
         ]
       },
       {
@@ -809,8 +841,8 @@
         ],
         "name": "api-module",
         "exemplar": [
-          "frontend/src/api/category.ts",
-          "frontend/src/features/settings/api/settingsApi.ts"
+          "frontend/src/features/category-management/api/category-management.api.ts",
+          "frontend/src/config/api-endpoints.ts"
         ]
       },
       {
@@ -825,9 +857,9 @@
         ],
         "name": "dialog-and-confirm",
         "exemplar": [
-          "frontend/src/features/categories/components/admin/CategoryFormDialog.tsx",
-          "frontend/src/features/categories/components/admin/CategoryDeleteDialog.tsx",
-          "frontend/src/features/library/components/quiz-card/QuizDeleteDialog.tsx"
+          "frontend/src/features/category-management/containers/category-form.container.tsx",
+          "frontend/src/shared/ui/form-dialog/form-dialog.tsx",
+          "frontend/src/shared/ui/confirm-dialog/confirm-dialog.tsx"
         ]
       },
       {
@@ -842,9 +874,10 @@
         ],
         "name": "list-states",
         "exemplar": [
-          "frontend/src/features/quizzes/components/quiz-card/QuizSkeleton.tsx",
-          "frontend/src/components/shared/components/NoQuizzesFound.tsx",
-          "frontend/src/features/quizzes/components/join/ErrorState.tsx"
+          "frontend/src/shared/ui/empty-state/empty-state.tsx",
+          "frontend/src/shared/ui/load-error/load-error.tsx",
+          "frontend/src/shared/ui/page-loader/page-loader.tsx",
+          "frontend/src/features/category-management/views/category-table.view.tsx"
         ]
       },
       {
@@ -859,8 +892,10 @@
         ],
         "name": "page-and-container",
         "exemplar": [
-          "frontend/src/pages/home/quizzes/QuizDetailPage.tsx",
-          "frontend/src/features/quizzes/components/quiz-detail/QuizDetailContainer.tsx"
+          "frontend/src/features/category-management/lazy.ts",
+          "frontend/src/features/category-management/containers/category-management.container.tsx",
+          "frontend/src/features/category-management/views/category-table.view.tsx",
+          "frontend/src/features/category-management/index.ts"
         ]
       },
       {
@@ -875,8 +910,8 @@
         ],
         "name": "query-hooks",
         "exemplar": [
-          "frontend/src/features/quizzes/hooks/useQuizLeaderboard.ts",
-          "frontend/src/features/settings/hooks/useSettingsMutations.ts"
+          "frontend/src/features/category-management/hooks/category-management.keys.ts",
+          "frontend/src/features/category-management/hooks/category-management.queries.ts"
         ]
       },
       {
@@ -891,8 +926,9 @@
         ],
         "name": "realtime-subscription",
         "exemplar": [
-          "frontend/src/features/quizzes/hooks/useQuizLeaderboard.ts",
-          "frontend/src/services/signalr/hubs/webSocketHub.ts"
+          "frontend/src/features/leaderboards/hooks/leaderboards.queries.ts",
+          "frontend/src/shared/api/realtime/use-realtime.ts",
+          "frontend/src/shared/api/realtime/realtime-client.ts"
         ]
       },
       {
@@ -907,8 +943,10 @@
         ],
         "name": "route-and-guard",
         "exemplar": [
-          "frontend/src/App.tsx",
-          "frontend/src/components/auth/AuthenticatedApp.tsx"
+          "frontend/src/app/router.tsx",
+          "frontend/src/shared/auth/require-auth.tsx",
+          "frontend/src/shared/auth/require-guest.tsx",
+          "frontend/src/shared/auth/require-role.tsx"
         ]
       },
       {
@@ -923,9 +961,10 @@
         ],
         "name": "zod-form",
         "exemplar": [
-          "frontend/src/features/auth/schemas/registerFormSchema.ts",
-          "frontend/src/features/auth/components/register/RegisterForm.tsx",
-          "frontend/src/features/auth/utils/index.ts"
+          "frontend/src/features/category-management/configurations/category-form.schema.ts",
+          "frontend/src/features/category-management/containers/category-form.container.tsx",
+          "frontend/src/shared/forms/form-field.tsx",
+          "frontend/src/shared/forms/use-api-form-errors.ts"
         ]
       }
     ]

@@ -2,8 +2,8 @@
 kind: fe-pattern
 name: api-errors-and-feedback
 applies_to: [all]
-exemplar: [frontend/src/features/quizzes/services/quizPublisher.ts, frontend/src/features/quizzes/api/sessionApi.ts, frontend/src/features/auth/utils/index.ts]
-target: "shared/api/api-error.ts (ApiError) and shared/notify — Frontend V2 plan §5.2"
+exemplar: [frontend/src/shared/api/http-client.ts, frontend/src/shared/api/problem-details.ts, frontend/src/shared/notify/notify.ts, frontend/src/app/query-client.ts]
+target: "one ApiError, one notify API, no silent failures — Frontend V2 plan Appendix A.3, A.8 rule 6"
 related: [frontend/patterns/zod-form, frontend/patterns/query-hooks]
 owner: frontend
 status: as-built
@@ -12,32 +12,33 @@ updated: 2026-12-11
 
 ## When
 
-Showing the outcome of a request: success toast, business error, validation error, or unexpected failure.
+Any request can fail, and any action needs feedback.
 
 ## Exemplar
 
-`quizPublisher.ts` reads `ProblemDetails.detail ?? title` and the structured `errors[]` into `QuizPublishFailure`, and `describePublishFailure` turns it into one toast line. `sessionApi.ts` (`toLiveSessionError`) maps status codes to messages with a local fallback. `getAccountConflict` maps a 409 `code` to a form field.
+`httpClient` rejects with `ApiError` only: `parseAxiosErrorToApiError` in `problem-details.ts` reads ProblemDetails (`detail`, `code`, `errors` as field errors or publish errors), `Retry-After` for 429, and marks network failures and cancellations. `ApiError.message` is already the user-facing text (Appendix A.3). `notify.error(error)` shows it; `createQueryClient()` calls it once for any query or mutation without its own `onError`.
 
 ## Steps
 
-1. Read the error as `AxiosError<{ title?: string; detail?: string; errors?: unknown; code?: string }>`.
-2. Business errors (400/409/404 with a `detail`): show the backend message. Validation (400 with `errors` dictionary): map to fields. 401 is handled globally; 403 means "not allowed", 429 "try again later".
-3. Otherwise show a local fallback naming the action ("Failed to save category.").
-4. Success: one toast naming the object (`"<Title>" deleted successfully`). No toast for reads.
-5. Show a toast once per failure: in the mutation's `onError` or the caller, not both.
+1. Let the global handler report query and mutation failures. Add an `onError` (or `meta: { skipGlobalError: true }`) only when the screen shows the error itself.
+2. Forms: map field errors and known 409 `code`s with `applyApiFormErrors` (see [zod form](zod-form.md)); fall back to `notify.error`.
+3. Success: `notify.success(<F>_MESSAGES.<action>Succeeded)` from the container or mutation `onSuccess`.
+4. Page loads: render `LoadError mode="page"` with retry; a 404 load shows not found, not a toast.
+5. Requests outside Query (realtime subscribe, best-effort cleanup, polling) **must** rethrow, call `notify.error`, set a visible state (for example "not live"), or carry a one-line comment saying why ignoring is safe.
 
 ## Checks
 
-- Each failing path shows exactly one message, in the language of the surrounding screen.
-- `traceId` from the response is logged with `console.error` for unexpected failures.
+- `grep -rn "catch(() => {})" frontend/src` returns nothing (plan §13 Phase 11 acceptance).
+- The `silentCatches` metric per area in `kb/frontend/areas.json` stays 0. It counts empty catch handlers (`.catch(() => {})`, `catch {}`) that have no `//` comment on their line or the two lines above.
+- 401 is never shown: the handler registered in `frontend/src/app/router.tsx` clears the session and redirects to `/login?returnUrl=`.
 
 ## Gotchas
 
-- `useAuthMutations` replaces real errors with "Invalid credentials"; do not copy that.
-- Toasts on the landing page are lost (no `<Toaster>` there).
-- Wording is mixed English/Vietnamese today; match the screen, and use the glossary for nouns.
+- Never branch on `detail` text; branch on `status` and `code`.
+- 5xx `detail` is dropped on purpose; users see the generic message.
+- Do not import `react-hot-toast` or `axios` in features; ESLint rejects it.
 
 ## Related
 
+- [Query hooks](query-hooks.md)
 - [Backend errors and status codes](../../patterns/errors-and-status-codes.md)
-- [Zod form](zod-form.md)

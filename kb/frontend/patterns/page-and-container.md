@@ -2,8 +2,8 @@
 kind: fe-pattern
 name: page-and-container
 applies_to: [all]
-exemplar: [frontend/src/pages/home/quizzes/QuizDetailPage.tsx, frontend/src/features/quizzes/components/quiz-detail/QuizDetailContainer.tsx]
-target: "features/<f>/containers/<name>.container.tsx + views/<name>.view.tsx, lazy route in <f>.routes.tsx — Frontend V2 plan §6, §12"
+exemplar: [frontend/src/features/category-management/lazy.ts, frontend/src/features/category-management/containers/category-management.container.tsx, frontend/src/features/category-management/views/category-table.view.tsx, frontend/src/features/category-management/index.ts]
+target: "containers compose, views render; lazy.ts for routes, index.ts for other features — Frontend V2 plan §6, §12 rules 7 and 16"
 related: [frontend/patterns/route-and-guard, frontend/patterns/query-hooks, frontend/patterns/list-states]
 owner: frontend
 status: as-built
@@ -12,32 +12,32 @@ updated: 2026-12-11
 
 ## When
 
-Adding a screen or splitting a screen component that mixes data, state and markup.
+Adding a screen, or a section another feature embeds.
 
 ## Exemplar
 
-`QuizDetailPage.tsx` reads the route parameter, runs the query, renders skeleton, error and not-found states, then hands the quiz to `QuizDetailContainer`, which only lays out presentational parts.
+Category management: `lazy.ts` exports `CategoryManagementPage = lazy(() => import('./containers/category-management.container'))`; the container calls the query hooks, the reducer, `notify` and the dialogs; `CategoryTableView` receives rows and callbacks and imports nothing from `api/` or `hooks/`. `index.ts` exports only what other features need (keys and types).
 
 ## Steps
 
-1. Page (`frontend/src/pages/...`): read params, call query hooks, render the four states, mount providers keyed by identity when state must reset (`key={quiz.id}`).
-2. Container (`features/<f>/components/<screen>/<Screen>Container.tsx`): compose sections, open dialogs, call mutations, show toasts.
-3. Presentational components: props in, callbacks out; no API imports, no `useQuery`, no navigation.
-4. Keep files under about 300 lines; split by section, not by hook.
-5. Register the route (see `route-and-guard`) and add the area prefix to `AREA_PREFIXES` in `tools/kb_frontend.py` if the file lands outside existing prefixes.
+1. Feature folder (glossary name): `api/`, `models/{request,response,view}/`, `configurations/`, `hooks/`, `containers/`, `views/`, `index.ts`, `lazy.ts`; add `mappers/` or `utils/` only when needed.
+2. One container per page or dialog with behaviour, `<name>.container.tsx`, default-exported when it is a route.
+3. Views `<name>.view.tsx`: props in, callbacks out, local UI state only, copy from `messages.const.ts`, semantic token classes only.
+4. Route pages go in `lazy.ts`; `frontend/src/app/router.tsx` imports only from `@/features/<f>/lazy`.
+5. Embedded sections (for example `QuizLeaderboardContainer`, `QuizReviewsContainer`) are exported from `index.ts`; other features never deep-import.
+6. A container over about 300 lines gets its markup split into views.
 
 ## Checks
 
-- `python3 tools/kb.py fe-show <Page>` shows the route and its gate.
-- Presentational files import nothing from `api/`, `features/*/api/` or `hooks/` with data.
+- `npm run lint` passes the boundary rules (run only when asked).
+- `python3 tools/kb.py fe-area <f>` shows the new containers and routes after `generate`.
 
 ## Gotchas
 
-- Many current screens fetch inside contexts (`TakeQuizContext`, `QuizzesContext`); do not extend that, add a query hook.
-- `QuizDetailPage` adds a 300 ms artificial delay and plain-text error states; use `list-states` instead when you copy it.
-- Scroll reset lives in containers (`window.scrollTo`); keep it when moving markup.
+- Quiz-sessions and the quiz-studio container still render markup in containers; do not copy that shape.
+- Landing keeps a legacy `components/` folder; new code uses `views/`.
 
 ## Related
 
 - [Route and guard](route-and-guard.md)
-- [Frontend UI review](../../architecture/frontend-ui-review.md)
+- [List states](list-states.md)

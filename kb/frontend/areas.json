@@ -4,249 +4,295 @@
     "app-shell": {
       "metrics": {
         "files": 14,
-        "lines": 869,
-        "components": 12,
-        "useState": 8,
-        "paletteClasses": 59,
-        "unusedExports": 1,
-        "unreferencedFiles": 2
+        "lines": 1119,
+        "components": 11,
+        "useState": 13
       },
       "folders": [
-        "App.tsx",
-        "components/auth",
-        "components/shared",
-        "layouts/AuthLayout.tsx",
-        "layouts/HomeLayout.tsx",
-        "layouts/MainLayout.tsx",
-        "layouts/ProtectedRoute.tsx",
-        "main.tsx",
-        "pages/NotFoundPage.tsx"
+        "app/app-error-boundary.tsx",
+        "app/app.tsx",
+        "app/query-client.ts",
+        "app/router.tsx",
+        "app/ui-gallery.page.tsx",
+        "layouts/app-layout",
+        "layouts/auth-layout",
+        "layouts/pages",
+        "layouts/play-layout",
+        "layouts/public-layout",
+        "main.tsx"
       ]
     },
     "shared": {
       "metrics": {
-        "files": 47,
-        "lines": 4179,
+        "files": 84,
+        "lines": 5252,
         "filesOver300": 1,
-        "components": 158,
-        "hooks": 6,
+        "components": 143,
+        "hooks": 9,
         "providers": 2,
-        "useState": 9,
-        "createContext": 4,
-        "paletteClasses": 60,
+        "useQuery": 1,
+        "useState": 10,
+        "createContext": 3,
+        "httpCallSites": 1,
+        "toast": 4,
+        "testFiles": 8,
         "unusedExports": 58,
-        "unreferencedFiles": 2
+        "unreferencedFiles": 6
       },
       "folders": [
-        "api/index.ts",
-        "components/shared",
-        "components/ui",
-        "hooks/use-mobile.ts",
-        "hooks/useViewportSize.ts",
-        "lib/utils.ts",
-        "services/signalr",
-        "utils/entity-id.ts",
-        "utils/local-storage.ts",
+        "config/api-endpoints.ts",
+        "config/app-routes.ts",
+        "config/env.ts",
+        "lib/cn.ts",
+        "lib/entity-id.ts",
+        "lib/format.ts",
+        "lib/query-string.test.ts",
+        "lib/query-string.ts",
+        "lib/server-date.test.ts",
+        "lib/server-date.ts",
+        "shared/api",
+        "shared/auth",
+        "shared/forms",
+        "shared/hooks",
+        "shared/icons",
+        "shared/notify",
+        "shared/types",
+        "shared/ui",
+        "test/setup.ts",
         "vite-env.d.ts"
       ]
     },
-    "auth": {
+    "account": {
       "metrics": {
-        "files": 28,
-        "lines": 1235,
-        "components": 15,
-        "hooks": 3,
-        "contexts": 1,
-        "providers": 1,
-        "useQuery": 1,
-        "useMutation": 2,
-        "useState": 6,
-        "createContext": 1,
-        "httpCallSites": 4,
-        "paletteClasses": 27,
+        "files": 16,
+        "lines": 1293,
+        "components": 7,
+        "hooks": 6,
+        "useMutation": 6,
+        "useState": 2,
+        "httpCallSites": 7,
+        "testFiles": 2,
         "unreferencedFiles": 1
       },
       "folders": [
-        "api/user.ts",
-        "features/auth",
-        "pages/auth",
-        "types/user.ts"
-      ]
-    },
-    "settings": {
-      "metrics": {
-        "files": 9,
-        "lines": 1128,
-        "filesOver300": 2,
-        "components": 4,
-        "hooks": 2,
-        "providers": 1,
-        "useMutation": 4,
-        "useState": 3,
-        "createContext": 1,
-        "httpCallSites": 4,
-        "toast": 9,
-        "paletteClasses": 19
-      },
-      "folders": [
-        "features/settings",
-        "pages/home"
-      ]
-    },
-    "landing": {
-      "metrics": {
-        "files": 9,
-        "lines": 984,
-        "components": 8,
-        "paletteClasses": 55
-      },
-      "folders": [
-        "features/landing",
-        "pages/LandingPage.tsx",
-        "types/testimonials.ts"
-      ]
-    },
-    "discover": {
-      "metrics": {
-        "files": 4,
-        "lines": 143,
-        "components": 4,
-        "useQuery": 1,
-        "paletteClasses": 5
-      },
-      "folders": [
-        "features/discover",
-        "pages/home"
+        "features/account",
+        "features/account/api",
+        "features/account/configurations",
+        "features/account/containers",
+        "features/account/hooks",
+        "features/account/models",
+        "features/account/utils",
+        "features/account/views"
       ]
     },
     "categories": {
       "metrics": {
-        "files": 26,
-        "lines": 2225,
-        "components": 18,
-        "hooks": 3,
-        "contexts": 2,
-        "providers": 2,
-        "useQuery": 7,
+        "files": 14,
+        "lines": 922,
+        "components": 6,
+        "hooks": 6,
+        "useQuery": 6,
+        "useState": 1,
+        "httpCallSites": 5
+      },
+      "folders": [
+        "features/categories",
+        "features/categories/api",
+        "features/categories/configurations",
+        "features/categories/containers",
+        "features/categories/hooks",
+        "features/categories/models",
+        "features/categories/views"
+      ]
+    },
+    "category-management": {
+      "metrics": {
+        "files": 20,
+        "lines": 1617,
+        "components": 6,
+        "hooks": 8,
+        "useQuery": 2,
         "useMutation": 5,
-        "useState": 26,
-        "createContext": 2,
-        "httpCallSites": 12,
-        "toast": 6,
-        "paletteClasses": 123,
-        "unusedExports": 1,
+        "useState": 4,
+        "httpCallSites": 8,
+        "testFiles": 2,
         "unreferencedFiles": 1
       },
       "folders": [
-        "api/category.ts",
-        "features/categories",
-        "features/filters",
-        "pages/admin",
-        "pages/home",
-        "types/category.ts"
+        "features/category-management",
+        "features/category-management/api",
+        "features/category-management/configurations",
+        "features/category-management/containers",
+        "features/category-management/hooks",
+        "features/category-management/mappers",
+        "features/category-management/models",
+        "features/category-management/views"
+      ]
+    },
+    "discover": {
+      "metrics": {
+        "files": 8,
+        "lines": 260,
+        "components": 3,
+        "hooks": 2,
+        "useQuery": 2,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "features/discover",
+        "features/discover/configurations",
+        "features/discover/containers",
+        "features/discover/hooks",
+        "features/discover/views"
+      ]
+    },
+    "landing": {
+      "metrics": {
+        "files": 12,
+        "lines": 1179,
+        "components": 10,
+        "hooks": 1,
+        "useState": 2,
+        "paletteClasses": 55
+      },
+      "folders": [
+        "features/landing",
+        "features/landing/components",
+        "features/landing/configurations",
+        "features/landing/containers"
+      ]
+    },
+    "leaderboards": {
+      "metrics": {
+        "files": 8,
+        "lines": 307,
+        "components": 2,
+        "hooks": 1,
+        "useQuery": 1,
+        "useState": 1,
+        "httpCallSites": 3
+      },
+      "folders": [
+        "features/leaderboards",
+        "features/leaderboards/api",
+        "features/leaderboards/configurations",
+        "features/leaderboards/containers",
+        "features/leaderboards/hooks",
+        "features/leaderboards/models",
+        "features/leaderboards/views"
       ]
     },
     "library": {
       "metrics": {
-        "files": 26,
-        "lines": 2126,
-        "components": 17,
-        "hooks": 11,
-        "contexts": 1,
-        "providers": 1,
+        "files": 12,
+        "lines": 1043,
+        "filesOver300": 1,
+        "components": 5,
+        "hooks": 10,
         "useQuery": 4,
         "useMutation": 6,
-        "useState": 14,
-        "createContext": 1,
-        "httpCallSites": 5,
-        "toast": 13,
-        "paletteClasses": 106,
-        "filesWithVietnamese": 2,
-        "unusedExports": 4,
-        "unreferencedFiles": 2
+        "useState": 7,
+        "httpCallSites": 4,
+        "testFiles": 1
       },
       "folders": [
         "features/library",
-        "pages/home"
-      ]
-    },
-    "quizzes": {
-      "metrics": {
-        "files": 76,
-        "lines": 4129,
-        "components": 62,
-        "hooks": 4,
-        "contexts": 3,
-        "providers": 3,
-        "useQuery": 7,
-        "useMutation": 1,
-        "useState": 21,
-        "createContext": 3,
-        "httpCallSites": 22,
-        "toast": 2,
-        "paletteClasses": 178,
-        "unusedExports": 2,
-        "unreferencedFiles": 3
-      },
-      "folders": [
-        "api/leaderboard.ts",
-        "api/quiz.ts",
-        "api/result.ts",
-        "features/quizzes",
-        "pages/home",
-        "types/quiz.ts"
-      ]
-    },
-    "quiz-studio": {
-      "metrics": {
-        "files": 33,
-        "lines": 4756,
-        "filesOver300": 2,
-        "components": 27,
-        "hooks": 3,
-        "contexts": 1,
-        "providers": 1,
-        "useQuery": 1,
-        "useMutation": 4,
-        "useState": 40,
-        "createContext": 1,
-        "httpCallSites": 1,
-        "toast": 22,
-        "paletteClasses": 157,
-        "unusedExports": 1,
-        "unreferencedFiles": 1
-      },
-      "folders": [
-        "components/shared",
-        "features/quizzes",
-        "pages/home"
+        "features/library/api",
+        "features/library/configurations",
+        "features/library/containers",
+        "features/library/hooks",
+        "features/library/models",
+        "features/library/views"
       ]
     },
     "quiz-sessions": {
       "metrics": {
-        "files": 83,
-        "lines": 6634,
-        "filesOver300": 3,
-        "components": 48,
-        "hooks": 24,
-        "contexts": 1,
-        "providers": 1,
-        "useQuery": 6,
-        "useMutation": 1,
-        "useState": 66,
-        "createContext": 1,
-        "httpCallSites": 12,
-        "toast": 2,
-        "paletteClasses": 235,
-        "filesWithVietnamese": 13,
-        "unusedExports": 15,
-        "unreferencedFiles": 16
+        "files": 12,
+        "lines": 1610,
+        "filesOver300": 2,
+        "components": 4,
+        "hooks": 6,
+        "useQuery": 4,
+        "useMutation": 2,
+        "useState": 21,
+        "httpCallSites": 13,
+        "testFiles": 1,
+        "unusedExports": 2
       },
       "folders": [
-        "components/shared",
+        "features/quiz-sessions",
+        "features/quiz-sessions/api",
+        "features/quiz-sessions/configurations",
+        "features/quiz-sessions/containers",
+        "features/quiz-sessions/hooks",
+        "features/quiz-sessions/models"
+      ]
+    },
+    "quiz-studio": {
+      "metrics": {
+        "files": 14,
+        "lines": 1744,
+        "filesOver300": 1,
+        "components": 5,
+        "hooks": 4,
+        "useQuery": 2,
+        "useMutation": 3,
+        "useState": 7,
+        "httpCallSites": 15,
+        "testFiles": 3
+      },
+      "folders": [
+        "features/quiz-studio",
+        "features/quiz-studio/api",
+        "features/quiz-studio/configurations",
+        "features/quiz-studio/containers",
+        "features/quiz-studio/hooks",
+        "features/quiz-studio/models",
+        "features/quiz-studio/utils",
+        "features/quiz-studio/views"
+      ]
+    },
+    "quizzes": {
+      "metrics": {
+        "files": 19,
+        "lines": 1737,
+        "components": 7,
+        "hooks": 7,
+        "useQuery": 5,
+        "useMutation": 2,
+        "useState": 1,
+        "httpCallSites": 6,
+        "testFiles": 1
+      },
+      "folders": [
         "features/quizzes",
-        "pages/home",
-        "services/signalr"
+        "features/quizzes/api",
+        "features/quizzes/configurations",
+        "features/quizzes/containers",
+        "features/quizzes/hooks",
+        "features/quizzes/models",
+        "features/quizzes/views"
+      ]
+    },
+    "reviews": {
+      "metrics": {
+        "files": 11,
+        "lines": 665,
+        "components": 3,
+        "hooks": 5,
+        "useQuery": 2,
+        "useMutation": 3,
+        "useState": 2,
+        "httpCallSites": 5
+      },
+      "folders": [
+        "features/reviews",
+        "features/reviews/api",
+        "features/reviews/configurations",
+        "features/reviews/containers",
+        "features/reviews/hooks",
+        "features/reviews/models",
+        "features/reviews/views"
       ]
     }
   }

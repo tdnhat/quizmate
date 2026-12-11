@@ -1,5 +1,6 @@
 export interface PublishValidationError {
-	questionIndex: number;
+	/** Zero-based question position; null when the error is about the quiz details. */
+	questionIndex: number | null;
 	field: string;
 	message: string;
 }

@@ -29,103 +29,47 @@ API_USAGE = KB_FE / "api" / "usage.json"
 AREAS = KB_FE / "areas.json"
 GENERATED = (COMPONENTS, ROUTES, API_USAGE, AREAS)
 
-ENTRY_FILES = {"main.tsx", "vite-env.d.ts"}
-ROUTER_ROOT = "App.tsx"
+ENTRY_FILES = {"main.tsx", "vite-env.d.ts", "test/setup.ts"}
+
+
+def is_test(src_rel: str) -> bool:
+    return src_rel.endswith((".test.ts", ".test.tsx")) or src_rel.startswith("test/")
+ROUTER_ROOT = "app/router.tsx"
+APP_ROUTES_FILE = "config/app-routes.ts"
+ENDPOINTS_FILE = "config/api-endpoints.ts"
+REALTIME_CODES_FILE = "shared/api/realtime/realtime-codes.ts"
 EXTS = (".ts", ".tsx")
 
-# Area of a file under frontend/src: the first matching prefix wins, so specific prefixes come first.
+# Area of a file under frontend/src. A feature folder is its own area; the rest is app-shell or shared.
 # Keys follow the glossary and, where one exists, the backend area of the same name.
-AREA_PREFIXES: list[tuple[str, str]] = [
-    ("features/quizzes/components/quiz-form/", "quiz-studio"),
-    ("features/quizzes/components/quiz-studio/", "quiz-studio"),
-    ("features/quizzes/contexts/QuizFormContext", "quiz-studio"),
-    ("features/quizzes/schemas/", "quiz-studio"),
-    ("features/quizzes/services/quizPublisher", "quiz-studio"),
-    ("features/quizzes/hooks/useQuizForm", "quiz-studio"),
-    ("features/quizzes/hooks/useSaveQuizMutation", "quiz-studio"),
-    ("pages/home/quizzes/CreateQuizPage", "quiz-studio"),
-    ("pages/home/quizzes/EditQuizPage", "quiz-studio"),
-    ("components/shared/components/Navbar/CreateQuizForm", "quiz-studio"),
-    ("features/quizzes/api/sessionApi", "quiz-sessions"),
-    ("features/quizzes/components/join/", "quiz-sessions"),
-    ("features/quizzes/components/participant/", "quiz-sessions"),
-    ("features/quizzes/components/quiz-session/", "quiz-sessions"),
-    ("features/quizzes/contexts/HostQuizContext", "quiz-sessions"),
-    ("features/quizzes/contexts/participant/", "quiz-sessions"),
-    ("features/quizzes/hooks/core/", "quiz-sessions"),
-    ("features/quizzes/hooks/deprecated/", "quiz-sessions"),
-    ("features/quizzes/hooks/host/", "quiz-sessions"),
-    ("features/quizzes/hooks/participant/", "quiz-sessions"),
-    ("features/quizzes/hooks/session/", "quiz-sessions"),
-    ("features/quizzes/types/", "quiz-sessions"),
-    ("features/quizzes/utils/guestSessionStorage", "quiz-sessions"),
-    ("services/signalr/hubs/quizSessionHub", "quiz-sessions"),
-    ("pages/home/quizzes/HostQuizPage", "quiz-sessions"),
-    ("pages/home/quizzes/JoinQuizPage", "quiz-sessions"),
-    ("pages/home/quizzes/ParticipateQuizPage", "quiz-sessions"),
-    ("pages/home/quizzes/QuizSessionReportPage", "quiz-sessions"),
-    ("components/shared/components/Navbar/QuizCodeEntry", "quiz-sessions"),
-    ("components/shared/components/Navbar/NavbarJoinCode", "quiz-sessions"),
-    ("features/quizzes/", "quizzes"),
-    ("pages/home/quizzes/", "quizzes"),
-    ("api/quiz.ts", "quizzes"),
-    ("api/leaderboard.ts", "quizzes"),
-    ("api/result.ts", "quizzes"),
-    ("types/quiz.ts", "quizzes"),
-    ("services/quizPublisher", "quiz-studio"),
-    ("features/auth/", "auth"),
-    ("pages/auth/", "auth"),
-    ("api/user.ts", "auth"),
-    ("types/user.ts", "auth"),
-    ("components/auth/", "app-shell"),
-    ("features/settings/", "settings"),
-    ("pages/home/SettingsPage", "settings"),
-    ("features/categories/", "categories"),
-    ("features/filters/", "categories"),
-    ("pages/home/categories/", "categories"),
-    ("pages/admin/CategoryManagementPage", "categories"),
-    ("api/category.ts", "categories"),
-    ("types/category.ts", "categories"),
-    ("features/library/", "library"),
-    ("pages/home/LibraryPage", "library"),
-    ("features/discover/", "discover"),
-    ("pages/home/HomePage", "discover"),
-    ("features/landing/", "landing"),
-    ("pages/LandingPage", "landing"),
-    ("types/testimonials", "landing"),
-    ("App.tsx", "app-shell"),
-    ("main.tsx", "app-shell"),
-    ("layouts/", "app-shell"),
-    ("pages/NotFoundPage", "app-shell"),
-    ("components/shared/components/Navbar/", "app-shell"),
-    ("components/shared/components/sidebar/", "app-shell"),
-    ("components/ui/", "shared"),
-    ("components/shared/", "shared"),
-    ("api/", "shared"),
-    ("services/", "shared"),
-    ("hooks/", "shared"),
-    ("lib/", "shared"),
-    ("utils/", "shared"),
-    ("types/", "shared"),
-    ("style.css", "shared"),
-    ("vite-env.d.ts", "shared"),
-]
-AREA_KEYS = (
-    "app-shell",
-    "shared",
-    "auth",
-    "settings",
-    "landing",
-    "discover",
+FEATURE_AREAS = (
+    "account",
     "categories",
+    "category-management",
+    "discover",
+    "landing",
+    "leaderboards",
     "library",
-    "quizzes",
-    "quiz-studio",
     "quiz-sessions",
+    "quiz-studio",
+    "quizzes",
+    "reviews",
 )
+AREA_PREFIXES: list[tuple[str, str]] = [(f"features/{k}/", k) for k in FEATURE_AREAS] + [
+    ("app/", "app-shell"),
+    ("layouts/", "app-shell"),
+    ("main.tsx", "app-shell"),
+    ("shared/", "shared"),
+    ("lib/", "shared"),
+    ("config/", "shared"),
+    ("styles/", "shared"),
+    ("test/", "shared"),
+]
+AREA_KEYS = ("app-shell", "shared") + FEATURE_AREAS
 
-# Functions that take a URL and call `api.<verb>` with it; their call sites count as HTTP call sites.
-HTTP_WRAPPERS = {"postLive": "POST"}
+# Functions that take a URL and call `httpClient.<verb>` with it; their call sites count as HTTP call sites.
+HTTP_WRAPPERS: dict[str, str] = {}
+HTTP_CLIENTS = ("httpClient", "api", "axios")
 
 IMPORT_RE = re.compile(
     r"""^\s*(?:import|export)\s+(type\s+)?([\s\S]*?)\s*from\s*["']([^"']+)["'];?""", re.M
@@ -140,13 +84,26 @@ EXPORT_LIST_RE = re.compile(r"^\s*export\s+(type\s+)?\{([^}]*)\}\s*(?:from\s*[\"
 EXPORT_STAR_RE = re.compile(r"""^\s*export\s+\*\s+from\s*["']([^"']+)["']""", re.M)
 EXPORT_DEFAULT_ID_RE = re.compile(r"^\s*export\s+default\s+(?:memo\()?(\w+)\)?\s*;?\s*$", re.M)
 EXPORT_DEFAULT_ANON_RE = re.compile(r"^\s*export\s+default\s+(?:async\s+)?(?:function\s*\(|\(|class\s*\{)", re.M)
-HTTP_RE = re.compile(r"\b(api|axios)\.(get|post|put|patch|delete)\s*(<)?")
-WRAPPER_RE = re.compile(r"\b(" + "|".join(map(re.escape, HTTP_WRAPPERS)) + r")\s*(<)?")
-ROUTE_TAG_RE = re.compile(r"<(/?)Route\b")
+HTTP_RE = re.compile(r"\b(" + "|".join(HTTP_CLIENTS) + r")\.(get|post|put|patch|delete)\s*(<)?")
+WRAPPER_RE = re.compile(r"\b(" + "|".join(map(re.escape, HTTP_WRAPPERS or {"__none__": ""})) + r")\s*(<)?")
 PALETTE_RE = re.compile(
     r"\b(?:[a-z]+:)*(?:bg|text|border|ring|from|via|to|fill|stroke|outline|divide|shadow|placeholder|decoration|accent|caret)-"
     r"(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b"
 )
+SILENT_CATCH_RE = re.compile(r"\.catch\(\s*\(\s*\w*\s*\)\s*=>\s*(?:\{\s*\}|undefined|null)\s*\)|catch\s*(?:\(\s*\w*\s*\))?\s*\{\s*\}")
+
+
+def count_silent_catches(raw: str) -> int:
+    """Empty catch handlers with no `//` comment on their line or the two lines above (A.8 rule 6)."""
+    lines = raw.split("\n")
+    count = 0
+    for mt in SILENT_CATCH_RE.finditer(raw):
+        n = raw.count("\n", 0, mt.start())
+        if not any("//" in l for l in lines[max(0, n - 2) : n + 1]):
+            count += 1
+    return count
+
+
 HEX_CLASS_RE = re.compile(r"\b[a-z-]+-\[#[0-9a-fA-F]{3,8}\]")
 FUNC_NAME_RE = re.compile(
     r"(?:const|let)\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:async\b|\(|<|function\b|use\w*\()|\bfunction\s+(\w+)|^\s*(\w+)\s*:\s*async\b",
@@ -178,13 +135,13 @@ def area_of(src_rel: str) -> str:
 
 
 def layer_of(src_rel: str) -> str:
-    top = src_rel.split("/", 1)[0]
-    if src_rel.startswith("components/ui/"):
-        return "ui"
-    if src_rel.startswith("components/shared/"):
-        return "shared-components"
-    if top in ("features", "pages", "layouts", "api", "services", "hooks", "lib", "utils", "types", "components"):
-        return top
+    parts = src_rel.split("/")
+    if parts[0] == "shared" and len(parts) > 2:
+        return "shared/" + parts[1]
+    if parts[0] == "features" and len(parts) > 3:
+        return parts[2]  # api, containers, views, hooks, models, configurations, …
+    if parts[0] in ("app", "layouts", "lib", "config", "styles", "test", "shared", "features"):
+        return parts[0]
     return "app"
 
 
@@ -352,11 +309,15 @@ def origin_of(mod_rel: str, name: str, mods: dict[str, Module], depth: int = 0) 
         return mod_rel, "type:" + name
     for alias, spec, orig in m.reexports:
         if alias == name:
+            if not spec.startswith(("@/", ".")):
+                return mod_rel, "external:" + name  # re-exported from a package
             target = resolve_spec(mod_rel, spec, mods)
             if target:
                 return origin_of(target, orig, mods, depth + 1)
             return None
     for spec in m.star:
+        if not spec.startswith(("@/", ".")):
+            return mod_rel, "external:" + name
         target = resolve_spec(mod_rel, spec, mods)
         if target:
             found = origin_of(target, name, mods, depth + 1)
@@ -404,6 +365,8 @@ def build_usage(mods: dict[str, Module]):
         # A re-export is a use of the origin only when something imports it through the barrel; counted above.
         # Barrels whose re-export points nowhere are reported.
         for alias, spec, orig in m.reexports:
+            if not spec.startswith(("@/", ".")):
+                continue
             target = resolve_spec(m.rel, spec, mods)
             if target is None or origin_of(target, orig, mods) is None:
                 unresolved.append({"file": f"frontend/src/{m.rel}", "import": f"re-export {alias} from {spec}"})
@@ -413,6 +376,8 @@ def build_usage(mods: dict[str, Module]):
 def gen_components(mods, importers, file_importers, unresolved) -> dict:
     items = []
     for m in mods.values():
+        if is_test(m.rel):
+            continue
         for name, info in sorted(m.exports.items(), key=lambda kv: kv[1]["line"]):
             k = kind_of(name if name != "default" else Path(m.rel).stem, m.rel)
             if k == "other":
@@ -435,7 +400,7 @@ def gen_components(mods, importers, file_importers, unresolved) -> dict:
     unreferenced_files = sorted(
         f"frontend/src/{r}"
         for r, m in mods.items()
-        if r not in ENTRY_FILES and not file_importers.get(r) and not r.endswith(".d.ts")
+        if r not in ENTRY_FILES and not file_importers.get(r) and not r.endswith(".d.ts") and not is_test(r)
     )
     counts = defaultdict(int)
     for it in items:
@@ -454,124 +419,187 @@ def gen_components(mods, importers, file_importers, unresolved) -> dict:
     }
 
 
+# ----------------------------------------------------------------------------- shared literal helpers
+
+def matching(text: str, open_idx: int) -> int:
+    """Index of the bracket closing the one at open_idx, skipping strings."""
+    pairs = {"{": "}", "[": "]", "(": ")"}
+    stack = [pairs[text[open_idx]]]
+    i, n = open_idx + 1, len(text)
+    while i < n and stack:
+        c = text[i]
+        if c in "\"'`":
+            j = i + 1
+            while j < n and text[j] != c:
+                j += 2 if text[j] == "\\" else 1
+            i = j + 1
+            continue
+        if c in pairs:
+            stack.append(pairs[c])
+        elif stack and c == stack[-1]:
+            stack.pop()
+        i += 1
+    return i - 1
+
+
+def template_to_pattern(tpl: str) -> str:
+    return re.sub(r"\$\{[^}]*\}", "{}", tpl)
+
+
+def parse_dictionaries(m: Module | None) -> dict[str, str]:
+    """`export const NAME = { key: 'x', fn: (a) => `x/${a}` }` -> {"NAME.key": "x", "NAME.fn": "x/{}"}."""
+    out: dict[str, str] = {}
+    if not m:
+        return out
+    t = m.text
+    for mt in re.finditer(r"export\s+const\s+(\w+)\s*=\s*\{", t):
+        name, body_start = mt.group(1), mt.end() - 1
+        body = t[body_start + 1 : matching(t, body_start)]
+        for em in re.finditer(
+            r"(\w+)\s*:\s*(?:(['\"])([^'\"]*)\2|\([^)]*\)\s*=>\s*(?:(['\"])([^'\"]*)\4|`([^`]*)`))", body
+        ):
+            key = em.group(1)
+            val = em.group(3) if em.group(3) is not None else (em.group(5) if em.group(5) is not None else em.group(6))
+            out[f"{name}.{key}"] = template_to_pattern(val)
+    return out
+
+
 # ----------------------------------------------------------------------------- routes
 
-def scan_tag(text: str, start: int) -> tuple[int, bool]:
-    """From `<Route` at start, return (index after '>', self_closing) honouring {} nesting."""
-    depth, i, n = 0, start, len(text)
-    while i < n:
-        c = text[i]
-        if c == "{":
-            depth += 1
-        elif c == "}":
-            depth -= 1
-        elif c == ">" and depth == 0:
-            return i + 1, text[i - 1] == "/"
-        i += 1
-    return n, True
+def lazy_targets(m: Module, mods) -> dict[str, str]:
+    """`const X = lazy(() => import('spec')[.then((m) => ({ default: m.Y }))])` -> {X: file of the component}."""
+    out = {}
+    for mt in re.finditer(r"(?:export\s+)?const\s+(\w+)\s*=\s*lazy\(", m.text):
+        call = m.text[mt.end() - 1 : matching(m.text, mt.end() - 1) + 1]
+        spec = re.search(r"import\(\s*['\"]([^'\"]+)['\"]", call)
+        if not spec:
+            continue
+        target = resolve_spec(m.rel, spec.group(1), mods)
+        if not target:
+            continue
+        member = re.search(r"default\s*:\s*\w+\.(\w+)", call)
+        if member:  # through a lazy entry: follow its own lazy() or export
+            inner = lazy_targets(mods[target], mods).get(member.group(1))
+            found = inner or (origin_of(target, member.group(1), mods) or (None,))[0]
+            if found:
+                out[mt.group(1)] = found
+        else:
+            out[mt.group(1)] = target
+    return out
 
 
-def attr(tag: str, name: str) -> str | None:
-    m = re.search(rf"\b{name}\s*=\s*(?:\"([^\"]*)\"|\{{\s*[\"'`]([^\"'`]*)[\"'`]\s*\}})", tag)
-    if m:
-        return m.group(1) if m.group(1) is not None else m.group(2)
+def element_file(m: Module, name: str, mods, lazies: dict[str, str]) -> str | None:
+    if name in lazies:
+        return lazies[name]
+    for spec, names, default, _ in m.imports:
+        target = resolve_spec(m.rel, spec, mods)
+        if not target:
+            continue
+        if name in names:
+            found = origin_of(target, name, mods)
+            return found[0] if found else target
+        if default and re.search(rf"import\s+{name}\b[^;]*from\s*[\"']{re.escape(spec)}[\"']", m.text):
+            return target
     return None
 
 
-def element_of(tag: str) -> str | None:
-    m = re.search(r"\belement\s*=\s*\{\s*<\s*([A-Z]\w*)", tag)
-    return m.group(1) if m else None
+def route_objects(text: str, arr_open: int) -> list[tuple[int, int]]:
+    """Top-level `{…}` objects inside the array literal opening at arr_open."""
+    end = matching(text, arr_open)
+    objs, i = [], arr_open + 1
+    while i < end:
+        if text[i] == "{":
+            j = matching(text, i)
+            objs.append((i, j))
+            i = j + 1
+        elif text[i] in "\"'`":
+            q = text[i]
+            i += 1
+            while i < end and text[i] != q:
+                i += 2 if text[i] == "\\" else 1
+            i += 1
+        else:
+            i += 1
+    return objs
+
+
+def walk_routes(text, objs, base, layouts, gates, m, mods, lazies, app_routes, out):
+    for a, b in objs:
+        body = text[a + 1 : b]
+        children_at = re.search(r"\bchildren\s*:\s*\[", body)
+        own = body[: children_at.start()] if children_at else body
+        if children_at:
+            own += body[matching(body, children_at.end() - 1) + 1 :]
+        path = None
+        pm = re.search(r"\bpath\s*:\s*(?:(['\"])([^'\"]*)\1|(APP_ROUTES\.\w+))", own)
+        if pm:
+            path = pm.group(2) if pm.group(2) is not None else app_routes.get(pm.group(3), pm.group(3))
+        em = re.search(r"\belement\s*:\s*<\s*([A-Z]\w*)([^>]*)>", own)
+        el, props = (em.group(1), em.group(2)) if em else (None, "")
+        full = join_path(base, path) if path else base
+        is_gate = bool(el and el.startswith("Require"))
+        gate_label = el + (f"({re.search(r'role=\"([^\"]+)\"', props).group(1)})" if is_gate and "role=" in props else "") if is_gate else None
+        if path:
+            f = element_file(m, el, mods, lazies) if el else None
+            out.append(
+                {
+                    "path": full,
+                    "element": el,
+                    "file": f"frontend/src/{f}" if f else None,
+                    "area": area_of(f) if f else None,
+                    "layouts": list(layouts),
+                    "gate": " > ".join(gates) or None,
+                    "declaredIn": f"frontend/src/{m.rel}",
+                    "line": line_of(text, a),
+                }
+            )
+        if children_at:
+            arr = a + 1 + children_at.end() - 1
+            walk_routes(
+                text,
+                route_objects(text, arr),
+                full,
+                layouts + ([el] if el and el.endswith("Layout") and not path else []),
+                gates + ([gate_label] if gate_label else []),
+                m,
+                mods,
+                lazies,
+                app_routes,
+                out,
+            )
 
 
 def join_path(base: str, seg: str | None) -> str:
     if seg is None:
         return base
-    if seg in ("*", "/*"):
-        return (base.rstrip("/") + "/*") if base != "/" else "/*"
+    if seg.startswith("/") or seg == "*":
+        return seg
     return "/" + "/".join(p for p in (base.strip("/"), seg.strip("/")) if p)
-
-
-def imported_component_file(m: Module, name: str, mods) -> str | None:
-    for spec, names, default, _ in m.imports:
-        if name in names or default:
-            target = resolve_spec(m.rel, spec, mods)
-            if not target:
-                continue
-            if name in names:
-                found = origin_of(target, name, mods)
-                if found:
-                    return found[0]
-            elif default and re.search(rf"import\s+{name}\b[^;]*from\s*[\"']{re.escape(spec)}[\"']", m.text):
-                return target
-    return None
-
-
-def parse_routes(mods, rel: str, base: str, chain: list[str], gate: str | None, out: list, seen: set) -> None:
-    if rel in seen or rel not in mods:
-        return
-    seen = seen | {rel}
-    m = mods[rel]
-    t = m.text
-    stack: list[tuple[str, list[str]]] = [(base, chain)]
-    for mt in ROUTE_TAG_RE.finditer(t):
-        if mt.group(1) == "/":
-            if len(stack) > 1:
-                stack.pop()
-            continue
-        end, self_closing = scan_tag(t, mt.start())
-        tag = t[mt.start() : end]
-        path_attr = attr(tag, "path")
-        index = re.search(r"\bindex\b(?!\s*=\s*\{?\s*false)", tag) is not None
-        el = element_of(tag)
-        redirect = None
-        nav = re.search(r"<Navigate\b[^>]*\bto\s*=\s*\"([^\"]*)\"", tag)
-        if nav:
-            redirect = nav.group(1)
-        parent_path, parent_chain = stack[-1]
-        full = join_path(parent_path, path_attr) if path_attr is not None else parent_path
-        el_file = imported_component_file(m, el, mods) if el else None
-        entry = {
-            "path": full,
-            "element": el,
-            "file": f"frontend/src/{el_file}" if el_file else None,
-            "area": area_of(el_file) if el_file else None,
-            "layouts": list(parent_chain),
-            "gate": gate,
-            "declaredIn": f"frontend/src/{rel}",
-            "line": line_of(t, mt.start()),
-        }
-        if index:
-            entry["index"] = True
-        if redirect:
-            entry["redirectTo"] = redirect
-        is_layout = path_attr is None and not index and not self_closing
-        if is_layout:
-            entry["layout"] = True
-        mounts = bool(el_file and path_attr and path_attr.endswith("*") and "<Routes" in mods[el_file].text)
-        if mounts:
-            entry["mounts"] = f"frontend/src/{el_file}"
-        out.append(entry)
-        if mounts:
-            parse_routes(mods, el_file, full[:-2] or "/", list(parent_chain), el, out, seen)
-        if not self_closing:
-            stack.append((full, parent_chain + ([el] if el and is_layout else [])))
 
 
 def gen_routes(mods) -> dict:
     out: list[dict] = []
-    parse_routes(mods, ROUTER_ROOT, "/", [], None, out, set())
-    pages = [r for r in out if not r.get("layout") and not r.get("mounts")]
+    m = mods.get(ROUTER_ROOT)
+    if m:
+        app_routes = {
+            k.replace("APP_ROUTES.", "APP_ROUTES."): v
+            for k, v in parse_dictionaries(mods.get(APP_ROUTES_FILE)).items()
+        }
+        lazies = lazy_targets(m, mods)
+        start = re.search(r"createBrowserRouter\(\s*\[", m.text)
+        if start:
+            walk_routes(m.text, route_objects(m.text, start.end() - 1), "/", [], [], m, mods, lazies, app_routes, out)
     return {
-        "schema": "quizmate-fe-kb-routes/1",
-        "counts": {"routes": len(pages), "gated": sum(1 for r in pages if r["gate"])},
+        "schema": "quizmate-fe-kb-routes/2",
+        "counts": {"routes": len(out), "gated": sum(1 for r in out if r["gate"])},
         "routes": out,
     }
 
 
 # ----------------------------------------------------------------------------- api usage
 
-def scan_call(text: str, pos: int) -> tuple[str | None, str | None]:
-    """At the '<' or '(' after `api.verb`, return (url template, raw first argument)."""
+def first_argument(text: str, pos: int) -> str | None:
+    """At the '<' or '(' after `client.verb`, return the raw first argument."""
     i, n = pos, len(text)
     if i < n and text[i] == "<":
         depth = 0
@@ -587,34 +615,54 @@ def scan_call(text: str, pos: int) -> tuple[str | None, str | None]:
     while i < n and text[i].isspace():
         i += 1
     if i >= n or text[i] != "(":
-        return None, None
-    i += 1
-    while i < n and text[i].isspace():
-        i += 1
-    if i < n and text[i] in "\"'`":
-        q = text[i]
-        j = i + 1
-        while j < n and text[j] != q:
-            if q == "`" and text.startswith("${", j):
-                d = 0
-                while j < n:
-                    if text[j] == "{":
-                        d += 1
-                    elif text[j] == "}":
-                        d -= 1
-                        if d == 0:
-                            break
-                    j += 1
+        return None
+    close = matching(text, i)
+    inner = text[i + 1 : close]
+    depth, j = 0, 0
+    while j < len(inner):
+        c = inner[j]
+        if c in "\"'`":
+            q = c
             j += 1
-        return text[i + 1 : j], None
-    m = re.match(r"[\w.]+", text[i:])
-    return None, (m.group(0) if m else text[i : i + 20])
+            while j < len(inner) and inner[j] != q:
+                if q == "`" and inner.startswith("${", j):
+                    j = matching(inner, j + 1)
+                j += 1
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif c == "," and depth == 0:
+            break
+        j += 1
+    return inner[:j].strip()
+
+
+def resolve_url(arg: str, endpoints: dict[str, str]) -> str | None:
+    """A URL pattern for a first argument, or None when it cannot be known statically."""
+    ref = re.fullmatch(r"([A-Z_]+\.\w+)(?:\(.*\))?", arg, re.S)
+    if ref:
+        return endpoints.get(ref.group(1))
+    lit = re.fullmatch(r"(['\"])([^'\"]*)\1", arg)
+    if lit:
+        return lit.group(2)
+    tpl = re.fullmatch(r"`(.*)`", arg, re.S)
+    if tpl:
+        body = tpl.group(1)
+
+        def sub(mt):
+            inner = mt.group(1).strip()
+            r = re.fullmatch(r"([A-Z_]+\.\w+)(?:\(.*\))?", inner, re.S)
+            return endpoints.get(r.group(1), "{}") if r else "{}"
+
+        url = re.sub(r"\$\{([^{}]*(?:\{[^}]*\}[^{}]*)*)\}", sub, body)
+        return re.sub(r"(?<=[^/{])\{\}$", "", url)  # trailing `${qs}` glued to a segment is a query string
+    return None
 
 
 def normalise_url(url: str) -> list[str]:
-    url = re.sub(r"\$\{[^}]*\}", "{}", url).split("?")[0]
-    segs = [s for s in url.strip("/").split("/") if s]
-    return ["api"] + segs
+    url = url.split("?")[0]
+    return ["api"] + [s for s in url.strip("/").split("/") if s]
 
 
 def route_matches(fe: list[str], route: str) -> int | None:
@@ -624,7 +672,7 @@ def route_matches(fe: list[str], route: str) -> int | None:
     score = 0
     for f, c in zip(fe, cat):
         param = c.startswith("{") and c.endswith("}")
-        if f == "{}" or "{}" in f:
+        if "{}" in f:
             if not param:
                 return None
         elif param:
@@ -648,23 +696,28 @@ def enclosing_function(text: str, pos: int) -> str | None:
 
 def gen_api_usage(mods, catalog: dict | None, hub_codes: dict) -> dict:
     ops = (catalog or {}).get("operations", [])
+    endpoints = parse_dictionaries(mods.get(ENDPOINTS_FILE))
     calls = []
     for m in mods.values():
+        if m.rel.endswith((".test.ts", ".test.tsx")) or m.rel.startswith("test/"):
+            continue
         t = m.text
-        sites = [(mt, HTTP_RE) for mt in HTTP_RE.finditer(t)] + [(mt, WRAPPER_RE) for mt in WRAPPER_RE.finditer(t)]
-        for mt, rx in sites:
-            if rx is WRAPPER_RE:
+        sites = [(mt, False) for mt in HTTP_RE.finditer(t)]
+        if HTTP_WRAPPERS:
+            sites += [(mt, True) for mt in WRAPPER_RE.finditer(t)]
+        for mt, wrapper in sites:
+            if wrapper:
                 verb = HTTP_WRAPPERS[mt.group(1)]
-                # skip the wrapper's own definition (`const postLive = async <T>(`)
                 if re.search(r"(const|function)\s+$", t[max(0, mt.start() - 12) : mt.start()]):
                     continue
                 start = mt.end() - (1 if mt.group(2) else 0)
             else:
                 verb = mt.group(2).upper()
                 start = mt.end() - (1 if mt.group(3) else 0)
-            url, dynamic = scan_call(t, start)
-            if url is None and dynamic is None:
+            arg = first_argument(t, start)
+            if arg is None:
                 continue
+            url = resolve_url(arg, endpoints)
             entry = {
                 "verb": verb,
                 "url": url,
@@ -672,12 +725,10 @@ def gen_api_usage(mods, catalog: dict | None, hub_codes: dict) -> dict:
                 "line": line_of(t, mt.start()),
                 "function": enclosing_function(t, mt.start()),
                 "area": area_of(m.rel),
+                "operationId": None,
             }
             if url is None:
-                if rx is HTTP_RE and m.rel.endswith("sessionApi.ts") and dynamic == "url":
-                    continue  # the body of an HTTP wrapper; its call sites are listed instead
-                entry["dynamic"] = dynamic
-                entry["operationId"] = None
+                entry["dynamic"] = arg[:80]
             else:
                 fe = normalise_url(url)
                 best, best_score = None, -1
@@ -687,8 +738,8 @@ def gen_api_usage(mods, catalog: dict | None, hub_codes: dict) -> dict:
                     s = route_matches(fe, o["route"])
                     if s is not None and s > best_score:
                         best, best_score = o, s
-                entry["operationId"] = best["operationId"] if best else None
                 if best:
+                    entry["operationId"] = best["operationId"]
                     entry["route"] = best["route"]
             calls.append(entry)
     calls.sort(key=lambda c: (c["file"], c["line"]))
@@ -702,7 +753,7 @@ def gen_api_usage(mods, catalog: dict | None, hub_codes: dict) -> dict:
         key=lambda o: o["operationId"],
     )
     return {
-        "schema": "quizmate-fe-kb-api-usage/1",
+        "schema": "quizmate-fe-kb-api-usage/2",
         "counts": {
             "callSites": len(calls),
             "matched": sum(1 for c in calls if c["operationId"]),
@@ -718,23 +769,21 @@ def gen_api_usage(mods, catalog: dict | None, hub_codes: dict) -> dict:
 
 
 def gen_realtime(mods) -> dict:
-    hub = mods.get("services/signalr/hubs/webSocketHub.ts")
-    if not hub:
+    src = mods.get(REALTIME_CODES_FILE)
+    if not src:
         return {}
-    em = re.search(r"enum\s+MessageContentType\s*\{([^}]*)\}", hub.text)
+    em = re.search(r"enum\s+MessageContentType\s*\{([^}]*)\}", src.text)
     codes = {}
-    if em:
-        for name, num in re.findall(r"(\w+)\s*=\s*(\d+)", em.group(1)):
-            codes[name] = int(num)
-    out = {}
-    for name, num in codes.items():
+    for name, num in re.findall(r"(\w+)\s*=\s*(\d+)", em.group(1) if em else ""):
         files = sorted(
             f"frontend/src/{m.rel}"
             for m in mods.values()
-            if m.rel != hub.rel and re.search(rf"MessageContentType\.{name}\b", m.text)
+            if m.rel != src.rel
+            and not m.rel.endswith((".test.ts", ".test.tsx"))
+            and re.search(rf"MessageContentType\.{name}\b", m.text)
         )
-        out[name] = {"code": num, "files": files}
-    return {"source": "frontend/src/services/signalr/hubs/webSocketHub.ts", "codes": out}
+        codes[name] = {"code": int(num), "files": files}
+    return {"source": f"frontend/src/{REALTIME_CODES_FILE}", "codes": codes}
 
 
 # ----------------------------------------------------------------------------- areas
@@ -747,7 +796,11 @@ def gen_areas(mods, components: dict, api_usage: dict) -> dict:
         d = areas.setdefault(a, defaultdict(int))
         paths.setdefault(a, set()).add(m.rel)
         t = m.text
+        if is_test(m.rel):
+            d["testFiles"] += 1
+            continue
         d["files"] += 1
+        d["silentCatches"] += count_silent_catches(m.raw)
         d["lines"] += m.lines
         if m.lines > 300:
             d["filesOver300"] += 1
@@ -772,14 +825,14 @@ def gen_areas(mods, components: dict, api_usage: dict) -> dict:
         areas[c["area"]]["httpCallSites"] += 1
     order = (
         "files lines filesOver300 components hooks contexts providers useQuery useMutation useState createContext "
-        "httpCallSites toast paletteClasses hexClasses filesWithVietnamese unusedExports unreferencedFiles"
+        "httpCallSites toast paletteClasses hexClasses filesWithVietnamese silentCatches testFiles unusedExports unreferencedFiles"
     ).split()
     out = {}
     for k in sorted(areas, key=lambda x: AREA_KEYS.index(x) if x in AREA_KEYS else 99):
         d = areas[k]
         out[k] = {
             "metrics": {key: d[key] for key in order if d.get(key)},
-            "folders": sorted({"/".join(p.split("/")[:2]) if p.count("/") >= 2 else p for p in paths.get(k, ())}),
+            "folders": sorted({"/".join(p.split("/")[:3]) if p.startswith("features/") and p.count("/") >= 3 else "/".join(p.split("/")[:2]) if p.count("/") >= 2 else p for p in paths.get(k, ())}),
         }
     return {"schema": "quizmate-fe-kb-areas/1", "areas": out}
 

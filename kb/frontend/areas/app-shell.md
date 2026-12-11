@@ -1,10 +1,10 @@
 ---
 kind: fe-area
 area: app-shell
-routes: ["/*", "/404"]
+routes: ["/forbidden", "/404", "*"]
 backend_areas: []
-exemplar: frontend/src/components/auth/AuthenticatedApp.tsx
-target: "app/ (app.tsx, router.tsx, query-client.ts) and layouts/ — Frontend V2 plan §6"
+exemplar: frontend/src/app/router.tsx
+target: "app/ and layouts/ — Frontend V2 plan §5.3, §6, Appendix A.10"
 owner: frontend
 status: as-built
 updated: 2026-12-11
@@ -12,36 +12,39 @@ updated: 2026-12-11
 
 ## Owns
 
-The provider stack, the route tree, the layouts and the auth gate. Not a feature: it composes them.
+The provider stack, the route tree, the four layouts, and the error pages. It composes features and owns no business data.
 
 ## Layout
 
-- `frontend/src/main.tsx`: `QueryClient` defaults, `BrowserRouter`, then `AuthProvider`, `CategoriesProvider`, `QuizzesProvider` around `App`.
-- `frontend/src/App.tsx`: public routes and the `/*` mount.
-- `frontend/src/components/auth/AuthenticatedApp.tsx`: the signed-in route table.
-- `frontend/src/layouts/MainLayout.tsx` (fixed navbar, `<Toaster>`, top padding for a hardcoded list of path prefixes), `frontend/src/layouts/HomeLayout.tsx` (sidebar), `frontend/src/layouts/AuthLayout.tsx`.
-- Navbar and sidebar: `frontend/src/components/shared/components/Navbar/Navbar.tsx`, `frontend/src/components/shared/components/sidebar/AppSidebar.tsx`. The navbar also hosts quiz-studio's create dialog and quiz-sessions' join-code entry.
+- `frontend/src/main.tsx` mounts `App`.
+- `frontend/src/app/app.tsx`: `AppErrorBoundary` > Astryx `Theme` > `QueryClientProvider` > `RouterProvider`, plus one `AppToaster` for the whole app.
+- `frontend/src/app/query-client.ts`: `createQueryClient()` with `staleTime` 30 s, query `retry` 1, mutation `retry` 0, `refetchOnWindowFocus` false, and a global `onError` that calls `notify.error` once unless the query or mutation has its own `onError` or `meta.skipGlobalError` (401 and cancelled requests are skipped).
+- `frontend/src/app/router.tsx`: `createBrowserRouter` table. Every page is `lazy()` from `@/features/<f>/lazy`; `UnauthorizedBridge` registers the 401 handler of `httpClient`.
+- `frontend/src/app/app-error-boundary.tsx`: route-level boundary; reloads once on a failed chunk import.
+- `frontend/src/app/ui-gallery.page.tsx`: the shared UI gallery at `/__ui`, registered only in dev builds.
+- Layouts: `frontend/src/layouts/app-layout/` (`AppLayout` with `AppHeader` and `NavigationRail`), `frontend/src/layouts/auth-layout/auth-layout.tsx`, `frontend/src/layouts/play-layout/play-layout.tsx` (full-screen join and participate), `frontend/src/layouts/public-layout/public-layout.tsx` (landing). Each wraps its `Outlet` in `Suspense` with `PageLoader`.
+- Error pages: `frontend/src/layouts/pages/forbidden.page.tsx`, `frontend/src/layouts/pages/not-found.page.tsx`.
 
 ## Data and state
 
-None of its own; it reads `useAuth()` for the gate and the navbar profile.
+None of its own. Layouts read `useSession()` for the header profile and `isAdmin()` for the admin link; `AppLayout` keeps the sidebar open state in `localStorage`.
 
 ## Routes and access
 
-`python3 tools/kb.py fe-routes` prints the table. `AuthenticatedApp` is the only gate: loader while auth loads, `Navigate` to `/login` with `state.from` when signed out. There is no role guard and no catch-all inside the signed-in table.
+`python3 tools/kb.py fe-routes` prints the table. Gates are layout routes: `RequireGuest` (login, register), `RequireAuth` (everything under `AppLayout`), and `RequireRole role="Admin"` nested inside it (`/admin/categories`). Landing and the play routes have no gate so guests can join. `/forbidden`, `/404` and `*` sit at the root.
 
 ## Hazards
 
-- `frontend/src/layouts/ProtectedRoute.tsx` is unused; do not wire new routes to it.
-- A new top-level signed-in path must also be added to `MainLayout`'s `isHomePath` list or its content sits under the fixed navbar.
-- `<Toaster>` exists only in `MainLayout`; toasts raised on the landing page are lost.
-- Root providers fetch categories and quizzes on every page, the landing page included.
+- `router.tsx` re-wraps each feature's lazy export in another `lazy()`; keep the `@/features/<f>/lazy` import shape so the ESLint boundary rule still holds.
+- New paths go into `frontend/src/config/app-routes.ts` (`APP_ROUTES`) first; some parameterised paths are still literal strings in `router.tsx`.
+- `silentCatches` in `kb/frontend/areas.json` counts empty catch bodies after comments are stripped, so the commented `localStorage` and chunk-reload catches here are counted; they are justified, not violations.
 
 ## V2 target
 
-`app/router.tsx` with `RequireAuth`, `RequireGuest` and `RequireRole` layout routes, lazy feature routes, a not-found and a forbidden page, one root `<Toaster>` and an error boundary (plan §5.3, §6). Route paths stay as they are.
+Done for structure. Phase 11 adds the CI gates and the verification table; route paths stay as they are (plan §13 Phase 11).
 
 ## Read next
 
 - [Route and guard pattern](../patterns/route-and-guard.md)
-- [Auth area](auth.md)
+- [Page and container pattern](../patterns/page-and-container.md)
+- [Account area](account.md)

@@ -9,7 +9,7 @@ export interface QuizLeaderboardContainerProps {
 
 export function QuizLeaderboardContainer({ quizId, top = 10 }: QuizLeaderboardContainerProps) {
 	const { user, isAuthenticated } = useSession();
-	const query = useQuizLeaderboard(quizId, isAuthenticated, top);
+	const { query, isLive } = useQuizLeaderboard(quizId, isAuthenticated, top);
 
 	if (!isAuthenticated) {
 		return null;
@@ -21,6 +21,7 @@ export function QuizLeaderboardContainer({ quizId, top = 10 }: QuizLeaderboardCo
 			currentUserId={user?.id}
 			isLoading={query.isLoading}
 			isError={query.isError}
+			isLive={isLive}
 			onRetry={() => void query.refetch()}
 		/>
 	);

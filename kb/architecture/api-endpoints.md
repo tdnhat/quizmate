@@ -27,7 +27,7 @@ Controllers in `backend/QuizMate.Api/Controllers/` own the HTTP route templates 
 
 ## Changing a published route
 
-1. Trace affected consumers in `frontend/src/api/` and `backend/QuizMate.IntegrationTests/Tests/` before changing method, path, inputs, status codes, or payloads.
+1. Trace affected consumers in `frontend/src/config/api-endpoints.ts`, the feature API modules (`frontend/src/features/*/api/`) and `backend/QuizMate.IntegrationTests/Tests/` before changing method, path, inputs, status codes, or payloads.
 2. For URL-only migrations with equivalent inputs/outputs, put the preferred route attribute first and keep the legacy route as a secondary `// Compatibility route` attribute on the same action until consumers migrate; update `kb/api/overlay.json` and `kb/api/changes.md`.
 3. For changed semantics, add a separate action and reuse Application use cases where applicable. When an action with multiple routes is a `CreatedAtRoute` / `AcceptedAtRoute` target, set an explicit `Name = nameof(...)` on the preferred route.
 

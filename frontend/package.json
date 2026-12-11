@@ -11,6 +11,7 @@
     "check:tailwind": "node scripts/check-tailwind.mjs",
     "format": "prettier --write src",
     "test": "vitest run",
+    "check": "npm run lint && npm run test && npm run check:tailwind && npm run build",
     "preview": "vite preview"
   },
   "dependencies": {

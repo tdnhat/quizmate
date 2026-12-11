@@ -18,6 +18,8 @@ export interface QuizLeaderboardViewProps {
 	currentUserId?: number;
 	isLoading: boolean;
 	isError: boolean;
+	/** False when live updates could not be started; scores then refresh on reload only. */
+	isLive?: boolean;
 	onRetry: () => void;
 }
 
@@ -75,6 +77,7 @@ function LeaderboardRow({
 
 export function QuizLeaderboardView({
 	data,
+	isLive = true,
 	currentUserId,
 	isLoading,
 	isError,
@@ -89,11 +92,14 @@ export function QuizLeaderboardView({
 						{LEADERBOARD_MESSAGES.title}
 					</CardTitle>
 				</div>
-				{data && data.totalRankedUsers > 0 && (
-					<Badge variant="outline">
-						{LEADERBOARD_MESSAGES.totalRanked(data.totalRankedUsers)}
-					</Badge>
-				)}
+				<div className="flex items-center gap-2">
+					{!isLive && <Badge variant="secondary">{LEADERBOARD_MESSAGES.notLive}</Badge>}
+					{data && data.totalRankedUsers > 0 && (
+						<Badge variant="outline">
+							{LEADERBOARD_MESSAGES.totalRanked(data.totalRankedUsers)}
+						</Badge>
+					)}
+				</div>
 			</CardHeader>
 
 			<CardContent className="space-y-2">

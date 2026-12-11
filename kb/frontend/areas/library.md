@@ -2,8 +2,8 @@
 kind: fe-area
 area: library
 routes: ["/library"]
-backend_areas: [quizzes, quiz-sessions]
-exemplar: frontend/src/features/library/hooks/useLibraryMutations.ts
+backend_areas: [quizzes, results, quiz-sessions]
+exemplar: frontend/src/features/library/hooks/library.queries.ts
 target: "features/library (authoring quizzes, saved quizzes, result history, hosted sessions) — Frontend V2 plan §6"
 owner: frontend
 status: as-built
@@ -12,36 +12,39 @@ updated: 2026-12-11
 
 ## Owns
 
-The signed-in user's own quizzes (with archive, reactivate, visibility, duplicate, publish and delete), saved quizzes, and hosted live sessions.
+The signed-in user's own material, in four tabs: quizzes they author (edit, duplicate, archive, reactivate, change visibility, delete), saved quizzes, result history, and hosted live sessions.
 
 ## Layout
 
-- `frontend/src/pages/home/LibraryPage.tsx` renders `LibraryProvider` + `LibraryContent` from the feature barrel `frontend/src/features/library/index.ts`.
-- `frontend/src/features/library/api/index.ts`: `libraryApi` (`GET quizzes/mine`, `GET saved-quizzes`, toggle and status of a saved quiz, delete).
-- `frontend/src/features/library/context/LibraryContext.tsx`: active tab (`my-quizzes`, `saved`, `sessions`), search, sort and paging state.
-- `frontend/src/features/library/hooks/useLibraryQueries.ts`, `useLibraryMutations.ts`, `useIsSaved.ts`.
-- Components: `LibraryTabs.tsx`, `LibraryFilterBar.tsx`, `QuizList.tsx`, `QuizCard.tsx` with `quiz-card/*`, `HostedSessionsList.tsx` (`GET quiz-sessions/mine` through quiz-sessions' `sessionApi`).
+- Route: `LibraryPage` in `frontend/src/features/library/lazy.ts`.
+- Container: `frontend/src/features/library/containers/library.container.tsx` (tab from `?tab=` `mine` | `saved` | `results` | `sessions`, search, status filter, one page number per tab, delete `ConfirmDialog`).
+- Views: `my-quizzes-tab.view.tsx`, `saved-quizzes-tab.view.tsx`, `my-results-tab.view.tsx`, `hosted-sessions-tab.view.tsx` under `frontend/src/features/library/views/`; quiz cards are `QuizCardView` from `@/features/quizzes`.
+- API: `frontend/src/features/library/api/library.api.ts` calls `Quiz.GetMyQuizzes`, `SavedQuiz.GetSavedQuizzes`, `SavedQuiz.ToggleSaveQuiz`, `SavedQuiz.GetSavedQuizStatus`. Other tabs and actions use other features' APIs: `quizzesApi.listMyResults` (`Result.GetMyResults`), `quizSessionsApi.listMine` (`QuizSession.GetMyHostedSessions`), and `quizStudioApi` for duplicate, archive, reactivate, visibility and delete.
 
 ## Data and state
 
-Keys `["libraryQuizzes", params, userId]` and `["savedQuizzes", params, userId]`. Mutations call `api/quiz.ts` and `quizPublisher` directly and invalidate a shared list of keys (`invalidateQuizLists`, `invalidateChangedQuiz`).
+- Keys: `frontend/src/features/library/hooks/library.keys.ts` (`mine(filter)`, `saved(page)`, `savedStatus(quizId)`, `results(page)`, `sessions(page)`). Every mutation in `library.queries.ts` invalidates `libraryKeys.all` and reports success through `notify.success`.
+- Tab state is local `useState` in the container, not a reducer; the active tab is in the URL.
+- Public API (`frontend/src/features/library/index.ts`): `libraryApi`, `libraryKeys`, `SavedQuizStatusResponse`; the quiz detail page uses them for the save toggle, and quiz-studio invalidates `libraryKeys.all` after save and publish.
+- Realtime: none.
 
 ## Routes and access
 
-`/library`, signed-in only. Owner-only actions rely on the backend's ownership checks.
+`/library` sits under `RequireAuth` + `AppLayout`. Owner-only actions rely on the backend's ownership checks; its 403/404 answers are shown.
 
 ## Hazards
 
-- Every query adds an artificial 500 ms minimum delay; do not copy it.
-- `useToggleSaveQuizMutation` writes `["isSaved", quizId]`, but the reader is `["isQuizSaved", quizId, userId]`; the save badge updates only through invalidation.
-- Two paths call `DELETE quizzes/{id}` (`libraryApi.deleteQuiz` and `api/quiz.ts`); change both or remove one.
-- `LibrarySearch.tsx` and `utils.ts` are unused; Vietnamese and English copy are mixed here.
+- **Feature cycle:** `library.queries.ts` imports `@/features/quiz-studio` and quiz-studio imports `@/features/library`. It works through the barrels, but do not add more; move shared keys down if the cycle grows.
+- The quiz detail page builds its own save-toggle mutation with `libraryApi` instead of using `useToggleSavedQuiz`; keep the two in step (both write `libraryKeys.savedStatus`).
+- `RoutedTabs` in `frontend/src/shared/ui/routed-tabs/` was built for this kind of URL tab and is unused; the container renders its own tab buttons.
+- Archive and delete change public lists too; `quizzesKeys` and `categoriesKeys` are not invalidated, so browse pages refresh only after `staleTime`.
 
 ## V2 target
 
-Library absorbs result history (`GET results/mine`, no caller yet) and keeps hosted sessions; mutations invalidate through a key factory.
+Done, including result history (plan D3). Remaining: adopt `RoutedTabs` or delete it (plan §14 DoD 2).
 
 ## Read next
 
 - [Query hooks pattern](../patterns/query-hooks.md)
-- [Quiz studio area](quiz-studio.md) for publish
+- [Quiz studio area](quiz-studio.md)
+- [Backend quizzes area](../../areas/quizzes.md)

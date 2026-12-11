@@ -1,9 +1,9 @@
 ---
 kind: fe-pattern
 name: admin-table
-applies_to: [categories]
-exemplar: [frontend/src/pages/admin/CategoryManagementPage.tsx, frontend/src/features/categories/components/admin/CategoryAdminTable.tsx, frontend/src/components/shared/components/Pagination.tsx]
-target: "features/category-management with shared/ui DataTable, SearchBox, RowActions — Frontend V2 plan §11"
+applies_to: [category-management]
+exemplar: [frontend/src/features/category-management/containers/category-management.container.tsx, frontend/src/features/category-management/views/category-table.view.tsx, frontend/src/features/category-management/models/view/category-filter.model.ts]
+target: "shared/ui DataTable, SearchBox, Pagination, RowActions — Frontend V2 plan §11, Appendix A.4"
 related: [frontend/patterns/dialog-and-confirm, frontend/patterns/query-hooks, frontend/patterns/list-states]
 owner: frontend
 status: as-built
@@ -12,32 +12,34 @@ updated: 2026-12-11
 
 ## When
 
-A paged, searchable, filterable list of records with row actions, usually admin-only.
+A paged, searchable, filterable list of records with row actions, usually behind `RequireRole`.
 
 ## Exemplar
 
-`CategoryManagementPage`: page, search and active filter in state; `GET categories/management` with `PagingRequest` fields; table, form dialog and delete dialog as children; one invalidation helper for every mutation.
+`CategoryManagementContainer`: filters in the URL, one list query keyed by the filter, `CategoryTableView` over `DataTable`, row actions through `RowActions`, a form dialog container and a delete `ConfirmDialog`, all wired through a reducer for dialog target and busy rows.
 
 ## Steps
 
-1. Backend: a `PagingRequest`-based list returning `PagingResult<T>` (`items`, `totalCount`, `page`, `pageSize`); see the backend [pagination pattern](../../patterns/pagination.md).
-2. Query key includes every filter: `["manage-<resource>", page, search, filter]`; reset `page` to 1 when a filter changes.
-3. The table component receives rows and callbacks (`onEdit`, `onDelete`, `onToggle…`); it renders no dialogs and calls no API.
-4. Row actions open dialogs by setting the target record; toggles call a mutation directly.
-5. Render loading, empty ("no records yet"), no-results ("nothing matches") and error states.
-6. Use `Pagination` from `components/shared/components/Pagination.tsx`.
+1. Backend: a `PagingRequest`-based list returning `PagingResult<T>`; see the backend [pagination pattern](../../patterns/pagination.md). Add the URL to `frontend/src/config/api-endpoints.ts`.
+2. View model in `models/view/<f>-filter.model.ts`: parse search params into a filter, write a filter back to params, and `is<F>FilterNarrowing()` for the empty state.
+3. Key factory: `list(filter)` under `lists()` under `all`, so toggles can patch every page and mutations can invalidate `all`.
+4. Columns in `configurations/<f>-table-columns.const.tsx`; the table view takes rows, loading/error flags and callbacks, and renders `EmptyState` (`none-yet` vs `no-results`) and `LoadError` with retry.
+5. Row actions in a `<f>-row-actions.view.tsx` over `RowActions`; every icon action has an `aria-label` from `messages.const.ts`.
+6. `SearchBox` (debounced) and `Pagination` from `frontend/src/shared/ui/`; changing any filter resets `page` to 1.
+7. Dialog target and busy ids in a reducer with `createInitialState()`.
 
 ## Checks
 
 - Search is trimmed and sent as `undefined` when empty.
-- After create, edit, toggle or delete, both the management list and public lists refresh.
+- After create, edit, toggle or delete, the list refreshes; other features' lists are invalidated through their exported keys when they show the same records.
+- `category-management.container.test.tsx` shows how to test filters, empty states and the delete flow by role and name.
 
 ## Gotchas
 
-- Role checks in the page are cosmetic; keep the page usable when the backend answers 403.
-- The search input triggers a request per keystroke; debounce with `components/shared/hooks/useDebounce.ts`.
+- Route guards hide the page; the backend still decides. Show its 403 instead of hiding it.
+- Optimistic updates only for toggles; roll back on error.
 
 ## Related
 
 - [Dialog and confirm](dialog-and-confirm.md)
-- [Categories area](../areas/categories.md)
+- [Category management area](../areas/category-management.md)

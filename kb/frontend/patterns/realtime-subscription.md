@@ -1,9 +1,9 @@
 ---
 kind: fe-pattern
 name: realtime-subscription
-applies_to: [quizzes, quiz-studio, quiz-sessions]
-exemplar: [frontend/src/features/quizzes/hooks/useQuizLeaderboard.ts, frontend/src/services/signalr/hubs/webSocketHub.ts]
-target: "one RealtimeClient per tab and useRealtime(channel, codes, handler) — Frontend V2 plan §5.2"
+applies_to: [leaderboards, quiz-studio, quiz-sessions]
+exemplar: [frontend/src/features/leaderboards/hooks/leaderboards.queries.ts, frontend/src/shared/api/realtime/use-realtime.ts, frontend/src/shared/api/realtime/realtime-client.ts]
+target: "one RealtimeClient per tab, useRealtime writing into the Query cache — Frontend V2 plan §5.2, Appendix A.8 rules 4 and 6"
 related: [frontend/patterns/query-hooks]
 owner: frontend
 status: as-built
@@ -12,33 +12,33 @@ updated: 2026-12-11
 
 ## When
 
-The screen must update when the backend pushes a message (leaderboard, publish outcome, live session).
+A screen must update when the server pushes a message over `/hubs/websocket`.
 
 ## Exemplar
 
-`useQuizLeaderboard`: opens a `WebSocketHubConnection`, registers `hub.on(QuizLeaderboardUpdated)`, subscribes over REST with `hub.requestHeaders()`, writes the push into the query cache, re-subscribes on `WsConnected` after reconnect, and unsubscribes and stops on unmount.
+`useQuizLeaderboard`: loads the board with `useQuery`, subscribes over REST on mount and unsubscribes on unmount, listens with `useRealtime(WebSocketAction.QuizLeaderboard, [MessageContentType.QuizLeaderboardUpdated], handler, { enabled, onReconnected })`, writes each push with `setQueryData(leaderboardsKeys.quiz(...))`, and subscribes again after a reconnect.
 
 ## Steps
 
-1. Check the code exists on both sides: `MessageContentType` in `webSocketHub.ts` and the backend enum and pusher (`grep -rn <CodeName> backend/QuizMate.Application backend/QuizMate.Domain`). Add the frontend enum member with the same number.
-2. Type the payload from the backend message record; field names are camelCase.
-3. In a hook: create the connection, register handlers before `start()`, then call the subscribe endpoint with the `Ws-Connection-Id` header.
-4. Write payloads into Query with `setQueryData(key, …)`; invalidate when the push is partial.
-5. On `WsConnected` after a reconnect, subscribe again.
-6. Cleanup: mark inactive, remove handlers, call the unsubscribe endpoint, stop the connection.
+1. Find the code in `frontend/src/shared/api/realtime/realtime-codes.ts` (0–2 control, 100–107 session, 200 leaderboard, 300–301 publish); `python3 tools/kb.py fe-api <CodeName>` lists current handlers. Add a code there only when the backend adds it.
+2. Make sure the tab is connected: `realtimeClient.connect(token)` with the user or guest token. The connection id then rides on every `httpClient` request as `Ws-Connection-Id`.
+3. Server-side subscriptions are REST calls (`POST …/subscription`); their failures are surfaced (state or `notify.error`), never swallowed.
+4. Listen with `useRealtime(channel, codes, handler, { enabled, onReconnected })`; filter payloads by id before writing.
+5. Write pushes into the Query cache with `setQueryData`; views read the query, never the hub.
+6. Re-subscribe in `onReconnected` when the server-side subscription must be renewed.
 
 ## Checks
 
-- `python3 tools/kb.py fe-api <CodeName>` lists your hook as a handler.
-- Kill the network and restore it: the screen resumes updating.
+- One connection per tab: no feature imports `@microsoft/signalr`.
+- After a push the view updates without a refetch; after a reconnect it keeps updating.
 
 ## Gotchas
 
-- Each hook opens its own connection today; a screen with leaderboard and session code opens two.
-- Ignore messages for other resources (`message.quizId !== quizId`).
-- Pushes are sent after the backend commit, so a REST read right after is consistent.
+- `useRealtime` only registers a handler; it does not connect. A screen that never calls `connect` (today the leaderboard on quiz detail) gets pushes only if another screen in the tab connected.
+- Host and participate still keep pushed state in `useState`; the target is the Query cache.
+- Never renumber codes; the backend owns them ([backend realtime push](../../patterns/realtime-push.md)).
 
 ## Related
 
-- [Backend realtime push](../../patterns/realtime-push.md)
-- [Jobs and realtime](../../architecture/jobs-and-realtime.md)
+- [Query hooks](query-hooks.md)
+- [Leaderboards area](../areas/leaderboards.md)

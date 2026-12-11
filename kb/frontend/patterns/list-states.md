@@ -2,8 +2,8 @@
 kind: fe-pattern
 name: list-states
 applies_to: [all]
-exemplar: [frontend/src/features/quizzes/components/quiz-card/QuizSkeleton.tsx, frontend/src/components/shared/components/NoQuizzesFound.tsx, frontend/src/features/quizzes/components/join/ErrorState.tsx]
-target: "shared/ui EmptyState, LoadError, PageLoader — Frontend V2 plan §12 rule 12"
+exemplar: [frontend/src/shared/ui/empty-state/empty-state.tsx, frontend/src/shared/ui/load-error/load-error.tsx, frontend/src/shared/ui/page-loader/page-loader.tsx, frontend/src/features/category-management/views/category-table.view.tsx]
+target: "every list renders loading, none yet, no results and error — Frontend V2 plan §12 rule 12"
 related: [frontend/patterns/query-hooks, frontend/patterns/page-and-container]
 owner: frontend
 status: as-built
@@ -12,31 +12,31 @@ updated: 2026-12-11
 
 ## When
 
-Rendering any list, grid or detail page that loads data.
+Any screen or section that shows server data.
 
 ## Exemplar
 
-`QuizSkeleton` mirrors the card grid while loading; `NoQuizzesFound` is the shared empty state for quiz lists; `join/ErrorState.tsx` shows a message with a recovery action.
+`CategoryTableView`: skeleton rows while loading, `LoadError` with retry on error, `EmptyState variant="none-yet"` with a create action when there are no records, and `EmptyState variant="no-results"` with "clear filters" when filters narrow the list to nothing.
 
 ## Steps
 
-1. Loading: a skeleton shaped like the content (`components/ui/skeleton.tsx`), not a full-screen spinner, except for whole-page gates.
-2. None yet (empty collection, no filters): say what is missing and offer the creating action when the user can take it.
-3. No results (filters active): say nothing matches and offer to clear filters.
-4. Error: say what failed and offer retry (`refetch`); never render raw `error.message` from axios.
-5. Keep the page frame (breadcrumb, header, filters) visible in every state.
+1. Loading: skeletons (`frontend/src/shared/ui/skeleton.tsx`) shaped like the content for lists; `PageLoader` for a whole page or a lazy route.
+2. Error: `LoadError mode="page"` for a failed page load, inline `LoadError` for a section; both take `onRetry` (usually `query.refetch`).
+3. Empty: decide `none-yet` vs `no-results` with an `isNarrowing` flag from the filter model; only `none-yet` offers the create action.
+4. Data: render the list; keep the previous page visible while paging (`placeholderData: keepPreviousData`).
+5. All text comes from the feature's `messages.const.ts` or the defaults in `frontend/src/shared/ui/ui-messages.const.ts`.
 
 ## Checks
 
-- Each of the four states can be reached and looks deliberate.
-- Screen readers get the state change (text, not only an illustration).
+- A failed load never renders as an empty list: the view reads `isError`, not `data ?? []`.
+- Tests cover at least the empty and error states by visible text.
 
 ## Gotchas
 
-- Error and loading components are duplicated per sub-feature (`join/`, `participant/`); reuse one rather than adding another. `kb/frontend/overlay.json` records which is current.
-- `QuizDetailPage` renders bare `<div>` text for errors; improve it when touching that page.
+- `isLoading` is true only for the first load; use `isFetching` for a refresh indicator.
+- A section that hides itself on error (for example a guest-only container returning `null`) must not hide errors from signed-in users.
 
 ## Related
 
 - [Query hooks](query-hooks.md)
-- [Frontend UI review](../../architecture/frontend-ui-review.md)
+- [Page and container](page-and-container.md)

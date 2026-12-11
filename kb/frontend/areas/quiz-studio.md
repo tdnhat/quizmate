@@ -2,9 +2,9 @@
 kind: fe-area
 area: quiz-studio
 routes: ["/quizzes/create", "/quizzes/:id/edit"]
-backend_areas: [quizzes]
-exemplar: frontend/src/features/quizzes/services/quizPublisher.ts
-target: "features/quiz-studio (draft, AI draft, publish) — Frontend V2 plan §3.3, §6"
+backend_areas: [quizzes, websockets]
+exemplar: frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx
+target: "features/quiz-studio (draft, AI draft, publish) with one publish validator — Frontend V2 plan §12 rule 18, §13 Phase 11"
 owner: frontend
 status: as-built
 updated: 2026-12-11
@@ -12,37 +12,40 @@ updated: 2026-12-11
 
 ## Owns
 
-Creating and editing quiz drafts (metadata, questions, answers, images), AI draft generation, autosave, and publishing a draft to its published copy.
+Creating and editing quiz drafts (metadata, tags, questions, answers), AI draft generation, and publishing a draft to its published copy. Read the [draft/publish skill](../../../skills/quizmate-draft-publish/SKILL.md) before changing publish or versioning.
 
 ## Layout
 
-- `frontend/src/pages/home/quizzes/CreateQuizPage.tsx` and `EditQuizPage.tsx` render `QuizStudioLayout` in `create` or `edit` mode.
-- `frontend/src/features/quizzes/components/quiz-studio/useQuizStudio.ts` (609 lines): studio state, validation, autosave timer, `saveQuizDraft` (`POST quizzes/drafts` or `PUT quizzes/{id}/draft`), uploads, publish.
-- `QuizStudioLayout.tsx`, `QuestionSidebar.tsx`, `QuestionEditorCanvas.tsx`, `QuizSettingsDrawer.tsx` in the same folder.
-- `frontend/src/features/quizzes/components/quiz-form/AIQuizDialog.tsx`: calls `POST quizzes/generate-draft` directly with `api`.
-- `frontend/src/features/quizzes/services/quizPublisher.ts`: `publishQuiz(id, draftVersion)` handles 200/202, waits for realtime code 300/301, falls back to polling `publish-trackings`, and turns `errors[]` into `QuizPublishFailure`.
-- Legacy: `contexts/QuizFormContext.tsx` and `quiz-form/*` steps, still used by the navbar's create dialog (`CreateQuizForm`), which only collects initial values and navigates to `/quizzes/create`.
+- Routes: `CreateQuizPage`, `EditQuizPage` in `frontend/src/features/quiz-studio/lazy.ts`; both are named exports of `frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx`.
+- `frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx`: `FormDialog` that calls `POST quizzes/generate-draft` and fills the form.
+- Schema: `frontend/src/features/quiz-studio/configurations/quiz-studio.schema.ts`; copy in `messages.const.ts`.
+- API: `frontend/src/features/quiz-studio/api/quiz-studio.api.ts` (`quizStudioApi`) calls `Quiz.GetQuizForEdit`, `CreateDraft`, `UpdateDraft`, `PublishQuiz`, `GetPublishStatus`, `GenerateAiQuiz` (own longer timeout), the image upload and delete operations, and the lifecycle operations library uses (`ArchiveQuiz`, `ReactivateQuiz`, `DuplicateQuiz`, `UpdateQuizVisibility`, `DeleteQuiz`).
+- Phase 11 adds `utils/validate-for-publish.utility.ts` (one pure `validateForPublish`), `utils/poll-publish-tracking.utility.ts`, and `views/publish-checklist.view.tsx` inside the feature folder.
 
 ## Data and state
 
-Plain `useState` in `useQuizStudio`, not react-hook-form; validation errors surface as toasts. Publish sends `draftVersion`; a 409 means the draft changed meanwhile.
+- Keys: `frontend/src/features/quiz-studio/hooks/quiz-studio.keys.ts` (`quizStudioKeys.draft(id)`). Save and publish mutations in `quiz-studio.queries.ts` invalidate the draft and `libraryKeys.all`.
+- The form is react-hook-form + zod; `useUnsavedChanges` warns before leaving a dirty form. Saving sends the current `draftVersion`; a 409 shows the stale-draft banner with a Reload action.
+- Publish: a response with a final status (`Succeeded` or `Failed`) ends at once; otherwise it carries a tracking id. The container listens with `useRealtime(WebSocketAction.QuizPublish, [QuizPublishSucceeded (300), QuizPublishFailed (301)])` after `realtimeClient.connect`, and polls the tracking every 3 s up to 120 s in case the push is missed.
+- Publish errors: client checks and the backend's `errors[]` (`{questionIndex, field, message}`) render in one checklist grouped by question; each item focuses its field. The backend's answer is final.
 
 ## Routes and access
 
-Signed-in only; editing someone else's quiz is refused by the backend (404 for private quizzes).
+Both routes sit under `RequireAuth` + `AppLayout`. Editing a quiz the user does not own is refused by the backend (404 for private quizzes), and the page shows `LoadError`.
 
 ## Hazards
 
-- The axios 10 s timeout cuts AI generation short (backend allows 30 s) and 429 is not handled.
-- Replaced images are never deleted (`DELETE quizzes/thumbnails/{publicId}` has no caller).
-- `MultiStepQuizForm.tsx` is unused; delete it with `QuizFormContext` once the navbar dialog stops needing it.
-- Read the [draft/publish skill](../../../skills/quizmate-draft-publish/SKILL.md) before changing publish or versioning.
+- `quiz-studio.container.tsx` is close to 900 lines and owns form, publish, realtime and layout; split views out before adding behaviour.
+- One validator per rule set (plan §12 rule 18): publish rules live only in `validateForPublish`; do not add checks in the container or the view.
+- Upload and delete functions for thumbnails and question images exist in the API module but no screen calls them yet.
+- **Feature cycle** with library: quiz-studio imports `libraryKeys`, library imports `quizStudioApi`.
 
 ## V2 target
 
-Own feature folder; containers and views instead of the 609-line hook; form validation shown on fields; keep the publish and autosave logic (plan §2 "Keep").
+Phase 11: publish checklist, polling with timeout, and no silent publish failures (plan §13 Phase 11, §13.1). Later: split the container into views.
 
 ## Read next
 
 - [Backend draft/publish pattern](../../patterns/draft-publish.md)
 - [API errors and feedback pattern](../patterns/api-errors-and-feedback.md)
+- [Realtime subscription pattern](../patterns/realtime-subscription.md)

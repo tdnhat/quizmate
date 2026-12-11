@@ -1,0 +1,9 @@
+{
+	"src/features/landing/components/CTASection.tsx": 2,
+	"src/features/landing/components/FeaturesSection.tsx": 4,
+	"src/features/landing/components/FooterSection.tsx": 2,
+	"src/features/landing/components/HeroSection.tsx": 5,
+	"src/features/landing/components/NavbarSection.tsx": 8,
+	"src/features/landing/components/PricingSection.tsx": 8,
+	"src/features/landing/components/TestimonialsSection.tsx": 6
+}

@@ -27,19 +27,21 @@ The knowledge base combines generated backend and frontend facts with curated en
 
 | Key | Scope | Backend areas |
 |---|---|---|
-| `app-shell` | Providers, route tree, layouts, navbar, auth gate | — |
-| `shared` | `components/ui`, shared components, axios instance, realtime client, utilities | `websockets` |
-| `auth` | Login, register, current user | `account` |
-| `settings` | Profile, avatar, password | `account` |
+| `app-shell` | `app/` (providers, router, query client, error boundary) and `layouts/` | — |
+| `shared` | `config/`, `lib/`, `shared/` (http and realtime clients, auth, notify, forms, UI kit), `styles/` | `websockets`, `account` |
+| `account` | Login, register, settings | `account` |
 | `landing` | Public page at `/` | — |
 | `discover` | Signed-in home | `categories`, `quizzes` |
-| `categories` | Category browse, admin category management | `categories`, `quizzes` |
-| `library` | Own quizzes, saved quizzes, hosted sessions | `quizzes`, `quiz-sessions` |
-| `quizzes` | Browse, detail, take, results, leaderboard | `quizzes`, `results`, `leaderboards` |
-| `quiz-studio` | Drafts, AI draft, publish | `quizzes` |
+| `categories` | Category browse and detail | `categories`, `quizzes` |
+| `category-management` | Admin category management (reference feature) | `categories` |
+| `quizzes` | Browse, detail, take, results | `quizzes`, `results` |
+| `leaderboards` | Live quiz leaderboard | `leaderboards`, `websockets` |
+| `reviews` | Quiz reviews | `quizzes` |
+| `library` | Own quizzes, saved quizzes, result history, hosted sessions | `quizzes`, `results`, `quiz-sessions` |
+| `quiz-studio` | Drafts, AI draft, publish | `quizzes`, `websockets` |
 | `quiz-sessions` | Host, join, participate, session report | `quiz-sessions`, `websockets` |
 
-The file-to-area table is `AREA_PREFIXES` in `tools/kb_frontend.py`; add a prefix there when a new folder does not match an existing one.
+The file-to-area table is `AREA_PREFIXES` in `tools/kb_frontend.py`: one key per folder under `frontend/src/features/`, plus `app-shell` and `shared`. A new feature folder needs a key there and a page under `frontend/areas/`.
 
 ## Layout
 

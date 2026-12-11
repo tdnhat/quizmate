@@ -177,9 +177,10 @@ export function ParticipateSessionContainer() {
 			enabled: Boolean(sessionId && activeToken),
 			onReconnected: () => {
 				if (sessionId && activeToken) {
-					void quizSessionsApi
+					// A failed re-join means this participant no longer gets session pushes.
+					quizSessionsApi
 						.join(sessionId, { joinCode }, guestSessionId)
-						.catch(() => {});
+						.catch((error: unknown) => notify.error(error));
 				}
 			},
 		},

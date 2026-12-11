@@ -2,9 +2,9 @@
 kind: fe-area
 area: quizzes
 routes: ["/quizzes", "/quizzes/all", "/quizzes/:quizSlug", "/quizzes/:quizSlug/take", "/quizzes/:quizSlug/results/:resultId"]
-backend_areas: [quizzes, results, leaderboards]
-exemplar: frontend/src/features/quizzes/hooks/useQuizLeaderboard.ts
-target: "features/quizzes (browse, detail, take, results), features/leaderboards, features/reviews — Frontend V2 plan §6"
+backend_areas: [quizzes, results]
+exemplar: frontend/src/features/quizzes/containers/take-quiz.container.tsx
+target: "features/quizzes (browse, detail, take, results) — Frontend V2 plan §6"
 owner: frontend
 status: as-built
 updated: 2026-12-11
@@ -12,37 +12,42 @@ updated: 2026-12-11
 
 ## Owns
 
-Browsing published quizzes, the quiz detail page with its live leaderboard, taking a quiz solo, and the result page.
+Browsing published quizzes, the quiz detail page, taking a quiz solo, and the result page. The detail page hosts the [leaderboards](leaderboards.md) and [reviews](reviews.md) containers and links to quiz-studio (edit) and quiz-sessions (host).
 
 ## Layout
 
-- API: `frontend/src/api/quiz.ts` (also holds studio and library calls), `frontend/src/api/leaderboard.ts`, `frontend/src/api/result.ts`; types in `frontend/src/types/quiz.ts`.
-- Browse: `pages/home/quizzes/QuizzesPage.tsx` (recent and popular), `AllQuizzesPage.tsx` (filters via `QuizzesContext`), cards in `features/quizzes/components/quiz-card/`.
-- Detail: `frontend/src/pages/home/quizzes/QuizDetailPage.tsx` fetches `["quiz", slug, userId]`, wraps `TakeQuizProvider`, renders `components/quiz-detail/*` including `QuizLeaderboardPanel.tsx`.
-- Take: `TakeQuizPage.tsx` + `contexts/TakeQuizContext.tsx` (answers, flags, timer, `POST results`) + `components/take-quiz/*`.
-- Results: `QuizResultsPage.tsx` + `contexts/QuizResultsContext.tsx` (`GET results/{id}`) + `components/quiz-results/*`.
+- Routes: `QuizzesPage`, `AllQuizzesPage`, `QuizDetailPage`, `TakeQuizPage`, `QuizResultsPage` in `frontend/src/features/quizzes/lazy.ts`.
+- Containers: `frontend/src/features/quizzes/containers/quizzes-overview.container.tsx` (popular and recent), `all-quizzes.container.tsx` (filters in the URL), `quiz-detail.container.tsx`, `take-quiz.container.tsx`, `quiz-results.container.tsx`.
+- Views: `frontend/src/features/quizzes/views/quiz-card.view.tsx` (`QuizCardView`, the one quiz card, reused by discover, categories and library) and `quiz-grid.view.tsx`.
+- API: `frontend/src/features/quizzes/api/quizzes.api.ts` (`quizzesApi`) calls `Quiz.GetAllQuizzes`, `Quiz.GetQuizBySlug`, `Quiz.GetQuizzesByCategorySlug`, `Result.SubmitQuiz`, `Result.GetResultById`, `Result.GetMyResults` (the last for library's results tab).
+- Models: `frontend/src/features/quizzes/models/request/quiz-list-filter.request.ts` (`ListQuizzesRequest`), `frontend/src/features/quizzes/models/view/quizzes-filter.model.ts` (URL ⇄ filter).
 
 ## Data and state
 
-`QuizzesContext` sits at the app root and owns the `["all-quizzes", filters]` query. `useQuizLeaderboard` is the clean example: key factory, query, and realtime pushes written into the cache.
+- Keys: `frontend/src/features/quizzes/hooks/quizzes.keys.ts` (`lists()`, `list(filter)`, `detail(slug)`, `results()`, `result(id)`); hooks in `quizzes.queries.ts`. Lists use `keepPreviousData` while paging.
+- Taking a quiz: answers, flags, current question and the confirm dialog live in the reducer in `frontend/src/features/quizzes/hooks/use-take-quiz-state.ts` (`createInitialState()`); a timer counts elapsed time; submit posts the result and navigates to the result page.
+- Save toggle on the detail page uses `libraryApi` and `libraryKeys.savedStatus`.
+- Public API (`frontend/src/features/quizzes/index.ts`): `quizzesApi`, `quizzesKeys`, `ListQuizzesRequest`, quiz and result response types, `QuizCardView`, `QuizGridView`.
+- Realtime: none here; the leaderboard container handles code 200.
 
 ## Routes and access
 
-All signed-in. The leaderboard is `[Authorize]` on the backend and is only queried when signed in.
+All routes sit under `RequireAuth` + `AppLayout`. Owner checks are per record (`user.id === quiz.owner.id`) and only hide actions; the backend decides.
 
 ## Hazards
 
-- `QuizFilters` sends parameters `ListQuizzesRequest` does not have; they are ignored silently.
-- Runtime pages pin the published copy: `TakeQuizProvider` is keyed by `quiz.id:publishedId`; keep that key when changing the provider.
-- Three `QuizCard` components exist (here, library, participant); see `kb/frontend/overlay.json`.
-- Reviews have backend operations and no UI (`python3 tools/kb.py fe-api --uncalled Review`).
+- Runtime pages (take, results) must work on the **published** copy, never the draft; read the [draft/publish skill](../../../skills/quizmate-draft-publish/SKILL.md) before changing which quiz they load.
+- `ListQuizzesRequest` must match `kb/api/dtos.json` (`python3 tools/kb.py show ListQuizzesRequest`); the backend ignores unknown filter fields silently.
+- `quiz-detail.container.tsx` builds its save-toggle query and mutation inline instead of using library hooks.
+- Quiz mutations elsewhere (library, studio) do not invalidate `quizzesKeys`; browse lists refresh after `staleTime`.
+- Uncalled quiz operations (`Quiz.GetManageQuizzes`, `Quiz.GetQuizById`, `Quiz.CreateQuiz`, `Quiz.UpdateQuiz`) are listed by `python3 tools/kb.py fe-api --uncalled`; the admin quiz list is deferred (plan D3).
 
 ## V2 target
 
-Split leaderboards and reviews into their own features, move data out of contexts into query hooks, use shared list states and one quiz card.
+Done for structure. Leaderboards and reviews are separate features.
 
 ## Read next
 
-- [Realtime subscription pattern](../patterns/realtime-subscription.md)
 - [Page and container pattern](../patterns/page-and-container.md)
+- [Query hooks pattern](../patterns/query-hooks.md)
 - [Backend quizzes area](../../areas/quizzes.md)

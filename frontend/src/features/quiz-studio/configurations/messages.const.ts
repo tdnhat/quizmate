@@ -43,8 +43,9 @@ export const QUIZ_STUDIO_MESSAGES = {
 	},
 	publishErrorsTitle: (count: number) =>
 		`${count} ${count === 1 ? 'issue' : 'issues'} must be fixed before publishing:`,
-	publishErrorItem: (questionIndex: number, field: string, message: string) =>
-		`Question ${questionIndex + 1} (${field}): ${message}`,
+	publishErrorGroup: (questionIndex: number | null) =>
+		questionIndex === null ? 'Quiz details' : `Question ${questionIndex + 1}`,
+	publishErrorItem: (field: string, message: string) => `${message} (${field})`,
 	aiDialog: {
 		title: 'Generate Quiz with AI',
 		description: 'Describe your topic and let AI create a draft you can edit.',
@@ -74,5 +75,7 @@ export const QUIZ_STUDIO_MESSAGES = {
 		publishStarted: 'Publishing quiz...',
 		publishSucceeded: 'Published quiz successfully',
 		publishFailed: 'Quiz publish failed',
+		publishTimedOut:
+			'Publishing is taking longer than expected. Reload the draft later to see the result.',
 	},
 } as const;

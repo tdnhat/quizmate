@@ -1,9 +1,9 @@
 ---
 kind: fe-pattern
 name: dialog-and-confirm
-applies_to: [all]
-exemplar: [frontend/src/features/categories/components/admin/CategoryFormDialog.tsx, frontend/src/features/categories/components/admin/CategoryDeleteDialog.tsx, frontend/src/features/library/components/quiz-card/QuizDeleteDialog.tsx]
-target: "shared/ui FormDialog and ConfirmDialog — Frontend V2 plan §5.4, §7.2"
+applies_to: [category-management, library, reviews, quiz-studio, quizzes]
+exemplar: [frontend/src/features/category-management/containers/category-form.container.tsx, frontend/src/shared/ui/form-dialog/form-dialog.tsx, frontend/src/shared/ui/confirm-dialog/confirm-dialog.tsx]
+target: "shared/ui FormDialog and ConfirmDialog — Frontend V2 plan Appendix A.1, A.5"
 related: [frontend/patterns/zod-form, frontend/patterns/admin-table]
 owner: frontend
 status: as-built
@@ -12,29 +12,30 @@ updated: 2026-12-11
 
 ## When
 
-Editing a record in place, or confirming a destructive or irreversible action.
+A form in a dialog (create, edit), or a confirmation before a destructive or irreversible action.
 
 ## Exemplar
 
-`CategoryFormDialog` (controlled `Dialog` for create and edit) and `CategoryDeleteDialog` (confirmation with an optional reassignment target). `QuizDeleteDialog` is the only `AlertDialog` user.
+- `CategoryFormContainer`: owns the form and the save mutation, renders `FormDialog` with `isSubmitting`, `submitDisabled` and `isDirty`, and closes the dialog itself only after success.
+- The category delete in `category-management.container.tsx`: `ConfirmDialog` with `tone="danger"`, a required `replacement` select, and an async `onConfirm` so the dialog stays open with a spinner until the request settles.
 
 ## Steps
 
-1. The parent owns the open state as the target record (`deletingCategory: Category | null`), not a boolean plus a separate id.
-2. The dialog takes `open`, `onOpenChange`, the record and an `onConfirm`/`onSubmit` callback; it never calls the API itself.
-3. Destructive confirmation: use `AlertDialog` from `components/ui/alert-dialog.tsx`, name the object in the title, state the consequence, and label the button with the verb ("Delete").
-4. Disable confirm while the mutation is pending; close only on success.
-5. Focus returns to the trigger on close (Radix does this when the dialog is controlled correctly).
+1. The page container keeps the dialog target in state (`{ kind: 'edit', category }` in a reducer) and renders one dialog container.
+2. Form dialogs: `FormDialog` + react-hook-form + zod (see [zod form](zod-form.md)). Pass `isDirty` so closing asks before discarding.
+3. Confirmations: `ConfirmDialog` with `title`, `message` and `confirmText` from `messages.const.ts`; `tone="danger"` for destructive actions; end the message with a sentence saying it cannot be undone.
+4. Return the mutation promise from `onConfirm`; on rejection the dialog stays open and the error is reported (`notify.error` or the global handler).
+5. Use `typedConfirmation` or `replacement` instead of building a custom dialog.
 
 ## Checks
 
-- Escape and overlay click close the dialog without side effects.
-- A failed mutation leaves the dialog open with the error visible.
+- While submitting, Escape, outside click and Cancel do nothing.
+- Focus returns to the trigger on close; tests find dialogs by role and name.
 
 ## Gotchas
 
-- Three confirmation styles exist (`Dialog`, `AlertDialog`, the take-quiz `ConfirmationModal`); new code uses `AlertDialog`.
-- A dialog opened from a dropdown menu item needs the menu closed first, or focus is trapped.
+- `frontend/src/shared/ui/alert-dialog.tsx` and `dialog.tsx` are Radix primitives behind the composites; features use `ConfirmDialog` and `FormDialog`, not the primitives.
+- Do not close the dialog in the view; the container closes it on success.
 
 ## Related
 
