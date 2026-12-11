@@ -1,6 +1,6 @@
 # Backend digest
 
-The one page to read whole. Retrieve everything else via CLI: `python3 tools/kb.py search <words> [--kind ops|entities|events|jobs|hubs|dtos|pages]`, `show <id>`, `resolve <VERB> <route>`, `area <key>`, `exemplar <pattern>`. Rules and schemas: `kb/README.md`.
+The one page to read whole. Retrieve everything else via CLI: `python3 tools/kb.py search <words> [--kind ops|entities|events|jobs|hubs|dtos|pages]`, `show <id>`, `resolve <VERB> <route>`, `area <key>`, `exemplar <pattern>`. Rules and schemas: `kb/README.md`. Frontend work starts at `kb/frontend/digest.md`.
 
 ## 1. What this is
 

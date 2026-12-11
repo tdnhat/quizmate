@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "astryx": "node tools/astryx/node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs",
     "dev": "vite --force",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

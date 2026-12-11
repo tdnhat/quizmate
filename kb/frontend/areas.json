@@ -1,0 +1,253 @@
+{
+  "schema": "quizmate-fe-kb-areas/1",
+  "areas": {
+    "app-shell": {
+      "metrics": {
+        "files": 14,
+        "lines": 869,
+        "components": 12,
+        "useState": 8,
+        "paletteClasses": 59,
+        "unusedExports": 1,
+        "unreferencedFiles": 2
+      },
+      "folders": [
+        "App.tsx",
+        "components/auth",
+        "components/shared",
+        "layouts/AuthLayout.tsx",
+        "layouts/HomeLayout.tsx",
+        "layouts/MainLayout.tsx",
+        "layouts/ProtectedRoute.tsx",
+        "main.tsx",
+        "pages/NotFoundPage.tsx"
+      ]
+    },
+    "shared": {
+      "metrics": {
+        "files": 47,
+        "lines": 4179,
+        "filesOver300": 1,
+        "components": 158,
+        "hooks": 6,
+        "providers": 2,
+        "useState": 9,
+        "createContext": 4,
+        "paletteClasses": 60,
+        "unusedExports": 58,
+        "unreferencedFiles": 2
+      },
+      "folders": [
+        "api/index.ts",
+        "components/shared",
+        "components/ui",
+        "hooks/use-mobile.ts",
+        "hooks/useViewportSize.ts",
+        "lib/utils.ts",
+        "services/signalr",
+        "utils/entity-id.ts",
+        "utils/local-storage.ts",
+        "vite-env.d.ts"
+      ]
+    },
+    "auth": {
+      "metrics": {
+        "files": 28,
+        "lines": 1235,
+        "components": 15,
+        "hooks": 3,
+        "contexts": 1,
+        "providers": 1,
+        "useQuery": 1,
+        "useMutation": 2,
+        "useState": 6,
+        "createContext": 1,
+        "httpCallSites": 4,
+        "paletteClasses": 27,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "api/user.ts",
+        "features/auth",
+        "pages/auth",
+        "types/user.ts"
+      ]
+    },
+    "settings": {
+      "metrics": {
+        "files": 9,
+        "lines": 1128,
+        "filesOver300": 2,
+        "components": 4,
+        "hooks": 2,
+        "providers": 1,
+        "useMutation": 4,
+        "useState": 3,
+        "createContext": 1,
+        "httpCallSites": 4,
+        "toast": 9,
+        "paletteClasses": 19
+      },
+      "folders": [
+        "features/settings",
+        "pages/home"
+      ]
+    },
+    "landing": {
+      "metrics": {
+        "files": 9,
+        "lines": 984,
+        "components": 8,
+        "paletteClasses": 55
+      },
+      "folders": [
+        "features/landing",
+        "pages/LandingPage.tsx",
+        "types/testimonials.ts"
+      ]
+    },
+    "discover": {
+      "metrics": {
+        "files": 4,
+        "lines": 143,
+        "components": 4,
+        "useQuery": 1,
+        "paletteClasses": 5
+      },
+      "folders": [
+        "features/discover",
+        "pages/home"
+      ]
+    },
+    "categories": {
+      "metrics": {
+        "files": 26,
+        "lines": 2225,
+        "components": 18,
+        "hooks": 3,
+        "contexts": 2,
+        "providers": 2,
+        "useQuery": 7,
+        "useMutation": 5,
+        "useState": 26,
+        "createContext": 2,
+        "httpCallSites": 12,
+        "toast": 6,
+        "paletteClasses": 123,
+        "unusedExports": 1,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "api/category.ts",
+        "features/categories",
+        "features/filters",
+        "pages/admin",
+        "pages/home",
+        "types/category.ts"
+      ]
+    },
+    "library": {
+      "metrics": {
+        "files": 26,
+        "lines": 2126,
+        "components": 17,
+        "hooks": 11,
+        "contexts": 1,
+        "providers": 1,
+        "useQuery": 4,
+        "useMutation": 6,
+        "useState": 14,
+        "createContext": 1,
+        "httpCallSites": 5,
+        "toast": 13,
+        "paletteClasses": 106,
+        "filesWithVietnamese": 2,
+        "unusedExports": 4,
+        "unreferencedFiles": 2
+      },
+      "folders": [
+        "features/library",
+        "pages/home"
+      ]
+    },
+    "quizzes": {
+      "metrics": {
+        "files": 76,
+        "lines": 4129,
+        "components": 62,
+        "hooks": 4,
+        "contexts": 3,
+        "providers": 3,
+        "useQuery": 7,
+        "useMutation": 1,
+        "useState": 21,
+        "createContext": 3,
+        "httpCallSites": 22,
+        "toast": 2,
+        "paletteClasses": 178,
+        "unusedExports": 2,
+        "unreferencedFiles": 3
+      },
+      "folders": [
+        "api/leaderboard.ts",
+        "api/quiz.ts",
+        "api/result.ts",
+        "features/quizzes",
+        "pages/home",
+        "types/quiz.ts"
+      ]
+    },
+    "quiz-studio": {
+      "metrics": {
+        "files": 33,
+        "lines": 4756,
+        "filesOver300": 2,
+        "components": 27,
+        "hooks": 3,
+        "contexts": 1,
+        "providers": 1,
+        "useQuery": 1,
+        "useMutation": 4,
+        "useState": 40,
+        "createContext": 1,
+        "httpCallSites": 1,
+        "toast": 22,
+        "paletteClasses": 157,
+        "unusedExports": 1,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "components/shared",
+        "features/quizzes",
+        "pages/home"
+      ]
+    },
+    "quiz-sessions": {
+      "metrics": {
+        "files": 83,
+        "lines": 6634,
+        "filesOver300": 3,
+        "components": 48,
+        "hooks": 24,
+        "contexts": 1,
+        "providers": 1,
+        "useQuery": 6,
+        "useMutation": 1,
+        "useState": 66,
+        "createContext": 1,
+        "httpCallSites": 12,
+        "toast": 2,
+        "paletteClasses": 235,
+        "filesWithVietnamese": 13,
+        "unusedExports": 15,
+        "unreferencedFiles": 16
+      },
+      "folders": [
+        "components/shared",
+        "features/quizzes",
+        "pages/home",
+        "services/signalr"
+      ]
+    }
+  }
+}

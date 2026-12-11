@@ -1,0 +1,130 @@
+{
+  "schema": "quizmate-fe-kb-overlay/1",
+  "note": "Curated judgement about frontend components, hooks and files; the generator never writes here. Keys: a name from components.json, Name@frontend/src/... when the name is declared in several files, or a file path. status: current (use it) | legacy (works, do not extend; replacedBy says what to use) | duplicate (one of several copies; replacedBy names the copy to reuse) | dead (no live caller; delete when touching the area). Seeded 2026-12-11 from kb/frontend/components.json and the Frontend V2 plan §2.",
+  "items": {
+    "QuizCard@frontend/src/features/quizzes/components/quiz-card/QuizCard.tsx": {
+      "status": "current",
+      "note": "Browse card for published quizzes (grids and carousels)."
+    },
+    "QuizCard@frontend/src/features/library/components/QuizCard.tsx": {
+      "status": "duplicate",
+      "replacedBy": "frontend/src/features/quizzes/components/quiz-card/QuizCard.tsx",
+      "note": "Library card with owner actions; V2 merges it into one card with an actions slot."
+    },
+    "QuizCard@frontend/src/features/quizzes/components/participant/QuizCard.tsx": {
+      "status": "duplicate",
+      "note": "Small header card on the participate screen; unrelated to the browse card despite the name."
+    },
+    "ErrorState@frontend/src/features/quizzes/components/join/ErrorState.tsx": {
+      "status": "current",
+      "note": "Message plus recovery action; reuse it for session screens."
+    },
+    "ErrorState@frontend/src/features/quizzes/components/participant/ErrorState.tsx": {
+      "status": "duplicate",
+      "replacedBy": "frontend/src/features/quizzes/components/join/ErrorState.tsx"
+    },
+    "LoadingState@frontend/src/features/quizzes/components/join/LoadingState.tsx": {
+      "status": "duplicate",
+      "note": "Same role as the participant copy; V2 replaces both with a shared PageLoader."
+    },
+    "LoadingState@frontend/src/features/quizzes/components/participant/LoadingState.tsx": {
+      "status": "duplicate",
+      "replacedBy": "frontend/src/features/quizzes/components/join/LoadingState.tsx"
+    },
+    "ScoreBadge@frontend/src/features/quizzes/components/participant/ScoreBadge.tsx": {
+      "status": "duplicate",
+      "replacedBy": "frontend/src/features/quizzes/components/quiz-session/participants/ScoreBadge.tsx"
+    },
+    "AlertDialog": {
+      "status": "current",
+      "note": "Use for destructive confirmation; see the dialog-and-confirm pattern."
+    },
+    "ConfirmationModal": {
+      "status": "legacy",
+      "replacedBy": "frontend/src/components/ui/alert-dialog.tsx",
+      "note": "Custom submit confirmation in take-quiz."
+    },
+    "QuizSkeleton": {
+      "status": "current"
+    },
+    "NoQuizzesFound": {
+      "status": "current"
+    },
+    "Pagination": {
+      "status": "current"
+    },
+    "useQuizLeaderboard": {
+      "status": "current",
+      "note": "Reference for key factories and realtime cache writes."
+    },
+    "QuizFormProvider": {
+      "status": "legacy",
+      "replacedBy": "frontend/src/features/quizzes/components/quiz-studio/useQuizStudio.ts",
+      "note": "Still wraps the navbar create dialog, which only collects initial values for /quizzes/create."
+    },
+    "MultiStepQuizForm": {
+      "status": "dead",
+      "replacedBy": "frontend/src/features/quizzes/components/quiz-studio/QuizStudioLayout.tsx"
+    },
+    "QuestionTransition": {
+      "status": "dead",
+      "replacedBy": "frontend/src/features/quizzes/components/participant/ParticipantQuestionTransition.tsx"
+    },
+    "ShowingResultsState": {
+      "status": "dead"
+    },
+    "AuthRequired": {
+      "status": "dead",
+      "note": "Guests may join; sign-in is no longer required on the join page."
+    },
+    "CreateQuizModal": {
+      "status": "dead"
+    },
+    "NextSteps": {
+      "status": "dead"
+    },
+    "ViewMode": {
+      "status": "dead",
+      "replacedBy": "frontend/src/features/quizzes/components/ViewModeToggle.tsx"
+    },
+    "BackButton": {
+      "status": "dead"
+    },
+    "ProtectedRoute": {
+      "status": "dead",
+      "replacedBy": "frontend/src/components/auth/AuthenticatedApp.tsx"
+    },
+    "LibrarySearch": {
+      "status": "dead",
+      "replacedBy": "frontend/src/features/library/components/LibrarySearchInput.tsx"
+    },
+    "useJoinQuiz@frontend/src/features/quizzes/hooks/participant/useJoinQuiz.ts": {
+      "status": "dead",
+      "replacedBy": "frontend/src/features/quizzes/hooks/session/useSessionHooks.ts"
+    },
+    "useJoinQuiz@frontend/src/features/quizzes/hooks/session/useSessionHooks.ts": {
+      "status": "current",
+      "note": "The copy JoinQuizPage uses."
+    },
+    "frontend/src/features/quizzes/hooks/deprecated/index.ts": {
+      "status": "dead",
+      "note": "The whole hooks/deprecated folder targets the removed /hubs/quiz-session hub."
+    },
+    "frontend/src/components/ui/carousel.tsx": {
+      "status": "dead",
+      "replacedBy": "frontend/src/components/shared/components/EmblaCarousel/EmblaCarousel.tsx"
+    },
+    "frontend/src/api/user.ts": {
+      "status": "dead",
+      "replacedBy": "frontend/src/features/auth/api/index.ts"
+    },
+    "frontend/src/features/quizzes/contexts/participant/TakeQuizContext.tsx": {
+      "status": "dead",
+      "note": "Empty file."
+    },
+    "frontend/src/services/signalr/hubs/webSocketHub.ts": {
+      "status": "current",
+      "note": "The one realtime envelope and code list; keep codes equal to the backend's WebSocketEnum."
+    }
+  }
+}
