@@ -2,6 +2,10 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/api` and `frontend/src/services/signalr/hubs/`.
 
+## 2026-12-11: Take view hides fill-in-the-blank answers
+
+- `TakeQuizResponse` (`GET api/quizzes/{id:int}`, `by-slug/{slug}`) returns an empty `answers` list for `FillInTheBlank` questions: their answer rows are the accepted answers. Takers submit `textAnswer`. No frontend caller uses fill-in-the-blank yet.
+
 ## 2026-12-11: Exam mode hides answers
 
 - `ResultResponse` gains `answersRevealed`. `resultAnswers[].isCorrect` and `earnedPoints` become nullable: `null` while the caller's own exam assignment result keeps its answers hidden, when the quiz content also drops explanations, grading config, match text and order positions and reports every option as not correct. Admins reading another user's result see the full review. `frontend/src/features/quizzes/contexts/QuizResultsContext.tsx` types updated.

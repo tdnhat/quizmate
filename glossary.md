@@ -171,7 +171,7 @@ Proposed terms for QuizMate V2 ([V2 architecture plan](docs/v2-architecture-plan
 |---|---|
 | **Classroom** | Virtual class or tutoring group owned by a teacher with a `JoinCode` (`Classroom`). |
 | **Classroom member** | A student enrolled in a classroom (`ClassroomMember`). |
-| **Classroom group** | A teacher-defined subset of classroom members (e.g., remedial or advanced group). |
+| **Classroom group** | A teacher-defined subset of classroom members (e.g., remedial or advanced group) (`ClassroomGroup`). |
 | **Assignment** | A `PublishedCopy` assigned to a classroom, group, or specific students with scheduling and attempt rules. |
 | **Practice mode** | Assignment mode showing correctness and explanations immediately during play. |
 | **Exam mode** | Assignment mode hiding correctness, points per answer and explanations from the student until the due date passes or the teacher closes the assignment (never, when answers are not shown after due). Once answers are out the exam refuses new attempts. |

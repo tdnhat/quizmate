@@ -114,7 +114,10 @@ internal static class DependencyInjection
             options.Password.RequireLowercase = true;
             options.Password.RequireUppercase = true;
             options.Password.RequireNonAlphanumeric = true;
-        }).AddEntityFrameworkStores<ApplicationDbContext>();
+        })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            // Parents reset a managed child's password through a password reset token.
+            .AddDefaultTokenProviders();
 
         services.AddAuthentication(options =>
         {

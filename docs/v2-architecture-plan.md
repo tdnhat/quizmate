@@ -1,8 +1,8 @@
 # QuizMate V2 architecture and product blueprint
 
-Status: **Proposed — V2 Architecture & Product Blueprint.** No application source has changed. Last updated: 2026-12-10.
+Status: **Accepted — in implementation on branch `v2`** (see "Implementation progress" in section 7). Last updated: 2026-12-11.
 
-Related documents: [Backend digest](../kb/digest.md) · [Glossary](../glossary.md) · [Frontend V2 plan](frontend-v2-plan.md)
+Related documents: [Backend digest](../kb/digest.md) · [Glossary](../glossary.md) · [Frontend V2 plan](frontend-v2-plan.md) · [V2 known issues](v2-known-issues.md)
 
 ---
 
@@ -165,6 +165,8 @@ erDiagram
 - **Phase 1:** done (slices 1A–1D, results grading, greenfield `InitialV2` migration).
 - **Phase 2:** done (slice 2A classrooms, slice 2B assignments + classroom sessions). `IQuizAiService` curriculum upgrade not started. `Exam` mode hides answers from students until due date or teacher close and refuses attempts once they are revealed.
 - **Phase 3:** backend code written; app projects build and `InitialV2` is regenerated with the analytics tables. `analytics` entities, repositories and Hangfire jobs; `api/analytics` (skill map, mistake notebook, smart practice, parent child dashboard, weekly digests) and `api/classrooms/{id}/heatmap` + `remedial-assignments`. Integration tests (`AnalyticsTests`) and `kb/` area docs added; the whole suite passes. Open: email delivery of the Weekly Digest.
+
+Open bugs and unimplemented plan items are tracked in [V2 known issues](v2-known-issues.md).
 
 ### Definition of Done (per phase)
 1. All `QuizMate.ArchitectureTests` pass without relaxed rules.

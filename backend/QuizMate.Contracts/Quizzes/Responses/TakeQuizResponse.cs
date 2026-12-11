@@ -61,9 +61,12 @@ namespace QuizMate.Contracts.Quizzes.Responses
                         question.TimeLimitSeconds,
                         question.ImageUrl,
                         question.AudioUrl,
-                        question.Answers.OrderBy(answer => answer.Index)
-                            .Select(answer => new TakeQuizAnswerResponse(answer.Id, answer.Text))
-                            .ToList(),
+                        // A fill-in-the-blank question's answer rows are its accepted answers, so the taker gets none.
+                        question.QuestionType == QuestionType.FillInTheBlank
+                            ? new List<TakeQuizAnswerResponse>()
+                            : question.Answers.OrderBy(answer => answer.Index)
+                                .Select(answer => new TakeQuizAnswerResponse(answer.Id, answer.Text))
+                                .ToList(),
                         question.QuestionType == QuestionType.Matching
                             ? question.Answers
                                 .Where(answer => answer.MatchText != null)

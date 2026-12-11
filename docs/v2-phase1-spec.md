@@ -1,6 +1,6 @@
 # QuizMate V2 — Phase 1 specification (Core foundation)
 
-Status: **Proposed — Phase 1 Implementation Spec.** Last updated: 2026-12-10.
+Status: **Implemented on branch `v2`** (slices 1A–1E). Last updated: 2026-12-11.
 
 Related: [V2 architecture plan](v2-architecture-plan.md) · [Glossary](../glossary.md) · [Backend digest](../kb/digest.md)
 

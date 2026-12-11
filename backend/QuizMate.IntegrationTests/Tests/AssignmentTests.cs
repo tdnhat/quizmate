@@ -1,0 +1,651 @@
+using System.Net;
+using System.Net.Http.Json;
+using QuizMate.Contracts.Assignments.Responses;
+using QuizMate.Contracts.Classrooms.Responses;
+using QuizMate.Contracts.Common;
+using QuizMate.Contracts.Quizzes.Requests;
+using QuizMate.Contracts.Quizzes.Responses;
+using QuizMate.Contracts.Results.Requests;
+using QuizMate.Domain.Enums;
+using QuizMate.IntegrationTests.Infrastructure;
+
+namespace QuizMate.IntegrationTests.Tests;
+
+/// <summary>
+/// Assignments pin a published quiz to a classroom and target the whole class, a group or selected students. Only targeted
+/// active members see and submit them; the owning teacher edits, closes, reopens, deletes and reads submissions.
+/// Exam-mode answer hiding is covered by <see cref="AssignmentExamModeTests"/>.
+/// </summary>
+[Collection(ApiCollection.Name)]
+public sealed class AssignmentTests(QuizMateApiFactory api)
+{
+    #region Helpers
+
+    private sealed record ClassSetup(TestUser Teacher, int ClassroomId, QuizResponse Quiz, List<TestUser> Students);
+
+    /// <summary>A teacher, a private published quiz and a classroom the given number of students have joined.</summary>
+    private async Task<ClassSetup> CreateClassAsync(int studentCount = 1)
+    {
+        var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var teacherClient = api.Client(teacher);
+
+        var quizId = await (await teacherClient.PostAsJsonAsync("/api/quizzes", TestApi.QuizRequest(isPublic: false)))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+        var quiz = await teacherClient.GetAsync<QuizResponse>($"/api/quizzes/{quizId}/draft");
+
+        var classroomId = await (await teacherClient.PostAsJsonAsync("/api/classrooms", new
+        {
+            name = $"Class {Guid.NewGuid():N}",
+            educationStage = EducationStage.UpperSecondary,
+            subjectId = TestApi.SeededSubjectId,
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        var classroom = await teacherClient.GetAsync<ClassroomResponse>($"/api/classrooms/{classroomId}");
+
+        var students = new List<TestUser>();
+        for (var index = 0; index < studentCount; index++)
+        {
+            var student = await api.CreateUserAsync("student");
+            await (await api.Client(student).PostAsJsonAsync("/api/classrooms/join", new { joinCode = classroom.JoinCode }))
+                .ShouldHaveStatus(HttpStatusCode.OK);
+            students.Add(student);
+        }
+
+        return new ClassSetup(teacher, classroomId, quiz, students);
+    }
+
+    private static object AssignmentRequest(int quizId
+        , string? title = null
+        , AssignmentTargetType targetType = AssignmentTargetType.WholeClass
+        , int? targetGroupId = null
+        , int[]? targetStudentIds = null
+        , AssignmentMode mode = AssignmentMode.Practice
+        , DateTime? startAt = null
+        , DateTime? dueAt = null
+        , int? maxAttempts = null) => new
+        {
+            quizId,
+            title = title ?? $"Assignment {Guid.NewGuid():N}",
+            instructions = "Answer every question.",
+            targetType,
+            targetGroupId,
+            targetStudentIds = targetStudentIds ?? Array.Empty<int>(),
+            mode,
+            startAt,
+            dueAt,
+            maxAttempts,
+            showCorrectAnswersAfterDue = true,
+        };
+
+    private Task<HttpResponseMessage> PostAssignmentAsync(ClassSetup setup, object request) =>
+        api.Client(setup.Teacher).PostAsJsonAsync($"/api/classrooms/{setup.ClassroomId}/assignments", request);
+
+    private async Task<int> CreateAssignmentAsync(ClassSetup setup, object? request = null) =>
+        await (await PostAssignmentAsync(setup, request ?? AssignmentRequest(setup.Quiz.Id)))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+    private async Task<int> CreateGroupAsync(ClassSetup setup, params int[] studentIds) =>
+        await (await api.Client(setup.Teacher).PostAsJsonAsync($"/api/classrooms/{setup.ClassroomId}/groups", new
+        {
+            name = $"Group {Guid.NewGuid():N}",
+            studentIds,
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+    private async Task<HttpResponseMessage> SubmitAsync(ClassSetup setup, TestUser student, int assignmentId)
+    {
+        var questions = await api.GetPublishedQuestionsAsync(setup.Quiz);
+        return await api.Client(student).PostAsJsonAsync("/api/results", new SubmitResultRequest
+        {
+            QuizId = setup.Quiz.Id,
+            AssignmentId = assignmentId,
+            TimeTaken = 30,
+            ResultAnswers = questions.Select(question => new SubmitResultAnswerRequest
+            {
+                QuestionId = question.Id,
+                AnswerId = question.Answers.First(answer => answer.IsCorrect).Id,
+            }).ToList(),
+        });
+    }
+
+    private async Task<int> SubmitCreatedAsync(ClassSetup setup, TestUser student, int assignmentId) =>
+        await (await SubmitAsync(setup, student, assignmentId)).ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+    private async Task<List<int>> MineAsync(TestUser student) =>
+        (await api.Client(student).GetAsync<PagingResult<AssignmentResponse>>("/api/assignments/mine?pageSize=100"))
+            .Items.Select(assignment => assignment.Id).ToList();
+
+    #endregion
+
+    #region Happy cases
+
+    [Fact]
+    public async Task Create_WholeClass_VisibleToEveryMember()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var dueAt = DateTime.UtcNow.AddDays(3);
+
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+            , title: "Whole class"
+            , dueAt: dueAt
+            , maxAttempts: 3));
+
+        var assignment = await api.Client(setup.Teacher).GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+        Assert.Equal(setup.ClassroomId, assignment.ClassroomId);
+        Assert.Equal(setup.Quiz.Id, assignment.QuizId);
+        Assert.Equal(setup.Quiz.PublishedId, assignment.PublishedId);
+        Assert.Equal(setup.Teacher.Id, assignment.CreatedById);
+        Assert.Equal("Whole class", assignment.Title);
+        Assert.Equal("WholeClass", assignment.TargetType);
+        Assert.Equal("Practice", assignment.Mode);
+        Assert.Equal("Published", assignment.Status);
+        Assert.Equal(3, assignment.MaxAttempts);
+        Assert.Equal(0, assignment.SubmissionCount);
+        Assert.NotNull(assignment.DueAt);
+
+        foreach (var student in setup.Students)
+        {
+            Assert.Contains(assignmentId, await MineAsync(student));
+            Assert.Equal(assignmentId, (await api.Client(student).GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}")).Id);
+        }
+    }
+
+    [Fact]
+    public async Task Create_Group_VisibleOnlyToGroupMembers()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var (inGroup, outside) = (setup.Students[0], setup.Students[1]);
+        var groupId = await CreateGroupAsync(setup, inGroup.Id);
+
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+            , targetType: AssignmentTargetType.Group
+            , targetGroupId: groupId));
+
+        var assignment = await api.Client(setup.Teacher).GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+        Assert.Equal("Group", assignment.TargetType);
+        Assert.Equal(groupId, assignment.TargetGroupId);
+
+        Assert.Contains(assignmentId, await MineAsync(inGroup));
+        Assert.DoesNotContain(assignmentId, await MineAsync(outside));
+        await api.Client(inGroup).GetJsonAsync($"/api/assignments/{assignmentId}");
+        await api.Client(outside).GetJsonAsync($"/api/assignments/{assignmentId}", HttpStatusCode.NotFound);
+        await SubmitCreatedAsync(setup, inGroup, assignmentId);
+    }
+
+    [Fact]
+    public async Task Create_SelectedStudents_VisibleOnlyToSelected()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var (selected, other) = (setup.Students[0], setup.Students[1]);
+
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+            , targetType: AssignmentTargetType.SelectedStudents
+            , targetStudentIds: [selected.Id]));
+
+        var assignment = await api.Client(setup.Teacher).GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+        Assert.Equal("SelectedStudents", assignment.TargetType);
+        Assert.Equal(new[] { selected.Id }, assignment.TargetStudentIds);
+
+        Assert.Contains(assignmentId, await MineAsync(selected));
+        Assert.DoesNotContain(assignmentId, await MineAsync(other));
+        await api.Client(other).GetJsonAsync($"/api/assignments/{assignmentId}", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Mine_ExcludesArchivedClassroomsAndRemovedMembers()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var (stays, leaves) = (setup.Students[0], setup.Students[1]);
+        var assignmentId = await CreateAssignmentAsync(setup);
+
+        await (await api.Client(leaves).DeleteAsync($"/api/classrooms/{setup.ClassroomId}/members/{leaves.Id}"))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        Assert.DoesNotContain(assignmentId, await MineAsync(leaves));
+        Assert.Contains(assignmentId, await MineAsync(stays));
+
+        await (await api.Client(setup.Teacher).PostAsync($"/api/classrooms/{setup.ClassroomId}/archive", null))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.DoesNotContain(assignmentId, await MineAsync(stays));
+    }
+
+    [Fact]
+    public async Task Update_ChangesSettingsAndTargeting()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var (selected, other) = (setup.Students[0], setup.Students[1]);
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var startAt = DateTime.UtcNow.AddHours(-1);
+        var dueAt = DateTime.UtcNow.AddDays(2);
+
+        var updatedId = await (await api.Client(setup.Teacher).PutAsJsonAsync($"/api/assignments/{assignmentId}", new
+        {
+            title = "Renamed",
+            instructions = "New instructions",
+            targetType = AssignmentTargetType.SelectedStudents,
+            targetStudentIds = new[] { selected.Id },
+            mode = AssignmentMode.Exam,
+            startAt,
+            dueAt,
+            maxAttempts = 2,
+            shuffleQuestions = true,
+            shuffleAnswers = true,
+            showCorrectAnswersAfterDue = false,
+        })).ShouldHaveStatus<int>(HttpStatusCode.OK);
+        Assert.Equal(assignmentId, updatedId);
+
+        var assignment = await api.Client(setup.Teacher).GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+        Assert.Equal("Renamed", assignment.Title);
+        Assert.Equal("New instructions", assignment.Instructions);
+        Assert.Equal("SelectedStudents", assignment.TargetType);
+        Assert.Equal(new[] { selected.Id }, assignment.TargetStudentIds);
+        Assert.Equal("Exam", assignment.Mode);
+        Assert.Equal(2, assignment.MaxAttempts);
+        Assert.True(assignment.ShuffleQuestions);
+        Assert.True(assignment.ShuffleAnswers);
+        Assert.False(assignment.ShowCorrectAnswersAfterDue);
+        Assert.NotNull(assignment.StartAt);
+
+        Assert.Contains(assignmentId, await MineAsync(selected));
+        Assert.DoesNotContain(assignmentId, await MineAsync(other));
+    }
+
+    [Fact]
+    public async Task CloseThenReopen_RefusesThenAcceptsSubmissions()
+    {
+        var setup = await CreateClassAsync();
+        var student = setup.Students[0];
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var teacherClient = api.Client(setup.Teacher);
+
+        var closedId = await (await teacherClient.PostAsync($"/api/assignments/{assignmentId}/close", null))
+            .ShouldHaveStatus<int>(HttpStatusCode.OK);
+        Assert.Equal(assignmentId, closedId);
+        Assert.Equal("Closed", (await teacherClient.GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}")).Status);
+        await (await SubmitAsync(setup, student, assignmentId)).ShouldHaveStatus(HttpStatusCode.Conflict);
+
+        await (await teacherClient.PostAsync($"/api/assignments/{assignmentId}/reopen", null)).ShouldHaveStatus<int>(HttpStatusCode.OK);
+        Assert.Equal("Published", (await teacherClient.GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}")).Status);
+        await SubmitCreatedAsync(setup, student, assignmentId);
+    }
+
+    [Fact]
+    public async Task Delete_RemovesAssignmentButKeepsResults()
+    {
+        var setup = await CreateClassAsync();
+        var student = setup.Students[0];
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var resultId = await SubmitCreatedAsync(setup, student, assignmentId);
+
+        await (await api.Client(setup.Teacher).DeleteAsync($"/api/assignments/{assignmentId}"))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        await api.Client(setup.Teacher).GetJsonAsync($"/api/assignments/{assignmentId}", HttpStatusCode.NotFound);
+        Assert.DoesNotContain(assignmentId, await MineAsync(student));
+        // The result's assignment link is set to null rather than the attempt being deleted.
+        await api.Client(student).GetJsonAsync($"/api/results/{resultId}");
+    }
+
+    [Fact]
+    public async Task GetSubmissions_CountsAttemptsAndFlagsLate()
+    {
+        var setup = await CreateClassAsync(studentCount: 3);
+        var (twice, late, idle) = (setup.Students[0], setup.Students[1], setup.Students[2]);
+        var onTime = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, dueAt: DateTime.UtcNow.AddDays(1)));
+        // A practice assignment keeps accepting work after its due date; those attempts are late.
+        var pastDue = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, dueAt: DateTime.UtcNow.AddMinutes(-5)));
+
+        await SubmitCreatedAsync(setup, twice, onTime);
+        await SubmitCreatedAsync(setup, twice, onTime);
+        await SubmitCreatedAsync(setup, late, pastDue);
+
+        var teacherClient = api.Client(setup.Teacher);
+        var onTimeRows = await teacherClient.GetAsync<List<AssignmentSubmissionSummaryResponse>>($"/api/assignments/{onTime}/submissions");
+        Assert.Equal(3, onTimeRows.Count);
+        var twiceRow = onTimeRows.Single(row => row.StudentId == twice.Id);
+        Assert.Equal(2, twiceRow.AttemptCount);
+        Assert.Equal(2m, twiceRow.BestScore);
+        Assert.Equal(1d, twiceRow.BestPassRate);
+        Assert.NotNull(twiceRow.LastSubmittedAt);
+        Assert.False(twiceRow.IsLate);
+        Assert.Equal("Submitted", twiceRow.SubmissionStatus);
+        var idleRow = onTimeRows.Single(row => row.StudentId == idle.Id);
+        Assert.Equal(0, idleRow.AttemptCount);
+        Assert.Null(idleRow.BestScore);
+        Assert.False(idleRow.IsLate);
+        Assert.Equal("NotStarted", idleRow.SubmissionStatus);
+        Assert.Equal(2, (await teacherClient.GetAsync<AssignmentResponse>($"/api/assignments/{onTime}")).SubmissionCount);
+
+        var lateRow = (await teacherClient.GetAsync<List<AssignmentSubmissionSummaryResponse>>($"/api/assignments/{pastDue}/submissions"))
+            .Single(row => row.StudentId == late.Id);
+        Assert.Equal(1, lateRow.AttemptCount);
+        Assert.True(lateRow.IsLate);
+        Assert.Equal("Late", lateRow.SubmissionStatus);
+    }
+
+    [Fact]
+    public async Task GetSubmissions_ListsOnlyTargetedStudents()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var (selected, other) = (setup.Students[0], setup.Students[1]);
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+            , targetType: AssignmentTargetType.SelectedStudents
+            , targetStudentIds: [selected.Id]));
+
+        var rows = await api.Client(setup.Teacher).GetAsync<List<AssignmentSubmissionSummaryResponse>>($"/api/assignments/{assignmentId}/submissions");
+
+        Assert.Equal(selected.Id, Assert.Single(rows).StudentId);
+        Assert.DoesNotContain(rows, row => row.StudentId == other.Id);
+    }
+
+    [Fact]
+    public async Task MaxAttempts_AllowsUpToLimit()
+    {
+        var setup = await CreateClassAsync();
+        var student = setup.Students[0];
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, maxAttempts: 2));
+
+        await SubmitCreatedAsync(setup, student, assignmentId);
+        await SubmitCreatedAsync(setup, student, assignmentId);
+    }
+
+    [Fact]
+    public async Task AdminCanManageAnyAssignment()
+    {
+        var setup = await CreateClassAsync();
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var admin = api.Client(await api.CreateAdminAsync());
+
+        await admin.GetJsonAsync($"/api/assignments/{assignmentId}");
+        await admin.GetJsonAsync($"/api/assignments/{assignmentId}/submissions");
+        await (await admin.PostAsync($"/api/assignments/{assignmentId}/close", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await admin.DeleteAsync($"/api/assignments/{assignmentId}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+    }
+
+    #endregion
+
+    #region Failure cases
+
+    [Fact]
+    public async Task MaxAttempts_ExtraSubmission_ReturnsConflict()
+    {
+        var setup = await CreateClassAsync();
+        var student = setup.Students[0];
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, maxAttempts: 1));
+
+        await SubmitCreatedAsync(setup, student, assignmentId);
+        await (await SubmitAsync(setup, student, assignmentId)).ShouldHaveStatus(HttpStatusCode.Conflict);
+
+        var row = Assert.Single(await api.Client(setup.Teacher)
+            .GetAsync<List<AssignmentSubmissionSummaryResponse>>($"/api/assignments/{assignmentId}/submissions"));
+        Assert.Equal(1, row.AttemptCount);
+    }
+
+    [Fact]
+    public async Task Submit_UntargetedMember_ReturnsForbidden()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var (selected, other) = (setup.Students[0], setup.Students[1]);
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+            , targetType: AssignmentTargetType.SelectedStudents
+            , targetStudentIds: [selected.Id]));
+
+        await (await SubmitAsync(setup, other, assignmentId)).ShouldHaveStatus(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Submit_StudentOutsideGroup_ReturnsForbidden()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var groupId = await CreateGroupAsync(setup, setup.Students[0].Id);
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+            , targetType: AssignmentTargetType.Group
+            , targetGroupId: groupId));
+
+        await (await SubmitAsync(setup, setup.Students[1], assignmentId)).ShouldHaveStatus(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Submit_NonMember_ReturnsForbidden()
+    {
+        var setup = await CreateClassAsync();
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var outsider = await api.CreateUserAsync("student");
+
+        await (await SubmitAsync(setup, outsider, assignmentId)).ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await api.Client(outsider).GetJsonAsync($"/api/assignments/{assignmentId}", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Submit_BeforeStart_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, startAt: DateTime.UtcNow.AddDays(1)));
+
+        await (await SubmitAsync(setup, setup.Students[0], assignmentId)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Submit_UnknownAssignment_ReturnsNotFound()
+    {
+        var setup = await CreateClassAsync();
+
+        await (await SubmitAsync(setup, setup.Students[0], 999999999)).ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task ManagementRoutes_Student_ReturnForbidden()
+    {
+        var setup = await CreateClassAsync();
+        var student = setup.Students[0];
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var client = api.Client(student);
+
+        await (await client.PostAsJsonAsync($"/api/classrooms/{setup.ClassroomId}/assignments", AssignmentRequest(setup.Quiz.Id)))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.PutAsJsonAsync($"/api/assignments/{assignmentId}", new { title = "Hijacked" }))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.PostAsync($"/api/assignments/{assignmentId}/close", null)).ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.PostAsync($"/api/assignments/{assignmentId}/reopen", null)).ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.DeleteAsync($"/api/assignments/{assignmentId}")).ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await client.GetJsonAsync($"/api/assignments/{assignmentId}/submissions", HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task ManagementRoutes_NonOwnerTeacher_ReturnForbidden()
+    {
+        var setup = await CreateClassAsync();
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var intruder = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var client = api.Client(intruder);
+
+        await (await client.PostAsJsonAsync($"/api/classrooms/{setup.ClassroomId}/assignments", AssignmentRequest(setup.Quiz.Id)))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.PutAsJsonAsync($"/api/assignments/{assignmentId}", new { title = "Hijacked" }))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.PostAsync($"/api/assignments/{assignmentId}/close", null)).ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.PostAsync($"/api/assignments/{assignmentId}/reopen", null)).ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.DeleteAsync($"/api/assignments/{assignmentId}")).ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await client.GetJsonAsync($"/api/assignments/{assignmentId}/submissions", HttpStatusCode.Forbidden);
+        await client.GetJsonAsync($"/api/classrooms/{setup.ClassroomId}/gradebook", HttpStatusCode.Forbidden);
+        // Reads hide a classroom the caller neither owns nor belongs to.
+        await client.GetJsonAsync($"/api/assignments/{assignmentId}", HttpStatusCode.NotFound);
+
+        var assignment = await api.Client(setup.Teacher).GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+        Assert.Equal("Published", assignment.Status);
+        Assert.NotEqual("Hijacked", assignment.Title);
+    }
+
+    [Fact]
+    public async Task Routes_Anonymous_ReturnUnauthorized()
+    {
+        var setup = await CreateClassAsync();
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var client = api.Client();
+
+        await client.GetJsonAsync("/api/assignments/mine", HttpStatusCode.Unauthorized);
+        await client.GetJsonAsync($"/api/assignments/{assignmentId}", HttpStatusCode.Unauthorized);
+        await (await client.PostAsync($"/api/assignments/{assignmentId}/close", null)).ShouldHaveStatus(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task ManagementRoutes_UnknownAssignment_ReturnNotFound()
+    {
+        var setup = await CreateClassAsync();
+        var client = api.Client(setup.Teacher);
+        const string url = "/api/assignments/999999999";
+
+        await client.GetJsonAsync(url, HttpStatusCode.NotFound);
+        await (await client.PutAsJsonAsync(url, new { title = "Missing" })).ShouldHaveStatus(HttpStatusCode.NotFound);
+        await (await client.PostAsync($"{url}/close", null)).ShouldHaveStatus(HttpStatusCode.NotFound);
+        await (await client.PostAsync($"{url}/reopen", null)).ShouldHaveStatus(HttpStatusCode.NotFound);
+        await (await client.DeleteAsync(url)).ShouldHaveStatus(HttpStatusCode.NotFound);
+        await client.GetJsonAsync($"{url}/submissions", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Create_InArchivedClassroom_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+        await (await api.Client(setup.Teacher).PostAsync($"/api/classrooms/{setup.ClassroomId}/archive", null))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+
+        await (await PostAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id))).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Create_QuizTeacherCannotRead_ReturnsNotFound()
+    {
+        var setup = await CreateClassAsync();
+        var stranger = await api.CreateUserAsync("owner");
+        var privateQuiz = await api.CreateQuizAsync(stranger, isPublic: false);
+
+        await (await PostAssignmentAsync(setup, AssignmentRequest(privateQuiz.Id))).ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Create_GroupFromAnotherClassroom_ReturnsNotFound()
+    {
+        var setup = await CreateClassAsync();
+        var otherClassroomId = await (await api.Client(setup.Teacher).PostAsJsonAsync("/api/classrooms", new
+        {
+            name = $"Other {Guid.NewGuid():N}",
+            educationStage = EducationStage.UpperSecondary,
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        var foreignGroupId = await (await api.Client(setup.Teacher).PostAsJsonAsync($"/api/classrooms/{otherClassroomId}/groups", new
+        {
+            name = "Foreign",
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        await (await PostAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+                , targetType: AssignmentTargetType.Group
+                , targetGroupId: foreignGroupId)))
+            .ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    #endregion
+
+    #region Validation
+
+    [Fact]
+    public async Task Create_UnpublishedQuiz_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+        var draft = await (await api.Client(setup.Teacher).PostAsJsonAsync("/api/quizzes/drafts", new SaveQuizDraftRequest
+        {
+            Title = $"Draft {Guid.NewGuid():N}"[..20],
+            SubjectId = TestApi.SeededSubjectId,
+            IsPublic = false,
+            Difficulty = "Beginner",
+            PassingScore = 50,
+            Questions = [],
+        })).ShouldHaveStatus<SaveQuizDraftResponse>(HttpStatusCode.OK);
+        Assert.Equal("Draft", draft.Status);
+
+        await (await PostAssignmentAsync(setup, AssignmentRequest(draft.Id))).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Create_EmptyTitle_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+
+        await (await PostAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, title: ""))).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Create_ZeroMaxAttempts_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+
+        await (await PostAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, maxAttempts: 0))).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Create_DueBeforeStart_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+        var startAt = DateTime.UtcNow.AddDays(2);
+
+        await (await PostAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, startAt: startAt, dueAt: startAt.AddHours(-1))))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Create_GroupTargetWithoutGroup_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+
+        await (await PostAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, targetType: AssignmentTargetType.Group)))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Create_SelectedStudentsInvalid_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+        var outsider = await api.CreateUserAsync("student");
+
+        await (await PostAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, targetType: AssignmentTargetType.SelectedStudents)))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+        await (await PostAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+                , targetType: AssignmentTargetType.SelectedStudents
+                , targetStudentIds: [setup.Students[0].Id, outsider.Id])))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Update_InvalidRequest_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var client = api.Client(setup.Teacher);
+        var url = $"/api/assignments/{assignmentId}";
+        var startAt = DateTime.UtcNow.AddDays(1);
+
+        await (await client.PutAsJsonAsync(url, new { title = "" })).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        await (await client.PutAsJsonAsync(url, new { title = "Bad dates", startAt, dueAt = startAt.AddHours(-1) }))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+        await (await client.PutAsJsonAsync(url, new
+        {
+            title = "No one selected",
+            targetType = AssignmentTargetType.SelectedStudents,
+            targetStudentIds = Array.Empty<int>(),
+        })).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Submit_QuizNotMatchingAssignment_ReturnsBadRequest()
+    {
+        var setup = await CreateClassAsync();
+        var assignmentId = await CreateAssignmentAsync(setup);
+        var otherQuiz = await api.CreateQuizAsync(setup.Teacher);
+
+        await (await api.Client(setup.Students[0]).PostAsJsonAsync("/api/results", new SubmitResultRequest
+        {
+            QuizId = otherQuiz.Id,
+            AssignmentId = assignmentId,
+            TimeTaken = 30,
+            ResultAnswers = [],
+        })).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    #endregion
+}
