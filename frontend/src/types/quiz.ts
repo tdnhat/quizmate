@@ -129,11 +129,24 @@ export interface QuizPublishResult {
     completedAt: string | null;
 }
 
-/** One reason the draft cannot be published; a null questionIndex refers to the quiz details. */
+/**
+ * One reason the draft cannot be published; a null questionIndex refers to the quiz details.
+ * isBroken marks a curriculum reference (subject, curriculum, grade, topic) that is missing, inactive or
+ * outside the quiz's subject. Optional fields are absent from responses sent before they were added.
+ */
 export interface QuizPublishError {
     questionIndex: number | null;
+    questionId?: number | null;
     field: string;
     message: string;
+    isBroken?: boolean;
+}
+
+/** Sent by GET /quizzes/{id}/publish-validation: the errors a publish request would report, without publishing. */
+export interface QuizPublishValidation {
+    isValid: boolean;
+    hasBrokenReferences: boolean;
+    errors: QuizPublishError[];
 }
 
 export interface SaveQuizDraftAnswerPayload {

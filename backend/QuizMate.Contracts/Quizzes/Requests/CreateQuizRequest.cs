@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using QuizMate.Contracts.Common.Validation;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 
@@ -11,7 +12,7 @@ namespace QuizMate.Contracts.Quizzes.Requests
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; } = string.Empty;
 
-        [Required]
+        [EnumDataType(typeof(EducationStage))]
         public EducationStage EducationStage { get; set; } = EducationStage.UpperSecondary;
 
         [Range(1, int.MaxValue)]
@@ -30,6 +31,7 @@ namespace QuizMate.Contracts.Quizzes.Requests
         public int? TimeMinutes { get; set; } = 0;
 
         [Required]
+        [EnumValue(typeof(QuizDifficulty), "A quiz difficulty")]
         public string Difficulty { get; set; } = "Beginner";
 
         [Range(Quiz.MinPassingScore, Quiz.MaxPassingScore)]

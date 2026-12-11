@@ -6,7 +6,6 @@ using QuizMate.Application.Quizzes.Policies;
 using QuizMate.Application.Quizzes.Publishing;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
@@ -21,30 +20,30 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
     internal sealed class QuizPublishCommandService : IQuizPublishCommandService
     {
         private readonly IQuizRepository _quizRepo;
-        private readonly ISubjectRepository _subjectRepo;
         private readonly IQuizPublishTrackingRepository _quizPublishTrackingRepo;
         private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly IQuizPublishExecutor _quizPublishExecutor;
+        private readonly IQuizPublishValidator _quizPublishValidator;
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public QuizPublishCommandService(IQuizRepository quizRepo
-            , ISubjectRepository subjectRepo
             , IQuizPublishTrackingRepository quizPublishTrackingRepo
             , IQuizPermissionChecker quizPermissionChecker
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , IQuizPublishExecutor quizPublishExecutor
+            , IQuizPublishValidator quizPublishValidator
             , IBackgroundJobManager? backgroundJobManager = null)
         {
             _quizRepo = quizRepo;
-            _subjectRepo = subjectRepo;
             _quizPublishTrackingRepo = quizPublishTrackingRepo;
             _quizPermissionChecker = quizPermissionChecker;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _quizPublishExecutor = quizPublishExecutor;
+            _quizPublishValidator = quizPublishValidator;
             _backgroundJobManager = backgroundJobManager;
         }
 
@@ -60,16 +59,7 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
                 throw new ConflictException(QuizPublishDefaults.StaleDraftMessage);
             }
 
-            var errors = draft.GetPublishErrors().ToList();
-            var hasActiveSubject = await _subjectRepo.ExistsActiveAsync(draft.SubjectId, cancellationToken);
-            if (!hasActiveSubject)
-            {
-                errors.Insert(0, new QuizPublishError(null, "subjectId", QuizPublishDefaults.InactiveSubjectMessage));
-            }
-            if (errors.Count > 0)
-            {
-                throw new QuizPublishValidationException(errors);
-            }
+            await _quizPublishValidator.EnsurePublishableAsync(draft, cancellationToken);
 
             var jobs = _backgroundJobManager;
             var (trackingId, accepted) = await _unitOfWork.ExecuteTransactionAsync(async token =>

@@ -137,6 +137,11 @@ namespace QuizMate.Api.Controllers
             , CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizPublishStatusQuery(id, trackingId), cancellationToken);
 
+        [HttpGet("{id:int}/publish-validation")]
+        [Authorize]
+        public Task<QuizPublishValidationResponse> ValidatePublish([FromRoute] int id, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new ValidateQuizPublishQuery(id), cancellationToken);
+
         [HttpPost("{id:int}/archive")]
         [Authorize]
         public Task<int> ArchiveQuiz([FromRoute] int id, CancellationToken cancellationToken) =>

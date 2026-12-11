@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using QuizMate.Contracts.Common.Validation;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.Quizzes.Requests
@@ -7,11 +9,17 @@ namespace QuizMate.Contracts.Quizzes.Requests
     {
         [Required]
         public string Text { get; set; } = string.Empty;
+
+        [EnumValue(typeof(QuestionType), "A question type")]
         public string QuestionType { get; set; } = "SingleChoice";
 
         [Range(1, int.MaxValue)]
         public int? TopicId { get; set; }
+
+        [EnumValue(typeof(CognitiveLevel), "A cognitive level")]
         public string CognitiveLevel { get; set; } = "Understand";
+
+        [EnumValue(typeof(ContentFormat), "A content format")]
         public string ContentFormat { get; set; } = "MarkdownLatex";
 
         [Range(1, int.MaxValue)]

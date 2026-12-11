@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 145,
+    "operations": 146,
     "compatibility_routes": 0,
     "unresolved": 0,
     "controllers": 16
@@ -3389,6 +3389,31 @@
       },
       "style": "cqrs",
       "routeName": "GetPublishStatus"
+    },
+    {
+      "operationId": "Quiz.ValidatePublish",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "ValidatePublish",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "GET",
+      "route": "api/quizzes/{id:int}/publish-validation",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "QuizPublishValidationResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
     },
     {
       "operationId": "Quiz.ReactivateQuiz",

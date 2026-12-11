@@ -655,6 +655,20 @@ public sealed class QuestionTypeGradingTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Create_UnknownQuestionType_ReturnsValidationErrorForTheField()
+    {
+        var owner = await api.CreateUserAsync("author");
+
+        var response = await PostQuizAsync(owner, Invalid("unknown question type"));
+
+        var problem = await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        var errors = problem["errors"]?.AsObject();
+        Assert.NotNull(errors);
+        var questionTypeError = Assert.Single(errors, error => error.Key.EndsWith("QuestionType", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains("A question type must be one of", questionTypeError.Value!.ToJsonString());
+    }
+
+    [Fact]
     public async Task Create_ValidQuestionOfEveryType_KeepsTheirDefinitions()
     {
         var quiz = await CreateQuizAsync(

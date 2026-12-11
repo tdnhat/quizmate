@@ -2,6 +2,12 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/api` and `frontend/src/services/signalr/hubs/`.
 
+## 2026-12-11: Publish validation dry-run and enum validation
+
+- New `GET /api/quizzes/{id:int}/publish-validation` (`[Authorize]`, quiz owner or admin) returns `QuizPublishValidationResponse` (`isValid`, `hasBrokenReferences`, `errors`) without publishing. A published copy returns `409`. `frontend/src/api/quiz.ts` adds `validateQuizPublish`.
+- Publish errors (the `errors` extension of a `400` from `POST /api/quizzes/{id:int}/publish`, and the dry-run) gain `questionId` and `isBroken`. Both the preflight and the background publish now report curriculum references that are missing, inactive or outside the quiz's subject: `curriculumId`, `gradeId`, `primaryTopicId` and each question's `topicId`, alongside the existing `subjectId` check. `frontend/src/types/quiz.ts` `QuizPublishError` updated.
+- An unknown string enum value (`difficulty`, `questionType`, `cognitiveLevel`, `contentFormat`) in a quiz, question, draft or question bank request now returns `400 ValidationProblemDetails` with the message under `errors.<field>` instead of a `400 ProblemDetails` with the message in `detail`. The message text is unchanged. Numeric enum fields (`educationStage`, question bank `questionType`/`cognitiveLevel`/`contentFormat`, matrix rules) reject undefined values the same way.
+
 ## 2026-12-11: Quiz links use IDs
 
 | Retired route | Current route | Retirement |

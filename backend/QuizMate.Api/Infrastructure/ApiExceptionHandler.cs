@@ -71,7 +71,7 @@ namespace QuizMate.Api.Infrastructure
             {
                 // The Studio shows every problem at once, keyed by question index and field.
                 problem.Extensions["errors"] = publishValidation.Errors
-                    .Select(error => new { error.QuestionIndex, error.Field, error.Message })
+                    .Select(error => new { error.QuestionIndex, error.QuestionId, error.Field, error.Message, error.IsBroken })
                     .ToList();
             }
 

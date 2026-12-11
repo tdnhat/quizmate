@@ -3,7 +3,6 @@ using QuizMate.Application.Quizzes.Policies;
 using QuizMate.Application.Quizzes.Realtime;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
@@ -14,7 +13,7 @@ namespace QuizMate.Application.Quizzes.Publishing
     internal sealed class QuizPublishExecutor : IQuizPublishExecutor
     {
         private readonly IQuizRepository _quizRepo;
-        private readonly ISubjectRepository _subjectRepo;
+        private readonly IQuizPublishValidator _quizPublishValidator;
         private readonly IQuizPublishTrackingRepository _quizPublishTrackingRepo;
         private readonly IQuizPublishRealtimePusher _quizPublishRealtimePusher;
         private readonly IUnitOfWork _unitOfWork;
@@ -22,7 +21,7 @@ namespace QuizMate.Application.Quizzes.Publishing
         private readonly ILogger<QuizPublishExecutor> _logger;
 
         public QuizPublishExecutor(IQuizRepository quizRepo
-            , ISubjectRepository subjectRepo
+            , IQuizPublishValidator quizPublishValidator
             , IQuizPublishTrackingRepository quizPublishTrackingRepo
             , IQuizPublishRealtimePusher quizPublishRealtimePusher
             , IUnitOfWork unitOfWork
@@ -30,7 +29,7 @@ namespace QuizMate.Application.Quizzes.Publishing
             , ILogger<QuizPublishExecutor> logger)
         {
             _quizRepo = quizRepo;
-            _subjectRepo = subjectRepo;
+            _quizPublishValidator = quizPublishValidator;
             _quizPublishTrackingRepo = quizPublishTrackingRepo;
             _quizPublishRealtimePusher = quizPublishRealtimePusher;
             _unitOfWork = unitOfWork;
@@ -92,12 +91,8 @@ namespace QuizMate.Application.Quizzes.Publishing
                     throw new ConflictException(QuizPublishDefaults.StaleDraftMessage);
                 }
 
-                var hasActiveSubject = await _subjectRepo.ExistsActiveAsync(quiz.SubjectId, token);
-                if (!hasActiveSubject)
-                {
-                    throw new QuizPublishValidationException(
-                        [new QuizPublishError(null, "subjectId", QuizPublishDefaults.InactiveSubjectMessage)]);
-                }
+                // Curriculum data may have changed since the preflight check.
+                await _quizPublishValidator.EnsurePublishableAsync(quiz, token);
 
                 var copy = quiz.Publish(Now);
                 await _unitOfWork.SaveChangesAsync(token);

@@ -2487,6 +2487,31 @@
         }
       ]
     },
+    "QuizPublishErrorResponse": {
+      "file": "backend/QuizMate.Contracts/Quizzes/Responses/QuizPublishValidationResponse.cs",
+      "fields": [
+        {
+          "name": "QuestionIndex",
+          "type": "int?"
+        },
+        {
+          "name": "QuestionId",
+          "type": "int?"
+        },
+        {
+          "name": "Field",
+          "type": "string"
+        },
+        {
+          "name": "Message",
+          "type": "string"
+        },
+        {
+          "name": "IsBroken",
+          "type": "bool"
+        }
+      ]
+    },
     "QuizPublishResponse": {
       "file": "backend/QuizMate.Contracts/Quizzes/Responses/QuizPublishResponse.cs",
       "fields": [
@@ -2517,6 +2542,23 @@
         {
           "name": "CompletedAt",
           "type": "DateTime?"
+        }
+      ]
+    },
+    "QuizPublishValidationResponse": {
+      "file": "backend/QuizMate.Contracts/Quizzes/Responses/QuizPublishValidationResponse.cs",
+      "fields": [
+        {
+          "name": "IsValid",
+          "type": "bool"
+        },
+        {
+          "name": "HasBrokenReferences",
+          "type": "bool"
+        },
+        {
+          "name": "Errors",
+          "type": "List<QuizPublishErrorResponse>"
         }
       ]
     },

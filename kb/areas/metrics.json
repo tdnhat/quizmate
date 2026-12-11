@@ -25,10 +25,10 @@
     },
     "quizzes": {
       "controllers": 3,
-      "operations": 34,
+      "operations": 35,
       "compatibility_routes": 0,
       "commands": 16,
-      "queries": 12,
+      "queries": 13,
       "entities": 6,
       "events": 0,
       "jobs": 2,
@@ -130,17 +130,17 @@
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 200,
+      "cs_files": 202,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.ArchitectureTests": {
       "cs_files": 3,
       "migrations": 0,
-      "tests": 22
+      "tests": 24
     },
     "QuizMate.Contracts": {
-      "cs_files": 80,
+      "cs_files": 82,
       "migrations": 0,
       "tests": 0
     },
@@ -157,7 +157,7 @@
     "QuizMate.IntegrationTests": {
       "cs_files": 25,
       "migrations": 0,
-      "tests": 529
+      "tests": 530
     }
   }
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using QuizMate.Contracts.Common.Validation;
 using QuizMate.Contracts.Common;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.QuestionBank.Entities;
@@ -31,12 +32,13 @@ namespace QuizMate.Contracts.QuestionBank.Requests
 
         public bool IsPublic { get; set; }
 
-        [Required]
+        [EnumDataType(typeof(QuestionType))]
         public QuestionType QuestionType { get; set; } = QuestionType.SingleChoice;
 
-        [Required]
+        [EnumDataType(typeof(CognitiveLevel))]
         public CognitiveLevel CognitiveLevel { get; set; } = CognitiveLevel.Understand;
 
+        [EnumDataType(typeof(ContentFormat))]
         public ContentFormat ContentFormat { get; set; } = ContentFormat.MarkdownLatex;
 
         [Required]
@@ -74,12 +76,13 @@ namespace QuizMate.Contracts.QuestionBank.Requests
 
         public bool IsPublic { get; set; }
 
-        [Required]
+        [EnumDataType(typeof(QuestionType))]
         public QuestionType QuestionType { get; set; } = QuestionType.SingleChoice;
 
-        [Required]
+        [EnumDataType(typeof(CognitiveLevel))]
         public CognitiveLevel CognitiveLevel { get; set; } = CognitiveLevel.Understand;
 
+        [EnumDataType(typeof(ContentFormat))]
         public ContentFormat ContentFormat { get; set; } = ContentFormat.MarkdownLatex;
 
         [Required]
@@ -137,7 +140,7 @@ namespace QuizMate.Contracts.QuestionBank.Requests
 
         public string? Description { get; set; }
 
-        [Required]
+        [EnumDataType(typeof(EducationStage))]
         public EducationStage EducationStage { get; set; } = EducationStage.UpperSecondary;
 
         [Range(1, int.MaxValue)]
@@ -152,6 +155,7 @@ namespace QuizMate.Contracts.QuestionBank.Requests
         [Range(1, int.MaxValue)]
         public int? PrimaryTopicId { get; set; }
 
+        [EnumValue(typeof(QuizDifficulty), "A quiz difficulty")]
         public string Difficulty { get; set; } = "Intermediate";
 
         [Range(0, int.MaxValue)]
@@ -174,8 +178,10 @@ namespace QuizMate.Contracts.QuestionBank.Requests
         [Range(1, int.MaxValue)]
         public int? TopicId { get; set; }
 
+        [EnumDataType(typeof(CognitiveLevel))]
         public CognitiveLevel? CognitiveLevel { get; set; }
 
+        [EnumDataType(typeof(QuestionType))]
         public QuestionType? QuestionType { get; set; }
 
         [Range(1, 100)]

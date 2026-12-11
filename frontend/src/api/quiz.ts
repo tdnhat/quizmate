@@ -4,6 +4,7 @@ import {
     Quiz,
     QuizFilters,
     QuizPublishResult,
+    QuizPublishValidation,
     QuizResultPayload,
     SaveQuizDraftPayload,
     SaveQuizDraftResponse,
@@ -120,6 +121,11 @@ export const getQuizPublishStatus = async (
     trackingId: number
 ): Promise<QuizPublishResult> => {
     const response = await api.get<QuizPublishResult>(`/quizzes/${quizId}/publish-trackings/${trackingId}`);
+    return response.data;
+};
+
+export const validateQuizPublish = async (quizId: number): Promise<QuizPublishValidation> => {
+    const response = await api.get<QuizPublishValidation>(`/quizzes/${quizId}/publish-validation`);
     return response.data;
 };
 

@@ -15,7 +15,7 @@
     "api/quizzes": {
       "status": "current",
       "area": "quizzes",
-      "note": "Authoring, published reads, draft/publish tracking, AI generation, image uploads, reviews, and leaderboards."
+      "note": "Authoring, published reads, draft/publish tracking and publish validation, AI generation, image uploads, reviews, and leaderboards."
     },
     "api/quiz-sessions": {
       "status": "current",

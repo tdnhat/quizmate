@@ -125,7 +125,7 @@ namespace QuizMate.Domain.Quizzes.Entities
                     , Answers.OrderBy(answer => answer.Index)
                         .Select(answer => new AnswerDraft(answer.Id, answer.Text, answer.IsCorrect, answer.Explanation, answer.MatchText, answer.OrderIndex))
                         .ToList())
-                .Select(problem => new QuizPublishError(questionIndex, problem.Field, problem.Message))
+                .Select(problem => new QuizPublishError(questionIndex, problem.Field, problem.Message, Id > 0 ? Id : null))
                 .ToList();
 
         private static void EnsureValid(string text
