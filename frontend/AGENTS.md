@@ -17,7 +17,7 @@ config  →  lib  →  shared  →  shared/ui  →  features  →  layouts  → 
   - `auth/`: `useSession`, token storage, guest token storage, `permissions`, and route guards (`RequireAuth`, `RequireGuest`, `RequireRole`).
   - `notify/`: `notify` and `Toaster` (sole owner of `react-hot-toast`).
   - `forms/`: `FormField` wrappers, `useApiFormErrors`, and shared `zod-messages.ts`.
-  - `ui/`: primitives and composites (`PageLoader`, `EmptyState`, `LoadError`, `ConfirmDialog`, `FormDialog`, `DataTable`, `Pagination`, `RowActions`, `SearchBox`, `RoutedTabs`, `TagInput`).
+  - `ui/`: Astryx-backed primitives (`@astryxdesign/core@0.7.22` + `@astryxdesign/theme-neutral`), temporary Radix fallbacks (`dialog`, `alert-dialog`, `popover`, `dropdown-menu`, `select`, `sheet`, `Slot`), and QuizMate composites (`PageLoader`, `EmptyState`, `LoadError`, `ConfirmDialog`, `FormDialog`, `DataTable`, `Pagination`, `RowActions`, `SearchBox`, `RoutedTabs`, `TagInput`).
 - `src/features/<name>/`: vertical feature slices. Cross-feature imports must go through `@/features/<name>` (`index.ts`); internal imports use relative paths.
 - `src/layouts/`: `AppLayout`, `AuthLayout`, `PlayLayout`, `PublicLayout`, and error pages (`ForbiddenPage`, `NotFoundPage`).
 - `src/app/`: `App`, `queryClient`, `AppErrorBoundary`, `router.tsx` (imports routes only from `@/features/*/lazy`).

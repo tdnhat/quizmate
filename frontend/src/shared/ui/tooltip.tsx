@@ -1,56 +1,68 @@
-'use client';
-
 import * as React from 'react';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { Tooltip as AstryxTooltip } from '@astryxdesign/core/Tooltip';
 
-import { cn } from '@/lib/cn';
+type LayerPlacement = 'above' | 'below' | 'start' | 'end';
+type LayerAlignment = 'start' | 'center' | 'end';
 
-function TooltipProvider({
-	delayDuration = 0,
-	...props
-}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
-	return (
-		<TooltipPrimitive.Provider
-			data-slot="tooltip-provider"
-			delayDuration={delayDuration}
-			{...props}
-		/>
-	);
+const SIDE_TO_PLACEMENT: Record<'top' | 'right' | 'bottom' | 'left', LayerPlacement> = {
+	top: 'above',
+	bottom: 'below',
+	left: 'start',
+	right: 'end',
+};
+
+function TooltipProvider({ children }: { delayDuration?: number; children: React.ReactNode }) {
+	return <>{children}</>;
 }
 
-function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-	return (
-		<TooltipProvider>
-			<TooltipPrimitive.Root data-slot="tooltip" {...props} />
-		</TooltipProvider>
-	);
+interface TooltipTriggerProps {
+	asChild?: boolean;
+	children?: React.ReactNode;
 }
 
-function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-	return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+const TooltipTrigger: React.FC<TooltipTriggerProps> = ({ children }) => <>{children}</>;
+TooltipTrigger.displayName = 'TooltipTrigger';
+
+interface TooltipContentProps {
+	side?: 'top' | 'right' | 'bottom' | 'left';
+	align?: LayerAlignment;
+	sideOffset?: number;
+	hidden?: boolean;
+	className?: string;
+	children?: React.ReactNode;
 }
 
-function TooltipContent({
-	className,
-	sideOffset = 0,
-	children,
-	...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+const TooltipContent: React.FC<TooltipContentProps> = () => null;
+TooltipContent.displayName = 'TooltipContent';
+
+function Tooltip({ children }: { children?: React.ReactNode }) {
+	let trigger: React.ReactNode = null;
+	let contentProps: TooltipContentProps | null = null;
+
+	React.Children.forEach(children, (child) => {
+		if (!React.isValidElement(child)) return;
+		if (child.type === TooltipTrigger) {
+			trigger = (child.props as TooltipTriggerProps).children;
+		} else if (child.type === TooltipContent) {
+			contentProps = child.props as TooltipContentProps;
+		}
+	});
+
+	if (!contentProps || (contentProps as TooltipContentProps).hidden || !(contentProps as TooltipContentProps).children) {
+		return <>{trigger}</>;
+	}
+
+	const resolved = contentProps as TooltipContentProps;
+	const placement = resolved.side ? SIDE_TO_PLACEMENT[resolved.side] : 'above';
+
 	return (
-		<TooltipPrimitive.Portal>
-			<TooltipPrimitive.Content
-				data-slot="tooltip-content"
-				sideOffset={sideOffset}
-				className={cn(
-					'bg-primary text-primary-foreground animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs text-balance',
-					className,
-				)}
-				{...props}
-			>
-				{children}
-				<TooltipPrimitive.Arrow className="bg-primary fill-primary z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px]" />
-			</TooltipPrimitive.Content>
-		</TooltipPrimitive.Portal>
+		<AstryxTooltip
+			content={resolved.children}
+			placement={placement}
+			alignment={resolved.align ?? 'center'}
+		>
+			{trigger}
+		</AstryxTooltip>
 	);
 }
 

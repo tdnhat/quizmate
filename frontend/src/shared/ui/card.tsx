@@ -1,11 +1,12 @@
 import * as React from 'react';
-
+import { Card as AstryxCard } from '@astryxdesign/core/Card';
 import { cn } from '@/lib/cn';
 
 function Card({ className, ...props }: React.ComponentProps<'div'>) {
 	return (
-		<div
+		<AstryxCard
 			data-slot="card"
+			padding={0}
 			className={cn(
 				'bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm',
 				className,
