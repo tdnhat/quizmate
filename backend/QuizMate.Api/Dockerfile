@@ -8,7 +8,8 @@ COPY backend/QuizMate.Application/QuizMate.Application.csproj backend/QuizMate.A
 COPY backend/QuizMate.Contracts/QuizMate.Contracts.csproj backend/QuizMate.Contracts/
 COPY backend/QuizMate.Domain/QuizMate.Domain.csproj backend/QuizMate.Domain/
 COPY backend/QuizMate.Infrastructure/QuizMate.Infrastructure.csproj backend/QuizMate.Infrastructure/
-RUN dotnet restore backend/QuizMate.Api/QuizMate.Api.csproj --runtime "$RUNTIME_ID"
+RUN dotnet restore backend/QuizMate.Api/QuizMate.Api.csproj \
+    --runtime "$RUNTIME_ID" -p:PublishReadyToRun=true
 
 COPY backend/ backend/
 RUN dotnet publish backend/QuizMate.Api/QuizMate.Api.csproj \
