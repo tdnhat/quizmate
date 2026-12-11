@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Curriculum.Requests;
 using QuizMate.Contracts.Curriculum.Responses;
@@ -58,6 +59,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             }
 
             await EnsureSubjectExistsAsync(request.SubjectId, cancellationToken);
+            await EnsureChildrenStayInSubjectAsync(topic, request.SubjectId, cancellationToken);
             topic.Update(request.SubjectId
                 , request.Name
                 , request.Description
@@ -114,6 +116,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             var topic = await LoadCustomForChangeAsync(id, cancellationToken);
 
             await EnsureSubjectExistsAsync(request.SubjectId, cancellationToken);
+            await EnsureChildrenStayInSubjectAsync(topic, request.SubjectId, cancellationToken);
             topic.Update(request.SubjectId
                 , request.Name
                 , request.Description
@@ -179,6 +182,42 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             var parent = await _topicRepository.FindByIdAsync(parentTopicId.Value, cancellationToken)
                 ?? throw new NotFoundException("Parent topic not found.");
             topic.EnsureValidParent(parent);
+            await EnsureNotOwnAncestorAsync(topic, parent, cancellationToken);
+        }
+
+        /// <summary>A new topic has no descendants; an existing one must not be nested under one of its own descendants.</summary>
+        private async Task EnsureNotOwnAncestorAsync(Topic topic, Topic parent, CancellationToken cancellationToken)
+        {
+            if (topic.Id == 0)
+            {
+                return;
+            }
+
+            // The visited set also stops the walk if the stored tree already holds a loop.
+            var visited = new HashSet<int> { parent.Id };
+            var ancestorId = parent.ParentTopicId;
+            while (ancestorId.HasValue && visited.Add(ancestorId.Value))
+            {
+                if (ancestorId.Value == topic.Id)
+                {
+                    throw new BadRequestException("A topic cannot be nested under one of its own subtopics.");
+                }
+
+                var currentId = ancestorId.Value;
+                ancestorId = await _topicRepository.GetQuery(candidate => candidate.Id == currentId)
+                    .Select(candidate => candidate.ParentTopicId)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+        }
+
+        /// <summary>Child topics must share their parent's subject, so a topic with children cannot move to another subject.</summary>
+        private async Task EnsureChildrenStayInSubjectAsync(Topic topic, int newSubjectId, CancellationToken cancellationToken)
+        {
+            if (newSubjectId != topic.SubjectId
+                && await _topicRepository.AnyAsync(child => child.ParentTopicId == topic.Id, cancellationToken))
+            {
+                throw new BadRequestException("A topic with subtopics cannot move to another subject. Move or delete its subtopics first.");
+            }
         }
 
         private async Task EnsureNoChildrenAsync(int topicId, CancellationToken cancellationToken)

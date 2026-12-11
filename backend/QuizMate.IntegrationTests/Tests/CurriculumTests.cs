@@ -639,9 +639,96 @@ public sealed class CurriculumTests(QuizMateApiFactory api)
         await client.GetJsonAsync($"/api/topics/{id}", HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task CreateOfficialTopic_VietnameseName_KeepsBaseLettersInSlug()
+    {
+        var admin = await api.CreateAdminAsync();
+        var subject = await CreateSubjectAsync(admin);
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+
+        var id = await (await PostTopicAsync(api.Client(admin), subject.Id, $"Lớp 10 Đại số {suffix}"))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+        // A name made only of accented letters used to leave an empty slug and a 400.
+        var accentedOnlyId = await (await PostTopicAsync(api.Client(admin), subject.Id, "Đường thẳng"))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        Assert.Equal($"lop-10-dai-so-{suffix}", (await api.Client().GetAsync<TopicResponse>($"/api/topics/{id}")).Slug);
+        Assert.Equal("duong-thang", (await api.Client().GetAsync<TopicResponse>($"/api/topics/{accentedOnlyId}")).Slug);
+    }
+
+    [Fact]
+    public async Task CreateOfficialTopic_NamesDifferingOnlyInAccents_ReturnsConflict()
+    {
+        var admin = await api.CreateAdminAsync();
+        var subject = await CreateSubjectAsync(admin);
+        await (await PostTopicAsync(api.Client(admin), subject.Id, "Hàm số")).ShouldHaveStatus(HttpStatusCode.Created);
+
+        // "Hàm số" and "Hâm sơ" both give "ham-so"; before the fix "Lớp" and "Lập" both gave "lp".
+        await (await PostTopicAsync(api.Client(admin), subject.Id, "Hâm sơ")).ShouldHaveStatus(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task UpdateOfficialTopic_ChildlessTopic_MovesToAnotherSubject()
+    {
+        var admin = await api.CreateAdminAsync();
+        var subject = await CreateSubjectAsync(admin);
+        var otherSubject = await CreateSubjectAsync(admin);
+        var id = await CreateOfficialTopicAsync(admin, subject.Id);
+
+        await (await api.Client(admin).PutAsJsonAsync($"/api/topics/{id}", TopicUpdate(otherSubject.Id, Unique("Moved"))))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+
+        Assert.Equal(otherSubject.Id, (await api.Client().GetAsync<TopicResponse>($"/api/topics/{id}")).SubjectId);
+    }
+
     #endregion
 
     #region Failure cases
+
+    [Fact]
+    public async Task UpdateOfficialTopic_ParentIsItsOwnDescendant_ReturnsBadRequest()
+    {
+        var admin = await api.CreateAdminAsync();
+        var subject = await CreateSubjectAsync(admin);
+        var grandparentId = await CreateOfficialTopicAsync(admin, subject.Id);
+        var parentId = await CreateOfficialTopicAsync(admin, subject.Id, grandparentId);
+        var childId = await CreateOfficialTopicAsync(admin, subject.Id, parentId);
+        var client = api.Client(admin);
+
+        await (await client.PutAsJsonAsync($"/api/topics/{grandparentId}", TopicUpdate(subject.Id, Unique("Loop"), childId)))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+        await (await client.PutAsJsonAsync($"/api/topics/{parentId}", TopicUpdate(subject.Id, Unique("Loop"), childId)))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+
+        Assert.Null((await client.GetAsync<TopicResponse>($"/api/topics/{grandparentId}")).ParentTopicId);
+    }
+
+    [Fact]
+    public async Task UpdateCustomTopic_ParentIsItsOwnChild_ReturnsBadRequest()
+    {
+        var teacher = await CreateTeacherAsync();
+        var parentId = await CreateCustomTopicAsync(teacher, TestApi.SeededSubjectId);
+        var childId = await CreateCustomTopicAsync(teacher, TestApi.SeededSubjectId, parentId);
+
+        await (await api.Client(teacher).PutAsJsonAsync($"/api/topics/custom/{parentId}",
+                TopicUpdate(TestApi.SeededSubjectId, Unique("Loop"), childId)))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task UpdateOfficialTopic_WithChildrenToAnotherSubject_ReturnsBadRequest()
+    {
+        var admin = await api.CreateAdminAsync();
+        var subject = await CreateSubjectAsync(admin);
+        var otherSubject = await CreateSubjectAsync(admin);
+        var parentId = await CreateOfficialTopicAsync(admin, subject.Id);
+        await CreateOfficialTopicAsync(admin, subject.Id, parentId);
+
+        await (await api.Client(admin).PutAsJsonAsync($"/api/topics/{parentId}", TopicUpdate(otherSubject.Id, Unique("Moved"))))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+
+        Assert.Equal(subject.Id, (await api.Client().GetAsync<TopicResponse>($"/api/topics/{parentId}")).SubjectId);
+    }
 
     [Fact]
     public async Task Create_NameWithTakenSlugInGrade_ReturnsConflict()

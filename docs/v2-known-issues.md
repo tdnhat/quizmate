@@ -18,6 +18,9 @@ Issues found by reading the code on branch `v2` while writing the V2 integration
 | L3: a student could take an assigned exam's quiz solo for full feedback. | `ResultCommandService.SubmitAsync` returns `409` while the exam hides its answers. Tests `AssignmentExamModeTests.SoloAttempt_*`. |
 | L4: reopening an exam or moving `DueAt` later hid released answers again. | Once an assignment has attempts, `Assignment.Update` and `Reopen` refuse a change that hides released answers (`409`). Tests `AssignmentExamModeTests.ReopenExam*`, `MovingDueLater*`, `Practice*`. |
 | C1: deleting a group that an assignment targets left the assignment targeting nobody. | `ClassroomCommandService.DeleteGroupAsync` returns `409`. Test `AssignmentTests.DeleteGroup_TargetedByAnAssignment_ReturnsConflictUntilTheAssignmentIsGone`. |
+| T1: slugs dropped accented letters, so "Lớp 10" became `lp-10`. | `SlugHelper` keeps each letter's base form ("lop-10"); existing slugs are unchanged. Tests `CurriculumTests.CreateOfficialTopic_VietnameseName_*`, `*_NamesDifferingOnlyInAccents_*`. |
+| T2: two topics could become each other's parent. | `TopicCommandService` walks the new parent's ancestors and returns `400` on a loop. Tests `CurriculumTests.Update*Topic_ParentIsItsOwn*`. |
+| T3: moving a topic to another subject left its children under a parent in another subject. | A topic with subtopics cannot change subject (`400`). Tests `CurriculumTests.UpdateOfficialTopic_WithChildrenToAnotherSubject_ReturnsBadRequest`, `*_ChildlessTopic_MovesToAnotherSubject`. |
 
 ## Decisions
 
@@ -38,14 +41,6 @@ Made on 2026-12-11 before the fixes started.
 | C5 | Low | `AssignmentResponse.TargetStudentIds` is shown to every targeted student, which exposes classmates' user ids. | `backend/QuizMate.Contracts/Assignments/Responses/AssignmentResponses.cs` |
 | C6 | Low | Removing a member does not remove them from their groups, so `GET groups` still lists their ids. | `ClassroomCommandService.RemoveMemberAsync` |
 | C7 | Low | `ShuffleQuestions` and `ShuffleAnswers` are stored but nothing applies them when a student takes the quiz. The take view `GET api/quizzes/{id}` does not know which assignment the student is taking, so applying them needs an assignment-aware take route. | `Assignment.cs`, `QuizQueryService.GetTakeQuizAsync` |
-
-## Curriculum
-
-| # | Severity | Issue | Where |
-|---|---|---|---|
-| T1 | High | Slugs drop every character outside `a-z`, `0-9` and `-`, so Vietnamese names lose their accented letters ("Lớp 10" becomes `lp-10`). This can cause false `409` slug conflicts, or a `400` for names made only of such letters. It matters for the `VN-MOET` curriculum. | `backend/QuizMate.Domain/Helpers/SlugHelper.cs` |
-| T2 | Medium | Two topics can become each other's parent. `Topic.EnsureValidParent` only rejects a topic being its own parent. | `backend/QuizMate.Domain/Curriculum/Entities/Topic.Partial.cs` |
-| T3 | Medium | Moving a topic to another subject leaves its child topics with a parent in a different subject, which the create path forbids. | `TopicCommandService` update paths |
 
 ## Question bank
 
