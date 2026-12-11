@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Classrooms.Requests;
 using QuizMate.Contracts.Classrooms.Responses;
+using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Classrooms.Entities;
 using QuizMate.Domain.Classrooms.Repositories;
 using QuizMate.Domain.Common;
@@ -20,6 +21,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         private readonly IClassroomRepository _classroomRepository;
         private readonly IClassroomMemberRepository _memberRepository;
         private readonly IClassroomGroupRepository _groupRepository;
+        private readonly IAssignmentRepository _assignmentRepository;
         private readonly IClassroomPermissionChecker _permissions;
         private readonly ICurriculumRepository _curriculumRepository;
         private readonly IGradeRepository _gradeRepository;
@@ -31,6 +33,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         public ClassroomCommandService(IClassroomRepository classroomRepository
             , IClassroomMemberRepository memberRepository
             , IClassroomGroupRepository groupRepository
+            , IAssignmentRepository assignmentRepository
             , IClassroomPermissionChecker permissions
             , ICurriculumRepository curriculumRepository
             , IGradeRepository gradeRepository
@@ -42,6 +45,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             _classroomRepository = classroomRepository;
             _memberRepository = memberRepository;
             _groupRepository = groupRepository;
+            _assignmentRepository = assignmentRepository;
             _permissions = permissions;
             _curriculumRepository = curriculumRepository;
             _gradeRepository = gradeRepository;
@@ -253,6 +257,12 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
 
             var group = await _groupRepository.GetAsync(candidate => candidate.Id == groupId && candidate.ClassroomId == classroomId, cancellationToken)
                 ?? throw new NotFoundException("Classroom group not found.");
+
+            // The target_group_id foreign key would set the assignment's group to null and leave it targeting nobody.
+            if (await _assignmentRepository.GetQuery(assignment => assignment.TargetGroupId == groupId).AnyAsync(cancellationToken))
+            {
+                throw new ConflictException("This group is the target of an assignment. Change the assignment's target before deleting the group.");
+            }
 
             _groupRepository.Remove(group);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

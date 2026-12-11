@@ -464,8 +464,40 @@ public sealed class QuestionTypeGradingTests(QuizMateApiFactory api)
         // The left-hand items keep their ids so the taker can pair them; the right-hand items come as a separate list.
         Assert.Equal(published.Answers.Select(answer => (answer.Id, answer.Text)),
             question.Answers.Select(answer => (answer.Id, answer.Text)));
-        Assert.Equal(new[] { "Meow", "Moo", "Woof" }, question.MatchOptions);
-        Assert.NotEqual(published.Answers.Select(answer => answer.MatchText!), question.MatchOptions);
+        Assert.Equal(new[] { "Meow", "Moo", "Woof" }, question.MatchOptions.Order());
+    }
+
+    [Fact]
+    public async Task TakeView_Ordering_AuthoredInOrder_ShufflesItemsTheSameWayOnReload()
+    {
+        // With eight items a shuffle leaves the authored order in place once in 40,320 runs.
+        var items = Enumerable.Range(0, 8).Select(index => Option($"Step {index}", orderIndex: index)).ToArray();
+        var quiz = await CreateQuizAsync(Question("Ordering", 3, null, items));
+        var taker = await api.CreateUserAsync("taker");
+        var client = api.Client(taker);
+
+        var first = Assert.Single((await client.GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Quiz.Id}")).Questions);
+        var reload = Assert.Single((await client.GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Quiz.Id}")).Questions);
+
+        var authored = items.Select(item => item.Text).ToList();
+        var shown = first.Answers.Select(answer => answer.Text).ToList();
+        Assert.NotEqual(authored, shown);
+        Assert.Equal(authored.Order(), shown.Order());
+        Assert.Equal(shown, reload.Answers.Select(answer => answer.Text));
+    }
+
+    [Fact]
+    public async Task TakeView_Matching_AuthoredInOrder_ShufflesRightHandItems()
+    {
+        // The right-hand items are authored in the same order as their left-hand pairs and in alphabetical order.
+        var pairs = Enumerable.Range(0, 8).Select(index => Option($"Left {index}", matchText: $"Right {index}")).ToArray();
+        var quiz = await CreateQuizAsync(Question("Matching", 3, null, pairs));
+
+        var question = Assert.Single((await api.Client().GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Quiz.Id}")).Questions);
+
+        var authored = pairs.Select(pair => pair.MatchText!).ToList();
+        Assert.NotEqual(authored, question.MatchOptions);
+        Assert.Equal(authored, question.MatchOptions.Order());
     }
 
     [Fact]

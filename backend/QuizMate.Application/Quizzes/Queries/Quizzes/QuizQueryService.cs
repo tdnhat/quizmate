@@ -59,17 +59,48 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
                 .AsSplitQuery()
                 .Select(TakeQuizResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken);
-            if (published != null)
-            {
-                return published;
-            }
-
-            return await readable.Where(quiz => quiz.PublishedId == null)
+            var takeQuiz = published
+                ?? await readable.Where(quiz => quiz.PublishedId == null)
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Select(TakeQuizResponse.GetSelection(published: false))
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
+
+            ShuffleAnswerKeyOrder(takeQuiz);
+            return takeQuiz;
+        }
+
+        /// <summary>
+        /// The author enters ordering items in their correct order and matching options next to their pairs, so the take view
+        /// shuffles both. The seed depends on the question and the caller, so a reload shows the same order and does not let
+        /// the caller compare several orders.
+        /// </summary>
+        private void ShuffleAnswerKeyOrder(TakeQuizResponse takeQuiz)
+        {
+            var callerId = _currentUser.IsAuthenticated ? _currentUser.Id : 0;
+            foreach (var question in takeQuiz.Questions)
+            {
+                if (question.QuestionType == nameof(QuestionType.Ordering))
+                {
+                    Shuffle(question.Answers, question.Id, callerId);
+                }
+                else if (question.QuestionType == nameof(QuestionType.Matching))
+                {
+                    Shuffle(question.MatchOptions, question.Id, callerId);
+                }
+            }
+        }
+
+        private static void Shuffle<T>(List<T> items, int questionId, int callerId)
+        {
+            // A seeded System.Random gives the same sequence on every run, unlike HashCode.Combine.
+            var random = new Random(unchecked((questionId * 397) ^ callerId));
+            for (var index = items.Count - 1; index > 0; index--)
+            {
+                var swapIndex = random.Next(index + 1);
+                (items[index], items[swapIndex]) = (items[swapIndex], items[index]);
+            }
         }
 
         public async Task<QuizResponse> GetForEditAsync(int id, CancellationToken cancellationToken)

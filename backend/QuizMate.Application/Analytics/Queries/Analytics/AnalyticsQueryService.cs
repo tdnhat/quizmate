@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Assignments;
 using QuizMate.Application.Classrooms;
 using QuizMate.Application.Common;
 using QuizMate.Contracts.Analytics.Requests;
@@ -25,6 +26,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         private readonly IAssignmentRepository _assignmentRepository;
         private readonly IResultRepository _resultRepository;
         private readonly IClassroomPermissionChecker _classroomPermissions;
+        private readonly IUnrevealedExamReader _unrevealedExams;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
@@ -36,6 +38,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             , IAssignmentRepository assignmentRepository
             , IResultRepository resultRepository
             , IClassroomPermissionChecker classroomPermissions
+            , IUnrevealedExamReader unrevealedExams
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
@@ -47,6 +50,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             _assignmentRepository = assignmentRepository;
             _resultRepository = resultRepository;
             _classroomPermissions = classroomPermissions;
+            _unrevealedExams = unrevealedExams;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
         }
@@ -59,12 +63,14 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             return BuildSkillMapAsync(_currentUser.Id, subjectId, cancellationToken);
         }
 
-        public Task<PagingResult<MistakeEntryResponse>> ListMyMistakesAsync(ListMistakesRequest request
+        public async Task<PagingResult<MistakeEntryResponse>> ListMyMistakesAsync(ListMistakesRequest request
             , CancellationToken cancellationToken)
         {
             EnsureAuthenticated();
             var studentId = _currentUser.Id;
-            var query = _mistakeRepository.GetQuery(entry => entry.StudentId == studentId)
+            var hiddenQuizIds = await _unrevealedExams.GetQuizIdsAsync(studentId, cancellationToken);
+            var query = _mistakeRepository.GetQuery(entry => entry.StudentId == studentId
+                    && !hiddenQuizIds.Contains(entry.QuizId))
                 .AsNoTracking();
 
             if (!request.IncludeResolved)
@@ -84,7 +90,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
                 query = query.Where(entry => entry.TopicId == filterTopicId);
             }
 
-            return query
+            return await query
                 .OrderByDescending(entry => entry.LastWrongAt)
                 .ThenBy(entry => entry.Id)
                 .Select(MistakeEntryResponse.GetSelection())

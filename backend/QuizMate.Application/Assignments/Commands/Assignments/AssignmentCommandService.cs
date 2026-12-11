@@ -24,6 +24,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
         private readonly IQuizPermissionChecker _quizPermissions;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
+        private readonly TimeProvider _timeProvider;
 
         public AssignmentCommandService(IAssignmentRepository assignmentRepository
             , IClassroomPermissionChecker classroomPermissions
@@ -32,7 +33,8 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             , IQuizRepository quizRepository
             , IQuizPermissionChecker quizPermissions
             , IUnitOfWork unitOfWork
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , TimeProvider timeProvider)
         {
             _assignmentRepository = assignmentRepository;
             _classroomPermissions = classroomPermissions;
@@ -42,7 +44,14 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             _quizPermissions = quizPermissions;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
+
+        private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
+
+        private Task<bool> HasAttemptsAsync(int assignmentId, CancellationToken cancellationToken) =>
+            _assignmentRepository.GetQuery(assignment => assignment.Id == assignmentId && assignment.Results.Any())
+                .AnyAsync(cancellationToken);
 
         public async Task<int> CreateAsync(int classroomId
             , CreateAssignmentRequest request
@@ -120,7 +129,9 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 , request.MaxAttempts
                 , request.ShuffleQuestions
                 , request.ShuffleAnswers
-                , request.ShowCorrectAnswersAfterDue);
+                , request.ShowCorrectAnswersAfterDue
+                , Now
+                , await HasAttemptsAsync(assignment.Id, cancellationToken));
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return assignment.Id;
@@ -145,7 +156,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 ?? throw new NotFoundException("Assignment not found.");
 
             await _classroomPermissions.EnsureCanManageAsync(assignment.ClassroomId, cancellationToken);
-            assignment.Reopen();
+            assignment.Reopen(Now, await HasAttemptsAsync(assignment.Id, cancellationToken));
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return assignment.Id;
         }

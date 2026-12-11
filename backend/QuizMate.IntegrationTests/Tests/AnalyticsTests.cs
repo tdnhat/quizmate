@@ -205,6 +205,47 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ExamMistakes_StayOutOfTheNotebookUntilTheExamRevealsItsAnswers()
+    {
+        var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var student = await api.CreateUserAsync("student");
+        var quiz = await CreateTopicQuizAsync(teacher, questionCount: 2);
+        var (classroomId, joinCode) = await CreateClassroomAsync(teacher);
+        await JoinClassroomAsync(student, joinCode);
+        var assignmentId = await (await api.Client(teacher).PostAsJsonAsync($"/api/classrooms/{classroomId}/assignments", new
+        {
+            quizId = quiz.Id,
+            title = "Exam",
+            mode = AssignmentMode.Exam,
+            dueAt = DateTime.UtcNow.AddDays(1),
+            showCorrectAnswersAfterDue = true,
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        var questions = await api.GetPublishedQuestionsAsync(quiz);
+        await (await Worker.Client(student).PostAsJsonAsync("/api/results", new SubmitResultRequest
+        {
+            QuizId = quiz.Id,
+            AssignmentId = assignmentId,
+            TimeTaken = 30,
+            ResultAnswers = questions.Select(question => new SubmitResultAnswerRequest
+            {
+                QuestionId = question.Id,
+                AnswerId = question.Answers.First(answer => !answer.IsCorrect).Id,
+            }).ToList(),
+        })).ShouldHaveStatus(HttpStatusCode.Created);
+
+        // The job writes mastery and mistakes in one save, so once mastery shows, the mistakes are stored.
+        await WaitForMasteryAsync(student);
+        var client = api.Client(student);
+        Assert.Equal(0, (await client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine")).TotalCount);
+
+        await (await api.Client(teacher).PostAsync($"/api/assignments/{assignmentId}/close", null))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+
+        Assert.Equal(2, (await client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine")).TotalCount);
+    }
+
+    [Fact]
     public async Task SmartPractice_WithMistakes_BuildsPrivatePublishedQuizThatCanBeSubmitted()
     {
         var owner = await api.CreateUserAsync();

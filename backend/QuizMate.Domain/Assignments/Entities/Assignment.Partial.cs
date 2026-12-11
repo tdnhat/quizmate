@@ -36,7 +36,7 @@ namespace QuizMate.Domain.Assignments.Entities
                 Status = AssignmentStatus.Published,
             };
 
-            assignment.Update(title
+            assignment.ApplySettings(title
                 , instructions
                 , targetType
                 , targetGroupId
@@ -52,7 +52,39 @@ namespace QuizMate.Domain.Assignments.Entities
             return assignment;
         }
 
+        /// <param name="hasAttempts">Whether any student has submitted an attempt, and so may have seen the answers.</param>
         public void Update(string title
+            , string? instructions
+            , AssignmentTargetType targetType
+            , int? targetGroupId
+            , IEnumerable<int>? targetStudentIds
+            , AssignmentMode mode
+            , DateTime? startAt
+            , DateTime? dueAt
+            , int? maxAttempts
+            , bool shuffleQuestions
+            , bool shuffleAnswers
+            , bool showCorrectAnswersAfterDue
+            , DateTime now
+            , bool hasAttempts)
+        {
+            EnsureAnswersStayRevealed(IsAnswersRevealed(mode, showCorrectAnswersAfterDue, Status, dueAt, now), now, hasAttempts);
+
+            ApplySettings(title
+                , instructions
+                , targetType
+                , targetGroupId
+                , targetStudentIds
+                , mode
+                , startAt
+                , dueAt
+                , maxAttempts
+                , shuffleQuestions
+                , shuffleAnswers
+                , showCorrectAnswersAfterDue);
+        }
+
+        private void ApplySettings(string title
             , string? instructions
             , AssignmentTargetType targetType
             , int? targetGroupId
@@ -128,7 +160,14 @@ namespace QuizMate.Domain.Assignments.Entities
 
         public void Close() => Status = AssignmentStatus.Closed;
 
-        public void Reopen() => Status = AssignmentStatus.Published;
+        /// <param name="hasAttempts">Whether any student has submitted an attempt, and so may have seen the answers.</param>
+        public void Reopen(DateTime now, bool hasAttempts)
+        {
+            EnsureAnswersStayRevealed(IsAnswersRevealed(Mode, ShowCorrectAnswersAfterDue, AssignmentStatus.Published, DueAt, now)
+                , now
+                , hasAttempts);
+            Status = AssignmentStatus.Published;
+        }
 
         public void EnsureSubmittable(DateTime now)
         {
@@ -154,8 +193,28 @@ namespace QuizMate.Domain.Assignments.Entities
         /// its due date passes or the teacher closes it, and never shows them when <see cref="ShowCorrectAnswersAfterDue"/> is off.
         /// </summary>
         public bool AreAnswersRevealed(DateTime now) =>
-            Mode == AssignmentMode.Practice
-            || (ShowCorrectAnswersAfterDue
-                && (Status == AssignmentStatus.Closed || (DueAt.HasValue && now >= DueAt.Value)));
+            IsAnswersRevealed(Mode, ShowCorrectAnswersAfterDue, Status, DueAt, now);
+
+        private static bool IsAnswersRevealed(AssignmentMode mode
+            , bool showCorrectAnswersAfterDue
+            , AssignmentStatus status
+            , DateTime? dueAt
+            , DateTime now) =>
+            mode == AssignmentMode.Practice
+            || (showCorrectAnswersAfterDue
+                && (status == AssignmentStatus.Closed || (dueAt.HasValue && now >= dueAt.Value)));
+
+        /// <summary>
+        /// Students who submitted while the answers were out have seen them, so once there are attempts a change that would hide
+        /// the answers again (reopening, moving the due date later, turning a practice assignment into an exam, or turning off
+        /// <see cref="ShowCorrectAnswersAfterDue"/>) is refused: it would let those students resubmit with the answers in hand.
+        /// </summary>
+        private void EnsureAnswersStayRevealed(bool revealedAfterChange, DateTime now, bool hasAttempts)
+        {
+            if (hasAttempts && AreAnswersRevealed(now) && !revealedAfterChange)
+            {
+                throw new ConflictException("Students have already seen this assignment's answers, so this change cannot hide them again.");
+            }
+        }
     }
 }

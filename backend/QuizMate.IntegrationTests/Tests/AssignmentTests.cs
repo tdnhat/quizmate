@@ -364,6 +364,26 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
     #region Failure cases
 
     [Fact]
+    public async Task DeleteGroup_TargetedByAnAssignment_ReturnsConflictUntilTheAssignmentIsGone()
+    {
+        var setup = await CreateClassAsync();
+        var groupId = await CreateGroupAsync(setup, setup.Students[0].Id);
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+            , targetType: AssignmentTargetType.Group
+            , targetGroupId: groupId));
+        var teacherClient = api.Client(setup.Teacher);
+        var groupUrl = $"/api/classrooms/{setup.ClassroomId}/groups/{groupId}";
+
+        await (await teacherClient.DeleteAsync(groupUrl)).ShouldHaveStatus(HttpStatusCode.Conflict);
+        var assignment = await teacherClient.GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+        Assert.Equal("Group", assignment.TargetType);
+        Assert.Equal(groupId, assignment.TargetGroupId);
+
+        await (await teacherClient.DeleteAsync($"/api/assignments/{assignmentId}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await (await teacherClient.DeleteAsync(groupUrl)).ShouldHaveStatus(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
     public async Task MaxAttempts_ExtraSubmission_ReturnsConflict()
     {
         var setup = await CreateClassAsync();

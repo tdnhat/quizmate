@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Assignments;
 using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Results.Requests;
 using QuizMate.Domain.Assignments.Entities;
@@ -23,6 +24,7 @@ namespace QuizMate.Application.Results.Commands.Results
         private readonly IAssignmentRepository _assignmentRepository;
         private readonly IClassroomMemberRepository _memberRepository;
         private readonly IQuizPermissionChecker _quizPermissions;
+        private readonly IUnrevealedExamReader _unrevealedExams;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -32,6 +34,7 @@ namespace QuizMate.Application.Results.Commands.Results
             , IAssignmentRepository assignmentRepository
             , IClassroomMemberRepository memberRepository
             , IQuizPermissionChecker quizPermissions
+            , IUnrevealedExamReader unrevealedExams
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
@@ -41,6 +44,7 @@ namespace QuizMate.Application.Results.Commands.Results
             _assignmentRepository = assignmentRepository;
             _memberRepository = memberRepository;
             _quizPermissions = quizPermissions;
+            _unrevealedExams = unrevealedExams;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -94,6 +98,13 @@ namespace QuizMate.Application.Results.Commands.Results
                         .Select(candidate => new { candidate.Id, candidate.PublishedId })
                         .FirstOrDefaultAsync(cancellationToken)
                     ?? throw new NotFoundException("Quiz not found.");
+
+                // A solo attempt would grade the exam's questions before the exam reveals its answers.
+                var unrevealedExamQuizIds = await _unrevealedExams.GetQuizIdsAsync(userId, cancellationToken);
+                if (unrevealedExamQuizIds.Contains(quiz.Id))
+                {
+                    throw new ConflictException("This quiz is assigned to you as an exam. Take it from the assignment until the exam's answers are released.");
+                }
 
                 // An attempt started before a republish is graded against the copy it was taken from.
                 publishedId = request.PublishedId ?? quiz.PublishedId

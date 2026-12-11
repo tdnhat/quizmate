@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Assignments;
 using QuizMate.Application.Classrooms;
 using QuizMate.Contracts.Analytics.Requests;
 using QuizMate.Contracts.Analytics.Responses;
@@ -34,6 +35,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
         private readonly IClassroomMemberRepository _memberRepository;
         private readonly IAssignmentRepository _assignmentRepository;
         private readonly IClassroomPermissionChecker _classroomPermissions;
+        private readonly IUnrevealedExamReader _unrevealedExams;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -48,6 +50,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             , IClassroomMemberRepository memberRepository
             , IAssignmentRepository assignmentRepository
             , IClassroomPermissionChecker classroomPermissions
+            , IUnrevealedExamReader unrevealedExams
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
@@ -62,6 +65,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             _memberRepository = memberRepository;
             _assignmentRepository = assignmentRepository;
             _classroomPermissions = classroomPermissions;
+            _unrevealedExams = unrevealedExams;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -87,8 +91,11 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                 var mistakeDrafts = new List<QuestionDraft>();
                 if (request.PrioritizeMistakes)
                 {
+                    // Practising a hidden exam's mistakes would tell the student which of their answers were wrong.
+                    var hiddenQuizIds = await _unrevealedExams.GetQuizIdsAsync(studentId, token);
                     var mistakes = await _mistakeRepository.GetQuery(entry => entry.StudentId == studentId
                             && !entry.IsResolved
+                            && !hiddenQuizIds.Contains(entry.QuizId)
                             && entry.Quiz.SubjectId == subject.Id)
                         .OrderByDescending(entry => entry.WrongCount)
                         .ThenByDescending(entry => entry.LastWrongAt)

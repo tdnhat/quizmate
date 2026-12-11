@@ -13,27 +13,31 @@ Issues found by reading the code on branch `v2` while writing the V2 integration
 | `GET api/quizzes/{id:int}` listed a `FillInTheBlank` question's accepted answers. | `TakeQuizResponse` returns no answers for that type. Test `QuestionTypeGradingTests.TakeView_FillInTheBlank_HidesAcceptedAnswers`. |
 | Resetting a managed child's password needed a token provider that Identity did not register (expected `500`). | `.AddDefaultTokenProviders()` in `backend/QuizMate.Api/DependencyInjection.cs`. Tests `FamilyTests.ResetManagedChildPassword_*`. |
 | `Exam` assignments showed correctness and explanations straight after submission. | `Assignment.AreAnswersRevealed` and `ResultQueryService`. Tests `AssignmentExamModeTests`. |
+| L1: the take view listed `Ordering` items in authored order and sorted `Matching` right-hand items alphabetically. | `QuizQueryService` shuffles both, seeded by question and caller. Tests `QuestionTypeGradingTests.TakeView_*_AuthoredInOrder_*`. |
+| L2: the mistake notebook and smart practice showed an exam's wrong answers before the exam revealed them. | Both skip quizzes from `IUnrevealedExamReader`. Test `AnalyticsTests.ExamMistakes_StayOutOfTheNotebookUntilTheExamRevealsItsAnswers`. |
+| L3: a student could take an assigned exam's quiz solo for full feedback. | `ResultCommandService.SubmitAsync` returns `409` while the exam hides its answers. Tests `AssignmentExamModeTests.SoloAttempt_*`. |
+| L4: reopening an exam or moving `DueAt` later hid released answers again. | Once an assignment has attempts, `Assignment.Update` and `Reopen` refuse a change that hides released answers (`409`). Tests `AssignmentExamModeTests.ReopenExam*`, `MovingDueLater*`, `Practice*`. |
+| C1: deleting a group that an assignment targets left the assignment targeting nobody. | `ClassroomCommandService.DeleteGroupAsync` returns `409`. Test `AssignmentTests.DeleteGroup_TargetedByAnAssignment_ReturnsConflictUntilTheAssignmentIsGone`. |
 
-## Answer leaks
+## Decisions
 
-| # | Severity | Issue | Where |
-|---|---|---|---|
-| L1 | High | The take view lists `Ordering` items in the order the author entered them, and sorts `Matching` right-hand items alphabetically. An author who enters items in the correct order gives the answer away. The spec asks for shuffled items. | `backend/QuizMate.Contracts/Quizzes/Responses/TakeQuizResponse.cs`, `docs/v2-phase1-spec.md` section 3 |
-| L2 | Medium | The mistake notebook lists the questions a student got wrong straight after an exam attempt, before the exam reveals its answers. | `backend/QuizMate.Application/Analytics/Jobs/StudentAnalyticsUpdater.cs` |
-| L3 | Medium | Exam answers are hidden only in `api/results`. A public quiz assigned as an exam can still be taken solo for full feedback. | `backend/QuizMate.Application/Results/Queries/Results/ResultQueryService.cs` |
-| L4 | Medium | Reopening a closed exam, or moving `DueAt` later, hides its answers again and accepts new attempts, including from students who have already seen the answers. | `backend/QuizMate.Domain/Assignments/Entities/Assignment.Partial.cs` |
+Made on 2026-12-11 before the fixes started.
+
+- **L3:** while a quiz is assigned as an open exam, a targeted student cannot take it solo.
+- **A2:** upgrading a managed child turns its link into an ordinary link. A parent cannot revoke a `ManagedChild` link: they upgrade the child first, then unlink.
+- **C1:** deleting a group that any assignment targets, published or closed, returns `409`.
+- **T1:** existing slugs keep their value. Only records created or renamed after the fix get the new slug.
 
 ## Classrooms and assignments
 
 | # | Severity | Issue | Where |
 |---|---|---|---|
-| C1 | High | Deleting a group that an assignment targets sets `TargetGroupId` to null but keeps `TargetType = Group`. No student can see or submit the assignment, its submissions list is empty, and a later `PUT` fails until a new target is chosen. | `ClassroomCommandService.DeleteGroupAsync`, `AssignmentConfiguration.cs` (`OnDelete(SetNull)`) |
 | C2 | Medium | The gradebook builds a cell for every active member and every assignment. Students outside a `Group` or `SelectedStudents` assignment show `NotStarted`. `GetSubmissionsAsync` filters by target correctly. | `AssignmentQueryService.GetClassroomGradebookAsync` |
 | C3 | Low | Submitting runs `EnsureSubmittable` (`409`/`400`) before the membership and target check (`403`), so a non-member can probe whether an assignment exists and whether it is closed or not yet started. | `ResultCommandService.SubmitAsync` |
 | C4 | Low | Removing a member returns `403` to a non-member who is not the owner, while the read routes hide the classroom with `404`. | `ClassroomCommandService.RemoveMemberAsync`, `ClassroomPermissionChecker.cs` |
 | C5 | Low | `AssignmentResponse.TargetStudentIds` is shown to every targeted student, which exposes classmates' user ids. | `backend/QuizMate.Contracts/Assignments/Responses/AssignmentResponses.cs` |
 | C6 | Low | Removing a member does not remove them from their groups, so `GET groups` still lists their ids. | `ClassroomCommandService.RemoveMemberAsync` |
-| C7 | Low | `ShuffleQuestions` and `ShuffleAnswers` are stored but nothing applies them when a student takes the quiz. | `Assignment.cs`, take view |
+| C7 | Low | `ShuffleQuestions` and `ShuffleAnswers` are stored but nothing applies them when a student takes the quiz. The take view `GET api/quizzes/{id}` does not know which assignment the student is taking, so applying them needs an assignment-aware take route. | `Assignment.cs`, `QuizQueryService.GetTakeQuizAsync` |
 
 ## Curriculum
 
