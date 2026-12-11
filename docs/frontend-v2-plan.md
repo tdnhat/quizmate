@@ -743,6 +743,23 @@ Each phase is one or more PRs into `docs/backend-refactor-plan` (or a successor 
 - **Risks**: test scope creep — cover foundation, exemplar and the guest flow only.
 - **Acceptance**: §14.
 
+### Phase 10 — Design system replacement with Astryx
+
+- **Objectives**: replace the `shadcn/ui` + `@radix-ui/react-*` primitive layer under `frontend/src/shared/ui` with [Meta's Astryx](https://github.com/meta/astryx) (`@astryx/*` Core + neutral theme + StyleX peer dependency), while preserving QuizMate's composite APIs, semantic tokens, routes, branding and user flows.
+- **Scope**: `frontend/src/styles/` (Astryx neutral theme + `defineTheme`/CSS custom properties + Tailwind v4 layer order), `frontend/src/shared/ui/` primitives and composite wrappers, `frontend/package.json` (Astryx Core, theme, StyleX peer dependency, CLI; remove `shadcn/ui` primitives, `components.json`, and unused `@radix-ui/react-*` packages once their last consumers are gone).
+- **Dependencies**: Phase 9 (cleanest after V1 code and legacy `components/ui` are removed; may optionally be pulled forward right after Phase 6 before Phase 7 feature rollout). Requires React 19+ (done in Phase 2) and Node.js 22.13+ for the Astryx CLI.
+- **Sources**: [Frontend design system and Astryx adoption](../kb/architecture/frontend-design-system.md), [QuizMate Astryx skill](../skills/quizmate-astryx/SKILL.md), [Frontend UI review workflow](../kb/architecture/frontend-ui-review.md).
+- **Target files**: `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/styles/{theme.css,tailwind.css}`, `frontend/src/shared/ui/**`, `frontend/src/app/ui-gallery.page.tsx`, `frontend/AGENTS.md`; delete `frontend/components.json` and unused `@radix-ui/react-*` packages at cleanup.
+- **Technical decisions**:
+  - Pin matching Astryx Core and theme releases alongside the published StyleX peer dependency; use the neutral theme as the starting point for QuizMate's semantic tokens.
+  - Verify stylesheet layer order with Tailwind v4 before adopting Astryx's reset and Core CSS; compare legacy/V2 screens for any CSS reset side effects.
+  - Look up actual component props via the pinned CLI (`npm --prefix frontend run astryx -- component <Name>`) before replacing any primitive; keep QuizMate's composite APIs (`FormDialog`, `ConfirmDialog`, `DataTable`, `EmptyState`, `LoadError`, `RowActions`, `SearchBox`, `Pagination`, `RoutedTabs`, `TagInput`) stable so feature code stays insulated.
+  - Validate the representative flow (`category-management` + `/__ui`) for table, form/confirmation dialogs, loading/empty states, keyboard focus, portal layering, and phone viewports before wider rollout.
+  - Record any UI control without a suitable Astryx equivalent (or needing swizzling) and keep its Radix primitive as a temporary fallback until an accessible replacement covers its behaviour.
+- **Breaking changes**: internal primitive implementation swaps from Radix/shadcn to Astryx; `components.json` removed; dev/CI Node image updated to 22.13+ for Astryx CLI usage.
+- **Risks**: Astryx is in beta and CSS reset/layer ordering may conflict with Tailwind v4 utilities or portal z-index stacking — mitigated by isolating the theme setup in `src/styles/`, validating on `/__ui` and `category-management` first, and applying `unslop-anything` in `review` mode to every migrated screen.
+- **Acceptance**: `category-management`, `/__ui`, and all migrated screens render with Astryx primitives and pass `unslop-anything` review (`kb/architecture/frontend-ui-review.md`); `npm run build`, `npm run lint`, `npm run check:tailwind`, and `npm run test` pass; `components.json` and unused `@radix-ui/react-*` dependencies are removed (or documented if temporarily retained).
+
 ---
 
 ## 14. Definition of Done
@@ -773,6 +790,7 @@ The migration is done when all of these hold:
 | D5 | Icon set | **Settled by D1:** `lucide-react`, re-exported from `shared/icons` |
 | D6 | Integration branch | **Decided 2026-12-10:** `feature/frontend-v2`, cut from `docs/frontend-v2-plan` (based on `docs/backend-refactor-plan`) |
 | D7 | Adopt the reference's visual language? | **Decided 2026-12-10: no.** Keep QuizMate's current look; learn the reference's organisation only |
+| D8 | Replace `shadcn/ui` with [Meta Astryx](https://github.com/meta/astryx)? | **Decided 2026-12-11: yes, in Phase 10.** Adopt Astryx Core + neutral theme under `shared/ui` following `kb/architecture/frontend-design-system.md` and `skills/quizmate-astryx/SKILL.md`, keeping QuizMate's composite APIs, branding, routes, and user flows |
 
 ---
 
