@@ -174,7 +174,9 @@ Workflow filenames and job IDs use kebab-case. Workflow names identify the compo
 | [Backend CI/CD](.github/workflows/backend-ci-cd.yml) | Reports `Backend checks` on every PR. Runs tests and builds the API image when backend inputs change. | Releases from `main` after backend checks, packaging and database migration |
 | [Frontend CI/CD](.github/workflows/frontend-ci-cd.yml) | Type-check and build PRs targeting `main`. Same-repository PRs can deploy a preview, which is removed on close. Fork and Dependabot PRs run build checks only. | Builds on Node.js 22 and deploys the resulting artifact from `main` |
 
-Both workflows start on pushes to `main` and check their inputs before building or deploying. Use **Run workflow** on `main` to release manually. Use the same action on a feature branch to run checks only.
+[Production release](.github/workflows/production-release.yml) runs on pushes to `main` and releases only components whose inputs changed. When both components change, the frontend waits for the API deployment and its smoke checks to pass. A failed API release stops the frontend from deploying in that run.
+
+Use **Run workflow** in **Production release** on `main` to release both components manually. Running **Backend CI/CD** or **Frontend CI/CD** manually runs checks only.
 
 If `main` requires status checks, use `Backend checks` and `Build frontend` from GitHub Actions. Both checks also run for merge-queue commits. The backend check passes for PRs with no backend changes and reports failures from backend change detection, tests or the image build.
 

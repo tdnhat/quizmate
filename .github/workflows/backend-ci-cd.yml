@@ -1,8 +1,12 @@
 name: Backend CI/CD
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
+    inputs:
+      release:
+        description: Release this component to production
+        required: true
+        type: boolean
   pull_request:
     types: [opened, synchronize, reopened, edited]
   merge_group:
@@ -13,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: quizmate-backend-${{ github.ref }}
+  group: quizmate-backend-${{ inputs.release && 'release' || 'checks' }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -89,7 +93,7 @@ jobs:
   build-api-image:
     name: Build API image
     needs: test
-    if: github.ref != 'refs/heads/main'
+    if: ${{ !inputs.release }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -107,7 +111,7 @@ jobs:
   publish-api-image:
     name: Publish API image
     needs: test
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && inputs.release
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -149,7 +153,7 @@ jobs:
   build-migration-bundle:
     name: Build EF migration bundle
     needs: test
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && inputs.release
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -187,7 +191,7 @@ jobs:
     name: Build API package
     needs: test
     if: >-
-      github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main' && inputs.release &&
       vars.QUIZMATE_CONTAINER_APP_NAME == ''
     runs-on: windows-latest
     timeout-minutes: 20
@@ -218,7 +222,7 @@ jobs:
     name: Migrate production database
     needs: [build-migration-bundle, build-api-package, publish-api-image]
     if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.release &&
           needs.build-migration-bundle.result == 'success' &&
           ((vars.QUIZMATE_CONTAINER_APP_NAME == '' && needs.build-api-package.result == 'success') ||
            (vars.QUIZMATE_CONTAINER_APP_NAME != '' && needs.publish-api-image.result == 'success')) }}
@@ -283,7 +287,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     needs: [build-api-package, migrate-database]
-    if: github.ref == 'refs/heads/main' && vars.QUIZMATE_CONTAINER_APP_NAME == ''
+    if: github.ref == 'refs/heads/main' && inputs.release && vars.QUIZMATE_CONTAINER_APP_NAME == ''
     environment:
       name: 'Production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
@@ -313,10 +317,33 @@ jobs:
           slot-name: 'Production'
           package: quizmate-api-publish
 
+      - name: Wait for API readiness and verify curriculums
+        env:
+          APP_URL: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+        run: |
+          if (-not $env:APP_URL) {
+            throw 'Azure did not return the deployed API URL.'
+          }
+          $url = $env:APP_URL.TrimEnd('/')
+          for ($attempt = 1; $attempt -le 24; $attempt++) {
+            try {
+              Invoke-WebRequest "$url/health/ready" -TimeoutSec 10 | Out-Null
+              $response = Invoke-WebRequest "$url/api/curriculums" -TimeoutSec 10
+              $curriculums = ConvertFrom-Json -InputObject $response.Content -NoEnumerate
+              if ($curriculums -is [array]) {
+                exit 0
+              }
+            } catch {
+              Write-Host "API smoke check attempt $attempt did not pass."
+            }
+            Start-Sleep -Seconds 5
+          }
+          throw "The API did not pass smoke checks at $url."
+
   deploy-api-container:
     name: Deploy API container to production
     needs: [publish-api-image, migrate-database]
-    if: github.ref == 'refs/heads/main' && vars.QUIZMATE_CONTAINER_APP_NAME != ''
+    if: github.ref == 'refs/heads/main' && inputs.release && vars.QUIZMATE_CONTAINER_APP_NAME != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -366,6 +393,32 @@ jobs:
             sleep 5
           done
           echo "Revision $GITHUB_SHA did not pass smoke checks at $APP_URL."
+          exit 1
+
+  confirm-api-release:
+    name: Confirm API release
+    needs: [check-backend-changes, deploy-api-package, deploy-api-container]
+    if: ${{ !cancelled() && inputs.release && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Require a successful API deployment when backend inputs change
+        env:
+          CHANGE_CHECK: ${{ needs.check-backend-changes.result }}
+          BACKEND_CHANGED: ${{ needs.check-backend-changes.outputs.required }}
+          PACKAGE_DEPLOY: ${{ needs.deploy-api-package.result }}
+          CONTAINER_DEPLOY: ${{ needs.deploy-api-container.result }}
+        run: |
+          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'false' ]]; then
+            exit 0
+          fi
+          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'true' &&
+                ( "$PACKAGE_DEPLOY" == 'success' || "$CONTAINER_DEPLOY" == 'success' ) ]]; then
+            exit 0
+          fi
+          echo 'The required API deployment did not succeed.'
           exit 1
 
   backend-checks:
