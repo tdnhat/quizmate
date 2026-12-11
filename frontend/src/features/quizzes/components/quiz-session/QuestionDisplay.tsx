@@ -105,16 +105,36 @@ const QuestionDisplay = ({
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                {currentQuestion.answers.map((answer) => (
-                    <div
-                        key={answer.id}
-                        className="p-4 border rounded-lg hover:border-cyan-500 hover:shadow-sm transition-all"
-                    >
-                        {answer.text}
+            {/* A fill-in-the-blank question sends no answer rows: they are its accepted answers. */}
+            {currentQuestion.questionType === "FillInTheBlank" ? (
+                <p className="mt-4 p-4 border rounded-lg text-muted-foreground">
+                    Participants type their answer.
+                </p>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    {currentQuestion.answers.map((answer) => (
+                        <div
+                            key={answer.id}
+                            className="p-4 border rounded-lg hover:border-cyan-500 hover:shadow-sm transition-all"
+                        >
+                            {answer.text}
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {currentQuestion.questionType === "Matching" && currentQuestion.matchOptions.length > 0 && (
+                <div className="mt-4">
+                    <p className="text-sm text-muted-foreground mb-2">Match each item with one of:</p>
+                    <div className="flex flex-wrap gap-2">
+                        {currentQuestion.matchOptions.map((option) => (
+                            <span key={option} className="px-3 py-1 border rounded-full">
+                                {option}
+                            </span>
+                        ))}
                     </div>
-                ))}
-            </div>
+                </div>
+            )}
 
             <div className="flex justify-center md:justify-end items-center space-x-3 mt-6">
                 {isLastQuestion ? (

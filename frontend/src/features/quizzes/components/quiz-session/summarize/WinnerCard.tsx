@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Trophy } from "lucide-react";
 import { Participant } from "../../../types/session";
 import { getPositionColor } from "@/features/quizzes/utils";
+import { formatPoints } from "@/lib/utils";
 
 const WinnerCard = ({
     participant,
@@ -34,7 +35,7 @@ const WinnerCard = ({
                         <div className="mt-1 flex items-center">
                             <Award className="h-4 w-4 mr-1 text-amber-500" />
                             <span className="font-bold">
-                                {participant.score || 0} pts
+                                {formatPoints(participant.score)} pts
                             </span>
                         </div>
                     </div>

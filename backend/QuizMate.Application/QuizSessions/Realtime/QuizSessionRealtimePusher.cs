@@ -81,7 +81,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
             }
 
             await PushRealtimeAsync(session.Id
-                , () => LiveQuestionMapper.Map(session.CurrentQuestion!, session.CurrentQuestionIndex)
+                , () => LiveQuestionMapper.Map(session.CurrentQuestion!, session.CurrentQuestionIndex, session.Id)
                 , WebSocketEnum.MessageContentType.QuizSessionQuestionStarted
                 , cancellationToken);
         }
@@ -96,7 +96,7 @@ namespace QuizMate.Application.QuizSessions.Realtime
                     ParticipantId = participant.Id,
                     UserId = participant.DisplayUserId,
                     Score = participant.Score,
-                    LastPoints = answer.PointsEarned,
+                    LastPoints = answer.EarnedPoints,
                     TimeTaken = timeTaken,
                 }
                 , WebSocketEnum.MessageContentType.QuizSessionScoreUpdated

@@ -57,7 +57,7 @@ Made on 2026-12-11 before the fixes started.
 | # | Severity | Issue | Where |
 |---|---|---|---|
 | G1 | Low | An invalid `GradingConfig` JSON string is accepted when authoring and silently falls back to the defaults. | `QuestionGradingConfig.cs` |
-| G2 | Low | `FillInTheBlank` trims only outer whitespace, so "Ha  Noi" does not match "Ha Noi". | `backend/QuizMate.Domain/Results/Grading/QuestionGrader.cs` |
+| G2 | Low | `FillInTheBlank` trims only outer whitespace, so "Ha  Noi" does not match "Ha Noi". | `backend/QuizMate.Domain/Quizzes/Grading/FillInTheBlankQuestionGrader.cs` |
 | G3 | Low | `Matching` always ignores case and outer whitespace and does not read `CaseSensitive`/`TrimWhitespace` from `GradingConfig`. | `QuestionGrader.cs` |
 
 ## Account and family

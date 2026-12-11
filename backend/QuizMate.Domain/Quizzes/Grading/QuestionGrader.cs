@@ -1,6 +1,6 @@
 using QuizMate.Domain.Quizzes.Entities;
 
-namespace QuizMate.Domain.Results.Grading
+namespace QuizMate.Domain.Quizzes.Grading
 {
     internal sealed record QuestionGradeOutcome(
         bool IsCorrect,

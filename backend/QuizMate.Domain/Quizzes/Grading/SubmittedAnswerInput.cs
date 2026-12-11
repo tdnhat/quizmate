@@ -1,4 +1,4 @@
-namespace QuizMate.Domain.Results.Grading
+namespace QuizMate.Domain.Quizzes.Grading
 {
     public sealed record MatchingPairInput(int AnswerId, string MatchedText);
 

@@ -2,7 +2,7 @@ using System.Text.Json;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 
-namespace QuizMate.Domain.Results.Grading
+namespace QuizMate.Domain.Quizzes.Grading
 {
     internal sealed class FillInTheBlankQuestionGrader : IQuestionGrader
     {

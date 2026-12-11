@@ -68,7 +68,8 @@ namespace QuizMate.Domain.QuizSessions.Entities
             Complete(now);
         }
 
-        public (Question Question, Answer Answer) GetAnswerableQuestion(int questionId, int answerId)
+        /// <summary>The open question, when it is the one being answered. The grader checks the submitted answers.</summary>
+        public Question GetAnswerableQuestion(int questionId)
         {
             var question = CurrentQuestion;
             if (question == null || question.Id != questionId)
@@ -76,9 +77,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
                 throw new BadRequestException("Invalid question");
             }
 
-            var answer = question.Answers.FirstOrDefault(candidate => candidate.Id == answerId)
-                ?? throw new BadRequestException("Invalid answer");
-            return (question, answer);
+            return question;
         }
 
         public void EnsureActive()

@@ -1,4 +1,5 @@
 import { Participant } from "../../../types/session";
+import { formatPoints } from "@/lib/utils";
 
 interface StatsOverviewProps {
     participants: Participant[];
@@ -21,11 +22,11 @@ const StatsOverview = ({ participants }: StatsOverviewProps) => {
             </div>
             <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
                 <div className="text-sm text-purple-500 mb-1">Average Score</div>
-                <div className="text-2xl font-bold">{averageScore} pts</div>
+                <div className="text-2xl font-bold">{formatPoints(averageScore)} pts</div>
             </div>
             <div className="bg-amber-50 p-4 rounded-lg border border-amber-100">
                 <div className="text-sm text-amber-500 mb-1">Top Score</div>
-                <div className="text-2xl font-bold">{topScore} pts</div>
+                <div className="text-2xl font-bold">{formatPoints(topScore)} pts</div>
             </div>
         </div>
     );

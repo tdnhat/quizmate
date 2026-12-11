@@ -21,6 +21,15 @@ namespace QuizMate.Contracts.QuizSessions.Responses
         public int QuestionId { get; set; }
         public int Index { get; set; }
         public string Text { get; set; } = string.Empty;
+        public string QuestionType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Whether <see cref="Answers"/> carry selection counts: true for single choice, true/false and multiple choice.
+        /// Fill-in-the-blank, matching and ordering report only correct, incorrect and unanswered counts.
+        /// </summary>
+        public bool HasAnswerBreakdown { get; set; }
+
+        /// <summary>Fully correct answers. A partial-credit answer counts as incorrect.</summary>
         public int CorrectCount { get; set; }
         public int IncorrectCount { get; set; }
         public int UnansweredCount { get; set; }

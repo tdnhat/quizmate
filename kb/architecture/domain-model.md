@@ -47,7 +47,7 @@ Rules that differ by `QuestionType` are one class per type, never a `switch` on 
 | Strategy | Interface | Registry | Coverage |
 |---|---|---|---|
 | Draft validation | `IQuestionValidator` (`QuizMate.Domain/Quizzes/Validation/`) | `QuestionValidatorFactory` | every type |
-| Grading | `IQuestionGrader` (`QuizMate.Domain/Results/Grading/`) | `QuestionGraderFactory` | every type |
+| Grading | `IQuestionGrader` (`QuizMate.Domain/Quizzes/Grading/`) | `QuestionGraderFactory` | every type |
 | Take preparation | `ITakeQuizQuestionPreparer` (`QuizMate.Application/Quizzes/Preparation/`) | `TakeQuizQuestionPreparerFactory` | optional |
 
 - Strategies are `internal sealed`, stateless, and declare `SupportedTypes` (one class may serve several types, as `SingleChoiceQuestionGrader` does for `TrueFalse`).

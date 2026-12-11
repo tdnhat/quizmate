@@ -23,7 +23,7 @@ using QuizMate.Domain.Results.Entities;
 using QuizMate.Domain.Results.Repositories;
 using QuizMate.Infrastructure.Caching;
 using QuizMate.Infrastructure.Data;
-using QuizMate.Domain.Results.Grading;
+using QuizMate.Domain.Quizzes.Grading;
 using QuizMate.IntegrationTests.Infrastructure;
 using StackExchange.Redis;
 

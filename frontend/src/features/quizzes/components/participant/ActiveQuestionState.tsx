@@ -3,14 +3,18 @@ import { cn } from "@/lib/utils";
 import { Clock } from "lucide-react";
 import { QuizCard } from "./QuizCard";
 import { ScoreBadge } from "./ScoreBadge";
-import { QuestionAnswers } from "./QuestionAnswers";
+import { LiveAnswerInput } from "./LiveAnswerInput";
+import { LiveAnswerSubmission } from "@/features/quizzes/api/sessionApi";
+import { isLiveAnswerReady } from "@/features/quizzes/utils/liveAnswer";
 import DotLoader from "@/components/shared/components/loaders/DotLoader";
 import { SmoothProgress } from "@/components/ui/smooth-progress";
 
 interface Question {
     text: string;
-    imageUrl?: string;
+    imageUrl?: string | null;
+    questionType: string;
     answers: { id: number; text: string }[];
+    matchOptions?: string[];
     timeLimit?: number;
 }
 
@@ -18,10 +22,10 @@ interface ActiveQuestionStateProps {
     quizTitle: string;
     score: number;
     currentQuestion: Question | null;
-    selectedAnswerId?: number | null;
+    draftAnswer: LiveAnswerSubmission | null;
     hasSubmitted: boolean;
     timeRemaining: number;
-    onSelectAnswer: (answerId: number) => void;
+    onChangeAnswer: (draft: LiveAnswerSubmission) => void;
     onSubmitAnswer: () => void;
 }
 
@@ -29,10 +33,10 @@ export const ActiveQuestionState = ({
     quizTitle,
     score,
     currentQuestion,
-    selectedAnswerId,
+    draftAnswer,
     hasSubmitted,
     timeRemaining,
-    onSelectAnswer,
+    onChangeAnswer,
     onSubmitAnswer,
 }: ActiveQuestionStateProps) => {
     if (!currentQuestion) {
@@ -56,7 +60,7 @@ export const ActiveQuestionState = ({
             footerChildren={
                 <Button
                     className="w-full text-md py-6 bg-cyan-600 text-white cursor-pointer hover:shadow hover:bg-cyan-700 transition-colors"
-                    disabled={!selectedAnswerId || hasSubmitted}
+                    disabled={!isLiveAnswerReady(currentQuestion, draftAnswer) || hasSubmitted}
                     onClick={onSubmitAnswer}
                 >
                     Submit Answer
@@ -122,11 +126,11 @@ export const ActiveQuestionState = ({
                         )}
                     </div>
 
-                    <QuestionAnswers
-                        answers={currentQuestion.answers}
-                        selectedAnswerId={selectedAnswerId || undefined}
+                    <LiveAnswerInput
+                        question={currentQuestion}
+                        draft={draftAnswer}
                         disabled={hasSubmitted}
-                        onSelectAnswer={onSelectAnswer}
+                        onChange={onChangeAnswer}
                     />
                 </div>
             </div>

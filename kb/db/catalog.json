@@ -3075,15 +3075,22 @@
         },
         {
           "name": "AnswerId",
-          "type": "int"
+          "type": "int?"
+        },
+        {
+          "name": "SubmittedPayload",
+          "type": "string",
+          "column": "submitted_payload",
+          "required": true,
+          "column_type": "jsonb"
         },
         {
           "name": "IsCorrect",
           "type": "bool"
         },
         {
-          "name": "PointsEarned",
-          "type": "int"
+          "name": "EarnedPoints",
+          "type": "decimal"
         },
         {
           "name": "SubmittedAt",
@@ -3158,7 +3165,7 @@
         }
       ],
       "check_constraints": [
-        "ck_quiz_session_answers_points_earned",
+        "ck_quiz_session_answers_earned_points",
         "ck_quiz_session_answers_time_taken"
       ],
       "foreign_keys": [

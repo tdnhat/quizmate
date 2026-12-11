@@ -375,6 +375,12 @@ const QuestionReportCard = ({
                     </div>
                 )}
 
+                {!question.hasAnswerBreakdown && (
+                    <p className="text-sm text-slate-500">
+                        Dạng câu hỏi này không thống kê theo từng phương án; câu đúng một phần được tính là sai.
+                    </p>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {question.answers.map((answer) => {
                         const isMostCommonWrong =
@@ -401,9 +407,11 @@ const QuestionReportCard = ({
                                     )}
                                     <span className="truncate">{answer.text}</span>
                                 </span>
-                                <span className="font-medium shrink-0">
-                                    {answer.selectionCount} / {totalParticipants}
-                                </span>
+                                {question.hasAnswerBreakdown && (
+                                    <span className="font-medium shrink-0">
+                                        {answer.selectionCount} / {totalParticipants}
+                                    </span>
+                                )}
                             </div>
                         );
                     })}

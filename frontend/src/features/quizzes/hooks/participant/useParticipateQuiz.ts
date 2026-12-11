@@ -9,6 +9,8 @@ import QuizSessionHubConnection, {
     QuestionData,
 } from "@/services/signalr/hubs/quizSessionHub";
 import { api } from "@/api"; // Import API utility
+import { LiveAnswerSubmission } from "@/features/quizzes/api/sessionApi";
+import { isLiveAnswerReady } from "@/features/quizzes/utils/liveAnswer";
 
 interface QuizResults {
     topParticipants: {
@@ -35,14 +37,17 @@ interface ParticipantState {
     currentQuestion: {
         id: number;
         text: string;
-        imageUrl?: string;
+        imageUrl?: string | null;
+        questionType: string;
         answers: {
             id: number;
             text: string;
         }[];
+        matchOptions: string[];
         timeLimit: number;
     } | null;
-    selectedAnswerId: number | null;
+    /** The answer being prepared for the open question, in the shape its type takes. */
+    draftAnswer: LiveAnswerSubmission | null;
     sessionState: QuizSessionState;
     hasSubmitted: boolean;
     timeRemaining: number;
@@ -87,7 +92,7 @@ export const useParticipateQuiz = ({
         quizImageUrl: "",
         hostId: 0,
         currentQuestion: null,
-        selectedAnswerId: null,
+        draftAnswer: null,
         sessionState: QuizSessionState.WaitingToStart,
         hasSubmitted: false,
         timeRemaining: 0,
@@ -171,14 +176,14 @@ export const useParticipateQuiz = ({
                             timerRef.current = null;
                         }
                         
-                        // Auto-submit if user has selected an answer but not submitted yet
-                        if (prev.selectedAnswerId && !prev.hasSubmitted) {
+                        // Auto-submit a complete answer the participant prepared but did not submit
+                        if (isLiveAnswerReady(prev.currentQuestion, prev.draftAnswer) && !prev.hasSubmitted) {
                             submitAnswerHandler(
                                 connection,
                                 connectionState,
                                 sessionId,
                                 prev.currentQuestion?.id,
-                                prev.selectedAnswerId
+                                prev.draftAnswer
                             );
                         } else if (!prev.hasSubmitted) {
                             // If no answer selected, just show timeout message and move to between questions
@@ -233,24 +238,26 @@ export const useParticipateQuiz = ({
         connectionState,
         connection,
         sessionId,
-        participantState.selectedAnswerId,
+        participantState.draftAnswer,
     ]);
 
     // Shows a question pushed by the host, or the one being played when joining late
-    const showQuestion = useCallback((questionData: QuestionData & { timeLimit?: number }) => {
+    const showQuestion = useCallback((questionData: QuestionData) => {
         setParticipantState((prev) => ({
             ...prev,
             currentQuestion: {
                 id: questionData.questionId,
                 text: questionData.text,
                 imageUrl: questionData.imageUrl,
+                questionType: questionData.questionType,
                 answers: questionData.answers,
-                timeLimit: questionData.timeLimit || 30,
+                matchOptions: questionData.matchOptions ?? [],
+                timeLimit: questionData.timeLimitSeconds || 30,
             },
-            selectedAnswerId: null,
+            draftAnswer: null,
             hasSubmitted: false,
             feedback: null,
-            timeRemaining: questionData.timeLimit || 30,
+            timeRemaining: questionData.timeLimitSeconds || 30,
             sessionState: QuizSessionState.Active,
             questionStartTime: Date.now(),
         }));
@@ -501,14 +508,27 @@ export const useParticipateQuiz = ({
         }
     }, [connection, connectionState, sessionId, joinCode, user?.id, isGuestMode, guestToken, setupHubHandlers, showQuestion]);
 
-    // Handle selecting an answer
+    // Handle selecting the answer of a single-choice or true/false question
     const selectAnswer = useCallback(
         (answerId: number) => {
             if (participantState.hasSubmitted) return;
 
             setParticipantState((prev) => ({
                 ...prev,
-                selectedAnswerId: answerId,
+                draftAnswer: { answerId },
+            }));
+        },
+        [participantState.hasSubmitted]
+    );
+
+    // Handle preparing the answer of any question type
+    const updateDraftAnswer = useCallback(
+        (draftAnswer: LiveAnswerSubmission) => {
+            if (participantState.hasSubmitted) return;
+
+            setParticipantState((prev) => ({
+                ...prev,
+                draftAnswer,
             }));
         },
         [participantState.hasSubmitted]
@@ -521,12 +541,12 @@ export const useParticipateQuiz = ({
             connState: HubConnectionState,
             sessId: number | undefined,
             questionId: number | undefined,
-            answerId: number
+            submission: LiveAnswerSubmission | null
         ) => {
             if (
                 !conn ||
                 connState !== HubConnectionState.Connected ||
-                !answerId ||
+                !submission ||
                 !questionId ||
                 !sessId
             ) {
@@ -539,7 +559,7 @@ export const useParticipateQuiz = ({
                     Math.round((Date.now() - prev.questionStartTime) / 1000) : // convert to seconds
                     undefined;
 
-                conn.submitAnswer(sessId, questionId, answerId, timeTaken)
+                conn.submitAnswer(sessId, questionId, submission, timeTaken)
                     .then(showAnswerResult)
                     .catch((err: Error) => {
                         console.error("Error submitting answer:", err);
@@ -564,7 +584,7 @@ export const useParticipateQuiz = ({
         if (
             !connection ||
             connectionState !== HubConnectionState.Connected ||
-            !participantState.selectedAnswerId ||
+            !isLiveAnswerReady(participantState.currentQuestion, participantState.draftAnswer) ||
             !participantState.currentQuestion ||
             participantState.hasSubmitted
         ) {
@@ -576,13 +596,13 @@ export const useParticipateQuiz = ({
             connectionState,
             sessionId,
             participantState.currentQuestion.id,
-            participantState.selectedAnswerId
+            participantState.draftAnswer
         );
     }, [
         connection,
         connectionState,
         sessionId,
-        participantState.selectedAnswerId,
+        participantState.draftAnswer,
         participantState.currentQuestion,
         participantState.hasSubmitted,
         submitAnswerHandler
@@ -592,7 +612,8 @@ export const useParticipateQuiz = ({
         quizTitle: participantState.quizTitle,
         quizImageUrl: participantState.quizImageUrl,
         currentQuestion: participantState.currentQuestion,
-        selectedAnswerId: participantState.selectedAnswerId,
+        selectedAnswerId: participantState.draftAnswer?.answerId ?? null,
+        draftAnswer: participantState.draftAnswer,
         sessionState: participantState.sessionState,
         hasSubmitted: participantState.hasSubmitted,
         timeRemaining: participantState.timeRemaining,
@@ -601,6 +622,7 @@ export const useParticipateQuiz = ({
         isLoading,
         connectionState,
         selectAnswer,
+        updateDraftAnswer,
         submitAnswer,
         score: participantState.score,
         participants: participantState.participants,

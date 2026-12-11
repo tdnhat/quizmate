@@ -26,6 +26,7 @@ export const ParticipateQuizPage = () => {
         quizTitle,
         currentQuestion,
         selectedAnswerId,
+        draftAnswer,
         sessionState,
         hasSubmitted,
         timeRemaining,
@@ -33,7 +34,7 @@ export const ParticipateQuizPage = () => {
         error,
         isLoading,
         connectionState,
-        selectAnswer,
+        updateDraftAnswer,
         submitAnswer,
         score,
         participants,
@@ -126,10 +127,10 @@ export const ParticipateQuizPage = () => {
                     quizTitle={quizTitle}
                     score={score}
                     currentQuestion={currentQuestion}
-                    selectedAnswerId={selectedAnswerId}
+                    draftAnswer={draftAnswer}
                     hasSubmitted={hasSubmitted}
                     timeRemaining={timeRemaining}
-                    onSelectAnswer={selectAnswer}
+                    onChangeAnswer={updateDraftAnswer}
                     onSubmitAnswer={submitAnswer}
                 />
             )}

@@ -23,6 +23,10 @@ export const getDifficultyColor = (difficulty: DifficultyLevel) => {
 };
 
 // Format time as MM:SS
+/** Points for display: whole numbers as is, partial credit with up to two decimals (2, 2.5, 2.33). */
+export const formatPoints = (points: number | null | undefined) =>
+    Number((points ?? 0).toFixed(2)).toString();
+
 export const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;

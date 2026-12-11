@@ -1,5 +1,6 @@
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
+using QuizMate.Domain.Quizzes.Grading;
 
 namespace QuizMate.Domain.QuizSessions.Entities
 {
@@ -45,29 +46,43 @@ namespace QuizMate.Domain.QuizSessions.Entities
             LeftAt = now;
         }
 
-        public (QuizSessionAnswer Answer, int TimeBonus) AnswerQuestion(Question question, Answer answer, int? timeTaken, DateTime answeredAt)
+        /// <summary>The seconds a participant has to answer the question: its own limit, else <see cref="AnswerTimeLimitSeconds"/>.</summary>
+        public static int GetAnswerTimeLimitSeconds(Question question) =>
+            question.TimeLimitSeconds ?? AnswerTimeLimitSeconds;
+
+        /// <summary>
+        /// Grades the submission with the question type's grader. Partial credit counts towards the score;
+        /// the time bonus is added only to a fully correct answer.
+        /// </summary>
+        public (QuizSessionAnswer Answer, decimal BasePoints, decimal TimeBonus) AnswerQuestion(Question question
+            , SubmittedAnswerInput input
+            , int? timeTaken
+            , DateTime answeredAt)
         {
-            var timeBonus = 0;
-            if (answer.IsCorrect && timeTaken.HasValue)
+            var outcome = QuestionGrader.Grade(question, input);
+
+            var timeBonus = 0m;
+            if (outcome.IsCorrect && timeTaken.HasValue)
             {
-                var usedFraction = (double)Math.Clamp(timeTaken.Value, 0, AnswerTimeLimitSeconds) / AnswerTimeLimitSeconds;
-                timeBonus = (int)Math.Round(question.Points * Math.Max(0, 0.5 - 0.5 * usedFraction));
+                var timeLimit = GetAnswerTimeLimitSeconds(question);
+                var usedFraction = (double)Math.Clamp(timeTaken.Value, 0, timeLimit) / timeLimit;
+                timeBonus = (decimal)Math.Round(question.Points * Math.Max(0, 0.5 - 0.5 * usedFraction));
             }
 
-            var points = answer.IsCorrect ? question.Points + timeBonus : 0;
             var sessionAnswer = QuizSessionAnswer.Create(
                 QuizSessionId,
                 question.QuizId,
                 Id,
                 question.Id,
-                answer.Id,
-                answer.IsCorrect,
-                points,
+                outcome.SingleAnswerId,
+                outcome.SubmittedPayloadJson,
+                outcome.IsCorrect,
+                outcome.EarnedPoints + timeBonus,
                 TimeSpan.FromSeconds(Math.Max(0, timeTaken ?? 0)),
                 answeredAt);
             Answers.Add(sessionAnswer);
 
-            return (sessionAnswer, timeBonus);
+            return (sessionAnswer, outcome.EarnedPoints, timeBonus);
         }
     }
 }

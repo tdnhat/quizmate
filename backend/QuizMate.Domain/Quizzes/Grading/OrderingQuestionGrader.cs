@@ -3,7 +3,7 @@ using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 
-namespace QuizMate.Domain.Results.Grading
+namespace QuizMate.Domain.Quizzes.Grading
 {
     internal sealed class OrderingQuestionGrader : IQuestionGrader
     {

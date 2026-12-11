@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { getScoreGradientColors } from "@/lib/utils";
+import { formatPoints, getScoreGradientColors } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Award } from "lucide-react";
 
@@ -26,7 +26,7 @@ const ScoreBadge = ({ score, hasChanged }: ScoreBadgeProps) => {
                 className={`${colorClass} flex items-center gap-1 font-medium`}
             >
                 <Award className="h-3.5 w-3.5" />
-                {score || 0} pts
+                {formatPoints(score)} pts
             </Badge>
         </motion.div>
     );

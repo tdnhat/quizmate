@@ -2,6 +2,15 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/api` and `frontend/src/services/signalr/hubs/`.
 
+## 2026-12-11: Live sessions accept every question type
+
+- `POST /api/quiz-sessions/{id:int}/answers` (`SubmitQuizSessionAnswerRequest`) takes the same answer fields as a solo attempt: `answerId` (now optional), `selectedAnswerIds`, `textAnswer`, `matchingPairs`, `orderedAnswerIds`. Answers are graded by the question type's grader, partial credit included. An answer that does not belong to the question returns `400` with the grader's message instead of `Invalid answer`.
+- Points become decimals (two places): `points`, `basePoints`, `timeBonus`, `newScore` in `SubmitQuizSessionAnswerResponse`; `score` in session participants, results, the participant-joined message; `score` and `lastPoints` in `QuizSessionScoreUpdated`. `isCorrect` is true only for a fully correct answer, and only such an answer earns a time bonus.
+- `LiveQuestionResponse` (join response and `QuizSessionQuestionStarted`) gains `contentFormat`, `audioUrl`, `timeLimitSeconds` (the question's own limit, else 30) and `matchOptions`. `answers` is empty for `FillInTheBlank`; ordering items and match options are shuffled, the same for everyone in the session. The time bonus now uses the same limit.
+- `QuizSessionReportResponse.questions[]` gains `questionType` and `hasAnswerBreakdown`. Multiple-choice selection counts come from each answer's selected options; fill-in-the-blank, matching and ordering report only correct, incorrect (partial credit included) and unanswered counts.
+- Database: migration `SupportMultiTypeLiveSessionAnswers` renames `quiz_session_answer.PointsEarned` to `EarnedPoints` (`numeric(8,2)`), makes `AnswerId` nullable and adds `submitted_payload` (`jsonb`, backfilled for existing single-choice rows). Its `Down` deletes answers without an `AnswerId` and rounds points.
+- Frontend: `sessionApi.ts` and `quizSessionHub.ts` types, `submitQuizSessionAnswer(sessionId, headers, questionId, submission, timeTaken)`, a `LiveAnswerInput` per question type for participants, decimal points display (`formatPoints`), and the report page hides per-option counts when `hasAnswerBreakdown` is false. Release the API and React together.
+
 ## 2026-12-11: Publish validation dry-run and enum validation
 
 - New `GET /api/quizzes/{id:int}/publish-validation` (`[Authorize]`, quiz owner or admin) returns `QuizPublishValidationResponse` (`isValid`, `hasBrokenReferences`, `errors`) without publishing. A published copy returns `409`. `frontend/src/api/quiz.ts` adds `validateQuizPublish`.

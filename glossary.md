@@ -78,11 +78,11 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 | **Start** | The host opens the first question (`Start`, `POST {id}/start`). |
 | **Current question** | The question being played (`CurrentQuestionIndex`, -1 before start). |
 | **Advance** | The host moves to the next question, or to the end after the last (`AdvanceQuestion`, `POST {id}/advance-question`). |
-| **Live question** | A question as participants see it during play: no correctness (`LiveQuestionResponse`, `LiveQuestionMapper`). |
-| **Submitted answer** | The answer a participant picked for a question, with points (`QuizSessionAnswer`, `POST {id}/answers`). One per participant per question. |
-| **Answer time limit** | Seconds a participant has to answer (`AnswerTimeLimitSeconds`). |
-| **Time bonus** | Extra points for answering fast. |
-| **Points** | What one submitted answer earned (`PointsEarned`). |
+| **Live question** | A question as participants see it during play: no correctness, no fill-in-the-blank answers, ordering items and match options shuffled per session (`LiveQuestionResponse`, `LiveQuestionMapper`). |
+| **Submitted answer** | What a participant answered to a question, in the shape its type takes (`SubmittedPayload`), graded by the question type's grader (`QuizSessionAnswer`, `POST {id}/answers`). One per participant per question. |
+| **Answer time limit** | Seconds a participant has to answer: the question's `TimeLimitSeconds`, else `AnswerTimeLimitSeconds` (`QuizSessionParticipant.GetAnswerTimeLimitSeconds`). |
+| **Time bonus** | Extra points for answering fast; only a fully correct answer earns one. |
+| **Points** | What one submitted answer earned, partial credit and time bonus included (`EarnedPoints`, two decimals). |
 | **Score** | The sum of a participant's points (`Score`). For solo play, see *result*. |
 | **Standings** | Participants ranked by score inside one quiz session, sent when it ends. Not a *leaderboard*. |
 | **End** | The host stops a quiz session early; refuses one already completed (`End`, `POST {id}/end`). |

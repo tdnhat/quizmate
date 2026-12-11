@@ -2,7 +2,7 @@ using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Results.DomainEvents;
-using QuizMate.Domain.Results.Grading;
+using QuizMate.Domain.Quizzes.Grading;
 
 namespace QuizMate.Domain.Results.Entities
 {

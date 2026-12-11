@@ -149,12 +149,12 @@ Trạng thái broken được **tính on-the-fly** mỗi lần validate, không 
 1. [QuizSessionAnswer.cs](../backend/QuizMate.Domain/QuizSessions/Entities/QuizSessionAnswer.cs), đặt tên **thống nhất với [ResultAnswer.cs](../backend/QuizMate.Domain/Results/Entities/ResultAnswer.cs)**:
    - `AnswerId` → `int?`, `Answer` → `Answer?`.
    - Thêm `string SubmittedPayload` (`jsonb`, mặc định `"{}"`).
-   - Đổi `PointsEarned` (`int`) → `EarnedPoints` (`decimal`, `numeric(10,2)`).
+   - Đổi `PointsEarned` (`int`) → `EarnedPoints` (`decimal`, `numeric(8,2)`, như `ResultAnswer`).
 2. [QuizSessionParticipant.cs](../backend/QuizMate.Domain/QuizSessions/Entities/QuizSessionParticipant.cs) & [QuizSessionParticipant.Partial.cs](../backend/QuizMate.Domain/QuizSessions/Entities/QuizSessionParticipant.Partial.cs):
    - `Score` → `decimal` (`Answers.Sum(a => a.EarnedPoints)`).
    - `AnswerQuestion` nhận `SubmittedAnswerInput`, gọi `QuestionGrader.Grade(question, input)`, giữ nguyên `outcome.EarnedPoints` và áp dụng quy tắc time bonus đã chốt ở trên.
 3. `QuestionGrader`, `SubmittedAnswerInput` và các grader đang nằm ở `QuizMate.Domain.Results.Grading`. Vì giờ cả `Result` và `QuizSession` đều dùng, chuyển sang namespace trung lập `QuizMate.Domain.Quizzes.Grading` (giữ `internal`).
-4. [QuizSessionAnswerConfiguration.cs](../backend/QuizMate.Infrastructure/Data/Configurations/QuizSessions/QuizSessionAnswerConfiguration.cs): cấu hình `EarnedPoints` precision `(10, 2)`, `SubmittedPayload` (`jsonb`), FK `(AnswerId, QuestionId)` `.IsRequired(false)` + tạo EF migration `SupportMultiTypeLiveSessionAnswers` theo [EF migration skill](../skills/quizmate-ef-migration/SKILL.md). Migration đổi tên cột `PointsEarned` → `EarnedPoints` bằng `RenameColumn` (không drop/add) rồi `AlterColumn` sang `numeric(10,2)`; dữ liệu cũ được giữ nguyên.
+4. [QuizSessionAnswerConfiguration.cs](../backend/QuizMate.Infrastructure/Data/Configurations/QuizSessions/QuizSessionAnswerConfiguration.cs): cấu hình `EarnedPoints` precision `(8, 2)`, `SubmittedPayload` (`jsonb`), FK `(AnswerId, QuestionId)` `.IsRequired(false)` + tạo EF migration `SupportMultiTypeLiveSessionAnswers` theo [EF migration skill](../skills/quizmate-ef-migration/SKILL.md). Migration đổi tên cột `PointsEarned` → `EarnedPoints` bằng `RenameColumn` (không drop/add) rồi `AlterColumn` sang `numeric(8,2)`; dữ liệu cũ được giữ nguyên.
 
 ### 3.2. Contracts, Application & SignalR
 1. [SubmitQuizSessionAnswerRequest.cs](../backend/QuizMate.Contracts/QuizSessions/Requests/SubmitQuizSessionAnswerRequest.cs): `int? AnswerId` (backward-compatible) + `SelectedAnswerIds`, `TextAnswer`, `MatchingPairs`, `OrderedAnswerIds`.

@@ -1,7 +1,7 @@
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 
-namespace QuizMate.Domain.Results.Grading
+namespace QuizMate.Domain.Quizzes.Grading
 {
     internal static class QuestionGraderFactory
     {

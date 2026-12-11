@@ -2,7 +2,7 @@ using System.Reflection;
 using QuizMate.Application.Quizzes.Preparation;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Validation;
-using QuizMate.Domain.Results.Grading;
+using QuizMate.Domain.Quizzes.Grading;
 
 namespace QuizMate.ArchitectureTests;
 

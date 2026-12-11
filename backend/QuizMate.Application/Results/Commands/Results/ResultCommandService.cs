@@ -11,7 +11,7 @@ using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Results.Entities;
-using QuizMate.Domain.Results.Grading;
+using QuizMate.Domain.Quizzes.Grading;
 using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Results.Commands.Results

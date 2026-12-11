@@ -4,6 +4,7 @@ import { ParticipantJoinedEvent } from "@/services/signalr/hubs/quizSessionHub";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { formatPoints } from "@/lib/utils";
 
 interface EndedStateProps {
     quizTitle: string;
@@ -51,7 +52,7 @@ export const EndedState = ({
                     {score > 0 && (
                         <div className="mt-2 flex flex-col items-center">
                             <span className="text-4xl font-bold">
-                                {score}
+                                {formatPoints(score)}
                                 <span className="text-xl opacity-80"> pts</span>
                             </span>
                             {rankPosition > 0 && totalParticipants > 0 && (

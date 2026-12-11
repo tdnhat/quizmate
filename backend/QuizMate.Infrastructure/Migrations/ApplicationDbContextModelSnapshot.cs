@@ -1619,16 +1619,17 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AnswerId")
+                    b.Property<int?>("AnswerId")
                         .HasColumnType("integer");
+
+                    b.Property<decimal>("EarnedPoints")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)");
 
                     b.Property<bool>("IsCorrect")
                         .HasColumnType("boolean");
 
                     b.Property<int>("ParticipantId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("PointsEarned")
                         .HasColumnType("integer");
 
                     b.Property<int>("QuestionId")
@@ -1642,6 +1643,11 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.Property<DateTime>("SubmittedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SubmittedPayload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("submitted_payload");
 
                     b.Property<TimeSpan>("TimeTaken")
                         .HasColumnType("interval");
@@ -1666,7 +1672,7 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.ToTable("quiz_session_answer", null, t =>
                         {
-                            t.HasCheckConstraint("ck_quiz_session_answers_points_earned", "\"PointsEarned\" >= 0");
+                            t.HasCheckConstraint("ck_quiz_session_answers_earned_points", "\"EarnedPoints\" >= 0");
 
                             t.HasCheckConstraint("ck_quiz_session_answers_time_taken", "\"TimeTaken\" >= INTERVAL '0'");
                         });
@@ -2766,7 +2772,6 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasForeignKey("AnswerId", "QuestionId")
                         .HasPrincipalKey("Id", "QuestionId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired()
                         .HasConstraintName("fk_quiz_session_answers_answers_answer_id_question_id");
 
                     b.HasOne("QuizMate.Domain.QuizSessions.Entities.QuizSessionParticipant", "Participant")

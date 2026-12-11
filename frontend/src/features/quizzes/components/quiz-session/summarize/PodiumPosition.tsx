@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Trophy } from "lucide-react";
 import { Participant } from "../../../types/session";
+import { formatPoints } from "@/lib/utils";
 import {
     getGradientColor,
     getPositionColor,
@@ -39,7 +40,7 @@ const PodiumPosition = ({
                         {participant.username}
                     </p>
                     <p className="font-bold text-lg">
-                        {participant.score || 0} pts
+                        {formatPoints(participant.score)} pts
                     </p>
                 </div>
                 {isBest && <Trophy className="h-6 w-6 text-amber-500 mb-2" />}

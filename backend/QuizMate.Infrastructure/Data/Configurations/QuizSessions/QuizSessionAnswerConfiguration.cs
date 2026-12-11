@@ -13,9 +13,17 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
         {
             entity.ToTable("quiz_session_answer", table =>
             {
-                table.HasCheckConstraint("ck_quiz_session_answers_points_earned", "\"PointsEarned\" >= 0");
+                table.HasCheckConstraint("ck_quiz_session_answers_earned_points", "\"EarnedPoints\" >= 0");
                 table.HasCheckConstraint("ck_quiz_session_answers_time_taken", "\"TimeTaken\" >= INTERVAL '0'");
             });
+
+            entity.Property(sessionAnswer => sessionAnswer.EarnedPoints)
+                .HasPrecision(8, 2);
+
+            entity.Property(sessionAnswer => sessionAnswer.SubmittedPayload)
+                .HasColumnName("submitted_payload")
+                .HasColumnType("jsonb")
+                .IsRequired();
 
             entity.HasIndex(sessionAnswer => new { sessionAnswer.QuizSessionId, sessionAnswer.ParticipantId, sessionAnswer.QuestionId })
                 .HasDatabaseName(UniqueAnswerIndex)
@@ -23,7 +31,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
 
             // Composite keys chain the row to one published copy: the session must pin QuizId as its PublishedId,
             // the question must belong to it,
-            // the participant to the session, and the answer to the question.
+            // the participant to the session, and the answer (when single-select) to the question.
             entity.HasIndex(sessionAnswer => new { sessionAnswer.QuizSessionId, sessionAnswer.QuizId })
                 .HasDatabaseName("ix_quiz_session_answers_quiz_session_id_quiz_id");
 
@@ -63,6 +71,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
                 .HasForeignKey(sessionAnswer => new { sessionAnswer.AnswerId, sessionAnswer.QuestionId })
                 .HasPrincipalKey(answer => new { answer.Id, answer.QuestionId })
                 .HasConstraintName("fk_quiz_session_answers_answers_answer_id_question_id")
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

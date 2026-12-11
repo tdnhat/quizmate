@@ -1977,12 +1977,28 @@
           "type": "string"
         },
         {
+          "name": "ContentFormat",
+          "type": "string"
+        },
+        {
           "name": "ImageUrl",
           "type": "string?"
         },
         {
+          "name": "AudioUrl",
+          "type": "string?"
+        },
+        {
+          "name": "TimeLimitSeconds",
+          "type": "int"
+        },
+        {
           "name": "Answers",
           "type": "List<LiveAnswerResponse>"
+        },
+        {
+          "name": "MatchOptions",
+          "type": "List<string>"
         }
       ]
     },
@@ -2857,7 +2873,7 @@
         },
         {
           "name": "Score",
-          "type": "int"
+          "type": "decimal"
         },
         {
           "name": "IsActive",
@@ -2890,7 +2906,7 @@
         },
         {
           "name": "Score",
-          "type": "int"
+          "type": "decimal"
         },
         {
           "name": "IsActive",
@@ -2920,6 +2936,14 @@
         {
           "name": "Text",
           "type": "string"
+        },
+        {
+          "name": "QuestionType",
+          "type": "string"
+        },
+        {
+          "name": "HasAnswerBreakdown",
+          "type": "bool"
         },
         {
           "name": "CorrectCount",
@@ -3562,7 +3586,7 @@
         },
         {
           "name": "Score",
-          "type": "int"
+          "type": "decimal"
         },
         {
           "name": "IsGuest",
@@ -3767,7 +3791,23 @@
         },
         {
           "name": "AnswerId",
-          "type": "int"
+          "type": "int?"
+        },
+        {
+          "name": "SelectedAnswerIds",
+          "type": "List<int>?"
+        },
+        {
+          "name": "TextAnswer",
+          "type": "string?"
+        },
+        {
+          "name": "MatchingPairs",
+          "type": "List<MatchingPairRequest>?"
+        },
+        {
+          "name": "OrderedAnswerIds",
+          "type": "List<int>?"
         },
         {
           "name": "TimeTaken",
@@ -3784,15 +3824,15 @@
         },
         {
           "name": "Points",
-          "type": "int"
+          "type": "decimal"
         },
         {
           "name": "BasePoints",
-          "type": "int"
+          "type": "decimal"
         },
         {
           "name": "TimeBonus",
-          "type": "int"
+          "type": "decimal"
         },
         {
           "name": "TimeTaken",
@@ -3800,7 +3840,7 @@
         },
         {
           "name": "NewScore",
-          "type": "int"
+          "type": "decimal"
         }
       ]
     },

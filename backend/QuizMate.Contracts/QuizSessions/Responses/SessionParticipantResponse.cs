@@ -5,7 +5,7 @@ namespace QuizMate.Contracts.QuizSessions.Responses
         public int ParticipantId { get; set; }
         public int UserId { get; set; }
         public string? Username { get; set; }
-        public int Score { get; set; }
+        public decimal Score { get; set; }
         public bool IsGuest { get; set; }
         public DateTime JoinedAt { get; set; }
     }

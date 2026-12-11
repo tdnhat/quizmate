@@ -3,6 +3,8 @@ import {
     endLiveQuizSession,
     joinQuizSession,
     JoinQuizSessionResponse,
+    LiveAnswerSubmission,
+    LiveQuestion,
     nextQuizSessionQuestion,
     startQuizSession,
     submitQuizSessionAnswer,
@@ -24,17 +26,8 @@ export interface ParticipantLeftEvent {
     leftAt: string | null;
 }
 
-export interface QuestionData {
-    questionIndex: number;
-    questionId: number;
-    text: string;
-    questionType: string;
-    imageUrl?: string;
-    answers: {
-        id: number;
-        text: string;
-    }[];
-}
+/** Message of QuizSessionQuestionStarted. */
+export type QuestionData = LiveQuestion;
 
 export type AnswerResult = AnswerResultResponse;
 
@@ -195,10 +188,10 @@ class QuizSessionHubConnection {
     async submitAnswer(
         sessionId: number,
         questionId: number,
-        answerId: number,
+        submission: LiveAnswerSubmission,
         timeTaken?: number
     ): Promise<AnswerResult> {
-        return submitQuizSessionAnswer(sessionId, this.hub.requestHeaders(), questionId, answerId, timeTaken);
+        return submitQuizSessionAnswer(sessionId, this.hub.requestHeaders(), questionId, submission, timeTaken);
     }
 }
 

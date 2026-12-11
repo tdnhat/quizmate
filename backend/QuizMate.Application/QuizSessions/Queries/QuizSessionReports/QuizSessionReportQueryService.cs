@@ -1,6 +1,8 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.QuizSessions.Responses;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.QuizSessions.Repositories;
 
@@ -52,6 +54,10 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
                     QuestionId = question.Id,
                     Index = question.Index,
                     Text = question.Text,
+                    QuestionType = question.QuestionType.ToString(),
+                    HasAnswerBreakdown = question.QuestionType == QuestionType.SingleChoice
+                        || question.QuestionType == QuestionType.TrueFalse
+                        || question.QuestionType == QuestionType.MultipleChoice,
                     Answers = question.Answers
                         .OrderBy(answer => answer.Index)
                         .ThenBy(answer => answer.Id)
@@ -97,9 +103,28 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
                 completedParticipants = selections.FirstOrDefault()?.CompletedParticipants ?? 0;
                 var selectionsByQuestion = selections.ToLookup(selection => selection.QuestionId);
 
+                // A multiple-choice answer has no single AnswerId: count each option picked in its payload.
+                var multipleChoiceIds = questions
+                    .Where(question => question.QuestionType == nameof(QuestionType.MultipleChoice))
+                    .Select(question => question.QuestionId)
+                    .ToArray();
+                List<SubmittedPayload> multipleChoicePayloads = multipleChoiceIds.Length == 0
+                    ? []
+                    : await submittedAnswers
+                        .Where(answer => multipleChoiceIds.Contains(answer.QuestionId))
+                        .Select(answer => new SubmittedPayload(answer.QuestionId, answer.SubmittedPayload))
+                        .ToListAsync(cancellationToken);
+                var pickedByQuestion = multipleChoicePayloads
+                    .SelectMany(answer => ReadSelectedAnswerIds(answer.Payload)
+                        .Select(answerId => (answer.QuestionId, AnswerId: answerId)))
+                    .ToLookup(pick => pick.QuestionId, pick => pick.AnswerId);
+
                 foreach (var question in questions)
                 {
-                    ApplySelectionCounts(question, selectionsByQuestion[question.QuestionId], totalParticipants);
+                    ApplySelectionCounts(question
+                        , selectionsByQuestion[question.QuestionId]
+                        , pickedByQuestion[question.QuestionId]
+                        , totalParticipants);
                 }
             }
 
@@ -122,12 +147,22 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
 
         private static void ApplySelectionCounts(QuizSessionQuestionReportResponse question
             , IEnumerable<SelectionCount> selections
+            , IEnumerable<int> multipleChoicePicks
             , int totalParticipants)
         {
             var countsByAnswer = new Dictionary<int, int>();
+            foreach (var answerId in multipleChoicePicks)
+            {
+                countsByAnswer[answerId] = countsByAnswer.GetValueOrDefault(answerId) + 1;
+            }
+
             foreach (var selection in selections)
             {
-                countsByAnswer[selection.AnswerId] = countsByAnswer.GetValueOrDefault(selection.AnswerId) + selection.Count;
+                if (selection.AnswerId is { } answerId)
+                {
+                    countsByAnswer[answerId] = countsByAnswer.GetValueOrDefault(answerId) + selection.Count;
+                }
+
                 if (selection.IsCorrect)
                 {
                     question.CorrectCount += selection.Count;
@@ -139,6 +174,11 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
             }
 
             question.UnansweredCount = Math.Max(0, totalParticipants - question.CorrectCount - question.IncorrectCount);
+            if (!question.HasAnswerBreakdown)
+            {
+                return;
+            }
+
             foreach (var answer in question.Answers)
             {
                 answer.SelectionCount = countsByAnswer.GetValueOrDefault(answer.AnswerId);
@@ -159,6 +199,24 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
                 .FirstOrDefault();
         }
 
-        private sealed record SelectionCount(int QuestionId, int AnswerId, bool IsCorrect, int Count, int CompletedParticipants);
+        // Reads the multiple-choice grader's payload: {"selectedAnswerIds":[...]}.
+        private static IEnumerable<int> ReadSelectedAnswerIds(string payload)
+        {
+            using var document = JsonDocument.Parse(payload);
+            if (!document.RootElement.TryGetProperty("selectedAnswerIds", out var selected)
+                || selected.ValueKind != JsonValueKind.Array)
+            {
+                return [];
+            }
+
+            return selected.EnumerateArray()
+                .Where(element => element.ValueKind == JsonValueKind.Number)
+                .Select(element => element.GetInt32())
+                .ToList();
+        }
+
+        private sealed record SubmittedPayload(int QuestionId, string Payload);
+
+        private sealed record SelectionCount(int QuestionId, int? AnswerId, bool IsCorrect, int Count, int CompletedParticipants);
     }
 }

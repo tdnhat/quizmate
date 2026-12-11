@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace QuizMate.Domain.Results.Grading
+namespace QuizMate.Domain.Quizzes.Grading
 {
     internal sealed record QuestionGradingConfig(
         bool CaseSensitive = false,

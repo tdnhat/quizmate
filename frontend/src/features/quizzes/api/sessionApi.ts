@@ -139,9 +139,26 @@ export interface LiveQuestion {
     questionIndex: number;
     questionId: number;
     text: string;
+    /** SingleChoice, TrueFalse, MultipleChoice, FillInTheBlank, Matching or Ordering. */
     questionType: string;
-    imageUrl?: string;
+    contentFormat: string;
+    imageUrl?: string | null;
+    audioUrl?: string | null;
+    /** Seconds to answer: the question's own limit, else the session default. */
+    timeLimitSeconds: number;
+    /** Empty for FillInTheBlank; shuffled for Ordering. */
     answers: { id: number; text: string }[];
+    /** Right-hand texts of a Matching question, shuffled; empty for other types. */
+    matchOptions: string[];
+}
+
+/** One answer to the open question: the field that matches its type, as for a solo attempt. */
+export interface LiveAnswerSubmission {
+    answerId?: number;
+    selectedAnswerIds?: number[];
+    textAnswer?: string;
+    matchingPairs?: { answerId: number; matchedText: string }[];
+    orderedAnswerIds?: number[];
 }
 
 export interface JoinQuizSessionResponse {
@@ -150,7 +167,9 @@ export interface JoinQuizSessionResponse {
     currentQuestion: LiveQuestion | null;
 }
 
+/** Points can be fractional: partial credit is kept to two decimals. */
 export interface AnswerResultResponse {
+    /** True only for a fully correct answer; a partial-credit answer is not correct but can earn points. */
     isCorrect: boolean;
     points: number;
     basePoints: number;
@@ -232,6 +251,9 @@ export interface QuizSessionQuestionReport {
     questionId: number;
     index: number;
     text: string;
+    questionType: string;
+    /** False for FillInTheBlank, Matching and Ordering: their answers carry no selection counts. */
+    hasAnswerBreakdown: boolean;
     correctCount: number;
     incorrectCount: number;
     unansweredCount: number;
@@ -283,12 +305,12 @@ export const submitQuizSessionAnswer = (
     sessionId: number,
     headers: Record<string, string>,
     questionId: number,
-    answerId: number,
+    submission: LiveAnswerSubmission,
     timeTaken?: number
 ) =>
     postLive<AnswerResultResponse>(
         `/quiz-sessions/${sessionId}/answers`,
         headers,
-        { questionId, answerId, timeTaken: timeTaken ?? null },
+        { questionId, ...submission, timeTaken: timeTaken ?? null },
         "Failed to submit answer"
     );
