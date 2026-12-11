@@ -1,0 +1,339 @@
+{
+  "schema": "quizmate-fe-kb-routes/1",
+  "counts": {
+    "routes": 22,
+    "gated": 16
+  },
+  "routes": [
+    {
+      "path": "/",
+      "element": "LandingPage",
+      "file": "frontend/src/pages/LandingPage.tsx",
+      "area": "landing",
+      "layouts": [],
+      "gate": null,
+      "declaredIn": "frontend/src/App.tsx",
+      "line": 15
+    },
+    {
+      "path": "/",
+      "element": "MainLayout",
+      "file": "frontend/src/layouts/MainLayout.tsx",
+      "area": "app-shell",
+      "layouts": [],
+      "gate": null,
+      "declaredIn": "frontend/src/App.tsx",
+      "line": 16,
+      "layout": true
+    },
+    {
+      "path": "/",
+      "element": "AuthLayout",
+      "file": "frontend/src/layouts/AuthLayout.tsx",
+      "area": "app-shell",
+      "layouts": [
+        "MainLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/App.tsx",
+      "line": 17,
+      "layout": true
+    },
+    {
+      "path": "/login",
+      "element": "LoginPage",
+      "file": "frontend/src/pages/auth/LoginPage.tsx",
+      "area": "auth",
+      "layouts": [
+        "MainLayout",
+        "AuthLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/App.tsx",
+      "line": 18
+    },
+    {
+      "path": "/register",
+      "element": "RegisterPage",
+      "file": "frontend/src/pages/auth/RegisterPage.tsx",
+      "area": "auth",
+      "layouts": [
+        "MainLayout",
+        "AuthLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/App.tsx",
+      "line": 19
+    },
+    {
+      "path": "/join/:joinCode",
+      "element": "JoinQuizPage",
+      "file": "frontend/src/pages/home/quizzes/JoinQuizPage.tsx",
+      "area": "quiz-sessions",
+      "layouts": [
+        "MainLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/App.tsx",
+      "line": 22
+    },
+    {
+      "path": "/quizzes/participate/:sessionId",
+      "element": "ParticipateQuizPage",
+      "file": "frontend/src/pages/home/quizzes/ParticipateQuizPage.tsx",
+      "area": "quiz-sessions",
+      "layouts": [
+        "MainLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/App.tsx",
+      "line": 23
+    },
+    {
+      "path": "/*",
+      "element": "AuthenticatedApp",
+      "file": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "area": "app-shell",
+      "layouts": [
+        "MainLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/App.tsx",
+      "line": 29,
+      "mounts": "frontend/src/components/auth/AuthenticatedApp.tsx"
+    },
+    {
+      "path": "/",
+      "element": "HomeLayout",
+      "file": "frontend/src/layouts/HomeLayout.tsx",
+      "area": "app-shell",
+      "layouts": [
+        "MainLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 41,
+      "layout": true
+    },
+    {
+      "path": "/home",
+      "element": "HomePage",
+      "file": "frontend/src/pages/home/HomePage.tsx",
+      "area": "discover",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 42
+    },
+    {
+      "path": "/library",
+      "element": "LibraryPage",
+      "file": "frontend/src/pages/home/LibraryPage.tsx",
+      "area": "library",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 43
+    },
+    {
+      "path": "/settings",
+      "element": "SettingsPage",
+      "file": "frontend/src/pages/home/SettingsPage.tsx",
+      "area": "settings",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 44
+    },
+    {
+      "path": "/quizzes",
+      "element": "QuizzesPage",
+      "file": "frontend/src/pages/home/quizzes/QuizzesPage.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 45
+    },
+    {
+      "path": "/quizzes/all",
+      "element": "AllQuizzesPage",
+      "file": "frontend/src/pages/home/quizzes/AllQuizzesPage.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 46
+    },
+    {
+      "path": "/quizzes/create",
+      "element": "CreateQuizPage",
+      "file": "frontend/src/pages/home/quizzes/CreateQuizPage.tsx",
+      "area": "quiz-studio",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 47
+    },
+    {
+      "path": "/quizzes/:id/edit",
+      "element": "EditQuizPage",
+      "file": "frontend/src/pages/home/quizzes/EditQuizPage.tsx",
+      "area": "quiz-studio",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 48
+    },
+    {
+      "path": "/admin/categories",
+      "element": "CategoryManagementPage",
+      "file": "frontend/src/pages/admin/CategoryManagementPage.tsx",
+      "area": "categories",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 49
+    },
+    {
+      "path": "/categories",
+      "element": "CategoriesPage",
+      "file": "frontend/src/pages/home/categories/CategoriesPage.tsx",
+      "area": "categories",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 53
+    },
+    {
+      "path": "/categories/all",
+      "element": "AllCategoriesPage",
+      "file": "frontend/src/pages/home/categories/AllCategoriesPage.tsx",
+      "area": "categories",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 54
+    },
+    {
+      "path": "/categories/:slug",
+      "element": "CategoryDetailPage",
+      "file": "frontend/src/pages/home/categories/CategoryDetailPage.tsx",
+      "area": "categories",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 55
+    },
+    {
+      "path": "/quizzes/:quizSlug",
+      "element": "QuizDetailPage",
+      "file": "frontend/src/pages/home/quizzes/QuizDetailPage.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 59
+    },
+    {
+      "path": "/quizzes/:quizSlug/take",
+      "element": "TakeQuizPage",
+      "file": "frontend/src/pages/home/quizzes/TakeQuizPage.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 60
+    },
+    {
+      "path": "/quizzes/:quizSlug/host",
+      "element": "HostQuizPage",
+      "file": "frontend/src/pages/home/quizzes/HostQuizPage.tsx",
+      "area": "quiz-sessions",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 64
+    },
+    {
+      "path": "/quiz-sessions/:sessionId/report",
+      "element": "QuizSessionReportPage",
+      "file": "frontend/src/pages/home/quizzes/QuizSessionReportPage.tsx",
+      "area": "quiz-sessions",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 68
+    },
+    {
+      "path": "/quizzes/:quizSlug/results/:resultId",
+      "element": "QuizResultsPage",
+      "file": "frontend/src/pages/home/quizzes/QuizResultsPage.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "MainLayout",
+        "HomeLayout"
+      ],
+      "gate": "AuthenticatedApp",
+      "declaredIn": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 72
+    },
+    {
+      "path": "/404",
+      "element": "NotFoundPage",
+      "file": "frontend/src/pages/NotFoundPage.tsx",
+      "area": "app-shell",
+      "layouts": [
+        "MainLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/App.tsx",
+      "line": 31
+    }
+  ]
+}

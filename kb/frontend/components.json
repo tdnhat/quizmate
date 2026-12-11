@@ -1,0 +1,5914 @@
+{
+  "schema": "quizmate-fe-kb-components/1",
+  "counts": {
+    "component": 373,
+    "hook": 56,
+    "context": 9,
+    "provider": 12,
+    "unused": 82,
+    "unreferencedFiles": 28,
+    "unresolvedImports": 0
+  },
+  "items": [
+    {
+      "name": "App",
+      "kind": "component",
+      "file": "frontend/src/App.tsx",
+      "line": 12,
+      "default": true,
+      "area": "app-shell",
+      "layer": "app",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "AuthenticatedApp",
+      "kind": "component",
+      "file": "frontend/src/components/auth/AuthenticatedApp.tsx",
+      "line": 21,
+      "default": false,
+      "area": "app-shell",
+      "layer": "components",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "BackButton",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/BackButton.tsx",
+      "line": 9,
+      "default": true,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "EmblaCarousel",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/EmblaCarousel/EmblaCarousel.tsx",
+      "line": 22,
+      "default": true,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "useDotButton",
+      "kind": "hook",
+      "file": "frontend/src/components/shared/components/EmblaCarousel/EmblaCarouselDotButtons.tsx",
+      "line": 15,
+      "default": false,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "shared"
+      ]
+    },
+    {
+      "name": "DotButton",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/EmblaCarousel/EmblaCarouselDotButtons.tsx",
+      "line": 60,
+      "default": false,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "shared"
+      ]
+    },
+    {
+      "name": "ErrorMessage",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/ErrorMessage.tsx",
+      "line": 7,
+      "default": true,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "discover"
+      ]
+    },
+    {
+      "name": "LoadingIndicator",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/LoadingIndicator.tsx",
+      "line": 1,
+      "default": true,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 3,
+      "importedBy": [
+        "quiz-studio",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "CreateQuizForm",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/Navbar/CreateQuizForm.tsx",
+      "line": 17,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "Navbar",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/Navbar/Navbar.tsx",
+      "line": 27,
+      "default": true,
+      "area": "app-shell",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "NavbarCreate",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/Navbar/NavbarCreate.tsx",
+      "line": 17,
+      "default": false,
+      "area": "app-shell",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "NavbarJoinCode",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/Navbar/NavbarJoinCode.tsx",
+      "line": 3,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "NavbarLogo",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/Navbar/NavbarLogo.tsx",
+      "line": 3,
+      "default": true,
+      "area": "app-shell",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "NavbarProfile",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/Navbar/NavbarProfile.tsx",
+      "line": 13,
+      "default": true,
+      "area": "app-shell",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "QuizCodeEntry",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/Navbar/QuizCodeEntry.tsx",
+      "line": 21,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "NoQuizzesFound",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/NoQuizzesFound.tsx",
+      "line": 3,
+      "default": true,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 3,
+      "importedBy": [
+        "categories",
+        "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "Pagination",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/Pagination.tsx",
+      "line": 9,
+      "default": true,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 3,
+      "importedBy": [
+        "categories",
+        "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "EnhancedLoader",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/loaders/DotLoader.tsx",
+      "line": 13,
+      "default": true,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 10,
+      "importedBy": [
+        "app-shell",
+        "library",
+        "quiz-sessions",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "Loader",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/loaders/DotLoader.tsx",
+      "line": 93,
+      "default": false,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "Loader",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/loaders/Loader.tsx",
+      "line": 1,
+      "default": true,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AppSidebar",
+      "kind": "component",
+      "file": "frontend/src/components/shared/components/sidebar/AppSidebar.tsx",
+      "line": 33,
+      "default": false,
+      "area": "app-shell",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "useDebounce",
+      "kind": "hook",
+      "file": "frontend/src/components/shared/hooks/useDebounce.ts",
+      "line": 4,
+      "default": false,
+      "area": "shared",
+      "layer": "shared-components",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "Accordion",
+      "kind": "component",
+      "file": "frontend/src/components/ui/accordion.tsx",
+      "line": 7,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AccordionItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/accordion.tsx",
+      "line": 13,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AccordionTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/accordion.tsx",
+      "line": 26,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AccordionContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/accordion.tsx",
+      "line": 48,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AlertDialog",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 7,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "AlertDialogTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 13,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "AlertDialogPortal",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 21,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "AlertDialogOverlay",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 29,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "AlertDialogContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 45,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "AlertDialogHeader",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 64,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "AlertDialogFooter",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 77,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "AlertDialogTitle",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 93,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "AlertDialogDescription",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 106,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "AlertDialogAction",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 119,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "AlertDialogCancel",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert-dialog.tsx",
+      "line": 131,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "Alert",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert.tsx",
+      "line": 21,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "AlertTitle",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert.tsx",
+      "line": 34,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "AlertDescription",
+      "kind": "component",
+      "file": "frontend/src/components/ui/alert.tsx",
+      "line": 46,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "Avatar",
+      "kind": "component",
+      "file": "frontend/src/components/ui/avatar.tsx",
+      "line": 6,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "AvatarImage",
+      "kind": "component",
+      "file": "frontend/src/components/ui/avatar.tsx",
+      "line": 22,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "AvatarFallback",
+      "kind": "component",
+      "file": "frontend/src/components/ui/avatar.tsx",
+      "line": 35,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "Badge",
+      "kind": "component",
+      "file": "frontend/src/components/ui/badge.tsx",
+      "line": 28,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 17,
+      "importedBy": [
+        "categories",
+        "library",
+        "quiz-sessions",
+        "quiz-studio",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "Breadcrumb",
+      "kind": "component",
+      "file": "frontend/src/components/ui/breadcrumb.tsx",
+      "line": 7,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "categories",
+        "library",
+        "quiz-sessions",
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "BreadcrumbList",
+      "kind": "component",
+      "file": "frontend/src/components/ui/breadcrumb.tsx",
+      "line": 11,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "categories",
+        "library",
+        "quiz-sessions",
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "BreadcrumbItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/breadcrumb.tsx",
+      "line": 24,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "categories",
+        "library",
+        "quiz-sessions",
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "BreadcrumbLink",
+      "kind": "component",
+      "file": "frontend/src/components/ui/breadcrumb.tsx",
+      "line": 34,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "BreadcrumbPage",
+      "kind": "component",
+      "file": "frontend/src/components/ui/breadcrumb.tsx",
+      "line": 52,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "categories",
+        "library",
+        "quiz-sessions",
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "BreadcrumbSeparator",
+      "kind": "component",
+      "file": "frontend/src/components/ui/breadcrumb.tsx",
+      "line": 65,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "categories",
+        "library",
+        "quiz-sessions",
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "BreadcrumbEllipsis",
+      "kind": "component",
+      "file": "frontend/src/components/ui/breadcrumb.tsx",
+      "line": 83,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "Button",
+      "kind": "component",
+      "file": "frontend/src/components/ui/button.tsx",
+      "line": 37,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 59,
+      "importedBy": [
+        "app-shell",
+        "auth",
+        "categories",
+        "landing",
+        "library",
+        "quiz-sessions",
+        "quiz-studio",
+        "quizzes",
+        "shared"
+      ]
+    },
+    {
+      "name": "Card",
+      "kind": "component",
+      "file": "frontend/src/components/ui/card.tsx",
+      "line": 5,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 20,
+      "importedBy": [
+        "auth",
+        "library",
+        "quiz-sessions",
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "CardHeader",
+      "kind": "component",
+      "file": "frontend/src/components/ui/card.tsx",
+      "line": 18,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 11,
+      "importedBy": [
+        "auth",
+        "quiz-sessions",
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "CardTitle",
+      "kind": "component",
+      "file": "frontend/src/components/ui/card.tsx",
+      "line": 28,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 11,
+      "importedBy": [
+        "auth",
+        "quiz-sessions",
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "CardDescription",
+      "kind": "component",
+      "file": "frontend/src/components/ui/card.tsx",
+      "line": 38,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "quiz-sessions",
+        "settings"
+      ]
+    },
+    {
+      "name": "CardContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/card.tsx",
+      "line": 48,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 19,
+      "importedBy": [
+        "auth",
+        "library",
+        "quiz-sessions",
+        "quizzes",
+        "settings"
+      ]
+    },
+    {
+      "name": "CardFooter",
+      "kind": "component",
+      "file": "frontend/src/components/ui/card.tsx",
+      "line": 58,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 4,
+      "importedBy": [
+        "library",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "Carousel",
+      "kind": "component",
+      "file": "frontend/src/components/ui/carousel.tsx",
+      "line": 43,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "CarouselContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/carousel.tsx",
+      "line": 133,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "CarouselItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/carousel.tsx",
+      "line": 154,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "CarouselPrevious",
+      "kind": "component",
+      "file": "frontend/src/components/ui/carousel.tsx",
+      "line": 172,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "CarouselNext",
+      "kind": "component",
+      "file": "frontend/src/components/ui/carousel.tsx",
+      "line": 202,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "Checkbox",
+      "kind": "component",
+      "file": "frontend/src/components/ui/checkbox.tsx",
+      "line": 7,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "Command",
+      "kind": "component",
+      "file": "frontend/src/components/ui/command.tsx",
+      "line": 14,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "categories",
+        "library"
+      ]
+    },
+    {
+      "name": "CommandDialog",
+      "kind": "component",
+      "file": "frontend/src/components/ui/command.tsx",
+      "line": 30,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "CommandInput",
+      "kind": "component",
+      "file": "frontend/src/components/ui/command.tsx",
+      "line": 54,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "CommandList",
+      "kind": "component",
+      "file": "frontend/src/components/ui/command.tsx",
+      "line": 76,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "categories",
+        "library"
+      ]
+    },
+    {
+      "name": "CommandEmpty",
+      "kind": "component",
+      "file": "frontend/src/components/ui/command.tsx",
+      "line": 92,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "CommandGroup",
+      "kind": "component",
+      "file": "frontend/src/components/ui/command.tsx",
+      "line": 104,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "categories",
+        "library"
+      ]
+    },
+    {
+      "name": "CommandSeparator",
+      "kind": "component",
+      "file": "frontend/src/components/ui/command.tsx",
+      "line": 120,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "CommandItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/command.tsx",
+      "line": 133,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "categories",
+        "library"
+      ]
+    },
+    {
+      "name": "CommandShortcut",
+      "kind": "component",
+      "file": "frontend/src/components/ui/command.tsx",
+      "line": 149,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "Dialog",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 9,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "app-shell",
+        "categories",
+        "quiz-sessions",
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "DialogTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 15,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "app-shell",
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "DialogPortal",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 21,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DialogClose",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 27,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DialogOverlay",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 33,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DialogContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 49,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "app-shell",
+        "categories",
+        "quiz-sessions",
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "DialogHeader",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 75,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "app-shell",
+        "categories",
+        "quiz-sessions",
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "DialogFooter",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 85,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 4,
+      "importedBy": [
+        "categories",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "DialogTitle",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 98,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "app-shell",
+        "categories",
+        "quiz-sessions",
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "DialogDescription",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dialog.tsx",
+      "line": 111,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 6,
+      "importedBy": [
+        "app-shell",
+        "categories",
+        "quiz-sessions",
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "DropdownMenu",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 7,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "app-shell",
+        "library",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "DropdownMenuPortal",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 13,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DropdownMenuTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 21,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "app-shell",
+        "library",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "DropdownMenuContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 32,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "app-shell",
+        "library",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "DropdownMenuGroup",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 52,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DropdownMenuItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 60,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 3,
+      "importedBy": [
+        "app-shell",
+        "library",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "DropdownMenuCheckboxItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 83,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DropdownMenuRadioGroup",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 109,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DropdownMenuRadioItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 120,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DropdownMenuLabel",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 144,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DropdownMenuSeparator",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 164,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "app-shell",
+        "library"
+      ]
+    },
+    {
+      "name": "DropdownMenuShortcut",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 177,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DropdownMenuSub",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 193,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DropdownMenuSubTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 199,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DropdownMenuSubContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/dropdown-menu.tsx",
+      "line": 223,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "Form",
+      "kind": "component",
+      "file": "frontend/src/components/ui/form.tsx",
+      "line": 17,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 7,
+      "importedBy": [
+        "auth",
+        "quiz-studio",
+        "settings"
+      ]
+    },
+    {
+      "name": "FormField",
+      "kind": "component",
+      "file": "frontend/src/components/ui/form.tsx",
+      "line": 30,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 17,
+      "importedBy": [
+        "auth",
+        "quiz-studio",
+        "settings"
+      ]
+    },
+    {
+      "name": "useFormField",
+      "kind": "hook",
+      "file": "frontend/src/components/ui/form.tsx",
+      "line": 43,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "FormItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/form.tsx",
+      "line": 74,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 17,
+      "importedBy": [
+        "auth",
+        "quiz-studio",
+        "settings"
+      ]
+    },
+    {
+      "name": "FormLabel",
+      "kind": "component",
+      "file": "frontend/src/components/ui/form.tsx",
+      "line": 88,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 15,
+      "importedBy": [
+        "auth",
+        "quiz-studio",
+        "settings"
+      ]
+    },
+    {
+      "name": "FormControl",
+      "kind": "component",
+      "file": "frontend/src/components/ui/form.tsx",
+      "line": 105,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 17,
+      "importedBy": [
+        "auth",
+        "quiz-studio",
+        "settings"
+      ]
+    },
+    {
+      "name": "FormDescription",
+      "kind": "component",
+      "file": "frontend/src/components/ui/form.tsx",
+      "line": 123,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "FormMessage",
+      "kind": "component",
+      "file": "frontend/src/components/ui/form.tsx",
+      "line": 136,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 16,
+      "importedBy": [
+        "auth",
+        "quiz-studio",
+        "settings"
+      ]
+    },
+    {
+      "name": "Input",
+      "kind": "component",
+      "file": "frontend/src/components/ui/input.tsx",
+      "line": 5,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 24,
+      "importedBy": [
+        "auth",
+        "categories",
+        "library",
+        "quiz-sessions",
+        "quiz-studio",
+        "settings",
+        "shared"
+      ]
+    },
+    {
+      "name": "Label",
+      "kind": "component",
+      "file": "frontend/src/components/ui/label.tsx",
+      "line": 8,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 10,
+      "importedBy": [
+        "categories",
+        "library",
+        "quiz-studio",
+        "quizzes",
+        "shared"
+      ]
+    },
+    {
+      "name": "Popover",
+      "kind": "component",
+      "file": "frontend/src/components/ui/popover.tsx",
+      "line": 6,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 4,
+      "importedBy": [
+        "categories",
+        "library"
+      ]
+    },
+    {
+      "name": "PopoverTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/popover.tsx",
+      "line": 12,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 4,
+      "importedBy": [
+        "categories",
+        "library"
+      ]
+    },
+    {
+      "name": "PopoverContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/popover.tsx",
+      "line": 18,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 4,
+      "importedBy": [
+        "categories",
+        "library"
+      ]
+    },
+    {
+      "name": "PopoverAnchor",
+      "kind": "component",
+      "file": "frontend/src/components/ui/popover.tsx",
+      "line": 40,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "Progress",
+      "kind": "component",
+      "file": "frontend/src/components/ui/progress.tsx",
+      "line": 6,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "RadioGroup",
+      "kind": "component",
+      "file": "frontend/src/components/ui/radio-group.tsx",
+      "line": 7,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 5,
+      "importedBy": [
+        "categories",
+        "library",
+        "quiz-studio",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "RadioGroupItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/radio-group.tsx",
+      "line": 20,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 5,
+      "importedBy": [
+        "categories",
+        "library",
+        "quiz-studio",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "Select",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 7,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 9,
+      "importedBy": [
+        "categories",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "SelectGroup",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 13,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SelectValue",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 19,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 9,
+      "importedBy": [
+        "categories",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "SelectTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 25,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 9,
+      "importedBy": [
+        "categories",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "SelectContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 47,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 9,
+      "importedBy": [
+        "categories",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "SelectLabel",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 82,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SelectItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 95,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 9,
+      "importedBy": [
+        "categories",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "SelectSeparator",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 119,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SelectScrollUpButton",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 132,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SelectScrollDownButton",
+      "kind": "component",
+      "file": "frontend/src/components/ui/select.tsx",
+      "line": 150,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "Separator",
+      "kind": "component",
+      "file": "frontend/src/components/ui/separator.tsx",
+      "line": 6,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 7,
+      "importedBy": [
+        "categories",
+        "library",
+        "quizzes",
+        "shared"
+      ]
+    },
+    {
+      "name": "Sheet",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sheet.tsx",
+      "line": 7,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "SheetTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sheet.tsx",
+      "line": 11,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SheetClose",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sheet.tsx",
+      "line": 17,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SheetContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sheet.tsx",
+      "line": 45,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "SheetHeader",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sheet.tsx",
+      "line": 82,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "SheetFooter",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sheet.tsx",
+      "line": 92,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SheetTitle",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sheet.tsx",
+      "line": 102,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "SheetDescription",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sheet.tsx",
+      "line": 115,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio",
+        "shared"
+      ]
+    },
+    {
+      "name": "useSidebar",
+      "kind": "hook",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 45,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "SidebarProvider",
+      "kind": "provider",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 54,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "Sidebar",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 152,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "SidebarTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 254,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarRail",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 280,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarInset",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 305,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarInput",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 319,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarHeader",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 333,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarFooter",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 344,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarSeparator",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 355,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 369,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarGroup",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 383,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "SidebarGroupLabel",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 394,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarGroupAction",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 415,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarGroupContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 438,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "SidebarMenu",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 452,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "SidebarMenuItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 463,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "SidebarMenuButton",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 496,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "SidebarMenuAction",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 546,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarMenuBadge",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 578,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarMenuSkeleton",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 600,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarMenuSub",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 638,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarMenuSubItem",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 653,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "SidebarMenuSubButton",
+      "kind": "component",
+      "file": "frontend/src/components/ui/sidebar.tsx",
+      "line": 667,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "Skeleton",
+      "kind": "component",
+      "file": "frontend/src/components/ui/skeleton.tsx",
+      "line": 3,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 7,
+      "importedBy": [
+        "categories",
+        "discover",
+        "quiz-sessions",
+        "quizzes",
+        "shared"
+      ]
+    },
+    {
+      "name": "Slider",
+      "kind": "component",
+      "file": "frontend/src/components/ui/slider.tsx",
+      "line": 6,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "SmoothProgress",
+      "kind": "component",
+      "file": "frontend/src/components/ui/smooth-progress.tsx",
+      "line": 22,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "Table",
+      "kind": "component",
+      "file": "frontend/src/components/ui/table.tsx",
+      "line": 5,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 4,
+      "importedBy": [
+        "categories",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TableHeader",
+      "kind": "component",
+      "file": "frontend/src/components/ui/table.tsx",
+      "line": 20,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 4,
+      "importedBy": [
+        "categories",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TableBody",
+      "kind": "component",
+      "file": "frontend/src/components/ui/table.tsx",
+      "line": 30,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 4,
+      "importedBy": [
+        "categories",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TableFooter",
+      "kind": "component",
+      "file": "frontend/src/components/ui/table.tsx",
+      "line": 40,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "TableRow",
+      "kind": "component",
+      "file": "frontend/src/components/ui/table.tsx",
+      "line": 53,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 5,
+      "importedBy": [
+        "categories",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TableHead",
+      "kind": "component",
+      "file": "frontend/src/components/ui/table.tsx",
+      "line": 66,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 4,
+      "importedBy": [
+        "categories",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TableCell",
+      "kind": "component",
+      "file": "frontend/src/components/ui/table.tsx",
+      "line": 79,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 5,
+      "importedBy": [
+        "categories",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TableCaption",
+      "kind": "component",
+      "file": "frontend/src/components/ui/table.tsx",
+      "line": 92,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "Textarea",
+      "kind": "component",
+      "file": "frontend/src/components/ui/textarea.tsx",
+      "line": 5,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 5,
+      "importedBy": [
+        "categories",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "TooltipProvider",
+      "kind": "provider",
+      "file": "frontend/src/components/ui/tooltip.tsx",
+      "line": 8,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions",
+        "shared"
+      ]
+    },
+    {
+      "name": "Tooltip",
+      "kind": "component",
+      "file": "frontend/src/components/ui/tooltip.tsx",
+      "line": 21,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions",
+        "shared"
+      ]
+    },
+    {
+      "name": "TooltipTrigger",
+      "kind": "component",
+      "file": "frontend/src/components/ui/tooltip.tsx",
+      "line": 31,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions",
+        "shared"
+      ]
+    },
+    {
+      "name": "TooltipContent",
+      "kind": "component",
+      "file": "frontend/src/components/ui/tooltip.tsx",
+      "line": 37,
+      "default": false,
+      "area": "shared",
+      "layer": "ui",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions",
+        "shared"
+      ]
+    },
+    {
+      "name": "LoginCard",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/login/LoginCard.tsx",
+      "line": 8,
+      "default": true,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "LoginForm",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/login/LoginForm.tsx",
+      "line": 22,
+      "default": true,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "PasswordRequirements",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/register/PasswordRequirements.tsx",
+      "line": 8,
+      "default": true,
+      "area": "auth",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "auth",
+        "settings"
+      ]
+    },
+    {
+      "name": "RegisterCard",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/register/RegisterCard.tsx",
+      "line": 9,
+      "default": true,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "RegisterForm",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/register/RegisterForm.tsx",
+      "line": 24,
+      "default": true,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "TermsField",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/register/fields/TermsField.tsx",
+      "line": 16,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "UsernameField",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/register/fields/UsernameField.tsx",
+      "line": 17,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "FormError",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/shared/FormError.tsx",
+      "line": 5,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "FormFooter",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/shared/FormFooter.tsx",
+      "line": 9,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "LoadingButton",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/shared/LoadingButton.tsx",
+      "line": 14,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 4,
+      "importedBy": [
+        "auth",
+        "settings"
+      ]
+    },
+    {
+      "name": "PasswordInput",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/shared/PasswordInput.tsx",
+      "line": 16,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "EmailField",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/shared/fields/EmailField.tsx",
+      "line": 16,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "PasswordField",
+      "kind": "component",
+      "file": "frontend/src/features/auth/components/shared/fields/PasswordField.tsx",
+      "line": 23,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "AuthContext",
+      "kind": "context",
+      "file": "frontend/src/features/auth/contexts/AuthContext.tsx",
+      "line": 34,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 3,
+      "importedBy": [
+        "auth",
+        "settings"
+      ]
+    },
+    {
+      "name": "AuthProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/auth/contexts/AuthContext.tsx",
+      "line": 49,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "useAuth",
+      "kind": "hook",
+      "file": "frontend/src/features/auth/hooks/useAuth.ts",
+      "line": 4,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 28,
+      "importedBy": [
+        "app-shell",
+        "auth",
+        "categories",
+        "landing",
+        "library",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useAuthMutations",
+      "kind": "hook",
+      "file": "frontend/src/features/auth/hooks/useAuthMutations.ts",
+      "line": 4,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "useAuthQuery",
+      "kind": "hook",
+      "file": "frontend/src/features/auth/hooks/useAuthQuery.ts",
+      "line": 5,
+      "default": false,
+      "area": "auth",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "auth"
+      ]
+    },
+    {
+      "name": "CategoryCard",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/CategoryCard.tsx",
+      "line": 26,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategoryGrid",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/CategoryGrid.tsx",
+      "line": 10,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategorySkeleton",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/CategorySkeleton.tsx",
+      "line": 3,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategoryAdminTable",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/admin/CategoryAdminTable.tsx",
+      "line": 24,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategoryDeleteDialog",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/admin/CategoryDeleteDialog.tsx",
+      "line": 30,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategoryFormDialog",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/admin/CategoryFormDialog.tsx",
+      "line": 49,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategoryCarousel",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/category-card/CategoryCarousel.tsx",
+      "line": 29,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "categories",
+        "discover"
+      ]
+    },
+    {
+      "name": "CategoryDetailBreadcrumb",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/category-detail/CategoryDetailBreadcrumb.tsx",
+      "line": 14,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 3,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategoryDetailContainer",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/category-detail/CategoryDetailContainer.tsx",
+      "line": 7,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategoryHeader",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/category-detail/CategoryHeader.tsx",
+      "line": 5,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "FilterDropdown",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/category-detail/FilterDropdown.tsx",
+      "line": 16,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "SearchBar",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/category-detail/SearchBar.tsx",
+      "line": 6,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "SortCombobox",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/category-detail/SortCombobox.tsx",
+      "line": 24,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "ViewMode",
+      "kind": "component",
+      "file": "frontend/src/features/categories/components/category-detail/ViewMode.tsx",
+      "line": 9,
+      "default": true,
+      "area": "categories",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "CategoriesContext",
+      "kind": "context",
+      "file": "frontend/src/features/categories/contexts/CategoriesContext.tsx",
+      "line": 14,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategoriesProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/categories/contexts/CategoriesContext.tsx",
+      "line": 26,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "CategoryDetailContext",
+      "kind": "context",
+      "file": "frontend/src/features/categories/contexts/CategoryDetailContext.tsx",
+      "line": 30,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 3,
+      "importedBy": [
+        "categories",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "CategoryDetailProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/categories/contexts/CategoryDetailContext.tsx",
+      "line": 39,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "useCategories",
+      "kind": "hook",
+      "file": "frontend/src/features/categories/hooks/useCategories.ts",
+      "line": 4,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 4,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "useCategoryDetail",
+      "kind": "hook",
+      "file": "frontend/src/features/categories/hooks/useCategoryDetail.tsx",
+      "line": 4,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CategoriesSection",
+      "kind": "component",
+      "file": "frontend/src/features/discover/components/CategoriesSection.tsx",
+      "line": 8,
+      "default": true,
+      "area": "discover",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "discover"
+      ]
+    },
+    {
+      "name": "RecommendedSection",
+      "kind": "component",
+      "file": "frontend/src/features/discover/components/RecommendedSection.tsx",
+      "line": 15,
+      "default": true,
+      "area": "discover",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "discover"
+      ]
+    },
+    {
+      "name": "SectionHeader",
+      "kind": "component",
+      "file": "frontend/src/features/discover/components/SectionHeader.tsx",
+      "line": 11,
+      "default": true,
+      "area": "discover",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "discover"
+      ]
+    },
+    {
+      "name": "useFilter",
+      "kind": "hook",
+      "file": "frontend/src/features/filters/hooks/useFilter.ts",
+      "line": 9,
+      "default": false,
+      "area": "categories",
+      "layer": "features",
+      "importers": 3,
+      "importedBy": [
+        "categories"
+      ]
+    },
+    {
+      "name": "CTASection",
+      "kind": "component",
+      "file": "frontend/src/features/landing/components/CTASection.tsx",
+      "line": 5,
+      "default": true,
+      "area": "landing",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "FeaturesSection",
+      "kind": "component",
+      "file": "frontend/src/features/landing/components/FeaturesSection.tsx",
+      "line": 3,
+      "default": true,
+      "area": "landing",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "FooterSection",
+      "kind": "component",
+      "file": "frontend/src/features/landing/components/FooterSection.tsx",
+      "line": 4,
+      "default": true,
+      "area": "landing",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "HeroSection",
+      "kind": "component",
+      "file": "frontend/src/features/landing/components/HeroSection.tsx",
+      "line": 6,
+      "default": true,
+      "area": "landing",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "Navbar",
+      "kind": "component",
+      "file": "frontend/src/features/landing/components/NavbarSection.tsx",
+      "line": 5,
+      "default": true,
+      "area": "landing",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "PricingSection",
+      "kind": "component",
+      "file": "frontend/src/features/landing/components/PricingSection.tsx",
+      "line": 5,
+      "default": true,
+      "area": "landing",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "TestimonialsSection",
+      "kind": "component",
+      "file": "frontend/src/features/landing/components/TestimonialsSection.tsx",
+      "line": 14,
+      "default": true,
+      "area": "landing",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "HostedSessionsList",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/HostedSessionsList.tsx",
+      "line": 37,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibraryBreadcrumb",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibraryBreadcrumb.tsx",
+      "line": 10,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibraryContent",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibraryContent.tsx",
+      "line": 10,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibraryFilter",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibraryFilter.tsx",
+      "line": 16,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibraryFilterBar",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibraryFilterBar.tsx",
+      "line": 18,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibraryHeader",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibraryHeader.tsx",
+      "line": 11,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibrarySearch",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibrarySearch.tsx",
+      "line": 15,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "LibrarySearchInput",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibrarySearchInput.tsx",
+      "line": 6,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibrarySort",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibrarySort.tsx",
+      "line": 24,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibraryTabs",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibraryTabs.tsx",
+      "line": 17,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibraryViewToggle",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/LibraryViewToggle.tsx",
+      "line": 11,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "QuizCard",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/QuizCard.tsx",
+      "line": 18,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "QuizList",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/QuizList.tsx",
+      "line": 14,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "QuizCardContent",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/quiz-card/QuizCardContent.tsx",
+      "line": 18,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "QuizCardThumbnail",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/quiz-card/QuizCardThumbnail.tsx",
+      "line": 41,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "QuizDeleteDialog",
+      "kind": "component",
+      "file": "frontend/src/features/library/components/quiz-card/QuizDeleteDialog.tsx",
+      "line": 22,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibraryContext",
+      "kind": "context",
+      "file": "frontend/src/features/library/context/LibraryContext.tsx",
+      "line": 41,
+      "default": true,
+      "area": "library",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useLibraryContext",
+      "kind": "hook",
+      "file": "frontend/src/features/library/context/LibraryContext.tsx",
+      "line": 57,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 8,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "LibraryProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/library/context/LibraryContext.tsx",
+      "line": 66,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "useIsSaved",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useIsSaved.ts",
+      "line": 5,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useToggleSaveQuizMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useLibraryMutations.ts",
+      "line": 42,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "useDeleteQuizMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useLibraryMutations.ts",
+      "line": 70,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "useDuplicateQuizMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useLibraryMutations.ts",
+      "line": 86,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "usePublishOrReactivateQuizMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useLibraryMutations.ts",
+      "line": 101,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "useArchiveQuizMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useLibraryMutations.ts",
+      "line": 122,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "useToggleVisibilityMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useLibraryMutations.ts",
+      "line": 137,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "useLibraryQuizzesQuery",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useLibraryQueries.ts",
+      "line": 6,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "useSavedQuizzesQuery",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useLibraryQueries.ts",
+      "line": 27,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useIsQuizSavedQuery",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/useLibraryQueries.ts",
+      "line": 48,
+      "default": false,
+      "area": "library",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "ViewModeToggle",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/ViewModeToggle.tsx",
+      "line": 13,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AuthRequired",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/join/AuthRequired.tsx",
+      "line": 7,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "ErrorState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/join/ErrorState.tsx",
+      "line": 12,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "JoinQuizCard",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/join/JoinQuizCard.tsx",
+      "line": 23,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "JoinQuizLayout",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/join/JoinQuizLayout.tsx",
+      "line": 7,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "LoadingState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/join/LoadingState.tsx",
+      "line": 3,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "SessionInfo",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/join/SessionInfo.tsx",
+      "line": 8,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ActiveQuestionState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/ActiveQuestionState.tsx",
+      "line": 28,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "BetweenQuestionsState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/BetweenQuestionsState.tsx",
+      "line": 31,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "EndedState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/EndedState.tsx",
+      "line": 15,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ErrorState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/ErrorState.tsx",
+      "line": 11,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "FeedbackDisplay",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/FeedbackDisplay.tsx",
+      "line": 17,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "LoadingState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/LoadingState.tsx",
+      "line": 7,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ParticipantLayout",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/ParticipantLayout.tsx",
+      "line": 7,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ParticipantQuestionTransition",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/ParticipantQuestionTransition.tsx",
+      "line": 35,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "QuestionAnswers",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/QuestionAnswers.tsx",
+      "line": 18,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "QuestionTransition",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/QuestionTransition.tsx",
+      "line": 35,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "QuizCard",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/QuizCard.tsx",
+      "line": 17,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 4,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ScoreBadge",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/ScoreBadge.tsx",
+      "line": 8,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 3,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ShowingResultsState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/ShowingResultsState.tsx",
+      "line": 22,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "WaitingToStartState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/participant/WaitingToStartState.tsx",
+      "line": 11,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "AuthorInfo",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/AuthorInfo.tsx",
+      "line": 9,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "CreateQuizModal",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/CreateQuizModal.tsx",
+      "line": 1,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "DifficultyBadge",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/DifficultyBadge.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizCard",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/QuizCard.tsx",
+      "line": 20,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizCarousel",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/QuizCarousel.tsx",
+      "line": 29,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "discover",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizGrid",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/QuizGrid.tsx",
+      "line": 26,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 3,
+      "importedBy": [
+        "categories",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizSkeleton",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/QuizSkeleton.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizStatistics",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/QuizStatistics.tsx",
+      "line": 9,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizThumbnail",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/QuizThumbnail.tsx",
+      "line": 10,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "RatingDisplay",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-card/RatingDisplay.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizDetailBreadcrumb",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/QuizDetailBreadcrumb.tsx",
+      "line": 11,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizDetailContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/QuizDetailContainer.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizDetailSkeleton",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/QuizDetailSkeleton.tsx",
+      "line": 4,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizQuestionPreview",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-main-content/PreviewQuestionItem.tsx",
+      "line": 14,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizDescription",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-main-content/QuizDescription.tsx",
+      "line": 5,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizLeaderboardPanel",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-main-content/QuizLeaderboardPanel.tsx",
+      "line": 75,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizMainContent",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-main-content/QuizMainContent.tsx",
+      "line": 10,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizPreviewQuestions",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-main-content/QuizPreviewQuestions.tsx",
+      "line": 8,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizRating",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-main-content/QuizRating.tsx",
+      "line": 8,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizThumbnail",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-main-content/QuizThumbnail.tsx",
+      "line": 5,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizTitle",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-main-content/QuizTitle.tsx",
+      "line": 5,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizSidebar",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/QuizSidebar.tsx",
+      "line": 4,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizActionCard",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-action-card/QuizActionCard.tsx",
+      "line": 5,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizCTAButtons",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-action-card/QuizCTAButtons.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizDifficultyBadge",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-action-card/QuizDifficultyBadge.tsx",
+      "line": 9,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizDuration",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-action-card/QuizDuration.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizOwnerInfo",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-action-card/QuizOwnerInfo.tsx",
+      "line": 10,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizQuestionCount",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-action-card/QuizQuestionCount.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizStatistics",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-action-card/QuizStatistics.tsx",
+      "line": 9,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizTagsList",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-action-card/QuizTagsList.tsx",
+      "line": 8,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizShareCard",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-share-card/QuizShareCard.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizShareOptions",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-detail/quiz-sidebar/quiz-share-card/QuizShareOptions.tsx",
+      "line": 4,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AIQuizDialog",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/AIQuizDialog.tsx",
+      "line": 34,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "BasicDetailsStep",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/BasicDetailsStep.tsx",
+      "line": 10,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "FormStepIndicator",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/FormStepIndicator.tsx",
+      "line": 6,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "MultiStepQuizForm",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/MultiStepQuizForm.tsx",
+      "line": 31,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "QuestionsStep",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/QuestionsStep.tsx",
+      "line": 14,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "ReviewStep",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/ReviewStep.tsx",
+      "line": 20,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "CategoryField",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/basic-details/CategoryField.tsx",
+      "line": 24,
+      "default": true,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "DescriptionField",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/basic-details/DescriptionField.tsx",
+      "line": 16,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "DifficultyField",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/basic-details/DifficultyField.tsx",
+      "line": 36,
+      "default": true,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "PassingScoreField",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/basic-details/PassingScoreField.tsx",
+      "line": 15,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuizBasicDetails",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/basic-details/QuizBasicDetails.tsx",
+      "line": 19,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "TagsField",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/basic-details/TagsField.tsx",
+      "line": 24,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "ThumbnailField",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/basic-details/ThumbnailField.tsx",
+      "line": 14,
+      "default": true,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "TimeField",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/basic-details/TimeField.tsx",
+      "line": 26,
+      "default": true,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "TitleField",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/basic-details/TitleField.tsx",
+      "line": 17,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "AnswerItem",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/questions/AnswerItem.tsx",
+      "line": 17,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "AnswersList",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/questions/AnswersList.tsx",
+      "line": 12,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuestionDetails",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/questions/QuestionDetails.tsx",
+      "line": 26,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuestionImageField",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/questions/QuestionImageField.tsx",
+      "line": 14,
+      "default": true,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuestionsForm",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-form/questions/QuestionsForm.tsx",
+      "line": 22,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "NextSteps",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-results/NextSteps.tsx",
+      "line": 1,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "QuizResultsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-results/QuizResultsContainer.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionReview",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-results/question-review/QuestionReview.tsx",
+      "line": 13,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "ResultStatistics",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-results/results-summary/ResultsStatistics.tsx",
+      "line": 4,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "ResultsSummary",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-results/results-summary/ResultsSummary.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AutoTransitionTimer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/AutoTransitionTimer.tsx",
+      "line": 12,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "BetweenQuestionsCountdown",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/BetweenQuestionsCountdown.tsx",
+      "line": 10,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "BetweenQuestionsState",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/BetweenQuestionsState.tsx",
+      "line": 12,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostQuizContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/HostQuizContainer.tsx",
+      "line": 18,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "JoinInformation",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/JoinInformation.tsx",
+      "line": 24,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ParticipantsList",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/ParticipantList.tsx",
+      "line": 34,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 4,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "QuestionDisplay",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/QuestionDisplay.tsx",
+      "line": 22,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "QuizSessionBreadcrumb",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/QuizSessionBreadcrumb.tsx",
+      "line": 15,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "SessionSummarize",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/SessionSummarize.tsx",
+      "line": 14,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "EmptyRow",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/participants/EmptyRow.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ListHeader",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/participants/ListHeader.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ParticipantAvatar",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/participants/ParticipantAvatar.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ParticipantRow",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/participants/ParticipantRow.tsx",
+      "line": 15,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "RefreshButton",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/participants/RefreshButton.tsx",
+      "line": 8,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ScoreBadge",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/participants/ScoreBadge.tsx",
+      "line": 11,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "SearchInput",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/participants/SearchInput.tsx",
+      "line": 9,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "StatusBadge",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/participants/StatusBadge.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "PodiumPosition",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/summarize/PodiumPosition.tsx",
+      "line": 10,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "StandingsTable",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/summarize/StandingsTable.tsx",
+      "line": 9,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "StatsOverview",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/summarize/StatsOverview.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "TopPerformers",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/summarize/TopPerformers.tsx",
+      "line": 10,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "WinnerCard",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-session/summarize/WinnerCard.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "QuestionEditorCanvas",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-studio/QuestionEditorCanvas.tsx",
+      "line": 34,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuestionSidebar",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-studio/QuestionSidebar.tsx",
+      "line": 27,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuizSettingsDrawer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-studio/QuizSettingsDrawer.tsx",
+      "line": 35,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuizStudioLayout",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quiz-studio/QuizStudioLayout.tsx",
+      "line": 30,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "useQuizStudio",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/components/quiz-studio/useQuizStudio.ts",
+      "line": 145,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuizzesBreadcrumb",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/quizzes/QuizzesBreadcrumb.tsx",
+      "line": 14,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TakeQuizContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/TakeQuizContainer.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AnswerOption",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/AnswerOption.tsx",
+      "line": 12,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AnswersList",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/AnswersList.tsx",
+      "line": 5,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "ConfirmationModal",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/ConfirmationModal.tsx",
+      "line": 4,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "FlagButton",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/FlagButton.tsx",
+      "line": 5,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "NavigationButtons",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/NavigationButtons.tsx",
+      "line": 5,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "ProgressBar",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/ProgressBar.tsx",
+      "line": 3,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionDisplay",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/QuestionDisplay.tsx",
+      "line": 10,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionImage",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/QuestionImage.tsx",
+      "line": 3,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionNumber",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/QuestionNumber.tsx",
+      "line": 3,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionText",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/QuestionText.tsx",
+      "line": 3,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizHeader",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/QuizHeader.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "Timer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-main-content/Timer.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionGrid",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-sidebar/QuestionGrid.tsx",
+      "line": 4,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionGridItem",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-sidebar/QuestionGridItem.tsx",
+      "line": 8,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionLegend",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-sidebar/QuestionLegend.tsx",
+      "line": 3,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionOverview",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-sidebar/QuestionOverview.tsx",
+      "line": 11,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizSummary",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/components/take-quiz/take-quiz-sidebar/QuizSummary.tsx",
+      "line": 3,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "HostQuizContext",
+      "kind": "context",
+      "file": "frontend/src/features/quizzes/contexts/HostQuizContext.tsx",
+      "line": 7,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostQuizProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/quizzes/contexts/HostQuizContext.tsx",
+      "line": 9,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "QuizFormContext",
+      "kind": "context",
+      "file": "frontend/src/features/quizzes/contexts/QuizFormContext.tsx",
+      "line": 36,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuizFormProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/quizzes/contexts/QuizFormContext.tsx",
+      "line": 45,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "QuizResultsContext",
+      "kind": "context",
+      "file": "frontend/src/features/quizzes/contexts/QuizResultsContext.tsx",
+      "line": 52,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizResultsProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/quizzes/contexts/QuizResultsContext.tsx",
+      "line": 61,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizzesContext",
+      "kind": "context",
+      "file": "frontend/src/features/quizzes/contexts/QuizzesContext.tsx",
+      "line": 25,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 4,
+      "importedBy": [
+        "categories",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizzesProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/quizzes/contexts/QuizzesContext.tsx",
+      "line": 33,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "app-shell",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TakeQuizContext",
+      "kind": "context",
+      "file": "frontend/src/features/quizzes/contexts/TakeQuizContext.tsx",
+      "line": 33,
+      "default": true,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TakeQuizProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/quizzes/contexts/TakeQuizContext.tsx",
+      "line": 40,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useQuizConnection",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/core/useQuizConnection.ts",
+      "line": 18,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useQuizEvents",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/core/useQuizEvents.ts",
+      "line": 27,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useQuizSessionHub",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/core/useQuizSessionHub.ts",
+      "line": 21,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useHostQuiz",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/deprecated/useHostQuiz.ts",
+      "line": 10,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useJoinQuiz",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/deprecated/useJoinQuiz.ts",
+      "line": 20,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useQuizActions",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/deprecated/useQuizActions.ts",
+      "line": 22,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useQuizEvents",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/deprecated/useQuizEvents.ts",
+      "line": 26,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useQuizSession",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/deprecated/useQuizSession.ts",
+      "line": 20,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useQuizSessionHub",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/deprecated/useQuizSessionHub.ts",
+      "line": 24,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useSessionByJoinCode",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/deprecated/useSessionByJoinCode.ts",
+      "line": 8,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useSessionDetails",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/deprecated/useSessionDetails.ts",
+      "line": 19,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useHostQuiz",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/host/useHostQuiz.ts",
+      "line": 9,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useQuizActions",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/host/useQuizActions.ts",
+      "line": 17,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useJoinQuiz",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/participant/useJoinQuiz.ts",
+      "line": 25,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useParticipateQuiz",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/participant/useParticipateQuiz.ts",
+      "line": 75,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useSessionByJoinCode",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/participant/useSessionByJoinCode.ts",
+      "line": 7,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useCreateQuizSession",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/session/useSessionHooks.ts",
+      "line": 56,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useQuizSession",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/session/useSessionHooks.ts",
+      "line": 66,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useSessionDetailsQuery",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/session/useSessionHooks.ts",
+      "line": 103,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useSessionDetails",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/session/useSessionHooks.ts",
+      "line": 115,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useSessionByJoinCode",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/session/useSessionHooks.ts",
+      "line": 135,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useJoinQuiz",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/session/useSessionHooks.ts",
+      "line": 153,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useMyHostedSessionsQuery",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/session/useSessionReportHooks.ts",
+      "line": 4,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "library"
+      ]
+    },
+    {
+      "name": "useSessionReportQuery",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/session/useSessionReportHooks.ts",
+      "line": 10,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useQuizForm",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/useQuizForm.ts",
+      "line": 4,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 9,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "useQuizLeaderboard",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/useQuizLeaderboard.ts",
+      "line": 16,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useQuizResults",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/useQuizResults.ts",
+      "line": 4,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 4,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useQuizzes",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/useQuizzes.ts",
+      "line": 4,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "discover"
+      ]
+    },
+    {
+      "name": "useSaveQuizMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/useSaveQuizMutation.ts",
+      "line": 16,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useTakeQuiz",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/useTakeQuiz.ts",
+      "line": 4,
+      "default": false,
+      "area": "quizzes",
+      "layer": "features",
+      "importers": 18,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "PasswordSection",
+      "kind": "component",
+      "file": "frontend/src/features/settings/components/PasswordSection.tsx",
+      "line": 39,
+      "default": false,
+      "area": "settings",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "settings"
+      ]
+    },
+    {
+      "name": "ProfileSection",
+      "kind": "component",
+      "file": "frontend/src/features/settings/components/ProfileSection.tsx",
+      "line": 37,
+      "default": false,
+      "area": "settings",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "settings"
+      ]
+    },
+    {
+      "name": "SettingsBreadcrumb",
+      "kind": "component",
+      "file": "frontend/src/features/settings/components/SettingsBreadcrumb.tsx",
+      "line": 5,
+      "default": true,
+      "area": "settings",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "settings"
+      ]
+    },
+    {
+      "name": "SettingsProvider",
+      "kind": "provider",
+      "file": "frontend/src/features/settings/contexts/SettingsContext.tsx",
+      "line": 22,
+      "default": false,
+      "area": "settings",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "settings"
+      ]
+    },
+    {
+      "name": "useSettingsContext",
+      "kind": "hook",
+      "file": "frontend/src/features/settings/contexts/SettingsContext.tsx",
+      "line": 121,
+      "default": false,
+      "area": "settings",
+      "layer": "features",
+      "importers": 2,
+      "importedBy": [
+        "settings"
+      ]
+    },
+    {
+      "name": "useSettingsMutations",
+      "kind": "hook",
+      "file": "frontend/src/features/settings/hooks/useSettingsMutations.ts",
+      "line": 7,
+      "default": false,
+      "area": "settings",
+      "layer": "features",
+      "importers": 1,
+      "importedBy": [
+        "settings"
+      ]
+    },
+    {
+      "name": "useIsMobile",
+      "kind": "hook",
+      "file": "frontend/src/hooks/use-mobile.ts",
+      "line": 5,
+      "default": false,
+      "area": "shared",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "shared"
+      ]
+    },
+    {
+      "name": "useViewportSize",
+      "kind": "hook",
+      "file": "frontend/src/hooks/useViewportSize.ts",
+      "line": 8,
+      "default": false,
+      "area": "shared",
+      "layer": "hooks",
+      "importers": 5,
+      "importedBy": [
+        "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AuthLayout",
+      "kind": "component",
+      "file": "frontend/src/layouts/AuthLayout.tsx",
+      "line": 3,
+      "default": true,
+      "area": "app-shell",
+      "layer": "layouts",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "HomeLayout",
+      "kind": "component",
+      "file": "frontend/src/layouts/HomeLayout.tsx",
+      "line": 9,
+      "default": true,
+      "area": "app-shell",
+      "layer": "layouts",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "MainLayout",
+      "kind": "component",
+      "file": "frontend/src/layouts/MainLayout.tsx",
+      "line": 6,
+      "default": true,
+      "area": "app-shell",
+      "layer": "layouts",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "ProtectedRoute",
+      "kind": "component",
+      "file": "frontend/src/layouts/ProtectedRoute.tsx",
+      "line": 6,
+      "default": false,
+      "area": "app-shell",
+      "layer": "layouts",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "LandingPage",
+      "kind": "component",
+      "file": "frontend/src/pages/LandingPage.tsx",
+      "line": 9,
+      "default": true,
+      "area": "landing",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "NotFoundPage",
+      "kind": "component",
+      "file": "frontend/src/pages/NotFoundPage.tsx",
+      "line": 3,
+      "default": true,
+      "area": "app-shell",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "CategoryManagementPage",
+      "kind": "component",
+      "file": "frontend/src/pages/admin/CategoryManagementPage.tsx",
+      "line": 32,
+      "default": true,
+      "area": "categories",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "LoginPage",
+      "kind": "component",
+      "file": "frontend/src/pages/auth/LoginPage.tsx",
+      "line": 16,
+      "default": true,
+      "area": "auth",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "RegisterPage",
+      "kind": "component",
+      "file": "frontend/src/pages/auth/RegisterPage.tsx",
+      "line": 5,
+      "default": true,
+      "area": "auth",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "HomePage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/HomePage.tsx",
+      "line": 4,
+      "default": true,
+      "area": "discover",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "LibraryPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/LibraryPage.tsx",
+      "line": 3,
+      "default": true,
+      "area": "library",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "SettingsPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/SettingsPage.tsx",
+      "line": 9,
+      "default": true,
+      "area": "settings",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "AllCategoriesPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/categories/AllCategoriesPage.tsx",
+      "line": 7,
+      "default": true,
+      "area": "categories",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "CategoriesPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/categories/CategoriesPage.tsx",
+      "line": 10,
+      "default": true,
+      "area": "categories",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "CategoryDetailPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/categories/CategoryDetailPage.tsx",
+      "line": 6,
+      "default": true,
+      "area": "categories",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "AllQuizzesPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/AllQuizzesPage.tsx",
+      "line": 59,
+      "default": true,
+      "area": "quizzes",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "CreateQuizPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/CreateQuizPage.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quiz-studio",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "EditQuizPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/EditQuizPage.tsx",
+      "line": 8,
+      "default": true,
+      "area": "quiz-studio",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "HostQuizPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/HostQuizPage.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "JoinQuizPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/JoinQuizPage.tsx",
+      "line": 17,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "ParticipateQuizPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/ParticipateQuizPage.tsx",
+      "line": 18,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "QuizDetailPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/QuizDetailPage.tsx",
+      "line": 9,
+      "default": true,
+      "area": "quizzes",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "QuizResultsPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/QuizResultsPage.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "QuizSessionReportPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/QuizSessionReportPage.tsx",
+      "line": 54,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "QuizzesPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/QuizzesPage.tsx",
+      "line": 10,
+      "default": true,
+      "area": "quizzes",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "TakeQuizPage",
+      "kind": "component",
+      "file": "frontend/src/pages/home/quizzes/TakeQuizPage.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    }
+  ],
+  "unreferencedFiles": [
+    "frontend/src/api/user.ts",
+    "frontend/src/components/shared/components/BackButton.tsx",
+    "frontend/src/components/shared/components/sidebar/index.ts",
+    "frontend/src/components/ui/carousel.tsx",
+    "frontend/src/features/categories/components/category-detail/ViewMode.tsx",
+    "frontend/src/features/library/components/LibrarySearch.tsx",
+    "frontend/src/features/library/utils.ts",
+    "frontend/src/features/quizzes/components/join/AuthRequired.tsx",
+    "frontend/src/features/quizzes/components/participant/QuestionTransition.tsx",
+    "frontend/src/features/quizzes/components/participant/ShowingResultsState.tsx",
+    "frontend/src/features/quizzes/components/quiz-card/CreateQuizModal.tsx",
+    "frontend/src/features/quizzes/components/quiz-form/MultiStepQuizForm.tsx",
+    "frontend/src/features/quizzes/components/quiz-results/NextSteps.tsx",
+    "frontend/src/features/quizzes/contexts/participant/TakeQuizContext.tsx",
+    "frontend/src/features/quizzes/hooks/deprecated/index.ts",
+    "frontend/src/features/quizzes/hooks/deprecated/useHostQuiz.ts",
+    "frontend/src/features/quizzes/hooks/deprecated/useJoinQuiz.ts",
+    "frontend/src/features/quizzes/hooks/deprecated/useQuizActions.ts",
+    "frontend/src/features/quizzes/hooks/deprecated/useQuizEvents.ts",
+    "frontend/src/features/quizzes/hooks/deprecated/useQuizSession.ts",
+    "frontend/src/features/quizzes/hooks/deprecated/useQuizSessionHub.ts",
+    "frontend/src/features/quizzes/hooks/deprecated/useSessionByJoinCode.ts",
+    "frontend/src/features/quizzes/hooks/deprecated/useSessionDetails.ts",
+    "frontend/src/features/quizzes/hooks/host/index.ts",
+    "frontend/src/features/quizzes/hooks/participant/index.ts",
+    "frontend/src/features/quizzes/hooks/participant/useJoinQuiz.ts",
+    "frontend/src/features/quizzes/index.ts",
+    "frontend/src/layouts/ProtectedRoute.tsx"
+  ],
+  "unresolvedImports": []
+}
