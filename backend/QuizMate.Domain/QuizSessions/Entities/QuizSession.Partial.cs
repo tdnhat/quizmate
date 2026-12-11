@@ -48,6 +48,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
                 return false;
             }
 
+            CurrentQuestionStartedAt = now;
             return true;
         }
 
@@ -80,6 +81,23 @@ namespace QuizMate.Domain.QuizSessions.Entities
             return question;
         }
 
+        public int ComputeAnswerTimeTakenSeconds(Question question, DateTime answeredAt)
+        {
+            if (!CurrentQuestionStartedAt.HasValue)
+            {
+                throw new ConflictException("No question is currently active.");
+            }
+
+            var elapsedSeconds = Math.Max(0d, (answeredAt - CurrentQuestionStartedAt.Value).TotalSeconds);
+            var timeLimitSeconds = QuizSessionParticipant.GetAnswerTimeLimitSeconds(question);
+            if (elapsedSeconds > timeLimitSeconds + AnswerTimeGraceSeconds)
+            {
+                throw new ConflictException("The time limit for this question has expired.");
+            }
+
+            return (int)Math.Floor(Math.Min(elapsedSeconds, timeLimitSeconds));
+        }
+
         public void EnsureActive()
         {
             if (Status != QuizSessionStatus.Active)
@@ -92,6 +110,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         {
             Status = QuizSessionStatus.Completed;
             EndedAt = now;
+            CurrentQuestionStartedAt = null;
         }
 
         private void EnsureHost(int userId, string message)

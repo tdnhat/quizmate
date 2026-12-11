@@ -61,7 +61,9 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         , AssignmentMode mode = AssignmentMode.Practice
         , DateTime? startAt = null
         , DateTime? dueAt = null
-        , int? maxAttempts = null) => new
+        , int? maxAttempts = null
+        , bool shuffleQuestions = false
+        , bool shuffleAnswers = false) => new
         {
             quizId,
             title = title ?? $"Assignment {Guid.NewGuid():N}",
@@ -73,6 +75,8 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
             startAt,
             dueAt,
             maxAttempts,
+            shuffleQuestions,
+            shuffleAnswers,
             showCorrectAnswersAfterDue = true,
         };
 
@@ -511,6 +515,70 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         var assignment = await api.Client(setup.Teacher).GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
         Assert.Equal("Published", assignment.Status);
         Assert.NotEqual("Hijacked", assignment.Title);
+    }
+
+    [Fact]
+    public async Task TakeAssignment_ShuffleQuestionsAndAnswers_ReordersDeterministicallyPerStudent()
+    {
+        var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
+        var teacherClient = api.Client(teacher);
+        var quizRequest = TestApi.QuizRequest(questionCount: 8, isPublic: false);
+        var quizId = await (await teacherClient.PostAsJsonAsync("/api/quizzes", quizRequest))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+        var quiz = await teacherClient.GetAsync<QuizResponse>($"/api/quizzes/{quizId}/draft");
+
+        var classroomId = await (await teacherClient.PostAsJsonAsync("/api/classrooms", new
+        {
+            name = $"Class {Guid.NewGuid():N}",
+            educationStage = EducationStage.UpperSecondary,
+            subjectId = TestApi.SeededSubjectId,
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        var classroom = await teacherClient.GetAsync<ClassroomResponse>($"/api/classrooms/{classroomId}");
+
+        var studentA = await api.CreateUserAsync("student");
+        var studentB = await api.CreateUserAsync("student");
+        await (await api.Client(studentA).PostAsJsonAsync("/api/classrooms/join", new { joinCode = classroom.JoinCode })).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await api.Client(studentB).PostAsJsonAsync("/api/classrooms/join", new { joinCode = classroom.JoinCode })).ShouldHaveStatus(HttpStatusCode.OK);
+
+        var setup = new ClassSetup(teacher, classroomId, quiz, [studentA, studentB]);
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(quiz.Id, shuffleQuestions: true, shuffleAnswers: true));
+
+        var firstLoadA = await api.Client(studentA).GetAsync<TakeQuizResponse>($"/api/assignments/{assignmentId}/take");
+        var secondLoadA = await api.Client(studentA).GetAsync<TakeQuizResponse>($"/api/assignments/{assignmentId}/take");
+        var loadB = await api.Client(studentB).GetAsync<TakeQuizResponse>($"/api/assignments/{assignmentId}/take");
+        var authored = await api.Client(teacher).GetAsync<TakeQuizResponse>($"/api/quizzes/{quiz.Id}");
+
+        Assert.Equal(firstLoadA.Questions.Select(q => q.Id), secondLoadA.Questions.Select(q => q.Id));
+        Assert.NotEqual(authored.Questions.Select(q => q.Id), firstLoadA.Questions.Select(q => q.Id));
+        Assert.NotEqual(firstLoadA.Questions.Select(q => q.Id), loadB.Questions.Select(q => q.Id));
+    }
+
+    [Fact]
+    public async Task TakeAssignment_ShuffleDisabled_PreservesAuthoredOrder()
+    {
+        var setup = await CreateClassAsync(studentCount: 1);
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, shuffleQuestions: false, shuffleAnswers: false));
+
+        var take = await api.Client(setup.Students[0]).GetAsync<TakeQuizResponse>($"/api/assignments/{assignmentId}/take");
+        var solo = await api.Client(setup.Students[0]).GetAsync<TakeQuizResponse>($"/api/quizzes/{setup.Quiz.Id}");
+
+        Assert.Equal(solo.Questions.Select(q => q.Id), take.Questions.Select(q => q.Id));
+    }
+
+    [Fact]
+    public async Task TakeAssignment_ClosedOrUntargeted_ReturnsConflictOrNotFound()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(
+            setup.Quiz.Id,
+            targetType: AssignmentTargetType.SelectedStudents,
+            targetStudentIds: [setup.Students[0].Id]));
+
+        await api.Client(setup.Students[1]).GetJsonAsync($"/api/assignments/{assignmentId}/take", HttpStatusCode.NotFound);
+
+        await (await api.Client(setup.Teacher).PostAsync($"/api/assignments/{assignmentId}/close", null))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+        await api.Client(setup.Students[0]).GetJsonAsync($"/api/assignments/{assignmentId}/take", HttpStatusCode.Conflict);
     }
 
     [Fact]

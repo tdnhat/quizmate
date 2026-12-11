@@ -111,7 +111,11 @@ public sealed class AssignmentExamModeTests(QuizMateApiFactory api)
     private static void AssertHidden(ResultResponse result)
     {
         Assert.False(result.AnswersRevealed);
-        Assert.Equal(2m, result.Score);
+        Assert.Equal(0m, result.Score);
+        Assert.Equal(0, result.CorrectAnswersCount);
+        Assert.Equal(0, result.IncorrectAnswersCount);
+        Assert.False(result.IsPassed);
+        Assert.Equal(0d, result.PassRate);
         Assert.All(result.ResultAnswers, answer =>
         {
             Assert.Null(answer.IsCorrect);

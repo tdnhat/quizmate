@@ -37,6 +37,9 @@ Issues found by reading the code on branch `v2` while writing the V2 integration
 | A1: a managed child could activate the `Teacher` or `Parent` persona. | `ProfileCommandService.ActivatePersonaAsync` returns `403` for managed children activating non-`Student` personas. Test `FamilyTests.ActivatePersona_ManagedChildActivatingTeacherOrParent_ReturnsForbidden`. |
 | A2: a parent could revoke a `ManagedChild` link before upgrading the child. | `ParentStudentLink.Revoke` returns `409` for parents until upgraded (admins can still revoke). Tests `FamilyTests.RevokeLink_ParentRevokesManagedChildLink_ReturnsConflictUntilUpgraded`, `FamilyTests.ResetManagedChildPassword_RevokedLink_ReturnsNotFound`. |
 | A3: `PATCH api/auth/me/default-persona` with an undefined persona returned `403` instead of `400`. | `ProfileCommandService.SetDefaultPersonaAsync` validates `Enum.IsDefined` before checking roles (`400`). Test `AccountPersonaTests.SetDefaultPersona_UndefinedPersona_ReturnsBadRequest`. |
+| C7: `ShuffleQuestions` and `ShuffleAnswers` were stored on `Assignment` but nothing applied them. | Added `GET api/assignments/{id}/take` in `AssignmentController` and `AssignmentQueryService.GetTakeQuizAsync` applying deterministic per-student question/answer shuffling. Tests `AssignmentTests.TakeAssignment_*`. |
+| S1: live session time bonus trusted client `timeTaken` and accepted answers after the time limit. | Added `QuizSession.CurrentQuestionStartedAt` (migration `AddLiveQuestionTimingAndEmailInfrastructure`) and `QuizSession.ComputeAnswerTimeTakenSeconds` with 2s grace. Tests `QuizSessionTests.SubmitAnswer_ClientSendsZeroTimeTaken_ComputesFromServerClock`, `*_AfterQuestionTimeLimit_ReturnsConflict`. |
+| A4: upgrading a managed child kept the parent's password and stored an unverified email immediately. | Added `IEmailSender` (`ConsoleEmailSender` + `ResendEmailSender` free-tier REST), `IEmailSendingService`, `EmailActionToken`, `OutboundEmail`, and two-step `POST api/auth/complete-managed-upgrade`. Tests `FamilyTests.UpgradeManagedChild_*`, `CompleteManagedUpgrade_*`. |
 
 ## Decisions
 
@@ -46,24 +49,6 @@ Made on 2026-12-11 before the fixes started.
 - **A2:** upgrading a managed child turns its link into an ordinary link. A parent cannot revoke a `ManagedChild` link: they upgrade the child first, then unlink.
 - **C1:** deleting a group that any assignment targets, published or closed, returns `409`.
 - **T1:** existing slugs keep their value. Only records created or renamed after the fix get the new slug.
-
-## Classrooms and assignments
-
-| # | Severity | Issue | Where |
-|---|---|---|---|
-| C7 | Low | `ShuffleQuestions` and `ShuffleAnswers` are stored but nothing applies them when a student takes the quiz. The take view `GET api/quizzes/{id}` does not know which assignment the student is taking, so applying them needs an assignment-aware take route. | `Assignment.cs`, `QuizQueryService.GetTakeQuizAsync` |
-
-## Account and family
-
-| # | Severity | Issue | Where |
-|---|---|---|---|
-| A4 | Medium | Upgrading a managed child keeps the password the parent chose, so the parent can still sign in to the now-independent account. The upgrade rotates the security stamp, which ends existing sessions, but does not hand the password over to the child. The email is also stored unverified: a parent can attach someone else's address, which then blocks that person from registering (`409`) and receives the child's password resets. Fixing it needs an email sender (none exists yet): send a confirmation link and let the child set a new password before the account counts as independent. | `FamilyCommandService.UpgradeManagedChildAsync`, `AppUser.UpgradeManagedChild` |
-
-## Live sessions
-
-| # | Severity | Issue | Where |
-|---|---|---|---|
-| S1 | Medium | The time bonus trusts the `timeTaken` the client sends, so a player who always sends `0` gets the maximum bonus (half the question's points) on every correct answer. The server also accepts answers after the question's time limit until the host moves on. Carried over from the V1 hub. Fixing it needs a schema change: store when the current question started on `QuizSession`, compute `timeTaken` on the server from that time and reject answers after the limit. | `QuizSessionParticipant.AnswerQuestion`, `SessionParticipantCommandService.SubmitAnswerAsync`, `QuizSession` |
 
 ## Plan items not implemented
 

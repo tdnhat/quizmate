@@ -2,6 +2,7 @@ using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Contracts.Assignments.Requests;
 using QuizMate.Contracts.Assignments.Responses;
 using QuizMate.Contracts.Common;
+using QuizMate.Contracts.Quizzes.Responses;
 
 namespace QuizMate.Application.Assignments.Queries.Assignments
 {
@@ -51,6 +52,22 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
 
         public Task<AssignmentResponse> HandleAsync(GetAssignmentByIdQuery query, CancellationToken cancellationToken) =>
             _assignmentQueryService.GetByIdAsync(query.Id, cancellationToken);
+    }
+
+    public record GetAssignmentTakeQuizQuery(int Id) : IQuery<TakeQuizResponse>;
+
+    internal sealed class GetAssignmentTakeQuizQueryHandler
+        : IQueryHandler<GetAssignmentTakeQuizQuery, TakeQuizResponse>
+    {
+        private readonly IAssignmentQueryService _assignmentQueryService;
+
+        public GetAssignmentTakeQuizQueryHandler(IAssignmentQueryService assignmentQueryService)
+        {
+            _assignmentQueryService = assignmentQueryService;
+        }
+
+        public Task<TakeQuizResponse> HandleAsync(GetAssignmentTakeQuizQuery query, CancellationToken cancellationToken) =>
+            _assignmentQueryService.GetTakeQuizAsync(query.Id, cancellationToken);
     }
 
     public record GetAssignmentSubmissionsQuery(int AssignmentId) : IQuery<List<AssignmentSubmissionSummaryResponse>>;

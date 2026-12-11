@@ -68,6 +68,18 @@ public sealed class FamilyTests(QuizMateApiFactory api)
     private Task<HttpResponseMessage> UpgradeAsync(TestUser parent, int studentId, string email) =>
         api.Client(parent).PostAsJsonAsync($"/api/family/children/{studentId}/upgrade", new { email });
 
+    private Task<HttpResponseMessage> CompleteUpgradeRequestAsync(string token, string newPassword) =>
+        api.Client().PostAsJsonAsync("/api/auth/complete-managed-upgrade", new { token, newPassword });
+
+    private async Task<string> CompleteUpgradeAsync(TestUser parent, int studentId, string email, string? newPassword = null)
+    {
+        await (await UpgradeAsync(parent, studentId, email)).ShouldHaveStatus(HttpStatusCode.NoContent);
+        var token = api.Emails.ExtractTokenFor(email);
+        var password = newPassword ?? NewPassword();
+        await (await CompleteUpgradeRequestAsync(token, password)).ShouldHaveStatus(HttpStatusCode.NoContent);
+        return password;
+    }
+
     private Task<HttpResponseMessage> RevokeAsync(TestUser? actor, int linkId) =>
         api.Client(actor).DeleteAsync($"/api/family/links/{linkId}");
 
@@ -180,23 +192,79 @@ public sealed class FamilyTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task UpgradeManagedChild_ValidEmail_ChildBecomesIndependentAndSignsInByEmail()
+    public async Task UpgradeManagedChild_ValidEmail_SendsConfirmationAndCompletesOnlyAfterChildSetsNewPassword()
+    {
+        var parent = await CreateParentAsync();
+        var child = await CreateChildAsync(parent);
+        var oldSession = await api.LoginAsync(child.UserName, child.Password);
+        var email = $"{child.UserName}@example.test";
+
+        var response = await UpgradeAsync(parent, child.StudentId, email);
+        await response.ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        // Before confirmation: child is still managed and the email is not yet claimed.
+        Assert.True(Assert.Single(await GetChildrenAsync(parent)).IsManagedChild);
+        using (var scope = api.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var outbound = await db.OutboundEmails
+                .Where(item => item.Recipient == email)
+                .OrderByDescending(item => item.Id)
+                .FirstOrDefaultAsync();
+            Assert.NotNull(outbound);
+            Assert.Equal(OutboundEmailStatus.Sent, outbound.Status);
+        }
+
+        var token = api.Emails.ExtractTokenFor(email);
+        var newPassword = NewPassword();
+        await (await CompleteUpgradeRequestAsync(token, newPassword)).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        // Parent's original password no longer works; old sessions are invalidated.
+        await (await api.Client().PostAsJsonAsync("/api/auth/login", new { identifier = email, password = child.Password }))
+            .ShouldHaveStatus(HttpStatusCode.Unauthorized);
+        await api.Client(oldSession).GetJsonAsync("/api/auth/me", HttpStatusCode.Unauthorized);
+
+        var childUser = await api.LoginAsync(email, newPassword);
+        var me = await api.Client(childUser).GetAsync<UserResponse>("/api/auth/me");
+        Assert.Equal(child.StudentId, me.Id);
+        Assert.False(me.IsManagedChild);
+        Assert.Equal(email, me.Email);
+        var listed = Assert.Single(await GetChildrenAsync(parent));
+        Assert.False(listed.IsManagedChild);
+    }
+
+    [Fact]
+    public async Task UpgradeManagedChild_ResendWithNewEmail_RevokesPreviousToken()
+    {
+        var parent = await CreateParentAsync();
+        var child = await CreateChildAsync(parent);
+        var firstEmail = $"{child.UserName}.first@example.test";
+        var secondEmail = $"{child.UserName}.second@example.test";
+
+        await (await UpgradeAsync(parent, child.StudentId, firstEmail)).ShouldHaveStatus(HttpStatusCode.NoContent);
+        var firstToken = api.Emails.ExtractTokenFor(firstEmail);
+
+        await (await UpgradeAsync(parent, child.StudentId, secondEmail)).ShouldHaveStatus(HttpStatusCode.NoContent);
+        var secondToken = api.Emails.ExtractTokenFor(secondEmail);
+
+        await (await CompleteUpgradeRequestAsync(firstToken, NewPassword())).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        await (await CompleteUpgradeRequestAsync(secondToken, NewPassword())).ShouldHaveStatus(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task CompleteManagedUpgrade_InvalidOrReusedToken_ReturnsBadRequest()
     {
         var parent = await CreateParentAsync();
         var child = await CreateChildAsync(parent);
         var email = $"{child.UserName}@example.test";
 
-        var response = await UpgradeAsync(parent, child.StudentId, email);
+        await (await CompleteUpgradeRequestAsync("non-existent-token", NewPassword())).ShouldHaveStatus(HttpStatusCode.BadRequest);
 
-        await response.ShouldHaveStatus(HttpStatusCode.NoContent);
-        var childUser = await api.LoginAsync(email, child.Password);
-        var me = await api.Client(childUser).GetAsync<UserResponse>("/api/auth/me");
-        Assert.Equal(child.StudentId, me.Id);
-        Assert.False(me.IsManagedChild);
-        Assert.Equal(email, me.Email);
-        // The parent keeps the link; the child is no longer managed.
-        var listed = Assert.Single(await GetChildrenAsync(parent));
-        Assert.False(listed.IsManagedChild);
+        await (await UpgradeAsync(parent, child.StudentId, email)).ShouldHaveStatus(HttpStatusCode.NoContent);
+        var token = api.Emails.ExtractTokenFor(email);
+        await (await CompleteUpgradeRequestAsync(token, NewPassword())).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        await (await CompleteUpgradeRequestAsync(token, NewPassword())).ShouldHaveStatus(HttpStatusCode.BadRequest);
     }
 
     [Fact]
@@ -293,8 +361,7 @@ public sealed class FamilyTests(QuizMateApiFactory api)
         await blocked.ShouldHaveStatus(HttpStatusCode.Conflict);
         Assert.Single(await GetChildrenAsync(parent));
 
-        await (await UpgradeAsync(parent, child.StudentId, $"{child.UserName}@example.test"))
-            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        await CompleteUpgradeAsync(parent, child.StudentId, $"{child.UserName}@example.test");
 
         var response = await RevokeAsync(parent, child.Response.LinkId);
 
@@ -308,8 +375,8 @@ public sealed class FamilyTests(QuizMateApiFactory api)
         var parent = await CreateParentAsync();
         var child = await CreateChildAsync(parent);
         var email = $"{child.UserName}@example.test";
-        await (await UpgradeAsync(parent, child.StudentId, email)).ShouldHaveStatus(HttpStatusCode.NoContent);
-        var childUser = await api.LoginAsync(email, child.Password);
+        var newPassword = await CompleteUpgradeAsync(parent, child.StudentId, email);
+        var childUser = await api.LoginAsync(email, newPassword);
 
         var response = await RevokeAsync(childUser, child.Response.LinkId);
 
@@ -557,17 +624,17 @@ public sealed class FamilyTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task ResetManagedChildPassword_UpgradedChild_ReturnsBadRequest()
+    public async Task ResetManagedChildPassword_UpgradedChild_ReturnsNotFound()
     {
         var parent = await CreateParentAsync();
         var child = await CreateChildAsync(parent);
-        await (await UpgradeAsync(parent, child.StudentId, $"{child.UserName}@example.test"))
-            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        var email = $"{child.UserName}@example.test";
+        var newPassword = await CompleteUpgradeAsync(parent, child.StudentId, email);
 
         var response = await ResetPasswordAsync(parent, child.StudentId, NewPassword());
 
-        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
-        await api.LoginAsync($"{child.UserName}@example.test", child.Password);
+        await response.ShouldHaveStatus(HttpStatusCode.NotFound);
+        await api.LoginAsync(email, newPassword);
     }
 
     [Fact]
@@ -595,16 +662,15 @@ public sealed class FamilyTests(QuizMateApiFactory api)
     }
 
     [Fact]
-    public async Task UpgradeManagedChild_AlreadyUpgraded_ReturnsBadRequest()
+    public async Task UpgradeManagedChild_AlreadyUpgraded_ReturnsNotFound()
     {
         var parent = await CreateParentAsync();
         var child = await CreateChildAsync(parent);
-        await (await UpgradeAsync(parent, child.StudentId, $"{child.UserName}@example.test"))
-            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        await CompleteUpgradeAsync(parent, child.StudentId, $"{child.UserName}@example.test");
 
         var response = await UpgradeAsync(parent, child.StudentId, $"{child.UserName}.again@example.test");
 
-        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+        await response.ShouldHaveStatus(HttpStatusCode.NotFound);
     }
 
     [Fact]

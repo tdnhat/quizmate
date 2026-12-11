@@ -76,6 +76,7 @@ namespace QuizMate.Domain.Account.Entities
             }
 
             Email = normalizedEmail;
+            EmailConfirmed = true;
             IsManagedChild = false;
         }
 

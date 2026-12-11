@@ -1,12 +1,37 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 146,
+    "operations": 148,
     "compatibility_routes": 0,
     "unresolved": 0,
     "controllers": 16
   },
   "operations": [
+    {
+      "operationId": "Account.CompleteManagedUpgrade",
+      "area": "account",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AccountController",
+      "action": "CompleteManagedUpgrade",
+      "file": "backend/QuizMate.Api/Controllers/AccountController.cs",
+      "verb": "POST",
+      "route": "api/auth/complete-managed-upgrade",
+      "params": [
+        {
+          "name": "request",
+          "type": "CompleteManagedChildUpgradeRequest",
+          "source": "body"
+        }
+      ],
+      "response": "IActionResult",
+      "auth": {
+        "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
     {
       "operationId": "Account.Login",
       "area": "account",
@@ -784,6 +809,31 @@
         }
       ],
       "response": "List<AssignmentSubmissionSummaryResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Assignment.TakeAssignment",
+      "area": "assignments",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "AssignmentController",
+      "action": "TakeAssignment",
+      "file": "backend/QuizMate.Api/Controllers/AssignmentController.cs",
+      "verb": "GET",
+      "route": "api/assignments/{id:int}/take",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "TakeQuizResponse",
       "auth": {
         "anonymous": false,
         "roles": [],

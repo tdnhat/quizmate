@@ -36,6 +36,9 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
             entity.Property(qs => qs.ClassroomId)
                 .HasColumnName("classroom_id");
 
+            entity.Property(qs => qs.CurrentQuestionStartedAt)
+                .HasColumnName("current_question_started_at");
+
             entity.HasOne(qs => qs.Classroom)
                 .WithMany()
                 .HasForeignKey(qs => qs.ClassroomId)

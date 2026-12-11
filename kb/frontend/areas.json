@@ -257,7 +257,7 @@
     "quizzes": {
       "metrics": {
         "files": 23,
-        "lines": 2352,
+        "lines": 2364,
         "components": 9,
         "hooks": 7,
         "useQuery": 4,

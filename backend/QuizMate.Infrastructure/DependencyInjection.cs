@@ -2,12 +2,14 @@ using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.Options;
+using QuizMate.Application.Abstractions.Email;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Common;
 using QuizMate.Infrastructure.Caching;
 using QuizMate.Infrastructure.Data;
 using QuizMate.Infrastructure.Data.Interceptors;
 using QuizMate.Infrastructure.Data.Translators;
+using QuizMate.Infrastructure.Email;
 using QuizMate.Infrastructure.Hangfire;
 using QuizMate.Infrastructure.Http;
 using QuizMate.Infrastructure.Repositories;
@@ -53,6 +55,19 @@ namespace QuizMate.Infrastructure
             services.AddTransient<QuizAiServiceHmacHandler>();
             services.AddHttpClient<IQuizAiService, QuizAiService>()
                 .AddHttpMessageHandler<QuizAiServiceHmacHandler>();
+
+            var emailSettings = configuration.GetSection(EmailSettings.SectionName).Get<EmailSettings>()
+                ?? new EmailSettings();
+            services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
+            services.AddScoped<IEmailSendingService, EmailSendingService>();
+            if (string.Equals(emailSettings.Provider, "Resend", StringComparison.OrdinalIgnoreCase))
+            {
+                services.AddHttpClient<IEmailSender, ResendEmailSender>();
+            }
+            else
+            {
+                services.AddScoped<IEmailSender, ConsoleEmailSender>();
+            }
 
             return services;
         }

@@ -389,6 +389,19 @@
         }
       ]
     },
+    "CompleteManagedChildUpgradeRequest": {
+      "file": "backend/QuizMate.Contracts/Account/Requests/CompleteManagedChildUpgradeRequest.cs",
+      "fields": [
+        {
+          "name": "Token",
+          "type": "string"
+        },
+        {
+          "name": "NewPassword",
+          "type": "string"
+        }
+      ]
+    },
     "CreateAnswerRequest": {
       "file": "backend/QuizMate.Contracts/Quizzes/Requests/CreateAnswerRequest.cs",
       "fields": [

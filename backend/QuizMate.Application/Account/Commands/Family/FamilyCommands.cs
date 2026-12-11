@@ -90,6 +90,25 @@ namespace QuizMate.Application.Account.Commands.Family
         }
     }
 
+    public record CompleteManagedChildUpgradeCommand(CompleteManagedChildUpgradeRequest Request) : ICommand;
+
+    internal sealed class CompleteManagedChildUpgradeCommandHandler
+        : ICommandHandler<CompleteManagedChildUpgradeCommand, Unit>
+    {
+        private readonly IFamilyCommandService _familyCommandService;
+
+        public CompleteManagedChildUpgradeCommandHandler(IFamilyCommandService familyCommandService)
+        {
+            _familyCommandService = familyCommandService;
+        }
+
+        public async Task<Unit> HandleAsync(CompleteManagedChildUpgradeCommand command, CancellationToken cancellationToken)
+        {
+            await _familyCommandService.CompleteManagedChildUpgradeAsync(command.Request, cancellationToken);
+            return Unit.Value;
+        }
+    }
+
     public record RevokeFamilyLinkCommand(int LinkId) : ICommand;
 
     internal sealed class RevokeFamilyLinkCommandHandler

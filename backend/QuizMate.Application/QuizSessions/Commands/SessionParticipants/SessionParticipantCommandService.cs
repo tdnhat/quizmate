@@ -217,7 +217,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 
         public async Task<SubmitQuizSessionAnswerResponse> SubmitAnswerAsync(int sessionId, SubmitQuizSessionAnswerRequest request, CancellationToken cancellationToken)
         {
-            var (questionId, timeTaken) = (request.QuestionId, request.TimeTaken);
+            var questionId = request.QuestionId;
             var input = new SubmittedAnswerInput(questionId
                 , request.AnswerId
                 , request.SelectedAnswerIds
@@ -231,7 +231,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 throw new ForbiddenException("This guest token is not valid for the requested session.");
             }
 
-            var (participant, sessionAnswer, response) = await _unitOfWork.ExecuteTransactionAsync(async token =>
+            var (participant, sessionAnswer, serverTimeTaken, response) = await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
                 var session = await _quizSessionRepo.FindForAnswerSubmissionAsync(sessionId, token)
                     ?? throw new NotFoundException("Session not found");
@@ -251,21 +251,23 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                     throw new ConflictException(QuizSessionParticipant.AlreadyAnsweredMessage);
                 }
 
-                var (submittedAnswer, basePoints, timeBonus) = currentParticipant.AnswerQuestion(question, input, timeTaken, Now);
+                var answeredAt = Now;
+                var computedTimeTaken = session.ComputeAnswerTimeTakenSeconds(question, answeredAt);
+                var (submittedAnswer, basePoints, timeBonus) = currentParticipant.AnswerQuestion(question, input, computedTimeTaken, answeredAt);
                 await _unitOfWork.SaveChangesAsync(token);
 
-                return (currentParticipant, submittedAnswer, new SubmitQuizSessionAnswerResponse
+                return (currentParticipant, submittedAnswer, computedTimeTaken, new SubmitQuizSessionAnswerResponse
                 {
                     IsCorrect = submittedAnswer.IsCorrect,
                     Points = submittedAnswer.EarnedPoints,
                     BasePoints = basePoints,
                     TimeBonus = timeBonus,
-                    TimeTaken = timeTaken,
+                    TimeTaken = computedTimeTaken,
                     NewScore = currentParticipant.Score,
                 });
             }, cancellationToken: cancellationToken);
 
-            await _quizSessionRealtimePusher.PushRealtimeWhenScoreUpdatedAsync(participant, sessionAnswer, timeTaken, cancellationToken);
+            await _quizSessionRealtimePusher.PushRealtimeWhenScoreUpdatedAsync(participant, sessionAnswer, serverTimeTaken, cancellationToken);
             return response;
         }
     }

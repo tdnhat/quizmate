@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using QuizMate.Application.Abstractions.Email;
 using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Curriculum.Entities;
 using QuizMate.Domain.Enums;
@@ -31,6 +32,7 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
         .Build();
 
     public FakeImageStorage Images { get; } = new();
+    public FakeEmailSender Emails { get; } = new();
 
     public async Task InitializeAsync()
     {
@@ -95,6 +97,9 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
         {
             services.RemoveAll<IImageStorage>();
             services.AddSingleton<IImageStorage>(Images);
+
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Emails);
 
             services.RemoveAll<IQuizAiService>();
             services.AddSingleton<IQuizAiService, FakeQuizAiService>();

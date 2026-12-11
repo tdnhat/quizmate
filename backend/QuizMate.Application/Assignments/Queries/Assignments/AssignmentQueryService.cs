@@ -2,13 +2,17 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Classrooms;
 using QuizMate.Application.Common;
+using QuizMate.Application.Quizzes.Preparation;
 using QuizMate.Contracts.Assignments.Requests;
 using QuizMate.Contracts.Assignments.Responses;
 using QuizMate.Contracts.Common;
+using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Classrooms.Repositories;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Assignments.Queries.Assignments
@@ -17,21 +21,27 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
     {
         private readonly IAssignmentRepository _assignmentRepo;
         private readonly IClassroomMemberRepository _classroomMemberRepo;
+        private readonly IQuizRepository _quizRepo;
         private readonly IResultRepository _resultRepo;
         private readonly IClassroomPermissionChecker _classroomPermissionChecker;
         private readonly ICurrentUser _currentUser;
+        private readonly TimeProvider _timeProvider;
 
         public AssignmentQueryService(IAssignmentRepository assignmentRepo
             , IClassroomMemberRepository classroomMemberRepo
+            , IQuizRepository quizRepo
             , IResultRepository resultRepo
             , IClassroomPermissionChecker classroomPermissionChecker
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , TimeProvider timeProvider)
         {
             _assignmentRepo = assignmentRepo;
             _classroomMemberRepo = classroomMemberRepo;
+            _quizRepo = quizRepo;
             _resultRepo = resultRepo;
             _classroomPermissionChecker = classroomPermissionChecker;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
 
         public async Task<PagingResult<AssignmentResponse>> ListByClassroomAsync(int classroomId
@@ -90,6 +100,66 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             }
 
             return assignment;
+        }
+
+        public async Task<TakeQuizResponse> GetTakeQuizAsync(int id, CancellationToken cancellationToken)
+        {
+            var assignment = await _assignmentRepo.GetQuery(candidate => candidate.Id == id)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new NotFoundException("Assignment not found.");
+
+            var classroom = await _classroomPermissionChecker.EnsureCanAccessAsync(assignment.ClassroomId, cancellationToken);
+            var isManager = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
+            if (!isManager)
+            {
+                var visible = await _assignmentRepo.GetTargetedToStudentQuery(_currentUser.Id)
+                    .AnyAsync(candidate => candidate.Id == id, cancellationToken);
+                if (!visible)
+                {
+                    throw new NotFoundException("Assignment not found.");
+                }
+
+                assignment.EnsureSubmittable(_timeProvider.GetUtcNow().UtcDateTime);
+            }
+
+            var quizQuery = _quizRepo.GetQuery(quiz => quiz.Id == assignment.QuizId);
+            var takeQuiz = await quizQuery.Where(quiz => quiz.PublishedId != null)
+                    .AsNoTracking()
+                    .AsSplitQuery()
+                    .Select(TakeQuizResponse.GetSelection())
+                    .FirstOrDefaultAsync(cancellationToken)
+                ?? await quizQuery.Where(quiz => quiz.PublishedId == null)
+                    .AsNoTracking()
+                    .AsSplitQuery()
+                    .Select(TakeQuizResponse.GetSelection(published: false))
+                    .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new NotFoundException("Quiz not found.");
+
+            var callerId = _currentUser.Id;
+            foreach (var question in takeQuiz.Questions)
+            {
+                if (!Enum.TryParse<QuestionType>(question.QuestionType, out var questionType))
+                {
+                    continue;
+                }
+
+                TakeQuizQuestionPreparerFactory.Find(questionType)?.Prepare(question, callerId);
+
+                if (assignment.ShuffleAnswers
+                    && questionType is QuestionType.SingleChoice or QuestionType.MultipleChoice or QuestionType.TrueFalse)
+                {
+                    var answerSeed = unchecked(((assignment.Id * 397) ^ question.Id) * 397 ^ callerId);
+                    TakeQuizShuffle.Apply(question.Answers, answerSeed);
+                }
+            }
+
+            if (assignment.ShuffleQuestions)
+            {
+                TakeQuizShuffle.Apply(takeQuiz.Questions, unchecked((assignment.Id * 397) ^ callerId));
+            }
+
+            return takeQuiz;
         }
 
         // Students see that they are targeted, not which classmates are.

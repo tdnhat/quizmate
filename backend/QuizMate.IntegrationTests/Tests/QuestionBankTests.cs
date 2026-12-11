@@ -618,7 +618,7 @@ public sealed class QuestionBankTests(QuizMateApiFactory api)
         var subject = await CreateSubjectWithTopicsAsync(topicCount: 1);
         var topicId = subject.TopicIds[0];
         await (await api.Client(admin).PostAsync($"/api/topics/{topicId}/toggle-active", null))
-            .ShouldHaveStatus(HttpStatusCode.NoContent);
+            .ShouldHaveStatus(HttpStatusCode.OK);
 
         var teacher = await CreateTeacherAsync();
         var response = await api.Client(teacher).PostAsJsonAsync("/api/question-bank", ItemRequest(subject.SubjectId, topicId));

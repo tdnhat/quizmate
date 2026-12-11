@@ -554,6 +554,61 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task SubmitAnswer_ClientSendsZeroTimeTaken_ComputesFromServerClock()
+    {
+        var (hostUser, quiz, session) = await CreateSessionAsync(questionCount: 1);
+        var sessionId = session.Id;
+        var correctAnswerId = (await api.GetPublishedQuestionsAsync(quiz))[0].Answers.First(answer => answer.IsCorrect).Id;
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await using var participantClient = await HubClient.ConnectAsync(api, await api.CreateUserAsync("participant"));
+        await JoinAsync(participantClient, sessionId);
+        await ControlAsync(host, sessionId, "/start");
+        await ControlAsync(host, sessionId, "/advance-question");
+        var questionId = (await participantClient.NextAsync(WebSocketEnum.MessageContentType.QuizSessionQuestionStarted)).GetProperty("questionId").GetInt32();
+
+        // Backdate CurrentQuestionStartedAt by 25 seconds (default limit is 30s) to verify the server ignores client timeTaken = 0.
+        using (var scope = api.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var entity = await db.QuizSessions.SingleAsync(candidate => candidate.Id == sessionId);
+            db.Entry(entity).Property(candidate => candidate.CurrentQuestionStartedAt).CurrentValue = DateTime.UtcNow.AddSeconds(-25);
+            await db.SaveChangesAsync();
+        }
+
+        var result = await (await SubmitAsync(participantClient, sessionId, questionId, correctAnswerId, timeTaken: 0))
+            .ShouldHaveStatus<SubmitQuizSessionAnswerResponse>(HttpStatusCode.OK);
+
+        Assert.InRange(result.TimeTaken, 25, 30);
+        Assert.Equal(0m, result.TimeBonus);
+    }
+
+    [Fact]
+    public async Task SubmitAnswer_AfterQuestionTimeLimit_ReturnsConflict()
+    {
+        var (hostUser, quiz, session) = await CreateSessionAsync(questionCount: 1);
+        var sessionId = session.Id;
+        var correctAnswerId = (await api.GetPublishedQuestionsAsync(quiz))[0].Answers.First(answer => answer.IsCorrect).Id;
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await using var participantClient = await HubClient.ConnectAsync(api, await api.CreateUserAsync("participant"));
+        await JoinAsync(participantClient, sessionId);
+        await ControlAsync(host, sessionId, "/start");
+        await ControlAsync(host, sessionId, "/advance-question");
+        var questionId = (await participantClient.NextAsync(WebSocketEnum.MessageContentType.QuizSessionQuestionStarted)).GetProperty("questionId").GetInt32();
+
+        using (var scope = api.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var entity = await db.QuizSessions.SingleAsync(candidate => candidate.Id == sessionId);
+            db.Entry(entity).Property(candidate => candidate.CurrentQuestionStartedAt).CurrentValue = DateTime.UtcNow.AddSeconds(-60);
+            await db.SaveChangesAsync();
+        }
+
+        var response = await SubmitAsync(participantClient, sessionId, questionId, correctAnswerId, timeTaken: 1);
+
+        await response.ShouldHaveStatus(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
     public async Task Join_LateJoinerGetsTheCurrentQuestion()
     {
         var (hostUser, _, session) = await CreateSessionAsync(questionCount: 1);

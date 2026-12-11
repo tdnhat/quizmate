@@ -3,13 +3,13 @@
   "areas": {
     "account": {
       "controllers": 2,
-      "operations": 19,
+      "operations": 20,
       "compatibility_routes": 0,
-      "commands": 16,
+      "commands": 17,
       "queries": 3,
-      "entities": 4,
+      "entities": 5,
       "events": 0,
-      "jobs": 1,
+      "jobs": 2,
       "hubs": 0
     },
     "curriculum": {
@@ -58,10 +58,10 @@
     },
     "assignments": {
       "controllers": 1,
-      "operations": 7,
+      "operations": 8,
       "compatibility_routes": 0,
       "commands": 5,
-      "queries": 5,
+      "queries": 6,
       "entities": 1,
       "events": 0,
       "jobs": 0,
@@ -130,7 +130,7 @@
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 202,
+      "cs_files": 204,
       "migrations": 0,
       "tests": 0
     },
@@ -140,24 +140,24 @@
       "tests": 24
     },
     "QuizMate.Contracts": {
-      "cs_files": 82,
+      "cs_files": 83,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Domain": {
-      "cs_files": 130,
+      "cs_files": 137,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 106,
-      "migrations": 3,
+      "cs_files": 116,
+      "migrations": 4,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
-      "cs_files": 25,
+      "cs_files": 26,
       "migrations": 0,
-      "tests": 531
+      "tests": 548
     }
   }
 }

@@ -2,6 +2,7 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Assignments.Requests;
 using QuizMate.Contracts.Assignments.Responses;
 using QuizMate.Contracts.Common;
+using QuizMate.Contracts.Quizzes.Responses;
 
 namespace QuizMate.Application.Assignments.Queries.Assignments
 {
@@ -12,6 +13,8 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
         Task<PagingResult<AssignmentResponse>> ListMineAsync(ListAssignmentsRequest request, CancellationToken cancellationToken);
 
         Task<AssignmentResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
+
+        Task<TakeQuizResponse> GetTakeQuizAsync(int id, CancellationToken cancellationToken);
 
         Task<List<AssignmentSubmissionSummaryResponse>> GetSubmissionsAsync(int assignmentId, CancellationToken cancellationToken);
 

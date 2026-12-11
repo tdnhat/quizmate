@@ -8,6 +8,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
 {
     public partial class QuizSession : AuditEntity, IAggregateRoot
     {
+        public const int AnswerTimeGraceSeconds = 2;
 
         protected QuizSession()
         {
@@ -22,6 +23,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public QuizSessionStatus Status { get; private set; } = QuizSessionStatus.Waiting;
         public string JoinCode { get; private set; } = string.Empty;
         public int CurrentQuestionIndex { get; private set; } = -1;
+        public DateTime? CurrentQuestionStartedAt { get; private set; }
 
         public virtual Quiz Quiz { get; protected set; } = null!;
         public virtual Quiz Publication { get; protected set; } = null!;

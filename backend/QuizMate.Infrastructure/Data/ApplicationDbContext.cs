@@ -8,6 +8,7 @@ using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Analytics.Entities;
 using QuizMate.Domain.Assignments.Entities;
+using QuizMate.Domain.Email.Entities;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Results.Entities;
 
@@ -24,6 +25,8 @@ namespace QuizMate.Infrastructure.Data
         public DbSet<StudentProfile> StudentProfiles { get; set; } = null!;
         public DbSet<TeacherProfile> TeacherProfiles { get; set; } = null!;
         public DbSet<ParentStudentLink> ParentStudentLinks { get; set; } = null!;
+        public DbSet<EmailActionToken> EmailActionTokens { get; set; } = null!;
+        public DbSet<OutboundEmail> OutboundEmails { get; set; } = null!;
         public DbSet<Quiz> Quizzes { get; set; } = null!;
         public DbSet<Question> Questions { get; set; } = null!;
         public DbSet<Answer> Answers { get; set; } = null!;

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using QuizMate.Api.Extensions;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Account.Commands.Auth;
+using QuizMate.Application.Account.Commands.Family;
 using QuizMate.Application.Account.Commands.Profile;
 using QuizMate.Application.Account.Queries.Profile;
 using QuizMate.Contracts.Account.Requests;
@@ -57,6 +58,14 @@ namespace QuizMate.Api.Controllers
         [HttpPost("login")]
         public Task<UserResponse> Login([FromBody] LoginRequest request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new LoginCommand(request), cancellationToken);
+
+        [AllowAnonymous]
+        [HttpPost("complete-managed-upgrade")]
+        public async Task<IActionResult> CompleteManagedUpgrade([FromBody] CompleteManagedChildUpgradeRequest request, CancellationToken cancellationToken)
+        {
+            await _commandDispatcher.SendAsync(new CompleteManagedChildUpgradeCommand(request), cancellationToken);
+            return NoContent();
+        }
 
         [HttpPost("me/change-password")]
         [Authorize]

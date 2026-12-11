@@ -6,7 +6,7 @@
     "unmatched": 0,
     "dynamic": 0,
     "operationsCalled": 71,
-    "operationsUncalled": 75
+    "operationsUncalled": 77
   },
   "calls": [
     {
@@ -738,6 +738,12 @@
       "area": "account"
     },
     {
+      "operationId": "Account.CompleteManagedUpgrade",
+      "verb": "POST",
+      "route": "api/auth/complete-managed-upgrade",
+      "area": "account"
+    },
+    {
       "operationId": "Account.SetDefaultPersona",
       "verb": "PATCH",
       "route": "api/auth/me/default-persona",
@@ -825,6 +831,12 @@
       "operationId": "Assignment.ReopenAssignment",
       "verb": "POST",
       "route": "api/assignments/{id:int}/reopen",
+      "area": "assignments"
+    },
+    {
+      "operationId": "Assignment.TakeAssignment",
+      "verb": "GET",
+      "route": "api/assignments/{id:int}/take",
       "area": "assignments"
     },
     {

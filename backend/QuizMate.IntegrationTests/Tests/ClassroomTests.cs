@@ -213,8 +213,8 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
         Assert.Empty(await api.Client(teacher).GetAsync<List<ClassroomMemberResponse>>($"/api/classrooms/{classroom.Id}/members"));
         await api.Client(kicked).GetJsonAsync($"/api/classrooms/{classroom.Id}", HttpStatusCode.NotFound);
 
-        // A removed student can rejoin with the code.
-        Assert.Equal("Active", (await JoinOkAsync(kicked, classroom)).Status);
+        // A removed student can request to rejoin with the code and waits for approval.
+        Assert.Equal("Pending", (await JoinOkAsync(kicked, classroom)).Status);
     }
 
     [Fact]

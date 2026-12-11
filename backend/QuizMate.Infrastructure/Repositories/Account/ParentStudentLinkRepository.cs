@@ -36,6 +36,11 @@ namespace QuizMate.Infrastructure.Repositories.Account
                 && link.LinkType == ParentStudentLinkType.ManagedChild
                 && link.Status == ParentStudentLinkStatus.Active, cancellationToken);
 
+        public Task<ParentStudentLink?> FindActiveManagedChildLinkByStudentIdAsync(int studentId, CancellationToken cancellationToken) =>
+            DbSet.FirstOrDefaultAsync(link => link.StudentId == studentId
+                && link.LinkType == ParentStudentLinkType.ManagedChild
+                && link.Status == ParentStudentLinkStatus.Active, cancellationToken);
+
         public IQueryable<ParentStudentLink> GetActiveByParentQuery(int parentId) =>
             DbSet.Where(link => link.ParentId == parentId
                 && link.Status == ParentStudentLinkStatus.Active

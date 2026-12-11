@@ -77,12 +77,12 @@
     "patterns/realtime-push.md",
     "patterns/transaction-boundary.md"
   ],
-  "operations": 146,
+  "operations": 148,
   "db": {
     "contexts": 1,
-    "entities": 29,
+    "entities": 31,
     "events": 1,
-    "jobs": 9,
+    "jobs": 10,
     "hubs": 1
   },
   "architecture": [

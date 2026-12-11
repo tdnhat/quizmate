@@ -2,9 +2,9 @@
   "schema": "quizmate-be-kb-db/1",
   "counts": {
     "contexts": 1,
-    "entities": 29,
+    "entities": 31,
     "events": 1,
-    "jobs": 9,
+    "jobs": 10,
     "hubs": 1
   },
   "contexts": [
@@ -249,9 +249,21 @@
           ]
         },
         {
+          "entity": "EmailActionToken",
+          "properties": [
+            "UserId"
+          ]
+        },
+        {
           "entity": "MistakeEntry",
           "properties": [
             "StudentId"
+          ]
+        },
+        {
+          "entity": "OutboundEmail",
+          "properties": [
+            "UserId"
           ]
         },
         {
@@ -1151,6 +1163,116 @@
       ]
     },
     {
+      "name": "EmailActionToken",
+      "full": "QuizMate.Domain.Account.Entities.EmailActionToken",
+      "context": "ApplicationDbContext",
+      "area": "account",
+      "table": "email_action_tokens",
+      "table_source": "explicit",
+      "base": "AuditEntity",
+      "file": "backend/QuizMate.Domain/Account/Entities/EmailActionToken.cs",
+      "files": [
+        "backend/QuizMate.Domain/Account/Entities/EmailActionToken.Partial.cs",
+        "backend/QuizMate.Domain/Account/Entities/EmailActionToken.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/EmailActionTokenConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "UserId",
+          "type": "int",
+          "column": "user_id",
+          "required": true
+        },
+        {
+          "name": "ActionType",
+          "type": "EmailActionType",
+          "column": "action_type",
+          "max_length": 50,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "TargetEmail",
+          "type": "string",
+          "column": "target_email",
+          "required": true
+        },
+        {
+          "name": "TokenHash",
+          "type": "string",
+          "column": "token_hash",
+          "required": true
+        },
+        {
+          "name": "ExpiresAt",
+          "type": "DateTime",
+          "column": "expires_at",
+          "required": true
+        },
+        {
+          "name": "CompletedAt",
+          "type": "DateTime?",
+          "column": "completed_at"
+        },
+        {
+          "name": "RevokedAt",
+          "type": "DateTime?",
+          "column": "revoked_at"
+        }
+      ],
+      "inherited_columns": [
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "User",
+          "type": "AppUser",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "TokenHash"
+          ],
+          "unique": true,
+          "name": "ux_email_action_tokens_token_hash"
+        },
+        {
+          "properties": [
+            "UserId",
+            "ActionType"
+          ],
+          "unique": false,
+          "name": "ix_email_action_tokens_user_id_action_type"
+        }
+      ],
+      "check_constraints": [
+        "ck_email_action_tokens_action_type"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "User",
+          "properties": [
+            "UserId"
+          ],
+          "constraint_name": "fk_email_action_tokens_users_user_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
       "name": "Grade",
       "full": "QuizMate.Domain.Curriculum.Entities.Grade",
       "context": "ApplicationDbContext",
@@ -1466,6 +1588,125 @@
           "constraint_name": "fk_mistake_entry_topic_topic_id",
           "on_delete": "SetNull",
           "target": "Topic"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "OutboundEmail",
+      "full": "QuizMate.Domain.Email.Entities.OutboundEmail",
+      "context": "ApplicationDbContext",
+      "area": "unknown",
+      "table": "outbound_emails",
+      "table_source": "explicit",
+      "base": "AuditEntity",
+      "file": "backend/QuizMate.Domain/Email/Entities/OutboundEmail.cs",
+      "files": [
+        "backend/QuizMate.Domain/Email/Entities/OutboundEmail.Partial.cs",
+        "backend/QuizMate.Domain/Email/Entities/OutboundEmail.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Email/OutboundEmailConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "UserId",
+          "type": "int?",
+          "column": "user_id"
+        },
+        {
+          "name": "Recipient",
+          "type": "string",
+          "column": "recipient",
+          "required": true
+        },
+        {
+          "name": "Subject",
+          "type": "string",
+          "column": "subject",
+          "required": true
+        },
+        {
+          "name": "TemplateKey",
+          "type": "string",
+          "column": "template_key",
+          "required": true
+        },
+        {
+          "name": "Provider",
+          "type": "string",
+          "column": "provider",
+          "required": true
+        },
+        {
+          "name": "ProviderMessageId",
+          "type": "string?",
+          "column": "provider_message_id"
+        },
+        {
+          "name": "Status",
+          "type": "OutboundEmailStatus",
+          "column": "status",
+          "max_length": 20,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "ErrorMessage",
+          "type": "string?",
+          "column": "error_message"
+        },
+        {
+          "name": "SentAt",
+          "type": "DateTime?",
+          "column": "sent_at"
+        }
+      ],
+      "inherited_columns": [
+        "CreatedAt",
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "User",
+          "type": "AppUser",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "Recipient"
+          ],
+          "unique": false,
+          "name": "ix_outbound_emails_recipient"
+        },
+        {
+          "properties": [
+            "CreatedAt"
+          ],
+          "unique": false,
+          "name": "ix_outbound_emails_created_at"
+        }
+      ],
+      "check_constraints": [
+        "ck_outbound_emails_status"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "User",
+          "properties": [
+            "UserId"
+          ],
+          "constraint_name": "fk_outbound_emails_users_user_id",
+          "on_delete": "SetNull",
+          "target": "AppUser"
         }
       ],
       "query_filter": false,
@@ -2917,6 +3158,11 @@
         {
           "name": "CurrentQuestionIndex",
           "type": "int"
+        },
+        {
+          "name": "CurrentQuestionStartedAt",
+          "type": "DateTime?",
+          "column": "current_question_started_at"
         }
       ],
       "inherited_columns": [
@@ -4484,6 +4730,13 @@
       "full": "QuizMate.Application.Account.Jobs.OnDeleteAvatarImageJob",
       "area": "account",
       "file": "backend/QuizMate.Application/Account/Jobs/OnDeleteAvatarImageJob.cs",
+      "base": "BaseJob"
+    },
+    {
+      "name": "SendManagedChildUpgradeEmailJob",
+      "full": "QuizMate.Application.Account.Jobs.SendManagedChildUpgradeEmailJob",
+      "area": "account",
+      "file": "backend/QuizMate.Application/Account/Jobs/SendManagedChildUpgradeEmailJob.cs",
       "base": "BaseJob"
     },
     {

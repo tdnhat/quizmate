@@ -13,6 +13,8 @@ namespace QuizMate.Domain.Account.Repositories
 
         Task<ParentStudentLink?> FindActiveManagedChildLinkAsync(int parentId, int studentId, CancellationToken cancellationToken);
 
+        Task<ParentStudentLink?> FindActiveManagedChildLinkByStudentIdAsync(int studentId, CancellationToken cancellationToken);
+
         IQueryable<ParentStudentLink> GetActiveByParentQuery(int parentId);
 
         IQueryable<ParentStudentLink> GetActiveByStudentQuery(int studentId);
