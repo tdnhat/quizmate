@@ -2,6 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
+import {
+	AnswerInputView,
+	type AnswerValue,
+	isAnswered,
+	toAnswerFields,
+} from '@/features/quizzes';
 import { parseEntityId } from '@/lib/entity-id';
 import { MessageContentType, WebSocketAction } from '@/shared/api/realtime/realtime-codes';
 import { realtimeClient } from '@/shared/api/realtime/realtime-client';
@@ -26,6 +32,15 @@ import type {
 
 type LivePhase = 'waiting' | 'question' | 'between' | 'ended';
 
+function liveQuestion(question: LiveQuestionResponse) {
+	return {
+		id: question.questionId,
+		questionType: question.questionType,
+		answers: question.answers,
+		matchOptions: question.matchOptions ?? [],
+	};
+}
+
 export function ParticipateSessionContainer() {
 	const location = useLocation();
 	const sessionId = parseEntityId(useParams<'sessionId'>().sessionId);
@@ -44,10 +59,14 @@ export function ParticipateSessionContainer() {
 	const [joinError, setJoinError] = useState<string | null>(null);
 	const [participants, setParticipants] = useState<QuizSessionParticipantJoinedMessage[]>([]);
 	const [currentQuestion, setCurrentQuestion] = useState<LiveQuestionResponse | null>(null);
-	const [selectedAnswerId, setSelectedAnswerId] = useState<number | null>(null);
+	const [answer, setAnswer] = useState<AnswerValue | undefined>(undefined);
 	const [hasSubmitted, setHasSubmitted] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [feedback, setFeedback] = useState<{ isCorrect: boolean; points: number } | null>(null);
+	const [feedback, setFeedback] = useState<{
+		isCorrect: boolean;
+		points: number;
+		basePoints: number;
+	} | null>(null);
 	const [score, setScore] = useState(0);
 	const [finalResults, setFinalResults] = useState<QuizSessionParticipantResultResponse[] | null>(
 		null,
@@ -139,7 +158,7 @@ export function ParticipateSessionContainer() {
 				case MessageContentType.QuizSessionQuestionStarted: {
 					const q = payload as LiveQuestionResponse;
 					setCurrentQuestion(q);
-					setSelectedAnswerId(null);
+					setAnswer(undefined);
 					setHasSubmitted(false);
 					setFeedback(null);
 					questionStartedAtRef.current = Date.now();
@@ -232,7 +251,9 @@ export function ParticipateSessionContainer() {
 	}
 
 	const handleSubmitAnswer = async () => {
-		if (!currentQuestion || selectedAnswerId === null || hasSubmitted) return;
+		if (!currentQuestion || hasSubmitted) return;
+		const fields = toAnswerFields(liveQuestion(currentQuestion), answer);
+		if (!fields) return;
 		setIsSubmitting(true);
 		const timeTaken = Math.max(1, Math.floor((Date.now() - questionStartedAtRef.current) / 1000));
 		try {
@@ -240,14 +261,18 @@ export function ParticipateSessionContainer() {
 				sessionId,
 				{
 					questionId: currentQuestion.questionId,
-					answerId: selectedAnswerId,
+					...fields,
 					timeTaken,
 				},
 				guestSessionId,
 			);
 			setHasSubmitted(true);
 			setScore(res.newScore);
-			setFeedback({ isCorrect: res.isCorrect, points: res.points });
+			setFeedback({
+				isCorrect: res.isCorrect,
+				points: res.points,
+				basePoints: res.basePoints,
+			});
 		} catch (error) {
 			notify.error(error);
 		} finally {
@@ -313,29 +338,19 @@ export function ParticipateSessionContainer() {
 							/>
 						)}
 
-						<div className="space-y-2.5">
-							{currentQuestion.answers.map((ans) => {
-								const selected = selectedAnswerId === ans.id;
-								return (
-									<button
-										key={ans.id}
-										type="button"
-										disabled={hasSubmitted || isSubmitting}
-										aria-pressed={selected}
-										onClick={() => setSelectedAnswerId(ans.id)}
-										className={cn(
-											'flex w-full cursor-pointer items-center rounded-lg border px-4 py-3.5 text-left text-sm font-medium transition-colors',
-											selected
-												? 'border-brand bg-brand-subtle text-brand-hover'
-												: 'border-border-default bg-surface text-text-primary hover:bg-surface-subtle',
-											hasSubmitted && 'cursor-default opacity-80',
-										)}
-									>
-										{ans.text}
-									</button>
-								);
-							})}
-						</div>
+						{currentQuestion.audioUrl && (
+							<audio controls src={currentQuestion.audioUrl} className="w-full">
+								<track kind="captions" />
+							</audio>
+						)}
+
+						<AnswerInputView
+							key={currentQuestion.questionId}
+							question={liveQuestion(currentQuestion)}
+							value={answer}
+							onChange={setAnswer}
+							disabled={hasSubmitted || isSubmitting}
+						/>
 
 						{feedback ? (
 							<div
@@ -343,7 +358,9 @@ export function ParticipateSessionContainer() {
 									'flex items-center gap-2 rounded-lg border p-3 text-sm font-medium',
 									feedback.isCorrect
 										? 'border-success bg-success-subtle text-success-foreground'
-										: 'border-danger bg-danger-subtle text-danger-foreground',
+										: feedback.basePoints > 0
+											? 'border-warning bg-warning-subtle text-warning-foreground'
+											: 'border-danger bg-danger-subtle text-danger-foreground',
 								)}
 							>
 								{feedback.isCorrect ? (
@@ -356,13 +373,19 @@ export function ParticipateSessionContainer() {
 										? QUIZ_SESSIONS_MESSAGES.participate.correctFeedback(
 												feedback.points,
 											)
-										: QUIZ_SESSIONS_MESSAGES.participate.incorrectFeedback}
+										: feedback.basePoints > 0
+											? QUIZ_SESSIONS_MESSAGES.participate.partialFeedback(
+													feedback.points,
+												)
+											: QUIZ_SESSIONS_MESSAGES.participate.incorrectFeedback}
 								</span>
 							</div>
 						) : (
 							<Button
 								type="button"
-								disabled={selectedAnswerId === null || isSubmitting}
+								disabled={
+									!isAnswered(liveQuestion(currentQuestion), answer) || isSubmitting
+								}
 								onClick={() => void handleSubmitAnswer()}
 								className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
 							>
@@ -400,7 +423,9 @@ export function ParticipateSessionContainer() {
 								<span className="font-medium text-text-primary">
 									#{entry.rank} {entry.username}
 								</span>
-								<Badge variant="secondary">{entry.score} pts</Badge>
+								<Badge variant="secondary">
+									{QUIZ_SESSIONS_MESSAGES.host.scoreLabel(entry.score)}
+								</Badge>
 							</div>
 						))}
 					</CardContent>

@@ -2,7 +2,7 @@
 kind: fe-pattern
 name: list-states
 applies_to: [all]
-exemplar: [frontend/src/shared/ui/empty-state/empty-state.tsx, frontend/src/shared/ui/load-error/load-error.tsx, frontend/src/shared/ui/page-loader/page-loader.tsx, frontend/src/features/category-management/views/category-table.view.tsx]
+exemplar: [frontend/src/shared/ui/empty-state/empty-state.tsx, frontend/src/shared/ui/load-error/load-error.tsx, frontend/src/shared/ui/page-loader/page-loader.tsx, frontend/src/features/curriculum-management/views/subject-table.view.tsx]
 target: "every list renders loading, none yet, no results and error — Frontend V2 plan §12 rule 12"
 related: [frontend/patterns/query-hooks, frontend/patterns/page-and-container]
 owner: frontend
@@ -16,7 +16,7 @@ Any screen or section that shows server data.
 
 ## Exemplar
 
-`CategoryTableView`: skeleton rows while loading, `LoadError` with retry on error, `EmptyState variant="none-yet"` with a create action when there are no records, and `EmptyState variant="no-results"` with "clear filters" when filters narrow the list to nothing.
+`SubjectTableView`: skeleton rows while loading, `LoadError` with retry on error, `EmptyState variant="none-yet"` with a create action when there are no records, and `EmptyState variant="no-results"` with "clear filters" when filters narrow the list to nothing.
 
 ## Steps
 

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { ResultResponse } from '@/features/quizzes';
-import { formatDateTime, formatDuration } from '@/lib/format';
+import { formatDateTime, formatDuration, formatPoints } from '@/lib/format';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { type ColumnConfig, DataTable } from '@/shared/ui/data-table';
@@ -27,7 +27,7 @@ const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
 		header: LIBRARY_MESSAGES.results.columns.score,
 		cell: (row) => (
 			<span className="text-sm text-text-primary">
-				{row.score} / {row.maxScore} ({Math.round(row.passRate)}%)
+				{formatPoints(row.score)} / {formatPoints(row.maxScore)} ({Math.round(row.passRate)}%)
 			</span>
 		),
 	},
@@ -71,7 +71,7 @@ const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
 		align: 'end',
 		cell: (row) => (
 			<Button asChild variant="outline" size="sm">
-				<Link to={APP_ROUTES.quizResults(row.quiz.slug, row.id)}>
+				<Link to={APP_ROUTES.quizResults(row.quiz.id, row.id)}>
 					{LIBRARY_MESSAGES.results.viewResult}
 				</Link>
 			</Button>

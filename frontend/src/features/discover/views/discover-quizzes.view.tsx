@@ -58,7 +58,7 @@ export function DiscoverQuizzesView({
 			{quizzes.map((quiz) => (
 				<Link
 					key={quiz.id}
-					to={APP_ROUTES.quizDetail(quiz.slug)}
+					to={APP_ROUTES.quizDetail(quiz.id)}
 					className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					<Card className="flex h-full flex-col overflow-hidden border-border-default bg-surface transition-all hover:border-brand-border hover:shadow-md">
@@ -109,7 +109,7 @@ export function DiscoverQuizzesView({
 										{DISCOVER_MESSAGES.minutesLabel(quiz.timeMinutes)}
 									</span>
 								) : (
-									<span>{quiz.categoryName}</span>
+									<span>{quiz.subjectName}</span>
 								)}
 							</div>
 						</CardContent>

@@ -16,7 +16,7 @@ React 19 + TypeScript + Vite frontend for QuizMate.
 src/
 ├── app/        # App shell, queryClient, AppErrorBoundary, router
 ├── config/     # Environment, API endpoint dictionary, app route builders
-├── features/   # Vertical feature slices (account, categories, category-management,
+├── features/   # Vertical feature slices (account, curriculum, curriculum-management,
 │               # discover, landing, leaderboards, library, quiz-sessions,
 │               # quiz-studio, quizzes, reviews)
 ├── layouts/    # AppLayout, AuthLayout, PlayLayout, PublicLayout, Forbidden/NotFound

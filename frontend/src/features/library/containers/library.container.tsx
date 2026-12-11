@@ -186,7 +186,7 @@ export function LibraryContainer() {
 								setMinePage(1);
 							}}
 							onEdit={(quiz) => navigate(APP_ROUTES.quizEdit(quiz.id))}
-							onHost={(quiz) => navigate(APP_ROUTES.quizHost(quiz.slug))}
+							onHost={(quiz) => navigate(APP_ROUTES.quizHost(quiz.id))}
 							onToggleVisibility={(quiz) =>
 								visibilityMutation.mutate({
 									quizId: quiz.id,

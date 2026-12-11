@@ -1,3 +1,5 @@
+import type { AnswerFields } from '@/features/quizzes';
+
 export interface CreateQuizSessionRequest {
 	quizId: number;
 }
@@ -11,8 +13,8 @@ export interface JoinQuizSessionRequest {
 	joinCode?: string | null;
 }
 
-export interface SubmitQuizSessionAnswerRequest {
+/** Send the answer field that matches the question type (see `AnswerFields`). */
+export interface SubmitQuizSessionAnswerRequest extends AnswerFields {
 	questionId: number;
-	answerId: number;
 	timeTaken?: number | null;
 }

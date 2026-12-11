@@ -66,11 +66,11 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 
 	const navItems = [
 		{ icon: House, name: 'Home', path: APP_ROUTES.home },
-		{ icon: Layers, name: 'Categories', path: APP_ROUTES.categories },
+		{ icon: Layers, name: 'Subjects', path: APP_ROUTES.subjects },
 		{ icon: BookCheck, name: 'Quizzes', path: APP_ROUTES.quizzes },
 		{ icon: BookOpen, name: 'Library', path: APP_ROUTES.library },
 		...(admin
-			? [{ icon: FolderTree, name: 'Manage Categories', path: APP_ROUTES.adminCategories }]
+			? [{ icon: FolderTree, name: 'Manage Curriculum', path: APP_ROUTES.adminCurriculum }]
 			: []),
 		{ icon: Settings, name: 'Settings', path: APP_ROUTES.settings },
 	];

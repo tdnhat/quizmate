@@ -16,7 +16,7 @@ export function QuizCardView({ quiz, actions }: QuizCardViewProps) {
 	return (
 		<Card className="group flex h-full flex-col overflow-hidden border-border-default bg-surface transition-all hover:border-brand-border hover:shadow-md">
 			<Link
-				to={APP_ROUTES.quizDetail(quiz.slug)}
+				to={APP_ROUTES.quizDetail(quiz.id)}
 				className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 			>
 				{quiz.thumbnail ? (
@@ -40,7 +40,7 @@ export function QuizCardView({ quiz, actions }: QuizCardViewProps) {
 								{quiz.difficulty}
 							</Badge>
 							<span className="truncate text-xs text-text-muted">
-								{quiz.categoryName}
+								{quiz.subjectName}
 							</span>
 						</div>
 						<div className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export function QuizCardView({ quiz, actions }: QuizCardViewProps) {
 					</div>
 
 					<Link
-						to={APP_ROUTES.quizDetail(quiz.slug)}
+						to={APP_ROUTES.quizDetail(quiz.id)}
 						className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 					>
 						<h3 className="line-clamp-2 font-semibold text-text-primary transition-colors group-hover:text-brand">

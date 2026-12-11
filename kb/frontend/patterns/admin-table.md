@@ -1,8 +1,8 @@
 ---
 kind: fe-pattern
 name: admin-table
-applies_to: [category-management]
-exemplar: [frontend/src/features/category-management/containers/category-management.container.tsx, frontend/src/features/category-management/views/category-table.view.tsx, frontend/src/features/category-management/models/view/category-filter.model.ts]
+applies_to: [curriculum-management]
+exemplar: [frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx, frontend/src/features/curriculum-management/views/subject-table.view.tsx, frontend/src/features/curriculum-management/models/view/subject-filter.model.ts]
 target: "shared/ui DataTable, SearchBox, Pagination, RowActions — Frontend V2 plan §11, Appendix A.4"
 related: [frontend/patterns/dialog-and-confirm, frontend/patterns/query-hooks, frontend/patterns/list-states]
 owner: frontend
@@ -16,7 +16,7 @@ A paged, searchable, filterable list of records with row actions, usually behind
 
 ## Exemplar
 
-`CategoryManagementContainer`: filters in the URL, one list query keyed by the filter, `CategoryTableView` over `DataTable`, row actions through `RowActions`, a form dialog container and a delete `ConfirmDialog`, all wired through a reducer for dialog target and busy rows.
+`CurriculumManagementContainer`: filters in the URL, one list query keyed by the filter, `SubjectTableView` over `DataTable`, row actions through `RowActions`, a form dialog container and a delete `ConfirmDialog`, all wired through a reducer for dialog target and busy rows.
 
 ## Steps
 
@@ -32,7 +32,7 @@ A paged, searchable, filterable list of records with row actions, usually behind
 
 - Search is trimmed and sent as `undefined` when empty.
 - After create, edit, toggle or delete, the list refreshes; other features' lists are invalidated through their exported keys when they show the same records.
-- `category-management.container.test.tsx` shows how to test filters, empty states and the delete flow by role and name.
+- `curriculum-management.container.test.tsx` shows how to test filters, empty states and the delete flow by role and name.
 
 ## Gotchas
 
@@ -42,4 +42,4 @@ A paged, searchable, filterable list of records with row actions, usually behind
 ## Related
 
 - [Dialog and confirm](dialog-and-confirm.md)
-- [Category management area](../areas/category-management.md)
+- [Curriculum management area](../areas/curriculum-management.md)

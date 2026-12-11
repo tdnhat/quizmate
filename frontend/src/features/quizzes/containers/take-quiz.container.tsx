@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
+import { parseEntityId } from '@/lib/entity-id';
 import { formatDuration } from '@/lib/format';
 import { ChevronLeft, ChevronRight, Clock, Flag } from '@/shared/icons';
 import { notify } from '@/shared/notify';
@@ -12,14 +13,19 @@ import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Progress } from '@/shared/ui/progress';
 import { TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';
-import { useQuizBySlug, useSubmitResultMutation } from '../hooks/quizzes.queries';
+import { useQuizById, useSubmitResultMutation } from '../hooks/quizzes.queries';
 import { useTakeQuizState } from '../hooks/use-take-quiz-state';
+import type { SubmitResultAnswerRequest } from '../models/request/submit-result.request';
+import type { AnswerableQuestion } from '../models/view/answer-input.model';
+import { isAnswered, seededShuffle, toAnswerFields } from '../utils/answer-input.utility';
+import { AnswerInputView } from '../views/answer-input.view';
 
 export function TakeQuizContainer() {
-	const { quizSlug = '' } = useParams<{ quizSlug: string }>();
+	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
+	const quizId = parseEntityId(rawQuizId);
 	const navigate = useNavigate();
 
-	const quizQuery = useQuizBySlug(quizSlug);
+	const quizQuery = useQuizById(quizId);
 	const submitMutation = useSubmitResultMutation();
 	const [state, dispatch] = useTakeQuizState();
 	const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -31,7 +37,19 @@ export function TakeQuizContainer() {
 			setElapsedSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
 		}, 1000);
 		return () => window.clearInterval(timer);
-	}, [quizSlug]);
+	}, [quizId]);
+
+	// Solo attempts receive ordering items in their correct order; show them shuffled.
+	const questions = useMemo<AnswerableQuestion[]>(
+		() =>
+			(quizQuery.data?.questions ?? []).map((q) => ({
+				id: q.id,
+				questionType: q.questionType,
+				answers: q.questionType === 'Ordering' ? seededShuffle(q.answers, q.id) : q.answers,
+				matchOptions: q.matchOptions ?? [],
+			})),
+		[quizQuery.data],
+	);
 
 	if (quizQuery.isLoading) {
 		return <PageLoader />;
@@ -54,20 +72,18 @@ export function TakeQuizContainer() {
 	const total = quiz.questions.length;
 	const safeIndex = Math.min(state.currentIndex, total - 1);
 	const question = quiz.questions[safeIndex];
-	const selectedAnswerId = state.selectedAnswers[question.id];
+	const answerable = questions[safeIndex];
 	const isFlagged = state.flaggedQuestionIds.includes(question.id);
-	const answeredCount = Object.keys(state.selectedAnswers).length;
+	const answeredCount = questions.filter((q) => isAnswered(q, state.answers[q.id])).length;
 	const unansweredCount = total - answeredCount;
 	const progressValue = Math.round(((safeIndex + 1) / total) * 100);
 
 	const handleSubmitConfirm = async () => {
 		const timeTaken = Math.max(1, Math.floor((Date.now() - startedAtRef.current) / 1000));
-		const resultAnswers = Object.entries(state.selectedAnswers).map(
-			([questionId, answerId]) => ({
-				questionId: Number(questionId),
-				answerId,
-			}),
-		);
+		const resultAnswers = questions.flatMap<SubmitResultAnswerRequest>((q) => {
+			const fields = toAnswerFields(q, state.answers[q.id]);
+			return fields ? [{ questionId: q.id, ...fields }] : [];
+		});
 
 		try {
 			const resultId = await submitMutation.mutateAsync({
@@ -76,7 +92,7 @@ export function TakeQuizContainer() {
 				timeTaken,
 				resultAnswers,
 			});
-			navigate(APP_ROUTES.quizResults(quiz.slug, resultId), { replace: true });
+			navigate(APP_ROUTES.quizResults(quiz.id, resultId), { replace: true });
 		} catch (error) {
 			notify.error(error);
 			throw error;
@@ -148,33 +164,20 @@ export function TakeQuizContainer() {
 							/>
 						)}
 
-						<div className="space-y-2.5">
-							{question.answers.map((answer) => {
-								const isSelected = selectedAnswerId === answer.id;
-								return (
-									<button
-										key={answer.id}
-										type="button"
-										aria-pressed={isSelected}
-										onClick={() =>
-											dispatch({
-												type: 'selectAnswer',
-												questionId: question.id,
-												answerId: answer.id,
-											})
-										}
-										className={cn(
-											'flex w-full cursor-pointer items-center rounded-lg border px-4 py-3 text-left text-sm transition-colors',
-											isSelected
-												? 'border-brand bg-brand-subtle font-medium text-brand-hover'
-												: 'border-border-default bg-surface text-text-primary hover:bg-surface-subtle',
-										)}
-									>
-										{answer.text}
-									</button>
-								);
-							})}
-						</div>
+						{question.audioUrl && (
+							<audio controls src={question.audioUrl} className="w-full">
+								<track kind="captions" />
+							</audio>
+						)}
+
+						<AnswerInputView
+							key={question.id}
+							question={answerable}
+							value={state.answers[question.id]}
+							onChange={(value) =>
+								dispatch({ type: 'setAnswer', questionId: question.id, value })
+							}
+						/>
 
 						<div className="flex items-center justify-between pt-4">
 							<Button
@@ -224,7 +227,7 @@ export function TakeQuizContainer() {
 					<CardContent className="grid grid-cols-5 gap-2">
 						{quiz.questions.map((item, idx) => {
 							const isCurrent = idx === safeIndex;
-							const isAnswered = state.selectedAnswers[item.id] !== undefined;
+							const answered = isAnswered(questions[idx], state.answers[item.id]);
 							const flagged = state.flaggedQuestionIds.includes(item.id);
 							return (
 								<button
@@ -235,7 +238,7 @@ export function TakeQuizContainer() {
 										'relative flex h-9 cursor-pointer items-center justify-center rounded-md border text-xs font-medium transition-colors',
 										isCurrent
 											? 'border-brand bg-brand text-brand-foreground'
-											: isAnswered
+											: answered
 												? 'border-brand-border bg-brand-subtle text-brand-hover'
 												: 'border-border-default bg-surface text-text-secondary hover:bg-surface-subtle',
 									)}

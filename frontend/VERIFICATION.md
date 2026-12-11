@@ -12,32 +12,32 @@ Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and comp
 | A2 | Sign in | Guest | `/login` → wrong password | Form error under the fields; stays on `/login` | | |
 | A3 | Register | Guest | `/register` → new account → Create account | Signed in and on `/home` | | |
 | A4 | Protected route | Guest | Open `/library` directly | Redirect to `/login?returnUrl=%2Flibrary`; after sign-in, back on `/library` | | |
-| A5 | Admin route | User | Open `/admin/categories` | "Access denied" page; no category data requested | | |
+| A5 | Admin route | User | Open `/admin/curriculum` | "Access denied" page; no subject data requested | | |
 | A6 | Settings | User | `/settings` → change display name → save | Success toast; new name in the header menu | | |
-| B1 | Browse | User | `/home` | "Explore Categories" and "Recommended Quizzes" sections, or their empty states | | |
+| B1 | Browse | User | `/home` | "Explore Subjects" and "Recommended Quizzes" sections, or their empty states | | |
 | B2 | Browse | User | `/quizzes/all` → search with no match | "No quizzes found" / "Try adjusting your search or filter criteria." | | |
-| B3 | Category | User | `/categories/<unknown-slug>` | "Category not found" | | |
-| C1 | Take quiz | User | Quiz detail → Start Quiz → answer all → submit | Result page `/quizzes/:slug/results/:id` with score and pass/fail | | |
+| B3 | Subject | User | `/subjects/<unknown-slug>` | "Subject not found"; `/subjects` lists active subjects and filters by curriculum and grade | | |
+| C1 | Take quiz | User | Quiz detail → Start Quiz → answer one question of each type (single, multiple, true/false, fill in the blank, matching, ordering) → submit | Result page `/quizzes/:quizId/results/:id` with score (decimals shown as e.g. 7.5) and pass/fail; each question shows the answer given, and a "Partial credit" tag where points were partly earned | | |
 | C2 | Leaderboard | User | Quiz detail while another user finishes the quiz | Leaderboard updates without reload; no "Not live" badge | | |
 | C3 | Leaderboard | User | Quiz detail with the realtime hub unreachable | Badge "Not live: reload for new scores"; list still loads | | |
 | C4 | Reviews | User | Quiz detail → Write a review → submit | Review appears in "Reviews"; summary updates | | |
 | C5 | Reviews | Owner of a review | Delete review → confirm | Confirm dialog "Delete review"; review removed | | |
-| D1 | Studio draft | User | `/quizzes/create` → title, category, one question → Save Draft | URL becomes `/quizzes/:id/edit`; badge "Unpublished changes" shown | | |
-| D2 | Studio publish checks | Owner | Edit draft, clear one answer's text and untick every correct answer → Publish | Checklist "2 issues must be fixed before publishing:" under "Question 1"; no request sent | | |
-| D3 | Studio publish checks | Owner | Click a checklist item | Page scrolls to that question; focus in the named field | | |
-| D4 | Studio publish | Owner | Complete draft → Publish | "Publishing quiz..." then "Published quiz successfully"; badge "Unpublished changes" gone | | |
-| D5 | Studio publish (no realtime) | Owner | As D4 with the hub blocked | Same result within 120 s through polling; never stuck on "Publishing..." | | |
-| D6 | Studio stale draft | Owner | Save in two tabs, then save the older tab | Stale-draft banner with "Reload draft" | | |
-| D7 | AI draft | Owner | Generate with AI → submit | Form filled with generated questions; nothing saved until Save Draft | | |
+| D1 | Studio draft | User | `/quizzes/create` → title, curriculum → grade → subject (topic optional), one question → Save Draft | URL becomes `/quizzes/:id/edit`; badge "Unpublished changes" shown; after reload the same curriculum, grade, subject and topic are selected | | |
+| D2 | Studio publish checks | Owner | Edit draft: clear one answer's text on a Single Choice question, add a Matching question with one pair missing its match → Publish | Checklist under "Question 1" ("An answer must have text.") and the matching question ("A matching question must have at least 2 pairs." or "Every matching pair must have both left text and match text."); no publish request sent | | |
+| D3 | Studio publish checks | Owner | Click a checklist item | Page scrolls to that question; focus in the named answer field (the match field for matching errors) | | |
+| D4 | Studio publish | Owner | Complete draft with one question of each of the six types → Publish | Dry run passes; "Publishing quiz..." then "Published quiz successfully"; badge "Unpublished changes" gone | | |
+| D5 | Studio publish (inactive subject) | Owner + Admin | Admin deactivates the draft's subject or topic; owner → Publish | Checklist says the quiz points at a subject, grade or topic that is no longer active, with an "Inactive reference" tag; nothing published. Picking an active subject and publishing again succeeds (with the hub blocked, within 120 s through polling) | | |
+| D6 | Studio question types | Owner | Switch a question through every type | True / False keeps exactly two rows; Fill in the Blank shows accepted answers and "Case-sensitive"; Matching shows item and match fields; Ordering shows numbered rows with Move up / Move down; Multiple Choice, Matching and Ordering show "Allow partial credit" | | |
+| D7 | AI draft | Owner | Generate with AI → pick subject (topic optional), 1–20 questions → submit | Form filled with generated questions and the chosen subject; nothing saved until Save Draft. Stale-draft (two tabs, save the older) still shows "Reload draft" | | |
 | E1 | Library | Owner | `/library` → each tab | Quizzes, saved, results and hosted sessions tabs load or show their empty state | | |
 | E2 | Library actions | Owner | Row actions → archive, reactivate, duplicate | Each action shows a toast and updates the row | | |
-| F1 | Host | Owner | Published quiz → Host Live Session | Join code and QR code on `/quizzes/:slug/host` | | |
+| F1 | Host | Owner | Published quiz → Host Live Session | Join code and QR code on `/quizzes/:quizId/host` | | |
 | F2 | Join | User | `/join/:code` → Join Room | `/quizzes/participate/:id`; "Waiting for the host to start..." | | |
 | F3 | Join | Guest | Phone viewport, `/join/:code` → name → Join as Guest | Same as F2 | | |
 | F4 | Join | Guest | `/join/<unknown-code>` | "Session not found" | | |
-| F5 | Participate | Guest | Host starts and advances; answer → Submit Answer | "Answer submitted! Waiting for results..." then score feedback | | |
+| F5 | Participate | Guest | Host starts and advances through questions of each type; answer → Submit Answer | "Answer submitted! Waiting for results..." then "Correct! +N pts", "Partly correct. +N pts" (partial credit) or the incorrect message; ordering needs "Use this order" or a move before submitting | | |
 | F6 | Participate reconnect | User | Drop the network for 10 s mid-question, restore | Screen resumes; if the re-join fails, an error toast appears | | |
 | F7 | End session | Owner | End session → open report | "Session Ended" / "Final Standings" for players; `/quiz-sessions/:id/report` shows stats | | |
-| G1 | Admin categories | Admin | `/admin/categories` → New Category → save | Category in the table; toast | | |
-| G2 | Admin categories | Admin | Create a category with an existing name | Field error "Category already exists." | | |
-| G3 | Admin categories | Admin | Toggle active / featured; reorder | Row badges update; order persists after reload | | |
+| G1 | Admin curriculum | Admin | `/admin/curriculum` → New Subject → curriculum, grade, name → save; Manage topics → add a topic | Subject in the table with toast "Created subject <name>"; dialog "Topics of <name>" lists the topic with toast "Added topic <name>" | | |
+| G2 | Admin curriculum | Admin | Create a subject with a name already used in that grade | Field error "A subject with this name already exists in this grade."; deleting a subject that has topics shows the backend's refusal and keeps it | | |
+| G3 | Admin curriculum | Admin | Toggle active / featured; reorder; filter Inactive | Row badges update; order persists after reload; an inactive subject leaves the browse pages and the studio subject picker | | |

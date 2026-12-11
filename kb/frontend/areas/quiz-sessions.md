@@ -1,7 +1,7 @@
 ---
 kind: fe-area
 area: quiz-sessions
-routes: ["/join/:joinCode", "/quizzes/participate/:sessionId", "/quizzes/:quizSlug/host", "/quiz-sessions/:sessionId/report"]
+routes: ["/join/:joinCode", "/quizzes/participate/:sessionId", "/quizzes/:quizId/host", "/quiz-sessions/:sessionId/report"]
 backend_areas: [quiz-sessions, websockets]
 exemplar: frontend/src/features/quiz-sessions/containers/participate-session.container.tsx
 target: "features/quiz-sessions (host, join, participate, session report) on one realtime client — Frontend V2 plan §5.2, §6"

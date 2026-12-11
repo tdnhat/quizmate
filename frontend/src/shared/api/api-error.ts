@@ -3,6 +3,8 @@ export interface PublishValidationError {
 	questionIndex: number | null;
 	field: string;
 	message: string;
+	/** Set by the backend when the error points at an inactive or mismatched subject, grade, curriculum or topic. */
+	isBroken?: boolean;
 }
 
 export interface ApiErrorInit {

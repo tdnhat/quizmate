@@ -3,7 +3,8 @@ import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDuration } from '@/lib/format';
-import { CheckCircle2, RotateCcw, Trophy, XCircle } from '@/shared/icons';
+import { RotateCcw, Trophy } from '@/shared/icons';
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -11,10 +12,11 @@ import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
 import { useResultById } from '../hooks/quizzes.queries';
+import { ResultQuestionReviewView } from '../views/result-question-review.view';
 
 export function QuizResultsContainer() {
-	const { quizSlug = '', resultId: rawResultId } = useParams<{
-		quizSlug: string;
+	const { quizId: rawQuizId, resultId: rawResultId } = useParams<{
+		quizId: string;
 		resultId: string;
 	}>();
 	const navigate = useNavigate();
@@ -52,10 +54,8 @@ export function QuizResultsContainer() {
 		);
 	}
 
-	const slug = result.quiz.slug || quizSlug;
-	const selectedMap = new Map(
-		result.resultAnswers.map((ra) => [ra.questionId, ra.answerId]),
-	);
+	const quizId = result.quiz.id || rawQuizId || '';
+	const answersByQuestion = new Map(result.resultAnswers.map((ra) => [ra.questionId, ra]));
 
 	return (
 		<div className="container mx-auto max-w-4xl space-y-6 p-4">
@@ -116,14 +116,14 @@ export function QuizResultsContainer() {
 					<div className="flex flex-wrap justify-center gap-3 pt-2">
 						<Button
 							type="button"
-							onClick={() => navigate(APP_ROUTES.quizTake(slug))}
+							onClick={() => navigate(APP_ROUTES.quizTake(quizId))}
 							className="bg-brand text-brand-foreground hover:bg-brand-hover"
 						>
 							<RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
 							{QUIZ_RESULTS_MESSAGES.retakeButton}
 						</Button>
 						<Button asChild variant="outline">
-							<Link to={APP_ROUTES.quizDetail(slug)}>
+							<Link to={APP_ROUTES.quizDetail(quizId)}>
 								{QUIZ_RESULTS_MESSAGES.backToQuizButton}
 							</Link>
 						</Button>
@@ -138,64 +138,21 @@ export function QuizResultsContainer() {
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="space-y-4">
-					{result.quiz.questions.map((question, idx) => {
-						const chosenId = selectedMap.get(question.id);
-						return (
-							<div
+					{result.answersRevealed === false ? (
+						<Alert>
+							<AlertTitle>{QUIZ_RESULTS_MESSAGES.answersHiddenTitle}</AlertTitle>
+							<AlertDescription>{QUIZ_RESULTS_MESSAGES.answersHiddenMessage}</AlertDescription>
+						</Alert>
+					) : (
+						result.quiz.questions.map((question, idx) => (
+							<ResultQuestionReviewView
 								key={question.id}
-								className="space-y-2 rounded-lg border border-border-subtle p-4"
-							>
-								<h3 className="font-medium text-text-primary">
-									{idx + 1}. {question.text}
-								</h3>
-								<div className="space-y-1.5">
-									{question.answers.map((answer) => {
-										const isChosen = chosenId === answer.id;
-										return (
-											<div
-												key={answer.id}
-												className={cn(
-													'flex items-center justify-between rounded-md border px-3 py-2 text-sm',
-													answer.isCorrect
-														? 'border-success bg-success-subtle text-success-foreground'
-														: isChosen
-															? 'border-danger bg-danger-subtle text-danger-foreground'
-															: 'border-border-subtle bg-surface text-text-secondary',
-												)}
-											>
-												<span className="flex items-center gap-2">
-													{answer.isCorrect ? (
-														<CheckCircle2
-															className="h-4 w-4 shrink-0"
-															aria-hidden="true"
-														/>
-													) : isChosen ? (
-														<XCircle
-															className="h-4 w-4 shrink-0"
-															aria-hidden="true"
-														/>
-													) : null}
-													<span>{answer.text}</span>
-												</span>
-												<span className="text-xs font-medium">
-													{isChosen
-														? QUIZ_RESULTS_MESSAGES.yourAnswerTag
-														: answer.isCorrect
-															? QUIZ_RESULTS_MESSAGES.correctAnswerTag
-															: ''}
-												</span>
-											</div>
-										);
-									})}
-								</div>
-								{question.explanation && (
-									<p className="text-xs text-text-muted">
-										{question.explanation}
-									</p>
-								)}
-							</div>
-						);
-					})}
+								index={idx}
+								question={question}
+								resultAnswer={answersByQuestion.get(question.id)}
+							/>
+						))
+					)}
 				</CardContent>
 			</Card>
 		</div>

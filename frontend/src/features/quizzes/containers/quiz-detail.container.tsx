@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
+import { parseEntityId } from '@/lib/entity-id';
 import { QuizLeaderboardContainer } from '@/features/leaderboards';
 import { libraryApi, libraryKeys } from '@/features/library';
 import { QuizReviewsContainer } from '@/features/reviews';
@@ -34,15 +35,16 @@ import {
 	QUIZ_DETAIL_MESSAGES,
 	QUIZZES_BROWSE_MESSAGES,
 } from '../configurations/messages.const';
-import { useQuizBySlug } from '../hooks/quizzes.queries';
+import { useQuizById } from '../hooks/quizzes.queries';
 
 export function QuizDetailContainer() {
-	const { quizSlug = '' } = useParams<{ quizSlug: string }>();
+	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
+	const quizId = parseEntityId(rawQuizId);
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const { user, isAuthenticated } = useSession();
 
-	const quizQuery = useQuizBySlug(quizSlug);
+	const quizQuery = useQuizById(quizId);
 	const quiz = quizQuery.data;
 
 	const savedStatusQuery = useQuery({
@@ -127,7 +129,10 @@ export function QuizDetailContainer() {
 					<div className="flex flex-col justify-between gap-5">
 						<div className="space-y-3">
 							<div className="flex flex-wrap items-center gap-2">
-								<Badge variant="secondary">{quiz.categoryName}</Badge>
+								<Badge variant="secondary">{quiz.subjectName}</Badge>
+								{quiz.primaryTopicName && (
+									<Badge variant="outline">{quiz.primaryTopicName}</Badge>
+								)}
 								<Badge variant="outline">{quiz.difficulty}</Badge>
 								{quiz.rating > 0 && (
 									<Badge className="gap-1 bg-warning-subtle text-warning-foreground hover:bg-warning-subtle">
@@ -176,7 +181,7 @@ export function QuizDetailContainer() {
 							<Button
 								type="button"
 								className="bg-brand text-brand-foreground hover:bg-brand-hover"
-								onClick={() => navigate(APP_ROUTES.quizTake(quiz.slug))}
+								onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
 							>
 								<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
 								{QUIZ_DETAIL_MESSAGES.startQuizButton}
@@ -185,7 +190,7 @@ export function QuizDetailContainer() {
 							<Button
 								type="button"
 								variant="outline"
-								onClick={() => navigate(APP_ROUTES.quizHost(quiz.slug))}
+								onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
 							>
 								<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
 								{QUIZ_DETAIL_MESSAGES.hostSessionButton}

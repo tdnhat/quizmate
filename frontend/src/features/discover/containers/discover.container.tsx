@@ -1,12 +1,12 @@
 import { APP_ROUTES } from '@/config/app-routes';
-import { CategoryGridView } from '@/features/categories';
+import { SubjectGridView } from '@/features/curriculum';
 import { DISCOVER_MESSAGES } from '../configurations/messages.const';
-import { useDiscoverCategories, useRecommendedQuizzes } from '../hooks/discover.queries';
+import { useDiscoverSubjects, useRecommendedQuizzes } from '../hooks/discover.queries';
 import { DiscoverQuizzesView } from '../views/discover-quizzes.view';
 import { DiscoverSectionHeaderView } from '../views/discover-section-header.view';
 
 export function DiscoverContainer() {
-	const categoriesQuery = useDiscoverCategories();
+	const subjectsQuery = useDiscoverSubjects();
 	const quizzesQuery = useRecommendedQuizzes();
 
 	return (
@@ -18,16 +18,16 @@ export function DiscoverContainer() {
 
 			<section className="space-y-4">
 				<DiscoverSectionHeaderView
-					title={DISCOVER_MESSAGES.categoriesTitle}
-					subtitle={DISCOVER_MESSAGES.categoriesSubtitle}
-					viewAllTo={APP_ROUTES.categories}
+					title={DISCOVER_MESSAGES.subjectsTitle}
+					subtitle={DISCOVER_MESSAGES.subjectsSubtitle}
+					viewAllTo={APP_ROUTES.subjects}
 				/>
-				<CategoryGridView
-					categories={categoriesQuery.data ?? []}
-					isLoading={categoriesQuery.isLoading}
-					isError={categoriesQuery.isError}
+				<SubjectGridView
+					subjects={subjectsQuery.data ?? []}
+					isLoading={subjectsQuery.isLoading}
+					isError={subjectsQuery.isError}
 					skeletonCount={6}
-					onRetry={() => void categoriesQuery.refetch()}
+					onRetry={() => void subjectsQuery.refetch()}
 				/>
 			</section>
 

@@ -71,3 +71,10 @@ export function formatDuration(totalSeconds: number): string {
 	const seconds = safe % 60;
 	return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
+
+const pointsFormatter = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+
+/** Scores and earned points may be fractional (partial credit, time bonus); shows at most two decimals. */
+export function formatPoints(value: number | null | undefined): string {
+	return pointsFormatter.format(value ?? 0);
+}

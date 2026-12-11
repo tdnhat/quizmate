@@ -16,7 +16,7 @@ Adding a route, or changing who may open one.
 
 ## Exemplar
 
-`router.tsx` nests element-only layout routes: `RequireGuest` > `AuthLayout` for login and register; `RequireAuth` > `AppLayout` for signed-in pages; `RequireRole role="Admin"` inside that for `/admin/categories`; `PublicLayout` and `PlayLayout` without a guard. Each guard shows `PageLoader` while the session loads, then renders `Outlet` or redirects.
+`router.tsx` nests element-only layout routes: `RequireGuest` > `AuthLayout` for login and register; `RequireAuth` > `AppLayout` for signed-in pages; `RequireRole role="Admin"` inside that for `/admin/curriculum`; `PublicLayout` and `PlayLayout` without a guard. Each guard shows `PageLoader` while the session loads, then renders `Outlet` or redirects.
 
 ## Steps
 

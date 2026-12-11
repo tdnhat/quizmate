@@ -1,8 +1,8 @@
 ---
 kind: fe-pattern
 name: zod-form
-applies_to: [account, category-management, quiz-studio, reviews]
-exemplar: [frontend/src/features/category-management/configurations/category-form.schema.ts, frontend/src/features/category-management/containers/category-form.container.tsx, frontend/src/shared/forms/form-field.tsx, frontend/src/shared/forms/use-api-form-errors.ts]
+applies_to: [account, curriculum-management, quiz-studio, reviews]
+exemplar: [frontend/src/features/curriculum-management/configurations/subject-form.schema.ts, frontend/src/features/curriculum-management/containers/subject-form.container.tsx, frontend/src/shared/forms/form-field.tsx, frontend/src/shared/forms/use-api-form-errors.ts]
 target: "RHF + zod schema in configurations/, FormField wrappers, applyApiFormErrors — Frontend V2 plan §12 rules 11 and 18"
 related: [frontend/patterns/api-errors-and-feedback, frontend/patterns/dialog-and-confirm]
 owner: frontend
@@ -16,7 +16,7 @@ Any form that sends data to the backend.
 
 ## Exemplar
 
-Category form: the zod schema lives in `configurations/category-form.schema.ts` with messages from `messages.const.ts`; `category-form.mapper.ts` converts between response, form values and request; the container uses `useForm({ resolver: zodResolver(schema) })`, maps a 409 to the name field and other server field errors with `applyApiFormErrors`, and falls back to `notify.error`.
+Subject form: the zod schema lives in `configurations/subject-form.schema.ts` with messages from `messages.const.ts`; `subject-form.mapper.ts` converts between response, form values and request; the container uses `useForm({ resolver: zodResolver(schema) })`, maps a 409 to the name field and other server field errors with `applyApiFormErrors`, and falls back to `notify.error`.
 
 ## Steps
 

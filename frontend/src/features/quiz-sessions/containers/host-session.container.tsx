@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
+import { parseEntityId } from '@/lib/entity-id';
 import { quizzesApi } from '@/features/quizzes';
 import { MessageContentType, WebSocketAction } from '@/shared/api/realtime/realtime-codes';
 import { realtimeClient } from '@/shared/api/realtime/realtime-client';
@@ -25,7 +26,8 @@ import type {
 type HostPhase = 'lobby' | 'active' | 'ended';
 
 export function HostSessionContainer() {
-	const { quizSlug = '' } = useParams<{ quizSlug: string }>();
+	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
+	const quizId = parseEntityId(rawQuizId);
 	const navigate = useNavigate();
 	const { token } = useSession();
 
@@ -40,12 +42,17 @@ export function HostSessionContainer() {
 	const initializedRef = useRef(false);
 
 	const initSession = useCallback(async () => {
-		if (!quizSlug || !token) return;
+		if (!token) return;
+		if (!quizId) {
+			setError(QUIZ_SESSIONS_MESSAGES.host.quizNotFound);
+			setIsLoading(false);
+			return;
+		}
 		setIsLoading(true);
 		setError(null);
 		try {
 			await realtimeClient.connect(token);
-			const quiz = await quizzesApi.getBySlug(quizSlug);
+			const quiz = await quizzesApi.getById(quizId);
 			setTotalQuestions(quiz.questions.length);
 
 			const createdId = await quizSessionsApi.create({ quizId: quiz.id });
@@ -63,11 +70,11 @@ export function HostSessionContainer() {
 				})),
 			);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : 'Failed to start host session.');
+			setError(err instanceof Error ? err.message : QUIZ_SESSIONS_MESSAGES.host.startFailed);
 		} finally {
 			setIsLoading(false);
 		}
-	}, [quizSlug, token]);
+	}, [quizId, token]);
 
 	useEffect(() => {
 		if (initializedRef.current) return;
@@ -346,7 +353,9 @@ export function HostSessionContainer() {
 											<span className="truncate font-medium text-text-primary">
 												{p.username}
 											</span>
-											<Badge variant="secondary">{p.score} pts</Badge>
+											<Badge variant="secondary">
+												{QUIZ_SESSIONS_MESSAGES.host.scoreLabel(p.score)}
+											</Badge>
 										</div>
 									))}
 								</div>

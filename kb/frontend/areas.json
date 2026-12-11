@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 14,
-        "lines": 1119,
+        "lines": 1115,
         "components": 11,
         "useState": 13
       },
@@ -25,7 +25,7 @@
     "shared": {
       "metrics": {
         "files": 84,
-        "lines": 5252,
+        "lines": 5307,
         "filesOver300": 1,
         "components": 143,
         "hooks": 9,
@@ -35,7 +35,7 @@
         "createContext": 3,
         "httpCallSites": 1,
         "toast": 4,
-        "testFiles": 8,
+        "testFiles": 9,
         "unusedExports": 58,
         "unreferencedFiles": 6
       },
@@ -58,6 +58,7 @@
         "shared/notify",
         "shared/types",
         "shared/ui",
+        "test/mock-select.tsx",
         "test/setup.ts",
         "vite-env.d.ts"
       ]
@@ -85,54 +86,54 @@
         "features/account/views"
       ]
     },
-    "categories": {
+    "curriculum": {
       "metrics": {
-        "files": 14,
-        "lines": 922,
-        "components": 6,
-        "hooks": 6,
-        "useQuery": 6,
-        "useState": 1,
-        "httpCallSites": 5
-      },
-      "folders": [
-        "features/categories",
-        "features/categories/api",
-        "features/categories/configurations",
-        "features/categories/containers",
-        "features/categories/hooks",
-        "features/categories/models",
-        "features/categories/views"
-      ]
-    },
-    "category-management": {
-      "metrics": {
-        "files": 20,
-        "lines": 1617,
+        "files": 16,
+        "lines": 1372,
         "components": 6,
         "hooks": 8,
+        "useQuery": 8,
+        "useState": 2,
+        "httpCallSites": 8
+      },
+      "folders": [
+        "features/curriculum",
+        "features/curriculum/api",
+        "features/curriculum/configurations",
+        "features/curriculum/containers",
+        "features/curriculum/hooks",
+        "features/curriculum/models",
+        "features/curriculum/views"
+      ]
+    },
+    "curriculum-management": {
+      "metrics": {
+        "files": 22,
+        "lines": 2094,
+        "components": 10,
+        "hooks": 11,
         "useQuery": 2,
-        "useMutation": 5,
-        "useState": 4,
-        "httpCallSites": 8,
-        "testFiles": 2,
+        "useMutation": 7,
+        "useState": 5,
+        "httpCallSites": 10,
+        "testFiles": 3,
         "unreferencedFiles": 1
       },
       "folders": [
-        "features/category-management",
-        "features/category-management/api",
-        "features/category-management/configurations",
-        "features/category-management/containers",
-        "features/category-management/hooks",
-        "features/category-management/mappers",
-        "features/category-management/models",
-        "features/category-management/views"
+        "features/curriculum-management",
+        "features/curriculum-management/api",
+        "features/curriculum-management/configurations",
+        "features/curriculum-management/containers",
+        "features/curriculum-management/hooks",
+        "features/curriculum-management/mappers",
+        "features/curriculum-management/models",
+        "features/curriculum-management/views"
       ]
     },
     "discover": {
       "metrics": {
         "files": 8,
-        "lines": 260,
+        "lines": 261,
         "components": 3,
         "hooks": 2,
         "useQuery": 2,
@@ -165,7 +166,7 @@
     "leaderboards": {
       "metrics": {
         "files": 8,
-        "lines": 307,
+        "lines": 310,
         "components": 2,
         "hooks": 1,
         "useQuery": 1,
@@ -208,7 +209,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 12,
-        "lines": 1610,
+        "lines": 1669,
         "filesOver300": 2,
         "components": 4,
         "hooks": 6,
@@ -230,16 +231,16 @@
     },
     "quiz-studio": {
       "metrics": {
-        "files": 14,
-        "lines": 1744,
-        "filesOver300": 1,
-        "components": 5,
+        "files": 16,
+        "lines": 2457,
+        "filesOver300": 3,
+        "components": 6,
         "hooks": 4,
-        "useQuery": 2,
+        "useQuery": 1,
         "useMutation": 3,
-        "useState": 7,
-        "httpCallSites": 15,
-        "testFiles": 3
+        "useState": 9,
+        "httpCallSites": 16,
+        "testFiles": 4
       },
       "folders": [
         "features/quiz-studio",
@@ -247,6 +248,7 @@
         "features/quiz-studio/configurations",
         "features/quiz-studio/containers",
         "features/quiz-studio/hooks",
+        "features/quiz-studio/mappers",
         "features/quiz-studio/models",
         "features/quiz-studio/utils",
         "features/quiz-studio/views"
@@ -254,15 +256,15 @@
     },
     "quizzes": {
       "metrics": {
-        "files": 19,
-        "lines": 1737,
-        "components": 7,
+        "files": 23,
+        "lines": 2352,
+        "components": 9,
         "hooks": 7,
-        "useQuery": 5,
+        "useQuery": 4,
         "useMutation": 2,
         "useState": 1,
-        "httpCallSites": 6,
-        "testFiles": 1
+        "httpCallSites": 5,
+        "testFiles": 2
       },
       "folders": [
         "features/quizzes",
@@ -271,6 +273,7 @@
         "features/quizzes/containers",
         "features/quizzes/hooks",
         "features/quizzes/models",
+        "features/quizzes/utils",
         "features/quizzes/views"
       ]
     },

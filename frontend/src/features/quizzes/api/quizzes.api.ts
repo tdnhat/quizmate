@@ -16,7 +16,9 @@ export const quizzesApi = {
 		});
 		const qs = buildQueryString({
 			search: filter.search?.trim(),
-			categorySlug: filter.categorySlug,
+			subjectSlug: filter.subjectSlug,
+			subjectId: filter.subjectId,
+			topicId: filter.topicId,
 			duration: filter.duration,
 			isPublic: filter.isPublic,
 			difficulty: filter.difficulty,
@@ -33,34 +35,9 @@ export const quizzesApi = {
 		return response.data;
 	},
 
-	async getBySlug(slug: string): Promise<TakeQuizResponse> {
-		const response = await httpClient.get<TakeQuizResponse>(QUIZ_ENDPOINTS.bySlug(slug));
-		return response.data;
-	},
-
-	async getByCategorySlug(
-		slug: string,
-		filter: Omit<ListQuizzesRequest, 'categorySlug'> = {},
-	): Promise<PagingResult<QuizSummaryResponse>> {
-		const paging = normalizePagingParams({
-			page: filter.page,
-			pageSize: filter.pageSize,
-		});
-		const qs = buildQueryString({
-			search: filter.search?.trim(),
-			duration: filter.duration,
-			isPublic: filter.isPublic,
-			difficulty: filter.difficulty,
-			status: filter.status,
-			tag: filter.tag,
-			isDescending: filter.isDescending,
-			sortBy: filter.sortBy,
-			page: paging.page,
-			pageSize: paging.pageSize,
-		});
-		const response = await httpClient.get<PagingResult<QuizSummaryResponse>>(
-			`${QUIZ_ENDPOINTS.byCategorySlug(slug)}${qs}`,
-		);
+	/** The published version of a quiz, without correct answers. */
+	async getById(id: number): Promise<TakeQuizResponse> {
+		const response = await httpClient.get<TakeQuizResponse>(QUIZ_ENDPOINTS.byId(id));
 		return response.data;
 	},
 

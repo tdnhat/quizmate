@@ -34,11 +34,11 @@ export function useRecentQuizzes() {
 	});
 }
 
-export function useQuizBySlug(slug: string) {
+export function useQuizById(id: number | undefined) {
 	return useQuery({
-		queryKey: quizzesKeys.detail(slug),
-		queryFn: () => quizzesApi.getBySlug(slug),
-		enabled: Boolean(slug),
+		queryKey: quizzesKeys.detail(id ?? 0),
+		queryFn: () => quizzesApi.getById(id!),
+		enabled: Boolean(id && id > 0),
 	});
 }
 

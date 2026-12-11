@@ -41,7 +41,7 @@ Dependencies flow `config → lib → shared → shared/ui → features → layo
 
 ## 3. How a feature is laid out
 
-Copy `frontend/src/features/category-management/` (the reference feature, plan §11):
+Copy `frontend/src/features/curriculum-management/` (the reference feature, plan §11):
 
 - `api/<f>.api.ts`: async functions over `httpClient`, URLs from `api-endpoints.ts`, returning response models.
 - `models/`: request and response types matching `kb/api/dtos.json`; `view/` for URL filters and view state.
@@ -60,9 +60,9 @@ Copy `frontend/src/features/category-management/` (the reference feature, plan �
 | [`shared`](areas/shared.md) | config, lib, http and realtime clients, auth, notify, forms, UI kit | `websockets`, `account` |
 | [`account`](areas/account.md) | Login, register, settings | `account` |
 | [`landing`](areas/landing.md) | Public marketing page at `/` | — |
-| [`discover`](areas/discover.md) | Signed-in home (`/home`) | `categories`, `quizzes` |
-| [`categories`](areas/categories.md) | Category browse and detail | `categories`, `quizzes` |
-| [`category-management`](areas/category-management.md) | Admin categories; the reference feature | `categories` |
+| [`discover`](areas/discover.md) | Signed-in home (`/home`) | `curriculum`, `quizzes` |
+| [`curriculum`](areas/curriculum.md) | Subject browse and detail; the subject picker | `curriculum`, `quizzes` |
+| [`curriculum-management`](areas/curriculum-management.md) | Admin subjects and topics; the reference feature | `curriculum` |
 | [`quizzes`](areas/quizzes.md) | Quiz browse, detail, take, results | `quizzes`, `results` |
 | [`leaderboards`](areas/leaderboards.md) | Live quiz leaderboard inside quiz detail | `leaderboards`, `websockets` |
 | [`reviews`](areas/reviews.md) | Quiz reviews inside quiz detail | `quizzes` |
@@ -72,7 +72,7 @@ Copy `frontend/src/features/category-management/` (the reference feature, plan �
 
 ## 5. Routes and auth
 
-`fe-routes` prints the composed table. Shape: `/` under `PublicLayout`; `/join/:joinCode` and `/quizzes/participate/:sessionId` under `PlayLayout` with no guard (guests play); `/login`, `/register` under `RequireGuest` > `AuthLayout`; every other page under `RequireAuth` > `AppLayout`; `/admin/categories` also under `RequireRole role="Admin"`; `/forbidden`, `/404` and `*` at the root; `/__ui` (shared UI gallery) in dev builds only.
+`fe-routes` prints the composed table. Shape: `/` under `PublicLayout`; `/join/:joinCode` and `/quizzes/participate/:sessionId` under `PlayLayout` with no guard (guests play); `/login`, `/register` under `RequireGuest` > `AuthLayout`; every other page under `RequireAuth` > `AppLayout`; `/admin/curriculum` also under `RequireRole role="Admin"`; `/forbidden`, `/404` and `*` at the root; `/__ui` (shared UI gallery) in dev builds only.
 
 The token lives in `localStorage` (`frontend/src/shared/auth/token-storage.ts`); `httpClient` adds it unless the call sets `authMode: 'guest'` (per-session guest token from `guest-token-storage.ts`) or `'none'`. A 401 clears the session and redirects to `/login?returnUrl=`.
 
@@ -128,4 +128,4 @@ One message shape, `WebSocketMessage { action, data { messageContentType, messag
 - `useRealtime` does not connect; the leaderboard on quiz detail gets pushes only if another screen in the tab connected.
 - Feature cycle between `library` and `quiz-studio`; do not add to it.
 - Backend timestamps may lack an offset; parse with `parseServerDate` (`frontend/src/lib/server-date.ts`).
-- Data cached under two key factories (discover vs quizzes and categories) does not refresh together.
+- Data cached under two key factories (discover vs quizzes and curriculum) does not refresh together.

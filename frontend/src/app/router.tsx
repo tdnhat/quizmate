@@ -68,18 +68,15 @@ const QuizSessionReportPage = lazy(() =>
 		default: m.QuizSessionReportPage,
 	})),
 );
-const CategoriesPage = lazy(() =>
-	import('@/features/categories/lazy').then((m) => ({ default: m.CategoriesPage })),
+const SubjectsPage = lazy(() =>
+	import('@/features/curriculum/lazy').then((m) => ({ default: m.SubjectsPage })),
 );
-const AllCategoriesPage = lazy(() =>
-	import('@/features/categories/lazy').then((m) => ({ default: m.AllCategoriesPage })),
+const SubjectDetailPage = lazy(() =>
+	import('@/features/curriculum/lazy').then((m) => ({ default: m.SubjectDetailPage })),
 );
-const CategoryDetailPage = lazy(() =>
-	import('@/features/categories/lazy').then((m) => ({ default: m.CategoryDetailPage })),
-);
-const CategoryManagementPage = lazy(() =>
-	import('@/features/category-management/lazy').then((m) => ({
-		default: m.CategoryManagementPage,
+const CurriculumManagementPage = lazy(() =>
+	import('@/features/curriculum-management/lazy').then((m) => ({
+		default: m.CurriculumManagementPage,
 	})),
 );
 const UiGalleryPage = lazy(() => import('./ui-gallery.page'));
@@ -153,26 +150,25 @@ export const router = createBrowserRouter([
 							{ path: APP_ROUTES.quizzesAll, element: <AllQuizzesPage /> },
 							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },
 							{ path: '/quizzes/:id/edit', element: <EditQuizPage /> },
-							{ path: '/quizzes/:quizSlug', element: <QuizDetailPage /> },
-							{ path: '/quizzes/:quizSlug/take', element: <TakeQuizPage /> },
-							{ path: '/quizzes/:quizSlug/host', element: <HostQuizPage /> },
+							{ path: '/quizzes/:quizId', element: <QuizDetailPage /> },
+							{ path: '/quizzes/:quizId/take', element: <TakeQuizPage /> },
+							{ path: '/quizzes/:quizId/host', element: <HostQuizPage /> },
 							{
-								path: '/quizzes/:quizSlug/results/:resultId',
+								path: '/quizzes/:quizId/results/:resultId',
 								element: <QuizResultsPage />,
 							},
 							{
 								path: '/quiz-sessions/:sessionId/report',
 								element: <QuizSessionReportPage />,
 							},
-							{ path: APP_ROUTES.categories, element: <CategoriesPage /> },
-							{ path: APP_ROUTES.categoriesAll, element: <AllCategoriesPage /> },
-							{ path: '/categories/:slug', element: <CategoryDetailPage /> },
+							{ path: APP_ROUTES.subjects, element: <SubjectsPage /> },
+							{ path: '/subjects/:slug', element: <SubjectDetailPage /> },
 							{
 								element: <RequireRole role="Admin" />,
 								children: [
 									{
-										path: APP_ROUTES.adminCategories,
-										element: <CategoryManagementPage />,
+										path: APP_ROUTES.adminCurriculum,
+										element: <CurriculumManagementPage />,
 									},
 								],
 							},

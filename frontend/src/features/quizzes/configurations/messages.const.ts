@@ -1,3 +1,5 @@
+import { formatPoints } from '@/lib/format';
+
 export const QUIZZES_BROWSE_MESSAGES = {
 	breadcrumbHome: 'Home',
 	breadcrumbQuizzes: 'Quizzes',
@@ -11,8 +13,8 @@ export const QUIZZES_BROWSE_MESSAGES = {
 	viewAll: 'View all',
 	searchPlaceholder: 'Search quizzes...',
 	searchAriaLabel: 'Search quizzes',
-	categoryLabel: 'Category',
-	categoryAll: 'All categories',
+	subjectLabel: 'Subject',
+	subjectAll: 'All subjects',
 	difficultyLabel: 'Difficulty',
 	difficultyAll: 'All difficulties',
 	difficultyBeginner: 'Beginner',
@@ -76,7 +78,8 @@ export const QUIZ_RESULTS_MESSAGES = {
 	notFoundMessage: 'The quiz result you are looking for could not be found.',
 	passedBadge: 'Passed',
 	failedBadge: 'Not passed',
-	scoreSummary: (score: number, maxScore: number) => `${score} / ${maxScore} pts`,
+	scoreSummary: (score: number, maxScore: number) =>
+		`${formatPoints(score)} / ${formatPoints(maxScore)} pts`,
 	passRate: (rate: number) => `${Math.round(rate)}%`,
 	correctCount: (count: number) => `${count} correct`,
 	incorrectCount: (count: number) => `${count} incorrect`,
@@ -85,6 +88,38 @@ export const QUIZ_RESULTS_MESSAGES = {
 	reviewTitle: 'Question review',
 	yourAnswerTag: 'Your answer',
 	correctAnswerTag: 'Correct',
+	earnedPoints: (earned: number, points: number) =>
+		`${formatPoints(earned)} / ${formatPoints(points)} pts`,
+	partialCreditTag: 'Partial credit',
+	unansweredTag: 'Not answered',
+	yourTextAnswer: (text: string) => `Your answer: ${text}`,
+	acceptedAnswers: (answers: string) => `Accepted answers: ${answers}`,
+	yourMatch: (text: string) => `Your match: ${text}`,
+	correctMatch: (text: string) => `Correct match: ${text}`,
+	yourOrderTitle: 'Your order',
+	correctOrderTitle: 'Correct order',
+	answersHiddenTitle: 'Answers are hidden',
+	answersHiddenMessage: 'The quiz owner has not revealed the correct answers for this attempt.',
 	retakeButton: 'Retake Quiz',
 	backToQuizButton: 'Back to Quiz',
+} as const;
+
+export const ANSWER_INPUT_MESSAGES = {
+	questionTypeLabel: {
+		SingleChoice: 'Choose one answer',
+		MultipleChoice: 'Choose every correct answer',
+		TrueFalse: 'True or false',
+		FillInTheBlank: 'Type your answer',
+		Matching: 'Match each item',
+		Ordering: 'Put the items in order',
+	} as Record<string, string>,
+	textAnswerLabel: 'Your answer',
+	textAnswerPlaceholder: 'Type your answer...',
+	matchPlaceholder: 'Choose a match',
+	matchLabel: (item: string) => `Match for ${item}`,
+	moveUp: (item: string) => `Move ${item} up`,
+	moveDown: (item: string) => `Move ${item} down`,
+	keepOrderButton: 'Use this order',
+	orderSaved: 'Order saved. Move items to change it.',
+	unsupportedType: (type: string) => `This question type (${type}) cannot be answered here.`,
 } as const;

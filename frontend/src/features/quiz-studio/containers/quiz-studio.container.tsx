@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Controller, type Control, useFieldArray, useForm } from 'react-hook-form';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_ROUTES } from '@/config/app-routes';
-import { categoriesApi, categoriesKeys } from '@/features/categories';
+import { SubjectPickerContainer, useTopics } from '@/features/curriculum';
 import { libraryKeys } from '@/features/library';
-import type { QuizResponse } from '@/features/quizzes';
 import { parseEntityId } from '@/lib/entity-id';
 import { isApiError, type PublishValidationError } from '@/shared/api/api-error';
 import { MessageContentType, WebSocketAction } from '@/shared/api/realtime/realtime-codes';
@@ -16,7 +15,7 @@ import { useSession } from '@/shared/auth/use-session';
 import { FormField } from '@/shared/forms/form-field';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
-import { AlertCircle, Loader2, Plus, RefreshCw, Sparkles, Trash2 } from '@/shared/icons';
+import { AlertCircle, Loader2, Plus, RefreshCw, Sparkles } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
@@ -46,289 +45,35 @@ import {
 	useQuizDraft,
 	useSaveDraftMutation,
 } from '../hooks/quiz-studio.queries';
-import type { SaveQuizDraftRequest } from '../models/request/quiz-draft.request';
+import {
+	createEmptyQuestion,
+	fromGeneratedDraft,
+	toEducationStageName,
+	toFormValues,
+	toSaveDraftRequest,
+} from '../mappers/quiz-studio-form.mapper';
 import type { GeneratedQuizDraftResponse } from '../models/response/quiz-draft.response';
 import {
 	pollPublishTracking,
 	type PublishPollOutcome,
 } from '../utils/poll-publish-tracking.utility';
 import {
+	mergePublishErrors,
 	publishErrorFieldPath,
 	validateForPublish,
 } from '../utils/validate-for-publish.utility';
 import { PublishChecklistView } from '../views/publish-checklist.view';
-import { AiDraftDialogContainer } from './ai-draft-dialog.container';
+import { AiDraftDialogContainer, type AiDraftContext } from './ai-draft-dialog.container';
+import { QuestionEditorContainer } from './question-editor.container';
 
 const STUDIO_FIELDS = [
 	'title',
 	'description',
-	'categoryId',
+	'subjectId',
 	'timeMinutes',
 	'difficulty',
 	'passingScore',
 ] as const;
-
-function createEmptyQuestion(): QuizStudioFormValues['questions'][number] {
-	return {
-		id: null,
-		text: '',
-		questionType: 'SingleChoice',
-		points: 10,
-		timeLimitSeconds: null,
-		imageUrl: null,
-		explanation: '',
-		answers: [
-			{ id: null, text: '', isCorrect: true, explanation: '' },
-			{ id: null, text: '', isCorrect: false, explanation: '' },
-		],
-	};
-}
-
-function toFormValues(quiz?: QuizResponse): QuizStudioFormValues {
-	if (!quiz) {
-		return {
-			title: '',
-			description: '',
-			categoryId: 0,
-			thumbnailUrl: null,
-			timeMinutes: 10,
-			difficulty: 'Beginner',
-			passingScore: 70,
-			isPublic: true,
-			tags: [],
-			questions: [createEmptyQuestion()],
-		};
-	}
-
-	return {
-		title: quiz.title,
-		description: quiz.description ?? '',
-		categoryId: quiz.categoryId,
-		thumbnailUrl: quiz.thumbnail,
-		timeMinutes: quiz.timeMinutes,
-		difficulty:
-			quiz.difficulty === 'Intermediate' || quiz.difficulty === 'Advanced'
-				? quiz.difficulty
-				: 'Beginner',
-		passingScore: quiz.passingScore,
-		isPublic: quiz.isPublic,
-		tags: quiz.tags ?? [],
-		questions:
-			quiz.questions.length > 0
-				? quiz.questions.map((q) => ({
-						id: q.id,
-						text: q.text,
-						questionType:
-							q.questionType === 'MultipleChoice' || q.questionType === 'TrueFalse'
-								? q.questionType
-								: 'SingleChoice',
-						points: q.points,
-						timeLimitSeconds: q.timeLimitSeconds,
-						imageUrl: q.imageUrl,
-						explanation: q.explanation ?? '',
-						answers: q.answers.map((a) => ({
-							id: a.id,
-							text: a.text,
-							isCorrect: a.isCorrect,
-							explanation: a.explanation ?? '',
-						})),
-					}))
-				: [createEmptyQuestion()],
-	};
-}
-
-function toSaveDraftRequest(values: QuizStudioFormValues): SaveQuizDraftRequest {
-	return {
-		title: values.title.trim(),
-		description: values.description.trim() || null,
-		categoryId: values.categoryId,
-		thumbnailUrl: values.thumbnailUrl ?? null,
-		timeMinutes: values.timeMinutes ?? null,
-		difficulty: values.difficulty,
-		passingScore: values.passingScore,
-		isPublic: values.isPublic,
-		tags: values.tags,
-		questions: values.questions.map((q) => ({
-			id: q.id ?? null,
-			text: q.text.trim() || null,
-			questionType: q.questionType,
-			points: q.points,
-			timeLimitSeconds: q.timeLimitSeconds ?? null,
-			imageUrl: q.imageUrl ?? null,
-			explanation: q.explanation.trim() || null,
-			answers: q.answers.map((a) => ({
-				id: a.id ?? null,
-				text: a.text.trim() || null,
-				isCorrect: a.isCorrect,
-				explanation: a.explanation.trim() || null,
-			})),
-		})),
-	};
-}
-
-function QuestionCard({
-	questionIndex,
-	control,
-	disabled,
-	canRemove,
-	onRemove,
-}: {
-	questionIndex: number;
-	control: Control<QuizStudioFormValues>;
-	disabled: boolean;
-	canRemove: boolean;
-	onRemove: () => void;
-}) {
-	const answersArray = useFieldArray({
-		control,
-		name: `questions.${questionIndex}.answers`,
-	});
-
-	return (
-		<Card id={`studio-question-${questionIndex}`} className="border-border-default bg-surface">
-			<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-				<CardTitle className="text-base text-text-primary">
-					{QUIZ_STUDIO_MESSAGES.fields.questionText} {questionIndex + 1}
-				</CardTitle>
-				{canRemove && (
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon"
-						disabled={disabled}
-						aria-label={QUIZ_STUDIO_MESSAGES.removeQuestionButton}
-						onClick={onRemove}
-						className="text-danger hover:text-danger-hover"
-					>
-						<Trash2 className="h-4 w-4" aria-hidden="true" />
-					</Button>
-				)}
-			</CardHeader>
-
-			<CardContent className="space-y-4">
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_160px_100px]">
-					<FormField
-						control={control}
-						name={`questions.${questionIndex}.text`}
-						label={QUIZ_STUDIO_MESSAGES.fields.questionText}
-					>
-						{(field, fieldProps) => (
-							<Input
-								{...field}
-								{...fieldProps}
-								placeholder={QUIZ_STUDIO_MESSAGES.fields.questionTextPlaceholder}
-								disabled={disabled}
-							/>
-						)}
-					</FormField>
-
-					<FormField
-						control={control}
-						name={`questions.${questionIndex}.questionType`}
-						label={QUIZ_STUDIO_MESSAGES.fields.questionType}
-					>
-						{(field, fieldProps) => (
-							<Select
-								value={field.value}
-								onValueChange={field.onChange}
-								disabled={disabled}
-							>
-								<SelectTrigger id={fieldProps.id}>
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="SingleChoice">Single Choice</SelectItem>
-									<SelectItem value="MultipleChoice">Multiple Choice</SelectItem>
-									<SelectItem value="TrueFalse">True / False</SelectItem>
-								</SelectContent>
-							</Select>
-						)}
-					</FormField>
-
-					<FormField
-						control={control}
-						name={`questions.${questionIndex}.points`}
-						label={QUIZ_STUDIO_MESSAGES.fields.points}
-					>
-						{(field, fieldProps) => (
-							<Input
-								{...field}
-								{...fieldProps}
-								type="number"
-								min={1}
-								disabled={disabled}
-							/>
-						)}
-					</FormField>
-				</div>
-
-				<div className="space-y-2">
-					{answersArray.fields.map((ans, answerIndex) => (
-						<div key={ans.id} className="flex items-center gap-2">
-							<Controller
-								control={control}
-								name={`questions.${questionIndex}.answers.${answerIndex}.isCorrect`}
-								render={({ field }) => (
-									<Checkbox
-										checked={field.value}
-										onCheckedChange={(checked) =>
-											field.onChange(Boolean(checked))
-										}
-										disabled={disabled}
-										aria-label={QUIZ_STUDIO_MESSAGES.fields.correctAnswer}
-									/>
-								)}
-							/>
-							<Controller
-								control={control}
-								name={`questions.${questionIndex}.answers.${answerIndex}.text`}
-								render={({ field }) => (
-									<Input
-										{...field}
-										placeholder={
-											QUIZ_STUDIO_MESSAGES.fields.answerTextPlaceholder
-										}
-										disabled={disabled}
-									/>
-								)}
-							/>
-							{answersArray.fields.length > 2 && (
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									disabled={disabled}
-									aria-label={QUIZ_STUDIO_MESSAGES.removeAnswerButton}
-									onClick={() => answersArray.remove(answerIndex)}
-								>
-									<Trash2 className="h-4 w-4 text-text-muted" aria-hidden="true" />
-								</Button>
-							)}
-						</div>
-					))}
-
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						disabled={disabled}
-						onClick={() =>
-							answersArray.append({
-								id: null,
-								text: '',
-								isCorrect: false,
-								explanation: '',
-							})
-						}
-					>
-						<Plus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-						{QUIZ_STUDIO_MESSAGES.addAnswerButton}
-					</Button>
-				</div>
-			</CardContent>
-		</Card>
-	);
-}
 
 export interface QuizStudioContainerProps {
 	mode: 'create' | 'edit';
@@ -353,10 +98,6 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	useEffect(() => () => publishPollRef.current?.abort(), []);
 
 	const draftQuery = useQuizDraft(mode === 'edit' ? parsedId : undefined);
-	const categoriesQuery = useQuery({
-		queryKey: categoriesKeys.list(),
-		queryFn: () => categoriesApi.listAll(),
-	});
 
 	const saveMutation = useSaveDraftMutation();
 	const publishMutation = usePublishQuizMutation();
@@ -373,6 +114,13 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	});
 
 	useUnsavedChanges(form.formState.isDirty);
+
+	const subjectId = useWatch({ control: form.control, name: 'subjectId' });
+	const topicsQuery = useTopics(subjectId > 0 ? subjectId : undefined);
+	const topics = topicsQuery.data ?? [];
+	const primaryTopicId = useWatch({ control: form.control, name: 'primaryTopicId' });
+	/** Remounts the subject picker when a whole new draft replaces the form. */
+	const [pickerKey, setPickerKey] = useState(0);
 
 	useEffect(() => {
 		if (mode === 'edit' && draftQuery.data) {
@@ -499,6 +247,21 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		const savedId = form.formState.isDirty || !quizId ? await saveCurrentDraft(values) : quizId;
 		if (!savedId) return;
 
+		// The dry run also catches inactive subject, grade or topic references.
+		try {
+			setIsPublishing(true);
+			const check = await quizStudioApi.validatePublish(savedId);
+			if (!check.isValid) {
+				setIsPublishing(false);
+				setPublishErrors(mergePublishErrors(check.errors));
+				return;
+			}
+		} catch (error) {
+			setIsPublishing(false);
+			notify.error(error);
+			return;
+		}
+
 		if (token && !realtimeClient.connectionId) {
 			try {
 				await realtimeClient.connect(token);
@@ -561,39 +324,9 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		}
 	});
 
-	const handleAiGenerated = (generated: GeneratedQuizDraftResponse) => {
-		form.reset({
-			title: generated.title,
-			description: generated.description ?? '',
-			categoryId: generated.categoryId,
-			thumbnailUrl: null,
-			timeMinutes: generated.timeMinutes,
-			difficulty:
-				generated.difficulty === 'Intermediate' || generated.difficulty === 'Advanced'
-					? generated.difficulty
-					: 'Beginner',
-			passingScore: generated.passingScore,
-			isPublic: generated.isPublic,
-			tags: generated.tags,
-			questions: generated.questions.map((q) => ({
-				id: null,
-				text: q.text,
-				questionType:
-					q.questionType === 'MultipleChoice' || q.questionType === 'TrueFalse'
-						? q.questionType
-						: 'SingleChoice',
-				points: q.points,
-				timeLimitSeconds: null,
-				imageUrl: q.imageUrl,
-				explanation: q.explanation ?? '',
-				answers: q.answers.map((a) => ({
-					id: null,
-					text: a.text,
-					isCorrect: a.isCorrect,
-					explanation: a.explanation ?? '',
-				})),
-			})),
-		});
+	const handleAiGenerated = (generated: GeneratedQuizDraftResponse, context: AiDraftContext) => {
+		form.reset(fromGeneratedDraft(generated, context));
+		setPickerKey((key) => key + 1);
 	};
 
 	const busy = saveMutation.isPending || isPublishing;
@@ -719,39 +452,35 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 							)}
 						</FormField>
 
-						<FormField
-							control={form.control}
-							name="categoryId"
-							label={QUIZ_STUDIO_MESSAGES.fields.category}
-							required
-						>
-							{(field, fieldProps) => (
-								<Select
-									value={field.value ? String(field.value) : ''}
-									onValueChange={(value) => field.onChange(Number(value))}
-									disabled={busy}
-								>
-									<SelectTrigger
-										id={fieldProps.id}
-										aria-invalid={fieldProps['aria-invalid']}
-									>
-										<SelectValue
-											placeholder={
-												QUIZ_STUDIO_MESSAGES.fields.categoryPlaceholder
-											}
-										/>
-									</SelectTrigger>
-									<SelectContent>
-										{(categoriesQuery.data ?? []).map((cat) => (
-											<SelectItem key={cat.id} value={String(cat.id)}>
-												{cat.name}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							)}
-						</FormField>
 					</div>
+
+					<SubjectPickerContainer
+						key={`${draftQuery.data?.id ?? 'new'}-${pickerKey}`}
+						idPrefix="studio"
+						subjectId={subjectId}
+						topicId={primaryTopicId}
+						initialCurriculumId={form.getValues('curriculumId')}
+						initialGradeId={form.getValues('gradeId')}
+						disabled={busy}
+						subjectError={form.formState.errors.subjectId?.message}
+						onSubjectChange={(subject) => {
+							const options = { shouldDirty: true, shouldValidate: Boolean(subject) };
+							form.setValue('subjectId', subject?.id ?? 0, options);
+							form.setValue('curriculumId', subject?.curriculumId ?? null, options);
+							form.setValue('gradeId', subject?.gradeId ?? null, options);
+							form.setValue('primaryTopicId', null, options);
+							if (subject) {
+								form.setValue(
+									'educationStage',
+									toEducationStageName(subject.educationStage),
+									options,
+								);
+							}
+						}}
+						onTopicChange={(topicId) =>
+							form.setValue('primaryTopicId', topicId, { shouldDirty: true })
+						}
+					/>
 
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<FormField
@@ -887,10 +616,11 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 				</div>
 
 				{questionsArray.fields.map((item, idx) => (
-					<QuestionCard
+					<QuestionEditorContainer
 						key={item.id}
 						questionIndex={idx}
-						control={form.control}
+						form={form}
+						topics={topics}
 						disabled={busy}
 						canRemove={questionsArray.fields.length > 1}
 						onRemove={() => questionsArray.remove(idx)}
@@ -901,7 +631,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 			{aiOpen && (
 				<AiDraftDialogContainer
 					open={aiOpen}
-					categories={categoriesQuery.data ?? []}
+					initialSubjectId={subjectId > 0 ? subjectId : null}
 					onOpenChange={setAiOpen}
 					onGenerated={handleAiGenerated}
 				/>

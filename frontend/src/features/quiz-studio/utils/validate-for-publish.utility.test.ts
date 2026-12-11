@@ -1,24 +1,24 @@
 import { describe, expect, it } from 'vitest';
+import type { StudioQuestionValues } from '../configurations/quiz-studio.schema';
+import { createEmptyAnswer, createEmptyQuestion } from '../mappers/quiz-studio-form.mapper';
 import {
 	groupPublishErrors,
+	mergePublishErrors,
 	publishErrorFieldPath,
 	validateForPublish,
 } from './validate-for-publish.utility';
 
-const question = (overrides = {}) => ({
-	id: null,
+const answer = createEmptyAnswer;
+
+const question = (overrides: Partial<StudioQuestionValues> = {}): StudioQuestionValues => ({
+	...createEmptyQuestion(),
 	text: 'What is 2 + 2?',
-	questionType: 'SingleChoice' as const,
-	points: 10,
-	timeLimitSeconds: null,
-	imageUrl: null,
-	explanation: '',
-	answers: [
-		{ id: null, text: '4', isCorrect: true, explanation: '' },
-		{ id: null, text: '5', isCorrect: false, explanation: '' },
-	],
+	answers: [answer({ text: '4', isCorrect: true }), answer({ text: '5' })],
 	...overrides,
 });
+
+const messagesFor = (q: StudioQuestionValues) =>
+	validateForPublish({ title: 'Maths', questions: [q] }).map((e) => e.message);
 
 describe('validateForPublish', () => {
 	it('accepts a complete draft', () => {
@@ -36,7 +36,7 @@ describe('validateForPublish', () => {
 		]);
 	});
 
-	it('mirrors the backend question rules', () => {
+	it('mirrors the shared backend question rules', () => {
 		const errors = validateForPublish({
 			title: 'Maths',
 			questions: [
@@ -45,7 +45,7 @@ describe('validateForPublish', () => {
 					text: '',
 					points: 0,
 					timeLimitSeconds: 601,
-					answers: [{ id: null, text: '', isCorrect: false, explanation: '' }],
+					answers: [answer()],
 				}),
 			],
 		});
@@ -58,20 +58,77 @@ describe('validateForPublish', () => {
 			[1, 'answers'],
 		]);
 	});
+
+	it('needs exactly one correct single-choice answer', () => {
+		expect(
+			messagesFor(
+				question({
+					answers: [answer({ text: 'a', isCorrect: true }), answer({ text: 'b', isCorrect: true })],
+				}),
+			),
+		).toEqual(['A single-choice question must have exactly one correct answer.']);
+	});
+
+	it('needs a correct multiple-choice answer', () => {
+		expect(
+			messagesFor(
+				question({
+					questionType: 'MultipleChoice',
+					answers: [answer({ text: 'a' }), answer({ text: 'b' })],
+				}),
+			),
+		).toEqual(['A multiple-choice question must have at least one correct answer.']);
+	});
+
+	it('needs exactly two true/false answers', () => {
+		expect(
+			messagesFor(
+				question({
+					questionType: 'TrueFalse',
+					answers: [
+						answer({ text: 'True', isCorrect: true }),
+						answer({ text: 'False' }),
+						answer({ text: 'Maybe' }),
+					],
+				}),
+			),
+		).toEqual(['A true/false question must have exactly 2 answers.']);
+	});
+
+	it('accepts one fill-in-the-blank answer', () => {
+		expect(
+			messagesFor(
+				question({
+					questionType: 'FillInTheBlank',
+					answers: [answer({ text: 'Paris', isCorrect: true })],
+				}),
+			),
+		).toEqual([]);
+	});
+
+	it('needs match text on every matching pair', () => {
+		expect(
+			messagesFor(
+				question({
+					questionType: 'Matching',
+					answers: [answer({ text: 'H', matchText: 'Hydrogen' }), answer({ text: 'O' })],
+				}),
+			),
+		).toEqual(['Every matching pair must have both left text and match text.']);
+	});
+
+	it('needs two ordering items', () => {
+		expect(
+			messagesFor(question({ questionType: 'Ordering', answers: [answer({ text: 'first' })] })),
+		).toEqual(['An ordering question must have at least 2 items.']);
+	});
 });
 
 describe('publishErrorFieldPath', () => {
 	it('points answer errors at the first blank answer', () => {
 		const values = {
 			title: 'Maths',
-			questions: [
-				question({
-					answers: [
-						{ id: null, text: 'a', isCorrect: true, explanation: '' },
-						{ id: null, text: '', isCorrect: false, explanation: '' },
-					],
-				}),
-			],
+			questions: [question({ answers: [answer({ text: 'a', isCorrect: true }), answer()] })],
 		};
 		expect(
 			publishErrorFieldPath({ questionIndex: 0, field: 'answers', message: '' }, values),
@@ -79,6 +136,21 @@ describe('publishErrorFieldPath', () => {
 		expect(
 			publishErrorFieldPath({ questionIndex: null, field: 'title', message: '' }, values),
 		).toBe('title');
+	});
+
+	it('points matching errors at the first missing match text', () => {
+		const values = {
+			title: 'Maths',
+			questions: [
+				question({
+					questionType: 'Matching',
+					answers: [answer({ text: 'a', matchText: 'x' }), answer({ text: 'b' })],
+				}),
+			],
+		};
+		expect(
+			publishErrorFieldPath({ questionIndex: 0, field: 'answers', message: '' }, values),
+		).toBe('questions.0.answers.1.matchText');
 	});
 });
 
@@ -90,5 +162,12 @@ describe('groupPublishErrors', () => {
 			{ questionIndex: 0, field: 'points', message: '' },
 		]);
 		expect(groups.map((g) => g.questionIndex)).toEqual([null, 0, 2]);
+	});
+});
+
+describe('mergePublishErrors', () => {
+	it('drops duplicates reported by both sides', () => {
+		const error = { questionIndex: 0, field: 'text', message: 'A question must have text.' };
+		expect(mergePublishErrors([error], [{ ...error, isBroken: false }])).toHaveLength(1);
 	});
 });

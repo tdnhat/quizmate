@@ -2,7 +2,7 @@
 kind: fe-pattern
 name: page-and-container
 applies_to: [all]
-exemplar: [frontend/src/features/category-management/lazy.ts, frontend/src/features/category-management/containers/category-management.container.tsx, frontend/src/features/category-management/views/category-table.view.tsx, frontend/src/features/category-management/index.ts]
+exemplar: [frontend/src/features/curriculum-management/lazy.ts, frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx, frontend/src/features/curriculum-management/views/subject-table.view.tsx, frontend/src/features/curriculum-management/index.ts]
 target: "containers compose, views render; lazy.ts for routes, index.ts for other features — Frontend V2 plan §6, §12 rules 7 and 16"
 related: [frontend/patterns/route-and-guard, frontend/patterns/query-hooks, frontend/patterns/list-states]
 owner: frontend
@@ -16,7 +16,7 @@ Adding a screen, or a section another feature embeds.
 
 ## Exemplar
 
-Category management: `lazy.ts` exports `CategoryManagementPage = lazy(() => import('./containers/category-management.container'))`; the container calls the query hooks, the reducer, `notify` and the dialogs; `CategoryTableView` receives rows and callbacks and imports nothing from `api/` or `hooks/`. `index.ts` exports only what other features need (keys and types).
+Curriculum management: `lazy.ts` exports `CurriculumManagementPage = lazy(() => import('./containers/curriculum-management.container'))`; the container calls the query hooks, the reducer, `notify` and the dialogs; `SubjectTableView` receives rows and callbacks and imports nothing from `api/` or `hooks/`. `index.ts` exports only what other features need (keys and types).
 
 ## Steps
 

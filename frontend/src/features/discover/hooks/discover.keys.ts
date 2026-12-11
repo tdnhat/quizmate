@@ -1,5 +1,5 @@
 export const discoverKeys = {
 	all: ['discover'] as const,
-	categories: () => [...discoverKeys.all, 'categories'] as const,
+	subjects: () => [...discoverKeys.all, 'subjects'] as const,
 	recommendedQuizzes: () => [...discoverKeys.all, 'recommended-quizzes'] as const,
 };

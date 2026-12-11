@@ -42,7 +42,7 @@
     },
     "QuizCardView": {
       "status": "current",
-      "note": "The one quiz card, shared through @/features/quizzes by discover, categories and library."
+      "note": "The one quiz card, shared through @/features/quizzes by discover and library. Subject pages use SubjectQuizCardView from curriculum to avoid a feature cycle."
     },
     "useQuizLeaderboard": {
       "status": "current",
@@ -89,9 +89,9 @@
       "status": "current",
       "note": "Public API with no importer yet; not dead."
     },
-    "frontend/src/features/category-management/index.ts": {
+    "frontend/src/features/curriculum-management/index.ts": {
       "status": "current",
-      "note": "Public API of the reference feature with no importer yet; not dead."
+      "note": "Public API of the reference feature (curriculumManagementKeys) with no importer yet; not dead."
     },
     "frontend/src/features/discover/index.ts": {
       "status": "current",
@@ -100,6 +100,50 @@
     "frontend/src/features/landing/components": {
       "status": "legacy",
       "note": "Marketing sections still use raw palette classes (cyan-*, gray-*, slate-*) and default exports in a components/ folder. scripts/check-tailwind.mjs tolerates the existing ones as a recorded exception (excluded prefix, replaced in Phase 11 by a shrink-only baseline). Do not add more; tokenise with identical pixels (plan §14 DoD 1)."
+    }
+  },
+  "removed": {
+    "note": "Code deleted in Phase 12 (plan §13.2) when the V1 category taxonomy became curriculum → grade → subject → topic. status dead: do not restore; replacedBy names the live code. Paths no longer exist, so these entries sit outside `items`, which kb.py check resolves against the tree.",
+    "items": {
+      "frontend/src/features/categories/": {
+        "status": "dead",
+        "replacedBy": "frontend/src/features/curriculum/",
+        "note": "Category browse (overview, all, detail) against api/categories*, which the backend no longer serves."
+      },
+      "frontend/src/features/category-management/": {
+        "status": "dead",
+        "replacedBy": "frontend/src/features/curriculum-management/",
+        "note": "Admin categories; moved with git mv and rewritten for subjects and topics."
+      },
+      "CategoryGridView": {
+        "status": "dead",
+        "replacedBy": "SubjectGridView"
+      },
+      "CategoryCardView": {
+        "status": "dead",
+        "replacedBy": "SubjectCardView"
+      },
+      "categoriesApi": {
+        "status": "dead",
+        "replacedBy": "curriculumApi"
+      },
+      "categoriesKeys": {
+        "status": "dead",
+        "replacedBy": "curriculumKeys"
+      },
+      "categoryManagementKeys": {
+        "status": "dead",
+        "replacedBy": "curriculumManagementKeys"
+      },
+      "quizzesApi.getBySlug": {
+        "status": "dead",
+        "replacedBy": "quizzesApi.getById",
+        "note": "GET quizzes/by-slug/{slug} returns 410; routes use :quizId."
+      },
+      "quizzesApi.getByCategorySlug": {
+        "status": "dead",
+        "replacedBy": "curriculumApi.listSubjectQuizzes"
+      }
     }
   }
 }

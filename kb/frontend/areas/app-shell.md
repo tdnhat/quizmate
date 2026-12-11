@@ -31,7 +31,7 @@ None of its own. Layouts read `useSession()` for the header profile and `isAdmin
 
 ## Routes and access
 
-`python3 tools/kb.py fe-routes` prints the table. Gates are layout routes: `RequireGuest` (login, register), `RequireAuth` (everything under `AppLayout`), and `RequireRole role="Admin"` nested inside it (`/admin/categories`). Landing and the play routes have no gate so guests can join. `/forbidden`, `/404` and `*` sit at the root.
+`python3 tools/kb.py fe-routes` prints the table. Gates are layout routes: `RequireGuest` (login, register), `RequireAuth` (everything under `AppLayout`), and `RequireRole role="Admin"` nested inside it (`/admin/curriculum`). Landing and the play routes have no gate so guests can join. `/forbidden`, `/404` and `*` sit at the root.
 
 ## Hazards
 

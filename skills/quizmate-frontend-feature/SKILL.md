@@ -5,7 +5,7 @@ description: Implement or review a QuizMate Frontend V2 feature slice following 
 
 # QuizMate Frontend Feature Checklist
 
-Use [`frontend/src/features/category-management/`](../../frontend/src/features/category-management/) as the reference exemplar and [`frontend/AGENTS.md`](../../frontend/AGENTS.md) for layer rules.
+Use [`frontend/src/features/curriculum-management/`](../../frontend/src/features/curriculum-management/) as the reference exemplar and [`frontend/AGENTS.md`](../../frontend/AGENTS.md) for layer rules.
 
 ## Structure & Boundaries
 

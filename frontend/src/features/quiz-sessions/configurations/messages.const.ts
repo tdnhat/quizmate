@@ -1,3 +1,5 @@
+import { formatPoints } from '@/lib/format';
+
 export const QUIZ_SESSIONS_MESSAGES = {
 	join: {
 		title: 'Join Quiz Session',
@@ -19,13 +21,14 @@ export const QUIZ_SESSIONS_MESSAGES = {
 		betweenQuestionsTitle: 'Get ready for the next question!',
 		endedTitle: 'Session Ended',
 		finalStandingsTitle: 'Final Standings',
-		yourScore: (score: number) => `Your score: ${score} pts`,
+		yourScore: (score: number) => `Your score: ${formatPoints(score)} pts`,
 		participantsCount: (count: number) => `${count} participants`,
 		questionNumber: (index: number) => `Question ${index + 1}`,
 		submitAnswerButton: 'Submit Answer',
 		submittingAnswerButton: 'Submitting...',
 		answerSubmitted: 'Answer submitted! Waiting for results...',
-		correctFeedback: (points: number) => `Correct! +${points} pts`,
+		correctFeedback: (points: number) => `Correct! +${formatPoints(points)} pts`,
+		partialFeedback: (points: number) => `Partly correct. +${formatPoints(points)} pts`,
 		incorrectFeedback: 'Incorrect answer.',
 		connectionErrorTitle: 'Connection lost',
 		connectionErrorMessage: 'Unable to connect to the live quiz session.',
@@ -46,6 +49,9 @@ export const QUIZ_SESSIONS_MESSAGES = {
 		closeAndLeaveButton: 'Close & Return to Library',
 		questionProgress: (index: number, total: number) => `Question ${index + 1} of ${total}`,
 		completedTitle: 'Session Completed',
+		quizNotFound: 'This quiz does not exist or is not published.',
+		startFailed: 'Failed to start host session.',
+		scoreLabel: (score: number) => `${formatPoints(score)} pts`,
 		completedDescription: 'All questions finished. You can view the detailed report or close the session.',
 	},
 	report: {
@@ -60,6 +66,7 @@ export const QUIZ_SESSIONS_MESSAGES = {
 		correctLabel: (count: number) => `${count} correct`,
 		incorrectLabel: (count: number) => `${count} incorrect`,
 		unansweredLabel: (count: number) => `${count} unanswered`,
+		noBreakdown: 'This question type reports only correct, incorrect and unanswered counts.',
 		commonWrongAnswer: (text: string, count: number) =>
 			`Most common wrong answer: "${text}" (${count})`,
 	},

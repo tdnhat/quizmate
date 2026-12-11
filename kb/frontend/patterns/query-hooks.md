@@ -2,7 +2,7 @@
 kind: fe-pattern
 name: query-hooks
 applies_to: [all]
-exemplar: [frontend/src/features/category-management/hooks/category-management.keys.ts, frontend/src/features/category-management/hooks/category-management.queries.ts]
+exemplar: [frontend/src/features/curriculum-management/hooks/curriculum-management.keys.ts, frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts]
 target: "<f>.keys.ts key factory + <f>.queries.ts hooks; global onError — Frontend V2 plan Appendix A.8"
 related: [frontend/patterns/api-module, frontend/patterns/list-states, frontend/patterns/realtime-subscription]
 owner: frontend
@@ -16,7 +16,7 @@ Reading or changing server data. Server data lives only in TanStack Query, never
 
 ## Exemplar
 
-`categoryManagementKeys` builds every key from `all` (`['category-management']`) through `lists()` to `list(filter)`. `category-management.queries.ts` has one hook per query or mutation; mutations invalidate `categoryManagementKeys.all`, and the two toggles patch every cached list page optimistically with rollback.
+`curriculumManagementKeys` builds every key from `all` (`['curriculum-management']`) through `lists()` to `list(filter)`. `curriculum-management.queries.ts` has one hook per query or mutation; mutations invalidate `curriculumManagementKeys.all` and the browse feature's `curriculumKeys.all`, and the two toggles patch every cached list page optimistically with rollback.
 
 ## Steps
 
@@ -33,7 +33,7 @@ Reading or changing server data. Server data lives only in TanStack Query, never
 
 ## Gotchas
 
-- The same data cached under two factories (discover vs quizzes and categories) does not refresh together; invalidate both or reuse one key.
+- The same data cached under two factories (discover vs quizzes and curriculum) does not refresh together; invalidate both or reuse one key.
 - `useSession()` reads `sessionKeys.me()` from `frontend/src/shared/auth/session.queries.ts`; account mutations invalidate that key, not a feature key.
 - Hooks nobody calls (`useSessionDetails`, `useCreateSessionMutation`) are recorded in `kb/frontend/overlay.json`; delete rather than copy them.
 

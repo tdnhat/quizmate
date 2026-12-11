@@ -3,7 +3,9 @@ import type { PagingParams } from '@/shared/types/paging';
 
 export interface ListQuizzesRequest extends PagingParams {
 	search?: string;
-	categorySlug?: string;
+	subjectSlug?: string;
+	subjectId?: number;
+	topicId?: number;
 	duration?: number;
 	isPublic?: boolean;
 	difficulty?: QuizDifficulty;

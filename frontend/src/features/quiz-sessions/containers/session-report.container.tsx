@@ -140,6 +140,11 @@ export function SessionReportContainer() {
 							</CardHeader>
 
 							<CardContent className="space-y-3">
+								{!q.hasAnswerBreakdown && (
+									<p className="text-xs text-text-muted">
+										{QUIZ_SESSIONS_MESSAGES.report.noBreakdown}
+									</p>
+								)}
 								{q.answers.map((ans) => {
 									const pct =
 										totalResponses > 0

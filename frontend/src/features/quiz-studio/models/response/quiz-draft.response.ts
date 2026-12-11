@@ -1,4 +1,10 @@
-import type { QuestionType, QuizDifficulty, QuizStatus } from '@/shared/types/enums';
+import type {
+	CognitiveLevel,
+	EducationStage,
+	QuestionType,
+	QuizDifficulty,
+	QuizStatus,
+} from '@/shared/types/enums';
 import type { DraftVersion } from '@/shared/types/ids';
 
 export interface DraftQuestionResponse {
@@ -34,6 +40,7 @@ export interface GeneratedQuizAnswerResponse {
 export interface GeneratedQuizQuestionResponse {
 	text: string;
 	questionType: QuestionType | string;
+	cognitiveLevel: CognitiveLevel | string;
 	points: number;
 	imageUrl: string | null;
 	explanation: string | null;
@@ -43,13 +50,31 @@ export interface GeneratedQuizQuestionResponse {
 export interface GeneratedQuizDraftResponse {
 	title: string;
 	description: string | null;
-	categoryId: number;
+	educationStage: EducationStage | string;
+	subjectId: number;
+	topicId: number | null;
 	difficulty: QuizDifficulty | string;
 	timeMinutes: number | null;
 	passingScore: number;
 	isPublic: boolean;
 	tags: string[];
 	questions: GeneratedQuizQuestionResponse[];
+}
+
+export interface QuizPublishErrorResponse {
+	questionIndex: number | null;
+	questionId: number | null;
+	field: string;
+	message: string;
+	/** The error points at an inactive or mismatched subject, grade, curriculum or topic. */
+	isBroken: boolean;
+}
+
+/** Dry run of a publish: the same errors a publish request would report. */
+export interface QuizPublishValidationResponse {
+	isValid: boolean;
+	hasBrokenReferences: boolean;
+	errors: QuizPublishErrorResponse[];
 }
 
 export interface ThumbnailResponse {

@@ -1,6 +1,8 @@
-export interface SubmitResultAnswerRequest {
+import type { AnswerFields } from '../view/answer-input.model';
+
+/** `SubmitResultAnswerRequest`: send the field that matches the question type. */
+export interface SubmitResultAnswerRequest extends AnswerFields {
 	questionId: number;
-	answerId: number;
 }
 
 export interface SubmitResultRequest {

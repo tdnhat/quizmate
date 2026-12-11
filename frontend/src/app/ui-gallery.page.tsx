@@ -202,8 +202,8 @@ export function UiGalleryPage() {
 			<ConfirmDialog
 				open={dangerOpen}
 				onOpenChange={setDangerOpen}
-				title="Delete category"
-				message="Choose a replacement category before deleting. This action cannot be undone."
+				title="Delete subject"
+				message="Choose a replacement subject before deleting. This action cannot be undone."
 				tone="danger"
 				confirmText="Delete"
 				replacement={{

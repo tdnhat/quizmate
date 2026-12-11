@@ -30,7 +30,7 @@ Quiz reviews: the rating summary, the paged review list, and writing, editing an
 
 ## Routes and access
 
-Reviews show for signed-in users on `/quizzes/:quizSlug`. The detail page passes `canReview={!isOwner}`, so owners cannot review their own quiz; the backend enforces the same rule and its refusal is shown.
+Reviews show for signed-in users on `/quizzes/:quizId`. The detail page passes `canReview={!isOwner}`, so owners cannot review their own quiz; the backend enforces the same rule and its refusal is shown.
 
 ## Hazards
 

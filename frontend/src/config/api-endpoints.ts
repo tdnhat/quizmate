@@ -6,17 +6,29 @@ export const ACCOUNT_ENDPOINTS = {
 	changePassword: 'auth/me/change-password',
 } as const;
 
-export const CATEGORY_ENDPOINTS = {
-	list: 'categories',
-	management: 'categories/management',
-	byId: (id: number) => `categories/${id}`,
-	bySlug: (slug: string) => `categories/by-slug/${slug}`,
-	featured: 'categories/featured',
-	popular: 'categories/popular',
-	recentlyAdded: 'categories/recently-added',
-	toggleFeatured: (id: number) => `categories/${id}/toggle-featured`,
-	toggleActive: (id: number) => `categories/${id}/toggle-active`,
-	displayOrder: 'categories/display-order',
+export const CURRICULUM_ENDPOINTS = {
+	list: 'curriculums',
+	grades: (curriculumId: number) => `curriculums/${curriculumId}/grades`,
+} as const;
+
+export const GRADE_ENDPOINTS = {
+	subjects: (gradeId: number) => `grades/${gradeId}/subjects`,
+} as const;
+
+export const SUBJECT_ENDPOINTS = {
+	list: 'subjects',
+	byId: (id: number) => `subjects/${id}`,
+	bySlug: (slug: string) => `subjects/by-slug/${encodeURIComponent(slug)}`,
+	topics: (subjectId: number) => `subjects/${subjectId}/topics`,
+	toggleFeatured: (id: number) => `subjects/${id}/toggle-featured`,
+	toggleActive: (id: number) => `subjects/${id}/toggle-active`,
+	displayOrder: 'subjects/display-order',
+} as const;
+
+export const TOPIC_ENDPOINTS = {
+	list: 'topics',
+	byId: (id: number) => `topics/${id}`,
+	toggleActive: (id: number) => `topics/${id}/toggle-active`,
 } as const;
 
 export const QUIZ_ENDPOINTS = {
@@ -24,10 +36,10 @@ export const QUIZ_ENDPOINTS = {
 	management: 'quizzes/management',
 	mine: 'quizzes/mine',
 	byId: (id: number) => `quizzes/${id}`,
-	bySlug: (slug: string) => `quizzes/by-slug/${slug}`,
-	byCategorySlug: (slug: string) => `quizzes/by-category-slug/${slug}`,
+	bySubjectSlug: (slug: string) => `quizzes/by-subject-slug/${encodeURIComponent(slug)}`,
 	drafts: 'quizzes/drafts',
 	draft: (id: number) => `quizzes/${id}/draft`,
+	publishValidation: (id: number) => `quizzes/${id}/publish-validation`,
 	publish: (id: number) => `quizzes/${id}/publish`,
 	publishTracking: (id: number, trackingId: string) =>
 		`quizzes/${id}/publish-trackings/${trackingId}`,

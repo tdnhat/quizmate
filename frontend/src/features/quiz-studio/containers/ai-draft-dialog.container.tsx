@@ -1,6 +1,7 @@
-import { Controller, useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { CategoryResponse } from '@/features/categories';
+import { SubjectPickerContainer } from '@/features/curriculum';
 import { isApiError } from '@/shared/api/api-error';
 import { FormField } from '@/shared/forms/form-field';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
@@ -19,41 +20,57 @@ import {
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 import { type AiDraftFormValues, aiDraftSchema } from '../configurations/quiz-studio.schema';
 import { useGenerateAiDraftMutation } from '../hooks/quiz-studio.queries';
+import {
+	toEducationStageName,
+	toGenerateQuizRequest,
+} from '../mappers/quiz-studio-form.mapper';
 import type { GeneratedQuizDraftResponse } from '../models/response/quiz-draft.response';
 
-const AI_FIELDS = ['title', 'categoryId', 'difficulty', 'numQuestions'] as const;
+const AI_FIELDS = ['title', 'subjectId', 'difficulty', 'numQuestions'] as const;
+
+/** Where the chosen subject sits; the generated draft does not carry it. */
+export interface AiDraftContext {
+	curriculumId: number | null;
+	gradeId: number | null;
+}
 
 export interface AiDraftDialogContainerProps {
 	open: boolean;
-	categories: CategoryResponse[];
+	/** The studio's current subject, offered as the starting choice. */
+	initialSubjectId: number | null;
 	onOpenChange: (open: boolean) => void;
-	onGenerated: (draft: GeneratedQuizDraftResponse) => void;
+	onGenerated: (draft: GeneratedQuizDraftResponse, context: AiDraftContext) => void;
 }
 
 export function AiDraftDialogContainer({
 	open,
-	categories,
+	initialSubjectId,
 	onOpenChange,
 	onGenerated,
 }: AiDraftDialogContainerProps) {
 	const generateMutation = useGenerateAiDraftMutation();
+	const [context, setContext] = useState<AiDraftContext>({ curriculumId: null, gradeId: null });
 
 	const form = useForm<AiDraftFormValues>({
 		resolver: zodResolver(aiDraftSchema),
 		defaultValues: {
 			title: '',
-			categoryId: categories[0]?.id ?? 0,
+			educationStage: 'UpperSecondary',
+			subjectId: initialSubjectId ?? 0,
+			topicId: null,
 			difficulty: 'Beginner',
 			numQuestions: 5,
 			includeExplanations: true,
 		},
 		mode: 'onTouched',
 	});
+	const subjectId = useWatch({ control: form.control, name: 'subjectId' });
+	const topicId = useWatch({ control: form.control, name: 'topicId' });
 
 	const handleSubmit = form.handleSubmit(async (values) => {
 		try {
-			const generated = await generateMutation.mutateAsync(values);
-			onGenerated(generated);
+			const generated = await generateMutation.mutateAsync(toGenerateQuizRequest(values));
+			onGenerated(generated, context);
 			onOpenChange(false);
 		} catch (error) {
 			if (isApiError(error)) {
@@ -98,38 +115,28 @@ export function AiDraftDialogContainer({
 				)}
 			</FormField>
 
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<FormField
-					control={form.control}
-					name="categoryId"
-					label={QUIZ_STUDIO_MESSAGES.aiDialog.categoryLabel}
-					required
-				>
-					{(field, fieldProps) => (
-						<Select
-							value={field.value ? String(field.value) : ''}
-							onValueChange={(value) => field.onChange(Number(value))}
-							disabled={generateMutation.isPending}
-						>
-							<SelectTrigger
-								id={fieldProps.id}
-								aria-invalid={fieldProps['aria-invalid']}
-							>
-								<SelectValue
-									placeholder={QUIZ_STUDIO_MESSAGES.fields.categoryPlaceholder}
-								/>
-							</SelectTrigger>
-							<SelectContent>
-								{categories.map((cat) => (
-									<SelectItem key={cat.id} value={String(cat.id)}>
-										{cat.name}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					)}
-				</FormField>
+			<SubjectPickerContainer
+				idPrefix="ai-draft"
+				subjectId={subjectId}
+				topicId={topicId}
+				disabled={generateMutation.isPending}
+				subjectError={form.formState.errors.subjectId?.message}
+				onSubjectChange={(subject) => {
+					const options = { shouldDirty: true, shouldValidate: Boolean(subject) };
+					form.setValue('subjectId', subject?.id ?? 0, options);
+					form.setValue('topicId', null, options);
+					if (subject) {
+						form.setValue('educationStage', toEducationStageName(subject.educationStage));
+					}
+					setContext({
+						curriculumId: subject?.curriculumId ?? null,
+						gradeId: subject?.gradeId ?? null,
+					});
+				}}
+				onTopicChange={(next) => form.setValue('topicId', next, { shouldDirty: true })}
+			/>
 
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<FormField
 					control={form.control}
 					name="difficulty"
@@ -152,24 +159,24 @@ export function AiDraftDialogContainer({
 						</Select>
 					)}
 				</FormField>
-			</div>
 
-			<FormField
-				control={form.control}
-				name="numQuestions"
-				label={QUIZ_STUDIO_MESSAGES.aiDialog.numQuestionsLabel}
-			>
-				{(field, fieldProps) => (
-					<Input
-						{...field}
-						{...fieldProps}
-						type="number"
-						min={1}
-						max={30}
-						disabled={generateMutation.isPending}
-					/>
-				)}
-			</FormField>
+				<FormField
+					control={form.control}
+					name="numQuestions"
+					label={QUIZ_STUDIO_MESSAGES.aiDialog.numQuestionsLabel}
+				>
+					{(field, fieldProps) => (
+						<Input
+							{...field}
+							{...fieldProps}
+							type="number"
+							min={1}
+							max={20}
+							disabled={generateMutation.isPending}
+						/>
+					)}
+				</FormField>
+			</div>
 
 			<Controller
 				control={form.control}

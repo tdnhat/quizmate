@@ -1,8 +1,7 @@
 import { useCallback, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { categoriesApi, categoriesKeys } from '@/features/categories';
+import { useSubjects } from '@/features/curriculum';
 import type { QuizDifficulty } from '@/shared/types/enums';
 import {
 	Breadcrumb,
@@ -33,6 +32,8 @@ import {
 } from '../models/view/quizzes-filter.model';
 import { QuizGridView } from '../views/quiz-grid.view';
 
+const SUBJECT_OPTIONS_REQUEST = { page: 1, pageSize: 100 } as const;
+
 export function AllQuizzesContainer() {
 	const [searchParams, setSearchParams] = useSearchParams();
 
@@ -41,10 +42,7 @@ export function AllQuizzesContainer() {
 	const isNarrowing = useMemo(() => isQuizzesNarrowing(filter), [filter]);
 
 	const quizzesQuery = useQuizzesList(requestFilter);
-	const categoriesQuery = useQuery({
-		queryKey: categoriesKeys.list(),
-		queryFn: () => categoriesApi.listAll(),
-	});
+	const subjectsQuery = useSubjects(SUBJECT_OPTIONS_REQUEST);
 
 	const updateFilter = useCallback(
 		(patch: Partial<QuizzesFilterState>, resetPage = true) => {
@@ -108,24 +106,26 @@ export function AllQuizzesContainer() {
 
 				<div className="flex flex-wrap items-center gap-3">
 					<Select
-						value={filter.categorySlug || 'all'}
+						value={filter.subjectSlug || 'all'}
 						onValueChange={(value) =>
-							updateFilter({ categorySlug: value === 'all' ? '' : value })
+							updateFilter({ subjectSlug: value === 'all' ? '' : value })
 						}
 					>
 						<SelectTrigger
 							className="w-44"
-							aria-label={QUIZZES_BROWSE_MESSAGES.categoryLabel}
+							aria-label={QUIZZES_BROWSE_MESSAGES.subjectLabel}
 						>
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
 							<SelectItem value="all">
-								{QUIZZES_BROWSE_MESSAGES.categoryAll}
+								{QUIZZES_BROWSE_MESSAGES.subjectAll}
 							</SelectItem>
-							{(categoriesQuery.data ?? []).map((cat) => (
-								<SelectItem key={cat.id} value={cat.slug}>
-									{cat.name}
+							{(subjectsQuery.data?.items ?? []).map((subject) => (
+								<SelectItem key={subject.id} value={subject.slug}>
+									{subject.gradeName
+										? `${subject.name} · ${subject.gradeName}`
+										: subject.name}
 								</SelectItem>
 							))}
 						</SelectContent>

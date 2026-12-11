@@ -96,10 +96,10 @@ describe('auth route guards', () => {
 		});
 
 		renderWithRouter(
-			'/admin/categories',
+			'/admin/curriculum',
 			<Routes>
 				<Route element={<RequireRole role="Admin" />}>
-					<Route path="/admin/categories" element={<div>Admin Categories</div>} />
+					<Route path="/admin/curriculum" element={<div>Admin Curriculum</div>} />
 				</Route>
 				<Route path="/forbidden" element={<div>Forbidden Page</div>} />
 			</Routes>,

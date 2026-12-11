@@ -11,6 +11,7 @@ import type {
 import type {
 	GeneratedQuizDraftResponse,
 	QuizPublishResponse,
+	QuizPublishValidationResponse,
 	SaveQuizDraftResponse,
 	ThumbnailResponse,
 } from '../models/response/quiz-draft.response';
@@ -43,6 +44,13 @@ export const quizStudioApi = {
 		const qs = buildQueryString({ expectedDraftVersion });
 		const response = await httpClient.post<QuizPublishResponse>(
 			`${QUIZ_ENDPOINTS.publish(id)}${qs}`,
+		);
+		return response.data;
+	},
+
+	async validatePublish(id: number): Promise<QuizPublishValidationResponse> {
+		const response = await httpClient.get<QuizPublishValidationResponse>(
+			QUIZ_ENDPOINTS.publishValidation(id),
 		);
 		return response.data;
 	},

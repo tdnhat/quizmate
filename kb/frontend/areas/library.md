@@ -37,7 +37,7 @@ The signed-in user's own material, in four tabs: quizzes they author (edit, dupl
 - **Feature cycle:** `library.queries.ts` imports `@/features/quiz-studio` and quiz-studio imports `@/features/library`. It works through the barrels, but do not add more; move shared keys down if the cycle grows.
 - The quiz detail page builds its own save-toggle mutation with `libraryApi` instead of using `useToggleSavedQuiz`; keep the two in step (both write `libraryKeys.savedStatus`).
 - `RoutedTabs` in `frontend/src/shared/ui/routed-tabs/` was built for this kind of URL tab and is unused; the container renders its own tab buttons.
-- Archive and delete change public lists too; `quizzesKeys` and `categoriesKeys` are not invalidated, so browse pages refresh only after `staleTime`.
+- Archive and delete change public lists too; `quizzesKeys` and `curriculumKeys` are not invalidated, so browse pages refresh only after `staleTime`.
 
 ## V2 target
 

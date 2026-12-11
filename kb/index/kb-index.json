@@ -37,8 +37,8 @@
     "frontend/areas.json",
     "frontend/areas/account.md",
     "frontend/areas/app-shell.md",
-    "frontend/areas/categories.md",
-    "frontend/areas/category-management.md",
+    "frontend/areas/curriculum-management.md",
+    "frontend/areas/curriculum.md",
     "frontend/areas/discover.md",
     "frontend/areas/landing.md",
     "frontend/areas/leaderboards.md",
@@ -682,7 +682,7 @@
         ]
       },
       {
-        "file": "frontend/areas/categories.md",
+        "file": "frontend/areas/curriculum-management.md",
         "headings": [
           "Owns",
           "Layout",
@@ -692,15 +692,13 @@
           "V2 target",
           "Read next"
         ],
-        "area": "categories",
+        "area": "curriculum-management",
         "routes": [
-          "/categories",
-          "/categories/all",
-          "/categories/:slug"
+          "/admin/curriculum"
         ]
       },
       {
-        "file": "frontend/areas/category-management.md",
+        "file": "frontend/areas/curriculum.md",
         "headings": [
           "Owns",
           "Layout",
@@ -710,9 +708,10 @@
           "V2 target",
           "Read next"
         ],
-        "area": "category-management",
+        "area": "curriculum",
         "routes": [
-          "/admin/categories"
+          "/subjects",
+          "/subjects/:slug"
         ]
       },
       {
@@ -792,7 +791,7 @@
         "routes": [
           "/join/:joinCode",
           "/quizzes/participate/:sessionId",
-          "/quizzes/:quizSlug/host",
+          "/quizzes/:quizId/host",
           "/quiz-sessions/:sessionId/report"
         ]
       },
@@ -828,9 +827,9 @@
         "routes": [
           "/quizzes",
           "/quizzes/all",
-          "/quizzes/:quizSlug",
-          "/quizzes/:quizSlug/take",
-          "/quizzes/:quizSlug/results/:resultId"
+          "/quizzes/:quizId",
+          "/quizzes/:quizId/take",
+          "/quizzes/:quizId/results/:resultId"
         ]
       },
       {
@@ -875,9 +874,9 @@
         ],
         "name": "admin-table",
         "exemplar": [
-          "frontend/src/features/category-management/containers/category-management.container.tsx",
-          "frontend/src/features/category-management/views/category-table.view.tsx",
-          "frontend/src/features/category-management/models/view/category-filter.model.ts"
+          "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
+          "frontend/src/features/curriculum-management/views/subject-table.view.tsx",
+          "frontend/src/features/curriculum-management/models/view/subject-filter.model.ts"
         ]
       },
       {
@@ -910,7 +909,7 @@
         ],
         "name": "api-module",
         "exemplar": [
-          "frontend/src/features/category-management/api/category-management.api.ts",
+          "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
           "frontend/src/config/api-endpoints.ts"
         ]
       },
@@ -926,7 +925,7 @@
         ],
         "name": "dialog-and-confirm",
         "exemplar": [
-          "frontend/src/features/category-management/containers/category-form.container.tsx",
+          "frontend/src/features/curriculum-management/containers/subject-form.container.tsx",
           "frontend/src/shared/ui/form-dialog/form-dialog.tsx",
           "frontend/src/shared/ui/confirm-dialog/confirm-dialog.tsx"
         ]
@@ -946,7 +945,7 @@
           "frontend/src/shared/ui/empty-state/empty-state.tsx",
           "frontend/src/shared/ui/load-error/load-error.tsx",
           "frontend/src/shared/ui/page-loader/page-loader.tsx",
-          "frontend/src/features/category-management/views/category-table.view.tsx"
+          "frontend/src/features/curriculum-management/views/subject-table.view.tsx"
         ]
       },
       {
@@ -961,10 +960,10 @@
         ],
         "name": "page-and-container",
         "exemplar": [
-          "frontend/src/features/category-management/lazy.ts",
-          "frontend/src/features/category-management/containers/category-management.container.tsx",
-          "frontend/src/features/category-management/views/category-table.view.tsx",
-          "frontend/src/features/category-management/index.ts"
+          "frontend/src/features/curriculum-management/lazy.ts",
+          "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
+          "frontend/src/features/curriculum-management/views/subject-table.view.tsx",
+          "frontend/src/features/curriculum-management/index.ts"
         ]
       },
       {
@@ -979,8 +978,8 @@
         ],
         "name": "query-hooks",
         "exemplar": [
-          "frontend/src/features/category-management/hooks/category-management.keys.ts",
-          "frontend/src/features/category-management/hooks/category-management.queries.ts"
+          "frontend/src/features/curriculum-management/hooks/curriculum-management.keys.ts",
+          "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts"
         ]
       },
       {
@@ -1030,8 +1029,8 @@
         ],
         "name": "zod-form",
         "exemplar": [
-          "frontend/src/features/category-management/configurations/category-form.schema.ts",
-          "frontend/src/features/category-management/containers/category-form.container.tsx",
+          "frontend/src/features/curriculum-management/configurations/subject-form.schema.ts",
+          "frontend/src/features/curriculum-management/containers/subject-form.container.tsx",
           "frontend/src/shared/forms/form-field.tsx",
           "frontend/src/shared/forms/use-api-form-errors.ts"
         ]

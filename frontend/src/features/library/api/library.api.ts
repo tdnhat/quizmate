@@ -16,7 +16,7 @@ export const libraryApi = {
 		});
 		const qs = buildQueryString({
 			search: filter.search?.trim(),
-			categorySlug: filter.categorySlug,
+			subjectSlug: filter.subjectSlug,
 			difficulty: filter.difficulty,
 			status: filter.status,
 			isPublic: filter.isPublic,

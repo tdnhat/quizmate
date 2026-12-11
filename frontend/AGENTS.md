@@ -24,7 +24,7 @@ config  →  lib  →  shared  →  shared/ui  →  features  →  layouts  → 
 
 ## Feature Structure & Exemplar
 
-Reference implementation: [`src/features/category-management/`](src/features/category-management/).
+Reference implementation: [`src/features/curriculum-management/`](src/features/curriculum-management/).
 
 Every feature follows:
 - `api/<f>.api.ts`: typed `httpClient` calls using `config/api-endpoints.ts`.

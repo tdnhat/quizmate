@@ -1,7 +1,15 @@
 import type { PublishValidationError } from '@/shared/api/api-error';
-import type { QuizStudioFormValues } from '../configurations/quiz-studio.schema';
+import type {
+	QuizStudioFormValues,
+	StudioQuestionValues,
+} from '../configurations/quiz-studio.schema';
 
-/** Mirrors the backend publish rules (`Quiz.GetPublishErrors`, `Question.FindProblems`). The backend answer is final. */
+/**
+ * Mirrors the backend publish rules: `Quiz.GetPublishErrors`, `Question.FindProblems` and the
+ * per-type `IQuestionValidator`s. The backend answer is final: `GET quizzes/{id}/publish-validation`
+ * adds the reference checks (inactive subject, grade, curriculum or topic) the client cannot see.
+ * Ordering takes `orderIndex` from the row position, so its index rule cannot fail here.
+ */
 export const PUBLISH_RULES = {
 	minAnswers: 2,
 	minTimeLimitSeconds: 5,
@@ -9,6 +17,55 @@ export const PUBLISH_RULES = {
 } as const;
 
 type PublishInput = Pick<QuizStudioFormValues, 'title' | 'questions'>;
+type Answers = StudioQuestionValues['answers'];
+
+const correctCount = (answers: Answers) => answers.filter((a) => a.isCorrect).length;
+
+/** Per-type answer rules, worded as the backend words them. */
+function typeProblems(question: Pick<StudioQuestionValues, 'questionType' | 'answers'>): string[] {
+	const answers = question.answers ?? [];
+	const min = PUBLISH_RULES.minAnswers;
+	const problems: string[] = [];
+	switch (question.questionType) {
+		case 'SingleChoice':
+			if (answers.length < min)
+				problems.push(`A single-choice question must have at least ${min} answers.`);
+			if (correctCount(answers) !== 1)
+				problems.push('A single-choice question must have exactly one correct answer.');
+			break;
+		case 'MultipleChoice':
+			if (answers.length < min)
+				problems.push(`A multiple-choice question must have at least ${min} answers.`);
+			if (correctCount(answers) < 1)
+				problems.push('A multiple-choice question must have at least one correct answer.');
+			break;
+		case 'TrueFalse':
+			if (answers.length !== 2)
+				problems.push('A true/false question must have exactly 2 answers.');
+			if (correctCount(answers) !== 1)
+				problems.push('A true/false question must have exactly one correct answer.');
+			break;
+		case 'FillInTheBlank':
+			if (answers.length < 1)
+				problems.push('A fill-in-the-blank question must have at least 1 accepted answer.');
+			if (correctCount(answers) < 1)
+				problems.push(
+					'A fill-in-the-blank question must mark at least one accepted answer as correct.',
+				);
+			break;
+		case 'Matching':
+			if (answers.length < min)
+				problems.push(`A matching question must have at least ${min} pairs.`);
+			if (answers.some((a) => !a.matchText?.trim()))
+				problems.push('Every matching pair must have both left text and match text.');
+			break;
+		case 'Ordering':
+			if (answers.length < min)
+				problems.push(`An ordering question must have at least ${min} items.`);
+			break;
+	}
+	return problems;
+}
 
 /** Every reason the draft cannot be published, in the backend's shape. `questionIndex` is null for quiz details. */
 export function validateForPublish(values: PublishInput): PublishValidationError[] {
@@ -41,12 +98,8 @@ export function validateForPublish(values: PublishInput): PublishValidationError
 			);
 		}
 		const answers = q.answers ?? [];
-		if (answers.length < PUBLISH_RULES.minAnswers) {
-			add('answers', `A question must have at least ${PUBLISH_RULES.minAnswers} answers.`);
-		}
 		if (answers.some((a) => !a.text?.trim())) add('answers', 'An answer must have text.');
-		if (!answers.some((a) => a.isCorrect))
-			add('answers', 'A question must have a correct answer.');
+		for (const message of typeProblems(q)) add('answers', message);
 	});
 	return errors;
 }
@@ -66,9 +119,15 @@ export function publishErrorFieldPath(
 		case 'points':
 			return `${base}.points`;
 		case 'answers': {
-			const answers = values.questions?.[error.questionIndex]?.answers ?? [];
+			const question = values.questions?.[error.questionIndex];
+			const answers = question?.answers ?? [];
 			const blank = answers.findIndex((a) => !a.text?.trim());
-			return `${base}.answers.${blank >= 0 ? blank : 0}.text`;
+			if (blank >= 0) return `${base}.answers.${blank}.text`;
+			if (question?.questionType === 'Matching') {
+				const noMatch = answers.findIndex((a) => !a.matchText?.trim());
+				if (noMatch >= 0) return `${base}.answers.${noMatch}.matchText`;
+			}
+			return answers.length > 0 ? `${base}.answers.0.text` : null;
 		}
 		default:
 			return null;
@@ -87,4 +146,19 @@ export function groupPublishErrors(
 	return [...groups.entries()]
 		.sort(([a], [b]) => (a === null ? -1 : b === null ? 1 : a - b))
 		.map(([questionIndex, list]) => ({ questionIndex, errors: list }));
+}
+
+/** Keeps one copy of each error when client and backend report the same problem. */
+export function mergePublishErrors(
+	...lists: PublishValidationError[][]
+): PublishValidationError[] {
+	const seen = new Set<string>();
+	const merged: PublishValidationError[] = [];
+	for (const error of lists.flat()) {
+		const key = `${error.questionIndex ?? 'quiz'}|${error.field}|${error.message}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
+		merged.push(error);
+	}
+	return merged;
 }

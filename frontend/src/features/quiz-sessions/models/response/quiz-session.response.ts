@@ -30,8 +30,15 @@ export interface LiveQuestionResponse {
 	questionId: number;
 	text: string;
 	questionType: QuestionType | string;
+	contentFormat: string;
 	imageUrl: string | null;
+	audioUrl: string | null;
+	/** The question's own limit, else the session default. */
+	timeLimitSeconds: number;
+	/** Empty for fill-in-the-blank; shuffled for ordering. */
 	answers: LiveAnswerResponse[];
+	/** Right-hand texts of a matching question, shuffled; empty for other types. */
+	matchOptions: string[];
 }
 
 export interface CreateGuestSessionTokenResponse {
@@ -122,6 +129,10 @@ export interface QuizSessionQuestionReportResponse {
 	questionId: number;
 	index: number;
 	text: string;
+	questionType: QuestionType | string;
+	/** True for single choice, true/false and multiple choice; other types report counts only. */
+	hasAnswerBreakdown: boolean;
+	/** Fully correct answers; a partial-credit answer counts as incorrect. */
 	correctCount: number;
 	incorrectCount: number;
 	unansweredCount: number;

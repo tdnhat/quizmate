@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 67,
-    "matched": 53,
-    "unmatched": 14,
+    "callSites": 72,
+    "matched": 72,
+    "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 52,
-    "operationsUncalled": 94
+    "operationsCalled": 71,
+    "operationsUncalled": 75
   },
   "calls": [
     {
@@ -80,121 +80,184 @@
       "route": "api/auth/me/change-password"
     },
     {
-      "verb": "GET",
-      "url": "categories",
-      "file": "frontend/src/features/categories/api/categories.api.ts",
-      "line": 7,
-      "function": null,
-      "area": "categories",
-      "operationId": null
-    },
-    {
-      "verb": "GET",
-      "url": "categories/by-slug/{}",
-      "file": "frontend/src/features/categories/api/categories.api.ts",
-      "line": 14,
-      "function": null,
-      "area": "categories",
-      "operationId": null
-    },
-    {
-      "verb": "GET",
-      "url": "categories/featured",
-      "file": "frontend/src/features/categories/api/categories.api.ts",
-      "line": 22,
-      "function": null,
-      "area": "categories",
-      "operationId": null
-    },
-    {
-      "verb": "GET",
-      "url": "categories/popular",
-      "file": "frontend/src/features/categories/api/categories.api.ts",
-      "line": 29,
-      "function": null,
-      "area": "categories",
-      "operationId": null
-    },
-    {
-      "verb": "GET",
-      "url": "categories/recently-added",
-      "file": "frontend/src/features/categories/api/categories.api.ts",
-      "line": 36,
-      "function": null,
-      "area": "categories",
-      "operationId": null
-    },
-    {
-      "verb": "GET",
-      "url": "categories/management",
-      "file": "frontend/src/features/category-management/api/category-management.api.ts",
-      "line": 32,
-      "function": null,
-      "area": "category-management",
-      "operationId": null
-    },
-    {
-      "verb": "GET",
-      "url": "categories",
-      "file": "frontend/src/features/category-management/api/category-management.api.ts",
-      "line": 39,
-      "function": null,
-      "area": "category-management",
-      "operationId": null
-    },
-    {
       "verb": "POST",
-      "url": "categories",
-      "file": "frontend/src/features/category-management/api/category-management.api.ts",
-      "line": 44,
+      "url": "subjects",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 13,
       "function": null,
-      "area": "category-management",
-      "operationId": null
+      "area": "curriculum-management",
+      "operationId": "Subject.CreateSubject",
+      "route": "api/subjects"
     },
     {
       "verb": "PUT",
-      "url": "categories/{}",
-      "file": "frontend/src/features/category-management/api/category-management.api.ts",
-      "line": 49,
+      "url": "subjects/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 18,
       "function": null,
-      "area": "category-management",
-      "operationId": null
+      "area": "curriculum-management",
+      "operationId": "Subject.UpdateSubject",
+      "route": "api/subjects/{id:int}"
     },
     {
       "verb": "POST",
-      "url": "categories/{}/toggle-featured",
-      "file": "frontend/src/features/category-management/api/category-management.api.ts",
-      "line": 54,
+      "url": "subjects/{}/toggle-featured",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 22,
       "function": null,
-      "area": "category-management",
-      "operationId": null
+      "area": "curriculum-management",
+      "operationId": "Subject.ToggleFeatured",
+      "route": "api/subjects/{id:int}/toggle-featured"
     },
     {
       "verb": "POST",
-      "url": "categories/{}/toggle-active",
-      "file": "frontend/src/features/category-management/api/category-management.api.ts",
-      "line": 59,
+      "url": "subjects/{}/toggle-active",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 26,
       "function": null,
-      "area": "category-management",
-      "operationId": null
+      "area": "curriculum-management",
+      "operationId": "Subject.ToggleActive",
+      "route": "api/subjects/{id:int}/toggle-active"
     },
     {
       "verb": "PATCH",
-      "url": "categories/display-order",
-      "file": "frontend/src/features/category-management/api/category-management.api.ts",
-      "line": 66,
+      "url": "subjects/display-order",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 33,
       "function": null,
-      "area": "category-management",
-      "operationId": null
+      "area": "curriculum-management",
+      "operationId": "Subject.ReorderSubjects",
+      "route": "api/subjects/display-order"
     },
     {
       "verb": "DELETE",
-      "url": "categories/{}",
-      "file": "frontend/src/features/category-management/api/category-management.api.ts",
-      "line": 71,
+      "url": "subjects/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 37,
       "function": null,
-      "area": "category-management",
-      "operationId": null
+      "area": "curriculum-management",
+      "operationId": "Subject.DeleteSubject",
+      "route": "api/subjects/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "topics",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 41,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Topic.CreateOfficialTopic",
+      "route": "api/topics"
+    },
+    {
+      "verb": "PUT",
+      "url": "topics/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 46,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Topic.UpdateOfficialTopic",
+      "route": "api/topics/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "topics/{}/toggle-active",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 50,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Topic.ToggleActive",
+      "route": "api/topics/{id:int}/toggle-active"
+    },
+    {
+      "verb": "DELETE",
+      "url": "topics/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 57,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Topic.DeleteOfficialTopic",
+      "route": "api/topics/{id:int}"
+    },
+    {
+      "verb": "GET",
+      "url": "curriculums",
+      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
+      "line": 26,
+      "function": null,
+      "area": "curriculum",
+      "operationId": "Curriculum.GetAllCurriculums",
+      "route": "api/curriculums"
+    },
+    {
+      "verb": "GET",
+      "url": "curriculums/{}/grades",
+      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
+      "line": 33,
+      "function": null,
+      "area": "curriculum",
+      "operationId": "Curriculum.GetGradesByCurriculum",
+      "route": "api/curriculums/{curriculumId:int}/grades"
+    },
+    {
+      "verb": "GET",
+      "url": "grades/{}/subjects",
+      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
+      "line": 41,
+      "function": null,
+      "area": "curriculum",
+      "operationId": "Grade.GetSubjectsByGrade",
+      "route": "api/grades/{gradeId:int}/subjects"
+    },
+    {
+      "verb": "GET",
+      "url": "subjects",
+      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
+      "line": 59,
+      "function": null,
+      "area": "curriculum",
+      "operationId": "Subject.GetSubjects",
+      "route": "api/subjects"
+    },
+    {
+      "verb": "GET",
+      "url": "subjects/{}",
+      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
+      "line": 66,
+      "function": null,
+      "area": "curriculum",
+      "operationId": "Subject.GetSubjectById",
+      "route": "api/subjects/{id:int}"
+    },
+    {
+      "verb": "GET",
+      "url": "subjects/by-slug/{}",
+      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
+      "line": 73,
+      "function": null,
+      "area": "curriculum",
+      "operationId": "Subject.GetSubjectBySlug",
+      "route": "api/subjects/by-slug/{slug}"
+    },
+    {
+      "verb": "GET",
+      "url": "subjects/{}/topics",
+      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
+      "line": 80,
+      "function": null,
+      "area": "curriculum",
+      "operationId": "Subject.GetTopicsBySubject",
+      "route": "api/subjects/{subjectId:int}/topics"
+    },
+    {
+      "verb": "GET",
+      "url": "quizzes/by-subject-slug/{}",
+      "file": "frontend/src/features/curriculum/api/curriculum.api.ts",
+      "line": 101,
+      "function": null,
+      "area": "curriculum",
+      "operationId": "Quiz.GetQuizzesBySubjectSlug",
+      "route": "api/quizzes/by-subject-slug/{slug}"
     },
     {
       "verb": "GET",
@@ -400,7 +463,7 @@
       "verb": "GET",
       "url": "quizzes/{}/draft",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 22,
+      "line": 23,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.GetQuizForEdit",
@@ -410,7 +473,7 @@
       "verb": "POST",
       "url": "quizzes/drafts",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 27,
+      "line": 28,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.CreateDraft",
@@ -420,7 +483,7 @@
       "verb": "PUT",
       "url": "quizzes/{}/draft",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 35,
+      "line": 36,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.UpdateDraft",
@@ -430,7 +493,7 @@
       "verb": "POST",
       "url": "quizzes/{}/publish",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 44,
+      "line": 45,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.PublishQuiz",
@@ -438,9 +501,19 @@
     },
     {
       "verb": "GET",
+      "url": "quizzes/{}/publish-validation",
+      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
+      "line": 52,
+      "function": null,
+      "area": "quiz-studio",
+      "operationId": "Quiz.ValidatePublish",
+      "route": "api/quizzes/{id:int}/publish-validation"
+    },
+    {
+      "verb": "GET",
       "url": "quizzes/{}/publish-trackings/{}",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 51,
+      "line": 59,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.GetPublishStatus",
@@ -450,7 +523,7 @@
       "verb": "POST",
       "url": "quizzes/{}/archive",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 58,
+      "line": 66,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.ArchiveQuiz",
@@ -460,7 +533,7 @@
       "verb": "POST",
       "url": "quizzes/{}/reactivate",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 63,
+      "line": 71,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.ReactivateQuiz",
@@ -470,7 +543,7 @@
       "verb": "POST",
       "url": "quizzes/{}/duplicate",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 68,
+      "line": 76,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.DuplicateQuiz",
@@ -480,7 +553,7 @@
       "verb": "PATCH",
       "url": "quizzes/{}/visibility",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 73,
+      "line": 81,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.UpdateQuizVisibility",
@@ -490,7 +563,7 @@
       "verb": "DELETE",
       "url": "quizzes/{}",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 78,
+      "line": 86,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.DeleteQuiz",
@@ -500,7 +573,7 @@
       "verb": "POST",
       "url": "quizzes/thumbnails",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 84,
+      "line": 92,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.UploadQuizThumbnail",
@@ -510,7 +583,7 @@
       "verb": "DELETE",
       "url": "quizzes/thumbnails/{}",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 93,
+      "line": 101,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.DestroyQuizThumbnail",
@@ -520,7 +593,7 @@
       "verb": "POST",
       "url": "quizzes/question-images",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 99,
+      "line": 107,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.UploadQuestionImage",
@@ -530,7 +603,7 @@
       "verb": "DELETE",
       "url": "quizzes/question-images/{}",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 108,
+      "line": 116,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.DestroyQuestionImage",
@@ -540,7 +613,7 @@
       "verb": "POST",
       "url": "quizzes/generate-draft",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 112,
+      "line": 120,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.GenerateAiQuiz",
@@ -550,7 +623,7 @@
       "verb": "GET",
       "url": "quizzes",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 30,
+      "line": 32,
       "function": null,
       "area": "quizzes",
       "operationId": "Quiz.GetAllQuizzes",
@@ -558,28 +631,19 @@
     },
     {
       "verb": "GET",
-      "url": "quizzes/by-slug/{}",
+      "url": "quizzes/{}",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 37,
+      "line": 40,
       "function": null,
       "area": "quizzes",
-      "operationId": "Quiz.GetQuizBySlug",
-      "route": "api/quizzes/by-slug/{slug}"
-    },
-    {
-      "verb": "GET",
-      "url": "quizzes/by-category-slug/{}",
-      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 61,
-      "function": null,
-      "area": "quizzes",
-      "operationId": null
+      "operationId": "Quiz.GetQuizById",
+      "route": "api/quizzes/{id:int}"
     },
     {
       "verb": "POST",
       "url": "results",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 68,
+      "line": 45,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.SubmitQuiz",
@@ -589,7 +653,7 @@
       "verb": "GET",
       "url": "results/{}",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 73,
+      "line": 50,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.GetResultById",
@@ -599,7 +663,7 @@
       "verb": "GET",
       "url": "results/mine",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 80,
+      "line": 57,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.GetMyResults",
@@ -920,21 +984,9 @@
       "area": "curriculum"
     },
     {
-      "operationId": "Curriculum.GetAllCurriculums",
-      "verb": "GET",
-      "route": "api/curriculums",
-      "area": "curriculum"
-    },
-    {
       "operationId": "Curriculum.GetCurriculumById",
       "verb": "GET",
       "route": "api/curriculums/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Curriculum.GetGradesByCurriculum",
-      "verb": "GET",
-      "route": "api/curriculums/{curriculumId:int}/grades",
       "area": "curriculum"
     },
     {
@@ -1016,12 +1068,6 @@
       "area": "curriculum"
     },
     {
-      "operationId": "Grade.GetSubjectsByGrade",
-      "verb": "GET",
-      "route": "api/grades/{gradeId:int}/subjects",
-      "area": "curriculum"
-    },
-    {
       "operationId": "Grade.ToggleActive",
       "verb": "POST",
       "route": "api/grades/{id:int}/toggle-active",
@@ -1082,15 +1128,9 @@
       "area": "quizzes"
     },
     {
-      "operationId": "Quiz.GetQuizById",
+      "operationId": "Quiz.GetQuizBySlug",
       "verb": "GET",
-      "route": "api/quizzes/{id:int}",
-      "area": "quizzes"
-    },
-    {
-      "operationId": "Quiz.GetQuizzesBySubjectSlug",
-      "verb": "GET",
-      "route": "api/quizzes/by-subject-slug/{slug}",
+      "route": "api/quizzes/by-slug/{slug}",
       "area": "quizzes"
     },
     {
@@ -1106,12 +1146,6 @@
       "area": "quizzes"
     },
     {
-      "operationId": "Quiz.ValidatePublish",
-      "verb": "GET",
-      "route": "api/quizzes/{id:int}/publish-validation",
-      "area": "quizzes"
-    },
-    {
       "operationId": "QuizReview.GetReview",
       "verb": "GET",
       "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}",
@@ -1124,75 +1158,9 @@
       "area": "results"
     },
     {
-      "operationId": "Subject.CreateSubject",
-      "verb": "POST",
-      "route": "api/subjects",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Subject.DeleteSubject",
-      "verb": "DELETE",
-      "route": "api/subjects/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Subject.GetSubjectById",
-      "verb": "GET",
-      "route": "api/subjects/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Subject.GetSubjectBySlug",
-      "verb": "GET",
-      "route": "api/subjects/by-slug/{slug}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Subject.GetSubjects",
-      "verb": "GET",
-      "route": "api/subjects",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Subject.GetTopicsBySubject",
-      "verb": "GET",
-      "route": "api/subjects/{subjectId:int}/topics",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Subject.ReorderSubjects",
-      "verb": "PATCH",
-      "route": "api/subjects/display-order",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Subject.ToggleActive",
-      "verb": "POST",
-      "route": "api/subjects/{id:int}/toggle-active",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Subject.ToggleFeatured",
-      "verb": "POST",
-      "route": "api/subjects/{id:int}/toggle-featured",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Subject.UpdateSubject",
-      "verb": "PUT",
-      "route": "api/subjects/{id:int}",
-      "area": "curriculum"
-    },
-    {
       "operationId": "Topic.CreateCustomTopic",
       "verb": "POST",
       "route": "api/topics/custom",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Topic.CreateOfficialTopic",
-      "verb": "POST",
-      "route": "api/topics",
       "area": "curriculum"
     },
     {
@@ -1202,33 +1170,15 @@
       "area": "curriculum"
     },
     {
-      "operationId": "Topic.DeleteOfficialTopic",
-      "verb": "DELETE",
-      "route": "api/topics/{id:int}",
-      "area": "curriculum"
-    },
-    {
       "operationId": "Topic.GetTopicById",
       "verb": "GET",
       "route": "api/topics/{id:int}",
       "area": "curriculum"
     },
     {
-      "operationId": "Topic.ToggleActive",
-      "verb": "POST",
-      "route": "api/topics/{id:int}/toggle-active",
-      "area": "curriculum"
-    },
-    {
       "operationId": "Topic.UpdateCustomTopic",
       "verb": "PUT",
       "route": "api/topics/custom/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Topic.UpdateOfficialTopic",
-      "verb": "PUT",
-      "route": "api/topics/{id:int}",
       "area": "curriculum"
     }
   ],

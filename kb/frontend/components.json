@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 212,
-    "hook": 65,
+    "component": 219,
+    "hook": 70,
     "context": 0,
     "provider": 2,
     "unused": 60,
@@ -219,342 +219,463 @@
       ]
     },
     {
-      "name": "AllCategoriesContainer",
+      "name": "CurriculumManagementContainer",
       "kind": "component",
-      "file": "frontend/src/features/categories/containers/all-categories.container.tsx",
-      "line": 17,
+      "file": "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
+      "line": 45,
       "default": true,
-      "area": "categories",
+      "area": "curriculum-management",
       "layer": "containers",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
-        "categories"
+        "curriculum-management"
       ]
     },
     {
-      "name": "CategoriesOverviewContainer",
+      "name": "SubjectFormContainer",
       "kind": "component",
-      "file": "frontend/src/features/categories/containers/categories-overview.container.tsx",
-      "line": 23,
-      "default": true,
-      "area": "categories",
-      "layer": "containers",
-      "importers": 1,
-      "importedBy": [
-        "categories"
-      ]
-    },
-    {
-      "name": "CategoryDetailContainer",
-      "kind": "component",
-      "file": "frontend/src/features/categories/containers/category-detail.container.tsx",
-      "line": 40,
-      "default": true,
-      "area": "categories",
-      "layer": "containers",
-      "importers": 1,
-      "importedBy": [
-        "categories"
-      ]
-    },
-    {
-      "name": "useAllCategories",
-      "kind": "hook",
-      "file": "frontend/src/features/categories/hooks/categories.queries.ts",
-      "line": 6,
+      "file": "frontend/src/features/curriculum-management/containers/subject-form.container.tsx",
+      "line": 29,
       "default": false,
-      "area": "categories",
+      "area": "curriculum-management",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "TopicFormContainer",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/containers/topic-form.container.tsx",
+      "line": 23,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "TopicsDialogContainer",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/containers/topics-dialog.container.tsx",
+      "line": 35,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useManagedSubjects",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 35,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useManagedTopics",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 43,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useSaveSubject",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 50,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useToggleSubjectFeatured",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 110,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useToggleSubjectActive",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 118,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useReorderSubjects",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 129,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useDeleteSubject",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 138,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useSaveTopic",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 151,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useDeactivateTopic",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 173,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useDeleteTopic",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
+      "line": 186,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useCurriculumManagementState",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/use-curriculum-management-state.ts",
+      "line": 53,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "SubjectFilterPopoverView",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/views/subject-filter-popover.view.tsx",
+      "line": 35,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "SubjectFormView",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/views/subject-form.view.tsx",
+      "line": 30,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "SubjectRowActionsView",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/views/subject-row-actions.view.tsx",
+      "line": 16,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "SubjectTableView",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/views/subject-table.view.tsx",
+      "line": 19,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "TopicFormView",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/views/topic-form.view.tsx",
+      "line": 22,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "TopicListView",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/views/topic-list.view.tsx",
+      "line": 22,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "SubjectDetailContainer",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum/containers/subject-detail.container.tsx",
+      "line": 41,
+      "default": true,
+      "area": "curriculum",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "curriculum"
+      ]
+    },
+    {
+      "name": "SubjectPickerContainer",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum/containers/subject-picker.container.tsx",
+      "line": 38,
+      "default": false,
+      "area": "curriculum",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "SubjectsOverviewContainer",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum/containers/subjects-overview.container.tsx",
+      "line": 35,
+      "default": true,
+      "area": "curriculum",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "curriculum"
+      ]
+    },
+    {
+      "name": "useCurriculums",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 9,
+      "default": false,
+      "area": "curriculum",
+      "layer": "hooks",
+      "importers": 4,
+      "importedBy": [
+        "curriculum",
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useGrades",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 17,
+      "default": false,
+      "area": "curriculum",
+      "layer": "hooks",
+      "importers": 4,
+      "importedBy": [
+        "curriculum",
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useGradeSubjects",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 26,
+      "default": false,
+      "area": "curriculum",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum"
+      ]
+    },
+    {
+      "name": "useSubjects",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 34,
+      "default": false,
+      "area": "curriculum",
       "layer": "hooks",
       "importers": 2,
       "importedBy": [
-        "categories"
+        "curriculum",
+        "quizzes"
       ]
     },
     {
-      "name": "useFeaturedCategories",
+      "name": "useSubject",
       "kind": "hook",
-      "file": "frontend/src/features/categories/hooks/categories.queries.ts",
-      "line": 13,
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 43,
       "default": false,
-      "area": "categories",
+      "area": "curriculum",
       "layer": "hooks",
       "importers": 1,
       "importedBy": [
-        "categories"
+        "curriculum"
       ]
     },
     {
-      "name": "usePopularCategories",
+      "name": "useSubjectBySlug",
       "kind": "hook",
-      "file": "frontend/src/features/categories/hooks/categories.queries.ts",
-      "line": 20,
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 51,
       "default": false,
-      "area": "categories",
+      "area": "curriculum",
       "layer": "hooks",
       "importers": 1,
       "importedBy": [
-        "categories"
+        "curriculum"
       ]
     },
     {
-      "name": "useRecentlyAddedCategories",
+      "name": "useTopics",
       "kind": "hook",
-      "file": "frontend/src/features/categories/hooks/categories.queries.ts",
-      "line": 27,
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 59,
       "default": false,
-      "area": "categories",
+      "area": "curriculum",
       "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "categories"
-      ]
-    },
-    {
-      "name": "useCategoryBySlug",
-      "kind": "hook",
-      "file": "frontend/src/features/categories/hooks/categories.queries.ts",
-      "line": 34,
-      "default": false,
-      "area": "categories",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "categories"
-      ]
-    },
-    {
-      "name": "useCategoryQuizzes",
-      "kind": "hook",
-      "file": "frontend/src/features/categories/hooks/categories.queries.ts",
-      "line": 42,
-      "default": false,
-      "area": "categories",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "categories"
-      ]
-    },
-    {
-      "name": "CategoryCardView",
-      "kind": "component",
-      "file": "frontend/src/features/categories/views/category-card.view.tsx",
-      "line": 12,
-      "default": false,
-      "area": "categories",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "categories"
-      ]
-    },
-    {
-      "name": "CategoryGridView",
-      "kind": "component",
-      "file": "frontend/src/features/categories/views/category-grid.view.tsx",
-      "line": 18,
-      "default": false,
-      "area": "categories",
-      "layer": "views",
       "importers": 3,
       "importedBy": [
-        "categories",
+        "curriculum",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "useSubjectQuizzes",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 67,
+      "default": false,
+      "area": "curriculum",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum"
+      ]
+    },
+    {
+      "name": "SubjectCardView",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum/views/subject-card.view.tsx",
+      "line": 12,
+      "default": false,
+      "area": "curriculum",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "curriculum"
+      ]
+    },
+    {
+      "name": "SubjectGridView",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum/views/subject-grid.view.tsx",
+      "line": 18,
+      "default": false,
+      "area": "curriculum",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "curriculum",
         "discover"
       ]
     },
     {
-      "name": "CategoryQuizCardView",
+      "name": "SubjectQuizCardView",
       "kind": "component",
-      "file": "frontend/src/features/categories/views/category-quiz-card.view.tsx",
+      "file": "frontend/src/features/curriculum/views/subject-quiz-card.view.tsx",
       "line": 13,
       "default": false,
-      "area": "categories",
+      "area": "curriculum",
       "layer": "views",
       "importers": 1,
       "importedBy": [
-        "categories"
-      ]
-    },
-    {
-      "name": "CategoryFormContainer",
-      "kind": "component",
-      "file": "frontend/src/features/category-management/containers/category-form.container.tsx",
-      "line": 34,
-      "default": false,
-      "area": "category-management",
-      "layer": "containers",
-      "importers": 2,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "CategoryManagementContainer",
-      "kind": "component",
-      "file": "frontend/src/features/category-management/containers/category-management.container.tsx",
-      "line": 35,
-      "default": true,
-      "area": "category-management",
-      "layer": "containers",
-      "importers": 2,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "useCategoryManagementList",
-      "kind": "hook",
-      "file": "frontend/src/features/category-management/hooks/category-management.queries.ts",
-      "line": 19,
-      "default": false,
-      "area": "category-management",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "useActiveCategories",
-      "kind": "hook",
-      "file": "frontend/src/features/category-management/hooks/category-management.queries.ts",
-      "line": 27,
-      "default": false,
-      "area": "category-management",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "useSaveCategory",
-      "kind": "hook",
-      "file": "frontend/src/features/category-management/hooks/category-management.queries.ts",
-      "line": 34,
-      "default": false,
-      "area": "category-management",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "useToggleCategoryFeatured",
-      "kind": "hook",
-      "file": "frontend/src/features/category-management/hooks/category-management.queries.ts",
-      "line": 53,
-      "default": false,
-      "area": "category-management",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "useToggleCategoryActive",
-      "kind": "hook",
-      "file": "frontend/src/features/category-management/hooks/category-management.queries.ts",
-      "line": 97,
-      "default": false,
-      "area": "category-management",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "useReorderCategories",
-      "kind": "hook",
-      "file": "frontend/src/features/category-management/hooks/category-management.queries.ts",
-      "line": 145,
-      "default": false,
-      "area": "category-management",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "useDeleteCategory",
-      "kind": "hook",
-      "file": "frontend/src/features/category-management/hooks/category-management.queries.ts",
-      "line": 156,
-      "default": false,
-      "area": "category-management",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "useCategoryManagementState",
-      "kind": "hook",
-      "file": "frontend/src/features/category-management/hooks/use-category-management-state.ts",
-      "line": 52,
-      "default": false,
-      "area": "category-management",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "CategoryFilterPopoverView",
-      "kind": "component",
-      "file": "frontend/src/features/category-management/views/category-filter-popover.view.tsx",
-      "line": 40,
-      "default": false,
-      "area": "category-management",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "CategoryFormView",
-      "kind": "component",
-      "file": "frontend/src/features/category-management/views/category-form.view.tsx",
-      "line": 27,
-      "default": false,
-      "area": "category-management",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "CategoryRowActionsView",
-      "kind": "component",
-      "file": "frontend/src/features/category-management/views/category-row-actions.view.tsx",
-      "line": 15,
-      "default": false,
-      "area": "category-management",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
-      ]
-    },
-    {
-      "name": "CategoryTableView",
-      "kind": "component",
-      "file": "frontend/src/features/category-management/views/category-table.view.tsx",
-      "line": 19,
-      "default": false,
-      "area": "category-management",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "category-management"
+        "curriculum"
       ]
     },
     {
@@ -571,10 +692,10 @@
       ]
     },
     {
-      "name": "useDiscoverCategories",
+      "name": "useDiscoverSubjects",
       "kind": "hook",
       "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 6,
+      "line": 7,
       "default": false,
       "area": "discover",
       "layer": "hooks",
@@ -587,7 +708,7 @@
       "name": "useRecommendedQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 18,
+      "line": 19,
       "default": false,
       "area": "discover",
       "layer": "hooks",
@@ -1003,7 +1124,7 @@
       "name": "HostSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-      "line": 27,
+      "line": 28,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1029,7 +1150,7 @@
       "name": "ParticipateSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx",
-      "line": 29,
+      "line": 44,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1129,7 +1250,20 @@
       "name": "AiDraftDialogContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx",
-      "line": 33,
+      "line": 45,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuestionEditorContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/containers/question-editor.container.tsx",
+      "line": 58,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1142,7 +1276,7 @@
       "name": "QuizStudioContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 337,
+      "line": 82,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1155,7 +1289,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 913,
+      "line": 643,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1168,7 +1302,7 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 917,
+      "line": 647,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1246,7 +1380,7 @@
       "name": "AllQuizzesContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/all-quizzes.container.tsx",
-      "line": 36,
+      "line": 37,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -1259,7 +1393,7 @@
       "name": "QuizDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/quiz-detail.container.tsx",
-      "line": 39,
+      "line": 40,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -1272,7 +1406,7 @@
       "name": "QuizResultsContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/quiz-results.container.tsx",
-      "line": 15,
+      "line": 17,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -1298,7 +1432,7 @@
       "name": "TakeQuizContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 18,
+      "line": 23,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -1347,7 +1481,7 @@
       ]
     },
     {
-      "name": "useQuizBySlug",
+      "name": "useQuizById",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
       "line": 37,
@@ -1389,12 +1523,26 @@
       "name": "useTakeQuizState",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/use-take-quiz-state.ts",
-      "line": 51,
+      "line": 49,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
       "importers": 1,
       "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AnswerInputView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/answer-input.view.tsx",
+      "line": 25,
+      "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions",
         "quizzes"
       ]
     },
@@ -1421,6 +1569,19 @@
       "area": "quizzes",
       "layer": "views",
       "importers": 2,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "ResultQuestionReviewView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/result-question-review.view.tsx",
+      "line": 16,
+      "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
       "importedBy": [
         "quizzes"
       ]
@@ -1732,10 +1893,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 8,
+      "importers": 10,
       "importedBy": [
         "account",
-        "category-management",
+        "curriculum-management",
         "quiz-studio",
         "reviews"
       ]
@@ -1944,9 +2105,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "quiz-studio",
+        "quizzes",
         "shared"
       ]
     },
@@ -1958,10 +2120,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "account",
         "quiz-studio",
+        "quizzes",
         "shared"
       ]
     },
@@ -1973,10 +2136,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "account",
         "quiz-studio",
+        "quizzes",
         "shared"
       ]
     },
@@ -2033,11 +2197,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 19,
+      "importers": 21,
       "importedBy": [
         "app-shell",
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "discover",
         "leaderboards",
         "library",
@@ -2055,10 +2219,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 6,
       "importedBy": [
         "account",
-        "categories",
+        "curriculum",
         "quizzes"
       ]
     },
@@ -2070,10 +2234,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 6,
       "importedBy": [
         "account",
-        "categories",
+        "curriculum",
         "quizzes"
       ]
     },
@@ -2085,10 +2249,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 6,
       "importedBy": [
         "account",
-        "categories",
+        "curriculum",
         "quizzes"
       ]
     },
@@ -2100,10 +2264,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 6,
       "importedBy": [
         "account",
-        "categories",
+        "curriculum",
         "quizzes"
       ]
     },
@@ -2115,10 +2279,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 6,
       "importedBy": [
         "account",
-        "categories",
+        "curriculum",
         "quizzes"
       ]
     },
@@ -2130,10 +2294,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 6,
       "importedBy": [
         "account",
-        "categories",
+        "curriculum",
         "quizzes"
       ]
     },
@@ -2156,12 +2320,12 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 35,
+      "importers": 38,
       "importedBy": [
         "account",
         "app-shell",
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "landing",
         "library",
         "quiz-sessions",
@@ -2179,11 +2343,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 18,
+      "importers": 19,
       "importedBy": [
         "account",
         "app-shell",
-        "categories",
+        "curriculum",
         "discover",
         "leaderboards",
         "quiz-sessions",
@@ -2200,7 +2364,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 14,
+      "importers": 15,
       "importedBy": [
         "account",
         "app-shell",
@@ -2219,7 +2383,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 14,
+      "importers": 15,
       "importedBy": [
         "account",
         "app-shell",
@@ -2252,11 +2416,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 18,
+      "importers": 19,
       "importedBy": [
         "account",
         "app-shell",
-        "categories",
+        "curriculum",
         "discover",
         "leaderboards",
         "quiz-sessions",
@@ -2286,7 +2450,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "quiz-studio"
       ]
@@ -2299,10 +2463,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 7,
       "importedBy": [
         "app-shell",
-        "category-management",
+        "curriculum-management",
         "library",
         "quizzes",
         "reviews",
@@ -2320,7 +2484,7 @@
       "importers": 4,
       "importedBy": [
         "app-shell",
-        "category-management",
+        "curriculum-management",
         "library"
       ]
     },
@@ -2332,8 +2496,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "curriculum-management",
         "shared"
       ]
     },
@@ -2389,8 +2554,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "curriculum-management",
         "shared"
       ]
     },
@@ -2402,8 +2568,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "curriculum-management",
         "shared"
       ]
     },
@@ -2415,8 +2582,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "curriculum-management",
         "shared"
       ]
     },
@@ -2428,8 +2596,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "curriculum-management",
         "shared"
       ]
     },
@@ -2441,8 +2610,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "curriculum-management",
         "shared"
       ]
     },
@@ -2634,11 +2804,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 12,
+      "importers": 13,
       "importedBy": [
         "app-shell",
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "discover",
         "leaderboards",
         "library",
@@ -2654,10 +2824,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
         "app-shell",
-        "category-management",
+        "curriculum-management",
         "quiz-studio",
         "reviews"
       ]
@@ -2758,13 +2928,14 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 16,
       "importedBy": [
         "account",
         "app-shell",
-        "category-management",
+        "curriculum-management",
         "quiz-sessions",
         "quiz-studio",
+        "quizzes",
         "shared"
       ]
     },
@@ -2776,13 +2947,15 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 11,
+      "importers": 14,
       "importedBy": [
         "account",
         "app-shell",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "quiz-sessions",
         "quiz-studio",
+        "quizzes",
         "reviews",
         "shared"
       ]
@@ -2795,11 +2968,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 21,
+      "importers": 22,
       "importedBy": [
         "app-shell",
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "discover",
         "leaderboards",
         "library",
@@ -2834,11 +3007,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 7,
       "importedBy": [
         "app-shell",
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "library",
         "quizzes",
         "reviews"
@@ -2854,7 +3027,7 @@
       "layer": "shared/ui",
       "importers": 1,
       "importedBy": [
-        "category-management"
+        "curriculum-management"
       ]
     },
     {
@@ -2867,7 +3040,7 @@
       "layer": "shared/ui",
       "importers": 1,
       "importedBy": [
-        "category-management"
+        "curriculum-management"
       ]
     },
     {
@@ -2880,7 +3053,7 @@
       "layer": "shared/ui",
       "importers": 1,
       "importedBy": [
-        "category-management"
+        "curriculum-management"
       ]
     },
     {
@@ -2928,10 +3101,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
         "app-shell",
-        "category-management",
+        "curriculum-management",
         "library",
         "reviews"
       ]
@@ -2947,8 +3120,8 @@
       "importers": 6,
       "importedBy": [
         "app-shell",
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "library",
         "quizzes"
       ]
@@ -2961,10 +3134,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 15,
       "importedBy": [
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "library",
         "quiz-studio",
         "quizzes",
@@ -2990,10 +3163,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 15,
       "importedBy": [
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "library",
         "quiz-studio",
         "quizzes",
@@ -3008,10 +3181,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 15,
       "importedBy": [
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "library",
         "quiz-studio",
         "quizzes",
@@ -3026,10 +3199,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 15,
       "importedBy": [
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "library",
         "quiz-studio",
         "quizzes",
@@ -3055,10 +3228,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 15,
       "importedBy": [
-        "categories",
-        "category-management",
+        "curriculum",
+        "curriculum-management",
         "library",
         "quiz-studio",
         "quizzes",
@@ -3497,9 +3670,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 10,
+      "importers": 11,
       "importedBy": [
-        "categories",
+        "curriculum",
+        "curriculum-management",
         "discover",
         "leaderboards",
         "library",
@@ -3641,9 +3815,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
-        "category-management",
+        "curriculum-management",
         "quiz-studio",
         "reviews"
       ]
@@ -3703,7 +3877,7 @@
   ],
   "unreferencedFiles": [
     "frontend/src/features/account/index.ts",
-    "frontend/src/features/category-management/index.ts",
+    "frontend/src/features/curriculum-management/index.ts",
     "frontend/src/features/discover/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",

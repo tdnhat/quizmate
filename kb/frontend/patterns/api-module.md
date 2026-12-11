@@ -2,7 +2,7 @@
 kind: fe-pattern
 name: api-module
 applies_to: [all]
-exemplar: [frontend/src/features/category-management/api/category-management.api.ts, frontend/src/config/api-endpoints.ts]
+exemplar: [frontend/src/features/curriculum-management/api/curriculum-management.api.ts, frontend/src/config/api-endpoints.ts]
 target: "features/<f>/api/<f>.api.ts over shared/api/http-client.ts — Frontend V2 plan §12 rules 3–4"
 related: [frontend/patterns/query-hooks, frontend/patterns/api-errors-and-feedback]
 owner: frontend
@@ -16,7 +16,7 @@ A feature calls a backend operation.
 
 ## Exemplar
 
-`categoryManagementApi` in `category-management.api.ts`: one object of async functions, each building the URL from `CATEGORY_ENDPOINTS`, the query string with `buildQueryString` and paging with `normalizePagingParams`, calling `httpClient.<verb><T>()` and returning `response.data` typed with a response model.
+`curriculumManagementApi` in `curriculum-management.api.ts`: one object of async functions, each building the URL from `SUBJECT_ENDPOINTS` or `TOPIC_ENDPOINTS`, the query string with `buildQueryString` and paging with `normalizePagingParams`, calling `httpClient.<verb><T>()` and returning `response.data` typed with a response model.
 
 ## Steps
 

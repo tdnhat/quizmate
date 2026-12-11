@@ -1,14 +1,15 @@
 import { useReducer } from 'react';
+import type { AnswerValue } from '../models/view/answer-input.model';
 
 export interface TakeQuizState {
 	currentIndex: number;
-	selectedAnswers: Record<number, number>;
+	answers: Record<number, AnswerValue>;
 	flaggedQuestionIds: number[];
 	confirmOpen: boolean;
 }
 
 export type TakeQuizAction =
-	| { type: 'selectAnswer'; questionId: number; answerId: number }
+	| { type: 'setAnswer'; questionId: number; value: AnswerValue }
 	| { type: 'toggleFlag'; questionId: number }
 	| { type: 'goToQuestion'; index: number }
 	| { type: 'setConfirmOpen'; open: boolean };
@@ -16,7 +17,7 @@ export type TakeQuizAction =
 export function createInitialState(): TakeQuizState {
 	return {
 		currentIndex: 0,
-		selectedAnswers: {},
+		answers: {},
 		flaggedQuestionIds: [],
 		confirmOpen: false,
 	};
@@ -24,13 +25,10 @@ export function createInitialState(): TakeQuizState {
 
 function reducer(state: TakeQuizState, action: TakeQuizAction): TakeQuizState {
 	switch (action.type) {
-		case 'selectAnswer':
+		case 'setAnswer':
 			return {
 				...state,
-				selectedAnswers: {
-					...state.selectedAnswers,
-					[action.questionId]: action.answerId,
-				},
+				answers: { ...state.answers, [action.questionId]: action.value },
 			};
 		case 'toggleFlag': {
 			const exists = state.flaggedQuestionIds.includes(action.questionId);

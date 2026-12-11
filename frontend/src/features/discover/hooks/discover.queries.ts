@@ -1,16 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { categoriesApi } from '@/features/categories';
+import { curriculumApi } from '@/features/curriculum';
 import { quizzesApi } from '@/features/quizzes';
 import { discoverKeys } from './discover.keys';
 
-export function useDiscoverCategories() {
+/** Featured subjects first; any active subjects when none is featured. */
+export function useDiscoverSubjects() {
 	return useQuery({
-		queryKey: discoverKeys.categories(),
+		queryKey: discoverKeys.subjects(),
 		queryFn: async () => {
-			const featured = await categoriesApi.listFeatured();
-			if (featured.length > 0) return featured.slice(0, 6);
-			const all = await categoriesApi.listAll();
-			return all.slice(0, 6);
+			const featured = await curriculumApi.listSubjects({ isFeatured: true, page: 1, pageSize: 6 });
+			if (featured.items.length > 0) return featured.items;
+			const all = await curriculumApi.listSubjects({ page: 1, pageSize: 6 });
+			return all.items;
 		},
 	});
 }
