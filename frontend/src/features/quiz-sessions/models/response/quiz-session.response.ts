@@ -1,0 +1,157 @@
+import type { QuestionType, QuizSessionStatus } from '@/shared/types/enums';
+import type { GuestId } from '@/shared/types/ids';
+
+export interface SessionParticipantResponse {
+	participantId: number;
+	userId: number;
+	username: string | null;
+	score: number;
+	isGuest: boolean;
+	joinedAt: string;
+}
+
+export interface QuizSessionParticipantJoinedMessage {
+	participantId: number;
+	userId: number;
+	username: string;
+	score: number;
+	isActive: boolean;
+	isGuest: boolean;
+	joinedAt: string;
+}
+
+export interface LiveAnswerResponse {
+	id: number;
+	text: string;
+}
+
+export interface LiveQuestionResponse {
+	questionIndex: number;
+	questionId: number;
+	text: string;
+	questionType: QuestionType | string;
+	imageUrl: string | null;
+	answers: LiveAnswerResponse[];
+}
+
+export interface CreateGuestSessionTokenResponse {
+	sessionId: number;
+	guestId: GuestId;
+	displayName: string;
+	token: string;
+	expiresAt: string;
+}
+
+export interface QuizSessionDetailsResponse {
+	id: number;
+	quizId: number;
+	quizTitle: string;
+	hostId: number;
+	hostName: string | null;
+	joinCode: string;
+	status: QuizSessionStatus | string;
+	createdAt: string;
+	startedAt: string | null;
+	endedAt: string | null;
+	currentQuestionIndex: number;
+	participants: SessionParticipantResponse[];
+}
+
+export interface QuizSessionJoinInfoResponse {
+	id: number;
+	quizId: number;
+	quizTitle: string;
+	hostId: number;
+	hostName: string | null;
+	status: QuizSessionStatus | string;
+}
+
+export interface JoinQuizSessionResponse {
+	participant: QuizSessionParticipantJoinedMessage;
+	currentQuestion: LiveQuestionResponse | null;
+}
+
+export interface SubmitQuizSessionAnswerResponse {
+	isCorrect: boolean;
+	points: number;
+	basePoints: number;
+	timeBonus: number;
+	timeTaken: number | null;
+	newScore: number;
+}
+
+export interface QuizSessionParticipantResultResponse {
+	participantId: number;
+	userId: number;
+	username: string;
+	score: number;
+	isActive: boolean;
+	isGuest: boolean;
+	rank: number;
+}
+
+export interface QuizSessionResultResponse {
+	id: number;
+	sessionId: number;
+	quizId: number;
+	quizTitle: string;
+	status: QuizSessionStatus | string;
+	startedAt: string | null;
+	completedAt: string | null;
+	totalParticipants: number;
+	participants: QuizSessionParticipantResultResponse[];
+	topParticipants: QuizSessionParticipantResultResponse[];
+}
+
+export interface QuizSessionAnswerBreakdownResponse {
+	answerId: number;
+	index: number;
+	text: string;
+	isCorrect: boolean;
+	selectionCount: number;
+}
+
+export interface QuizSessionWrongAnswerResponse {
+	answerId: number;
+	index: number;
+	text: string;
+	selectionCount: number;
+}
+
+export interface QuizSessionQuestionReportResponse {
+	questionId: number;
+	index: number;
+	text: string;
+	correctCount: number;
+	incorrectCount: number;
+	unansweredCount: number;
+	mostCommonWrongAnswer: QuizSessionWrongAnswerResponse | null;
+	answers: QuizSessionAnswerBreakdownResponse[];
+}
+
+export interface QuizSessionReportResponse {
+	sessionId: number;
+	quizId: number;
+	publishedId: number;
+	quizTitle: string;
+	status: QuizSessionStatus | string;
+	startedAt: string | null;
+	completedAt: string | null;
+	totalParticipants: number;
+	completedParticipants: number;
+	totalQuestionCount: number;
+	openedQuestionCount: number;
+	questions: QuizSessionQuestionReportResponse[];
+}
+
+export interface HostedQuizSessionResponse {
+	id: number;
+	quizId: number;
+	quizTitle: string;
+	joinCode: string;
+	status: QuizSessionStatus | string;
+	createdAt: string;
+	startedAt: string | null;
+	endedAt: string | null;
+	participantCount: number;
+}
