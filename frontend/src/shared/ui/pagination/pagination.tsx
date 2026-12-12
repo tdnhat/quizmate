@@ -1,13 +1,7 @@
 import { cn } from '@/lib/cn';
 import { ChevronLeft, ChevronRight } from '@/shared/icons';
 import { Button } from '../button';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '../select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
 import { UI_MESSAGES } from '../ui-messages.const';
 
 export interface PaginationProps {
@@ -57,7 +51,7 @@ export function Pagination({
 				className,
 			)}
 		>
-			<div className="flex items-center gap-3 text-sm text-text-secondary">
+			<div className="flex flex-wrap items-center justify-center gap-3 text-sm text-text-secondary">
 				<span>{UI_MESSAGES.pagination.summary(from, to, totalCount)}</span>
 				{onPageSizeChange && (
 					<Select
@@ -81,7 +75,10 @@ export function Pagination({
 				)}
 			</div>
 
-			<nav aria-label="Pagination" className="flex items-center gap-1">
+			<nav
+				aria-label="Pagination"
+				className="flex max-w-full flex-wrap items-center justify-center gap-1"
+			>
 				<Button
 					type="button"
 					variant="ghost"

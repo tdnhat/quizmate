@@ -24,8 +24,8 @@
     },
     "shared": {
       "metrics": {
-        "files": 84,
-        "lines": 5307,
+        "files": 85,
+        "lines": 5372,
         "filesOver300": 1,
         "components": 143,
         "hooks": 9,
@@ -65,8 +65,8 @@
     },
     "account": {
       "metrics": {
-        "files": 16,
-        "lines": 1293,
+        "files": 15,
+        "lines": 1268,
         "components": 7,
         "hooks": 6,
         "useMutation": 6,
@@ -82,14 +82,13 @@
         "features/account/containers",
         "features/account/hooks",
         "features/account/models",
-        "features/account/utils",
         "features/account/views"
       ]
     },
     "curriculum": {
       "metrics": {
         "files": 16,
-        "lines": 1372,
+        "lines": 1385,
         "components": 6,
         "hooks": 8,
         "useQuery": 8,
@@ -150,11 +149,13 @@
     "landing": {
       "metrics": {
         "files": 12,
-        "lines": 1179,
+        "lines": 914,
         "components": 10,
         "hooks": 1,
         "useState": 2,
-        "paletteClasses": 55
+        "paletteClasses": 22,
+        "unusedExports": 2,
+        "unreferencedFiles": 2
       },
       "folders": [
         "features/landing",
@@ -186,15 +187,14 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1043,
-        "filesOver300": 1,
+        "lines": 1052,
         "components": 5,
         "hooks": 10,
         "useQuery": 4,
         "useMutation": 6,
         "useState": 7,
         "httpCallSites": 4,
-        "testFiles": 1
+        "testFiles": 2
       },
       "folders": [
         "features/library",
@@ -209,7 +209,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 12,
-        "lines": 1669,
+        "lines": 1661,
         "filesOver300": 2,
         "components": 4,
         "hooks": 6,
@@ -232,7 +232,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 16,
-        "lines": 2457,
+        "lines": 2480,
         "filesOver300": 3,
         "components": 6,
         "hooks": 4,

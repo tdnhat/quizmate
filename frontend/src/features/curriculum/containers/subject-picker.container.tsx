@@ -1,12 +1,6 @@
 import { useState } from 'react';
 import { Label } from '@/shared/ui/label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { SUBJECT_PICKER_MESSAGES } from '../configurations/messages.const';
 import {
 	useCurriculums,
@@ -62,12 +56,14 @@ export function SubjectPickerContainer({
 	const subjects = useGradeSubjects(gradeId ?? undefined);
 	const topics = useTopics(onTopicChange ? (subjectId ?? undefined) : undefined);
 
+	const noGrades = Boolean(curriculumId) && grades.isSuccess && grades.data.length === 0;
+	const noSubjects = Boolean(gradeId) && subjects.isSuccess && subjects.data.length === 0;
 	const isError = curriculums.isError || grades.isError || subjects.isError;
 	const errorId = `${idPrefix}-subject-error`;
 
 	return (
-		<div className="space-y-3">
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+		<div className="@container space-y-3">
+			<div className="grid grid-cols-1 gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(8rem,0.6fr)_minmax(0,1.2fr)]">
 				<div className="space-y-1.5">
 					<Label htmlFor={`${idPrefix}-curriculum`}>
 						{SUBJECT_PICKER_MESSAGES.curriculumLabel}
@@ -82,7 +78,9 @@ export function SubjectPickerContainer({
 						disabled={disabled}
 					>
 						<SelectTrigger id={`${idPrefix}-curriculum`}>
-							<SelectValue placeholder={SUBJECT_PICKER_MESSAGES.curriculumPlaceholder} />
+							<SelectValue
+								placeholder={SUBJECT_PICKER_MESSAGES.curriculumPlaceholder}
+							/>
 						</SelectTrigger>
 						<SelectContent>
 							{(curriculums.data ?? []).map((curriculum) => (
@@ -95,7 +93,9 @@ export function SubjectPickerContainer({
 				</div>
 
 				<div className="space-y-1.5">
-					<Label htmlFor={`${idPrefix}-grade`}>{SUBJECT_PICKER_MESSAGES.gradeLabel}</Label>
+					<Label htmlFor={`${idPrefix}-grade`}>
+						{SUBJECT_PICKER_MESSAGES.gradeLabel}
+					</Label>
 					<Select
 						value={gradeId ? String(gradeId) : ''}
 						onValueChange={(value) => {
@@ -103,7 +103,7 @@ export function SubjectPickerContainer({
 							setGradeChoice(Number(value));
 							onSubjectChange(null);
 						}}
-						disabled={disabled || !curriculumId}
+						disabled={disabled || !curriculumId || grades.isLoading || noGrades}
 					>
 						<SelectTrigger id={`${idPrefix}-grade`}>
 							<SelectValue placeholder={SUBJECT_PICKER_MESSAGES.gradePlaceholder} />
@@ -138,7 +138,7 @@ export function SubjectPickerContainer({
 							setGradeChoice(gradeId);
 							onSubjectChange(subject);
 						}}
-						disabled={disabled || !gradeId}
+						disabled={disabled || !gradeId || subjects.isLoading || noSubjects}
 					>
 						<SelectTrigger
 							id={`${idPrefix}-subject`}
@@ -172,8 +172,10 @@ export function SubjectPickerContainer({
 			</div>
 
 			{onTopicChange && (
-				<div className="space-y-1.5 sm:max-w-sm">
-					<Label htmlFor={`${idPrefix}-topic`}>{SUBJECT_PICKER_MESSAGES.topicLabel}</Label>
+				<div className="space-y-1.5 @2xl:max-w-sm">
+					<Label htmlFor={`${idPrefix}-topic`}>
+						{SUBJECT_PICKER_MESSAGES.topicLabel}
+					</Label>
 					<Select
 						value={topicId ? String(topicId) : NO_TOPIC}
 						onValueChange={(value) =>
@@ -185,7 +187,9 @@ export function SubjectPickerContainer({
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value={NO_TOPIC}>{SUBJECT_PICKER_MESSAGES.topicNone}</SelectItem>
+							<SelectItem value={NO_TOPIC}>
+								{SUBJECT_PICKER_MESSAGES.topicNone}
+							</SelectItem>
 							{(topics.data ?? []).map((topic) => (
 								<SelectItem key={topic.id} value={String(topic.id)}>
 									{topic.parentTopicName
@@ -198,6 +202,13 @@ export function SubjectPickerContainer({
 				</div>
 			)}
 
+			{!isError && (noGrades || noSubjects) && (
+				<p role="status" className="text-sm text-text-secondary">
+					{noGrades
+						? SUBJECT_PICKER_MESSAGES.noGrades
+						: SUBJECT_PICKER_MESSAGES.noSubjects}
+				</p>
+			)}
 			{isError && (
 				<p role="alert" className="text-xs text-danger">
 					{SUBJECT_PICKER_MESSAGES.loadError}

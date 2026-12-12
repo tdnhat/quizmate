@@ -18,6 +18,7 @@ Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and comp
 | B2 | Browse | User | `/quizzes/all` → search with no match | "No quizzes found" / "Try adjusting your search or filter criteria." | | |
 | B3 | Subject | User | `/subjects/<unknown-slug>` | "Subject not found"; `/subjects` lists active subjects and filters by curriculum and grade | | |
 | C1 | Take quiz | User | Quiz detail → Start Quiz → answer one question of each type (single, multiple, true/false, fill in the blank, matching, ordering) → submit | Result page `/quizzes/:quizId/results/:id` with score (decimals shown as e.g. 7.5) and pass/fail; each question shows the answer given, and a "Partial credit" tag where points were partly earned | | |
+| C6 | Results | Student | Compare an 8/10 result in My Results, result detail and leaderboard. Open My Results before and after exam release | All three show 80%. Unreleased exams show Not released yet without score or verdict until release | | |
 | C2 | Leaderboard | User | Quiz detail while another user finishes the quiz | Leaderboard updates without reload; no "Not live" badge | | |
 | C3 | Leaderboard | User | Quiz detail with the realtime hub unreachable | Badge "Not live: reload for new scores"; list still loads | | |
 | C4 | Reviews | User | Quiz detail → Write a review → submit | Review appears in "Reviews"; summary updates | | |

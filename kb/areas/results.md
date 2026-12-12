@@ -24,8 +24,8 @@ Solo quiz submissions, grading against published copies, attempt detail reads, u
 
 Tables: `Results`, `ResultAnswers` configured in `backend/QuizMate.Infrastructure/Data/Configurations/Results/`.
 
-- `Result.Submit(...)` grades the attempt against the quiz's published copy (`PublishedId`) and raises `ResultSubmittedDomainEvent(QuizId, UserId)`.
-- `ResultRepository` (`backend/QuizMate.Infrastructure/Repositories/Results/ResultRepository.cs`) uses pure LINQ for `GetBestAsync` and `GetBestQueryByQuiz`, and parameterized `FromSql` (`DISTINCT ON ("UserId")`) in `ListBestByQuizAsync` to fetch per-user best scores efficiently for leaderboard rebuilds.
+- `Result.Submit(...)` grades the attempt against the quiz's published copy (`PublishedId`) and raises `ResultSubmittedDomainEvent` with the quiz and user IDs. After saving, the unit of work supplies the generated result ID before dispatching the event in the same transaction.
+- ResultRepository filters unreleased exams before selecting the best attempt per student with PostgreSQL DISTINCT ON. The same query serves score updates, rebuilds and leaderboard details.
 
 ## Jobs and realtime
 

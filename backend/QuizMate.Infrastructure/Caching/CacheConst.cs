@@ -16,7 +16,7 @@ public static class CacheConst
 
         #region Leaderboard
 
-        public const string QUIZ_LEADERBOARD = "{0}leaderboard:{1}";
+        public const string QUIZ_LEADERBOARD = "{0}leaderboard:released:{1}";
         public const string QUIZ_LEADERBOARD_TEMP = "{0}leaderboard:{1}:tmp:{2}";
         public const string QUIZ_LEADERBOARD_REBUILD_LOCK = "{0}leaderboard:{1}:rebuild-lock";
 

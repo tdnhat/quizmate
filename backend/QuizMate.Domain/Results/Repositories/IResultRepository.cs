@@ -10,7 +10,7 @@ namespace QuizMate.Domain.Results.Repositories
         IQueryable<Result> GetBestQueryByQuiz(int quizId, IReadOnlyCollection<int> userIds);
         Task<List<int>> ListQuizIdsWithResultsSinceAsync(DateTime sinceUtc, CancellationToken cancellationToken);
 
-        Task<Result?> FindLatestWithAnswersAsync(int quizId, int userId, CancellationToken cancellationToken);
+        Task<List<Result>> LockAndListPendingAnalyticsAsync(int resultId, int userId, CancellationToken cancellationToken);
 
         IQueryable<Result> GetByStudentSinceQuery(int studentId, DateTime sinceUtc);
 

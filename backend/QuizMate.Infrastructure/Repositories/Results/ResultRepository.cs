@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Results.Entities;
 using QuizMate.Domain.Results.Repositories;
 using QuizMate.Infrastructure.Data;
@@ -9,89 +10,88 @@ namespace QuizMate.Infrastructure.Repositories.Results
         : Repository<Result>, IResultRepository
     {
         private readonly IDbFactory<ApplicationDbContext> _dbFactory;
+        private readonly TimeProvider _timeProvider;
 
-        public ResultRepository(IDbFactory<ApplicationDbContext> dbFactory)
+        public ResultRepository(IDbFactory<ApplicationDbContext> dbFactory
+            , TimeProvider timeProvider)
             : base(dbFactory)
         {
             _dbFactory = dbFactory;
+            _timeProvider = timeProvider;
         }
 
         public Task<BestQuizResult?> GetBestAsync(int quizId
             , int userId
             , CancellationToken cancellationToken) =>
-            GetQuery(result => result.QuizId == quizId && result.UserId == userId)
-                .AsNoTracking()
-                .OrderByDescending(result => result.MaxScore > 0
-                    ? Math.Round(((decimal)result.Score * 10000m) / result.MaxScore)
-                    : 0m)
-                .ThenBy(result => result.TimeTaken)
-                .ThenBy(result => result.AttemptedAt)
-                .ThenBy(result => result.Id)
-                .Select(result => new BestQuizResult(result.UserId
-                    , result.Score
-                    , result.MaxScore
-                    , result.TimeTaken
-                    , result.AttemptedAt))
-                .FirstOrDefaultAsync(cancellationToken);
+            SelectBest(GetBestQueryByQuiz(quizId, [userId])).FirstOrDefaultAsync(cancellationToken);
 
         public Task<List<BestQuizResult>> ListBestByQuizAsync(int quizId, CancellationToken cancellationToken) =>
-            // EF Core LINQ cannot express PostgreSQL DISTINCT ON, so the per-user best row selection uses FromSql
-            // over ix_results_quiz_id_user_id.
-            DbSet.FromSql($@"
-                SELECT DISTINCT ON (""UserId"") *
-                FROM ""result""
-                WHERE ""QuizId"" = {quizId}
-                ORDER BY ""UserId"",
-                         CASE WHEN ""MaxScore"" > 0 THEN ROUND((""Score""::numeric * 10000) / ""MaxScore"") ELSE 0 END DESC,
-                         ""TimeTaken"" ASC,
-                         ""AttemptedAt"" ASC,
-                         ""Id"" ASC")
-                .AsNoTracking()
-                .Select(result => new BestQuizResult(result.UserId
-                    , result.Score
-                    , result.MaxScore
-                    , result.TimeTaken
-                    , result.AttemptedAt))
-                .ToListAsync(cancellationToken);
+            SelectBest(BestReleasedResults(quizId, [], allUsers: true)).ToListAsync(cancellationToken);
 
-        public IQueryable<Result> GetBestQueryByQuiz(int quizId, IReadOnlyCollection<int> userIds)
+        private static IQueryable<BestQuizResult> SelectBest(IQueryable<Result> results) =>
+            results.Select(result => new BestQuizResult(result.UserId
+                , result.Score
+                , result.MaxScore
+                , result.TimeTaken
+                , result.AttemptedAt));
+
+        public IQueryable<Result> GetBestQueryByQuiz(int quizId, IReadOnlyCollection<int> userIds) =>
+            BestReleasedResults(quizId, userIds.ToArray(), allUsers: false);
+
+        private IQueryable<Result> BestReleasedResults(int quizId, int[] userIds, bool allUsers)
         {
-            if (userIds.Count == 0)
-            {
-                return GetQuery(result => false);
-            }
-
-            var userIdArray = userIds.ToArray();
-
-            // EF Core LINQ cannot express PostgreSQL DISTINCT ON, so the per-user best row selection uses FromSql
-            // and Application composes Select(QuizLeaderboardEntryResponse.GetSelection()) on top.
-            return DbSet.FromSql($@"
-                SELECT DISTINCT ON (""UserId"") *
-                FROM ""result""
-                WHERE ""QuizId"" = {quizId}
-                  AND ""UserId"" = ANY ({userIdArray})
-                ORDER BY ""UserId"",
-                         CASE WHEN ""MaxScore"" > 0 THEN ROUND((""Score""::numeric * 10000) / ""MaxScore"") ELSE 0 END DESC,
-                         ""TimeTaken"" ASC,
-                         ""AttemptedAt"" ASC,
-                         ""Id"" ASC");
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            // Apply Assignment.AreAnswersRevealed before PostgreSQL DISTINCT ON so a hidden high score
+            // cannot displace an earlier visible attempt. EF cannot express DISTINCT ON in LINQ.
+            return DbSet.FromSql($"""
+                SELECT DISTINCT ON (r."UserId") r.*
+                FROM "result" r
+                LEFT JOIN assignment a ON a.id = r.assignment_id
+                WHERE r."QuizId" = {quizId}
+                  AND ({allUsers} OR r."UserId" = ANY ({userIds}))
+                  AND (r.assignment_id IS NULL OR a.mode = 'Practice'
+                       OR (a.show_correct_answers_after_due AND (a.status = 'Closed' OR a.due_at <= {now})))
+                ORDER BY r."UserId",
+                         CASE WHEN r."MaxScore" > 0 THEN ROUND((r."Score"::numeric * 10000) / r."MaxScore") ELSE 0 END DESC,
+                         r."TimeTaken" ASC,
+                         r."AttemptedAt" ASC,
+                         r."Id" ASC
+                """).AsNoTracking();
         }
 
-        public Task<List<int>> ListQuizIdsWithResultsSinceAsync(DateTime sinceUtc, CancellationToken cancellationToken) =>
-            GetQuery(result => result.AttemptedAt >= sinceUtc)
-                .AsNoTracking()
+        public Task<List<int>> ListQuizIdsWithResultsSinceAsync(DateTime sinceUtc, CancellationToken cancellationToken)
+        {
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            // A long-running exam can release attempts older than the normal rebuild window.
+            var released = _dbFactory.Set<Assignment>()
+                .Where(assignment => assignment.ShowCorrectAnswersAfterDue
+                    && assignment.DueAt >= sinceUtc && assignment.DueAt <= now)
+                .Select(assignment => assignment.QuizId);
+            return GetQuery(result => result.AttemptedAt >= sinceUtc)
                 .Select(result => result.QuizId)
-                .Distinct()
+                .Union(released)
                 .ToListAsync(cancellationToken);
+        }
 
-        public Task<Result?> FindLatestWithAnswersAsync(int quizId, int userId, CancellationToken cancellationToken) =>
-            DbSet.Where(result => result.QuizId == quizId && result.UserId == userId)
-                .OrderByDescending(result => result.AttemptedAt)
-                .ThenByDescending(result => result.Id)
+        public async Task<List<Result>> LockAndListPendingAnalyticsAsync(int resultId, int userId, CancellationToken cancellationToken)
+        {
+            var database = _dbFactory.DbContext.Database;
+            if (database.CurrentTransaction == null)
+            {
+                throw new InvalidOperationException("Processing analytics requires a transaction.");
+            }
+
+            // Different quizzes can update the same mastery. Reserve a negative lock namespace for student analytics.
+            await database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(-1, {userId})", cancellationToken);
+            return await DbSet.AsTracking()
+                .Where(result => result.UserId == userId && result.Id <= resultId && !result.AnalyticsProcessed)
+                .OrderBy(result => result.AttemptedAt)
+                .ThenBy(result => result.Id)
                 .Include(result => result.Publication)
                 .Include(result => result.ResultAnswers)
                     .ThenInclude(answer => answer.Question)
-                .FirstOrDefaultAsync(cancellationToken);
+                .ToListAsync(cancellationToken);
+        }
 
         public IQueryable<Result> GetByStudentSinceQuery(int studentId, DateTime sinceUtc) =>
             DbSet.Where(result => result.UserId == studentId && result.AttemptedAt >= sinceUtc);

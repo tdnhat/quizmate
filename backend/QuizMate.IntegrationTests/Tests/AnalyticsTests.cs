@@ -166,6 +166,44 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
     #region Happy cases
 
     [Fact]
+    public async Task ResultJobs_OutOfOrderAndRetried_ApplyEachAttemptOnce()
+    {
+        var student = await api.CreateUserAsync("student");
+        var quiz = await CreateTopicQuizAsync(await api.CreateUserAsync(), questionCount: 1);
+        var question = Assert.Single(await api.GetPublishedQuestionsAsync(quiz));
+        var client = api.Client(student);
+        async Task<int> SubmitWithoutWorkerAsync(bool correct) =>
+            await (await client.PostAsJsonAsync("/api/results", new SubmitResultRequest
+            {
+                QuizId = quiz.Id,
+                TimeTaken = 30,
+                ResultAnswers =
+                [
+                    new SubmitResultAnswerRequest
+                    {
+                        QuestionId = question.Id,
+                        AnswerId = question.Answers.First(answer => answer.IsCorrect == correct).Id,
+                    },
+                ],
+            })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        var first = await SubmitWithoutWorkerAsync(false);
+        var second = await SubmitWithoutWorkerAsync(true);
+        foreach (var id in new[] { second, first, second })
+        {
+            using var scope = api.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<UpdateStudentAnalyticsFromResultJob>()
+                .ExecuteResultAsync(id, student.Id, CancellationToken.None);
+        }
+
+        var map = await client.GetAsync<StudentSkillMapResponse>($"/api/analytics/skill-map/mine?subjectId={TestApi.SeededSubjectId}");
+        var item = Assert.Single(map.Items);
+        Assert.Equal(2, item.TotalAttempted);
+        Assert.Equal(1, item.TotalCorrect);
+        Assert.Equal(31.5m, item.MasteryScore);
+    }
+
+    [Fact]
     public async Task WrongThenCorrectAttempt_TracksMasteryAndResolvesMistakes()
     {
         var owner = await api.CreateUserAsync();

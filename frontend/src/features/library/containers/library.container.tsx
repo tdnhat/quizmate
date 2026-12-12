@@ -10,13 +10,7 @@ import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 import {
 	useArchiveQuiz,
@@ -79,8 +73,8 @@ export function LibraryContainer() {
 	};
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 p-4">
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+		<div className="@container mx-auto max-w-6xl space-y-6 py-4 sm:px-4">
+			<div className="flex flex-col gap-4 @xl:flex-row @xl:items-center @xl:justify-between">
 				<div>
 					<h1 className="text-2xl font-bold text-brand">{LIBRARY_MESSAGES.title}</h1>
 					<p className="text-text-secondary">{LIBRARY_MESSAGES.subtitle}</p>
@@ -91,7 +85,7 @@ export function LibraryContainer() {
 					onClick={() => navigate(APP_ROUTES.quizCreate)}
 					className="bg-brand text-brand-foreground hover:bg-brand-hover"
 				>
-					<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+					<Plus className="h-4 w-4" aria-hidden="true" />
 					{LIBRARY_MESSAGES.createQuizButton}
 				</Button>
 			</div>
@@ -99,7 +93,7 @@ export function LibraryContainer() {
 			<div className="space-y-4">
 				<div
 					role="tablist"
-					className="inline-flex h-10 items-center justify-center rounded-lg bg-surface-muted p-1 text-text-secondary"
+					className="grid grid-cols-2 @md:inline-flex @md:h-10 items-center justify-center rounded-lg bg-surface-muted p-1 text-text-secondary"
 				>
 					{(
 						[
@@ -116,7 +110,7 @@ export function LibraryContainer() {
 							aria-selected={activeTab === tabKey}
 							onClick={() => handleTabChange(tabKey)}
 							className={cn(
-								'inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-all',
+								'inline-flex cursor-pointer items-center justify-center rounded-md px-2 py-2 text-sm font-medium transition-colors sm:px-3 sm:py-1.5',
 								activeTab === tabKey
 									? 'bg-surface text-text-primary shadow-sm'
 									: 'hover:text-text-primary',
@@ -129,7 +123,7 @@ export function LibraryContainer() {
 
 				{activeTab === 'mine' && (
 					<div className="space-y-4">
-						<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+						<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 @xl:flex-row @xl:items-center @xl:justify-between">
 							<SearchBox
 								value={search}
 								onChange={(value) => {
@@ -144,9 +138,7 @@ export function LibraryContainer() {
 							<Select
 								value={status ?? 'all'}
 								onValueChange={(value) => {
-									setStatus(
-										value === 'all' ? undefined : (value as QuizStatus),
-									);
+									setStatus(value === 'all' ? undefined : (value as QuizStatus));
 									setMinePage(1);
 								}}
 							>

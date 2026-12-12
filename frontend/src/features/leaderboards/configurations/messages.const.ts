@@ -1,4 +1,4 @@
-import { formatPoints } from '@/lib/format';
+import { formatPassRate, formatPoints } from '@/lib/format';
 
 export const LEADERBOARD_MESSAGES = {
 	title: 'Leaderboard',
@@ -7,7 +7,7 @@ export const LEADERBOARD_MESSAGES = {
 	yourRank: (rank: number) => `Your rank: #${rank}`,
 	scoreFormat: (score: number, maxScore: number) =>
 		`${formatPoints(score)} / ${formatPoints(maxScore)}`,
-	passRateFormat: (rate: number) => `${Math.round(rate)}%`,
+	passRateFormat: formatPassRate,
 	loadErrorTitle: 'Unable to load leaderboard',
 	loadErrorMessage: 'Failed to load leaderboard entries. Please try again.',
 	emptyTitle: 'No scores yet',

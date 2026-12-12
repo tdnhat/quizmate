@@ -51,6 +51,8 @@ export const SUBJECT_PICKER_MESSAGES = {
 	curriculumPlaceholder: 'Select curriculum',
 	gradeLabel: 'Grade',
 	gradePlaceholder: 'Select grade',
+	noGrades: 'No grades available. Choose another curriculum or contact an administrator.',
+	noSubjects: 'No subjects available. Choose another grade or contact an administrator.',
 	subjectLabel: 'Subject',
 	subjectPlaceholder: 'Select subject',
 	topicLabel: 'Topic (optional)',

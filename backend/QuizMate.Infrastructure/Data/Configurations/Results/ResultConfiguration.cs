@@ -31,6 +31,10 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
             entity.Property(result => result.AssignmentId)
                 .HasColumnName("assignment_id");
 
+            entity.Property(result => result.AnalyticsProcessed)
+                .HasColumnName("analytics_processed")
+                .HasDefaultValue(false);
+
             entity.Property(result => result.Score)
                 .HasPrecision(8, 2);
 
@@ -46,6 +50,10 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
 
             entity.HasIndex(result => new { result.QuizId, result.UserId })
                 .HasDatabaseName("ix_results_quiz_id_user_id");
+
+            entity.HasIndex(result => new { result.UserId, result.Id })
+                .HasDatabaseName("ix_result_pending_analytics")
+                .HasFilter("NOT analytics_processed");
 
             entity.HasIndex(result => result.PublishedId)
                 .HasDatabaseName("ix_results_published_id");

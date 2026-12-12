@@ -33,9 +33,19 @@ export function useMyResults(page = 1) {
 
 export function useHostedSessions(page = 1) {
 	return useQuery({
-		queryKey: libraryKeys.sessions(page),
-		queryFn: () => quizSessionsApi.listMine({ page, pageSize: 10 }),
-		placeholderData: keepPreviousData,
+		queryKey: libraryKeys.sessions(),
+		queryFn: () => quizSessionsApi.listMine(),
+		select: (sessions) => {
+			const pageSize = 10;
+			const current = Math.min(page, Math.max(1, Math.ceil(sessions.length / pageSize)));
+			const start = (current - 1) * pageSize;
+			return {
+				items: sessions.slice(start, start + pageSize),
+				totalCount: sessions.length,
+				page: current,
+				pageSize,
+			};
+		},
 	});
 }
 

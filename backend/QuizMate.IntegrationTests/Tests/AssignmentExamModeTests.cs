@@ -1,5 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Application.Leaderboards.Jobs;
+using QuizMate.Contracts.Leaderboards.Responses;
+using QuizMate.Contracts.Quizzes.Requests;
+using QuizMate.Domain.Results.Repositories;
 using QuizMate.Contracts.Classrooms.Responses;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Responses;
@@ -26,13 +33,29 @@ public sealed class AssignmentExamModeTests(QuizMateApiFactory api)
     private async Task<ExamSetup> CreateAssignmentAsync(AssignmentMode mode
         , DateTime? dueAt = null
         , bool showCorrectAnswersAfterDue = true
-        , bool isPublicQuiz = false)
+        , bool isPublicQuiz = false
+        , bool fillInTheBlank = false)
     {
         var teacher = await api.CreateUserAsync("teacher", PersonaType.Teacher);
         var student = await api.CreateUserAsync("student");
         var teacherClient = api.Client(teacher);
 
-        var quizId = await (await teacherClient.PostAsJsonAsync("/api/quizzes", TestApi.QuizRequest(isPublic: isPublicQuiz)))
+        var request = JsonSerializer.SerializeToNode(TestApi.QuizRequest(isPublic: isPublicQuiz))!.AsObject();
+        if (fillInTheBlank)
+        {
+            request["questions"] = JsonSerializer.SerializeToNode(new[]
+            {
+                new
+                {
+                    text = "Capital of Vietnam?",
+                    questionType = "FillInTheBlank",
+                    points = 1,
+                    answers = new[] { new { text = "Hanoi", isCorrect = true }, new { text = "Ha Noi", isCorrect = true } },
+                },
+            });
+        }
+
+        var quizId = await (await teacherClient.PostAsJsonAsync("/api/quizzes", request))
             .ShouldHaveStatus<int>(HttpStatusCode.Created);
         var quiz = await teacherClient.GetAsync<QuizResponse>($"/api/quizzes/{quizId}/draft");
 
@@ -147,6 +170,115 @@ public sealed class AssignmentExamModeTests(QuizMateApiFactory api)
     #endregion
 
     #region Happy cases
+
+    [Fact]
+    public async Task Exam_HidesAcceptedTextInDetailAndHistoryUntilRelease()
+    {
+        var setup = await CreateAssignmentAsync(AssignmentMode.Exam, DateTime.UtcNow.AddDays(1), fillInTheBlank: true);
+        var client = api.Client(setup.Student);
+        var question = Assert.Single(await api.GetPublishedQuestionsAsync(setup.Quiz));
+        var id = await (await client.PostAsJsonAsync("/api/results", new SubmitResultRequest
+        {
+            QuizId = setup.Quiz.Id,
+            AssignmentId = setup.AssignmentId,
+            TimeTaken = 15,
+            ResultAnswers = [new SubmitResultAnswerRequest { QuestionId = question.Id, TextAnswer = "Unknown" }],
+        })).ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        var detail = await client.GetAsync<ResultResponse>($"/api/results/{id}");
+        var history = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine");
+        Assert.Empty(Assert.Single(detail.Quiz.Questions).Answers);
+        Assert.Empty(Assert.Single(Assert.Single(history.Items).Quiz.Questions).Answers);
+
+        await (await CloseAsync(setup)).ShouldHaveStatus(HttpStatusCode.OK);
+        var released = await client.GetAsync<ResultResponse>($"/api/results/{id}");
+        Assert.Contains(Assert.Single(released.Quiz.Questions).Answers, answer => answer.Text == "Hanoi");
+    }
+
+    [Fact]
+    public async Task Republish_TakeAndSubmitUseTheAssignedCopy()
+    {
+        var setup = await CreateAssignmentAsync(AssignmentMode.Practice);
+        var quiz = setup.Quiz;
+        var teacher = api.Client(setup.Teacher);
+        var url = $"/api/quizzes/{quiz.Id}";
+        var original = await api.GetPublishedQuestionsAsync(quiz);
+        var kept = quiz.Questions[0];
+        await (await teacher.PutAsJsonAsync($"{url}/draft", new SaveQuizDraftRequest
+        {
+            Title = "Replacement quiz",
+            SubjectId = quiz.SubjectId,
+            Questions =
+            [
+                new SaveQuizDraftRequest.DraftQuestionRequest
+                {
+                    Id = kept.Id,
+                    Text = kept.Text,
+                    Answers = kept.Answers.Select(answer => new SaveQuizDraftRequest.DraftAnswerRequest
+                    {
+                        Id = answer.Id,
+                        Text = answer.Text,
+                        IsCorrect = answer.IsCorrect,
+                    }).ToList(),
+                },
+            ],
+        })).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await teacher.PostAsync($"{url}/publish", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.NotEqual(quiz.PublishedId, (await teacher.GetAsync<QuizResponse>($"{url}/draft")).PublishedId);
+
+        var take = await api.Client(setup.Student).GetAsync<TakeQuizResponse>($"/api/assignments/{setup.AssignmentId}/take");
+        Assert.Equal(quiz.PublishedId, take.PublishedId);
+        Assert.Equal(quiz.Title, take.Title);
+        Assert.Equal(original.Select(question => question.Id), take.Questions.Select(question => question.Id));
+        await SubmitCreatedAsync(setup);
+    }
+
+    [Fact]
+    public async Task Exam_LeaderboardExcludesHiddenScoresUntilClose()
+    {
+        var setup = await CreateAssignmentAsync(AssignmentMode.Exam, DateTime.UtcNow.AddDays(1), isPublicQuiz: true);
+        await SubmitCreatedAsync(setup);
+        var client = api.Client(setup.Student);
+        var quizId = setup.Quiz.Id;
+        var url = $"/api/quizzes/{quizId}/leaderboard";
+        using var scope = api.Services.CreateScope();
+        var repo = scope.ServiceProvider.GetRequiredService<IResultRepository>();
+        Assert.Null(await repo.GetBestAsync(quizId, setup.Student.Id, CancellationToken.None));
+        Assert.Empty(await repo.ListBestByQuizAsync(quizId, CancellationToken.None));
+        Assert.Empty(await repo.GetBestQueryByQuiz(quizId, [setup.Student.Id]).ToListAsync());
+        Assert.Empty((await client.GetAsync<QuizLeaderboardResponse>(url)).Entries);
+
+        await (await CloseAsync(setup)).ShouldHaveStatus(HttpStatusCode.OK);
+        await scope.ServiceProvider.GetRequiredService<UpdateQuizLeaderboardJob>()
+            .RefreshReleasedAsync(quizId, CancellationToken.None);
+        Assert.Equal(setup.Student.Id, Assert.Single((await client.GetAsync<QuizLeaderboardResponse>(url)).Entries).UserId);
+    }
+
+    [Fact]
+    public async Task Exam_HiddenScoreCannotReplaceAnEarlierVisibleScore()
+    {
+        var setup = await CreateAssignmentAsync(AssignmentMode.Exam, DateTime.UtcNow.AddDays(1), isPublicQuiz: true);
+        var client = api.Client(setup.Student);
+        await (await CloseAsync(setup)).ShouldHaveStatus(HttpStatusCode.OK);
+        var question = (await api.GetPublishedQuestionsAsync(setup.Quiz))[0];
+        await (await client.PostAsJsonAsync("/api/results", new SubmitResultRequest
+        {
+            QuizId = setup.Quiz.Id,
+            TimeTaken = 10,
+            ResultAnswers = [new SubmitResultAnswerRequest
+            {
+                QuestionId = question.Id,
+                AnswerId = question.Answers.First(answer => !answer.IsCorrect).Id,
+            }],
+        })).ShouldHaveStatus(HttpStatusCode.Created);
+        await (await ReopenAsync(setup)).ShouldHaveStatus(HttpStatusCode.OK);
+        await SubmitCreatedAsync(setup);
+
+        var url = $"/api/quizzes/{setup.Quiz.Id}/leaderboard";
+        var visible = Assert.Single((await client.GetAsync<QuizLeaderboardResponse>(url)).Entries);
+        Assert.Equal(0m, visible.Score);
+        Assert.Equal(10, visible.TimeTaken);
+    }
 
     [Fact]
     public async Task ExamBeforeDue_HidesAnswersFromStudent()

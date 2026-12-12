@@ -35,7 +35,14 @@ function Textarea({
 				rows={rows}
 				width="100%"
 				status={ariaInvalid ? { type: 'error' } : undefined}
-				controlClassName={className}
+				controlClassName={cn(
+					'bg-surface text-text-primary md:[--text-body-size:0.875rem]',
+					className,
+				)}
+				onBlur={props.onBlur}
+				onFocus={props.onFocus}
+				hasAutoFocus={props.autoFocus}
+				aria-describedby={props['aria-describedby']}
 				aria-label={ariaLabel}
 			/>
 		);

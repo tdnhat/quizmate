@@ -4,6 +4,7 @@ using QuizMate.Application.Common;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Domain.Assignments.Repositories;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Results.Entities;
 using QuizMate.Domain.Results.Repositories;
@@ -134,6 +135,12 @@ namespace QuizMate.Application.Results.Queries.Results
             {
                 question.Explanation = null;
                 question.GradingConfig = null;
+                if (question.QuestionType == nameof(QuestionType.FillInTheBlank))
+                {
+                    question.Answers.Clear();
+                    continue;
+                }
+
                 foreach (var answer in question.Answers)
                 {
                     answer.IsCorrect = false;

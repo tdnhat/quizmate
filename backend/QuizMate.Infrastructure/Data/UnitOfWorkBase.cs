@@ -149,9 +149,26 @@ namespace QuizMate.Infrastructure.Data
 
         private static List<IDomainEvent> TakeDomainEvents(List<IEntityBase> entities)
         {
-            var domainEvents = entities.SelectMany(entity => entity.GetDomainEvents()).ToList();
+            var domainEvents = new List<IDomainEvent>();
             foreach (var entity in entities)
             {
+                foreach (var domainEvent in entity.GetDomainEvents())
+                {
+                    // SaveCoreAsync has populated identity keys before events are dispatched.
+                    if (domainEvent is IDomainEventWithGeneratedId pending)
+                    {
+                        if (entity is not Entity<int> { Id: > 0 } saved)
+                        {
+                            throw new InvalidOperationException("A generated ID is required before dispatching the domain event.");
+                        }
+
+                        domainEvents.Add(pending.WithGeneratedId(saved.Id));
+                    }
+                    else
+                    {
+                        domainEvents.Add(domainEvent);
+                    }
+                }
                 entity.ClearDomainEvents();
             }
             return domainEvents;

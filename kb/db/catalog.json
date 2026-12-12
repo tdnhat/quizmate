@@ -3642,6 +3642,11 @@
           "column": "assignment_id"
         },
         {
+          "name": "AnalyticsProcessed",
+          "type": "bool",
+          "column": "analytics_processed"
+        },
+        {
           "name": "Score",
           "type": "decimal"
         },
@@ -3707,6 +3712,15 @@
           ],
           "unique": false,
           "name": "ix_results_quiz_id_user_id"
+        },
+        {
+          "properties": [
+            "UserId",
+            "Id"
+          ],
+          "unique": false,
+          "name": "ix_result_pending_analytics",
+          "filter": "NOT analytics_processed"
         },
         {
           "properties": [
@@ -4705,7 +4719,7 @@
       "kind": "domain",
       "area": "results",
       "file": "backend/QuizMate.Domain/Results/DomainEvents/ResultSubmittedDomainEvent.cs",
-      "base": "IDomainEvent",
+      "base": "IDomainEventWithGeneratedId",
       "fields": [
         {
           "name": "QuizId",
@@ -4713,6 +4727,10 @@
         },
         {
           "name": "UserId",
+          "type": "int"
+        },
+        {
+          "name": "ResultId",
           "type": "int"
         }
       ],

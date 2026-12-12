@@ -7,13 +7,14 @@ export function AppToaster() {
 			toastOptions={{
 				duration: 3500,
 				style: {
-					background: '#ffffff',
-					color: '#1f2937',
+					background: 'var(--surface)',
+					color: 'var(--text-primary)',
+					border: '1px solid var(--border-default)',
 				},
 				success: {
 					iconTheme: {
-						primary: '#0891b2',
-						secondary: '#e0f7fa',
+						primary: 'var(--success)',
+						secondary: 'var(--success-subtle)',
 					},
 				},
 			}}

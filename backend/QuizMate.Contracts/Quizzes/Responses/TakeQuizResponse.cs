@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using QuizMate.Contracts.Account.Responses;
+using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Enums;
 using QuizEntity = QuizMate.Domain.Quizzes.Entities.Quiz;
 
@@ -17,10 +18,10 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 Description = content.Description,
                 CreatedAt = quiz.CreatedAt,
                 UpdatedAt = quiz.UpdatedAt,
-                PublishedAt = quiz.PublishedOn,
+                PublishedAt = content.PublishedOn,
                 Thumbnail = content.Thumbnail,
                 TimeMinutes = content.TimeMinutes,
-                PublishedId = quiz.PublishedId,
+                PublishedId = content.Id == quiz.Id ? quiz.PublishedId : content.Id,
                 QuestionCount = content.Questions.Count,
                 Difficulty = content.Difficulty.ToString(),
                 PassingScore = content.PassingScore,
@@ -81,6 +82,18 @@ namespace QuizMate.Contracts.Quizzes.Responses
 
         private static readonly Expression<Func<QuizEntity, TakeQuizResponse>> DraftSelection =
             QuizContentSelection.ForDraft(ContentSelection);
+
+        public static Expression<Func<Assignment, TakeQuizResponse>> AssignmentSelection { get; } =
+            CreateAssignmentSelection();
+
+        private static Expression<Func<Assignment, TakeQuizResponse>> CreateAssignmentSelection()
+        {
+            var assignment = Expression.Parameter(typeof(Assignment), "assignment");
+            var quiz = Expression.Property(assignment, nameof(Assignment.Quiz));
+            var publication = Expression.Property(assignment, nameof(Assignment.Publication));
+            return Expression.Lambda<Func<Assignment, TakeQuizResponse>>(
+                Expression.Invoke(ContentSelection, quiz, publication), assignment);
+        }
 
         public new static Expression<Func<QuizEntity, TakeQuizResponse>> GetSelection() => PublishedSelection;
 

@@ -8,7 +8,7 @@ import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { type LoginFormValues, loginSchema } from '../configurations/account.schemas';
 import { ACCOUNT_LOGIN_MESSAGES } from '../configurations/messages.const';
 import { useLoginMutation } from '../hooks/account.queries';
-import { resolveReturnUrl } from '../utils/return-url.utility';
+import { resolveReturnUrl } from '@/shared/auth/return-url.utility';
 import { LoginFormView } from '../views/login-form.view';
 
 const LOGIN_FIELDS = ['email', 'password'] as const;

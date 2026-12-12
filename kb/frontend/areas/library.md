@@ -20,6 +20,7 @@ The signed-in user's own material, in four tabs: quizzes they author (edit, dupl
 - Container: `frontend/src/features/library/containers/library.container.tsx` (tab from `?tab=` `mine` | `saved` | `results` | `sessions`, search, status filter, one page number per tab, delete `ConfirmDialog`).
 - Views: `my-quizzes-tab.view.tsx`, `saved-quizzes-tab.view.tsx`, `my-results-tab.view.tsx`, `hosted-sessions-tab.view.tsx` under `frontend/src/features/library/views/`; quiz cards are `QuizCardView` from `@/features/quizzes`.
 - API: `frontend/src/features/library/api/library.api.ts` calls `Quiz.GetMyQuizzes`, `SavedQuiz.GetSavedQuizzes`, `SavedQuiz.ToggleSaveQuiz`, `SavedQuiz.GetSavedQuizStatus`. Other tabs and actions use other features' APIs: `quizzesApi.listMyResults` (`Result.GetMyResults`), `quizSessionsApi.listMine` (`QuizSession.GetMyHostedSessions`), and `quizStudioApi` for duplicate, archive, reactivate, visibility and delete.
+- Hosted Sessions receives an array from the API. The library caches the full list and displays ten sessions per page.
 
 ## Data and state
 

@@ -20,7 +20,7 @@ namespace QuizMate.Application.DomainEventHandlers
             _backgroundJobManager?.Enqueue<UpdateQuizLeaderboardJob>(
                 job => job.ExecuteAsync(domainEvent.QuizId, domainEvent.UserId, CancellationToken.None));
             _backgroundJobManager?.Enqueue<UpdateStudentAnalyticsFromResultJob>(
-                job => job.ExecuteAsync(domainEvent.QuizId, domainEvent.UserId, CancellationToken.None));
+                job => job.ExecuteResultAsync(domainEvent.ResultId, domainEvent.UserId, CancellationToken.None));
             return Task.CompletedTask;
         }
     }

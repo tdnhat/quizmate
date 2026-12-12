@@ -6,5 +6,5 @@ export const libraryKeys = {
 	saved: (page: number) => [...libraryKeys.all, 'saved', page] as const,
 	savedStatus: (quizId: number) => [...libraryKeys.all, 'saved-status', quizId] as const,
 	results: (page: number) => [...libraryKeys.all, 'results', page] as const,
-	sessions: (page: number) => [...libraryKeys.all, 'sessions', page] as const,
+	sessions: () => [...libraryKeys.all, 'sessions'] as const,
 };

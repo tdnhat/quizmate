@@ -7,7 +7,7 @@ import { isApiError } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { type RegisterFormValues, registerSchema } from '../configurations/account.schemas';
 import { useRegisterMutation } from '../hooks/account.queries';
-import { resolveReturnUrl } from '../utils/return-url.utility';
+import { resolveReturnUrl } from '@/shared/auth/return-url.utility';
 import { RegisterFormView } from '../views/register-form.view';
 
 const REGISTER_FIELDS = ['username', 'email', 'password', 'confirmPassword'] as const;

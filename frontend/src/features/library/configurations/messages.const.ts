@@ -60,6 +60,7 @@ export const LIBRARY_MESSAGES = {
 		},
 		passedBadge: 'Passed',
 		failedBadge: 'Not passed',
+		pendingBadge: 'Not released yet',
 		viewResult: 'View result',
 	},
 	sessions: {

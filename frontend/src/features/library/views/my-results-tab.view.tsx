@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { ResultResponse } from '@/features/quizzes';
-import { formatDateTime, formatDuration, formatPoints } from '@/lib/format';
+import { formatDateTime, formatDuration, formatPassRate, formatPoints } from '@/lib/format';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { type ColumnConfig, DataTable } from '@/shared/ui/data-table';
@@ -25,29 +25,35 @@ const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
 	{
 		key: 'score',
 		header: LIBRARY_MESSAGES.results.columns.score,
-		cell: (row) => (
-			<span className="text-sm text-text-primary">
-				{formatPoints(row.score)} / {formatPoints(row.maxScore)} ({Math.round(row.passRate)}%)
-			</span>
-		),
+		cell: (row) =>
+			row.answersRevealed === false ? (
+				<span className="text-sm text-text-secondary">{'\u2014'}</span>
+			) : (
+				<span className="text-sm text-text-primary">
+					{formatPoints(row.score)} / {formatPoints(row.maxScore)} ({formatPassRate(row.passRate)})
+				</span>
+			),
 	},
 	{
 		key: 'status',
 		header: LIBRARY_MESSAGES.results.columns.status,
 		align: 'center',
-		cell: (row) => (
-			<Badge
-				className={
-					row.isPassed
-						? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
-						: 'bg-danger-subtle text-danger-foreground hover:bg-danger-subtle'
-				}
-			>
-				{row.isPassed
-					? LIBRARY_MESSAGES.results.passedBadge
-					: LIBRARY_MESSAGES.results.failedBadge}
-			</Badge>
-		),
+		cell: (row) =>
+			row.answersRevealed === false ? (
+				<span className="text-sm text-text-secondary">{LIBRARY_MESSAGES.results.pendingBadge}</span>
+			) : (
+				<Badge
+					className={
+						row.isPassed
+							? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
+							: 'bg-danger-subtle text-danger-foreground hover:bg-danger-subtle'
+					}
+				>
+					{row.isPassed
+						? LIBRARY_MESSAGES.results.passedBadge
+						: LIBRARY_MESSAGES.results.failedBadge}
+				</Badge>
+			),
 	},
 	{
 		key: 'timeTaken',

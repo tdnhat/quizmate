@@ -53,9 +53,12 @@ export function SearchBox({
 	};
 
 	return (
-		<div className={cn('relative flex items-center', className)} style={width ? { width } : undefined}>
+		<div
+			className={cn('relative flex min-w-0 max-w-full items-center', className)}
+			style={width ? { width } : undefined}
+		>
 			<Search
-				className="pointer-events-none absolute left-3 h-4 w-4 text-text-muted"
+				className="pointer-events-none absolute left-3 z-10 h-4 w-4 text-text-muted"
 				aria-hidden="true"
 			/>
 			<Input
@@ -74,7 +77,7 @@ export function SearchBox({
 					size="icon"
 					onClick={handleClear}
 					aria-label={UI_MESSAGES.searchBox.clearLabel}
-					className="absolute right-1 h-7 w-7 text-text-muted hover:text-text-primary"
+					className="absolute right-1 z-10 h-7 w-7 text-text-muted hover:text-text-primary"
 				>
 					<X className="h-3.5 w-3.5" aria-hidden="true" />
 				</Button>

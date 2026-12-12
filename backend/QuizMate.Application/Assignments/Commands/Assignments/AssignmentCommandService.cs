@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Classrooms;
+using QuizMate.Application.Leaderboards.Jobs;
 using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Assignments.Requests;
 using QuizMate.Domain.Assignments.Entities;
@@ -25,6 +27,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
+        private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public AssignmentCommandService(IAssignmentRepository assignmentRepo
             , IClassroomPermissionChecker classroomPermissionChecker
@@ -34,7 +37,8 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             , IQuizPermissionChecker quizPermissionChecker
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
-            , TimeProvider timeProvider)
+            , TimeProvider timeProvider
+            , IBackgroundJobManager? backgroundJobManager = null)
         {
             _assignmentRepo = assignmentRepo;
             _classroomPermissionChecker = classroomPermissionChecker;
@@ -45,6 +49,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
+            _backgroundJobManager = backgroundJobManager;
         }
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
@@ -117,6 +122,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 , request.TargetStudentIds
                 , cancellationToken);
 
+            var wasRevealed = assignment.AreAnswersRevealed(Now);
             assignment.Update(request.Title
                 , request.Instructions
                 , request.TargetType
@@ -132,7 +138,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 , Now
                 , await HasAttemptsAsync(assignment.Id, cancellationToken));
 
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await SaveAndRefreshReleasedScoresAsync(assignment, wasRevealed, cancellationToken);
             return assignment.Id;
         }
 
@@ -143,9 +149,20 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 ?? throw new NotFoundException("Assignment not found.");
 
             await _classroomPermissionChecker.EnsureCanManageAsync(assignment.ClassroomId, cancellationToken);
+            var wasRevealed = assignment.AreAnswersRevealed(Now);
             assignment.Close();
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await SaveAndRefreshReleasedScoresAsync(assignment, wasRevealed, cancellationToken);
             return assignment.Id;
+        }
+
+        private async Task SaveAndRefreshReleasedScoresAsync(Assignment assignment, bool wasRevealed, CancellationToken cancellationToken)
+        {
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            if (!wasRevealed && assignment.AreAnswersRevealed(Now))
+            {
+                _backgroundJobManager?.Enqueue<UpdateQuizLeaderboardJob>(
+                    job => job.RefreshReleasedAsync(assignment.QuizId, CancellationToken.None));
+            }
         }
 
         public async Task<int> ReopenAsync(int id, CancellationToken cancellationToken)

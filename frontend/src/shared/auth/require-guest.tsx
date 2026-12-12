@@ -1,9 +1,10 @@
-import { Navigate, Outlet } from 'react-router-dom';
-import { APP_ROUTES } from '@/config/app-routes';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { resolveReturnUrl } from './return-url.utility';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { useSession } from './use-session';
 
 export function RequireGuest() {
+	const location = useLocation();
 	const { isAuthenticated, isLoading } = useSession();
 
 	if (isLoading) {
@@ -15,7 +16,9 @@ export function RequireGuest() {
 	}
 
 	if (isAuthenticated) {
-		return <Navigate to={APP_ROUTES.home} replace />;
+		const from = (location.state as { from?: string } | null)?.from;
+		const target = resolveReturnUrl(new URLSearchParams(location.search), from);
+		return <Navigate to={target} replace />;
 	}
 
 	return <Outlet />;
