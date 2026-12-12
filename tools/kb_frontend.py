@@ -496,10 +496,10 @@ def element_file(m: Module, name: str, mods, lazies: dict[str, str]) -> str | No
         if not target:
             continue
         if name in names:
-            if spec.endswith("/lazy"):
-                component = lazy_targets(mods[target], mods).get(name)
-                if component:
-                    return component
+            if target.endswith("/lazy.ts"):
+                page = lazy_targets(mods[target], mods).get(name)
+                if page:
+                    return page
             found = origin_of(target, name, mods)
             return found[0] if found else target
         if default and re.search(rf"import\s+{name}\b[^;]*from\s*[\"']{re.escape(spec)}[\"']", m.text):
