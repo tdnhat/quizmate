@@ -11,6 +11,7 @@ import {
 	JoinQuizPage,
 	ParticipateQuizPage,
 	HostQuizPage,
+	HostSessionPage,
 	QuizSessionReportPage,
 } from '@/features/quiz-sessions/lazy';
 import { CreateQuizPage, EditQuizPage } from '@/features/quiz-studio/lazy';
@@ -110,6 +111,10 @@ export const router = createBrowserRouter([
 							{
 								path: '/quizzes/:quizId/results/:resultId',
 								element: <QuizResultsPage />,
+							},
+							{
+								path: '/quiz-sessions/:sessionId/host',
+								element: <HostSessionPage />,
 							},
 							{
 								path: '/quiz-sessions/:sessionId/report',

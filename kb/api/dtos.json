@@ -3915,6 +3915,15 @@
         }
       ]
     },
+    "SubscribeQuizSessionHostResponse": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/SubscribeQuizSessionHostResponse.cs",
+      "fields": [
+        {
+          "name": "CurrentQuestion",
+          "type": "LiveQuestionResponse?"
+        }
+      ]
+    },
     "TakeQuizAnswerResponse": {
       "file": "backend/QuizMate.Contracts/Quizzes/Responses/TakeQuizResponse.cs",
       "fields": [

@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 222,
+    "component": 223,
     "hook": 70,
     "context": 0,
     "provider": 2,
@@ -1020,7 +1020,7 @@
       "name": "HostedSessionsTabView",
       "kind": "component",
       "file": "frontend/src/features/library/views/hosted-sessions-tab.view.tsx",
-      "line": 64,
+      "line": 75,
       "default": false,
       "area": "library",
       "layer": "views",
@@ -1072,7 +1072,7 @@
       "name": "HostSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-      "line": 28,
+      "line": 51,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1112,6 +1112,19 @@
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/session-report.container.tsx",
       "line": 16,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "StartHostSessionContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/containers/start-host-session.container.tsx",
+      "line": 14,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1655,7 +1668,7 @@
       "name": "AppHeader",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/app-header.tsx",
-      "line": 26,
+      "line": 28,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -2963,7 +2976,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 22,
+      "importers": 23,
       "importedBy": [
         "app-shell",
         "curriculum",
@@ -3005,7 +3018,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "app-shell",
         "quiz-sessions",

@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 148,
+    "operations": 149,
     "compatibility_routes": 0,
     "unresolved": 0,
     "controllers": 16
@@ -2750,6 +2750,31 @@
       "response": "CreateGuestSessionTokenResponse",
       "auth": {
         "anonymous": true,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "QuizSession.SubscribeHost",
+      "area": "quiz-sessions",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizSessionController",
+      "action": "SubscribeHost",
+      "file": "backend/QuizMate.Api/Controllers/QuizSessionController.cs",
+      "verb": "POST",
+      "route": "api/quiz-sessions/{id:int}/host-subscription",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "SubscribeQuizSessionHostResponse",
+      "auth": {
+        "anonymous": false,
         "roles": [],
         "policy": null,
         "attributes": []

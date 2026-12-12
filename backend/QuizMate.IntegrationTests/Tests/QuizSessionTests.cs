@@ -225,6 +225,57 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task SubscribeHost_HostReceivesUpdatesWithoutJoining()
+    {
+        var (hostUser, _, session) = await CreateSessionAsync(questionCount: 1);
+        var sessionId = session.Id;
+        var participantUser = await api.CreateUserAsync("participant");
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await using var participantClient = await HubClient.ConnectAsync(api, participantUser);
+
+        var subscription = await (await host.PostAsync(Live(sessionId, "/host-subscription")))
+            .ShouldHaveStatus<SubscribeQuizSessionHostResponse>(HttpStatusCode.OK);
+        Assert.Null(subscription.CurrentQuestion);
+
+        await JoinAsync(participantClient, sessionId);
+        var joined = await host.NextAsync(WebSocketEnum.MessageContentType.QuizSessionParticipantJoined);
+        Assert.Equal(participantUser.Id, joined.GetProperty("userId").GetInt32());
+
+        await ControlAsync(host, sessionId, "/start");
+        await ControlAsync(host, sessionId, "/advance-question");
+        var question = await host.NextAsync(WebSocketEnum.MessageContentType.QuizSessionQuestionStarted);
+        Assert.Equal(0, question.GetProperty("questionIndex").GetInt32());
+
+        var details = await api.Client(hostUser).GetAsync<QuizSessionDetailsResponse>(Live(sessionId));
+        Assert.Single(details.Participants);
+    }
+
+    [Fact]
+    public async Task SubscribeHost_ActiveSession_ReturnsCurrentQuestionOnNewConnection()
+    {
+        var (hostUser, _, session) = await CreateSessionAsync(questionCount: 1);
+        await using var firstTab = await HubClient.ConnectAsync(api, hostUser);
+        await ControlAsync(firstTab, session.Id, "/start");
+        await ControlAsync(firstTab, session.Id, "/advance-question");
+
+        await using var reloadedTab = await HubClient.ConnectAsync(api, hostUser);
+        var subscription = await (await reloadedTab.PostAsync(Live(session.Id, "/host-subscription")))
+            .ShouldHaveStatus<SubscribeQuizSessionHostResponse>(HttpStatusCode.OK);
+
+        Assert.NotNull(subscription.CurrentQuestion);
+        Assert.Equal(0, subscription.CurrentQuestion.QuestionIndex);
+    }
+
+    [Fact]
+    public async Task SubscribeHost_NonHost_ReturnsForbidden()
+    {
+        var (_, _, session) = await CreateSessionAsync();
+        await using var outsider = await HubClient.ConnectAsync(api, await api.CreateUserAsync("outsider"));
+
+        await (await outsider.PostAsync(Live(session.Id, "/host-subscription"))).ShouldHaveStatus(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Messages_GoOnlyToConnectionsThatJoinedTheSession()
     {
         var (hostUser, _, session) = await CreateSessionAsync();

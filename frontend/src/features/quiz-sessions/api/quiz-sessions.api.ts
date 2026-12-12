@@ -15,6 +15,7 @@ import type {
 	QuizSessionReportResponse,
 	QuizSessionResultResponse,
 	SubmitQuizSessionAnswerResponse,
+	SubscribeQuizSessionHostResponse,
 } from '../models/response/quiz-session.response';
 
 export const quizSessionsApi = {
@@ -81,6 +82,14 @@ export const quizSessionsApi = {
 			QUIZ_SESSION_ENDPOINTS.join(id),
 			request,
 			guestSessionId ? { authMode: 'guest', guestSessionId } : undefined,
+		);
+		return response.data;
+	},
+
+	/** Subscribes the host's realtime connection; returns the open question when the session is active. */
+	async subscribeHost(id: number): Promise<SubscribeQuizSessionHostResponse> {
+		const response = await httpClient.post<SubscribeQuizSessionHostResponse>(
+			QUIZ_SESSION_ENDPOINTS.hostSubscription(id),
 		);
 		return response.data;
 	},

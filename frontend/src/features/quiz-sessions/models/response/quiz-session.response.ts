@@ -78,6 +78,10 @@ export interface JoinQuizSessionResponse {
 	currentQuestion: LiveQuestionResponse | null;
 }
 
+export interface SubscribeQuizSessionHostResponse {
+	currentQuestion: LiveQuestionResponse | null;
+}
+
 export interface SubmitQuizSessionAnswerResponse {
 	isCorrect: boolean;
 	points: number;

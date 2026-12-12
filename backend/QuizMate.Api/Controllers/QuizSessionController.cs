@@ -68,6 +68,10 @@ namespace QuizMate.Api.Controllers
         public Task<JoinQuizSessionResponse> JoinSession([FromRoute] int id, [FromBody] JoinQuizSessionRequest? request, CancellationToken cancellationToken) =>
             _commandDispatcher.SendAsync(new JoinQuizSessionCommand(id, request?.JoinCode), cancellationToken);
 
+        [HttpPost("{id:int}/host-subscription")]
+        public Task<SubscribeQuizSessionHostResponse> SubscribeHost([FromRoute] int id, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new SubscribeQuizSessionHostCommand(id), cancellationToken);
+
         [HttpPost("{id:int}/start")]
         public async Task<IActionResult> StartSession([FromRoute] int id, CancellationToken cancellationToken)
         {

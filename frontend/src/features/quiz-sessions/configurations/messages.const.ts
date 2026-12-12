@@ -45,6 +45,10 @@ export const QUIZ_SESSIONS_MESSAGES = {
 		startSessionButton: 'Start Session',
 		nextQuestionButton: 'Next Question',
 		endSessionButton: 'End Session',
+		finishSessionButton: 'Finish and Show Results',
+		creatingSession: 'Creating session...',
+		sessionNotFound: 'This session does not exist or you are not its host.',
+		liveUnavailable: 'Live updates are unavailable. The page refreshes every 5 seconds.',
 		viewReportButton: 'View Session Report',
 		closeAndLeaveButton: 'Close & Return to Library',
 		questionProgress: (index: number, total: number) => `Question ${index + 1} of ${total}`,
@@ -52,7 +56,8 @@ export const QUIZ_SESSIONS_MESSAGES = {
 		quizNotFound: 'This quiz does not exist or is not published.',
 		startFailed: 'Failed to start host session.',
 		scoreLabel: (score: number) => `${formatPoints(score)} pts`,
-		completedDescription: 'All questions finished. You can view the detailed report or close the session.',
+		completedDescription:
+			'All questions finished. You can view the detailed report or close the session.',
 	},
 	report: {
 		title: 'Session Report',

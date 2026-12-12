@@ -76,6 +76,7 @@ export const LIBRARY_MESSAGES = {
 			createdAt: 'Created',
 			actions: '',
 		},
+		resumeSession: 'Resume',
 		viewReport: 'View report',
 	},
 	deleteDialog: {

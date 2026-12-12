@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
+import { ApiError } from '@/shared/api/api-error';
 import { quizzesApi } from '@/features/quizzes';
 import { MessageContentType, WebSocketAction } from '@/shared/api/realtime/realtime-codes';
 import { realtimeClient } from '@/shared/api/realtime/realtime-client';
@@ -25,9 +26,31 @@ import type {
 
 type HostPhase = 'lobby' | 'active' | 'ended';
 
+const FALLBACK_REFRESH_MS = 5000;
+
+function phaseFromStatus(status: string): HostPhase {
+	if (status === 'Active') return 'active';
+	if (status === 'Completed') return 'ended';
+	return 'lobby';
+}
+
+function toParticipants(
+	details: QuizSessionDetailsResponse,
+): QuizSessionParticipantJoinedMessage[] {
+	return details.participants.map((p) => ({
+		participantId: p.participantId,
+		userId: p.userId,
+		username: p.username ?? 'Guest',
+		score: p.score,
+		isActive: true,
+		isGuest: p.isGuest,
+		joinedAt: p.joinedAt,
+	}));
+}
+
 export function HostSessionContainer() {
-	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
-	const quizId = parseEntityId(rawQuizId);
+	const { sessionId: rawSessionId } = useParams<{ sessionId: string }>();
+	const sessionId = parseEntityId(rawSessionId);
 	const navigate = useNavigate();
 	const { token } = useSession();
 
@@ -35,46 +58,79 @@ export function HostSessionContainer() {
 	const [participants, setParticipants] = useState<QuizSessionParticipantJoinedMessage[]>([]);
 	const [phase, setPhase] = useState<HostPhase>('lobby');
 	const [currentQuestion, setCurrentQuestion] = useState<LiveQuestionResponse | null>(null);
+	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(-1);
 	const [totalQuestions, setTotalQuestions] = useState(0);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [isActionBusy, setIsActionBusy] = useState(false);
+	const [isLive, setIsLive] = useState(false);
 	const initializedRef = useRef(false);
+
+	const applyDetails = useCallback((details: QuizSessionDetailsResponse) => {
+		setSession(details);
+		setParticipants(toParticipants(details));
+		setPhase(phaseFromStatus(details.status));
+		setCurrentQuestionIndex(details.currentQuestionIndex);
+	}, []);
+
+	const refreshDetails = useCallback(async (): Promise<QuizSessionDetailsResponse | null> => {
+		if (!sessionId) return null;
+		try {
+			const details = await quizSessionsApi.getById(sessionId);
+			applyDetails(details);
+			return details;
+		} catch {
+			// A failed refresh keeps the last known state; the caller reports its own error.
+			return null;
+		}
+	}, [applyDetails, sessionId]);
+
+	// The host is not a participant, so it follows the session through its own subscription.
+	const subscribeHost = useCallback(async () => {
+		if (!token || !sessionId) return;
+		try {
+			await realtimeClient.connect(token);
+			const subscription = await quizSessionsApi.subscribeHost(sessionId);
+			setCurrentQuestion(subscription.currentQuestion);
+			if (subscription.currentQuestion) {
+				setCurrentQuestionIndex(subscription.currentQuestion.questionIndex);
+			}
+			setIsLive(true);
+		} catch (err) {
+			setIsLive(false);
+			// Anyone in the session can read it; only the host may follow it.
+			if (err instanceof ApiError && err.status === 403) {
+				setError(QUIZ_SESSIONS_MESSAGES.host.sessionNotFound);
+				return;
+			}
+			notify.error(err);
+		}
+	}, [sessionId, token]);
 
 	const initSession = useCallback(async () => {
 		if (!token) return;
-		if (!quizId) {
-			setError(QUIZ_SESSIONS_MESSAGES.host.quizNotFound);
+		if (!sessionId) {
+			setError(QUIZ_SESSIONS_MESSAGES.host.sessionNotFound);
 			setIsLoading(false);
 			return;
 		}
 		setIsLoading(true);
 		setError(null);
 		try {
-			await realtimeClient.connect(token);
-			const quiz = await quizzesApi.getById(quizId);
+			const details = await quizSessionsApi.getById(sessionId);
+			applyDetails(details);
+			const quiz = await quizzesApi.getById(details.quizId);
 			setTotalQuestions(quiz.questions.length);
-
-			const createdId = await quizSessionsApi.create({ quizId: quiz.id });
-			const details = await quizSessionsApi.getById(createdId);
-			setSession(details);
-			setParticipants(
-				details.participants.map((p) => ({
-					participantId: p.participantId,
-					userId: p.userId,
-					username: p.username ?? 'Guest',
-					score: p.score,
-					isActive: true,
-					isGuest: p.isGuest,
-					joinedAt: p.joinedAt,
-				})),
-			);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : QUIZ_SESSIONS_MESSAGES.host.startFailed);
-		} finally {
+			setError(
+				err instanceof Error ? err.message : QUIZ_SESSIONS_MESSAGES.host.sessionNotFound,
+			);
 			setIsLoading(false);
+			return;
 		}
-	}, [quizId, token]);
+		setIsLoading(false);
+		await subscribeHost();
+	}, [applyDetails, sessionId, subscribeHost, token]);
 
 	useEffect(() => {
 		if (initializedRef.current) return;
@@ -82,11 +138,19 @@ export function HostSessionContainer() {
 		void initSession();
 	}, [initSession]);
 
+	// Without realtime (hub down or an API that predates host subscriptions) keep the lobby and phase current.
+	useEffect(() => {
+		if (isLive || !session || phase === 'ended') return;
+		const timer = window.setInterval(() => void refreshDetails(), FALLBACK_REFRESH_MS);
+		return () => window.clearInterval(timer);
+	}, [isLive, phase, refreshDetails, session]);
+
 	useRealtime<unknown>(
 		WebSocketAction.QuizSession,
 		[
 			MessageContentType.QuizSessionParticipantJoined,
 			MessageContentType.QuizSessionParticipantLeft,
+			MessageContentType.QuizSessionStarted,
 			MessageContentType.QuizSessionQuestionStarted,
 			MessageContentType.QuizSessionScoreUpdated,
 			MessageContentType.QuizSessionCompleted,
@@ -110,10 +174,16 @@ export function HostSessionContainer() {
 					);
 					break;
 				}
-				case MessageContentType.QuizSessionQuestionStarted:
-					setCurrentQuestion(payload as LiveQuestionResponse);
+				case MessageContentType.QuizSessionStarted:
+					setPhase((prev) => (prev === 'ended' ? prev : 'active'));
+					break;
+				case MessageContentType.QuizSessionQuestionStarted: {
+					const question = payload as LiveQuestionResponse;
+					setCurrentQuestion(question);
+					setCurrentQuestionIndex(question.questionIndex);
 					setPhase('active');
 					break;
+				}
 				case MessageContentType.QuizSessionScoreUpdated: {
 					const update = payload as { participantId: number; newScore: number };
 					setParticipants((prev) =>
@@ -127,11 +197,19 @@ export function HostSessionContainer() {
 				}
 				case MessageContentType.QuizSessionCompleted:
 				case MessageContentType.QuizSessionEnded:
+					setCurrentQuestion(null);
 					setPhase('ended');
 					break;
 			}
 		},
-		{ enabled: Boolean(session?.id) },
+		{
+			enabled: Boolean(session?.id),
+			// A reconnect gets a new connection id, which must be subscribed again.
+			onReconnected: () => {
+				void refreshDetails();
+				void subscribeHost();
+			},
+		},
 	);
 
 	if (isLoading) {
@@ -160,40 +238,29 @@ export function HostSessionContainer() {
 		notify.success(QUIZ_SESSIONS_MESSAGES.host.codeCopiedToast);
 	};
 
-	const handleStart = async () => {
+	// A control request can lose a race with the session finishing (last question, cleanup job).
+	// Reload the session first, so a finished session shows its results instead of an error.
+	const runHostAction = async (action: () => Promise<void>) => {
 		setIsActionBusy(true);
 		try {
-			await quizSessionsApi.start(session.id);
-			setPhase('active');
+			await action();
+			await refreshDetails();
 		} catch (err) {
-			notify.error(err);
+			const latest = await refreshDetails();
+			if (latest?.status !== 'Completed') {
+				notify.error(err);
+			}
 		} finally {
 			setIsActionBusy(false);
 		}
 	};
 
-	const handleNextQuestion = async () => {
-		setIsActionBusy(true);
-		try {
-			await quizSessionsApi.advanceQuestion(session.id);
-		} catch (err) {
-			notify.error(err);
-		} finally {
-			setIsActionBusy(false);
-		}
-	};
+	const handleStart = () => runHostAction(() => quizSessionsApi.start(session.id));
+	const handleNextQuestion = () =>
+		runHostAction(() => quizSessionsApi.advanceQuestion(session.id));
+	const handleEnd = () => runHostAction(() => quizSessionsApi.end(session.id));
 
-	const handleEnd = async () => {
-		setIsActionBusy(true);
-		try {
-			await quizSessionsApi.end(session.id);
-			setPhase('ended');
-		} catch (err) {
-			notify.error(err);
-		} finally {
-			setIsActionBusy(false);
-		}
-	};
+	const isLastQuestion = totalQuestions > 0 && currentQuestionIndex >= totalQuestions - 1;
 
 	const handleCloseAndLeave = async () => {
 		setIsActionBusy(true);
@@ -215,6 +282,11 @@ export function HostSessionContainer() {
 						{QUIZ_SESSIONS_MESSAGES.host.title}
 					</h1>
 					<p className="text-sm text-text-secondary">{session.quizTitle}</p>
+					{!isLive && phase !== 'ended' && (
+						<p role="status" className="mt-1 text-xs text-text-muted">
+							{QUIZ_SESSIONS_MESSAGES.host.liveUnavailable}
+						</p>
+					)}
 				</div>
 
 				<div className="flex flex-wrap items-center gap-2">
@@ -238,7 +310,9 @@ export function HostSessionContainer() {
 								onClick={() => void handleNextQuestion()}
 								className="bg-brand text-brand-foreground hover:bg-brand-hover"
 							>
-								{QUIZ_SESSIONS_MESSAGES.host.nextQuestionButton}
+								{isLastQuestion
+									? QUIZ_SESSIONS_MESSAGES.host.finishSessionButton
+									: QUIZ_SESSIONS_MESSAGES.host.nextQuestionButton}
 							</Button>
 							<Button
 								type="button"
@@ -300,6 +374,19 @@ export function HostSessionContainer() {
 				</Card>
 
 				<div className="space-y-6">
+					{phase === 'active' && !currentQuestion && currentQuestionIndex >= 0 && (
+						<Card className="border-border-default bg-surface">
+							<CardHeader>
+								<Badge variant="outline" className="w-fit">
+									{QUIZ_SESSIONS_MESSAGES.host.questionProgress(
+										currentQuestionIndex,
+										totalQuestions || 1,
+									)}
+								</Badge>
+							</CardHeader>
+						</Card>
+					)}
+
 					{phase === 'active' && currentQuestion && (
 						<Card className="border-border-default bg-surface">
 							<CardHeader>
