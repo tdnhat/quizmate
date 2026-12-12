@@ -1,4 +1,4 @@
-import { formatPassRate, formatPoints } from '@/lib/format';
+import { formatPassRate, formatPoints, pluralize } from '@/lib/format';
 
 export const QUIZZES_BROWSE_MESSAGES = {
 	breadcrumbHome: 'Home',
@@ -30,7 +30,7 @@ export const QUIZZES_BROWSE_MESSAGES = {
 	emptyNoneDescription: 'Quizzes will appear here once published.',
 	emptyNoResultsTitle: 'No quizzes found',
 	emptyNoResultsDescription: 'Try adjusting your search or filter criteria.',
-	questionsLabel: (count: number) => `${count} Qs`,
+	questionsLabel: (count: number) => pluralize(count, 'question'),
 	minutesLabel: (minutes: number) => `${minutes} min`,
 } as const;
 
@@ -44,11 +44,11 @@ export const QUIZ_DETAIL_MESSAGES = {
 	savedButton: 'Saved',
 	savedSuccess: 'Saved quiz to your library',
 	unsavedSuccess: 'Removed quiz from your library',
-	questionsCount: (count: number) => `${count} questions`,
+	questionsCount: (count: number) => pluralize(count, 'question'),
 	timeLimit: (minutes: number) => `${minutes} minutes`,
 	noTimeLimit: 'No time limit',
 	passingScore: (score: number) => `Passing score: ${score}%`,
-	completions: (count: number) => `${count} completions`,
+	completions: (count: number) => pluralize(count, 'completion'),
 	createdBy: (name: string) => `Created by ${name}`,
 	questionsPreviewTitle: 'Questions overview',
 } as const;

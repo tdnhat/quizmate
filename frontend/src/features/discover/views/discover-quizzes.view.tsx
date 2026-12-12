@@ -61,7 +61,7 @@ export function DiscoverQuizzesView({
 					to={APP_ROUTES.quizDetail(quiz.id)}
 					className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				>
-					<Card className="flex h-full flex-col overflow-hidden border-border-default bg-surface transition-all hover:border-brand-border hover:shadow-md">
+					<Card className="flex h-full flex-col gap-0 overflow-hidden border-border-default bg-surface py-0 transition-[border-color,box-shadow] hover:border-brand-border hover:shadow-md">
 						{quiz.thumbnail ? (
 							<img
 								src={quiz.thumbnail}
@@ -69,8 +69,8 @@ export function DiscoverQuizzesView({
 								className="h-36 w-full object-cover"
 							/>
 						) : (
-							<div className="flex h-36 w-full items-center justify-center bg-brand-subtle text-brand">
-								<BookOpen className="h-10 w-10" aria-hidden="true" />
+							<div className="flex h-20 w-full items-center justify-center bg-brand-subtle text-brand">
+								<BookOpen className="h-7 w-7" aria-hidden="true" />
 							</div>
 						)}
 

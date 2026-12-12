@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { PageHeader } from '@/shared/ui/page-header';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 import {
 	useArchiveQuiz,
@@ -74,26 +75,26 @@ export function LibraryContainer() {
 
 	return (
 		<div className="@container mx-auto max-w-6xl space-y-6 py-4 sm:px-4">
-			<div className="flex flex-col gap-4 @xl:flex-row @xl:items-center @xl:justify-between">
-				<div>
-					<h1 className="text-2xl font-bold text-brand">{LIBRARY_MESSAGES.title}</h1>
-					<p className="text-text-secondary">{LIBRARY_MESSAGES.subtitle}</p>
-				</div>
-
-				<Button
-					type="button"
-					onClick={() => navigate(APP_ROUTES.quizCreate)}
-					className="bg-brand text-brand-foreground hover:bg-brand-hover"
-				>
-					<Plus className="h-4 w-4" aria-hidden="true" />
-					{LIBRARY_MESSAGES.createQuizButton}
-				</Button>
-			</div>
+			<PageHeader
+				title={LIBRARY_MESSAGES.title}
+				subtitle={LIBRARY_MESSAGES.subtitle}
+				actions={
+					// The app header carries Create from `md` up; show it here only on phones.
+					<Button
+						type="button"
+						onClick={() => navigate(APP_ROUTES.quizCreate)}
+						className="bg-brand text-brand-foreground hover:bg-brand-hover md:hidden"
+					>
+						<Plus className="h-4 w-4" aria-hidden="true" />
+						{LIBRARY_MESSAGES.createQuizButton}
+					</Button>
+				}
+			/>
 
 			<div className="space-y-4">
 				<div
 					role="tablist"
-					className="grid grid-cols-2 @md:inline-flex @md:h-10 items-center justify-center rounded-lg bg-surface-muted p-1 text-text-secondary"
+					className="flex h-10 max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-lg bg-surface-muted p-1 text-text-secondary @md:inline-flex"
 				>
 					{(
 						[
@@ -110,7 +111,7 @@ export function LibraryContainer() {
 							aria-selected={activeTab === tabKey}
 							onClick={() => handleTabChange(tabKey)}
 							className={cn(
-								'inline-flex cursor-pointer items-center justify-center rounded-md px-2 py-2 text-sm font-medium transition-colors sm:px-3 sm:py-1.5',
+								'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
 								activeTab === tabKey
 									? 'bg-surface text-text-primary shadow-sm'
 									: 'hover:text-text-primary',
@@ -143,7 +144,7 @@ export function LibraryContainer() {
 								}}
 							>
 								<SelectTrigger
-									className="w-44"
+									className="w-full sm:w-44"
 									aria-label={LIBRARY_MESSAGES.filters.statusLabel}
 								>
 									<SelectValue />

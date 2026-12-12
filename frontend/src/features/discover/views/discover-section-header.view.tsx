@@ -16,7 +16,7 @@ export function DiscoverSectionHeaderView({
 	return (
 		<div className="flex items-end justify-between gap-4">
 			<div>
-				<h2 className="text-xl font-bold text-brand">{title}</h2>
+				<h2 className="text-xl font-bold text-text-primary">{title}</h2>
 				{subtitle && <p className="text-sm text-text-secondary">{subtitle}</p>}
 			</div>
 

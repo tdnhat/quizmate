@@ -14,7 +14,7 @@ export interface QuizCardViewProps {
 
 export function QuizCardView({ quiz, actions }: QuizCardViewProps) {
 	return (
-		<Card className="group flex h-full flex-col gap-0 overflow-hidden border-border-default bg-surface py-0 transition-all hover:border-brand-border hover:shadow-md">
+		<Card className="group flex h-full flex-col gap-0 overflow-hidden border-border-default bg-surface py-0 transition-[border-color,box-shadow] hover:border-brand-border hover:shadow-md">
 			<Link
 				to={APP_ROUTES.quizDetail(quiz.id)}
 				className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -26,8 +26,8 @@ export function QuizCardView({ quiz, actions }: QuizCardViewProps) {
 						className="h-36 w-full object-cover"
 					/>
 				) : (
-					<div className="flex h-36 w-full items-center justify-center bg-brand-subtle text-brand">
-						<BookOpen className="h-10 w-10" aria-hidden="true" />
+					<div className="flex h-20 w-full items-center justify-center bg-brand-subtle text-brand">
+						<BookOpen className="h-7 w-7" aria-hidden="true" />
 					</div>
 				)}
 			</Link>

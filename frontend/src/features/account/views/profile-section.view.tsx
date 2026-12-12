@@ -12,6 +12,8 @@ import { ACCOUNT_SETTINGS_MESSAGES } from '../configurations/messages.const';
 export interface ProfileSectionViewProps {
 	control: Control<ProfileFormValues>;
 	avatarUrl: string;
+	/** False for the generated default avatar, which the backend will not delete. */
+	canRemoveAvatar: boolean;
 	displayName: string;
 	isSaving: boolean;
 	isAvatarBusy: boolean;
@@ -24,6 +26,7 @@ export interface ProfileSectionViewProps {
 export function ProfileSectionView({
 	control,
 	avatarUrl,
+	canRemoveAvatar,
 	displayName,
 	isSaving,
 	isAvatarBusy,
@@ -80,7 +83,7 @@ export function ProfileSectionView({
 							)}
 							{ACCOUNT_SETTINGS_MESSAGES.uploadAvatarButton}
 						</Button>
-						{avatarUrl && (
+						{canRemoveAvatar && (
 							<Button
 								type="button"
 								variant="ghost"

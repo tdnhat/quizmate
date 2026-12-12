@@ -45,6 +45,7 @@ export function SubjectTableView({
 			getRowId={(row) => row.id}
 			isLoading={isLoading}
 			busyRowIds={busyRowIds}
+			mobileLayout="cards"
 			empty={
 				isNarrowing ? (
 					<EmptyState

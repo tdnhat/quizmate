@@ -1,28 +1,22 @@
+import type { ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import {
-	BookCheck,
-	BookOpen,
-	FolderTree,
-	House,
-	Layers,
-	LogOut,
-	PanelRightClose,
-	PanelRightOpen,
-	Settings,
-} from '@/shared/icons';
+import { LogOut, PanelRightClose, PanelRightOpen } from '@/shared/icons';
 import {
 	Sidebar,
 	SidebarGroup,
 	SidebarGroupContent,
+	SidebarGroupLabel,
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
+	SidebarSeparator,
 	useSidebar,
 } from '@/shared/ui/sidebar';
+import { buildNavGroups, LOGOUT_LABEL, type NavGroup } from './nav-groups';
 
 export interface NavigationRailProps {
 	className?: string;
@@ -34,26 +28,61 @@ export function NavigationRail({ className }: NavigationRailProps) {
 	const location = useLocation();
 	const { state, toggleSidebar } = useSidebar();
 	const isCollapsed = state === 'collapsed';
-	const admin = isAdmin(user);
 
 	const handleLogout = () => {
 		clearSession();
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 
-	const navItems = [
-		{ icon: House, name: 'Home', path: APP_ROUTES.home },
-		{ icon: Layers, name: 'Subjects', path: APP_ROUTES.subjects },
-		{ icon: BookCheck, name: 'Quizzes', path: APP_ROUTES.quizzes },
-		{ icon: BookOpen, name: 'Library', path: APP_ROUTES.library },
-		...(admin
-			? [{ icon: FolderTree, name: 'Manage Curriculum', path: APP_ROUTES.adminCurriculum }]
-			: []),
-		{ icon: Settings, name: 'Settings', path: APP_ROUTES.settings },
-	];
+	const groups = buildNavGroups({ isAdmin: isAdmin(user) });
+	const mainGroups = groups.filter((group) => group.key !== 'account');
+	const accountGroup = groups.find((group) => group.key === 'account');
 
 	const isActiveRoute = (path: string) =>
-		location.pathname === path || (path !== APP_ROUTES.home && location.pathname.startsWith(path));
+		location.pathname === path ||
+		(path !== APP_ROUTES.home && location.pathname.startsWith(path));
+
+	const renderGroup = (group: NavGroup, trailing?: ReactNode) => (
+		<SidebarGroup key={group.key} className="py-1">
+			{group.label && (
+				<SidebarGroupLabel className="px-4 text-xs font-medium text-text-muted">
+					{group.label}
+				</SidebarGroupLabel>
+			)}
+			<SidebarGroupContent>
+				<SidebarMenu>
+					{group.items.map((item) => {
+						const isActive = isActiveRoute(item.path);
+						return (
+							<SidebarMenuItem key={item.path}>
+								<SidebarMenuButton asChild tooltip={item.name}>
+									<NavLink
+										to={item.path}
+										className={cn(
+											'flex items-center gap-3 rounded-md px-4 py-5 text-[15px] transition-colors',
+											isActive
+												? 'bg-brand-subtle font-semibold text-brand hover:bg-brand-muted hover:text-brand-hover'
+												: 'text-text-secondary hover:bg-surface-muted hover:text-text-primary',
+										)}
+									>
+										<item.icon
+											className={cn(
+												'h-5 w-5 transition-colors',
+												isActive ? 'text-brand' : 'text-text-muted',
+											)}
+											aria-hidden="true"
+										/>
+										<span>{item.name}</span>
+									</NavLink>
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						);
+					})}
+					{trailing}
+				</SidebarMenu>
+			</SidebarGroupContent>
+		</SidebarGroup>
+	);
 
 	return (
 		<div className="hidden md:block">
@@ -62,64 +91,41 @@ export function NavigationRail({ className }: NavigationRailProps) {
 				variant="inset"
 				className={cn('mt-16 h-[calc(100vh-64px)]', className)}
 			>
-				<div className="flex h-full flex-col overflow-hidden rounded-lg bg-surface shadow-sm">
-					<SidebarGroup>
-						<SidebarGroupContent>
-							<SidebarMenu>
-								{navItems.map((item) => {
-									const isActive = isActiveRoute(item.path);
-									return (
-										<SidebarMenuItem key={item.path}>
-											<SidebarMenuButton asChild tooltip={item.name}>
-												<NavLink
-													to={item.path}
-													className={cn(
-														'flex items-center gap-3 rounded-md px-4 py-6 text-[15px] transition-colors',
-														isActive
-															? 'bg-brand-subtle font-semibold text-brand hover:bg-brand-muted hover:text-brand-hover'
-															: 'text-text-secondary hover:bg-surface-muted hover:text-text-primary',
-													)}
-												>
-													<item.icon
-														className={cn(
-															'h-6 w-6 transition-colors',
-															isActive
-																? 'text-brand'
-																: 'text-text-muted',
-														)}
-														aria-hidden="true"
-													/>
-													<span>{item.name}</span>
-												</NavLink>
-											</SidebarMenuButton>
-										</SidebarMenuItem>
-									);
-								})}
-							</SidebarMenu>
-						</SidebarGroupContent>
-					</SidebarGroup>
+				<nav
+					aria-label="Main"
+					className="flex h-full flex-col overflow-hidden rounded-lg bg-surface shadow-sm"
+				>
+					<div className="flex-1 overflow-y-auto">
+						{mainGroups.map((group, index) => (
+							<div key={group.key}>
+								{index > 0 && <SidebarSeparator className="my-1" />}
+								{renderGroup(group)}
+							</div>
+						))}
+					</div>
 
-					<SidebarGroup>
-						<SidebarGroupContent>
-							<SidebarMenu>
+					{accountGroup && (
+						<div className="border-t border-border-subtle">
+							{renderGroup(
+								accountGroup,
 								<SidebarMenuItem>
 									<SidebarMenuButton
 										onClick={handleLogout}
-										className="flex cursor-pointer items-center gap-3 px-4 py-6 text-[15px] text-danger transition-colors hover:text-danger-hover"
-										tooltip="Logout"
+										tooltip={LOGOUT_LABEL}
+										className="flex cursor-pointer items-center gap-3 px-4 py-5 text-[15px] text-danger transition-colors hover:text-danger-hover"
 									>
 										<LogOut
 											className="h-5 w-5 text-danger"
 											aria-hidden="true"
 										/>
-										<span>Logout</span>
+										<span>{LOGOUT_LABEL}</span>
 									</SidebarMenuButton>
-								</SidebarMenuItem>
-							</SidebarMenu>
-						</SidebarGroupContent>
-					</SidebarGroup>
+								</SidebarMenuItem>,
+							)}
+						</div>
+					)}
 
-					<SidebarMenu className="mt-auto border-t px-3 py-2">
+					<SidebarMenu className="border-t border-border-subtle px-3 py-2">
 						<SidebarMenuItem>
 							<SidebarMenuButton
 								onClick={toggleSidebar}
@@ -127,17 +133,17 @@ export function NavigationRail({ className }: NavigationRailProps) {
 								className="flex items-center gap-3 py-2.5 text-[15px] text-text-secondary hover:bg-surface-muted hover:text-text-primary"
 							>
 								{isCollapsed ? (
-									<PanelRightClose className="h-6 w-6" aria-hidden="true" />
+									<PanelRightClose className="h-5 w-5" aria-hidden="true" />
 								) : (
 									<>
-										<PanelRightOpen className="h-6 w-6" aria-hidden="true" />
+										<PanelRightOpen className="h-5 w-5" aria-hidden="true" />
 										<span>Collapse</span>
 									</>
 								)}
 							</SidebarMenuButton>
 						</SidebarMenuItem>
 					</SidebarMenu>
-				</div>
+				</nav>
 			</Sidebar>
 		</div>
 	);

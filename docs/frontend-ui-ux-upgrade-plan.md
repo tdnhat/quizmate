@@ -64,7 +64,15 @@ Mọi thay đổi đều giữ nguyên kiến trúc V2 (`shared/ui` trên Astryx
 
 ---
 
-### Phase 2 — Chuẩn hóa Hệ thống Thiết kế, Dark Mode & Navigation (P1)
+### Phase 2 — Chuẩn hóa Hệ thống Thiết kế, Dark Mode & Navigation (P1) ✅ Đã triển khai
+
+> Trạng thái: Đã hoàn tất trên nhánh `feat/ui-ux-upgrade` (chưa commit). Ghi chú triển khai:
+> - **2.1**: `shared/theme` (`useThemePreference`, key `quizmate-theme`, đồng bộ giữa các tab) truyền `mode` vào `<Theme>` của Astryx; script pre-paint trong `index.html` chống nháy sáng. `ThemeModeControl` (Astryx `SegmentedControl`) đặt trong User menu (icon-only) và card **Appearance** ở `/settings`.
+> - **2.2**: Mọi H1/H2 trang và `CardTitle` ở Settings dùng `text-text-primary`; `--brand` dark đổi `cyan-300 → cyan-400`, `--brand-hover` `cyan-200 → cyan-300`.
+> - **2.3**: Composite `shared/ui/page-header` (breadcrumbs, eyebrow, icon, titleAddon, actions, `isLoading`) dùng ở Home, Subjects, Subject detail, Quizzes, All quizzes, Library, Quiz Studio, Curriculum Management, Session report, Settings. Nút header đổi thành **Create quiz**; nút Create trong Library chỉ hiện trên điện thoại. Heading `/subjects` đổi thành "Featured" / "Browse all". Host session chỉ đổi màu tiêu đề (bố cục action giữ nguyên).
+> - **2.4**: `layouts/app-layout/nav-groups.ts` dùng chung cho rail và mobile drawer: Core / Admin / Account, nhóm Account + "Log out" ghim đáy trên Collapse.
+> - Kiểm chứng: thêm hàng H1–H4 vào `frontend/VERIFICATION.md` (chưa chạy).
+
 
 | Hạng mục | Phạm vi file | Nội dung nâng cấp |
 |---|---|---|
@@ -75,7 +83,17 @@ Mọi thay đổi đều giữ nguyên kiến trúc V2 (`shared/ui` trên Astryx
 
 ---
 
-### Phase 3 — Nâng cấp Ergonomics các màn hình nghiệp vụ & Mobile Responsive (P2)
+### Phase 3 — Nâng cấp Ergonomics các màn hình nghiệp vụ & Mobile Responsive (P2) ✅ Đã triển khai
+
+> Trạng thái: Đã hoàn tất trên nhánh `feat/ui-ux-upgrade` (chưa commit). Ghi chú triển khai:
+> - **3.1**: `pluralize()` trong `lib/format.ts` cho mọi nhãn đếm. Subject Card: `curriculum/utils/subject-display-name.utility.ts` tách tên dạng `"Mathematics - Grade 1 (VN-MOET)"` (chỉ khi hiển thị, có unit test); thanh màu theo `colorPreset` (`shared/ui/color-swatch`) thay icon mũ lặp lại. Quiz Card không ảnh bìa: placeholder `h-36 → h-20`; Discover card thêm `gap-0 py-0`.
+> - **3.2**: Toggle **More options** cho Topic / Cognitive level / Time limit / Audio URL (tự mở khi có lỗi trong đó, hiện "N set" khi đã điền). `shared/ui/radio.tsx` cho Single Choice và True/False. Không dùng `position: sticky` vì `main` có `overflow-y-auto` và cha có `overflow-hidden`; thay vào đó là thanh nổi `StudioActionBarView` (giữa đáy màn hình, tránh toast ở góc phải) hiện ra khi header cuộn khuất (IntersectionObserver).
+> - **3.3**: `useQuizLeaderboard` kết nối hub dùng chung trước khi subscribe (subscription gắn với connectionId). Khi 0 review: ẩn khối summary và nút ở header, empty state ghi rõ lý do theo luật backend (chủ quiz không review được, phải hoàn thành quiz trước) và có nút "Write a review" cho người đủ điều kiện.
+> - **3.4**: Chỉ cho reorder khi đã lọc theo một Grade (kèm dòng hướng dẫn), color swatch có nhãn thay chữ "Blue", `DataTable` có thêm `mobileLayout="cards"` + `cardRole` theo cột.
+> - **3.5**: Select lọc `w-full sm:w-*`; tab Library là một hàng cuộn ngang.
+> - **3.6**: `account/utils/avatar.utility.ts` phản chiếu `AppUser.HasDefaultAvatar` (avatar mặc định `ui-avatars.com`) để ẩn nút Remove.
+> - Kiểm chứng: thêm hàng I1–I10 và sửa G3 trong `frontend/VERIFICATION.md` (chưa chạy).
+
 
 | Hạng mục | Phạm vi | Nội dung nâng cấp |
 |---|---|---|
