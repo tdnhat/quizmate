@@ -16,7 +16,7 @@ export function SubjectQuizCardView({ quiz }: SubjectQuizCardViewProps) {
 			to={APP_ROUTES.quizDetail(quiz.id)}
 			className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
 		>
-			<Card className="flex h-full flex-col overflow-hidden border-border-default bg-surface transition-all hover:border-brand-border hover:shadow-md">
+			<Card className="flex h-full flex-col gap-0 overflow-hidden border-border-default bg-surface py-0 transition-all hover:border-brand-border hover:shadow-md">
 				{quiz.thumbnail ? (
 					<img
 						src={quiz.thumbnail}

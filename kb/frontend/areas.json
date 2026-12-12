@@ -4,9 +4,9 @@
     "app-shell": {
       "metrics": {
         "files": 14,
-        "lines": 1069,
+        "lines": 1063,
         "components": 11,
-        "useState": 13
+        "useState": 12
       },
       "folders": [
         "app/app-error-boundary.tsx",
@@ -24,14 +24,14 @@
     },
     "shared": {
       "metrics": {
-        "files": 85,
-        "lines": 5372,
+        "files": 87,
+        "lines": 5433,
         "filesOver300": 1,
-        "components": 143,
+        "components": 144,
         "hooks": 9,
         "providers": 2,
         "useQuery": 1,
-        "useState": 10,
+        "useState": 11,
         "createContext": 3,
         "httpCallSites": 1,
         "toast": 4,
@@ -132,7 +132,7 @@
     "discover": {
       "metrics": {
         "files": 8,
-        "lines": 261,
+        "lines": 273,
         "components": 3,
         "hooks": 2,
         "useQuery": 2,
@@ -148,14 +148,9 @@
     },
     "landing": {
       "metrics": {
-        "files": 12,
-        "lines": 914,
-        "components": 10,
-        "hooks": 1,
-        "useState": 2,
-        "paletteClasses": 22,
-        "unusedExports": 2,
-        "unreferencedFiles": 2
+        "files": 9,
+        "lines": 348,
+        "components": 7
       },
       "folders": [
         "features/landing",

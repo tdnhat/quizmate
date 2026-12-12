@@ -26,7 +26,7 @@ function Checkbox({
 			ref={ref}
 			id={id}
 			htmlName={name}
-			label={ariaLabel ?? 'Checkbox'}
+			label={ariaLabel ?? ''}
 			isLabelHidden
 			value={checked}
 			onChange={(nextChecked) => onCheckedChange?.(nextChecked)}

@@ -7,19 +7,19 @@ exemplar: frontend/src/features/landing/containers/landing.container.tsx
 target: "features/landing under layouts/public-layout; tokenise without visual change — Frontend V2 plan §3.3, §14 DoD 1"
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 ## Owns
 
-The public marketing page: navbar, hero, features, testimonials, pricing, call to action, footer.
+The public marketing page: navbar, hero (with a live-session preview), features, call to action, footer.
 
 ## Layout
 
 - Route: `LandingPage` in `frontend/src/features/landing/lazy.ts`, rendered under `PublicLayout`.
-- Container: `frontend/src/features/landing/containers/landing.container.tsx` staggers the sections with framer-motion.
-- Sections: `frontend/src/features/landing/components/` (`NavbarSection.tsx`, `HeroSection.tsx`, `FeaturesSection.tsx`, `TestimonialsSection.tsx`, `PricingSection.tsx`, `CTASection.tsx`, `FooterSection.tsx`) and the Embla carousel in `frontend/src/features/landing/components/embla-carousel/`.
-- Static data: `frontend/src/features/landing/configurations/testimonials.const.ts`.
+- Container: `frontend/src/features/landing/containers/landing.container.tsx` renders the sections directly without animation (`framer-motion` is no longer used).
+- Sections: `frontend/src/features/landing/components/` (`NavbarSection.tsx`, `HeroSection.tsx`, `LiveSessionPreview.tsx`, `FeaturesSection.tsx`, `CTASection.tsx`, `FooterSection.tsx`).
+- Static data: `frontend/src/features/landing/configurations/messages.const.ts` (copy for the hero preview).
 
 ## Data and state
 

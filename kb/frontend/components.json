@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 219,
-    "hook": 70,
+    "component": 217,
+    "hook": 69,
     "context": 0,
     "provider": 2,
-    "unused": 62,
-    "unreferencedFiles": 11,
+    "unused": 60,
+    "unreferencedFiles": 9,
     "unresolvedImports": 0
   },
   "items": [
@@ -682,7 +682,7 @@
       "name": "DiscoverContainer",
       "kind": "component",
       "file": "frontend/src/features/discover/containers/discover.container.tsx",
-      "line": 8,
+      "line": 10,
       "default": true,
       "area": "discover",
       "layer": "containers",
@@ -747,7 +747,7 @@
       "name": "CTASection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/CTASection.tsx",
-      "line": 5,
+      "line": 4,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -760,7 +760,7 @@
       "name": "FeaturesSection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/FeaturesSection.tsx",
-      "line": 3,
+      "line": 1,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -796,6 +796,19 @@
       ]
     },
     {
+      "name": "LiveSessionPreview",
+      "kind": "component",
+      "file": "frontend/src/features/landing/components/LiveSessionPreview.tsx",
+      "line": 3,
+      "default": true,
+      "area": "landing",
+      "layer": "components",
+      "importers": 1,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
       "name": "Navbar",
       "kind": "component",
       "file": "frontend/src/features/landing/components/NavbarSection.tsx",
@@ -809,71 +822,10 @@
       ]
     },
     {
-      "name": "PricingSection",
-      "kind": "component",
-      "file": "frontend/src/features/landing/components/PricingSection.tsx",
-      "line": 5,
-      "default": true,
-      "area": "landing",
-      "layer": "components",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "TestimonialsSection",
-      "kind": "component",
-      "file": "frontend/src/features/landing/components/TestimonialsSection.tsx",
-      "line": 13,
-      "default": true,
-      "area": "landing",
-      "layer": "components",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "EmblaCarousel",
-      "kind": "component",
-      "file": "frontend/src/features/landing/components/embla-carousel/EmblaCarousel.tsx",
-      "line": 19,
-      "default": true,
-      "area": "landing",
-      "layer": "components",
-      "importers": 1,
-      "importedBy": [
-        "landing"
-      ]
-    },
-    {
-      "name": "useDotButton",
-      "kind": "hook",
-      "file": "frontend/src/features/landing/components/embla-carousel/EmblaCarouselDotButtons.tsx",
-      "line": 10,
-      "default": false,
-      "area": "landing",
-      "layer": "components",
-      "importers": 1,
-      "importedBy": [
-        "landing"
-      ]
-    },
-    {
-      "name": "DotButton",
-      "kind": "component",
-      "file": "frontend/src/features/landing/components/embla-carousel/EmblaCarouselDotButtons.tsx",
-      "line": 52,
-      "default": false,
-      "area": "landing",
-      "layer": "components",
-      "importers": 1,
-      "importedBy": [
-        "landing"
-      ]
-    },
-    {
       "name": "LandingContainer",
       "kind": "component",
       "file": "frontend/src/features/landing/containers/landing.container.tsx",
-      "line": 32,
+      "line": 8,
       "default": true,
       "area": "landing",
       "layer": "containers",
@@ -1690,7 +1642,7 @@
       "name": "AppHeader",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/app-header.tsx",
-      "line": 33,
+      "line": 34,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -2322,7 +2274,6 @@
         "app-shell",
         "curriculum",
         "curriculum-management",
-        "landing",
         "library",
         "quiz-sessions",
         "quiz-studio",
@@ -2936,6 +2887,20 @@
       ]
     },
     {
+      "name": "JoinCodeForm",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/join-code-form/join-code-form.tsx",
+      "line": 14,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 2,
+      "importedBy": [
+        "app-shell",
+        "discover"
+      ]
+    },
+    {
       "name": "Label",
       "kind": "component",
       "file": "frontend/src/shared/ui/label.tsx",
@@ -3275,8 +3240,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "app-shell",
         "shared"
       ]
     },
@@ -3875,8 +3841,6 @@
     "frontend/src/features/account/index.ts",
     "frontend/src/features/curriculum-management/index.ts",
     "frontend/src/features/discover/index.ts",
-    "frontend/src/features/landing/components/PricingSection.tsx",
-    "frontend/src/features/landing/components/TestimonialsSection.tsx",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",
     "frontend/src/shared/ui/form.tsx",

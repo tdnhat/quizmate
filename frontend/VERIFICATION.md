@@ -14,6 +14,7 @@ Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and comp
 | A4 | Protected route | Guest | Open `/library` directly | Redirect to `/login?returnUrl=%2Flibrary`; after sign-in, back on `/library` | | |
 | A5 | Admin route | User | Open `/admin/curriculum` | "Access denied" page; no subject data requested | | |
 | A6 | Settings | User | `/settings` → change display name → save | Success toast; new name in the header menu | | |
+| A7 | Logo | User | Signed in, click the QuizMate logo | Lands on `/home` | | |
 | B1 | Browse | User | `/home` | "Explore Subjects" and "Recommended Quizzes" sections, or their empty states | | |
 | B2 | Browse | User | `/quizzes/all` → search with no match | "No quizzes found" / "Try adjusting your search or filter criteria." | | |
 | B3 | Subject | User | `/subjects/<unknown-slug>` | "Subject not found"; `/subjects` lists active subjects and filters by curriculum and grade | | |
@@ -39,6 +40,8 @@ Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and comp
 | F5 | Participate | Guest | Host starts and advances through questions of each type; answer → Submit Answer | "Answer submitted! Waiting for results..." then "Correct! +N pts", "Partly correct. +N pts" (partial credit) or the incorrect message; ordering needs "Use this order" or a move before submitting | | |
 | F6 | Participate reconnect | User | Drop the network for 10 s mid-question, restore | Screen resumes; if the re-join fails, an error toast appears | | |
 | F7 | End session | Owner | End session → open report | "Session Ended" / "Final Standings" for players; `/quiz-sessions/:id/report` shows stats | | |
+| F8 | Join from Home | User | Phone viewport, `/home` → type the join code in the bar under the title → Join | Same as F2 | | |
+| F9 | Join from mobile menu | User | Phone viewport, open the menu → enter the join code → Join | Same as F2, and the menu closes | | |
 | G1 | Admin curriculum | Admin | `/admin/curriculum` → New Subject → curriculum, grade, name → save; Manage topics → add a topic | Subject in the table with toast "Created subject <name>"; dialog "Topics of <name>" lists the topic with toast "Added topic <name>" | | |
 | G2 | Admin curriculum | Admin | Create a subject with a name already used in that grade | Field error "A subject with this name already exists in this grade."; deleting a subject that has topics shows the backend's refusal and keeps it | | |
 | G3 | Admin curriculum | Admin | Toggle active / featured; reorder; filter Inactive | Row badges update; order persists after reload; an inactive subject leaves the browse pages and the studio subject picker | | |

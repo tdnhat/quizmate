@@ -1,32 +1,10 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { MoveRight } from 'lucide-react';
 
 const CTASection = ({ startUrl }: { startUrl: string }) => {
-	const containerVariants = {
-		hidden: {
-			opacity: 0,
-			y: 30,
-		},
-		visible: {
-			opacity: 1,
-			y: 0,
-			transition: {
-				duration: 0.8,
-				ease: 'easeOut',
-			},
-		},
-	};
-
 	return (
 		<section className="py-20 bg-brand">
-			<motion.div
-				className="max-w-4xl mx-auto px-8 sm:px-6 lg:px-8 text-center text-brand-foreground"
-				initial="hidden"
-				whileInView="visible"
-				viewport={{ once: true, margin: '-100px' }}
-				variants={containerVariants}
-			>
+			<div className="max-w-4xl mx-auto px-8 sm:px-6 lg:px-8 text-center text-brand-foreground">
 				<h2 className="text-brand-foreground text-3xl md:text-4xl font-bold mb-6">
 					Ready to Create Your First Quiz?
 				</h2>
@@ -40,7 +18,7 @@ const CTASection = ({ startUrl }: { startUrl: string }) => {
 					Get Started Now
 					<MoveRight size={20} />
 				</Link>
-			</motion.div>
+			</div>
 		</section>
 	);
 };
