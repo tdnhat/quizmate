@@ -1,3 +1,5 @@
+using System.Data.Common;
+using System.Net.Sockets;
 using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -63,8 +65,31 @@ internal static class WebApplicationExtensions
         app.MapGet("/health/ready", async Task<IResult> (HttpContext context, ApplicationDbContext dbContext, IConnectionMultiplexer redis, CancellationToken cancellationToken) =>
         {
             context.Response.Headers.CacheControl = "no-store";
-            if (!redis.IsConnected || !await dbContext.Database.CanConnectAsync(cancellationToken))
+            if (!redis.IsConnected)
             {
+                app.Logger.LogWarning("Readiness failed: Redis is disconnected");
+                return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+            }
+
+            // CanConnectAsync hides the cause. Probe once within Render's five-second deadline.
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(4));
+            try
+            {
+                var connection = dbContext.Database.GetDbConnection();
+                await connection.OpenAsync(timeout.Token);
+                await connection.CloseAsync();
+            }
+            catch (Exception error) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Exception messages may contain connection details.
+                var cause = error.GetBaseException();
+                app.Logger.LogWarning(
+                    "Readiness failed: PostgreSQL {Cause}, SQLSTATE {SqlState}, socket {SocketError}, timeout {TimedOut}"
+                    , cause.GetType().Name
+                    , (error as DbException)?.SqlState
+                    , (cause as SocketException)?.SocketErrorCode
+                    , timeout.IsCancellationRequested);
                 return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
             }
 

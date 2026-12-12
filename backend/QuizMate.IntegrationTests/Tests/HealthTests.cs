@@ -27,6 +27,23 @@ public sealed class HealthTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Readiness_UnreachablePostgres_ReturnsEmptyServiceUnavailable()
+    {
+        await using var host = api.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Database:MigrateOnStartup", "false");
+            builder.UseSetting("BackgroundJobs:Enabled", "false");
+            builder.UseSetting("ConnectionStrings:DefaultConnection", "Host=127.0.0.1;Port=1;Database=quizmate;Username=postgres;Timeout=1");
+        });
+        using var client = host.CreateClient();
+        using var response = await client.GetAsync("/health/ready");
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore == true);
+        Assert.Empty(await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Readiness_Anonymous_ReturnsConfiguredRevisionWithoutCaching()
     {
         var response = await api.Client().GetAsync("/health/ready");
