@@ -51,14 +51,13 @@ export const quizSessionsApi = {
 	},
 
 	async listMine(): Promise<HostedQuizSessionResponse[]> {
-		const response = await httpClient.get<HostedQuizSessionResponse[]>(QUIZ_SESSION_ENDPOINTS.mine);
+		const response = await httpClient.get<HostedQuizSessionResponse[]>(
+			QUIZ_SESSION_ENDPOINTS.mine,
+		);
 		return response.data;
 	},
 
-	async getResults(
-		id: number,
-		guestSessionId?: number,
-	): Promise<QuizSessionResultResponse> {
+	async getResults(id: number, guestSessionId?: number): Promise<QuizSessionResultResponse> {
 		const response = await httpClient.get<QuizSessionResultResponse>(
 			QUIZ_SESSION_ENDPOINTS.results(id),
 			guestSessionId ? { authMode: 'guest', guestSessionId } : undefined,

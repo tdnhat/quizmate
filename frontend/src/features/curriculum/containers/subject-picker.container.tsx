@@ -1,12 +1,6 @@
 import { useState } from 'react';
 import { Label } from '@/shared/ui/label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { SUBJECT_PICKER_MESSAGES } from '../configurations/messages.const';
 import {
 	useCurriculums,
@@ -84,7 +78,9 @@ export function SubjectPickerContainer({
 						disabled={disabled}
 					>
 						<SelectTrigger id={`${idPrefix}-curriculum`}>
-							<SelectValue placeholder={SUBJECT_PICKER_MESSAGES.curriculumPlaceholder} />
+							<SelectValue
+								placeholder={SUBJECT_PICKER_MESSAGES.curriculumPlaceholder}
+							/>
 						</SelectTrigger>
 						<SelectContent>
 							{(curriculums.data ?? []).map((curriculum) => (
@@ -97,7 +93,9 @@ export function SubjectPickerContainer({
 				</div>
 
 				<div className="space-y-1.5">
-					<Label htmlFor={`${idPrefix}-grade`}>{SUBJECT_PICKER_MESSAGES.gradeLabel}</Label>
+					<Label htmlFor={`${idPrefix}-grade`}>
+						{SUBJECT_PICKER_MESSAGES.gradeLabel}
+					</Label>
 					<Select
 						value={gradeId ? String(gradeId) : ''}
 						onValueChange={(value) => {
@@ -175,7 +173,9 @@ export function SubjectPickerContainer({
 
 			{onTopicChange && (
 				<div className="space-y-1.5 sm:max-w-sm">
-					<Label htmlFor={`${idPrefix}-topic`}>{SUBJECT_PICKER_MESSAGES.topicLabel}</Label>
+					<Label htmlFor={`${idPrefix}-topic`}>
+						{SUBJECT_PICKER_MESSAGES.topicLabel}
+					</Label>
 					<Select
 						value={topicId ? String(topicId) : NO_TOPIC}
 						onValueChange={(value) =>
@@ -187,7 +187,9 @@ export function SubjectPickerContainer({
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value={NO_TOPIC}>{SUBJECT_PICKER_MESSAGES.topicNone}</SelectItem>
+							<SelectItem value={NO_TOPIC}>
+								{SUBJECT_PICKER_MESSAGES.topicNone}
+							</SelectItem>
 							{(topics.data ?? []).map((topic) => (
 								<SelectItem key={topic.id} value={String(topic.id)}>
 									{topic.parentTopicName
@@ -202,7 +204,9 @@ export function SubjectPickerContainer({
 
 			{!isError && (noGrades || noSubjects) && (
 				<p role="status" className="text-sm text-text-secondary">
-					{noGrades ? SUBJECT_PICKER_MESSAGES.noGrades : SUBJECT_PICKER_MESSAGES.noSubjects}
+					{noGrades
+						? SUBJECT_PICKER_MESSAGES.noGrades
+						: SUBJECT_PICKER_MESSAGES.noSubjects}
 				</p>
 			)}
 			{isError && (

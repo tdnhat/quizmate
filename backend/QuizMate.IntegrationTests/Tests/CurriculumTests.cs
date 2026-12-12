@@ -11,6 +11,19 @@ namespace QuizMate.IntegrationTests.Tests;
 [Collection(ApiCollection.Name)]
 public sealed class CurriculumTests(QuizMateApiFactory api)
 {
+    [Theory]
+    [InlineData(1, "G1")]
+    [InlineData(2, "G1")]
+    [InlineData(3, "HE")]
+    public async Task StarterCurriculum_OffersSelectableSubjects(int curriculumId, string gradeCode)
+    {
+        var client = api.Client();
+        var grades = await client.GetAsync<List<GradeResponse>>($"/api/curriculums/{curriculumId}/grades");
+        var grade = Assert.Single(grades, item => item.Code == gradeCode);
+        var subjects = await client.GetAsync<List<SubjectResponse>>($"/api/grades/{grade.Id}/subjects");
+        Assert.Contains(subjects, item => item.Name.StartsWith("Mathematics", StringComparison.Ordinal));
+    }
+
     #region Helpers
 
     private static string Unique(string prefix) => $"{prefix}-{Guid.NewGuid().ToString("N")[..12]}";

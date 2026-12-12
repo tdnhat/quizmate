@@ -10,13 +10,7 @@ import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 import {
 	useArchiveQuiz,
@@ -91,8 +85,10 @@ export function LibraryContainer() {
 					onClick={() => navigate(APP_ROUTES.quizCreate)}
 					className="bg-brand text-brand-foreground hover:bg-brand-hover"
 				>
-					<span className="inline-flex items-center gap-1.5"><Plus className="h-4 w-4" aria-hidden="true" />
-					{LIBRARY_MESSAGES.createQuizButton}</span>
+					<span className="inline-flex items-center gap-1.5">
+						<Plus className="h-4 w-4" aria-hidden="true" />
+						{LIBRARY_MESSAGES.createQuizButton}
+					</span>
 				</Button>
 			</div>
 
@@ -116,7 +112,7 @@ export function LibraryContainer() {
 							aria-selected={activeTab === tabKey}
 							onClick={() => handleTabChange(tabKey)}
 							className={cn(
-								'inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-all',
+								'inline-flex cursor-pointer items-center justify-center rounded-md px-2 py-2 text-sm font-medium transition-colors sm:px-3 sm:py-1.5',
 								activeTab === tabKey
 									? 'bg-surface text-text-primary shadow-sm'
 									: 'hover:text-text-primary',
@@ -144,9 +140,7 @@ export function LibraryContainer() {
 							<Select
 								value={status ?? 'all'}
 								onValueChange={(value) => {
-									setStatus(
-										value === 'all' ? undefined : (value as QuizStatus),
-									);
+									setStatus(value === 'all' ? undefined : (value as QuizStatus));
 									setMinePage(1);
 								}}
 							>

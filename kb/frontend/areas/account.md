@@ -21,7 +21,7 @@ Signing in, registering, and the signed-in user's settings: profile, avatar and 
 - Views: `login-form.view.tsx`, `register-form.view.tsx`, `profile-section.view.tsx`, `password-section.view.tsx` under `frontend/src/features/account/views/`.
 - API: `frontend/src/features/account/api/account.api.ts` (`accountApi`) calls `Account.Login`, `Account.Register`, `Account.GetMe`, `Account.UpdateProfile`, `Account.UploadAvatar`, `Account.DestroyAvatar`, `Account.ChangePassword`.
 - Schemas: `frontend/src/features/account/configurations/account.schemas.ts`; copy in `messages.const.ts` next to it.
-- `frontend/src/features/account/utils/return-url.utility.ts` resolves the post-login target from `?returnUrl=` (relative paths only) or `?joinCode=`.
+- `frontend/src/shared/auth/return-url.utility.ts` resolves the post-login target from `?returnUrl=` (relative paths only) or `?joinCode=`.
 
 ## Data and state
 

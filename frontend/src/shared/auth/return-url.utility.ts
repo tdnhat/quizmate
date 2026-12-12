@@ -3,7 +3,12 @@ import { APP_ROUTES } from '@/config/app-routes';
 export function toSafeRelativePath(candidate: string | null | undefined): string | null {
 	if (!candidate) return null;
 	const trimmed = candidate.trim();
-	if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\') || /[\r\n\t]/.test(trimmed)) {
+	if (
+		!trimmed.startsWith('/') ||
+		trimmed.startsWith('//') ||
+		trimmed.includes('\\') ||
+		/[\r\n\t]/.test(trimmed)
+	) {
 		return null;
 	}
 	const path = trimmed.split(/[?#]/)[0].toLowerCase().replace(/\/+$/, '');
@@ -11,10 +16,7 @@ export function toSafeRelativePath(candidate: string | null | undefined): string
 	return trimmed;
 }
 
-export function resolveReturnUrl(
-	searchParams: URLSearchParams,
-	stateFrom?: string | null,
-): string {
+export function resolveReturnUrl(searchParams: URLSearchParams, stateFrom?: string | null): string {
 	const safeState = toSafeRelativePath(stateFrom);
 	if (safeState) return safeState;
 

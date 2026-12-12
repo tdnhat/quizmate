@@ -43,7 +43,7 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
     }
 
     /// <summary>
-    /// Migrations seed only curricula, so the collection adds one grade, subject and official topic
+    /// The collection adds a dedicated grade, subject and official topic
     /// for the quizzes the tests create.
     /// </summary>
     private async Task SeedCurriculumAsync()

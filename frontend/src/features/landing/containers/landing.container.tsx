@@ -1,10 +1,10 @@
+import { APP_ROUTES } from '@/config/app-routes';
+import { useSession } from '@/shared/auth/use-session';
 import { motion } from 'framer-motion';
 import CTASection from '../components/CTASection';
 import FeaturesSection from '../components/FeaturesSection';
 import Footer from '../components/FooterSection';
 import HeroSection from '../components/HeroSection';
-import PricingSection from '../components/PricingSection';
-import TestimonialsSection from '../components/TestimonialsSection';
 
 const containerVariants = {
 	hidden: { opacity: 0 },
@@ -30,27 +30,25 @@ const sectionVariants = {
 };
 
 export function LandingContainer() {
+	const { isAuthenticated } = useSession();
+	const startUrl = isAuthenticated
+		? APP_ROUTES.quizCreate
+		: APP_ROUTES.register + '?returnUrl=' + encodeURIComponent(APP_ROUTES.quizCreate);
 	return (
 		<motion.div
-			className="landing-page scroll-smooth"
+			className="landing-page scroll-smooth text-gray-900"
 			initial="hidden"
 			animate="visible"
 			variants={containerVariants}
 		>
 			<motion.div variants={sectionVariants}>
-				<HeroSection />
+				<HeroSection startUrl={startUrl} />
 			</motion.div>
 			<motion.div variants={sectionVariants}>
 				<FeaturesSection />
 			</motion.div>
 			<motion.div variants={sectionVariants}>
-				<TestimonialsSection />
-			</motion.div>
-			<motion.div variants={sectionVariants}>
-				<PricingSection />
-			</motion.div>
-			<motion.div variants={sectionVariants}>
-				<CTASection />
+				<CTASection startUrl={startUrl} />
 			</motion.div>
 			<motion.div variants={sectionVariants}>
 				<Footer />

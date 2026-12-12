@@ -83,18 +83,18 @@ describe('LibraryContainer', () => {
 			pageSize: 10,
 		});
 		vi.spyOn(quizSessionsApi, 'listMine').mockResolvedValue([
-				{
-					id: 99,
-					quizId: 7,
-					quizTitle: 'TypeScript Live',
-					joinCode: 'ABC123',
-					status: 'Completed',
-					createdAt: '2026-12-05T10:00:00Z',
-					startedAt: '2026-12-05T10:01:00Z',
-					endedAt: '2026-12-05T10:15:00Z',
-					participantCount: 14,
-				},
-			]);
+			{
+				id: 99,
+				quizId: 7,
+				quizTitle: 'TypeScript Live',
+				joinCode: 'ABC123',
+				status: 'Completed',
+				createdAt: '2026-12-05T10:00:00Z',
+				startedAt: '2026-12-05T10:01:00Z',
+				endedAt: '2026-12-05T10:15:00Z',
+				participantCount: 14,
+			},
+		]);
 	});
 
 	it('renders tabs and switches to Hosted Sessions', async () => {
@@ -106,6 +106,37 @@ describe('LibraryContainer', () => {
 		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
 		expect(await screen.findByText('TypeScript Live')).toBeInTheDocument();
 		expect(screen.getByText('ABC123')).toBeInTheDocument();
+	});
+
+	it('pages the hosted list without requesting it again', async () => {
+		const user = userEvent.setup();
+		const [session] = await quizSessionsApi.listMine();
+		vi.mocked(quizSessionsApi.listMine)
+			.mockClear()
+			.mockResolvedValue(
+				Array.from({ length: 11 }, (_, i) => ({
+					...session,
+					id: i + 1,
+					quizTitle: 'Session ' + (i + 1),
+				})),
+			);
+		renderLibrary();
+		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
+		expect(await screen.findByText('Session 10')).toBeInTheDocument();
+		expect(screen.queryByText('Session 11')).not.toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Next page' }));
+		expect(await screen.findByText('Session 11')).toBeInTheDocument();
+		expect(quizSessionsApi.listMine).toHaveBeenCalledTimes(1);
+	});
+
+	it('hides pagination for an empty hosted session list', async () => {
+		vi.mocked(quizSessionsApi.listMine).mockResolvedValue([]);
+		const user = userEvent.setup();
+		renderLibrary();
+		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
+		expect(await screen.findByText(LIBRARY_MESSAGES.sessions.emptyTitle)).toBeInTheDocument();
+		expect(screen.queryByText(/NaN|undefined/)).not.toBeInTheDocument();
+		expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();
 	});
 
 	it('awaits delete confirmation before closing dialog', async () => {
