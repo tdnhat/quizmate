@@ -51,13 +51,24 @@ const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 		key: 'actions',
 		header: LIBRARY_MESSAGES.sessions.columns.actions,
 		align: 'end',
-		cell: (row) => (
-			<Button asChild variant="outline" size="sm">
-				<Link to={APP_ROUTES.sessionReport(row.id)}>
-					{LIBRARY_MESSAGES.sessions.viewReport}
-				</Link>
-			</Button>
-		),
+		cell: (row) =>
+			row.status === 'Completed' ? (
+				<Button asChild variant="outline" size="sm">
+					<Link to={APP_ROUTES.sessionReport(row.id)}>
+						{LIBRARY_MESSAGES.sessions.viewReport}
+					</Link>
+				</Button>
+			) : (
+				<Button
+					asChild
+					size="sm"
+					className="bg-brand text-brand-foreground hover:bg-brand-hover"
+				>
+					<Link to={APP_ROUTES.sessionHost(row.id)}>
+						{LIBRARY_MESSAGES.sessions.resumeSession}
+					</Link>
+				</Button>
+			),
 	},
 ];
 

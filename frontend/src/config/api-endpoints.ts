@@ -88,6 +88,7 @@ export const QUIZ_SESSION_ENDPOINTS = {
 	results: (id: number) => `quiz-sessions/${id}/results`,
 	report: (id: number) => `quiz-sessions/${id}/report`,
 	join: (id: number) => `quiz-sessions/${id}/join`,
+	hostSubscription: (id: number) => `quiz-sessions/${id}/host-subscription`,
 	start: (id: number) => `quiz-sessions/${id}/start`,
 	advanceQuestion: (id: number) => `quiz-sessions/${id}/advance-question`,
 	end: (id: number) => `quiz-sessions/${id}/end`,

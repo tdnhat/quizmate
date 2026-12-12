@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 15,
-        "lines": 1137,
+        "lines": 1162,
         "components": 11,
         "useState": 12
       },
@@ -25,7 +25,7 @@
     "shared": {
       "metrics": {
         "files": 97,
-        "lines": 5832,
+        "lines": 5836,
         "filesOver300": 1,
         "components": 148,
         "hooks": 10,
@@ -113,7 +113,7 @@
     "curriculum-management": {
       "metrics": {
         "files": 22,
-        "lines": 2116,
+        "lines": 2135,
         "components": 10,
         "hooks": 11,
         "useQuery": 2,
@@ -187,7 +187,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1053,
+        "lines": 1065,
         "components": 5,
         "hooks": 10,
         "useQuery": 4,
@@ -208,15 +208,15 @@
     },
     "quiz-sessions": {
       "metrics": {
-        "files": 12,
-        "lines": 1660,
+        "files": 13,
+        "lines": 1819,
         "filesOver300": 2,
-        "components": 4,
+        "components": 5,
         "hooks": 6,
         "useQuery": 4,
         "useMutation": 2,
-        "useState": 21,
-        "httpCallSites": 13,
+        "useState": 24,
+        "httpCallSites": 14,
         "testFiles": 1,
         "unusedExports": 2
       },

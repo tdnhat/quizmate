@@ -1,4 +1,5 @@
 using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Contracts.QuizSessions.Responses;
 
 namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
 {
@@ -11,6 +12,8 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
     public record NextQuestionCommand(int SessionId) : ICommand;
 
     public record EndLiveQuizSessionCommand(int SessionId) : ICommand;
+
+    public record SubscribeQuizSessionHostCommand(int SessionId) : ICommand<SubscribeQuizSessionHostResponse>;
 
     internal sealed class CreateQuizSessionCommandHandler : ICommandHandler<CreateQuizSessionCommand, int>
     {
@@ -87,5 +90,18 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             await _quizSessionCommandService.EndLiveAsync(command.SessionId, cancellationToken);
             return Unit.Value;
         }
+    }
+
+    internal sealed class SubscribeQuizSessionHostCommandHandler : ICommandHandler<SubscribeQuizSessionHostCommand, SubscribeQuizSessionHostResponse>
+    {
+        private readonly IQuizSessionCommandService _quizSessionCommandService;
+
+        public SubscribeQuizSessionHostCommandHandler(IQuizSessionCommandService quizSessionCommandService)
+        {
+            _quizSessionCommandService = quizSessionCommandService;
+        }
+
+        public Task<SubscribeQuizSessionHostResponse> HandleAsync(SubscribeQuizSessionHostCommand command, CancellationToken cancellationToken) =>
+            _quizSessionCommandService.SubscribeHostAsync(command.SessionId, cancellationToken);
     }
 }

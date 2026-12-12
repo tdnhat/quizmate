@@ -2,6 +2,11 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/config/api-endpoints.ts`, the feature API modules and models under `frontend/src/features/`, and `frontend/src/shared/api/realtime/realtime-codes.ts`.
 
+## 2026-12-13: Hosts follow their live session without joining it
+
+- New `POST /api/quiz-sessions/{id:int}/host-subscription` (host only, needs the `Ws-Connection-Id` header): subscribes the host's realtime connection to the session's `QuizSessionHub` messages and returns `SubscribeQuizSessionHostResponse { currentQuestion }` (`LiveQuestionResponse` while a question is open, else `null`). `403` for anyone but the host, `400` without a connection id, `409` when the connection closed. Before this, only participants were subscribed (on join), so the host page received no participant, question or completion messages.
+- Frontend: `/quizzes/:quizId/host` now only creates the session and replaces the URL with the new `/quiz-sessions/:sessionId/host`, which loads, subscribes (again after a reconnect) and resumes the session. Reloading the host page no longer creates a new session. Library → Hosted Sessions shows Resume for waiting and active sessions. Without the subscription (older API, hub down) the host page refreshes the session every 5 seconds.
+
 ## 2026-12-11: Live sessions accept every question type
 
 - `POST /api/quiz-sessions/{id:int}/answers` (`SubmitQuizSessionAnswerRequest`) takes the same answer fields as a solo attempt: `answerId` (now optional), `selectedAnswerIds`, `textAnswer`, `matchingPairs`, `orderedAnswerIds`. Answers are graded by the question type's grader, partial credit included. An answer that does not belong to the question returns `400` with the grader's message instead of `Invalid answer`.
