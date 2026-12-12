@@ -77,7 +77,7 @@
     "patterns/realtime-push.md",
     "patterns/transaction-boundary.md"
   ],
-  "operations": 148,
+  "operations": 150,
   "db": {
     "contexts": 1,
     "entities": 31,

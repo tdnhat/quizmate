@@ -25,7 +25,7 @@
     "shared": {
       "metrics": {
         "files": 97,
-        "lines": 5839,
+        "lines": 5841,
         "filesOver300": 1,
         "components": 148,
         "hooks": 10,
@@ -167,7 +167,7 @@
     "leaderboards": {
       "metrics": {
         "files": 8,
-        "lines": 321,
+        "lines": 322,
         "components": 2,
         "hooks": 1,
         "useQuery": 1,
@@ -208,10 +208,10 @@
     },
     "quiz-sessions": {
       "metrics": {
-        "files": 16,
-        "lines": 2147,
+        "files": 17,
+        "lines": 2293,
         "filesOver300": 2,
-        "components": 7,
+        "components": 8,
         "hooks": 8,
         "useQuery": 5,
         "useMutation": 2,
@@ -258,7 +258,8 @@
     "quizzes": {
       "metrics": {
         "files": 23,
-        "lines": 2349,
+        "lines": 2435,
+        "filesOver300": 1,
         "components": 9,
         "hooks": 7,
         "useQuery": 4,
