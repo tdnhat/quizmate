@@ -18,6 +18,8 @@ import { Separator } from '@/shared/ui/separator';
 import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
 import { buildNavGroups, LOGOUT_LABEL } from './nav-groups';
 
+const MOBILE_MENU_ID = 'app-mobile-menu';
+
 export interface AppHeaderProps {
 	className?: string;
 	onMobileMenuOpenChange?: (isOpen: boolean) => void;
@@ -158,6 +160,8 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 									onClick={handleToggleMobile}
 									className="text-text-primary"
 									aria-label="Toggle Menu"
+									aria-expanded={mobileOpen}
+									aria-controls={MOBILE_MENU_ID}
 								>
 									<Menu className="h-5 w-5" aria-hidden="true" />
 								</button>
@@ -168,7 +172,23 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 			</header>
 
 			{isAuthenticated && mobileOpen && (
-				<div className="border-b border-border-subtle bg-surface px-4 py-3 shadow-sm md:hidden">
+				<button
+					type="button"
+					tabIndex={-1}
+					aria-hidden="true"
+					onClick={closeMobileDrawer}
+					className="fixed inset-x-0 bottom-0 top-16 z-40 bg-black/40 md:hidden"
+				/>
+			)}
+
+			{isAuthenticated && mobileOpen && (
+				<div
+					id={MOBILE_MENU_ID}
+					onKeyDown={(event) => {
+						if (event.key === 'Escape') closeMobileDrawer();
+					}}
+					className="fixed inset-x-0 top-16 z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border-subtle bg-surface px-4 py-3 shadow-sm md:hidden"
+				>
 					<div className="flex flex-col gap-2.5">
 						<JoinCodeForm
 							className="w-full"
@@ -203,21 +223,21 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 									</p>
 								)}
 								{group.items.map((item) => (
-									<button
+									<Link
 										key={item.path}
-										type="button"
-										onClick={() => {
-											navigate(item.path);
-											closeMobileDrawer();
-										}}
-										className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-text-primary hover:bg-surface-muted"
+										to={item.path}
+										onClick={closeMobileDrawer}
+										aria-current={
+											location.pathname.startsWith(item.path) ? 'page' : undefined
+										}
+										className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-text-primary hover:bg-surface-muted aria-[current=page]:bg-brand-subtle aria-[current=page]:font-medium"
 									>
 										<item.icon
 											className="h-4 w-4 text-brand"
 											aria-hidden="true"
 										/>
 										<span>{item.name}</span>
-									</button>
+									</Link>
 								))}
 								{group.key === 'account' && (
 									<button

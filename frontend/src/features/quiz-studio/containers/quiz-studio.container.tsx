@@ -351,7 +351,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	};
 
 	return (
-		<div className="@container mx-auto max-w-5xl space-y-6 pt-4 pb-24">
+		<div className="@container mx-auto max-w-5xl space-y-6 p-4 pb-24">
 			<div ref={setHeaderNode}>
 				<PageHeader
 					title={

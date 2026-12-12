@@ -86,12 +86,21 @@ export function CurriculumManagementContainer() {
 
 	const busyRowIds = useMemo(() => new Set(state.busyIds), [state.busyIds]);
 	const canReorder = filter.gradeId !== undefined;
+	const pageItems = subjectPage?.items;
+	const isFirstPage = (subjectPage?.page ?? 1) <= 1;
+	const isLastPage = subjectPage
+		? subjectPage.page * subjectPage.pageSize >= subjectPage.totalCount
+		: true;
+	const firstSubjectId = isFirstPage ? pageItems?.[0]?.id : undefined;
+	const lastSubjectId = isLastPage ? pageItems?.[pageItems.length - 1]?.id : undefined;
 
 	const columns = useMemo(
 		() =>
 			createSubjectTableColumns({
 				busyIds: busyRowIds,
 				canReorder,
+				firstSubjectId,
+				lastSubjectId,
 				onMoveOrder: (subject, delta) => {
 					const nextOrder = Math.max(0, (subject.displayOrder ?? 0) + delta);
 					void runRowAction(subject.id, () =>
@@ -118,6 +127,8 @@ export function CurriculumManagementContainer() {
 			busyRowIds,
 			canReorder,
 			dispatch,
+			firstSubjectId,
+			lastSubjectId,
 			reorderMutation,
 			runRowAction,
 			toggleActiveMutation,
@@ -131,7 +142,7 @@ export function CurriculumManagementContainer() {
 	};
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 py-6">
+		<div className="container mx-auto max-w-6xl space-y-6 p-4">
 			<PageHeader
 				title={SUBJECT_LIST_MESSAGES.title}
 				subtitle={SUBJECT_LIST_MESSAGES.subtitle}
