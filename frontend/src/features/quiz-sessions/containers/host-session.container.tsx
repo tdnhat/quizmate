@@ -22,7 +22,10 @@ import type {
 	LiveQuestionResponse,
 	QuizSessionDetailsResponse,
 	QuizSessionParticipantJoinedMessage,
+	QuizSessionScoreUpdatedMessage,
 } from '../models/response/quiz-session.response';
+import { useQuestionCountdown } from '../hooks/use-question-countdown';
+import { QuestionCountdownView } from '../views/question-countdown.view';
 
 type HostPhase = 'lobby' | 'active' | 'ended';
 
@@ -64,6 +67,9 @@ export function HostSessionContainer() {
 	const [error, setError] = useState<string | null>(null);
 	const [isActionBusy, setIsActionBusy] = useState(false);
 	const [isLive, setIsLive] = useState(false);
+	// Participants who answered the open question, from score pushes; resets per question.
+	const [answeredIds, setAnsweredIds] = useState<ReadonlySet<number>>(() => new Set());
+	const remainingSeconds = useQuestionCountdown(currentQuestion);
 	const initializedRef = useRef(false);
 
 	const applyDetails = useCallback((details: QuizSessionDetailsResponse) => {
@@ -181,15 +187,17 @@ export function HostSessionContainer() {
 					const question = payload as LiveQuestionResponse;
 					setCurrentQuestion(question);
 					setCurrentQuestionIndex(question.questionIndex);
+					setAnsweredIds(new Set());
 					setPhase('active');
 					break;
 				}
 				case MessageContentType.QuizSessionScoreUpdated: {
-					const update = payload as { participantId: number; newScore: number };
+					const update = payload as QuizSessionScoreUpdatedMessage;
+					setAnsweredIds((prev) => new Set(prev).add(update.participantId));
 					setParticipants((prev) =>
 						prev.map((p) =>
 							p.participantId === update.participantId
-								? { ...p, score: update.newScore }
+								? { ...p, score: update.score }
 								: p,
 						),
 					);
@@ -233,9 +241,17 @@ export function HostSessionContainer() {
 
 	const joinUrl = `${window.location.origin}${APP_ROUTES.joinSession(session.joinCode)}`;
 
+	// Shown without the scheme so it reads well on a projector.
+	const joinUrlLabel = joinUrl.replace(/^https?:\/\//, '');
+
 	const handleCopyCode = () => {
 		void navigator.clipboard.writeText(session.joinCode);
 		notify.success(QUIZ_SESSIONS_MESSAGES.host.codeCopiedToast);
+	};
+
+	const handleCopyLink = () => {
+		void navigator.clipboard.writeText(joinUrl);
+		notify.success(QUIZ_SESSIONS_MESSAGES.host.linkCopiedToast);
 	};
 
 	// A control request can lose a race with the session finishing (last question, cleanup job).
@@ -255,7 +271,14 @@ export function HostSessionContainer() {
 		}
 	};
 
-	const handleStart = () => runHostAction(() => quizSessionsApi.start(session.id));
+	// Starting only moves the session out of the lobby; open the first question in the same click
+	// so players are not left on "Get ready" until the host finds Next Question.
+	const handleStart = () =>
+		runHostAction(async () => {
+			await quizSessionsApi.start(session.id);
+			await quizSessionsApi.advanceQuestion(session.id);
+		});
+	const canStart = participants.length > 0;
 	const handleNextQuestion = () =>
 		runHostAction(() => quizSessionsApi.advanceQuestion(session.id));
 	const handleEnd = () => runHostAction(() => quizSessionsApi.end(session.id));
@@ -291,15 +314,23 @@ export function HostSessionContainer() {
 
 				<div className="flex flex-wrap items-center gap-2">
 					{phase === 'lobby' && (
-						<Button
-							type="button"
-							disabled={isActionBusy}
-							onClick={() => void handleStart()}
-							className="bg-brand text-brand-foreground hover:bg-brand-hover"
-						>
-							<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
-							{QUIZ_SESSIONS_MESSAGES.host.startSessionButton}
-						</Button>
+						<>
+							{!canStart && (
+								<p id="host-start-hint" className="text-sm text-text-secondary">
+									{QUIZ_SESSIONS_MESSAGES.host.startNeedsParticipants}
+								</p>
+							)}
+							<Button
+								type="button"
+								disabled={isActionBusy || !canStart}
+								aria-describedby={canStart ? undefined : 'host-start-hint'}
+								onClick={() => void handleStart()}
+								className="bg-brand text-brand-foreground hover:bg-brand-hover"
+							>
+								<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
+								{QUIZ_SESSIONS_MESSAGES.host.startSessionButton}
+							</Button>
+						</>
 					)}
 
 					{phase === 'active' && (
@@ -365,11 +396,33 @@ export function HostSessionContainer() {
 							<div className="font-mono text-2xl font-bold tracking-widest text-brand">
 								{session.joinCode}
 							</div>
+							<div className="mt-2 text-xs text-text-muted">
+								{QUIZ_SESSIONS_MESSAGES.host.joinLinkLabel}
+							</div>
+							<div className="break-all text-sm font-medium text-text-primary">
+								{joinUrlLabel}
+							</div>
 						</div>
-						<Button type="button" variant="outline" size="sm" onClick={handleCopyCode}>
-							<Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-							{QUIZ_SESSIONS_MESSAGES.host.copyCodeButton}
-						</Button>
+						<div className="flex flex-wrap justify-center gap-2">
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={handleCopyCode}
+							>
+								<Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+								{QUIZ_SESSIONS_MESSAGES.host.copyCodeButton}
+							</Button>
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={handleCopyLink}
+							>
+								<Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+								{QUIZ_SESSIONS_MESSAGES.host.copyLinkButton}
+							</Button>
+						</div>
 					</CardContent>
 				</Card>
 
@@ -400,6 +453,25 @@ export function HostSessionContainer() {
 									{currentQuestion.text}
 								</CardTitle>
 							</CardHeader>
+							<CardContent className="space-y-3">
+								{remainingSeconds !== null && (
+									<QuestionCountdownView
+										remainingSeconds={remainingSeconds}
+										timeLimitSeconds={currentQuestion.timeLimitSeconds}
+									/>
+								)}
+								{isLive && (
+									<p
+										className="text-sm font-medium text-text-primary"
+										aria-live="polite"
+									>
+										{QUIZ_SESSIONS_MESSAGES.host.answeredCount(
+											answeredIds.size,
+											participants.length,
+										)}
+									</p>
+								)}
+							</CardContent>
 						</Card>
 					)}
 

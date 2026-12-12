@@ -2,6 +2,21 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/config/api-endpoints.ts`, the feature API modules and models under `frontend/src/features/`, and `frontend/src/shared/api/realtime/realtime-codes.ts`.
 
+## 2026-12-13: Live answer key once time is up
+
+- New `GET /api/quiz-sessions/{id:int}/questions/{questionId:int}/answer-key` (`UserOrGuestSession`; the host or a participant) returns `QuizSessionAnswerKeyResponse { questionId, correctAnswerIds, correctAnswers, explanation }`. It answers for a question the host has moved past, for any question once the session is completed, and for the open question once its time limit has passed; before that `409`. `403` for anyone else, `404` for a question outside the session. `correctAnswers` holds text lines: the correct choices, a fill-in-the-blank's accepted answers, `left → right` matching pairs, or the ordering items in order.
+- Frontend: a participant who answered wrong or not at all sees the right answer when the countdown reaches zero (a `409` is retried up to four times, 1.5 s apart; a `404` from an older API shows nothing). Wrong-answer feedback says the answer shows when time is up. Enter submits a fill-in-the-blank answer in a live session.
+
+## 2026-12-13: Live question countdown and points breakdown
+
+- `LiveQuestionResponse` gains `remainingSeconds`: the full `timeLimitSeconds` in `QuizSessionQuestionStarted`, and what is left of it in the join and host-subscription responses, so a late join or reload counts down from the right time. Additive; the frontend falls back to `timeLimitSeconds` when it is missing.
+- Frontend: participants see a countdown and can no longer answer at zero ("Time's up"); answer feedback shows "10 for the answer + 3 speed bonus" from the existing `basePoints` and `timeBonus`. The host's question card shows the countdown and "x of y answered", counted from `QuizSessionScoreUpdated` pushes (live connection only; the count starts again after a reload). Both pages read the push's `score` field; they read a `newScore` field the message never had, which blanked scores in the participant list.
+
+## 2026-12-13: Join codes in any case; public browsing
+
+- Session join codes are matched without regard to case or surrounding spaces in `GET /api/quiz-sessions/by-join-code/{joinCode}`, `POST /api/quiz-sessions/{id:int}/guest-tokens` and `POST /api/quiz-sessions/{id:int}/join`. New sessions get upper-case codes; codes stored in lower case before this change still match. Before, the header form upper-cased what the player typed while stored codes were lower-case hex, so every code typed there returned `404`.
+- Frontend: `/subjects`, `/subjects/:slug`, `/quizzes`, `/quizzes/all` and `/quizzes/:quizId` open without signing in, in the app shell with Log in and Register in the header (these GET endpoints were already anonymous). Taking, hosting, the library and settings still send guests to `/login?returnUrl=…`. The landing page gains a join code box.
+
 ## 2026-12-13: Hosts follow their live session without joining it
 
 - New `POST /api/quiz-sessions/{id:int}/host-subscription` (host only, needs the `Ws-Connection-Id` header): subscribes the host's realtime connection to the session's `QuizSessionHub` messages and returns `SubscribeQuizSessionHostResponse { currentQuestion }` (`LiveQuestionResponse` while a question is open, else `null`). `403` for anyone but the host, `400` without a connection id, `409` when the connection closed. Before this, only participants were subscribed (on join), so the host page received no participant, question or completion messages.

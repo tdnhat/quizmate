@@ -14,7 +14,7 @@ import { realtimeClient } from '@/shared/api/realtime/realtime-client';
 import { useRealtime } from '@/shared/api/realtime/use-realtime';
 import { getGuestSession } from '@/shared/auth/guest-token-storage';
 import { useSession } from '@/shared/auth/use-session';
-import { CheckCircle2, Loader2, Send, Trophy, Users, XCircle } from '@/shared/icons';
+import { CheckCircle2, Clock, Loader2, Send, Trophy, Users, XCircle } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
@@ -23,14 +23,25 @@ import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { quizSessionsApi } from '../api/quiz-sessions.api';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
-import { useSessionResults } from '../hooks/quiz-sessions.queries';
+import { useSessionAnswerKey, useSessionResults } from '../hooks/quiz-sessions.queries';
+import { useQuestionCountdown } from '../hooks/use-question-countdown';
 import type {
 	LiveQuestionResponse,
 	QuizSessionParticipantJoinedMessage,
 	QuizSessionParticipantResultResponse,
+	QuizSessionScoreUpdatedMessage,
 } from '../models/response/quiz-session.response';
+import { AnswerKeyView } from '../views/answer-key.view';
+import { QuestionCountdownView } from '../views/question-countdown.view';
 
 type LivePhase = 'waiting' | 'question' | 'between' | 'ended';
+
+/** Local time the question opened, so a late join still reports a sensible time taken. */
+function questionStartedAt(question: LiveQuestionResponse): number {
+	const elapsed =
+		question.timeLimitSeconds - (question.remainingSeconds ?? question.timeLimitSeconds);
+	return Date.now() - Math.max(0, elapsed) * 1000;
+}
 
 function liveQuestion(question: LiveQuestionResponse) {
 	return {
@@ -66,12 +77,25 @@ export function ParticipateSessionContainer() {
 		isCorrect: boolean;
 		points: number;
 		basePoints: number;
+		timeBonus: number;
 	} | null>(null);
 	const [score, setScore] = useState(0);
 	const [finalResults, setFinalResults] = useState<QuizSessionParticipantResultResponse[] | null>(
 		null,
 	);
 	const questionStartedAtRef = useRef<number>(Date.now());
+	const remainingSeconds = useQuestionCountdown(currentQuestion);
+	// Only a participant who missed the question (or ran out of time) needs the right answer.
+	const answerKeyQuery = useSessionAnswerKey(
+		sessionId,
+		currentQuestion?.questionId,
+		phase === 'question' && remainingSeconds === 0 && feedback?.isCorrect !== true,
+		guestSessionId,
+	);
+	const answerKey =
+		answerKeyQuery.data?.questionId === currentQuestion?.questionId
+			? answerKeyQuery.data
+			: undefined;
 
 	const resultsFallbackQuery = useSessionResults(
 		sessionId,
@@ -102,7 +126,7 @@ export function ParticipateSessionContainer() {
 
 			if (res.currentQuestion) {
 				setCurrentQuestion(res.currentQuestion);
-				questionStartedAtRef.current = Date.now();
+				questionStartedAtRef.current = questionStartedAt(res.currentQuestion);
 				setPhase('question');
 			}
 		} catch (error) {
@@ -161,7 +185,7 @@ export function ParticipateSessionContainer() {
 					setAnswer(undefined);
 					setHasSubmitted(false);
 					setFeedback(null);
-					questionStartedAtRef.current = Date.now();
+					questionStartedAtRef.current = questionStartedAt(q);
 					setPhase('question');
 					break;
 				}
@@ -169,11 +193,11 @@ export function ParticipateSessionContainer() {
 					setPhase('between');
 					break;
 				case MessageContentType.QuizSessionScoreUpdated: {
-					const update = payload as { participantId: number; newScore: number };
+					const update = payload as QuizSessionScoreUpdatedMessage;
 					setParticipants((prev) =>
 						prev.map((p) =>
 							p.participantId === update.participantId
-								? { ...p, score: update.newScore }
+								? { ...p, score: update.score }
 								: p,
 						),
 					);
@@ -250,8 +274,10 @@ export function ParticipateSessionContainer() {
 		);
 	}
 
+	const isTimeUp = remainingSeconds === 0;
+
 	const handleSubmitAnswer = async () => {
-		if (!currentQuestion || hasSubmitted) return;
+		if (!currentQuestion || hasSubmitted || isTimeUp) return;
 		const fields = toAnswerFields(liveQuestion(currentQuestion), answer);
 		if (!fields) return;
 		setIsSubmitting(true);
@@ -272,6 +298,7 @@ export function ParticipateSessionContainer() {
 				isCorrect: res.isCorrect,
 				points: res.points,
 				basePoints: res.basePoints,
+				timeBonus: res.timeBonus,
 			});
 		} catch (error) {
 			notify.error(error);
@@ -327,6 +354,13 @@ export function ParticipateSessionContainer() {
 						<CardTitle className="pt-1 text-lg text-text-primary">
 							{currentQuestion.text}
 						</CardTitle>
+						{remainingSeconds !== null && !feedback && !isTimeUp && (
+							<QuestionCountdownView
+								className="pt-2"
+								remainingSeconds={remainingSeconds}
+								timeLimitSeconds={currentQuestion.timeLimitSeconds}
+							/>
+						)}
 					</CardHeader>
 
 					<CardContent className="space-y-4">
@@ -349,7 +383,12 @@ export function ParticipateSessionContainer() {
 							question={liveQuestion(currentQuestion)}
 							value={answer}
 							onChange={setAnswer}
-							disabled={hasSubmitted || isSubmitting}
+							disabled={hasSubmitted || isSubmitting || isTimeUp}
+							onSubmit={() => {
+								if (isAnswered(liveQuestion(currentQuestion), answer)) {
+									void handleSubmitAnswer();
+								}
+							}}
 						/>
 
 						{feedback ? (
@@ -378,6 +417,32 @@ export function ParticipateSessionContainer() {
 													feedback.points,
 												)
 											: QUIZ_SESSIONS_MESSAGES.participate.incorrectFeedback}
+									{!feedback.isCorrect && !isTimeUp && (
+										<span className="block text-xs font-normal">
+											{QUIZ_SESSIONS_MESSAGES.participate.answerAfterTimeUp}
+										</span>
+									)}
+									{feedback.timeBonus > 0 && (
+										<span className="block text-xs font-normal">
+											{QUIZ_SESSIONS_MESSAGES.participate.pointsBreakdown(
+												feedback.basePoints,
+												feedback.timeBonus,
+											)}
+										</span>
+									)}
+								</span>
+							</div>
+						) : isTimeUp ? (
+							<div
+								role="status"
+								className="flex items-center gap-2 rounded-lg border border-border-default bg-surface-muted p-3 text-sm text-text-secondary"
+							>
+								<Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+								<span>
+									<span className="font-medium text-text-primary">
+										{QUIZ_SESSIONS_MESSAGES.participate.timeUpTitle}.
+									</span>{' '}
+									{QUIZ_SESSIONS_MESSAGES.participate.timeUpMessage}
 								</span>
 							</div>
 						) : (
@@ -402,6 +467,8 @@ export function ParticipateSessionContainer() {
 									: QUIZ_SESSIONS_MESSAGES.participate.submitAnswerButton}
 							</Button>
 						)}
+
+						{answerKey && <AnswerKeyView answerKey={answerKey} />}
 					</CardContent>
 				</Card>
 			)}

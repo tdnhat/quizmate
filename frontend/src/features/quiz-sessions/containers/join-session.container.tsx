@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
+import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { saveGuestSession } from '@/shared/auth/guest-token-storage';
 import { useSession } from '@/shared/auth/use-session';
 import { Loader2, Users } from '@/shared/icons';
@@ -9,6 +10,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
+import { JoinCodeForm } from '@/shared/ui/join-code-form';
 import { Label } from '@/shared/ui/label';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
@@ -36,13 +38,54 @@ export function JoinSessionContainer() {
 	}
 
 	const session = sessionQuery.data;
+	const error = sessionQuery.error;
+	const isWrongCode = isApiError(error) && (error.status === 404 || error.status === 400);
+	if (isWrongCode) {
+		// 404: no session with this code; 400: the session no longer takes players.
+		const isClosed = error.status === 400;
+		return (
+			<div className="flex min-h-screen items-center justify-center p-4">
+				<Card className="w-full max-w-md border-border-default bg-surface">
+					<CardHeader>
+						<CardTitle className="text-xl text-text-primary">
+							{isClosed
+								? QUIZ_SESSIONS_MESSAGES.join.notJoinableTitle
+								: QUIZ_SESSIONS_MESSAGES.join.notFoundTitle}
+						</CardTitle>
+						<CardDescription>
+							{isClosed
+								? error.message
+								: QUIZ_SESSIONS_MESSAGES.join.wrongCodeMessage(joinCode)}
+						</CardDescription>
+					</CardHeader>
+					<CardContent className="space-y-4">
+						<div className="space-y-1.5">
+							<p className="text-sm font-medium text-text-primary">
+								{QUIZ_SESSIONS_MESSAGES.join.tryAnotherCode}
+							</p>
+							<JoinCodeForm
+								inputClassName="h-10 font-mono tracking-widest"
+								onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
+							/>
+						</div>
+						<Button asChild variant="ghost" size="sm">
+							<Link to={isAuthenticated ? APP_ROUTES.home : APP_ROUTES.landing}>
+								{QUIZ_SESSIONS_MESSAGES.join.goHome}
+							</Link>
+						</Button>
+					</CardContent>
+				</Card>
+			</div>
+		);
+	}
+
 	if (sessionQuery.isError || !session) {
 		return (
 			<div className="flex min-h-screen items-center justify-center p-4">
 				<LoadError
 					mode="page"
-					title={QUIZ_SESSIONS_MESSAGES.join.notFoundTitle}
-					message={QUIZ_SESSIONS_MESSAGES.join.notFoundMessage}
+					title={QUIZ_SESSIONS_MESSAGES.join.loadErrorTitle}
+					message={getApiErrorMessage(error)}
 					onRetry={() => void sessionQuery.refetch()}
 				/>
 			</div>

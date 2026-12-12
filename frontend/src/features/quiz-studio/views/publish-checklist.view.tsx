@@ -34,10 +34,7 @@ export function PublishChecklistView({ errors, onSelect }: PublishChecklistViewP
 											className="text-left underline-offset-2 hover:underline focus-visible:underline"
 											onClick={() => onSelect(error)}
 										>
-											{QUIZ_STUDIO_MESSAGES.publishErrorItem(
-												error.field,
-												error.message,
-											)}
+											{error.message}
 										</button>
 										{error.isBroken && (
 											<span className="ml-2 text-xs font-medium">

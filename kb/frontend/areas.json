@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 15,
-        "lines": 1162,
+        "lines": 1225,
         "components": 11,
         "useState": 12
       },
@@ -25,7 +25,7 @@
     "shared": {
       "metrics": {
         "files": 97,
-        "lines": 5836,
+        "lines": 5839,
         "filesOver300": 1,
         "components": 148,
         "hooks": 10,
@@ -154,7 +154,7 @@
     "landing": {
       "metrics": {
         "files": 9,
-        "lines": 348,
+        "lines": 368,
         "components": 7
       },
       "folders": [
@@ -208,16 +208,16 @@
     },
     "quiz-sessions": {
       "metrics": {
-        "files": 13,
-        "lines": 1819,
+        "files": 16,
+        "lines": 2147,
         "filesOver300": 2,
-        "components": 5,
-        "hooks": 6,
-        "useQuery": 4,
+        "components": 7,
+        "hooks": 8,
+        "useQuery": 5,
         "useMutation": 2,
-        "useState": 24,
-        "httpCallSites": 14,
-        "testFiles": 1,
+        "useState": 26,
+        "httpCallSites": 15,
+        "testFiles": 2,
         "unusedExports": 2
       },
       "folders": [
@@ -226,21 +226,22 @@
         "features/quiz-sessions/configurations",
         "features/quiz-sessions/containers",
         "features/quiz-sessions/hooks",
-        "features/quiz-sessions/models"
+        "features/quiz-sessions/models",
+        "features/quiz-sessions/views"
       ]
     },
     "quiz-studio": {
       "metrics": {
-        "files": 17,
-        "lines": 2674,
+        "files": 18,
+        "lines": 2819,
         "filesOver300": 3,
         "components": 7,
         "hooks": 4,
         "useQuery": 1,
         "useMutation": 3,
-        "useState": 12,
+        "useState": 15,
         "httpCallSites": 16,
-        "testFiles": 4
+        "testFiles": 5
       },
       "folders": [
         "features/quiz-studio",
@@ -257,14 +258,14 @@
     "quizzes": {
       "metrics": {
         "files": 23,
-        "lines": 2308,
+        "lines": 2349,
         "components": 9,
         "hooks": 7,
         "useQuery": 4,
         "useMutation": 2,
         "useState": 1,
         "httpCallSites": 5,
-        "testFiles": 2
+        "testFiles": 3
       },
       "folders": [
         "features/quizzes",

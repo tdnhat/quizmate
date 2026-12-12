@@ -7,7 +7,11 @@ import { APP_ROUTES } from '@/config/app-routes';
 import { SubjectPickerContainer, useTopics } from '@/features/curriculum';
 import { libraryKeys } from '@/features/library';
 import { parseEntityId } from '@/lib/entity-id';
-import { isApiError, type PublishValidationError } from '@/shared/api/api-error';
+import {
+	getApiErrorMessage,
+	isApiError,
+	type PublishValidationError,
+} from '@/shared/api/api-error';
 import { MessageContentType, WebSocketAction } from '@/shared/api/realtime/realtime-codes';
 import { realtimeClient } from '@/shared/api/realtime/realtime-client';
 import { useRealtime } from '@/shared/api/realtime/use-realtime';
@@ -15,7 +19,8 @@ import { useSession } from '@/shared/auth/use-session';
 import { FormField } from '@/shared/forms/form-field';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
-import { AlertCircle, Loader2, Plus, RefreshCw, Sparkles } from '@/shared/icons';
+import { cn } from '@/lib/cn';
+import { AlertCircle, Eye, Loader2, Plus, RefreshCw, Sparkles } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
@@ -57,6 +62,7 @@ import {
 	publishErrorFieldPath,
 	validateForPublish,
 } from '../utils/validate-for-publish.utility';
+import { getStudioPublishState } from '../utils/studio-publish-state.utility';
 import { PublishChecklistView } from '../views/publish-checklist.view';
 import { StudioActionBarView } from '../views/studio-action-bar.view';
 import { AiDraftDialogContainer, type AiDraftContext } from './ai-draft-dialog.container';
@@ -85,9 +91,13 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	const [quizId, setQuizId] = useState<number | undefined>(parsedId);
 	const [draftVersion, setDraftVersion] = useState<DraftVersion | undefined>(undefined);
 	const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
+	const [quizStatus, setQuizStatus] = useState<string | undefined>(undefined);
+	const [hasPublishedVersion, setHasPublishedVersion] = useState(false);
 	const [isStaleDraft, setIsStaleDraft] = useState(false);
 	const [publishErrors, setPublishErrors] = useState<PublishValidationError[]>([]);
 	const [isPublishing, setIsPublishing] = useState(false);
+	const [publishFailure, setPublishFailure] = useState<string | null>(null);
+	const publishFeedbackRef = useRef<HTMLDivElement | null>(null);
 	const [aiOpen, setAiOpen] = useState(false);
 	const publishPollRef = useRef<AbortController | null>(null);
 
@@ -135,9 +145,19 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		if (mode === 'edit' && draftQuery.data) {
 			setQuizId(draftQuery.data.id);
 			setHasUnpublishedChanges(draftQuery.data.hasUnpublishedChanges);
+			setQuizStatus(draftQuery.data.status);
+			setHasPublishedVersion(draftQuery.data.publishedId !== null);
 			form.reset(toFormValues(draftQuery.data));
 		}
 	}, [mode, draftQuery.data, form]);
+
+	// The checklist and failure banner sit above the form, while Publish is often clicked from the
+	// floating action bar at the bottom: bring the feedback into view so the click has a visible result.
+	const hasPublishFeedback = publishErrors.length > 0 || publishFailure !== null;
+	useEffect(() => {
+		if (!hasPublishFeedback) return;
+		publishFeedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	}, [hasPublishFeedback, publishErrors, publishFailure]);
 
 	/** Ends a publish from whichever source answers first: the response, a realtime push, or polling. */
 	function finishPublish(id: number, succeeded: boolean, errorMessage?: string | null) {
@@ -145,13 +165,34 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		publishPollRef.current = null;
 		setIsPublishing(false);
 		if (succeeded) {
+			setPublishFailure(null);
 			setHasUnpublishedChanges(false);
+			setQuizStatus('Published');
+			setHasPublishedVersion(true);
 			notify.success(QUIZ_STUDIO_MESSAGES.toasts.publishSucceeded);
 			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(id) });
 			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
 		} else {
-			notify.error(errorMessage || QUIZ_STUDIO_MESSAGES.toasts.publishFailed);
+			setPublishFailure(errorMessage || QUIZ_STUDIO_MESSAGES.toasts.publishFailed);
 		}
+	}
+
+	/**
+	 * A timed-out or dropped publish request may still have been applied on the server.
+	 * Read the draft back before telling the author it failed.
+	 */
+	async function reconcileUnansweredPublish(id: number) {
+		try {
+			const draft = await quizStudioApi.getDraft(id);
+			if (draft.status === 'Published' && !draft.hasUnpublishedChanges) {
+				finishPublish(id, true);
+				return;
+			}
+		} catch {
+			// The read failed too; report the publish as not confirmed below.
+		}
+		setIsPublishing(false);
+		setPublishFailure(QUIZ_STUDIO_MESSAGES.publishUnconfirmed);
 	}
 
 	useRealtime<{ quizId?: number; errorMessage?: string }>(
@@ -208,6 +249,8 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 			setQuizId(response.id);
 			setDraftVersion(response.draftVersion);
 			setHasUnpublishedChanges(response.hasUnpublishedChanges);
+			setQuizStatus(response.status);
+			setHasPublishedVersion(response.publishedId !== null);
 
 			const updatedQuestions = values.questions.map((q, qIdx) => {
 				const savedQ = response.questions[qIdx];
@@ -249,6 +292,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	});
 
 	const handlePublish = form.handleSubmit(async (values) => {
+		setPublishFailure(null);
 		const clientErrors = validateForPublish(values);
 		setPublishErrors(clientErrors);
 		if (clientErrors.length > 0) return;
@@ -315,9 +359,13 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					if (controller.signal.aborted) return;
 					publishPollRef.current = null;
 					setIsPublishing(false);
-					notify.error(error);
+					setPublishFailure(getApiErrorMessage(error));
 				});
 		} catch (error) {
+			if (isApiError(error) && error.isNetworkError) {
+				await reconcileUnansweredPublish(savedId);
+				return;
+			}
 			setIsPublishing(false);
 			if (isApiError(error)) {
 				if (error.status === 409) {
@@ -339,6 +387,14 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	};
 
 	const busy = saveMutation.isPending || isPublishing;
+	const publishState = getStudioPublishState({
+		quizId,
+		status: quizStatus,
+		hasPublishedVersion,
+		hasUnpublishedChanges,
+	});
+	const publishStateLabel =
+		publishState === 'unsaved' ? null : QUIZ_STUDIO_MESSAGES.publishStateBadge[publishState];
 
 	const handleSelectPublishError = (error: PublishValidationError) => {
 		const path = publishErrorFieldPath(error, form.getValues());
@@ -361,9 +417,17 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					}
 					subtitle={QUIZ_STUDIO_MESSAGES.subtitle}
 					titleAddon={
-						hasUnpublishedChanges && (
-							<Badge variant="secondary">
-								{QUIZ_STUDIO_MESSAGES.unpublishedChangesBadge}
+						publishStateLabel && (
+							<Badge
+								variant="secondary"
+								className={cn(
+									publishState === 'published' &&
+										'bg-success-subtle text-success-foreground hover:bg-success-subtle',
+									publishState === 'neverPublished' &&
+										'bg-warning-subtle text-warning-foreground hover:bg-warning-subtle',
+								)}
+							>
+								{publishStateLabel}
 							</Badge>
 						)
 					}
@@ -379,6 +443,15 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 									{QUIZ_STUDIO_MESSAGES.backToLibrary}
 								</Link>
 							</Button>
+
+							{quizId && hasPublishedVersion && (
+								<Button asChild variant="outline">
+									<Link to={APP_ROUTES.quizDetail(quizId)}>
+										<Eye className="h-4 w-4" aria-hidden="true" />
+										{QUIZ_STUDIO_MESSAGES.viewQuizButton}
+									</Link>
+								</Button>
+							)}
 
 							<Button
 								type="button"
@@ -443,7 +516,27 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 				</Alert>
 			)}
 
-			<PublishChecklistView errors={publishErrors} onSelect={handleSelectPublishError} />
+			<div ref={publishFeedbackRef} className="space-y-4 empty:hidden">
+				{publishFailure && (
+					<Alert variant="destructive" aria-live="polite">
+						<AlertCircle className="h-4 w-4" aria-hidden="true" />
+						<AlertTitle>{QUIZ_STUDIO_MESSAGES.publishFailedTitle}</AlertTitle>
+						<AlertDescription className="space-y-2 pt-1">
+							<p>{publishFailure}</p>
+							<Button
+								type="button"
+								size="sm"
+								variant="outline"
+								disabled={busy}
+								onClick={() => void handlePublish()}
+							>
+								{QUIZ_STUDIO_MESSAGES.retryPublishButton}
+							</Button>
+						</AlertDescription>
+					</Alert>
+				)}
+				<PublishChecklistView errors={publishErrors} onSelect={handleSelectPublishError} />
+			</div>
 
 			<Card className="border-border-default bg-surface">
 				<CardHeader>
@@ -645,7 +738,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 			{!isHeaderVisible && (
 				<StudioActionBarView
 					isDirty={form.formState.isDirty}
-					hasUnpublishedChanges={hasUnpublishedChanges}
+					publishStateLabel={publishStateLabel}
 					isSaving={saveMutation.isPending}
 					isPublishing={isPublishing}
 					disabled={busy}

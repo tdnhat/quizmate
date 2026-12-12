@@ -9,8 +9,9 @@ namespace QuizMate.Application.QuizSessions.Mappers
     internal static class LiveQuestionMapper
     {
         // Shuffles are seeded by the session, so the host and every participant see the same order.
-        public static LiveQuestionResponse Map(Question question, int index, int sessionId)
+        public static LiveQuestionResponse Map(Question question, int index, int sessionId, int? remainingSeconds = null)
         {
+            var timeLimitSeconds = QuizSessionParticipant.GetAnswerTimeLimitSeconds(question);
             var response = new LiveQuestionResponse
             {
                 QuestionIndex = index,
@@ -20,7 +21,8 @@ namespace QuizMate.Application.QuizSessions.Mappers
                 ContentFormat = question.ContentFormat.ToString(),
                 ImageUrl = question.ImageUrl,
                 AudioUrl = question.AudioUrl,
-                TimeLimitSeconds = QuizSessionParticipant.GetAnswerTimeLimitSeconds(question),
+                TimeLimitSeconds = timeLimitSeconds,
+                RemainingSeconds = Math.Clamp(remainingSeconds ?? timeLimitSeconds, 0, timeLimitSeconds),
                 // A fill-in-the-blank question's answer rows are its accepted answers, so participants get none.
                 Answers = question.QuestionType == QuestionType.FillInTheBlank
                     ? []

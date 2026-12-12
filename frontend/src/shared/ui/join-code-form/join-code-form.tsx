@@ -21,7 +21,8 @@ export function JoinCodeForm({
 
 	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		const code = joinCode.trim().toUpperCase();
+		// Sent as typed: the API matches codes in any case.
+		const code = joinCode.trim();
 		if (!code) return;
 		setJoinCode('');
 		onJoin(code);
