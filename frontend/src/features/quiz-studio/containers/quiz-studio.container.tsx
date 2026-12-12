@@ -26,6 +26,7 @@ import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { LoadError } from '@/shared/ui/load-error';
+import { PageHeader } from '@/shared/ui/page-header';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { TagInput } from '@/shared/ui/tag-input';
@@ -57,6 +58,7 @@ import {
 	validateForPublish,
 } from '../utils/validate-for-publish.utility';
 import { PublishChecklistView } from '../views/publish-checklist.view';
+import { StudioActionBarView } from '../views/studio-action-bar.view';
 import { AiDraftDialogContainer, type AiDraftContext } from './ai-draft-dialog.container';
 import { QuestionEditorContainer } from './question-editor.container';
 
@@ -108,6 +110,19 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	});
 
 	useUnsavedChanges(form.formState.isDirty);
+
+	// Show the floating Save / Publish bar once the header (and its buttons) scrolls away.
+	const [headerNode, setHeaderNode] = useState<HTMLDivElement | null>(null);
+	const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+	useEffect(() => {
+		const node = headerNode;
+		if (!node || typeof IntersectionObserver === 'undefined') return;
+		const observer = new IntersectionObserver(([entry]) =>
+			setIsHeaderVisible(entry.isIntersecting),
+		);
+		observer.observe(node);
+		return () => observer.disconnect();
+	}, [headerNode]);
 
 	const subjectId = useWatch({ control: form.control, name: 'subjectId' });
 	const topicsQuery = useTopics(subjectId > 0 ? subjectId : undefined);
@@ -336,72 +351,75 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	};
 
 	return (
-		<div className="@container mx-auto max-w-5xl space-y-6 py-4">
-			<div className="flex flex-col gap-4 @4xl:flex-row @4xl:items-center @4xl:justify-between">
-				<div>
-					<div className="flex flex-wrap items-center gap-2">
-						<h1 className="text-2xl font-bold text-brand">
-							{mode === 'edit'
-								? QUIZ_STUDIO_MESSAGES.editTitle
-								: QUIZ_STUDIO_MESSAGES.createTitle}
-						</h1>
-						{hasUnpublishedChanges && (
+		<div className="@container mx-auto max-w-5xl space-y-6 pt-4 pb-24">
+			<div ref={setHeaderNode}>
+				<PageHeader
+					title={
+						mode === 'edit'
+							? QUIZ_STUDIO_MESSAGES.editTitle
+							: QUIZ_STUDIO_MESSAGES.createTitle
+					}
+					subtitle={QUIZ_STUDIO_MESSAGES.subtitle}
+					titleAddon={
+						hasUnpublishedChanges && (
 							<Badge variant="secondary">
 								{QUIZ_STUDIO_MESSAGES.unpublishedChangesBadge}
 							</Badge>
-						)}
-					</div>
-					<p className="text-sm text-text-secondary">{QUIZ_STUDIO_MESSAGES.subtitle}</p>
-				</div>
+						)
+					}
+					actions={
+						<div className="grid w-full grid-cols-2 gap-2 @xl:flex @xl:w-auto @xl:flex-wrap @xl:items-center">
+							<Button
+								asChild
+								variant="ghost"
+								size="sm"
+								className="whitespace-normal text-center"
+							>
+								<Link to={APP_ROUTES.library}>
+									{QUIZ_STUDIO_MESSAGES.backToLibrary}
+								</Link>
+							</Button>
 
-				<div className="grid grid-cols-2 gap-2 @xl:flex @xl:flex-wrap @xl:items-center">
-					<Button
-						asChild
-						variant="ghost"
-						size="sm"
-						className="whitespace-normal text-center"
-					>
-						<Link to={APP_ROUTES.library}>{QUIZ_STUDIO_MESSAGES.backToLibrary}</Link>
-					</Button>
+							<Button
+								type="button"
+								variant="outline"
+								disabled={busy}
+								onClick={() => setAiOpen(true)}
+							>
+								<Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
+								{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
+							</Button>
 
-					<Button
-						type="button"
-						variant="outline"
-						disabled={busy}
-						onClick={() => setAiOpen(true)}
-					>
-						<Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
-						{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
-					</Button>
+							<Button
+								type="button"
+								variant="outline"
+								disabled={busy}
+								onClick={() => void handleSave()}
+							>
+								{saveMutation.isPending && (
+									<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+								)}
+								{saveMutation.isPending
+									? QUIZ_STUDIO_MESSAGES.savingDraftButton
+									: QUIZ_STUDIO_MESSAGES.saveDraftButton}
+							</Button>
 
-					<Button
-						type="button"
-						variant="outline"
-						disabled={busy}
-						onClick={() => void handleSave()}
-					>
-						{saveMutation.isPending && (
-							<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-						)}
-						{saveMutation.isPending
-							? QUIZ_STUDIO_MESSAGES.savingDraftButton
-							: QUIZ_STUDIO_MESSAGES.saveDraftButton}
-					</Button>
-
-					<Button
-						type="button"
-						disabled={busy}
-						onClick={() => void handlePublish()}
-						className="bg-brand text-brand-foreground hover:bg-brand-hover"
-					>
-						{isPublishing && (
-							<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-						)}
-						{isPublishing
-							? QUIZ_STUDIO_MESSAGES.publishingButton
-							: QUIZ_STUDIO_MESSAGES.publishButton}
-					</Button>
-				</div>
+							<Button
+								type="button"
+								disabled={busy}
+								onClick={() => void handlePublish()}
+								className="bg-brand text-brand-foreground hover:bg-brand-hover"
+							>
+								{isPublishing && (
+									<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+								)}
+								{isPublishing
+									? QUIZ_STUDIO_MESSAGES.publishingButton
+									: QUIZ_STUDIO_MESSAGES.publishButton}
+							</Button>
+						</div>
+					}
+				/>
 			</div>
 
 			{isStaleDraft && (
@@ -623,6 +641,18 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					/>
 				))}
 			</div>
+
+			{!isHeaderVisible && (
+				<StudioActionBarView
+					isDirty={form.formState.isDirty}
+					hasUnpublishedChanges={hasUnpublishedChanges}
+					isSaving={saveMutation.isPending}
+					isPublishing={isPublishing}
+					disabled={busy}
+					onSave={() => void handleSave()}
+					onPublish={() => void handlePublish()}
+				/>
+			)}
 
 			{aiOpen && (
 				<AiDraftDialogContainer

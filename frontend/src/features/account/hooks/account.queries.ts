@@ -16,6 +16,8 @@ export function useLoginMutation() {
 
 	return useMutation({
 		mutationFn: (request: LoginRequest) => accountApi.login(request),
+		// The login form shows every failure inline; a toast would repeat it.
+		meta: { skipGlobalError: true },
 		onSuccess: (user) => {
 			setSession(user.token, user);
 			notify.success(ACCOUNT_TOAST_MESSAGES.loginSucceeded);
@@ -28,6 +30,8 @@ export function useRegisterMutation() {
 
 	return useMutation({
 		mutationFn: (request: RegisterRequest) => accountApi.register(request),
+		// The register form shows every failure inline; a toast would repeat it.
+		meta: { skipGlobalError: true },
 		onSuccess: (response) => {
 			setSession(response.token);
 			notify.success(ACCOUNT_TOAST_MESSAGES.registerSucceeded);

@@ -1,20 +1,10 @@
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import {
-	Bell,
-	BookCheck,
-	BookOpen,
-	FolderTree,
-	House,
-	Layers,
-	LogOut,
-	Menu,
-	Settings,
-} from '@/shared/icons';
+import { BookOpen, LogOut, Menu, Plus, Settings } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import {
 	DropdownMenu,
@@ -23,7 +13,10 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
-import { Input } from '@/shared/ui/input';
+import { JoinCodeForm } from '@/shared/ui/join-code-form';
+import { Separator } from '@/shared/ui/separator';
+import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
+import { buildNavGroups, LOGOUT_LABEL } from './nav-groups';
 
 export interface AppHeaderProps {
 	className?: string;
@@ -32,7 +25,6 @@ export interface AppHeaderProps {
 
 export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps) {
 	const [mobileOpen, setMobileOpen] = useState(false);
-	const [joinCode, setJoinCode] = useState('');
 	const [hasAvatarError, setHasAvatarError] = useState(false);
 
 	const { user, isAuthenticated, clearSession } = useSession();
@@ -51,12 +43,9 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 		onMobileMenuOpenChange?.(next);
 	};
 
-	const handleJoinSubmit = (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		const code = joinCode.trim().toUpperCase();
-		if (!code) return;
-		setJoinCode('');
-		navigate(APP_ROUTES.joinSession(code));
+	const closeMobileDrawer = () => {
+		setMobileOpen(false);
+		onMobileMenuOpenChange?.(false);
 	};
 
 	const handleLogout = () => {
@@ -64,16 +53,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 
-	const navItems = [
-		{ icon: House, name: 'Home', path: APP_ROUTES.home },
-		{ icon: Layers, name: 'Subjects', path: APP_ROUTES.subjects },
-		{ icon: BookCheck, name: 'Quizzes', path: APP_ROUTES.quizzes },
-		{ icon: BookOpen, name: 'Library', path: APP_ROUTES.library },
-		...(admin
-			? [{ icon: FolderTree, name: 'Manage Curriculum', path: APP_ROUTES.adminCurriculum }]
-			: []),
-		{ icon: Settings, name: 'Settings', path: APP_ROUTES.settings },
-	];
+	const navGroups = buildNavGroups({ isAdmin: admin });
 
 	return (
 		<>
@@ -84,48 +64,21 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 				)}
 			>
 				<div className="flex items-center gap-4 md:gap-8">
-					<Link to={APP_ROUTES.landing}>
+					<Link to={isAuthenticated ? APP_ROUTES.home : APP_ROUTES.landing}>
 						<img src="/Logo.svg" alt="QuizMate Logo" className="h-8 w-auto" />
 					</Link>
 				</div>
 
 				{isAuthenticated && (
 					<>
-						<form
-							onSubmit={handleJoinSubmit}
-							className="hidden items-center gap-2 md:flex"
-						>
-							<span className="hidden whitespace-nowrap font-semibold text-brand lg:inline">
-								Join a session? Enter join code:
-							</span>
-							<Input
-								value={joinCode}
-								onChange={(e) => setJoinCode(e.target.value)}
-								placeholder="Enter join code"
-								aria-label="Session join code"
-								className="h-9 w-36"
-							/>
-							<Button
-								type="submit"
-								size="sm"
-								disabled={!joinCode.trim()}
-								className="bg-brand text-brand-foreground hover:bg-brand-hover"
-							>
-								Join
-							</Button>
-						</form>
+						<JoinCodeForm
+							showLabel
+							className="hidden md:flex"
+							inputClassName="w-36"
+							onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
+						/>
 
 						<div className="flex items-center gap-2 md:gap-4">
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon"
-								aria-label="Notifications"
-								className="text-text-secondary"
-							>
-								<Bell className="h-5 w-5" aria-hidden="true" />
-							</Button>
-
 							<Button
 								type="button"
 								size="sm"
@@ -133,7 +86,8 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 								onClick={() => navigate(APP_ROUTES.quizCreate)}
 								className="hidden bg-brand text-brand-foreground hover:bg-brand-hover md:inline-flex"
 							>
-								Create
+								<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+								Create quiz
 							</Button>
 
 							<DropdownMenu>
@@ -162,12 +116,14 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 										<div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-subtle text-sm font-semibold text-brand">
 											{initial}
 										</div>
-										<div className="truncate px-3 py-1 text-sm font-semibold text-brand">
+										<div className="truncate px-3 py-1 text-sm font-semibold text-text-primary">
 											{displayName}
 										</div>
 									</div>
 									<DropdownMenuSeparator />
-									<DropdownMenuItem onSelect={() => navigate(APP_ROUTES.settings)}>
+									<DropdownMenuItem
+										onSelect={() => navigate(APP_ROUTES.settings)}
+									>
 										<Settings
 											className="mr-2 h-4 w-4 text-brand"
 											aria-hidden="true"
@@ -182,12 +138,16 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 										<span>My Quizzes</span>
 									</DropdownMenuItem>
 									<DropdownMenuSeparator />
+									<div className="px-2 py-1.5">
+										<ThemeModeControl isCompact size="sm" />
+									</div>
+									<DropdownMenuSeparator />
 									<DropdownMenuItem
 										onSelect={handleLogout}
 										className="text-danger focus:text-danger"
 									>
 										<LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
-										<span>Log out</span>
+										<span>{LOGOUT_LABEL}</span>
 									</DropdownMenuItem>
 								</DropdownMenuContent>
 							</DropdownMenu>
@@ -208,31 +168,69 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 			</header>
 
 			{isAuthenticated && mobileOpen && (
-				<div className="border-b border-border-subtle bg-surface px-4 py-2 shadow-sm md:hidden">
-					<nav className="flex flex-col gap-1">
-						{navItems.map((item) => (
-							<button
-								key={item.path}
-								type="button"
-								onClick={() => {
-									navigate(item.path);
-									setMobileOpen(false);
-									onMobileMenuOpenChange?.(false);
-								}}
-								className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-text-primary hover:bg-surface-muted"
-							>
-								<item.icon className="h-4 w-4 text-brand" aria-hidden="true" />
-								<span>{item.name}</span>
-							</button>
-						))}
-						<button
+				<div className="border-b border-border-subtle bg-surface px-4 py-3 shadow-sm md:hidden">
+					<div className="flex flex-col gap-2.5">
+						<JoinCodeForm
+							className="w-full"
+							onJoin={(code) => {
+								navigate(APP_ROUTES.joinSession(code));
+								closeMobileDrawer();
+							}}
+						/>
+						<Button
 							type="button"
-							onClick={handleLogout}
-							className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-danger hover:bg-surface-muted"
+							size="sm"
+							disabled={isCreatingQuiz}
+							onClick={() => {
+								navigate(APP_ROUTES.quizCreate);
+								closeMobileDrawer();
+							}}
+							className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
 						>
-							<LogOut className="h-4 w-4" aria-hidden="true" />
-							<span>Log out</span>
-						</button>
+							<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+							Create quiz
+						</Button>
+					</div>
+
+					<Separator className="my-3" />
+
+					<nav aria-label="Main" className="flex flex-col gap-3">
+						{navGroups.map((group) => (
+							<div key={group.key} className="flex flex-col gap-1">
+								{group.label && (
+									<p className="px-2 text-xs font-medium text-text-muted">
+										{group.label}
+									</p>
+								)}
+								{group.items.map((item) => (
+									<button
+										key={item.path}
+										type="button"
+										onClick={() => {
+											navigate(item.path);
+											closeMobileDrawer();
+										}}
+										className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-text-primary hover:bg-surface-muted"
+									>
+										<item.icon
+											className="h-4 w-4 text-brand"
+											aria-hidden="true"
+										/>
+										<span>{item.name}</span>
+									</button>
+								))}
+								{group.key === 'account' && (
+									<button
+										type="button"
+										onClick={handleLogout}
+										className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-danger hover:bg-surface-muted"
+									>
+										<LogOut className="h-4 w-4" aria-hidden="true" />
+										<span>{LOGOUT_LABEL}</span>
+									</button>
+								)}
+							</div>
+						))}
 					</nav>
 				</div>
 			)}

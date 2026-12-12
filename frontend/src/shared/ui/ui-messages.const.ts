@@ -7,6 +7,8 @@ export const UI_MESSAGES = {
 		retry: 'Try again',
 		clearFilters: 'Clear filters',
 		loading: 'Loading...',
+		goBack: 'Go back',
+		goHome: 'Go to Home',
 	},
 	confirm: {
 		discardTitle: 'Discard unsaved changes?',
@@ -15,8 +17,25 @@ export const UI_MESSAGES = {
 		selectReplacementPlaceholder: 'Select a replacement...',
 	},
 	loadError: {
-		defaultTitle: 'Unable to load content',
-		defaultMessage: 'Something went wrong while loading this section. Please try again.',
+		defaultTitle: "This section didn't load",
+		defaultMessage:
+			'The request failed or timed out. Try again, and reload the page if it keeps failing.',
+	},
+	crash: {
+		title: 'This page stopped working',
+		message:
+			'An unexpected error broke this page. Reload to continue; unsaved changes here will be lost.',
+		reload: 'Reload page',
+	},
+	notFound: {
+		title: 'Page not found',
+		message:
+			"There's no page at this address. The link may be mistyped, or the page has moved.",
+	},
+	forbidden: {
+		title: 'Access denied',
+		message:
+			"Your account doesn't have permission to view this page. Sign in with another account or go back.",
 	},
 	pagination: {
 		previousPage: 'Previous page',
@@ -30,5 +49,17 @@ export const UI_MESSAGES = {
 	},
 	tagInput: {
 		removeTag: (tag: string) => `Remove ${tag}`,
+	},
+	joinCode: {
+		label: 'Join a session? Enter join code:',
+		placeholder: 'Enter join code',
+		ariaLabel: 'Session join code',
+		submit: 'Join',
+	},
+	themeMode: {
+		groupLabel: 'Color theme',
+		light: 'Light',
+		dark: 'Dark',
+		system: 'System',
 	},
 } as const;

@@ -13,6 +13,10 @@ export interface ReviewListViewProps {
 	currentUserId?: number;
 	isLoading: boolean;
 	isError: boolean;
+	/** Why the list is empty and what the reader can do about it. */
+	emptyDescription?: string;
+	/** Offered in the empty state when the reader may write the first review. */
+	onWriteFirst?: () => void;
 	onRetry: () => void;
 	onEdit: (review: QuizReviewResponse) => void;
 	onDelete: (review: QuizReviewResponse) => void;
@@ -23,6 +27,8 @@ export function ReviewListView({
 	currentUserId,
 	isLoading,
 	isError,
+	emptyDescription = REVIEWS_MESSAGES.emptyDescription,
+	onWriteFirst,
 	onRetry,
 	onEdit,
 	onDelete,
@@ -54,7 +60,12 @@ export function ReviewListView({
 				variant="none-yet"
 				size="sm"
 				title={REVIEWS_MESSAGES.emptyTitle}
-				description={REVIEWS_MESSAGES.emptyDescription}
+				description={emptyDescription}
+				action={
+					onWriteFirst
+						? { label: REVIEWS_MESSAGES.writeReviewButton, onClick: onWriteFirst }
+						: undefined
+				}
 			/>
 		);
 	}

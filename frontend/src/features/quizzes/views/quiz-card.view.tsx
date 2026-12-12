@@ -14,7 +14,7 @@ export interface QuizCardViewProps {
 
 export function QuizCardView({ quiz, actions }: QuizCardViewProps) {
 	return (
-		<Card className="group flex h-full flex-col overflow-hidden border-border-default bg-surface transition-all hover:border-brand-border hover:shadow-md">
+		<Card className="group flex h-full flex-col gap-0 overflow-hidden border-border-default bg-surface py-0 transition-[border-color,box-shadow] hover:border-brand-border hover:shadow-md">
 			<Link
 				to={APP_ROUTES.quizDetail(quiz.id)}
 				className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -26,8 +26,8 @@ export function QuizCardView({ quiz, actions }: QuizCardViewProps) {
 						className="h-36 w-full object-cover"
 					/>
 				) : (
-					<div className="flex h-36 w-full items-center justify-center bg-brand-subtle text-brand">
-						<BookOpen className="h-10 w-10" aria-hidden="true" />
+					<div className="flex h-20 w-full items-center justify-center bg-brand-subtle text-brand">
+						<BookOpen className="h-7 w-7" aria-hidden="true" />
 					</div>
 				)}
 			</Link>
@@ -35,15 +35,15 @@ export function QuizCardView({ quiz, actions }: QuizCardViewProps) {
 			<CardContent className="flex flex-1 flex-col justify-between gap-3 p-4">
 				<div className="space-y-1.5">
 					<div className="flex items-center justify-between gap-2">
-						<div className="flex items-center gap-1.5">
-							<Badge variant="secondary" className="text-xs">
+						<div className="flex min-w-0 items-center gap-1.5">
+							<Badge variant="secondary" className="shrink-0 text-xs">
 								{quiz.difficulty}
 							</Badge>
 							<span className="truncate text-xs text-text-muted">
 								{quiz.subjectName}
 							</span>
 						</div>
-						<div className="flex items-center gap-2">
+						<div className="flex shrink-0 items-center gap-2">
 							{quiz.rating > 0 && (
 								<span className="flex items-center gap-1 text-xs font-medium text-warning">
 									<Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />

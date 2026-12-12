@@ -149,6 +149,13 @@ export function QuizReviewsContainer({ quizId, canReview = true }: QuizReviewsCo
 	const deleteMutation = useDeleteReview(quizId);
 
 	const reviewsPage = reviewsQuery.data;
+	const canWrite = isAuthenticated && canReview;
+	const hasReviews = (summaryQuery.data?.reviewCount ?? 0) > 0;
+	const emptyDescription = !isAuthenticated
+		? REVIEWS_MESSAGES.emptySignInDescription
+		: !canReview
+			? REVIEWS_MESSAGES.emptyOwnerDescription
+			: REVIEWS_MESSAGES.emptyDescription;
 
 	return (
 		<Card className="border-border-default bg-surface">
@@ -160,7 +167,7 @@ export function QuizReviewsContainer({ quizId, canReview = true }: QuizReviewsCo
 					</CardTitle>
 				</div>
 
-				{isAuthenticated && canReview && (
+				{canWrite && hasReviews && (
 					<Button
 						type="button"
 						size="sm"
@@ -173,19 +180,23 @@ export function QuizReviewsContainer({ quizId, canReview = true }: QuizReviewsCo
 			</CardHeader>
 
 			<CardContent className="space-y-4">
-				{summaryQuery.data && <ReviewSummaryView summary={summaryQuery.data} />}
+				{summaryQuery.data && hasReviews && (
+					<ReviewSummaryView summary={summaryQuery.data} />
+				)}
 
 				<ReviewListView
 					reviews={reviewsPage?.items ?? []}
 					currentUserId={user?.id}
 					isLoading={reviewsQuery.isLoading}
 					isError={reviewsQuery.isError}
+					emptyDescription={emptyDescription}
+					onWriteFirst={canWrite ? () => setDialog({ kind: 'create' }) : undefined}
 					onRetry={() => void reviewsQuery.refetch()}
 					onEdit={(review) => setDialog({ kind: 'edit', review })}
 					onDelete={(review) => setDialog({ kind: 'delete', review })}
 				/>
 
-				{reviewsPage && (
+				{reviewsPage && reviewsPage.totalCount > 0 && (
 					<Pagination
 						page={reviewsPage.page}
 						pageSize={reviewsPage.pageSize}

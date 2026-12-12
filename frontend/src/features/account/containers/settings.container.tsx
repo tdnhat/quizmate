@@ -1,21 +1,14 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_ROUTES } from '@/config/app-routes';
 import { isApiError } from '@/shared/api/api-error';
 import { useSession } from '@/shared/auth/use-session';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { notify } from '@/shared/notify';
-import {
-	Breadcrumb,
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbList,
-	BreadcrumbPage,
-	BreadcrumbSeparator,
-} from '@/shared/ui/breadcrumb';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { PageHeader } from '@/shared/ui/page-header';
+import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
 import {
 	type ChangePasswordFormValues,
 	changePasswordSchema,
@@ -30,6 +23,7 @@ import {
 	useUploadAvatarMutation,
 } from '../hooks/account.queries';
 import { PasswordSectionView } from '../views/password-section.view';
+import { hasCustomAvatar } from '../utils/avatar.utility';
 import { ProfileSectionView } from '../views/profile-section.view';
 
 const PROFILE_FIELDS = ['displayName', 'userName', 'email', 'phoneNumber'] as const;
@@ -128,36 +122,25 @@ export function SettingsContainer() {
 
 	return (
 		<div className="container mx-auto max-w-6xl space-y-6 p-4">
-			<Breadcrumb>
-				<BreadcrumbList>
-					<BreadcrumbItem>
-						<BreadcrumbLink asChild>
-							<Link to={APP_ROUTES.home}>{ACCOUNT_SETTINGS_MESSAGES.breadcrumbHome}</Link>
-						</BreadcrumbLink>
-					</BreadcrumbItem>
-					<BreadcrumbSeparator />
-					<BreadcrumbItem>
-						<BreadcrumbPage>{ACCOUNT_SETTINGS_MESSAGES.breadcrumbCurrent}</BreadcrumbPage>
-					</BreadcrumbItem>
-				</BreadcrumbList>
-			</Breadcrumb>
-
-			<div>
-				<h1 className="text-2xl font-bold text-brand">{ACCOUNT_SETTINGS_MESSAGES.title}</h1>
-				<p className="text-text-secondary">{ACCOUNT_SETTINGS_MESSAGES.subtitle}</p>
-			</div>
+			<PageHeader
+				title={ACCOUNT_SETTINGS_MESSAGES.title}
+				subtitle={ACCOUNT_SETTINGS_MESSAGES.subtitle}
+				breadcrumbs={[
+					{ label: ACCOUNT_SETTINGS_MESSAGES.breadcrumbHome, to: APP_ROUTES.home },
+					{ label: ACCOUNT_SETTINGS_MESSAGES.breadcrumbCurrent },
+				]}
+			/>
 
 			<div className="space-y-6">
 				<Card>
 					<CardHeader>
-						<CardTitle className="text-brand">
-							{ACCOUNT_SETTINGS_MESSAGES.profileTitle}
-						</CardTitle>
+						<CardTitle>{ACCOUNT_SETTINGS_MESSAGES.profileTitle}</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<ProfileSectionView
 							control={profileForm.control}
 							avatarUrl={user?.avatarUrl ?? ''}
+							canRemoveAvatar={hasCustomAvatar(user?.avatarUrl)}
 							displayName={user?.displayName || user?.userName || ''}
 							isSaving={updateProfileMutation.isPending}
 							isAvatarBusy={
@@ -173,9 +156,7 @@ export function SettingsContainer() {
 
 				<Card>
 					<CardHeader>
-						<CardTitle className="text-brand">
-							{ACCOUNT_SETTINGS_MESSAGES.securityTitle}
-						</CardTitle>
+						<CardTitle>{ACCOUNT_SETTINGS_MESSAGES.securityTitle}</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<PasswordSectionView
@@ -183,6 +164,18 @@ export function SettingsContainer() {
 							isSubmitting={changePasswordMutation.isPending}
 							onSubmit={handlePasswordSubmit}
 						/>
+					</CardContent>
+				</Card>
+
+				<Card>
+					<CardHeader>
+						<CardTitle>{ACCOUNT_SETTINGS_MESSAGES.appearanceTitle}</CardTitle>
+						<CardDescription>
+							{ACCOUNT_SETTINGS_MESSAGES.appearanceDescription}
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<ThemeModeControl />
 					</CardContent>
 				</Card>
 			</div>

@@ -1,24 +1,11 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { Crown, List } from '@/shared/icons';
-import {
-	Breadcrumb,
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbList,
-	BreadcrumbPage,
-	BreadcrumbSeparator,
-} from '@/shared/ui/breadcrumb';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { PageHeader } from '@/shared/ui/page-header';
 import { SUBJECTS_BROWSE_MESSAGES } from '../configurations/messages.const';
 import { useCurriculums, useGrades, useSubjects } from '../hooks/curriculum.queries';
 import {
@@ -64,29 +51,18 @@ export function SubjectsOverviewContainer() {
 
 	return (
 		<div className="container mx-auto max-w-6xl space-y-10 p-4">
-			<div className="space-y-2">
-				<Breadcrumb>
-					<BreadcrumbList>
-						<BreadcrumbItem>
-							<BreadcrumbLink asChild>
-								<Link to={APP_ROUTES.home}>
-									{SUBJECTS_BROWSE_MESSAGES.breadcrumbHome}
-								</Link>
-							</BreadcrumbLink>
-						</BreadcrumbItem>
-						<BreadcrumbSeparator />
-						<BreadcrumbItem>
-							<BreadcrumbPage>{SUBJECTS_BROWSE_MESSAGES.breadcrumbSubjects}</BreadcrumbPage>
-						</BreadcrumbItem>
-					</BreadcrumbList>
-				</Breadcrumb>
-				<h1 className="text-2xl font-bold text-brand">{SUBJECTS_BROWSE_MESSAGES.title}</h1>
-				<p className="text-text-secondary">{SUBJECTS_BROWSE_MESSAGES.subtitle}</p>
-			</div>
+			<PageHeader
+				title={SUBJECTS_BROWSE_MESSAGES.title}
+				subtitle={SUBJECTS_BROWSE_MESSAGES.subtitle}
+				breadcrumbs={[
+					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbHome, to: APP_ROUTES.home },
+					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbSubjects },
+				]}
+			/>
 
 			{(featured.isLoading || featured.isError || featuredSubjects.length > 0) && (
 				<section className="space-y-4">
-					<h2 className="flex items-center gap-2 text-xl font-bold text-brand">
+					<h2 className="flex items-center gap-2 text-xl font-bold text-text-primary">
 						<Crown className="h-5 w-5 text-warning" aria-hidden="true" />
 						<span>{SUBJECTS_BROWSE_MESSAGES.featuredHeading}</span>
 					</h2>
@@ -101,7 +77,7 @@ export function SubjectsOverviewContainer() {
 			)}
 
 			<section className="space-y-4">
-				<h2 className="flex items-center gap-2 text-xl font-bold text-brand">
+				<h2 className="flex items-center gap-2 text-xl font-bold text-text-primary">
 					<List className="h-5 w-5 text-success" aria-hidden="true" />
 					<span>{SUBJECTS_BROWSE_MESSAGES.allHeading}</span>
 				</h2>
@@ -130,7 +106,9 @@ export function SubjectsOverviewContainer() {
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value="all">{SUBJECTS_BROWSE_MESSAGES.curriculumAll}</SelectItem>
+							<SelectItem value="all">
+								{SUBJECTS_BROWSE_MESSAGES.curriculumAll}
+							</SelectItem>
 							{(curriculums.data ?? []).map((curriculum) => (
 								<SelectItem key={curriculum.id} value={String(curriculum.id)}>
 									{curriculum.name}

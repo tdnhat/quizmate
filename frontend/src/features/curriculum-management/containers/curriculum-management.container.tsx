@@ -7,13 +7,8 @@ import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { PageHeader } from '@/shared/ui/page-header';
 import {
 	SUBJECT_DELETE_MESSAGES,
 	SUBJECT_FILTER_MESSAGES,
@@ -90,11 +85,13 @@ export function CurriculumManagementContainer() {
 	);
 
 	const busyRowIds = useMemo(() => new Set(state.busyIds), [state.busyIds]);
+	const canReorder = filter.gradeId !== undefined;
 
 	const columns = useMemo(
 		() =>
 			createSubjectTableColumns({
 				busyIds: busyRowIds,
+				canReorder,
 				onMoveOrder: (subject, delta) => {
 					const nextOrder = Math.max(0, (subject.displayOrder ?? 0) + delta);
 					void runRowAction(subject.id, () =>
@@ -119,6 +116,7 @@ export function CurriculumManagementContainer() {
 			}),
 		[
 			busyRowIds,
+			canReorder,
 			dispatch,
 			reorderMutation,
 			runRowAction,
@@ -134,24 +132,21 @@ export function CurriculumManagementContainer() {
 
 	return (
 		<div className="container mx-auto max-w-6xl space-y-6 py-6">
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div>
-					<h1 className="flex items-center gap-2 text-2xl font-bold text-text-primary">
-						<GraduationCap className="h-6 w-6 text-brand" aria-hidden="true" />
-						<span>{SUBJECT_LIST_MESSAGES.title}</span>
-					</h1>
-					<p className="mt-1 text-sm text-text-secondary">{SUBJECT_LIST_MESSAGES.subtitle}</p>
-				</div>
-
-				<Button
-					type="button"
-					className="bg-brand text-brand-foreground hover:bg-brand-hover"
-					onClick={() => dispatch({ type: 'openCreate' })}
-				>
-					<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-					{SUBJECT_LIST_MESSAGES.createButton}
-				</Button>
-			</div>
+			<PageHeader
+				title={SUBJECT_LIST_MESSAGES.title}
+				subtitle={SUBJECT_LIST_MESSAGES.subtitle}
+				icon={<GraduationCap className="h-6 w-6 shrink-0 text-brand" aria-hidden="true" />}
+				actions={
+					<Button
+						type="button"
+						className="bg-brand text-brand-foreground hover:bg-brand-hover"
+						onClick={() => dispatch({ type: 'openCreate' })}
+					>
+						<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+						{SUBJECT_LIST_MESSAGES.createButton}
+					</Button>
+				}
+			/>
 
 			<div className="flex flex-col items-stretch gap-3 rounded-lg border border-border-default bg-surface p-4 lg:flex-row lg:items-center">
 				<SearchBox
@@ -173,13 +168,15 @@ export function CurriculumManagementContainer() {
 						}
 					>
 						<SelectTrigger
-							className="w-44"
+							className="w-full sm:w-44"
 							aria-label={SUBJECT_FILTER_MESSAGES.curriculumLabel}
 						>
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectItem value={ALL}>{SUBJECT_FILTER_MESSAGES.curriculumAll}</SelectItem>
+							<SelectItem value={ALL}>
+								{SUBJECT_FILTER_MESSAGES.curriculumAll}
+							</SelectItem>
 							{(curriculums.data ?? []).map((curriculum) => (
 								<SelectItem key={curriculum.id} value={String(curriculum.id)}>
 									{curriculum.name}
@@ -195,7 +192,10 @@ export function CurriculumManagementContainer() {
 						}
 						disabled={!filter.curriculumId}
 					>
-						<SelectTrigger className="w-36" aria-label={SUBJECT_FILTER_MESSAGES.gradeLabel}>
+						<SelectTrigger
+							className="w-full sm:w-36"
+							aria-label={SUBJECT_FILTER_MESSAGES.gradeLabel}
+						>
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
@@ -215,6 +215,10 @@ export function CurriculumManagementContainer() {
 					/>
 				</div>
 			</div>
+
+			{!canReorder && (subjectPage?.items.length ?? 0) > 1 && (
+				<p className="text-sm text-text-muted">{SUBJECT_LIST_MESSAGES.reorderHint}</p>
+			)}
 
 			<SubjectTableView
 				columns={columns}

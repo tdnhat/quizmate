@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Progress } from '@/shared/ui/progress';
+import { PageHeader } from '@/shared/ui/page-header';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
 import { useSessionReport } from '../hooks/quiz-sessions.queries';
 
@@ -49,21 +50,18 @@ export function SessionReportContainer() {
 
 	return (
 		<div className="container mx-auto max-w-5xl space-y-6 p-4">
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div>
-					<h1 className="flex items-center gap-2 text-2xl font-bold text-brand">
-						<BarChart3 className="h-6 w-6" aria-hidden="true" />
-						<span>{QUIZ_SESSIONS_MESSAGES.report.title}</span>
-					</h1>
-					<p className="text-sm text-text-secondary">{report.quizTitle}</p>
-				</div>
-
-				<Button asChild variant="outline">
-					<Link to={`${APP_ROUTES.library}?tab=sessions`}>
-						{QUIZ_SESSIONS_MESSAGES.report.backToLibrary}
-					</Link>
-				</Button>
-			</div>
+			<PageHeader
+				title={QUIZ_SESSIONS_MESSAGES.report.title}
+				subtitle={report.quizTitle}
+				icon={<BarChart3 className="h-6 w-6 shrink-0 text-brand" aria-hidden="true" />}
+				actions={
+					<Button asChild variant="outline">
+						<Link to={`${APP_ROUTES.library}?tab=sessions`}>
+							{QUIZ_SESSIONS_MESSAGES.report.backToLibrary}
+						</Link>
+					</Button>
+				}
+			/>
 
 			<div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
 				<Card className="border-border-default bg-surface">
@@ -110,8 +108,7 @@ export function SessionReportContainer() {
 
 			<div className="space-y-4">
 				{report.questions.map((q) => {
-					const totalResponses =
-						q.correctCount + q.incorrectCount + q.unansweredCount;
+					const totalResponses = q.correctCount + q.incorrectCount + q.unansweredCount;
 					return (
 						<Card key={q.questionId} className="border-border-default bg-surface">
 							<CardHeader className="pb-3">
@@ -148,7 +145,9 @@ export function SessionReportContainer() {
 								{q.answers.map((ans) => {
 									const pct =
 										totalResponses > 0
-											? Math.round((ans.selectionCount / totalResponses) * 100)
+											? Math.round(
+													(ans.selectionCount / totalResponses) * 100,
+												)
 											: 0;
 									return (
 										<div key={ans.answerId} className="space-y-1">

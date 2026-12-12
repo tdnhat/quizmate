@@ -28,7 +28,7 @@ function Input({
 				id={id}
 				htmlName={name}
 				type={type as TextInputType}
-				label={ariaLabel ?? placeholder ?? 'Input'}
+				label={ariaLabel ?? (id ? '' : (placeholder ?? ''))}
 				isLabelHidden
 				value={String(value)}
 				onChange={(_val, e) => onChange?.(e)}

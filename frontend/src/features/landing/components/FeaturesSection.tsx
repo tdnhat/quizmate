@@ -1,58 +1,19 @@
-import { motion } from 'framer-motion';
-
 const FeaturesSection = () => {
-	const containerVariants = {
-		hidden: { opacity: 0 },
-		visible: {
-			opacity: 1,
-			transition: {
-				staggerChildren: 0.2,
-				delayChildren: 0.1,
-			},
-		},
-	};
-
-	const featureVariants = {
-		hidden: {
-			opacity: 0,
-			y: 30,
-			scale: 0.95,
-		},
-		visible: {
-			opacity: 1,
-			y: 0,
-			scale: 1,
-			transition: {
-				duration: 0.6,
-				ease: 'easeOut',
-			},
-		},
-	};
-
 	return (
 		<section id="features" className="bg-surface py-12 md:py-20">
-			<motion.div
-				className="container mx-auto max-w-4xl px-8"
-				variants={containerVariants}
-				initial="hidden"
-				whileInView="visible"
-				viewport={{ once: true, margin: '-100px' }}
-			>
+			<div className="container mx-auto max-w-4xl px-8">
 				<div className="flex flex-col items-center gap-8 md:gap-12 text-center">
-					<motion.div variants={featureVariants} className="mb-8 md:mb-12">
+					<div className="mb-8 md:mb-12">
 						<h2 className="text-text-primary text-3xl md:text-4xl font-semibold my-4">
 							Create and Host Quizzes
 						</h2>
 						<p className="text-text-secondary text-lg md:text-xl">
 							Easily craft your quizzes in one intuitive platform.
 						</p>
-					</motion.div>
+					</div>
 
 					{/* Feature 1 */}
-					<motion.div
-						variants={featureVariants}
-						className="flex flex-col md:flex-row items-center justify-between md:gap-12 lg:gap-24"
-					>
+					<div className="flex flex-col md:flex-row items-center justify-between md:gap-12 lg:gap-24">
 						<div className="flex flex-col items-start gap-4 order-2 md:order-1 text-center md:text-left">
 							<h2 className="text-text-primary text-3xl md:text-4xl font-medium w-full">
 								Stay on Top of the Game
@@ -70,13 +31,10 @@ const FeaturesSection = () => {
 								className="h-64 md:h-64 mx-auto"
 							/>
 						</div>
-					</motion.div>
+					</div>
 
 					{/* Feature 2 */}
-					<motion.div
-						variants={featureVariants}
-						className="flex flex-col md:flex-row items-center justify-between md:gap-12 lg:gap-24"
-					>
+					<div className="flex flex-col md:flex-row items-center justify-between md:gap-12 lg:gap-24">
 						<div className="w-full md:w-auto mb-6 md:mb-0">
 							<img
 								src="/landing_feature_2.svg"
@@ -93,13 +51,10 @@ const FeaturesSection = () => {
 								your next challenge.
 							</p>
 						</div>
-					</motion.div>
+					</div>
 
 					{/* Feature 3 */}
-					<motion.div
-						variants={featureVariants}
-						className="flex flex-col md:flex-row items-center justify-between md:gap-12 lg:gap-24"
-					>
+					<div className="flex flex-col md:flex-row items-center justify-between md:gap-12 lg:gap-24">
 						<div className="flex flex-col items-start gap-4 order-2 md:order-1 text-center md:text-left">
 							<h2 className="text-text-primary text-3xl md:text-4xl font-medium w-full">
 								AI-Powered Question Generation
@@ -116,9 +71,9 @@ const FeaturesSection = () => {
 								className="h-64 md:h-64 mx-auto"
 							/>
 						</div>
-					</motion.div>
+					</div>
 				</div>
-			</motion.div>
+			</div>
 		</section>
 	);
 };

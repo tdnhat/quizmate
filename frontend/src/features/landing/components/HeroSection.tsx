@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import Navbar from './NavbarSection';
 import { MoveRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import LiveSessionPreview from './LiveSessionPreview';
+import Navbar from './NavbarSection';
 
 const HeroSection = ({ startUrl }: { startUrl: string }) => {
 	const scrollToSection = (sectionId: string) => {
@@ -10,49 +10,13 @@ const HeroSection = ({ startUrl }: { startUrl: string }) => {
 			element.scrollIntoView({ behavior: 'smooth' });
 		}
 	};
-	const contentVariants = {
-		hidden: {
-			opacity: 0,
-			y: 30,
-		},
-		visible: {
-			opacity: 1,
-			y: 0,
-			transition: {
-				duration: 0.8,
-				ease: 'easeOut',
-			},
-		},
-	};
-
-	const imageVariants = {
-		hidden: {
-			opacity: 0,
-			scale: 0.8,
-		},
-		visible: {
-			opacity: 1,
-			scale: 1,
-			transition: {
-				duration: 0.8,
-				ease: 'easeOut',
-				delay: 0.2,
-			},
-		},
-	};
 
 	return (
 		<section className="bg-brand-subtle py-10">
 			<div className="mx-auto px-8">
 				<Navbar />
 				<div className="flex flex-col items-center justify-center">
-					<motion.div
-						className="w-full max-w-4xl text-center mb-8"
-						initial="hidden"
-						whileInView="visible"
-						viewport={{ once: true, margin: '-100px' }}
-						variants={contentVariants}
-					>
+					<div className="w-full max-w-4xl text-center mb-8">
 						<h1 className="text-text-primary text-3xl sm:text-4xl md:text-6xl font-extrabold mb-6 md:mb-8">
 							Create a quiz and host it live
 						</h1>
@@ -79,20 +43,10 @@ const HeroSection = ({ startUrl }: { startUrl: string }) => {
 								</div>
 							</Link>
 						</div>
-					</motion.div>
-					<motion.div
-						className="w-full max-w-4xl mt-8"
-						initial="hidden"
-						whileInView="visible"
-						viewport={{ once: true, margin: '-100px' }}
-						variants={imageVariants}
-					>
-						<img
-							src="/landing_image.png"
-							alt="Hero"
-							className="w-full h-auto mx-auto rounded-xl shadow-lg"
-						/>
-					</motion.div>
+					</div>
+					<div className="w-full max-w-4xl mt-8">
+						<LiveSessionPreview />
+					</div>
 				</div>
 			</div>
 		</section>

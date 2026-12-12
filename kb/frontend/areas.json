@@ -3,10 +3,10 @@
   "areas": {
     "app-shell": {
       "metrics": {
-        "files": 14,
-        "lines": 1069,
+        "files": 15,
+        "lines": 1137,
         "components": 11,
-        "useState": 13
+        "useState": 12
       },
       "folders": [
         "app/app-error-boundary.tsx",
@@ -24,19 +24,20 @@
     },
     "shared": {
       "metrics": {
-        "files": 85,
-        "lines": 5372,
+        "files": 97,
+        "lines": 5832,
         "filesOver300": 1,
-        "components": 143,
-        "hooks": 9,
+        "components": 148,
+        "hooks": 10,
         "providers": 2,
         "useQuery": 1,
-        "useState": 10,
+        "useState": 11,
         "createContext": 3,
         "httpCallSites": 1,
         "toast": 4,
+        "paletteClasses": 14,
         "testFiles": 9,
-        "unusedExports": 58,
+        "unusedExports": 56,
         "unreferencedFiles": 6
       },
       "folders": [
@@ -56,6 +57,7 @@
         "shared/hooks",
         "shared/icons",
         "shared/notify",
+        "shared/theme",
         "shared/types",
         "shared/ui",
         "test/mock-select.tsx",
@@ -65,14 +67,14 @@
     },
     "account": {
       "metrics": {
-        "files": 15,
-        "lines": 1268,
+        "files": 16,
+        "lines": 1282,
         "components": 7,
         "hooks": 6,
         "useMutation": 6,
         "useState": 2,
         "httpCallSites": 7,
-        "testFiles": 2,
+        "testFiles": 3,
         "unreferencedFiles": 1
       },
       "folders": [
@@ -82,18 +84,20 @@
         "features/account/containers",
         "features/account/hooks",
         "features/account/models",
+        "features/account/utils",
         "features/account/views"
       ]
     },
     "curriculum": {
       "metrics": {
-        "files": 16,
-        "lines": 1385,
+        "files": 17,
+        "lines": 1359,
         "components": 6,
         "hooks": 8,
         "useQuery": 8,
         "useState": 2,
-        "httpCallSites": 8
+        "httpCallSites": 8,
+        "testFiles": 1
       },
       "folders": [
         "features/curriculum",
@@ -102,13 +106,14 @@
         "features/curriculum/containers",
         "features/curriculum/hooks",
         "features/curriculum/models",
+        "features/curriculum/utils",
         "features/curriculum/views"
       ]
     },
     "curriculum-management": {
       "metrics": {
         "files": 22,
-        "lines": 2094,
+        "lines": 2116,
         "components": 10,
         "hooks": 11,
         "useQuery": 2,
@@ -132,7 +137,7 @@
     "discover": {
       "metrics": {
         "files": 8,
-        "lines": 261,
+        "lines": 273,
         "components": 3,
         "hooks": 2,
         "useQuery": 2,
@@ -148,14 +153,9 @@
     },
     "landing": {
       "metrics": {
-        "files": 12,
-        "lines": 914,
-        "components": 10,
-        "hooks": 1,
-        "useState": 2,
-        "paletteClasses": 22,
-        "unusedExports": 2,
-        "unreferencedFiles": 2
+        "files": 9,
+        "lines": 348,
+        "components": 7
       },
       "folders": [
         "features/landing",
@@ -167,7 +167,7 @@
     "leaderboards": {
       "metrics": {
         "files": 8,
-        "lines": 310,
+        "lines": 321,
         "components": 2,
         "hooks": 1,
         "useQuery": 1,
@@ -187,7 +187,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1052,
+        "lines": 1053,
         "components": 5,
         "hooks": 10,
         "useQuery": 4,
@@ -209,7 +209,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 12,
-        "lines": 1661,
+        "lines": 1660,
         "filesOver300": 2,
         "components": 4,
         "hooks": 6,
@@ -231,14 +231,14 @@
     },
     "quiz-studio": {
       "metrics": {
-        "files": 16,
-        "lines": 2480,
+        "files": 17,
+        "lines": 2674,
         "filesOver300": 3,
-        "components": 6,
+        "components": 7,
         "hooks": 4,
         "useQuery": 1,
         "useMutation": 3,
-        "useState": 9,
+        "useState": 12,
         "httpCallSites": 16,
         "testFiles": 4
       },
@@ -257,7 +257,7 @@
     "quizzes": {
       "metrics": {
         "files": 23,
-        "lines": 2364,
+        "lines": 2308,
         "components": 9,
         "hooks": 7,
         "useQuery": 4,
@@ -280,7 +280,7 @@
     "reviews": {
       "metrics": {
         "files": 11,
-        "lines": 665,
+        "lines": 690,
         "components": 3,
         "hooks": 5,
         "useQuery": 2,

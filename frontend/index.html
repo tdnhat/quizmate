@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/ShortLogo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>QuizMate</title>
+    <script>
+      // Apply the saved Light/Dark choice before first paint (key: THEME_PREFERENCE_KEY).
+      try {
+        var mode = localStorage.getItem('quizmate-theme');
+        if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
+      } catch (e) {
+        // Storage blocked: follow the OS preference.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
