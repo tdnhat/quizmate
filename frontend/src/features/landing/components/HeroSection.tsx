@@ -42,7 +42,7 @@ const HeroSection = ({ startUrl }: { startUrl: string }) => {
 	};
 
 	return (
-		<section className="bg-cyan-50 py-10">
+		<section className="bg-brand-subtle py-10">
 			<div className="mx-auto px-8">
 				<Navbar />
 				<div className="flex flex-col items-center justify-center">
@@ -53,10 +53,10 @@ const HeroSection = ({ startUrl }: { startUrl: string }) => {
 						viewport={{ once: true, margin: '-100px' }}
 						variants={contentVariants}
 					>
-						<h1 className="text-gray-900 text-3xl sm:text-4xl md:text-6xl font-extrabold mb-6 md:mb-8">
+						<h1 className="text-text-primary text-3xl sm:text-4xl md:text-6xl font-extrabold mb-6 md:mb-8">
 							Create a quiz and host it live
 						</h1>
-						<p className="text-xl md:text-2xl mb-8 text-gray-600 max-w-3xl mx-auto">
+						<p className="text-xl md:text-2xl mb-8 text-text-secondary max-w-3xl mx-auto">
 							Write your questions, share a join code, and review the results in your
 							library.
 						</p>
@@ -66,12 +66,12 @@ const HeroSection = ({ startUrl }: { startUrl: string }) => {
 								className="w-full sm:w-[230px]"
 								onClick={() => scrollToSection('features')}
 							>
-								<div className="w-full bg-white font-medium py-3 px-6 rounded-lg shadow hover:cursor-pointer hover:text-blue-700 hover:shadow-md transition">
+								<div className="w-full bg-surface font-medium py-3 px-6 rounded-lg shadow hover:cursor-pointer hover:text-brand-hover hover:shadow-md transition">
 									Learn More
 								</div>
 							</Link>
 							<Link to={startUrl} className="w-full sm:w-[230px]">
-								<div className="w-full bg-cyan-700 font-medium text-white py-3 px-6 rounded-lg shadow hover:cursor-pointer hover:bg-cyan-800 hover:shadow-md transition">
+								<div className="w-full bg-brand font-medium text-brand-foreground py-3 px-6 rounded-lg shadow hover:cursor-pointer hover:bg-brand-hover hover:shadow-md transition">
 									<div className="flex items-center justify-center gap-2">
 										<span>Get Started</span>
 										<MoveRight size={16} />

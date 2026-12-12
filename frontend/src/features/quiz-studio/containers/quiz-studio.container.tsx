@@ -27,13 +27,7 @@ import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { TagInput } from '@/shared/ui/tag-input';
 import { Textarea } from '@/shared/ui/textarea';
 import { quizStudioApi } from '../api/quiz-studio.api';
@@ -342,10 +336,10 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	};
 
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 py-4">
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+		<div className="@container mx-auto max-w-5xl space-y-6 py-4">
+			<div className="flex flex-col gap-4 @4xl:flex-row @4xl:items-center @4xl:justify-between">
 				<div>
-					<div className="flex items-center gap-2">
+					<div className="flex flex-wrap items-center gap-2">
 						<h1 className="text-2xl font-bold text-brand">
 							{mode === 'edit'
 								? QUIZ_STUDIO_MESSAGES.editTitle
@@ -360,8 +354,13 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					<p className="text-sm text-text-secondary">{QUIZ_STUDIO_MESSAGES.subtitle}</p>
 				</div>
 
-				<div className="flex flex-wrap items-center gap-2">
-					<Button asChild variant="ghost" size="sm">
+				<div className="grid grid-cols-2 gap-2 @xl:flex @xl:flex-wrap @xl:items-center">
+					<Button
+						asChild
+						variant="ghost"
+						size="sm"
+						className="whitespace-normal text-center"
+					>
 						<Link to={APP_ROUTES.library}>{QUIZ_STUDIO_MESSAGES.backToLibrary}</Link>
 					</Button>
 
@@ -371,7 +370,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 						disabled={busy}
 						onClick={() => setAiOpen(true)}
 					>
-						<Sparkles className="mr-1.5 h-4 w-4 text-brand" aria-hidden="true" />
+						<Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
 						{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
 					</Button>
 
@@ -382,7 +381,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 						onClick={() => void handleSave()}
 					>
 						{saveMutation.isPending && (
-							<Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+							<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
 						)}
 						{saveMutation.isPending
 							? QUIZ_STUDIO_MESSAGES.savingDraftButton
@@ -396,7 +395,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 						className="bg-brand text-brand-foreground hover:bg-brand-hover"
 					>
 						{isPublishing && (
-							<Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+							<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
 						)}
 						{isPublishing
 							? QUIZ_STUDIO_MESSAGES.publishingButton
@@ -419,7 +418,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 								if (quizId) void draftQuery.refetch();
 							}}
 						>
-							<RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+							<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
 							{QUIZ_STUDIO_MESSAGES.reloadDraftButton}
 						</Button>
 					</AlertDescription>
@@ -435,24 +434,21 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="space-y-4">
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-						<FormField
-							control={form.control}
-							name="title"
-							label={QUIZ_STUDIO_MESSAGES.fields.title}
-							required
-						>
-							{(field, fieldProps) => (
-								<Input
-									{...field}
-									{...fieldProps}
-									placeholder={QUIZ_STUDIO_MESSAGES.fields.titlePlaceholder}
-									disabled={busy}
-								/>
-							)}
-						</FormField>
-
-					</div>
+					<FormField
+						control={form.control}
+						name="title"
+						label={QUIZ_STUDIO_MESSAGES.fields.title}
+						required
+					>
+						{(field, fieldProps) => (
+							<Input
+								{...field}
+								{...fieldProps}
+								placeholder={QUIZ_STUDIO_MESSAGES.fields.titlePlaceholder}
+								disabled={busy}
+							/>
+						)}
+					</FormField>
 
 					<SubjectPickerContainer
 						key={`${draftQuery.data?.id ?? 'new'}-${pickerKey}`}
@@ -482,7 +478,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 						}
 					/>
 
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+					<div className="grid grid-cols-1 gap-4 @2xl:grid-cols-3">
 						<FormField
 							control={form.control}
 							name="difficulty"
@@ -610,7 +606,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 						disabled={busy}
 						onClick={() => questionsArray.append(createEmptyQuestion())}
 					>
-						<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+						<Plus className="h-4 w-4" aria-hidden="true" />
 						{QUIZ_STUDIO_MESSAGES.addQuestionButton}
 					</Button>
 				</div>

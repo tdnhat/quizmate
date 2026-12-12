@@ -20,7 +20,7 @@ export default function Navbar() {
 				)}
 				<Link
 					to={isAuthenticated ? APP_ROUTES.home : APP_ROUTES.register}
-					className="bg-cyan-700 text-white py-2 px-3 rounded-lg shadow hover:bg-cyan-800"
+					className="bg-brand text-brand-foreground py-2 px-3 rounded-lg shadow hover:bg-brand-hover"
 				>
 					{isAuthenticated ? 'Home' : 'Register'}
 				</Link>

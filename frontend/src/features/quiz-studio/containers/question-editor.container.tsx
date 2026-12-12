@@ -7,13 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 import {
 	COGNITIVE_LEVEL_VALUES,
@@ -70,7 +64,10 @@ export function QuestionEditorContainer({
 	const idPrefix = `studio-q${questionIndex}`;
 
 	const isExclusive = EXCLUSIVE_CORRECT_TYPES.includes(questionType);
-	const showCorrect = questionType !== 'FillInTheBlank' && questionType !== 'Matching' && questionType !== 'Ordering';
+	const showCorrect =
+		questionType !== 'FillInTheBlank' &&
+		questionType !== 'Matching' &&
+		questionType !== 'Ordering';
 	const canAddRows = questionType !== 'TrueFalse';
 	const canRemoveRow = canAddRows && answersArray.fields.length > MIN_ROWS[questionType];
 
@@ -81,7 +78,9 @@ export function QuestionEditorContainer({
 
 	const markCorrect = (answerIndex: number, checked: boolean) => {
 		if (!isExclusive) {
-			form.setValue(`${base}.answers.${answerIndex}.isCorrect`, checked, { shouldDirty: true });
+			form.setValue(`${base}.answers.${answerIndex}.isCorrect`, checked, {
+				shouldDirty: true,
+			});
 			return;
 		}
 		answersArray.fields.forEach((_, index) => {
@@ -130,8 +129,8 @@ export function QuestionEditorContainer({
 				)}
 			</CardHeader>
 
-			<CardContent className="space-y-4">
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_180px_100px]">
+			<CardContent className="@container space-y-4">
+				<div className="grid grid-cols-1 gap-4 @xl:grid-cols-[minmax(0,1fr)_180px_100px]">
 					<FormField
 						control={control}
 						name={`${base}.text`}
@@ -181,12 +180,18 @@ export function QuestionEditorContainer({
 						label={QUIZ_STUDIO_MESSAGES.fields.points}
 					>
 						{(field, fieldProps) => (
-							<Input {...field} {...fieldProps} type="number" min={1} disabled={disabled} />
+							<Input
+								{...field}
+								{...fieldProps}
+								type="number"
+								min={1}
+								disabled={disabled}
+							/>
 						)}
 					</FormField>
 				</div>
 
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+				<div className="grid grid-cols-1 gap-4 @xl:grid-cols-3">
 					<FormField
 						control={control}
 						name={`${base}.topicId`}
@@ -226,7 +231,11 @@ export function QuestionEditorContainer({
 						label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
 					>
 						{(field, fieldProps) => (
-							<Select value={field.value} onValueChange={field.onChange} disabled={disabled}>
+							<Select
+								value={field.value}
+								onValueChange={field.onChange}
+								disabled={disabled}
+							>
 								<SelectTrigger
 									id={fieldProps.id}
 									aria-label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
@@ -332,7 +341,9 @@ export function QuestionEditorContainer({
 										<Input
 											{...field}
 											aria-label={`${QUIZ_STUDIO_MESSAGES.fields.matchRight} ${answerIndex + 1}`}
-											placeholder={QUIZ_STUDIO_MESSAGES.fields.matchRightPlaceholder}
+											placeholder={
+												QUIZ_STUDIO_MESSAGES.fields.matchRightPlaceholder
+											}
 											disabled={disabled}
 										/>
 									)}
@@ -346,7 +357,9 @@ export function QuestionEditorContainer({
 										size="icon"
 										disabled={disabled || answerIndex === 0}
 										aria-label={QUIZ_STUDIO_MESSAGES.fields.moveUp}
-										onClick={() => answersArray.move(answerIndex, answerIndex - 1)}
+										onClick={() =>
+											answersArray.move(answerIndex, answerIndex - 1)
+										}
 									>
 										<ArrowUp className="h-4 w-4" aria-hidden="true" />
 									</Button>
@@ -354,9 +367,14 @@ export function QuestionEditorContainer({
 										type="button"
 										variant="ghost"
 										size="icon"
-										disabled={disabled || answerIndex === answersArray.fields.length - 1}
+										disabled={
+											disabled ||
+											answerIndex === answersArray.fields.length - 1
+										}
 										aria-label={QUIZ_STUDIO_MESSAGES.fields.moveDown}
-										onClick={() => answersArray.move(answerIndex, answerIndex + 1)}
+										onClick={() =>
+											answersArray.move(answerIndex, answerIndex + 1)
+										}
 									>
 										<ArrowDown className="h-4 w-4" aria-hidden="true" />
 									</Button>
@@ -371,7 +389,10 @@ export function QuestionEditorContainer({
 									aria-label={QUIZ_STUDIO_MESSAGES.removeAnswerButton}
 									onClick={() => answersArray.remove(answerIndex)}
 								>
-									<Trash2 className="h-4 w-4 text-text-muted" aria-hidden="true" />
+									<Trash2
+										className="h-4 w-4 text-text-muted"
+										aria-hidden="true"
+									/>
 								</Button>
 							)}
 						</div>
@@ -386,7 +407,9 @@ export function QuestionEditorContainer({
 								disabled={disabled}
 								onClick={() =>
 									answersArray.append(
-										createEmptyAnswer({ isCorrect: questionType === 'FillInTheBlank' }),
+										createEmptyAnswer({
+											isCorrect: questionType === 'FillInTheBlank',
+										}),
 									)
 								}
 							>
@@ -403,7 +426,9 @@ export function QuestionEditorContainer({
 										<Checkbox
 											id={`${idPrefix}-case-sensitive`}
 											checked={field.value}
-											onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+											onCheckedChange={(checked) =>
+												field.onChange(Boolean(checked))
+											}
 											disabled={disabled}
 										/>
 										<Label htmlFor={`${idPrefix}-case-sensitive`}>
@@ -422,7 +447,9 @@ export function QuestionEditorContainer({
 										<Checkbox
 											id={`${idPrefix}-partial-credit`}
 											checked={field.value}
-											onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+											onCheckedChange={(checked) =>
+												field.onChange(Boolean(checked))
+											}
 											disabled={disabled}
 										/>
 										<Label htmlFor={`${idPrefix}-partial-credit`}>

@@ -19,15 +19,15 @@ const CTASection = ({ startUrl }: { startUrl: string }) => {
 	};
 
 	return (
-		<section className="py-20 bg-gradient-to-br from-cyan-700 to-cyan-800">
+		<section className="py-20 bg-brand">
 			<motion.div
-				className="max-w-4xl mx-auto px-8 sm:px-6 lg:px-8 text-center text-white"
+				className="max-w-4xl mx-auto px-8 sm:px-6 lg:px-8 text-center text-brand-foreground"
 				initial="hidden"
 				whileInView="visible"
 				viewport={{ once: true, margin: '-100px' }}
 				variants={containerVariants}
 			>
-				<h2 className="text-white text-3xl md:text-4xl font-bold mb-6">
+				<h2 className="text-brand-foreground text-3xl md:text-4xl font-bold mb-6">
 					Ready to Create Your First Quiz?
 				</h2>
 				<p className="text-xl mb-8 opacity-90">
@@ -35,7 +35,7 @@ const CTASection = ({ startUrl }: { startUrl: string }) => {
 				</p>
 				<Link
 					to={startUrl}
-					className="bg-white text-cyan-800 px-8 py-3 rounded-lg font-medium inline-flex items-center gap-2 hover:shadow-lg transition-shadow"
+					className="bg-surface text-brand-hover px-8 py-3 rounded-lg font-medium inline-flex items-center gap-2 hover:shadow-lg transition-shadow"
 				>
 					Get Started Now
 					<MoveRight size={20} />

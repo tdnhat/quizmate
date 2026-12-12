@@ -5,7 +5,14 @@ import { FormField } from '@/shared/forms/form-field';
 import { AlertCircle, Loader2 } from '@/shared/icons';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/shared/ui/card';
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
 import type { RegisterFormValues } from '../configurations/account.schemas';
 import { ACCOUNT_REGISTER_MESSAGES } from '../configurations/messages.const';
@@ -126,14 +133,14 @@ export function RegisterFormView({
 					</FormField>
 				</CardContent>
 
-				<CardFooter className="flex flex-col gap-4 pt-2">
+				<CardFooter className="flex flex-col gap-4 pt-5">
 					<Button
 						type="submit"
 						disabled={isSubmitting}
 						className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
 					>
 						{isSubmitting && (
-							<Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+							<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
 						)}
 						{isSubmitting
 							? ACCOUNT_REGISTER_MESSAGES.submittingButton

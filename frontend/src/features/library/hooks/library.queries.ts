@@ -33,7 +33,7 @@ export function useMyResults(page = 1) {
 
 export function useHostedSessions(page = 1) {
 	return useQuery({
-		queryKey: libraryKeys.sessions,
+		queryKey: libraryKeys.sessions(),
 		queryFn: () => quizSessionsApi.listMine(),
 		select: (sessions) => {
 			const pageSize = 10;

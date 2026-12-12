@@ -73,8 +73,8 @@ export function LibraryContainer() {
 	};
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 p-4">
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+		<div className="@container mx-auto max-w-6xl space-y-6 py-4 sm:px-4">
+			<div className="flex flex-col gap-4 @xl:flex-row @xl:items-center @xl:justify-between">
 				<div>
 					<h1 className="text-2xl font-bold text-brand">{LIBRARY_MESSAGES.title}</h1>
 					<p className="text-text-secondary">{LIBRARY_MESSAGES.subtitle}</p>
@@ -85,17 +85,15 @@ export function LibraryContainer() {
 					onClick={() => navigate(APP_ROUTES.quizCreate)}
 					className="bg-brand text-brand-foreground hover:bg-brand-hover"
 				>
-					<span className="inline-flex items-center gap-1.5">
-						<Plus className="h-4 w-4" aria-hidden="true" />
-						{LIBRARY_MESSAGES.createQuizButton}
-					</span>
+					<Plus className="h-4 w-4" aria-hidden="true" />
+					{LIBRARY_MESSAGES.createQuizButton}
 				</Button>
 			</div>
 
 			<div className="space-y-4">
 				<div
 					role="tablist"
-					className="grid grid-cols-2 sm:inline-flex sm:h-10 items-center justify-center rounded-lg bg-surface-muted p-1 text-text-secondary"
+					className="grid grid-cols-2 @md:inline-flex @md:h-10 items-center justify-center rounded-lg bg-surface-muted p-1 text-text-secondary"
 				>
 					{(
 						[
@@ -125,7 +123,7 @@ export function LibraryContainer() {
 
 				{activeTab === 'mine' && (
 					<div className="space-y-4">
-						<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+						<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 @xl:flex-row @xl:items-center @xl:justify-between">
 							<SearchBox
 								value={search}
 								onChange={(value) => {

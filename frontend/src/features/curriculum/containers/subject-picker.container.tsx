@@ -62,8 +62,8 @@ export function SubjectPickerContainer({
 	const errorId = `${idPrefix}-subject-error`;
 
 	return (
-		<div className="space-y-3">
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+		<div className="@container space-y-3">
+			<div className="grid grid-cols-1 gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(8rem,0.6fr)_minmax(0,1.2fr)]">
 				<div className="space-y-1.5">
 					<Label htmlFor={`${idPrefix}-curriculum`}>
 						{SUBJECT_PICKER_MESSAGES.curriculumLabel}
@@ -172,7 +172,7 @@ export function SubjectPickerContainer({
 			</div>
 
 			{onTopicChange && (
-				<div className="space-y-1.5 sm:max-w-sm">
+				<div className="space-y-1.5 @2xl:max-w-sm">
 					<Label htmlFor={`${idPrefix}-topic`}>
 						{SUBJECT_PICKER_MESSAGES.topicLabel}
 					</Label>

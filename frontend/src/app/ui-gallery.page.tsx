@@ -71,7 +71,7 @@ export function UiGalleryPage() {
 	];
 
 	return (
-		<div className="mx-auto max-w-5xl space-y-8 p-8">
+		<div className="mx-auto max-w-5xl space-y-6 p-4 sm:space-y-8 sm:p-8">
 			<div>
 				<h1 className="text-2xl font-bold text-text-primary">QuizMate V2 UI Gallery</h1>
 				<p className="text-sm text-text-secondary">

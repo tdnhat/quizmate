@@ -72,13 +72,13 @@ export function TagInput({
 		>
 			{value.map((tag, index) => (
 				<Badge key={tag} variant="secondary" className="gap-1 pr-1 font-normal">
-					<span>{tag}</span>
+					<span className="min-w-0 truncate">{tag}</span>
 					{!disabled && (
 						<button
 							type="button"
 							onClick={() => removeTag(index)}
 							aria-label={UI_MESSAGES.tagInput.removeTag(tag)}
-							className="rounded-sm p-0.5 text-text-muted hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+							className="shrink-0 rounded-sm p-0.5 text-text-secondary hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
 						>
 							<X className="h-3 w-3" aria-hidden="true" />
 						</button>

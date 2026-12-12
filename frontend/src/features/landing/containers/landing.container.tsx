@@ -36,7 +36,7 @@ export function LandingContainer() {
 		: APP_ROUTES.register + '?returnUrl=' + encodeURIComponent(APP_ROUTES.quizCreate);
 	return (
 		<motion.div
-			className="landing-page scroll-smooth text-gray-900"
+			className="landing-page scroll-smooth text-text-primary"
 			initial="hidden"
 			animate="visible"
 			variants={containerVariants}

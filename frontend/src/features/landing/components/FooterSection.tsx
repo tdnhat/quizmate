@@ -3,7 +3,7 @@ import { APP_ROUTES } from '@/config/app-routes';
 
 export default function FooterSection() {
 	return (
-		<footer className="bg-gray-900 text-white px-6 py-10">
+		<footer className="bg-surface-muted text-text-primary px-6 py-10">
 			<div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-6">
 				<p>&copy; {new Date().getFullYear()} QuizMate</p>
 				<nav aria-label="Footer" className="flex flex-wrap gap-5">

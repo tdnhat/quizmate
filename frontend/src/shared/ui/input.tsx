@@ -39,7 +39,13 @@ function Input({
 				placeholder={placeholder}
 				width="100%"
 				status={ariaInvalid ? { type: 'error' } : undefined}
-				controlClassName={className}
+				controlClassName={cn(
+					'min-h-9 bg-surface text-text-primary md:[--text-body-size:0.875rem]',
+					className,
+				)}
+				onKeyDown={props.onKeyDown}
+				hasAutoFocus={props.autoFocus}
+				aria-describedby={props['aria-describedby']}
 				aria-label={ariaLabel}
 			/>
 		);

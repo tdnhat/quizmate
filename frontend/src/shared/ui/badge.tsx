@@ -1,5 +1,8 @@
 import * as React from 'react';
-import { Badge as AstryxBadge, type BadgeVariant as AstryxBadgeVariant } from '@astryxdesign/core/Badge';
+import {
+	Badge as AstryxBadge,
+	type BadgeVariant as AstryxBadgeVariant,
+} from '@astryxdesign/core/Badge';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
@@ -61,7 +64,12 @@ function Badge({
 			variant={mappedVariant}
 			label={children}
 			className={cn(
-				variant === 'outline' && 'border border-border-default bg-transparent',
+				'inline-flex max-w-full items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium',
+				variant === 'outline' &&
+					'border border-border-default bg-transparent text-text-primary',
+				variant === 'secondary' && 'bg-surface-muted text-text-primary',
+				variant === 'default' && 'bg-brand-subtle text-brand',
+				variant === 'destructive' && 'bg-danger-subtle text-danger-foreground',
 				className,
 			)}
 			{...props}

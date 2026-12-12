@@ -25,7 +25,7 @@
     "shared": {
       "metrics": {
         "files": 85,
-        "lines": 5347,
+        "lines": 5372,
         "filesOver300": 1,
         "components": 143,
         "hooks": 9,
@@ -66,7 +66,7 @@
     "account": {
       "metrics": {
         "files": 15,
-        "lines": 1257,
+        "lines": 1268,
         "components": 7,
         "hooks": 6,
         "useMutation": 6,
@@ -153,7 +153,7 @@
         "components": 10,
         "hooks": 1,
         "useState": 2,
-        "paletteClasses": 43,
+        "paletteClasses": 22,
         "unusedExports": 2,
         "unreferencedFiles": 2
       },
@@ -187,7 +187,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1054,
+        "lines": 1052,
         "components": 5,
         "hooks": 10,
         "useQuery": 4,
@@ -232,7 +232,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 16,
-        "lines": 2457,
+        "lines": 2480,
         "filesOver300": 3,
         "components": 6,
         "hooks": 4,

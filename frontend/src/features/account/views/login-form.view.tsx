@@ -5,7 +5,14 @@ import { FormField } from '@/shared/forms/form-field';
 import { AlertCircle, Loader2 } from '@/shared/icons';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/shared/ui/card';
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
 import type { LoginFormValues } from '../configurations/account.schemas';
 import { ACCOUNT_LOGIN_MESSAGES } from '../configurations/messages.const';
@@ -91,14 +98,14 @@ export function LoginFormView({
 					</FormField>
 				</CardContent>
 
-				<CardFooter className="flex flex-col gap-4 pt-2">
+				<CardFooter className="flex flex-col gap-4 pt-5">
 					<Button
 						type="submit"
 						disabled={isSubmitting}
 						className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
 					>
 						{isSubmitting && (
-							<Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+							<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
 						)}
 						{isSubmitting
 							? ACCOUNT_LOGIN_MESSAGES.submittingButton
@@ -107,10 +114,7 @@ export function LoginFormView({
 
 					<p className="text-center text-sm text-text-secondary">
 						{ACCOUNT_LOGIN_MESSAGES.noAccountPrompt}{' '}
-						<Link
-							to={registerHref}
-							className="font-medium text-brand hover:underline"
-						>
+						<Link to={registerHref} className="font-medium text-brand hover:underline">
 							{ACCOUNT_LOGIN_MESSAGES.registerLink}
 						</Link>
 					</p>
