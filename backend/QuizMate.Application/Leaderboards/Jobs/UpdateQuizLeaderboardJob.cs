@@ -31,6 +31,45 @@ namespace QuizMate.Application.Leaderboards.Jobs
         }
 
         [AutomaticRetry(Attempts = 3)]
+        public async Task RefreshReleasedAsync(int quizId, CancellationToken cancellationToken)
+        {
+            var previousTop = await _leaderboardStore.GetTopAsync(quizId
+                , QuizLeaderboardDefaults.BroadcastTopCount
+                , cancellationToken);
+            if (!await _quizLeaderboardManager.TryRebuildAsync(quizId, onlyIfMissing: false, cancellationToken))
+            {
+                throw new InvalidOperationException("A leaderboard refresh is already in progress.");
+            }
+
+            await PushChangesAsync(quizId, previousTop, cancellationToken);
+        }
+
+        private async Task PushChangesAsync(int quizId
+            , IReadOnlyList<LeaderboardScoreEntry> previousTop
+            , CancellationToken cancellationToken)
+        {
+            var currentTop = await _leaderboardStore.GetTopAsync(quizId
+                , QuizLeaderboardDefaults.BroadcastTopCount
+                , cancellationToken);
+            if (currentTop.Count == 0 || previousTop.SequenceEqual(currentTop))
+            {
+                return;
+            }
+
+            var entries = await _quizLeaderboardEntryProvider.ListRankedAsync(quizId, currentTop, cancellationToken);
+            if (entries.Count == 0)
+            {
+                return;
+            }
+
+            var totalRankedUsers = await _leaderboardStore.GetTotalCountAsync(quizId, cancellationToken);
+            await _quizLeaderboardRealtimePusher.PushLeaderboardUpdatedAsync(quizId
+                , entries
+                , totalRankedUsers
+                , cancellationToken);
+        }
+
+        [AutomaticRetry(Attempts = 3)]
         public async Task ExecuteAsync(int quizId, int userId, CancellationToken cancellationToken)
         {
             try
@@ -65,25 +104,7 @@ namespace QuizMate.Application.Leaderboards.Jobs
                     await _leaderboardStore.AddIfBetterAsync(quizId, userId, score, cancellationToken);
                 }
 
-                var currentTop = await _leaderboardStore.GetTopAsync(quizId
-                    , QuizLeaderboardDefaults.BroadcastTopCount
-                    , cancellationToken);
-                if (currentTop.Count == 0 || previousTop.SequenceEqual(currentTop))
-                {
-                    return;
-                }
-
-                var entries = await _quizLeaderboardEntryProvider.ListRankedAsync(quizId, currentTop, cancellationToken);
-                if (entries.Count == 0)
-                {
-                    return;
-                }
-
-                var totalRankedUsers = await _leaderboardStore.GetTotalCountAsync(quizId, cancellationToken);
-                await _quizLeaderboardRealtimePusher.PushLeaderboardUpdatedAsync(quizId
-                    , entries
-                    , totalRankedUsers
-                    , cancellationToken);
+                await PushChangesAsync(quizId, previousTop, cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {

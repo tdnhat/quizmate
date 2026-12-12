@@ -82,8 +82,7 @@ describe('LibraryContainer', () => {
 			page: 1,
 			pageSize: 10,
 		});
-		vi.spyOn(quizSessionsApi, 'listMine').mockResolvedValue({
-			items: [
+		vi.spyOn(quizSessionsApi, 'listMine').mockResolvedValue([
 				{
 					id: 99,
 					quizId: 7,
@@ -95,11 +94,7 @@ describe('LibraryContainer', () => {
 					endedAt: '2026-12-05T10:15:00Z',
 					participantCount: 14,
 				},
-			],
-			totalCount: 1,
-			page: 1,
-			pageSize: 10,
-		});
+			]);
 	});
 
 	it('renders tabs and switches to Hosted Sessions', async () => {

@@ -2316,6 +2316,12 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AnalyticsProcessed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("analytics_processed");
+
                     b.Property<int?>("AssignmentId")
                         .HasColumnType("integer")
                         .HasColumnName("assignment_id");
@@ -2376,6 +2382,10 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("QuizId", "UserId")
                         .HasDatabaseName("ix_results_quiz_id_user_id");
+
+                    b.HasIndex("UserId", "Id")
+                        .HasDatabaseName("ix_result_pending_analytics")
+                        .HasFilter("NOT analytics_processed");
 
                     b.ToTable("result", null, t =>
                         {

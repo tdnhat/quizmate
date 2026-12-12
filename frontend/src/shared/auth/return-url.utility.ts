@@ -3,9 +3,11 @@ import { APP_ROUTES } from '@/config/app-routes';
 export function toSafeRelativePath(candidate: string | null | undefined): string | null {
 	if (!candidate) return null;
 	const trimmed = candidate.trim();
-	if (!trimmed.startsWith('/') || trimmed.startsWith('//')) {
+	if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\') || /[\r\n\t]/.test(trimmed)) {
 		return null;
 	}
+	const path = trimmed.split(/[?#]/)[0].toLowerCase().replace(/\/+$/, '');
+	if (path === APP_ROUTES.login || path === APP_ROUTES.register) return null;
 	return trimmed;
 }
 
@@ -17,15 +19,8 @@ export function resolveReturnUrl(
 	if (safeState) return safeState;
 
 	const rawReturnUrl = searchParams.get('returnUrl');
-	if (rawReturnUrl) {
-		try {
-			const decoded = decodeURIComponent(rawReturnUrl);
-			const safe = toSafeRelativePath(decoded);
-			if (safe) return safe;
-		} catch {
-			// Ignore malformed URI components
-		}
-	}
+	const safeReturnUrl = toSafeRelativePath(rawReturnUrl);
+	if (safeReturnUrl) return safeReturnUrl;
 
 	const joinCode = searchParams.get('joinCode');
 	if (joinCode && joinCode.trim()) {

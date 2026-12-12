@@ -62,6 +62,8 @@ export function SubjectPickerContainer({
 	const subjects = useGradeSubjects(gradeId ?? undefined);
 	const topics = useTopics(onTopicChange ? (subjectId ?? undefined) : undefined);
 
+	const noGrades = Boolean(curriculumId) && grades.isSuccess && grades.data.length === 0;
+	const noSubjects = Boolean(gradeId) && subjects.isSuccess && subjects.data.length === 0;
 	const isError = curriculums.isError || grades.isError || subjects.isError;
 	const errorId = `${idPrefix}-subject-error`;
 
@@ -103,7 +105,7 @@ export function SubjectPickerContainer({
 							setGradeChoice(Number(value));
 							onSubjectChange(null);
 						}}
-						disabled={disabled || !curriculumId}
+						disabled={disabled || !curriculumId || grades.isLoading || noGrades}
 					>
 						<SelectTrigger id={`${idPrefix}-grade`}>
 							<SelectValue placeholder={SUBJECT_PICKER_MESSAGES.gradePlaceholder} />
@@ -138,7 +140,7 @@ export function SubjectPickerContainer({
 							setGradeChoice(gradeId);
 							onSubjectChange(subject);
 						}}
-						disabled={disabled || !gradeId}
+						disabled={disabled || !gradeId || subjects.isLoading || noSubjects}
 					>
 						<SelectTrigger
 							id={`${idPrefix}-subject`}
@@ -198,6 +200,11 @@ export function SubjectPickerContainer({
 				</div>
 			)}
 
+			{!isError && (noGrades || noSubjects) && (
+				<p role="status" className="text-sm text-text-secondary">
+					{noGrades ? SUBJECT_PICKER_MESSAGES.noGrades : SUBJECT_PICKER_MESSAGES.noSubjects}
+				</p>
+			)}
 			{isError && (
 				<p role="alert" className="text-xs text-danger">
 					{SUBJECT_PICKER_MESSAGES.loadError}

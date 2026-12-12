@@ -7,6 +7,7 @@ using QuizMate.Domain.Common;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.QuizSessions.Repositories;
+using QuizMate.Domain.Results.Entities;
 using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Analytics.Jobs
@@ -51,31 +52,42 @@ namespace QuizMate.Application.Analytics.Jobs
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
 
-        public async Task UpdateFromLatestResultAsync(int quizId, int userId, CancellationToken cancellationToken)
-        {
-            ClearCaches();
-            var latestResult = await _resultRepo.FindLatestWithAnswersAsync(quizId, userId, cancellationToken);
-
-            if (latestResult == null)
+        public Task UpdateThroughResultAsync(int resultId, int userId, CancellationToken cancellationToken) =>
+            _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                return;
-            }
+                ClearCaches();
+                var pending = await _resultRepo.LockAndListPendingAnalyticsAsync(resultId, userId, token);
+                if (pending.Count == 0)
+                {
+                    return;
+                }
 
-            var sourceWeight = latestResult.Source switch
+                var questions = pending.SelectMany(result => result.ResultAnswers
+                    .Select(answer => (answer.Question, result.Publication.PrimaryTopicId))).ToList();
+                await PreloadAsync([userId], questions, token);
+                foreach (var result in pending)
+                {
+                    ApplyResult(result);
+                    result.MarkAnalyticsProcessed();
+                }
+                await _unitOfWork.SaveChangesAsync(token);
+            }, cancellationToken: cancellationToken);
+
+        private void ApplyResult(Result result)
+        {
+            var userId = result.UserId;
+            var sourceWeight = result.Source switch
             {
                 ResultSource.Assignment => 1.0m,
                 ResultSource.Solo => 0.9m,
                 _ => 0.85m,
             };
 
-            var subjectId = latestResult.Publication.SubjectId;
-            var fallbackTopicId = latestResult.Publication.PrimaryTopicId;
-            var now = latestResult.AttemptedAt;
+            var subjectId = result.Publication.SubjectId;
+            var fallbackTopicId = result.Publication.PrimaryTopicId;
+            var now = result.AttemptedAt;
 
-            var questions = latestResult.ResultAnswers.Select(answer => answer.Question).ToList();
-            await PreloadAsync([userId], questions, fallbackTopicId, cancellationToken);
-
-            foreach (var resultAnswer in latestResult.ResultAnswers)
+            foreach (var resultAnswer in result.ResultAnswers)
             {
                 var question = resultAnswer.Question;
                 var topicId = question.TopicId ?? fallbackTopicId;
@@ -92,15 +104,13 @@ namespace QuizMate.Application.Analytics.Jobs
                 }
 
                 UpsertMistake(userId
-                    , latestResult.QuizId
+                    , result.QuizId
                     , question.Id
                     , topicId
                     , question.CognitiveLevel
                     , resultAnswer.IsCorrect
                     , now);
             }
-
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task UpdateFromSessionAsync(int quizSessionId, CancellationToken cancellationToken)
@@ -119,8 +129,8 @@ namespace QuizMate.Application.Analytics.Jobs
 
             var students = session.Participants.Where(participant => participant.UserId.HasValue).ToList();
             await PreloadAsync(students.Select(participant => participant.UserId!.Value).ToList()
-                , students.SelectMany(participant => participant.Answers).Select(answer => answer.Question).ToList()
-                , fallbackTopicId
+                , students.SelectMany(participant => participant.Answers)
+                    .Select(answer => (answer.Question, fallbackTopicId)).ToList()
                 , cancellationToken);
 
             foreach (var participant in students)
@@ -257,8 +267,7 @@ namespace QuizMate.Application.Analytics.Jobs
         }
 
         private async Task PreloadAsync(IReadOnlyCollection<int> studentIds
-            , IReadOnlyCollection<Question> questions
-            , int? fallbackTopicId
+            , IReadOnlyCollection<(Question Question, int? FallbackTopicId)> questions
             , CancellationToken cancellationToken)
         {
             if (studentIds.Count == 0 || questions.Count == 0)
@@ -267,7 +276,7 @@ namespace QuizMate.Application.Analytics.Jobs
             }
 
             var topicIds = questions
-                .Select(question => question.TopicId ?? fallbackTopicId)
+                .Select(item => item.Question.TopicId ?? item.FallbackTopicId)
                 .OfType<int>()
                 .Distinct()
                 .ToList();
@@ -280,7 +289,7 @@ namespace QuizMate.Application.Analytics.Jobs
                 }
             }
 
-            var questionIds = questions.Select(question => question.Id).Distinct().ToList();
+            var questionIds = questions.Select(item => item.Question.Id).Distinct().ToList();
             var mistakes = await _mistakeEntryRepo.GetForBatchAsync(studentIds, questionIds, cancellationToken);
             foreach (var mistake in mistakes)
             {

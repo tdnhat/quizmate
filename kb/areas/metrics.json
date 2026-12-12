@@ -150,14 +150,14 @@
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 116,
-      "migrations": 4,
+      "cs_files": 118,
+      "migrations": 5,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
       "cs_files": 26,
       "migrations": 0,
-      "tests": 548
+      "tests": 553
     }
   }
 }

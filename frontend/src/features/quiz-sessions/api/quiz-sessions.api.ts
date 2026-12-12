@@ -1,8 +1,5 @@
 import { QUIZ_SESSION_ENDPOINTS } from '@/config/api-endpoints';
-import { buildQueryString } from '@/lib/query-string';
 import { httpClient } from '@/shared/api/http-client';
-import { normalizePagingParams } from '@/shared/api/paging';
-import type { PagingParams, PagingResult } from '@/shared/types/paging';
 import type {
 	CreateGuestSessionTokenRequest,
 	CreateQuizSessionRequest,
@@ -53,12 +50,8 @@ export const quizSessionsApi = {
 		return response.data;
 	},
 
-	async listMine(params: PagingParams = {}): Promise<PagingResult<HostedQuizSessionResponse>> {
-		const paging = normalizePagingParams(params);
-		const qs = buildQueryString(paging);
-		const response = await httpClient.get<PagingResult<HostedQuizSessionResponse>>(
-			`${QUIZ_SESSION_ENDPOINTS.mine}${qs}`,
-		);
+	async listMine(): Promise<HostedQuizSessionResponse[]> {
+		const response = await httpClient.get<HostedQuizSessionResponse[]>(QUIZ_SESSION_ENDPOINTS.mine);
 		return response.data;
 	},
 

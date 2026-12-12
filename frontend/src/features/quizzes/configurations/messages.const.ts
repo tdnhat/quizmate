@@ -1,4 +1,4 @@
-import { formatPoints } from '@/lib/format';
+import { formatPassRate, formatPoints } from '@/lib/format';
 
 export const QUIZZES_BROWSE_MESSAGES = {
 	breadcrumbHome: 'Home',
@@ -80,7 +80,7 @@ export const QUIZ_RESULTS_MESSAGES = {
 	failedBadge: 'Not passed',
 	scoreSummary: (score: number, maxScore: number) =>
 		`${formatPoints(score)} / ${formatPoints(maxScore)} pts`,
-	passRate: (rate: number) => `${Math.round(rate)}%`,
+	passRate: formatPassRate,
 	correctCount: (count: number) => `${count} correct`,
 	incorrectCount: (count: number) => `${count} incorrect`,
 	unansweredCount: (count: number) => `${count} unanswered`,

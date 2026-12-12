@@ -45,9 +45,9 @@ Smart practice and remedial assignments create a private quiz and publish it at 
 
 ## Hazards
 
-- A successful job that runs twice double-counts an attempt; Hangfire retries only failed runs, which roll back.
+- Result jobs serialize per student and commit the analytics changes and processed flags together. Session jobs use a separate path.
 - `StudentAnalyticsManager` caches rows staged in one run. Without the cache, two answers on the same topic and level insert duplicate mastery rows and break the unique index.
-- `UpdateFromLatestResultAsync` reads the newest result for the quiz and user, because `ResultSubmittedDomainEvent` carries no result id.
+- UpdateThroughResultAsync processes pending results through the submitted result ID in attempt order. The migration treats existing attempts as processed to avoid replaying historical totals.
 
 ## Read next
 

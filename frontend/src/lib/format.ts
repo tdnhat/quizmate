@@ -78,3 +78,7 @@ const pointsFormatter = new Intl.NumberFormat('en', { maximumFractionDigits: 2 }
 export function formatPoints(value: number | null | undefined): string {
 	return pointsFormatter.format(value ?? 0);
 }
+
+export function formatPassRate(rate: number): string {
+	return `${Math.round(rate * 100)}%`;
+}

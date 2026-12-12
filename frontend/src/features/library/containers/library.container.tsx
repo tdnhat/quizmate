@@ -91,15 +91,15 @@ export function LibraryContainer() {
 					onClick={() => navigate(APP_ROUTES.quizCreate)}
 					className="bg-brand text-brand-foreground hover:bg-brand-hover"
 				>
-					<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-					{LIBRARY_MESSAGES.createQuizButton}
+					<span className="inline-flex items-center gap-1.5"><Plus className="h-4 w-4" aria-hidden="true" />
+					{LIBRARY_MESSAGES.createQuizButton}</span>
 				</Button>
 			</div>
 
 			<div className="space-y-4">
 				<div
 					role="tablist"
-					className="inline-flex h-10 items-center justify-center rounded-lg bg-surface-muted p-1 text-text-secondary"
+					className="grid grid-cols-2 sm:inline-flex sm:h-10 items-center justify-center rounded-lg bg-surface-muted p-1 text-text-secondary"
 				>
 					{(
 						[

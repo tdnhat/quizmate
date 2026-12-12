@@ -44,7 +44,12 @@ describe('auth route guards', () => {
 		expect(screen.getByText('Login Page')).toBeInTheDocument();
 	});
 
-	it('RequireGuest redirects authenticated users to /home', () => {
+	it.each([
+		['/login', 'Home Page'],
+		['/login?returnUrl=%2Fsettings', 'Settings Page'],
+		['/login?returnUrl=%2F%2Fexample.com', 'Home Page'],
+		['/login?returnUrl=%2Flogin', 'Home Page'],
+	])('RequireGuest resolves %s for authenticated users', (entry, expected) => {
 		vi.spyOn(useSessionModule, 'useSession').mockReturnValue({
 			user: {
 				id: 1,
@@ -64,16 +69,17 @@ describe('auth route guards', () => {
 		});
 
 		renderWithRouter(
-			'/login',
+			entry,
 			<Routes>
 				<Route element={<RequireGuest />}>
 					<Route path="/login" element={<div>Login Page</div>} />
 				</Route>
+				<Route path="/settings" element={<div>Settings Page</div>} />
 				<Route path="/home" element={<div>Home Page</div>} />
 			</Routes>,
 		);
 
-		expect(screen.getByText('Home Page')).toBeInTheDocument();
+		expect(screen.getByText(expected)).toBeInTheDocument();
 	});
 
 	it('RequireRole redirects non-admin users to /forbidden', () => {

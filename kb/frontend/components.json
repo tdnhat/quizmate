@@ -1098,11 +1098,11 @@
       "name": "MyResultsTabView",
       "kind": "component",
       "file": "frontend/src/features/library/views/my-results-tab.view.tsx",
-      "line": 82,
+      "line": 88,
       "default": false,
       "area": "library",
       "layer": "views",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "library"
       ]

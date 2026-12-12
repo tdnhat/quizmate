@@ -12,7 +12,6 @@ using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Classrooms.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Domain.Quizzes.Repositories;
 using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Assignments.Queries.Assignments
@@ -21,7 +20,6 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
     {
         private readonly IAssignmentRepository _assignmentRepo;
         private readonly IClassroomMemberRepository _classroomMemberRepo;
-        private readonly IQuizRepository _quizRepo;
         private readonly IResultRepository _resultRepo;
         private readonly IClassroomPermissionChecker _classroomPermissionChecker;
         private readonly ICurrentUser _currentUser;
@@ -29,7 +27,6 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
 
         public AssignmentQueryService(IAssignmentRepository assignmentRepo
             , IClassroomMemberRepository classroomMemberRepo
-            , IQuizRepository quizRepo
             , IResultRepository resultRepo
             , IClassroomPermissionChecker classroomPermissionChecker
             , ICurrentUser currentUser
@@ -37,7 +34,6 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
         {
             _assignmentRepo = assignmentRepo;
             _classroomMemberRepo = classroomMemberRepo;
-            _quizRepo = quizRepo;
             _resultRepo = resultRepo;
             _classroomPermissionChecker = classroomPermissionChecker;
             _currentUser = currentUser;
@@ -123,16 +119,10 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                 assignment.EnsureSubmittable(_timeProvider.GetUtcNow().UtcDateTime);
             }
 
-            var quizQuery = _quizRepo.GetQuery(quiz => quiz.Id == assignment.QuizId);
-            var takeQuiz = await quizQuery.Where(quiz => quiz.PublishedId != null)
+            var takeQuiz = await _assignmentRepo.GetQuery(candidate => candidate.Id == id)
                     .AsNoTracking()
                     .AsSplitQuery()
-                    .Select(TakeQuizResponse.GetSelection())
-                    .FirstOrDefaultAsync(cancellationToken)
-                ?? await quizQuery.Where(quiz => quiz.PublishedId == null)
-                    .AsNoTracking()
-                    .AsSplitQuery()
-                    .Select(TakeQuizResponse.GetSelection(published: false))
+                    .Select(TakeQuizResponse.ForAssignment())
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
 

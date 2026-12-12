@@ -15,19 +15,23 @@ namespace QuizMate.Application.Analytics.Jobs
             _logger = logger;
         }
 
+        // Jobs queued before the migration carry a quiz ID. Only drain still-pending work for that student.
+        public Task ExecuteAsync(int quizId, int userId, CancellationToken cancellationToken) =>
+            ExecuteResultAsync(int.MaxValue, userId, cancellationToken);
+
         [AutomaticRetry(Attempts = 3)]
-        public async Task ExecuteAsync(int quizId, int userId, CancellationToken cancellationToken)
+        public async Task ExecuteResultAsync(int resultId, int userId, CancellationToken cancellationToken)
         {
             try
             {
-                await _studentAnalyticsManager.UpdateFromLatestResultAsync(quizId, userId, cancellationToken);
+                await _studentAnalyticsManager.UpdateThroughResultAsync(resultId, userId, cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
                 _logger.LogError(ex
-                    , "Background job {JobName} failed for quiz {QuizId} and user {UserId}"
+                    , "Background job {JobName} failed for result {ResultId} and user {UserId}"
                     , nameof(UpdateStudentAnalyticsFromResultJob)
-                    , quizId
+                    , resultId
                     , userId);
                 throw;
             }

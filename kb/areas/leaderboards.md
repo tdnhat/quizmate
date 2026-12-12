@@ -33,6 +33,8 @@ No dedicated SQL tables; derived from `Results` via `IResultRepository` ([ADR 00
 
 ## Jobs and realtime
 
+- The leaderboard includes only released scores. Closing or updating an exam to release answers queues a refresh. The hourly rebuild also includes quizzes with newly elapsed due dates, even for older attempts.
+
 - `UpdateQuizLeaderboardJob` (enqueued by `ResultSubmittedDomainEventHandler`) updates Redis and, when top entries change, pushes `QuizLeaderboardUpdated` via `QuizLeaderboardRealtimePusher`.
 - `RebuildQuizLeaderboardsJob` (`[AutomaticRetry(Attempts = 0)]`, `[DisableConcurrentExecution]`) runs hourly via `Bootstrapper`.
 
