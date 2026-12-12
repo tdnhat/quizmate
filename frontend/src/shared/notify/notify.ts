@@ -1,4 +1,6 @@
+import { createElement } from 'react';
 import toast from 'react-hot-toast';
+import { AlertTriangle } from '@/shared/icons';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 
 export const notify = {
@@ -13,6 +15,12 @@ export const notify = {
 		toast(message, { id: `info:${message}` });
 	},
 	warning(message: string) {
-		toast(message, { id: `warning:${message}`, icon: '⚠️' });
+		toast(message, {
+			id: `warning:${message}`,
+			icon: createElement(AlertTriangle, {
+				className: 'h-5 w-5 shrink-0 text-warning',
+				'aria-hidden': true,
+			}),
+		});
 	},
 };

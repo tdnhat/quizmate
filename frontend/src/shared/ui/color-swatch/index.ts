@@ -1,1 +1,2 @@
-export { ColorSwatch, colorPresetClass, type ColorSwatchProps } from './color-swatch';
+export { colorPresetClass } from './color-preset';
+export { ColorSwatch, type ColorSwatchProps } from './color-swatch';

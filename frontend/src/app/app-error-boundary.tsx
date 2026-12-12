@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { LoadError } from '@/shared/ui/load-error';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 
 const CHUNK_RELOAD_KEY = 'quizmate:chunk-reload';
 
@@ -48,6 +49,9 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
 			return (
 				<LoadError
 					mode={this.props.fallbackMode ?? 'page'}
+					title={UI_MESSAGES.crash.title}
+					message={UI_MESSAGES.crash.message}
+					retryLabel={UI_MESSAGES.crash.reload}
 					onRetry={() => window.location.reload()}
 				/>
 			);

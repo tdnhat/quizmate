@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_ROUTES } from '@/config/app-routes';
-import { isApiError } from '@/shared/api/api-error';
+import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { type RegisterFormValues, registerSchema } from '../configurations/account.schemas';
 import { useRegisterMutation } from '../hooks/account.queries';
@@ -52,7 +52,9 @@ export function RegisterContainer() {
 				});
 				if (mapped) return;
 				setFormError(error.message);
+				return;
 			}
+			setFormError(getApiErrorMessage(error));
 		}
 	});
 
