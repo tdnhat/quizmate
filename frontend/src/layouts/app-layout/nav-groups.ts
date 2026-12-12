@@ -26,7 +26,26 @@ export interface NavGroup {
  * Navigation shared by the desktop rail and the mobile drawer.
  * Logout is not a route, so each surface renders it at the end of the account group.
  */
-export function buildNavGroups({ isAdmin }: { isAdmin: boolean }): NavGroup[] {
+export function buildNavGroups({
+	isAdmin,
+	isAuthenticated = true,
+}: {
+	isAdmin: boolean;
+	isAuthenticated?: boolean;
+}): NavGroup[] {
+	// Guests can browse the public catalogue; everything else needs an account.
+	if (!isAuthenticated) {
+		return [
+			{
+				key: 'core',
+				items: [
+					{ icon: Layers, name: 'Subjects', path: APP_ROUTES.subjects },
+					{ icon: BookCheck, name: 'Quizzes', path: APP_ROUTES.quizzes },
+				],
+			},
+		];
+	}
+
 	return [
 		{
 			key: 'core',
@@ -61,3 +80,10 @@ export function buildNavGroups({ isAdmin }: { isAdmin: boolean }): NavGroup[] {
 }
 
 export const LOGOUT_LABEL = 'Log out';
+export const LOGIN_LABEL = 'Log in';
+export const REGISTER_LABEL = 'Register';
+
+/** Login URL that brings the user back to the page they were browsing. */
+export function buildLoginPath(pathname: string, search = ''): string {
+	return `${APP_ROUTES.login}?returnUrl=${encodeURIComponent(`${pathname}${search}`)}`;
+}

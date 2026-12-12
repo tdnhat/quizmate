@@ -19,10 +19,18 @@ export interface AnswerInputViewProps {
 	value: AnswerValue | undefined;
 	onChange: (value: AnswerValue) => void;
 	disabled?: boolean;
+	/** Called when Enter is pressed in a text answer; leave out where Enter should do nothing. */
+	onSubmit?: () => void;
 }
 
 /** One input per backend question type; used by solo attempts and live sessions. */
-export function AnswerInputView({ question, value, onChange, disabled = false }: AnswerInputViewProps) {
+export function AnswerInputView({
+	question,
+	value,
+	onChange,
+	disabled = false,
+	onSubmit,
+}: AnswerInputViewProps) {
 	const typeLabel = ANSWER_INPUT_MESSAGES.questionTypeLabel[question.questionType];
 	return (
 		<div className="space-y-3">
@@ -32,12 +40,19 @@ export function AnswerInputView({ question, value, onChange, disabled = false }:
 				value={value}
 				onChange={onChange}
 				disabled={disabled}
+				onSubmit={onSubmit}
 			/>
 		</div>
 	);
 }
 
-function AnswerInputBody({ question, value, onChange, disabled = false }: AnswerInputViewProps) {
+function AnswerInputBody({
+	question,
+	value,
+	onChange,
+	disabled = false,
+	onSubmit,
+}: AnswerInputViewProps) {
 	switch (question.questionType) {
 		case 'SingleChoice':
 		case 'TrueFalse':
@@ -83,6 +98,14 @@ function AnswerInputBody({ question, value, onChange, disabled = false }: Answer
 						disabled={disabled}
 						autoComplete="off"
 						onChange={(event) => onChange({ kind: 'text', text: event.target.value })}
+						onKeyDown={(event) => {
+							// Skip Enter while an IME is composing (Vietnamese, Japanese input).
+							if (event.key !== 'Enter' || event.nativeEvent.isComposing || !onSubmit) {
+								return;
+							}
+							event.preventDefault();
+							onSubmit();
+						}}
 					/>
 				</div>
 			);

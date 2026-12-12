@@ -16,7 +16,13 @@ import {
 import { JoinCodeForm } from '@/shared/ui/join-code-form';
 import { Separator } from '@/shared/ui/separator';
 import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
-import { buildNavGroups, LOGOUT_LABEL } from './nav-groups';
+import {
+	buildLoginPath,
+	buildNavGroups,
+	LOGIN_LABEL,
+	LOGOUT_LABEL,
+	REGISTER_LABEL,
+} from './nav-groups';
 
 const MOBILE_MENU_ID = 'app-mobile-menu';
 
@@ -55,7 +61,8 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 
-	const navGroups = buildNavGroups({ isAdmin: admin });
+	const navGroups = buildNavGroups({ isAdmin: admin, isAuthenticated });
+	const loginPath = buildLoginPath(location.pathname, location.search);
 
 	return (
 		<>
@@ -71,16 +78,31 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 					</Link>
 				</div>
 
-				{isAuthenticated && (
-					<>
-						<JoinCodeForm
-							showLabel
-							className="hidden md:flex"
-							inputClassName="w-36"
-							onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
-						/>
+				<JoinCodeForm
+					showLabel
+					className="hidden md:flex"
+					inputClassName="w-36"
+					onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
+				/>
 
-						<div className="flex items-center gap-2 md:gap-4">
+				<div className="flex items-center gap-2 md:gap-4">
+					{!isAuthenticated && (
+						<>
+							<Button asChild size="sm" variant="ghost">
+								<Link to={loginPath}>{LOGIN_LABEL}</Link>
+							</Button>
+							<Button
+								asChild
+								size="sm"
+								className="hidden bg-brand text-brand-foreground hover:bg-brand-hover md:inline-flex"
+							>
+								<Link to={APP_ROUTES.register}>{REGISTER_LABEL}</Link>
+							</Button>
+						</>
+					)}
+
+					{isAuthenticated && (
+						<>
 							<Button
 								type="button"
 								size="sm"
@@ -153,25 +175,25 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 									</DropdownMenuItem>
 								</DropdownMenuContent>
 							</DropdownMenu>
+						</>
+					)}
 
-							<div className="flex items-center md:hidden">
-								<button
-									type="button"
-									onClick={handleToggleMobile}
-									className="text-text-primary"
-									aria-label="Toggle Menu"
-									aria-expanded={mobileOpen}
-									aria-controls={MOBILE_MENU_ID}
-								>
-									<Menu className="h-5 w-5" aria-hidden="true" />
-								</button>
-							</div>
-						</div>
-					</>
-				)}
+					<div className="flex items-center md:hidden">
+						<button
+							type="button"
+							onClick={handleToggleMobile}
+							className="text-text-primary"
+							aria-label="Toggle Menu"
+							aria-expanded={mobileOpen}
+							aria-controls={MOBILE_MENU_ID}
+						>
+							<Menu className="h-5 w-5" aria-hidden="true" />
+						</button>
+					</div>
+				</div>
 			</header>
 
-			{isAuthenticated && mobileOpen && (
+			{mobileOpen && (
 				<button
 					type="button"
 					tabIndex={-1}
@@ -181,7 +203,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 				/>
 			)}
 
-			{isAuthenticated && mobileOpen && (
+			{mobileOpen && (
 				<div
 					id={MOBILE_MENU_ID}
 					onKeyDown={(event) => {
@@ -197,19 +219,31 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 								closeMobileDrawer();
 							}}
 						/>
-						<Button
-							type="button"
-							size="sm"
-							disabled={isCreatingQuiz}
-							onClick={() => {
-								navigate(APP_ROUTES.quizCreate);
-								closeMobileDrawer();
-							}}
-							className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
-						>
-							<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-							Create quiz
-						</Button>
+						{isAuthenticated ? (
+							<Button
+								type="button"
+								size="sm"
+								disabled={isCreatingQuiz}
+								onClick={() => {
+									navigate(APP_ROUTES.quizCreate);
+									closeMobileDrawer();
+								}}
+								className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
+							>
+								<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+								Create quiz
+							</Button>
+						) : (
+							<Button
+								asChild
+								size="sm"
+								className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
+							>
+								<Link to={APP_ROUTES.register} onClick={closeMobileDrawer}>
+									{REGISTER_LABEL}
+								</Link>
+							</Button>
+						)}
 					</div>
 
 					<Separator className="my-3" />
@@ -228,7 +262,9 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 										to={item.path}
 										onClick={closeMobileDrawer}
 										aria-current={
-											location.pathname.startsWith(item.path) ? 'page' : undefined
+											location.pathname.startsWith(item.path)
+												? 'page'
+												: undefined
 										}
 										className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-text-primary hover:bg-surface-muted aria-[current=page]:bg-brand-subtle aria-[current=page]:font-medium"
 									>

@@ -2,7 +2,7 @@
   "schema": "quizmate-fe-kb-routes/2",
   "counts": {
     "routes": 24,
-    "gated": 18
+    "gated": 13
   },
   "routes": [
     {
@@ -66,6 +66,66 @@
       "line": 90
     },
     {
+      "path": "/subjects",
+      "element": "SubjectsPage",
+      "file": "frontend/src/features/curriculum/containers/subjects-overview.container.tsx",
+      "area": "curriculum",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 99
+    },
+    {
+      "path": "/subjects/:slug",
+      "element": "SubjectDetailPage",
+      "file": "frontend/src/features/curriculum/containers/subject-detail.container.tsx",
+      "area": "curriculum",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 100
+    },
+    {
+      "path": "/quizzes",
+      "element": "QuizzesPage",
+      "file": "frontend/src/features/quizzes/containers/quizzes-overview.container.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 101
+    },
+    {
+      "path": "/quizzes/all",
+      "element": "AllQuizzesPage",
+      "file": "frontend/src/features/quizzes/containers/all-quizzes.container.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 102
+    },
+    {
+      "path": "/quizzes/:quizId",
+      "element": "QuizDetailPage",
+      "file": "frontend/src/features/quizzes/containers/quiz-detail.container.tsx",
+      "area": "quizzes",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 103
+    },
+    {
       "path": "/home",
       "element": "HomePage",
       "file": "frontend/src/features/discover/containers/discover.container.tsx",
@@ -75,7 +135,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 101
+      "line": 107
     },
     {
       "path": "/library",
@@ -87,7 +147,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 102
+      "line": 108
     },
     {
       "path": "/settings",
@@ -99,31 +159,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 103
-    },
-    {
-      "path": "/quizzes",
-      "element": "QuizzesPage",
-      "file": "frontend/src/features/quizzes/containers/quizzes-overview.container.tsx",
-      "area": "quizzes",
-      "layouts": [
-        "AppLayout"
-      ],
-      "gate": "RequireAuth",
-      "declaredIn": "frontend/src/app/router.tsx",
-      "line": 104
-    },
-    {
-      "path": "/quizzes/all",
-      "element": "AllQuizzesPage",
-      "file": "frontend/src/features/quizzes/containers/all-quizzes.container.tsx",
-      "area": "quizzes",
-      "layouts": [
-        "AppLayout"
-      ],
-      "gate": "RequireAuth",
-      "declaredIn": "frontend/src/app/router.tsx",
-      "line": 105
+      "line": 109
     },
     {
       "path": "/quizzes/create",
@@ -135,7 +171,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 106
+      "line": 110
     },
     {
       "path": "/quizzes/:id/edit",
@@ -147,19 +183,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 107
-    },
-    {
-      "path": "/quizzes/:quizId",
-      "element": "QuizDetailPage",
-      "file": "frontend/src/features/quizzes/containers/quiz-detail.container.tsx",
-      "area": "quizzes",
-      "layouts": [
-        "AppLayout"
-      ],
-      "gate": "RequireAuth",
-      "declaredIn": "frontend/src/app/router.tsx",
-      "line": 108
+      "line": 111
     },
     {
       "path": "/quizzes/:quizId/take",
@@ -171,7 +195,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 109
+      "line": 112
     },
     {
       "path": "/quizzes/:quizId/host",
@@ -183,7 +207,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 110
+      "line": 113
     },
     {
       "path": "/quizzes/:quizId/results/:resultId",
@@ -195,7 +219,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 111
+      "line": 114
     },
     {
       "path": "/quiz-sessions/:sessionId/host",
@@ -207,7 +231,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 115
+      "line": 118
     },
     {
       "path": "/quiz-sessions/:sessionId/report",
@@ -219,31 +243,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 119
-    },
-    {
-      "path": "/subjects",
-      "element": "SubjectsPage",
-      "file": "frontend/src/features/curriculum/containers/subjects-overview.container.tsx",
-      "area": "curriculum",
-      "layouts": [
-        "AppLayout"
-      ],
-      "gate": "RequireAuth",
-      "declaredIn": "frontend/src/app/router.tsx",
-      "line": 123
-    },
-    {
-      "path": "/subjects/:slug",
-      "element": "SubjectDetailPage",
-      "file": "frontend/src/features/curriculum/containers/subject-detail.container.tsx",
-      "area": "curriculum",
-      "layouts": [
-        "AppLayout"
-      ],
-      "gate": "RequireAuth",
-      "declaredIn": "frontend/src/app/router.tsx",
-      "line": 124
+      "line": 122
     },
     {
       "path": "/admin/curriculum",
@@ -255,7 +255,7 @@
       ],
       "gate": "RequireAuth > RequireRole(Admin)",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 128
+      "line": 129
     },
     {
       "path": "/forbidden",
@@ -265,7 +265,7 @@
       "layouts": [],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 139
+      "line": 140
     },
     {
       "path": "/404",
@@ -275,7 +275,7 @@
       "layouts": [],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 140
+      "line": 141
     },
     {
       "path": "*",
@@ -285,7 +285,7 @@
       "layouts": [],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 141
+      "line": 142
     }
   ]
 }

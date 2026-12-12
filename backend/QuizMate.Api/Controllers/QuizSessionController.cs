@@ -59,6 +59,11 @@ namespace QuizMate.Api.Controllers
         public Task<QuizSessionResultResponse> GetSessionResults([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizSessionResultsQuery(id), cancellationToken);
 
+        [Authorize(Policy = AuthPolicies.UserOrGuestSession)]
+        [HttpGet("{id:int}/questions/{questionId:int}/answer-key")]
+        public Task<QuizSessionAnswerKeyResponse> GetAnswerKey([FromRoute] int id, [FromRoute] int questionId, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetQuizSessionAnswerKeyQuery(id, questionId), cancellationToken);
+
         [HttpGet("{id:int}/report")]
         public Task<QuizSessionReportResponse> GetSessionReport([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetQuizSessionReportQuery(id), cancellationToken);

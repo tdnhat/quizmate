@@ -167,7 +167,7 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             var current = session.Status == QuizSessionStatus.Active ? session.CurrentQuestion : null;
             return new SubscribeQuizSessionHostResponse
             {
-                CurrentQuestion = current == null ? null : LiveQuestionMapper.Map(current, session.CurrentQuestionIndex, session.Id),
+                CurrentQuestion = current == null ? null : LiveQuestionMapper.Map(current, session.CurrentQuestionIndex, session.Id, session.GetRemainingAnswerSeconds(current, Now)),
             };
         }
     }

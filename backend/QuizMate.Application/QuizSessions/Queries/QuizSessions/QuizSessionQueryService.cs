@@ -13,14 +13,17 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
         private readonly IQuizSessionRepository _quizSessionRepo;
         private readonly IQuizSessionResultsProvider _quizSessionResultsProvider;
         private readonly ICurrentUser _currentUser;
+        private readonly TimeProvider _timeProvider;
 
         public QuizSessionQueryService(IQuizSessionRepository quizSessionRepo
             , IQuizSessionResultsProvider quizSessionResultsProvider
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , TimeProvider timeProvider)
         {
             _quizSessionRepo = quizSessionRepo;
             _quizSessionResultsProvider = quizSessionResultsProvider;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
 
         public async Task<QuizSessionDetailsResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
@@ -49,9 +52,11 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 
         public async Task<QuizSessionJoinResponse> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken)
         {
+            var normalized = QuizSession.NormalizeJoinCode(joinCode);
+            var legacyLowerCase = normalized.ToLowerInvariant();
             var session = await _quizSessionRepo.GetQuery()
                 .AsNoTracking()
-                .Where(session => session.JoinCode == joinCode)
+                .Where(session => session.JoinCode == normalized || session.JoinCode == legacyLowerCase)
                 .Select(QuizSessionJoinResponse.GetSelection())
                 .FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException("Session not found");
 
@@ -75,11 +80,64 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 
         public async Task<QuizSessionResultResponse> GetResultsAsync(int id, CancellationToken cancellationToken)
         {
+            await EnsureHostOrParticipantAsync(id, "Only the host or participants can view the results", cancellationToken);
+            return await _quizSessionResultsProvider.GetAsync(id, cancellationToken);
+        }
+
+        public async Task<QuizSessionAnswerKeyResponse> GetAnswerKeyAsync(int id, int questionId, CancellationToken cancellationToken)
+        {
+            await EnsureHostOrParticipantAsync(id, "Only the host or participants can view the answers", cancellationToken);
+
+            var session = await _quizSessionRepo.FindLiveAsync(id, cancellationToken)
+                ?? throw new NotFoundException("Session not found");
+            var canReveal = session.CanRevealAnswer(questionId, _timeProvider.GetUtcNow().UtcDateTime)
+                ?? throw new NotFoundException("Question not found in this session");
+            if (!canReveal)
+            {
+                throw new ConflictException("The answer is shown once time is up for this question.");
+            }
+
+            var question = session.Publication.Questions.First(question => question.Id == questionId);
+            var answers = question.Answers.OrderBy(answer => answer.Index).ToList();
+            var response = new QuizSessionAnswerKeyResponse
+            {
+                QuestionId = question.Id,
+                Explanation = question.Explanation,
+            };
+
+            switch (question.QuestionType)
+            {
+                case QuestionType.FillInTheBlank:
+                    response.CorrectAnswers = answers.Select(answer => answer.Text).ToList();
+                    break;
+                case QuestionType.Matching:
+                    response.CorrectAnswers = answers
+                        .Where(answer => answer.MatchText != null)
+                        .Select(answer => $"{answer.Text} → {answer.MatchText}")
+                        .ToList();
+                    break;
+                case QuestionType.Ordering:
+                    var ordered = answers.OrderBy(answer => answer.OrderIndex ?? answer.Index).ToList();
+                    response.CorrectAnswerIds = ordered.Select(answer => answer.Id).ToList();
+                    response.CorrectAnswers = ordered.Select(answer => answer.Text).ToList();
+                    break;
+                default:
+                    var correct = answers.Where(answer => answer.IsCorrect).ToList();
+                    response.CorrectAnswerIds = correct.Select(answer => answer.Id).ToList();
+                    response.CorrectAnswers = correct.Select(answer => answer.Text).ToList();
+                    break;
+            }
+
+            return response;
+        }
+
+        private async Task EnsureHostOrParticipantAsync(int id, string forbiddenMessage, CancellationToken cancellationToken)
+        {
             if (_currentUser.IsGuest)
             {
                 if (_currentUser.GuestSessionId != id || !_currentUser.GuestId.HasValue)
                 {
-                    throw new ForbiddenException("Only the host or participants can view the results");
+                    throw new ForbiddenException(forbiddenMessage);
                 }
 
                 var guestId = _currentUser.GuestId.Value;
@@ -91,10 +149,10 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                     ?? throw new NotFoundException("Session not found");
                 if (!guestAccess.Joined)
                 {
-                    throw new ForbiddenException("Only the host or participants can view the results");
+                    throw new ForbiddenException(forbiddenMessage);
                 }
 
-                return await _quizSessionResultsProvider.GetAsync(id, cancellationToken);
+                return;
             }
 
             var userId = _currentUser.Id;
@@ -106,9 +164,8 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
                 ?? throw new NotFoundException("Session not found");
             if (access.HostId != userId && !access.Joined)
             {
-                throw new ForbiddenException("Only the host or participants can view the results");
+                throw new ForbiddenException(forbiddenMessage);
             }
-            return await _quizSessionResultsProvider.GetAsync(id, cancellationToken);
         }
     }
 }

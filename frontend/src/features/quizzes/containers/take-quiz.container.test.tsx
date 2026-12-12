@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router-dom';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { quizzesApi } from '../api/quizzes.api';
 import { TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
@@ -67,28 +67,57 @@ function renderTakeQuiz() {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 	});
+	// useBlocker needs a data router.
+	const router = createMemoryRouter(
+		[
+			{
+				element: (
+					<>
+						<Link to="/library">Library</Link>
+						<Outlet />
+					</>
+				),
+				children: [
+					{ path: '/quizzes/:quizId/take', element: <TakeQuizContainer /> },
+					{
+						path: '/quizzes/:quizId/results/:resultId',
+						element: <div>Results Screen</div>,
+					},
+					{ path: '/library', element: <div>Library Screen</div> },
+				],
+			},
+		],
+		{ initialEntries: ['/quizzes/10/take'] },
+	);
 	return render(
 		<QueryClientProvider client={queryClient}>
-			<MemoryRouter initialEntries={['/quizzes/10/take']}>
-				<Routes>
-					<Route path="/quizzes/:quizId/take" element={<TakeQuizContainer />} />
-					<Route
-						path="/quizzes/:quizId/results/:resultId"
-						element={<div>Results Screen</div>}
-					/>
-				</Routes>
-			</MemoryRouter>
+			<RouterProvider router={router} />
 		</QueryClientProvider>,
 	);
 }
 
 describe('TakeQuizContainer', () => {
+	// A data router builds a fetch Request on each navigation, passing jsdom's AbortSignal, which
+	// Node's Request rejects. Navigation here never sends the request, so drop the signal.
+	beforeAll(() => {
+		const NodeRequest = globalThis.Request;
+		vi.stubGlobal(
+			'Request',
+			class extends NodeRequest {
+				constructor(input: RequestInfo | URL, init?: RequestInit) {
+					super(input, { ...init, signal: undefined });
+				}
+			},
+		);
+	});
+	afterAll(() => vi.unstubAllGlobals());
+
 	beforeEach(() => {
 		vi.restoreAllMocks();
 		vi.spyOn(quizzesApi, 'getById').mockResolvedValue(SAMPLE_QUIZ);
 	});
 
-	it('selects an answer, confirms submission, sends publishedId, and navigates to results', async () => {
+	it('submits without asking when every question is answered, and sends publishedId', async () => {
 		const user = userEvent.setup();
 		const submitSpy = vi.spyOn(quizzesApi, 'submitResult').mockResolvedValue(901);
 
@@ -97,14 +126,12 @@ describe('TakeQuizContainer', () => {
 		const answerBtn = await screen.findByRole('button', { name: 'useState' });
 		await user.click(answerBtn);
 
+		// One question: it is the last one, so only the button under the answer is shown.
 		const submitButtons = screen.getAllByRole('button', {
 			name: TAKE_QUIZ_MESSAGES.submitButton,
 		});
+		expect(submitButtons).toHaveLength(1);
 		await user.click(submitButtons[0]);
-
-		await user.click(
-			await screen.findByRole('button', { name: TAKE_QUIZ_MESSAGES.confirmSubmit }),
-		);
 
 		await waitFor(() => {
 			expect(screen.getByText('Results Screen')).toBeInTheDocument();
@@ -116,5 +143,37 @@ describe('TakeQuizContainer', () => {
 				resultAnswers: [{ questionId: 100, answerId: 1001 }],
 			}),
 		);
+	});
+
+	it('asks before submitting with unanswered questions', async () => {
+		const user = userEvent.setup();
+		const submitSpy = vi.spyOn(quizzesApi, 'submitResult').mockResolvedValue(902);
+
+		renderTakeQuiz();
+
+		await user.click(
+			await screen.findByRole('button', { name: TAKE_QUIZ_MESSAGES.submitButton }),
+		);
+		expect(
+			await screen.findByText(TAKE_QUIZ_MESSAGES.confirmMessageUnanswered(1)),
+		).toBeInTheDocument();
+		expect(submitSpy).not.toHaveBeenCalled();
+	});
+
+	it('shows a count-down for a timed quiz', async () => {
+		renderTakeQuiz();
+		expect(await screen.findByText(TAKE_QUIZ_MESSAGES.timeLeft('10:00'))).toBeInTheDocument();
+	});
+
+	it('asks before leaving with answers that are not submitted', async () => {
+		const user = userEvent.setup();
+		renderTakeQuiz();
+
+		await user.click(await screen.findByRole('button', { name: 'useState' }));
+		await user.click(screen.getByRole('link', { name: 'Library' }));
+
+		expect(await screen.findByText(TAKE_QUIZ_MESSAGES.leaveMessage)).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: TAKE_QUIZ_MESSAGES.leaveConfirm }));
+		expect(await screen.findByText('Library Screen')).toBeInTheDocument();
 	});
 });

@@ -2006,6 +2006,10 @@
           "type": "int"
         },
         {
+          "name": "RemainingSeconds",
+          "type": "int"
+        },
+        {
           "name": "Answers",
           "type": "List<LiveAnswerResponse>"
         },
@@ -2784,6 +2788,27 @@
         {
           "name": "SelectionCount",
           "type": "int"
+        }
+      ]
+    },
+    "QuizSessionAnswerKeyResponse": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/QuizSessionAnswerKeyResponse.cs",
+      "fields": [
+        {
+          "name": "QuestionId",
+          "type": "int"
+        },
+        {
+          "name": "CorrectAnswerIds",
+          "type": "List<int>"
+        },
+        {
+          "name": "CorrectAnswers",
+          "type": "List<string>"
+        },
+        {
+          "name": "Explanation",
+          "type": "string?"
         }
       ]
     },

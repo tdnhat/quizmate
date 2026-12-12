@@ -12,9 +12,17 @@ namespace QuizMate.Domain.QuizSessions.Entities
             PublishedId = publishedId,
             HostId = hostId,
             ClassroomId = classroomId,
-            JoinCode = Guid.NewGuid().ToString("N")[..6],
+            JoinCode = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
             Status = QuizSessionStatus.Waiting,
         };
+
+        // Players read codes off a screen and type them in any case. Codes made before
+        // 2026-12-13 were stored in lower case, so both stored forms are accepted.
+        public static string NormalizeJoinCode(string? joinCode) => (joinCode ?? string.Empty).Trim().ToUpperInvariant();
+
+        public bool MatchesJoinCode(string? joinCode) =>
+            !string.IsNullOrWhiteSpace(joinCode)
+            && string.Equals(NormalizeJoinCode(joinCode), JoinCode.ToUpperInvariant(), StringComparison.Ordinal);
 
         public bool IsJoinable => Status is QuizSessionStatus.Waiting or QuizSessionStatus.Active;
 
@@ -96,6 +104,43 @@ namespace QuizMate.Domain.QuizSessions.Entities
             }
 
             return (int)Math.Floor(Math.Min(elapsedSeconds, timeLimitSeconds));
+        }
+
+        /// <summary>Seconds left to answer the current question, rounded up; the full limit when its start time is unknown.</summary>
+        public int GetRemainingAnswerSeconds(Question question, DateTime now)
+        {
+            var timeLimitSeconds = QuizSessionParticipant.GetAnswerTimeLimitSeconds(question);
+            if (!CurrentQuestionStartedAt.HasValue)
+            {
+                return timeLimitSeconds;
+            }
+
+            var elapsedSeconds = Math.Max(0d, (now - CurrentQuestionStartedAt.Value).TotalSeconds);
+            return (int)Math.Ceiling(Math.Clamp(timeLimitSeconds - elapsedSeconds, 0d, timeLimitSeconds));
+        }
+
+        /// <summary>
+        /// Whether the right answer to a question of this session may be shown: once the session is over,
+        /// for a question the host has moved past, or for the open question after its time limit.
+        /// Null when the question is not part of this session.
+        /// </summary>
+        public bool? CanRevealAnswer(int questionId, DateTime now)
+        {
+            var ordered = Publication.Questions.OrderBy(question => question.Index).ToList();
+            var position = ordered.FindIndex(question => question.Id == questionId);
+            if (position < 0)
+            {
+                return null;
+            }
+
+            if (Status == QuizSessionStatus.Completed || position < CurrentQuestionIndex)
+            {
+                return true;
+            }
+
+            return position == CurrentQuestionIndex
+                && CurrentQuestionStartedAt.HasValue
+                && now >= CurrentQuestionStartedAt.Value.AddSeconds(QuizSessionParticipant.GetAnswerTimeLimitSeconds(ordered[position]));
         }
 
         public void EnsureActive()

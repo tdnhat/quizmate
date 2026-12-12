@@ -106,6 +106,31 @@ describe('validateForPublish', () => {
 		).toEqual([]);
 	});
 
+	it('ignores an empty accepted answer row on fill in the blank', () => {
+		expect(
+			messagesFor(
+				question({
+					questionType: 'FillInTheBlank',
+					answers: [
+						answer({ text: 'Tokyo', isCorrect: true }),
+						answer({ text: '  ', isCorrect: true }),
+					],
+				}),
+			),
+		).toEqual([]);
+	});
+
+	it('still needs one accepted answer when every fill-in-the-blank row is empty', () => {
+		expect(
+			messagesFor(
+				question({
+					questionType: 'FillInTheBlank',
+					answers: [answer({ text: '', isCorrect: true })],
+				}),
+			),
+		).toContain('A fill-in-the-blank question must have at least 1 accepted answer.');
+	});
+
 	it('needs match text on every matching pair', () => {
 		expect(
 			messagesFor(

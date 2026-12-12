@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
+import { formatDateTime } from '@/lib/format';
 import { parseEntityId } from '@/lib/entity-id';
 import { BarChart3, CheckCircle2 } from '@/shared/icons';
 import { Badge } from '@/shared/ui/badge';
@@ -11,12 +12,15 @@ import { PageLoader } from '@/shared/ui/page-loader';
 import { Progress } from '@/shared/ui/progress';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
-import { useSessionReport } from '../hooks/quiz-sessions.queries';
+import { useSessionReport, useSessionResults } from '../hooks/quiz-sessions.queries';
+import { FinalStandingsView } from '../views/final-standings.view';
 
 export function SessionReportContainer() {
 	const { sessionId: rawId } = useParams<{ sessionId: string }>();
 	const sessionId = parseEntityId(rawId);
 	const reportQuery = useSessionReport(sessionId);
+	// Standings are a separate read; the report stays usable when it fails.
+	const resultsQuery = useSessionResults(sessionId, Boolean(sessionId));
 
 	if (!sessionId) {
 		return (
@@ -48,11 +52,17 @@ export function SessionReportContainer() {
 		);
 	}
 
+	const heldAt = formatDateTime(report.startedAt ?? report.completedAt);
+
 	return (
 		<div className="container mx-auto max-w-5xl space-y-6 p-4">
 			<PageHeader
 				title={QUIZ_SESSIONS_MESSAGES.report.title}
-				subtitle={report.quizTitle}
+				subtitle={
+					heldAt
+						? `${report.quizTitle} · ${QUIZ_SESSIONS_MESSAGES.report.heldAt(heldAt)}`
+						: report.quizTitle
+				}
 				icon={<BarChart3 className="h-6 w-6 shrink-0 text-brand" aria-hidden="true" />}
 				actions={
 					<Button asChild variant="outline">
@@ -106,6 +116,10 @@ export function SessionReportContainer() {
 				</Card>
 			</div>
 
+			{resultsQuery.data && (
+				<FinalStandingsView participants={resultsQuery.data.participants} />
+			)}
+
 			<div className="space-y-4">
 				{report.questions.map((q) => {
 					const totalResponses = q.correctCount + q.incorrectCount + q.unansweredCount;
@@ -142,40 +156,57 @@ export function SessionReportContainer() {
 										{QUIZ_SESSIONS_MESSAGES.report.noBreakdown}
 									</p>
 								)}
-								{q.answers.map((ans) => {
-									const pct =
-										totalResponses > 0
-											? Math.round(
-													(ans.selectionCount / totalResponses) * 100,
-												)
-											: 0;
-									return (
-										<div key={ans.answerId} className="space-y-1">
-											<div className="flex items-center justify-between text-xs">
-												<span
-													className={cn(
-														'flex items-center gap-1.5',
-														ans.isCorrect
-															? 'font-semibold text-success-foreground'
-															: 'text-text-secondary',
-													)}
-												>
-													{ans.isCorrect && (
-														<CheckCircle2
-															className="h-3.5 w-3.5"
-															aria-hidden="true"
-														/>
-													)}
-													{ans.text}
-												</span>
-												<span className="text-text-muted">
-													{ans.selectionCount} ({pct}%)
-												</span>
+								{/* Without a breakdown the rows carry no counts: list a fill-in-the-blank's
+								    accepted answers instead of bars that would all read 0%. */}
+								{!q.hasAnswerBreakdown &&
+									q.questionType === 'FillInTheBlank' &&
+									q.answers.length > 0 && (
+										<p className="text-sm text-text-secondary">
+											{QUIZ_SESSIONS_MESSAGES.report.acceptedAnswers(
+												q.answers.map((ans) => ans.text).join(', '),
+											)}
+										</p>
+									)}
+								{q.hasAnswerBreakdown &&
+									q.answers.map((ans) => {
+										const pct =
+											totalResponses > 0
+												? Math.round(
+														(ans.selectionCount / totalResponses) * 100,
+													)
+												: 0;
+										return (
+											<div key={ans.answerId} className="space-y-1">
+												<div className="flex items-center justify-between text-xs">
+													<span
+														className={cn(
+															'flex items-center gap-1.5',
+															ans.isCorrect
+																? 'font-semibold text-success-foreground'
+																: 'text-text-secondary',
+														)}
+													>
+														{ans.isCorrect && (
+															<CheckCircle2
+																className="h-3.5 w-3.5"
+																aria-hidden="true"
+															/>
+														)}
+														{ans.text}
+													</span>
+													<span className="text-text-muted">
+														{ans.selectionCount} ({pct}%)
+													</span>
+												</div>
+												<Progress
+													value={pct}
+													variant={ans.isCorrect ? 'success' : 'neutral'}
+													label={ans.text}
+													className="h-2"
+												/>
 											</div>
-											<Progress value={pct} className="h-2" />
-										</div>
-									);
-								})}
+										);
+									})}
 
 								{q.mostCommonWrongAnswer && (
 									<p className="text-xs text-text-muted">

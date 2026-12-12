@@ -13,6 +13,9 @@ namespace QuizMate.Contracts.QuizSessions.Responses
         /// <summary>Seconds to answer: the question's own limit, else the session default.</summary>
         public int TimeLimitSeconds { get; set; }
 
+        /// <summary>Seconds left to answer when this response was made: the full limit when the question starts, less for a late join or reconnect.</summary>
+        public int RemainingSeconds { get; set; }
+
         /// <summary>Empty for fill-in-the-blank (its answer rows are the accepted answers); shuffled for ordering.</summary>
         public List<LiveAnswerResponse> Answers { get; set; } = [];
 

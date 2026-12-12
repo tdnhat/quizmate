@@ -63,7 +63,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
 
             var trimmedJoinCode = (joinCode ?? string.Empty).Trim();
             var session = await _quizSessionRepo.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
-            if (string.IsNullOrEmpty(trimmedJoinCode) || !string.Equals(trimmedJoinCode, session.JoinCode, StringComparison.Ordinal))
+            if (!session.MatchesJoinCode(trimmedJoinCode))
             {
                 throw new NotFoundException("Session not found");
             }
@@ -110,7 +110,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             if (isGuest)
             {
                 var guestId = _currentUser.GuestId ?? throw new UnauthorizedException("Invalid guest session.");
-                if (joinCode != null && !string.Equals(joinCode.Trim(), session.JoinCode, StringComparison.Ordinal))
+                if (joinCode != null && !session.MatchesJoinCode(joinCode))
                 {
                     throw new NotFoundException("Session not found");
                 }
@@ -122,7 +122,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                 var userId = _currentUser.Id;
                 participant = await _quizSessionParticipantRepo.FindBySessionAndUserAsync(sessionId, userId, cancellationToken);
                 var needsInvitation = !session.Quiz.IsPublic && !session.IsHost(userId) && participant == null;
-                if (joinCode != session.JoinCode && (needsInvitation || joinCode != null))
+                if (!session.MatchesJoinCode(joinCode) && (needsInvitation || joinCode != null))
                 {
                     throw new NotFoundException("Session not found");
                 }
@@ -187,7 +187,7 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                     IsGuest = participant.IsGuest,
                     JoinedAt = participant.JoinedAt,
                 },
-                CurrentQuestion = current == null ? null : LiveQuestionMapper.Map(current, session.CurrentQuestionIndex, session.Id),
+                CurrentQuestion = current == null ? null : LiveQuestionMapper.Map(current, session.CurrentQuestionIndex, session.Id, session.GetRemainingAnswerSeconds(current, Now)),
             };
         }
 

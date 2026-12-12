@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useBlocker, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDuration } from '@/lib/format';
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { ChevronLeft, ChevronRight, Clock, Flag } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
@@ -20,6 +21,8 @@ import type { AnswerableQuestion } from '../models/view/answer-input.model';
 import { isAnswered, seededShuffle, toAnswerFields } from '../utils/answer-input.utility';
 import { AnswerInputView } from '../views/answer-input.view';
 
+const LOW_TIME_SECONDS = 60;
+
 export function TakeQuizContainer() {
 	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
 	const quizId = parseEntityId(rawQuizId);
@@ -30,6 +33,8 @@ export function TakeQuizContainer() {
 	const [state, dispatch] = useTakeQuizState();
 	const [elapsedSeconds, setElapsedSeconds] = useState(0);
 	const startedAtRef = useRef<number>(Date.now());
+	// Set before navigating to the results, so the leave guard lets that navigation through.
+	const submittedRef = useRef(false);
 
 	useEffect(() => {
 		startedAtRef.current = Date.now();
@@ -49,6 +54,56 @@ export function TakeQuizContainer() {
 				matchOptions: q.matchOptions ?? [],
 			})),
 		[quizQuery.data],
+	);
+
+	const quizData = quizQuery.data;
+	const timeLimitSeconds = quizData?.timeMinutes ? quizData.timeMinutes * 60 : null;
+	const remainingSeconds =
+		timeLimitSeconds === null ? null : Math.max(0, timeLimitSeconds - elapsedSeconds);
+	const hasStartedAnswering = Object.keys(state.answers).length > 0;
+
+	const submitAttempt = async () => {
+		if (!quizData || submittedRef.current) return;
+		submittedRef.current = true;
+		const timeTaken = Math.max(1, Math.floor((Date.now() - startedAtRef.current) / 1000));
+		const resultAnswers = questions.flatMap<SubmitResultAnswerRequest>((q) => {
+			const fields = toAnswerFields(q, state.answers[q.id]);
+			return fields ? [{ questionId: q.id, ...fields }] : [];
+		});
+
+		try {
+			const resultId = await submitMutation.mutateAsync({
+				quizId: quizData.id,
+				publishedId: quizData.publishedId,
+				timeTaken,
+				resultAnswers,
+			});
+			navigate(APP_ROUTES.quizResults(quizData.id, resultId), { replace: true });
+		} catch (error) {
+			submittedRef.current = false;
+			notify.error(error);
+			throw error;
+		}
+	};
+
+	// A timed quiz hands in what the player has when the clock runs out.
+	const isTimeUp = remainingSeconds === 0;
+	useEffect(() => {
+		if (!isTimeUp || submittedRef.current) return;
+		notify.info(TAKE_QUIZ_MESSAGES.timeUpToast);
+		dispatch({ type: 'setConfirmOpen', open: false });
+		// The error is already shown; there is nothing more to do here.
+		submitAttempt().catch(() => {});
+		// Runs once when time is up; submitAttempt reads the latest answers when it is called.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [isTimeUp]);
+
+	useUnsavedChanges(hasStartedAnswering);
+	const leaveBlocker = useBlocker(
+		({ currentLocation, nextLocation }) =>
+			hasStartedAnswering &&
+			!submittedRef.current &&
+			currentLocation.pathname !== nextLocation.pathname,
 	);
 
 	if (quizQuery.isLoading) {
@@ -76,27 +131,17 @@ export function TakeQuizContainer() {
 	const isFlagged = state.flaggedQuestionIds.includes(question.id);
 	const answeredCount = questions.filter((q) => isAnswered(q, state.answers[q.id])).length;
 	const unansweredCount = total - answeredCount;
-	const progressValue = Math.round(((safeIndex + 1) / total) * 100);
+	const progressValue = Math.round((answeredCount / total) * 100);
+	const isLastQuestion = safeIndex === total - 1;
 
-	const handleSubmitConfirm = async () => {
-		const timeTaken = Math.max(1, Math.floor((Date.now() - startedAtRef.current) / 1000));
-		const resultAnswers = questions.flatMap<SubmitResultAnswerRequest>((q) => {
-			const fields = toAnswerFields(q, state.answers[q.id]);
-			return fields ? [{ questionId: q.id, ...fields }] : [];
-		});
-
-		try {
-			const resultId = await submitMutation.mutateAsync({
-				quizId: quiz.id,
-				publishedId: quiz.publishedId,
-				timeTaken,
-				resultAnswers,
-			});
-			navigate(APP_ROUTES.quizResults(quiz.id, resultId), { replace: true });
-		} catch (error) {
-			notify.error(error);
-			throw error;
+	// Ask first only when something may be unfinished: an unanswered or a flagged question.
+	const handleSubmitClick = () => {
+		if (unansweredCount === 0 && state.flaggedQuestionIds.length === 0) {
+			// The error is already shown by submitAttempt.
+			submitAttempt().catch(() => {});
+			return;
 		}
+		dispatch({ type: 'setConfirmOpen', open: true });
 	};
 
 	return (
@@ -111,22 +156,39 @@ export function TakeQuizContainer() {
 				</div>
 
 				<div className="flex items-center gap-3">
-					<span className="flex items-center gap-1.5 rounded-md bg-surface-subtle px-3 py-1.5 text-sm font-medium text-text-primary">
+					<span
+						className={cn(
+							'flex items-center gap-1.5 rounded-md bg-surface-subtle px-3 py-1.5 text-sm font-medium tabular-nums',
+							remainingSeconds !== null && remainingSeconds <= LOW_TIME_SECONDS
+								? 'text-danger'
+								: 'text-text-primary',
+						)}
+					>
 						<Clock className="h-4 w-4 text-brand" aria-hidden="true" />
-						{formatDuration(elapsedSeconds)}
+						{remainingSeconds === null
+							? formatDuration(elapsedSeconds)
+							: TAKE_QUIZ_MESSAGES.timeLeft(formatDuration(remainingSeconds))}
 					</span>
 
-					<Button
-						type="button"
-						className="bg-brand text-brand-foreground hover:bg-brand-hover"
-						onClick={() => dispatch({ type: 'setConfirmOpen', open: true })}
-					>
-						{TAKE_QUIZ_MESSAGES.submitButton}
-					</Button>
+					{/* On the last question the Submit button sits under the answer instead. */}
+					{!isLastQuestion && (
+						<Button
+							type="button"
+							variant="outline"
+							disabled={submitMutation.isPending}
+							onClick={handleSubmitClick}
+						>
+							{TAKE_QUIZ_MESSAGES.submitButton}
+						</Button>
+					)}
 				</div>
 			</div>
 
-			<Progress value={progressValue} className="h-2" />
+			<Progress
+				value={progressValue}
+				label={TAKE_QUIZ_MESSAGES.answeredCount(answeredCount, total)}
+				className="h-2"
+			/>
 
 			<div className="grid gap-6 lg:grid-cols-[1fr_260px]">
 				<Card className="border-border-default bg-surface">
@@ -206,12 +268,13 @@ export function TakeQuizContainer() {
 							) : (
 								<Button
 									type="button"
-									onClick={() =>
-										dispatch({ type: 'setConfirmOpen', open: true })
-									}
+									disabled={submitMutation.isPending}
+									onClick={handleSubmitClick}
 									className="bg-brand text-brand-foreground hover:bg-brand-hover"
 								>
-									{TAKE_QUIZ_MESSAGES.submitButton}
+									{submitMutation.isPending
+										? TAKE_QUIZ_MESSAGES.submittingButton
+										: TAKE_QUIZ_MESSAGES.submitButton}
 								</Button>
 							)}
 						</div>
@@ -260,11 +323,26 @@ export function TakeQuizContainer() {
 				title={TAKE_QUIZ_MESSAGES.confirmTitle}
 				message={
 					unansweredCount === 0
-						? TAKE_QUIZ_MESSAGES.confirmMessageAllAnswered
+						? TAKE_QUIZ_MESSAGES.confirmMessageFlagged(state.flaggedQuestionIds.length)
 						: TAKE_QUIZ_MESSAGES.confirmMessageUnanswered(unansweredCount)
 				}
 				confirmText={TAKE_QUIZ_MESSAGES.confirmSubmit}
-				onConfirm={handleSubmitConfirm}
+				onConfirm={submitAttempt}
+			/>
+
+			<ConfirmDialog
+				open={leaveBlocker.state === 'blocked'}
+				onOpenChange={(open) => {
+					if (!open && leaveBlocker.state === 'blocked') leaveBlocker.reset();
+				}}
+				title={TAKE_QUIZ_MESSAGES.leaveTitle}
+				message={TAKE_QUIZ_MESSAGES.leaveMessage}
+				confirmText={TAKE_QUIZ_MESSAGES.leaveConfirm}
+				cancelText={TAKE_QUIZ_MESSAGES.leaveCancel}
+				tone="danger"
+				onConfirm={() => {
+					if (leaveBlocker.state === 'blocked') leaveBlocker.proceed();
+				}}
 			/>
 		</div>
 	);

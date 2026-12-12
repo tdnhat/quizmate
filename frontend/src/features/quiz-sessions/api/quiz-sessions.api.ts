@@ -13,6 +13,7 @@ import type {
 	QuizSessionDetailsResponse,
 	QuizSessionJoinInfoResponse,
 	QuizSessionReportResponse,
+	QuizSessionAnswerKeyResponse,
 	QuizSessionResultResponse,
 	SubmitQuizSessionAnswerResponse,
 	SubscribeQuizSessionHostResponse,
@@ -54,6 +55,19 @@ export const quizSessionsApi = {
 	async listMine(): Promise<HostedQuizSessionResponse[]> {
 		const response = await httpClient.get<HostedQuizSessionResponse[]>(
 			QUIZ_SESSION_ENDPOINTS.mine,
+		);
+		return response.data;
+	},
+
+	/** 409 while the question is still open; 404 on an API without the endpoint (before 2026-12-13). */
+	async getAnswerKey(
+		id: number,
+		questionId: number,
+		guestSessionId?: number,
+	): Promise<QuizSessionAnswerKeyResponse> {
+		const response = await httpClient.get<QuizSessionAnswerKeyResponse>(
+			QUIZ_SESSION_ENDPOINTS.answerKey(id, questionId),
+			guestSessionId ? { authMode: 'guest', guestSessionId } : undefined,
 		);
 		return response.data;
 	},
