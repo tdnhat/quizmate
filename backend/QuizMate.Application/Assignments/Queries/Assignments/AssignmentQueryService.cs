@@ -122,7 +122,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             var takeQuiz = await _assignmentRepo.GetQuery(candidate => candidate.Id == id)
                     .AsNoTracking()
                     .AsSplitQuery()
-                    .Select(TakeQuizResponse.ForAssignment())
+                    .Select(TakeQuizResponse.AssignmentSelection)
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
 

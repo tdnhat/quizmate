@@ -83,7 +83,10 @@ namespace QuizMate.Contracts.Quizzes.Responses
         private static readonly Expression<Func<QuizEntity, TakeQuizResponse>> DraftSelection =
             QuizContentSelection.ForDraft(ContentSelection);
 
-        public static Expression<Func<Assignment, TakeQuizResponse>> ForAssignment()
+        public static Expression<Func<Assignment, TakeQuizResponse>> AssignmentSelection { get; } =
+            CreateAssignmentSelection();
+
+        private static Expression<Func<Assignment, TakeQuizResponse>> CreateAssignmentSelection()
         {
             var assignment = Expression.Parameter(typeof(Assignment), "assignment");
             var quiz = Expression.Property(assignment, nameof(Assignment.Quiz));

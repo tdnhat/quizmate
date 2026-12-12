@@ -68,7 +68,7 @@ namespace QuizMate.Domain.Results.Entities
                 ResultAnswers = gradedAnswers,
             };
             result.FinalizeTotals(questions, publication.PassingScore);
-            result.AddDomainEvent(new ResultSubmittedDomainEvent(result));
+            result.AddDomainEvent(new ResultSubmittedDomainEvent(result.QuizId, result.UserId));
             return result;
         }
 

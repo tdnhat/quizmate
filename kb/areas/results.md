@@ -24,7 +24,7 @@ Solo quiz submissions, grading against published copies, attempt detail reads, u
 
 Tables: `Results`, `ResultAnswers` configured in `backend/QuizMate.Infrastructure/Data/Configurations/Results/`.
 
-- `Result.Submit(...)` grades the attempt against the quiz's published copy (`PublishedId`) and raises `ResultSubmittedDomainEvent(result)`.
+- `Result.Submit(...)` grades the attempt against the quiz's published copy (`PublishedId`) and raises `ResultSubmittedDomainEvent` with the quiz and user IDs. After saving, the unit of work supplies the generated result ID before dispatching the event in the same transaction.
 - ResultRepository filters unreleased exams before selecting the best attempt per student with PostgreSQL DISTINCT ON. The same query serves score updates, rebuilds and leaderboard details.
 
 ## Jobs and realtime

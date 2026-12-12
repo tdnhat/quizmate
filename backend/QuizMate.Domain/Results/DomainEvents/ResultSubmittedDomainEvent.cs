@@ -1,7 +1,9 @@
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Results.Entities;
 
 namespace QuizMate.Domain.Results.DomainEvents
 {
-    public sealed record ResultSubmittedDomainEvent(Result Result) : IDomainEvent;
+    public sealed record ResultSubmittedDomainEvent(int QuizId, int UserId, int ResultId = 0) : IDomainEventWithGeneratedId
+    {
+        public IDomainEvent WithGeneratedId(int id) => this with { ResultId = id };
+    }
 }

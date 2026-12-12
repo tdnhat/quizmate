@@ -4719,11 +4719,19 @@
       "kind": "domain",
       "area": "results",
       "file": "backend/QuizMate.Domain/Results/DomainEvents/ResultSubmittedDomainEvent.cs",
-      "base": "IDomainEvent",
+      "base": "IDomainEventWithGeneratedId",
       "fields": [
         {
-          "name": "Result",
-          "type": "Result"
+          "name": "QuizId",
+          "type": "int"
+        },
+        {
+          "name": "UserId",
+          "type": "int"
+        },
+        {
+          "name": "ResultId",
+          "type": "int"
         }
       ],
       "handlers": [
