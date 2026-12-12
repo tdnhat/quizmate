@@ -66,7 +66,7 @@ Mọi thay đổi đều giữ nguyên kiến trúc V2 (`shared/ui` trên Astryx
 
 ### Phase 2 — Chuẩn hóa Hệ thống Thiết kế, Dark Mode & Navigation (P1) ✅ Đã triển khai
 
-> Trạng thái: Đã hoàn tất trên nhánh `feat/ui-ux-upgrade` (chưa commit). Ghi chú triển khai:
+> Trạng thái: Đã hoàn tất trên nhánh `feat/ui-ux-upgrade` (commit `e812219`). Ghi chú triển khai:
 > - **2.1**: `shared/theme` (`useThemePreference`, key `quizmate-theme`, đồng bộ giữa các tab) truyền `mode` vào `<Theme>` của Astryx; script pre-paint trong `index.html` chống nháy sáng. `ThemeModeControl` (Astryx `SegmentedControl`) đặt trong User menu (icon-only) và card **Appearance** ở `/settings`.
 > - **2.2**: Mọi H1/H2 trang và `CardTitle` ở Settings dùng `text-text-primary`; `--brand` dark đổi `cyan-300 → cyan-400`, `--brand-hover` `cyan-200 → cyan-300`.
 > - **2.3**: Composite `shared/ui/page-header` (breadcrumbs, eyebrow, icon, titleAddon, actions, `isLoading`) dùng ở Home, Subjects, Subject detail, Quizzes, All quizzes, Library, Quiz Studio, Curriculum Management, Session report, Settings. Nút header đổi thành **Create quiz**; nút Create trong Library chỉ hiện trên điện thoại. Heading `/subjects` đổi thành "Featured" / "Browse all". Host session chỉ đổi màu tiêu đề (bố cục action giữ nguyên).
@@ -85,7 +85,7 @@ Mọi thay đổi đều giữ nguyên kiến trúc V2 (`shared/ui` trên Astryx
 
 ### Phase 3 — Nâng cấp Ergonomics các màn hình nghiệp vụ & Mobile Responsive (P2) ✅ Đã triển khai
 
-> Trạng thái: Đã hoàn tất trên nhánh `feat/ui-ux-upgrade` (chưa commit). Ghi chú triển khai:
+> Trạng thái: Đã hoàn tất trên nhánh `feat/ui-ux-upgrade` (commit `e812219`). Ghi chú triển khai:
 > - **3.1**: `pluralize()` trong `lib/format.ts` cho mọi nhãn đếm. Subject Card: `curriculum/utils/subject-display-name.utility.ts` tách tên dạng `"Mathematics - Grade 1 (VN-MOET)"` (chỉ khi hiển thị, có unit test); thanh màu theo `colorPreset` (`shared/ui/color-swatch`) thay icon mũ lặp lại. Quiz Card không ảnh bìa: placeholder `h-36 → h-20`; Discover card thêm `gap-0 py-0`.
 > - **3.2**: Toggle **More options** cho Topic / Cognitive level / Time limit / Audio URL (tự mở khi có lỗi trong đó, hiện "N set" khi đã điền). `shared/ui/radio.tsx` cho Single Choice và True/False. Không dùng `position: sticky` vì `main` có `overflow-y-auto` và cha có `overflow-hidden`; thay vào đó là thanh nổi `StudioActionBarView` (giữa đáy màn hình, tránh toast ở góc phải) hiện ra khi header cuộn khuất (IntersectionObserver).
 > - **3.3**: `useQuizLeaderboard` kết nối hub dùng chung trước khi subscribe (subscription gắn với connectionId). Khi 0 review: ẩn khối summary và nút ở header, empty state ghi rõ lý do theo luật backend (chủ quiz không review được, phải hoàn thành quiz trước) và có nút "Write a review" cho người đủ điều kiện.
@@ -106,7 +106,13 @@ Mọi thay đổi đều giữ nguyên kiến trúc V2 (`shared/ui` trên Astryx
 
 ---
 
-### Phase 4 — Hoàn thiện Polish, Copy & Hiệu năng CSS (P3)
+### Phase 4 — Hoàn thiện Polish, Copy & Hiệu năng CSS (P3) ✅ Đã triển khai
+
+> Trạng thái: Đã hoàn tất trên nhánh `feat/ui-ux-upgrade`. Ghi chú triển khai:
+> - **4.1**: Copy mới cho 404, 403, error boundary ("This page stopped working" + "Reload page"), `LoadError` mặc định, `API_ERROR_MESSAGES.serverError` / `businessFallback`; chuỗi gom vào `UI_MESSAGES`. Bỏ dòng "contact support" (không có kênh hỗ trợ). Login/Register thêm `meta.skipGlobalError` để lỗi chỉ hiện một lần (inline), Register hiện cả lỗi không phải `ApiError`.
+> - **4.2**: Quy tắc `prefers-reduced-motion` toàn cục trong `tailwind.css` (trừ `.animate-spin`) phủ dropdown, popover, sheet, sidebar; `transition-all` cuối cùng (`routed-tabs`, `sidebar` rail) đổi sang thuộc tính cụ thể; `PageLoader` bỏ 3 chấm nhảy, dùng spinner + chữ "Loading..."; toast cảnh báo dùng icon thay emoji. Giữ nguyên: animation độ rộng của sidebar (cần cho collapse; đã tắt khi reduce motion), font Inter (quyết định thương hiệu), `tag-input` focus (false positive).
+> - **4.3**: `npm run check` qua toàn bộ: lint 0 lỗi, 89/89 test, `check:tailwind` (baseline thu về `{}` sau khi Phase 1 xoá Pricing/Testimonials), build. `kb.py generate` cập nhật `areas.json` / `components.json`; `kb.py check` không chạy được vì máy thiếu PyYAML. Kiểm tra trình duyệt chỉ làm được các trang công khai (không có API local): xem hàng J1–J3 trong `VERIFICATION.md`. Các hàng cần đăng nhập (H1–H4, I1–I10, J4–J5) chưa chạy.
+
 
 | Hạng mục | Phạm vi | Nội dung nâng cấp |
 |---|---|---|

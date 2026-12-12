@@ -29,7 +29,7 @@ export function RoutedTabs({ tabs, className, contentClassName }: RoutedTabsProp
 						end={tab.end}
 						className={({ isActive }) =>
 							cn(
-								'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+								'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-[color,background-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 								isActive
 									? 'bg-background text-foreground shadow-sm'
 									: 'hover:text-foreground',

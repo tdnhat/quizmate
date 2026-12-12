@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { ShieldAlert } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 
 export function ForbiddenPage() {
 	const navigate = useNavigate();
@@ -13,9 +14,11 @@ export function ForbiddenPage() {
 					<ShieldAlert className="h-8 w-8" aria-hidden="true" />
 				</div>
 
-				<h1 className="mb-4 text-3xl font-bold text-text-primary">Access denied</h1>
+				<h1 className="mb-4 text-3xl font-bold text-text-primary">
+					{UI_MESSAGES.forbidden.title}
+				</h1>
 				<p className="mb-8 text-base text-text-secondary">
-					You don&apos;t have permission to view this page.
+					{UI_MESSAGES.forbidden.message}
 				</p>
 
 				<div className="flex flex-col justify-center gap-4 sm:flex-row">
@@ -25,14 +28,14 @@ export function ForbiddenPage() {
 						onClick={() => navigate(-1)}
 						className="border-brand text-brand hover:bg-surface-muted"
 					>
-						Go Back
+						{UI_MESSAGES.common.goBack}
 					</Button>
 					<Button
 						type="button"
 						onClick={() => navigate(APP_ROUTES.home)}
 						className="bg-brand text-brand-foreground hover:bg-brand-hover"
 					>
-						Go to Home
+						{UI_MESSAGES.common.goHome}
 					</Button>
 				</div>
 			</div>

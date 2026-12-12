@@ -57,9 +57,9 @@ export const API_ERROR_MESSAGES = {
 		seconds
 			? `Too many attempts. Try again in ${seconds} seconds.`
 			: 'Too many attempts. Please try again later.',
-	serverError: 'Something went wrong. Please try again.',
+	serverError: "QuizMate's server couldn't finish this request. Wait a moment and try again.",
 	networkError: "Can't reach QuizMate. Check your connection.",
-	businessFallback: 'Unable to complete this action. Please try again.',
+	businessFallback: "This action couldn't be completed. Check the details and try again.",
 } as const;
 
 export function getApiErrorMessage(error: unknown): string {

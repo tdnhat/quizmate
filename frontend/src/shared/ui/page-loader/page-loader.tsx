@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { Loader2 } from '@/shared/icons';
 import { UI_MESSAGES } from '../ui-messages.const';
 
 export interface PageLoaderProps {
@@ -11,14 +12,13 @@ export function PageLoader({ className, label = UI_MESSAGES.common.loading }: Pa
 		<div
 			role="status"
 			aria-label={label}
-			className={cn('flex min-h-[240px] w-full items-center justify-center', className)}
+			className={cn(
+				'flex min-h-[240px] w-full items-center justify-center gap-2 text-sm text-text-muted',
+				className,
+			)}
 		>
-			<div className="flex flex-row gap-1.5">
-				<div className="h-2.5 w-2.5 animate-bounce rounded-full bg-brand [animation-delay:-0.3s]" />
-				<div className="h-2.5 w-2.5 animate-bounce rounded-full bg-brand [animation-delay:-0.15s]" />
-				<div className="h-2.5 w-2.5 animate-bounce rounded-full bg-brand" />
-			</div>
-			<span className="sr-only">{label}</span>
+			<Loader2 className="h-5 w-5 animate-spin text-brand" aria-hidden="true" />
+			<span>{label}</span>
 		</div>
 	);
 }

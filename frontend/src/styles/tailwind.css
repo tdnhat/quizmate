@@ -18,6 +18,21 @@
 	body {
 		@apply bg-background text-foreground;
 	}
+
+	/*
+	 * Reduced motion: menus, sheets and the sidebar appear without sliding or fading, and
+	 * hover transitions are instant. Spinners keep turning: they are the loading signal.
+	 */
+	@media (prefers-reduced-motion: reduce) {
+		*:not(.animate-spin),
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
 }
 
 @theme {
