@@ -171,12 +171,12 @@ Workflow filenames and job IDs use kebab-case. Workflow names identify the compo
 
 | Workflow | Pull requests | Production |
 | --- | --- | --- |
-| [Backend CI/CD](.github/workflows/backend-ci-cd.yml) | Reports `Backend checks` on every PR. Runs tests and builds the API image when backend inputs change. | Releases from `main` after backend checks, packaging and database migration |
+| [Backend CI/CD](.github/workflows/backend-ci-cd.yml) | Reports `Backend checks` on every PR. Runs tests and builds the API image when backend inputs change. | Checks the Render API after database migration when backend inputs change |
 | [Frontend CI/CD](.github/workflows/frontend-ci-cd.yml) | Type-check and build PRs targeting `main`. Same-repository PRs can deploy a preview, which is removed on close. Fork and Dependabot PRs run build checks only. | Builds on Node.js 22 and deploys the resulting artifact from `main` |
 
-[Production release](.github/workflows/production-release.yml) runs on pushes to `main` and releases only components whose inputs changed. When both components change, the frontend waits for the API deployment and its smoke checks to pass. A failed API release stops the frontend from deploying in that run.
+[Production release](.github/workflows/production-release.yml) runs on pushes to `main` and releases only components whose inputs changed. When both components change, the frontend waits for the database migration and Render smoke checks to pass. A failed API release stops the frontend from deploying in that run.
 
-Use **Run workflow** in **Production release** on `main` to release both components manually. Running **Backend CI/CD** or **Frontend CI/CD** manually runs checks only.
+Use **Run workflow** in **Production release** on `main` to run migrations and redeploy the frontend manually. Running **Backend CI/CD** or **Frontend CI/CD** manually runs checks only.
 
 If `main` requires status checks, use `Backend checks` and `Build frontend` from GitHub Actions. Both checks also run for merge-queue commits. The backend check passes for PRs with no backend changes and reports failures from backend change detection, tests or the image build.
 
@@ -191,11 +191,11 @@ docker run --rm --env-file /path/to/quizmate.env -p 127.0.0.1:8080:8080 quizmate
 
 Provide the production settings below through the container environment and use service addresses reachable from the container. Apply the EF migrations bundle to the target database before starting the image. The image disables startup migrations by default.
 
-The backend workflow builds the image after the backend tests pass. Runs on `main` publish `ghcr.io/tdnhat/quizmate-api:sha-<commit>` to GitHub Container Registry. Set up the Azure target and enable the [container release flow](docs/container-deployment.md) to deploy the published digest after applying database migrations. With the container target unset, production deploys the .NET publish artifact.
+The backend workflow builds the image after the backend tests pass. Runs on `main` publish `ghcr.io/tdnhat/quizmate-api:sha-<commit>` to GitHub Container Registry. Render builds the API directly from `main`. See [production deployment](docs/container-deployment.md) for the frontend origin and release checks.
 
 ### Production configuration
 
-Secrets are never stored in `appsettings.json`. Set them as App Service settings (environment variables), using `__` instead of `:`:
+Secrets are never stored in `appsettings.json`. Set them as Render environment settings (environment variables), using `__` instead of `:`:
 `ConnectionStrings__DefaultConnection`, `RedisSettings__ConnectionString` (a StackExchange.Redis configuration string such as `host:6380,password=...,ssl=true`), `QuizAiService__ApiKey` and `QuizAiService__SecretKey` (shared with the AI service, which must verify the signature), `JWT__SigningKey` (at least 64 bytes), `Cloudinary__ApiKey`, `Cloudinary__ApiSecret`.
 The API refuses to start if any of them is missing.
 
@@ -206,7 +206,7 @@ To use an S3-compatible store (AWS S3, Cloudflare R2, MinIO, ...) instead of Clo
 
 Production migrations run through GitHub Actions. Both package and container deployments require the `QUIZMATE_DB_CONNECTION_STRING` secret from the `Production` GitHub environment or repository settings and wait for the EF migrations bundle to succeed. The GitHub-hosted runner must be able to reach PostgreSQL.
 
-Before the first V2 release, confirm that the CI secret and Azure `ConnectionStrings__DefaultConnection` point to the same database and that it is empty or has compatible V2 migration history. A V1 database needs a separate cutover before applying the V2 baseline.
+Before the first V2 release, confirm that the CI secret and Render `ConnectionStrings__DefaultConnection` point to the same database and that it is empty or has compatible V2 migration history. A V1 database needs a separate cutover before applying the V2 baseline.
 
 The API skips startup migrations in `Production`. Development, Docker Compose and the integration test host opt in through `Database:MigrateOnStartup` (`Database__MigrateOnStartup` as an environment variable).
 

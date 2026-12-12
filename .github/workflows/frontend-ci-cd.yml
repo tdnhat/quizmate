@@ -69,7 +69,7 @@ jobs:
       - name: Type-check and build frontend
         if: steps.changes.outputs.skip != 'true'
         env:
-          VITE_API_URL: ${{ vars.QUIZMATE_API_URL || 'https://quizmate-web-api.azurewebsites.net' }}
+          VITE_API_URL: ${{ vars.QUIZMATE_API_URL || 'https://quizmate-ztdq.onrender.com' }}
         run: npm run build
 
       - name: Upload frontend build

@@ -213,97 +213,23 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  build-api-package:
-    name: Build API package
-    needs: test
-    if: >-
-      github.ref == 'refs/heads/main' && inputs.release &&
-      vars.QUIZMATE_CONTAINER_APP_NAME == ''
-    runs-on: windows-latest
-    timeout-minutes: 20
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Publish API package
-        run: dotnet publish "$env:API_PROJECT" --configuration Release --output "${{ runner.temp }}/quizmate-api-publish"
-
-      - name: Upload API package
-        uses: actions/upload-artifact@v4
-        with:
-          name: api-publish-package
-          path: ${{ runner.temp }}/quizmate-api-publish
-          if-no-files-found: error
-          retention-days: 7
-          overwrite: true
-
   migrate-database:
     name: Migrate production database
-    needs: [build-migration-bundle, build-api-package, publish-api-image]
-    if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.release &&
-          needs.build-migration-bundle.result == 'success' &&
-          ((vars.QUIZMATE_CONTAINER_APP_NAME == '' && needs.build-api-package.result == 'success') ||
-           (vars.QUIZMATE_CONTAINER_APP_NAME != '' && needs.publish-api-image.result == 'success')) }}
+    needs: [build-migration-bundle, publish-api-image]
+    if: github.ref == 'refs/heads/main' && inputs.release
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
-      id-token: write
-    environment:
-      name: 'Production'
-    env:
-      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
-      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
-      CONTAINER_STAGING_SLOT: ${{ vars.QUIZMATE_CONTAINER_STAGING_SLOT }}
-
+    environment: Production
     steps:
-      - name: Check release configuration
+      - name: Check database configuration
         env:
           DB_CONNECTION_STRING: ${{ secrets.QUIZMATE_DB_CONNECTION_STRING }}
-          IMAGE: ${{ needs.publish-api-image.outputs.image }}
         run: |
           if [[ -z "${DB_CONNECTION_STRING//[[:space:]]/}" ]]; then
-            echo 'Production deployment requires the QUIZMATE_DB_CONNECTION_STRING secret.'
+            echo 'Production migration requires QUIZMATE_DB_CONNECTION_STRING.'
             exit 1
-          fi
-          if [[ -n "$CONTAINER_APP_NAME" && ( -z "$CONTAINER_RESOURCE_GROUP" || -z "$IMAGE" ) ]]; then
-            echo 'Container deployment requires the resource group and published image digest.'
-            exit 1
-          fi
-
-      - name: Verify Azure sign-in before migration
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
-
-      - name: Check Azure container target
-        if: vars.QUIZMATE_CONTAINER_APP_NAME != ''
-        run: |
-          main_container="$(az webapp sitecontainers show --resource-group "$CONTAINER_RESOURCE_GROUP" \
-            --name "$CONTAINER_APP_NAME" --container-name quizmate-api \
-            --query 'isMain || properties.isMain' --only-show-errors --output tsv)"
-          if [[ "${main_container,,}" != true ]]; then
-            echo 'Azure must have quizmate-api configured as its main container.'
-            exit 1
-          fi
-          if [[ -n "$CONTAINER_STAGING_SLOT" ]]; then
-            staging_container="$(az webapp sitecontainers show --resource-group "$CONTAINER_RESOURCE_GROUP" \
-              --name "$CONTAINER_APP_NAME" --slot "$CONTAINER_STAGING_SLOT" --container-name quizmate-api \
-              --query 'isMain || properties.isMain' --only-show-errors --output tsv)"
-            if [[ "${staging_container,,}" != true ]]; then
-              echo "Azure slot '$CONTAINER_STAGING_SLOT' must have quizmate-api configured as its main container."
-              exit 1
-            fi
           fi
 
       - name: Download migrations bundle
@@ -417,268 +343,30 @@ jobs:
           chmod +x efbundle
           ./efbundle --connection "$DB_CONNECTION_STRING"
 
-  deploy-api-package:
-    name: Deploy API package to production
-    runs-on: windows-latest
-    timeout-minutes: 15
-    needs: [build-api-package, migrate-database]
-    if: github.ref == 'refs/heads/main' && inputs.release && vars.QUIZMATE_CONTAINER_APP_NAME == ''
-    environment:
-      name: 'Production'
-      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
-    permissions:
-      id-token: write
-      contents: read
-
-    steps:
-      - name: Download API package
-        uses: actions/download-artifact@v4
-        with:
-          name: api-publish-package
-          path: quizmate-api-publish
-
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
-
-      - name: Deploy to Azure Web App
-        id: deploy-to-webapp
-        uses: azure/webapps-deploy@v3
-        with:
-          app-name: 'quizmate-web-api'
-          slot-name: 'Production'
-          package: quizmate-api-publish
-
-      - name: Wait for API readiness and verify curriculums
-        env:
-          APP_URL: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
-        run: |
-          if (-not $env:APP_URL) {
-            throw 'Azure did not return the deployed API URL.'
-          }
-          $url = $env:APP_URL.TrimEnd('/')
-          for ($attempt = 1; $attempt -le 24; $attempt++) {
-            try {
-              Invoke-WebRequest "$url/health/ready" -TimeoutSec 10 | Out-Null
-              $response = Invoke-WebRequest "$url/api/curriculums" -TimeoutSec 10
-              $curriculums = ConvertFrom-Json -InputObject $response.Content -NoEnumerate
-              if ($curriculums -is [array]) {
-                exit 0
-              }
-            } catch {
-              Write-Host "API smoke check attempt $attempt did not pass."
-            }
-            Start-Sleep -Seconds 5
-          }
-          throw "The API did not pass smoke checks at $url."
-
-  deploy-api-container:
-    name: Deploy API container to production
-    needs: [publish-api-image, migrate-database]
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      inputs.release &&
-      vars.QUIZMATE_CONTAINER_APP_NAME != '' &&
-      vars.QUIZMATE_CONTAINER_STAGING_SLOT == ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: 'Production'
-      url: ${{ steps.deploy.outputs.url }}
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
-      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
-
-    steps:
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
-
-      - name: Deploy the published image by digest
-        id: deploy
-        env:
-          IMAGE: ${{ needs.publish-api-image.outputs.image }}
-        run: |
-          host="$(az webapp show --resource-group "$CONTAINER_RESOURCE_GROUP" \
-            --name "$CONTAINER_APP_NAME" --query defaultHostName --output tsv --only-show-errors)"
-          test -n "$host"
-          az webapp sitecontainers update --resource-group "$CONTAINER_RESOURCE_GROUP" \
-            --name "$CONTAINER_APP_NAME" --container-name quizmate-api \
-            --image "$IMAGE" --target-port 8080 --only-show-errors --output none
-          printf 'url=https://%s\n' "$host" >> "$GITHUB_OUTPUT"
-
-      - name: Verify the deployed revision and database-backed endpoint
-        env:
-          APP_URL: ${{ steps.deploy.outputs.url }}
-        shell: bash
-        run: |
-          for attempt in {1..24}; do
-            if curl --fail --silent --max-time 10 "$APP_URL/health/ready" |
-                jq -e --arg revision "$GITHUB_SHA" '.revision == $revision' >/dev/null &&
-                curl --fail --silent --max-time 10 "$APP_URL/api/curriculums" |
-                jq -e 'type == "array"' >/dev/null; then
-              printf 'Verified API revision `%s` at %s\n' "$GITHUB_SHA" "$APP_URL" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "Revision $GITHUB_SHA did not pass smoke checks at $APP_URL."
-          exit 1
-
-  deploy-api-staging:
-    name: Deploy API container to staging slot
-    needs: [publish-api-image, migrate-database]
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      inputs.release &&
-      vars.QUIZMATE_CONTAINER_APP_NAME != '' &&
-      vars.QUIZMATE_CONTAINER_STAGING_SLOT != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: 'Staging'
-      url: ${{ steps.deploy.outputs.url }}
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
-      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
-      CONTAINER_STAGING_SLOT: ${{ vars.QUIZMATE_CONTAINER_STAGING_SLOT }}
-
-    steps:
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
-
-      - name: Deploy the published image to staging slot
-        id: deploy
-        env:
-          IMAGE: ${{ needs.publish-api-image.outputs.image }}
-        run: |
-          host="$(az webapp show --resource-group "$CONTAINER_RESOURCE_GROUP" \
-            --name "$CONTAINER_APP_NAME" --slot "$CONTAINER_STAGING_SLOT" \
-            --query defaultHostName --output tsv --only-show-errors)"
-          test -n "$host"
-          az webapp sitecontainers update --resource-group "$CONTAINER_RESOURCE_GROUP" \
-            --name "$CONTAINER_APP_NAME" --slot "$CONTAINER_STAGING_SLOT" \
-            --container-name quizmate-api --image "$IMAGE" --target-port 8080 \
-            --only-show-errors --output none
-          printf 'url=https://%s\n' "$host" >> "$GITHUB_OUTPUT"
-
-      - name: Verify staging slot revision and database-backed endpoint
-        env:
-          APP_URL: ${{ steps.deploy.outputs.url }}
-        shell: bash
-        run: |
-          for attempt in {1..24}; do
-            if curl --fail --silent --max-time 10 "$APP_URL/health/ready" |
-                jq -e --arg revision "$GITHUB_SHA" '.revision == $revision' >/dev/null &&
-                curl --fail --silent --max-time 10 "$APP_URL/api/curriculums" |
-                jq -e 'type == "array"' >/dev/null; then
-              printf 'Verified staging revision `%s` at %s\n' "$GITHUB_SHA" "$APP_URL" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "Staging revision $GITHUB_SHA did not pass smoke checks at $APP_URL."
-          exit 1
-
-  switch-api-traffic:
-    name: Switch traffic to production
-    needs: [deploy-api-staging]
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      inputs.release &&
-      vars.QUIZMATE_CONTAINER_APP_NAME != '' &&
-      vars.QUIZMATE_CONTAINER_STAGING_SLOT != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: 'Production'
-      url: ${{ steps.swap.outputs.url }}
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      CONTAINER_APP_NAME: ${{ vars.QUIZMATE_CONTAINER_APP_NAME }}
-      CONTAINER_RESOURCE_GROUP: ${{ vars.QUIZMATE_CONTAINER_RESOURCE_GROUP }}
-      CONTAINER_STAGING_SLOT: ${{ vars.QUIZMATE_CONTAINER_STAGING_SLOT }}
-
-    steps:
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_27CE9C7F3F6044BFAFFDEB594B39B5B5 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_84AEE68D028C4039965CD459748ACD80 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_8FC02B5FC9F54D05B8BEDEFE29435891 }}
-
-      - name: Swap staging slot into production
-        id: swap
-        run: |
-          az webapp deployment slot swap --resource-group "$CONTAINER_RESOURCE_GROUP" \
-            --name "$CONTAINER_APP_NAME" --slot "$CONTAINER_STAGING_SLOT" \
-            --target-slot production --only-show-errors
-          host="$(az webapp show --resource-group "$CONTAINER_RESOURCE_GROUP" \
-            --name "$CONTAINER_APP_NAME" --query defaultHostName --output tsv --only-show-errors)"
-          test -n "$host"
-          printf 'url=https://%s\n' "$host" >> "$GITHUB_OUTPUT"
-
-      - name: Verify production revision and database-backed endpoint
-        env:
-          APP_URL: ${{ steps.swap.outputs.url }}
-        shell: bash
-        run: |
-          for attempt in {1..24}; do
-            if curl --fail --silent --max-time 10 "$APP_URL/health/ready" |
-                jq -e --arg revision "$GITHUB_SHA" '.revision == $revision' >/dev/null &&
-                curl --fail --silent --max-time 10 "$APP_URL/api/curriculums" |
-                jq -e 'type == "array"' >/dev/null; then
-              printf 'Swapped and verified API revision `%s` at %s\n' "$GITHUB_SHA" "$APP_URL" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "Production revision $GITHUB_SHA did not pass post-swap smoke checks at $APP_URL."
-          exit 1
-
   confirm-api-release:
-    name: Confirm API release
-    needs: [check-backend-changes, deploy-api-package, deploy-api-container, switch-api-traffic]
-    if: ${{ !cancelled() && inputs.release && github.ref == 'refs/heads/main' }}
+    name: Verify Render API
+    needs: [check-backend-changes, migrate-database]
+    if: >-
+      !cancelled() && inputs.release && github.ref == 'refs/heads/main' &&
+      needs.check-backend-changes.result == 'success' &&
+      (needs.check-backend-changes.outputs.required == 'false' || needs.migrate-database.result == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
-
+    timeout-minutes: 7
+    env:
+      API_URL: ${{ vars.QUIZMATE_API_URL || 'https://quizmate-ztdq.onrender.com' }}
+      FRONTEND: https://thankful-glacier-086d82100.6.azurestaticapps.net
     steps:
-      - name: Require a successful API deployment when backend inputs change
-        env:
-          CHANGE_CHECK: ${{ needs.check-backend-changes.result }}
-          BACKEND_CHANGED: ${{ needs.check-backend-changes.outputs.required }}
-          PACKAGE_DEPLOY: ${{ needs.deploy-api-package.result }}
-          CONTAINER_DEPLOY: ${{ needs.deploy-api-container.result }}
-          TRAFFIC_SWITCH: ${{ needs.switch-api-traffic.result }}
+      - name: Check readiness, curriculum response and browser access
         run: |
-          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'false' ]]; then
-            exit 0
-          fi
-          if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'true' &&
-                ( "$PACKAGE_DEPLOY" == 'success' || "$CONTAINER_DEPLOY" == 'success' || "$TRAFFIC_SWITCH" == 'success' ) ]]; then
-            exit 0
-          fi
-          echo 'The required API deployment did not succeed.'
+          set -euo pipefail
+          for attempt in {1..10}; do
+            if curl -fsS --max-time 20 "${API_URL%/}/health/ready" | jq -e '.revision | type == "string"' >/dev/null &&
+               curl -fsS --max-time 15 -D headers -H "Origin: $FRONTEND" "${API_URL%/}/api/curriculums" | jq -e 'type == "array"' >/dev/null &&
+               tr -d '\r' < headers | grep -Fxi "access-control-allow-origin: $FRONTEND"; then
+              exit 0
+            fi
+            sleep 5
+          done
           exit 1
 
   backend-checks:
