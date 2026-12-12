@@ -16,7 +16,10 @@ export const REVIEWS_MESSAGES = {
 	loadErrorTitle: 'Unable to load reviews',
 	loadErrorMessage: 'Failed to load quiz reviews. Please try again.',
 	emptyTitle: 'No reviews yet',
-	emptyDescription: 'Be the first to leave a review for this quiz.',
+	emptyDescription: 'Finish the quiz, then leave the first review.',
+	emptySignInDescription: 'Sign in and finish the quiz to leave the first review.',
+	emptyOwnerDescription:
+		'Players who finish this quiz can review it. You cannot review your own quiz.',
 	rowActionsAriaLabel: (author: string) => `Actions for review by ${author}`,
 	editAction: 'Edit',
 	deleteAction: 'Delete',

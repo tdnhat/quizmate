@@ -37,4 +37,10 @@ export const UI_MESSAGES = {
 		ariaLabel: 'Session join code',
 		submit: 'Join',
 	},
+	themeMode: {
+		groupLabel: 'Color theme',
+		light: 'Light',
+		dark: 'Dark',
+		system: 'System',
+	},
 } as const;

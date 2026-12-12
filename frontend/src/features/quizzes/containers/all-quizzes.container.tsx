@@ -1,25 +1,12 @@
 import { useCallback, useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { useSubjects } from '@/features/curriculum';
 import type { QuizDifficulty } from '@/shared/types/enums';
-import {
-	Breadcrumb,
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbList,
-	BreadcrumbPage,
-	BreadcrumbSeparator,
-} from '@/shared/ui/breadcrumb';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { PageHeader } from '@/shared/ui/page-header';
 import { QUIZZES_BROWSE_MESSAGES } from '../configurations/messages.const';
 import { useQuizzesList } from '../hooks/quizzes.queries';
 import {
@@ -64,36 +51,15 @@ export function AllQuizzesContainer() {
 
 	return (
 		<div className="container mx-auto max-w-6xl space-y-6 p-4">
-			<div className="space-y-2">
-				<Breadcrumb>
-					<BreadcrumbList>
-						<BreadcrumbItem>
-							<BreadcrumbLink asChild>
-								<Link to={APP_ROUTES.home}>
-									{QUIZZES_BROWSE_MESSAGES.breadcrumbHome}
-								</Link>
-							</BreadcrumbLink>
-						</BreadcrumbItem>
-						<BreadcrumbSeparator />
-						<BreadcrumbItem>
-							<BreadcrumbLink asChild>
-								<Link to={APP_ROUTES.quizzes}>
-									{QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes}
-								</Link>
-							</BreadcrumbLink>
-						</BreadcrumbItem>
-						<BreadcrumbSeparator />
-						<BreadcrumbItem>
-							<BreadcrumbPage>{QUIZZES_BROWSE_MESSAGES.breadcrumbAll}</BreadcrumbPage>
-						</BreadcrumbItem>
-					</BreadcrumbList>
-				</Breadcrumb>
-
-				<h1 className="text-2xl font-bold text-brand">
-					{QUIZZES_BROWSE_MESSAGES.allTitle}
-				</h1>
-				<p className="text-text-secondary">{QUIZZES_BROWSE_MESSAGES.subtitle}</p>
-			</div>
+			<PageHeader
+				title={QUIZZES_BROWSE_MESSAGES.allTitle}
+				subtitle={QUIZZES_BROWSE_MESSAGES.subtitle}
+				breadcrumbs={[
+					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbHome, to: APP_ROUTES.home },
+					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes, to: APP_ROUTES.quizzes },
+					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbAll },
+				]}
+			/>
 
 			<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 lg:flex-row lg:items-center lg:justify-between">
 				<SearchBox
@@ -112,7 +78,7 @@ export function AllQuizzesContainer() {
 						}
 					>
 						<SelectTrigger
-							className="w-44"
+							className="w-full sm:w-44"
 							aria-label={QUIZZES_BROWSE_MESSAGES.subjectLabel}
 						>
 							<SelectValue />
@@ -135,13 +101,12 @@ export function AllQuizzesContainer() {
 						value={filter.difficulty ?? 'all'}
 						onValueChange={(value) =>
 							updateFilter({
-								difficulty:
-									value === 'all' ? undefined : (value as QuizDifficulty),
+								difficulty: value === 'all' ? undefined : (value as QuizDifficulty),
 							})
 						}
 					>
 						<SelectTrigger
-							className="w-44"
+							className="w-full sm:w-44"
 							aria-label={QUIZZES_BROWSE_MESSAGES.difficultyLabel}
 						>
 							<SelectValue />
@@ -169,7 +134,7 @@ export function AllQuizzesContainer() {
 						}
 					>
 						<SelectTrigger
-							className="w-40"
+							className="w-full sm:w-40"
 							aria-label={QUIZZES_BROWSE_MESSAGES.sortLabel}
 						>
 							<SelectValue />

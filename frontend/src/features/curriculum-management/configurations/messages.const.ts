@@ -8,7 +8,8 @@ export const SUBJECT_LIST_MESSAGES = {
 	loadErrorTitle: 'Unable to load subjects',
 	loadErrorMessage: 'Failed to load the subject list. Please try again.',
 	emptyNoneTitle: 'No subjects yet',
-	emptyNoneDescription: 'Create the first subject of a grade so teachers can file quizzes under it.',
+	emptyNoneDescription:
+		'Create the first subject of a grade so teachers can file quizzes under it.',
 	emptyNoResultsTitle: 'No subjects found',
 	emptyNoResultsDescription: 'Try adjusting your search or filter criteria.',
 	columns: {
@@ -22,6 +23,8 @@ export const SUBJECT_LIST_MESSAGES = {
 	statusActive: 'Active',
 	statusInactive: 'Inactive',
 	statusFeatured: 'Featured',
+	colorLabel: (preset: string) => `Color: ${preset}`,
+	reorderHint: 'Display order is set per grade. Filter by one grade to reorder subjects.',
 	decreaseOrderLabel: (name: string) => `Move ${name} up in display order`,
 	increaseOrderLabel: (name: string) => `Move ${name} down in display order`,
 	rowActionsAriaLabel: (name: string) => `Actions for ${name}`,

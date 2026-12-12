@@ -1,17 +1,19 @@
+import { pluralize } from '@/lib/format';
+
 export const SUBJECTS_BROWSE_MESSAGES = {
 	breadcrumbHome: 'Home',
 	breadcrumbSubjects: 'Subjects',
 	title: 'Subjects',
 	subtitle: 'Browse quizzes by curriculum, grade and subject.',
-	featuredHeading: 'Featured Subjects',
-	allHeading: 'All Subjects',
+	featuredHeading: 'Featured',
+	allHeading: 'Browse all',
 	searchPlaceholder: 'Search subjects...',
 	searchAriaLabel: 'Search subjects',
 	curriculumLabel: 'Curriculum',
 	curriculumAll: 'All curricula',
 	gradeLabel: 'Grade',
 	gradeAll: 'All grades',
-	topicCountLabel: (count: number) => `${count} ${count === 1 ? 'topic' : 'topics'}`,
+	topicCountLabel: (count: number) => pluralize(count, 'topic'),
 	loadErrorTitle: 'Unable to load subjects',
 	loadErrorMessage: 'Failed to load subjects. Please try again.',
 	emptyNoneTitle: 'No subjects yet',
@@ -42,7 +44,7 @@ export const SUBJECT_DETAIL_MESSAGES = {
 	emptyNoneDescription: 'Check back later for new quizzes in this subject.',
 	emptyNoResultsTitle: 'No matching quizzes',
 	emptyNoResultsDescription: 'Try another topic, search or difficulty.',
-	questionsLabel: (count: number) => `${count} Qs`,
+	questionsLabel: (count: number) => pluralize(count, 'question'),
 	minutesLabel: (minutes: number) => `${minutes} min`,
 } as const;
 

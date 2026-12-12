@@ -82,3 +82,8 @@ export function formatPoints(value: number | null | undefined): string {
 export function formatPassRate(rate: number): string {
 	return `${Math.round(rate * 100)}%`;
 }
+
+/** `1 question`, `2 questions`. Pass `plural` for irregular words. */
+export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
+	return `${count} ${count === 1 ? singular : plural}`;
+}

@@ -19,6 +19,13 @@ export const QUIZ_STUDIO_MESSAGES = {
 	removeQuestionButton: 'Remove question',
 	addAnswerButton: 'Add Answer',
 	removeAnswerButton: 'Remove answer',
+	actionBarLabel: 'Quiz actions',
+	actionBarUnsaved: 'Unsaved changes',
+	moreOptions: {
+		toggle: 'More options',
+		hint: 'Topic, cognitive level, time limit, audio',
+		setCount: (count: number) => `${count} set`,
+	},
 	fields: {
 		title: 'Title',
 		titlePlaceholder: 'e.g. Introduction to TypeScript',

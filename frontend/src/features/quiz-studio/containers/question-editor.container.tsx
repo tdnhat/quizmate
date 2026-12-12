@@ -1,12 +1,21 @@
-import { Controller, type UseFormReturn, useFieldArray, useWatch } from 'react-hook-form';
+import { useState } from 'react';
+import {
+	Controller,
+	type UseFormReturn,
+	useFieldArray,
+	useFormState,
+	useWatch,
+} from 'react-hook-form';
 import type { TopicResponse } from '@/features/curriculum';
 import { FormField } from '@/shared/forms/form-field';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from '@/shared/icons';
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from '@/shared/icons';
+import { cn } from '@/lib/cn';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
+import { Radio } from '@/shared/ui/radio';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 import {
@@ -38,6 +47,7 @@ const MIN_ROWS: Record<StudioQuestionType, number> = {
 };
 
 const NO_TOPIC = 'none';
+const DEFAULT_COGNITIVE_LEVEL = 'Understand';
 
 export interface QuestionEditorContainerProps {
 	questionIndex: number;
@@ -62,6 +72,33 @@ export function QuestionEditorContainer({
 	const answersArray = useFieldArray({ control, name: `${base}.answers` });
 	const questionType = useWatch({ control, name: `${base}.questionType` });
 	const idPrefix = `studio-q${questionIndex}`;
+	const [topicId, cognitiveLevel, timeLimitSeconds, audioUrl] = useWatch({
+		control,
+		name: [
+			`${base}.topicId`,
+			`${base}.cognitiveLevel`,
+			`${base}.timeLimitSeconds`,
+			`${base}.audioUrl`,
+		],
+	});
+	const { errors } = useFormState({ control, name: `${base}` });
+	const questionErrors = errors.questions?.[questionIndex];
+	const hasAdvancedError = Boolean(
+		questionErrors?.topicId ||
+			questionErrors?.cognitiveLevel ||
+			questionErrors?.timeLimitSeconds ||
+			questionErrors?.audioUrl,
+	);
+	const advancedSetCount = [
+		topicId != null,
+		cognitiveLevel !== DEFAULT_COGNITIVE_LEVEL,
+		timeLimitSeconds != null,
+		Boolean(audioUrl),
+	].filter(Boolean).length;
+	// Questions start collapsed; a field error inside always opens the section.
+	const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+	const showAdvanced = isAdvancedOpen || hasAdvancedError;
+	const advancedRegionId = `${idPrefix}-more-options`;
 
 	const isExclusive = EXCLUSIVE_CORRECT_TYPES.includes(questionType);
 	const showCorrect =
@@ -191,106 +228,153 @@ export function QuestionEditorContainer({
 					</FormField>
 				</div>
 
-				<div className="grid grid-cols-1 gap-4 @xl:grid-cols-3">
-					<FormField
-						control={control}
-						name={`${base}.topicId`}
-						label={QUIZ_STUDIO_MESSAGES.fields.questionTopic}
+				<div>
+					<button
+						type="button"
+						aria-expanded={showAdvanced}
+						aria-controls={advancedRegionId}
+						onClick={() => setIsAdvancedOpen((open) => !open)}
+						disabled={hasAdvancedError}
+						className="flex items-center gap-1.5 rounded text-sm font-medium text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
 					>
-						{(field, fieldProps) => (
-							<Select
-								value={field.value ? String(field.value) : NO_TOPIC}
-								onValueChange={(value) =>
-									field.onChange(value === NO_TOPIC ? null : Number(value))
-								}
-								disabled={disabled || topics.length === 0}
-							>
-								<SelectTrigger
-									id={fieldProps.id}
-									aria-label={QUIZ_STUDIO_MESSAGES.fields.questionTopic}
-								>
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value={NO_TOPIC}>
-										{QUIZ_STUDIO_MESSAGES.fields.questionTopicNone}
-									</SelectItem>
-									{topics.map((topic) => (
-										<SelectItem key={topic.id} value={String(topic.id)}>
-											{topic.name}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						)}
-					</FormField>
-
-					<FormField
-						control={control}
-						name={`${base}.cognitiveLevel`}
-						label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
-					>
-						{(field, fieldProps) => (
-							<Select
-								value={field.value}
-								onValueChange={field.onChange}
-								disabled={disabled}
-							>
-								<SelectTrigger
-									id={fieldProps.id}
-									aria-label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
-								>
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									{COGNITIVE_LEVEL_VALUES.map((level) => (
-										<SelectItem key={level} value={level}>
-											{QUIZ_STUDIO_MESSAGES.cognitiveLevelLabels[level]}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						)}
-					</FormField>
-
-					<FormField
-						control={control}
-						name={`${base}.timeLimitSeconds`}
-						label={QUIZ_STUDIO_MESSAGES.fields.timeLimitSeconds}
-					>
-						{(field, fieldProps) => (
-							<Input
-								{...field}
-								{...fieldProps}
-								value={field.value ?? ''}
-								onChange={(e) =>
-									field.onChange(e.target.value ? Number(e.target.value) : null)
-								}
-								type="number"
-								min={5}
-								max={600}
-								disabled={disabled}
-							/>
-						)}
-					</FormField>
-				</div>
-
-				<FormField
-					control={control}
-					name={`${base}.audioUrl`}
-					label={QUIZ_STUDIO_MESSAGES.fields.audioUrl}
-				>
-					{(field, fieldProps) => (
-						<Input
-							{...field}
-							{...fieldProps}
-							value={field.value ?? ''}
-							type="url"
-							placeholder={QUIZ_STUDIO_MESSAGES.fields.audioUrlPlaceholder}
-							disabled={disabled}
+						<ChevronDown
+							className={cn(
+								'h-4 w-4 transition-transform motion-reduce:transition-none',
+								showAdvanced ? 'rotate-0' : '-rotate-90',
+							)}
+							aria-hidden="true"
 						/>
+						{QUIZ_STUDIO_MESSAGES.moreOptions.toggle}
+						{!showAdvanced && (
+							<span className="font-normal text-text-muted">
+								{advancedSetCount > 0
+									? QUIZ_STUDIO_MESSAGES.moreOptions.setCount(advancedSetCount)
+									: QUIZ_STUDIO_MESSAGES.moreOptions.hint}
+							</span>
+						)}
+					</button>
+
+					{showAdvanced && (
+						<div id={advancedRegionId} className="mt-3 space-y-4">
+							<div className="grid grid-cols-1 gap-4 @xl:grid-cols-3">
+								<FormField
+									control={control}
+									name={`${base}.topicId`}
+									label={QUIZ_STUDIO_MESSAGES.fields.questionTopic}
+								>
+									{(field, fieldProps) => (
+										<Select
+											value={field.value ? String(field.value) : NO_TOPIC}
+											onValueChange={(value) =>
+												field.onChange(
+													value === NO_TOPIC ? null : Number(value),
+												)
+											}
+											disabled={disabled || topics.length === 0}
+										>
+											<SelectTrigger
+												id={fieldProps.id}
+												aria-label={
+													QUIZ_STUDIO_MESSAGES.fields.questionTopic
+												}
+											>
+												<SelectValue />
+											</SelectTrigger>
+											<SelectContent>
+												<SelectItem value={NO_TOPIC}>
+													{QUIZ_STUDIO_MESSAGES.fields.questionTopicNone}
+												</SelectItem>
+												{topics.map((topic) => (
+													<SelectItem
+														key={topic.id}
+														value={String(topic.id)}
+													>
+														{topic.name}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									)}
+								</FormField>
+
+								<FormField
+									control={control}
+									name={`${base}.cognitiveLevel`}
+									label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
+								>
+									{(field, fieldProps) => (
+										<Select
+											value={field.value}
+											onValueChange={field.onChange}
+											disabled={disabled}
+										>
+											<SelectTrigger
+												id={fieldProps.id}
+												aria-label={
+													QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel
+												}
+											>
+												<SelectValue />
+											</SelectTrigger>
+											<SelectContent>
+												{COGNITIVE_LEVEL_VALUES.map((level) => (
+													<SelectItem key={level} value={level}>
+														{
+															QUIZ_STUDIO_MESSAGES
+																.cognitiveLevelLabels[level]
+														}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									)}
+								</FormField>
+
+								<FormField
+									control={control}
+									name={`${base}.timeLimitSeconds`}
+									label={QUIZ_STUDIO_MESSAGES.fields.timeLimitSeconds}
+								>
+									{(field, fieldProps) => (
+										<Input
+											{...field}
+											{...fieldProps}
+											value={field.value ?? ''}
+											onChange={(e) =>
+												field.onChange(
+													e.target.value ? Number(e.target.value) : null,
+												)
+											}
+											type="number"
+											min={5}
+											max={600}
+											disabled={disabled}
+										/>
+									)}
+								</FormField>
+							</div>
+
+							<FormField
+								control={control}
+								name={`${base}.audioUrl`}
+								label={QUIZ_STUDIO_MESSAGES.fields.audioUrl}
+							>
+								{(field, fieldProps) => (
+									<Input
+										{...field}
+										{...fieldProps}
+										value={field.value ?? ''}
+										type="url"
+										placeholder={
+											QUIZ_STUDIO_MESSAGES.fields.audioUrlPlaceholder
+										}
+										disabled={disabled}
+									/>
+								)}
+							</FormField>
+						</div>
 					)}
-				</FormField>
+				</div>
 
 				<fieldset className="space-y-2">
 					<legend className="text-sm text-text-secondary">
@@ -303,16 +387,28 @@ export function QuestionEditorContainer({
 								<Controller
 									control={control}
 									name={`${base}.answers.${answerIndex}.isCorrect`}
-									render={({ field }) => (
-										<Checkbox
-											checked={field.value}
-											onCheckedChange={(checked) =>
-												markCorrect(answerIndex, Boolean(checked))
-											}
-											disabled={disabled}
-											aria-label={`${QUIZ_STUDIO_MESSAGES.fields.correctAnswer} ${answerIndex + 1}`}
-										/>
-									)}
+									render={({ field }) =>
+										isExclusive ? (
+											<Radio
+												name={`${idPrefix}-correct`}
+												checked={field.value}
+												onCheckedChange={(checked) =>
+													checked && markCorrect(answerIndex, true)
+												}
+												disabled={disabled}
+												aria-label={`${QUIZ_STUDIO_MESSAGES.fields.correctAnswer} ${answerIndex + 1}`}
+											/>
+										) : (
+											<Checkbox
+												checked={field.value}
+												onCheckedChange={(checked) =>
+													markCorrect(answerIndex, Boolean(checked))
+												}
+												disabled={disabled}
+												aria-label={`${QUIZ_STUDIO_MESSAGES.fields.correctAnswer} ${answerIndex + 1}`}
+											/>
+										)
+									}
 								/>
 							)}
 							{questionType === 'Ordering' && (

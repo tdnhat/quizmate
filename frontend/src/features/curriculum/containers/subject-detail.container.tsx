@@ -1,28 +1,15 @@
 import { useCallback, useMemo } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { QuizDifficulty } from '@/shared/types/enums';
-import {
-	Breadcrumb,
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbList,
-	BreadcrumbPage,
-	BreadcrumbSeparator,
-} from '@/shared/ui/breadcrumb';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { PageHeader } from '@/shared/ui/page-header';
 import {
 	SUBJECTS_BROWSE_MESSAGES,
 	SUBJECT_DETAIL_MESSAGES,
@@ -86,46 +73,17 @@ export function SubjectDetailContainer() {
 
 	return (
 		<div className="container mx-auto max-w-6xl space-y-6 p-4">
-			<div className="space-y-2">
-				<Breadcrumb>
-					<BreadcrumbList>
-						<BreadcrumbItem>
-							<BreadcrumbLink asChild>
-								<Link to={APP_ROUTES.home}>
-									{SUBJECTS_BROWSE_MESSAGES.breadcrumbHome}
-								</Link>
-							</BreadcrumbLink>
-						</BreadcrumbItem>
-						<BreadcrumbSeparator />
-						<BreadcrumbItem>
-							<BreadcrumbLink asChild>
-								<Link to={APP_ROUTES.subjects}>
-									{SUBJECTS_BROWSE_MESSAGES.breadcrumbSubjects}
-								</Link>
-							</BreadcrumbLink>
-						</BreadcrumbItem>
-						<BreadcrumbSeparator />
-						<BreadcrumbItem>
-							<BreadcrumbPage>{subject?.name ?? slug}</BreadcrumbPage>
-						</BreadcrumbItem>
-					</BreadcrumbList>
-				</Breadcrumb>
-
-				{subjectQuery.isLoading ? (
-					<div className="space-y-2">
-						<Skeleton className="h-8 w-56" />
-						<Skeleton className="h-4 w-96" />
-					</div>
-				) : (
-					<div>
-						<p className="text-sm font-medium text-text-muted">{subject?.gradeName}</p>
-						<h1 className="text-2xl font-bold text-brand">{subject?.name}</h1>
-						{subject?.description && (
-							<p className="mt-1 text-text-secondary">{subject.description}</p>
-						)}
-					</div>
-				)}
-			</div>
+			<PageHeader
+				title={subject?.name}
+				eyebrow={subject?.gradeName}
+				subtitle={subject?.description || undefined}
+				isLoading={subjectQuery.isLoading}
+				breadcrumbs={[
+					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbHome, to: APP_ROUTES.home },
+					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbSubjects, to: APP_ROUTES.subjects },
+					{ label: subject?.name ?? slug },
+				]}
+			/>
 
 			{topics.length > 0 && (
 				<div
@@ -171,13 +129,12 @@ export function SubjectDetailContainer() {
 						value={filter.difficulty ?? 'all'}
 						onValueChange={(value) =>
 							updateFilter({
-								difficulty:
-									value === 'all' ? undefined : (value as QuizDifficulty),
+								difficulty: value === 'all' ? undefined : (value as QuizDifficulty),
 							})
 						}
 					>
 						<SelectTrigger
-							className="w-44"
+							className="w-full sm:w-44"
 							aria-label={SUBJECT_DETAIL_MESSAGES.difficultyLabel}
 						>
 							<SelectValue />
@@ -200,12 +157,10 @@ export function SubjectDetailContainer() {
 
 					<Select
 						value={filter.sort}
-						onValueChange={(value) =>
-							updateFilter({ sort: value as SubjectQuizSort })
-						}
+						onValueChange={(value) => updateFilter({ sort: value as SubjectQuizSort })}
 					>
 						<SelectTrigger
-							className="w-40"
+							className="w-full sm:w-40"
 							aria-label={SUBJECT_DETAIL_MESSAGES.sortLabel}
 						>
 							<SelectValue />
