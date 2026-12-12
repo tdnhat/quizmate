@@ -1,7 +1,7 @@
 export const LIBRARY_MESSAGES = {
 	title: 'My Library',
 	subtitle: 'Manage your quizzes, saved favorites, past results, and hosted sessions',
-	createQuizButton: 'Create Quiz',
+	createQuizButton: 'Create quiz',
 	tabs: {
 		mine: 'My Quizzes',
 		saved: 'Saved',

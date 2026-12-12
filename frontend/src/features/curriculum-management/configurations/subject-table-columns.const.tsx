@@ -11,6 +11,9 @@ export interface SubjectTableHandlers {
 	busyIds: Set<number>;
 	/** Display order is kept per grade, so reordering needs one grade in view. */
 	canReorder: boolean;
+	/** Subject already shown first or last across all pages: it cannot move further that way. */
+	firstSubjectId?: number;
+	lastSubjectId?: number;
 	onMoveOrder: (subject: SubjectResponse, delta: -1 | 1) => void;
 	onEdit: (subject: SubjectResponse) => void;
 	onTopics: (subject: SubjectResponse) => void;
@@ -40,7 +43,9 @@ export function createSubjectTableColumns(
 							size="icon"
 							className="h-7 w-7"
 							disabled={
-								subject.displayOrder === 0 || handlers.busyIds.has(subject.id)
+								subject.displayOrder === 0 ||
+								subject.id === handlers.firstSubjectId ||
+								handlers.busyIds.has(subject.id)
 							}
 							onClick={() => handlers.onMoveOrder(subject, -1)}
 							aria-label={SUBJECT_LIST_MESSAGES.decreaseOrderLabel(subject.name)}
@@ -52,7 +57,10 @@ export function createSubjectTableColumns(
 							variant="ghost"
 							size="icon"
 							className="h-7 w-7"
-							disabled={handlers.busyIds.has(subject.id)}
+							disabled={
+								subject.id === handlers.lastSubjectId ||
+								handlers.busyIds.has(subject.id)
+							}
 							onClick={() => handlers.onMoveOrder(subject, 1)}
 							aria-label={SUBJECT_LIST_MESSAGES.increaseOrderLabel(subject.name)}
 						>
