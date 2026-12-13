@@ -2,6 +2,13 @@
 
 ## Redesign M2 · Shared controls
 
+2026-12-13 · Chrome · M2-04
+
+- Inspected two compact subject cards and a long Vietnamese quiz row at `/__ui?tab=lists` in dark mode. Tab moved through each subject link, the quiz link and Save. Space toggled Saved without opening the quiz.
+- In light mode at 500% zoom the title wrapped to two lines with actions below. Removed bottom padding from clamped text after seeing part of the next line.
+- Reviewed the shared cards, rows and consumers. The detector found no candidates in 15 files. Extended the link and keyboard regression case for both layouts with and without thumbnails.
+- Authenticated routes and exact device widths remain unverified. No project tests or builds were run.
+
 2026-12-13 · Chrome · M2-03
 
 - Opened `/__ui?tab=feedback&source=home`. Home selected Form controls, Right selected Quiz results and End returned to Feedback. Each panel matched the URL and retained `source=home`.

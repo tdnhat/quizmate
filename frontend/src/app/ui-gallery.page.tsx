@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
+import { CompactCard, ListRow, QuizMetadata } from '@/shared/ui/content-item';
 import { type ColumnConfig, DataTable } from '@/shared/ui/data-table';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { FormDialog } from '@/shared/ui/form-dialog';
@@ -39,6 +40,7 @@ const SAMPLE_ROWS: SampleRow[] = [
 
 const GALLERY_TABS = [
 	{ value: 'controls', label: 'Form controls' },
+	{ value: 'lists', label: 'Cards & lists' },
 	{ value: 'results', label: 'Quiz results' },
 	{ value: 'actions', label: 'Actions & dialogs' },
 	{ value: 'data', label: 'Tables & pagination' },
@@ -46,6 +48,17 @@ const GALLERY_TABS = [
 ] as const;
 
 const GALLERY_MESSAGES = {
+	cards: 'Subject cards',
+	rows: 'Quiz list',
+	topics: ['Grade 6 · 12 topics', 'Grade 7 · 8 topics'],
+	sampleQuiz:
+		'Luyện tập dấu hỏi và dấu ngã trong câu kể, câu hỏi và đoạn văn miêu tả cảnh thiên nhiên ở vùng núi phía Bắc vào mùa xuân',
+	sampleContext: 'Tiếng Việt · Lớp 6',
+	questions: '5 questions',
+	duration: '10 min',
+	difficulty: 'Beginner',
+	saved: 'Saved',
+	save: 'Save',
 	title: 'QuizMate V2 UI Gallery',
 	subtitle: 'Development-only showcase of shared UI composites and semantic tokens.',
 };
@@ -177,6 +190,7 @@ function ControlExamples({ onReset }: { onReset: () => void }) {
 }
 
 export function UiGalleryPage() {
+	const [saved, setSaved] = useState(false);
 	const [params, setParams] = useSearchParams();
 	const activeTab =
 		GALLERY_TABS.find((item) => item.value === params.get('tab'))?.value ?? 'controls';
@@ -267,6 +281,48 @@ export function UiGalleryPage() {
 							/>
 						</CardContent>
 					</Card>
+				</TabsPanel>
+				<TabsPanel value="lists" className="space-y-6">
+					<section className="space-y-3">
+						<h2 className="type-h2">{GALLERY_MESSAGES.cards}</h2>
+						<div className="compact-grid">
+							{SAMPLE_ROWS.map((row, index) => (
+								<CompactCard
+									key={row.id}
+									to="?tab=data"
+									title={row.name}
+									metadata={GALLERY_MESSAGES.topics[index]}
+								/>
+							))}
+						</div>
+					</section>
+					<section className="space-y-3">
+						<h2 className="type-h2">{GALLERY_MESSAGES.rows}</h2>
+						<ListRow
+							to="?tab=results"
+							title={GALLERY_MESSAGES.sampleQuiz}
+							context={GALLERY_MESSAGES.sampleContext}
+							metadata={
+								<QuizMetadata
+									questions={GALLERY_MESSAGES.questions}
+									duration={GALLERY_MESSAGES.duration}
+									difficulty={GALLERY_MESSAGES.difficulty}
+									author=""
+									rating={0}
+								/>
+							}
+							actions={
+								<Button
+									variant="secondary"
+									size="sm"
+									aria-pressed={saved}
+									onClick={() => setSaved(!saved)}
+								>
+									{saved ? GALLERY_MESSAGES.saved : GALLERY_MESSAGES.save}
+								</Button>
+							}
+						/>
+					</section>
 				</TabsPanel>
 				<TabsPanel value="results">
 					<section className="overflow-hidden rounded-container border bg-surface">

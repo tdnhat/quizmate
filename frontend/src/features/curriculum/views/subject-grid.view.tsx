@@ -37,9 +37,9 @@ export function SubjectGridView({
 
 	if (isLoading) {
 		return (
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<div className="compact-grid">
 				{Array.from({ length: skeletonCount }).map((_, idx) => (
-					<Skeleton key={idx} className="h-32 w-full rounded-xl" />
+					<Skeleton key={idx} className="h-36 w-full rounded-container" />
 				))}
 			</div>
 		);
@@ -63,7 +63,7 @@ export function SubjectGridView({
 	}
 
 	return (
-		<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div className="compact-grid">
 			{subjects.map((subject) => (
 				<SubjectCardView key={subject.id} subject={subject} />
 			))}

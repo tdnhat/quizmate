@@ -358,6 +358,12 @@
 	}
 }
 
+@utility compact-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+	gap: var(--space-stack-md);
+}
+
 @utility page-reading {
 	margin-inline: auto;
 	width: 100%;

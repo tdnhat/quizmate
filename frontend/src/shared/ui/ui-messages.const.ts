@@ -1,4 +1,5 @@
 export const UI_MESSAGES = {
+	ratingLabel: 'Rating',
 	breadcrumb: {
 		label: 'Breadcrumb',
 		classrooms: 'Classrooms',

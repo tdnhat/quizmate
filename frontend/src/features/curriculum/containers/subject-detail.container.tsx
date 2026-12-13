@@ -194,9 +194,9 @@ export function SubjectDetailContainer() {
 					onRetry={() => void quizzesQuery.refetch()}
 				/>
 			) : quizzesQuery.isLoading ? (
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<div className="compact-grid">
 					{Array.from({ length: 6 }).map((_, idx) => (
-						<Skeleton key={idx} className="h-64 w-full rounded-xl" />
+						<Skeleton key={idx} className="h-36 w-full rounded-container" />
 					))}
 				</div>
 			) : quizzes.length === 0 ? (
@@ -215,7 +215,7 @@ export function SubjectDetailContainer() {
 					/>
 				)
 			) : (
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<div className="compact-grid">
 					{quizzes.map((quiz) => (
 						<SubjectQuizCardView key={quiz.id} quiz={quiz} />
 					))}

@@ -34,9 +34,9 @@ export function SavedQuizzesTabView({
 
 	if (isLoading) {
 		return (
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<div className="grid min-w-0 gap-3">
 				{Array.from({ length: 6 }).map((_, idx) => (
-					<Skeleton key={idx} className="h-60 w-full rounded-xl" />
+					<Skeleton key={idx} className="h-28 w-full rounded-container" />
 				))}
 			</div>
 		);
@@ -54,17 +54,18 @@ export function SavedQuizzesTabView({
 	}
 
 	return (
-		<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div className="grid min-w-0 gap-3">
 			{quizzes.map((quiz) => (
 				<QuizCardView
 					key={quiz.id}
 					quiz={quiz}
+					layout="row"
 					actions={
 						<Button
 							type="button"
 							variant="ghost"
 							size="icon"
-							className="h-7 w-7 text-brand"
+							className="text-brand"
 							aria-label={LIBRARY_MESSAGES.saved.unsaveButton}
 							onClick={() => onUnsave(quiz.id)}
 						>

@@ -44,25 +44,28 @@ const quiz: QuizSummaryResponse = {
 };
 
 describe('QuizCardView', () => {
-	it.each([null, '/example-cover.png'])(
-		'has one named quiz link with thumbnail %s',
-		async (thumbnail) => {
-			const user = userEvent.setup();
-			render(
-				<MemoryRouter>
-					<QuizCardView
-						quiz={{ ...quiz, thumbnail }}
-						actions={<button type="button">Save</button>}
-					/>
-				</MemoryRouter>,
-			);
-			const link = screen.getByRole('link', { name: quiz.title });
-			expect(screen.getAllByRole('link')).toHaveLength(1);
-			expect(link).toHaveAttribute('href', '/quizzes/42');
-			await user.tab();
-			expect(link).toHaveFocus();
-			await user.tab();
-			expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
-		},
-	);
+	it.each([
+		['card', null],
+		['card', '/example-cover.png'],
+		['row', null],
+		['row', '/example-cover.png'],
+	] as const)('%s has one named quiz link with thumbnail %s', async (layout, thumbnail) => {
+		const user = userEvent.setup();
+		render(
+			<MemoryRouter>
+				<QuizCardView
+					layout={layout}
+					quiz={{ ...quiz, thumbnail }}
+					actions={<button type="button">Save</button>}
+				/>
+			</MemoryRouter>,
+		);
+		const link = screen.getByRole('link', { name: quiz.title });
+		expect(screen.getAllByRole('link')).toHaveLength(1);
+		expect(link).toHaveAttribute('href', '/quizzes/42');
+		await user.tab();
+		expect(link).toHaveFocus();
+		await user.tab();
+		expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+	});
 });

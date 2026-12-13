@@ -1,6 +1,6 @@
 # Milestones
 
-**Đang triển khai M2** (2026-12-13). M1-01 đến M1-04 có bản xem thử ở `/__ui`. M2-01 và M2-02 đã áp dụng cho các control, tiêu đề và khung nội dung dùng chung. Tiếp theo là M2-03 (Tabs). Xem [kết quả kiểm tra và phần còn lại](../../../frontend/VERIFICATION.md) trước khi nghiệm thu.
+**Đang triển khai M2** (2026-12-13). M1-01 đến M1-04 có bản xem thử ở `/__ui`. M2-01 đến M2-04 đã áp dụng cho các control, tiêu đề, khung nội dung, tab, thẻ và hàng danh sách dùng chung. Tiếp theo là M2-05 (DataTable trên màn hình nhỏ). Xem [kết quả kiểm tra và phần còn lại](../../../frontend/VERIFICATION.md) trước khi nghiệm thu.
 
 Ước lượng tương đối (S ≈ ≤1 ngày, M ≈ 2–3 ngày, L ≈ 1 tuần, XL > 1 tuần) cho 1 dev frontend; không phải cam kết.
 

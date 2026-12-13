@@ -37,9 +37,9 @@ export function QuizGridView({
 
 	if (isLoading) {
 		return (
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<div className="compact-grid">
 				{Array.from({ length: skeletonCount }).map((_, idx) => (
-					<Skeleton key={idx} className="h-36 w-full rounded-lg" />
+					<Skeleton key={idx} className="h-36 w-full rounded-container" />
 				))}
 			</div>
 		);
@@ -63,7 +63,7 @@ export function QuizGridView({
 	}
 
 	return (
-		<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div className="compact-grid">
 			{quizzes.map((quiz) => (
 				<QuizCardView key={quiz.id} quiz={quiz} />
 			))}
