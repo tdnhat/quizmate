@@ -3,11 +3,13 @@
   "areas": {
     "app-shell": {
       "metrics": {
-        "files": 15,
-        "lines": 1303,
+        "files": 16,
+        "lines": 1352,
         "filesOver300": 1,
         "components": 11,
-        "useState": 12
+        "hooks": 1,
+        "useState": 12,
+        "testFiles": 1
       },
       "folders": [
         "app/app-error-boundary.tsx",
@@ -15,6 +17,8 @@
         "app/query-client.ts",
         "app/router.tsx",
         "app/ui-gallery.page.tsx",
+        "app/use-account-updates.test.ts",
+        "app/use-account-updates.ts",
         "layouts/app-layout",
         "layouts/auth-layout",
         "layouts/pages",
@@ -26,7 +30,7 @@
     "shared": {
       "metrics": {
         "files": 99,
-        "lines": 6020,
+        "lines": 6042,
         "filesOver300": 1,
         "components": 151,
         "hooks": 10,
@@ -93,15 +97,14 @@
     "family": {
       "metrics": {
         "files": 13,
-        "lines": 1053,
+        "lines": 1090,
         "components": 6,
         "hooks": 7,
         "useQuery": 4,
         "useMutation": 5,
         "useState": 7,
         "httpCallSites": 12,
-        "testFiles": 1,
-        "unreferencedFiles": 1
+        "testFiles": 1
       },
       "folders": [
         "features/family",
@@ -325,7 +328,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 18,
-        "lines": 2912,
+        "lines": 2942,
         "filesOver300": 3,
         "components": 7,
         "hooks": 4,

@@ -276,13 +276,18 @@ export function toSaveDraftRequest(values: QuizStudioFormValues): SaveQuizDraftR
 	};
 }
 
-export function toGenerateQuizRequest(values: AiDraftFormValues): GenerateQuizRequest {
+export function toGenerateQuizRequest(
+	values: AiDraftFormValues,
+	context?: Pick<QuizStudioFormValues, 'curriculumId' | 'gradeId'>,
+): GenerateQuizRequest {
 	return {
 		title: values.title.trim(),
 		difficulty: values.difficulty,
 		educationStage: EDUCATION_STAGE_VALUES[values.educationStage],
 		subjectId: values.subjectId,
 		topicId: values.topicId,
+		curriculumId: context?.curriculumId,
+		gradeId: context?.gradeId,
 		numQuestions: values.numQuestions,
 		includeExplanations: values.includeExplanations,
 	};
@@ -297,8 +302,8 @@ export function fromGeneratedDraft(
 		title: generated.title,
 		description: generated.description ?? '',
 		educationStage: toEducationStageName(generated.educationStage),
-		curriculumId: current.curriculumId,
-		gradeId: current.gradeId,
+		curriculumId: generated.curriculumId ?? current.curriculumId,
+		gradeId: generated.gradeId ?? current.gradeId,
 		subjectId: generated.subjectId,
 		primaryTopicId: generated.topicId,
 		thumbnailUrl: null,
@@ -309,6 +314,7 @@ export function fromGeneratedDraft(
 		tags: generated.tags,
 		questions: generated.questions.map((q) => ({
 			...createEmptyQuestion(toQuestionType(q.questionType)),
+			topicId: generated.topicId,
 			text: q.text,
 			cognitiveLevel: toCognitiveLevel(q.cognitiveLevel),
 			points: q.points,

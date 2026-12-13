@@ -32,12 +32,17 @@ def build_quiz(req: dict) -> dict:
     with_explanations = bool(req.get("include_explanations"))
     rng = random.Random(f"{title}:{difficulty}:{count}")
 
+    context = " / ".join(str(req[key]) for key in (
+        "curriculum_name", "grade_name", "subject_name", "topic_name"
+    ) if req.get(key))
+    levels = ("Remember", "Understand", "Apply", "Analyze")
     questions = []
     for i in range(1, count + 1):
         correct = rng.randrange(4)
         questions.append({
             "text": f"[Mock] {title} - question {i}?",
             "questionType": "SingleChoice",
+            "cognitiveLevel": levels[(i - 1) % len(levels)],
             "points": 1,
             "imageUrl": None,
             "explanation": f"Option {chr(65 + correct)} is correct (mock data)." if with_explanations else None,
@@ -53,9 +58,9 @@ def build_quiz(req: dict) -> dict:
 
     return {
         "title": title,
-        "description": f"Mock quiz about {title}, generated offline for local development.",
+        "description": f"Mock quiz about {title} ({context}).",
         "difficulty": difficulty,
-        "categoryId": req.get("categoryId") or "",
+        "subjectId": req.get("subject_id") or "",
         "timeMinutes": count * DIFFICULTY_TIME.get(difficulty, 1),
         "passingScore": 70,
         "tags": ["mock"],

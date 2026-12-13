@@ -1222,6 +1222,14 @@
           "type": "string"
         },
         {
+          "name": "CurriculumId",
+          "type": "int?"
+        },
+        {
+          "name": "GradeId",
+          "type": "int?"
+        },
+        {
           "name": "EducationStage",
           "type": "EducationStage"
         },
@@ -1306,6 +1314,14 @@
         {
           "name": "Questions",
           "type": "List<GeneratedQuizQuestionResponse>"
+        },
+        {
+          "name": "CurriculumId",
+          "type": "int?"
+        },
+        {
+          "name": "GradeId",
+          "type": "int?"
         }
       ]
     },
@@ -1954,6 +1970,10 @@
     "ListWeeklyDigestsRequest": {
       "file": "backend/QuizMate.Contracts/Analytics/Requests/AnalyticsRequests.cs",
       "fields": [
+        {
+          "name": "DigestId",
+          "type": "int?"
+        },
         {
           "name": "StudentId",
           "type": "int?"

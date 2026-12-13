@@ -1,3 +1,4 @@
+import { realtimeClient } from '@/shared/api/realtime/realtime-client';
 import { useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { sessionKeys, type SessionUser, useSessionQuery } from './session.queries';
@@ -25,6 +26,9 @@ export function useSession() {
 
 	const clearSession = useCallback(() => {
 		clearAccessToken();
+		void realtimeClient.disconnect().catch(() => {
+			// Session data is cleared even if the socket has already closed.
+		});
 		queryClient.setQueryData(sessionKeys.me(), null);
 		queryClient.removeQueries();
 		queryClient.getMutationCache().clear();

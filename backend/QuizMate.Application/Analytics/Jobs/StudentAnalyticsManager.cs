@@ -1,4 +1,7 @@
+using QuizMate.Application.Abstractions.Realtime;
+using static QuizMate.Domain.Enums.WebSocketEnum;
 using System.Text.Json;
+using QuizMate.Application.Abstractions.Jobs;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Domain.Account.Repositories;
 using QuizMate.Domain.Analytics.Entities;
@@ -20,7 +23,9 @@ namespace QuizMate.Application.Analytics.Jobs
         private readonly IMistakeEntryRepository _mistakeEntryRepo;
         private readonly IParentStudentLinkRepository _parentStudentLinkRepo;
         private readonly IParentWeeklyDigestRepository _parentWeeklyDigestRepo;
+        private readonly IAccountRealtimePusher _accountRealtimePusher;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IBackgroundJobManager? _backgroundJobManager;
         private readonly TimeProvider _timeProvider;
 
         private const int DigestChunkSize = 500;
@@ -37,8 +42,10 @@ namespace QuizMate.Application.Analytics.Jobs
             , IMistakeEntryRepository mistakeEntryRepo
             , IParentStudentLinkRepository parentStudentLinkRepo
             , IParentWeeklyDigestRepository parentWeeklyDigestRepo
+            , IAccountRealtimePusher accountRealtimePusher
             , IUnitOfWork unitOfWork
-            , TimeProvider timeProvider)
+            , TimeProvider timeProvider
+            , IBackgroundJobManager? backgroundJobManager = null)
         {
             _resultRepo = resultRepo;
             _quizSessionRepo = quizSessionRepo;
@@ -46,7 +53,9 @@ namespace QuizMate.Application.Analytics.Jobs
             _mistakeEntryRepo = mistakeEntryRepo;
             _parentStudentLinkRepo = parentStudentLinkRepo;
             _parentWeeklyDigestRepo = parentWeeklyDigestRepo;
+            _accountRealtimePusher = accountRealtimePusher;
             _unitOfWork = unitOfWork;
+            _backgroundJobManager = backgroundJobManager;
             _timeProvider = timeProvider;
         }
 
@@ -177,7 +186,10 @@ namespace QuizMate.Application.Analytics.Jobs
 
         public async Task GenerateWeeklyDigestsAsync(CancellationToken cancellationToken)
         {
-            var weekEnd = Now.Date;
+            var created = new List<ParentWeeklyDigest>();
+            // A delayed retry must use the same completed Monday-to-Monday UTC period.
+            var today = Now.Date;
+            var weekEnd = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
             var weekStart = weekEnd.AddDays(-7);
 
             var activeLinks = await _parentStudentLinkRepo.GetAllActiveWithStudentsQuery()
@@ -264,10 +276,27 @@ namespace QuizMate.Application.Analytics.Jobs
                         , summaryJson);
 
                     _parentWeeklyDigestRepo.Add(digest);
+                    created.Add(digest);
                 }
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var active = _parentStudentLinkRepo.GetAllActiveWithStudentsQuery();
+            var rows = await _parentWeeklyDigestRepo.GetQuery(d => d.WeekStartUtc == weekStart
+                    && active.Any(l => l.ParentId == d.ParentId && l.StudentId == d.StudentId))
+                .Select(d => new { d.Id, d.ParentId })
+                .ToListAsync(cancellationToken);
+            var newIds = created.Select(d => d.Id).ToHashSet();
+            await _accountRealtimePusher.NotifyAsync(rows.Where(d => newIds.Contains(d.Id)).Select(d => d.ParentId)
+                , MessageContentType.WeeklyDigestReady);
+
+            // Re-enqueue the week on retry to recover a crash after commit. Delivery checks the audit.
+            foreach (var row in rows)
+            {
+                _backgroundJobManager?.Enqueue<SendWeeklyDigestJob>(
+                    job => job.ExecuteAsync(row.Id, CancellationToken.None));
+            }
         }
 
         private void ClearCaches()

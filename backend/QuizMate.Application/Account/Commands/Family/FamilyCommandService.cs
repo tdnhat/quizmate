@@ -1,3 +1,5 @@
+using QuizMate.Application.Abstractions.Realtime;
+using static QuizMate.Domain.Enums.WebSocketEnum;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -30,6 +32,7 @@ namespace QuizMate.Application.Account.Commands.Family
         private readonly IGradeRepository _gradeRepo;
         private readonly IUserSecurityStampCache _userSecurityStampCache;
         private readonly ICurrentUser _currentUser;
+        private readonly IAccountRealtimePusher _accountRealtimePusher;
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
         private readonly IEmailSendingService _emailSendingService;
@@ -42,6 +45,7 @@ namespace QuizMate.Application.Account.Commands.Family
             , IGradeRepository gradeRepo
             , IUserSecurityStampCache userSecurityStampCache
             , ICurrentUser currentUser
+            , IAccountRealtimePusher accountRealtimePusher
             , IUnitOfWork unitOfWork
             , TimeProvider timeProvider
             , IEmailSendingService emailSendingService)
@@ -54,6 +58,7 @@ namespace QuizMate.Application.Account.Commands.Family
             _gradeRepo = gradeRepo;
             _userSecurityStampCache = userSecurityStampCache;
             _currentUser = currentUser;
+            _accountRealtimePusher = accountRealtimePusher;
             _unitOfWork = unitOfWork;
             _timeProvider = timeProvider;
             _emailSendingService = emailSendingService;
@@ -278,6 +283,8 @@ namespace QuizMate.Application.Account.Commands.Family
 
             link.Revoke(_currentUser.Id, _currentUser.IsAdmin);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _accountRealtimePusher.NotifyAsync(link.StudentId is int studentId
+                ? [link.ParentId, studentId] : [link.ParentId], MessageContentType.AccessChanged);
         }
 
         private async Task<AppUser> LoadManagedChildAsync(int studentId, CancellationToken cancellationToken) =>

@@ -1,3 +1,4 @@
+import { useAccountUpdates } from './use-account-updates';
 import { lazy, useEffect } from 'react';
 import { createBrowserRouter, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -62,6 +63,7 @@ function UnauthorizedBridge() {
 }
 
 function RootProviders() {
+	useAccountUpdates();
 	return (
 		<>
 			<UnauthorizedBridge />

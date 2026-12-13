@@ -1,3 +1,5 @@
+using QuizMate.Application.Abstractions.Realtime;
+using static QuizMate.Domain.Enums.WebSocketEnum;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
@@ -26,6 +28,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         private readonly ICurriculumRepository _curriculumRepo;
         private readonly IGradeRepository _gradeRepo;
         private readonly ISubjectRepository _subjectRepo;
+        private readonly IAccountRealtimePusher _accountRealtimePusher;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -38,6 +41,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             , ICurriculumRepository curriculumRepo
             , IGradeRepository gradeRepo
             , ISubjectRepository subjectRepo
+            , IAccountRealtimePusher accountRealtimePusher
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
@@ -50,6 +54,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             _curriculumRepo = curriculumRepo;
             _gradeRepo = gradeRepo;
             _subjectRepo = subjectRepo;
+            _accountRealtimePusher = accountRealtimePusher;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -111,7 +116,9 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             EnsureTeacherOrAdmin();
             var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(id, cancellationToken);
             classroom.Archive();
+            var affected = await _classroomMemberRepo.GetActiveStudentIdsAsync(id, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _accountRealtimePusher.NotifyAsync(affected.Append(classroom.TeacherId), MessageContentType.AccessChanged);
             return classroom.Id;
         }
 
@@ -120,7 +127,9 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             EnsureTeacherOrAdmin();
             var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(id, cancellationToken);
             classroom.Reactivate();
+            var affected = await _classroomMemberRepo.GetActiveStudentIdsAsync(id, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _accountRealtimePusher.NotifyAsync(affected.Append(classroom.TeacherId), MessageContentType.AccessChanged);
             return classroom.Id;
         }
 
@@ -128,8 +137,10 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         {
             EnsureTeacherOrAdmin();
             var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(id, cancellationToken);
+            var affected = await _classroomMemberRepo.GetActiveStudentIdsAsync(id, cancellationToken);
             _classroomRepo.Remove(classroom);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _accountRealtimePusher.NotifyAsync(affected.Append(classroom.TeacherId), MessageContentType.AccessChanged);
         }
 
         public async Task<JoinClassroomResponse> JoinByCodeAsync(JoinClassroomRequest request, CancellationToken cancellationToken)
@@ -160,6 +171,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _accountRealtimePusher.NotifyAsync([studentId], MessageContentType.AccessChanged);
             return new JoinClassroomResponse
             {
                 ClassroomId = classroom.Id,
@@ -178,6 +190,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
 
             member.Approve(Now);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _accountRealtimePusher.NotifyAsync([studentId], MessageContentType.AccessChanged);
         }
 
         public async Task RemoveMemberAsync(int classroomId, int studentId, CancellationToken cancellationToken)
@@ -205,6 +218,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _accountRealtimePusher.NotifyAsync([studentId], MessageContentType.AccessChanged);
         }
 
         public async Task<int> CreateGroupAsync(int classroomId, CreateClassroomGroupRequest request, CancellationToken cancellationToken)
@@ -255,8 +269,10 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
                 throw new NotFoundException("Classroom group not found.");
             }
 
+            var affected = group.GroupMembers.Select(m => m.StudentId).Union(request.StudentIds).ToArray();
             group.SetMembers(request.StudentIds);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _accountRealtimePusher.NotifyAsync(affected.Append(_currentUser.Id), MessageContentType.AccessChanged);
         }
 
         public async Task DeleteGroupAsync(int classroomId, int groupId, CancellationToken cancellationToken)

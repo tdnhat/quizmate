@@ -820,6 +820,12 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 			{aiOpen && (
 				<AiDraftDialogContainer
 					open={aiOpen}
+					initialContext={{
+						curriculumId: form.getValues('curriculumId'),
+						gradeId: form.getValues('gradeId'),
+					}}
+					initialStage={form.getValues('educationStage')}
+					initialTopicId={primaryTopicId}
 					initialSubjectId={subjectId > 0 ? subjectId : null}
 					onOpenChange={setAiOpen}
 					onGenerated={handleAiGenerated}

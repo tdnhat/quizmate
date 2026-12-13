@@ -52,6 +52,7 @@ export const M = {
 	average: 'Average score',
 	processing: 'Recent results are still being processed.',
 	reports: 'Weekly reports',
+	allReports: 'Show all weekly reports',
 	all: 'All children',
 	unread: 'Unread only',
 	read: 'Read',

@@ -97,7 +97,7 @@
       "queries": 5,
       "entities": 3,
       "events": 0,
-      "jobs": 3,
+      "jobs": 4,
       "hubs": 0
     },
     "leaderboards": {
@@ -130,7 +130,7 @@
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 204,
+      "cs_files": 209,
       "migrations": 0,
       "tests": 0
     },
@@ -157,7 +157,7 @@
     "QuizMate.IntegrationTests": {
       "cs_files": 28,
       "migrations": 0,
-      "tests": 564
+      "tests": 567
     }
   }
 }

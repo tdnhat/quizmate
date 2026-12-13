@@ -4,6 +4,7 @@ export const WebSocketAction = {
 	QuizSession: 'QuizSessionHub',
 	QuizLeaderboard: 'QuizLeaderboardHub',
 	QuizPublish: 'QuizPublishHub',
+	AccountUpdates: 'AccountUpdatesHub',
 } as const;
 
 export type WebSocketActionType = (typeof WebSocketAction)[keyof typeof WebSocketAction];
@@ -27,6 +28,9 @@ export enum MessageContentType {
 
 	QuizPublishSucceeded = 300,
 	QuizPublishFailed = 301,
+	AssignmentsChanged = 400,
+	WeeklyDigestReady = 401,
+	AccessChanged = 402,
 }
 
 export interface WebSocketMessageData<T = unknown> {

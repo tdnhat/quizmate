@@ -27,6 +27,14 @@ namespace QuizMate.Application.WebSockets.Commands.WebSocketConnections
         public async Task ConnectAsync(string connectionId, CancellationToken cancellationToken)
         {
             await _webSocketConnectionStore.StoreConnectionAsync(_currentUser.WsOwnerKey, connectionId, cancellationToken);
+            if (!_currentUser.IsGuest)
+            {
+                await _webSocketConnectionStore.TrySubscribeAsync(_currentUser.WsOwnerKey
+                    , connectionId
+                    , WebSocketEnum.ActionType.AccountUpdates
+                    , "v1"
+                    , cancellationToken);
+            }
             _logger.LogDebug("WS connected connection: {ConnectionId}", connectionId);
 
             var message = new WebSocketMessage<WebSocketMessageData<string>>

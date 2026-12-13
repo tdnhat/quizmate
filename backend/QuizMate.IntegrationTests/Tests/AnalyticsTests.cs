@@ -381,6 +381,7 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
         Assert.Equal(0m, dashboard.AveragePassRateLast7Days);
         Assert.Contains(dashboard.SkillMap.Items, item => item.TopicId == TestApi.SeededTopicId);
 
+        await using var subscriber = await HubClient.ConnectAsync(api, parent);
         using (var scope = api.Services.CreateScope())
         {
             await scope.ServiceProvider.GetRequiredService<GenerateParentWeeklyDigestsJob>().ExecuteAsync(CancellationToken.None);
@@ -393,6 +394,36 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
         Assert.Equal(student.Id, digest.StudentId);
         Assert.False(digest.IsRead);
         Assert.Contains("weakTopics", digest.SummaryJson);
+        var hint = await subscriber.NextAsync(WebSocketEnum.MessageContentType.WeeklyDigestReady);
+        Assert.Equal(1, hint.GetProperty("version").GetInt32());
+        Assert.Single(hint.EnumerateObject());
+        var path = $"/api/analytics/weekly-digests/mine?digestId={digest.Id}";
+        Assert.Equal(digest.Id, Assert.Single((await parentClient.GetAsync<PagingResult<ParentWeeklyDigestResponse>>(path)).Items).Id);
+        var other = await api.CreateUserAsync("other", PersonaType.Parent);
+        Assert.Empty((await api.Client(other).GetAsync<PagingResult<ParentWeeklyDigestResponse>>(path)).Items);
+
+        using (var repeat = api.Services.CreateScope())
+        {
+            await repeat.ServiceProvider.GetRequiredService<GenerateParentWeeklyDigestsJob>().ExecuteAsync(CancellationToken.None);
+        }
+        Assert.Equal(digest.Id, Assert.Single((await parentClient.GetAsync<PagingResult<ParentWeeklyDigestResponse>>(
+            "/api/analytics/weekly-digests/mine")).Items).Id);
+        api.Emails.FailNext($"weekly-digest-{digest.Id}", 1);
+        using (var failed = api.Services.CreateScope())
+        {
+            var delivery = failed.ServiceProvider.GetRequiredService<SendWeeklyDigestJob>();
+            await Assert.ThrowsAsync<InvalidOperationException>(() => delivery.ExecuteAsync(digest.Id, CancellationToken.None));
+        }
+        Assert.Single((await parentClient.GetAsync<PagingResult<ParentWeeklyDigestResponse>>(path)).Items);
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            using var scope = api.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<SendWeeklyDigestJob>().ExecuteAsync(digest.Id, CancellationToken.None);
+        }
+        var email = Assert.Single(api.Emails.Sent.Where(e => e.IdempotencyKey == $"weekly-digest-{digest.Id}"));
+        Assert.Equal(parent.Email, email.To);
+        Assert.Contains($"/family?digestId={digest.Id}", email.PlainTextBody);
+        Assert.DoesNotContain(digest.SummaryJson, email.HtmlBody);
 
         await (await parentClient.PostAsync($"/api/analytics/weekly-digests/{digest.Id}/read", null))
             .ShouldHaveStatus(HttpStatusCode.NoContent);
@@ -431,6 +462,27 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
 
         await client.GetJsonAsync($"/api/analytics/children/{student.Id}/dashboard", HttpStatusCode.Forbidden);
         await client.GetJsonAsync("/api/analytics/weekly-digests/mine", HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task DigestDelivery_AfterUnlink_SkipsQueuedEmail()
+    {
+        var parent = await api.CreateUserAsync("parent", PersonaType.Parent);
+        var student = await api.CreateUserAsync("child");
+        await LinkParentAsync(parent, student);
+        var client = api.Client(parent);
+        using (var scope = api.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<GenerateParentWeeklyDigestsJob>().ExecuteAsync(CancellationToken.None);
+        }
+
+        var digest = Assert.Single((await client.GetAsync<PagingResult<ParentWeeklyDigestResponse>>(
+            "/api/analytics/weekly-digests/mine")).Items);
+        var link = Assert.Single(await client.GetAsync<List<LinkedChildResponse>>("/api/family/children"));
+        await (await client.DeleteAsync($"/api/family/links/{link.LinkId}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        using var delivery = api.Services.CreateScope();
+        await delivery.ServiceProvider.GetRequiredService<SendWeeklyDigestJob>().ExecuteAsync(digest.Id, CancellationToken.None);
+        Assert.DoesNotContain(api.Emails.Sent, e => e.IdempotencyKey == $"weekly-digest-{digest.Id}");
     }
 
     [Fact]

@@ -106,6 +106,23 @@ Use the owning teacher, another teacher and two students in isolated sessions. R
 | Open a review link anonymously, reload and try a deleted review, wrong quiz ID and invalid ID. Follow a retired quiz slug to search. | Not run | Not run |
 | Publish after editing a draft. Confirm the saved version is used, no legacy create or update runs and a failed save prevents publish. | Not run | Not run |
 
+## P9b and P9c — Weekly email and account updates
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Run weekly generation twice with a test mailbox. Verify one message per child, no child details or scores, sign-in return to the exact report and access denied for a different account. | Not run | Not run |
+| Retry a temporary provider error, exhaust retries and inspect the final audit. Revoke the link before delivery. Confirm no send and no loss of in-app records. | Not run | Not run |
+| Connect two students and the teacher. Assign to one group, change members, submit, close and delete. Check recipients, restricted answers, no details in the event and REST after revocation. | Not run | Not run |
+| Deliver duplicate digest hints, disconnect, change data, reconnect and sign out. Verify list contents, REST fallback, cache cleanup and no events for guests. | Not run | Not run |
+
+## P9a — Curriculum-aware AI drafts
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Open AI generation with a preselected subject and topic. Change grades and confirm the old topic clears. Check the signed AI request against the final selection. | Not run | Not run |
+| Generate with explanations on and off, save, then reopen. Check curriculum, grade, stage, subject, primary and question topics, cognitive levels and explanations. | Not run | Not run |
+| Simulate an unknown level, missing requested explanations and timeout. Check the error, unchanged editor and retry. Repeat generation with a legacy subject-only client. | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.

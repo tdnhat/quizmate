@@ -389,6 +389,25 @@ public sealed class QuizTests(QuizMateApiFactory api)
         await api.Client().GetJsonAsync($"/api/quizzes/{quiz.Id}", HttpStatusCode.NotFound);
     }
 
+    [Theory]
+    [InlineData(int.MaxValue, null, null)]
+    [InlineData(null, int.MaxValue, null)]
+    [InlineData(null, null, int.MaxValue)]
+    public async Task AiGenerate_InvalidContext_ReturnsBadRequest(int? curriculumId, int? gradeId, int? topicId)
+    {
+        var user = await api.CreateUserAsync();
+        var response = await api.Client(user).PostAsJsonAsync("/api/quizzes/generate-draft", new GenerateQuizRequest
+        {
+            Title = "Solar system",
+            SubjectId = TestApi.SeededSubjectId,
+            CurriculumId = curriculumId,
+            GradeId = gradeId,
+            TopicId = topicId,
+        });
+
+        await response.ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
     [Fact]
     public async Task AiGenerate_ValidRequest_ReturnsGeneratedQuestions()
     {
@@ -403,9 +422,11 @@ public sealed class QuizTests(QuizMateApiFactory api)
             IncludeExplanations = true,
         });
 
-        // Read as JSON: the test checks that the unsaved draft carries no ids at all
+        // A legacy request omits grade and curriculum. Only existing curriculum entities have IDs.
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
         Assert.Equal("Solar system", body.Str("title"));
+        Assert.Equal(TestApi.SeededGradeId, body.Int("gradeId"));
+        Assert.Equal(TestApi.SeededCurriculumId, body.Int("curriculumId"));
         Assert.Equal(4, body["questions"]!.AsArray().Count);
         Assert.Equal(TestApi.SeededSubjectId, body.Int("subjectId"));
         Assert.False(body.AsObject().ContainsKey("id"));

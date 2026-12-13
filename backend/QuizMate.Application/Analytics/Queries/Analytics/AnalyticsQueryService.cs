@@ -221,6 +221,11 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
                 query = query.Where(digest => digest.StudentId == filterStudentId);
             }
 
+            if (request.DigestId is int digestId)
+            {
+                query = query.Where(digest => digest.Id == digestId);
+            }
+
             if (request.UnreadOnly)
             {
                 query = query.Where(digest => !digest.IsRead);

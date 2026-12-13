@@ -10,25 +10,16 @@ import { Checkbox } from '@/shared/ui/checkbox';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 import { type AiDraftFormValues, aiDraftSchema } from '../configurations/quiz-studio.schema';
 import { useGenerateAiDraftMutation } from '../hooks/quiz-studio.queries';
-import {
-	toEducationStageName,
-	toGenerateQuizRequest,
-} from '../mappers/quiz-studio-form.mapper';
+import { toEducationStageName, toGenerateQuizRequest } from '../mappers/quiz-studio-form.mapper';
 import type { GeneratedQuizDraftResponse } from '../models/response/quiz-draft.response';
 
 const AI_FIELDS = ['title', 'subjectId', 'difficulty', 'numQuestions'] as const;
 
-/** Where the chosen subject sits; the generated draft does not carry it. */
+/** Fallback for responses from older servers. */
 export interface AiDraftContext {
 	curriculumId: number | null;
 	gradeId: number | null;
@@ -38,6 +29,9 @@ export interface AiDraftDialogContainerProps {
 	open: boolean;
 	/** The studio's current subject, offered as the starting choice. */
 	initialSubjectId: number | null;
+	initialContext: AiDraftContext;
+	initialStage: AiDraftFormValues['educationStage'];
+	initialTopicId: number | null;
 	onOpenChange: (open: boolean) => void;
 	onGenerated: (draft: GeneratedQuizDraftResponse, context: AiDraftContext) => void;
 }
@@ -45,19 +39,22 @@ export interface AiDraftDialogContainerProps {
 export function AiDraftDialogContainer({
 	open,
 	initialSubjectId,
+	initialContext,
+	initialStage,
+	initialTopicId,
 	onOpenChange,
 	onGenerated,
 }: AiDraftDialogContainerProps) {
 	const generateMutation = useGenerateAiDraftMutation();
-	const [context, setContext] = useState<AiDraftContext>({ curriculumId: null, gradeId: null });
+	const [context, setContext] = useState<AiDraftContext>(initialContext);
 
 	const form = useForm<AiDraftFormValues>({
 		resolver: zodResolver(aiDraftSchema),
 		defaultValues: {
 			title: '',
-			educationStage: 'UpperSecondary',
+			educationStage: initialStage,
 			subjectId: initialSubjectId ?? 0,
-			topicId: null,
+			topicId: initialTopicId,
 			difficulty: 'Beginner',
 			numQuestions: 5,
 			includeExplanations: true,
@@ -69,11 +66,21 @@ export function AiDraftDialogContainer({
 
 	const handleSubmit = form.handleSubmit(async (values) => {
 		try {
-			const generated = await generateMutation.mutateAsync(toGenerateQuizRequest(values));
+			const generated = await generateMutation.mutateAsync(
+				toGenerateQuizRequest(values, context),
+			);
 			onGenerated(generated, context);
 			onOpenChange(false);
 		} catch (error) {
 			if (isApiError(error)) {
+				if (error.status === 504 || error.status === 502) {
+					notify.error(
+						error.status === 504
+							? QUIZ_STUDIO_MESSAGES.aiDialog.timeout
+							: QUIZ_STUDIO_MESSAGES.aiDialog.failed,
+					);
+					return;
+				}
 				if (error.status === 429) {
 					notify.error(QUIZ_STUDIO_MESSAGES.aiDialog.rateLimited(error.retryAfter));
 					return;
@@ -117,6 +124,8 @@ export function AiDraftDialogContainer({
 
 			<SubjectPickerContainer
 				idPrefix="ai-draft"
+				initialCurriculumId={initialContext.curriculumId}
+				initialGradeId={initialContext.gradeId}
 				subjectId={subjectId}
 				topicId={topicId}
 				disabled={generateMutation.isPending}
@@ -126,7 +135,10 @@ export function AiDraftDialogContainer({
 					form.setValue('subjectId', subject?.id ?? 0, options);
 					form.setValue('topicId', null, options);
 					if (subject) {
-						form.setValue('educationStage', toEducationStageName(subject.educationStage));
+						form.setValue(
+							'educationStage',
+							toEducationStageName(subject.educationStage),
+						);
 					}
 					setContext({
 						curriculumId: subject?.curriculumId ?? null,

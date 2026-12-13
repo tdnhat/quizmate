@@ -50,6 +50,7 @@ export interface Digest {
 	createdAt: string;
 }
 export interface DigestFilter {
+	digestId?: number;
 	studentId?: number;
 	unreadOnly: boolean;
 	page: number;

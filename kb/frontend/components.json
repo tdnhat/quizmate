@@ -2,11 +2,11 @@
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
     "component": 271,
-    "hook": 120,
+    "hook": 121,
     "context": 0,
     "provider": 2,
     "unused": 58,
-    "unreferencedFiles": 9,
+    "unreferencedFiles": 8,
     "unresolvedImports": 0
   },
   "items": [
@@ -45,6 +45,19 @@
       "area": "app-shell",
       "layer": "app",
       "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "useAccountUpdates",
+      "kind": "hook",
+      "file": "frontend/src/app/use-account-updates.ts",
+      "line": 11,
+      "default": false,
+      "area": "app-shell",
+      "layer": "app",
+      "importers": 2,
       "importedBy": [
         "app-shell"
       ]
@@ -1554,7 +1567,7 @@
       "name": "Reports",
       "kind": "component",
       "file": "frontend/src/features/family/containers/reports.container.tsx",
-      "line": 18,
+      "line": 19,
       "default": false,
       "area": "family",
       "layer": "containers",
@@ -2358,7 +2371,7 @@
       "name": "AiDraftDialogContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx",
-      "line": 45,
+      "line": 39,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2398,7 +2411,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 832,
+      "line": 838,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2411,7 +2424,7 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 836,
+      "line": 842,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3029,8 +3042,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/api",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
+        "app-shell",
         "leaderboards",
         "quiz-sessions",
         "quiz-studio"
@@ -3095,11 +3109,11 @@
       "name": "useSession",
       "kind": "hook",
       "file": "frontend/src/shared/auth/use-session.ts",
-      "line": 6,
+      "line": 7,
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 36,
+      "importers": 37,
       "importedBy": [
         "account",
         "analytics",
@@ -5303,7 +5317,6 @@
   "unreferencedFiles": [
     "frontend/src/features/account/index.ts",
     "frontend/src/features/discover/index.ts",
-    "frontend/src/features/family/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",
     "frontend/src/shared/ui/form.tsx",

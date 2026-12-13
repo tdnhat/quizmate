@@ -1,4 +1,7 @@
+using QuizMate.Application.Abstractions.Realtime;
+using static QuizMate.Domain.Enums.WebSocketEnum;
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Application.Assignments.Realtime;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Classrooms;
@@ -18,12 +21,14 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
 {
     internal sealed class AssignmentCommandService : IAssignmentCommandService
     {
+        private readonly IAssignmentRealtimePusher _assignmentRealtimePusher;
         private readonly IAssignmentRepository _assignmentRepo;
         private readonly IClassroomPermissionChecker _classroomPermissionChecker;
         private readonly IClassroomGroupRepository _classroomGroupRepo;
         private readonly IClassroomMemberRepository _classroomMemberRepo;
         private readonly IQuizRepository _quizRepo;
         private readonly IQuizPermissionChecker _quizPermissionChecker;
+        private readonly IAccountRealtimePusher _accountRealtimePusher;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -35,6 +40,8 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             , IClassroomMemberRepository classroomMemberRepo
             , IQuizRepository quizRepo
             , IQuizPermissionChecker quizPermissionChecker
+            , IAccountRealtimePusher accountRealtimePusher
+            , IAssignmentRealtimePusher assignmentRealtimePusher
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider
@@ -46,6 +53,8 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             _classroomMemberRepo = classroomMemberRepo;
             _quizRepo = quizRepo;
             _quizPermissionChecker = quizPermissionChecker;
+            _accountRealtimePusher = accountRealtimePusher;
+            _assignmentRealtimePusher = assignmentRealtimePusher;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -104,6 +113,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
 
             _assignmentRepo.Add(assignment);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _assignmentRealtimePusher.NotifyAssignmentAsync(assignment.Id);
             return assignment.Id;
         }
 
@@ -123,6 +133,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 , cancellationToken);
 
             var wasRevealed = assignment.AreAnswersRevealed(Now);
+            var previous = await _assignmentRealtimePusher.RecipientsAsync(id, cancellationToken);
             assignment.Update(request.Title
                 , request.Instructions
                 , request.TargetType
@@ -139,6 +150,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 , await HasAttemptsAsync(assignment.Id, cancellationToken));
 
             await SaveAndRefreshReleasedScoresAsync(assignment, wasRevealed, cancellationToken);
+            await _assignmentRealtimePusher.NotifyAssignmentAsync(assignment.Id, previous);
             return assignment.Id;
         }
 
@@ -152,6 +164,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             var wasRevealed = assignment.AreAnswersRevealed(Now);
             assignment.Close();
             await SaveAndRefreshReleasedScoresAsync(assignment, wasRevealed, cancellationToken);
+            await _assignmentRealtimePusher.NotifyAssignmentAsync(assignment.Id);
             return assignment.Id;
         }
 
@@ -174,6 +187,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             await _classroomPermissionChecker.EnsureCanManageAsync(assignment.ClassroomId, cancellationToken);
             assignment.Reopen(Now, await HasAttemptsAsync(assignment.Id, cancellationToken));
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _assignmentRealtimePusher.NotifyAssignmentAsync(assignment.Id);
             return assignment.Id;
         }
 
@@ -184,8 +198,10 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 ?? throw new NotFoundException("Assignment not found.");
 
             await _classroomPermissionChecker.EnsureCanManageAsync(assignment.ClassroomId, cancellationToken);
+            var previous = await _assignmentRealtimePusher.RecipientsAsync(id, cancellationToken);
             _assignmentRepo.Remove(assignment);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _accountRealtimePusher.NotifyAsync(previous, MessageContentType.AccessChanged);
         }
 
         private async Task ValidateTargetsAsync(int classroomId

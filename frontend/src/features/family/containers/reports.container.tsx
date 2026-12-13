@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -16,17 +17,41 @@ interface Props {
 	childrenList: Child[];
 }
 export function Reports({ user, childrenList }: Props) {
+	const [params, setParams] = useSearchParams();
+	const raw = Number(params.get('digestId'));
+	const digestId = Number.isInteger(raw) && raw > 0 && raw <= 2147483647 ? raw : undefined;
+	const clearDigest = () => {
+		const next = new URLSearchParams(params);
+		next.delete('digestId');
+		setParams(next, { replace: true });
+	};
+	useEffect(() => {
+		if (digestId)
+			document.getElementById('weekly-reports')?.scrollIntoView?.({ block: 'center' });
+	}, [digestId]);
 	const [studentId, set] = useState<number>();
 	const [blocked, block] = useState(false);
 	return (
 		<div className="space-y-5 border-t border-border-default pt-5">
+			{digestId && (
+				<Button
+					variant="outline"
+					onClick={() => {
+						clearDigest();
+						set(undefined);
+					}}
+				>
+					{M.allReports}
+				</Button>
+			)}
 			<label className="block max-w-sm font-medium">
 				{M.child}
 				<select
 					className="mt-2 w-full rounded-md border border-border-default bg-surface p-2"
-					value={studentId ?? ''}
+					value={(digestId ? undefined : studentId) ?? ''}
 					onChange={(e) => {
 						block(false);
+						if (digestId) clearDigest();
 						set(Number(e.target.value) || undefined);
 					}}
 				>
@@ -42,9 +67,10 @@ export function Reports({ user, childrenList }: Props) {
 				<LoadError mode="inline" message={M.lost} onRetry={() => block(false)} />
 			) : (
 				<ReportPanel
-					key={studentId ?? 0}
+					key={digestId ? 'digest-' + digestId : (studentId ?? 0)}
+					digestId={digestId}
 					user={user}
-					studentId={studentId}
+					studentId={digestId ? undefined : studentId}
 					childrenList={childrenList}
 					block={block}
 				/>
@@ -53,13 +79,20 @@ export function Reports({ user, childrenList }: Props) {
 	);
 }
 function ReportPanel({
+	digestId,
 	user,
 	studentId,
 	childrenList,
 	block,
-}: Props & { studentId?: number; block: (v: boolean) => void }) {
+}: Props & { digestId?: number; studentId?: number; block: (v: boolean) => void }) {
 	const client = useQueryClient();
-	const [filter, set] = useState<DigestFilter>({ studentId, unreadOnly: false, page: 1 });
+	const [filter, set] = useState<DigestFilter>({
+		digestId,
+		studentId,
+		unreadOnly: false,
+		page: 1,
+	});
+
 	const dashboard = useDashboard(user, studentId ?? 0);
 	const { list, read } = useDigests(user, filter);
 	const denied =
@@ -100,7 +133,9 @@ function ReportPanel({
 			)}
 			<section className="space-y-4">
 				<div className="flex flex-wrap items-center justify-between gap-3">
-					<h2 className="text-xl font-semibold">{M.reports}</h2>
+					<h2 id="weekly-reports" className="text-xl font-semibold">
+						{M.reports}
+					</h2>
 					<label className="flex items-center gap-2">
 						<Checkbox
 							checked={filter.unreadOnly}

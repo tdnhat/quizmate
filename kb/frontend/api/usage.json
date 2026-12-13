@@ -1619,6 +1619,18 @@
         "files": [
           "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx"
         ]
+      },
+      "AssignmentsChanged": {
+        "code": 400,
+        "files": []
+      },
+      "WeeklyDigestReady": {
+        "code": 401,
+        "files": []
+      },
+      "AccessChanged": {
+        "code": 402,
+        "files": []
       }
     }
   }

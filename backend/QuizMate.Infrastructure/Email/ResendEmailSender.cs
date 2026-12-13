@@ -53,6 +53,10 @@ namespace QuizMate.Infrastructure.Email
             {
                 Content = JsonContent.Create(payload),
             };
+            if (message.IdempotencyKey != null)
+            {
+                request.Headers.Add("Idempotency-Key", message.IdempotencyKey);
+            }
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _settings.ResendApiKey);
 
             try

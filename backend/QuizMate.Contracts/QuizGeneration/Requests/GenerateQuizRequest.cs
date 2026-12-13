@@ -12,6 +12,13 @@ namespace QuizMate.Contracts.QuizGeneration.Requests
         [Required]
         public string Difficulty { get; set; } = "Intermediate";
 
+        [Range(1, int.MaxValue)]
+        public int? CurriculumId { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int? GradeId { get; set; }
+
+        [EnumDataType(typeof(EducationStage))]
         public EducationStage EducationStage { get; set; } = EducationStage.UpperSecondary;
 
         [Range(1, int.MaxValue)]

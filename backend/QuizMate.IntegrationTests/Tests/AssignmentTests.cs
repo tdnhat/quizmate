@@ -398,6 +398,36 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
     #region Failure cases
 
     [Fact]
+    public async Task GroupChanges_RefreshOnlyCurrentTargetsAndInvalidateFormerAccess()
+    {
+        var setup = await CreateClassAsync(2);
+        var first = setup.Students[0];
+        var second = setup.Students[1];
+        var groupId = await CreateGroupAsync(setup, first.Id);
+        await using var member = await HubClient.ConnectAsync(api, first);
+        await using var outside = await HubClient.ConnectAsync(api, second);
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+            , targetType: AssignmentTargetType.Group
+            , targetGroupId: groupId));
+
+        var envelope = await member.NextEnvelopeAsync(WebSocketEnum.MessageContentType.AssignmentsChanged);
+        Assert.Equal("AccountUpdatesHub", envelope.GetProperty("action").GetString());
+        var payload = envelope.GetProperty("data").GetProperty("message");
+        Assert.Equal(1, payload.GetProperty("version").GetInt32());
+        Assert.Single(payload.EnumerateObject());
+        await Assert.ThrowsAsync<TimeoutException>(() =>
+            outside.NextAsync(WebSocketEnum.MessageContentType.AssignmentsChanged, timeoutSeconds: 1));
+
+        await (await api.Client(setup.Teacher).PutAsJsonAsync(
+            $"/api/classrooms/{setup.ClassroomId}/groups/{groupId}/members", new { studentIds = new[] { second.Id } }))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        await member.NextAsync(WebSocketEnum.MessageContentType.AccessChanged);
+        await outside.NextAsync(WebSocketEnum.MessageContentType.AccessChanged);
+        await api.Client(first).GetJsonAsync($"/api/assignments/{assignmentId}/take", HttpStatusCode.NotFound);
+        await api.Client(second).GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+    }
+
+    [Fact]
     public async Task DeleteGroup_TargetedByAnAssignment_ReturnsConflictUntilTheAssignmentIsGone()
     {
         var setup = await CreateClassAsync();

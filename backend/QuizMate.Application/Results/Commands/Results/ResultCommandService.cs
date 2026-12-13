@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Application.Assignments.Realtime;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Assignments;
 using QuizMate.Application.Quizzes;
@@ -20,6 +21,7 @@ namespace QuizMate.Application.Results.Commands.Results
     {
         private readonly IResultRepository _resultRepo;
         private readonly IQuizRepository _quizRepo;
+        private readonly IAssignmentRealtimePusher _assignmentRealtimePusher;
         private readonly IAssignmentRepository _assignmentRepo;
         private readonly IClassroomMemberRepository _classroomMemberRepo;
         private readonly IQuizPermissionChecker _quizPermissionChecker;
@@ -34,6 +36,7 @@ namespace QuizMate.Application.Results.Commands.Results
             , IClassroomMemberRepository classroomMemberRepo
             , IQuizPermissionChecker quizPermissionChecker
             , IUnrevealedExamProvider unrevealedExamProvider
+            , IAssignmentRealtimePusher assignmentRealtimePusher
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
@@ -44,12 +47,13 @@ namespace QuizMate.Application.Results.Commands.Results
             _classroomMemberRepo = classroomMemberRepo;
             _quizPermissionChecker = quizPermissionChecker;
             _unrevealedExamProvider = unrevealedExamProvider;
+            _assignmentRealtimePusher = assignmentRealtimePusher;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
         }
 
-        public Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
+        public async Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
             if (!request.AssignmentId.HasValue && request.Source == ResultSource.Assignment)
             {
@@ -57,8 +61,13 @@ namespace QuizMate.Application.Results.Commands.Results
             }
 
             // The attempt count and the insert share one transaction so concurrent submissions cannot exceed MaxAttempts.
-            return _unitOfWork.ExecuteTransactionAsync(token => SubmitCoreAsync(request, token)
+            var resultId = await _unitOfWork.ExecuteTransactionAsync(token => SubmitCoreAsync(request, token)
                 , cancellationToken: cancellationToken);
+            if (request.AssignmentId is int assignmentId)
+            {
+                await _assignmentRealtimePusher.NotifyAssignmentAsync(assignmentId, submitterId: _currentUser.Id);
+            }
+            return resultId;
         }
 
         private async Task<int> SubmitCoreAsync(SubmitResultRequest request, CancellationToken cancellationToken)

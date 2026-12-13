@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
 	answersForTypeChange,
+	fromGeneratedDraft,
+	toGenerateQuizRequest,
 	createEmptyAnswer,
 	createEmptyQuestion,
 	toFormValues,
@@ -51,7 +53,10 @@ describe('toSaveDraftRequest', () => {
 			questions: [
 				{
 					...createEmptyQuestion('FillInTheBlank'),
-					answers: [createEmptyAnswer({ text: 'Tokyo' }), createEmptyAnswer({ text: ' ' })],
+					answers: [
+						createEmptyAnswer({ text: 'Tokyo' }),
+						createEmptyAnswer({ text: ' ' }),
+					],
 				},
 				createEmptyQuestion('SingleChoice'),
 			],
@@ -83,7 +88,10 @@ describe('toGradingConfig', () => {
 describe('answersForTypeChange', () => {
 	it('turns any answers into one correct True and a False', () => {
 		const answers = answersForTypeChange(
-			[createEmptyAnswer({ id: 7, text: 'a' }), createEmptyAnswer({ text: 'b', isCorrect: true })],
+			[
+				createEmptyAnswer({ id: 7, text: 'a' }),
+				createEmptyAnswer({ text: 'b', isCorrect: true }),
+			],
 			'TrueFalse',
 		);
 		expect(answers.map((a) => [a.id, a.text, a.isCorrect])).toEqual([
@@ -101,5 +109,56 @@ describe('answersForTypeChange', () => {
 			'SingleChoice',
 		);
 		expect(answers.map((a) => a.isCorrect)).toEqual([true, false]);
+	});
+});
+
+it('keeps the verified AI context and question metadata when saving', () => {
+	const context = { curriculumId: 2, gradeId: 5 };
+	const request = toGenerateQuizRequest(
+		{
+			title: 'History',
+			difficulty: 'Beginner',
+			educationStage: 'LowerSecondary',
+			subjectId: 7,
+			topicId: 9,
+			numQuestions: 1,
+			includeExplanations: true,
+		},
+		context,
+	);
+	expect(request).toMatchObject({ ...context, subjectId: 7, topicId: 9 });
+	const draft = fromGeneratedDraft(
+		{
+			...request,
+			...context,
+			topicId: 9,
+			educationStage: 'LowerSecondary',
+			description: null,
+			timeMinutes: 2,
+			passingScore: 70,
+			isPublic: false,
+			tags: [],
+			questions: [
+				{
+					text: 'When?',
+					questionType: 'SingleChoice',
+					cognitiveLevel: 'Remember',
+					points: 1,
+					imageUrl: null,
+					explanation: 'Timeline',
+					answers: [
+						{ text: 'Today', isCorrect: true, explanation: null },
+						{ text: 'Yesterday', isCorrect: false, explanation: null },
+					],
+				},
+			],
+		},
+		{ curriculumId: null, gradeId: null },
+	);
+	expect(toSaveDraftRequest(draft)).toMatchObject({
+		...context,
+		subjectId: 7,
+		primaryTopicId: 9,
+		questions: [{ topicId: 9, cognitiveLevel: 'Remember', explanation: 'Timeline' }],
 	});
 });
