@@ -1,5 +1,14 @@
 # Frontend verification
 
+## Redesign M9 · Visual regression and frontend acceptance
+
+2026-12-13 · [Comparison and reproduction steps](../docs/redesign/08-testing/visual-regression.md) · [Acceptance matrix](../docs/redesign/08-testing/redesign-test-cases.md)
+
+- Checked 40 screens at three sizes using synthetic API responses. No horizontal page overflow, reported axe violations or uncaught exceptions. Independent captures matched 119 JPEGs exactly. The tablet review error screen passed the documented pixel tolerance.
+- Fixed heading order and card link names. Verified the stretched link activates at the card edge and its parent displays a keyboard outline of at least 2 px. This resolves the focus removal warning from the UI review. Added assignment title and deadline to the attempt header. Replaced SignalR negotiation details with user-facing copy and removed the duplicate host polling notification.
+- Checked all 54 contrast pairs after removing transitional CSS variables. Vitest passed 208 tests in 51 files, Tailwind passed 303 files, ESLint reported six Fast Refresh warnings and no errors. Build passed with a large chunk warning. KB checks passed.
+- 34 acceptance cases passed, 16 remain partial and 6 are blocked. Manual keyboard coverage, live sessions, persisted publishing and assignment delivery remain open. The legacy quiz slug endpoint returns HTTP 410.
+
 ## Redesign M8 · Responsive layout and accessibility
 
 2026-12-13 · M8-01 and M8-02 · Local automated checks

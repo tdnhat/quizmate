@@ -139,6 +139,7 @@ export function MyQuizzesTabView({
 
 				return (
 					<QuizCardView
+						heading="h2"
 						key={quiz.id}
 						quiz={quiz}
 						layout="row"

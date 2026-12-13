@@ -202,6 +202,7 @@ export function SubjectDetailContainer() {
 			) : quizzes.length === 0 ? (
 				isNarrowing ? (
 					<EmptyState
+						heading="h2"
 						variant="no-results"
 						title={SUBJECT_DETAIL_MESSAGES.emptyNoResultsTitle}
 						description={SUBJECT_DETAIL_MESSAGES.emptyNoResultsDescription}
@@ -209,6 +210,7 @@ export function SubjectDetailContainer() {
 					/>
 				) : (
 					<EmptyState
+						heading="h2"
 						variant="none-yet"
 						title={SUBJECT_DETAIL_MESSAGES.emptyNoneTitle}
 						description={SUBJECT_DETAIL_MESSAGES.emptyNoneDescription}

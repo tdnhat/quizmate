@@ -1,5 +1,11 @@
 # Execution report
 
+## M9 · 2026-12-13
+
+Kiểm tra frontend trên localhost với API giả lập. [Bộ ảnh và hướng dẫn chạy](visual-regression.md) ghi 120 lượt kiểm tra. Trong 56 ca RT có 34 Passed, 16 Partial và 6 Blocked. Chưa nghiệm thu tích hợp.
+
+## Kết quả khảo sát trước redesign
+
 Ngày: 2026-12-13. Người chạy: Claude (agent), tài khoản Admin do người dùng tự đăng nhập trong browser pane.
 
 ## Công cụ thật sự đã dùng

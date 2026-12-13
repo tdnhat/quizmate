@@ -1,6 +1,6 @@
 # Implementation plan
 
-> **Đã triển khai M8-01 và M8-02.** Còn kiểm tra thủ công và các luồng có dữ liệu trước khi chốt baseline M9. Xem [hợp đồng làm lại câu sai và thứ tự triển khai](retry-missed-contract.md), [backlog](task-backlog.md), [tiến độ](milestones.md) và [phụ thuộc](dependency-map.md).
+> **M9 đang nghiệm thu.** Đã lưu [bộ ảnh và cách chạy](../08-testing/visual-regression.md). Xem [kết quả RT](../08-testing/redesign-test-cases.md), [hợp đồng làm lại câu sai](retry-missed-contract.md), [backlog](task-backlog.md), [tiến độ](milestones.md) và [phụ thuộc](dependency-map.md).
 
 ## Quy tắc khi implement
 

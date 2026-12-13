@@ -1,3 +1,4 @@
+import { isApiError } from '@/shared/api/api-error';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
@@ -127,7 +128,7 @@ export function ParticipateSessionContainer() {
 			}
 		} catch (error) {
 			setJoinError(
-				error instanceof Error
+				isApiError(error)
 					? error.message
 					: QUIZ_SESSIONS_MESSAGES.participate.connectionErrorMessage,
 			);

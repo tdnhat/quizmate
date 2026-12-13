@@ -1,5 +1,7 @@
 # Milestones
 
+**M9 đang nghiệm thu** (2026-12-13). M9-01 đã có [120 ảnh đối chiếu](../08-testing/visual-regression.md). M9-02 đã ghi [56 kết quả RT](../08-testing/redesign-test-cases.md), gồm 34 đạt, 16 một phần và 6 bị chặn. Còn kiểm tra thủ công, tích hợp và xử lý đường dẫn quiz theo slug đã ngừng phục vụ.
+
 **M8-01 và M8-02 đã triển khai, chờ nghiệm thu thủ công** (2026-12-13). Đã cập nhật bảng trên màn hình nhỏ, vùng cuộn, focus, nhãn trợ năng, trạng thái lỗi và độ tương phản. Playwright và axe trên localhost đã kiểm tra 40 route ở 390, 768 và 1440 px. Nhiều route dùng trạng thái lỗi do giả lập API. Đã kiểm tra riêng quiz, heatmap và Gradebook có dữ liệu mẫu. Xem [phạm vi kiểm tra và phần còn lại](../../../frontend/VERIFICATION.md) trước khi chốt baseline M9.
 
 **M4-01 và M4-02 đã triển khai, chờ nghiệm thu** (2026-12-13). Landing bố trí vùng nhập mã ngay dưới tiêu đề trên điện thoại, tự chuyển đến trang tham gia khi dán mã hợp lệ. Phần giới thiệu dùng câu hỏi tương tác, tìm kiếm quiz và ví dụ bản nháp. Đăng ký giải thích từng vai trò, giữ lựa chọn đa vai trò và vai trò mặc định theo Q8. Các form đăng nhập, đăng ký và nâng cấp tài khoản hỗ trợ hiện hoặc ẩn mật khẩu. Chờ kiểm tra RT-R01, R04, R05, R09 và RT-F05 trong [VERIFICATION.md](../../../frontend/VERIFICATION.md). Mốc tiếp theo là M8.

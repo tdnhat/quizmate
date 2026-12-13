@@ -57,6 +57,7 @@ export function SavedQuizzesTabView({
 		<div className="grid min-w-0 gap-3">
 			{quizzes.map((quiz) => (
 				<QuizCardView
+					heading="h2"
 					key={quiz.id}
 					quiz={quiz}
 					layout="row"

@@ -155,6 +155,7 @@ export function AllQuizzesContainer() {
 			</div>
 
 			<QuizGridView
+				heading="h2"
 				quizzes={quizzesPage?.items ?? []}
 				isLoading={quizzesQuery.isLoading}
 				isError={quizzesQuery.isError}

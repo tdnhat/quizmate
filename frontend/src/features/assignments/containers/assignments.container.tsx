@@ -36,6 +36,7 @@ function List({ id }: { id: number }) {
 		!!room.data &&
 		(isAdmin(user) || (hasRole(user, 'Teacher') && room.data.teacherId === user?.id));
 	const show = book && manager;
+	const AssignmentHeading = id ? 'h2' : 'h3';
 	const list = useAssignments(id, page, !show && (!id || (!!room.data && !room.isError)));
 	const grades = useGradebook(id, show && !room.isError);
 	const query = show ? grades : list;
@@ -101,9 +102,9 @@ function List({ id }: { id: number }) {
 											className="grid min-w-0 gap-2 rounded-md py-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
 										>
 											<div className="min-w-0">
-												<h3 className="wrap-anywhere font-semibold">
+												<AssignmentHeading className="wrap-anywhere font-semibold">
 													{a.title}
-												</h3>
+												</AssignmentHeading>
 												<p className="wrap-anywhere text-sm text-text-secondary">
 													{a.classroomName} · {M.modes[a.mode]} ·{' '}
 													{availability(a)}

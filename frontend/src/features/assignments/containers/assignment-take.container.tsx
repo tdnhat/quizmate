@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { QuizAttempt } from '@/features/quizzes';
 import { parseEntityId } from '@/lib/entity-id';
+import { formatDateTime } from '@/lib/format';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { useSession } from '@/shared/auth/use-session';
 import { LoadError } from '@/shared/ui/load-error';
@@ -35,6 +36,10 @@ export default function AssignmentTakeContainer() {
 			quiz={quiz}
 			assignment={{
 				id,
+				title: assignment.title,
+				deadline: assignment.dueAt
+					? `${M.dueAt} ${formatDateTime(assignment.dueAt)}`
+					: M.noDue,
 				expectedAttemptCount: assignment.myAttemptCount,
 				refresh: () => refreshAssignments(client),
 				check: async () => {

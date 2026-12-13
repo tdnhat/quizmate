@@ -32,7 +32,7 @@
     "shared": {
       "metrics": {
         "files": 108,
-        "lines": 6140,
+        "lines": 6143,
         "filesOver300": 1,
         "components": 147,
         "hooks": 10,
@@ -143,7 +143,7 @@
     "assignments": {
       "metrics": {
         "files": 16,
-        "lines": 1219,
+        "lines": 1225,
         "components": 6,
         "hooks": 8,
         "useQuery": 6,
@@ -189,7 +189,7 @@
     "curriculum": {
       "metrics": {
         "files": 17,
-        "lines": 1419,
+        "lines": 1422,
         "components": 6,
         "hooks": 9,
         "useQuery": 8,
@@ -287,7 +287,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1095,
+        "lines": 1097,
         "components": 5,
         "hooks": 10,
         "useQuery": 4,
@@ -309,7 +309,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 19,
-        "lines": 2424,
+        "lines": 2425,
         "filesOver300": 2,
         "components": 9,
         "hooks": 8,
@@ -381,7 +381,7 @@
     "quizzes": {
       "metrics": {
         "files": 33,
-        "lines": 3471,
+        "lines": 3488,
         "filesOver300": 1,
         "components": 16,
         "hooks": 10,

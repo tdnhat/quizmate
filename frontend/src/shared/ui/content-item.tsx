@@ -2,12 +2,12 @@ import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { ChevronRight, Clock, Star } from '@/shared/icons';
-import { controlFocus } from './control-styles';
 import { UI_MESSAGES } from './ui-messages.const';
 
 interface ContentItemProps {
 	to: string;
 	title: string;
+	heading?: 'h2' | 'h3';
 	fullTitle?: string;
 	context?: string | null;
 	description?: string | null;
@@ -29,6 +29,7 @@ function ContentItem({
 	layout,
 	to,
 	title,
+	heading: Heading = 'h3',
 	fullTitle,
 	context,
 	thumbnail,
@@ -37,7 +38,6 @@ function ContentItem({
 	actions,
 	selected,
 }: ContentItemProps & { layout: 'card' | 'row' }) {
-	const titleId = useId();
 	const metadataId = useId();
 	const row = layout === 'row';
 
@@ -48,15 +48,9 @@ function ContentItem({
 				selected && 'border-brand-default bg-brand-subtle',
 			)}
 		>
-			<Link
-				to={to}
-				title={fullTitle !== title ? fullTitle : undefined}
-				aria-labelledby={titleId}
-				aria-describedby={metadataId}
-				aria-current={selected || undefined}
+			<div
 				className={cn(
-					controlFocus,
-					'group flex min-w-0 flex-[1_1_18rem] items-start gap-3 rounded-container p-4 [overflow-wrap:anywhere]',
+					'group relative flex min-w-0 flex-[1_1_18rem] items-start gap-3 rounded-container p-4 [overflow-wrap:anywhere] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring',
 				)}
 			>
 				{thumbnail && (
@@ -76,12 +70,17 @@ function ContentItem({
 				>
 					<div className="min-w-0 flex-1 space-y-1">
 						{context && <p className="type-caption text-text-subtle">{context}</p>}
-						<h3
-							id={titleId}
-							className="type-h3 line-clamp-2 pt-[0.1em] text-text-default group-hover:text-brand-strong group-focus-visible:text-brand-strong"
-						>
-							{title}
-						</h3>
+						<Heading className="type-h3 line-clamp-2 pt-[0.1em] text-text-default group-hover:text-brand-strong group-has-[:focus-visible]:text-brand-strong">
+							<Link
+								to={to}
+								title={fullTitle !== title ? fullTitle : undefined}
+								aria-describedby={metadataId}
+								aria-current={selected || undefined}
+								className="after:absolute after:inset-0 after:rounded-container focus-visible:outline-none"
+							>
+								{title}
+							</Link>
+						</Heading>
 						{description && (
 							<p className="type-small line-clamp-2 pt-[0.1em] text-text-subtle">
 								{description}
@@ -104,7 +103,7 @@ function ContentItem({
 						aria-hidden="true"
 					/>
 				)}
-			</Link>
+			</div>
 			{actions && (
 				<div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-2 px-3 pb-3 @md/item:py-3">
 					{actions}

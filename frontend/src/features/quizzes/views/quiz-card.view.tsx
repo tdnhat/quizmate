@@ -7,13 +7,15 @@ import type { QuizSummaryResponse } from '../models/response/quiz.response';
 export interface QuizCardViewProps {
 	quiz: QuizSummaryResponse;
 	actions?: ReactNode;
+	heading?: 'h2' | 'h3';
 	layout?: 'row' | 'card';
 }
 
-export function QuizCardView({ quiz, actions, layout = 'card' }: QuizCardViewProps) {
+export function QuizCardView({ quiz, actions, heading, layout = 'card' }: QuizCardViewProps) {
 	const Item = layout === 'row' ? ListRow : CompactCard;
 	return (
 		<Item
+			heading={heading}
 			to={APP_ROUTES.quizDetail(quiz.id)}
 			title={quiz.title}
 			context={quiz.subjectName}

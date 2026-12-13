@@ -96,6 +96,8 @@ function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | n
 
 interface AssignedAttempt {
 	id: number;
+	title: string;
+	deadline: string;
 	expectedAttemptCount: number;
 	refresh: () => void;
 	check: () => Promise<number | null>;
@@ -329,6 +331,14 @@ export function QuizAttempt({
 									: M.minutesLeft(Math.ceil(remainingSeconds / 60)))}
 						</span>
 					</div>
+					{assignment && (
+						<p className="mb-2 flex flex-wrap justify-between gap-x-3 text-sm text-text-secondary">
+							<span className="min-w-0 flex-1 truncate" title={assignment.title}>
+								{assignment.title}
+							</span>
+							<span>{assignment.deadline}</span>
+						</p>
+					)}
 					<QuestionMapView
 						items={items}
 						current={safeIndex}

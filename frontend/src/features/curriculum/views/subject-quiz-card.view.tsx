@@ -10,6 +10,7 @@ export interface SubjectQuizCardViewProps {
 export function SubjectQuizCardView({ quiz }: SubjectQuizCardViewProps) {
 	return (
 		<CompactCard
+			heading="h2"
 			to={APP_ROUTES.quizDetail(quiz.id)}
 			title={quiz.title}
 			context={quiz.primaryTopicName}

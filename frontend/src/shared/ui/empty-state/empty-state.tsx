@@ -8,6 +8,7 @@ import { UI_MESSAGES } from '../ui-messages.const';
 export interface EmptyStateProps {
 	variant: 'none-yet' | 'no-results' | 'not-found';
 	title: string;
+	heading?: 'h2' | 'h3';
 	description?: string;
 	action?: { label: string } & ({ onClick: () => void } | { to: string });
 	onClearFilters?: () => void;
@@ -21,6 +22,7 @@ export interface EmptyStateProps {
 export function EmptyState({
 	variant,
 	title,
+	heading,
 	description,
 	action,
 	onClearFilters,
@@ -72,7 +74,9 @@ export function EmptyState({
 			title={title}
 			description={description}
 			small={small}
-			heading={layout === 'page' ? 'h1' : variant === 'not-found' ? 'h2' : 'h3'}
+			heading={
+				layout === 'page' ? 'h1' : (heading ?? (variant === 'not-found' ? 'h2' : 'h3'))
+			}
 			focusHeading={variant === 'not-found'}
 			className={cn(
 				layout === 'panel' && 'rounded-lg border border-border-default bg-surface',

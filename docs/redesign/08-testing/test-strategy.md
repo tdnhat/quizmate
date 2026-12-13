@@ -5,7 +5,7 @@
 | Tầng | File | Khi chạy | Trạng thái |
 | --- | --- | --- | --- |
 | Baseline (BT) | [baseline-test-cases.md](baseline-test-cases.md) | Trên sản phẩm hiện tại, trong phiên audit | 34 test: 27 Passed, 6 Blocked, 1 Not run |
-| Redesign acceptance (RT) | [redesign-test-cases.md](redesign-test-cases.md) | Sau mỗi milestone implement | 56 test, tất cả **Pending Implementation** |
+| Redesign acceptance (RT) | [redesign-test-cases.md](redesign-test-cases.md) | Sau mỗi milestone implement | 56 test, 34 Passed, 16 Partial, 6 Blocked |
 | Prototype (PT) | cuối [redesign-test-cases.md](redesign-test-cases.md) | Trên prototype HTML độc lập | 3 test, Passed |
 
 ## Nguyên tắc

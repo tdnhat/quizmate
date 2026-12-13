@@ -117,7 +117,7 @@ export function HostSessionContainer() {
 				setError(QUIZ_SESSIONS_MESSAGES.host.sessionNotFound);
 				return;
 			}
-			notify.error(err);
+			// The persistent polling notice already explains the connection failure.
 		}
 	}, [sessionId, token]);
 
