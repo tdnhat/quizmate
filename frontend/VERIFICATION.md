@@ -67,6 +67,15 @@ Use the owning teacher, another teacher and two students in isolated sessions. R
 | Inspect Exam payloads, cache, history, solo and reload before release. Check close and reopen after release. | Not run | Not run |
 | Compare fractional scores and counts in submissions and gradebook, including NotAssigned and NotStarted. Delete the assignment. | Not run | Not run |
 
+## P5 Question bank and matrix
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Deny students. Compare teacher and admin scopes. Filter and page. Create, edit and delete across all six types. Check stale version, tags, media and partial grading. | Not run | Not run |
+| Save and import into new and existing drafts. Check subject restrictions, inactive topics, retained selections, dropped responses and copied content after editing the source. | Not run | Not run |
+| Generate with overlapping rules and insufficient supply. Verify 1–100 bounds, counts, unique IDs and draft editing before publish. | Not run | Not run |
+| Check long Markdown, LaTeX, raw HTML, broken audio and plaintext in preview, solo, live and results. Inspect learner payloads for answers and verify fractional scoring. | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.

@@ -1,3 +1,4 @@
+import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
 import { isApiError } from '@/shared/api/api-error';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -263,9 +264,13 @@ export function QuizAttempt({
 			<div className="grid gap-6 lg:grid-cols-[1fr_260px]">
 				<Card className="border-border-default bg-surface">
 					<CardHeader className="flex flex-row items-start justify-between gap-4">
-						<CardTitle className="text-lg leading-snug text-text-primary">
-							{safeIndex + 1}. {question.text}
-						</CardTitle>
+						<div
+							role="heading"
+							aria-level={3}
+							className="min-w-0 text-lg font-semibold text-text-primary"
+						>
+							<QuestionContent question={question} number={safeIndex + 1} />
+						</div>
 						<Button
 							type="button"
 							variant={isFlagged ? 'secondary' : 'ghost'}
@@ -288,19 +293,7 @@ export function QuizAttempt({
 					</CardHeader>
 
 					<CardContent className="space-y-4">
-						{question.imageUrl && (
-							<img
-								src={question.imageUrl}
-								alt={question.text}
-								className="max-h-64 rounded-lg object-contain"
-							/>
-						)}
-
-						{question.audioUrl && (
-							<audio controls src={question.audioUrl} className="w-full">
-								<track kind="captions" />
-							</audio>
-						)}
+						<QuestionMedia question={question} />
 
 						<AnswerInputView
 							key={question.id}

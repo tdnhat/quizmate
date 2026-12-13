@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
-import { isAdmin } from '@/shared/auth/permissions';
+import { isAdmin, hasRole } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { LogOut, PanelRightClose, PanelRightOpen } from '@/shared/icons';
 import {
@@ -34,7 +34,11 @@ export function NavigationRail({ className }: NavigationRailProps) {
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 
-	const groups = buildNavGroups({ isAdmin: isAdmin(user), isAuthenticated });
+	const groups = buildNavGroups({
+		teacher: hasRole(user, 'Teacher'),
+		isAdmin: isAdmin(user),
+		isAuthenticated,
+	});
 	const mainGroups = groups.filter((group) => group.key !== 'account');
 	const accountGroup = groups.find((group) => group.key === 'account');
 

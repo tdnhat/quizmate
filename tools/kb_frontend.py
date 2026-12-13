@@ -54,6 +54,7 @@ FEATURE_AREAS = (
     "library",
     "quiz-sessions",
     "quiz-studio",
+    "question-bank",
     "quizzes",
     "reviews",
 )

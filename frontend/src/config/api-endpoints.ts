@@ -136,3 +136,10 @@ export const ASSIGNMENT_ENDPOINTS = {
 	take: (id: number) => `assignments/${id}/take`,
 	submissions: (id: number) => `assignments/${id}/submissions`,
 } as const;
+
+export const QUESTION_BANK_ENDPOINTS = {
+	list: 'question-bank',
+	item: (id: number) => `question-bank/${id}`,
+	generate: 'quizzes/generate-from-matrix',
+	importItems: (id: number) => `quizzes/${id}/questions/import-from-bank`,
+} as const;

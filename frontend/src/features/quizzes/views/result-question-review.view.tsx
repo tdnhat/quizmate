@@ -1,3 +1,4 @@
+import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { cn } from '@/lib/cn';
 import { CheckCircle2, XCircle } from '@/shared/icons';
 import { Badge } from '@/shared/ui/badge';
@@ -25,9 +26,10 @@ export function ResultQuestionReviewView({
 	return (
 		<div className="space-y-2 rounded-lg border border-border-subtle p-4">
 			<div className="flex flex-wrap items-start justify-between gap-2">
-				<h3 className="font-medium text-text-primary">
-					{index + 1}. {question.text}
-				</h3>
+				<div className="min-w-0 max-w-full space-y-2 font-medium">
+					<QuestionContent question={question} number={index + 1} />
+					<QuestionMedia question={question} />
+				</div>
 				<div className="flex flex-wrap items-center gap-1.5">
 					{!resultAnswer && (
 						<Badge variant="secondary">{QUIZ_RESULTS_MESSAGES.unansweredTag}</Badge>
@@ -86,7 +88,9 @@ function QuestionReviewBody({
 			);
 
 		case 'Matching': {
-			const submitted = new Map(payload.pairs.map((pair) => [pair.answerId, pair.matchedText]));
+			const submitted = new Map(
+				payload.pairs.map((pair) => [pair.answerId, pair.matchedText]),
+			);
 			return (
 				<ul className="space-y-1.5">
 					{question.answers.map((answer) => {
@@ -106,7 +110,9 @@ function QuestionReviewBody({
 							>
 								<p className="font-medium">{answer.text}</p>
 								{mine !== undefined && (
-									<p className="text-xs">{QUIZ_RESULTS_MESSAGES.yourMatch(mine)}</p>
+									<p className="text-xs">
+										{QUIZ_RESULTS_MESSAGES.yourMatch(mine)}
+									</p>
 								)}
 								{!correct && (
 									<p className="text-xs">
@@ -188,7 +194,10 @@ function QuestionReviewBody({
 							>
 								<span className="flex items-center gap-2">
 									{answer.isCorrect ? (
-										<CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+										<CheckCircle2
+											className="h-4 w-4 shrink-0"
+											aria-hidden="true"
+										/>
 									) : isChosen ? (
 										<XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
 									) : null}

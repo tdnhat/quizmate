@@ -1,3 +1,4 @@
+import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -7,16 +8,7 @@ import { libraryApi, libraryKeys } from '@/features/library';
 import { QuizReviewsContainer } from '@/features/reviews';
 import { cn } from '@/lib/cn';
 import { useSession } from '@/shared/auth/use-session';
-import {
-	BookOpen,
-	Bookmark,
-	Clock,
-	Pencil,
-	Play,
-	Radio,
-	Star,
-	Users,
-} from '@/shared/icons';
+import { BookOpen, Bookmark, Clock, Pencil, Play, Radio, Star, Users } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Badge } from '@/shared/ui/badge';
 import {
@@ -31,10 +23,7 @@ import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
-import {
-	QUIZ_DETAIL_MESSAGES,
-	QUIZZES_BROWSE_MESSAGES,
-} from '../configurations/messages.const';
+import { QUIZ_DETAIL_MESSAGES, QUIZZES_BROWSE_MESSAGES } from '../configurations/messages.const';
 import { useQuizById } from '../hooks/quizzes.queries';
 
 export function QuizDetailContainer() {
@@ -95,7 +84,9 @@ export function QuizDetailContainer() {
 				<BreadcrumbList>
 					<BreadcrumbItem>
 						<BreadcrumbLink asChild>
-							<Link to={APP_ROUTES.home}>{QUIZZES_BROWSE_MESSAGES.breadcrumbHome}</Link>
+							<Link to={APP_ROUTES.home}>
+								{QUIZZES_BROWSE_MESSAGES.breadcrumbHome}
+							</Link>
 						</BreadcrumbLink>
 					</BreadcrumbItem>
 					<BreadcrumbSeparator />
@@ -173,9 +164,7 @@ export function QuizDetailContainer() {
 									<Users className="h-3.5 w-3.5" aria-hidden="true" />
 									{QUIZ_DETAIL_MESSAGES.completions(quiz.completions)}
 								</span>
-								<span>
-									{QUIZ_DETAIL_MESSAGES.passingScore(quiz.passingScore)}
-								</span>
+								<span>{QUIZ_DETAIL_MESSAGES.passingScore(quiz.passingScore)}</span>
 							</div>
 
 							<p className="text-xs text-text-muted">
@@ -256,9 +245,10 @@ export function QuizDetailContainer() {
 							key={q.id}
 							className="flex items-center justify-between rounded-md border border-border-subtle px-3 py-2 text-sm"
 						>
-							<span className="truncate text-text-primary">
-								{index + 1}. {q.text}
-							</span>
+							<div className="min-w-0 flex-1 space-y-2">
+								<QuestionContent question={q} number={index + 1} />
+								<QuestionMedia question={q} />
+							</div>
 							<Badge variant="secondary" className="shrink-0 text-xs">
 								{q.points} pts
 							</Badge>

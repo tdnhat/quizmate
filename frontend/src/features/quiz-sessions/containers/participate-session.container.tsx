@@ -1,13 +1,9 @@
+import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
-import {
-	AnswerInputView,
-	type AnswerValue,
-	isAnswered,
-	toAnswerFields,
-} from '@/features/quizzes';
+import { AnswerInputView, type AnswerValue, isAnswered, toAnswerFields } from '@/features/quizzes';
 import { parseEntityId } from '@/lib/entity-id';
 import { MessageContentType, WebSocketAction } from '@/shared/api/realtime/realtime-codes';
 import { realtimeClient } from '@/shared/api/realtime/realtime-client';
@@ -281,7 +277,10 @@ export function ParticipateSessionContainer() {
 		const fields = toAnswerFields(liveQuestion(currentQuestion), answer);
 		if (!fields) return;
 		setIsSubmitting(true);
-		const timeTaken = Math.max(1, Math.floor((Date.now() - questionStartedAtRef.current) / 1000));
+		const timeTaken = Math.max(
+			1,
+			Math.floor((Date.now() - questionStartedAtRef.current) / 1000),
+		);
 		try {
 			const res = await quizSessionsApi.submitAnswer(
 				sessionId,
@@ -351,9 +350,13 @@ export function ParticipateSessionContainer() {
 								currentQuestion.questionIndex,
 							)}
 						</Badge>
-						<CardTitle className="pt-1 text-lg text-text-primary">
-							{currentQuestion.text}
-						</CardTitle>
+						<div
+							role="heading"
+							aria-level={3}
+							className="min-w-0 text-lg font-semibold text-text-primary"
+						>
+							<QuestionContent question={currentQuestion} />
+						</div>
 						{remainingSeconds !== null && !feedback && !isTimeUp && (
 							<QuestionCountdownView
 								className="pt-2"
@@ -364,19 +367,7 @@ export function ParticipateSessionContainer() {
 					</CardHeader>
 
 					<CardContent className="space-y-4">
-						{currentQuestion.imageUrl && (
-							<img
-								src={currentQuestion.imageUrl}
-								alt={currentQuestion.text}
-								className="max-h-56 w-full rounded-lg object-contain"
-							/>
-						)}
-
-						{currentQuestion.audioUrl && (
-							<audio controls src={currentQuestion.audioUrl} className="w-full">
-								<track kind="captions" />
-							</audio>
-						)}
+						<QuestionMedia question={currentQuestion} />
 
 						<AnswerInputView
 							key={currentQuestion.questionId}
@@ -449,7 +440,8 @@ export function ParticipateSessionContainer() {
 							<Button
 								type="button"
 								disabled={
-									!isAnswered(liveQuestion(currentQuestion), answer) || isSubmitting
+									!isAnswered(liveQuestion(currentQuestion), answer) ||
+									isSubmitting
 								}
 								onClick={() => void handleSubmitAnswer()}
 								className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
@@ -476,7 +468,10 @@ export function ParticipateSessionContainer() {
 			{phase === 'ended' && (
 				<Card className="border-border-default bg-surface">
 					<CardHeader className="text-center">
-						<Trophy className="mx-auto mb-2 h-10 w-10 text-warning" aria-hidden="true" />
+						<Trophy
+							className="mx-auto mb-2 h-10 w-10 text-warning"
+							aria-hidden="true"
+						/>
 						<CardTitle className="text-xl text-text-primary">
 							{QUIZ_SESSIONS_MESSAGES.participate.endedTitle}
 						</CardTitle>

@@ -45,6 +45,7 @@
     "frontend/areas/landing.md",
     "frontend/areas/leaderboards.md",
     "frontend/areas/library.md",
+    "frontend/areas/question-bank.md",
     "frontend/areas/quiz-sessions.md",
     "frontend/areas/quiz-studio.md",
     "frontend/areas/quizzes.md",
@@ -802,6 +803,17 @@
         "area": "library",
         "routes": [
           "/library"
+        ]
+      },
+      {
+        "file": "frontend/areas/question-bank.md",
+        "headings": [
+          "Owns",
+          "Integration"
+        ],
+        "area": "question-bank",
+        "routes": [
+          "/question-bank"
         ]
       },
       {

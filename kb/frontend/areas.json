@@ -4,7 +4,8 @@
     "app-shell": {
       "metrics": {
         "files": 15,
-        "lines": 1247,
+        "lines": 1262,
+        "filesOver300": 1,
         "components": 11,
         "useState": 12
       },
@@ -24,14 +25,14 @@
     },
     "shared": {
       "metrics": {
-        "files": 97,
-        "lines": 5908,
+        "files": 99,
+        "lines": 5990,
         "filesOver300": 1,
-        "components": 148,
+        "components": 151,
         "hooks": 10,
         "providers": 2,
         "useQuery": 1,
-        "useState": 11,
+        "useState": 12,
         "createContext": 3,
         "httpCallSites": 1,
         "toast": 4,
@@ -256,7 +257,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 17,
-        "lines": 2294,
+        "lines": 2295,
         "filesOver300": 2,
         "components": 8,
         "hooks": 8,
@@ -280,13 +281,13 @@
     "quiz-studio": {
       "metrics": {
         "files": 18,
-        "lines": 2835,
+        "lines": 2909,
         "filesOver300": 3,
         "components": 7,
         "hooks": 4,
         "useQuery": 1,
         "useMutation": 3,
-        "useState": 15,
+        "useState": 16,
         "httpCallSites": 16,
         "testFiles": 5
       },
@@ -302,10 +303,32 @@
         "features/quiz-studio/views"
       ]
     },
+    "question-bank": {
+      "metrics": {
+        "files": 15,
+        "lines": 976,
+        "components": 7,
+        "hooks": 4,
+        "useQuery": 2,
+        "useMutation": 4,
+        "useState": 15,
+        "httpCallSites": 7,
+        "testFiles": 2
+      },
+      "folders": [
+        "features/question-bank",
+        "features/question-bank/api",
+        "features/question-bank/configurations",
+        "features/question-bank/containers",
+        "features/question-bank/hooks",
+        "features/question-bank/models",
+        "features/question-bank/views"
+      ]
+    },
     "quizzes": {
       "metrics": {
         "files": 23,
-        "lines": 2536,
+        "lines": 2528,
         "filesOver300": 1,
         "components": 10,
         "hooks": 7,

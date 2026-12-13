@@ -70,7 +70,9 @@ export const createEmptyAnswer = emptyAnswer;
 export function defaultAnswersFor(type: StudioQuestionType): StudioAnswerValues[] {
 	switch (type) {
 		case 'TrueFalse':
-			return TRUE_FALSE_LABELS.map((text, index) => emptyAnswer({ text, isCorrect: index === 0 }));
+			return TRUE_FALSE_LABELS.map((text, index) =>
+				emptyAnswer({ text, isCorrect: index === 0 }),
+			);
 		case 'FillInTheBlank':
 			return [emptyAnswer({ isCorrect: true })];
 		case 'MultipleChoice':
@@ -115,7 +117,9 @@ export function answersForTypeChange(
 	return answers;
 }
 
-export function createEmptyQuestion(type: StudioQuestionType = 'SingleChoice'): StudioQuestionValues {
+export function createEmptyQuestion(
+	type: StudioQuestionType = 'SingleChoice',
+): StudioQuestionValues {
 	return {
 		id: null,
 		text: '',
@@ -159,7 +163,7 @@ export function toGradingConfig(question: StudioQuestionValues): string | null {
 	return Object.keys(config).length > 0 ? JSON.stringify(config) : null;
 }
 
-function toStudioQuestion(q: QuestionResponse): StudioQuestionValues {
+export function toStudioQuestion(q: QuestionResponse): StudioQuestionValues {
 	const type = toQuestionType(q.questionType);
 	const grading = readGradingConfig(q.gradingConfig);
 	const answers =
@@ -226,7 +230,9 @@ export function toFormValues(quiz?: QuizResponse): QuizStudioFormValues {
 		isPublic: quiz.isPublic,
 		tags: quiz.tags ?? [],
 		questions:
-			quiz.questions.length > 0 ? quiz.questions.map(toStudioQuestion) : [createEmptyQuestion()],
+			quiz.questions.length > 0
+				? quiz.questions.map(toStudioQuestion)
+				: [createEmptyQuestion()],
 	};
 }
 
@@ -309,7 +315,11 @@ export function fromGeneratedDraft(
 			imageUrl: q.imageUrl,
 			explanation: q.explanation ?? '',
 			answers: q.answers.map((a) =>
-				emptyAnswer({ text: a.text, isCorrect: a.isCorrect, explanation: a.explanation ?? '' }),
+				emptyAnswer({
+					text: a.text,
+					isCorrect: a.isCorrect,
+					explanation: a.explanation ?? '',
+				}),
 			),
 		})),
 	};

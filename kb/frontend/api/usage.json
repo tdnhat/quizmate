@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 123,
-    "matched": 123,
+    "callSites": 130,
+    "matched": 130,
     "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 120,
-    "operationsUncalled": 30
+    "operationsCalled": 127,
+    "operationsUncalled": 23
   },
   "calls": [
     {
@@ -820,6 +820,76 @@
       "route": "api/saved-quizzes/{quizId:int}/status"
     },
     {
+      "verb": "GET",
+      "url": "question-bank",
+      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
+      "line": 10,
+      "function": null,
+      "area": "question-bank",
+      "operationId": "QuestionBank.GetItems",
+      "route": "api/question-bank"
+    },
+    {
+      "verb": "GET",
+      "url": "question-bank/{}",
+      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
+      "line": 16,
+      "function": null,
+      "area": "question-bank",
+      "operationId": "QuestionBank.GetItemById",
+      "route": "api/question-bank/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "question-bank",
+      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
+      "line": 19,
+      "function": null,
+      "area": "question-bank",
+      "operationId": "QuestionBank.CreateItem",
+      "route": "api/question-bank"
+    },
+    {
+      "verb": "PUT",
+      "url": "question-bank/{}",
+      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
+      "line": 22,
+      "function": null,
+      "area": "question-bank",
+      "operationId": "QuestionBank.UpdateItem",
+      "route": "api/question-bank/{id:int}"
+    },
+    {
+      "verb": "DELETE",
+      "url": "question-bank/{}",
+      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
+      "line": 25,
+      "function": null,
+      "area": "question-bank",
+      "operationId": "QuestionBank.DeleteItem",
+      "route": "api/question-bank/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "quizzes/generate-from-matrix",
+      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
+      "line": 28,
+      "function": null,
+      "area": "question-bank",
+      "operationId": "Quiz.GenerateQuizFromMatrix",
+      "route": "api/quizzes/generate-from-matrix"
+    },
+    {
+      "verb": "POST",
+      "url": "quizzes/{}/questions/import-from-bank",
+      "file": "frontend/src/features/question-bank/api/question-bank.api.ts",
+      "line": 32,
+      "function": null,
+      "area": "question-bank",
+      "operationId": "Quiz.ImportQuestionsFromBank",
+      "route": "api/quizzes/{quizId:int}/questions/import-from-bank"
+    },
+    {
       "verb": "POST",
       "url": "quiz-sessions",
       "file": "frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts",
@@ -1344,45 +1414,9 @@
       "area": "account"
     },
     {
-      "operationId": "QuestionBank.CreateItem",
-      "verb": "POST",
-      "route": "api/question-bank",
-      "area": "question-bank"
-    },
-    {
-      "operationId": "QuestionBank.DeleteItem",
-      "verb": "DELETE",
-      "route": "api/question-bank/{id:int}",
-      "area": "question-bank"
-    },
-    {
-      "operationId": "QuestionBank.GetItemById",
-      "verb": "GET",
-      "route": "api/question-bank/{id:int}",
-      "area": "question-bank"
-    },
-    {
-      "operationId": "QuestionBank.GetItems",
-      "verb": "GET",
-      "route": "api/question-bank",
-      "area": "question-bank"
-    },
-    {
-      "operationId": "QuestionBank.UpdateItem",
-      "verb": "PUT",
-      "route": "api/question-bank/{id:int}",
-      "area": "question-bank"
-    },
-    {
       "operationId": "Quiz.CreateQuiz",
       "verb": "POST",
       "route": "api/quizzes",
-      "area": "quizzes"
-    },
-    {
-      "operationId": "Quiz.GenerateQuizFromMatrix",
-      "verb": "POST",
-      "route": "api/quizzes/generate-from-matrix",
       "area": "quizzes"
     },
     {
@@ -1395,12 +1429,6 @@
       "operationId": "Quiz.GetQuizBySlug",
       "verb": "GET",
       "route": "api/quizzes/by-slug/{slug}",
-      "area": "quizzes"
-    },
-    {
-      "operationId": "Quiz.ImportQuestionsFromBank",
-      "verb": "POST",
-      "route": "api/quizzes/{quizId:int}/questions/import-from-bank",
       "area": "quizzes"
     },
     {

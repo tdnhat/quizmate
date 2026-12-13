@@ -93,6 +93,10 @@ BE bổ sung `canManage`, `myAttemptCount` và `myLatestResultId` theo người 
 
 ## P5 — Ngân hàng câu hỏi và ma trận đề
 
+**Đang triển khai** · P4 đã commit tại `676f4f5`. Đã nối 7 operation trong [question-bank](../frontend/src/features/question-bank/api/question-bank.api.ts), thêm import vào Studio và dùng chung [renderer](../frontend/src/shared/ui/question-content/index.tsx) cho nội dung câu hỏi. [Ca nghiệm thu](../frontend/VERIFICATION.md#p5-question-bank-and-matrix) chưa chạy.
+
+`Points` của câu trong kho và Studio là số nguyên theo contract. Giữ `gradingConfig` để chấm điểm lẻ theo phần. Ma trận dùng mặc định của BE cho các thiết lập quiz ngoài tên và môn, mở nháp để chỉnh trước khi xuất bản. Các dòng có thể chồng lấn, BE chọn theo thứ tự và loại câu đã chọn.
+
 - [ ] Tạo `features/question-bank` tại `/question-bank`. Danh sách, bộ lọc, phân trang, chi tiết, tạo/sửa/xóa theo phạm vi truy cập. Dùng chung editor và validator sáu dạng qua public exports. Giữ điểm lẻ, cấu hình chấm, ảnh, audio, cấp độ nhận thức, chủ đề và định dạng nội dung.
 - [ ] Thêm chọn câu từ kho vào Studio. Lưu nháp trước khi import, giới hạn cùng môn, tải lại bản nháp sau thành công và giữ lựa chọn khi lỗi. Kiểm tra thay đổi câu nguồn sau import không sửa bản sao.
 - [ ] Tạo form theo [QuestionBankRequests](../backend/QuizMate.Contracts/QuestionBank/Requests/QuestionBankRequests.cs). Mỗi dòng gồm chủ đề, mức nhận thức, loại câu và số lượng 1–100. Hiển thị tổng, phạm vi nguồn, lỗi thiếu câu hoặc quy tắc chồng lấn. Mở draft bằng ID trả về, cho chỉnh trước khi publish.

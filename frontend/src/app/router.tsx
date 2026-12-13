@@ -16,6 +16,7 @@ import {
 	HostSessionPage,
 	QuizSessionReportPage,
 } from '@/features/quiz-sessions/lazy';
+import { QuestionBankPage } from '@/features/question-bank/lazy';
 import { CreateQuizPage, EditQuizPage } from '@/features/quiz-studio/lazy';
 import {
 	QuizzesPage,
@@ -119,6 +120,7 @@ export const router = createBrowserRouter([
 							},
 							{ path: APP_ROUTES.classrooms, element: <ClassroomsPage /> },
 							{ path: '/classrooms/:classroomId', element: <ClassroomDetailPage /> },
+							{ path: APP_ROUTES.questionBank, element: <QuestionBankPage /> },
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
 							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },

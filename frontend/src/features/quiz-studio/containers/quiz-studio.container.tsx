@@ -5,6 +5,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_ROUTES } from '@/config/app-routes';
 import { SubjectPickerContainer, useTopics } from '@/features/curriculum';
+import { ImportDialog, BANK_MESSAGES } from '@/features/question-bank';
+import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { libraryKeys } from '@/features/library';
 import { parseEntityId } from '@/lib/entity-id';
 import {
@@ -85,7 +87,9 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	const { id: rawId } = useParams<{ id: string }>();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
-	const { token } = useSession();
+	const { token, user } = useSession();
+	const [importOpen, setImportOpen] = useState(false);
+	const canImport = isAdmin(user) || hasRole(user, 'Teacher');
 
 	const parsedId = mode === 'edit' ? parseEntityId(rawId) : undefined;
 	const [quizId, setQuizId] = useState<number | undefined>(parsedId);
@@ -238,7 +242,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		);
 	}
 
-	const saveCurrentDraft = async (values: QuizStudioFormValues): Promise<number | undefined> => {
+	const saveCurrentDraft = async (values: QuizStudioFormValues, redirect = true) => {
 		setIsStaleDraft(false);
 		setPublishErrors([]);
 		try {
@@ -264,12 +268,15 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					})),
 				};
 			});
-			form.reset({ ...values, questions: updatedQuestions });
+			form.reset({
+				...values,
+				questions: updatedQuestions.length ? updatedQuestions : [createEmptyQuestion()],
+			});
 
-			if (mode === 'create') {
+			if (mode === 'create' && redirect) {
 				navigate(APP_ROUTES.quizEdit(response.id), { replace: true });
 			}
-			return response.id;
+			return response;
 		} catch (error) {
 			if (isApiError(error)) {
 				if (error.status === 409) {
@@ -297,7 +304,8 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		setPublishErrors(clientErrors);
 		if (clientErrors.length > 0) return;
 
-		const savedId = form.formState.isDirty || !quizId ? await saveCurrentDraft(values) : quizId;
+		const savedId =
+			form.formState.isDirty || !quizId ? (await saveCurrentDraft(values))?.id : quizId;
 		if (!savedId) return;
 
 		// The dry run also catches inactive subject, grade or topic references.
@@ -738,6 +746,16 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					</Button>
 				</div>
 
+				{canImport && (
+					<Button
+						type="button"
+						variant="outline"
+						disabled={busy || !subjectId || isStaleDraft}
+						onClick={() => setImportOpen(true)}
+					>
+						{BANK_MESSAGES.import}
+					</Button>
+				)}
 				{questionsArray.fields.map((item, idx) => (
 					<QuestionEditorContainer
 						key={item.id}
@@ -763,6 +781,39 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 				/>
 			)}
 
+			{importOpen && canImport && (
+				<ImportDialog
+					subjectId={subjectId}
+					close={() => setImportOpen(false)}
+					save={async () => {
+						let saved: Awaited<ReturnType<typeof saveCurrentDraft>>;
+						await form.handleSubmit(async (values) => {
+							// Exclude only the untouched starter card when creating from the bank.
+							const starter =
+								!values.questions[0]?.id &&
+								values.questions.length === 1 &&
+								!form.getFieldState('questions').isDirty &&
+								!values.questions[0].text.trim() &&
+								values.questions[0].answers.every((a) => !a.text.trim());
+							saved = await saveCurrentDraft(
+								starter ? { ...values, questions: [] } : values,
+								false,
+							);
+						})();
+						return saved;
+					}}
+					reload={async (result) => {
+						const key = quizStudioKeys.draft(result.id);
+						await queryClient.cancelQueries({ queryKey: key });
+						const fresh = await quizStudioApi.getDraft(result.id);
+						queryClient.setQueryData(key, fresh);
+						setDraftVersion(result.draftVersion);
+						form.reset(toFormValues(fresh));
+						if (mode === 'create')
+							navigate(APP_ROUTES.quizEdit(result.id), { replace: true });
+					}}
+				/>
+			)}
 			{aiOpen && (
 				<AiDraftDialogContainer
 					open={aiOpen}

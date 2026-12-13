@@ -1,3 +1,4 @@
+import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -449,9 +450,14 @@ export function HostSessionContainer() {
 										totalQuestions || 1,
 									)}
 								</Badge>
-								<CardTitle className="pt-1 text-lg text-text-primary">
-									{currentQuestion.text}
-								</CardTitle>
+								<div
+									role="heading"
+									aria-level={3}
+									className="min-w-0 text-lg font-semibold text-text-primary"
+								>
+									<QuestionContent question={currentQuestion} />
+								</div>
+								<QuestionMedia question={currentQuestion} />
 							</CardHeader>
 							<CardContent className="space-y-3">
 								{remainingSeconds !== null && (

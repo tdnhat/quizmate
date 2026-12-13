@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
-import { isAdmin } from '@/shared/auth/permissions';
+import { isAdmin, hasRole } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { BookOpen, LogOut, Menu, Plus, Settings } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
@@ -61,7 +61,11 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 
-	const navGroups = buildNavGroups({ isAdmin: admin, isAuthenticated });
+	const navGroups = buildNavGroups({
+		teacher: hasRole(user, 'Teacher'),
+		isAdmin: admin,
+		isAuthenticated,
+	});
 	const loginPath = buildLoginPath(location.pathname, location.search);
 
 	return (
