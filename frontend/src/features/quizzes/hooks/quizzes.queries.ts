@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { isApiError } from '@/shared/api/api-error';
 import { isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import { PAGE_SIZE } from '../models/admin';
+import type { ListAllResultsRequest } from '../models/admin';
 import { notify } from '@/shared/notify';
 import { quizzesApi } from '../api/quizzes.api';
 import { TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';
@@ -95,13 +95,13 @@ export function useManagedQuizzes(filter: ListQuizzesRequest) {
 		gcTime: 0,
 	});
 }
-export function useAllResults(page: number) {
+export function useAllResults(filter: ListAllResultsRequest) {
 	const { user } = useSession();
 	return useQuery({
 		refetchOnWindowFocus: 'always',
 		meta: { skipGlobalError: true },
-		queryKey: quizzesKeys.allResults(user?.id ?? 0, page),
-		queryFn: ({ signal }) => quizzesApi.allResults({ page, pageSize: PAGE_SIZE }, signal),
+		queryKey: quizzesKeys.allResults(user?.id ?? 0, filter),
+		queryFn: ({ signal }) => quizzesApi.allResults(filter, signal),
 		enabled: isAdmin(user),
 		retry: false,
 		staleTime: 0,

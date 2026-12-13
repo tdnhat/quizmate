@@ -15,6 +15,7 @@ export interface ColumnConfig<T> {
 }
 
 export interface DataTableProps<T> {
+	caption?: string;
 	columns: ColumnConfig<T>[];
 	rows: T[];
 	getRowId: (row: T) => number | string;
@@ -36,6 +37,7 @@ const ALIGN_CLASSES: Record<'start' | 'center' | 'end', string> = {
 };
 
 export function DataTable<T>({
+	caption,
 	columns,
 	rows,
 	getRowId,
@@ -152,6 +154,7 @@ export function DataTable<T>({
 			)}
 		>
 			<Table aria-busy={isLoading || undefined}>
+				{caption && <caption className="sr-only">{caption}</caption>}
 				<TableHeader>
 					<TableRow>
 						{columns.map((column) => (

@@ -44,14 +44,19 @@ export const quizColumns: ColumnConfig<QuizSummaryResponse>[] = [
 	{ key: 'createdAt', header: M.created, cell: (item) => formatDate(item.createdAt) },
 ];
 
-export function resultColumns(page: number): ColumnConfig<ReturnType<typeof toResultRow>>[] {
+export function resultColumns(
+	detailUrl: (id: number) => string,
+): ColumnConfig<ReturnType<typeof toResultRow>>[] {
 	return [
 		{
 			key: 'id',
 			header: M.attempt,
 			cardRole: 'title',
 			cell: (item) => (
-				<Link className={linkStyle} to={APP_ROUTES.adminResult(item.id) + '?page=' + page}>
+				<Link
+					className={linkStyle + ' max-lg:after:absolute max-lg:after:inset-0'}
+					to={detailUrl(item.id)}
+				>
 					<span>
 						<span className="lg:hidden">{M.attempt} </span>#{item.id}
 					</span>

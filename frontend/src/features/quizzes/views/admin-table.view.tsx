@@ -10,6 +10,7 @@ export function AdminTable<T extends { id: number | string }>({
 	total,
 	page,
 	onPage,
+	onRowClick,
 	empty,
 }: {
 	label: string;
@@ -17,6 +18,7 @@ export function AdminTable<T extends { id: number | string }>({
 	rows: T[];
 	total: number;
 	page: number;
+	onRowClick?: (row: T) => void;
 	onPage: (page: number) => void;
 	empty: string;
 }) {
@@ -35,6 +37,9 @@ export function AdminTable<T extends { id: number | string }>({
 					{M.count(total)}
 				</p>
 				<DataTable
+					caption={label}
+					onRowClick={onRowClick}
+					mobileLayout="cards"
 					cardsBelow="lg"
 					columns={columns}
 					rows={rows}

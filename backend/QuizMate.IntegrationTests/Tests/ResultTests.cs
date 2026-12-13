@@ -247,6 +247,29 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.Equal(olderId, Assert.Single(second.Items).Id);
     }
 
+    [Fact]
+    public async Task GetAll_Admin_FiltersBeforePagingAndSortsByScore()
+    {
+        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
+        var student = await api.CreateUserAsync();
+        var high = await SubmitAsync(student, quiz, correct: 2);
+        var low = await SubmitAsync(student, quiz, correct: 1);
+        await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 2);
+        var admin = api.Client(await api.CreateAdminAsync());
+        var url = $"/api/results?search={Uri.EscapeDataString(student.UserName)}&pageSize=1";
+
+        var all = await admin.GetAsync<PagingResult<ResultResponse>>("/api/results");
+        var first = await admin.GetAsync<PagingResult<ResultResponse>>(url + "&source=Solo&sortBy=score");
+        var ascending = await admin.GetAsync<PagingResult<ResultResponse>>(url + "&sortBy=score&isDescending=false");
+        var other = await admin.GetAsync<PagingResult<ResultResponse>>(url + "&source=Assignment");
+
+        Assert.True(all.TotalCount >= 3);
+        Assert.Equal(2, first.TotalCount);
+        Assert.Equal(high, Assert.Single(first.Items).Id);
+        Assert.Equal(low, Assert.Single(ascending.Items).Id);
+        Assert.Empty(other.Items);
+    }
+
     #endregion
 
     #region Failure cases

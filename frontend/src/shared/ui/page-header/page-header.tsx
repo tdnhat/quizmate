@@ -29,6 +29,7 @@ export interface PageHeaderProps {
 	breadcrumbs?: PageHeaderCrumb[];
 	/** Page-level actions, placed right of the title once the header is wide enough. */
 	actions?: ReactNode;
+	compactActions?: boolean;
 	/** Show placeholders for the title and subtitle while they load. */
 	isLoading?: boolean;
 	className?: string;
@@ -46,6 +47,7 @@ export function PageHeader({
 	titleAddon,
 	breadcrumbs,
 	actions,
+	compactActions = false,
 	isLoading = false,
 	className,
 }: PageHeaderProps) {
@@ -72,7 +74,14 @@ export function PageHeader({
 				</Breadcrumb>
 			)}
 
-			<div className="flex flex-col gap-stack-md @3xl:flex-row @3xl:flex-wrap @3xl:items-center @3xl:justify-between">
+			<div
+				className={cn(
+					'flex gap-stack-md',
+					compactActions
+						? 'items-center justify-between'
+						: 'flex-col @3xl:flex-row @3xl:flex-wrap @3xl:items-center @3xl:justify-between',
+				)}
+			>
 				{isLoading ? (
 					<div className="min-w-0 flex-1 space-y-2" aria-hidden="true">
 						<Skeleton className="h-8 w-full max-w-56" />
@@ -93,7 +102,12 @@ export function PageHeader({
 				)}
 
 				{actions && (
-					<div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-inline-sm @3xl:w-auto [&>*]:max-w-full">
+					<div
+						className={cn(
+							'flex min-w-0 max-w-full flex-wrap items-center gap-inline-sm [&>*]:max-w-full',
+							compactActions ? 'shrink-0' : 'w-full @3xl:w-auto',
+						)}
+					>
 						{actions}
 					</div>
 				)}

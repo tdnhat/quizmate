@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
 import { Loader2 } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 
 export interface StudioActionBarViewProps {
+	settings: ReactNode;
 	isDirty: boolean;
 	saveFailed: boolean;
 	saved: boolean;
@@ -19,6 +21,7 @@ export interface StudioActionBarViewProps {
  * One action group remains available while editing, including on narrow screens.
  */
 export function StudioActionBarView({
+	settings,
 	isDirty,
 	saveFailed,
 	saved,
@@ -33,11 +36,11 @@ export function StudioActionBarView({
 		<div
 			role="region"
 			aria-label={QUIZ_STUDIO_MESSAGES.actionBarLabel}
-			className="grid shrink-0 grid-cols-2 items-center gap-2 rounded-lg border border-border-default bg-surface p-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+			className="grid shrink-0 grid-cols-2 items-center gap-2 rounded-lg border border-border-default bg-surface p-2 @2xl:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
 		>
 			<span
 				role="status"
-				className="col-span-2 min-w-0 px-2 text-sm text-text-secondary [overflow-wrap:anywhere] sm:col-span-1"
+				className="min-w-0 px-2 text-sm text-text-secondary [overflow-wrap:anywhere]"
 			>
 				{isSaving
 					? QUIZ_STUDIO_MESSAGES.saving
@@ -49,6 +52,7 @@ export function StudioActionBarView({
 								? QUIZ_STUDIO_MESSAGES.saved
 								: publishStateLabel}
 			</span>
+			{settings}
 			<Button
 				type="button"
 				variant="outline"

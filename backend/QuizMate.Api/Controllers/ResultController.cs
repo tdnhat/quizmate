@@ -27,7 +27,7 @@ namespace QuizMate.Api.Controllers
 
         [HttpGet]
         [Authorize(Roles = RoleNames.Admin)]
-        public Task<PagingResult<ResultResponse>> GetAllResults([FromQuery] PagingRequest request, CancellationToken cancellationToken) =>
+        public Task<PagingResult<ResultResponse>> GetAllResults([FromQuery] ListAllResultsRequest request, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetAllResultsQuery(request), cancellationToken);
 
         [HttpGet("mine")]

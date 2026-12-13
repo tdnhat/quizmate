@@ -108,6 +108,19 @@ describe('QuizStudioContainer', () => {
 		});
 	});
 
+	it('opens quiz settings on demand and returns to the same question', async () => {
+		const user = userEvent.setup();
+		renderEditStudio();
+		const question = await screen.findByDisplayValue('Q1');
+		const name = QUIZ_STUDIO_MESSAGES.settings;
+		expect(screen.queryByRole('dialog', { name })).not.toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name }));
+		expect(await screen.findByRole('dialog', { name })).toBeInTheDocument();
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(screen.queryByRole('dialog', { name })).not.toBeInTheDocument());
+		expect(screen.getByDisplayValue('Q1')).toBe(question);
+	});
+
 	it('moves a question with the keyboard and preserves its text when switching editors', async () => {
 		const user = userEvent.setup();
 		renderEditStudio();

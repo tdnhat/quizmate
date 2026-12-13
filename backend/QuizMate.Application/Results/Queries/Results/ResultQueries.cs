@@ -1,10 +1,11 @@
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Contracts.Common;
+using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
 
 namespace QuizMate.Application.Results.Queries.Results
 {
-    public record GetAllResultsQuery(PagingRequest Request) : IQuery<PagingResult<ResultResponse>>;
+    public record GetAllResultsQuery(ListAllResultsRequest Request) : IQuery<PagingResult<ResultResponse>>;
 
     internal sealed class GetAllResultsQueryHandler
         : IQueryHandler<GetAllResultsQuery, PagingResult<ResultResponse>>
