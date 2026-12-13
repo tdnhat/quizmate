@@ -1,4 +1,4 @@
-import { toResultRow } from '../models/admin';
+import { toResultRow, type ListAllResultsRequest } from '../models/admin';
 import { QUIZ_ENDPOINTS, RESULT_ENDPOINTS } from '@/config/api-endpoints';
 import { buildQueryString } from '@/lib/query-string';
 import { httpClient } from '@/shared/api/http-client';
@@ -18,9 +18,9 @@ export const quizzesApi = {
 			})
 		).data;
 	},
-	async allResults(params: PagingParams, signal: AbortSignal) {
+	async allResults(params: ListAllResultsRequest, signal: AbortSignal) {
 		const { data } = await httpClient.get<PagingResult<ResultResponse>>(RESULT_ENDPOINTS.list, {
-			params: normalizePagingParams(params),
+			params,
 			signal,
 		});
 		// Keep answer keys and submitted payloads out of the list cache.

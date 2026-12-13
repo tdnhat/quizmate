@@ -15,7 +15,6 @@ import {
 	QUIZ_RESULTS_MESSAGES,
 	QUIZZES_BROWSE_MESSAGES,
 } from '../configurations/messages.const';
-import { readPage } from '../models/admin';
 import { useResultById } from '../hooks/quizzes.queries';
 import { ResultBandView } from '../views/result-band.view';
 import { ResultQuestionReviewView } from '../views/result-question-review.view';
@@ -28,7 +27,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 	const navigate = useNavigate();
 	const { user } = useSession();
 	const [params] = useSearchParams();
-	const back = APP_ROUTES.adminResults + '?page=' + readPage(params);
+	const back = APP_ROUTES.adminResults + (params.size ? '?' + params.toString() : '');
 	const resultId = parseEntityId(rawResultId);
 
 	const resultQuery = useResultById(resultId);

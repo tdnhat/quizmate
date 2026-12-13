@@ -6,6 +6,23 @@ export function readPage(params: URLSearchParams) {
 	const page = parseEntityId(params.get('page') ?? undefined);
 	return page && page <= Math.floor(2147483647 / PAGE_SIZE) ? page : 1;
 }
+export function resultFilter(params: URLSearchParams) {
+	const source = params.get('source');
+	const sort = params.get('sort');
+	return {
+		page: readPage(params),
+		pageSize: PAGE_SIZE,
+		search: params.get('search')?.trim() || undefined,
+		source:
+			source && ['Solo', 'Assignment', 'SmartPractice', 'Retry'].includes(source)
+				? source
+				: undefined,
+		sortBy: sort === 'highest' || sort === 'lowest' ? 'score' : 'attemptedAt',
+		isDescending: sort !== 'lowest' && sort !== 'oldest',
+	};
+}
+export type ListAllResultsRequest = ReturnType<typeof resultFilter>;
+
 export function managementFilter(params: URLSearchParams): ListQuizzesRequest {
 	const status = params.get('status');
 	const visibility = params.get('visibility');

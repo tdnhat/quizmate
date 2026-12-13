@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Common;
 using QuizMate.Contracts.Common;
+using QuizMate.Contracts.Results.Requests;
 using QuizMate.Contracts.Results.Responses;
 using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Enums;
@@ -29,30 +30,51 @@ namespace QuizMate.Application.Results.Queries.Results
             _timeProvider = timeProvider;
         }
 
-        public Task<PagingResult<ResultResponse>> ListAllAsync(PagingRequest request, CancellationToken cancellationToken)
+        public Task<PagingResult<ResultResponse>> ListAllAsync(ListAllResultsRequest request, CancellationToken cancellationToken)
         {
             if (!_currentUser.IsAdmin)
             {
                 throw new ForbiddenException("Only administrators can list every result.");
             }
 
-            return ListPageAsync(_resultRepo.GetQuery(), request, cancellationToken, includeStudentName: true);
+            var query = _resultRepo.GetQuery();
+            if (request.Source is ResultSource source)
+            {
+                query = query.Where(result => result.Source == source);
+            }
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                var term = request.Search.Trim().ToLowerInvariant();
+                query = query.Where(result => result.User.DisplayName.ToLower().Contains(term)
+                    || result.User.UserName!.ToLower().Contains(term)
+                    || result.Publication.Title.ToLower().Contains(term));
+            }
+
+            var ordered = (request.SortBy, request.IsDescending) switch
+            {
+                ("score", true) => query.OrderByDescending(result => result.Score),
+                ("score", false) => query.OrderBy(result => result.Score),
+                (_, false) => query.OrderBy(result => result.AttemptedAt),
+                _ => query.OrderByDescending(result => result.AttemptedAt)
+            };
+            return ListPageAsync(ordered, request, cancellationToken, includeStudentName: true);
         }
 
         public Task<PagingResult<ResultResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
-            return ListPageAsync(_resultRepo.GetQuery(result => result.UserId == userId), request, cancellationToken);
+            var ordered = _resultRepo.GetQuery(result => result.UserId == userId)
+                .OrderByDescending(result => result.AttemptedAt);
+            return ListPageAsync(ordered, request, cancellationToken);
         }
 
         private async Task<PagingResult<ResultResponse>> ListPageAsync(
-            IQueryable<Result> query, PagingRequest request, CancellationToken cancellationToken
+            IOrderedQueryable<Result> query, PagingRequest request, CancellationToken cancellationToken
             , bool includeStudentName = false)
         {
-            var page = await query.AsNoTracking()
+            var page = await query.ThenByDescending(result => result.Id)
+                .AsNoTracking()
                 .AsSplitQuery()
-                .OrderByDescending(result => result.AttemptedAt)
-                .ThenByDescending(result => result.Id)
                 .Select(ResultResponse.GetSelection(includeStudentName))
                 .ToPagingResultAsync(request, cancellationToken);
             await PrepareResultsAsync(page.Items, cancellationToken);

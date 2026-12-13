@@ -1,3 +1,4 @@
+import type { ListAllResultsRequest } from '../models/admin';
 import type { ListQuizzesRequest } from '../models/request/quiz-list-filter.request';
 
 export const quizzesKeys = {
@@ -9,8 +10,8 @@ export const quizzesKeys = {
 		[...quizzesKeys.detail(id), 'practice', publishedId] as const,
 	management: (user: number, filter: ListQuizzesRequest) =>
 		[...quizzesKeys.lists(), 'admin', user, filter] as const,
-	allResults: (user: number, page: number) =>
-		[...quizzesKeys.results(), 'admin', user, page] as const,
+	allResults: (user: number, filter: ListAllResultsRequest) =>
+		[...quizzesKeys.results(), 'admin', user, filter] as const,
 	results: () => [...quizzesKeys.all, 'result'] as const,
 	result: (id: number) => [...quizzesKeys.results(), id] as const,
 };
