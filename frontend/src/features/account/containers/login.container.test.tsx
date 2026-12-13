@@ -31,6 +31,21 @@ describe('LoginContainer', () => {
 		vi.restoreAllMocks();
 	});
 
+	it('reveals the current password without losing the entered value or submitting', async () => {
+		const user = userEvent.setup();
+		renderLogin();
+		const password = screen.getByLabelText(/Password/i);
+		expect(password).toHaveAttribute('autocomplete', 'current-password');
+		await user.type(password, 'fixture-only');
+		await user.click(screen.getByRole('button', { name: 'Show' }));
+		expect(password).toHaveAttribute('type', 'text');
+		await user.click(screen.getByRole('button', { name: 'Hide' }));
+		expect(password).toHaveAttribute('type', 'password');
+		expect(password).toHaveValue('fixture-only');
+		expect(
+			screen.queryByText(ACCOUNT_LOGIN_MESSAGES.validation.emailRequired),
+		).not.toBeInTheDocument();
+	});
 	it('shows validation errors when submitting empty form', async () => {
 		const user = userEvent.setup();
 		renderLogin();

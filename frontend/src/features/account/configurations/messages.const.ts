@@ -22,6 +22,12 @@ export const ACCOUNT_LOGIN_MESSAGES = {
 
 export const ACCOUNT_REGISTER_MESSAGES = {
 	roles: 'How will you use QuizMate?',
+	roleHint: 'Choose one or more. You can change your roles in Settings.',
+	roleDescriptions: {
+		Student: 'Join classes, take quizzes and review mistakes.',
+		Teacher: 'Create classes, assign quizzes and track progress.',
+		Parent: 'Link a child account and follow their progress.',
+	},
 	defaultRole: 'Default role',
 	invalidDefault: 'Choose one of your selected roles.',
 	title: 'Create an account',

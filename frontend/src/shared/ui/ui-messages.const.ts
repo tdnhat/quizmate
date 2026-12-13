@@ -1,4 +1,10 @@
 export const UI_MESSAGES = {
+	passwordField: {
+		show: 'Show',
+		hide: 'Hide',
+		requirements:
+			'Use at least 8 characters, including uppercase and lowercase letters, a number and a symbol.',
+	},
 	play: {
 		leave: 'Leave',
 		stay: 'Stay',
@@ -73,6 +79,8 @@ export const UI_MESSAGES = {
 	},
 	joinCode: {
 		compact: 'Join code',
+		invalid: 'Enter the six letters or numbers shown by your host.',
+		ticketPlaceholder: 'ABC 123',
 		placeholder: 'Enter join code',
 		ariaLabel: 'Session join code',
 		submit: 'Join',

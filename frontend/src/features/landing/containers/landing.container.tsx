@@ -11,7 +11,7 @@ export function LandingContainer() {
 		? APP_ROUTES.quizCreate
 		: APP_ROUTES.register + '?returnUrl=' + encodeURIComponent(APP_ROUTES.quizCreate);
 	return (
-		<div className="landing-page scroll-smooth text-text-primary">
+		<div className="min-w-0 wrap-anywhere text-text-default">
 			<HeroSection startUrl={startUrl} />
 			<FeaturesSection />
 			<CTASection startUrl={startUrl} />

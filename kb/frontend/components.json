@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 278,
+    "component": 279,
     "hook": 124,
     "context": 0,
     "provider": 1,
@@ -248,7 +248,7 @@
       "name": "LoginFormView",
       "kind": "component",
       "file": "frontend/src/features/account/views/login-form.view.tsx",
-      "line": 29,
+      "line": 23,
       "default": false,
       "area": "account",
       "layer": "views",
@@ -287,7 +287,7 @@
       "name": "RegisterFormView",
       "kind": "component",
       "file": "frontend/src/features/account/views/register-form.view.tsx",
-      "line": 34,
+      "line": 29,
       "default": false,
       "area": "account",
       "layer": "views",
@@ -1582,7 +1582,7 @@
       "name": "CompleteUpgradeContainer",
       "kind": "component",
       "file": "frontend/src/features/family/containers/complete-upgrade.container.tsx",
-      "line": 15,
+      "line": 17,
       "default": true,
       "area": "family",
       "layer": "containers",
@@ -1751,7 +1751,7 @@
       "name": "CTASection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/CTASection.tsx",
-      "line": 5,
+      "line": 6,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -1764,7 +1764,7 @@
       "name": "FeaturesSection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/FeaturesSection.tsx",
-      "line": 3,
+      "line": 82,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -1777,7 +1777,7 @@
       "name": "FooterSection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/FooterSection.tsx",
-      "line": 4,
+      "line": 5,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -1790,7 +1790,7 @@
       "name": "HeroSection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/HeroSection.tsx",
-      "line": 10,
+      "line": 36,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -1803,7 +1803,7 @@
       "name": "LiveSessionPreview",
       "kind": "component",
       "file": "frontend/src/features/landing/components/LiveSessionPreview.tsx",
-      "line": 3,
+      "line": 6,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -1816,7 +1816,7 @@
       "name": "Navbar",
       "kind": "component",
       "file": "frontend/src/features/landing/components/NavbarSection.tsx",
-      "line": 6,
+      "line": 7,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -3679,10 +3679,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 7,
       "importedBy": [
         "account",
         "app-shell",
+        "family",
         "landing"
       ]
     },
@@ -3783,7 +3784,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 63,
+      "importers": 68,
       "importedBy": [
         "account",
         "analytics",
@@ -3850,7 +3851,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 13,
       "importedBy": [
         "account",
         "app-shell",
@@ -4372,7 +4373,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 28,
+      "importers": 29,
       "importedBy": [
         "account",
         "analytics",
@@ -4381,6 +4382,7 @@
         "classrooms",
         "curriculum-management",
         "family",
+        "landing",
         "question-bank",
         "quiz-sessions",
         "quiz-studio",
@@ -4392,16 +4394,17 @@
       "name": "JoinCodeForm",
       "kind": "component",
       "file": "frontend/src/shared/ui/join-code-form/join-code-form.tsx",
-      "line": 14,
+      "line": 15,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "app-shell",
         "discover",
         "landing",
-        "quiz-sessions"
+        "quiz-sessions",
+        "shared"
       ]
     },
     {
@@ -4536,6 +4539,20 @@
       ]
     },
     {
+      "name": "PasswordInput",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/password-input.tsx",
+      "line": 6,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 3,
+      "importedBy": [
+        "account",
+        "family"
+      ]
+    },
+    {
       "name": "Popover",
       "kind": "component",
       "file": "frontend/src/shared/ui/popover.tsx",
@@ -4597,8 +4614,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 8,
       "importedBy": [
+        "landing",
         "question-bank",
         "quiz-sessions",
         "quizzes"
@@ -4749,7 +4767,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 14,
+      "importers": 15,
       "importedBy": [
         "account",
         "analytics",
@@ -4758,6 +4776,7 @@
         "classrooms",
         "curriculum-management",
         "family",
+        "landing",
         "question-bank",
         "quiz-studio",
         "quizzes",
@@ -4772,7 +4791,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 14,
+      "importers": 15,
       "importedBy": [
         "account",
         "analytics",
@@ -4781,6 +4800,7 @@
         "classrooms",
         "curriculum-management",
         "family",
+        "landing",
         "question-bank",
         "quiz-studio",
         "quizzes",

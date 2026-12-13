@@ -428,6 +428,46 @@
 	background-size: var(--space-4) var(--space-4);
 }
 
+/* The landing hero uses the ink palette in both themes. */
+.landing-ink {
+	background-color: var(--ink-900);
+	color: var(--white);
+}
+
+.landing-ink > div > nav,
+.landing-ink h1,
+.landing-ink .landing-actions {
+	--text-default: var(--white);
+	--text-subtle: var(--ink-200);
+	--brand-default: var(--cyan-400);
+	--brand-strong: var(--cyan-300);
+	--text-on-brand: var(--cyan-950);
+	--focus-ring: var(--cyan-300);
+}
+
+.join-ticket-divider {
+	position: relative;
+}
+
+.join-ticket-divider::before,
+.join-ticket-divider::after {
+	content: '';
+	position: absolute;
+	top: -10px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background-color: var(--ink-900);
+}
+
+.join-ticket-divider::before {
+	left: calc(-1 * var(--ticket-padding) - 10px);
+}
+
+.join-ticket-divider::after {
+	right: calc(-1 * var(--ticket-padding) - 10px);
+}
+
 .mastery-missing {
 	background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--border-default) 6px 7px);
 }

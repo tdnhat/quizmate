@@ -1,79 +1,120 @@
-import { LANDING_MESSAGES } from '../configurations/messages.const';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { APP_ROUTES } from '@/config/app-routes';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
+import { QuestionContent } from '@/shared/ui/question-content';
+import { LANDING_MESSAGES as M } from '../configurations/messages.const';
+import LiveSessionPreview from './LiveSessionPreview';
 
-const FeaturesSection = () => {
+function BrowseQuizzes() {
+	const navigate = useNavigate();
+	const [difficulty, setDifficulty] = useState('all');
 	return (
-		<section id="features" className="bg-surface py-12 md:py-20">
-			<div className="container mx-auto max-w-4xl px-8">
-				<div className="flex flex-col items-center gap-8 md:gap-12 text-center">
-					<div className="mb-8 md:mb-12">
-						<h2 className="text-text-primary text-3xl md:text-4xl font-semibold my-4">
-							{LANDING_MESSAGES.featuresTitle}
-						</h2>
-						<p className="text-text-secondary text-lg md:text-xl">
-							{LANDING_MESSAGES.featuresDescription}
+		<form
+			className="space-y-4"
+			role="search"
+			aria-label={M.search}
+			onSubmit={(e) => {
+				e.preventDefault();
+				const params = new URLSearchParams();
+				const search = String(new FormData(e.currentTarget).get('search') ?? '').trim();
+				if (search) params.set('search', search);
+				if (difficulty !== 'all') params.set('difficulty', difficulty);
+				navigate({ pathname: APP_ROUTES.quizzesAll, search: params.toString() });
+			}}
+		>
+			<label className="grid gap-2 text-sm font-medium">
+				{M.search}
+				<Input
+					name="search"
+					type="search"
+					placeholder={M.searchHint}
+					maxLength={120}
+					className="h-11"
+				/>
+			</label>
+			<div className="flex flex-wrap gap-2">
+				<SelectField
+					aria-label={M.difficulty}
+					className="min-h-11 min-w-36 flex-1"
+					value={difficulty}
+					onChange={setDifficulty}
+				>
+					<SelectOption value="all">{M.allLevels}</SelectOption>
+					{M.levels.map((level) => (
+						<SelectOption key={level} value={level}>
+							{level}
+						</SelectOption>
+					))}
+				</SelectField>
+				<Button type="submit" className="min-h-11">
+					{M.browse}
+				</Button>
+			</div>
+		</form>
+	);
+}
+
+function DraftExample() {
+	return (
+		<div className="space-y-4">
+			<p className="text-sm font-semibold text-brand-default">{M.exampleDraft}</p>
+			<div className="text-lg font-semibold">
+				<QuestionContent question={{ text: M.prompt, contentFormat: 'PlainText' }} />
+			</div>
+			<details className="border-t border-border-default">
+				<summary className="min-h-11 cursor-pointer py-3 font-medium">
+					{M.explanation}
+				</summary>
+				<p className="text-text-subtle">{M.answer}</p>
+			</details>
+		</div>
+	);
+}
+
+const rows = [
+	{ title: M.liveTitle, description: M.liveDescription, Example: LiveSessionPreview },
+	{ title: M.browseTitle, description: M.browseDescription, Example: BrowseQuizzes },
+	{ title: M.aiTitle, description: M.aiDescription, Example: DraftExample },
+];
+export default function FeaturesSection() {
+	return (
+		<section
+			id="features"
+			tabIndex={-1}
+			aria-labelledby="features-title"
+			className="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-16"
+		>
+			<h2 id="features-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
+				{M.featuresTitle}
+			</h2>
+			<p className="mt-3 mb-8 text-lg text-text-subtle">{M.featuresDescription}</p>
+			{rows.map(({ title, description, Example }, index) => (
+				<article
+					key={title}
+					className="grid items-center gap-6 border-t border-border-default py-8 md:grid-cols-2 md:gap-12 lg:py-12"
+				>
+					<div className="max-w-md">
+						<span
+							aria-hidden="true"
+							className="font-mono text-sm font-semibold text-brand-default"
+						>
+							{String(index + 1).padStart(2, '0')}
+						</span>
+						<h3 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+							{title}
+						</h3>
+						<p className="mt-3 text-base leading-relaxed text-text-subtle">
+							{description}
 						</p>
 					</div>
-
-					{/* Feature 1 */}
-					<div className="flex flex-col md:flex-row items-center justify-between md:gap-12 lg:gap-24">
-						<div className="flex flex-col items-start gap-4 order-2 md:order-1 text-center md:text-left">
-							<h2 className="text-text-primary text-3xl md:text-4xl font-medium w-full">
-								{LANDING_MESSAGES.liveTitle}
-							</h2>
-							<p className="text-text-secondary text-lg md:text-xl">
-								{LANDING_MESSAGES.liveDescription}
-							</p>
-						</div>
-						<div className="w-full md:w-auto mb-6 md:mb-0 order-1 md:order-2">
-							<img
-								src="/landing_feature_1.svg"
-								alt=""
-								className="h-64 md:h-64 mx-auto"
-							/>
-						</div>
+					<div className="min-w-0 rounded-xl border border-border-default bg-surface-subtle p-5 sm:p-7">
+						<Example />
 					</div>
-
-					{/* Feature 2 */}
-					<div className="flex flex-col md:flex-row items-center justify-between md:gap-12 lg:gap-24">
-						<div className="w-full md:w-auto mb-6 md:mb-0">
-							<img
-								src="/landing_feature_2.svg"
-								alt=""
-								className="h-64 md:h-64 mx-auto"
-							/>
-						</div>
-						<div className="flex flex-col items-start gap-4 text-center md:text-left">
-							<h2 className="text-text-primary text-3xl md:text-4xl font-medium w-full">
-								{LANDING_MESSAGES.browseTitle}
-							</h2>
-							<p className="text-text-secondary text-lg md:text-xl">
-								{LANDING_MESSAGES.browseDescription}
-							</p>
-						</div>
-					</div>
-
-					{/* Feature 3 */}
-					<div className="flex flex-col md:flex-row items-center justify-between md:gap-12 lg:gap-24">
-						<div className="flex flex-col items-start gap-4 order-2 md:order-1 text-center md:text-left">
-							<h2 className="text-text-primary text-3xl md:text-4xl font-medium w-full">
-								{LANDING_MESSAGES.aiTitle}
-							</h2>
-							<p className="text-text-secondary text-lg md:text-xl">
-								{LANDING_MESSAGES.aiDescription}
-							</p>
-						</div>
-						<div className="w-full md:w-auto mb-6 md:mb-0 order-1 md:order-2">
-							<img
-								src="/landing_feature_3.svg"
-								alt=""
-								className="h-64 md:h-64 mx-auto"
-							/>
-						</div>
-					</div>
-				</div>
-			</div>
+				</article>
+			))}
 		</section>
 	);
-};
-
-export default FeaturesSection;
+}

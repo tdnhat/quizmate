@@ -1,5 +1,15 @@
 # Frontend verification
 
+## Redesign M4 · Public pages and authentication
+
+2026-12-13 · M4-01 and M4-02 · Source review
+
+- The landing page uses interactive examples and catalog search in place of screenshots from earlier versions. Only the landing ticket automatically submits a pasted six-character code. Other join forms retain manual submission.
+- Added coverage for the Studio return URL, grouped and invalid join codes, sample question feedback, catalog search, password visibility, autocomplete and persona descriptions. Project tests, lint, type checking and builds have not run.
+- The unslop source scan covered 22 files with no findings. Vite served the 18 changed application files over localhost during implementation. The browser access host was unavailable. Layout, interaction and performance remain unverified.
+- RT-R01 — At 390 × 844, verify that the full ticket is visible before scrolling. Check focus order, paste, invalid input and both signed-in and guest creation links. Check 768px and 1440px in both themes.
+- RT-R04, RT-R05, RT-R09 and RT-F05 — Check expired upgrade links and navigation to Family, sign-in return URLs, password autofill, error recovery, multiple personas and default role changes. Verify the full form remains scrollable with the on-screen keyboard open.
+
 ## Redesign M7 · Teaching, learning, family and administration
 
 2026-12-13 · M7-01 through M7-05 and BE-02 · Source and contract review

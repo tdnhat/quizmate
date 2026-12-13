@@ -1,64 +1,71 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { MoveRight } from '@/shared/icons';
+import { MoveRight, Radio } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { JoinCodeForm } from '@/shared/ui/join-code-form';
-import { LANDING_MESSAGES } from '../configurations/messages.const';
-import LiveSessionPreview from './LiveSessionPreview';
+import { LANDING_MESSAGES as M } from '../configurations/messages.const';
 import Navbar from './NavbarSection';
 
-const HeroSection = ({ startUrl }: { startUrl: string }) => {
+function JoinTicket() {
 	const navigate = useNavigate();
 	return (
-		<section className="bg-brand-subtle py-10">
-			<div className="mx-auto px-8">
+		<section
+			aria-labelledby="landing-join-title"
+			className="bg-surface-default bg-notebook-grid min-w-0 rounded-xl [--ticket-padding:1.5rem] sm:[--ticket-padding:2rem] p-(--ticket-padding) text-text-default"
+		>
+			<div className="flex items-center gap-2 text-sm font-semibold text-brand-default">
+				<Radio aria-hidden="true" className="size-5" />
+				{M.liveLabel}
+			</div>
+			<h2 id="landing-join-title" className="mt-4 text-2xl font-bold tracking-tight">
+				{M.joinTitle}
+			</h2>
+			<p className="mt-2 text-sm text-text-subtle">{M.joinHint}</p>
+			<div className="join-ticket-divider mt-6 border-t border-dashed border-border-control pt-5">
+				<JoinCodeForm
+					ticket
+					inputClassName="h-12 font-mono text-lg md:text-lg tracking-widest"
+					className="[&_button]:h-12 [&_button]:px-5"
+					onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
+				/>
+			</div>
+		</section>
+	);
+}
+
+export default function HeroSection({ startUrl }: { startUrl: string }) {
+	return (
+		<section className="landing-ink">
+			<div className="mx-auto max-w-6xl px-4 sm:px-8">
 				<Navbar />
-				<div className="flex flex-col items-center justify-center">
-					<div className="w-full max-w-4xl text-center mb-8">
-						<h1 className="text-text-primary text-3xl sm:text-4xl md:text-6xl font-extrabold mb-6 md:mb-8">
-							{LANDING_MESSAGES.heroTitle}
-						</h1>
-						<p className="text-xl md:text-2xl mb-8 text-text-secondary max-w-3xl mx-auto">
-							{LANDING_MESSAGES.heroDescription}
+				<div className="grid items-center gap-6 py-9 sm:py-16 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-6 lg:py-24">
+					<h1 className="text-balance text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.08] font-extrabold tracking-tight lg:col-span-7">
+						{M.heroTitle} <span className="text-brand-default">{M.heroAccent}</span>
+					</h1>
+					<div className="min-w-0 lg:col-span-5 lg:row-span-2 lg:col-start-8 lg:row-start-1">
+						<JoinTicket />
+					</div>
+					<div className="landing-actions space-y-6 lg:col-span-7">
+						<p className="max-w-lg text-lg leading-relaxed text-text-subtle">
+							{M.heroDescription}
 						</p>
-						<div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+						<div className="flex flex-wrap items-center gap-x-5 gap-y-2">
 							<Button asChild size="lg">
 								<Link to={startUrl}>
-									{LANDING_MESSAGES.createQuiz}{' '}
-									<MoveRight size={16} aria-hidden="true" />
+									{M.createQuiz}
+									<MoveRight aria-hidden="true" />
 								</Link>
 							</Button>
-							<Button asChild variant="link">
-								<a href="#features">{LANDING_MESSAGES.exploreFeatures}</a>
-							</Button>
-						</div>
-
-						<section
-							aria-labelledby="landing-join-title"
-							className="mx-auto mt-8 w-full max-w-md rounded-lg border border-border-default bg-surface p-4 text-left"
-						>
-							<h2
-								id="landing-join-title"
-								className="text-base font-semibold text-text-primary"
+							<a
+								href="#features"
+								className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
 							>
-								{LANDING_MESSAGES.joinTitle}
-							</h2>
-							<p className="mb-3 text-sm text-text-secondary">
-								{LANDING_MESSAGES.joinHint}
-							</p>
-							<JoinCodeForm
-								inputClassName="h-10 font-mono tracking-widest"
-								onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
-							/>
-						</section>
-					</div>
-					<div className="w-full max-w-4xl mt-8">
-						<LiveSessionPreview />
+								{M.exploreFeatures}
+							</a>
+						</div>
 					</div>
 				</div>
 			</div>
 		</section>
 	);
-};
-
-export default HeroSection;
+}

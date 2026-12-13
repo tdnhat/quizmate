@@ -1,5 +1,7 @@
 # Milestones
 
+**M4-01 và M4-02 đã triển khai, chờ nghiệm thu** (2026-12-13). Landing bố trí vùng nhập mã ngay dưới tiêu đề trên điện thoại, tự chuyển đến trang tham gia khi dán mã hợp lệ. Phần giới thiệu dùng câu hỏi tương tác, tìm kiếm quiz và ví dụ bản nháp. Đăng ký giải thích từng vai trò, giữ lựa chọn đa vai trò và vai trò mặc định theo Q8. Các form đăng nhập, đăng ký và nâng cấp tài khoản hỗ trợ hiện hoặc ẩn mật khẩu. Chờ kiểm tra RT-R01, R04, R05, R09 và RT-F05 trong [VERIFICATION.md](../../../frontend/VERIFICATION.md). Mốc tiếp theo là M8.
+
 **M7-01 đến M7-05 và BE-02 đã triển khai, chờ nghiệm thu** (2026-12-13). Các trang lớp học dùng chung thanh điều hướng. My learning và heatmap phân biệt điểm 0 với chưa có dữ liệu. My assignments nhóm theo hạn trong từng trang. Đã cập nhật Family, Settings, bảng Admin và báo cáo phiên chơi theo Q7. Theo Q10, API trả thêm `studentDisplayName` cho Admin ở danh sách toàn hệ thống và chi tiết kết quả. Không cần migration cho BE-02. Chờ kiểm tra RT-F05, RT-F06 và các màn liên quan trong [VERIFICATION.md](../../../frontend/VERIFICATION.md). Mốc tiếp theo là M4.
 
 **M6-01 đến M6-03 đã triển khai, chờ nghiệm thu** (2026-12-13). Studio tách danh sách câu hỏi, vùng soạn thảo và cài đặt. Thanh lưu và xuất bản có vùng riêng. Bản nháp hợp lệ tự lưu sau 2 giây ngừng nhập. Question bank nhớ môn học và hiển thị số câu khớp mỗi quy tắc. Library nhóm phiên chơi theo quiz trước khi phân trang. Chờ kiểm tra RT-F04, R24, R25, R27 và R28 trước khi đóng I-13 và I-14. Mốc tiếp theo là M7.
