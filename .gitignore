@@ -1,0 +1,6 @@
+# AI agents and skills (local only)
+/.agents/
+/.claude/
+/skills/
+AGENTS.md
+CLAUDE.md
