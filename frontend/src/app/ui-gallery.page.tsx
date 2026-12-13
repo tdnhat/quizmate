@@ -16,6 +16,7 @@ import { RowActions } from '@/shared/ui/row-actions';
 import { SearchBox } from '@/shared/ui/search-box';
 import { StatusBadge } from '@/shared/ui/status-badge';
 import { TagInput } from '@/shared/ui/tag-input';
+import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
 
 interface SampleRow {
 	id: number;
@@ -27,6 +28,15 @@ const SAMPLE_ROWS: SampleRow[] = [
 	{ id: 1, name: 'Science & Nature', status: 'Active' },
 	{ id: 2, name: 'World History', status: 'Draft' },
 ];
+
+const RESULT_SAMPLE = {
+	title: 'Sample quiz results',
+	correct: 4,
+	total: 5,
+	subject: 'Tiếng Việt · Luyện tập dấu hỏi và dấu ngã',
+	question: 'Từ nào viết đúng chính tả?',
+	answer: 'Chữ viết rõ ràng, sạch sẽ.',
+};
 
 export function UiGalleryPage() {
 	const [search, setSearch] = useState('');
@@ -72,13 +82,37 @@ export function UiGalleryPage() {
 	];
 
 	return (
-		<div className="mx-auto max-w-5xl space-y-6 p-4 sm:space-y-8 sm:p-8">
-			<div>
-				<h1 className="text-2xl font-bold text-text-primary">QuizMate V2 UI Gallery</h1>
-				<p className="text-sm text-text-secondary">
-					Development-only showcase of shared UI composites and semantic tokens.
-				</p>
+		<div data-ui-gallery="" className="mx-auto max-w-5xl space-y-6 p-4 sm:space-y-8 sm:p-8">
+			<div className="flex flex-wrap items-center justify-between gap-stack-md">
+				<div>
+					<h1 className="type-h1 text-text-primary">QuizMate V2 UI Gallery</h1>
+					<p className="type-small text-text-secondary">
+						Development-only showcase of shared UI composites and semantic tokens.
+					</p>
+				</div>
+				<ThemeModeControl size="sm" />
 			</div>
+
+			<section className="overflow-hidden rounded-container border bg-surface">
+				<div className="bg-notebook-grid flex flex-wrap items-center justify-between gap-stack-md p-stack-md">
+					<div>
+						<h2 className="type-h2">{RESULT_SAMPLE.title}</h2>
+						<p lang="vi" className="type-caption text-text-secondary">
+							{RESULT_SAMPLE.subject}
+						</p>
+					</div>
+					<p className="type-display text-success">
+						{(RESULT_SAMPLE.correct / RESULT_SAMPLE.total) * 100}%
+					</p>
+				</div>
+				<div lang="vi" className="flex flex-col gap-inline-sm border-t p-stack-md">
+					<p className="type-numeric text-text-secondary">
+						{RESULT_SAMPLE.correct} / {RESULT_SAMPLE.total}
+					</p>
+					<h3 className="type-question">{RESULT_SAMPLE.question}</h3>
+					<p className="type-body">{RESULT_SAMPLE.answer}</p>
+				</div>
+			</section>
 
 			<Card>
 				<CardHeader>

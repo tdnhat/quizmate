@@ -1,6 +1,6 @@
 # Task backlog
 
-39 task (34 gốc + 5 thêm sau quyết định PO Q1, Q10, Q11 ngày 2026-12-13). Chưa thực hiện. Complexity S/M/L/XL.
+39 task (34 gốc + 5 thêm sau quyết định PO Q1, Q10, Q11 ngày 2026-12-13). [Tiến độ theo milestone](milestones.md). Complexity S/M/L/XL.
 
 | Task ID | Milestone | Description | Design reference | Related routes | Components | Dependencies | Priority | Complexity | Risks | Acceptance criteria | Tests | Definition of Done |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

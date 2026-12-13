@@ -2,6 +2,11 @@
 
 @layer theme, base, components, utilities;
 @import '@fontsource-variable/inter/index.css';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
@@ -22,6 +27,7 @@
 	 */
 	@media (prefers-reduced-motion: reduce) {
 		*:not(.animate-spin),
+		:root:has([data-ui-gallery]) .animate-spin,
 		*::before,
 		*::after {
 			animation-duration: 0.01ms !important;
@@ -38,6 +44,28 @@
 
 :root {
 	font-family: var(--font-sans);
+}
+
+/* Override utility rings only in the preview, including portalled controls. */
+:root:has([data-ui-gallery]) :focus-visible {
+	outline: var(--focus-width) solid var(--focus-ring);
+	outline-offset: var(--focus-offset);
+	--tw-ring-shadow: 0 0 transparent;
+	--tw-ring-offset-shadow: 0 0 transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root:has([data-ui-gallery]) {
+		--duration-fast: var(--duration-instant);
+		--duration-base: var(--duration-instant);
+		--duration-slow: var(--duration-instant);
+	}
+
+	:root:has([data-ui-gallery]) *,
+	:root:has([data-ui-gallery]) *::before,
+	:root:has([data-ui-gallery]) *::after {
+		transition-property: opacity !important;
+	}
 }
 
 :root {

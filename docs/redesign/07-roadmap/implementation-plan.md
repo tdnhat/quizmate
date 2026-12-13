@@ -1,6 +1,6 @@
 # Implementation plan
 
-> **Chưa implement.** Kế hoạch cho implementation agent. Backlog chi tiết (AC, tests, DoD từng task): [task-backlog.md](task-backlog.md). Thứ tự: [milestones.md](milestones.md). Phụ thuộc: [dependency-map.md](dependency-map.md).
+> **Đang triển khai M1.** Backlog chi tiết (AC, tests, DoD từng task): [task-backlog.md](task-backlog.md). Tiến độ và thứ tự: [milestones.md](milestones.md). Phụ thuộc: [dependency-map.md](dependency-map.md).
 
 ## Quy tắc khi implement
 
@@ -15,7 +15,7 @@
 
 | Milestone | File / thư mục |
 | --- | --- |
-| M1 | `frontend/src/styles/theme.css`, `frontend/src/styles/tailwind.css`, `frontend/package.json` (fontsource Be Vietnam Pro, JetBrains Mono: dependency mới cần duyệt), cấu hình theme ui-sdk |
+| M1 | `frontend/src/styles/theme.css`, `frontend/src/styles/tailwind.css`, `frontend/package.json` (Be Vietnam Pro, JetBrains Mono đã duyệt ở Q5), `frontend/src/app/ui-gallery.page.tsx`. Các control ui-sdk dùng class semantic của QuizMate, không cần provider riêng. |
 | M2 | `frontend/src/shared/ui/button.tsx`, `input.tsx`, `select.tsx`, `select-field.tsx`, `checkbox.tsx`, `radio.tsx`, `switch.tsx`, `textarea.tsx`, `page-header/`, `breadcrumb.tsx`, `routed-tabs/`, `card.tsx`, `data-table/`, `table.tsx`, `pagination/`, `empty-state/`, `load-error/`, `page-loader/`, `skeleton.tsx`, `row-actions/`, `dropdown-menu.tsx`, `confirm-dialog/`, `status-badge.tsx`, `badge.tsx`, `join-code-form/`; `frontend/src/app/ui-gallery.page.tsx` |
 | M3 | `frontend/src/layouts/app-layout/app-header.tsx`, `app-layout.tsx`, `nav-groups.ts`, `navigation-rail.tsx`, `frontend/src/shared/ui/sidebar.tsx` |
 | M4 | `frontend/src/layouts/auth-layout/`, `frontend/src/layouts/public-layout/`, `frontend/src/features/landing/`, `frontend/src/features/account/` |

@@ -1,6 +1,8 @@
 # Milestones
 
-Chưa bắt đầu. Ước lượng tương đối (S ≈ ≤1 ngày, M ≈ 2–3 ngày, L ≈ 1 tuần, XL > 1 tuần) cho 1 dev frontend; không phải cam kết.
+**Đang triển khai M1** (2026-12-13). M1-01 đến M1-04 đã có bản xem thử ở `/__ui`. Xem [kết quả kiểm tra và phần còn lại](../../../frontend/VERIFICATION.md#redesign-m1--foundations) trước khi bật trên các màn khác.
+
+Ước lượng tương đối (S ≈ ≤1 ngày, M ≈ 2–3 ngày, L ≈ 1 tuần, XL > 1 tuần) cho 1 dev frontend; không phải cam kết.
 
 | Milestone | Mục tiêu | Task | Exit criteria |
 | --- | --- | --- | --- |

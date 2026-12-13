@@ -1,5 +1,21 @@
 # Frontend verification
 
+## Redesign M1 · Foundations
+
+2026-12-13 · Chrome · local development gallery (`/__ui`). The gallery activates
+the new aliases on the document root so portalled dialogs share the theme.
+Other routes retain the previous defaults. Keep Inter as fallback until font QA.
+
+| Scope | Observed | Still open |
+|---|---|---|
+| M1-01 · RT-X02 | Switched between Light and System (dark). Primary buttons, form controls and sample results changed together. Calculated light/dark contrast from the JSON palette was 5.28/8.36 for primary button text and 3.32/3.76 for control borders on the page background. | Check computed contrast across component states and surfaces. |
+| M1-02 · RT-X03/04 | Vietnamese caption, question and answer had visible accents. The header and score reflowed at 200% zoom. At 400% the theme selector fit below the introduction. | Measure CLS below 0.05, check 12–48 px and long titles at exact target viewports. Browser zoom does not replace device QA. |
+| M1-03 · RT-X01 | In dark mode, Tab focused Open FormDialog, Enter opened it with visible focus on Name, and Escape closed it. | Check reduced motion with the OS preference enabled and focus across routes. |
+| M1-04 | The 16 px notebook grid was confined to the sample result band in both themes. | Review actual route placements as screens migrate. Follow CR-09 in the design system consistency rules. |
+
+The review detector found no remaining candidates in the gallery and two stylesheets.
+Project lint, tests and build were not run. Cross-route RT cases remain open.
+
 ## Shared controls with ui-sdk
 
 2026-12-13 · Codex · local working tree based on `b06d699` · Chrome. The registration checks used the public page without submitting it. The dialog checks used an isolated preview of the shared components.
