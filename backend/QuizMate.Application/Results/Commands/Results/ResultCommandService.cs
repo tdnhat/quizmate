@@ -87,10 +87,15 @@ namespace QuizMate.Application.Results.Commands.Results
 
                 assignment.EnsureSubmittable(now);
 
-                if (assignment.MaxAttempts.HasValue)
+                if (assignment.MaxAttempts.HasValue || request.ExpectedAttemptCount.HasValue)
                 {
                     var attempts = await _resultRepo.LockAndCountByAssignmentAndUserAsync(assignment.Id, userId, cancellationToken);
-                    if (attempts >= assignment.MaxAttempts.Value)
+                    if (request.ExpectedAttemptCount.HasValue && attempts != request.ExpectedAttemptCount.Value)
+                    {
+                        throw new ConflictException("Your attempt count has changed. Check your latest submission before trying again.");
+                    }
+
+                    if (assignment.MaxAttempts.HasValue && attempts >= assignment.MaxAttempts.Value)
                     {
                         throw new ConflictException("You have reached the maximum number of attempts for this assignment.");
                     }

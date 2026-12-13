@@ -98,14 +98,12 @@ export function QuizResultsContainer() {
 					<div className="flex flex-wrap items-center justify-center gap-4 text-sm">
 						{!totalsHidden && (
 							<span className="text-lg font-bold text-brand">
-								{QUIZ_RESULTS_MESSAGES.scoreSummary(result.score, result.maxScore)} (
-								{QUIZ_RESULTS_MESSAGES.passRate(result.passRate)})
+								{QUIZ_RESULTS_MESSAGES.scoreSummary(result.score, result.maxScore)}{' '}
+								({QUIZ_RESULTS_MESSAGES.passRate(result.passRate)})
 							</span>
 						)}
 						<span className="text-text-secondary">
-							{QUIZ_RESULTS_MESSAGES.timeTakenLabel(
-								formatDuration(result.timeTaken),
-							)}
+							{QUIZ_RESULTS_MESSAGES.timeTakenLabel(formatDuration(result.timeTaken))}
 						</span>
 					</div>
 
@@ -116,29 +114,43 @@ export function QuizResultsContainer() {
 									{QUIZ_RESULTS_MESSAGES.correctCount(result.correctAnswersCount)}
 								</Badge>
 								<Badge variant="secondary">
-									{QUIZ_RESULTS_MESSAGES.incorrectCount(result.incorrectAnswersCount)}
+									{QUIZ_RESULTS_MESSAGES.incorrectCount(
+										result.incorrectAnswersCount,
+									)}
 								</Badge>
 							</>
 						)}
-						<Badge variant="secondary">
-							{QUIZ_RESULTS_MESSAGES.unansweredCount(result.unansweredCount)}
-						</Badge>
+						{!totalsHidden && (
+							<Badge variant="secondary">
+								{QUIZ_RESULTS_MESSAGES.unansweredCount(result.unansweredCount)}
+							</Badge>
+						)}
 					</div>
 
 					<div className="flex flex-wrap justify-center gap-3 pt-2">
-						<Button
-							type="button"
-							onClick={() => navigate(APP_ROUTES.quizTake(quizId))}
-							className="bg-brand text-brand-foreground hover:bg-brand-hover"
-						>
-							<RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
-							{QUIZ_RESULTS_MESSAGES.retakeButton}
-						</Button>
-						<Button asChild variant="outline">
-							<Link to={APP_ROUTES.quizDetail(quizId)}>
-								{QUIZ_RESULTS_MESSAGES.backToQuizButton}
-							</Link>
-						</Button>
+						{result.assignmentId ? (
+							<Button asChild>
+								<Link to={APP_ROUTES.assignment(result.assignmentId)}>
+									{QUIZ_RESULTS_MESSAGES.backToAssignment}
+								</Link>
+							</Button>
+						) : (
+							<>
+								<Button
+									type="button"
+									onClick={() => navigate(APP_ROUTES.quizTake(quizId))}
+									className="bg-brand text-brand-foreground hover:bg-brand-hover"
+								>
+									<RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+									{QUIZ_RESULTS_MESSAGES.retakeButton}
+								</Button>
+								<Button asChild variant="outline">
+									<Link to={APP_ROUTES.quizDetail(quizId)}>
+										{QUIZ_RESULTS_MESSAGES.backToQuizButton}
+									</Link>
+								</Button>
+							</>
+						)}
 					</div>
 				</CardContent>
 			</Card>
@@ -153,7 +165,9 @@ export function QuizResultsContainer() {
 					{result.answersRevealed === false ? (
 						<Alert>
 							<AlertTitle>{QUIZ_RESULTS_MESSAGES.answersHiddenTitle}</AlertTitle>
-							<AlertDescription>{QUIZ_RESULTS_MESSAGES.answersHiddenMessage}</AlertDescription>
+							<AlertDescription>
+								{QUIZ_RESULTS_MESSAGES.answersHiddenMessage}
+							</AlertDescription>
 						</Alert>
 					) : (
 						result.quiz.questions.map((question, idx) => (

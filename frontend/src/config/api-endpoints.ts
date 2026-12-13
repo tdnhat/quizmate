@@ -125,3 +125,14 @@ export const CLASSROOM_ENDPOINTS = {
 	group: (id: number, groupId: number) => `classrooms/${id}/groups/${groupId}`,
 	groupMembers: (id: number, groupId: number) => `classrooms/${id}/groups/${groupId}/members`,
 } as const;
+
+export const ASSIGNMENT_ENDPOINTS = {
+	mine: 'assignments/mine',
+	list: (id: number) => `classrooms/${id}/assignments`,
+	gradebook: (id: number) => `classrooms/${id}/gradebook`,
+	byId: (id: number) => `assignments/${id}`,
+	close: (id: number) => `assignments/${id}/close`,
+	reopen: (id: number) => `assignments/${id}/reopen`,
+	take: (id: number) => `assignments/${id}/take`,
+	submissions: (id: number) => `assignments/${id}/submissions`,
+} as const;

@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 237,
-    "hook": 95,
+    "component": 244,
+    "hook": 102,
     "context": 0,
     "provider": 2,
     "unused": 58,
@@ -284,6 +284,175 @@
       ]
     },
     {
+      "name": "AssignmentDetailContainer",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/containers/assignment-detail.container.tsx",
+      "line": 18,
+      "default": true,
+      "area": "assignments",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "AssignmentForm",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/containers/assignment-form.container.tsx",
+      "line": 75,
+      "default": false,
+      "area": "assignments",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "AssignmentTakeContainer",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/containers/assignment-take.container.tsx",
+      "line": 14,
+      "default": true,
+      "area": "assignments",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "AssignmentsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/containers/assignments.container.tsx",
+      "line": 21,
+      "default": true,
+      "area": "assignments",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useAssignments",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 15,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useAssignment",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 23,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useAssignmentAttempt",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 33,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useSubmissions",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 57,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useGradebook",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 65,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useSaveAssignment",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 73,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useAssignmentAction",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 85,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "SubmissionsView",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/views/scores.view.tsx",
+      "line": 15,
+      "default": false,
+      "area": "assignments",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "GradebookView",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/views/scores.view.tsx",
+      "line": 44,
+      "default": false,
+      "area": "assignments",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
       "name": "ClassroomDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/classrooms/containers/classroom-detail.container.tsx",
@@ -408,8 +577,9 @@
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "assignments",
         "classrooms"
       ]
     },
@@ -421,8 +591,9 @@
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "assignments",
         "classrooms"
       ]
     },
@@ -434,8 +605,9 @@
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "assignments",
         "classrooms"
       ]
     },
@@ -538,8 +710,9 @@
       "default": false,
       "area": "classrooms",
       "layer": "views",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "assignments",
         "classrooms"
       ]
     },
@@ -1341,8 +1514,9 @@
       "default": false,
       "area": "library",
       "layer": "hooks",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "assignments",
         "classrooms",
         "library"
       ]
@@ -1919,12 +2093,26 @@
       "name": "TakeQuizContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 26,
+      "line": 28,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
       "importers": 2,
       "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizAttempt",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
+      "line": 59,
+      "default": false,
+      "area": "quizzes",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "assignments",
         "quizzes"
       ]
     },
@@ -2359,10 +2547,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 23,
+      "importers": 26,
       "importedBy": [
         "account",
         "app-shell",
+        "assignments",
         "classrooms",
         "curriculum",
         "landing",
@@ -2382,9 +2571,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 14,
+      "importers": 15,
       "importedBy": [
         "account",
+        "assignments",
         "classrooms",
         "curriculum-management",
         "quiz-studio",
@@ -2819,10 +3009,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 44,
+      "importers": 46,
       "importedBy": [
         "account",
         "app-shell",
+        "assignments",
         "classrooms",
         "curriculum",
         "curriculum-management",
@@ -2949,9 +3140,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 8,
       "importedBy": [
         "account",
+        "assignments",
         "classrooms",
         "quiz-studio"
       ]
@@ -2977,9 +3169,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 10,
       "importedBy": [
         "app-shell",
+        "assignments",
         "classrooms",
         "curriculum-management",
         "library",
@@ -3339,9 +3532,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 10,
       "importedBy": [
         "app-shell",
+        "assignments",
         "classrooms",
         "curriculum-management",
         "quiz-studio",
@@ -3444,10 +3638,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 20,
+      "importers": 21,
       "importedBy": [
         "account",
         "app-shell",
+        "assignments",
         "classrooms",
         "curriculum-management",
         "quiz-sessions",
@@ -3501,9 +3696,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 26,
+      "importers": 30,
       "importedBy": [
         "app-shell",
+        "assignments",
         "classrooms",
         "curriculum",
         "curriculum-management",
@@ -3524,9 +3720,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 15,
       "importedBy": [
         "account",
+        "assignments",
         "classrooms",
         "curriculum",
         "curriculum-management",
@@ -3545,9 +3742,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 17,
+      "importers": 18,
       "importedBy": [
         "app-shell",
+        "assignments",
         "quiz-sessions",
         "quiz-studio",
         "quizzes",
@@ -3562,9 +3760,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 11,
       "importedBy": [
         "app-shell",
+        "assignments",
         "classrooms",
         "curriculum",
         "curriculum-management",
@@ -3686,9 +3885,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 8,
+      "importers": 9,
       "importedBy": [
         "app-shell",
+        "assignments",
         "classrooms",
         "curriculum",
         "curriculum-management",
@@ -4245,8 +4445,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 18,
       "importedBy": [
+        "assignments",
         "classrooms",
         "curriculum",
         "curriculum-management",
@@ -4391,8 +4592,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 7,
       "importedBy": [
+        "assignments",
         "classrooms",
         "curriculum-management",
         "quiz-studio",
@@ -4468,7 +4670,7 @@
   ],
   "unreferencedFiles": [
     "frontend/src/features/account/index.ts",
-    "frontend/src/features/classrooms/index.ts",
+    "frontend/src/features/assignments/index.ts",
     "frontend/src/features/discover/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",

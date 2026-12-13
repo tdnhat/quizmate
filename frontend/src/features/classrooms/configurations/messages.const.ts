@@ -1,5 +1,6 @@
 export const CLASSROOM_MESSAGES = {
 	title: 'Classrooms',
+	assignments: 'Assignments',
 	teaching: 'Teaching',
 	enrolled: 'Enrolled',
 	newRoom: 'New classroom',

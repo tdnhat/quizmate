@@ -1,0 +1,102 @@
+import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { libraryKeys } from '@/features/library';
+import { quizzesKeys } from '@/features/quizzes';
+import { useSession } from '@/shared/auth/use-session';
+import { notify } from '@/shared/notify';
+import { assignmentsApi as api } from '../api/assignments.api';
+import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
+import type { AssignmentInput } from '../models/assignments';
+import { assignmentKeys as keys } from './assignments.keys';
+export function refreshAssignments(client: QueryClient) {
+	void client.invalidateQueries({ queryKey: keys.all });
+	void client.invalidateQueries({ queryKey: quizzesKeys.results() });
+	void client.invalidateQueries({ queryKey: libraryKeys.all });
+}
+export function useAssignments(room: number, page: number, enabled: boolean) {
+	const { user } = useSession();
+	return useQuery({
+		queryKey: keys.list(user?.id ?? 0, room, page),
+		queryFn: () => (room ? api.list(room, page) : api.mine(page)),
+		enabled: !!user && enabled,
+	});
+}
+export function useAssignment(id: number) {
+	const { user } = useSession();
+	return useQuery({
+		queryKey: keys.detail(user?.id ?? 0, id),
+		queryFn: () => api.detail(id),
+		enabled: !!id && !!user,
+		retry: false,
+		staleTime: 0,
+	});
+}
+export function useAssignmentAttempt(id: number, user: number) {
+	return useQuery({
+		queryKey: keys.take(user, id),
+		queryFn: async () => {
+			const assignment = await api.detail(id);
+			if (
+				assignment.canManage ||
+				(assignment.maxAttempts !== null &&
+					assignment.myAttemptCount >= assignment.maxAttempts)
+			)
+				throw new Error(M.blocked);
+			const quiz = await api.take(id);
+			if (quiz.publishedId !== assignment.publishedId || quiz.id !== assignment.quizId)
+				throw new Error(M.wrongVersion);
+			return { assignment, quiz };
+		},
+		enabled: !!id && !!user,
+		retry: false,
+		gcTime: 0,
+		staleTime: Infinity,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
+	});
+}
+export function useSubmissions(id: number, enabled: boolean) {
+	const { user } = useSession();
+	return useQuery({
+		queryKey: keys.submissions(user?.id ?? 0, id),
+		queryFn: () => api.submissions(id),
+		enabled: enabled && !!id && !!user,
+	});
+}
+export function useGradebook(room: number, enabled: boolean) {
+	const { user } = useSession();
+	return useQuery({
+		queryKey: keys.gradebook(user?.id ?? 0, room),
+		queryFn: () => api.gradebook(room),
+		enabled: enabled && !!room && !!user,
+	});
+}
+export function useSaveAssignment(room: number, id?: number) {
+	const client = useQueryClient();
+	return useMutation({
+		meta: { skipGlobalError: true },
+		mutationFn: ({ quizId, input }: { quizId: number; input: AssignmentInput }) =>
+			id ? api.update(id, input) : api.create(room, { quizId, ...input }),
+		onSuccess: () => {
+			refreshAssignments(client);
+			notify.success(id ? M.changed : M.created);
+		},
+	});
+}
+export function useAssignmentAction(id: number) {
+	const client = useQueryClient();
+	return useMutation({
+		meta: { skipGlobalError: true },
+		mutationFn: (action: 'close' | 'reopen' | 'remove') => api[action](id),
+		onSuccess: (_, action) => {
+			if (action === 'remove')
+				client.removeQueries({
+					predicate: (q) =>
+						q.queryKey[0] === 'assignments' &&
+						q.queryKey[1] === 'detail' &&
+						q.queryKey[3] === id,
+				});
+			refreshAssignments(client);
+			notify.success(action === 'remove' ? M.removed : M.changed);
+		},
+	});
+}

@@ -77,7 +77,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
         {
             var assignment = await _assignmentRepo.GetQuery(candidate => candidate.Id == id)
                     .AsNoTracking()
-                    .Select(AssignmentResponse.GetSelection())
+                    .Select(AssignmentResponse.GetSelection(_currentUser.Id, _currentUser.IsAdmin))
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Assignment not found.");
 
@@ -348,7 +348,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             };
         }
 
-        private static Task<PagingResult<AssignmentResponse>> ApplyFiltersAndPageAsync(IQueryable<Assignment> query
+        private Task<PagingResult<AssignmentResponse>> ApplyFiltersAndPageAsync(IQueryable<Assignment> query
             , ListAssignmentsRequest request
             , CancellationToken cancellationToken)
         {
@@ -367,7 +367,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             return query
                 .OrderByDescending(assignment => assignment.CreatedAt)
                 .ThenBy(assignment => assignment.Id)
-                .Select(AssignmentResponse.GetSelection())
+                .Select(AssignmentResponse.GetSelection(_currentUser.Id, _currentUser.IsAdmin))
                 .ToPagingResultAsync(request, cancellationToken);
         }
     }

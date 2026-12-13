@@ -132,6 +132,18 @@
           "type": "bool"
         },
         {
+          "name": "MyAttemptCount",
+          "type": "int"
+        },
+        {
+          "name": "MyLatestResultId",
+          "type": "int?"
+        },
+        {
+          "name": "CanManage",
+          "type": "bool"
+        },
+        {
           "name": "SubmissionCount",
           "type": "int"
         },
@@ -3932,6 +3944,10 @@
         },
         {
           "name": "AssignmentId",
+          "type": "int?"
+        },
+        {
+          "name": "ExpectedAttemptCount",
           "type": "int?"
         },
         {

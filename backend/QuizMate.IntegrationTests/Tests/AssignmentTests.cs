@@ -94,13 +94,14 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
             studentIds,
         })).ShouldHaveStatus<int>(HttpStatusCode.Created);
 
-    private async Task<HttpResponseMessage> SubmitAsync(ClassSetup setup, TestUser student, int assignmentId)
+    private async Task<HttpResponseMessage> SubmitAsync(ClassSetup setup, TestUser student, int assignmentId, int? expectedAttemptCount = null)
     {
         var questions = await api.GetPublishedQuestionsAsync(setup.Quiz);
         return await api.Client(student).PostAsJsonAsync("/api/results", new SubmitResultRequest
         {
             QuizId = setup.Quiz.Id,
             AssignmentId = assignmentId,
+            ExpectedAttemptCount = expectedAttemptCount,
             TimeTaken = 30,
             ResultAnswers = questions.Select(question => new SubmitResultAnswerRequest
             {
@@ -345,6 +346,27 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
 
         Assert.Equal(selected.Id, Assert.Single(rows).StudentId);
         Assert.DoesNotContain(rows, row => row.StudentId == other.Id);
+    }
+
+    [Fact]
+    public async Task RetryAfterLostResponse_RejectsStaleAttemptCountAndShowsOnlyOwnResult()
+    {
+        var setup = await CreateClassAsync();
+        var id = await CreateAssignmentAsync(setup);
+        var student = setup.Students[0];
+        var resultId = await (await SubmitAsync(setup, student, id, 0)).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        await (await SubmitAsync(setup, student, id, 0)).ShouldHaveStatus(HttpStatusCode.Conflict);
+
+        var url = $"/api/assignments/{id}";
+        var own = await api.Client(student).GetAsync<AssignmentResponse>(url);
+        Assert.Equal(1, own.MyAttemptCount);
+        Assert.Equal(resultId, own.MyLatestResultId);
+        Assert.False(own.CanManage);
+        var teacher = await api.Client(setup.Teacher).GetAsync<AssignmentResponse>(url);
+        Assert.True(teacher.CanManage);
+        Assert.Equal(0, teacher.MyAttemptCount);
+        Assert.Null(teacher.MyLatestResultId);
+        await (await SubmitAsync(setup, student, id, 1)).ShouldHaveStatus(HttpStatusCode.Created);
     }
 
     [Fact]

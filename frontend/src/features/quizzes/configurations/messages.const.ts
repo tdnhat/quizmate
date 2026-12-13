@@ -57,6 +57,10 @@ export const QUIZ_DETAIL_MESSAGES = {
 } as const;
 
 export const TAKE_QUIZ_MESSAGES = {
+	verifySubmission: 'Submission not confirmed. Check your attempt before submitting again.',
+	checkSubmission: 'Check submission',
+	retryAllowed: 'No new submission was found. You can retry.',
+
 	loadErrorTitle: 'Unable to load quiz',
 	loadErrorMessage: 'Failed to load quiz questions. Please try again.',
 	questionProgress: (current: number, total: number) => `Question ${current} of ${total}`,
@@ -84,6 +88,7 @@ export const TAKE_QUIZ_MESSAGES = {
 } as const;
 
 export const QUIZ_RESULTS_MESSAGES = {
+	backToAssignment: 'Back to assignment',
 	notFoundTitle: 'Result not found',
 	notFoundMessage: 'The quiz result you are looking for could not be found.',
 	passedBadge: 'Passed',

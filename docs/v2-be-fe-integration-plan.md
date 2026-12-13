@@ -79,6 +79,10 @@ Hồ sơ và Studio dùng chung `useCurriculumOptions`. Studio dùng tên môn v
 
 ## P4 — Giao bài, làm bài và bảng điểm
 
+**Đang triển khai** · P3 đã commit tại `dd3c9f7`. Đã nối 11 operation trong [assignments](../frontend/src/features/assignments/api/assignments.api.ts). [Ca nghiệm thu](../frontend/VERIFICATION.md#p4-assignments-and-gradebook) chưa chạy.
+
+BE bổ sung `canManage`, `myAttemptCount` và `myLatestResultId` theo người gọi. FE gửi `expectedAttemptCount` khi nộp bài giao. BE kiểm tra số lượt trong khóa giao dịch và trả 409 nếu lượt đã thay đổi. Khi mất phản hồi, FE đối chiếu lượt mới nhất trước khi cho gửi lại. Nếu nộp đồng thời từ nhiều thiết bị, kết quả hiển thị là lần nộp gần nhất của tài khoản.
+
 - [ ] Trong tab bài tập của lớp, tạo form theo [AssignmentRequests](../backend/QuizMate.Contracts/Assignments/Requests/AssignmentRequests.cs). Chọn quiz đã xuất bản, cả lớp/nhóm/danh sách, Practice/Exam, hướng dẫn, giờ mở, hạn, số lượt, đảo câu/đáp án và chính sách công bố. Hiển thị giờ địa phương và gửi thời điểm theo contract.
 - [ ] Triển khai danh sách theo lớp, chi tiết, sửa, đóng, mở lại, xóa, danh sách bài nộp và `/assignments` cho học sinh. Không gửi lại QuizId trong cập nhật khi DTO không cho đổi đề. Xử lý bài chưa mở, hết lượt, quá hạn, đã đóng và thay đổi quyền giữa chừng.
 - [ ] Tại `/assignments/:assignmentId/take` gọi `GET /api/assignments/{id}/take`. Tái sử dụng trình làm quiz và sáu loại câu hỏi. Tôn trọng thứ tự BE, tránh xáo lần hai. Tách cache theo bài giao và người làm. Không fallback sang solo khi bị từ chối.

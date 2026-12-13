@@ -56,6 +56,7 @@ export function buildNavGroups({
 				{ icon: BookCheck, name: 'Quizzes', path: APP_ROUTES.quizzes },
 				{ icon: BookOpen, name: 'Library', path: APP_ROUTES.library },
 				{ icon: GraduationCap, name: 'Classrooms', path: APP_ROUTES.classrooms },
+				{ icon: BookCheck, name: 'Assignments', path: APP_ROUTES.assignments },
 			],
 		},
 		...(isAdmin

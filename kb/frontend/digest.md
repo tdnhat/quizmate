@@ -62,6 +62,7 @@ Copy `frontend/src/features/curriculum-management/` (the reference feature, plan
 | [`landing`](areas/landing.md) | Public marketing page at `/` | — |
 | [`discover`](areas/discover.md) | Signed-in home (`/home`) | `curriculum`, `quizzes` |
 | [`curriculum`](areas/curriculum.md) | Subject browse and detail; the subject picker | `curriculum`, `quizzes` |
+| [`assignments`](areas/assignments.md) | Assignment management, pinned attempts and gradebook | `assignments`, `results` |
 | [`classrooms`](areas/classrooms.md) | Teaching and enrolled classrooms, rosters, groups and live hosting | `classrooms`, `quiz-sessions` |
 | [`curriculum-management`](areas/curriculum-management.md) | Admin subjects and topics; the reference feature | `curriculum` |
 | [`quizzes`](areas/quizzes.md) | Quiz browse, detail, take, results | `quizzes`, `results` |

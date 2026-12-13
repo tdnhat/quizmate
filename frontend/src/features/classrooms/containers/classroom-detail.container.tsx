@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -115,6 +115,14 @@ function RoomDetail({ id }: { id: number }) {
 					)
 				}
 			/>
+			<nav aria-label={M.title} className="flex gap-2">
+				<Button variant="secondary" aria-current="page">
+					{M.members}
+				</Button>
+				<Button asChild variant="outline">
+					<Link to={APP_ROUTES.classAssignments(id)}>{M.assignments}</Link>
+				</Button>
+			</nav>
 			{canEdit && (
 				<div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4">
 					<span className="text-sm text-text-secondary">{M.classCode}</span>

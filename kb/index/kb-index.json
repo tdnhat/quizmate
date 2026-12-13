@@ -37,6 +37,7 @@
     "frontend/areas.json",
     "frontend/areas/account.md",
     "frontend/areas/app-shell.md",
+    "frontend/areas/assignments.md",
     "frontend/areas/classrooms.md",
     "frontend/areas/curriculum-management.md",
     "frontend/areas/curriculum.md",
@@ -680,6 +681,20 @@
           "/forbidden",
           "/404",
           "*"
+        ]
+      },
+      {
+        "file": "frontend/areas/assignments.md",
+        "headings": [
+          "Owns",
+          "Attempt lifecycle"
+        ],
+        "area": "assignments",
+        "routes": [
+          "/assignments",
+          "/classrooms/:classroomId/assignments",
+          "/assignments/:assignmentId",
+          "/assignments/:assignmentId/take"
         ]
       },
       {

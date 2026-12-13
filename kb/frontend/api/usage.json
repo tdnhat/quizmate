@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 112,
-    "matched": 112,
+    "callSites": 123,
+    "matched": 123,
     "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 109,
-    "operationsUncalled": 41
+    "operationsCalled": 120,
+    "operationsUncalled": 30
   },
   "calls": [
     {
@@ -118,6 +118,116 @@
       "area": "account",
       "operationId": "Account.ChangePassword",
       "route": "api/auth/me/change-password"
+    },
+    {
+      "verb": "GET",
+      "url": "assignments/mine",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 10,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Assignment.GetMyAssignments",
+      "route": "api/assignments/mine"
+    },
+    {
+      "verb": "GET",
+      "url": "classrooms/{}/assignments",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 17,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Classroom.GetClassroomAssignments",
+      "route": "api/classrooms/{id:int}/assignments"
+    },
+    {
+      "verb": "POST",
+      "url": "classrooms/{}/assignments",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 23,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Classroom.CreateAssignment",
+      "route": "api/classrooms/{id:int}/assignments"
+    },
+    {
+      "verb": "GET",
+      "url": "classrooms/{}/gradebook",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 26,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Classroom.GetGradebook",
+      "route": "api/classrooms/{id:int}/gradebook"
+    },
+    {
+      "verb": "GET",
+      "url": "assignments/{}",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 29,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Assignment.GetAssignmentById",
+      "route": "api/assignments/{id:int}"
+    },
+    {
+      "verb": "PUT",
+      "url": "assignments/{}",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 32,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Assignment.UpdateAssignment",
+      "route": "api/assignments/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "assignments/{}/close",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 35,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Assignment.CloseAssignment",
+      "route": "api/assignments/{id:int}/close"
+    },
+    {
+      "verb": "POST",
+      "url": "assignments/{}/reopen",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 38,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Assignment.ReopenAssignment",
+      "route": "api/assignments/{id:int}/reopen"
+    },
+    {
+      "verb": "DELETE",
+      "url": "assignments/{}",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 41,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Assignment.DeleteAssignment",
+      "route": "api/assignments/{id:int}"
+    },
+    {
+      "verb": "GET",
+      "url": "assignments/{}/take",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 44,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Assignment.TakeAssignment",
+      "route": "api/assignments/{id:int}/take"
+    },
+    {
+      "verb": "GET",
+      "url": "assignments/{}/submissions",
+      "file": "frontend/src/features/assignments/api/assignments.api.ts",
+      "line": 47,
+      "function": null,
+      "area": "assignments",
+      "operationId": "Assignment.GetSubmissions",
+      "route": "api/assignments/{id:int}/submissions"
     },
     {
       "verb": "GET",
@@ -1174,75 +1284,9 @@
       "area": "analytics"
     },
     {
-      "operationId": "Assignment.CloseAssignment",
-      "verb": "POST",
-      "route": "api/assignments/{id:int}/close",
-      "area": "assignments"
-    },
-    {
-      "operationId": "Assignment.DeleteAssignment",
-      "verb": "DELETE",
-      "route": "api/assignments/{id:int}",
-      "area": "assignments"
-    },
-    {
-      "operationId": "Assignment.GetAssignmentById",
-      "verb": "GET",
-      "route": "api/assignments/{id:int}",
-      "area": "assignments"
-    },
-    {
-      "operationId": "Assignment.GetMyAssignments",
-      "verb": "GET",
-      "route": "api/assignments/mine",
-      "area": "assignments"
-    },
-    {
-      "operationId": "Assignment.GetSubmissions",
-      "verb": "GET",
-      "route": "api/assignments/{id:int}/submissions",
-      "area": "assignments"
-    },
-    {
-      "operationId": "Assignment.ReopenAssignment",
-      "verb": "POST",
-      "route": "api/assignments/{id:int}/reopen",
-      "area": "assignments"
-    },
-    {
-      "operationId": "Assignment.TakeAssignment",
-      "verb": "GET",
-      "route": "api/assignments/{id:int}/take",
-      "area": "assignments"
-    },
-    {
-      "operationId": "Assignment.UpdateAssignment",
-      "verb": "PUT",
-      "route": "api/assignments/{id:int}",
-      "area": "assignments"
-    },
-    {
-      "operationId": "Classroom.CreateAssignment",
-      "verb": "POST",
-      "route": "api/classrooms/{id:int}/assignments",
-      "area": "classrooms"
-    },
-    {
       "operationId": "Classroom.CreateRemedialAssignment",
       "verb": "POST",
       "route": "api/classrooms/{id:int}/remedial-assignments",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.GetClassroomAssignments",
-      "verb": "GET",
-      "route": "api/classrooms/{id:int}/assignments",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.GetGradebook",
-      "verb": "GET",
-      "route": "api/classrooms/{id:int}/gradebook",
       "area": "classrooms"
     },
     {

@@ -8,6 +8,8 @@ export interface SubmitResultAnswerRequest extends AnswerFields {
 export interface SubmitResultRequest {
 	quizId: number;
 	publishedId?: number | null;
+	assignmentId?: number;
+	expectedAttemptCount?: number;
 	timeTaken: number;
 	resultAnswers: SubmitResultAnswerRequest[];
 }

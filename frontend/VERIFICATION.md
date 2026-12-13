@@ -57,6 +57,16 @@ Use the owning teacher, another teacher and two students in isolated sessions. R
 | P3-7 | Owner hosts a published quiz from class, reloads host page and reconnects a participant. Another teacher attempts to host against the same class | One session linked to the classroom, same host and participant after reconnect. Other teacher refused. Library hosting omits classroomId | Not run | Not run |
 | P3-8 | Student leaves, then another account signs in. Open the former class directly | No stale group or roster data. A non-member receives no classroom details | Not run | Not run |
 
+## P4 Assignments and gradebook
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Create for a class, a group and selected students. Verify local times and edit without changing the quiz. Deny outsiders and revoked members. | Not run | Not run |
+| Publish B after assigning A. Verify six question types, server ordering, pinned scoring, scheduled, late, closed and exhausted attempts. | Not run | Not run |
+| Double submit, drop the response and retry with the original count. Verify one result and refresh both lists. | Not run | Not run |
+| Inspect Exam payloads, cache, history, solo and reload before release. Check close and reopen after release. | Not run | Not run |
+| Compare fractional scores and counts in submissions and gradebook, including NotAssigned and NotStarted. Delete the assignment. | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.

@@ -1,3 +1,5 @@
+import type { TakeQuizResponse } from '../models/response/quiz.response';
+import { isApiError } from '@/shared/api/api-error';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -26,9 +28,44 @@ const LOW_TIME_SECONDS = 60;
 export function TakeQuizContainer() {
 	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
 	const quizId = parseEntityId(rawQuizId);
-	const navigate = useNavigate();
-
 	const quizQuery = useQuizById(quizId);
+	if (quizQuery.isLoading) {
+		return <PageLoader />;
+	}
+
+	const quiz = quizQuery.data;
+	if (quizQuery.isError || !quiz || quiz.questions.length === 0) {
+		return (
+			<div className="container mx-auto max-w-4xl p-4">
+				<LoadError
+					mode="page"
+					title={TAKE_QUIZ_MESSAGES.loadErrorTitle}
+					message={TAKE_QUIZ_MESSAGES.loadErrorMessage}
+					onRetry={() => void quizQuery.refetch()}
+				/>
+			</div>
+		);
+	}
+
+	return <QuizAttempt key={quiz.id} quiz={quiz} />;
+}
+
+interface AssignedAttempt {
+	id: number;
+	expectedAttemptCount: number;
+	refresh: () => void;
+	check: () => Promise<number | null>;
+}
+export function QuizAttempt({
+	quiz,
+	assignment,
+}: {
+	quiz: TakeQuizResponse;
+	assignment?: AssignedAttempt;
+}) {
+	const navigate = useNavigate();
+	const [checking, setChecking] = useState(false);
+	const [uncertain, setUncertain] = useState(false);
 	const submitMutation = useSubmitResultMutation();
 	const [state, dispatch] = useTakeQuizState();
 	const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -42,28 +79,50 @@ export function TakeQuizContainer() {
 			setElapsedSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
 		}, 1000);
 		return () => window.clearInterval(timer);
-	}, [quizId]);
+	}, [quiz.id]);
 
 	// Solo attempts receive ordering items in their correct order; show them shuffled.
 	const questions = useMemo<AnswerableQuestion[]>(
 		() =>
-			(quizQuery.data?.questions ?? []).map((q) => ({
+			quiz.questions.map((q) => ({
 				id: q.id,
 				questionType: q.questionType,
-				answers: q.questionType === 'Ordering' ? seededShuffle(q.answers, q.id) : q.answers,
+				answers:
+					!assignment && q.questionType === 'Ordering'
+						? seededShuffle(q.answers, q.id)
+						: q.answers,
 				matchOptions: q.matchOptions ?? [],
 			})),
-		[quizQuery.data],
+		[quiz, assignment],
 	);
 
-	const quizData = quizQuery.data;
+	const quizData = quiz;
 	const timeLimitSeconds = quizData?.timeMinutes ? quizData.timeMinutes * 60 : null;
 	const remainingSeconds =
 		timeLimitSeconds === null ? null : Math.max(0, timeLimitSeconds - elapsedSeconds);
 	const hasStartedAnswering = Object.keys(state.answers).length > 0;
 
+	const checkSubmission = async () => {
+		if (!assignment) return;
+		setChecking(true);
+		try {
+			const resultId = await assignment.check();
+			if (resultId) {
+				submittedRef.current = true;
+				assignment.refresh();
+				navigate(APP_ROUTES.quizResults(quiz.id, resultId), { replace: true });
+			} else {
+				setUncertain(false);
+				notify.info(TAKE_QUIZ_MESSAGES.retryAllowed);
+			}
+		} catch (error) {
+			notify.error(error);
+		} finally {
+			setChecking(false);
+		}
+	};
 	const submitAttempt = async () => {
-		if (!quizData || submittedRef.current) return;
+		if (checking || uncertain || submittedRef.current) return;
 		submittedRef.current = true;
 		const timeTaken = Math.max(1, Math.floor((Date.now() - startedAtRef.current) / 1000));
 		const resultAnswers = questions.flatMap<SubmitResultAnswerRequest>((q) => {
@@ -73,14 +132,35 @@ export function TakeQuizContainer() {
 
 		try {
 			const resultId = await submitMutation.mutateAsync({
+				...(assignment
+					? {
+							assignmentId: assignment.id,
+							expectedAttemptCount: assignment.expectedAttemptCount,
+						}
+					: {}),
 				quizId: quizData.id,
 				publishedId: quizData.publishedId,
 				timeTaken,
 				resultAnswers,
 			});
+			assignment?.refresh();
 			navigate(APP_ROUTES.quizResults(quizData.id, resultId), { replace: true });
 		} catch (error) {
 			submittedRef.current = false;
+			if (
+				assignment &&
+				(!isApiError(error) ||
+					error.isNetworkError ||
+					error.status === 0 ||
+					error.status === 409 ||
+					error.status >= 500 ||
+					error.status === 408)
+			) {
+				dispatch({ type: 'setConfirmOpen', open: false });
+				setUncertain(true);
+				await checkSubmission();
+				return;
+			}
 			notify.error(error);
 			throw error;
 		}
@@ -105,24 +185,6 @@ export function TakeQuizContainer() {
 			!submittedRef.current &&
 			currentLocation.pathname !== nextLocation.pathname,
 	);
-
-	if (quizQuery.isLoading) {
-		return <PageLoader />;
-	}
-
-	const quiz = quizQuery.data;
-	if (quizQuery.isError || !quiz || quiz.questions.length === 0) {
-		return (
-			<div className="container mx-auto max-w-4xl p-4">
-				<LoadError
-					mode="page"
-					title={TAKE_QUIZ_MESSAGES.loadErrorTitle}
-					message={TAKE_QUIZ_MESSAGES.loadErrorMessage}
-					onRetry={() => void quizQuery.refetch()}
-				/>
-			</div>
-		);
-	}
 
 	const total = quiz.questions.length;
 	const safeIndex = Math.min(state.currentIndex, total - 1);
@@ -175,7 +237,7 @@ export function TakeQuizContainer() {
 						<Button
 							type="button"
 							variant="outline"
-							disabled={submitMutation.isPending}
+							disabled={submitMutation.isPending || checking || uncertain}
 							onClick={handleSubmitClick}
 						>
 							{TAKE_QUIZ_MESSAGES.submitButton}
@@ -184,6 +246,14 @@ export function TakeQuizContainer() {
 				</div>
 			</div>
 
+			{uncertain && (
+				<div role="alert" className="flex flex-wrap items-center gap-3">
+					<p>{TAKE_QUIZ_MESSAGES.verifySubmission}</p>
+					<Button disabled={checking} onClick={() => void checkSubmission()}>
+						{TAKE_QUIZ_MESSAGES.checkSubmission}
+					</Button>
+				</div>
+			)}
 			<Progress
 				value={progressValue}
 				label={TAKE_QUIZ_MESSAGES.answeredCount(answeredCount, total)}
@@ -268,7 +338,7 @@ export function TakeQuizContainer() {
 							) : (
 								<Button
 									type="button"
-									disabled={submitMutation.isPending}
+									disabled={submitMutation.isPending || checking || uncertain}
 									onClick={handleSubmitClick}
 									className="bg-brand text-brand-foreground hover:bg-brand-hover"
 								>
@@ -308,7 +378,15 @@ export function TakeQuizContainer() {
 								>
 									{idx + 1}
 									{flagged && (
-										<span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-warning" />
+										<>
+											<Flag
+												aria-hidden="true"
+												className="absolute -right-1 -top-1 h-3 w-3 fill-current text-warning"
+											/>
+											<span className="sr-only">
+												{TAKE_QUIZ_MESSAGES.unflagButton}
+											</span>
+										</>
 									)}
 								</button>
 							);
