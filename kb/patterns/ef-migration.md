@@ -40,4 +40,4 @@ Adding or modifying PostgreSQL tables, columns, indexes, check constraints, fore
 
 ## Related
 
-`patterns/entity-and-repository`, `patterns/transaction-boundary`, `skills/quizmate-ef-migration/SKILL.md`.
+`patterns/entity-and-repository`, `patterns/transaction-boundary`, the `quizmate-ef-migration` skill.

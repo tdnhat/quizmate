@@ -37,7 +37,7 @@ Browse and detail are public. Taking quizzes and reading results require authent
 
 ## Hazards
 
-- Runtime pages (take, results) must work on the **published** copy, never the draft; read the [draft/publish skill](../../../skills/quizmate-draft-publish/SKILL.md) before changing which quiz they load.
+- Runtime pages (take, results) must work on the **published** copy, never the draft; read the `quizmate-draft-publish` skill before changing which quiz they load.
 - `ListQuizzesRequest` must match `kb/api/dtos.json` (`python3 tools/kb.py show ListQuizzesRequest`); the backend ignores unknown filter fields silently.
 - `quiz-detail.container.tsx` builds its save-toggle query and mutation inline instead of using library hooks.
 - Quiz mutations elsewhere (library, studio) do not invalidate `quizzesKeys`; browse lists refresh after `staleTime`.

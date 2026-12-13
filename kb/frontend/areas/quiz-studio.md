@@ -12,7 +12,7 @@ updated: 2026-12-11
 
 ## Owns
 
-Creating and editing quiz drafts (metadata, subject and primary topic, tags, questions of all six types, answers), AI draft generation, and publishing a draft to its published copy. Read the [draft/publish skill](../../../skills/quizmate-draft-publish/SKILL.md) before changing publish or versioning.
+Creating and editing quiz drafts (metadata, subject and primary topic, tags, questions of all six types, answers), AI draft generation, and publishing a draft to its published copy. Read the `quizmate-draft-publish` skill before changing publish or versioning.
 
 ## Layout
 

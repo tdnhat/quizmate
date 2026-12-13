@@ -9,7 +9,7 @@ related: [architecture/frontend-design-system]
 
 # Frontend UI review
 
-Use [unslop-anything](../../skills/unslop-anything/SKILL.md) for UI review requests and before handing off a change to a React screen, shared visual component, or user interaction. For a shared component, cover the affected states and representative consumers. The skill is stored in the repository and discoverable through QuizMate's `.agents/skills` links.
+Use the `unslop-anything` skill (local agent file) for UI review requests and before handing off a change to a React screen, shared visual component, or user interaction. For a shared component, cover the affected states and representative consumers. The skill is stored in the repository and discoverable through QuizMate's `.agents/skills` links.
 
 ## Development workflow
 
@@ -21,4 +21,4 @@ Use [unslop-anything](../../skills/unslop-anything/SKILL.md) for UI review reque
 
 ## Skill source
 
-QuizMate vendors [unslop-anything at commit `4282ec5e7ee369731f8db3a896bd1e919255efc9`](https://github.com/erkamyaman/unslop-anything/tree/4282ec5e7ee369731f8db3a896bd1e919255efc9/skills/unslop-anything) with its [MIT license](../../skills/unslop-anything/LICENSE).
+QuizMate vendors [unslop-anything at commit `4282ec5e7ee369731f8db3a896bd1e919255efc9`](https://github.com/erkamyaman/unslop-anything/tree/4282ec5e7ee369731f8db3a896bd1e919255efc9/skills/unslop-anything) with its [MIT license](https://github.com/erkamyaman/unslop-anything/blob/4282ec5e7ee369731f8db3a896bd1e919255efc9/LICENSE).
