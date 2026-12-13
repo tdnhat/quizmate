@@ -16,7 +16,8 @@ namespace QuizMate.Domain.Results.Entities
             IEnumerable<SubmittedAnswerInput> answers,
             DateTime attemptedAt,
             ResultSource source = ResultSource.Solo,
-            int? assignmentId = null)
+            int? assignmentId = null,
+            Result? retryOfResult = null)
         {
             if (timeTaken < 0)
             {
@@ -39,7 +40,30 @@ namespace QuizMate.Domain.Results.Entities
                 throw new BadRequestException("The selected version does not belong to this quiz.");
             }
 
-            var questions = publication.Questions;
+            IReadOnlyList<Question> questions = publication.Questions;
+            if (retryOfResult != null)
+            {
+                if (source != ResultSource.Retry || assignmentId.HasValue
+                    || retryOfResult.UserId != userId || retryOfResult.QuizId != quizId
+                    || retryOfResult.PublishedId != publication.Id || retryOfResult.Source != ResultSource.Solo)
+                {
+                    throw new BadRequestException("Only your own solo result can be retried.");
+                }
+
+                var missed = retryOfResult.ResultAnswers
+                    .Where(answer => !answer.IsCorrect)
+                    .Select(answer => answer.QuestionId)
+                    .ToHashSet();
+                questions = questions.Where(question => missed.Contains(question.Id)).ToList();
+                if (questions.Count == 0 || questions.Count != missed.Count)
+                {
+                    throw new BadRequestException("No valid missed questions to retry.");
+                }
+            }
+            else if (source == ResultSource.Retry)
+            {
+                throw new BadRequestException("A retry requires an original result.");
+            }
             var questionsById = questions.ToDictionary(question => question.Id);
 
             var gradedAnswers = new List<ResultAnswer>(answerInputs.Count);
@@ -63,6 +87,7 @@ namespace QuizMate.Domain.Results.Entities
                 UserId = userId,
                 Source = source,
                 AssignmentId = assignmentId,
+                RetryOfResultId = retryOfResult?.Id,
                 AttemptedAt = attemptedAt,
                 TimeTaken = timeTaken,
                 ResultAnswers = gradedAnswers,

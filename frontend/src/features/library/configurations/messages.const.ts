@@ -47,6 +47,7 @@ export const LIBRARY_MESSAGES = {
 		unsaveButton: 'Remove from saved',
 	},
 	results: {
+		retry: 'Retry',
 		loadErrorTitle: 'Unable to load your results',
 		loadErrorMessage: 'Failed to load quiz results. Please try again.',
 		emptyTitle: 'No quiz results yet',

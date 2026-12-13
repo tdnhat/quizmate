@@ -1,5 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Application.Analytics.Jobs;
+using QuizMate.Domain.Results.Repositories;
+using QuizMate.Infrastructure.Data;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Results.Requests;
@@ -34,6 +39,90 @@ public sealed class ResultTests(QuizMateApiFactory api)
 
     private Task<TakeQuizResponse> GetQuizAsync(int quizId) =>
         api.Client().GetAsync<TakeQuizResponse>($"/api/quizzes/{quizId}");
+
+    [Fact]
+    public async Task Retry_GradesOnlyMissesAndPreservesOriginalRankingAndCompletion()
+    {
+        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 3);
+        var student = await api.CreateUserAsync();
+        var client = api.Client(student);
+        var originalId = await SubmitAsync(student, quiz, correct: 1);
+        var original = await client.GetAsync<ResultResponse>($"/api/results/{originalId}");
+        Assert.True(original.CanRetryMissed);
+        var missed = original.ResultAnswers.Where(answer => answer.IsCorrect == false)
+            .Select(answer => answer.QuestionId).ToHashSet();
+        var question = original.Quiz.Questions.First(item => missed.Contains(item.Id));
+        var request = new SubmitResultRequest
+        {
+            QuizId = quiz.Id,
+            RetryOfResultId = originalId,
+            TimeTaken = 14,
+            ResultAnswers = [new SubmitResultAnswerRequest
+            {
+                QuestionId = question.Id,
+                AnswerId = question.Answers.First(answer => answer.IsCorrect).Id,
+            }],
+        };
+
+        var response = await client.PostAsJsonAsync("/api/results", request);
+        var retryId = (await response.ShouldHaveStatus(HttpStatusCode.Created)).GetValue<int>();
+        var retry = await client.GetAsync<ResultResponse>($"/api/results/{retryId}");
+        Assert.NotEqual(originalId, retryId);
+        Assert.Equal(originalId, retry.RetryOfResultId);
+        Assert.Equal("Retry", retry.Source);
+        Assert.False(retry.CanRetryMissed);
+        Assert.Equal(original.Quiz.PublishedId, retry.Quiz.PublishedId);
+        Assert.Equal(2, retry.Quiz.QuestionCount);
+        Assert.True(missed.SetEquals(retry.Quiz.Questions.Select(item => item.Id)));
+        Assert.Equal(1, retry.Score);
+        Assert.Equal(2, retry.MaxScore);
+        Assert.Equal(1, retry.UnansweredCount);
+        Assert.Equal(original.Quiz.Completions, (await GetQuizAsync(quiz.Id)).Completions);
+        var library = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine");
+        Assert.Contains(library.Items, row => row.Id == retryId && row.RetryOfResultId == originalId);
+        Assert.Contains(library.Items, row => row.Id == originalId && row.MaxScore == 3);
+
+        using var scope = api.Services.CreateScope();
+        var results = scope.ServiceProvider.GetRequiredService<IResultRepository>();
+        var best = await results.GetBestAsync(quiz.Id, student.Id, CancellationToken.None);
+        Assert.NotNull(best);
+        Assert.Equal(3, best.MaxScore);
+        await scope.ServiceProvider.GetRequiredService<UpdateStudentAnalyticsFromResultJob>()
+            .ExecuteResultAsync(retryId, student.Id, CancellationToken.None);
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.True(await db.Results.AnyAsync(row => row.Id == retryId && row.AnalyticsProcessed));
+
+        request.RetryOfResultId = retryId;
+        await (await client.PostAsJsonAsync("/api/results", request)).ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Retry_RejectsForeignResultsWrongPublicationAndAlreadyCorrectQuestions()
+    {
+        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 2);
+        var student = await api.CreateUserAsync();
+        var client = api.Client(student);
+        var originalId = await SubmitAsync(student, quiz, correct: 1);
+        var original = await client.GetAsync<ResultResponse>($"/api/results/{originalId}");
+        var correct = original.ResultAnswers.Single(answer => answer.IsCorrect == true);
+        var request = new SubmitResultRequest
+        {
+            QuizId = quiz.Id,
+            RetryOfResultId = originalId,
+            TimeTaken = 5,
+            ResultAnswers = [],
+        };
+        var other = api.Client(await api.CreateUserAsync());
+        await (await other.PostAsJsonAsync("/api/results", request)).ShouldHaveStatus(HttpStatusCode.NotFound);
+        request.PublishedId = int.MaxValue;
+        await (await client.PostAsJsonAsync("/api/results", request)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        request.PublishedId = original.Quiz.PublishedId;
+        request.ResultAnswers.Add(new SubmitResultAnswerRequest { QuestionId = correct.QuestionId, AnswerId = correct.AnswerId });
+        await (await client.PostAsJsonAsync("/api/results", request)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        request.ResultAnswers.Clear();
+        request.RetryOfResultId = await SubmitAsync(student, quiz, correct: 2);
+        await (await client.PostAsJsonAsync("/api/results", request)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
 
     #region Happy cases
 

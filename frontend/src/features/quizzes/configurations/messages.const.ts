@@ -77,6 +77,7 @@ export const TAKE_QUIZ_MESSAGES = {
 	submitButton: 'Submit Quiz',
 	submittingButton: 'Submitting...',
 	navigatorTitle: 'Questions',
+	retryTitle: (name: string) => `Retry / ${name}`,
 	review: 'Review & submit',
 	exit: 'Exit',
 	mapLabel: 'Open question map',
@@ -105,6 +106,9 @@ export const TAKE_QUIZ_MESSAGES = {
 } as const;
 
 export const QUIZ_RESULTS_MESSAGES = {
+	retryMissed: (count: number) => `Retry the ${count} you missed`,
+	retrySource: 'Retry',
+	original: 'View original result',
 	backToAssignment: 'Back to assignment',
 	notFoundTitle: 'Result not found',
 	notFoundMessage: 'The quiz result you are looking for could not be found.',

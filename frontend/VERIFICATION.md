@@ -2,6 +2,13 @@
 
 ## Redesign M5 · Learning and live sessions
 
+2026-12-13 · BE-01 and M5-07 · Source and contract review
+
+- Reviewed Result.SubmitQuiz, Result.GetResultById, Result.GetMyResults and Result.GetAllResults with the KB. Deploy the migration and API before enabling the frontend. See the [retry contract](../docs/redesign/07-roadmap/retry-missed-contract.md).
+- Added coverage for the original publication, wrong answers only, a skipped retry question, foreign results, invalid versions, repeat chains, score totals, learning processing and ranking. The frontend cases check eligibility and removal of grading fields. These tests have not been run.
+- Static backend convention checks passed. The migration designer and model snapshot have matching model bodies. UI review reported no findings across ten retry files. Eleven local Vite requests returned HTTP 200. No migration was applied.
+- Pending RT-F01 and RT-R31 checks include review after republishing, Library links, My learning after processing, and unchanged completion counts and ranking. Verify deployment with a local PostgreSQL database before release.
+
 2026-12-13 · Source review for M5-01 through M5-06
 
 - R20 and R29 share a full-height attempt with a persistent action bar. Check timer expiry, offline submission recovery, flagging, review, Escape and the leave guard. A–F and 1–6 select choices. F flags a question unless it selects option six, in which case Shift+F flags it. Inputs and dialogs keep their own keyboard behavior. Shortcuts can be disabled in the question map.

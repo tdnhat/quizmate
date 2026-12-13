@@ -18,7 +18,9 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { TAKE_QUIZ_MESSAGES as M } from '../configurations/messages.const';
-import { useQuizById, useSubmitResultMutation } from '../hooks/quizzes.queries';
+import { useSession } from '@/shared/auth/use-session';
+import { retryQuiz } from '../utils/retry.utility';
+import { useQuizById, useResultById, useSubmitResultMutation } from '../hooks/quizzes.queries';
 import { useTakeQuizState } from '../hooks/use-take-quiz-state';
 import type { SubmitResultAnswerRequest } from '../models/request/submit-result.request';
 import type { AnswerableQuestion } from '../models/view/answer-input.model';
@@ -31,6 +33,39 @@ export function TakeQuizContainer() {
 	const quizId = parseEntityId(rawQuizId);
 	const [params] = useSearchParams();
 	const pinned = params.get('publishedId');
+	const retry = params.get('retryOfResultId');
+	if (retry !== null)
+		return (
+			<RetryContainer
+				quizId={quizId}
+				originalId={pinned === null ? parseEntityId(retry) : undefined}
+			/>
+		);
+	return <SoloContainer quizId={quizId} pinned={pinned} />;
+}
+function RetryContainer({ quizId, originalId }: { quizId?: number; originalId?: number }) {
+	const { user } = useSession();
+	const original = useResultById(originalId);
+	const quiz = useMemo(
+		() =>
+			original.data && original.data.id === originalId && original.data.quiz.id === quizId
+				? retryQuiz(original.data, user?.id)
+				: undefined,
+		[original.data, originalId, quizId, user?.id],
+	);
+	if (original.isLoading) return <PageLoader />;
+	if (!quiz || !originalId)
+		return (
+			<LoadError
+				mode="page"
+				title={M.loadErrorTitle}
+				message={M.loadErrorMessage}
+				onRetry={original.isError ? () => void original.refetch() : undefined}
+			/>
+		);
+	return <QuizAttempt key={originalId} quiz={quiz} retryOfResultId={originalId} />;
+}
+function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | null }) {
 	const quizQuery = useQuizById(quizId, pinned);
 	if (quizQuery.isLoading) {
 		return <PageLoader />;
@@ -68,9 +103,11 @@ interface AssignedAttempt {
 export function QuizAttempt({
 	quiz,
 	assignment,
+	retryOfResultId,
 }: {
 	quiz: TakeQuizResponse;
 	assignment?: AssignedAttempt;
+	retryOfResultId?: number;
 }) {
 	const navigate = useNavigate();
 	const [mapOpen, setMapOpen] = useState(false);
@@ -150,6 +187,7 @@ export function QuizAttempt({
 							expectedAttemptCount: assignment.expectedAttemptCount,
 						}
 					: {}),
+				...(retryOfResultId ? { retryOfResultId } : {}),
 				quizId: quizData.id,
 				publishedId: quizData.publishedId,
 				timeTaken,
@@ -256,7 +294,9 @@ export function QuizAttempt({
 								navigate(
 									assignment
 										? APP_ROUTES.assignment(assignment.id)
-										: APP_ROUTES.quizDetail(quiz.id),
+										: retryOfResultId
+											? APP_ROUTES.quizResults(quiz.id, retryOfResultId)
+											: APP_ROUTES.quizDetail(quiz.id),
 								)
 							}
 						>

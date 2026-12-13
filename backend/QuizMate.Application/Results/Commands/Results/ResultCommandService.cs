@@ -55,6 +55,14 @@ namespace QuizMate.Application.Results.Commands.Results
 
         public async Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
+            if ((request.RetryOfResultId.HasValue
+                    && (request.AssignmentId.HasValue || request.ExpectedAttemptCount.HasValue
+                        || request.Source is not (ResultSource.Solo or ResultSource.Retry)))
+                || (!request.RetryOfResultId.HasValue && request.Source == ResultSource.Retry))
+            {
+                throw new BadRequestException("Invalid retry request.");
+            }
+
             if (!request.AssignmentId.HasValue && request.Source == ResultSource.Assignment)
             {
                 throw new BadRequestException("An assignment result requires an assignment ID.");
@@ -76,6 +84,7 @@ namespace QuizMate.Application.Results.Commands.Results
             var now = _timeProvider.GetUtcNow().UtcDateTime;
             var source = request.Source;
             int? pinnedPublishedId = null;
+            Result? retryOfResult = null;
 
             if (request.AssignmentId.HasValue)
             {
@@ -130,8 +139,23 @@ namespace QuizMate.Application.Results.Commands.Results
                     throw new ConflictException("This quiz is assigned to you as an exam. Take it from the assignment until the exam's answers are released.");
                 }
 
+                if (request.RetryOfResultId is int originalId)
+                {
+                    retryOfResult = await _resultRepo.GetQuery(result => result.Id == originalId
+                            && result.UserId == userId && result.QuizId == quiz.Id && result.Source == ResultSource.Solo)
+                        .AsNoTracking()
+                        .Include(result => result.ResultAnswers)
+                        .FirstOrDefaultAsync(cancellationToken)
+                        ?? throw new NotFoundException("Original result not found.");
+                    if (request.PublishedId.HasValue && request.PublishedId != retryOfResult.PublishedId)
+                    {
+                        throw new BadRequestException("The quiz version must match the original result.");
+                    }
+                    source = ResultSource.Retry;
+                }
+
                 // An attempt started before a republish is graded against the copy it was taken from.
-                publishedId = request.PublishedId ?? quiz.PublishedId
+                publishedId = retryOfResult?.PublishedId ?? request.PublishedId ?? quiz.PublishedId
                     ?? throw new BadRequestException("Only published quizzes can be submitted.");
             }
 
@@ -156,7 +180,8 @@ namespace QuizMate.Application.Results.Commands.Results
                 , answers
                 , now
                 , source
-                , request.AssignmentId);
+                , request.AssignmentId
+                , retryOfResult);
 
             _resultRepo.Add(result);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

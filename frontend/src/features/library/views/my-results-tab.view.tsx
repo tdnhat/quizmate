@@ -22,7 +22,14 @@ const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
 		key: 'quiz',
 		cardRole: 'title',
 		header: LIBRARY_MESSAGES.results.columns.quiz,
-		cell: (row) => <span className="font-medium text-text-primary">{row.quiz.title}</span>,
+		cell: (row) => (
+			<span className="font-medium text-text-primary">
+				{row.quiz.title}{' '}
+				{row.source === 'Retry' && (
+					<Badge variant="secondary">{LIBRARY_MESSAGES.results.retry}</Badge>
+				)}
+			</span>
+		),
 	},
 	{
 		key: 'score',

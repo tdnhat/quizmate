@@ -1,3 +1,5 @@
+import { useSession } from '@/shared/auth/use-session';
+import { missedQuestions } from '../utils/retry.utility';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -24,6 +26,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 		resultId: string;
 	}>();
 	const navigate = useNavigate();
+	const { user } = useSession();
 	const [params] = useSearchParams();
 	const back = APP_ROUTES.adminResults + '?page=' + readPage(params);
 	const resultId = parseEntityId(rawResultId);
@@ -60,6 +63,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 		);
 	}
 
+	const missed = admin ? 0 : missedQuestions(result, user?.id).length;
 	const quizId = result.quiz.id || rawQuizId || '';
 	const answersByQuestion = new Map(result.resultAnswers.map((ra) => [ra.questionId, ra]));
 	// An exam that has not released its answers also withholds its totals.
@@ -99,6 +103,23 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 			)}
 			<Card className="border-border-default bg-surface">
 				<CardContent className="space-y-5 bg-notebook-grid p-4 sm:p-6">
+					{result.retryOfResultId && (
+						<div className="flex flex-wrap items-center gap-3">
+							<span className="font-semibold">
+								{QUIZ_RESULTS_MESSAGES.retrySource}
+							</span>
+							<Link
+								className="text-brand underline"
+								to={
+									admin
+										? APP_ROUTES.adminResult(result.retryOfResultId)
+										: APP_ROUTES.quizResults(quizId, result.retryOfResultId)
+								}
+							>
+								{QUIZ_RESULTS_MESSAGES.original}
+							</Link>
+						</div>
+					)}
 					<ResultBandView result={result} />
 					<div className="flex flex-wrap gap-3 border-t border-border-subtle pt-4">
 						{admin ? (
@@ -113,10 +134,23 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 							</Button>
 						) : (
 							<>
+								{missed > 0 && (
+									<Button asChild>
+										<Link
+											to={
+												APP_ROUTES.quizTake(quizId) +
+												'?retryOfResultId=' +
+												result.id
+											}
+										>
+											{QUIZ_RESULTS_MESSAGES.retryMissed(missed)}
+										</Link>
+									</Button>
+								)}
 								<Button
 									type="button"
 									onClick={() => navigate(APP_ROUTES.quizTake(quizId))}
-									className="bg-brand text-brand-foreground hover:bg-brand-hover"
+									variant={missed ? 'outline' : 'default'}
 								>
 									<RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
 									{QUIZ_RESULTS_MESSAGES.retakeButton}

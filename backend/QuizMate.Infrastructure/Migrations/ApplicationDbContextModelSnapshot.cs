@@ -2354,6 +2354,10 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Property<int>("QuizId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RetryOfResultId")
+                        .HasColumnType("integer")
+                        .HasColumnName("retry_of_result_id");
+
                     b.Property<decimal>("Score")
                         .HasPrecision(8, 2)
                         .HasColumnType("numeric(8,2)");
@@ -2389,19 +2393,24 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasIndex("QuizId", "UserId")
                         .HasDatabaseName("ix_results_quiz_id_user_id");
 
+                    b.HasIndex("RetryOfResultId", "PublishedId")
+                        .HasDatabaseName("ix_result_retry_of_result_id_published_id");
+
                     b.HasIndex("UserId", "Id")
                         .HasDatabaseName("ix_result_pending_analytics")
                         .HasFilter("NOT analytics_processed");
 
                     b.ToTable("result", null, t =>
                         {
+                            t.HasCheckConstraint("ck_result_retry", "(source = 'Retry') = (retry_of_result_id IS NOT NULL) AND (retry_of_result_id IS NULL OR assignment_id IS NULL)");
+
                             t.HasCheckConstraint("ck_results_answer_counts", "\"CorrectAnswersCount\" >= 0 AND \"IncorrectAnswersCount\" >= 0 AND \"UnansweredCount\" >= 0");
 
                             t.HasCheckConstraint("ck_results_max_score", "\"MaxScore\" >= 0");
 
                             t.HasCheckConstraint("ck_results_score", "\"Score\" BETWEEN 0 AND \"MaxScore\"");
 
-                            t.HasCheckConstraint("ck_results_source", "\"source\" IN ('Solo', 'Assignment', 'SmartPractice')");
+                            t.HasCheckConstraint("ck_results_source", "\"source\" IN ('Solo', 'Assignment', 'SmartPractice', 'Retry')");
 
                             t.HasCheckConstraint("ck_results_time_taken", "\"TimeTaken\" >= 0");
                         });
@@ -3178,6 +3187,13 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasForeignKey("QuizId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("QuizMate.Domain.Results.Entities.Result", null)
+                        .WithMany()
+                        .HasForeignKey("RetryOfResultId", "PublishedId")
+                        .HasPrincipalKey("Id", "PublishedId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("fk_result_result_retry_of_result_id");
 
                     b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
                         .WithMany("QuizResults")

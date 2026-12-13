@@ -15,6 +15,7 @@ namespace QuizMate.Domain.Results.Entities
         public int QuizId { get; private set; }
         public int PublishedId { get; private set; }
         public ResultSource Source { get; private set; } = ResultSource.Solo;
+        public int? RetryOfResultId { get; private set; }
         public int? AssignmentId { get; private set; }
         public bool AnalyticsProcessed { get; private set; }
         public decimal Score { get; private set; }

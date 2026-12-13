@@ -28,7 +28,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 IsPublic = quiz.IsPublic,
                 Status = quiz.Status.ToString(),
                 Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
-                Completions = quiz.Results.Count,
+                Completions = quiz.Results.Count(result => result.RetryOfResultId == null),
                 EducationStage = content.EducationStage.ToString(),
                 CurriculumId = content.CurriculumId,
                 GradeId = content.GradeId,

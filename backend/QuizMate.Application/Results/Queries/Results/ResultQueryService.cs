@@ -54,7 +54,7 @@ namespace QuizMate.Application.Results.Queries.Results
                 .ThenByDescending(result => result.Id)
                 .Select(ResultResponse.GetSelection())
                 .ToPagingResultAsync(request, cancellationToken);
-            await HideUnrevealedAnswersAsync(page.Items, cancellationToken);
+            await PrepareResultsAsync(page.Items, cancellationToken);
             return page;
         }
 
@@ -72,7 +72,7 @@ namespace QuizMate.Application.Results.Queries.Results
             var response = await query.Select(ResultResponse.GetSelection()).FirstOrDefaultAsync(cancellationToken);
             if (response != null)
             {
-                await HideUnrevealedAnswersAsync([response], cancellationToken);
+                await PrepareResultsAsync([response], cancellationToken);
                 return response;
             }
 
@@ -83,9 +83,30 @@ namespace QuizMate.Application.Results.Queries.Results
             throw new NotFoundException("Result not found.");
         }
 
-        private async Task HideUnrevealedAnswersAsync(IReadOnlyCollection<ResultResponse> results, CancellationToken cancellationToken)
+        private async Task PrepareResultsAsync(IReadOnlyCollection<ResultResponse> results, CancellationToken cancellationToken)
         {
             var callerId = _currentUser.Id;
+            var originalIds = results.Where(result => result.RetryOfResultId.HasValue)
+                .Select(result => result.RetryOfResultId!.Value)
+                .Distinct()
+                .ToList();
+            if (originalIds.Count > 0)
+            {
+                var missed = await _resultRepo.GetQuery(result => originalIds.Contains(result.Id))
+                    .AsNoTracking()
+                    .SelectMany(result => result.ResultAnswers)
+                    .Where(answer => !answer.IsCorrect)
+                    .Select(answer => new { answer.ResultId, answer.QuestionId })
+                    .ToListAsync(cancellationToken);
+                var byResult = missed.ToLookup(answer => answer.ResultId, answer => answer.QuestionId);
+                foreach (var retry in results.Where(result => result.RetryOfResultId.HasValue))
+                {
+                    var questionIds = byResult[retry.RetryOfResultId!.Value].ToHashSet();
+                    retry.Quiz.Questions.RemoveAll(question => !questionIds.Contains(question.Id));
+                    retry.Quiz.QuestionCount = retry.Quiz.Questions.Count;
+                }
+            }
+
             var assignmentIds = results
                 .Where(result => result.UserId == callerId && result.AssignmentId.HasValue)
                 .Select(result => result.AssignmentId!.Value)

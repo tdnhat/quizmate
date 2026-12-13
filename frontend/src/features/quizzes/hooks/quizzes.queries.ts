@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { libraryKeys } from '@/features/library';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api/api-error';
 import { isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
@@ -58,9 +59,12 @@ export function useQuizById(id: number | undefined, publishedId: string | null =
 }
 
 export function useSubmitResultMutation() {
+	const client = useQueryClient();
 	return useMutation({
 		mutationFn: (request: SubmitResultRequest) => quizzesApi.submitResult(request),
 		onSuccess: () => {
+			void client.invalidateQueries({ queryKey: libraryKeys.all });
+			void client.invalidateQueries({ queryKey: quizzesKeys.results(), refetchType: 'none' });
 			notify.success(TAKE_QUIZ_MESSAGES.submittedToast);
 		},
 	});

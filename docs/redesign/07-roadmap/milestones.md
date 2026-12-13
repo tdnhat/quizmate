@@ -1,6 +1,6 @@
 # Milestones
 
-**M5 đã triển khai đến M5-06, chờ nghiệm thu** (2026-12-13). Đã thay đổi luồng làm bài, kết quả, phòng chơi, Home và danh mục. Xem [kiểm tra còn lại](../../../frontend/VERIFICATION.md). BE-01 và M5-07 còn chờ review [hợp đồng làm lại câu sai](retry-missed-contract.md).
+**M5-01 đến M5-07 và BE-01 đã triển khai, chờ nghiệm thu** (2026-12-13). Đã thay đổi luồng làm bài, kết quả, phòng chơi, Home và danh mục. [Làm lại câu sai](retry-missed-contract.md) lưu kết quả riêng, cập nhật My learning và giữ nguyên bảng xếp hạng. Chưa áp dụng migration. Xem [kiểm tra còn lại](../../../frontend/VERIFICATION.md). Mốc tiếp theo là M6.
 
 **M3 đã triển khai đến M3-05, chờ nghiệm thu** (2026-12-13). M3-01 nhóm rail theo Q4. M3-02 hiển thị khung chờ khi xác thực phiên. M3-03 thu gọn header và chuyển các màn có nút Refresh sang tự cập nhật khi quay lại tab. Hai màn Admin giữ lệnh Refresh trong menu. M3-04 dùng rail 232px trên desktop, rail 64px kèm drawer ở 768–1279px theo R00 và bốn lối tắt theo vai trò trên di động. M3-05 thay biểu tượng compa bằng lưới ô li và chữ QuizMate.
 

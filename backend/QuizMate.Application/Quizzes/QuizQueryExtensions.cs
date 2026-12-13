@@ -109,7 +109,9 @@ namespace QuizMate.Application.Quizzes
                 "rating" => filter.IsDescending
                     ? quizzes.OrderByDescending(quiz => quiz.Reviews.Average(review => (double?)review.Rating) ?? 0)
                     : quizzes.OrderBy(quiz => quiz.Reviews.Average(review => (double?)review.Rating) ?? 0),
-                "completions" => filter.IsDescending ? quizzes.OrderByDescending(quiz => quiz.Results.Count) : quizzes.OrderBy(quiz => quiz.Results.Count),
+                "completions" => filter.IsDescending
+                    ? quizzes.OrderByDescending(quiz => quiz.Results.Count(result => result.RetryOfResultId == null))
+                    : quizzes.OrderBy(quiz => quiz.Results.Count(result => result.RetryOfResultId == null)),
                 "difficulty" => quizzes.OrderByContent(published, quiz => quiz.Difficulty, filter.IsDescending),
                 "questioncount" => quizzes.OrderByContent(published, quiz => quiz.Questions.Count, filter.IsDescending),
                 "updatedat" => filter.IsDescending ? quizzes.OrderByDescending(quiz => quiz.UpdatedAt ?? quiz.CreatedAt) : quizzes.OrderBy(quiz => quiz.UpdatedAt ?? quiz.CreatedAt),

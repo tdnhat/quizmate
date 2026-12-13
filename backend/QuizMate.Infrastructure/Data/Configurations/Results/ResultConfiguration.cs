@@ -19,6 +19,7 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 table.HasCheckConstraint(
                     "ck_results_answer_counts",
                     "\"CorrectAnswersCount\" >= 0 AND \"IncorrectAnswersCount\" >= 0 AND \"UnansweredCount\" >= 0");
+                table.HasCheckConstraint("ck_result_retry", "(source = 'Retry') = (retry_of_result_id IS NOT NULL) AND (retry_of_result_id IS NULL OR assignment_id IS NULL)");
                 table.HasCheckConstraint("ck_results_time_taken", "\"TimeTaken\" >= 0");
             });
 
@@ -27,6 +28,19 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 .HasConversion<string>()
                 .HasMaxLength(32)
                 .IsRequired();
+
+            entity.Property(result => result.RetryOfResultId)
+                .HasColumnName("retry_of_result_id");
+
+            entity.HasIndex(result => new { result.RetryOfResultId, result.PublishedId })
+                .HasDatabaseName("ix_result_retry_of_result_id_published_id");
+
+            entity.HasOne<Result>()
+                .WithMany()
+                .HasForeignKey(result => new { result.RetryOfResultId, result.PublishedId })
+                .HasPrincipalKey(result => new { result.Id, result.PublishedId })
+                .HasConstraintName("fk_result_result_retry_of_result_id")
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.Property(result => result.AssignmentId)
                 .HasColumnName("assignment_id");

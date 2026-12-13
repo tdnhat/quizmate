@@ -18,6 +18,8 @@ export interface ResultResponse {
 	quiz: QuizResponse;
 	userId: number;
 	source: string;
+	retryOfResultId?: number | null;
+	canRetryMissed?: boolean;
 	assignmentId: number | null;
 	score: number;
 	maxScore: number;

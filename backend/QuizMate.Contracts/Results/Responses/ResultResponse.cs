@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using QuizMate.Contracts.Quizzes.Responses;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Results.Entities;
 
 namespace QuizMate.Contracts.Results.Responses
@@ -10,6 +11,9 @@ namespace QuizMate.Contracts.Results.Responses
         public QuizResponse Quiz { get; set; } = null!;
         public int UserId { get; set; }
         public string Source { get; set; } = string.Empty;
+        public int? RetryOfResultId { get; set; }
+        public bool CanRetryMissed => Source == nameof(ResultSource.Solo)
+            && AnswersRevealed && !AssignmentId.HasValue && IncorrectAnswersCount > 0;
         public int? AssignmentId { get; set; }
         public decimal Score { get; set; }
         public decimal MaxScore { get; set; }
@@ -35,6 +39,7 @@ namespace QuizMate.Contracts.Results.Responses
                 Quiz = quiz,
                 UserId = result.UserId,
                 Source = result.Source.ToString(),
+                RetryOfResultId = result.RetryOfResultId,
                 AssignmentId = result.AssignmentId,
                 Score = result.Score,
                 MaxScore = result.MaxScore,
