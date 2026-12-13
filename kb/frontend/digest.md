@@ -63,6 +63,7 @@ Copy `frontend/src/features/curriculum-management/` (the reference feature, plan
 | [`discover`](areas/discover.md) | Signed-in home (`/home`) | `curriculum`, `quizzes` |
 | [`curriculum`](areas/curriculum.md) | Subject browse and detail; the subject picker | `curriculum`, `quizzes` |
 | [`question-bank`](areas/question-bank.md) | Bank editor, Studio import and matrix generation | `question-bank`, `quizzes` |
+| [`analytics`](areas/analytics.md) | Skill map, mistakes, smart practice and classroom heatmap | `analytics`, `classrooms` |
 | [`assignments`](areas/assignments.md) | Assignment management, pinned attempts and gradebook | `assignments`, `results` |
 | [`classrooms`](areas/classrooms.md) | Teaching and enrolled classrooms, rosters, groups and live hosting | `classrooms`, `quiz-sessions` |
 | [`curriculum-management`](areas/curriculum-management.md) | Admin subjects and topics; the reference feature | `curriculum` |

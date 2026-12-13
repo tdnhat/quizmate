@@ -3143,6 +3143,11 @@
           "type": "DateTime?"
         },
         {
+          "name": "AnalyticsProcessed",
+          "type": "bool",
+          "column": "analytics_processed"
+        },
+        {
           "name": "EndedAt",
           "type": "DateTime?"
         },

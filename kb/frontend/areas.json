@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 15,
-        "lines": 1262,
+        "lines": 1266,
         "filesOver300": 1,
         "components": 11,
         "useState": 12
@@ -26,7 +26,7 @@
     "shared": {
       "metrics": {
         "files": 99,
-        "lines": 5990,
+        "lines": 6000,
         "filesOver300": 1,
         "components": 151,
         "hooks": 10,
@@ -90,6 +90,29 @@
         "features/account/views"
       ]
     },
+    "analytics": {
+      "metrics": {
+        "files": 14,
+        "lines": 861,
+        "components": 7,
+        "hooks": 4,
+        "useQuery": 3,
+        "useMutation": 2,
+        "useState": 4,
+        "httpCallSites": 5,
+        "testFiles": 1,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "features/analytics",
+        "features/analytics/api",
+        "features/analytics/configurations",
+        "features/analytics/containers",
+        "features/analytics/hooks",
+        "features/analytics/models",
+        "features/analytics/views"
+      ]
+    },
     "assignments": {
       "metrics": {
         "files": 13,
@@ -100,8 +123,7 @@
         "useMutation": 2,
         "useState": 7,
         "httpCallSites": 11,
-        "testFiles": 1,
-        "unreferencedFiles": 1
+        "testFiles": 1
       },
       "folders": [
         "features/assignments",
@@ -116,7 +138,7 @@
     "classrooms": {
       "metrics": {
         "files": 15,
-        "lines": 1374,
+        "lines": 1380,
         "filesOver300": 1,
         "components": 9,
         "hooks": 11,
@@ -328,7 +350,7 @@
     "quizzes": {
       "metrics": {
         "files": 23,
-        "lines": 2528,
+        "lines": 2544,
         "filesOver300": 1,
         "components": 10,
         "hooks": 7,

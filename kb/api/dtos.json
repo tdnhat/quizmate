@@ -3728,6 +3728,14 @@
           "type": "int"
         },
         {
+          "name": "HasAttempts",
+          "type": "bool"
+        },
+        {
+          "name": "HasPendingAnalytics",
+          "type": "bool"
+        },
+        {
           "name": "OverallMastery",
           "type": "decimal"
         },

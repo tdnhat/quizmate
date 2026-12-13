@@ -189,6 +189,9 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
 
         var first = await SubmitWithoutWorkerAsync(false);
         var second = await SubmitWithoutWorkerAsync(true);
+        var pending = await client.GetAsync<StudentSkillMapResponse>("/api/analytics/skill-map/mine");
+        Assert.True(pending.HasAttempts);
+        Assert.True(pending.HasPendingAnalytics);
         foreach (var id in new[] { second, first, second })
         {
             using var scope = api.Services.CreateScope();
@@ -197,6 +200,8 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
         }
 
         var map = await client.GetAsync<StudentSkillMapResponse>($"/api/analytics/skill-map/mine?subjectId={TestApi.SeededSubjectId}");
+        Assert.True(map.HasAttempts);
+        Assert.False(map.HasPendingAnalytics);
         var item = Assert.Single(map.Items);
         Assert.Equal(2, item.TotalAttempted);
         Assert.Equal(1, item.TotalCorrect);

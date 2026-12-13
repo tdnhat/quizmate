@@ -36,6 +36,7 @@
     "frontend/api/usage.json",
     "frontend/areas.json",
     "frontend/areas/account.md",
+    "frontend/areas/analytics.md",
     "frontend/areas/app-shell.md",
     "frontend/areas/assignments.md",
     "frontend/areas/classrooms.md",
@@ -664,6 +665,17 @@
           "/login",
           "/register",
           "/settings"
+        ]
+      },
+      {
+        "file": "frontend/areas/analytics.md",
+        "headings": [
+          "Owns"
+        ],
+        "area": "analytics",
+        "routes": [
+          "/learning",
+          "/classrooms/:classroomId/heatmap"
         ]
       },
       {

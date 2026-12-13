@@ -1,4 +1,5 @@
 export const CLASSROOM_MESSAGES = {
+	heatmap: 'Topic mastery',
 	title: 'Classrooms',
 	assignments: 'Assignments',
 	teaching: 'Teaching',

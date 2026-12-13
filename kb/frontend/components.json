@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 254,
-    "hook": 106,
+    "component": 261,
+    "hook": 110,
     "context": 0,
     "provider": 2,
     "unused": 58,
@@ -281,6 +281,149 @@
       "importers": 1,
       "importedBy": [
         "account"
+      ]
+    },
+    {
+      "name": "HeatmapContainer",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/containers/heatmap.container.tsx",
+      "line": 20,
+      "default": true,
+      "area": "analytics",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "LearningContainer",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/containers/learning.container.tsx",
+      "line": 16,
+      "default": true,
+      "area": "analytics",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "PracticeForm",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/containers/practice.container.tsx",
+      "line": 14,
+      "default": false,
+      "area": "analytics",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "RemedialDialog",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/containers/remedial.container.tsx",
+      "line": 19,
+      "default": false,
+      "area": "analytics",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "useLearning",
+      "kind": "hook",
+      "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
+      "line": 9,
+      "default": false,
+      "area": "analytics",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "usePractice",
+      "kind": "hook",
+      "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
+      "line": 35,
+      "default": false,
+      "area": "analytics",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "useHeatmap",
+      "kind": "hook",
+      "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
+      "line": 45,
+      "default": false,
+      "area": "analytics",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "useRemedial",
+      "kind": "hook",
+      "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
+      "line": 56,
+      "default": false,
+      "area": "analytics",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "HeatmapView",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/views/heatmap.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "analytics",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "SkillsView",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/views/skills.view.tsx",
+      "line": 6,
+      "default": false,
+      "area": "analytics",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "MistakesView",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/views/skills.view.tsx",
+      "line": 63,
+      "default": false,
+      "area": "analytics",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
       ]
     },
     {
@@ -577,8 +720,9 @@
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "analytics",
         "assignments",
         "classrooms"
       ]
@@ -1115,8 +1259,9 @@
       "default": false,
       "area": "curriculum",
       "layer": "containers",
-      "importers": 7,
+      "importers": 9,
       "importedBy": [
+        "analytics",
         "classrooms",
         "curriculum-management",
         "question-bank",
@@ -2252,7 +2397,7 @@
       "name": "QuizAttempt",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 60,
+      "line": 68,
       "default": false,
       "area": "quizzes",
       "layer": "containers",
@@ -2318,7 +2463,7 @@
       "name": "useSubmitResultMutation",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 45,
+      "line": 51,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -2331,7 +2476,7 @@
       "name": "useResultById",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 54,
+      "line": 60,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -2693,9 +2838,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 29,
+      "importers": 32,
       "importedBy": [
         "account",
+        "analytics",
         "app-shell",
         "assignments",
         "classrooms",
@@ -2718,9 +2864,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 16,
+      "importers": 18,
       "importedBy": [
         "account",
+        "analytics",
         "assignments",
         "classrooms",
         "curriculum-management",
@@ -3157,9 +3304,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 50,
+      "importers": 55,
       "importedBy": [
         "account",
+        "analytics",
         "app-shell",
         "assignments",
         "classrooms",
@@ -3289,9 +3437,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 10,
+      "importers": 12,
       "importedBy": [
         "account",
+        "analytics",
         "assignments",
         "classrooms",
         "question-bank",
@@ -3686,8 +3835,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 14,
       "importedBy": [
+        "analytics",
         "app-shell",
         "assignments",
         "classrooms",
@@ -3793,9 +3943,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 23,
+      "importers": 25,
       "importedBy": [
         "account",
+        "analytics",
         "app-shell",
         "assignments",
         "classrooms",
@@ -3852,8 +4003,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 33,
+      "importers": 35,
       "importedBy": [
+        "analytics",
         "app-shell",
         "assignments",
         "classrooms",
@@ -3877,9 +4029,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 18,
       "importedBy": [
         "account",
+        "analytics",
         "assignments",
         "classrooms",
         "curriculum",
@@ -3918,8 +4071,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 12,
+      "importers": 13,
       "importedBy": [
+        "analytics",
         "app-shell",
         "assignments",
         "classrooms",
@@ -4648,8 +4802,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 20,
+      "importers": 22,
       "importedBy": [
+        "analytics",
         "assignments",
         "classrooms",
         "curriculum",
@@ -4874,7 +5029,7 @@
   ],
   "unreferencedFiles": [
     "frontend/src/features/account/index.ts",
-    "frontend/src/features/assignments/index.ts",
+    "frontend/src/features/analytics/index.ts",
     "frontend/src/features/discover/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",

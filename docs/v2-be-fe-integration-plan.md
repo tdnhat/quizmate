@@ -106,6 +106,12 @@ BE bổ sung `canManage`, `myAttemptCount` và `myLatestResultId` theo người 
 
 ## P6 — Phân tích học tập và giao bài bổ trợ
 
+**Đang triển khai** · P5 đã commit tại `b18e4d6`. Đã nối 5 operation qua [analytics](../frontend/src/features/analytics/api/analytics.api.ts). [Ca nghiệm thu](../frontend/VERIFICATION.md#p6-learning-and-remedial-assignments) chưa chạy.
+
+Skill Map trả thêm `hasAttempts` và `hasPendingAnalytics`. FE kiểm tra lại mỗi 3 giây trong tối đa 10 lượt đọc tự động, cho phép tải lại thủ công và cập nhật sổ sai khi hết chờ. Smart Practice đối chiếu phiên bản khi mở đề. Bảng lớp hiển thị điểm trung bình theo chủ đề. BE chọn học sinh đang hoạt động có điểm chưa làm tròn dưới ngưỡng, loại học sinh chưa có điểm.
+
+Job solo và bài giao đã khóa kết quả chưa tổng hợp. Job live nay đánh dấu phiên và ghi số liệu trong cùng giao dịch. [Migration TrackSessionAnalytics](../backend/QuizMate.Infrastructure/Migrations/20261213090000_TrackSessionAnalytics.cs) chưa áp dụng. Trước khi chuyển phiên bản, ngừng nhận phiên kết thúc mới và xử lý hết job live cũ. Migration đánh dấu mọi phiên đã hoàn tất là đã xử lý vì không có lịch sử xác nhận từng phiên. Job còn chờ của phiên cũ sẽ bị bỏ qua. Migration không sửa số liệu đã cộng trùng trước đó. Phiên do tác vụ dọn dẹp đóng không tạo job.
+
 - [ ] Tạo `features/analytics` với Skill Map và Mistake Notebook tại `/learning`. Lọc theo môn, chủ đề, câu đã khắc phục. Phân biệt chưa có kết quả, dữ liệu chờ tổng hợp và lỗi. Đối chiếu job [StudentAnalyticsManager](../backend/QuizMate.Application/Analytics/Jobs/StudentAnalyticsManager.cs) với dữ liệu solo, bài giao và live.
 - [ ] Tạo Smart Practice theo môn, 1–30 câu và ưu tiên câu sai. Hiển thị số câu từ lỗi cũ và kho. Mở đúng quiz, kiểm tra phiên bản với `publishedId` trả về. Xử lý thiếu câu và tải lại sau khi tổng hợp.
 - [ ] Thêm heatmap trong lớp, kèm bảng số liệu đọc được bằng bàn phím. Từ một chủ đề, chọn ngưỡng thành thạo 0–100, số câu, chế độ và hạn theo [AnalyticsRequests](../backend/QuizMate.Contracts/Analytics/Requests/AnalyticsRequests.cs). Xác nhận trước khi tạo bài bổ trợ, mở bài vừa tạo và làm mới danh sách.

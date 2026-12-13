@@ -113,7 +113,17 @@ namespace QuizMate.Application.Analytics.Jobs
             }
         }
 
-        public async Task UpdateFromSessionAsync(int quizSessionId, CancellationToken cancellationToken)
+        public Task UpdateFromSessionAsync(int quizSessionId, CancellationToken cancellationToken) =>
+            _unitOfWork.ExecuteTransactionAsync(async token =>
+            {
+                // The conditional update and the aggregates must commit or roll back together.
+                if (await _quizSessionRepo.ClaimPendingAnalyticsAsync(quizSessionId, token) == 1)
+                {
+                    await ApplySessionAsync(quizSessionId, cancellationToken: token);
+                }
+            }, cancellationToken: cancellationToken);
+
+        private async Task ApplySessionAsync(int quizSessionId, CancellationToken cancellationToken)
         {
             ClearCaches();
             var session = await _quizSessionRepo.FindWithQuestionsAndAnswersAsync(quizSessionId, cancellationToken);

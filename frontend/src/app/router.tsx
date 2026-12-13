@@ -6,6 +6,7 @@ import { CurriculumManagementPage } from '@/features/curriculum-management/lazy'
 import { SubjectsPage, SubjectDetailPage } from '@/features/curriculum/lazy';
 import { HomePage } from '@/features/discover/lazy';
 import { LandingPage } from '@/features/landing/lazy';
+import { LearningPage, HeatmapPage } from '@/features/analytics/lazy';
 import { AssignmentsPage, AssignmentPage, AssignmentTakePage } from '@/features/assignments/lazy';
 import { ClassroomsPage, ClassroomDetailPage } from '@/features/classrooms/lazy';
 import { LibraryPage } from '@/features/library/lazy';
@@ -108,6 +109,8 @@ export const router = createBrowserRouter([
 						element: <RequireAuth />,
 						children: [
 							{ path: APP_ROUTES.home, element: <HomePage /> },
+							{ path: APP_ROUTES.learning, element: <LearningPage /> },
+							{ path: '/classrooms/:classroomId/heatmap', element: <HeatmapPage /> },
 							{ path: APP_ROUTES.assignments, element: <AssignmentsPage /> },
 							{ path: '/assignments/:assignmentId', element: <AssignmentPage /> },
 							{

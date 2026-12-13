@@ -8,7 +8,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using QuizMate.Application.Abstractions.Realtime;
+using QuizMate.Application.Analytics.Jobs;
 using QuizMate.Application.QuizSessions.Jobs;
+using QuizMate.Contracts.Analytics.Responses;
+using QuizMate.Contracts.Common;
 using QuizMate.Application.QuizSessions.Policies;
 using QuizMate.Contracts.QuizSessions.Requests;
 using QuizMate.Contracts.QuizSessions.Responses;
@@ -153,6 +156,39 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
 
     private static async Task ControlAsync(HubClient client, int sessionId, string action, HttpStatusCode expected = HttpStatusCode.NoContent) =>
         await (await client.PostAsync(Live(sessionId, action))).ShouldHaveStatus(expected);
+
+    [Fact]
+    public async Task CompletedSession_RetriedAnalyticsJob_RecordsOneMistake()
+    {
+        var (teacher, quiz, session) = await CreateSessionAsync();
+        var student = await api.CreateUserAsync("participant");
+        var question = Assert.Single(await api.GetPublishedQuestionsAsync(quiz));
+        var wrong = question.Answers.First(answer => !answer.IsCorrect);
+        await using var host = await HubClient.ConnectAsync(api, teacher);
+        await using var player = await HubClient.ConnectAsync(api, student);
+        await JoinAsync(host, session.Id);
+        await JoinAsync(player, session.Id);
+        await ControlAsync(host, session.Id, "/start");
+        await ControlAsync(host, session.Id, "/advance-question");
+        await (await SubmitAsync(player, session.Id, question.Id, wrong.Id, 3)).ShouldHaveStatus(HttpStatusCode.OK);
+        await ControlAsync(host, session.Id, "/advance-question");
+
+        var client = api.Client(student);
+        const string url = "/api/analytics/skill-map/mine";
+        Assert.True((await client.GetAsync<StudentSkillMapResponse>(url)).HasPendingAnalytics);
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            using var scope = api.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<UpdateStudentAnalyticsFromSessionJob>()
+                .ExecuteAsync(session.Id, CancellationToken.None);
+        }
+
+        var skills = await client.GetAsync<StudentSkillMapResponse>(url);
+        Assert.True(skills.HasAttempts);
+        Assert.False(skills.HasPendingAnalytics);
+        var mistakes = await client.GetAsync<PagingResult<MistakeEntryResponse>>("/api/analytics/mistakes/mine");
+        Assert.Equal(1, Assert.Single(mistakes.Items).WrongCount);
+    }
 
     [Fact]
     public async Task LiveSession_FullFlow_HostAndParticipantReceiveMessages()

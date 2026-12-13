@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import { useParams, Navigate } from 'react-router-dom';
+import { APP_ROUTES } from '@/config/app-routes';
+import { useClassroom, type Classroom } from '@/features/classrooms';
+import { SubjectPickerContainer } from '@/features/curriculum';
+import { parseEntityId } from '@/lib/entity-id';
+import { getApiErrorMessage } from '@/shared/api/api-error';
+import { hasRole, isAdmin } from '@/shared/auth/permissions';
+import { useSession } from '@/shared/auth/use-session';
+import { PageHeader } from '@/shared/ui/page-header';
+import { LoadError } from '@/shared/ui/load-error';
+import { Button } from '@/shared/ui/button';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { M } from '../configurations/messages.const';
+import { useHeatmap } from '../hooks/analytics.queries';
+import type { Topic } from '../models/analytics';
+import { HeatmapView } from '../views/heatmap.view';
+import { RemedialDialog } from './remedial.container';
+
+export default function HeatmapContainer() {
+	const id = parseEntityId(useParams().classroomId) ?? 0;
+	const room = useClassroom(id);
+	const { user } = useSession();
+	if (!id || room.isError)
+		return (
+			<LoadError
+				mode="page"
+				message={room.error ? getApiErrorMessage(room.error) : M.invalid}
+				onRetry={id ? () => void room.refetch() : undefined}
+			/>
+		);
+	if (!room.data || !user) return <Skeleton className="h-40" />;
+	if (!(isAdmin(user) || (hasRole(user, 'Teacher') && room.data.teacherId === user.id)))
+		return <Navigate replace to={APP_ROUTES.forbidden} />;
+	return <ClassTopics key={id + '-' + user.id} room={room.data} />;
+}
+function ClassTopics({ room }: { room: Classroom }) {
+	const [subject, setSubject] = useState(room.subjectId ?? undefined);
+	const [topic, setTopic] = useState<Topic>();
+	const q = useHeatmap(room.id, subject);
+	return (
+		<div className="container mx-auto max-w-6xl space-y-5 p-4">
+			<PageHeader
+				title={M.heatmap}
+				breadcrumbs={[
+					{ label: room.name, to: APP_ROUTES.classroom(room.id) },
+					{ label: M.heatmap },
+				]}
+				actions={
+					<Button
+						variant="outline"
+						disabled={q.isFetching}
+						onClick={() => void q.refetch()}
+					>
+						{M.refresh}
+					</Button>
+				}
+			/>
+			<SubjectPickerContainer
+				idPrefix="heatmap"
+				subjectId={subject}
+				initialCurriculumId={room.curriculumId}
+				initialGradeId={room.gradeId}
+				savedSubjectName={
+					subject === room.subjectId ? (room.subjectName ?? undefined) : undefined
+				}
+				onSubjectChange={(s) => {
+					setSubject(s?.id);
+					setTopic(undefined);
+				}}
+			/>
+			{!subject && room.subjectName && (
+				<p>
+					{M.roomDefault} · {room.subjectName}
+				</p>
+			)}
+			{q.isError ? (
+				<LoadError
+					mode="inline"
+					message={getApiErrorMessage(q.error)}
+					onRetry={() => void q.refetch()}
+				/>
+			) : q.data ? (
+				<HeatmapView data={q.data} assign={room.isArchived ? undefined : setTopic} />
+			) : (
+				<Skeleton className="h-40" />
+			)}
+			{topic && !room.isArchived && !q.isError && (
+				<RemedialDialog id={room.id} topic={topic} close={() => setTopic(undefined)} />
+			)}
+		</div>
+	);
+}

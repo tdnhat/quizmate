@@ -143,3 +143,11 @@ export const QUESTION_BANK_ENDPOINTS = {
 	generate: 'quizzes/generate-from-matrix',
 	importItems: (id: number) => `quizzes/${id}/questions/import-from-bank`,
 } as const;
+
+export const ANALYTICS_ENDPOINTS = {
+	skills: 'analytics/skill-map/mine',
+	mistakes: 'analytics/mistakes/mine',
+	practice: 'analytics/smart-practice',
+	heatmap: (id: number) => `classrooms/${id}/heatmap`,
+	remedial: (id: number) => `classrooms/${id}/remedial-assignments`,
+} as const;

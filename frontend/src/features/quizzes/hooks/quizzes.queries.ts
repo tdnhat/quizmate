@@ -34,9 +34,15 @@ export function useRecentQuizzes() {
 	});
 }
 
-export function useQuizById(id: number | undefined) {
+export function useQuizById(id: number | undefined, publishedId: string | null = null) {
 	return useQuery({
-		queryKey: quizzesKeys.detail(id ?? 0),
+		queryKey:
+			publishedId === null
+				? quizzesKeys.detail(id ?? 0)
+				: quizzesKeys.practice(id ?? 0, publishedId),
+		...(publishedId !== null
+			? { gcTime: 0, staleTime: Infinity, refetchOnWindowFocus: false }
+			: {}),
 		queryFn: () => quizzesApi.getById(id!),
 		enabled: Boolean(id && id > 0),
 	});

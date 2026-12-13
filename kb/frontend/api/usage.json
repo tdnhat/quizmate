@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 130,
-    "matched": 130,
+    "callSites": 135,
+    "matched": 135,
     "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 127,
-    "operationsUncalled": 23
+    "operationsCalled": 132,
+    "operationsUncalled": 18
   },
   "calls": [
     {
@@ -118,6 +118,56 @@
       "area": "account",
       "operationId": "Account.ChangePassword",
       "route": "api/auth/me/change-password"
+    },
+    {
+      "verb": "GET",
+      "url": "analytics/skill-map/mine",
+      "file": "frontend/src/features/analytics/api/analytics.api.ts",
+      "line": 17,
+      "function": null,
+      "area": "analytics",
+      "operationId": "Analytics.GetMySkillMap",
+      "route": "api/analytics/skill-map/mine"
+    },
+    {
+      "verb": "GET",
+      "url": "analytics/mistakes/mine",
+      "file": "frontend/src/features/analytics/api/analytics.api.ts",
+      "line": 22,
+      "function": null,
+      "area": "analytics",
+      "operationId": "Analytics.GetMyMistakes",
+      "route": "api/analytics/mistakes/mine"
+    },
+    {
+      "verb": "POST",
+      "url": "analytics/smart-practice",
+      "file": "frontend/src/features/analytics/api/analytics.api.ts",
+      "line": 28,
+      "function": null,
+      "area": "analytics",
+      "operationId": "Analytics.CreateSmartPractice",
+      "route": "api/analytics/smart-practice"
+    },
+    {
+      "verb": "GET",
+      "url": "classrooms/{}/heatmap",
+      "file": "frontend/src/features/analytics/api/analytics.api.ts",
+      "line": 32,
+      "function": null,
+      "area": "analytics",
+      "operationId": "Classroom.GetHeatmap",
+      "route": "api/classrooms/{id:int}/heatmap"
+    },
+    {
+      "verb": "POST",
+      "url": "classrooms/{}/remedial-assignments",
+      "file": "frontend/src/features/analytics/api/analytics.api.ts",
+      "line": 38,
+      "function": null,
+      "area": "analytics",
+      "operationId": "Classroom.CreateRemedialAssignment",
+      "route": "api/classrooms/{id:int}/remedial-assignments"
     },
     {
       "verb": "GET",
@@ -1318,27 +1368,9 @@
       "area": "account"
     },
     {
-      "operationId": "Analytics.CreateSmartPractice",
-      "verb": "POST",
-      "route": "api/analytics/smart-practice",
-      "area": "analytics"
-    },
-    {
       "operationId": "Analytics.GetChildDashboard",
       "verb": "GET",
       "route": "api/analytics/children/{studentId:int}/dashboard",
-      "area": "analytics"
-    },
-    {
-      "operationId": "Analytics.GetMyMistakes",
-      "verb": "GET",
-      "route": "api/analytics/mistakes/mine",
-      "area": "analytics"
-    },
-    {
-      "operationId": "Analytics.GetMySkillMap",
-      "verb": "GET",
-      "route": "api/analytics/skill-map/mine",
       "area": "analytics"
     },
     {
@@ -1352,18 +1384,6 @@
       "verb": "POST",
       "route": "api/analytics/weekly-digests/{id:int}/read",
       "area": "analytics"
-    },
-    {
-      "operationId": "Classroom.CreateRemedialAssignment",
-      "verb": "POST",
-      "route": "api/classrooms/{id:int}/remedial-assignments",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.GetHeatmap",
-      "verb": "GET",
-      "route": "api/classrooms/{id:int}/heatmap",
-      "area": "classrooms"
     },
     {
       "operationId": "Family.AcceptInvite",

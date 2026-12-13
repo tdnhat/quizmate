@@ -19,6 +19,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public int HostId { get; private set; }
         public int? ClassroomId { get; private set; }
         public DateTime? StartedAt { get; private set; }
+        public bool AnalyticsProcessed { get; private set; }
         public DateTime? EndedAt { get; private set; }
         public QuizSessionStatus Status { get; private set; } = QuizSessionStatus.Waiting;
         public string JoinCode { get; private set; } = string.Empty;

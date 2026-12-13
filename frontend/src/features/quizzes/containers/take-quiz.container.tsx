@@ -2,7 +2,7 @@ import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
 import { isApiError } from '@/shared/api/api-error';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useBlocker, useNavigate, useParams } from 'react-router-dom';
+import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { parseEntityId } from '@/lib/entity-id';
@@ -29,13 +29,21 @@ const LOW_TIME_SECONDS = 60;
 export function TakeQuizContainer() {
 	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
 	const quizId = parseEntityId(rawQuizId);
-	const quizQuery = useQuizById(quizId);
+	const [params] = useSearchParams();
+	const pinned = params.get('publishedId');
+	const quizQuery = useQuizById(quizId, pinned);
 	if (quizQuery.isLoading) {
 		return <PageLoader />;
 	}
 
 	const quiz = quizQuery.data;
-	if (quizQuery.isError || !quiz || quiz.questions.length === 0) {
+	if (
+		quizQuery.isError ||
+		!quiz ||
+		quiz.questions.length === 0 ||
+		(pinned !== null &&
+			(quiz.id !== quizId || String(quiz.publishedId) !== pinned || !quiz.publishedId))
+	) {
 		return (
 			<div className="container mx-auto max-w-4xl p-4">
 				<LoadError

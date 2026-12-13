@@ -63,7 +63,7 @@ const SAMPLE_QUIZ: TakeQuizResponse = {
 	],
 };
 
-function renderTakeQuiz() {
+function renderTakeQuiz(search = '') {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 	});
@@ -87,7 +87,7 @@ function renderTakeQuiz() {
 				],
 			},
 		],
-		{ initialEntries: ['/quizzes/10/take'] },
+		{ initialEntries: ['/quizzes/10/take' + search] },
 	);
 	return render(
 		<QueryClientProvider client={queryClient}>
@@ -117,6 +117,11 @@ describe('TakeQuizContainer', () => {
 		vi.spyOn(quizzesApi, 'getById').mockResolvedValue(SAMPLE_QUIZ);
 	});
 
+	it('refuses to start another publication for smart practice', async () => {
+		renderTakeQuiz('?publishedId=56');
+		expect(await screen.findByText(TAKE_QUIZ_MESSAGES.loadErrorTitle)).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'useState' })).not.toBeInTheDocument();
+	});
 	it('submits without asking when every question is answered, and sends publishedId', async () => {
 		const user = userEvent.setup();
 		const submitSpy = vi.spyOn(quizzesApi, 'submitResult').mockResolvedValue(901);

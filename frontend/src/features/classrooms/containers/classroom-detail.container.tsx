@@ -122,6 +122,11 @@ function RoomDetail({ id }: { id: number }) {
 				<Button asChild variant="outline">
 					<Link to={APP_ROUTES.classAssignments(id)}>{M.assignments}</Link>
 				</Button>
+				{manager && (
+					<Button asChild variant="outline">
+						<Link to={APP_ROUTES.heatmap(id)}>{M.heatmap}</Link>
+					</Button>
+				)}
 			</nav>
 			{canEdit && (
 				<div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4">

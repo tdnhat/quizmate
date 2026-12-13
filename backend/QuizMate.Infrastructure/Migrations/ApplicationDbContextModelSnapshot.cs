@@ -1685,6 +1685,12 @@ namespace QuizMate.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AnalyticsProcessed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("analytics_processed");
+
                     b.Property<int?>("ClassroomId")
                         .HasColumnType("integer")
                         .HasColumnName("classroom_id");

@@ -76,6 +76,16 @@ Use the owning teacher, another teacher and two students in isolated sessions. R
 | Generate with overlapping rules and insufficient supply. Verify 1–100 bounds, counts, unique IDs and draft editing before publish. | Not run | Not run |
 | Check long Markdown, LaTeX, raw HTML, broken audio and plaintext in preview, solo, live and results. Inspect learner payloads for answers and verify fractional scoring. | Not run | Not run |
 
+## P6 Learning and remedial assignments
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Compare no attempts, pending jobs, results without topics, empty filters and errors. Verify refresh after solo, assignment and live jobs, then retry each job and check counts. | Not run | Not run |
+| Filter by subject and topic. Page through mistakes and include resolved entries. Verify unreleased exam mistakes stay out of responses and practice. | Not run | Not run |
+| Generate 1 and 30 questions with both priorities. Check shortages, source counts, mismatched publication and result refresh. | Not run | Not run |
+| Verify manager access, archived rooms, keyboard scrolling, empty cells and actual zeroes. Compare unrounded threshold eligibility, including nobody below threshold. | Not run | Not run |
+| Review and edit both modes, local deadline and question count before confirmation. Verify target students, new detail and refreshed list. | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.
