@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTab, TabsPanel } from '@ui-sdk/react/tabs';
+import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -92,33 +92,14 @@ export function LibraryContainer() {
 			/>
 
 			<Tabs
+				label={LIBRARY_MESSAGES.title}
 				value={activeTab}
-				onValueChange={(tab) => {
-					if (tab) handleTabChange(tab);
-				}}
-				className="space-y-4"
+				onValueChange={handleTabChange}
+				items={(['mine', 'saved', 'results', 'sessions'] as const).map((value) => ({
+					value,
+					label: LIBRARY_MESSAGES.tabs[value],
+				}))}
 			>
-				<TabsList
-					aria-label={LIBRARY_MESSAGES.title}
-					className="flex h-10 max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-lg bg-surface-muted p-1 text-text-secondary @md:inline-flex"
-				>
-					{(
-						[
-							['mine', LIBRARY_MESSAGES.tabs.mine],
-							['saved', LIBRARY_MESSAGES.tabs.saved],
-							['results', LIBRARY_MESSAGES.tabs.results],
-							['sessions', LIBRARY_MESSAGES.tabs.sessions],
-						] as const
-					).map(([tabKey, label]) => (
-						<TabsTab
-							key={tabKey}
-							value={tabKey}
-							className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-ring data-selected:bg-surface data-selected:text-text-primary data-selected:shadow-sm"
-						>
-							{label}
-						</TabsTab>
-					))}
-				</TabsList>
 				<TabsPanel value="mine" className="space-y-4">
 					<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 @xl:flex-row @xl:items-center @xl:justify-between">
 						<SearchBox

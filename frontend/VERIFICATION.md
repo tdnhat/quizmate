@@ -2,6 +2,13 @@
 
 ## Redesign M2 · Shared controls
 
+2026-12-13 · Chrome · M2-03
+
+- Opened `/__ui?tab=feedback&source=home`. Home selected Form controls, Right selected Quiz results and End returned to Feedback. Each panel matched the URL and retained `source=home`.
+- At 500% browser zoom the final tab scrolled into view within the strip. Moved the gallery focus outline inside the scroll area after observing clipped edges.
+- Reviewed the Teaching permission check, manager-only heatmap link and the existing differences in query handling between Library, Classrooms and Curriculum. The detector found no candidates in 14 files.
+- Added a Library deep link and keyboard regression case. Authenticated flows and exact device viewports remain unverified. No project tests or builds were run.
+
 2026-12-13 · Chrome · M2-02
 
 - Verified the shared heading and theme controls on `/__ui`. The dark busy button retained a full-contrast label and spinner.

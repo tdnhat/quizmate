@@ -345,6 +345,19 @@
 	--color-info-foreground: var(--info-foreground);
 }
 
+/* The local gradients cover the fixed edge fades when the list reaches either end. */
+@layer components {
+	.view-tabs {
+		--focus-offset: -2px;
+		background:
+			linear-gradient(to right, var(--background) 50%, transparent) left / 2rem 100% local,
+			linear-gradient(to left, var(--background) 50%, transparent) right / 2rem 100% local,
+			linear-gradient(to right, var(--border-control), transparent) left / 0.75rem 100% scroll,
+			linear-gradient(to left, var(--border-control), transparent) right / 0.75rem 100% scroll;
+		background-repeat: no-repeat;
+	}
+}
+
 @utility page-reading {
 	margin-inline: auto;
 	width: 100%;

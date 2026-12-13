@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { notify } from '@/shared/notify';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
@@ -34,6 +36,14 @@ const SAMPLE_ROWS: SampleRow[] = [
 	{ id: 1, name: 'Science & Nature', status: 'Active' },
 	{ id: 2, name: 'World History', status: 'Draft' },
 ];
+
+const GALLERY_TABS = [
+	{ value: 'controls', label: 'Form controls' },
+	{ value: 'results', label: 'Quiz results' },
+	{ value: 'actions', label: 'Actions & dialogs' },
+	{ value: 'data', label: 'Tables & pagination' },
+	{ value: 'feedback', label: 'Feedback' },
+] as const;
 
 const GALLERY_MESSAGES = {
 	title: 'QuizMate V2 UI Gallery',
@@ -167,6 +177,9 @@ function ControlExamples({ onReset }: { onReset: () => void }) {
 }
 
 export function UiGalleryPage() {
+	const [params, setParams] = useSearchParams();
+	const activeTab =
+		GALLERY_TABS.find((item) => item.value === params.get('tab'))?.value ?? 'controls';
 	const [exampleKey, setExampleKey] = useState(0);
 	const [search, setSearch] = useState('');
 	const [tags, setTags] = useState<string[]>(['quiz', 'react']);
@@ -218,129 +231,158 @@ export function UiGalleryPage() {
 				actions={<ThemeModeControl size="sm" />}
 			/>
 
-			<section className="overflow-hidden rounded-container border bg-surface">
-				<div className="bg-notebook-grid flex flex-wrap items-center justify-between gap-stack-md p-stack-md">
-					<div>
-						<h2 className="type-h2">{RESULT_SAMPLE.title}</h2>
-						<p lang="vi" className="type-caption text-text-secondary">
-							{RESULT_SAMPLE.subject}
-						</p>
-					</div>
-					<p className="type-display text-success">
-						{(RESULT_SAMPLE.correct / RESULT_SAMPLE.total) * 100}%
-					</p>
-				</div>
-				<div lang="vi" className="flex flex-col gap-inline-sm border-t p-stack-md">
-					<p className="type-numeric text-text-secondary">
-						{RESULT_SAMPLE.correct} / {RESULT_SAMPLE.total}
-					</p>
-					<h3 className="type-question">{RESULT_SAMPLE.question}</h3>
-					<p className="type-body">{RESULT_SAMPLE.answer}</p>
-				</div>
-			</section>
-
-			<ControlExamples key={exampleKey} onReset={() => setExampleKey((key) => key + 1)} />
-
-			<Card>
-				<CardHeader>
-					<CardTitle>Actions, dialogs & notifications</CardTitle>
-				</CardHeader>
-				<CardContent className="flex flex-wrap gap-3">
-					<Button onClick={() => setFormOpen(true)}>Open FormDialog</Button>
-					<Button variant="outline" onClick={() => setConfirmOpen(true)}>
-						Open ConfirmDialog
-					</Button>
-					<Button variant="destructive" onClick={() => setDangerOpen(true)}>
-						Open Danger Confirm (Replacement)
-					</Button>
-					<Button variant="secondary" onClick={() => notify.success('Action succeeded')}>
-						Toast Success
-					</Button>
-					<Button variant="secondary" onClick={() => notify.error('Something failed')}>
-						Toast Error
-					</Button>
-				</CardContent>
-			</Card>
-
-			<Card>
-				<CardHeader>
-					<CardTitle>Inputs: SearchBox & TagInput</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-4">
-					<SearchBox
-						value={search}
-						onChange={setSearch}
-						placeholder="Search items..."
-						ariaLabel="Search items"
-						width="320px"
+			<Tabs
+				label={GALLERY_MESSAGES.title}
+				items={GALLERY_TABS}
+				value={activeTab}
+				onValueChange={(value) => {
+					const next = new URLSearchParams(params);
+					next.set('tab', value);
+					setParams(next, { replace: true });
+				}}
+			>
+				<TabsPanel value="controls" className="space-y-6">
+					<ControlExamples
+						key={exampleKey}
+						onReset={() => setExampleKey((key) => key + 1)}
 					/>
-					<TagInput
-						value={tags}
-						onChange={setTags}
-						placeholder="Add a tag..."
-						ariaLabel="Tags"
-					/>
-				</CardContent>
-			</Card>
 
-			<Card>
-				<CardHeader>
-					<CardTitle>DataTable & Pagination</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-4">
-					<DataTable columns={columns} rows={SAMPLE_ROWS} getRowId={(r) => r.id} />
-					<Pagination
-						page={page}
-						pageSize={pageSize}
-						totalCount={42}
-						onPageChange={setPage}
-						onPageSizeChange={setPageSize}
-					/>
-				</CardContent>
-			</Card>
-
-			<Card>
-				<CardHeader>
-					<CardTitle>States: EmptyState, LoadError, PageLoader</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-6">
-					<div className="flex flex-wrap gap-2" aria-label="Status examples">
-						<StatusBadge tone="warning">Draft</StatusBadge>
-						<StatusBadge tone="success">Published</StatusBadge>
-						<StatusBadge tone="danger">Publish failed</StatusBadge>
-					</div>
-					<EmptyState
-						layout="inline"
-						variant="none-yet"
-						title="No reviews yet"
-						description="Finish the quiz to leave the first review."
-					/>
-					<div className="grid gap-4 md:grid-cols-2">
-						<EmptyState
-							variant="none-yet"
-							title="No items yet"
-							description="Create your first item to get started."
-							action={{
-								label: 'Create item',
-								onClick: () => setFormOpen(true),
-							}}
-						/>
-						<EmptyState
-							variant="no-results"
-							title="No matching items"
-							description="Try adjusting your search or filters."
-							onClearFilters={() => setSearch('')}
-						/>
-					</div>
-					<LoadError
-						mode="inline"
-						message="Failed to fetch records."
-						onRetry={() => notify.info('Retrying...')}
-					/>
-					<PageLoader className="min-h-[100px]" />
-				</CardContent>
-			</Card>
-
+					<Card>
+						<CardHeader>
+							<CardTitle>Inputs: SearchBox & TagInput</CardTitle>
+						</CardHeader>
+						<CardContent className="space-y-4">
+							<SearchBox
+								value={search}
+								onChange={setSearch}
+								placeholder="Search items..."
+								ariaLabel="Search items"
+								width="320px"
+							/>
+							<TagInput
+								value={tags}
+								onChange={setTags}
+								placeholder="Add a tag..."
+								ariaLabel="Tags"
+							/>
+						</CardContent>
+					</Card>
+				</TabsPanel>
+				<TabsPanel value="results">
+					<section className="overflow-hidden rounded-container border bg-surface">
+						<div className="bg-notebook-grid flex flex-wrap items-center justify-between gap-stack-md p-stack-md">
+							<div>
+								<h2 className="type-h2">{RESULT_SAMPLE.title}</h2>
+								<p lang="vi" className="type-caption text-text-secondary">
+									{RESULT_SAMPLE.subject}
+								</p>
+							</div>
+							<p className="type-display text-success">
+								{(RESULT_SAMPLE.correct / RESULT_SAMPLE.total) * 100}%
+							</p>
+						</div>
+						<div lang="vi" className="flex flex-col gap-inline-sm border-t p-stack-md">
+							<p className="type-numeric text-text-secondary">
+								{RESULT_SAMPLE.correct} / {RESULT_SAMPLE.total}
+							</p>
+							<h3 className="type-question">{RESULT_SAMPLE.question}</h3>
+							<p className="type-body">{RESULT_SAMPLE.answer}</p>
+						</div>
+					</section>
+				</TabsPanel>
+				<TabsPanel value="actions">
+					<Card>
+						<CardHeader>
+							<CardTitle>Actions, dialogs & notifications</CardTitle>
+						</CardHeader>
+						<CardContent className="flex flex-wrap gap-3">
+							<Button onClick={() => setFormOpen(true)}>Open FormDialog</Button>
+							<Button variant="outline" onClick={() => setConfirmOpen(true)}>
+								Open ConfirmDialog
+							</Button>
+							<Button variant="destructive" onClick={() => setDangerOpen(true)}>
+								Open Danger Confirm (Replacement)
+							</Button>
+							<Button
+								variant="secondary"
+								onClick={() => notify.success('Action succeeded')}
+							>
+								Toast Success
+							</Button>
+							<Button
+								variant="secondary"
+								onClick={() => notify.error('Something failed')}
+							>
+								Toast Error
+							</Button>
+						</CardContent>
+					</Card>
+				</TabsPanel>
+				<TabsPanel value="data">
+					<Card>
+						<CardHeader>
+							<CardTitle>DataTable & Pagination</CardTitle>
+						</CardHeader>
+						<CardContent className="space-y-4">
+							<DataTable
+								columns={columns}
+								rows={SAMPLE_ROWS}
+								getRowId={(r) => r.id}
+							/>
+							<Pagination
+								page={page}
+								pageSize={pageSize}
+								totalCount={42}
+								onPageChange={setPage}
+								onPageSizeChange={setPageSize}
+							/>
+						</CardContent>
+					</Card>
+				</TabsPanel>
+				<TabsPanel value="feedback">
+					<Card>
+						<CardHeader>
+							<CardTitle>States: EmptyState, LoadError, PageLoader</CardTitle>
+						</CardHeader>
+						<CardContent className="space-y-6">
+							<div className="flex flex-wrap gap-2" aria-label="Status examples">
+								<StatusBadge tone="warning">Draft</StatusBadge>
+								<StatusBadge tone="success">Published</StatusBadge>
+								<StatusBadge tone="danger">Publish failed</StatusBadge>
+							</div>
+							<EmptyState
+								layout="inline"
+								variant="none-yet"
+								title="No reviews yet"
+								description="Finish the quiz to leave the first review."
+							/>
+							<div className="grid gap-4 md:grid-cols-2">
+								<EmptyState
+									variant="none-yet"
+									title="No items yet"
+									description="Create your first item to get started."
+									action={{
+										label: 'Create item',
+										onClick: () => setFormOpen(true),
+									}}
+								/>
+								<EmptyState
+									variant="no-results"
+									title="No matching items"
+									description="Try adjusting your search or filters."
+									onClearFilters={() => setSearch('')}
+								/>
+							</div>
+							<LoadError
+								mode="inline"
+								message="Failed to fetch records."
+								onRetry={() => notify.info('Retrying...')}
+							/>
+							<PageLoader className="min-h-[100px]" />
+						</CardContent>
+					</Card>
+				</TabsPanel>
+			</Tabs>
 			<FormDialog
 				open={formOpen}
 				onOpenChange={setFormOpen}

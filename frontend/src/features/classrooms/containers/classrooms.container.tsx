@@ -6,6 +6,7 @@ import { useSession } from '@/shared/auth/use-session';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
+import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
@@ -40,37 +41,9 @@ export function ClassroomsContainer() {
 		else next.delete(key);
 		setParams(next, { replace: true });
 	};
-	return (
-		<div className="page-data space-y-5">
-			<PageHeader
-				title={M.title}
-				actions={
-					<div className="flex flex-wrap gap-2">
-						<Button
-							variant={canTeach ? 'outline' : 'default'}
-							onClick={() => setDialog('join')}
-						>
-							{M.join}
-						</Button>
-						{canTeach && <Button onClick={() => setDialog('new')}>{M.newRoom}</Button>}
-					</div>
-				}
-			/>
+	const classroomList = (
+		<div className="space-y-5">
 			<div className="flex flex-wrap items-center gap-3">
-				{canTeach && (
-					<nav aria-label={M.title} className="flex flex-wrap gap-2">
-						{(['teaching', 'enrolled'] as const).map((key) => (
-							<Button
-								key={key}
-								aria-pressed={teaching === (key === 'teaching')}
-								variant={teaching === (key === 'teaching') ? 'secondary' : 'ghost'}
-								onClick={() => setParams({ tab: key })}
-							>
-								{M[key]}
-							</Button>
-						))}
-					</nav>
-				)}
 				<SearchBox
 					key={String(teaching)}
 					className="min-w-0 flex-1"
@@ -168,6 +141,41 @@ export function ClassroomsContainer() {
 						onPageChange={(v) => change('page', String(v))}
 					/>
 				</>
+			)}
+		</div>
+	);
+
+	return (
+		<div className="page-data space-y-5">
+			<PageHeader
+				title={M.title}
+				actions={
+					<div className="flex flex-wrap gap-2">
+						<Button
+							variant={canTeach ? 'outline' : 'default'}
+							onClick={() => setDialog('join')}
+						>
+							{M.join}
+						</Button>
+						{canTeach && <Button onClick={() => setDialog('new')}>{M.newRoom}</Button>}
+					</div>
+				}
+			/>
+			{canTeach ? (
+				<Tabs
+					label={M.title}
+					value={teaching ? 'teaching' : 'enrolled'}
+					onValueChange={(tab) => setParams({ tab })}
+					items={[
+						{ value: 'teaching', label: M.teaching },
+						{ value: 'enrolled', label: M.enrolled },
+					]}
+				>
+					<TabsPanel value="teaching">{teaching && classroomList}</TabsPanel>
+					<TabsPanel value="enrolled">{!teaching && classroomList}</TabsPanel>
+				</Tabs>
+			) : (
+				classroomList
 			)}
 			{dialog === 'new' && canTeach && <RoomForm close={close} done={done} />}
 			{dialog === 'join' && (

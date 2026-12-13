@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { Button } from '@/shared/ui/button';
+import { TabLinks } from '@/shared/ui/routed-tabs';
 import { PageHeader } from '@/shared/ui/page-header';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -115,19 +116,14 @@ function RoomDetail({ id }: { id: number }) {
 					)
 				}
 			/>
-			<nav aria-label={M.title} className="flex flex-wrap gap-2">
-				<Button variant="secondary" aria-current="page">
-					{M.members}
-				</Button>
-				<Button asChild variant="outline">
-					<Link to={APP_ROUTES.classAssignments(id)}>{M.assignments}</Link>
-				</Button>
-				{manager && (
-					<Button asChild variant="outline">
-						<Link to={APP_ROUTES.heatmap(id)}>{M.heatmap}</Link>
-					</Button>
-				)}
-			</nav>
+			<TabLinks
+				label={M.title}
+				tabs={[
+					{ label: M.members, to: APP_ROUTES.classroom(id), end: true },
+					{ label: M.assignments, to: APP_ROUTES.classAssignments(id) },
+					...(manager ? [{ label: M.heatmap, to: APP_ROUTES.heatmap(id) }] : []),
+				]}
+			/>
 			{canEdit && (
 				<div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4">
 					<span className="text-sm text-text-secondary">{M.classCode}</span>

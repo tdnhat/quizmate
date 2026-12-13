@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { PageHeader } from '@/shared/ui/page-header';
 import {
 	SUBJECT_DELETE_MESSAGES,
@@ -45,23 +46,25 @@ export function CurriculumManagementContainer() {
 	const selected = tab === 'grades' || tab === 'curriculums' ? tab : 'subjects';
 	return (
 		<div className="page-data space-y-4">
-			<nav aria-label={M.nav} className="flex flex-wrap gap-2">
-				{(['curriculums', 'grades', 'subjects'] as const).map((key) => (
-					<Button
-						key={key}
-						variant={selected === key ? 'default' : 'outline'}
-						aria-current={selected === key ? 'page' : undefined}
-						onClick={() => setParams(key === 'subjects' ? {} : { tab: key })}
-					>
-						{M[key]}
-					</Button>
-				))}
-			</nav>
-			{selected === 'subjects' ? (
-				<SubjectManagement />
-			) : (
-				<LevelsContainer key={selected} grade={selected === 'grades'} />
-			)}
+			<Tabs
+				label={M.nav}
+				value={selected}
+				onValueChange={(key) => setParams(key === 'subjects' ? {} : { tab: key })}
+				items={(['curriculums', 'grades', 'subjects'] as const).map((value) => ({
+					value,
+					label: M[value],
+				}))}
+			>
+				<TabsPanel value="curriculums">
+					<LevelsContainer grade={false} />
+				</TabsPanel>
+				<TabsPanel value="grades">
+					<LevelsContainer grade />
+				</TabsPanel>
+				<TabsPanel value="subjects">
+					<SubjectManagement />
+				</TabsPanel>
+			</Tabs>
 		</div>
 	);
 }

@@ -4,6 +4,7 @@ import { lazy, Suspense, useState, useCallback, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { QuizDifficulty } from '@/shared/types/enums';
+import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
@@ -106,33 +107,18 @@ export function SubjectDetailContainer() {
 				</Suspense>
 			)}
 			{topics.length > 0 && (
-				<div
-					role="group"
-					aria-label={SUBJECT_DETAIL_MESSAGES.topicsLabel}
-					className="flex flex-wrap gap-2"
-				>
-					<Button
-						type="button"
-						size="sm"
-						variant={filter.topicId === undefined ? 'default' : 'outline'}
-						aria-pressed={filter.topicId === undefined}
-						onClick={() => updateFilter({ topicId: undefined })}
-					>
-						{SUBJECT_DETAIL_MESSAGES.topicAll}
-					</Button>
-					{topics.map((topic) => (
-						<Button
-							key={topic.id}
-							type="button"
-							size="sm"
-							variant={filter.topicId === topic.id ? 'default' : 'outline'}
-							aria-pressed={filter.topicId === topic.id}
-							onClick={() => updateFilter({ topicId: topic.id })}
-						>
-							{topic.name}
-						</Button>
-					))}
-				</div>
+				<SegmentedControl
+					label={SUBJECT_DETAIL_MESSAGES.topicsLabel}
+					size="sm"
+					value={String(filter.topicId ?? 'all')}
+					onValueChange={(value) =>
+						updateFilter({ topicId: value === 'all' ? undefined : Number(value) })
+					}
+					items={[
+						{ value: 'all', label: SUBJECT_DETAIL_MESSAGES.topicAll },
+						...topics.map((topic) => ({ value: String(topic.id), label: topic.name })),
+					]}
+				/>
 			)}
 
 			<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">

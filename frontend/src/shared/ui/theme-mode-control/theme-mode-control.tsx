@@ -1,4 +1,4 @@
-import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
+import { SegmentedControl } from '../segmented-control';
 import { cn } from '@/lib/cn';
 import { Monitor, Moon, Sun } from '@/shared/icons';
 import { useThemePreference, type ThemePreference } from '@/shared/theme';
@@ -27,31 +27,17 @@ export function ThemeModeControl({
 
 	return (
 		<SegmentedControl
+			label={UI_MESSAGES.themeMode.groupLabel}
+			items={OPTIONS.map(({ value, label, icon: Icon }) => ({
+				value,
+				label,
+				icon: <Icon className="size-4" aria-hidden="true" />,
+			}))}
 			value={preference}
-			onValueChange={(value) => {
-				if (value) setPreference(value as ThemePreference);
-			}}
-			aria-label={UI_MESSAGES.themeMode.groupLabel}
-			className={cn(
-				'inline-flex items-center gap-1 rounded-lg bg-surface-muted p-1',
-				isCompact && 'w-full',
-				className,
-			)}
-		>
-			{OPTIONS.map(({ value, label, icon: Icon }) => (
-				<SegmentedControlItem
-					key={value}
-					value={value}
-					aria-label={label}
-					className={cn(
-						'inline-flex flex-1 items-center justify-center gap-2 rounded-md text-sm text-text-secondary hover:text-text-primary focus-visible:outline-2 focus-visible:outline-ring data-checked:bg-surface data-checked:text-brand data-checked:shadow-sm',
-						size === 'sm' ? 'min-h-8 px-2' : 'min-h-9 px-3',
-					)}
-				>
-					<Icon className="size-4" aria-hidden="true" />
-					{!isCompact && label}
-				</SegmentedControlItem>
-			))}
-		</SegmentedControl>
+			onValueChange={setPreference}
+			isCompact={isCompact}
+			size={size}
+			className={cn(isCompact && 'w-full', className)}
+		/>
 	);
 }

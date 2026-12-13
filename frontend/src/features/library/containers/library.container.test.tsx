@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { quizSessionsApi } from '@/features/quiz-sessions';
 import { quizStudioApi } from '@/features/quiz-studio';
@@ -10,14 +10,20 @@ import { libraryApi } from '../api/library.api';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 import { LibraryContainer } from './library.container';
 
-function renderLibrary() {
+function LocationPreview() {
+	const { search } = useLocation();
+	return <output aria-label="Query">{search}</output>;
+}
+
+function renderLibrary(entry = '/library') {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 	});
 	return render(
 		<QueryClientProvider client={queryClient}>
-			<MemoryRouter initialEntries={['/library']}>
+			<MemoryRouter initialEntries={[entry]}>
 				<LibraryContainer />
+				<LocationPreview />
 			</MemoryRouter>
 		</QueryClientProvider>,
 	);
@@ -95,6 +101,20 @@ describe('LibraryContainer', () => {
 				participantCount: 14,
 			},
 		]);
+	});
+
+	it('opens a linked tab and keeps unrelated query parameters during keyboard navigation', async () => {
+		const user = userEvent.setup();
+		renderLibrary('/library?tab=sessions&source=home');
+		const sessions = await screen.findByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions });
+		expect(sessions).toHaveAttribute('aria-selected', 'true');
+		sessions.focus();
+		await user.keyboard('{Home}');
+		expect(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.mine })).toHaveAttribute(
+			'aria-selected',
+			'true',
+		);
+		expect(screen.getByLabelText('Query')).toHaveTextContent('?tab=mine&source=home');
 	});
 
 	it('renders tabs and switches to Hosted Sessions', async () => {
