@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { parseEntityId } from '@/lib/entity-id';
@@ -10,16 +10,19 @@ import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
-import { QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
+import { ADMIN_MESSAGES, QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
+import { readPage } from '../models/admin';
 import { useResultById } from '../hooks/quizzes.queries';
 import { ResultQuestionReviewView } from '../views/result-question-review.view';
 
-export function QuizResultsContainer() {
+export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}) {
 	const { quizId: rawQuizId, resultId: rawResultId } = useParams<{
 		quizId: string;
 		resultId: string;
 	}>();
 	const navigate = useNavigate();
+	const [params] = useSearchParams();
+	const back = APP_ROUTES.adminResults + '?page=' + readPage(params);
 	const resultId = parseEntityId(rawResultId);
 
 	const resultQuery = useResultById(resultId);
@@ -41,7 +44,7 @@ export function QuizResultsContainer() {
 	}
 
 	const result = resultQuery.data;
-	if (resultQuery.isError || !result) {
+	if (resultQuery.isError || !result || result.id !== resultId) {
 		return (
 			<div className="container mx-auto max-w-4xl p-4">
 				<LoadError
@@ -57,10 +60,15 @@ export function QuizResultsContainer() {
 	const quizId = result.quiz.id || rawQuizId || '';
 	const answersByQuestion = new Map(result.resultAnswers.map((ra) => [ra.questionId, ra]));
 	// An exam that has not released its answers also withholds its totals.
-	const totalsHidden = result.answersRevealed === false;
+	const totalsHidden = result.answersRevealed !== true;
 
 	return (
 		<div className="container mx-auto max-w-4xl space-y-6 p-4">
+			{admin && (
+				<p>
+					{ADMIN_MESSAGES.attempt} #{result.id} · {ADMIN_MESSAGES.student} {result.userId}
+				</p>
+			)}
 			<Card className="border-border-default bg-surface">
 				<CardContent className="flex flex-col items-center gap-4 p-6 text-center">
 					<div
@@ -128,7 +136,11 @@ export function QuizResultsContainer() {
 					</div>
 
 					<div className="flex flex-wrap justify-center gap-3 pt-2">
-						{result.assignmentId ? (
+						{admin ? (
+							<Button asChild variant="outline">
+								<Link to={back}>{ADMIN_MESSAGES.back}</Link>
+							</Button>
+						) : result.assignmentId ? (
 							<Button asChild>
 								<Link to={APP_ROUTES.assignment(result.assignmentId)}>
 									{QUIZ_RESULTS_MESSAGES.backToAssignment}
@@ -162,7 +174,7 @@ export function QuizResultsContainer() {
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="space-y-4">
-					{result.answersRevealed === false ? (
+					{totalsHidden ? (
 						<Alert>
 							<AlertTitle>{QUIZ_RESULTS_MESSAGES.answersHiddenTitle}</AlertTitle>
 							<AlertDescription>

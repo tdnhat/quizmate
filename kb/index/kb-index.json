@@ -894,7 +894,11 @@
           "/quizzes/all",
           "/quizzes/:quizId",
           "/quizzes/:quizId/take",
-          "/quizzes/:quizId/results/:resultId"
+          "/quizzes/:quizId/results/:resultId",
+          "/quizzes/by-slug/:slug",
+          "/admin/quizzes",
+          "/admin/results",
+          "/admin/results/:resultId"
         ]
       },
       {
@@ -909,7 +913,9 @@
           "Read next"
         ],
         "area": "reviews",
-        "routes": []
+        "routes": [
+          "/quizzes/:quizId/reviews/:reviewId"
+        ]
       },
       {
         "file": "frontend/areas/shared.md",

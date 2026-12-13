@@ -68,9 +68,9 @@ Copy `frontend/src/features/curriculum-management/` (the reference feature, plan
 | [`assignments`](areas/assignments.md) | Assignment management, pinned attempts and gradebook | `assignments`, `results` |
 | [`classrooms`](areas/classrooms.md) | Teaching and enrolled classrooms, rosters, groups and live hosting | `classrooms`, `quiz-sessions` |
 | [`curriculum-management`](areas/curriculum-management.md) | Admin subjects and topics; the reference feature | `curriculum` |
-| [`quizzes`](areas/quizzes.md) | Quiz browse, detail, take, results | `quizzes`, `results` |
+| [`quizzes`](areas/quizzes.md) | Quiz browse, detail, take, results and admin lists | `quizzes`, `results` |
 | [`leaderboards`](areas/leaderboards.md) | Live quiz leaderboard inside quiz detail | `leaderboards`, `websockets` |
-| [`reviews`](areas/reviews.md) | Quiz reviews inside quiz detail | `quizzes` |
+| [`reviews`](areas/reviews.md) | Quiz reviews and individual review links | `quizzes` |
 | [`library`](areas/library.md) | Own quizzes, saved quizzes, results, hosted sessions | `quizzes`, `results`, `quiz-sessions` |
 | [`quiz-studio`](areas/quiz-studio.md) | Drafts, AI draft, publish | `quizzes`, `websockets` |
 | [`quiz-sessions`](areas/quiz-sessions.md) | Host, join (users and guests), participate, report | `quiz-sessions`, `websockets` |

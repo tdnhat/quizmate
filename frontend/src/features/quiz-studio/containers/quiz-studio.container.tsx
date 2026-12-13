@@ -304,9 +304,12 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		setPublishErrors(clientErrors);
 		if (clientErrors.length > 0) return;
 
-		const savedId =
-			form.formState.isDirty || !quizId ? (await saveCurrentDraft(values))?.id : quizId;
-		if (!savedId) return;
+		const draft =
+			form.formState.isDirty || !quizId
+				? await saveCurrentDraft(values)
+				: { id: quizId, draftVersion };
+		if (!draft) return;
+		const savedId = draft.id;
 
 		// The dry run also catches inactive subject, grade or topic references.
 		try {
@@ -335,7 +338,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 			setIsPublishing(true);
 			const res = await publishMutation.mutateAsync({
 				id: savedId,
-				expectedDraftVersion: draftVersion,
+				expectedDraftVersion: draft.draftVersion,
 			});
 			if (res.status === 'Succeeded' || res.status === 'Failed') {
 				finishPublish(savedId, res.status === 'Succeeded', res.errorMessage);

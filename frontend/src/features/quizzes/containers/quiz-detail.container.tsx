@@ -55,6 +55,16 @@ export function QuizDetailContainer() {
 		},
 	});
 
+	if (!quizId)
+		return (
+			<div className="container mx-auto max-w-3xl space-y-4 p-4">
+				<h1 className="text-xl font-semibold">{QUIZ_DETAIL_MESSAGES.notFoundTitle}</h1>
+				<p>{QUIZ_DETAIL_MESSAGES.legacy}</p>
+				<Button asChild>
+					<Link to={APP_ROUTES.quizzesAll}>{QUIZ_DETAIL_MESSAGES.browse}</Link>
+				</Button>
+			</div>
+		);
 	if (quizQuery.isLoading) {
 		return <PageLoader />;
 	}

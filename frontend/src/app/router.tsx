@@ -6,6 +6,7 @@ import { CurriculumManagementPage } from '@/features/curriculum-management/lazy'
 import { SubjectsPage, SubjectDetailPage } from '@/features/curriculum/lazy';
 import { HomePage } from '@/features/discover/lazy';
 import { LandingPage } from '@/features/landing/lazy';
+import { ReviewDetailPage } from '@/features/reviews/lazy';
 import { FamilyPage, CompleteUpgradePage } from '@/features/family/lazy';
 import { LearningPage, HeatmapPage } from '@/features/analytics/lazy';
 import { AssignmentsPage, AssignmentPage, AssignmentTakePage } from '@/features/assignments/lazy';
@@ -22,6 +23,8 @@ import { QuestionBankPage } from '@/features/question-bank/lazy';
 import { CreateQuizPage, EditQuizPage } from '@/features/quiz-studio/lazy';
 import {
 	QuizzesPage,
+	AdminQuizzesPage,
+	AdminResultsPage,
 	AllQuizzesPage,
 	QuizDetailPage,
 	TakeQuizPage,
@@ -111,6 +114,8 @@ export const router = createBrowserRouter([
 					{ path: APP_ROUTES.quizzes, element: <QuizzesPage /> },
 					{ path: APP_ROUTES.quizzesAll, element: <AllQuizzesPage /> },
 					{ path: '/quizzes/:quizId', element: <QuizDetailPage /> },
+					{ path: '/quizzes/by-slug/:slug', element: <QuizDetailPage /> },
+					{ path: '/quizzes/:quizId/reviews/:reviewId', element: <ReviewDetailPage /> },
 					{
 						element: <RequireAuth />,
 						children: [
@@ -152,6 +157,18 @@ export const router = createBrowserRouter([
 							{
 								element: <RequireRole role="Admin" />,
 								children: [
+									{
+										path: APP_ROUTES.adminQuizzes,
+										element: <AdminQuizzesPage />,
+									},
+									{
+										path: APP_ROUTES.adminResults,
+										element: <AdminResultsPage />,
+									},
+									{
+										path: '/admin/results/:resultId',
+										element: <QuizResultsPage admin />,
+									},
 									{
 										path: APP_ROUTES.adminCurriculum,
 										element: <CurriculumManagementPage />,

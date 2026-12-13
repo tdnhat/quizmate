@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 15,
-        "lines": 1280,
+        "lines": 1303,
         "filesOver300": 1,
         "components": 11,
         "useState": 12
@@ -26,7 +26,7 @@
     "shared": {
       "metrics": {
         "files": 99,
-        "lines": 6016,
+        "lines": 6020,
         "filesOver300": 1,
         "components": 151,
         "hooks": 10,
@@ -325,7 +325,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 18,
-        "lines": 2909,
+        "lines": 2912,
         "filesOver300": 3,
         "components": 7,
         "hooks": 4,
@@ -371,16 +371,16 @@
     },
     "quizzes": {
       "metrics": {
-        "files": 23,
-        "lines": 2544,
+        "files": 27,
+        "lines": 2962,
         "filesOver300": 1,
-        "components": 10,
-        "hooks": 7,
-        "useQuery": 4,
+        "components": 13,
+        "hooks": 9,
+        "useQuery": 6,
         "useMutation": 2,
         "useState": 3,
-        "httpCallSites": 5,
-        "testFiles": 3
+        "httpCallSites": 7,
+        "testFiles": 4
       },
       "folders": [
         "features/quizzes",
@@ -395,14 +395,15 @@
     },
     "reviews": {
       "metrics": {
-        "files": 11,
-        "lines": 690,
-        "components": 3,
-        "hooks": 5,
-        "useQuery": 2,
+        "files": 13,
+        "lines": 781,
+        "components": 4,
+        "hooks": 6,
+        "useQuery": 3,
         "useMutation": 3,
         "useState": 2,
-        "httpCallSites": 5
+        "httpCallSites": 6,
+        "testFiles": 1
       },
       "folders": [
         "features/reviews",

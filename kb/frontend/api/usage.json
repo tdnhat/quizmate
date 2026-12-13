@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 147,
-    "matched": 147,
+    "callSites": 150,
+    "matched": 150,
     "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 144,
-    "operationsUncalled": 6
+    "operationsCalled": 147,
+    "operationsUncalled": 3
   },
   "calls": [
     {
@@ -1371,9 +1371,29 @@
     },
     {
       "verb": "GET",
+      "url": "quizzes/management",
+      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
+      "line": 15,
+      "function": null,
+      "area": "quizzes",
+      "operationId": "Quiz.GetManageQuizzes",
+      "route": "api/quizzes/management"
+    },
+    {
+      "verb": "GET",
+      "url": "results",
+      "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
+      "line": 22,
+      "function": null,
+      "area": "quizzes",
+      "operationId": "Result.GetAllResults",
+      "route": "api/results"
+    },
+    {
+      "verb": "GET",
       "url": "quizzes",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 32,
+      "line": 49,
       "function": null,
       "area": "quizzes",
       "operationId": "Quiz.GetAllQuizzes",
@@ -1383,7 +1403,7 @@
       "verb": "GET",
       "url": "quizzes/{}",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 40,
+      "line": 57,
       "function": null,
       "area": "quizzes",
       "operationId": "Quiz.GetQuizById",
@@ -1393,7 +1413,7 @@
       "verb": "POST",
       "url": "results",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 45,
+      "line": 62,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.SubmitQuiz",
@@ -1403,7 +1423,7 @@
       "verb": "GET",
       "url": "results/{}",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 50,
+      "line": 67,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.GetResultById",
@@ -1413,7 +1433,7 @@
       "verb": "GET",
       "url": "results/mine",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 57,
+      "line": 74,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.GetMyResults",
@@ -1421,9 +1441,19 @@
     },
     {
       "verb": "GET",
+      "url": "quizzes/{}/reviews/{}",
+      "file": "frontend/src/features/reviews/api/reviews.api.ts",
+      "line": 18,
+      "function": null,
+      "area": "reviews",
+      "operationId": "QuizReview.GetReview",
+      "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}"
+    },
+    {
+      "verb": "GET",
       "url": "quizzes/{}/reviews",
       "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 22,
+      "line": 29,
       "function": null,
       "area": "reviews",
       "operationId": "QuizReview.GetReviews",
@@ -1433,7 +1463,7 @@
       "verb": "GET",
       "url": "quizzes/{}/reviews/summary",
       "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 29,
+      "line": 36,
       "function": null,
       "area": "reviews",
       "operationId": "QuizReview.GetSummary",
@@ -1443,7 +1473,7 @@
       "verb": "POST",
       "url": "quizzes/{}/reviews",
       "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 36,
+      "line": 43,
       "function": null,
       "area": "reviews",
       "operationId": "QuizReview.Submit",
@@ -1453,7 +1483,7 @@
       "verb": "PUT",
       "url": "quizzes/{}/reviews/{}",
       "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 45,
+      "line": 52,
       "function": null,
       "area": "reviews",
       "operationId": "QuizReview.Update",
@@ -1463,7 +1493,7 @@
       "verb": "DELETE",
       "url": "quizzes/{}/reviews/{}",
       "file": "frontend/src/features/reviews/api/reviews.api.ts",
-      "line": 53,
+      "line": 60,
       "function": null,
       "area": "reviews",
       "operationId": "QuizReview.Delete",
@@ -1488,12 +1518,6 @@
       "area": "quizzes"
     },
     {
-      "operationId": "Quiz.GetManageQuizzes",
-      "verb": "GET",
-      "route": "api/quizzes/management",
-      "area": "quizzes"
-    },
-    {
       "operationId": "Quiz.GetQuizBySlug",
       "verb": "GET",
       "route": "api/quizzes/by-slug/{slug}",
@@ -1504,18 +1528,6 @@
       "verb": "PUT",
       "route": "api/quizzes/{id:int}",
       "area": "quizzes"
-    },
-    {
-      "operationId": "QuizReview.GetReview",
-      "verb": "GET",
-      "route": "api/quizzes/{quizId:int}/reviews/{reviewId:int}",
-      "area": "quizzes"
-    },
-    {
-      "operationId": "Result.GetAllResults",
-      "verb": "GET",
-      "route": "api/results",
-      "area": "results"
     }
   ],
   "realtime": {

@@ -135,6 +135,8 @@ Email mới dùng `/account/complete-upgrade#token=…` để token không đi v
 
 ## P8 — Quản trị và quyết định với API cũ
 
+**Đã triển khai, chờ nghiệm thu** · P7 đã commit tại `19de0da`. Ba operation đã có caller, ba ngoại lệ được giải trình ở cuối phụ lục. [Ca nghiệm thu](../frontend/VERIFICATION.md#p8-admin-and-review-links) chưa chạy.
+
 | Operation | Việc cần làm | Bằng chứng đóng việc |
 |---|---|---|
 | `Quiz.GetManageQuizzes` | Tạo danh sách quiz toàn hệ thống cho Admin, tìm kiếm và phân trang theo DTO | Đối chiếu với danh sách cá nhân và tài khoản thường bị từ chối |
@@ -143,7 +145,7 @@ Email mới dùng `/account/complete-upgrade#token=…` để token không đi v
 | `Quiz.CreateQuiz`, `Quiz.UpdateQuiz` | So sánh quyền, trường dữ liệu và tác dụng với Studio. Nếu còn nghiệp vụ riêng, tích hợp trong Studio và bổ sung ca kiểm thử. Nếu tương đương, ghi lý do giữ API tương thích | Có bảng đối chiếu và quyết định cho **từng** operation, không gọi đồng thời hai đường ghi |
 | `Quiz.GetQuizBySlug` | Giữ ngoại lệ do [controller trả 410](../backend/QuizMate.Api/Controllers/QuizController.cs#L62). Dùng quizId cho liên kết mới | Không còn URL mới dùng slug quiz, đường dẫn cũ có hướng quay lại tìm kiếm |
 
-- [ ] Ghi quyết định và bằng chứng vào phụ lục khi triển khai. Không xóa API hay đổi phân quyền trong phase này.
+- [x] Ghi quyết định và bằng chứng vào phụ lục khi triển khai. Không xóa API hay đổi phân quyền trong phase này.
 
 **Đạt khi** sáu operation đều có kết luận, hai màn admin kiểm tra được bằng cả tài khoản hợp lệ và tài khoản bị từ chối.
 
@@ -294,11 +296,22 @@ Nguồn là `python -B tools/kb.py fe-api --uncalled`. Khi triển khai, thêm c
 
 ### P8 · 6 operation
 
-| Operation ID | HTTP |
-|---|---|
-| `Quiz.CreateQuiz` | `POST /api/quizzes` |
-| `Quiz.GetManageQuizzes` | `GET /api/quizzes/management` |
-| `Quiz.GetQuizBySlug` | `GET /api/quizzes/by-slug/{slug}` |
-| `Quiz.UpdateQuiz` | `PUT /api/quizzes/{id:int}` |
-| `QuizReview.GetReview` | `GET /api/quizzes/{quizId:int}/reviews/{reviewId:int}` |
-| `Result.GetAllResults` | `GET /api/results` |
+| Operation ID | HTTP | Trạng thái và bằng chứng tĩnh |
+|---|---|---|
+| `Quiz.GetManageQuizzes` | `GET /api/quizzes/management` | [Danh sách Admin](../frontend/src/features/quizzes/containers/admin-quizzes.container.tsx) tại `/admin/quizzes` tìm theo tiêu đề và mô tả, lọc trạng thái và quyền riêng tư, phân trang. [Query](../backend/QuizMate.Application/Quizzes/Queries/Quizzes/QuizQueryService.cs) bỏ lọc chủ sở hữu sau khi kiểm tra Admin, khác với danh sách cá nhân. |
+| `Result.GetAllResults` | `GET /api/results` | [Bảng Admin](../frontend/src/features/quizzes/containers/admin-results.container.tsx) tại `/admin/results` mở `/admin/results/:resultId`. [Mapper](../frontend/src/features/quizzes/models/admin.ts) bỏ câu hỏi và đáp án trước khi cache bảng. [BE](../backend/QuizMate.Application/Results/Queries/Results/ResultQueryService.cs) chỉ ẩn bài thi chưa công bố của chính người gọi. Với bài người khác, Admin có thể nhận đáp án. Cả bảng và chi tiết chỉ hiển thị điểm khi `answersRevealed` là true. |
+| `QuizReview.GetReview` | `GET /api/quizzes/{quizId:int}/reviews/{reviewId:int}` | [Trang review](../frontend/src/features/reviews/containers/review-detail.container.tsx) tải trực tiếp bằng cả hai ID. [BE](../backend/QuizMate.Application/Quizzes/Queries/QuizReviews/QuizReviewQueryService.cs) kiểm tra quyền đọc quiz và giới hạn review theo quiz đó. |
+| `Quiz.GetQuizBySlug` | `GET /api/quizzes/by-slug/{slug}` | Miễn tích hợp. [Controller](../backend/QuizMate.Api/Controllers/QuizController.cs) trả 410. [Trang chi tiết](../frontend/src/features/quizzes/containers/quiz-detail.container.tsx) đưa link cũ về tìm kiếm, không gọi API slug. Slug môn học vẫn dùng riêng. |
+| `Quiz.CreateQuiz` | `POST /api/quizzes` | Giữ cho client cũ. Studio tạo nháp rồi xuất bản khi người dùng chọn. |
+| `Quiz.UpdateQuiz` | `PUT /api/quizzes/{id:int}` | Giữ cho client cũ. Studio chỉ lưu nháp khi sửa, tránh tự xuất bản lại. |
+
+#### Đối chiếu hai đường ghi
+
+Nguồn đối chiếu gồm [CreateQuizRequest](../backend/QuizMate.Contracts/Quizzes/Requests/CreateQuizRequest.cs), [UpdateQuizRequest](../backend/QuizMate.Contracts/Quizzes/Requests/UpdateQuizRequest.cs), [SaveQuizDraftRequest](../backend/QuizMate.Contracts/Quizzes/Requests/SaveQuizDraftRequest.cs), [QuizCommandService](../backend/QuizMate.Application/Quizzes/Commands/Quizzes/QuizCommandService.cs) và [Studio](../frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx).
+
+| Operation | Quyền và dữ liệu | Tác dụng riêng của đường cũ | Quyết định cho Studio |
+|---|---|---|---|
+| `Quiz.CreateQuiz` | Đăng nhập, người gọi là chủ. Cùng metadata quiz, môn, cấp học, chương trình, khối, chủ đề, ảnh, thời lượng, độ khó, điểm đạt, hiển thị, tag và nội dung câu. ID câu và đáp án do BE cấp. | Đòi môn đang hoạt động. `PublishImmediately` mặc định true tạo và xuất bản trong một giao dịch, trả ID. | `POST /api/quizzes/drafts` trả ID, phiên bản và ID câu, đáp án. Hỗ trợ cả lưu nháp và xuất bản có kiểm tra. Nếu xuất bản lỗi, nháp vẫn còn. Không cần thêm nút ghi nguyên tử. |
+| `Quiz.UpdateQuiz` | Cùng kiểm tra chủ sở hữu hoặc Admin qua `GetManagedDraftAsync`. Cả hai giữ ID câu và đáp án, loại câu, mức nhận thức, định dạng, ảnh, audio, điểm, giới hạn giờ, giải thích, cấu hình chấm, cặp ghép và thứ tự. | Kiểm tra nghiêm ngặt và tự xuất bản lại nếu quiz đang Published. Trả ID và dọn ảnh thừa. | `PUT /api/quizzes/{id}/draft` cho phép sửa dở và cũng dọn ảnh thừa. Khi chọn Publish, Studio kiểm tra nháp, gửi phiên bản vừa lưu nếu có rồi theo dõi tiến trình. Không gọi thêm PUT cũ. |
+
+Hai API cũ khác về thời điểm ghi và tính nguyên tử. Không có trường nội dung hay quyền tác giả riêng cần bổ sung vào Studio. Không xóa endpoint hoặc thay đổi phân quyền. Kiểm tra lại bằng `python -B tools/kb.py fe-api --uncalled`.

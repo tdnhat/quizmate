@@ -35,6 +35,8 @@ export const QUIZZES_BROWSE_MESSAGES = {
 } as const;
 
 export const QUIZ_DETAIL_MESSAGES = {
+	legacy: 'This quiz link is no longer supported. Search by quiz title instead.',
+	browse: 'Find a quiz',
 	notFoundTitle: 'Quiz not found',
 	notFoundMessage: 'The quiz you are looking for does not exist or is no longer available.',
 	startQuizButton: 'Start Quiz',
@@ -137,4 +139,40 @@ export const ANSWER_INPUT_MESSAGES = {
 	keepOrderButton: 'Use this order',
 	orderSaved: 'Order saved. Move items to change it.',
 	unsupportedType: (type: string) => `This question type (${type}) cannot be answered here.`,
+} as const;
+
+export const ADMIN_MESSAGES = {
+	quizzes: 'Manage quizzes',
+	statuses: { Draft: 'Draft', Published: 'Published', Archived: 'Archived' },
+	results: 'All results',
+	quiz: 'Quiz',
+	subject: 'Subject',
+	owner: 'Owner',
+	status: 'Status',
+	visibility: 'Visibility',
+	public: 'Public',
+	private: 'Private',
+	any: 'All',
+	sort: 'Sort by',
+	sortOptions: {
+		createdAt: 'Newest first',
+		updatedAt: 'Recently updated',
+		title: 'Title A–Z',
+		completions: 'Most attempts',
+	},
+	search: 'Search titles and descriptions',
+	questions: 'Questions',
+	created: 'Created',
+	noQuizzes: 'No quizzes match these filters.',
+	noResults: 'No results yet.',
+	refresh: 'Refresh',
+	student: 'Student ID',
+	attempt: 'Attempt',
+	source: 'Source',
+	score: 'Score',
+	date: 'Submitted',
+	hidden: 'Not released',
+	back: 'Back to all results',
+	first: 'First page',
+	count: (n: number) => `${n} total`,
 } as const;

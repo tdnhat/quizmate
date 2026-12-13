@@ -96,6 +96,16 @@ Use the owning teacher, another teacher and two students in isolated sessions. R
 | Verify new login, rejection of the previous password and session, updated link type, removal of parent reset rights and ordinary unlinking. | Not run | Not run |
 | Switch between siblings with requests in flight. Filter weekly reports, page and mark read. Revoke on a second device, check cached views close and direct dashboard and digest requests lose access. | Not run | Not run |
 
+## P8 Admin and review links
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Admin searches titles and descriptions across owners. Compare private, draft, published and archived rows with My quizzes. Page through results, reload filters and open the correct draft. | Not run | Not run |
+| Open both lists and a direct admin result URL as guest and regular user. Check redirects, absent menu entries and API denials. | Not run | Not run |
+| Compare two students and a withheld exam. Check numeric IDs, fractional scores and the answersRevealed flag in each response. Verify list cache excludes answer payloads. Return to the original page. | Not run | Not run |
+| Open a review link anonymously, reload and try a deleted review, wrong quiz ID and invalid ID. Follow a retired quiz slug to search. | Not run | Not run |
+| Publish after editing a draft. Confirm the saved version is used, no legacy create or update runs and a failed save prevents publish. | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.

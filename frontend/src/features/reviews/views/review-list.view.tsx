@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { APP_ROUTES } from '@/config/app-routes';
 import { formatDate } from '@/lib/format';
 import { Pencil, Star, Trash2 } from '@/shared/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
@@ -142,8 +144,16 @@ export function ReviewListView({
 							)}
 						</div>
 
+						<Link
+							to={APP_ROUTES.quizReview(review.quizId, review.id)}
+							className="mt-2 inline-block text-sm underline"
+						>
+							{REVIEWS_MESSAGES.open}
+						</Link>
 						{review.comment && (
-							<p className="mt-2.5 text-sm text-text-secondary">{review.comment}</p>
+							<p className="mt-2.5 whitespace-pre-wrap break-words text-sm text-text-secondary">
+								{review.comment}
+							</p>
 						)}
 					</div>
 				);

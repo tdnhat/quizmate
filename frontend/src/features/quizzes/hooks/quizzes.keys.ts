@@ -7,6 +7,10 @@ export const quizzesKeys = {
 	detail: (id: number) => [...quizzesKeys.all, 'detail', id] as const,
 	practice: (id: number, publishedId: string) =>
 		[...quizzesKeys.detail(id), 'practice', publishedId] as const,
+	management: (user: number, filter: ListQuizzesRequest) =>
+		[...quizzesKeys.lists(), 'admin', user, filter] as const,
+	allResults: (user: number, page: number) =>
+		[...quizzesKeys.results(), 'admin', user, page] as const,
 	results: () => [...quizzesKeys.all, 'result'] as const,
 	result: (id: number) => [...quizzesKeys.results(), id] as const,
 };

@@ -1,3 +1,4 @@
+import { toResultRow } from '../models/admin';
 import { QUIZ_ENDPOINTS, RESULT_ENDPOINTS } from '@/config/api-endpoints';
 import { buildQueryString } from '@/lib/query-string';
 import { httpClient } from '@/shared/api/http-client';
@@ -9,6 +10,22 @@ import type { QuizSummaryResponse, TakeQuizResponse } from '../models/response/q
 import type { ResultResponse } from '../models/response/result.response';
 
 export const quizzesApi = {
+	async management(filter: ListQuizzesRequest, signal: AbortSignal) {
+		return (
+			await httpClient.get<PagingResult<QuizSummaryResponse>>(QUIZ_ENDPOINTS.management, {
+				params: filter,
+				signal,
+			})
+		).data;
+	},
+	async allResults(params: PagingParams, signal: AbortSignal) {
+		const { data } = await httpClient.get<PagingResult<ResultResponse>>(RESULT_ENDPOINTS.list, {
+			params: normalizePagingParams(params),
+			signal,
+		});
+		// Keep answer keys and submitted payloads out of the list cache.
+		return { ...data, items: data.items.map(toResultRow) };
+	},
 	async list(filter: ListQuizzesRequest = {}): Promise<PagingResult<QuizSummaryResponse>> {
 		const paging = normalizePagingParams({
 			page: filter.page,

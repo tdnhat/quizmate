@@ -1,13 +1,13 @@
 ---
 kind: fe-area
 area: quizzes
-routes: ["/quizzes", "/quizzes/all", "/quizzes/:quizId", "/quizzes/:quizId/take", "/quizzes/:quizId/results/:resultId"]
+routes: ["/quizzes", "/quizzes/all", "/quizzes/:quizId", "/quizzes/:quizId/take", "/quizzes/:quizId/results/:resultId", "/quizzes/by-slug/:slug", "/admin/quizzes", "/admin/results", "/admin/results/:resultId"]
 backend_areas: [quizzes, results]
 exemplar: frontend/src/features/quizzes/containers/take-quiz.container.tsx
 target: "features/quizzes (browse, detail, take, results) — Frontend V2 plan §6"
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 ## Owns
@@ -33,7 +33,7 @@ Browsing published quizzes, the quiz detail page, taking a quiz solo, and the re
 
 ## Routes and access
 
-All routes sit under `RequireAuth` + `AppLayout`. Owner checks are per record (`user.id === quiz.owner.id`) and only hide actions; the backend decides.
+Browse and detail are public. Taking quizzes and reading results require authentication. The three admin routes also require Admin. The management list uses `Quiz.GetManageQuizzes` and opens Studio. `Result.GetAllResults` is mapped to summary rows before caching. The detail screen fetches the individual result. Owner checks are per record (`user.id === quiz.owner.id`) and only hide actions; the backend decides.
 
 ## Hazards
 
@@ -43,8 +43,8 @@ All routes sit under `RequireAuth` + `AppLayout`. Owner checks are per record (`
 - Quiz mutations elsewhere (library, studio) do not invalidate `quizzesKeys`; browse lists refresh after `staleTime`.
 - Quiz slugs are gone: `GET quizzes/by-slug/{slug}` returns 410 and summaries carry no slug, so routes use the quiz id (`parseEntityId`).
 - Ordering items arrive in their correct order; the take screen shuffles them with `seededShuffle` before showing them. Ordering answers must list every item.
-- `answersRevealed === false` hides per-question review on the result page; show the score only.
-- Uncalled quiz operations (`Quiz.GetManageQuizzes`, `Quiz.CreateQuiz`, `Quiz.UpdateQuiz`) are listed by `python3 tools/kb.py fe-api --uncalled`; the admin quiz list is deferred (plan D3).
+- The result list and detail require `answersRevealed === true` before displaying scores or answer feedback.
+- Studio uses the draft and publish endpoints. The legacy create and update operations are compatibility APIs. See the [P8 decisions](../../../docs/v2-be-fe-integration-plan.md#p8--6-operation).
 
 ## V2 target
 

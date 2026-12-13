@@ -1,4 +1,7 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { isAdmin } from '@/shared/auth/permissions';
+import { useSession } from '@/shared/auth/use-session';
+import { PAGE_SIZE } from '../models/admin';
 import { notify } from '@/shared/notify';
 import { quizzesApi } from '../api/quizzes.api';
 import { TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';
@@ -58,9 +61,36 @@ export function useSubmitResultMutation() {
 }
 
 export function useResultById(resultId: number | undefined) {
+	const { user } = useSession();
 	return useQuery({
-		queryKey: quizzesKeys.result(resultId ?? 0),
+		queryKey: [...quizzesKeys.result(resultId ?? 0), user?.id, user?.role],
+		gcTime: 0,
+		staleTime: 0,
+		retry: false,
 		queryFn: () => quizzesApi.getResultById(resultId!),
 		enabled: Boolean(resultId && resultId > 0),
+	});
+}
+
+export function useManagedQuizzes(filter: ListQuizzesRequest) {
+	const { user } = useSession();
+	return useQuery({
+		queryKey: quizzesKeys.management(user?.id ?? 0, filter),
+		queryFn: ({ signal }) => quizzesApi.management(filter, signal),
+		enabled: isAdmin(user),
+		retry: false,
+		staleTime: 0,
+		gcTime: 0,
+	});
+}
+export function useAllResults(page: number) {
+	const { user } = useSession();
+	return useQuery({
+		queryKey: quizzesKeys.allResults(user?.id ?? 0, page),
+		queryFn: ({ signal }) => quizzesApi.allResults({ page, pageSize: PAGE_SIZE }, signal),
+		enabled: isAdmin(user),
+		retry: false,
+		staleTime: 0,
+		gcTime: 0,
 	});
 }

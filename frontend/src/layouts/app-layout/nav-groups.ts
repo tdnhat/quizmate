@@ -81,6 +81,12 @@ export function buildNavGroups({
 								name: 'Manage Curriculum',
 								path: APP_ROUTES.adminCurriculum,
 							},
+							{
+								icon: BookOpen,
+								name: 'Manage quizzes',
+								path: APP_ROUTES.adminQuizzes,
+							},
+							{ icon: BookCheck, name: 'All results', path: APP_ROUTES.adminResults },
 						],
 					},
 				]
