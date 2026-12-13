@@ -90,6 +90,25 @@ public sealed class BackgroundJobTests
     }
 
     [Fact]
+    public async Task Schedule_OutsideTransaction_DelaysJob_InsideTransactionThrows()
+    {
+        await using var host = CreateHost(NewCompletion(), workerEnabled: false);
+        await using var scope = host.Services.CreateAsyncScope();
+        var manager = scope.ServiceProvider.GetRequiredService<IBackgroundJobManager>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var storage = host.Services.GetRequiredService<JobStorage>();
+
+        var jobId = manager.Schedule<ProbeJob>(job => job.ExecuteAsync(new ProbeArguments(3), CancellationToken.None)
+            , TimeSpan.FromMinutes(5));
+        Assert.Equal(ScheduledState.StateName, GetStateName(storage, jobId));
+
+        // Deferred jobs are released as enqueued after commit, which would lose the delay.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => unitOfWork.ExecuteTransactionAsync(_ =>
+            Task.FromResult(manager.Schedule<ProbeJob>(job => job.ExecuteAsync(new ProbeArguments(4), CancellationToken.None)
+                , TimeSpan.FromSeconds(1)))));
+    }
+
+    [Fact]
     public async Task Startup_RegistersRecurringJobsWithExistingHangfireContracts()
     {
         await using var firstHost = CreateHost(NewCompletion(), workerEnabled: false);

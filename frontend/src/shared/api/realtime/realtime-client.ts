@@ -57,13 +57,19 @@ export class RealtimeClient {
 			return this.connectPromise;
 		}
 
-		if (this.connection) {
-			await this.disconnect();
+		// A new token replaces the shared connection. Callers still waiting on the old one follow the
+		// new connection, and subscribers get onReconnected once it is ready so they refetch or rejoin.
+		// The old connection stops in the background: the new one is set before any await, so a second
+		// caller in the same tick reuses it instead of opening another.
+		const replacing = this.connection !== null;
+		const waiting = { resolve: this.pendingConnectResolve, reject: this.pendingConnectReject };
+		if (replacing) {
+			void this.stopConnection();
 		}
 
 		this.token = token;
-		this.wasConnectedBefore = false;
-		this.awaitReconnectCallback = false;
+		this.wasConnectedBefore = replacing;
+		this.awaitReconnectCallback = replacing;
 
 		const connection = new HubConnectionBuilder()
 			.withUrl(HUB_URL, {
@@ -111,6 +117,9 @@ export class RealtimeClient {
 		});
 
 		const ready = this.connectPromise;
+		if (waiting.resolve) {
+			ready.then(waiting.resolve, (error: Error) => waiting.reject?.(error));
+		}
 		void connection.start().catch((error: Error) => {
 			if (this.connection !== connection) return;
 			this.connection = null;
@@ -125,6 +134,10 @@ export class RealtimeClient {
 	async disconnect(): Promise<void> {
 		this.token = '';
 		this.pendingConnectReject?.(new Error('Realtime connection stopped'));
+		await this.stopConnection();
+	}
+
+	private async stopConnection(): Promise<void> {
 		this.pendingConnectReject = null;
 		this.connectedId = null;
 		this.connectPromise = null;

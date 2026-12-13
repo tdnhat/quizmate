@@ -292,10 +292,13 @@ namespace QuizMate.Application.Analytics.Jobs
                 , MessageContentType.WeeklyDigestReady);
 
             // Re-enqueue the week on retry to recover a crash after commit. Delivery checks the audit.
-            foreach (var row in rows)
+            // One send per second stays under the email provider's rate limit without a shared lock.
+            for (var i = 0; i < rows.Count; i++)
             {
-                _backgroundJobManager?.Enqueue<SendWeeklyDigestJob>(
-                    job => job.ExecuteAsync(row.Id, CancellationToken.None));
+                var digestId = rows[i].Id;
+                _backgroundJobManager?.Schedule<SendWeeklyDigestJob>(
+                    job => job.ExecuteAsync(digestId, CancellationToken.None)
+                    , TimeSpan.FromSeconds(i));
             }
         }
 

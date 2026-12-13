@@ -78,7 +78,8 @@ namespace QuizMate.Application.Analytics.Jobs
             _emailSendingService = emailSendingService;
         }
 
-        [DisableConcurrentExecution(120)]
+        // No global lock: a backlog waiting on one would spend retries before any audit row exists.
+        // The audit check and the provider idempotency key dedupe a digest. Scheduling spaces out sends.
         [AutomaticRetry(Attempts = 3)]
         public Task ExecuteAsync(int digestId, CancellationToken cancellationToken) =>
             _emailSendingService.SendWeeklyDigestAsync(digestId, cancellationToken);

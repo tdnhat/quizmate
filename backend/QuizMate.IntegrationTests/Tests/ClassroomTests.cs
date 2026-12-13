@@ -424,6 +424,45 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
         await client.GetJsonAsync($"/api/classrooms/{classroom.Id}/gradebook");
     }
 
+    [Fact]
+    public async Task MembershipAndLifecycleChanges_PushAccessChangedOnlyToAffectedAccounts()
+    {
+        var teacher = await CreateTeacherAsync();
+        var member = await CreateStudentAsync();
+        var outsider = await CreateStudentAsync();
+        var classroom = await CreateClassroomAsync(teacher, requireApproval: true);
+        await using var teacherHub = await HubClient.ConnectAsync(api, teacher);
+        await using var memberHub = await HubClient.ConnectAsync(api, member);
+        await using var outsiderHub = await HubClient.ConnectAsync(api, outsider);
+        var owner = api.Client(teacher);
+        const WebSocketEnum.MessageContentType changed = WebSocketEnum.MessageContentType.AccessChanged;
+
+        Assert.Equal("Pending", (await JoinOkAsync(member, classroom)).Status);
+        await memberHub.NextAsync(changed);
+        await (await owner.PostAsync($"/api/classrooms/{classroom.Id}/members/{member.Id}/approve", null))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        await memberHub.NextAsync(changed);
+
+        foreach (var action in new[] { "archive", "reactivate" })
+        {
+            await (await owner.PostAsync($"/api/classrooms/{classroom.Id}/{action}", null)).ShouldHaveStatus(HttpStatusCode.OK);
+            var hint = await memberHub.NextAsync(changed);
+            Assert.Equal(1, hint.GetProperty("version").GetInt32());
+            Assert.Single(hint.EnumerateObject());
+            await teacherHub.NextAsync(changed);
+        }
+
+        await (await owner.DeleteAsync($"/api/classrooms/{classroom.Id}/members/{member.Id}"))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        await memberHub.NextAsync(changed);
+
+        // A removed student is no longer affected by deleting the classroom.
+        await (await owner.DeleteAsync($"/api/classrooms/{classroom.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await teacherHub.NextAsync(changed);
+        await Assert.ThrowsAsync<TimeoutException>(() => memberHub.NextAsync(changed, timeoutSeconds: 1));
+        await Assert.ThrowsAsync<TimeoutException>(() => outsiderHub.NextAsync(changed, timeoutSeconds: 1));
+    }
+
     #endregion
 
     #region Failure cases

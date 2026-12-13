@@ -1697,7 +1697,7 @@
       "name": "CTASection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/CTASection.tsx",
-      "line": 4,
+      "line": 5,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -1710,7 +1710,7 @@
       "name": "FeaturesSection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/FeaturesSection.tsx",
-      "line": 1,
+      "line": 3,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -3113,7 +3113,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 37,
+      "importers": 38,
       "importedBy": [
         "account",
         "analytics",
@@ -3464,7 +3464,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 19,
+      "importers": 20,
       "importedBy": [
         "app-shell",
         "curriculum",
@@ -3580,7 +3580,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 62,
+      "importers": 63,
       "importedBy": [
         "account",
         "analytics",
@@ -4115,7 +4115,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 16,
       "importedBy": [
         "analytics",
         "app-shell",
@@ -4125,7 +4125,8 @@
         "family",
         "question-bank",
         "quiz-studio",
-        "reviews"
+        "reviews",
+        "shared"
       ]
     },
     {

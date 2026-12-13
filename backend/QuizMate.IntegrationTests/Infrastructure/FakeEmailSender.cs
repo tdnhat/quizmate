@@ -10,7 +10,13 @@ public sealed class FakeEmailSender : IEmailSender
 
     private readonly ConcurrentDictionary<string, int> _failures = new();
 
-    public void FailNext(string key, int attempts) => _failures[key] = attempts;
+    private readonly ConcurrentDictionary<string, string> _failureErrors = new();
+
+    public void FailNext(string key, int attempts, string error = "HTTP 503")
+    {
+        _failureErrors[key] = error;
+        _failures[key] = attempts;
+    }
 
     public string ProviderName => "Fake";
 
@@ -21,7 +27,7 @@ public sealed class FakeEmailSender : IEmailSender
         if (message.IdempotencyKey is string key && _failures.TryGetValue(key, out var remaining)
             && remaining > 0 && _failures.TryUpdate(key, remaining - 1, remaining))
         {
-            return Task.FromResult(new EmailSendResult(false, ProviderName, ErrorMessage: "HTTP 503"));
+            return Task.FromResult(new EmailSendResult(false, ProviderName, ErrorMessage: _failureErrors[key]));
         }
 
         _sent.Enqueue(message);

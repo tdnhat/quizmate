@@ -63,7 +63,12 @@ internal static class HangfireServiceCollectionExtensions
     public static IServiceCollection AddHangfireServer(this IServiceCollection services, BackgroundJobSettings settings)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.WorkerCount, "BackgroundJobs:WorkerCount");
-        return services.AddHangfireServer(options => options.WorkerCount = settings.WorkerCount);
+        return services.AddHangfireServer(options =>
+        {
+            options.WorkerCount = settings.WorkerCount;
+            // Release delayed jobs every second so jobs scheduled a second apart (weekly digests) stay spaced out.
+            options.SchedulePollingInterval = TimeSpan.FromSeconds(1);
+        });
     }
 
     public static IServiceCollection AddBackgroundJobManager(this IServiceCollection services)

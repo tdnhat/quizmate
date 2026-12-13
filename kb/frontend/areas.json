@@ -30,7 +30,7 @@
     "shared": {
       "metrics": {
         "files": 100,
-        "lines": 6094,
+        "lines": 6118,
         "filesOver300": 1,
         "components": 152,
         "hooks": 10,
@@ -41,7 +41,7 @@
         "httpCallSites": 1,
         "toast": 4,
         "paletteClasses": 14,
-        "testFiles": 9,
+        "testFiles": 11,
         "unusedExports": 56,
         "unreferencedFiles": 6
       },
@@ -249,7 +249,7 @@
     "landing": {
       "metrics": {
         "files": 9,
-        "lines": 356,
+        "lines": 371,
         "components": 7
       },
       "folders": [
@@ -375,7 +375,7 @@
     "quizzes": {
       "metrics": {
         "files": 27,
-        "lines": 2995,
+        "lines": 3002,
         "filesOver300": 1,
         "components": 13,
         "hooks": 9,

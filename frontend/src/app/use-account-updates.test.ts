@@ -49,3 +49,30 @@ it('refreshes from REST on duplicate hints and reconnect, ignores other versions
 	expect(client.invalidateQueries).not.toHaveBeenCalled();
 	connect.mockRestore();
 });
+
+it('resets private lists on AccessChanged and refreshes assignments only on AssignmentsChanged', () => {
+	const connect = vi.spyOn(realtimeClient, 'connect').mockResolvedValue('connection');
+	client.invalidateQueries.mockClear();
+	client.resetQueries.mockClear();
+	const { unmount } = renderHook(() => useAccountUpdates());
+	const send = (code: Code) =>
+		realtimeClient.dispatchEnvelope({
+			action: WebSocketAction.AccountUpdates,
+			data: { senderId: null, messageContentType: code, message: { version: 1 } },
+		});
+
+	send(Code.AssignmentsChanged);
+	expect(client.resetQueries).not.toHaveBeenCalled();
+	expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['assignments'] });
+	expect(client.invalidateQueries).not.toHaveBeenCalledWith({ queryKey: ['classrooms'] });
+	expect(client.invalidateQueries).not.toHaveBeenCalledWith(
+		expect.objectContaining({ queryKey: expect.arrayContaining(['family']) }),
+	);
+
+	send(Code.AccessChanged);
+	expect(client.resetQueries).toHaveBeenCalledWith({ queryKey: ['assignments'] });
+	expect(client.resetQueries).toHaveBeenCalledWith({ queryKey: ['classrooms'] });
+	expect(client.resetQueries).toHaveBeenCalledWith({ queryKey: ['family', 7] });
+	unmount();
+	connect.mockRestore();
+});

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Hangfire;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuizMate.Application.Analytics.Jobs;
 using QuizMate.Contracts.Account.Responses;
@@ -15,7 +16,9 @@ using QuizMate.Contracts.Curriculum.Requests;
 using QuizMate.Contracts.QuestionBank.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Results.Requests;
+using QuizMate.Domain.Email.Entities;
 using QuizMate.Domain.Enums;
+using QuizMate.Infrastructure.Data;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -483,6 +486,51 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
         using var delivery = api.Services.CreateScope();
         await delivery.ServiceProvider.GetRequiredService<SendWeeklyDigestJob>().ExecuteAsync(digest.Id, CancellationToken.None);
         Assert.DoesNotContain(api.Emails.Sent, e => e.IdempotencyKey == $"weekly-digest-{digest.Id}");
+    }
+
+    [Theory]
+    [InlineData("HTTP 422", 1)]
+    [InlineData("HTTP 503", 4)]
+    public async Task DigestDelivery_FailuresStopAtFinalAttempt(string error, int attemptsUntilFinal)
+    {
+        var parent = await api.CreateUserAsync("parent", PersonaType.Parent);
+        var student = await api.CreateUserAsync("child");
+        await LinkParentAsync(parent, student);
+        using (var scope = api.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<GenerateParentWeeklyDigestsJob>().ExecuteAsync(CancellationToken.None);
+        }
+
+        var digest = Assert.Single((await api.Client(parent).GetAsync<PagingResult<ParentWeeklyDigestResponse>>(
+            "/api/analytics/weekly-digests/mine")).Items);
+        var key = $"weekly-digest-{digest.Id}";
+        api.Emails.FailNext(key, 10, error);
+        var permanent = attemptsUntilFinal == 1;
+        for (var attempt = 1; attempt <= attemptsUntilFinal + 1; attempt++)
+        {
+            using var scope = api.Services.CreateScope();
+            var run = scope.ServiceProvider.GetRequiredService<SendWeeklyDigestJob>().ExecuteAsync(digest.Id, CancellationToken.None);
+            if (permanent || attempt > attemptsUntilFinal)
+            {
+                await run;
+            }
+            else
+            {
+                // Temporary failures throw so Hangfire retries, including the final recorded attempt.
+                await Assert.ThrowsAsync<InvalidOperationException>(() => run);
+            }
+        }
+
+        Assert.DoesNotContain(api.Emails.Sent, e => e.IdempotencyKey == key);
+        using var verify = api.Services.CreateScope();
+        var audit = await verify.ServiceProvider.GetRequiredService<ApplicationDbContext>().Set<OutboundEmail>()
+            .Where(e => e.TemplateKey == key)
+            .OrderBy(e => e.Id)
+            .Select(e => new { e.Status, e.ErrorMessage })
+            .ToListAsync();
+        Assert.Equal(attemptsUntilFinal, audit.Count);
+        Assert.All(audit, row => Assert.Equal(OutboundEmailStatus.Failed, row.Status));
+        Assert.Equal("Final delivery failure", audit[^1].ErrorMessage);
     }
 
     [Fact]
