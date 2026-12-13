@@ -65,7 +65,10 @@ export function QuizCardView({ quiz, actions }: QuizCardViewProps) {
 						{quiz.rating > 0 && (
 							<span className="inline-flex items-center gap-1 font-medium">
 								<Star className="size-3.5 text-warning" aria-hidden="true" />
-								<span className="sr-only">Rating:</span> {quiz.rating.toFixed(1)}
+								<span className="sr-only">
+									{QUIZZES_BROWSE_MESSAGES.ratingLabel}
+								</span>{' '}
+								{quiz.rating.toFixed(1)}
 							</span>
 						)}
 					</div>

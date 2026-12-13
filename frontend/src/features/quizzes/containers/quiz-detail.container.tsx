@@ -152,7 +152,9 @@ export function QuizDetailContainer() {
 											className="size-3.5 text-warning"
 											aria-hidden="true"
 										/>
-										<span className="sr-only">Rating:</span>{' '}
+										<span className="sr-only">
+											{QUIZZES_BROWSE_MESSAGES.ratingLabel}
+										</span>{' '}
 										{quiz.rating.toFixed(1)}
 									</span>
 								)}
@@ -275,7 +277,7 @@ export function QuizDetailContainer() {
 									<QuestionMedia question={q} />
 								</div>
 								<span className="whitespace-nowrap text-text-secondary tabular-nums">
-									{q.points} pts
+									{QUIZ_DETAIL_MESSAGES.pointsLabel(q.points)}
 								</span>
 							</li>
 						))}

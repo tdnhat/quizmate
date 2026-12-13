@@ -36,6 +36,7 @@ export {
 	LogOut,
 	Mail,
 	Menu,
+	MoveRight,
 	MessageSquare,
 	Monitor,
 	Moon,

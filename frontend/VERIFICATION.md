@@ -243,3 +243,14 @@ Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and comp
 - Detail preserves start, host, save and edit permissions. The question list retains the whole prompt and point value; empty reviews do not introduce a nested panel.
 - Studio shows one Save Draft and one Publish control both before and after scrolling. Check pending and error states, including the mobile safe area and keyboard.
 - Solo and live choice selection shows a check in addition to color; keyboard activation and answer/submit behavior are unchanged. The solo navigator names answered and flagged states.
+
+### UI refinement observations (2026-12-13, local Vite preview)
+
+| Scope | Observed | Remaining checks |
+| --- | --- | --- |
+| Landing and UI Gallery | At 320, 375, 768, 1280 and 1920 px in light and dark, neither page scrolled horizontally. Both guest create links led to registration. All three status examples rendered through Astryx Badge. | Search and filters in the authenticated browse flow |
+| Gallery buttons, cards and form | At 375 × 812 and 1280 × 800, Tab and Enter opened the sample form and focused its input. Escape returned focus directly to Open FormDialog. Reopening, typing, pressing Escape and choosing Discard also returned focus to the opener. | Cancel and Save covered by component tests only |
+| Quiz cards and answer input | At both sizes, local component fixtures with long titles, with and without thumbnails, linked the title to each card's accessible name. Tab reached Save separately. Enter on phone and Space on desktop exposed the pressed state and check mark. | Full solo and live submissions and navigator state |
+| Studio action bar | A standalone dirty draft fixture showed one Save Draft and one Publish. The bar stayed 16 px above the viewport bottom after scrolling at both sizes. | Full editor, pending and error states, phone keyboard and safe area |
+
+These observations cover the local components only. Quiz detail permissions, Markdown, audio and authenticated flows were not rechecked in this pass.

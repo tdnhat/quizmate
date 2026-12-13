@@ -24,6 +24,7 @@ export const QUIZZES_BROWSE_MESSAGES = {
 	sortNewest: 'Newest',
 	sortPopular: 'Most popular',
 	sortRating: 'Highest rated',
+	ratingLabel: 'Rating:',
 	loadErrorTitle: 'Unable to load quizzes',
 	loadErrorMessage: 'Failed to load quizzes. Please try again.',
 	emptyNoneTitle: 'No quizzes yet',
@@ -35,6 +36,7 @@ export const QUIZZES_BROWSE_MESSAGES = {
 } as const;
 
 export const QUIZ_DETAIL_MESSAGES = {
+	pointsLabel: (points: number) => `${points} pts`,
 	legacy: 'This quiz link is no longer supported. Search by quiz title instead.',
 	browse: 'Find a quiz',
 	notFoundTitle: 'Quiz not found',

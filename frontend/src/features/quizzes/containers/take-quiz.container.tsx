@@ -273,10 +273,10 @@ export function QuizAttempt({
 
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
 				<Card className="border-border-default bg-surface">
-					<CardHeader className="flex flex-wrap items-start justify-between gap-3 px-4 sm:px-6">
+					<CardHeader className="flex-row flex-wrap items-start justify-between gap-3 px-4 sm:px-6">
 						<div
 							role="heading"
-							aria-level={3}
+							aria-level={2}
 							className="min-w-0 flex-1 text-lg leading-snug font-semibold text-text-primary [overflow-wrap:anywhere]"
 						>
 							<QuestionContent question={question} number={safeIndex + 1} />

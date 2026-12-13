@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/cn';
+import { Badge } from './badge';
 
 const tones = {
 	neutral: 'bg-surface-muted text-text-secondary',
@@ -17,13 +17,8 @@ export function StatusBadge({
 	tone?: keyof typeof tones;
 }) {
 	return (
-		<span
-			className={cn(
-				'inline-flex w-fit max-w-full items-center rounded-sm px-2 py-0.5 text-xs leading-5 font-medium [overflow-wrap:anywhere]',
-				tones[tone],
-			)}
-		>
+		<Badge variant="secondary" className={tones[tone]}>
 			{children}
-		</span>
+		</Badge>
 	);
 }

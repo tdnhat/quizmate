@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { MoveRight } from 'lucide-react';
 import { APP_ROUTES } from '@/config/app-routes';
+import { MoveRight } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { JoinCodeForm } from '@/shared/ui/join-code-form';
 import { LANDING_MESSAGES } from '../configurations/messages.const';
@@ -16,20 +16,20 @@ const HeroSection = ({ startUrl }: { startUrl: string }) => {
 				<div className="flex flex-col items-center justify-center">
 					<div className="w-full max-w-4xl text-center mb-8">
 						<h1 className="text-text-primary text-3xl sm:text-4xl md:text-6xl font-extrabold mb-6 md:mb-8">
-							Create a quiz and host it live
+							{LANDING_MESSAGES.heroTitle}
 						</h1>
 						<p className="text-xl md:text-2xl mb-8 text-text-secondary max-w-3xl mx-auto">
-							Write your questions, share a join code, and review the results in your
-							library.
+							{LANDING_MESSAGES.heroDescription}
 						</p>
 						<div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
 							<Button asChild size="lg">
 								<Link to={startUrl}>
-									Create a quiz <MoveRight size={16} aria-hidden="true" />
+									{LANDING_MESSAGES.createQuiz}{' '}
+									<MoveRight size={16} aria-hidden="true" />
 								</Link>
 							</Button>
 							<Button asChild variant="link">
-								<a href="#features">Explore features</a>
+								<a href="#features">{LANDING_MESSAGES.exploreFeatures}</a>
 							</Button>
 						</div>
 
