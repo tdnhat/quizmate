@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
-import { isAdmin, hasRole } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { BookOpen, LogOut, Menu, Plus, Settings } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
@@ -18,6 +17,11 @@ import { JoinCodeForm } from '@/shared/ui/join-code-form';
 import { Separator } from '@/shared/ui/separator';
 import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
 import {
+	accountGroup,
+	SETTINGS_LABEL,
+	activeNavPath,
+	navLinkStyles,
+	NAV_MESSAGES,
 	buildLoginPath,
 	buildNavGroups,
 	LOGIN_LABEL,
@@ -39,9 +43,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 	const { user, isAuthenticated, clearSession } = useSession();
 	const navigate = useNavigate();
 	const location = useLocation();
-	const admin = isAdmin(user);
 
-	const isCreatingQuiz = location.pathname.includes(APP_ROUTES.quizCreate);
 	const displayName = user?.displayName || user?.userName || 'Guest';
 	const avatarUrl = user?.avatarUrl || undefined;
 	const initial = displayName.charAt(0).toUpperCase();
@@ -62,12 +64,9 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 
-	const navGroups = buildNavGroups({
-		family: hasRole(user, 'Student') || hasRole(user, 'Parent'),
-		teacher: hasRole(user, 'Teacher'),
-		isAdmin: admin,
-		isAuthenticated,
-	});
+	const navGroups = buildNavGroups(user);
+	if (isAuthenticated) navGroups.push(accountGroup);
+	const active = activeNavPath(navGroups, location.pathname);
 	const loginPath = buildLoginPath(location.pathname, location.search);
 
 	return (
@@ -112,7 +111,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 							<Button
 								type="button"
 								size="sm"
-								disabled={isCreatingQuiz}
+								disabled={active === APP_ROUTES.quizCreate}
 								onClick={() => navigate(APP_ROUTES.quizCreate)}
 								className="hidden bg-brand text-brand-foreground hover:bg-brand-hover md:inline-flex"
 							>
@@ -163,7 +162,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 											className="mr-2 h-4 w-4 text-brand"
 											aria-hidden="true"
 										/>
-										<span>Profile</span>
+										<span>{SETTINGS_LABEL}</span>
 									</DropdownMenuItem>
 									<DropdownMenuItem onSelect={() => navigate(APP_ROUTES.library)}>
 										<BookOpen
@@ -230,21 +229,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 								closeMobileDrawer();
 							}}
 						/>
-						{isAuthenticated ? (
-							<Button
-								type="button"
-								size="sm"
-								disabled={isCreatingQuiz}
-								onClick={() => {
-									navigate(APP_ROUTES.quizCreate);
-									closeMobileDrawer();
-								}}
-								className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
-							>
-								<Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-								Create quiz
-							</Button>
-						) : (
+						{!isAuthenticated && (
 							<Button
 								asChild
 								size="sm"
@@ -259,30 +244,26 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 
 					<Separator className="my-3" />
 
-					<nav aria-label="Main" className="flex flex-col gap-3">
+					<nav aria-label={NAV_MESSAGES.main} className="flex flex-col gap-3">
 						{navGroups.map((group) => (
-							<div key={group.key} className="flex flex-col gap-1">
-								{group.label && (
-									<p className="px-2 text-xs font-medium text-text-muted">
-										{group.label}
-									</p>
-								)}
+							<div
+								key={group.key}
+								role="group"
+								aria-label={group.label}
+								className="flex flex-col gap-1"
+							>
+								<p className="px-2 text-xs font-medium text-text-muted">
+									{group.label}
+								</p>
 								{group.items.map((item) => (
 									<Link
 										key={item.path}
 										to={item.path}
 										onClick={closeMobileDrawer}
-										aria-current={
-											location.pathname.startsWith(item.path)
-												? 'page'
-												: undefined
-										}
-										className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-text-primary hover:bg-surface-muted aria-[current=page]:bg-brand-subtle aria-[current=page]:font-medium"
+										aria-current={active === item.path ? 'page' : undefined}
+										className={cn(navLinkStyles, 'min-h-11')}
 									>
-										<item.icon
-											className="h-4 w-4 text-brand"
-											aria-hidden="true"
-										/>
+										<item.icon className="size-5 shrink-0" aria-hidden="true" />
 										<span>{item.name}</span>
 									</Link>
 								))}
@@ -290,7 +271,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 									<ActionButton
 										type="button"
 										onClick={handleLogout}
-										className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-danger hover:bg-surface-muted"
+										className="flex min-h-11 items-center gap-3 rounded-md px-3 text-left text-sm text-danger hover:bg-surface-muted"
 									>
 										<LogOut className="h-4 w-4" aria-hidden="true" />
 										<span>{LOGOUT_LABEL}</span>

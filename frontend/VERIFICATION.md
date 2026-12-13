@@ -1,5 +1,15 @@
 # Frontend verification
 
+## Redesign M3 · Shell and navigation
+
+2026-12-13 · Source review · M3-01
+
+- Applied the approved Q4 sitemap to the rail and drawer. Student-only accounts find Classrooms and Family in Learn. Teacher, Parent and Admin accounts have a Teach group with authorized destinations. Desktop Settings and Log out remain in the user menu.
+- Used R00 sizing where the component guide differs. Check 232px expanded at 1440px and 64px collapsed at 768px and 1024px. Tablet toggling must leave the saved desktop preference unchanged.
+- Added regression cases for guest and multi-role visibility, unique icons, route boundaries, current links and accessible names after collapse. No builds or project tests were run.
+- Verified the installed Lucide exports. Removed four layout transitions flagged by the detector. The remaining finding in seven files is the existing Sparkles export in `src/shared/icons/index.ts` used by Quiz Studio outside this scope.
+- Vite served `/subjects`, `/quizzes` and the changed modules with HTTP 200. Browser access was unavailable. Pending RT-R00 in both themes at 390/768/1440px, including drawer targets, Skip to content, focus and tooltips, keyboard collapse and a single current link on `/quizzes/create` and nested pages.
+
 ## Redesign M2 · Shared controls
 
 2026-12-13 · Source review · M2-07
