@@ -24,7 +24,7 @@ function SheetOverlay({
 		<SheetPrimitive.DialogBackdrop
 			data-slot="sheet-overlay"
 			className={cn(
-				'data-open:animate-in data-open:fade-in-0 fixed inset-0 m-0 size-full max-h-none max-w-none border-0 p-0 z-50 bg-black/50',
+				'motion-safe:data-open:animate-in data-open:fade-in-0 fixed inset-0 m-0 size-full max-h-none max-w-none border-0 p-0 z-50 bg-black/50',
 				className,
 			)}
 			{...props}
@@ -48,7 +48,7 @@ function SheetContent({
 			<SheetPrimitive.DialogContent
 				data-slot="sheet-content"
 				className={cn(
-					'bg-background data-open:animate-in fixed inset-auto m-0 max-h-none max-w-none z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-open:duration-200',
+					'bg-background motion-safe:data-open:animate-in fixed inset-auto m-0 max-h-none max-w-none z-50 flex flex-col gap-4 shadow-lg motion-safe:transition motion-safe:ease-in-out motion-safe:data-open:duration-200',
 					side === 'right' &&
 						'data-open:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
 					side === 'left' &&
@@ -61,7 +61,7 @@ function SheetContent({
 				{...props}
 			>
 				{children}
-				<SheetPrimitive.DialogClose className="ring-offset-background focus:ring-ring data-open:bg-secondary absolute top-2 right-2 grid size-9 place-items-center rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+				<SheetPrimitive.DialogClose className="ring-offset-background focus:ring-ring data-open:bg-secondary absolute top-2 right-2 grid size-11 place-items-center rounded-xs opacity-70 motion-safe:transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
 					<XIcon className="size-4" />
 					<span className="sr-only">Close</span>
 				</SheetPrimitive.DialogClose>

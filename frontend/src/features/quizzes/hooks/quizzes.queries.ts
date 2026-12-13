@@ -81,6 +81,7 @@ export function useResultById(resultId: number | undefined) {
 export function useManagedQuizzes(filter: ListQuizzesRequest) {
 	const { user } = useSession();
 	return useQuery({
+		refetchOnWindowFocus: 'always',
 		meta: { skipGlobalError: true },
 		queryKey: quizzesKeys.management(user?.id ?? 0, filter),
 		queryFn: ({ signal }) => quizzesApi.management(filter, signal),
@@ -93,6 +94,7 @@ export function useManagedQuizzes(filter: ListQuizzesRequest) {
 export function useAllResults(page: number) {
 	const { user } = useSession();
 	return useQuery({
+		refetchOnWindowFocus: 'always',
 		meta: { skipGlobalError: true },
 		queryKey: quizzesKeys.allResults(user?.id ?? 0, page),
 		queryFn: ({ signal }) => quizzesApi.allResults({ page, pageSize: PAGE_SIZE }, signal),

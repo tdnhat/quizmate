@@ -5,7 +5,7 @@ import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDateTime } from '@/lib/format';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { Trash2, RefreshCw } from '@/shared/icons';
+import { Trash2 } from '@/shared/icons';
 import { RowActions } from '@/shared/ui/row-actions';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
@@ -57,49 +57,28 @@ function Detail({ id }: { id: number }) {
 					{ label: a.title },
 				]}
 				actions={
-					<div className="flex flex-wrap gap-2">
-						{a.canManage ? (
-							<>
-								<Button onClick={() => setDialog('edit')}>{M.edit}</Button>
-								<RowActions
-									ariaLabel={UI_MESSAGES.common.actionsFor(a.title)}
-									items={[
-										{
-											key: toggle,
-											label: M[toggle],
-											onSelect: () => setDialog(toggle),
-										},
-										{
-											key: 'refresh',
-											label: M.refresh,
-											icon: RefreshCw,
-											disabled: q.isFetching,
-											disabledReason: M.refreshing,
-											onSelect: () => {
-												void q.refetch();
-												void submissions.refetch();
-											},
-										},
-										{
-											key: 'delete',
-											label: M.remove,
-											icon: Trash2,
-											tone: 'danger',
-											onSelect: () => setDialog('remove'),
-										},
-									]}
-								/>
-							</>
-						) : (
-							<Button
-								variant="outline"
-								disabled={q.isFetching}
-								onClick={() => void q.refetch()}
-							>
-								{M.refresh}
-							</Button>
-						)}
-					</div>
+					a.canManage && (
+						<div className="flex flex-wrap gap-2">
+							<Button onClick={() => setDialog('edit')}>{M.edit}</Button>
+							<RowActions
+								ariaLabel={UI_MESSAGES.common.actionsFor(a.title)}
+								items={[
+									{
+										key: toggle,
+										label: M[toggle],
+										onSelect: () => setDialog(toggle),
+									},
+									{
+										key: 'delete',
+										label: M.remove,
+										icon: Trash2,
+										tone: 'danger',
+										onSelect: () => setDialog('remove'),
+									},
+								]}
+							/>
+						</div>
+					)
 				}
 			/>
 			{a.instructions && <p className="whitespace-pre-wrap break-words">{a.instructions}</p>}

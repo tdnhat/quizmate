@@ -147,16 +147,6 @@ function ReportPanel({
 						/>
 						{M.unread}
 					</label>
-					<Button
-						variant="outline"
-						disabled={list.isFetching || dashboard.isFetching}
-						onClick={() => {
-							void list.refetch();
-							if (studentId) void dashboard.refetch();
-						}}
-					>
-						{M.refresh}
-					</Button>
 				</div>
 				{read.error && <p role="alert">{getApiErrorMessage(read.error)}</p>}
 				{list.isError ? (

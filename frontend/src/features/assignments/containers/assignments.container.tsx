@@ -62,23 +62,16 @@ function List({ id }: { id: number }) {
 						: undefined
 				}
 				actions={
-					<div className="flex flex-wrap gap-2">
-						{manager && (
+					manager && (
+						<div className="flex flex-wrap gap-2">
 							<Button variant="outline" onClick={() => setBook(!book)}>
 								{show ? M.title : M.book}
 							</Button>
-						)}
-						{manager && !room.data?.isArchived && (
-							<Button onClick={() => setCreate(true)}>{M.create}</Button>
-						)}
-						<Button
-							variant="outline"
-							disabled={query.isFetching}
-							onClick={() => void query.refetch()}
-						>
-							{M.refresh}
-						</Button>
-					</div>
+							{!room.data?.isArchived && (
+								<Button onClick={() => setCreate(true)}>{M.create}</Button>
+							)}
+						</div>
+					)
 				}
 			/>
 			{query.isError ? (

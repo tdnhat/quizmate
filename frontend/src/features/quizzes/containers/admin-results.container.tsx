@@ -1,7 +1,9 @@
 import { useSearchParams } from 'react-router-dom';
 import { resultColumns } from '../configurations/admin-table-columns.const';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { Button } from '@/shared/ui/button';
+import { RowActions } from '@/shared/ui/row-actions';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { RefreshCw } from '@/shared/icons';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -19,13 +21,21 @@ export default function AdminResultsContainer() {
 			<PageHeader
 				title={M.results}
 				actions={
-					<Button
-						variant="outline"
-						disabled={q.isFetching}
-						onClick={() => void q.refetch()}
-					>
-						{M.refresh}
-					</Button>
+					<RowActions
+						ariaLabel={UI_MESSAGES.common.actionsFor(M.results)}
+						items={[
+							{
+								key: 'refresh',
+								label: M.refresh,
+								icon: RefreshCw,
+								disabled: q.isFetching,
+								disabledReason: M.refreshing,
+								onSelect: () => {
+									void q.refetch();
+								},
+							},
+						]}
+					/>
 				}
 			/>
 			{q.isError ? (

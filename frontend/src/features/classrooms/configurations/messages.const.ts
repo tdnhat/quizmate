@@ -11,7 +11,7 @@ export const CLASSROOM_MESSAGES = {
 	approval: 'Approve students before they can enter',
 	pending: 'Awaiting approval',
 	noQuizMatch: 'No published quizzes match this search.',
-	refresh: 'Refresh',
+
 	archives: 'Include archived',
 	archived: 'Archived',
 	search: 'Search classrooms',

@@ -35,7 +35,7 @@ export function NavigationRail({ className }: NavigationRailProps) {
 		<div className="hidden shrink-0 md:block">
 			<Sidebar
 				collapsible="icon"
-				className={cn('top-16 h-[calc(100dvh-4rem)] border-border-subtle', className)}
+				className={cn('top-14 h-[calc(100dvh-3.5rem)] border-border-subtle', className)}
 			>
 				<nav aria-label={NAV_MESSAGES.main} className="flex h-full flex-col bg-surface">
 					<div className="min-h-0 flex-1 overflow-y-auto py-2">

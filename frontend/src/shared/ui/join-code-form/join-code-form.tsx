@@ -6,14 +6,14 @@ import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 
 export interface JoinCodeFormProps {
 	onJoin: (code: string) => void;
-	showLabel?: boolean;
+	compact?: boolean;
 	className?: string;
 	inputClassName?: string;
 }
 
 export function JoinCodeForm({
 	onJoin,
-	showLabel = false,
+	compact = false,
 	className,
 	inputClassName,
 }: JoinCodeFormProps) {
@@ -30,23 +30,24 @@ export function JoinCodeForm({
 
 	return (
 		<form onSubmit={handleSubmit} className={cn('flex items-center gap-2', className)}>
-			{showLabel && (
-				<span className="hidden whitespace-nowrap font-semibold text-brand lg:inline">
-					{UI_MESSAGES.joinCode.label}
-				</span>
-			)}
 			<Input
 				value={joinCode}
 				onChange={(e) => setJoinCode(e.target.value)}
-				placeholder={UI_MESSAGES.joinCode.placeholder}
+				placeholder={
+					compact ? UI_MESSAGES.joinCode.compact : UI_MESSAGES.joinCode.placeholder
+				}
 				aria-label={UI_MESSAGES.joinCode.ariaLabel}
-				className={cn('h-9 w-full', inputClassName)}
+				className={cn(
+					'min-w-0',
+					compact ? 'h-9 w-32 text-sm' : 'h-11 w-full',
+					inputClassName,
+				)}
 			/>
 			<Button
 				type="submit"
 				size="sm"
 				disabled={!joinCode.trim()}
-				className="shrink-0 bg-brand text-brand-foreground hover:bg-brand-hover"
+				className={cn('shrink-0', compact ? 'h-9' : 'min-h-11')}
 			>
 				{UI_MESSAGES.joinCode.submit}
 			</Button>

@@ -2,7 +2,9 @@ import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useSearchParams } from 'react-router-dom';
 import { quizColumns } from '../configurations/admin-table-columns.const';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { Button } from '@/shared/ui/button';
+import { RowActions } from '@/shared/ui/row-actions';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { RefreshCw } from '@/shared/icons';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -43,13 +45,21 @@ export default function AdminQuizzesContainer() {
 			<PageHeader
 				title={M.quizzes}
 				actions={
-					<Button
-						variant="outline"
-						disabled={q.isFetching}
-						onClick={() => void q.refetch()}
-					>
-						{M.refresh}
-					</Button>
+					<RowActions
+						ariaLabel={UI_MESSAGES.common.actionsFor(M.quizzes)}
+						items={[
+							{
+								key: 'refresh',
+								label: M.refresh,
+								icon: RefreshCw,
+								disabled: q.isFetching,
+								disabledReason: M.refreshing,
+								onSelect: () => {
+									void q.refetch();
+								},
+							},
+						]}
+					/>
 				}
 			/>
 			<div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">

@@ -2,7 +2,7 @@ export const M = {
 	title: 'Family',
 	children: 'Children',
 	parents: 'Parents',
-	refresh: 'Refresh',
+
 	invite: 'Create invite code',
 	accept: 'Accept invitation',
 	code: 'Invite code',

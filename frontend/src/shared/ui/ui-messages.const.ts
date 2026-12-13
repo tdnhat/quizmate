@@ -1,4 +1,5 @@
 export const UI_MESSAGES = {
+	brandName: 'QuizMate',
 	ratingLabel: 'Rating',
 	breadcrumb: {
 		label: 'Breadcrumb',
@@ -64,7 +65,7 @@ export const UI_MESSAGES = {
 		removeTag: (tag: string) => `Remove ${tag}`,
 	},
 	joinCode: {
-		label: 'Join a session? Enter join code:',
+		compact: 'Join code',
 		placeholder: 'Enter join code',
 		ariaLabel: 'Session join code',
 		submit: 'Join',

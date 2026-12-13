@@ -1,6 +1,6 @@
 # Implementation plan
 
-> **Đang triển khai M3.** Backlog chi tiết (AC, tests, DoD từng task): [task-backlog.md](task-backlog.md). Tiến độ và thứ tự: [milestones.md](milestones.md). Phụ thuộc: [dependency-map.md](dependency-map.md).
+> **M3-01 đến M3-05 đã triển khai, chờ nghiệm thu.** Tiếp theo là M5-01. Backlog chi tiết (AC, tests, DoD từng task): [task-backlog.md](task-backlog.md). Tiến độ và thứ tự: [milestones.md](milestones.md). Phụ thuộc: [dependency-map.md](dependency-map.md).
 
 ## Quy tắc khi implement
 

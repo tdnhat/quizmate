@@ -63,18 +63,7 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 	};
 	return (
 		<div className="page-data space-y-7">
-			<PageHeader
-				title={M.title}
-				actions={
-					<Button
-						variant="outline"
-						disabled={children.isFetching || parents.isFetching}
-						onClick={refresh}
-					>
-						{M.refresh}
-					</Button>
-				}
-			/>
+			<PageHeader title={M.title} />
 			{parent && (
 				<section className="space-y-4">
 					<div className="flex flex-wrap items-center justify-between gap-3">

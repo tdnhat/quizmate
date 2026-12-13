@@ -1,3 +1,4 @@
+import { Brand } from '@/shared/ui/brand';
 import type { Control } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -36,7 +37,7 @@ export function LoginFormView({
 		<Card className="border-border-default bg-surface shadow-sm">
 			<CardHeader className="space-y-1 text-center">
 				<Link to={APP_ROUTES.landing} className="mx-auto mb-2 inline-block">
-					<img src="/Logo.svg" alt="QuizMate" className="h-8 w-auto" />
+					<Brand />
 				</Link>
 				<CardTitle className="text-2xl font-bold text-text-primary">
 					{ACCOUNT_LOGIN_MESSAGES.title}

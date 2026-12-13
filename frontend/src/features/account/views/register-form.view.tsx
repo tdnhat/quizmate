@@ -1,3 +1,4 @@
+import { Brand } from '@/shared/ui/brand';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useWatch } from 'react-hook-form';
 import { Checkbox } from '@/shared/ui/checkbox';
@@ -43,7 +44,7 @@ export function RegisterFormView({
 		<Card className="border-border-default bg-surface shadow-sm">
 			<CardHeader className="space-y-1 text-center">
 				<Link to={APP_ROUTES.landing} className="mx-auto mb-2 inline-block">
-					<img src="/Logo.svg" alt="QuizMate" className="h-8 w-auto" />
+					<Brand />
 				</Link>
 				<CardTitle className="text-2xl font-bold text-text-primary">
 					{ACCOUNT_REGISTER_MESSAGES.title}

@@ -15,6 +15,7 @@ export function refreshAssignments(client: QueryClient) {
 export function useAssignments(room: number, page: number, enabled: boolean) {
 	const { user } = useSession();
 	return useQuery({
+		refetchOnWindowFocus: 'always',
 		meta: { skipGlobalError: true },
 		queryKey: keys.list(user?.id ?? 0, room, page),
 		queryFn: () => (room ? api.list(room, page) : api.mine(page)),
@@ -24,6 +25,7 @@ export function useAssignments(room: number, page: number, enabled: boolean) {
 export function useAssignment(id: number) {
 	const { user } = useSession();
 	return useQuery({
+		refetchOnWindowFocus: 'always',
 		queryKey: keys.detail(user?.id ?? 0, id),
 		queryFn: () => api.detail(id),
 		enabled: !!id && !!user,
@@ -58,6 +60,7 @@ export function useAssignmentAttempt(id: number, user: number) {
 export function useSubmissions(id: number, enabled: boolean) {
 	const { user } = useSession();
 	return useQuery({
+		refetchOnWindowFocus: 'always',
 		queryKey: keys.submissions(user?.id ?? 0, id),
 		queryFn: () => api.submissions(id),
 		enabled: enabled && !!id && !!user,
@@ -66,6 +69,7 @@ export function useSubmissions(id: number, enabled: boolean) {
 export function useGradebook(room: number, enabled: boolean) {
 	const { user } = useSession();
 	return useQuery({
+		refetchOnWindowFocus: 'always',
 		meta: { skipGlobalError: true },
 		queryKey: keys.gradebook(user?.id ?? 0, room),
 		queryFn: () => api.gradebook(room),

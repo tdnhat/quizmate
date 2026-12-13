@@ -164,17 +164,6 @@ function RoomDetail({ id }: { id: number }) {
 					<h2 className="text-lg font-semibold">
 						{M.members} ({room.activeMemberCount})
 					</h2>
-					<Button
-						variant="outline"
-						disabled={members.isFetching || query.isFetching}
-						onClick={() => {
-							void query.refetch();
-							void members.refetch();
-							if (manager) void groups.refetch();
-						}}
-					>
-						{M.refresh}
-					</Button>
 				</div>
 				{approve.error && <p role="alert">{getApiErrorMessage(approve.error)}</p>}
 				{members.isError ? (

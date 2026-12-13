@@ -61,13 +61,6 @@ export function ClassroomsContainer() {
 					/>
 					<label htmlFor="include-archived">{M.archives}</label>
 				</div>
-				<Button
-					variant="outline"
-					disabled={list.isFetching}
-					onClick={() => void list.refetch()}
-				>
-					{M.refresh}
-				</Button>
 			</div>
 			{list.isError ? (
 				<LoadError mode="inline" onRetry={() => void list.refetch()} />

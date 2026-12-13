@@ -2,6 +2,15 @@
 
 ## Redesign M3 · Shell and navigation
 
+2026-12-13 · Source and asset review · M3-02 through M3-05
+
+- The shell withholds guest links and route content during initial session resolution, including a paused request with a token and no user. The guard still uses its original loading flag. Check a slow reload, offline recovery, an expired token and a background refetch with a cached user.
+- The 56px header has a compact join form. Check joining with the keyboard and returning from guest login with the query string intact. Revisit R15–R19, R21–R23 and R33–R34 after switching tabs. Verify fresh data, retained filters and error retries. The two Admin pages retain manual refresh in the actions menu.
+- Check RT-R00 at 390, 768 and 1440px. Verify four destinations plus More for each persona, including a multi-role account with a saved default. Check focus containment, Escape and focus restoration. Confirm that opening the tablet drawer leaves desktop preferences intact. On small screens guests, Studio, attempts and host screens use a header menu to keep fixed actions clear.
+- Inspected the 16px and 32px favicons and the 512px app icon. Calculated contrast using the theme tokens on the surface and page backgrounds. The glyph ranges from 5.13 to 5.28 in light mode and 8.81 to 9.78 in dark mode. The wordmark ranges from 15.25 to 15.69 and 13.56 to 15.05 respectively. Designer approval and RT-X02 remain open.
+- Added regression cases for session resolution, persona selection, drawer interaction and tablet preferences. Updated the classroom approval case to simulate tab visibility. No project tests, lint or build were run.
+- The UI detector reported zero findings across 36 changed source and test files after the reduced-motion fix. The local Vite server returned HTTP 200 for 41 requests covering the entry page, assets, CSS and changed application modules. Confirmed the generated mask rule references the SVG. Browser access was unavailable, so rendering and interaction checks remain pending.
+
 2026-12-13 · Source review · M3-01
 
 - Applied the approved Q4 sitemap to the rail and drawer. Student-only accounts find Classrooms and Family in Learn. Teacher, Parent and Admin accounts have a Teach group with authorized destinations. Desktop Settings and Log out remain in the user menu.

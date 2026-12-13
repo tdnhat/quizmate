@@ -4,7 +4,6 @@ import { useSession } from '@/shared/auth/use-session';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Pagination } from '@/shared/ui/pagination';
@@ -21,21 +20,7 @@ export default function LearningContainer() {
 	const pending = skills.data?.hasPendingAnalytics;
 	return (
 		<div className="page-data space-y-7">
-			<PageHeader
-				title={M.learning}
-				actions={
-					<Button
-						variant="outline"
-						disabled={skills.isFetching || mistakes.isFetching}
-						onClick={() => {
-							void skills.refetch();
-							void mistakes.refetch();
-						}}
-					>
-						{M.refresh}
-					</Button>
-				}
-			/>
+			<PageHeader title={M.learning} />
 			<SubjectPickerContainer
 				idPrefix="learning"
 				subjectId={f.subjectId}

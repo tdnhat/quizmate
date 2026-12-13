@@ -170,6 +170,7 @@ export const ADMIN_MESSAGES = {
 	noQuizzes: 'No quizzes match these filters.',
 	noResults: 'No results yet.',
 	refresh: 'Refresh',
+	refreshing: 'Updating the list.',
 	student: 'Student ID',
 	attempt: 'Attempt',
 	source: 'Source',

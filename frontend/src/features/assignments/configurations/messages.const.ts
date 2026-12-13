@@ -13,8 +13,7 @@ export const ASSIGNMENT_MESSAGES = {
 	start: 'Start attempt',
 	latest: 'Latest result',
 	submissions: 'Submissions',
-	refresh: 'Refresh',
-	refreshing: 'Refreshing assignment details.',
+
 	attempts: 'Attempts',
 	student: 'Student',
 	best: 'Best score',

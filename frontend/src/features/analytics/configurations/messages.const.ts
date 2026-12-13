@@ -3,10 +3,10 @@ export const M = {
 	map: 'Skill map',
 	mistakes: 'Mistake notebook',
 	practice: 'Smart practice',
-	refresh: 'Refresh',
+
 	include: 'Include resolved mistakes',
 	overall: 'Overall mastery',
-	pending: 'Results are being processed. Refresh to check for updates.',
+	pending: 'Results are being processed.',
 	empty: 'No attempts yet for this selection.',
 	noTopics: 'No topic scores for this selection.',
 	clean: 'No matching mistakes.',

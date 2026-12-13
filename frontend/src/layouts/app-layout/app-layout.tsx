@@ -1,15 +1,29 @@
-import { Suspense, useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import { useMediaQuery } from '@/shared/hooks/use-media-query';
+import { Suspense, useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { APP_ROUTES } from '@/config/app-routes';
+import { cn } from '@/lib/cn';
+import { useSession } from '@/shared/auth/use-session';
+import { useIsMobile, useMediaQuery } from '@/shared/hooks/use-media-query';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { SidebarProvider } from '@/shared/ui/sidebar';
 import { AppHeader } from './app-header';
+import { MobileNavigation, TabletDrawer } from './mobile-navigation';
 import { NAV_MESSAGES } from './nav-groups';
 import { NavigationRail } from './navigation-rail';
+import { SkeletonShell } from './skeleton-shell';
 
 const SIDEBAR_STATE_KEY = 'quizmate-sidebar-state';
 
 export function AppLayout() {
+	const { isLoading, isSessionPaused, user } = useSession();
+	const mobile = useIsMobile();
+	const { pathname } = useLocation();
+	// Keep navigation clear of the studio action bar and active attempts.
+	const compact =
+		pathname === APP_ROUTES.quizCreate ||
+		/^\/(quizzes|assignments)\/[^/]+\/(edit|take|host)\/?$/.test(pathname) ||
+		/^\/quiz-sessions\/[^/]+\/host\/?$/.test(pathname);
+	const bottom = mobile && !!user && !compact;
 	const tablet = useMediaQuery('(min-width: 768px) and (max-width: 1279px)');
 	const [tabletOpen, setTabletOpen] = useState(false);
 	const [desktopOpen, setDesktopOpen] = useState(() => {
@@ -21,7 +35,12 @@ export function AppLayout() {
 		}
 	});
 
-	const open = tablet ? tabletOpen : desktopOpen;
+	useEffect(() => {
+		if (!tablet) setTabletOpen(false);
+	}, [tablet]);
+
+	if (isLoading || isSessionPaused) return <SkeletonShell />;
+	const open = !tablet && desktopOpen;
 	const handleOpenChange = (isOpen: boolean) => {
 		if (tablet) {
 			setTabletOpen(isOpen);
@@ -43,15 +62,19 @@ export function AppLayout() {
 			>
 				{NAV_MESSAGES.skip}
 			</a>
-			<AppHeader className="fixed left-0 right-0 top-0 z-50" />
+			<AppHeader menu={mobile && !bottom ? <MobileNavigation compact /> : undefined} />
+			{tablet && <TabletDrawer open={tabletOpen} onOpenChange={setTabletOpen} />}
 			<SidebarProvider open={open} onOpenChange={handleOpenChange}>
-				<div className="flex min-h-screen w-full overflow-hidden bg-surface-subtle pt-16">
+				<div className="flex min-h-screen w-full overflow-hidden bg-surface-subtle pt-14">
 					<NavigationRail />
 					<div className="flex w-full flex-1 flex-col overflow-hidden">
 						<main
 							id="main-content"
 							tabIndex={-1}
-							className="w-full max-w-full flex-1 overflow-y-auto bg-surface-subtle px-page-x-mobile py-stack-lg md:px-stack-lg lg:px-page-x-desktop"
+							className={cn(
+								'w-full max-w-full flex-1 overflow-y-auto bg-surface-subtle px-page-x-mobile py-stack-lg md:px-stack-lg lg:px-page-x-desktop',
+								bottom && 'pb-[calc(6rem+env(safe-area-inset-bottom))]',
+							)}
 						>
 							<div className="page-data">
 								<Suspense fallback={<PageLoader />}>
@@ -62,6 +85,7 @@ export function AppLayout() {
 					</div>
 				</div>
 			</SidebarProvider>
+			{bottom && <MobileNavigation />}
 		</div>
 	);
 }

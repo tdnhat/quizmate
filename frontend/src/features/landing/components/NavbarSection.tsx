@@ -1,3 +1,4 @@
+import { Brand } from '@/shared/ui/brand';
 import { APP_ROUTES } from '@/config/app-routes';
 import { useSession } from '@/shared/auth/use-session';
 import { Link } from 'react-router-dom';
@@ -7,7 +8,7 @@ export default function Navbar() {
 	return (
 		<nav aria-label="Main" className="flex flex-wrap items-center justify-between gap-3 mb-20">
 			<Link to={APP_ROUTES.landing}>
-				<img src="/Logo.svg" alt="QuizMate" className="h-8 md:h-10 w-auto" />
+				<Brand />
 			</Link>
 			<div className="flex items-center gap-3 sm:gap-6 font-medium">
 				<a href="#features" className="hidden md:block hover:underline">

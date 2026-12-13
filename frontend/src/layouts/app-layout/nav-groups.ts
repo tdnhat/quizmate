@@ -112,6 +112,13 @@ export const navLinkStyles = [
 ];
 export const NAV_MESSAGES = {
 	main: 'Main',
+	primary: 'Primary',
+	more: 'More',
+	menu: 'Menu',
+	account: 'User menu',
+	myQuizzes: 'My quizzes',
+	create: 'Create',
+	createQuiz: 'Create quiz',
 	skip: 'Skip to content',
 	expand: 'Expand sidebar',
 	collapse: 'Collapse sidebar',
@@ -124,4 +131,31 @@ export const REGISTER_LABEL = 'Register';
 /** Login URL that brings the user back to the page they were browsing. */
 export function buildLoginPath(pathname: string, search = ''): string {
 	return `${APP_ROUTES.login}?returnUrl=${encodeURIComponent(`${pathname}${search}`)}`;
+}
+
+const primaryPaths = {
+	Student: [APP_ROUTES.home, APP_ROUTES.quizzes, APP_ROUTES.assignments, APP_ROUTES.learning],
+	Teacher: [APP_ROUTES.home, APP_ROUTES.classrooms, APP_ROUTES.library, APP_ROUTES.quizCreate],
+	Parent: [APP_ROUTES.home, APP_ROUTES.family, APP_ROUTES.quizzes, APP_ROUTES.learning],
+	Admin: [APP_ROUTES.home, APP_ROUTES.adminQuizzes, APP_ROUTES.adminResults, APP_ROUTES.library],
+};
+export function mobileDestinations(
+	user: RoleBearer & { defaultPersona?: string },
+	groups: NavGroup[],
+) {
+	const roles = ['Teacher', 'Parent', 'Student', 'Admin'] as const;
+	const available = roles.filter((role) => hasRole(user, role));
+	const persona =
+		available.find((role) => role === user.defaultPersona) ?? available[0] ?? 'Student';
+	const items = groups.flatMap((group) => group.items);
+	const primary = primaryPaths[persona].flatMap((path) =>
+		items.filter((item) => item.path === path),
+	);
+	const more = groups
+		.map((group) => ({
+			...group,
+			items: group.items.filter((item) => !primary.includes(item)),
+		}))
+		.filter((group) => group.items.length);
+	return { primary, more };
 }

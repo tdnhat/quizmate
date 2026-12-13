@@ -10,7 +10,6 @@ import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { PageHeader } from '@/shared/ui/page-header';
 import { LoadError } from '@/shared/ui/load-error';
-import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { M } from '../configurations/messages.const';
 import { useHeatmap } from '../hooks/analytics.queries';
@@ -48,15 +47,6 @@ function ClassTopics({ room }: { room: Classroom }) {
 					{ label: room.name, to: APP_ROUTES.classroom(room.id) },
 					{ label: M.heatmap },
 				]}
-				actions={
-					<Button
-						variant="outline"
-						disabled={q.isFetching}
-						onClick={() => void q.refetch()}
-					>
-						{M.refresh}
-					</Button>
-				}
 			/>
 			<SubjectPickerContainer
 				idPrefix="heatmap"

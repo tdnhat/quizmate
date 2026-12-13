@@ -1,6 +1,8 @@
 # Milestones
 
-**Đang triển khai M3** (2026-12-13). M3-01 đã nhóm rail và menu di động theo sitemap Q4, dùng icon riêng và đánh dấu trang hiện tại. Theo R00, rail mở rộng 232px và mặc định thu còn 64px ở 768–1279px. Còn kiểm tra trên trình duyệt. Tiếp theo là M3-02 (SkeletonShell khi đang xác thực phiên).
+**M3 đã triển khai đến M3-05, chờ nghiệm thu** (2026-12-13). M3-01 nhóm rail theo Q4. M3-02 hiển thị khung chờ khi xác thực phiên. M3-03 thu gọn header và chuyển các màn có nút Refresh sang tự cập nhật khi quay lại tab. Hai màn Admin giữ lệnh Refresh trong menu. M3-04 dùng rail 232px trên desktop, rail 64px kèm drawer ở 768–1279px theo R00 và bốn lối tắt theo vai trò trên di động. M3-05 thay biểu tượng compa bằng lưới ô li và chữ QuizMate.
+
+Còn kiểm tra RT-R00 ở 390, 768 và 1440px, RT-X02, chạy các kiểm tra dự án khi được yêu cầu và duyệt tài sản thương hiệu. Xem [hồ sơ nghiệm thu](../../../frontend/VERIFICATION.md). Mốc triển khai tiếp theo là M5-01 cho R20 và R29.
 
 **M2 đã triển khai đến M2-07, chờ nghiệm thu** (2026-12-13). M1-01 đến M1-04 có bản xem thử ở `/__ui`. M2-01 đến M2-04 đã áp dụng cho các control, tiêu đề, khung nội dung, tab, thẻ và hàng danh sách dùng chung. M2-05 chuyển bảng sang danh sách dưới 768px. M2-06 thống nhất trạng thái trống và trang lỗi. M2-07 đưa thao tác xoá vào menu và yêu cầu xác nhận ở R19, R23, R25 và R36. Xoá lớp cần nhập tên lớp.
 
