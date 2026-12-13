@@ -1,3 +1,4 @@
+import { PageHeader } from '@/shared/ui/page-header';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -67,6 +68,12 @@ export function HostSessionContainer() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [isActionBusy, setIsActionBusy] = useState(false);
+	const [copied, setCopied] = useState('');
+	useEffect(() => {
+		if (!copied) return;
+		const timer = window.setTimeout(() => setCopied(''), 2000);
+		return () => window.clearTimeout(timer);
+	}, [copied]);
 	const [isLive, setIsLive] = useState(false);
 	// Participants who answered the open question, from score pushes; resets per question.
 	const [answeredIds, setAnsweredIds] = useState<ReadonlySet<number>>(() => new Set());
@@ -110,7 +117,7 @@ export function HostSessionContainer() {
 				setError(QUIZ_SESSIONS_MESSAGES.host.sessionNotFound);
 				return;
 			}
-			notify.error(err);
+			// The persistent polling notice already explains the connection failure.
 		}
 	}, [sessionId, token]);
 
@@ -168,9 +175,10 @@ export function HostSessionContainer() {
 				case MessageContentType.QuizSessionParticipantJoined: {
 					const p = payload as QuizSessionParticipantJoinedMessage;
 					setParticipants((prev) => {
-						const map = new Map(prev.map((item) => [item.participantId, item]));
-						map.set(p.participantId, p);
-						return Array.from(map.values());
+						return [
+							p,
+							...prev.filter((item) => item.participantId !== p.participantId),
+						];
 					});
 					break;
 				}
@@ -227,7 +235,7 @@ export function HostSessionContainer() {
 
 	if (error || !session) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-data">
 				<LoadError
 					mode="page"
 					message={error ?? undefined}
@@ -245,16 +253,14 @@ export function HostSessionContainer() {
 	// Shown without the scheme so it reads well on a projector.
 	const joinUrlLabel = joinUrl.replace(/^https?:\/\//, '');
 
-	const handleCopyCode = () => {
-		void navigator.clipboard.writeText(session.joinCode);
-		notify.success(QUIZ_SESSIONS_MESSAGES.host.codeCopiedToast);
+	const copy = async (text: string, message: string) => {
+		try {
+			await navigator.clipboard.writeText(text);
+			setCopied(message);
+		} catch (error) {
+			notify.error(error);
+		}
 	};
-
-	const handleCopyLink = () => {
-		void navigator.clipboard.writeText(joinUrl);
-		notify.success(QUIZ_SESSIONS_MESSAGES.host.linkCopiedToast);
-	};
-
 	// A control request can lose a race with the session finishing (last question, cleanup job).
 	// Reload the session first, so a finished session shows its results instead of an error.
 	const runHostAction = async (action: () => Promise<void>) => {
@@ -299,13 +305,13 @@ export function HostSessionContainer() {
 	};
 
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+		<div className="page-data flex min-h-[calc(100dvh-3.5rem)] flex-col gap-5 p-4 sm:p-6">
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div>
-					<h1 className="text-2xl font-bold text-text-primary">
-						{QUIZ_SESSIONS_MESSAGES.host.title}
-					</h1>
-					<p className="text-sm text-text-secondary">{session.quizTitle}</p>
+				<div className="min-w-0 sm:flex-1">
+					<PageHeader
+						title={QUIZ_SESSIONS_MESSAGES.host.title}
+						subtitle={session.quizTitle}
+					/>
 					{!isLive && phase !== 'ended' && (
 						<p role="status" className="mt-1 text-xs text-text-muted">
 							{QUIZ_SESSIONS_MESSAGES.host.liveUnavailable}
@@ -314,26 +320,6 @@ export function HostSessionContainer() {
 				</div>
 
 				<div className="flex flex-wrap items-center gap-2">
-					{phase === 'lobby' && (
-						<>
-							{!canStart && (
-								<p id="host-start-hint" className="text-sm text-text-secondary">
-									{QUIZ_SESSIONS_MESSAGES.host.startNeedsParticipants}
-								</p>
-							)}
-							<Button
-								type="button"
-								disabled={isActionBusy || !canStart}
-								aria-describedby={canStart ? undefined : 'host-start-hint'}
-								onClick={() => void handleStart()}
-								className="bg-brand text-brand-foreground hover:bg-brand-hover"
-							>
-								<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
-								{QUIZ_SESSIONS_MESSAGES.host.startSessionButton}
-							</Button>
-						</>
-					)}
-
 					{phase === 'active' && (
 						<>
 							<Button
@@ -378,56 +364,88 @@ export function HostSessionContainer() {
 				</div>
 			</div>
 
-			<div className="grid gap-6 md:grid-cols-[300px_1fr]">
-				<Card className="border-border-default bg-surface">
-					<CardHeader className="text-center">
-						<CardTitle className="flex items-center justify-center gap-2 text-base text-text-primary">
-							<QrCode className="h-4 w-4 text-brand" aria-hidden="true" />
-							{QUIZ_SESSIONS_MESSAGES.host.scanToJoin}
-						</CardTitle>
-					</CardHeader>
-					<CardContent className="flex flex-col items-center gap-4">
-						<div className="rounded-lg border border-border-subtle bg-surface p-3">
-							<QRCodeSVG value={joinUrl} size={180} />
-						</div>
-						<div className="text-center">
-							<div className="text-xs text-text-muted">
-								{QUIZ_SESSIONS_MESSAGES.host.joinCodeLabel}
+			<div className="grid flex-1 items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+				{phase !== 'ended' && (
+					<Card className="min-w-0 border-border-default bg-surface bg-notebook-grid">
+						<CardHeader className="text-center">
+							<CardTitle className="flex items-center justify-center gap-2 text-base text-text-primary">
+								<QrCode className="h-4 w-4 text-brand" aria-hidden="true" />
+								{QUIZ_SESSIONS_MESSAGES.host.scanToJoin}
+							</CardTitle>
+						</CardHeader>
+						<CardContent className="flex flex-col items-center gap-4">
+							<div className="max-w-full rounded-lg border border-border-subtle bg-qr-paper p-3">
+								<QRCodeSVG
+									value={joinUrl}
+									size={180}
+									aria-hidden="true"
+									className="h-auto max-w-full"
+								/>
 							</div>
-							<div className="font-mono text-2xl font-bold tracking-widest text-brand">
-								{session.joinCode}
+							<div className="@container w-full text-center">
+								<div className="text-xs text-text-muted">
+									{QUIZ_SESSIONS_MESSAGES.host.joinCodeLabel}
+								</div>
+								<div
+									role="img"
+									aria-label={session.joinCode.split('').join(' ')}
+									className="font-mono text-[clamp(1.5rem,26cqi,6rem)] leading-tight font-bold tracking-tight text-brand-default"
+								>
+									{session.joinCode}
+								</div>
+								<div className="mt-2 text-xs text-text-muted">
+									{QUIZ_SESSIONS_MESSAGES.host.joinLinkLabel}
+								</div>
+								<div className="break-all text-sm font-medium text-text-primary">
+									{joinUrlLabel}
+								</div>
 							</div>
-							<div className="mt-2 text-xs text-text-muted">
-								{QUIZ_SESSIONS_MESSAGES.host.joinLinkLabel}
+							<span className="sr-only" role="status">
+								{copied}
+							</span>
+							<div className="flex flex-wrap justify-center gap-2">
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									className="min-h-11"
+									onClick={() =>
+										void copy(
+											session.joinCode,
+											QUIZ_SESSIONS_MESSAGES.host.codeCopiedToast,
+										)
+									}
+								>
+									<Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+									{copied === QUIZ_SESSIONS_MESSAGES.host.codeCopiedToast
+										? copied
+										: QUIZ_SESSIONS_MESSAGES.host.copyCodeButton}
+								</Button>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									className="min-h-11"
+									onClick={() =>
+										void copy(
+											joinUrl,
+											QUIZ_SESSIONS_MESSAGES.host.linkCopiedToast,
+										)
+									}
+								>
+									<Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+									{copied === QUIZ_SESSIONS_MESSAGES.host.linkCopiedToast
+										? copied
+										: QUIZ_SESSIONS_MESSAGES.host.copyLinkButton}
+								</Button>
 							</div>
-							<div className="break-all text-sm font-medium text-text-primary">
-								{joinUrlLabel}
-							</div>
-						</div>
-						<div className="flex flex-wrap justify-center gap-2">
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								onClick={handleCopyCode}
-							>
-								<Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-								{QUIZ_SESSIONS_MESSAGES.host.copyCodeButton}
-							</Button>
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								onClick={handleCopyLink}
-							>
-								<Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-								{QUIZ_SESSIONS_MESSAGES.host.copyLinkButton}
-							</Button>
-						</div>
-					</CardContent>
-				</Card>
+						</CardContent>
+					</Card>
+				)}
 
-				<div className="space-y-6">
+				<div
+					className={phase === 'ended' ? 'space-y-6 md:col-span-2' : 'min-w-0 space-y-6'}
+				>
 					{phase === 'active' && !currentQuestion && currentQuestionIndex >= 0 && (
 						<Card className="border-border-default bg-surface">
 							<CardHeader>
@@ -498,7 +516,11 @@ export function HostSessionContainer() {
 
 					<Card className="border-border-default bg-surface">
 						<CardHeader>
-							<CardTitle className="flex items-center gap-2 text-base text-text-primary">
+							<CardTitle
+								aria-live="polite"
+								aria-atomic="true"
+								className="flex items-center gap-2 text-lg text-text-primary"
+							>
 								<Users className="h-4 w-4 text-brand" aria-hidden="true" />
 								{QUIZ_SESSIONS_MESSAGES.host.participantsTitle(participants.length)}
 							</CardTitle>
@@ -529,6 +551,30 @@ export function HostSessionContainer() {
 					</Card>
 				</div>
 			</div>
+			{phase === 'lobby' && (
+				<div className="host-lobby-actions min-h-16 [@media(min-height:32rem)]:sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-border-default bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+					<>
+						{!canStart && (
+							<p
+								id="host-start-hint"
+								className="w-full text-center font-medium text-text-primary sm:w-auto"
+							>
+								{QUIZ_SESSIONS_MESSAGES.host.startNeedsParticipants}
+							</p>
+						)}
+						<Button
+							type="button"
+							disabled={isActionBusy || !canStart}
+							aria-describedby={canStart ? undefined : 'host-start-hint'}
+							onClick={() => void handleStart()}
+							className="min-h-12 w-full sm:w-auto sm:min-w-44"
+						>
+							<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
+							{QUIZ_SESSIONS_MESSAGES.host.startSessionButton}
+						</Button>
+					</>
+				</div>
+			)}
 		</div>
 	);
 }

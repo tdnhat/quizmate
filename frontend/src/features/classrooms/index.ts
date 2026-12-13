@@ -1,3 +1,4 @@
+export { ClassroomHeader, ClassroomTabs } from './views/classroom-header.view';
 export { classroomKeys } from './hooks/classrooms.keys';
 export type { Classroom, Member, Group } from './models/classrooms';
 export { useClassroom, useClassroomGroups, useClassroomMembers } from './hooks/classrooms.queries';

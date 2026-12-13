@@ -50,7 +50,7 @@ export function AllQuizzesContainer() {
 	const quizzesPage = quizzesQuery.data;
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 p-4">
+		<div className="page-data space-y-6">
 			<PageHeader
 				title={QUIZZES_BROWSE_MESSAGES.allTitle}
 				subtitle={QUIZZES_BROWSE_MESSAGES.subtitle}
@@ -155,6 +155,7 @@ export function AllQuizzesContainer() {
 			</div>
 
 			<QuizGridView
+				heading="h2"
 				quizzes={quizzesPage?.items ?? []}
 				isLoading={quizzesQuery.isLoading}
 				isError={quizzesQuery.isError}

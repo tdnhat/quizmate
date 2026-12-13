@@ -48,6 +48,7 @@ namespace QuizMate.Infrastructure.Repositories.Results
                 FROM "result" r
                 LEFT JOIN assignment a ON a.id = r.assignment_id
                 WHERE r."QuizId" = {quizId}
+                  AND r.retry_of_result_id IS NULL
                   AND ({allUsers} OR r."UserId" = ANY ({userIds}))
                   AND (r.assignment_id IS NULL OR a.mode = 'Practice'
                        OR (a.show_correct_answers_after_due AND (a.status = 'Closed' OR a.due_at <= {now})))
@@ -67,7 +68,7 @@ namespace QuizMate.Infrastructure.Repositories.Results
                 .Where(assignment => assignment.ShowCorrectAnswersAfterDue
                     && assignment.DueAt >= sinceUtc && assignment.DueAt <= now)
                 .Select(assignment => assignment.QuizId);
-            return GetQuery(result => result.AttemptedAt >= sinceUtc)
+            return GetQuery(result => result.RetryOfResultId == null && result.AttemptedAt >= sinceUtc)
                 .Select(result => result.QuizId)
                 .Union(released)
                 .ToListAsync(cancellationToken);

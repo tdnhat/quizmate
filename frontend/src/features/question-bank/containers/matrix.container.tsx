@@ -12,15 +12,31 @@ import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { M } from '../configurations/messages.const';
 import type { Rule, Scope } from '../models/question-bank';
-import { emptyRule, overlaps, validCount } from '../models/rules';
-import { useBankMutations } from '../hooks/question-bank.queries';
+import { emptyRule, overlaps, validCount, previewFilters } from '../models/rules';
+import { useBankMutations, useItems } from '../hooks/question-bank.queries';
 import { Criteria, ScopeField } from '../views/filters.view';
 
-export function MatrixDialog({ close }: { close: () => void }) {
+function RulePreview({ rule, scope, subjectId }: { rule: Rule; scope: Scope; subjectId?: number }) {
+	const matches = useItems(
+		previewFilters(rule, scope, subjectId),
+		!!subjectId && validCount(rule.count),
+	);
+	if (!subjectId || !validCount(rule.count)) return null;
+	if (matches.isError) return <LoadError mode="inline" onRetry={() => void matches.refetch()} />;
+	return (
+		<p role="status" className="self-center text-sm font-medium text-text-secondary">
+			{matches.data ? M.available(matches.data.totalCount, rule.count) : M.counting}
+			{matches.data && matches.data.totalCount < rule.count && (
+				<span className="block text-danger">{M.shortage}</span>
+			)}
+		</p>
+	);
+}
+export function MatrixDialog({ close, initial }: { initial?: SubjectResponse; close: () => void }) {
 	const navigate = useNavigate();
 	const [title, setTitle] = useState('');
 	const [scope, setScope] = useState<Scope>('all');
-	const [subject, setSubject] = useState<SubjectResponse | null>(null);
+	const [subject, setSubject] = useState<SubjectResponse | null>(initial ?? null);
 	const topics = useTopics(subject?.id);
 	const [rules, set] = useState<Rule[]>([emptyRule()]);
 	const update = (index: number, patch: Partial<Rule>) =>
@@ -38,9 +54,16 @@ export function MatrixDialog({ close }: { close: () => void }) {
 		<FormDialog
 			open
 			title={M.matrix}
+			className="inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-full translate-x-0 translate-y-0 overflow-y-auto rounded-none p-4 sm:max-w-3xl sm:p-6"
 			submitText={M.generate}
 			submitDisabled={!valid}
-			isDirty={!!title || !!subject || rules.length > 1}
+			isDirty={
+				!!title ||
+				subject?.id !== initial?.id ||
+				scope !== 'all' ||
+				rules.length > 1 ||
+				JSON.stringify(rules[0]) !== JSON.stringify(emptyRule())
+			}
 			isSubmitting={generate.isPending}
 			onOpenChange={(o) => {
 				if (!o) close();
@@ -62,8 +85,8 @@ export function MatrixDialog({ close }: { close: () => void }) {
 				);
 			}}
 		>
-			<div className="max-h-[58dvh] space-y-4 overflow-y-auto p-1">
-				<label>
+			<div className="space-y-4 p-1">
+				<label className="grid gap-2">
 					{M.name}
 					<Input
 						required
@@ -122,6 +145,7 @@ export function MatrixDialog({ close }: { close: () => void }) {
 								onChange={(e) => update(i, { count: e.target.valueAsNumber })}
 							/>
 						</label>
+						<RulePreview rule={r} subjectId={subject?.id} scope={scope} />
 						{rules.length > 1 && (
 							<Button
 								type="button"
@@ -142,7 +166,7 @@ export function MatrixDialog({ close }: { close: () => void }) {
 				</Button>
 				{overlaps(rules) && <p className="text-sm">{M.overlap}</p>}
 			</div>
-			<p>
+			<p className="font-semibold" role="status">
 				{M.total} {rules.reduce((n, r) => n + (r.count || 0), 0)}
 			</p>
 			{generate.error && <p role="alert">{getApiErrorMessage(generate.error)}</p>}

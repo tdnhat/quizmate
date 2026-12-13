@@ -1,44 +1,84 @@
+import { DataTable } from '@/shared/ui/data-table';
+import { APP_ROUTES } from '@/config/app-routes';
+import { EmptyState } from '@/shared/ui/empty-state';
+import { Progress } from '@/shared/ui/progress';
 import { formatDateTime, formatPoints } from '@/lib/format';
-import type { SkillMap, Mistake } from '../models/analytics';
+import type { Skill, SkillMap, Mistake } from '../models/analytics';
 import { M } from '../configurations/messages.const';
 export const tableStyle =
 	'w-full text-left text-sm [&_th]:p-3 [&_td]:p-3 [&_tr]:border-b [&_tr]:border-border-default';
-export function SkillsView({ data, topic }: { data: SkillMap; topic?: number }) {
+function MasteryBar({ score, label }: { score: number; label: string }) {
+	return (
+		<div className="min-w-0 max-w-96 lg:min-w-32 space-y-1">
+			<span className="font-semibold tabular-nums">{formatPoints(score)}%</span>
+			<Progress value={score} label={label} className="h-2" />
+		</div>
+	);
+}
+export function SkillsView({
+	data,
+	topic,
+	subject,
+}: {
+	data: SkillMap;
+	topic?: number;
+	subject?: number;
+}) {
+	const status = subject && data.hasPendingAnalytics ? <p role="status">{M.pending}</p> : null;
 	const rows = data.items.filter((s) => !topic || s.topicId === topic);
 	if (!rows.length)
-		return data.hasPendingAnalytics ? null : <p>{data.hasAttempts ? M.noTopics : M.empty}</p>;
+		return (
+			status ?? (
+				<EmptyState
+					variant="none-yet"
+					title={!subject ? M.chooseSubject : data.hasAttempts ? M.noTopics : M.empty}
+					description={M.startHint}
+					action={{ label: M.browse, to: APP_ROUTES.quizzes }}
+				/>
+			)
+		);
 	return (
 		<>
+			{status}
 			{!topic && (
-				<p className="text-lg font-semibold">
-					{M.overall} {formatPoints(data.overallMastery)}%
-				</p>
+				<div className="space-y-1">
+					<p>{M.overall}</p>
+					<MasteryBar score={data.overallMastery} label={M.overall} />
+				</div>
 			)}
-			<div className="overflow-x-auto" tabIndex={0} role="region" aria-label={M.map}>
-				<table className={tableStyle}>
-					<thead>
-						<tr>
-							{[M.topic, M.level, M.score, M.correct, M.date].map((label) => (
-								<th key={label} scope="col">
-									{label}
-								</th>
-							))}
-						</tr>
-					</thead>
-					<tbody>
-						{rows.map((s) => {
-							const same = (other: typeof s) =>
-								other.topicId === s.topicId &&
-								other.cognitiveLevel === s.cognitiveLevel;
-							return (
-								<tr key={s.topicId + '-' + s.cognitiveLevel}>
-									<th scope="row">
-										{s.topicName}
-										<div className="font-normal">{s.subjectName}</div>
-									</th>
-									<td>{s.cognitiveLevel}</td>
-									<td>
-										{formatPoints(s.masteryScore)}%
+			<section aria-label={M.map}>
+				<DataTable<Skill>
+					cardsBelow="lg"
+					rows={rows}
+					getRowId={(s) => s.topicId + '-' + s.cognitiveLevel}
+					columns={[
+						{
+							key: 'topicName',
+							header: M.topic,
+							cardRole: 'title',
+							cell: (s) => (
+								<>
+									{s.topicName}
+									<div className="font-normal text-text-subtle">
+										{s.subjectName}
+									</div>
+								</>
+							),
+						},
+						{ key: 'cognitiveLevel', header: M.level },
+						{
+							key: 'masteryScore',
+							header: M.score,
+							cell: (s) => {
+								const same = (other: Skill) =>
+									other.topicId === s.topicId &&
+									other.cognitiveLevel === s.cognitiveLevel;
+								return (
+									<>
+										<MasteryBar
+											score={s.masteryScore}
+											label={s.topicName + ' ' + s.cognitiveLevel}
+										/>
 										<div>
 											{data.strengths.some(same)
 												? M.strength
@@ -46,22 +86,40 @@ export function SkillsView({ data, topic }: { data: SkillMap; topic?: number }) 
 													? M.weakness
 													: null}
 										</div>
-									</td>
-									<td>
-										{s.totalCorrect} / {s.totalAttempted}
-									</td>
-									<td>{formatDateTime(s.lastPracticedAt)}</td>
-								</tr>
-							);
-						})}
-					</tbody>
-				</table>
-			</div>
+									</>
+								);
+							},
+						},
+						{
+							key: 'totalCorrect',
+							header: M.correct,
+							cell: (s) => (
+								<>
+									{s.totalCorrect} / {s.totalAttempted}
+								</>
+							),
+						},
+						{
+							key: 'lastPracticedAt',
+							header: M.date,
+							cell: (s) => formatDateTime(s.lastPracticedAt),
+						},
+					]}
+				/>
+			</section>
 		</>
 	);
 }
 export function MistakesView({ rows }: { rows: Mistake[] }) {
-	if (!rows.length) return <p>{M.clean}</p>;
+	if (!rows.length)
+		return (
+			<EmptyState
+				variant="none-yet"
+				title={M.clean}
+				description={M.mistakeHint}
+				layout="inline"
+			/>
+		);
 	return (
 		<ul className="divide-y divide-border-default">
 			{rows.map((m) => (

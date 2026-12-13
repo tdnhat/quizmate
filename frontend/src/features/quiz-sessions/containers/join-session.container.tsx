@@ -8,17 +8,14 @@ import { Loader2, Users } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
 import { JoinCodeForm } from '@/shared/ui/join-code-form';
 import { Label } from '@/shared/ui/label';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
-import {
-	useCreateGuestTokenMutation,
-	useSessionByJoinCode,
-} from '../hooks/quiz-sessions.queries';
+import { useCreateGuestTokenMutation, useSessionByJoinCode } from '../hooks/quiz-sessions.queries';
 
 const MAX_GUEST_NAME_LENGTH = 50;
 
@@ -44,14 +41,14 @@ export function JoinSessionContainer() {
 		// 404: no session with this code; 400: the session no longer takes players.
 		const isClosed = error.status === 400;
 		return (
-			<div className="flex min-h-screen items-center justify-center p-4">
+			<div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center p-4">
 				<Card className="w-full max-w-md border-border-default bg-surface">
 					<CardHeader>
-						<CardTitle className="text-xl text-text-primary">
+						<h1 className="text-xl font-semibold text-text-primary">
 							{isClosed
 								? QUIZ_SESSIONS_MESSAGES.join.notJoinableTitle
 								: QUIZ_SESSIONS_MESSAGES.join.notFoundTitle}
-						</CardTitle>
+						</h1>
 						<CardDescription>
 							{isClosed
 								? error.message
@@ -81,7 +78,7 @@ export function JoinSessionContainer() {
 
 	if (sessionQuery.isError || !session) {
 		return (
-			<div className="flex min-h-screen items-center justify-center p-4">
+			<div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center p-4">
 				<LoadError
 					mode="page"
 					title={QUIZ_SESSIONS_MESSAGES.join.loadErrorTitle}
@@ -139,15 +136,15 @@ export function JoinSessionContainer() {
 	};
 
 	return (
-		<div className="flex min-h-screen items-center justify-center p-4">
+		<div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center p-4">
 			<Card className="w-full max-w-md border-border-default bg-surface shadow-sm">
 				<CardHeader className="text-center">
 					<div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-brand-subtle text-brand">
 						<Users className="h-6 w-6" aria-hidden="true" />
 					</div>
-					<CardTitle className="text-xl text-text-primary">
+					<h1 className="text-xl font-semibold text-text-primary">
 						{QUIZ_SESSIONS_MESSAGES.join.title}
-					</CardTitle>
+					</h1>
 					<CardDescription className="text-text-secondary">
 						{session.quizTitle}
 					</CardDescription>

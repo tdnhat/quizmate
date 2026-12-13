@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { useClassroom, type Classroom } from '@/features/classrooms';
+import { ClassroomHeader, useClassroom, type Classroom } from '@/features/classrooms';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import { PageHeader } from '@/shared/ui/page-header';
 import { LoadError } from '@/shared/ui/load-error';
-import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { M } from '../configurations/messages.const';
 import { useHeatmap } from '../hooks/analytics.queries';
@@ -39,24 +37,10 @@ function ClassTopics({ room }: { room: Classroom }) {
 	const [topic, setTopic] = useState<Topic>();
 	const q = useHeatmap(room.id, subject);
 	return (
-		<div className="container mx-auto max-w-6xl space-y-5 p-4">
-			<PageHeader
-				title={M.heatmap}
-				breadcrumbs={[
-					{ label: room.name, to: APP_ROUTES.classroom(room.id) },
-					{ label: M.heatmap },
-				]}
-				actions={
-					<Button
-						variant="outline"
-						disabled={q.isFetching}
-						onClick={() => void q.refetch()}
-					>
-						{M.refresh}
-					</Button>
-				}
-			/>
+		<div className="page-data space-y-5">
+			<ClassroomHeader room={room} manager section={M.heatmap} />
 			<SubjectPickerContainer
+				optional
 				idPrefix="heatmap"
 				subjectId={subject}
 				initialCurriculumId={room.curriculumId}

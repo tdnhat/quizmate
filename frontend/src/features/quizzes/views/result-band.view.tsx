@@ -1,0 +1,86 @@
+import { cn } from '@/lib/cn';
+import { formatDuration } from '@/lib/format';
+import { QUIZ_RESULTS_MESSAGES as M } from '../configurations/messages.const';
+import type { ResultResponse } from '../models/response/result.response';
+
+export function ResultBandView({ result }: { result: ResultResponse }) {
+	const time = (
+		<span className="text-sm tabular-nums text-text-secondary">
+			{M.timeTakenLabel(formatDuration(result.timeTaken))}
+		</span>
+	);
+	if (result.answersRevealed !== true) return time;
+	const threshold = result.quiz.passingScore;
+	const graded = threshold > 0 && threshold <= 100 && result.maxScore > 0;
+	const percent = Math.max(0, Math.min(result.passRate * 100, 100));
+	return (
+		<div className="space-y-5">
+			<div className="flex flex-wrap items-end justify-between gap-4">
+				<div className="space-y-1">
+					<p
+						className={cn(
+							'text-sm font-semibold',
+							!graded
+								? 'text-text-secondary'
+								: result.isPassed
+									? 'text-success-foreground'
+									: 'text-danger-foreground',
+						)}
+					>
+						{!graded ? M.completed : result.isPassed ? M.passedBadge : M.failedBadge}
+					</p>
+					<div className="flex flex-wrap items-baseline gap-x-3 tabular-nums">
+						{result.maxScore > 0 && (
+							<strong className="font-mono text-4xl tracking-tight text-text-primary sm:text-5xl">
+								{M.passRate(result.passRate)}
+							</strong>
+						)}
+						<span className="text-text-secondary">
+							{M.scoreSummary(result.score, result.maxScore)}
+						</span>
+					</div>
+				</div>
+				{time}
+			</div>
+			{result.maxScore > 0 && (
+				<div className="space-y-2">
+					<div aria-hidden="true" className="relative h-3 rounded-full bg-surface-muted">
+						<div
+							className={cn(
+								'h-full rounded-full',
+								!graded
+									? 'bg-brand-default'
+									: result.isPassed
+										? 'bg-success'
+										: 'bg-danger',
+							)}
+							style={{ width: percent + '%' }}
+						/>
+						{graded && (
+							<span
+								className="absolute -top-1 h-5 w-0.5 -translate-x-1/2 bg-text-primary ring-1 ring-surface"
+								style={{ left: threshold + '%' }}
+							/>
+						)}
+					</div>
+					{graded && (
+						<p className="text-right text-sm font-medium text-text-secondary">
+							{M.threshold(threshold)}
+						</p>
+					)}
+				</div>
+			)}
+			<div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium tabular-nums">
+				<span className="text-success-foreground">
+					{M.correctCount(result.correctAnswersCount)}
+				</span>
+				<span className="text-danger-foreground">
+					{M.incorrectCount(result.incorrectAnswersCount)}
+				</span>
+				<span className="text-text-secondary">
+					{M.unansweredCount(result.unansweredCount)}
+				</span>
+			</div>
+		</div>
+	);
+}

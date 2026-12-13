@@ -71,3 +71,13 @@ export function getApiErrorMessage(error: unknown): string {
 	}
 	return API_ERROR_MESSAGES.serverError;
 }
+
+/** Invalid detail links and missing payloads can be detected without a failed request. */
+export function getDetailFailure(error: unknown): 'not-found' | 'forbidden' | { message: string } {
+	if (error == null) return 'not-found';
+	if (isApiError(error)) {
+		if (error.status === 403) return 'forbidden';
+		if (error.status === 404) return 'not-found';
+	}
+	return { message: getApiErrorMessage(error) };
+}

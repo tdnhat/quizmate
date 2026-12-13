@@ -1,3 +1,4 @@
+import { EmptyState } from '@/shared/ui/empty-state';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -61,24 +62,15 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 		select(person);
 	};
 	return (
-		<div className="container mx-auto max-w-5xl space-y-7 p-4">
-			<PageHeader
-				title={M.title}
-				actions={
-					<Button
-						variant="outline"
-						disabled={children.isFetching || parents.isFetching}
-						onClick={refresh}
-					>
-						{M.refresh}
-					</Button>
-				}
-			/>
+		<div className="page-data space-y-7">
+			<PageHeader title={M.title} />
 			{parent && (
-				<section className="space-y-4">
+				<section aria-labelledby="family-children" className="min-w-0 space-y-4">
 					<div className="flex flex-wrap items-center justify-between gap-3">
-						<h2 className="text-xl font-semibold">{M.children}</h2>
-						<div className="flex flex-wrap gap-2">
+						<h2 id="family-children" className="text-lg font-semibold">
+							{M.children}
+						</h2>
+						<div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap [&_button]:min-h-11">
 							<Button
 								variant="outline"
 								disabled={invite.isPending}
@@ -96,7 +88,7 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 							className="space-y-1 rounded-md border border-border-default p-4"
 						>
 							<p>{M.share}</p>
-							<code className="select-all text-2xl font-semibold tracking-wider">
+							<code className="select-all wrap-anywhere font-mono text-2xl font-semibold tracking-wider">
 								{invite.data.inviteCode}
 							</code>
 							<p>
@@ -116,7 +108,12 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 					) : !rows ? (
 						<Skeleton className="h-32" />
 					) : !rows.length ? (
-						<p>{M.noChildren}</p>
+						<EmptyState
+							variant="none-yet"
+							title={M.noChildren}
+							description={M.childrenHint}
+							layout="inline"
+						/>
 					) : (
 						<>
 							<Links people={rows} unlink={unlink} edit={set} />
@@ -130,10 +127,20 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 				</section>
 			)}
 			{student && (
-				<section className="space-y-3">
+				<section
+					aria-labelledby="family-parents"
+					className="min-w-0 space-y-4 border-t border-border-default pt-6 first-of-type:border-0 first-of-type:pt-0"
+				>
 					<div className="flex flex-wrap items-center justify-between gap-3">
-						<h2 className="text-xl font-semibold">{M.parents}</h2>
-						<Button onClick={() => set({ kind: 'accept' })}>{M.accept}</Button>
+						<h2 id="family-parents" className="text-lg font-semibold">
+							{M.parents}
+						</h2>
+						<Button
+							className="min-h-11 w-full sm:w-auto"
+							onClick={() => set({ kind: 'accept' })}
+						>
+							{M.accept}
+						</Button>
 					</div>
 					{parents.isError ? (
 						<LoadError
@@ -144,7 +151,12 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 					) : !adults ? (
 						<Skeleton className="h-24" />
 					) : !adults.length ? (
-						<p>{M.noParents}</p>
+						<EmptyState
+							variant="none-yet"
+							title={M.noParents}
+							description={M.parentsHint}
+							layout="inline"
+						/>
 					) : (
 						<Links people={adults} unlink={unlink} />
 					)}

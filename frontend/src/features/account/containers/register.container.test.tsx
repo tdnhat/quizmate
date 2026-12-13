@@ -30,6 +30,15 @@ describe('RegisterContainer', () => {
 		vi.restoreAllMocks();
 	});
 
+	it('explains each persona and the password policy before submission', () => {
+		renderRegister();
+		for (const [name, hint] of Object.entries(ACCOUNT_REGISTER_MESSAGES.roleDescriptions)) {
+			expect(screen.getByRole('checkbox', { name })).toHaveAccessibleDescription(hint);
+		}
+		const password = screen.getByLabelText(/^Password/i);
+		expect(password).toHaveAttribute('autocomplete', 'new-password');
+		expect(password).toHaveAccessibleDescription(/8 characters/);
+	});
 	it('sends numeric roles and resets the default when a selected role is removed', async () => {
 		const user = userEvent.setup();
 		const register = vi.spyOn(accountApi, 'register').mockRejectedValue(new Error());

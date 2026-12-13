@@ -4,8 +4,8 @@ import { PageLoader } from '@/shared/ui/page-loader';
 
 export function AuthLayout() {
 	return (
-		<div className="flex min-h-dvh w-full items-center justify-center px-4 py-8 bg-surface-subtle">
-			<div className="w-full max-w-sm space-y-8">
+		<div className="flex min-h-dvh w-full flex-col items-center bg-surface-subtle px-4 py-5 sm:py-10">
+			<div className="my-auto w-full min-w-0 max-w-[440px] wrap-anywhere">
 				<Suspense fallback={<PageLoader />}>
 					<Outlet />
 				</Suspense>

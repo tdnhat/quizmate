@@ -7,7 +7,7 @@ import { clearAccessToken, getAccessToken, setAccessToken } from './token-storag
 export function useSession() {
 	const queryClient = useQueryClient();
 	const token = getAccessToken();
-	const { data: user, isLoading, isFetching } = useSessionQuery();
+	const { data: user, isLoading, isFetching, isPaused } = useSessionQuery();
 
 	const setSession = useCallback(
 		(nextToken: string, nextUser?: SessionUser | null) => {
@@ -41,6 +41,7 @@ export function useSession() {
 		token,
 		isAuthenticated: Boolean(token && resolvedUser),
 		isLoading: Boolean(token) && (isLoading || isFetching) && !resolvedUser,
+		isSessionPaused: Boolean(token) && isPaused && !resolvedUser,
 		setSession,
 		clearSession,
 	};

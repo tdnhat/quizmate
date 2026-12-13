@@ -33,7 +33,7 @@ export function createSubjectTableColumns(
 			cardRole: handlers.canReorder ? undefined : 'hidden',
 			cell: (subject) =>
 				handlers.canReorder ? (
-					<div className="flex items-center gap-1">
+					<div className="flex flex-wrap items-center gap-1">
 						<span className="w-6 font-mono text-xs text-text-secondary">
 							{subject.displayOrder}
 						</span>
@@ -41,7 +41,7 @@ export function createSubjectTableColumns(
 							type="button"
 							variant="ghost"
 							size="icon"
-							className="h-7 w-7"
+							className="md:size-7"
 							disabled={
 								subject.displayOrder === 0 ||
 								subject.id === handlers.firstSubjectId ||
@@ -56,7 +56,7 @@ export function createSubjectTableColumns(
 							type="button"
 							variant="ghost"
 							size="icon"
-							className="h-7 w-7"
+							className="md:size-7"
 							disabled={
 								subject.id === handlers.lastSubjectId ||
 								handlers.busyIds.has(subject.id)
@@ -109,6 +109,7 @@ export function createSubjectTableColumns(
 		},
 		{
 			key: 'status',
+			cardRole: 'status',
 			header: SUBJECT_LIST_MESSAGES.columns.status,
 			align: 'center',
 			cell: (subject) => (

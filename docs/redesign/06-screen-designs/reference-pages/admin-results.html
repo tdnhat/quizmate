@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All results — QuizMate admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="qm.css">
+<script src="qm.js"></script>
+<style>
+	.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+	.toolbar .input-icon { flex: 1 1 260px; max-width: 360px; }
+	.toolbar .select { width: auto; min-width: 200px; }
+	.who b { display: block; font-weight: 600; font-size: .9375rem; }
+	.who span { color: var(--text-muted); font-size: .8125rem; }
+	.score-cell { display: grid; gap: 6px; min-width: 120px; }
+	.score-cell .num { font-weight: 600; }
+	.pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); font-size: .875rem; color: var(--text-subtle); }
+	.pager-btns { display: flex; gap: 4px; }
+	@media (max-width: 1023px) {
+		.score-cell { min-width: 0; display: inline-flex; }
+		.score-cell .score-bar { display: none; }
+	}
+	@media (max-width: 767px) {
+		.toolbar .input-icon, .toolbar .select { flex: 1 1 100%; max-width: none; }
+		.score-cell { min-width: 0; display: inline-flex; }
+		.score-cell .score-bar { display: none; }
+	}
+</style>
+</head>
+<body>
+<div class="ref-bar">Reference page · R34 All results (T-TABLE, list mode &lt;768, Q10 names via BE-02) · <a href="index.html">All reference pages</a>
+	<button class="btn btn-ghost" type="button" data-theme-toggle>Toggle theme</button></div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app">
+	<header class="app-header">
+		<a class="brand" href="home-student.html" aria-label="QuizMate home">
+			<svg class="logomark" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="4" fill="var(--brand)"/><path d="M10 1v26M18 1v26M1 10h26M1 18h26" stroke="var(--text-on-brand)" stroke-opacity=".3"/><path d="m8.5 14.5 3.5 3.5 7.5-8" stroke="var(--text-on-brand)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			QuizMate
+		</a>
+		<form class="header-join" action="host-lobby.html" aria-label="Join a live session">
+			<label class="sr-only" for="hdr-code">Join code</label>
+			<input class="input code-input" id="hdr-code" placeholder="Join code" autocomplete="off" maxlength="6" spellcheck="false">
+			<button class="btn btn-secondary btn-sm" type="submit">Join</button>
+		</form>
+		<div class="header-end">
+			<a class="btn btn-secondary btn-sm header-create" href="#"><svg class="icon icon-16" aria-hidden="true"><use href="#i-plus"/></svg>Create quiz</a>
+			<button class="btn btn-ghost icon-btn" type="button" data-theme-toggle aria-label="Switch theme"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"/></svg></button>
+			<button class="avatar" type="button" aria-label="Account menu">AD</button>
+		</div>
+	</header>
+
+	<nav class="rail" aria-label="Primary">
+		<div class="rail-group">
+			<p class="rail-label">Learn</p>
+			<a href="home-student.html"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg><span>Home</span></a>
+			<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-library-big"/></svg><span>Subjects</span></a>
+			<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg><span>Quizzes</span></a>
+		</div>
+		<div class="rail-group">
+			<p class="rail-label">Create</p>
+			<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-folder-open"/></svg><span>Library</span></a>
+			<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg><span>Question bank</span></a>
+		</div>
+		<div class="rail-group">
+			<p class="rail-label">Admin</p>
+			<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-file-cog"/></svg><span>Manage quizzes</span></a>
+			<a href="admin-results.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-clipboard-check"/></svg><span>All results</span></a>
+			<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg><span>Manage curriculum</span></a>
+		</div>
+	</nav>
+
+	<main class="main" id="main">
+		<div class="container">
+			<div class="page-header">
+				<div class="titles">
+					<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#">Admin</a></li><li aria-current="page">All results</li></ol></nav>
+					<h1>All results</h1>
+					<p>Every submitted attempt across solo, live and assignment quizzes.</p>
+				</div>
+			</div>
+
+			<section class="card table-wrap" aria-labelledby="results-caption">
+				<form class="toolbar" role="search" onsubmit="return false">
+					<div class="input-icon">
+						<svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+						<label class="sr-only" for="q">Search students or quizzes</label>
+						<input class="input" id="q" type="search" placeholder="Search students or quizzes">
+					</div>
+					<fieldset class="segmented" style="border:0;margin:0">
+						<legend class="sr-only">Outcome</legend>
+						<label><input type="radio" name="outcome" value="all" checked><span>All</span></label>
+						<label><input type="radio" name="outcome" value="pass"><span>Passed</span></label>
+						<label><input type="radio" name="outcome" value="fail"><span>Not passed</span></label>
+					</fieldset>
+					<label class="sr-only" for="source">Source</label>
+					<select class="select" id="source">
+						<option value="">All sources</option>
+						<option>Solo</option><option>Live</option><option>Assignment</option>
+					</select>
+				</form>
+
+				<table class="table table--wide">
+					<caption class="sr-only" id="results-caption">Results, newest first</caption>
+					<thead>
+						<tr>
+							<th scope="col">Student</th>
+							<th scope="col">Quiz</th>
+							<th scope="col">Source</th>
+							<th scope="col">Score</th>
+							<th scope="col">Outcome</th>
+							<th scope="col" aria-sort="descending"><button class="th-sort" type="button">Submitted <svg class="icon icon-16" aria-hidden="true" style="transform:rotate(90deg)"><use href="#i-chevron-right"/></svg></button></th>
+							<th scope="col"><span class="sr-only">Actions</span></th>
+						</tr>
+					</thead>
+					<tbody id="rows"></tbody>
+				</table>
+				<div class="empty" id="no-rows" hidden style="margin:16px">
+					<svg class="icon icon-24" aria-hidden="true"><use href="#i-search"/></svg>
+					<p style="font-weight:600">No results match these filters</p>
+					<button class="btn btn-secondary btn-sm" type="button" id="clear">Clear filters</button>
+				</div>
+				<div class="pager">
+					<span id="range" aria-live="polite"></span>
+					<div class="pager-btns">
+						<button class="btn btn-secondary btn-sm icon-btn" type="button" disabled aria-label="Previous page"><svg class="icon icon-16" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+						<button class="btn btn-secondary btn-sm icon-btn" type="button" aria-label="Next page"><svg class="icon icon-16" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+					</div>
+				</div>
+			</section>
+		</div>
+	</main>
+</div>
+
+<nav class="bottom-nav" aria-label="Primary">
+	<a href="home-student.html"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg>Home</a>
+	<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-file-cog"/></svg>Quizzes</a>
+	<a href="admin-results.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-clipboard-check"/></svg>Results</a>
+	<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-folder-open"/></svg>Library</a>
+	<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg>More</a>
+</nav>
+
+<script>
+// Fictional sample rows. Display names assume BE-02 (Q10); without a name the UI falls back to "Student #id".
+const DATA = [
+	{ id: 412, user: 'Nguyễn Minh Anh', handle: 'minhanh', uid: 2, quiz: 'QA Dogfood – Thủ đô các nước', source: 'Solo', score: 2, total: 3, pass: 70, at: 'Today 09:41' },
+	{ id: 411, user: 'Trần Bảo Ngọc', handle: 'baongoc', uid: 7, quiz: 'QA Dogfood – Thủ đô các nước', source: 'Live', score: 3, total: 3, pass: 70, at: 'Today 09:12' },
+	{ id: 409, user: null, handle: null, uid: 15, quiz: 'Phân số và số thập phân', source: 'Assignment', score: 7, total: 12, pass: 60, at: 'Yesterday 16:05' },
+	{ id: 407, user: 'Lê Quốc Huy', handle: 'quochuy', uid: 9, quiz: 'Số nguyên tố', source: 'Assignment', score: 9, total: 10, pass: 60, at: 'Mon 7 Dec' },
+	{ id: 405, user: 'Phạm Thu Trang', handle: 'thutrang', uid: 11, quiz: 'Test', source: 'Solo', score: 1, total: 5, pass: 50, at: 'Sun 6 Dec' },
+	{ id: 402, user: 'Nguyễn Minh Anh', handle: 'minhanh', uid: 2, quiz: 'Số nguyên tố', source: 'Live', score: 8, total: 10, pass: 60, at: 'Fri 4 Dec' },
+];
+const $ = (id) => document.getElementById(id);
+
+function render() {
+	const q = $('q').value.trim().toLowerCase();
+	const outcome = document.querySelector('[name="outcome"]:checked').value;
+	const source = $('source').value;
+	const rows = DATA.filter((r) => {
+		const pct = Math.round((r.score / r.total) * 100), passed = pct >= r.pass;
+		return (!q || `${r.user ?? ''} ${r.handle ?? ''} ${r.quiz}`.toLowerCase().includes(q))
+			&& (outcome === 'all' || (outcome === 'pass') === passed)
+			&& (!source || r.source === source);
+	});
+	$('rows').innerHTML = rows.map((r) => {
+		const pct = Math.round((r.score / r.total) * 100), passed = pct >= r.pass;
+		const name = r.user ?? `Student #${r.uid}`;
+		return `<tr>
+			<td data-cell="primary"><div class="who"><b>${name}</b><span>${r.handle ? '@' + r.handle : 'No display name'}</span></div></td>
+			<td data-cell="meta" data-label="Quiz">${r.quiz}</td>
+			<td data-cell="hide-sm">${r.source}</td>
+			<td data-cell="meta" data-label="Score"><div class="score-cell"><span class="num">${r.score}/${r.total} · ${pct}%</span>
+				<div class="score-bar ${passed ? 'pass' : 'fail'}" aria-hidden="true"><i style="width:${pct}%"></i><span class="mark" style="left:${r.pass}%"></span></div></div></td>
+			<td data-cell="meta" data-label="Outcome"><span class="badge ${passed ? 'badge-success' : 'badge-danger'}"><svg class="icon" aria-hidden="true"><use href="#i-${passed ? 'check' : 'x'}"/></svg>${passed ? 'Passed' : 'Not passed'}</span></td>
+			<td data-cell="meta" data-label="Submitted" class="mono small">${r.at}</td>
+			<td data-cell="end"><a class="btn btn-ghost btn-sm" href="#" aria-label="View result ${r.id} for ${name}">View</a></td>
+		</tr>`;
+	}).join('');
+	$('no-rows').hidden = rows.length > 0;
+	document.querySelector('.table').hidden = rows.length === 0;
+	$('range').textContent = rows.length ? `1–${rows.length} of ${rows.length}` : '0 results';
+}
+$('q').addEventListener('input', render);
+$('source').addEventListener('change', render);
+document.querySelectorAll('[name="outcome"]').forEach((r) => r.addEventListener('change', render));
+$('clear').addEventListener('click', () => { $('q').value = ''; $('source').value = ''; document.querySelector('[value="all"]').checked = true; render(); });
+render();
+</script>
+</body>
+</html>

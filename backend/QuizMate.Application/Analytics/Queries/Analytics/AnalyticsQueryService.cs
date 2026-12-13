@@ -186,6 +186,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
                 .AsNoTracking()
                 .Select(result => new { result.TimeTaken, result.Source, result.Score, result.MaxScore })
                 .ToListAsync(cancellationToken);
+            var fullResults = recentResults.Where(result => result.Source != ResultSource.Retry).ToList();
 
             var pendingAssignments = await _assignmentRepo.CountPendingForStudentAsync(studentId, now, cancellationToken);
 
@@ -194,11 +195,11 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
                 StudentId = studentId,
                 DisplayName = displayName,
                 StudySecondsLast7Days = recentResults.Sum(result => result.TimeTaken),
-                QuizzesCompletedLast7Days = recentResults.Count,
+                QuizzesCompletedLast7Days = fullResults.Count,
                 AssignmentsCompletedLast7Days = recentResults.Count(result => result.Source == ResultSource.Assignment),
                 PendingAssignmentsCount = pendingAssignments,
-                AveragePassRateLast7Days = recentResults.Count > 0
-                    ? Round(recentResults.Average(result => result.MaxScore > 0 ? result.Score / result.MaxScore * 100m : 0m))
+                AveragePassRateLast7Days = fullResults.Count > 0
+                    ? Round(fullResults.Average(result => result.MaxScore > 0 ? result.Score / result.MaxScore * 100m : 0m))
                     : 0m,
                 SkillMap = await BuildSkillMapAsync(studentId, null, cancellationToken),
             };

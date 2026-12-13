@@ -92,7 +92,7 @@ export function availability(
 	if (a.maxAttempts !== null && a.myAttemptCount >= a.maxAttempts) return M.limit;
 	return late ? M.late : M.open;
 }
-export function canStart(a: Assignment) {
-	const state = availability(a);
+export function canStart(a: Assignment, now = Date.now()) {
+	const state = availability(a, now);
 	return !a.canManage && (state === M.open || state === M.late);
 }

@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -71,6 +72,8 @@ export function SettingsContainer() {
 		mode: 'onTouched',
 	});
 
+	useUnsavedChanges(profileForm.formState.isDirty);
+	useUnsavedChanges(passwordForm.formState.isDirty);
 	const handleProfileSubmit = profileForm.handleSubmit(async (values) => {
 		try {
 			await updateProfileMutation.mutateAsync({
@@ -125,7 +128,7 @@ export function SettingsContainer() {
 	};
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 p-4">
+		<div className="page-reading space-y-6">
 			<PageHeader
 				title={ACCOUNT_SETTINGS_MESSAGES.title}
 				subtitle={ACCOUNT_SETTINGS_MESSAGES.subtitle}
@@ -138,7 +141,9 @@ export function SettingsContainer() {
 			<div className="space-y-6">
 				<Card>
 					<CardHeader>
-						<CardTitle>{ACCOUNT_SETTINGS_MESSAGES.profileTitle}</CardTitle>
+						<CardTitle role="heading" aria-level={2}>
+							{ACCOUNT_SETTINGS_MESSAGES.profileTitle}
+						</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<ProfileSectionView
@@ -162,7 +167,9 @@ export function SettingsContainer() {
 				{user && <PersonaSettings key={user.id} user={user} />}
 				<Card>
 					<CardHeader>
-						<CardTitle>{ACCOUNT_SETTINGS_MESSAGES.securityTitle}</CardTitle>
+						<CardTitle role="heading" aria-level={2}>
+							{ACCOUNT_SETTINGS_MESSAGES.securityTitle}
+						</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<PasswordSectionView
@@ -175,7 +182,9 @@ export function SettingsContainer() {
 
 				<Card>
 					<CardHeader>
-						<CardTitle>{ACCOUNT_SETTINGS_MESSAGES.appearanceTitle}</CardTitle>
+						<CardTitle role="heading" aria-level={2}>
+							{ACCOUNT_SETTINGS_MESSAGES.appearanceTitle}
+						</CardTitle>
 						<CardDescription>
 							{ACCOUNT_SETTINGS_MESSAGES.appearanceDescription}
 						</CardDescription>

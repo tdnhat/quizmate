@@ -1,3 +1,4 @@
+import { EmptyState } from '@/shared/ui/empty-state';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
@@ -146,16 +147,6 @@ function ReportPanel({
 						/>
 						{M.unread}
 					</label>
-					<Button
-						variant="outline"
-						disabled={list.isFetching || dashboard.isFetching}
-						onClick={() => {
-							void list.refetch();
-							if (studentId) void dashboard.refetch();
-						}}
-					>
-						{M.refresh}
-					</Button>
 				</div>
 				{read.error && <p role="alert">{getApiErrorMessage(read.error)}</p>}
 				{list.isError ? (
@@ -168,7 +159,19 @@ function ReportPanel({
 					<Skeleton className="h-32" />
 				) : (
 					<>
-						{!list.data.items.length && <p>{M.empty}</p>}
+						{!list.data.items.length && (
+							<EmptyState
+								variant="no-results"
+								title={M.empty}
+								layout="inline"
+								onClearFilters={
+									filter.unreadOnly
+										? () => set({ ...filter, page: 1, unreadOnly: false })
+										: undefined
+								}
+								clearFiltersLabel={M.showRead}
+							/>
+						)}
 						<ul className="divide-y divide-border-default">
 							{list.data.items.map((d) => (
 								<li key={d.id} className="space-y-4 py-5">

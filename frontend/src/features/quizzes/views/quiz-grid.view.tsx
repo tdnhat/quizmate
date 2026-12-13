@@ -7,6 +7,7 @@ import { QuizCardView } from './quiz-card.view';
 
 export interface QuizGridViewProps {
 	quizzes: QuizSummaryResponse[];
+	heading?: 'h2' | 'h3';
 	isLoading?: boolean;
 	isError?: boolean;
 	isNarrowing?: boolean;
@@ -17,6 +18,7 @@ export interface QuizGridViewProps {
 
 export function QuizGridView({
 	quizzes,
+	heading,
 	isLoading = false,
 	isError = false,
 	isNarrowing = false,
@@ -37,9 +39,9 @@ export function QuizGridView({
 
 	if (isLoading) {
 		return (
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<div className="compact-grid">
 				{Array.from({ length: skeletonCount }).map((_, idx) => (
-					<Skeleton key={idx} className="h-36 w-full rounded-lg" />
+					<Skeleton key={idx} className="h-36 w-full rounded-container" />
 				))}
 			</div>
 		);
@@ -48,6 +50,7 @@ export function QuizGridView({
 	if (quizzes.length === 0) {
 		return isNarrowing ? (
 			<EmptyState
+				heading={heading}
 				variant="no-results"
 				title={QUIZZES_BROWSE_MESSAGES.emptyNoResultsTitle}
 				description={QUIZZES_BROWSE_MESSAGES.emptyNoResultsDescription}
@@ -55,6 +58,7 @@ export function QuizGridView({
 			/>
 		) : (
 			<EmptyState
+				heading={heading}
 				variant="none-yet"
 				title={QUIZZES_BROWSE_MESSAGES.emptyNoneTitle}
 				description={QUIZZES_BROWSE_MESSAGES.emptyNoneDescription}
@@ -63,9 +67,9 @@ export function QuizGridView({
 	}
 
 	return (
-		<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div className="compact-grid">
 			{quizzes.map((quiz) => (
-				<QuizCardView key={quiz.id} quiz={quiz} />
+				<QuizCardView heading={heading} key={quiz.id} quiz={quiz} />
 			))}
 		</div>
 	);

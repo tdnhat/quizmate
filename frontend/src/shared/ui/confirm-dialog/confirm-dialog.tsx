@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { AlertTriangle, Loader2 } from '@/shared/icons';
+import { AlertTriangle } from '@/shared/icons';
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -21,6 +21,7 @@ export interface ConfirmDialogProps {
 	onOpenChange: (open: boolean) => void;
 	title: string;
 	message: string;
+	errorMessage?: string;
 	confirmText?: string;
 	cancelText?: string;
 	tone?: 'default' | 'danger';
@@ -45,6 +46,7 @@ export function ConfirmDialog({
 	onOpenChange,
 	title,
 	message,
+	errorMessage,
 	confirmText = UI_MESSAGES.common.confirm,
 	cancelText = UI_MESSAGES.common.cancel,
 	tone = 'default',
@@ -54,6 +56,7 @@ export function ConfirmDialog({
 	hideCancel = false,
 	className,
 }: ConfirmDialogProps) {
+	const inputId = useId();
 	const [typedValue, setTypedValue] = useState('');
 	const [selectedReplacementId, setSelectedReplacementId] = useState<number | undefined>(
 		undefined,
@@ -71,7 +74,9 @@ export function ConfirmDialog({
 		}
 	}, [open]);
 
-	const isTypedValid = !typedConfirmation || typedValue.trim() === typedConfirmation.expected;
+	const isTypedValid =
+		!typedConfirmation ||
+		(typedValue.trim().length > 0 && typedValue.trim() === typedConfirmation.expected.trim());
 	const isReplacementValid =
 		!replacement || !replacement.required || selectedReplacementId !== undefined;
 	const isConfirmDisabled = isPending || !isTypedValid || !isReplacementValid;
@@ -91,7 +96,7 @@ export function ConfirmDialog({
 			}
 			onOpenChange(false);
 		} catch {
-			// Keep dialog open on rejection; caller or global handler notifies.
+			// Keep dialog open on rejection; the caller supplies the error message or notification.
 		} finally {
 			setIsPending(false);
 		}
@@ -100,13 +105,16 @@ export function ConfirmDialog({
 	return (
 		<AlertDialog open={open} onOpenChange={handleOpenChange}>
 			<AlertDialogContent
-				className={cn('max-sm:max-w-[calc(100%-2rem)]', className)}
+				className={cn(
+					'max-sm:max-w-[calc(100%-2rem)] grid-cols-1 wrap-anywhere',
+					className,
+				)}
 				initialFocus={() =>
 					tone === 'danger' && !hideCancel ? cancelRef.current : confirmRef.current
 				}
 			>
 				<AlertDialogHeader>
-					<AlertDialogTitle className="flex items-center gap-2">
+					<AlertDialogTitle className="flex items-start gap-2">
 						{tone === 'danger' && (
 							<AlertTriangle
 								className="h-5 w-5 shrink-0 text-danger"
@@ -162,42 +170,46 @@ export function ConfirmDialog({
 
 						{typedConfirmation && (
 							<div className="space-y-1.5">
-								<Label htmlFor="confirm-typed-input">
-									{typedConfirmation.label}
-								</Label>
+								<Label htmlFor={inputId}>{typedConfirmation.label}</Label>
 								<Input
-									id="confirm-typed-input"
+									id={inputId}
 									value={typedValue}
 									onChange={(event) => setTypedValue(event.target.value)}
 									placeholder={typedConfirmation.placeholder}
 									disabled={isPending}
 									autoComplete="off"
+									autoCapitalize="none"
+									spellCheck={false}
 								/>
 							</div>
 						)}
 					</div>
 				)}
 
+				{errorMessage && !isPending && (
+					<p role="alert" className="text-sm text-danger">
+						{errorMessage}
+					</p>
+				)}
 				<AlertDialogFooter>
 					{!hideCancel && (
-						<AlertDialogCancel ref={cancelRef} disabled={isPending}>
+						<AlertDialogCancel
+							ref={cancelRef}
+							className="max-md:min-h-11"
+							disabled={isPending}
+						>
 							{cancelText}
 						</AlertDialogCancel>
 					)}
 					<Button
 						ref={confirmRef}
+						className="max-md:min-h-11"
 						type="button"
 						variant={tone === 'danger' ? 'destructive' : 'default'}
-						className={cn(
-							tone === 'default' &&
-								'bg-brand text-brand-foreground hover:bg-brand-hover',
-						)}
+						loading={isPending}
 						disabled={isConfirmDisabled}
 						onClick={() => void handleConfirmClick()}
 					>
-						{isPending && (
-							<Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-						)}
 						{confirmText}
 					</Button>
 				</AlertDialogFooter>

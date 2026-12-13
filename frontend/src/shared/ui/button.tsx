@@ -3,25 +3,35 @@ import { Button as Control } from '@ui-sdk/react/button';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
+import { Loader2 } from '@/shared/icons';
+import { controlFocus } from './control-styles';
+
+const secondaryStyles =
+	'border border-border-control bg-surface-default text-text-default hover:bg-surface-muted active:bg-surface-muted';
 
 const buttonVariants = cva(
-	"inline-flex max-w-full items-center justify-center gap-1.5 whitespace-normal break-words rounded-md text-center text-sm leading-5 font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+	[
+		controlFocus,
+		"inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-center text-sm leading-5 font-medium whitespace-normal break-words [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+		'transition-colors duration-(--duration-fast) active:duration-(--duration-instant) disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50',
+	],
 	{
 		variants: {
 			variant: {
-				default: 'bg-brand text-brand-foreground hover:bg-brand-hover',
+				default:
+					'bg-brand-default text-text-on-brand hover:bg-brand-strong active:bg-brand-strong',
 				destructive:
-					'bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
-				outline: 'border border-input bg-surface text-text-primary hover:bg-surface-muted',
-				secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+					'bg-destructive text-white hover:bg-destructive/90 active:bg-destructive/80',
+				outline: secondaryStyles,
+				secondary: secondaryStyles,
 				ghost: 'bg-transparent text-text-primary hover:bg-surface-muted',
 				link: 'bg-transparent text-primary underline-offset-4 hover:underline',
 			},
 			size: {
-				default: 'min-h-9 h-auto px-4 py-2 has-[>svg]:px-3',
-				sm: 'min-h-8 h-auto py-1 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5',
-				lg: 'min-h-10 h-auto py-2 rounded-md px-6 has-[>svg]:px-4',
-				icon: 'size-9 px-0',
+				default: 'min-h-10 h-auto px-4 py-2 has-[>svg:not([data-spinner])]:px-3',
+				sm: 'min-h-8 h-auto py-1 gap-1.5 px-3 has-[>svg:not([data-spinner])]:px-2.5',
+				lg: 'min-h-12 h-auto py-2 px-5 has-[>svg:not([data-spinner])]:px-4',
+				icon: 'size-11 px-0 md:size-10',
 			},
 		},
 		defaultVariants: {
@@ -37,6 +47,8 @@ function Button({
 	size = 'default',
 	asChild = false,
 	disabled,
+	loading,
+	focusableWhenDisabled,
 	type = 'button',
 	children,
 	'aria-label': ariaLabel,
@@ -45,6 +57,8 @@ function Button({
 	onClick?: React.MouseEventHandler<HTMLElement>;
 } & VariantProps<typeof buttonVariants> & {
 		asChild?: boolean;
+		loading?: boolean;
+		focusableWhenDisabled?: boolean;
 	}) {
 	if (asChild) {
 		return (
@@ -63,11 +77,26 @@ function Button({
 		<Control
 			data-slot="button"
 			type={type}
-			disabled={disabled}
+			disabled={disabled || loading}
+			focusableWhenDisabled={focusableWhenDisabled}
+			aria-busy={loading || undefined}
 			aria-label={ariaLabel}
-			className={cn(buttonVariants({ variant, size }), className)}
+			className={cn(
+				buttonVariants({ variant, size }),
+				loading !== undefined && 'relative',
+				loading !== undefined && size !== 'icon' && 'px-8',
+				loading && 'disabled:opacity-100 aria-disabled:opacity-100 [&>svg:not([data-spinner])]:invisible',
+				className,
+			)}
 			{...props}
 		>
+			{loading && (
+				<Loader2
+					data-spinner=""
+					aria-hidden="true"
+					className={cn('absolute size-4 animate-spin', size !== 'icon' && 'start-2')}
+				/>
+			)}
 			{children}
 		</Control>
 	);

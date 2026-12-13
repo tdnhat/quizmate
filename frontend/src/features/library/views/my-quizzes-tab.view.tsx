@@ -1,14 +1,5 @@
 import { QuizCardView, type QuizSummaryResponse } from '@/features/quizzes';
-import {
-	Archive,
-	ArchiveRestore,
-	Copy,
-	Globe,
-	Lock,
-	Pencil,
-	Radio,
-	Trash2,
-} from '@/shared/icons';
+import { Archive, ArchiveRestore, Copy, Globe, Lock, Pencil, Radio, Trash2 } from '@/shared/icons';
 import { Badge } from '@/shared/ui/badge';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
@@ -62,9 +53,9 @@ export function MyQuizzesTabView({
 
 	if (isLoading) {
 		return (
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<div className="grid min-w-0 gap-3">
 				{Array.from({ length: 6 }).map((_, idx) => (
-					<Skeleton key={idx} className="h-60 w-full rounded-xl" />
+					<Skeleton key={idx} className="h-28 w-full rounded-container" />
 				))}
 			</div>
 		);
@@ -92,7 +83,7 @@ export function MyQuizzesTabView({
 	}
 
 	return (
-		<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div className="grid min-w-0 gap-3">
 			{quizzes.map((quiz) => {
 				const isArchived = quiz.status === 'Archived';
 				const items: RowActionItem[] = [
@@ -107,6 +98,7 @@ export function MyQuizzesTabView({
 						label: LIBRARY_MESSAGES.mine.actions.host,
 						icon: Radio,
 						disabled: quiz.status !== 'Published',
+						disabledReason: LIBRARY_MESSAGES.mine.actions.hostDisabled,
 						onSelect: () => onHost(quiz),
 					},
 					{
@@ -147,11 +139,13 @@ export function MyQuizzesTabView({
 
 				return (
 					<QuizCardView
+						heading="h2"
 						key={quiz.id}
 						quiz={quiz}
+						layout="row"
 						actions={
 							<div className="flex items-center gap-1">
-								<Badge variant="outline" className="text-[11px]">
+								<Badge variant="outline" className="type-caption">
 									{quiz.status}
 								</Badge>
 								<RowActions

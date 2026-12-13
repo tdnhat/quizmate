@@ -7,6 +7,9 @@ import { EDUCATION_STAGE_VALUES, type EducationStage } from '@/shared/types/enum
 import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { FormField } from '@/shared/forms/form-field';
+import { Trash2 } from '@/shared/icons';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { RowActions } from '@/shared/ui/row-actions';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { FormDialog } from '@/shared/ui/form-dialog';
@@ -117,19 +120,27 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 								>
 									{M.edit}
 								</Button>
-								<Button variant="outline" onClick={() => toggle.mutate(row.id)}>
-									{row.isActive ? M.deactivate : M.activate}
-								</Button>
-								<Button
-									variant="ghost"
-									className="text-danger"
-									onClick={() => {
-										remove.reset();
-										setDialog({ kind: 'delete', row });
-									}}
-								>
-									{M.remove}
-								</Button>
+								<RowActions
+									ariaLabel={UI_MESSAGES.common.actionsFor(row.name)}
+									disabled={toggle.isPending || remove.isPending}
+									items={[
+										{
+											key: 'toggle',
+											label: row.isActive ? M.deactivate : M.activate,
+											onSelect: () => toggle.mutate(row.id),
+										},
+										{
+											key: 'delete',
+											icon: Trash2,
+											label: M.remove,
+											tone: 'danger',
+											onSelect: () => {
+												remove.reset();
+												setDialog({ kind: 'delete', row });
+											},
+										},
+									]}
+								/>
 							</fieldset>
 						</li>
 					))}
@@ -148,8 +159,9 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 				<ConfirmDialog
 					open
 					title={M.deleteTitle(dialog.row.name)}
-					message={remove.error ? getApiErrorMessage(remove.error) : M.deleteBody}
-					confirmText={M.remove}
+					message={M.deleteBody}
+					errorMessage={remove.error ? getApiErrorMessage(remove.error) : undefined}
+					confirmText={grade ? M.deleteGrade : M.deleteCurriculum}
 					tone="danger"
 					onOpenChange={close}
 					onConfirm={() => remove.mutateAsync(dialog.row.id)}

@@ -1,10 +1,10 @@
-import { Tabs, TabsList, TabsTab, TabsPanel } from '@ui-sdk/react/tabs';
+import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { QuizSummaryResponse } from '@/features/quizzes';
 import { Plus } from '@/shared/icons';
-import { notify } from '@/shared/notify';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { QuizStatus } from '@/shared/types/enums';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
@@ -48,7 +48,10 @@ export function LibraryContainer() {
 	const [savedPage, setSavedPage] = useState(1);
 	const [resultsPage, setResultsPage] = useState(1);
 	const [sessionsPage, setSessionsPage] = useState(1);
-	const [deletingQuiz, setDeletingQuiz] = useState<QuizSummaryResponse | null>(null);
+	const [confirmation, setConfirmation] = useState<{
+		action: 'delete' | 'archive';
+		quiz: QuizSummaryResponse;
+	} | null>(null);
 
 	const mineQuery = useMyQuizzes({
 		search: search.trim() || undefined,
@@ -66,6 +69,9 @@ export function LibraryContainer() {
 	const reactivateMutation = useReactivateQuiz();
 	const visibilityMutation = useToggleQuizVisibility();
 	const deleteMutation = useDeleteQuiz();
+	const deleting = confirmation?.action === 'delete';
+	const dialogCopy = deleting ? LIBRARY_MESSAGES.deleteDialog : LIBRARY_MESSAGES.archiveDialog;
+	const mutation = deleting ? deleteMutation : archiveMutation;
 
 	const handleTabChange = (nextTab: string) => {
 		const nextParams = new URLSearchParams(searchParams);
@@ -74,7 +80,7 @@ export function LibraryContainer() {
 	};
 
 	return (
-		<div className="@container mx-auto max-w-6xl space-y-6 py-4 sm:px-4">
+		<div className="@container page-data min-w-0 space-y-6">
 			<PageHeader
 				title={LIBRARY_MESSAGES.title}
 				subtitle={LIBRARY_MESSAGES.subtitle}
@@ -92,34 +98,15 @@ export function LibraryContainer() {
 			/>
 
 			<Tabs
+				label={LIBRARY_MESSAGES.title}
 				value={activeTab}
-				onValueChange={(tab) => {
-					if (tab) handleTabChange(tab);
-				}}
-				className="space-y-4"
+				onValueChange={handleTabChange}
+				items={(['mine', 'saved', 'results', 'sessions'] as const).map((value) => ({
+					value,
+					label: LIBRARY_MESSAGES.tabs[value],
+				}))}
 			>
-				<TabsList
-					aria-label={LIBRARY_MESSAGES.title}
-					className="flex h-10 max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-lg bg-surface-muted p-1 text-text-secondary @md:inline-flex"
-				>
-					{(
-						[
-							['mine', LIBRARY_MESSAGES.tabs.mine],
-							['saved', LIBRARY_MESSAGES.tabs.saved],
-							['results', LIBRARY_MESSAGES.tabs.results],
-							['sessions', LIBRARY_MESSAGES.tabs.sessions],
-						] as const
-					).map(([tabKey, label]) => (
-						<TabsTab
-							key={tabKey}
-							value={tabKey}
-							className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-ring data-selected:bg-surface data-selected:text-text-primary data-selected:shadow-sm"
-						>
-							{label}
-						</TabsTab>
-					))}
-				</TabsList>
-				<TabsPanel value="mine" className="space-y-4">
+				<TabsPanel value="mine" className="min-w-0 space-y-4">
 					<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 @xl:flex-row @xl:items-center @xl:justify-between">
 						<SearchBox
 							value={search}
@@ -183,9 +170,9 @@ export function LibraryContainer() {
 							})
 						}
 						onDuplicate={(quiz) => duplicateMutation.mutate(quiz.id)}
-						onArchive={(quiz) => archiveMutation.mutate(quiz.id)}
+						onArchive={(quiz) => setConfirmation({ action: 'archive', quiz })}
 						onReactivate={(quiz) => reactivateMutation.mutate(quiz.id)}
-						onDelete={(quiz) => setDeletingQuiz(quiz)}
+						onDelete={(quiz) => setConfirmation({ action: 'delete', quiz })}
 					/>
 
 					{mineQuery.data && (
@@ -198,7 +185,7 @@ export function LibraryContainer() {
 					)}
 				</TabsPanel>
 
-				<TabsPanel value="saved" className="space-y-4">
+				<TabsPanel value="saved" className="min-w-0 space-y-4">
 					<SavedQuizzesTabView
 						quizzes={savedQuery.data?.items ?? []}
 						isLoading={savedQuery.isLoading}
@@ -217,7 +204,7 @@ export function LibraryContainer() {
 					)}
 				</TabsPanel>
 
-				<TabsPanel value="results" className="space-y-4">
+				<TabsPanel value="results" className="min-w-0 space-y-4">
 					<MyResultsTabView
 						results={resultsQuery.data?.items ?? []}
 						isLoading={resultsQuery.isLoading}
@@ -235,7 +222,7 @@ export function LibraryContainer() {
 					)}
 				</TabsPanel>
 
-				<TabsPanel value="sessions" className="space-y-4">
+				<TabsPanel value="sessions" className="min-w-0 space-y-4">
 					<HostedSessionsTabView
 						sessions={sessionsQuery.data?.items ?? []}
 						isLoading={sessionsQuery.isLoading}
@@ -254,26 +241,27 @@ export function LibraryContainer() {
 				</TabsPanel>
 			</Tabs>
 
-			{deletingQuiz && (
+			{confirmation && (
 				<ConfirmDialog
 					open
 					onOpenChange={(open) => {
-						if (!open) setDeletingQuiz(null);
-					}}
-					title={LIBRARY_MESSAGES.deleteDialog.title}
-					message={LIBRARY_MESSAGES.deleteDialog.message(deletingQuiz.title)}
-					confirmText={LIBRARY_MESSAGES.deleteDialog.confirmButton}
-					tone="danger"
-					onConfirm={async () => {
-						try {
-							await deleteMutation.mutateAsync({
-								id: deletingQuiz.id,
-								title: deletingQuiz.title,
-							});
-						} catch (error) {
-							notify.error(error);
-							throw error;
+						if (!open) {
+							mutation.reset();
+							setConfirmation(null);
 						}
+					}}
+					title={dialogCopy.title}
+					message={dialogCopy.message(confirmation.quiz.title)}
+					confirmText={dialogCopy.confirmButton}
+					tone={deleting ? 'danger' : 'default'}
+					errorMessage={mutation.error ? getApiErrorMessage(mutation.error) : undefined}
+					onConfirm={async () => {
+						if (deleting)
+							await deleteMutation.mutateAsync({
+								id: confirmation.quiz.id,
+								title: confirmation.quiz.title,
+							});
+						else await archiveMutation.mutateAsync(confirmation.quiz.id);
 					}}
 				/>
 			)}

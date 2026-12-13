@@ -98,6 +98,7 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 | **Take** | Play a quiz alone, outside any quiz session (`TakeQuizResponse`). |
 | **Player-facing read** | A read shaped for whoever takes a quiz: no correctness, no explanations ([ADR 0003](docs/adr/0003-quiz-visibility-and-read-contracts.md)). |
 | **Result** | One graded solo play of a quiz (`Result`, `api/results`). Not *attempt* or *submission* in type names; `AttemptedAt` is when it happened. |
+| **Retry** | A new practice result for incorrect answers from one Solo result. `RetryOfResultId` links to the original result on the same publication. It updates learning skills and stays out of full-quiz completion counts and leaderboards. |
 | **Result answer** | One answer inside a result (`ResultAnswer`). |
 | **Time taken** | Seconds a result took (`TimeTaken`). Breaks leaderboard ties. |
 | **Passed** | A result at or over the quiz's passing score (`IsPassed`, `PassRate`). |

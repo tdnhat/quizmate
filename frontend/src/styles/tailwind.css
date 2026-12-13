@@ -2,6 +2,11 @@
 
 @layer theme, base, components, utilities;
 @import '@fontsource-variable/inter/index.css';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
@@ -16,28 +21,57 @@
 		@apply bg-background text-foreground;
 	}
 
-	/*
-	 * Reduced motion: menus, sheets and the sidebar appear without sliding or fading, and
-	 * hover transitions are instant. Spinners keep turning: they are the loading signal.
-	 */
-	@media (prefers-reduced-motion: reduce) {
-		*:not(.animate-spin),
-		*::before,
-		*::after {
-			animation-duration: 0.01ms !important;
-			animation-iteration-count: 1 !important;
-			transition-duration: 0.01ms !important;
-			scroll-behavior: auto !important;
-		}
+	:where(h1, h2, h3, h4, p, li, dt, dd, th, td, legend) {
+		overflow-wrap: anywhere;
+	}
+
+	:where(fieldset, main, section, article) {
+		min-inline-size: 0;
 	}
 }
 
-@theme {
-	--font-sans: 'Inter Variable', system-ui, sans-serif;
+:root:has(#main-content) {
+	scroll-padding-top: 4.5rem;
+}
+
+:where([role="region"], [data-slot="table-row"]):focus-visible {
+	--focus-offset: -2px;
+}
+
+@media (max-width: 767px) {
+	:root:has(#main-content) {
+		scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+	}
+}
+
+:root:has(.host-lobby-actions) {
+	scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
 }
 
 :root {
-	font-family: var(--font-sans);
+	font-family: var(--font-family-sans);
+}
+
+:focus-visible {
+	outline: var(--focus-width) solid var(--focus-ring);
+	outline-offset: var(--focus-offset);
+	--tw-ring-shadow: 0 0 transparent;
+	--tw-ring-offset-shadow: 0 0 transparent;
+}
+
+@media (forced-colors: active) {
+	:focus-visible {
+		outline-color: Highlight;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }
 
 :root {

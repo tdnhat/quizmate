@@ -49,7 +49,6 @@ describe('Classroom enrollment', () => {
 		vi.restoreAllMocks();
 	});
 	it('keeps a pending student out of the classroom until approval', async () => {
-		const user = userEvent.setup();
 		const teaching = vi.spyOn(classroomsApi, 'teaching');
 		const page = { items: [room], page: 1, pageSize: 12, totalCount: 1 };
 		vi.spyOn(classroomsApi, 'enrolled')
@@ -60,7 +59,7 @@ describe('Classroom enrollment', () => {
 		expect(screen.queryByRole('link', { name: room.name })).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: M.newRoom })).not.toBeInTheDocument();
 		expect(teaching).not.toHaveBeenCalled();
-		await user.click(screen.getByRole('button', { name: M.refresh }));
+		window.dispatchEvent(new Event('visibilitychange'));
 		expect(await screen.findByRole('link', { name: room.name })).toHaveAttribute(
 			'href',
 			'/classrooms/4',

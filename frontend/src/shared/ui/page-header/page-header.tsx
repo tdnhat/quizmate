@@ -50,7 +50,7 @@ export function PageHeader({
 	className,
 }: PageHeaderProps) {
 	return (
-		<header className={cn('@container space-y-2', className)}>
+		<header className={cn('@container min-w-0 max-w-full space-y-stack-sm', className)}>
 			{breadcrumbs && breadcrumbs.length > 0 && (
 				<Breadcrumb>
 					<BreadcrumbList>
@@ -72,30 +72,28 @@ export function PageHeader({
 				</Breadcrumb>
 			)}
 
-			<div className="flex flex-col gap-4 @3xl:flex-row @3xl:items-center @3xl:justify-between">
+			<div className="flex flex-col gap-stack-md @3xl:flex-row @3xl:flex-wrap @3xl:items-center @3xl:justify-between">
 				{isLoading ? (
-					<div className="space-y-2" aria-hidden="true">
-						<Skeleton className="h-8 w-56" />
+					<div className="min-w-0 flex-1 space-y-2" aria-hidden="true">
+						<Skeleton className="h-8 w-full max-w-56" />
 						<Skeleton className="h-4 w-full max-w-96" />
 					</div>
 				) : (
-					<div className="min-w-0">
-						{eyebrow && (
-							<p className="text-sm font-medium text-text-muted">{eyebrow}</p>
-						)}
+					<div className="min-w-0 [overflow-wrap:anywhere] @3xl:flex-[1_1_20rem]">
+						{eyebrow && <p className="type-caption text-text-subtle">{eyebrow}</p>}
 						<div className="flex flex-wrap items-center gap-2">
-							<h1 className="flex min-w-0 items-center gap-2 text-2xl font-bold text-text-primary">
+							<h1 className="type-h1 flex min-w-0 max-w-full items-center gap-inline-sm text-text-default">
 								{icon}
 								<span className="min-w-0 break-words">{title}</span>
 							</h1>
 							{titleAddon}
 						</div>
-						{subtitle && <p className="mt-1 text-text-secondary">{subtitle}</p>}
+						{subtitle && <p className="type-small mt-1 text-text-subtle">{subtitle}</p>}
 					</div>
 				)}
 
 				{actions && (
-					<div className="flex w-full flex-wrap items-center gap-2 @3xl:w-auto @3xl:shrink-0">
+					<div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-inline-sm @3xl:w-auto [&>*]:max-w-full">
 						{actions}
 					</div>
 				)}

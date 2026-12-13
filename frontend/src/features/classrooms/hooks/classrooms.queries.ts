@@ -9,12 +9,14 @@ import { classroomKeys as keys } from './classrooms.keys';
 
 export function useClassrooms(teaching: boolean, filter: ClassroomFilter) {
 	return useQuery({
+		refetchOnWindowFocus: 'always',
 		queryKey: keys.list(teaching, filter),
 		queryFn: () => (teaching ? api.teaching(filter) : api.enrolled(filter)),
 	});
 }
 export function useClassroom(id: number) {
 	return useQuery({
+		refetchOnWindowFocus: 'always',
 		queryKey: keys.detail(id),
 		queryFn: () => api.detail(id),
 		enabled: id > 0,
@@ -22,10 +24,20 @@ export function useClassroom(id: number) {
 	});
 }
 export function useClassroomMembers(id: number, enabled: boolean) {
-	return useQuery({ queryKey: keys.members(id), queryFn: () => api.members(id), enabled });
+	return useQuery({
+		refetchOnWindowFocus: 'always',
+		queryKey: keys.members(id),
+		queryFn: () => api.members(id),
+		enabled,
+	});
 }
 export function useClassroomGroups(id: number, enabled: boolean) {
-	return useQuery({ queryKey: keys.groups(id), queryFn: () => api.groups(id), enabled });
+	return useQuery({
+		refetchOnWindowFocus: 'always',
+		queryKey: keys.groups(id),
+		queryFn: () => api.groups(id),
+		enabled,
+	});
 }
 
 function useRoomChange<T, R>(mutationFn: (input: T) => Promise<R>, id?: number) {

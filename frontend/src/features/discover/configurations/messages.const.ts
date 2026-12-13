@@ -1,7 +1,20 @@
-import { pluralize } from '@/lib/format';
-
 export const DISCOVER_MESSAGES = {
 	title: 'Home',
+	greeting: (name: string) => `Hello, ${name}`,
+	next: 'Next up',
+	teaching: 'Teaching',
+	continue: 'Continue',
+	start: 'Start assignment',
+	due: (date: string) => `Due ${date}`,
+	joined: (n: number) => `${n} joined`,
+	open: 'Open lobby',
+	resume: 'Return to session',
+	review: 'Review attempt',
+	practice: 'Review mistakes',
+	setup: 'Choose your grade',
+	loadError: 'Some activities could not be loaded.',
+	family: 'Family',
+	familyLink: 'View family progress',
 	subtitle: 'Welcome to QuizMate — explore subjects and recommended quizzes',
 	subjectsTitle: 'Explore Subjects',
 	subjectsSubtitle: 'Browse quizzes by subject and topic',
@@ -12,6 +25,4 @@ export const DISCOVER_MESSAGES = {
 	quizzesLoadErrorMessage: 'Failed to load recommended quizzes. Please try again.',
 	quizzesEmptyTitle: 'No quizzes available yet',
 	quizzesEmptyDescription: 'Check back soon or create your own quiz.',
-	questionsLabel: (count: number) => pluralize(count, 'question'),
-	minutesLabel: (minutes: number) => `${minutes} min`,
 } as const;

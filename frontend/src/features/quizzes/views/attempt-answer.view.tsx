@@ -1,0 +1,77 @@
+import { cn } from '@/lib/cn';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { Radio, RadioGroup } from '@/shared/ui/radio';
+import { ANSWER_INPUT_MESSAGES as M } from '../configurations/messages.const';
+import { pickChoice } from '../utils/answer-input.utility';
+import { AnswerInputView, type AnswerInputViewProps } from './answer-input.view';
+
+export function AttemptAnswerView(props: AnswerInputViewProps & { shortcuts: boolean }) {
+	const { question, value, disabled, onChange, shortcuts } = props;
+	const multiple = question.questionType === 'MultipleChoice';
+	if (
+		!multiple &&
+		question.questionType !== 'SingleChoice' &&
+		question.questionType !== 'TrueFalse'
+	)
+		return <AnswerInputView {...props} />;
+	const selected = value?.kind === 'choice' ? value.answerIds : [];
+	const label = M.questionTypeLabel[question.questionType];
+	const choices = question.answers.map((answer, index) => {
+		const checked = selected.includes(answer.id);
+		return (
+			<label
+				key={answer.id}
+				className={cn(
+					'flex min-h-14 cursor-pointer items-center gap-3 rounded-control border px-4 py-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring',
+					checked
+						? 'border-brand-default bg-brand-subtle font-semibold text-brand-on-subtle'
+						: 'border-border-default bg-surface text-text-primary hover:bg-surface-subtle',
+				)}
+			>
+				{multiple ? (
+					<Checkbox
+						checked={checked}
+						disabled={disabled}
+						aria-label={answer.text}
+						onCheckedChange={() =>
+							onChange(pickChoice(question.questionType, value, answer.id))
+						}
+					/>
+				) : (
+					<Radio value={String(answer.id)} aria-label={answer.text} />
+				)}
+				<span className="min-w-0 flex-1 wrap-anywhere">{answer.text}</span>
+				{shortcuts && index < 6 && (
+					<kbd
+						aria-hidden="true"
+						className="hidden min-w-7 rounded border border-border-default bg-surface py-0.5 text-center text-sm font-medium text-text-secondary sm:block"
+					>
+						{String.fromCharCode(65 + index)}
+					</kbd>
+				)}
+			</label>
+		);
+	});
+	return (
+		<fieldset className="min-w-0 space-y-2.5">
+			<legend className="mb-3 text-sm text-text-secondary">{label}</legend>
+			{multiple ? (
+				choices
+			) : (
+				<RadioGroup
+					className="space-y-2.5"
+					aria-label={label}
+					name={'question-' + question.id}
+					disabled={disabled}
+					value={selected.length ? String(selected[0]) : null}
+					onValueChange={(id) => {
+						if (id !== null)
+							onChange(pickChoice(question.questionType, value, Number(id)));
+					}}
+				>
+					{choices}
+				</RadioGroup>
+			)}
+		</fieldset>
+	);
+}

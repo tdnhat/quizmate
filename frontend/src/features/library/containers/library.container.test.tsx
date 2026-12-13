@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { quizSessionsApi } from '@/features/quiz-sessions';
 import { quizStudioApi } from '@/features/quiz-studio';
@@ -10,14 +10,20 @@ import { libraryApi } from '../api/library.api';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 import { LibraryContainer } from './library.container';
 
-function renderLibrary() {
+function LocationPreview() {
+	const { search } = useLocation();
+	return <output aria-label="Query">{search}</output>;
+}
+
+function renderLibrary(entry = '/library') {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 	});
 	return render(
 		<QueryClientProvider client={queryClient}>
-			<MemoryRouter initialEntries={['/library']}>
+			<MemoryRouter initialEntries={[entry]}>
 				<LibraryContainer />
+				<LocationPreview />
 			</MemoryRouter>
 		</QueryClientProvider>,
 	);
@@ -97,6 +103,20 @@ describe('LibraryContainer', () => {
 		]);
 	});
 
+	it('opens a linked tab and keeps unrelated query parameters during keyboard navigation', async () => {
+		const user = userEvent.setup();
+		renderLibrary('/library?tab=sessions&source=home');
+		const sessions = await screen.findByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions });
+		expect(sessions).toHaveAttribute('aria-selected', 'true');
+		sessions.focus();
+		await user.keyboard('{Home}');
+		expect(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.mine })).toHaveAttribute(
+			'aria-selected',
+			'true',
+		);
+		expect(screen.getByLabelText('Query')).toHaveTextContent('?tab=mine&source=home');
+	});
+
 	it('renders tabs and switches to Hosted Sessions', async () => {
 		const user = userEvent.setup();
 		renderLibrary();
@@ -105,9 +125,21 @@ describe('LibraryContainer', () => {
 
 		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
 		expect(await screen.findByText('TypeScript Live')).toBeInTheDocument();
-		expect(screen.getByText('ABC123')).toBeInTheDocument();
+		expect(screen.getByText('ABC 123')).toBeInTheDocument();
 	});
 
+	it('groups different rooms of one quiz without losing report links', async () => {
+		const [session] = await quizSessionsApi.listMine();
+		vi.mocked(quizSessionsApi.listMine).mockResolvedValue([
+			session,
+			{ ...session, id: 124, joinCode: 'def456' },
+		]);
+		renderLibrary('/library?tab=sessions');
+		expect(await screen.findByRole('heading', { name: /TypeScript Live/ })).toBeInTheDocument();
+		expect(screen.getAllByRole('link', { name: /TypeScript Live/ })).toHaveLength(2);
+		expect(screen.getByText('DEF 456')).toBeInTheDocument();
+		expect(screen.getByText('ABC 123')).toBeInTheDocument();
+	});
 	it('pages the hosted list without requesting it again', async () => {
 		const user = userEvent.setup();
 		const [session] = await quizSessionsApi.listMine();
@@ -117,6 +149,7 @@ describe('LibraryContainer', () => {
 				Array.from({ length: 11 }, (_, i) => ({
 					...session,
 					id: i + 1,
+					quizId: i + 1,
 					quizTitle: 'Session ' + (i + 1),
 				})),
 			);
@@ -139,6 +172,55 @@ describe('LibraryContainer', () => {
 		expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();
 	});
 
+	it('keeps failed deletion visible and clears the error when cancelled', async () => {
+		const user = userEvent.setup();
+		const remove = vi
+			.spyOn(quizStudioApi, 'remove')
+			.mockRejectedValue(new Error('Cannot delete this quiz'));
+		renderLibrary();
+		const trigger = await screen.findByRole('button', {
+			name: LIBRARY_MESSAGES.mine.rowActionsAriaLabel('TypeScript Quiz'),
+		});
+		const open = async () => {
+			await user.click(trigger);
+			await user.click(
+				await screen.findByRole('menuitem', { name: LIBRARY_MESSAGES.mine.actions.delete }),
+			);
+			return screen.findByRole('button', {
+				name: LIBRARY_MESSAGES.deleteDialog.confirmButton,
+			});
+		};
+		const confirm = await open();
+		expect(remove).not.toHaveBeenCalled();
+		await user.click(confirm);
+		expect(await screen.findByRole('alert')).toHaveTextContent('Cannot delete this quiz');
+		expect(confirm).toBeEnabled();
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+		await open();
+		expect(screen.queryByText('Cannot delete this quiz')).not.toBeInTheDocument();
+		expect(remove).toHaveBeenCalledTimes(1);
+	});
+	it('archives only after explicit confirmation', async () => {
+		const user = userEvent.setup();
+		const archive = vi.spyOn(quizStudioApi, 'archive').mockResolvedValue(7);
+		renderLibrary();
+		await user.click(
+			await screen.findByRole('button', {
+				name: LIBRARY_MESSAGES.mine.rowActionsAriaLabel('TypeScript Quiz'),
+			}),
+		);
+		await user.click(
+			await screen.findByRole('menuitem', { name: LIBRARY_MESSAGES.mine.actions.archive }),
+		);
+		expect(archive).not.toHaveBeenCalled();
+		await user.click(
+			await screen.findByRole('button', {
+				name: LIBRARY_MESSAGES.archiveDialog.confirmButton,
+			}),
+		);
+		await waitFor(() => expect(archive).toHaveBeenCalledWith(7));
+	});
 	it('awaits delete confirmation before closing dialog', async () => {
 		const user = userEvent.setup();
 		const removeSpy = vi.spyOn(quizStudioApi, 'remove').mockResolvedValue(undefined);

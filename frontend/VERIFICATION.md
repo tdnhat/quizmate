@@ -1,5 +1,160 @@
 # Frontend verification
 
+## Redesign M9 · Visual regression and frontend acceptance
+
+2026-12-13 · [Comparison and reproduction steps](../docs/redesign/08-testing/visual-regression.md) · [Acceptance matrix](../docs/redesign/08-testing/redesign-test-cases.md)
+
+- Checked 40 screens at three sizes using synthetic API responses. No horizontal page overflow, reported axe violations or uncaught exceptions. Independent captures matched 119 JPEGs exactly. The tablet review error screen passed the documented pixel tolerance.
+- Fixed heading order and card link names. Verified the stretched link activates at the card edge and its parent displays a keyboard outline of at least 2 px. This resolves the focus removal warning from the UI review. Added assignment title and deadline to the attempt header. Replaced SignalR negotiation details with user-facing copy and removed the duplicate host polling notification.
+- Checked all 54 contrast pairs after removing transitional CSS variables. Vitest passed 208 tests in 51 files, Tailwind passed 303 files, ESLint reported six Fast Refresh warnings and no errors. Build passed with a large chunk warning. KB checks passed.
+- 34 acceptance cases passed, 16 remain partial and 6 are blocked. Manual keyboard coverage, live sessions, persisted publishing and assignment delivery remain open. The legacy quiz slug endpoint returns HTTP 410.
+
+## Redesign M8 · Responsive layout and accessibility
+
+2026-12-13 · M8-01 and M8-02 · Local automated checks
+
+- Ran Chrome via Playwright against Vite on 127.0.0.1 with reduced motion and axe-core WCAG A/AA tags through 2.2 plus best practices. Used 390×844, 768×960 and 1440×960. The matrix covered all 40 entries in `kb/frontend/routes.json`, including an unknown path for the wildcard. Used numeric IDs, join code 123456, guest auth pages and a simulated multi-role account. Requests outside the local frontend were intercepted. Most data requests returned simulated 404 responses, so many checks exercised recovery screens.
+- After allowing for the query retry and rerunning the quiz after fixing its accessible name, all 120 route and viewport pairs kept their expected path with zero document overflow, uncaught page errors or axe violations. The first pass caught missing main landmarks and headings. The brand link overlapped the temporary focused skip link during an initial scan. Activating the skip link with Enter moved focus to main in all 48 observed cases. Scanned the settled page after that transition.
+- On a sample quiz with a long title, pressing 1 selected an answer. Enter on the focused question map trigger opened the dialog. Escape restored focus and the count showed 1 / 1. The open dialog passed axe at each width.
+- Additional classroom fixtures included a long student name and 14 columns, with missing and zero mastery represented separately. ArrowRight moved both focused table regions by 40 px at all widths. No page overflow or axe violations in those six checks.
+- Checked 54 token combinations on default, page and muted surfaces in light and dark mode. Minimum text contrast was 4.59 to 1 in light mode and 4.78 to 1 in dark mode. Focus and control borders reached at least 3.03 to 1.
+- Vitest passed 208 tests across 51 files with 1–3 workers. ESLint passed with six Fast Refresh warnings. Tailwind guardrails passed for 303 files. Production build passed with a large chunk warning. The unslop review of 382 files retained the default avatar check, personalized greeting, radio and swatch indicators, and motion-safe indeterminate progress.
+- Remaining acceptance covers populated routes with representative roles and live sessions, manual keyboard traversal, visual checks in both themes and performance profiling. Automated samples alone do not establish WCAG conformance.
+
+## Redesign M4 · Public pages and authentication
+
+2026-12-13 · M4-01 and M4-02 · Source review
+
+- The landing page uses interactive examples and catalog search in place of screenshots from earlier versions. Only the landing ticket automatically submits a pasted six-character code. Other join forms retain manual submission.
+- Added coverage for the Studio return URL, grouped and invalid join codes, sample question feedback, catalog search, password visibility, autocomplete and persona descriptions. Project tests, lint, type checking and builds have not run.
+- The unslop source scan covered 22 files with no findings. Vite served the 18 changed application files over localhost during implementation. The browser access host was unavailable. Layout, interaction and performance remain unverified.
+- RT-R01 — At 390 × 844, verify that the full ticket is visible before scrolling. Check focus order, paste, invalid input and both signed-in and guest creation links. Check 768px and 1440px in both themes.
+- RT-R04, RT-R05, RT-R09 and RT-F05 — Check expired upgrade links and navigation to Family, sign-in return URLs, password autofill, error recovery, multiple personas and default role changes. Verify the full form remains scrollable with the on-screen keyboard open.
+
+## Redesign M7 · Teaching, learning, family and administration
+
+2026-12-13 · M7-01 through M7-05 and BE-02 · Source and contract review
+
+- Traced Result.GetAllResults and Result.GetResultById through quizzes.api.ts and the query hooks. Admin results use the projected display name. Personal results and the retry flow use the same detail read without rendering an admin label. The new property is optional, with a numbered fallback for older API responses. No database change is required for BE-02.
+- Regenerated the KB, including earlier retry metadata. All 150 frontend HTTP calls matched. The unslop source scan reported no findings across 39 files. Vite returned HTTP 200 for 34 changed application files. Browser rendering, interaction, performance, lint, type checking, builds and project tests remain unverified.
+- Added cases for admin and regular-user responses, missing names, tablet metadata and links, deadline groups, learning feedback, score zero versus missing data, unanswered questions and the exact 35% boundary.
+- RT-F05, RT-F06 and R15–R23 — Check teacher and student classroom links and breadcrumbs, archived classes, assignment deadlines across pages, optional subject selection, processing, heatmap contrast and family actions. Check the settings unload warning and per-section saves on R26.
+- R33–R37 — Verify responsive rows at 390px and 768px and tables at desktop width. Check every question type in personal and admin reviews, withheld answers, and report links. Include unanswered responses in the denominator. Only flag rates strictly below 35% and leave missing rates unflagged.
+
+## Redesign M6 · Creation
+
+2026-12-13 · M6-01 through M6-03 · Source review
+
+- Reviewed Studio, Question bank, Library and the compact application shell. The unslop review covered 20 source files. Vite served all 17 changed application modules over localhost with HTTP 200.
+- Added cases for keyboard reordering, an edit arriving during autosave, matrix preview filters, session grouping and pagination. Project tests, lint, type checking and builds await an explicit request. Browser interaction and visual checks remain open.
+- RT-F04, RT-R27 and RT-R28 — Check an existing quiz and a new draft. Pause for two seconds, edit during a slow save, navigate to another question, reorder via keyboard and drag, and follow validation links. Exercise conflicts, AI generation, bank import and publishing. Verify the save bar leaves focused fields visible.
+- RT-R24 — Restore and clear the subject, change scope and criteria, and compare per-rule counts with bank results. Overlapping rules can match the same question. Confirm the drawer scrolls once and warns before discarding edits.
+- RT-R25 — Check the tab strip at 390px, multiple rooms for the same quiz, report links and pagination across more than ten quizzes. Check all affected screens in both themes at phone, tablet and desktop widths.
+
+## Redesign M5 · Learning and live sessions
+
+2026-12-13 · BE-01 and M5-07 · Source and contract review
+
+- Reviewed Result.SubmitQuiz, Result.GetResultById, Result.GetMyResults and Result.GetAllResults with the KB. Deploy the migration and API before enabling the frontend. See the [retry contract](../docs/redesign/07-roadmap/retry-missed-contract.md).
+- Added coverage for the original publication, wrong answers only, a skipped retry question, foreign results, invalid versions, repeat chains, score totals, learning processing and ranking. The frontend cases check eligibility and removal of grading fields. These tests have not been run.
+- Static backend convention checks passed. The migration designer and model snapshot have matching model bodies. UI review reported no findings across ten retry files. Eleven local Vite requests returned HTTP 200. No migration was applied.
+- Pending RT-F01 and RT-R31 checks include review after republishing, Library links, My learning after processing, and unchanged completion counts and ranking. Verify deployment with a local PostgreSQL database before release.
+
+2026-12-13 · Source review for M5-01 through M5-06
+
+- R20 and R29 share a full-height attempt with a persistent action bar. Check timer expiry, offline submission recovery, flagging, review, Escape and the leave guard. A–F and 1–6 select choices. F flags a question unless it selects option six, in which case Shift+F flags it. Inputs and dialogs keep their own keyboard behavior. Shortcuts can be disabled in the question map.
+- R31 and R35 retain the original question numbers when showing incorrect answers first. Check hidden exam totals, partial credit, the passing marker and student labels for all answer formats in Admin.
+- R02, R03 and R32 share a play header. Leaving the page keeps the session open. Check projected code, copy feedback, zero and one participant, Start, answering, reconnect and host controls with two clients. No SignalR contract changed.
+- R08 uses the existing assignment pages, recent results and hosted sessions. Check deadlines across pages, timezone display, multi-role ordering, hidden empty blocks and grade selection. R06, R07, R10 and R12 cover role-specific actions, grade groups and unique quizzes. R11 already synchronizes filters with the URL and provides Clear filters.
+- Added regression cases for choice shortcuts, text input, review and assignment priority. No project build, lint or test run was requested. Browser access was unavailable. Verify rendering at 390, 768 and 1440px before acceptance.
+- The UI detector scanned 35 files. Retained the personalized greeting flagged by the detector because R08 explicitly requests it. Vite returned HTTP 200 for 35 local requests including the entry page, CSS and changed application modules. These checks do not verify rendering or runtime behavior.
+
+## Redesign M3 · Shell and navigation
+
+2026-12-13 · Source and asset review · M3-02 through M3-05
+
+- The shell withholds guest links and route content during initial session resolution, including a paused request with a token and no user. The guard still uses its original loading flag. Check a slow reload, offline recovery, an expired token and a background refetch with a cached user.
+- The 56px header has a compact join form. Check joining with the keyboard and returning from guest login with the query string intact. Revisit R15–R19, R21–R23 and R33–R34 after switching tabs. Verify fresh data, retained filters and error retries. The two Admin pages retain manual refresh in the actions menu.
+- Check RT-R00 at 390, 768 and 1440px. Verify four destinations plus More for each persona, including a multi-role account with a saved default. Check focus containment, Escape and focus restoration. Confirm that opening the tablet drawer leaves desktop preferences intact. On small screens guests, Studio, attempts and host screens use a header menu to keep fixed actions clear.
+- Inspected the 16px and 32px favicons and the 512px app icon. Calculated contrast using the theme tokens on the surface and page backgrounds. The glyph ranges from 5.13 to 5.28 in light mode and 8.81 to 9.78 in dark mode. The wordmark ranges from 15.25 to 15.69 and 13.56 to 15.05 respectively. Designer approval and RT-X02 remain open.
+- Added regression cases for session resolution, persona selection, drawer interaction and tablet preferences. Updated the classroom approval case to simulate tab visibility. No project tests, lint or build were run.
+- The UI detector reported zero findings across 36 changed source and test files after the reduced-motion fix. The local Vite server returned HTTP 200 for 41 requests covering the entry page, assets, CSS and changed application modules. Confirmed the generated mask rule references the SVG. Browser access was unavailable, so rendering and interaction checks remain pending.
+
+2026-12-13 · Source review · M3-01
+
+- Applied the approved Q4 sitemap to the rail and drawer. Student-only accounts find Classrooms and Family in Learn. Teacher, Parent and Admin accounts have a Teach group with authorized destinations. Desktop Settings and Log out remain in the user menu.
+- Used R00 sizing where the component guide differs. Check 232px expanded at 1440px and 64px collapsed at 768px and 1024px. Tablet toggling must leave the saved desktop preference unchanged.
+- Added regression cases for guest and multi-role visibility, unique icons, route boundaries, current links and accessible names after collapse. No builds or project tests were run.
+- Verified the installed Lucide exports. Removed four layout transitions flagged by the detector. The remaining finding in seven files is the existing Sparkles export in `src/shared/icons/index.ts` used by Quiz Studio outside this scope.
+- Vite served `/subjects`, `/quizzes` and the changed modules with HTTP 200. Browser access was unavailable. Pending RT-R00 in both themes at 390/768/1440px, including drawer targets, Skip to content, focus and tooltips, keyboard collapse and a single current link on `/quizzes/create` and nested pages.
+
+## Redesign M2 · Shared controls
+
+2026-12-13 · Source review · M2-07
+
+- Reviewed assignment, classroom, library and curriculum menus and confirmations. Destructive items appear last. Classroom deletion requires the displayed name. Failed requests retain the dialog and show the error alongside the original warning.
+- Added or updated regression cases for permissions, cancellation, classroom name matching, focus return, rejection and retry, archiving and pending deletion. No project tests or builds were run.
+- The detector reported no candidates across 55 changed frontend files for M2-05 through M2-07. Vite served `/__ui?tab=actions` with HTTP 200. Browser access was unavailable. The Geometry example in the gallery simulates deletion locally.
+- Pending at 390px, 768px and 1440px in both themes. Check keyboard navigation and Escape, focus return, long names, disabled actions and touch targets. On RT-R19 check learner and manager views. On RT-R23 check active and archived classes, group deletion and name entry. On RT-R25 check quiz archive and delete separately. On RT-R36 check curriculum, grade, subject and nested topic menus. Use disposable local fixtures for successful deletions.
+
+2026-12-13 · Source review · M2-06
+
+- Quiz and review details now handle missing content, denied access and connection failures separately. Suppressed the global error toast for queries with local feedback. Reviewed empty assignment, family, report and admin lists.
+- Added regression cases for a single quiz 404 request without a toast, review retry and recovery, forbidden reviews, system heading focus and navigation. No project tests or builds were run.
+- The detector reported no candidates in 36 changed frontend files across M2-05 and M2-06. Vite served `/__ui?tab=feedback`, `/forbidden` and `/404` with HTTP 200. Browser rendering was unavailable.
+- Pending at 390px, 768px and 1440px in both themes. For RT-R12 and RT-R14, check the 404 exit link, 403 Home link and offline retry without a second notification. For RT-R38 and RT-R39, verify initial H1 focus, Home and Back. In Family reports, check that Include read reports resets page and unread status while retaining the selected child.
+
+2026-12-13 · Source review · M2-05
+
+- Reviewed Library results and hosted sessions, admin quizzes and attempts, and curriculum subjects. A phone row keeps its title, status, labelled metadata and either one primary link or independent controls. The table uses scoped headers and wrapping cells at 768px and above.
+- Added regression cases for link focus, table headers, metadata, loading and empty states. The UI detector reported no candidates across 11 files. No project tests or builds were run.
+- Browser verification pending. At `/__ui?tab=data` check long titles, menu focus and pagination at 390px, 768px and desktop. Confirm the list switches to a table at 768px. Check both themes and 200% zoom.
+- At 390px verify no horizontal scrolling on RT-R25 (View result, View report, Resume session), RT-R33 (edit quiz), RT-R34 (hidden grades and return to the current page) and RT-R36 (reorder and row menu). At 768px check that Topics, Status and Actions remain visible together.
+
+2026-12-13 · Chrome · M2-04
+
+- Inspected two compact subject cards and a long Vietnamese quiz row at `/__ui?tab=lists` in dark mode. Tab moved through each subject link, the quiz link and Save. Space toggled Saved without opening the quiz.
+- In light mode at 500% zoom the title wrapped to two lines with actions below. Removed bottom padding from clamped text after seeing part of the next line.
+- Reviewed the shared cards, rows and consumers. The detector found no candidates in 15 files. Extended the link and keyboard regression case for both layouts with and without thumbnails.
+- Authenticated routes and exact device widths remain unverified. No project tests or builds were run.
+
+2026-12-13 · Chrome · M2-03
+
+- Opened `/__ui?tab=feedback&source=home`. Home selected Form controls, Right selected Quiz results and End returned to Feedback. Each panel matched the URL and retained `source=home`.
+- At 500% browser zoom the final tab scrolled into view within the strip. Moved the gallery focus outline inside the scroll area after observing clipped edges.
+- Reviewed the Teaching permission check, manager-only heatmap link and the existing differences in query handling between Library, Classrooms and Curriculum. The detector found no candidates in 14 files.
+- Added a Library deep link and keyboard regression case. Authenticated flows and exact device viewports remain unverified. No project tests or builds were run.
+
+2026-12-13 · Chrome · M2-02
+
+- Verified the shared heading and theme controls on `/__ui`. The dark busy button retained a full-contrast label and spinner.
+- On `/quizzes`, Chrome exposed a Breadcrumb navigation landmark and Explore Quizzes heading. The heading and description fit at 100% and 400% zoom. The local API was unreachable. Only the error state rendered. Repeated error panels and the connection toast remain for M2-06.
+- Source review covered AppLayout content headers, the 960 px reading width and the 1280 px data width. Loading-only redirects and error-only branches retain their state components. The detector flagged the existing labeled AI generation icon in Studio, which is unrelated to heading layout.
+- Still pending authenticated routes, data-loaded states, exact phone and tablet viewports, project lint, builds and tests.
+
+2026-12-13 · Chrome · local `/__ui` · M2-01
+
+- In dark mode, tabbed to Curriculum, saw “Choose curriculum”, then selected World History with Enter, End, Enter. Entering “Tiếng Việt” cleared the title error.
+- Preview save disabled both buttons and retained the label and button width in light mode. Turning the switch off enabled Reset, which restored the placeholder and required message. Increased busy label contrast after review.
+- The review detector flagged the selected radio indicator and TagInput's inner outline. The indicator communicates selection and the enclosing field draws the focus outline.
+- Added regression cases for empty options and busy buttons. Project tests, lint and build were not run. Check the actual Studio, matching question and administration forms with data before release.
+
+## Redesign M1 · Foundations
+
+2026-12-13 · Chrome · local development gallery (`/__ui`). The gallery activates
+the new aliases on the document root so portalled dialogs share the theme.
+Other routes retain the previous defaults. Keep Inter as fallback until font QA.
+
+| Scope | Observed | Still open |
+|---|---|---|
+| M1-01 · RT-X02 | Switched between Light and System (dark). Primary buttons, form controls and sample results changed together. Calculated light/dark contrast from the JSON palette was 5.28/8.36 for primary button text and 3.32/3.76 for control borders on the page background. | Check computed contrast across component states and surfaces. |
+| M1-02 · RT-X03/04 | Vietnamese caption, question and answer had visible accents. The header and score reflowed at 200% zoom. At 400% the theme selector fit below the introduction. | Measure CLS below 0.05, check 12–48 px and long titles at exact target viewports. Browser zoom does not replace device QA. |
+| M1-03 · RT-X01 | In dark mode, Tab focused Open FormDialog, Enter opened it with visible focus on Name, and Escape closed it. | Check reduced motion with the OS preference enabled and focus across routes. |
+| M1-04 | The 16 px notebook grid was confined to the sample result band in both themes. | Review actual route placements as screens migrate. Follow CR-09 in the design system consistency rules. |
+
+The review detector found no remaining candidates in the gallery and two stylesheets.
+Project lint, tests and build were not run. Cross-route RT cases remain open.
+
 ## Shared controls with ui-sdk
 
 2026-12-13 · Codex · local working tree based on `b06d699` · Chrome. The registration checks used the public page without submitting it. The dialog checks used an isolated preview of the shared components.

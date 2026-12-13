@@ -1,9 +1,10 @@
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
-import { Link, useSearchParams } from 'react-router-dom';
-import { APP_ROUTES } from '@/config/app-routes';
-import { formatDate } from '@/lib/format';
+import { useSearchParams } from 'react-router-dom';
+import { quizColumns } from '../configurations/admin-table-columns.const';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { Button } from '@/shared/ui/button';
+import { RowActions } from '@/shared/ui/row-actions';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { RefreshCw } from '@/shared/icons';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -40,17 +41,25 @@ export default function AdminQuizzesContainer() {
 		{ key: 'sort', label: M.sort, value: filter.sortBy, options: M.sortOptions },
 	];
 	return (
-		<div className="container mx-auto max-w-6xl space-y-5 p-4">
+		<div className="page-data space-y-5">
 			<PageHeader
 				title={M.quizzes}
 				actions={
-					<Button
-						variant="outline"
-						disabled={q.isFetching}
-						onClick={() => void q.refetch()}
-					>
-						{M.refresh}
-					</Button>
+					<RowActions
+						ariaLabel={UI_MESSAGES.common.actionsFor(M.quizzes)}
+						items={[
+							{
+								key: 'refresh',
+								label: M.refresh,
+								icon: RefreshCw,
+								disabled: q.isFetching,
+								disabledReason: M.refreshing,
+								onSelect: () => {
+									void q.refetch();
+								},
+							},
+						]}
+					/>
 				}
 			/>
 			<div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
@@ -85,38 +94,13 @@ export default function AdminQuizzesContainer() {
 			) : (
 				<AdminTable
 					label={M.quizzes}
-					headers={[
-						M.quiz,
-						M.owner,
-						M.subject,
-						M.status,
-						M.visibility,
-						M.questions,
-						M.created,
-					]}
+					rows={q.data.items}
+					columns={quizColumns}
 					page={q.data.page}
 					total={q.data.totalCount}
 					onPage={(p) => change('page', String(p))}
 					empty={M.noQuizzes}
-				>
-					{q.data.items.map((item) => (
-						<tr key={item.id}>
-							<th scope="row" className="min-w-48 break-words">
-								<Link className="underline" to={APP_ROUTES.quizEdit(item.id)}>
-									{item.title || '#' + item.id}
-								</Link>
-							</th>
-							<td>
-								{item.owner.displayName || item.owner.userName || item.owner.id}
-							</td>
-							<td>{item.subjectName}</td>
-							<td>{item.status}</td>
-							<td>{item.isPublic ? M.public : M.private}</td>
-							<td>{item.questionCount}</td>
-							<td>{formatDate(item.createdAt)}</td>
-						</tr>
-					))}
-				</AdminTable>
+				/>
 			)}
 		</div>
 	);

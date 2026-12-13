@@ -1,18 +1,23 @@
+import { useSession } from '@/shared/auth/use-session';
+import { missedQuestions } from '../utils/retry.utility';
+import { PageHeader } from '@/shared/ui/page-header';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { cn } from '@/lib/cn';
 import { parseEntityId } from '@/lib/entity-id';
-import { formatDuration } from '@/lib/format';
-import { RotateCcw, Trophy } from '@/shared/icons';
+import { RotateCcw } from '@/shared/icons';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
-import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
-import { ADMIN_MESSAGES, QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
+import {
+	ADMIN_MESSAGES,
+	QUIZ_RESULTS_MESSAGES,
+	QUIZZES_BROWSE_MESSAGES,
+} from '../configurations/messages.const';
 import { readPage } from '../models/admin';
 import { useResultById } from '../hooks/quizzes.queries';
+import { ResultBandView } from '../views/result-band.view';
 import { ResultQuestionReviewView } from '../views/result-question-review.view';
 
 export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}) {
@@ -21,6 +26,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 		resultId: string;
 	}>();
 	const navigate = useNavigate();
+	const { user } = useSession();
 	const [params] = useSearchParams();
 	const back = APP_ROUTES.adminResults + '?page=' + readPage(params);
 	const resultId = parseEntityId(rawResultId);
@@ -29,7 +35,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 
 	if (!resultId) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-reading">
 				<LoadError
 					mode="page"
 					title={QUIZ_RESULTS_MESSAGES.notFoundTitle}
@@ -46,7 +52,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 	const result = resultQuery.data;
 	if (resultQuery.isError || !result || result.id !== resultId) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-reading">
 				<LoadError
 					mode="page"
 					title={QUIZ_RESULTS_MESSAGES.notFoundTitle}
@@ -57,85 +63,68 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 		);
 	}
 
+	const studentName = admin
+		? ADMIN_MESSAGES.studentName(result.userId, result.studentDisplayName)
+		: undefined;
+	const missed = admin ? 0 : missedQuestions(result, user?.id).length;
 	const quizId = result.quiz.id || rawQuizId || '';
 	const answersByQuestion = new Map(result.resultAnswers.map((ra) => [ra.questionId, ra]));
 	// An exam that has not released its answers also withholds its totals.
 	const totalsHidden = result.answersRevealed !== true;
+	const review = totalsHidden
+		? []
+		: result.quiz.questions
+				.map((question, index) => {
+					const answer = answersByQuestion.get(question.id);
+					return {
+						question,
+						index,
+						answer,
+						rank: answer?.isCorrect ? 2 : answer ? 0 : 1,
+					};
+				})
+				.sort((a, b) => a.rank - b.rank || a.index - b.index);
 
 	return (
-		<div className="container mx-auto max-w-4xl space-y-6 p-4">
+		<div className="page-reading space-y-6">
+			<PageHeader
+				title={result.quiz.title}
+				breadcrumbs={[
+					admin
+						? { label: ADMIN_MESSAGES.results, to: back }
+						: {
+								label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes,
+								to: APP_ROUTES.quizzes,
+							},
+					{ label: result.quiz.title },
+				]}
+			/>
 			{admin && (
 				<p>
-					{ADMIN_MESSAGES.attempt} #{result.id} · {ADMIN_MESSAGES.student} {result.userId}
+					{ADMIN_MESSAGES.attempt} #{result.id} · {studentName}
 				</p>
 			)}
 			<Card className="border-border-default bg-surface">
-				<CardContent className="flex flex-col items-center gap-4 p-6 text-center">
-					<div
-						className={cn(
-							'flex h-14 w-14 items-center justify-center rounded-full',
-							totalsHidden
-								? 'bg-surface-muted text-text-secondary'
-								: result.isPassed
-									? 'bg-success-subtle text-success-foreground'
-									: 'bg-danger-subtle text-danger-foreground',
-						)}
-					>
-						<Trophy className="h-7 w-7" aria-hidden="true" />
-					</div>
-
-					<div className="space-y-1">
-						{!totalsHidden && (
-							<Badge
-								className={
-									result.isPassed
-										? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
-										: 'bg-danger-subtle text-danger-foreground hover:bg-danger-subtle'
+				<CardContent className="space-y-5 bg-notebook-grid p-4 sm:p-6">
+					{result.retryOfResultId && (
+						<div className="flex flex-wrap items-center gap-3">
+							<span className="font-semibold">
+								{QUIZ_RESULTS_MESSAGES.retrySource}
+							</span>
+							<Link
+								className="text-brand underline"
+								to={
+									admin
+										? APP_ROUTES.adminResult(result.retryOfResultId)
+										: APP_ROUTES.quizResults(quizId, result.retryOfResultId)
 								}
 							>
-								{result.isPassed
-									? QUIZ_RESULTS_MESSAGES.passedBadge
-									: QUIZ_RESULTS_MESSAGES.failedBadge}
-							</Badge>
-						)}
-						<h1 className="text-2xl font-bold text-text-primary">
-							{result.quiz.title}
-						</h1>
-					</div>
-
-					<div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-						{!totalsHidden && (
-							<span className="text-lg font-bold text-brand">
-								{QUIZ_RESULTS_MESSAGES.scoreSummary(result.score, result.maxScore)}{' '}
-								({QUIZ_RESULTS_MESSAGES.passRate(result.passRate)})
-							</span>
-						)}
-						<span className="text-text-secondary">
-							{QUIZ_RESULTS_MESSAGES.timeTakenLabel(formatDuration(result.timeTaken))}
-						</span>
-					</div>
-
-					<div className="flex flex-wrap justify-center gap-3 text-xs">
-						{!totalsHidden && (
-							<>
-								<Badge variant="secondary">
-									{QUIZ_RESULTS_MESSAGES.correctCount(result.correctAnswersCount)}
-								</Badge>
-								<Badge variant="secondary">
-									{QUIZ_RESULTS_MESSAGES.incorrectCount(
-										result.incorrectAnswersCount,
-									)}
-								</Badge>
-							</>
-						)}
-						{!totalsHidden && (
-							<Badge variant="secondary">
-								{QUIZ_RESULTS_MESSAGES.unansweredCount(result.unansweredCount)}
-							</Badge>
-						)}
-					</div>
-
-					<div className="flex flex-wrap justify-center gap-3 pt-2">
+								{QUIZ_RESULTS_MESSAGES.original}
+							</Link>
+						</div>
+					)}
+					<ResultBandView result={result} />
+					<div className="flex flex-wrap gap-3 border-t border-border-subtle pt-4">
 						{admin ? (
 							<Button asChild variant="outline">
 								<Link to={back}>{ADMIN_MESSAGES.back}</Link>
@@ -148,10 +137,23 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 							</Button>
 						) : (
 							<>
+								{missed > 0 && (
+									<Button asChild>
+										<Link
+											to={
+												APP_ROUTES.quizTake(quizId) +
+												'?retryOfResultId=' +
+												result.id
+											}
+										>
+											{QUIZ_RESULTS_MESSAGES.retryMissed(missed)}
+										</Link>
+									</Button>
+								)}
 								<Button
 									type="button"
 									onClick={() => navigate(APP_ROUTES.quizTake(quizId))}
-									className="bg-brand text-brand-foreground hover:bg-brand-hover"
+									variant={missed ? 'outline' : 'default'}
 								>
 									<RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
 									{QUIZ_RESULTS_MESSAGES.retakeButton}
@@ -182,12 +184,13 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 							</AlertDescription>
 						</Alert>
 					) : (
-						result.quiz.questions.map((question, idx) => (
+						review.map(({ question, index, answer }) => (
 							<ResultQuestionReviewView
 								key={question.id}
-								index={idx}
+								index={index}
+								studentName={studentName}
 								question={question}
-								resultAnswer={answersByQuestion.get(question.id)}
+								resultAnswer={answer}
 							/>
 						))
 					)}

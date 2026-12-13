@@ -11,7 +11,7 @@ export const CLASSROOM_MESSAGES = {
 	approval: 'Approve students before they can enter',
 	pending: 'Awaiting approval',
 	noQuizMatch: 'No published quizzes match this search.',
-	refresh: 'Refresh',
+
 	archives: 'Include archived',
 	archived: 'Archived',
 	search: 'Search classrooms',
@@ -37,6 +37,7 @@ export const CLASSROOM_MESSAGES = {
 	save: 'Save changes',
 	removeGroup: 'Delete group',
 	deleteRoom: 'Delete classroom',
+	typeName: (name: string) => `Type "${name}" to confirm deletion.`,
 	archive: 'Archive',
 	restore: 'Reactivate',
 	regenerate: 'Replace code',

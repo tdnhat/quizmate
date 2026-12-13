@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { SubjectResponse, TopicResponse } from '@/features/curriculum';
 import { Plus } from '@/shared/icons';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
@@ -142,20 +143,19 @@ export function TopicsDialogContainer({
 				<ConfirmDialog
 					open
 					onOpenChange={(open) => {
-						if (!open) setDialog(null);
+						if (!open) {
+							deleteMutation.reset();
+							setDialog(null);
+						}
 					}}
 					title={TOPIC_MESSAGES.deleteTitle}
 					message={TOPIC_MESSAGES.deleteMessage(dialog.topic.name)}
 					confirmText={TOPIC_MESSAGES.deleteConfirm}
 					tone="danger"
-					onConfirm={async () => {
-						try {
-							await deleteMutation.mutateAsync({ topic: dialog.topic });
-						} catch (error) {
-							notify.error(error);
-							throw error;
-						}
-					}}
+					errorMessage={
+						deleteMutation.error ? getApiErrorMessage(deleteMutation.error) : undefined
+					}
+					onConfirm={() => deleteMutation.mutateAsync({ topic: dialog.topic })}
 				/>
 			)}
 		</>

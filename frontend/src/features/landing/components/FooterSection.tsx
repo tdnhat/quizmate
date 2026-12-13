@@ -1,3 +1,4 @@
+import { LANDING_MESSAGES as M } from '../configurations/messages.const';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 
@@ -6,18 +7,18 @@ export default function FooterSection() {
 		<footer className="bg-surface-muted text-text-primary px-6 py-10">
 			<div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-6">
 				<p>&copy; {new Date().getFullYear()} QuizMate</p>
-				<nav aria-label="Footer" className="flex flex-wrap gap-5">
+				<nav aria-label={M.footer} className="flex flex-wrap gap-5">
 					<a href="#features" className="hover:underline">
-						Features
+						{M.features}
 					</a>
 					<Link to={APP_ROUTES.subjects} className="hover:underline">
-						Subjects
+						{M.subjects}
 					</Link>
 					<Link to={APP_ROUTES.quizzesAll} className="hover:underline">
-						Quizzes
+						{M.quizzes}
 					</Link>
 					<a href="https://github.com/tdnhat/quizmate" className="hover:underline">
-						GitHub Repository
+						{M.repo}
 					</a>
 				</nav>
 			</div>

@@ -1,60 +1,46 @@
-import type { ReactNode } from 'react';
+import { DataTable, type ColumnConfig } from '@/shared/ui/data-table';
 import { Pagination } from '@/shared/ui/pagination';
-import { Button } from '@/shared/ui/button';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { PAGE_SIZE } from '../models/admin';
 import { ADMIN_MESSAGES as M } from '../configurations/messages.const';
-export function AdminTable({
+export function AdminTable<T extends { id: number | string }>({
 	label,
-	headers,
+	columns,
+	rows,
 	total,
 	page,
 	onPage,
 	empty,
-	children,
 }: {
 	label: string;
-	headers: string[];
+	columns: ColumnConfig<T>[];
+	rows: T[];
 	total: number;
 	page: number;
 	onPage: (page: number) => void;
 	empty: string;
-	children: ReactNode;
 }) {
 	if (!total || (page - 1) * PAGE_SIZE >= total)
 		return (
-			<div className="space-y-3">
-				<p>{empty}</p>
-				{page > 1 && (
-					<Button variant="outline" onClick={() => onPage(1)}>
-						{M.first}
-					</Button>
-				)}
-			</div>
+			<EmptyState
+				variant="none-yet"
+				title={empty}
+				action={page > 1 ? { label: M.first, onClick: () => onPage(1) } : undefined}
+			/>
 		);
 	return (
 		<>
-			<div
-				role="region"
-				aria-label={label}
-				tabIndex={0}
-				className="overflow-x-auto rounded-md border border-border-default"
-			>
-				<table className="w-full text-left text-sm [&_td]:p-3 [&_th]:p-3 [&_tr]:border-b [&_tr]:border-border-default">
-					<caption className="p-3 text-left text-text-secondary">
-						{M.count(total)}
-					</caption>
-					<thead className="bg-surface-subtle">
-						<tr>
-							{headers.map((h) => (
-								<th key={h} scope="col">
-									{h}
-								</th>
-							))}
-						</tr>
-					</thead>
-					<tbody>{children}</tbody>
-				</table>
-			</div>
+			<section aria-label={label} className="min-w-0 space-y-2">
+				<p className="text-sm text-text-secondary" role="status">
+					{M.count(total)}
+				</p>
+				<DataTable
+					cardsBelow="lg"
+					columns={columns}
+					rows={rows}
+					getRowId={(row) => row.id}
+				/>
+			</section>
 			<Pagination page={page} pageSize={PAGE_SIZE} totalCount={total} onPageChange={onPage} />
 		</>
 	);

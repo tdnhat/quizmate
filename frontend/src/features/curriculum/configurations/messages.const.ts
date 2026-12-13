@@ -23,6 +23,8 @@ export const SUBJECTS_BROWSE_MESSAGES = {
 } as const;
 
 export const SUBJECT_DETAIL_MESSAGES = {
+	createQuiz: 'Create quiz',
+	otherSubjects: 'Explore other subjects',
 	myTopics: 'My topics',
 	notFoundTitle: 'Subject not found',
 	notFoundMessage: 'The subject you are looking for does not exist or is no longer active.',

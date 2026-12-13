@@ -71,6 +71,7 @@ export function useDeleteReview(quizId: number) {
 export function useReviewDetail(quizId: number, reviewId: number) {
 	const { user } = useSession();
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: reviewsKeys.detail(quizId, reviewId, user?.id ?? 0),
 		queryFn: ({ signal }) => reviewsApi.byId(quizId, reviewId, signal),
 		enabled: !!quizId && !!reviewId,

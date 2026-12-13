@@ -36,6 +36,7 @@ describe('JoinSessionContainer', () => {
 			token: null,
 			isAuthenticated: false,
 			isLoading: false,
+			isSessionPaused: false,
 			setSession: vi.fn(),
 			clearSession: vi.fn(),
 		});

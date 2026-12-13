@@ -24,11 +24,20 @@ export function useSaveDraftMutation() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: ({ id, request }: { id?: number; request: SaveQuizDraftRequest }) =>
-			id ? quizStudioApi.saveDraft(id, request) : quizStudioApi.createDraft(request),
-		onSuccess: (response) => {
-			notify.success(QUIZ_STUDIO_MESSAGES.toasts.draftSaved);
-			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(response.id) });
+		mutationFn: ({
+			id,
+			request,
+		}: {
+			id?: number;
+			request: SaveQuizDraftRequest;
+			automatic?: boolean;
+		}) => (id ? quizStudioApi.saveDraft(id, request) : quizStudioApi.createDraft(request)),
+		onSuccess: (response, variables) => {
+			if (!variables.automatic) notify.success(QUIZ_STUDIO_MESSAGES.toasts.draftSaved);
+			void queryClient.invalidateQueries({
+				queryKey: quizStudioKeys.draft(response.id),
+				refetchType: 'none',
+			});
 			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
 		},
 	});

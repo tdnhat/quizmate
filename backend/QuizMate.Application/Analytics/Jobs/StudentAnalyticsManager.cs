@@ -89,6 +89,7 @@ namespace QuizMate.Application.Analytics.Jobs
             {
                 ResultSource.Assignment => 1.0m,
                 ResultSource.Solo => 0.9m,
+                ResultSource.Retry or ResultSource.SmartPractice => 0.85m,
                 _ => 0.85m,
             };
 
@@ -242,10 +243,11 @@ namespace QuizMate.Application.Analytics.Jobs
 
                     var weekResults = resultsByStudent[link.StudentId].ToList();
                     var totalStudySeconds = weekResults.Sum(result => result.TimeTaken);
-                    var quizzesCompleted = weekResults.Count;
+                    var fullResults = weekResults.Where(result => result.Source != ResultSource.Retry).ToList();
+                    var quizzesCompleted = fullResults.Count;
                     var assignmentsCompleted = weekResults.Count(result => result.Source == ResultSource.Assignment);
-                    var avgPassRate = weekResults.Count > 0
-                        ? weekResults.Average(result => result.MaxScore > 0 ? (result.Score / result.MaxScore) * 100m : 0m)
+                    var avgPassRate = fullResults.Count > 0
+                        ? fullResults.Average(result => result.MaxScore > 0 ? (result.Score / result.MaxScore) * 100m : 0m)
                         : 0m;
 
                     var weakTopics = weakTopicsByStudent[link.StudentId]

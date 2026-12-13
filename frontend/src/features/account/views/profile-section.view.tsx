@@ -66,7 +66,7 @@ export function ProfileSectionView({
 							>
 								{isAvatarBusy ? (
 									<Loader2
-										className="mr-1.5 h-3.5 w-3.5 animate-spin"
+										className="mr-1.5 h-3.5 w-3.5 motion-safe:animate-spin"
 										aria-hidden="true"
 									/>
 								) : (
@@ -163,10 +163,13 @@ export function ProfileSectionView({
 					<Button
 						type="submit"
 						disabled={isSaving || !isDirty}
-						className="bg-brand text-brand-foreground hover:bg-brand-hover"
+						className="min-h-11 w-full sm:w-auto"
 					>
 						{isSaving && (
-							<Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+							<Loader2
+								className="mr-2 h-4 w-4 motion-safe:animate-spin"
+								aria-hidden="true"
+							/>
 						)}
 						{isSaving
 							? ACCOUNT_SETTINGS_MESSAGES.savingProfileButton

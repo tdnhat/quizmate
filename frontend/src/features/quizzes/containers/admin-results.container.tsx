@@ -1,8 +1,9 @@
-import { Link, useSearchParams } from 'react-router-dom';
-import { APP_ROUTES } from '@/config/app-routes';
-import { formatDateTime, formatPoints } from '@/lib/format';
+import { useSearchParams } from 'react-router-dom';
+import { resultColumns } from '../configurations/admin-table-columns.const';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { Button } from '@/shared/ui/button';
+import { RowActions } from '@/shared/ui/row-actions';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { RefreshCw } from '@/shared/icons';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -16,17 +17,25 @@ export default function AdminResultsContainer() {
 	const page = readPage(params);
 	const q = useAllResults(page);
 	return (
-		<div className="container mx-auto max-w-6xl space-y-5 p-4">
+		<div className="page-data space-y-5">
 			<PageHeader
 				title={M.results}
 				actions={
-					<Button
-						variant="outline"
-						disabled={q.isFetching}
-						onClick={() => void q.refetch()}
-					>
-						{M.refresh}
-					</Button>
+					<RowActions
+						ariaLabel={UI_MESSAGES.common.actionsFor(M.results)}
+						items={[
+							{
+								key: 'refresh',
+								label: M.refresh,
+								icon: RefreshCw,
+								disabled: q.isFetching,
+								disabledReason: M.refreshing,
+								onSelect: () => {
+									void q.refetch();
+								},
+							},
+						]}
+					/>
 				}
 			/>
 			{q.isError ? (
@@ -40,36 +49,13 @@ export default function AdminResultsContainer() {
 			) : (
 				<AdminTable
 					label={M.results}
-					headers={[M.attempt, M.student, M.quiz, M.source, M.score, M.date]}
+					rows={q.data.items}
+					columns={resultColumns(page)}
 					page={page}
 					total={q.data.totalCount}
 					onPage={(p) => set({ page: String(p) })}
 					empty={M.noResults}
-				>
-					{q.data.items.map((item) => (
-						<tr key={item.id}>
-							<th scope="row">
-								<Link
-									className="underline"
-									to={APP_ROUTES.adminResult(item.id) + '?page=' + page}
-								>
-									#{item.id}
-								</Link>
-							</th>
-							<td>{item.userId}</td>
-							<td className="min-w-48 break-words">{item.title}</td>
-							<td>{item.source}</td>
-							<td>
-								{item.grade
-									? formatPoints(item.grade.score) +
-										' / ' +
-										formatPoints(item.grade.maxScore)
-									: M.hidden}
-							</td>
-							<td>{formatDateTime(item.attemptedAt)}</td>
-						</tr>
-					))}
-				</AdminTable>
+				/>
 			)}
 		</div>
 	);

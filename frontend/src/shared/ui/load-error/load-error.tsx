@@ -1,12 +1,16 @@
 import { useEffect } from 'react';
+import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
-import { AlertCircle, RefreshCw } from '@/shared/icons';
+import { AlertCircle, RefreshCw, ShieldAlert } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Alert, AlertDescription, AlertTitle } from '../alert';
 import { Button } from '../button';
+import { EmptyState } from '../empty-state';
+import { FeedbackPanel } from '../feedback-panel';
 import { UI_MESSAGES } from '../ui-messages.const';
 
 export interface LoadErrorProps {
+	heading?: 'h1' | 'h2';
 	mode: 'page' | 'inline' | 'toast' | 'silent';
 	title?: string;
 	message?: string;
@@ -17,6 +21,7 @@ export interface LoadErrorProps {
 
 export function LoadError({
 	mode,
+	heading,
 	title = UI_MESSAGES.loadError.defaultTitle,
 	message = UI_MESSAGES.loadError.defaultMessage,
 	onRetry,
@@ -41,14 +46,14 @@ export function LoadError({
 				<AlertCircle className="h-4 w-4" aria-hidden="true" />
 				<AlertTitle>{title}</AlertTitle>
 				<AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<span>{message}</span>
+					<span className="min-w-0 wrap-anywhere">{message}</span>
 					{onRetry && (
 						<Button
 							type="button"
 							variant="outline"
 							size="sm"
 							onClick={onRetry}
-							className="shrink-0"
+							className="shrink-0 max-md:min-h-11"
 						>
 							<RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
 							{retryLabel}
@@ -60,28 +65,54 @@ export function LoadError({
 	}
 
 	return (
-		<div
-			role="alert"
-			className={cn(
-				'flex min-h-[320px] w-full flex-col items-center justify-center px-4 py-12 text-center',
-				className,
-			)}
+		<FeedbackPanel
+			icon={AlertCircle}
+			danger
+			focusHeading
+			heading={heading ?? 'h1'}
+			title={title}
+			description={message}
+			className={className}
 		>
-			<div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-danger-subtle text-danger">
-				<AlertCircle className="h-6 w-6" aria-hidden="true" />
-			</div>
-			<h2 className="text-lg font-semibold text-text-primary">{title}</h2>
-			<p className="mt-1.5 max-w-md text-sm text-text-secondary">{message}</p>
 			{onRetry && (
-				<Button
-					type="button"
-					onClick={onRetry}
-					className="mt-5 bg-brand text-brand-foreground hover:bg-brand-hover"
-				>
-					<RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
+				<Button type="button" onClick={onRetry} className="min-h-11">
+					<RefreshCw className="size-4" aria-hidden="true" />
 					{retryLabel}
 				</Button>
 			)}
-		</div>
+		</FeedbackPanel>
+	);
+}
+
+interface DetailErrorProps {
+	failure: 'not-found' | 'forbidden' | { message: string };
+	missing: { title: string; description: string; action: { label: string; to: string } };
+	onRetry: () => void;
+	layout?: 'page' | 'panel';
+}
+
+export function DetailError({ failure, missing, onRetry, layout = 'page' }: DetailErrorProps) {
+	if (failure === 'forbidden') {
+		return (
+			<EmptyState
+				variant="not-found"
+				layout={layout}
+				icon={ShieldAlert}
+				title={UI_MESSAGES.forbidden.title}
+				description={UI_MESSAGES.forbidden.message}
+				action={{ label: UI_MESSAGES.common.goHome, to: APP_ROUTES.home }}
+			/>
+		);
+	}
+	if (failure === 'not-found') {
+		return <EmptyState variant="not-found" layout={layout} {...missing} />;
+	}
+	return (
+		<LoadError
+			mode="page"
+			heading={layout === 'page' ? 'h1' : 'h2'}
+			message={failure.message}
+			onRetry={onRetry}
+		/>
 	);
 }

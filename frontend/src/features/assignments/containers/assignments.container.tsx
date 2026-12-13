@@ -1,7 +1,9 @@
+import { assignmentGroups } from '../utils/assignment-groups.utility';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
-import { useClassroom } from '@/features/classrooms';
+import { ClassroomHeader, useClassroom } from '@/features/classrooms';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDateTime } from '@/lib/format';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -34,6 +36,7 @@ function List({ id }: { id: number }) {
 		!!room.data &&
 		(isAdmin(user) || (hasRole(user, 'Teacher') && room.data.teacherId === user?.id));
 	const show = book && manager;
+	const AssignmentHeading = id ? 'h2' : 'h3';
 	const list = useAssignments(id, page, !show && (!id || (!!room.data && !room.isError)));
 	const grades = useGradebook(id, show && !room.isError);
 	const query = show ? grades : list;
@@ -47,37 +50,28 @@ function List({ id }: { id: number }) {
 		);
 	if (id && !room.data) return <Skeleton className="h-40" />;
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
-			<PageHeader
-				title={show ? M.book : id ? M.title : M.mine}
-				breadcrumbs={
-					id
-						? [
-								{ label: room.data?.name ?? M.members, to: R.classroom(id) },
-								{ label: show ? M.book : M.title },
-							]
-						: undefined
-				}
-				actions={
-					<div className="flex flex-wrap gap-2">
-						{manager && (
-							<Button variant="outline" onClick={() => setBook(!book)}>
-								{show ? M.title : M.book}
-							</Button>
-						)}
-						{manager && !room.data?.isArchived && (
-							<Button onClick={() => setCreate(true)}>{M.create}</Button>
-						)}
-						<Button
-							variant="outline"
-							disabled={query.isFetching}
-							onClick={() => void query.refetch()}
-						>
-							{M.refresh}
-						</Button>
-					</div>
-				}
-			/>
+		<div className="page-data space-y-6">
+			{id && room.data ? (
+				<ClassroomHeader
+					room={room.data}
+					manager={manager}
+					section={show ? M.book : M.title}
+					actions={
+						manager && (
+							<div className="flex flex-wrap gap-2">
+								<Button variant="outline" onClick={() => setBook(!book)}>
+									{show ? M.title : M.book}
+								</Button>
+								{!room.data?.isArchived && (
+									<Button onClick={() => setCreate(true)}>{M.create}</Button>
+								)}
+							</div>
+						)
+					}
+				/>
+			) : (
+				<PageHeader title={M.mine} />
+			)}
 			{query.isError ? (
 				<LoadError
 					mode="inline"
@@ -92,35 +86,53 @@ function List({ id }: { id: number }) {
 				)
 			) : list.data ? (
 				<>
-					<ul className="divide-y divide-border-default">
-						{list.data.items.map((a) => (
-							<li key={a.id}>
-								<Link
-									to={R.assignment(a.id)}
-									className="flex flex-wrap items-center justify-between gap-3 py-4 hover:underline"
-								>
-									<div className="min-w-0">
-										<h2 className="break-words font-semibold">{a.title}</h2>
-										<p className="text-sm">
-											{a.classroomName} · {M.modes[a.mode]} ·{' '}
-											{availability(a)}
-										</p>
-									</div>
-									<div className="text-sm">
-										{a.dueAt
-											? M.dueAt + ' ' + formatDateTime(a.dueAt)
-											: M.noDue}
-										<p>
-											{a.canManage
-												? M.total(a.submissionCount)
-												: M.tries(a.myAttemptCount, a.maxAttempts)}
-										</p>
-									</div>
-								</Link>
-							</li>
-						))}
-					</ul>
-					{!list.data.items.length && <p>{id ? M.emptyClass : M.empty}</p>}
+					{(id
+						? [{ title: null, items: list.data.items }]
+						: assignmentGroups(list.data.items)
+					).map((group) => (
+						<section key={group.title ?? id} className="space-y-2">
+							{group.title && (
+								<h2 className="font-semibold text-lg">{group.title}</h2>
+							)}
+							<ul className="divide-y divide-border-default">
+								{group.items.map((a) => (
+									<li key={a.id}>
+										<Link
+											to={R.assignment(a.id)}
+											className="grid min-w-0 gap-2 rounded-md py-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
+										>
+											<div className="min-w-0">
+												<AssignmentHeading className="wrap-anywhere font-semibold">
+													{a.title}
+												</AssignmentHeading>
+												<p className="wrap-anywhere text-sm text-text-secondary">
+													{a.classroomName} · {M.modes[a.mode]} ·{' '}
+													{availability(a)}
+												</p>
+											</div>
+											<div className="flex flex-wrap justify-between gap-2 text-sm tabular-nums sm:block sm:text-right">
+												{a.dueAt
+													? M.dueAt + ' ' + formatDateTime(a.dueAt)
+													: M.noDue}
+												<p>
+													{a.canManage
+														? M.total(a.submissionCount)
+														: M.tries(a.myAttemptCount, a.maxAttempts)}
+												</p>
+											</div>
+										</Link>
+									</li>
+								))}
+							</ul>
+						</section>
+					))}
+					{!list.data.items.length && (
+						<EmptyState
+							variant="none-yet"
+							title={id ? M.emptyClass : M.empty}
+							description={manager ? undefined : M.emptyHint}
+						/>
+					)}
 					<Pagination
 						page={page}
 						pageSize={12}

@@ -1,19 +1,44 @@
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { ArrowRight, Clock, List, TrendingUp } from '@/shared/icons';
+import { useSession } from '@/shared/auth/use-session';
 import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QUIZZES_BROWSE_MESSAGES } from '../configurations/messages.const';
 import { usePopularQuizzes, useQuizzesList, useRecentQuizzes } from '../hooks/quizzes.queries';
+import type { QuizSummaryResponse } from '../models/response/quiz.response';
 import { QuizGridView } from '../views/quiz-grid.view';
 
 export function QuizzesOverviewContainer() {
+	const { user } = useSession();
+	const grade = user?.studentProfile?.gradeId;
+
 	const popular = usePopularQuizzes();
 	const recent = useRecentQuizzes();
-	const all = useQuizzesList({ isPublic: true, page: 1, pageSize: 6 });
+	const all = useQuizzesList({ isPublic: true, page: 1, pageSize: 12 });
+	const catalogue = all.data?.items ?? [];
+	const picked = new Set<number>();
+	const sections: { title: string; items: QuizSummaryResponse[] }[] = [];
+	function add(title: string, items: QuizSummaryResponse[], limit = 6, collapse = true) {
+		const unique = items.filter((item) => !picked.has(item.id));
+		if (!unique.length || (collapse && unique.length * 2 < items.length)) return;
+		const visible = unique.slice(0, limit);
+		visible.forEach((item) => picked.add(item.id));
+		sections.push({ title, items: visible });
+	}
+	if (grade)
+		add(
+			QUIZZES_BROWSE_MESSAGES.profileHeading,
+			catalogue.filter((item) => item.gradeId === grade),
+			3,
+		);
+	if ((all.data?.totalCount ?? 0) >= 12) {
+		add(QUIZZES_BROWSE_MESSAGES.popularHeading, popular.data?.items ?? []);
+		add(QUIZZES_BROWSE_MESSAGES.recentHeading, recent.data?.items ?? []);
+	}
+	add(QUIZZES_BROWSE_MESSAGES.allHeading, catalogue, 12, false);
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-10 p-4">
+		<div className="page-data space-y-10">
 			<PageHeader
 				title={QUIZZES_BROWSE_MESSAGES.title}
 				subtitle={QUIZZES_BROWSE_MESSAGES.subtitle}
@@ -23,63 +48,26 @@ export function QuizzesOverviewContainer() {
 				]}
 			/>
 
-			<section className="space-y-4">
-				<h2 className="flex items-center gap-2 text-xl font-bold text-text-primary">
-					<TrendingUp className="h-5 w-5 text-danger" aria-hidden="true" />
-					<span>{QUIZZES_BROWSE_MESSAGES.popularHeading}</span>
-				</h2>
+			{all.isLoading || all.isError || !sections.length ? (
 				<QuizGridView
-					quizzes={popular.data?.items ?? []}
-					isLoading={popular.isLoading}
-					isError={popular.isError}
-					skeletonCount={3}
-					onRetry={() => void popular.refetch()}
-				/>
-			</section>
-
-			<section className="space-y-4">
-				<h2 className="flex items-center gap-2 text-xl font-bold text-text-primary">
-					<Clock className="h-5 w-5 text-info" aria-hidden="true" />
-					<span>{QUIZZES_BROWSE_MESSAGES.recentHeading}</span>
-				</h2>
-				<QuizGridView
-					quizzes={recent.data?.items ?? []}
-					isLoading={recent.isLoading}
-					isError={recent.isError}
-					skeletonCount={3}
-					onRetry={() => void recent.refetch()}
-				/>
-			</section>
-
-			<section className="space-y-4">
-				<div className="flex items-center justify-between">
-					<h2 className="flex items-center gap-2 text-xl font-bold text-text-primary">
-						<List className="h-5 w-5 text-success" aria-hidden="true" />
-						<span>{QUIZZES_BROWSE_MESSAGES.allHeading}</span>
-					</h2>
-					<Link
-						to={APP_ROUTES.quizzesAll}
-						className="flex items-center gap-1.5 text-sm font-medium text-brand hover:text-brand-hover"
-					>
-						<span>{QUIZZES_BROWSE_MESSAGES.viewAll}</span>
-						<ArrowRight className="h-4 w-4" aria-hidden="true" />
-					</Link>
-				</div>
-
-				<QuizGridView
-					quizzes={all.data?.items ?? []}
+					quizzes={[]}
 					isLoading={all.isLoading}
 					isError={all.isError}
-					skeletonCount={6}
 					onRetry={() => void all.refetch()}
 				/>
-
-				<div className="flex justify-center pt-2">
-					<Button asChild variant="outline" size="sm">
-						<Link to={APP_ROUTES.quizzesAll}>{QUIZZES_BROWSE_MESSAGES.viewAll}</Link>
-					</Button>
-				</div>
-			</section>
+			) : (
+				sections.map((section) => (
+					<section key={section.title} className="space-y-4">
+						<h2 className="text-xl font-semibold text-text-primary">{section.title}</h2>
+						<QuizGridView quizzes={section.items} />
+					</section>
+				))
+			)}
+			<div className="flex justify-center pt-2">
+				<Button asChild variant="outline" size="sm">
+					<Link to={APP_ROUTES.quizzesAll}>{QUIZZES_BROWSE_MESSAGES.viewAll}</Link>
+				</Button>
+			</div>
 		</div>
 	);
 }

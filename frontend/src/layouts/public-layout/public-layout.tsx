@@ -4,8 +4,8 @@ import { PageLoader } from '@/shared/ui/page-loader';
 
 export function PublicLayout() {
 	return (
-		<div className="flex min-h-screen flex-col bg-surface">
-			<main className="flex-1">
+		<div className="flex min-h-dvh flex-col bg-surface">
+			<main className="min-w-0 flex-1">
 				<Suspense fallback={<PageLoader />}>
 					<Outlet />
 				</Suspense>

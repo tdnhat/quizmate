@@ -14,6 +14,7 @@ export interface AnswerInputViewProps {
 	value: AnswerValue | undefined;
 	onChange: (value: AnswerValue) => void;
 	disabled?: boolean;
+	liveTiles?: boolean;
 	/** Called when Enter is pressed in a text answer; leave out where Enter should do nothing. */
 	onSubmit?: () => void;
 }
@@ -24,6 +25,7 @@ export function AnswerInputView({
 	value,
 	onChange,
 	disabled = false,
+	liveTiles = false,
 	onSubmit,
 }: AnswerInputViewProps) {
 	const typeLabel = ANSWER_INPUT_MESSAGES.questionTypeLabel[question.questionType];
@@ -31,6 +33,7 @@ export function AnswerInputView({
 		<div className="space-y-3">
 			{typeLabel && <p className="text-xs font-medium text-text-muted">{typeLabel}</p>}
 			<AnswerInputBody
+				liveTiles={liveTiles}
 				question={question}
 				value={value}
 				onChange={onChange}
@@ -46,6 +49,7 @@ function AnswerInputBody({
 	value,
 	onChange,
 	disabled = false,
+	liveTiles = false,
 	onSubmit,
 }: AnswerInputViewProps) {
 	switch (question.questionType) {
@@ -54,7 +58,7 @@ function AnswerInputBody({
 		case 'MultipleChoice': {
 			const selected = value?.kind === 'choice' ? value.answerIds : [];
 			return (
-				<div className="space-y-2.5">
+				<div className={liveTiles ? 'grid grid-cols-2 gap-2.5' : 'space-y-2.5'}>
 					{question.answers.map((answer) => {
 						const isSelected = selected.includes(answer.id);
 						return (
@@ -67,7 +71,8 @@ function AnswerInputBody({
 									onChange(pickChoice(question.questionType, value, answer.id))
 								}
 								className={cn(
-									'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60',
+									'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-left text-sm motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60',
+									liveTiles && 'min-h-16 min-w-0 gap-2 px-2.5',
 									isSelected
 										? 'border-brand bg-brand-subtle font-medium text-brand-hover'
 										: 'border-border-default bg-surface text-text-primary hover:bg-surface-subtle',
@@ -141,7 +146,7 @@ function AnswerInputBody({
 									{answer.text}
 								</Label>
 								<Select
-									value={matches[answer.id] ?? ''}
+									value={matches[answer.id] ?? undefined}
 									onValueChange={(matched) =>
 										onChange({
 											kind: 'matching',

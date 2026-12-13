@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { ApiError } from '@/shared/api/api-error';
 import { reviewsApi } from '../api/reviews.api';
 import { REVIEWS_MESSAGES as M } from '../configurations/messages.const';
@@ -47,6 +49,36 @@ describe('review links', () => {
 		openReview();
 		expect(await screen.findByText(M.missing)).toBeInTheDocument();
 		expect(screen.queryByText(review.comment)).not.toBeInTheDocument();
+	});
+	it('retries a connection failure without claiming the review was removed', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(reviewsApi, 'byId')
+			.mockRejectedValueOnce(
+				new ApiError({
+					status: 0,
+					title: 'Network',
+					message: 'Offline',
+					isNetworkError: true,
+				}),
+			)
+			.mockResolvedValueOnce(review);
+		openReview();
+		expect(await screen.findByText('Offline')).toBeInTheDocument();
+		expect(screen.queryByText(M.missing)).not.toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: UI_MESSAGES.common.retry }));
+		expect(await screen.findByText(review.comment)).toBeInTheDocument();
+	});
+	it('offers Home instead of retrying a forbidden review', async () => {
+		vi.spyOn(reviewsApi, 'byId').mockRejectedValue(
+			new ApiError({ status: 403, title: 'Forbidden', message: 'Forbidden' }),
+		);
+		openReview();
+		expect(
+			await screen.findByRole('link', { name: UI_MESSAGES.common.goHome }),
+		).toHaveAttribute('href', '/home');
+		expect(
+			screen.queryByRole('button', { name: UI_MESSAGES.common.retry }),
+		).not.toBeInTheDocument();
 	});
 	it('offers a way back when the review has been deleted', async () => {
 		vi.spyOn(reviewsApi, 'byId').mockRejectedValue(

@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
+using System.Text.Json.Serialization;
 using QuizMate.Contracts.Quizzes.Responses;
+using QuizMate.Domain.Enums;
 using QuizMate.Domain.Results.Entities;
 
 namespace QuizMate.Contracts.Results.Responses
@@ -9,7 +11,13 @@ namespace QuizMate.Contracts.Results.Responses
         public int Id { get; set; }
         public QuizResponse Quiz { get; set; } = null!;
         public int UserId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? StudentDisplayName { get; set; }
         public string Source { get; set; } = string.Empty;
+        public int? RetryOfResultId { get; set; }
+        public bool CanRetryMissed => Source == nameof(ResultSource.Solo)
+            && AnswersRevealed && !AssignmentId.HasValue && IncorrectAnswersCount > 0;
         public int? AssignmentId { get; set; }
         public decimal Score { get; set; }
         public decimal MaxScore { get; set; }
@@ -23,18 +31,22 @@ namespace QuizMate.Contracts.Results.Responses
         public bool AnswersRevealed { get; set; } = true;
         public List<ResultAnswerResponse> ResultAnswers { get; set; } = [];
 
-        private static readonly Expression<Func<Result, ResultResponse>> Selection = CreateSelection();
+        private static readonly Expression<Func<Result, ResultResponse>> Selection = CreateSelection(false);
+        private static readonly Expression<Func<Result, ResultResponse>> AdminSelection = CreateSelection(true);
 
-        public static Expression<Func<Result, ResultResponse>> GetSelection() => Selection;
+        public static Expression<Func<Result, ResultResponse>> GetSelection(bool includeStudentName = false)
+            => includeStudentName ? AdminSelection : Selection;
 
-        private static Expression<Func<Result, ResultResponse>> CreateSelection()
+        private static Expression<Func<Result, ResultResponse>> CreateSelection(bool includeStudentName)
         {
             Expression<Func<Result, QuizResponse, ResultResponse>> resultSelection = (result, quiz) => new ResultResponse
             {
                 Id = result.Id,
                 Quiz = quiz,
                 UserId = result.UserId,
+                StudentDisplayName = includeStudentName ? result.User.DisplayName : null,
                 Source = result.Source.ToString(),
+                RetryOfResultId = result.RetryOfResultId,
                 AssignmentId = result.AssignmentId,
                 Score = result.Score,
                 MaxScore = result.MaxScore,

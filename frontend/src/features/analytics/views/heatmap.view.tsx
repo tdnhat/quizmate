@@ -1,18 +1,29 @@
+import { EmptyState } from '@/shared/ui/empty-state';
 import { formatPoints } from '@/lib/format';
 import { Button } from '@/shared/ui/button';
 import type { Heatmap, Topic } from '../models/analytics';
 import { M } from '../configurations/messages.const';
 import { tableStyle } from './skills.view';
 
+const tones = [
+	'bg-mastery-1 text-mastery-low',
+	'bg-mastery-2 text-mastery-low',
+	'bg-mastery-3 text-mastery-low',
+	'bg-mastery-4 text-mastery-high',
+	'bg-mastery-5 text-mastery-high',
+];
 function tone(score: number) {
-	return score < 60
-		? 'bg-danger-subtle text-danger-foreground'
-		: score >= 80
-			? 'bg-success-subtle text-success-foreground'
-			: 'bg-surface-muted text-text-primary';
+	return tones[Math.min(4, Math.max(0, Math.floor(score / 20)))];
 }
 export function HeatmapView({ data, assign }: { data: Heatmap; assign?: (t: Topic) => void }) {
-	if (!data.topics.length || !data.students.length) return <p>{M.emptyClass}</p>;
+	if (!data.topics.length || !data.students.length)
+		return (
+			<EmptyState
+				variant="none-yet"
+				title={!data.students.length ? M.emptyRoster : M.emptyClass}
+				description={!data.students.length ? M.rosterHint : M.classHint}
+			/>
+		);
 	return (
 		<>
 			{!!data.weakestTopics.length && (
@@ -27,13 +38,13 @@ export function HeatmapView({ data, assign }: { data: Heatmap; assign?: (t: Topi
 				role="region"
 				aria-label={M.heatmap}
 				tabIndex={0}
-				className="max-h-[65dvh] overflow-auto rounded-md border border-border-default"
+				className="max-h-[65dvh] max-w-full overflow-auto scroll-pl-36 rounded-md border border-border-default"
 			>
 				<table className={tableStyle}>
 					<caption className="p-3 text-left">{M.legend}</caption>
 					<thead className="sticky top-0 z-10 bg-surface">
 						<tr>
-							<th scope="col" className="sticky left-0 bg-surface">
+							<th scope="col" className="sticky left-0 z-10 bg-surface">
 								{M.student}
 							</th>
 							{data.topics.map((t) => (
@@ -64,7 +75,7 @@ export function HeatmapView({ data, assign }: { data: Heatmap; assign?: (t: Topi
 							return (
 								<tr key={s.studentId}>
 									<th
-										className="sticky left-0 max-w-44 break-words bg-surface"
+										className="sticky left-0 min-w-24 max-w-32 wrap-anywhere bg-surface"
 										scope="row"
 									>
 										{s.displayName || s.userName}
@@ -72,9 +83,23 @@ export function HeatmapView({ data, assign }: { data: Heatmap; assign?: (t: Topi
 									{data.topics.map((t) => {
 										const cell = cells.get(t.topicId);
 										return !cell || cell.masteryScore === null ? (
-											<td key={t.topicId}>{M.noData}</td>
+											<td
+												key={t.topicId}
+												className="mastery-missing text-text-secondary"
+											>
+												{M.noData}
+											</td>
 										) : (
-											<td key={t.topicId} className={tone(cell.masteryScore)}>
+											<td
+												key={t.topicId}
+												className={tone(cell.masteryScore)}
+												title={[
+													s.displayName || s.userName,
+													t.topicName,
+													formatPoints(cell.masteryScore) + '%',
+													M.attempts + ' ' + cell.totalAttempted,
+												].join(' / ')}
+											>
 												<strong>{formatPoints(cell.masteryScore)}%</strong>
 												<div>
 													{M.attempts} {cell.totalAttempted}

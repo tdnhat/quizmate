@@ -1,5 +1,7 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { cn } from '@/lib/cn';
+import { tabListStyles, tabStyles } from '../tabs';
+import { UI_MESSAGES } from '../ui-messages.const';
 import { Badge } from '../badge';
 
 export interface RoutedTabItem {
@@ -7,33 +9,39 @@ export interface RoutedTabItem {
 	to: string;
 	count?: number;
 	end?: boolean;
+	currentSection?: boolean;
 }
 
 export interface RoutedTabsProps {
 	tabs: RoutedTabItem[];
+	label?: string;
 	className?: string;
 	contentClassName?: string;
 }
 
-export function RoutedTabs({ tabs, className, contentClassName }: RoutedTabsProps) {
+export function TabLinks({
+	tabs,
+	label = UI_MESSAGES.common.tabs,
+}: Pick<RoutedTabsProps, 'tabs' | 'label'>) {
 	return (
-		<div className={cn('space-y-4', className)}>
-			<nav
-				aria-label="Tabs"
-				className="inline-flex min-h-10 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground"
-			>
-				{tabs.map((tab) => (
+		<nav aria-label={label} className={tabListStyles}>
+			{tabs.map((tab) =>
+				tab.currentSection ? (
+					<Link
+						key={tab.to}
+						to={tab.to}
+						aria-current="location"
+						className={cn(tabStyles, 'border-brand-default text-brand-default')}
+					>
+						{tab.label}
+					</Link>
+				) : (
 					<NavLink
 						key={tab.to}
 						to={tab.to}
 						end={tab.end}
 						className={({ isActive }) =>
-							cn(
-								'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-[color,background-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-								isActive
-									? 'bg-background text-foreground shadow-sm'
-									: 'hover:text-foreground',
-							)
+							cn(tabStyles, isActive && 'border-brand-default text-brand-default')
 						}
 					>
 						<span>{tab.label}</span>
@@ -43,8 +51,16 @@ export function RoutedTabs({ tabs, className, contentClassName }: RoutedTabsProp
 							</Badge>
 						)}
 					</NavLink>
-				))}
-			</nav>
+				),
+			)}
+		</nav>
+	);
+}
+
+export function RoutedTabs({ tabs, label, className, contentClassName }: RoutedTabsProps) {
+	return (
+		<div className={cn('space-y-4', className)}>
+			<TabLinks tabs={tabs} label={label} />
 			<div className={contentClassName}>
 				<Outlet />
 			</div>

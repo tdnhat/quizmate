@@ -1,7 +1,32 @@
 export const UI_MESSAGES = {
+	passwordField: {
+		show: 'Show',
+		hide: 'Hide',
+		requirements:
+			'Use at least 8 characters, including uppercase and lowercase letters, a number and a symbol.',
+	},
+	play: {
+		leave: 'Leave',
+		stay: 'Stay',
+		title: 'Leave this room?',
+		host: 'The session will stay open. You can return from your library.',
+		player: 'You will return to the start page. The session will continue for other players.',
+	},
+	brandName: 'QuizMate',
+	ratingLabel: 'Rating',
+	breadcrumb: {
+		label: 'Breadcrumb',
+		classrooms: 'Classrooms',
+		quizzes: 'Quizzes',
+		library: 'Library',
+		sessions: 'Hosted sessions',
+	},
 	audioUnavailable: 'Audio could not be played.',
 	retryAudio: 'Retry audio',
 	common: {
+		tabs: 'Tabs',
+		actionsFor: (name: string) => `Actions for ${name}`,
+		chooseOption: 'Choose an option',
 		save: 'Save',
 		cancel: 'Cancel',
 		confirm: 'Confirm',
@@ -53,7 +78,9 @@ export const UI_MESSAGES = {
 		removeTag: (tag: string) => `Remove ${tag}`,
 	},
 	joinCode: {
-		label: 'Join a session? Enter join code:',
+		compact: 'Join code',
+		invalid: 'Enter the six letters or numbers shown by your host.',
+		ticketPlaceholder: 'ABC 123',
 		placeholder: 'Enter join code',
 		ariaLabel: 'Session join code',
 		submit: 'Join',

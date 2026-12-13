@@ -1,5 +1,15 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useEffect, useRef, useState } from 'react';
-import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
+import { Sheet, SheetContent, SheetTitle } from '@/shared/ui/sheet';
+import { QuestionOutline } from '../views/question-outline.view';
+import {
+	type SubmitErrorHandler,
+	Controller,
+	useFieldArray,
+	useForm,
+	useWatch,
+} from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,7 +31,7 @@ import { useSession } from '@/shared/auth/use-session';
 import { FormField } from '@/shared/forms/form-field';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
-import { AlertCircle, Eye, Plus, RefreshCw, Sparkles } from '@/shared/icons';
+import { AlertCircle, Eye, Plus, RefreshCw } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
@@ -122,7 +132,50 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		name: 'questions',
 	});
 
-	useUnsavedChanges(form.formState.isDirty);
+	const narrow = useMediaQuery('(max-width: 1023px)');
+	const [settingsOpen, setSettingsOpen] = useState(false);
+	const [selected, setSelected] = useState(0);
+	const active = Math.min(selected, Math.max(0, questionsArray.fields.length - 1));
+	const watched = useWatch({ control: form.control });
+	const signature = JSON.stringify(watched);
+	const [needsSync, setNeedsSync] = useState(false);
+	const [saved, setSaved] = useState(false);
+	const [saveFailed, setSaveFailed] = useState(false);
+	const [automatic, setAutomatic] = useState(false);
+	const saveLock = useRef(false);
+	const dirty = form.formState.isDirty || needsSync;
+	useUnsavedChanges(dirty);
+	const selectQuestion = (index: number) => {
+		setSelected(index);
+		window.setTimeout(
+			() =>
+				document
+					.getElementById('studio-question-' + index)
+					?.scrollIntoView?.({ block: 'nearest' }),
+			0,
+		);
+	};
+	const revealField = (index: number | null, path?: string | null) => {
+		if (index !== null) selectQuestion(index);
+		else if (path !== 'title') {
+			if (narrow) setSettingsOpen(true);
+			else document.getElementById('studio-settings')?.scrollIntoView?.({ block: 'start' });
+		}
+		window.setTimeout(() => {
+			if (index === null && (!path || path === 'subjectId' || path === 'primaryTopicId')) {
+				document
+					.getElementById(path === 'primaryTopicId' ? 'studio-topic' : 'studio-subject')
+					?.focus();
+			} else if (path) form.setFocus(path as Parameters<typeof form.setFocus>[0]);
+			else if (index !== null) form.setFocus(`questions.${index}.text`);
+		}, 0);
+	};
+	const showInvalid: SubmitErrorHandler<QuizStudioFormValues> = (errors) => {
+		if (errors.title) return revealField(null, 'title');
+		const index = questionsArray.fields.findIndex((_, i) => errors.questions?.[i]);
+		if (index >= 0) return revealField(index, 'questions.' + index + '.text');
+		revealField(null, Object.keys(errors)[0]);
+	};
 
 	const subjectId = useWatch({ control: form.control, name: 'subjectId' });
 	const topicsQuery = useTopics(subjectId > 0 ? subjectId : undefined);
@@ -130,24 +183,32 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	const primaryTopicId = useWatch({ control: form.control, name: 'primaryTopicId' });
 	/** Remounts the subject picker when a whole new draft replaces the form. */
 	const [pickerKey, setPickerKey] = useState(0);
+	const [loadedId, setLoadedId] = useState<number>();
 
 	useEffect(() => {
-		if (mode === 'edit' && draftQuery.data) {
+		if (mode === 'edit' && draftQuery.data && !draftQuery.isFetching) {
 			setQuizId(draftQuery.data.id);
 			setHasUnpublishedChanges(draftQuery.data.hasUnpublishedChanges);
 			setQuizStatus(draftQuery.data.status);
 			setHasPublishedVersion(draftQuery.data.publishedId !== null);
-			form.reset(toFormValues(draftQuery.data));
+			// Imports and explicit reloads reset the form themselves. Publishing can refetch while the next edit is underway.
+			if (loadedId !== draftQuery.data.id) {
+				setLoadedId(draftQuery.data.id);
+				form.reset(toFormValues(draftQuery.data));
+				setSelected(0);
+				setDraftVersion(undefined);
+				setSaved(false);
+				setSaveFailed(false);
+				setNeedsSync(false);
+			}
 		}
-	}, [mode, draftQuery.data, form]);
+	}, [mode, draftQuery.data, draftQuery.isFetching, loadedId, form]);
 
-	// The checklist and failure banner sit above the form, while Publish is often clicked from the
-	// floating action bar at the bottom: bring the feedback into view so the click has a visible result.
 	const hasPublishFeedback = publishErrors.length > 0 || publishFailure !== null;
 	useEffect(() => {
-		if (!hasPublishFeedback) return;
-		publishFeedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-	}, [hasPublishFeedback, publishErrors, publishFailure]);
+		if (!hasPublishFeedback && !isStaleDraft) return;
+		publishFeedbackRef.current?.scrollIntoView?.({ block: 'center' });
+	}, [hasPublishFeedback, publishErrors, publishFailure, isStaleDraft]);
 
 	/** Ends a publish from whichever source answers first: the response, a realtime push, or polling. */
 	function finishPublish(id: number, succeeded: boolean, errorMessage?: string | null) {
@@ -199,41 +260,21 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		{ enabled: Boolean(quizId) },
 	);
 
-	if (mode === 'edit' && !parsedId) {
-		return (
-			<div className="container mx-auto max-w-4xl p-4">
-				<LoadError
-					mode="page"
-					title={QUIZ_STUDIO_MESSAGES.loadErrorTitle}
-					message={QUIZ_STUDIO_MESSAGES.loadErrorMessage}
-				/>
-			</div>
-		);
-	}
-
-	if (mode === 'edit' && draftQuery.isLoading) {
-		return <PageLoader />;
-	}
-
-	if (mode === 'edit' && (draftQuery.isError || !draftQuery.data)) {
-		return (
-			<div className="container mx-auto max-w-4xl p-4">
-				<LoadError
-					mode="page"
-					title={QUIZ_STUDIO_MESSAGES.loadErrorTitle}
-					message={QUIZ_STUDIO_MESSAGES.loadErrorMessage}
-					onRetry={() => void draftQuery.refetch()}
-				/>
-			</div>
-		);
-	}
-
-	const saveCurrentDraft = async (values: QuizStudioFormValues, redirect = true) => {
-		setIsStaleDraft(false);
-		setPublishErrors([]);
+	const saveCurrentDraft = async (
+		values: QuizStudioFormValues,
+		redirect = true,
+		background = false,
+	) => {
+		if (saveLock.current || isStaleDraft) return;
+		saveLock.current = true;
+		const snapshot = JSON.stringify(form.getValues());
+		setAutomatic(background);
+		setSaveFailed(false);
+		if (!background) setPublishErrors([]);
 		try {
 			const response = await saveMutation.mutateAsync({
 				id: quizId,
+				automatic: background,
 				request: toSaveDraftRequest(values),
 			});
 			setQuizId(response.id);
@@ -254,16 +295,32 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					})),
 				};
 			});
-			form.reset({
-				...values,
-				questions: updatedQuestions.length ? updatedQuestions : [createEmptyQuestion()],
-			});
+			// Never replace edits made while the save was in flight, even a revert to the previous defaults.
+			const changed = snapshot !== JSON.stringify(form.getValues());
+			setNeedsSync(changed);
+			setSaved(!changed);
+			if (changed) return;
+			if (background) {
+				updatedQuestions.forEach((question, i) => {
+					form.setValue(`questions.${i}.id`, question.id);
+					question.answers.forEach((answer, j) =>
+						form.setValue(`questions.${i}.answers.${j}.id`, answer.id),
+					);
+				});
+				form.reset(form.getValues(), { keepValues: true, keepTouched: true });
+			} else
+				form.reset({
+					...values,
+					questions: updatedQuestions.length ? updatedQuestions : [createEmptyQuestion()],
+				});
 
 			if (mode === 'create' && redirect) {
 				navigate(APP_ROUTES.quizEdit(response.id), { replace: true });
 			}
 			return response;
 		} catch (error) {
+			setSaveFailed(true);
+			setNeedsSync(true);
 			if (isApiError(error)) {
 				if (error.status === 409) {
 					setIsStaleDraft(true);
@@ -277,12 +334,36 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 			}
 			notify.error(error);
 			return undefined;
+		} finally {
+			saveLock.current = false;
+			setAutomatic(false);
 		}
 	};
+	const autoSaveRef = useRef(saveCurrentDraft);
+	useEffect(() => {
+		autoSaveRef.current = saveCurrentDraft;
+	});
+	const allowAutosave =
+		dirty &&
+		!saveFailed &&
+		!isStaleDraft &&
+		!saveMutation.isPending &&
+		!isPublishing &&
+		!importOpen &&
+		!aiOpen &&
+		!draftQuery.isFetching;
+	useEffect(() => {
+		if (!allowAutosave) return;
+		const timer = window.setTimeout(() => {
+			const parsed = quizStudioSchema.safeParse(form.getValues());
+			if (parsed.success) void autoSaveRef.current(parsed.data, false, true);
+		}, 2000);
+		return () => window.clearTimeout(timer);
+	}, [signature, allowAutosave, form]);
 
 	const handleSave = form.handleSubmit(async (values) => {
 		await saveCurrentDraft(values);
-	});
+	}, showInvalid);
 
 	const handlePublish = form.handleSubmit(async (values) => {
 		setPublishFailure(null);
@@ -291,9 +372,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		if (clientErrors.length > 0) return;
 
 		const draft =
-			form.formState.isDirty || !quizId
-				? await saveCurrentDraft(values)
-				: { id: quizId, draftVersion };
+			dirty || !quizId ? await saveCurrentDraft(values) : { id: quizId, draftVersion };
 		if (!draft) return;
 		const savedId = draft.id;
 
@@ -376,14 +455,16 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 			}
 			notify.error(error);
 		}
-	});
+	}, showInvalid);
 
 	const handleAiGenerated = (generated: GeneratedQuizDraftResponse, context: AiDraftContext) => {
-		form.reset(fromGeneratedDraft(generated, context));
+		setSelected(0);
+		setPublishErrors([]);
+		form.reset(fromGeneratedDraft(generated, context), { keepDefaultValues: true });
 		setPickerKey((key) => key + 1);
 	};
 
-	const busy = saveMutation.isPending || isPublishing;
+	const busy = (saveMutation.isPending && !automatic) || isPublishing;
 	const publishState = getStudioPublishState({
 		quizId,
 		status: quizStatus,
@@ -395,345 +476,451 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 
 	const handleSelectPublishError = (error: PublishValidationError) => {
 		const path = publishErrorFieldPath(error, form.getValues());
-		if (error.questionIndex !== null) {
-			document
-				.getElementById(`studio-question-${error.questionIndex}`)
-				?.scrollIntoView({ block: 'center' });
-		}
-		if (path) form.setFocus(path as Parameters<typeof form.setFocus>[0]);
+		revealField(
+			error.questionIndex,
+			path ?? (error.questionIndex === null ? error.field : null),
+		);
 	};
 
-	return (
-		<div className="@container mx-auto max-w-5xl space-y-6 p-4 pb-40 sm:pb-24">
-			<div>
-				<PageHeader
-					title={
-						mode === 'edit'
-							? QUIZ_STUDIO_MESSAGES.editTitle
-							: QUIZ_STUDIO_MESSAGES.createTitle
-					}
-					subtitle={QUIZ_STUDIO_MESSAGES.subtitle}
-					titleAddon={
-						publishStateLabel && (
-							<StatusBadge
-								tone={publishState === 'published' ? 'success' : 'warning'}
-							>
-								{publishStateLabel}
-							</StatusBadge>
-						)
-					}
-					actions={
-						<div className="grid w-full grid-cols-2 gap-2 @xl:flex @xl:w-auto @xl:flex-wrap @xl:items-center">
-							<Button
-								asChild
-								variant="ghost"
-								size="sm"
-								className="whitespace-normal text-center"
-							>
-								<Link to={APP_ROUTES.library}>
-									{QUIZ_STUDIO_MESSAGES.backToLibrary}
-								</Link>
-							</Button>
-
-							{quizId && hasPublishedVersion && (
-								<Button asChild variant="outline">
-									<Link to={APP_ROUTES.quizDetail(quizId)}>
-										<Eye className="h-4 w-4" aria-hidden="true" />
-										{QUIZ_STUDIO_MESSAGES.viewQuizButton}
-									</Link>
-								</Button>
-							)}
-
-							<Button
-								type="button"
-								variant="outline"
-								disabled={busy}
-								onClick={() => setAiOpen(true)}
-							>
-								<Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
-								{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
-							</Button>
-						</div>
-					}
+	if (mode === 'edit' && !parsedId) {
+		return (
+			<div className="page-reading">
+				<LoadError
+					mode="page"
+					title={QUIZ_STUDIO_MESSAGES.loadErrorTitle}
+					message={QUIZ_STUDIO_MESSAGES.loadErrorMessage}
 				/>
 			</div>
+		);
+	}
 
-			{isStaleDraft && (
-				<Alert variant="destructive">
-					<AlertCircle className="h-4 w-4" aria-hidden="true" />
-					<AlertTitle>{QUIZ_STUDIO_MESSAGES.staleDraftBanner}</AlertTitle>
-					<AlertDescription className="pt-2">
-						<Button
-							type="button"
-							size="sm"
-							variant="outline"
-							onClick={() => {
-								setIsStaleDraft(false);
-								if (quizId) void draftQuery.refetch();
-							}}
-						>
-							<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-							{QUIZ_STUDIO_MESSAGES.reloadDraftButton}
-						</Button>
-					</AlertDescription>
-				</Alert>
-			)}
+	if (
+		mode === 'edit' &&
+		(draftQuery.isLoading || (draftQuery.isFetching && loadedId !== parsedId))
+	) {
+		return <PageLoader />;
+	}
 
-			<div ref={publishFeedbackRef} className="space-y-4 empty:hidden">
-				{publishFailure && (
-					<Alert variant="destructive" aria-live="polite">
-						<AlertCircle className="h-4 w-4" aria-hidden="true" />
-						<AlertTitle>{QUIZ_STUDIO_MESSAGES.publishFailedTitle}</AlertTitle>
-						<AlertDescription className="space-y-2 pt-1">
-							<p>{publishFailure}</p>
-							<Button
-								type="button"
-								size="sm"
-								variant="outline"
-								disabled={busy}
-								onClick={() => void handlePublish()}
-							>
-								{QUIZ_STUDIO_MESSAGES.retryPublishButton}
-							</Button>
-						</AlertDescription>
-					</Alert>
-				)}
-				<PublishChecklistView errors={publishErrors} onSelect={handleSelectPublishError} />
+	if (mode === 'edit' && (draftQuery.isError || !draftQuery.data)) {
+		return (
+			<div className="page-reading">
+				<LoadError
+					mode="page"
+					title={QUIZ_STUDIO_MESSAGES.loadErrorTitle}
+					message={QUIZ_STUDIO_MESSAGES.loadErrorMessage}
+					onRetry={() => void draftQuery.refetch()}
+				/>
 			</div>
+		);
+	}
 
-			<Card className="border-border-default bg-surface">
-				<CardHeader>
-					<CardTitle className="text-lg text-text-primary">
-						{QUIZ_STUDIO_MESSAGES.detailsSectionTitle}
-					</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-4">
+	const pageTitle =
+		mode === 'edit' ? QUIZ_STUDIO_MESSAGES.editTitle : QUIZ_STUDIO_MESSAGES.createTitle;
+
+	const settings = (
+		<Card id="studio-settings" className="@container min-w-0 border-border-default bg-surface">
+			<CardHeader>
+				<CardTitle className="text-lg text-text-primary">
+					{QUIZ_STUDIO_MESSAGES.detailsSectionTitle}
+				</CardTitle>
+			</CardHeader>
+			<CardContent className="space-y-4">
+				<SubjectPickerContainer
+					key={`${draftQuery.data?.id ?? 'new'}-${pickerKey}`}
+					idPrefix="studio"
+					savedSubjectName={
+						draftQuery.data?.subjectId === subjectId
+							? draftQuery.data?.subjectName
+							: undefined
+					}
+					savedTopicName={
+						draftQuery.data?.primaryTopicId === primaryTopicId
+							? draftQuery.data?.primaryTopicName
+							: undefined
+					}
+					subjectId={subjectId}
+					topicId={primaryTopicId}
+					initialCurriculumId={form.getValues('curriculumId')}
+					initialGradeId={form.getValues('gradeId')}
+					disabled={busy}
+					subjectError={form.formState.errors.subjectId?.message}
+					onSubjectChange={(subject) => {
+						const options = { shouldDirty: true, shouldValidate: Boolean(subject) };
+						if (form.getValues('subjectId') !== (subject?.id ?? 0)) {
+							form.getValues('questions').forEach((question, i) => {
+								if (question.topicId)
+									form.setValue(`questions.${i}.topicId`, null, options);
+							});
+						}
+						form.setValue('subjectId', subject?.id ?? 0, options);
+						form.setValue('curriculumId', subject?.curriculumId ?? null, options);
+						form.setValue('gradeId', subject?.gradeId ?? null, options);
+						form.setValue('primaryTopicId', null, options);
+						if (subject) {
+							form.setValue(
+								'educationStage',
+								toEducationStageName(subject.educationStage),
+								options,
+							);
+						}
+					}}
+					onTopicChange={(topicId) =>
+						form.setValue('primaryTopicId', topicId, { shouldDirty: true })
+					}
+				/>
+
+				<div className="grid grid-cols-1 gap-4">
 					<FormField
 						control={form.control}
-						name="title"
-						label={QUIZ_STUDIO_MESSAGES.fields.title}
-						required
+						name="difficulty"
+						label={QUIZ_STUDIO_MESSAGES.fields.difficulty}
+					>
+						{(field, fieldProps) => (
+							<Select
+								value={field.value}
+								onValueChange={field.onChange}
+								disabled={busy}
+							>
+								<SelectTrigger id={fieldProps.id}>
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="Beginner">Beginner</SelectItem>
+									<SelectItem value="Intermediate">Intermediate</SelectItem>
+									<SelectItem value="Advanced">Advanced</SelectItem>
+								</SelectContent>
+							</Select>
+						)}
+					</FormField>
+
+					<FormField
+						control={form.control}
+						name="timeMinutes"
+						label={QUIZ_STUDIO_MESSAGES.fields.timeMinutes}
 					>
 						{(field, fieldProps) => (
 							<Input
 								{...field}
 								{...fieldProps}
-								placeholder={QUIZ_STUDIO_MESSAGES.fields.titlePlaceholder}
+								value={field.value ?? ''}
+								onChange={(e) =>
+									field.onChange(e.target.value ? Number(e.target.value) : null)
+								}
+								type="number"
+								min={1}
 								disabled={busy}
 							/>
 						)}
 					</FormField>
-
-					<SubjectPickerContainer
-						key={`${draftQuery.data?.id ?? 'new'}-${pickerKey}`}
-						idPrefix="studio"
-						savedSubjectName={
-							draftQuery.data?.subjectId === subjectId
-								? draftQuery.data?.subjectName
-								: undefined
-						}
-						savedTopicName={
-							draftQuery.data?.primaryTopicId === primaryTopicId
-								? draftQuery.data?.primaryTopicName
-								: undefined
-						}
-						subjectId={subjectId}
-						topicId={primaryTopicId}
-						initialCurriculumId={form.getValues('curriculumId')}
-						initialGradeId={form.getValues('gradeId')}
-						disabled={busy}
-						subjectError={form.formState.errors.subjectId?.message}
-						onSubjectChange={(subject) => {
-							const options = { shouldDirty: true, shouldValidate: Boolean(subject) };
-							if (form.getValues('subjectId') !== (subject?.id ?? 0)) {
-								form.getValues('questions').forEach((question, i) => {
-									if (question.topicId)
-										form.setValue(`questions.${i}.topicId`, null, options);
-								});
-							}
-							form.setValue('subjectId', subject?.id ?? 0, options);
-							form.setValue('curriculumId', subject?.curriculumId ?? null, options);
-							form.setValue('gradeId', subject?.gradeId ?? null, options);
-							form.setValue('primaryTopicId', null, options);
-							if (subject) {
-								form.setValue(
-									'educationStage',
-									toEducationStageName(subject.educationStage),
-									options,
-								);
-							}
-						}}
-						onTopicChange={(topicId) =>
-							form.setValue('primaryTopicId', topicId, { shouldDirty: true })
-						}
-					/>
-
-					<div className="grid grid-cols-1 gap-4 @2xl:grid-cols-3">
-						<FormField
-							control={form.control}
-							name="difficulty"
-							label={QUIZ_STUDIO_MESSAGES.fields.difficulty}
-						>
-							{(field, fieldProps) => (
-								<Select
-									value={field.value}
-									onValueChange={field.onChange}
-									disabled={busy}
-								>
-									<SelectTrigger id={fieldProps.id}>
-										<SelectValue />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="Beginner">Beginner</SelectItem>
-										<SelectItem value="Intermediate">Intermediate</SelectItem>
-										<SelectItem value="Advanced">Advanced</SelectItem>
-									</SelectContent>
-								</Select>
-							)}
-						</FormField>
-
-						<FormField
-							control={form.control}
-							name="timeMinutes"
-							label={QUIZ_STUDIO_MESSAGES.fields.timeMinutes}
-						>
-							{(field, fieldProps) => (
-								<Input
-									{...field}
-									{...fieldProps}
-									value={field.value ?? ''}
-									onChange={(e) =>
-										field.onChange(
-											e.target.value ? Number(e.target.value) : null,
-										)
-									}
-									type="number"
-									min={1}
-									disabled={busy}
-								/>
-							)}
-						</FormField>
-
-						<FormField
-							control={form.control}
-							name="passingScore"
-							label={QUIZ_STUDIO_MESSAGES.fields.passingScore}
-						>
-							{(field, fieldProps) => (
-								<Input
-									{...field}
-									{...fieldProps}
-									type="number"
-									min={0}
-									max={100}
-									disabled={busy}
-								/>
-							)}
-						</FormField>
-					</div>
 
 					<FormField
 						control={form.control}
-						name="description"
-						label={QUIZ_STUDIO_MESSAGES.fields.description}
+						name="passingScore"
+						label={QUIZ_STUDIO_MESSAGES.fields.passingScore}
 					>
 						{(field, fieldProps) => (
-							<Textarea
+							<Input
 								{...field}
 								{...fieldProps}
-								rows={3}
-								placeholder={QUIZ_STUDIO_MESSAGES.fields.descriptionPlaceholder}
+								type="number"
+								min={0}
+								max={100}
 								disabled={busy}
 							/>
 						)}
 					</FormField>
-
-					<div className="space-y-1.5">
-						<Label>{QUIZ_STUDIO_MESSAGES.fields.tags}</Label>
-						<Controller
-							control={form.control}
-							name="tags"
-							render={({ field }) => (
-								<TagInput
-									value={field.value}
-									onChange={field.onChange}
-									placeholder={QUIZ_STUDIO_MESSAGES.fields.tagsPlaceholder}
-									ariaLabel={QUIZ_STUDIO_MESSAGES.fields.tags}
-									disabled={busy}
-								/>
-							)}
-						/>
-					</div>
-
-					<Controller
-						control={form.control}
-						name="isPublic"
-						render={({ field }) => (
-							<div className="flex items-center gap-2">
-								<Checkbox
-									id="studio-is-public"
-									checked={field.value}
-									onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-									disabled={busy}
-								/>
-								<Label htmlFor="studio-is-public">
-									{QUIZ_STUDIO_MESSAGES.fields.visibility}
-								</Label>
-							</div>
-						)}
-					/>
-				</CardContent>
-			</Card>
-
-			<div className="space-y-4">
-				<div className="flex items-center justify-between">
-					<h2 className="text-lg font-semibold text-text-primary">
-						{QUIZ_STUDIO_MESSAGES.questionsSectionTitle}
-					</h2>
-					<Button
-						type="button"
-						variant="outline"
-						disabled={busy}
-						onClick={() => questionsArray.append(createEmptyQuestion())}
-					>
-						<Plus className="h-4 w-4" aria-hidden="true" />
-						{QUIZ_STUDIO_MESSAGES.addQuestionButton}
-					</Button>
 				</div>
 
-				{canImport && (
-					<Button
-						type="button"
-						variant="outline"
-						disabled={busy || !subjectId || isStaleDraft}
-						onClick={() => setImportOpen(true)}
-					>
-						{BANK_MESSAGES.import}
-					</Button>
-				)}
-				{questionsArray.fields.map((item, idx) => (
-					<QuestionEditorContainer
-						key={item.id}
-						questionIndex={idx}
-						form={form}
-						topics={topics}
-						disabled={busy}
-						canRemove={questionsArray.fields.length > 1}
-						onRemove={() => questionsArray.remove(idx)}
-					/>
-				))}
-			</div>
+				<FormField
+					control={form.control}
+					name="description"
+					label={QUIZ_STUDIO_MESSAGES.fields.description}
+				>
+					{(field, fieldProps) => (
+						<Textarea
+							{...field}
+							{...fieldProps}
+							rows={3}
+							placeholder={QUIZ_STUDIO_MESSAGES.fields.descriptionPlaceholder}
+							disabled={busy}
+						/>
+					)}
+				</FormField>
 
+				<div className="space-y-1.5">
+					<Label>{QUIZ_STUDIO_MESSAGES.fields.tags}</Label>
+					<Controller
+						control={form.control}
+						name="tags"
+						render={({ field }) => (
+							<TagInput
+								value={field.value}
+								onChange={field.onChange}
+								placeholder={QUIZ_STUDIO_MESSAGES.fields.tagsPlaceholder}
+								ariaLabel={QUIZ_STUDIO_MESSAGES.fields.tags}
+								disabled={busy}
+							/>
+						)}
+					/>
+				</div>
+
+				<Controller
+					control={form.control}
+					name="isPublic"
+					render={({ field }) => (
+						<div className="flex items-center gap-2">
+							<Checkbox
+								id="studio-is-public"
+								checked={field.value}
+								onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+								disabled={busy}
+							/>
+							<Label htmlFor="studio-is-public">
+								{QUIZ_STUDIO_MESSAGES.fields.visibility}
+							</Label>
+						</div>
+					)}
+				/>
+			</CardContent>
+		</Card>
+	);
+	return (
+		<div className="@container flex h-[calc(100dvh-3.5rem)] min-h-[20rem] min-w-0 flex-col gap-2 py-2">
 			<StudioActionBarView
-				isDirty={form.formState.isDirty}
+				isDirty={dirty}
+				saved={saved && !isStaleDraft}
+				saveFailed={saveFailed && !isStaleDraft}
 				publishStateLabel={publishStateLabel}
 				isSaving={saveMutation.isPending}
 				isPublishing={isPublishing}
-				disabled={busy}
+				disabled={busy || saveMutation.isPending || isStaleDraft}
 				onSave={() => void handleSave()}
 				onPublish={() => void handlePublish()}
 			/>
 
+			<div className="min-h-0 flex-1 space-y-4 overflow-y-auto scroll-py-4 p-1">
+				<div>
+					<PageHeader
+						breadcrumbs={[
+							{ label: UI_MESSAGES.breadcrumb.library, to: APP_ROUTES.library },
+							{ label: pageTitle },
+						]}
+						title={pageTitle}
+						subtitle={QUIZ_STUDIO_MESSAGES.subtitle}
+						titleAddon={
+							publishStateLabel && (
+								<StatusBadge
+									tone={publishState === 'published' ? 'success' : 'warning'}
+								>
+									{publishStateLabel}
+								</StatusBadge>
+							)
+						}
+						actions={
+							<div className="grid w-full grid-cols-2 gap-2 @xl:flex @xl:w-auto @xl:flex-wrap @xl:items-center">
+								<Button
+									asChild
+									variant="ghost"
+									size="sm"
+									className="whitespace-normal text-center"
+								>
+									<Link to={APP_ROUTES.library}>
+										{QUIZ_STUDIO_MESSAGES.backToLibrary}
+									</Link>
+								</Button>
+
+								{quizId && hasPublishedVersion && (
+									<Button asChild variant="outline">
+										<Link to={APP_ROUTES.quizDetail(quizId)}>
+											<Eye className="h-4 w-4" aria-hidden="true" />
+											{QUIZ_STUDIO_MESSAGES.viewQuizButton}
+										</Link>
+									</Button>
+								)}
+
+								<Button
+									type="button"
+									variant="outline"
+									disabled={busy || saveMutation.isPending || isStaleDraft}
+									onClick={() => setAiOpen(true)}
+								>
+									{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
+								</Button>
+							</div>
+						}
+					/>
+				</div>
+
+				<div ref={publishFeedbackRef} className="space-y-4 empty:hidden">
+					{isStaleDraft && (
+						<Alert variant="destructive">
+							<AlertCircle className="h-4 w-4" aria-hidden="true" />
+							<AlertTitle>{QUIZ_STUDIO_MESSAGES.staleDraftBanner}</AlertTitle>
+							<AlertDescription className="pt-2">
+								<Button
+									type="button"
+									size="sm"
+									variant="outline"
+									onClick={() => {
+										if (!quizId) return;
+										void quizStudioApi
+											.getDraft(quizId)
+											.then((fresh) => {
+												queryClient.setQueryData(
+													quizStudioKeys.draft(quizId),
+													fresh,
+												);
+												form.reset(toFormValues(fresh));
+												setDraftVersion(undefined);
+												setNeedsSync(false);
+												setSaved(false);
+												setSaveFailed(false);
+												setIsStaleDraft(false);
+												setPickerKey((k) => k + 1);
+											})
+											.catch((error) => notify.error(error));
+									}}
+								>
+									<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+									{QUIZ_STUDIO_MESSAGES.reloadDraftButton}
+								</Button>
+							</AlertDescription>
+						</Alert>
+					)}
+
+					{publishFailure && (
+						<Alert variant="destructive" aria-live="polite">
+							<AlertCircle className="h-4 w-4" aria-hidden="true" />
+							<AlertTitle>{QUIZ_STUDIO_MESSAGES.publishFailedTitle}</AlertTitle>
+							<AlertDescription className="space-y-2 pt-1">
+								<p>{publishFailure}</p>
+								<Button
+									type="button"
+									size="sm"
+									variant="outline"
+									disabled={busy || saveMutation.isPending || isStaleDraft}
+									onClick={() => void handlePublish()}
+								>
+									{QUIZ_STUDIO_MESSAGES.retryPublishButton}
+								</Button>
+							</AlertDescription>
+						</Alert>
+					)}
+					<PublishChecklistView
+						errors={publishErrors}
+						onSelect={handleSelectPublishError}
+					/>
+				</div>
+
+				{hasPublishedVersion && (
+					<p className="text-sm text-text-secondary">{QUIZ_STUDIO_MESSAGES.pending}</p>
+				)}
+				{narrow && (
+					<Button
+						variant="outline"
+						type="button"
+						className="min-h-11 w-full"
+						onClick={() => setSettingsOpen(true)}
+					>
+						{QUIZ_STUDIO_MESSAGES.settings}
+					</Button>
+				)}
+				<div className="grid min-w-0 items-start gap-4 md:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[11rem_minmax(0,1fr)_16rem] xl:grid-cols-[13rem_minmax(0,1fr)_18rem]">
+					<QuestionOutline
+						items={questionsArray.fields.map((q, i) => ({
+							id: q.id,
+							text: watched.questions?.[i]?.text ?? '',
+						}))}
+						active={active}
+						disabled={busy}
+						select={selectQuestion}
+						move={(from, to) => {
+							setPublishErrors([]);
+							questionsArray.move(from, to);
+							selectQuestion(to);
+						}}
+					/>
+
+					<div className="@container min-w-0 space-y-4">
+						<FormField
+							control={form.control}
+							name="title"
+							label={QUIZ_STUDIO_MESSAGES.fields.title}
+							required
+						>
+							{(field, fieldProps) => (
+								<Input
+									{...field}
+									{...fieldProps}
+									placeholder={QUIZ_STUDIO_MESSAGES.fields.titlePlaceholder}
+									disabled={busy}
+								/>
+							)}
+						</FormField>
+
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<h2 className="text-lg font-semibold text-text-primary">
+								{QUIZ_STUDIO_MESSAGES.questionsSectionTitle}
+							</h2>
+							<Button
+								type="button"
+								variant="outline"
+								disabled={busy}
+								onClick={() => {
+									questionsArray.append(createEmptyQuestion(), {
+										shouldFocus: false,
+									});
+									selectQuestion(questionsArray.fields.length);
+								}}
+							>
+								<Plus className="h-4 w-4" aria-hidden="true" />
+								{QUIZ_STUDIO_MESSAGES.addQuestionButton}
+							</Button>
+						</div>
+
+						{canImport && (
+							<Button
+								type="button"
+								variant="outline"
+								disabled={
+									busy || saveMutation.isPending || !subjectId || isStaleDraft
+								}
+								onClick={() => setImportOpen(true)}
+							>
+								{BANK_MESSAGES.import}
+							</Button>
+						)}
+						{questionsArray.fields.map((item, idx) =>
+							idx !== active ? null : (
+								<QuestionEditorContainer
+									key={item.id + '-' + idx}
+									questionIndex={idx}
+									form={form}
+									topics={topics}
+									disabled={busy}
+									canRemove={questionsArray.fields.length > 1}
+									onRemove={() => {
+										setPublishErrors([]);
+										questionsArray.remove(idx);
+										setSelected(Math.max(0, idx - 1));
+									}}
+								/>
+							),
+						)}
+					</div>
+
+					{narrow ? (
+						<Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
+							<SheetContent className="w-full overflow-y-auto bg-surface p-4 sm:max-w-md">
+								<SheetTitle>{QUIZ_STUDIO_MESSAGES.settings}</SheetTitle>
+								{settings}
+							</SheetContent>
+						</Sheet>
+					) : (
+						settings
+					)}
+				</div>
+			</div>
 			{importOpen && canImport && (
 				<ImportDialog
 					subjectId={subjectId}
@@ -790,5 +977,6 @@ export function CreateQuizPage() {
 }
 
 export function EditQuizPage() {
-	return <QuizStudioContainer mode="edit" />;
+	const { id } = useParams();
+	return <QuizStudioContainer key={id} mode="edit" />;
 }

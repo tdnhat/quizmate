@@ -8,6 +8,7 @@ import type { ResultAnswerResponse } from '../models/response/result.response';
 import { parseSubmittedPayload } from '../utils/answer-input.utility';
 
 export interface ResultQuestionReviewViewProps {
+	studentName?: string;
 	index: number;
 	question: QuestionResponse;
 	resultAnswer: ResultAnswerResponse | undefined;
@@ -15,6 +16,7 @@ export interface ResultQuestionReviewViewProps {
 
 /** One graded question: what the taker sent, the correct answer, and the points earned. */
 export function ResultQuestionReviewView({
+	studentName,
 	index,
 	question,
 	resultAnswer,
@@ -46,6 +48,7 @@ export function ResultQuestionReviewView({
 			</div>
 
 			<QuestionReviewBody
+				studentName={studentName}
 				question={question}
 				payload={payload}
 				answerId={resultAnswer?.answerId ?? null}
@@ -59,10 +62,12 @@ export function ResultQuestionReviewView({
 }
 
 function QuestionReviewBody({
+	studentName,
 	question,
 	payload,
 	answerId,
 }: {
+	studentName?: string;
 	question: QuestionResponse;
 	payload: ReturnType<typeof parseSubmittedPayload>;
 	answerId: number | null;
@@ -73,7 +78,9 @@ function QuestionReviewBody({
 				<div className="space-y-1 text-sm">
 					{payload.text !== null && (
 						<p className="text-text-primary">
-							{QUIZ_RESULTS_MESSAGES.yourTextAnswer(payload.text)}
+							{(studentName
+								? QUIZ_RESULTS_MESSAGES.studentTextAnswer(studentName)
+								: QUIZ_RESULTS_MESSAGES.yourTextAnswer)(payload.text)}
 						</p>
 					)}
 					<p className="text-success-foreground">
@@ -111,7 +118,9 @@ function QuestionReviewBody({
 								<p className="font-medium">{answer.text}</p>
 								{mine !== undefined && (
 									<p className="text-xs">
-										{QUIZ_RESULTS_MESSAGES.yourMatch(mine)}
+										{(studentName
+											? QUIZ_RESULTS_MESSAGES.studentMatch(studentName)
+											: QUIZ_RESULTS_MESSAGES.yourMatch)(mine)}
 									</p>
 								)}
 								{!correct && (
@@ -136,7 +145,9 @@ function QuestionReviewBody({
 					{payload.orderedAnswerIds.length > 0 && (
 						<div>
 							<p className="mb-1 text-xs font-medium text-text-muted">
-								{QUIZ_RESULTS_MESSAGES.yourOrderTitle}
+								{studentName
+									? QUIZ_RESULTS_MESSAGES.studentOrderTitle(studentName)
+									: QUIZ_RESULTS_MESSAGES.yourOrderTitle}
 							</p>
 							<ol className="list-decimal space-y-1 pl-5">
 								{payload.orderedAnswerIds.map((id, idx) => (
@@ -184,7 +195,7 @@ function QuestionReviewBody({
 							<div
 								key={answer.id}
 								className={cn(
-									'flex items-center justify-between rounded-md border px-3 py-2 text-sm',
+									'flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm',
 									answer.isCorrect
 										? 'border-success bg-success-subtle text-success-foreground'
 										: isChosen
@@ -192,7 +203,7 @@ function QuestionReviewBody({
 											: 'border-border-subtle bg-surface text-text-secondary',
 								)}
 							>
-								<span className="flex items-center gap-2">
+								<span className="flex min-w-0 items-center gap-2 wrap-anywhere">
 									{answer.isCorrect ? (
 										<CheckCircle2
 											className="h-4 w-4 shrink-0"
@@ -205,7 +216,9 @@ function QuestionReviewBody({
 								</span>
 								<span className="text-xs font-medium">
 									{isChosen
-										? QUIZ_RESULTS_MESSAGES.yourAnswerTag
+										? studentName
+											? QUIZ_RESULTS_MESSAGES.studentAnswerTag(studentName)
+											: QUIZ_RESULTS_MESSAGES.yourAnswerTag
 										: answer.isCorrect
 											? QUIZ_RESULTS_MESSAGES.correctAnswerTag
 											: ''}

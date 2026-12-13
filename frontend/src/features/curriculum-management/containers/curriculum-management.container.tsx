@@ -4,12 +4,14 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCurriculums, useGrades } from '@/features/curriculum';
 import { GraduationCap, Plus } from '@/shared/icons';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { PageHeader } from '@/shared/ui/page-header';
 import {
 	SUBJECT_DELETE_MESSAGES,
@@ -44,24 +46,26 @@ export function CurriculumManagementContainer() {
 	const tab = params.get('tab');
 	const selected = tab === 'grades' || tab === 'curriculums' ? tab : 'subjects';
 	return (
-		<div className="container mx-auto max-w-6xl space-y-4 p-4">
-			<nav aria-label={M.nav} className="flex flex-wrap gap-2">
-				{(['curriculums', 'grades', 'subjects'] as const).map((key) => (
-					<Button
-						key={key}
-						variant={selected === key ? 'default' : 'outline'}
-						aria-current={selected === key ? 'page' : undefined}
-						onClick={() => setParams(key === 'subjects' ? {} : { tab: key })}
-					>
-						{M[key]}
-					</Button>
-				))}
-			</nav>
-			{selected === 'subjects' ? (
-				<SubjectManagement />
-			) : (
-				<LevelsContainer key={selected} grade={selected === 'grades'} />
-			)}
+		<div className="page-data space-y-4">
+			<Tabs
+				label={M.nav}
+				value={selected}
+				onValueChange={(key) => setParams(key === 'subjects' ? {} : { tab: key })}
+				items={(['curriculums', 'grades', 'subjects'] as const).map((value) => ({
+					value,
+					label: M[value],
+				}))}
+			>
+				<TabsPanel value="curriculums">
+					<LevelsContainer grade={false} />
+				</TabsPanel>
+				<TabsPanel value="grades">
+					<LevelsContainer grade />
+				</TabsPanel>
+				<TabsPanel value="subjects">
+					<SubjectManagement />
+				</TabsPanel>
+			</Tabs>
 		</div>
 	);
 }
@@ -297,19 +301,18 @@ function SubjectManagement() {
 			{dialog?.kind === 'delete' && (
 				<ConfirmDialog
 					open
-					onOpenChange={closeDialog}
+					onOpenChange={(open) => {
+						if (!open) deleteMutation.reset();
+						closeDialog(open);
+					}}
 					title={SUBJECT_DELETE_MESSAGES.title}
 					message={SUBJECT_DELETE_MESSAGES.message(dialog.subject.name)}
 					confirmText={SUBJECT_DELETE_MESSAGES.confirmButton}
 					tone="danger"
-					onConfirm={async () => {
-						try {
-							await deleteMutation.mutateAsync({ subject: dialog.subject });
-						} catch (error) {
-							notify.error(error);
-							throw error;
-						}
-					}}
+					errorMessage={
+						deleteMutation.error ? getApiErrorMessage(deleteMutation.error) : undefined
+					}
+					onConfirm={() => deleteMutation.mutateAsync({ subject: dialog.subject })}
 				/>
 			)}
 		</div>

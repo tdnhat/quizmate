@@ -1,3 +1,6 @@
+import { QuestionRates } from '../views/question-rates.view';
+import { questionRate } from '../utils/question-rate.utility';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
@@ -24,7 +27,7 @@ export function SessionReportContainer() {
 
 	if (!sessionId) {
 		return (
-			<div className="container mx-auto max-w-5xl p-4">
+			<div className="page-data">
 				<LoadError
 					mode="page"
 					title={QUIZ_SESSIONS_MESSAGES.report.loadErrorTitle}
@@ -41,7 +44,7 @@ export function SessionReportContainer() {
 	const report = reportQuery.data;
 	if (reportQuery.isError || !report) {
 		return (
-			<div className="container mx-auto max-w-5xl p-4">
+			<div className="page-data">
 				<LoadError
 					mode="page"
 					title={QUIZ_SESSIONS_MESSAGES.report.loadErrorTitle}
@@ -55,9 +58,17 @@ export function SessionReportContainer() {
 	const heldAt = formatDateTime(report.startedAt ?? report.completedAt);
 
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+		<div className="page-data space-y-6">
 			<PageHeader
 				title={QUIZ_SESSIONS_MESSAGES.report.title}
+				breadcrumbs={[
+					{ label: UI_MESSAGES.breadcrumb.library, to: APP_ROUTES.library },
+					{
+						label: UI_MESSAGES.breadcrumb.sessions,
+						to: APP_ROUTES.library + '?tab=sessions',
+					},
+					{ label: QUIZ_SESSIONS_MESSAGES.report.title },
+				]}
 				subtitle={
 					heldAt
 						? `${report.quizTitle} · ${QUIZ_SESSIONS_MESSAGES.report.heldAt(heldAt)}`
@@ -73,7 +84,7 @@ export function SessionReportContainer() {
 				}
 			/>
 
-			<div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				<Card className="border-border-default bg-surface">
 					<CardContent className="p-4">
 						<div className="text-xs text-text-muted">
@@ -84,16 +95,7 @@ export function SessionReportContainer() {
 						</div>
 					</CardContent>
 				</Card>
-				<Card className="border-border-default bg-surface">
-					<CardContent className="p-4">
-						<div className="text-xs text-text-muted">
-							{QUIZ_SESSIONS_MESSAGES.report.completedParticipants}
-						</div>
-						<div className="mt-1 text-2xl font-bold text-text-primary">
-							{report.completedParticipants}
-						</div>
-					</CardContent>
-				</Card>
+
 				<Card className="border-border-default bg-surface">
 					<CardContent className="p-4">
 						<div className="text-xs text-text-muted">
@@ -116,15 +118,21 @@ export function SessionReportContainer() {
 				</Card>
 			</div>
 
+			<QuestionRates questions={report.questions} />
 			{resultsQuery.data && (
 				<FinalStandingsView participants={resultsQuery.data.participants} />
 			)}
 
 			<div className="space-y-4">
 				{report.questions.map((q) => {
-					const totalResponses = q.correctCount + q.incorrectCount + q.unansweredCount;
+					const totalResponses = questionRate(q).total;
 					return (
-						<Card key={q.questionId} className="border-border-default bg-surface">
+						<Card
+							id={'question-' + q.questionId}
+							tabIndex={-1}
+							key={q.questionId}
+							className="scroll-mt-20 border-border-default bg-surface"
+						>
 							<CardHeader className="pb-3">
 								<div className="flex flex-wrap items-start justify-between gap-2">
 									<CardTitle className="text-base text-text-primary">

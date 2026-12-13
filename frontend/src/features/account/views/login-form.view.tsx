@@ -1,3 +1,5 @@
+import { PasswordInput } from '@/shared/ui/password-input';
+import { Brand } from '@/shared/ui/brand';
 import type { Control } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -5,14 +7,7 @@ import { FormField } from '@/shared/forms/form-field';
 import { AlertCircle, Loader2 } from '@/shared/icons';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from '@/shared/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
 import type { LoginFormValues } from '../configurations/account.schemas';
 import { ACCOUNT_LOGIN_MESSAGES } from '../configurations/messages.const';
@@ -33,14 +28,14 @@ export function LoginFormView({
 	onSubmit,
 }: LoginFormViewProps) {
 	return (
-		<Card className="border-border-default bg-surface shadow-sm">
+		<Card role="main" className="min-w-0 border-border-default bg-surface shadow-sm">
 			<CardHeader className="space-y-1 text-center">
 				<Link to={APP_ROUTES.landing} className="mx-auto mb-2 inline-block">
-					<img src="/Logo.svg" alt="QuizMate" className="h-8 w-auto" />
+					<Brand />
 				</Link>
-				<CardTitle className="text-2xl font-bold text-text-primary">
+				<h1 className="text-2xl font-bold text-text-primary">
 					{ACCOUNT_LOGIN_MESSAGES.title}
-				</CardTitle>
+				</h1>
 				<CardDescription className="text-text-secondary">
 					{ACCOUNT_LOGIN_MESSAGES.subtitle}
 				</CardDescription>
@@ -53,7 +48,7 @@ export function LoginFormView({
 				}}
 				noValidate
 			>
-				<CardContent className="space-y-4">
+				<CardContent className="min-w-0 space-y-4 max-sm:px-4">
 					{formError && (
 						<Alert variant="destructive">
 							<AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -69,6 +64,7 @@ export function LoginFormView({
 					>
 						{(field, fieldProps) => (
 							<Input
+								className="h-11 text-base"
 								{...field}
 								{...fieldProps}
 								type="text"
@@ -86,10 +82,9 @@ export function LoginFormView({
 						required
 					>
 						{(field, fieldProps) => (
-							<Input
+							<PasswordInput
 								{...field}
 								{...fieldProps}
-								type="password"
 								autoComplete="current-password"
 								placeholder={ACCOUNT_LOGIN_MESSAGES.passwordPlaceholder}
 								disabled={isSubmitting}
@@ -98,14 +93,13 @@ export function LoginFormView({
 					</FormField>
 				</CardContent>
 
-				<CardFooter className="flex flex-col gap-4 pt-5">
-					<Button
-						type="submit"
-						disabled={isSubmitting}
-						className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
-					>
+				<CardFooter className="flex flex-col gap-4 pt-5 max-sm:px-4">
+					<Button type="submit" disabled={isSubmitting} className="min-h-11 w-full">
 						{isSubmitting && (
-							<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+							<Loader2
+								className="h-4 w-4 motion-safe:animate-spin"
+								aria-hidden="true"
+							/>
 						)}
 						{isSubmitting
 							? ACCOUNT_LOGIN_MESSAGES.submittingButton

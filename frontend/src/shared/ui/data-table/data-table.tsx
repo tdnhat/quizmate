@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { useIsMobile } from '@/shared/hooks/use-media-query';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { Skeleton } from '../skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../table';
 
@@ -10,11 +10,8 @@ export interface ColumnConfig<T> {
 	width?: string;
 	align?: 'start' | 'center' | 'end';
 	cell?: (row: T) => ReactNode;
-	/**
-	 * Place in the phone card layout: `title` and `actions` share the card's top row,
-	 * `hidden` drops the column, anything else becomes a labelled line.
-	 */
-	cardRole?: 'title' | 'actions' | 'hidden';
+	/** Unassigned columns become labelled metadata. Use link only for single-link rows. */
+	cardRole?: 'title' | 'actions' | 'status' | 'link' | 'hidden';
 }
 
 export interface DataTableProps<T> {
@@ -26,8 +23,9 @@ export interface DataTableProps<T> {
 	empty?: ReactNode;
 	onRowClick?: (row: T) => void;
 	busyRowIds?: Set<number | string>;
-	/** Below `md`, `cards` stacks each row as a card instead of a wide table. */
+	/** Below the selected breakpoint, use a list by default. Clickable table rows retain their keyboard handler. */
 	mobileLayout?: 'table' | 'cards';
+	cardsBelow?: 'md' | 'lg';
 	className?: string;
 }
 
@@ -46,10 +44,13 @@ export function DataTable<T>({
 	empty,
 	onRowClick,
 	busyRowIds,
-	mobileLayout = 'table',
+	cardsBelow = 'md',
+	mobileLayout = onRowClick ? 'table' : 'cards',
 	className,
 }: DataTableProps<T>) {
-	const isMobile = useIsMobile();
+	const isNarrow = useMediaQuery(
+		cardsBelow === 'lg' ? '(max-width: 1023px)' : '(max-width: 767px)',
+	);
 
 	if (!isLoading && rows.length === 0 && empty) {
 		return <>{empty}</>;
@@ -58,17 +59,25 @@ export function DataTable<T>({
 	const renderCell = (column: ColumnConfig<T>, row: T) =>
 		column.cell ? column.cell(row) : String((row as Record<string, unknown>)[column.key] ?? '');
 
-	if (isMobile && mobileLayout === 'cards') {
+	if (isNarrow && mobileLayout === 'cards') {
 		const titleColumn = columns.find((column) => column.cardRole === 'title');
 		const actionsColumn = columns.find((column) => column.cardRole === 'actions');
+		const statusColumn = columns.find((column) => column.cardRole === 'status');
+		const linkColumn = columns.find((column) => column.cardRole === 'link');
 		const lineColumns = columns.filter((column) => !column.cardRole);
 
 		return (
-			<ul className={cn('space-y-3', className)}>
+			<ul
+				aria-busy={isLoading || undefined}
+				className={cn(
+					'divide-y divide-border-default rounded-lg border border-border-default bg-surface',
+					className,
+				)}
+			>
 				{isLoading
 					? Array.from({ length: Math.min(skeletonRows, 4) }).map((_, index) => (
-							<li key={`skeleton-${index}`}>
-								<Skeleton className="h-32 w-full rounded-lg" />
+							<li key={`skeleton-${index}`} className="p-4">
+								<Skeleton className="h-28 w-full rounded-lg" />
 							</li>
 						))
 					: rows.map((row) => {
@@ -79,13 +88,13 @@ export function DataTable<T>({
 									key={rowId}
 									aria-busy={isBusy || undefined}
 									className={cn(
-										'rounded-lg border border-border-default bg-surface p-4',
+										'relative min-w-0 space-y-2 p-4 text-sm wrap-anywhere',
 										isBusy && 'pointer-events-none opacity-60',
 									)}
 								>
 									{(titleColumn || actionsColumn) && (
 										<div className="flex items-start justify-between gap-3">
-											<div className="min-w-0 flex-1">
+											<div className="min-w-0 flex-1 font-semibold text-text-primary">
 												{titleColumn && renderCell(titleColumn, row)}
 											</div>
 											{actionsColumn && (
@@ -95,8 +104,14 @@ export function DataTable<T>({
 											)}
 										</div>
 									)}
+									{statusColumn && (
+										<div>
+											<span className="sr-only">{statusColumn.header} </span>
+											{renderCell(statusColumn, row)}
+										</div>
+									)}
 									{lineColumns.length > 0 && (
-										<dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 text-sm">
+										<dl className="grid grid-cols-[fit-content(42%)_minmax(0,1fr)] gap-x-4 gap-y-1">
 											{lineColumns.map((column) => (
 												<div key={column.key} className="contents">
 													<dt className="text-text-muted">
@@ -109,6 +124,11 @@ export function DataTable<T>({
 											))}
 										</dl>
 									)}
+									{linkColumn && (
+										<div className="[&_a]:min-h-11 [&_a]:after:absolute [&_a]:after:inset-0">
+											{renderCell(linkColumn, row)}
+										</div>
+									)}
 								</li>
 							);
 						})}
@@ -117,7 +137,7 @@ export function DataTable<T>({
 	}
 
 	const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, row: T) => {
-		if (!onRowClick) return;
+		if (!onRowClick || event.target !== event.currentTarget) return;
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
 			onRowClick(row);
@@ -125,15 +145,24 @@ export function DataTable<T>({
 	};
 
 	return (
-		<div className={cn('rounded-lg border border-border-default bg-surface', className)}>
-			<Table>
+		<div
+			className={cn(
+				'min-w-0 max-w-full rounded-lg border border-border-default bg-surface',
+				className,
+			)}
+		>
+			<Table aria-busy={isLoading || undefined}>
 				<TableHeader>
 					<TableRow>
 						{columns.map((column) => (
 							<TableHead
+								scope="col"
 								key={column.key}
 								style={column.width ? { width: column.width } : undefined}
-								className={ALIGN_CLASSES[column.align ?? 'start']}
+								className={cn(
+									'whitespace-normal wrap-anywhere',
+									ALIGN_CLASSES[column.align ?? 'start'],
+								)}
 							>
 								{column.header}
 							</TableHead>
@@ -160,7 +189,20 @@ export function DataTable<T>({
 									<TableRow
 										key={rowId}
 										tabIndex={isClickable ? 0 : undefined}
-										onClick={isClickable ? () => onRowClick?.(row) : undefined}
+										onClick={
+											isClickable
+												? (event) => {
+														if (
+															event.target instanceof Element &&
+															event.target.closest(
+																'a,button,input,select,textarea,[role="button"],[role="link"]',
+															)
+														)
+															return;
+														onRowClick?.(row);
+													}
+												: undefined
+										}
 										onKeyDown={
 											isClickable
 												? (event) => handleRowKeyDown(event, row)
@@ -172,14 +214,27 @@ export function DataTable<T>({
 											isBusy && 'pointer-events-none opacity-60',
 										)}
 									>
-										{columns.map((column) => (
-											<TableCell
-												key={column.key}
-												className={ALIGN_CLASSES[column.align ?? 'start']}
-											>
-												{renderCell(column, row)}
-											</TableCell>
-										))}
+										{columns.map((column) =>
+											column.cardRole === 'title' ? (
+												<th
+													key={column.key}
+													scope="row"
+													className="p-2 text-left font-medium wrap-anywhere"
+												>
+													{renderCell(column, row)}
+												</th>
+											) : (
+												<TableCell
+													key={column.key}
+													className={cn(
+														'whitespace-normal wrap-anywhere',
+														ALIGN_CLASSES[column.align ?? 'start'],
+													)}
+												>
+													{renderCell(column, row)}
+												</TableCell>
+											),
+										)}
 									</TableRow>
 								);
 							})}

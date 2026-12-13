@@ -10,6 +10,7 @@ export function useLearning(f: Filter) {
 	const { user } = useSession();
 	const id = user?.id ?? 0;
 	const skills = useQuery({
+		refetchOnWindowFocus: 'always',
 		queryKey: keys.skills(id, f.subjectId),
 		queryFn: () => api.skills(f.subjectId),
 		enabled: !!id,
@@ -23,6 +24,7 @@ export function useLearning(f: Filter) {
 				: false,
 	});
 	const mistakes = useQuery({
+		refetchOnWindowFocus: 'always',
 		queryKey: keys.mistakes(id, f, !!skills.data?.hasPendingAnalytics),
 		queryFn: () => api.mistakes(f),
 		enabled: !!id,
@@ -45,6 +47,7 @@ export function usePractice() {
 export function useHeatmap(id: number, subject?: number) {
 	const { user } = useSession();
 	return useQuery({
+		refetchOnWindowFocus: 'always',
 		queryKey: keys.heatmap(user?.id ?? 0, id, subject),
 		queryFn: () => api.heatmap(id, subject),
 		enabled: !!user && !!id,

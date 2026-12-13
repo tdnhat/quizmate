@@ -75,7 +75,8 @@ describe('CurriculumManagementContainer', () => {
 			.spyOn(curriculumManagementApi, 'toggleCurriculum')
 			.mockResolvedValue(undefined);
 		renderPage('/admin/curriculum?tab=curriculums');
-		await user.click(await screen.findByRole('button', { name: 'Activate' }));
+		await user.click(await screen.findByRole('button', { name: 'Actions for National' }));
+		await user.click(await screen.findByRole('menuitem', { name: 'Activate' }));
 		await waitFor(() => expect(toggle.mock.calls[0]?.[0]).toBe(9));
 		expect(curriculumApi.listSubjects).not.toHaveBeenCalled();
 	});
@@ -112,6 +113,11 @@ describe('CurriculumManagementContainer', () => {
 		);
 
 		expect(deleteSpy).toHaveBeenCalledWith(1);
+		expect(
+			screen.getByRole('button', { name: SUBJECT_DELETE_MESSAGES.confirmButton }),
+		).toBeDisabled();
+		await user.keyboard('{Escape}');
+		expect(deleteSpy).toHaveBeenCalledTimes(1);
 		expect(screen.getByRole('alertdialog')).toBeInTheDocument();
 
 		resolveDelete();

@@ -7,7 +7,9 @@ import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { useSession } from '@/shared/auth/use-session';
 import { FormField } from '@/shared/forms/form-field';
 import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
+import { PasswordInput } from '@/shared/ui/password-input';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { Brand } from '@/shared/ui/brand';
 import { completionSchema, upgradeToken } from '../configurations/family.schema';
 import { M } from '../configurations/messages.const';
 import { useCompleteUpgrade } from '../hooks/family.queries';
@@ -41,7 +43,10 @@ export default function CompleteUpgradeContainer() {
 	});
 	return (
 		<main className="space-y-5 rounded-lg border border-border-default bg-surface p-5">
-			<h1 className="text-xl font-semibold">{M.complete}</h1>
+			<Link className="block text-center" to={APP_ROUTES.landing}>
+				<Brand />
+			</Link>
+			<h1 className="text-center text-2xl font-bold">{M.complete}</h1>
 			{done ? (
 				<p role="status">{M.done}</p>
 			) : !token ? (
@@ -56,12 +61,17 @@ export default function CompleteUpgradeContainer() {
 							control={form.control}
 							required
 							label={M[name]}
+							description={
+								name === 'newPassword'
+									? UI_MESSAGES.passwordField.requirements
+									: undefined
+							}
 						>
 							{(field, p) => (
-								<Input
+								<PasswordInput
 									{...field}
 									{...p}
-									type="password"
+									disabled={complete.isPending}
 									maxLength={128}
 									autoComplete="new-password"
 								/>
@@ -77,17 +87,32 @@ export default function CompleteUpgradeContainer() {
 								: getApiErrorMessage(complete.error)}
 						</p>
 					)}
-					<Button type="submit" disabled={complete.isPending || !form.formState.isValid}>
+					<Button
+						className="min-h-11 w-full"
+						type="submit"
+						disabled={complete.isPending || !form.formState.isValid}
+					>
 						{M.complete}
 					</Button>
 				</form>
 			)}
 			<Link
-				className="block underline"
+				className="flex min-h-11 items-center justify-center text-brand underline"
 				to={isAuthenticated ? APP_ROUTES.family : APP_ROUTES.login}
 			>
 				{isAuthenticated ? M.back : M.login}
 			</Link>
+			{!isAuthenticated && !done && (
+				<Button asChild variant="outline" className="min-h-11 w-full">
+					<Link
+						to={
+							APP_ROUTES.login + '?returnUrl=' + encodeURIComponent(APP_ROUTES.family)
+						}
+					>
+						{M.back}
+					</Link>
+				</Button>
+			)}
 		</main>
 	);
 }

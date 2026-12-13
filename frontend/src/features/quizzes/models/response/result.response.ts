@@ -17,7 +17,10 @@ export interface ResultResponse {
 	id: number;
 	quiz: QuizResponse;
 	userId: number;
+	studentDisplayName?: string | null;
 	source: string;
+	retryOfResultId?: number | null;
+	canRetryMissed?: boolean;
 	assignmentId: number | null;
 	score: number;
 	maxScore: number;

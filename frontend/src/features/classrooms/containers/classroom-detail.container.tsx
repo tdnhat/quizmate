@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
+import { Archive, ArchiveRestore, Trash2, Pencil } from '@/shared/icons';
+import { RowActions } from '@/shared/ui/row-actions';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { Button } from '@/shared/ui/button';
-import { PageHeader } from '@/shared/ui/page-header';
+import { ClassroomHeader } from '../views/classroom-header.view';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
@@ -61,18 +64,10 @@ function RoomDetail({ id }: { id: number }) {
 	const depart = () => navigate(APP_ROUTES.classrooms, { replace: true });
 	const modal = typeof dialog === 'object' ? dialog : null;
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
-			<PageHeader
-				title={room.name}
-				subtitle={room.description || undefined}
-				eyebrow={[
-					room.teacherDisplayName,
-					room.subjectName,
-					room.isArchived ? M.archived : null,
-				]
-					.filter(Boolean)
-					.join(' · ')}
-				breadcrumbs={[{ label: M.title, to: APP_ROUTES.classrooms }, { label: room.name }]}
+		<div className="page-data space-y-6">
+			<ClassroomHeader
+				room={room}
+				manager={manager}
 				actions={
 					manager ? (
 						<div className="flex flex-wrap gap-2">
@@ -84,60 +79,68 @@ function RoomDetail({ id }: { id: number }) {
 									</Button>
 								</>
 							)}
-							<Button
-								variant="outline"
-								onClick={() =>
-									setDialog({
-										action: room.isArchived ? 'restore' : 'archive',
-										name: room.name,
-									})
-								}
-							>
-								{room.isArchived ? M.restore : M.archive}
-							</Button>
-							<Button
-								variant="ghost"
-								className="text-danger"
-								onClick={() => setDialog({ action: 'deleteRoom', name: room.name })}
-							>
-								{M.deleteRoom}
-							</Button>
+							<RowActions
+								ariaLabel={UI_MESSAGES.common.actionsFor(room.name)}
+								items={[
+									...(canEdit
+										? [
+												{
+													key: 'regenerate',
+													label: M.regenerate,
+													onSelect: () =>
+														setDialog({
+															action: 'regenerate',
+															name: room.name,
+														}),
+												},
+											]
+										: []),
+									{
+										key: 'archive',
+										label: room.isArchived ? M.restore : M.archive,
+										icon: room.isArchived ? ArchiveRestore : Archive,
+										onSelect: () =>
+											setDialog({
+												action: room.isArchived ? 'restore' : 'archive',
+												name: room.name,
+											}),
+									},
+									{
+										key: 'delete',
+										label: M.deleteRoom,
+										icon: Trash2,
+										tone: 'danger',
+										onSelect: () =>
+											setDialog({ action: 'deleteRoom', name: room.name }),
+									},
+								]}
+							/>
 						</div>
 					) : (
-						<Button
-							variant="outline"
-							onClick={() =>
-								setDialog({ action: 'leave', name: room.name, target: user.id })
-							}
-						>
-							{M.leave}
-						</Button>
+						<RowActions
+							ariaLabel={UI_MESSAGES.common.actionsFor(room.name)}
+							items={[
+								{
+									key: 'leave',
+									label: M.leave,
+									tone: 'danger',
+									onSelect: () =>
+										setDialog({
+											action: 'leave',
+											name: room.name,
+											target: user.id,
+										}),
+								},
+							]}
+						/>
 					)
 				}
 			/>
-			<nav aria-label={M.title} className="flex flex-wrap gap-2">
-				<Button variant="secondary" aria-current="page">
-					{M.members}
-				</Button>
-				<Button asChild variant="outline">
-					<Link to={APP_ROUTES.classAssignments(id)}>{M.assignments}</Link>
-				</Button>
-				{manager && (
-					<Button asChild variant="outline">
-						<Link to={APP_ROUTES.heatmap(id)}>{M.heatmap}</Link>
-					</Button>
-				)}
-			</nav>
+
 			{canEdit && (
 				<div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4">
 					<span className="text-sm text-text-secondary">{M.classCode}</span>
 					<strong className="font-mono text-lg tracking-widest">{room.joinCode}</strong>
-					<Button
-						variant="outline"
-						onClick={() => setDialog({ action: 'regenerate', name: room.name })}
-					>
-						{M.regenerate}
-					</Button>
 				</div>
 			)}
 			<section className="space-y-3">
@@ -145,17 +148,6 @@ function RoomDetail({ id }: { id: number }) {
 					<h2 className="text-lg font-semibold">
 						{M.members} ({room.activeMemberCount})
 					</h2>
-					<Button
-						variant="outline"
-						disabled={members.isFetching || query.isFetching}
-						onClick={() => {
-							void query.refetch();
-							void members.refetch();
-							if (manager) void groups.refetch();
-						}}
-					>
-						{M.refresh}
-					</Button>
 				</div>
 				{approve.error && <p role="alert">{getApiErrorMessage(approve.error)}</p>}
 				{members.isError ? (
@@ -189,19 +181,25 @@ function RoomDetail({ id }: { id: number }) {
 												{M.approve}
 											</Button>
 										)}
-										<Button
-											variant="outline"
+										<RowActions
+											ariaLabel={UI_MESSAGES.common.actionsFor(
+												M.selectStudent(m.displayName, m.userName),
+											)}
 											disabled={approve.isPending}
-											onClick={() =>
-												setDialog({
-													action: 'remove',
-													target: m.studentId,
-													name: m.displayName || m.userName,
-												})
-											}
-										>
-											{M.remove}
-										</Button>
+											items={[
+												{
+													key: 'remove',
+													tone: 'danger',
+													label: M.remove,
+													onSelect: () =>
+														setDialog({
+															action: 'remove',
+															target: m.studentId,
+															name: m.displayName || m.userName,
+														}),
+												},
+											]}
+										/>
 									</div>
 								)}
 							</li>
@@ -257,25 +255,29 @@ function RoomDetail({ id }: { id: number }) {
 											>
 												{M.groupMembers}
 											</Button>
-											<Button
-												variant="outline"
-												onClick={() => setDialog({ edit: g })}
-											>
-												{M.edit}
-											</Button>
-											<Button
-												variant="ghost"
-												className="text-danger"
-												onClick={() =>
-													setDialog({
-														action: 'removeGroup',
-														name: g.name,
-														target: g.id,
-													})
-												}
-											>
-												{M.removeGroup}
-											</Button>
+											<RowActions
+												ariaLabel={UI_MESSAGES.common.actionsFor(g.name)}
+												items={[
+													{
+														key: 'edit',
+														label: M.edit,
+														icon: Pencil,
+														onSelect: () => setDialog({ edit: g }),
+													},
+													{
+														key: 'delete',
+														label: M.removeGroup,
+														icon: Trash2,
+														tone: 'danger',
+														onSelect: () =>
+															setDialog({
+																action: 'removeGroup',
+																name: g.name,
+																target: g.id,
+															}),
+													},
+												]}
+											/>
 										</div>
 									)}
 								</li>

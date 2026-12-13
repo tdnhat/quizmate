@@ -1,6 +1,8 @@
 import * as SDK from '@ui-sdk/react/select';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { fieldStyles } from './control-styles';
+import { UI_MESSAGES } from './ui-messages.const';
 
 export const SelectValue = SDK.SelectValue;
 type SelectProps = {
@@ -16,6 +18,7 @@ export function Select(props: SelectProps) {
 	const { value, defaultValue, onValueChange, ...rest } = props;
 	return (
 		<SDK.Select
+			placeholder={UI_MESSAGES.common.chooseOption}
 			{...rest}
 			value={'value' in props ? (value ?? null) : undefined}
 			defaultValue={defaultValue}
@@ -35,7 +38,8 @@ export function SelectTrigger({
 	return (
 		<SDK.SelectTrigger
 			className={cn(
-				'flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-surface px-3 text-sm text-text-primary shadow-xs outline-none hover:border-brand focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger data-placeholder:text-text-muted [&_[data-slot=select-value]]:truncate',
+				fieldStyles,
+				'min-h-11 items-center md:min-h-10 justify-between gap-2 data-placeholder:text-text-muted [&_[data-slot=select-value]]:truncate',
 				className,
 			)}
 			{...props}
@@ -54,7 +58,7 @@ export function SelectContent({
 			alignItemWithTrigger={false}
 			sideOffset={4}
 			className={cn(
-				'z-50 max-h-[min(20rem,var(--available-height))] min-w-(--anchor-width) max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border bg-surface p-1 text-sm text-text-primary shadow-lg focus-visible:outline-2 focus-visible:outline-ring',
+				'z-50 max-h-[min(20rem,var(--available-height))] min-w-(--anchor-width) max-w-[calc(100vw-1rem)] overflow-auto rounded-container border bg-surface-default p-1 text-sm text-text-default shadow-overlay focus-visible:outline-2 focus-visible:outline-ring',
 				className,
 			)}
 			{...props}
@@ -71,7 +75,7 @@ export function SelectItem({
 	return (
 		<SDK.SelectItem
 			className={cn(
-				'relative flex min-h-9 cursor-pointer items-center rounded-md py-1.5 pr-8 pl-2 data-highlighted:ring-2 data-highlighted:ring-inset data-highlighted:ring-ring data-selected:font-medium data-selected:text-brand data-highlighted:bg-brand-subtle data-disabled:pointer-events-none data-disabled:opacity-50',
+				'relative flex min-h-11 wrap-anywhere md:min-h-10 cursor-pointer items-center rounded-control py-1.5 pr-8 pl-2 data-highlighted:ring-2 data-highlighted:ring-inset data-highlighted:ring-ring data-selected:font-medium data-selected:text-brand-on-subtle data-selected:bg-brand-subtle data-highlighted:bg-brand-subtle data-disabled:pointer-events-none data-disabled:opacity-50',
 				className,
 			)}
 			{...props}

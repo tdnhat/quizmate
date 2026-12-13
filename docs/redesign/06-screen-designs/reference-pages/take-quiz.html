@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taking: Thủ đô các nước — QuizMate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="qm.css">
+<script src="qm.js"></script>
+<style>
+	body { min-height: 100dvh; display: flex; flex-direction: column; }
+	.focus-header { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+	.focus-title { flex: 1; min-width: 0; text-align: center; }
+	.focus-title b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9375rem; }
+	.focus-title span { font-size: .75rem; color: var(--text-muted); }
+	.timer { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-weight: 600; font-size: .9375rem; padding: 0 8px; min-width: 88px; justify-content: flex-end; }
+	.timer.low { color: var(--attention); }
+
+	.segments { display: flex; gap: 4px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 56px; z-index: 19; }
+	.seg { flex: 1; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; align-items: center; }
+	.seg::before { content: ""; height: 4px; border-radius: 2px; background: var(--border); transition: background-color var(--fast); }
+	.seg[data-state="answered"]::before { background: var(--brand); }
+	.seg[data-state="flagged"]::before { background: var(--attention); }
+	.seg[aria-current="step"]::before { background: var(--text); height: 6px; }
+
+	.q-wrap { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 32px 20px 120px; }
+	.q-meta { font-family: var(--mono); font-size: .75rem; font-weight: 600; letter-spacing: .06em; color: var(--text-muted); text-transform: uppercase; }
+	.q-meta .flagged { color: var(--attention); }
+	.q-text:focus { outline: none; }
+	.q-text { font-size: 1.25rem; line-height: 1.6; font-weight: 600; margin: 8px 0 20px; max-width: 72ch; }
+	fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+	.instr { font-size: .875rem; color: var(--text-subtle); margin-bottom: 12px; }
+	.opts { display: grid; gap: 10px; }
+	.opt { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border-control);
+		border-radius: var(--r-md); cursor: pointer; transition: border-color var(--fast), background-color var(--fast); }
+	.opt:hover { border-color: var(--text-subtle); }
+	.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+	.key { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border: 1px solid var(--border-control); border-radius: var(--r-sm);
+		font-family: var(--mono); font-size: .8125rem; font-weight: 700; color: var(--text-subtle); }
+	.opt:has(input:checked) { border: 2px solid var(--brand); padding: 11px 13px; background: var(--brand-subtle); }
+	.opt:has(input:checked) .key { background: var(--brand); border-color: var(--brand); color: var(--text-on-brand); }
+	.opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+	.opt-text { flex: 1; }
+	.check-mark { display: none; color: var(--brand-on-subtle); }
+	.opt:has(input:checked) .check-mark { display: block; }
+	.kbd-hint { margin-top: 16px; font-size: .8125rem; color: var(--text-muted); }
+	.kbd-hint kbd { font-family: var(--mono); font-size: .75rem; padding: 1px 5px; border: 1px solid var(--border-control); border-radius: 3px; }
+	.blank-input { height: 48px; font-size: 1.0625rem; max-width: 420px; }
+
+	.action-bar { position: fixed; inset: auto 0 0 0; z-index: 20; background: var(--bg-sunken); border-top: 1px solid var(--border);
+		padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+	.action-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+	.action-status { flex: 1; text-align: center; font-size: .875rem; color: var(--text-subtle); }
+	.btn-flag[aria-pressed="true"] { color: var(--attention); border-color: var(--attention); }
+	.review-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+	.review-list button { width: 100%; height: 44px; border-radius: var(--r-sm); border: 1px solid var(--border-control); background: var(--surface); cursor: pointer; font-family: var(--mono); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+	.review-list [data-state="answered"] { background: var(--brand-subtle); border-color: var(--brand); color: var(--brand-on-subtle); }
+	.review-list [data-state="flagged"] { border-color: var(--attention); color: var(--attention); }
+	.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .8125rem; color: var(--text-subtle); margin-top: 4px; }
+	@media (max-width: 767px) {
+		.q-wrap { padding: 20px 16px 120px; }
+		.q-text { font-size: 1.125rem; }
+		.focus-title span { display: none; }
+		.btn-label-sm-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+		.action-status { display: none; }
+		.next-btn { flex: 1; }
+		.kbd-hint { display: none; }
+	}
+</style>
+</head>
+<body>
+<div class="ref-bar">Reference page · R29 Take quiz (focus layout, CR-10) · <a href="index.html">All reference pages</a></div>
+
+<header class="focus-header">
+	<button class="btn btn-ghost btn-sm" type="button" id="exit-btn"><svg class="icon icon-16" aria-hidden="true"><use href="#i-log-out"/></svg><span class="btn-label-sm-hide">Exit</span></button>
+	<div class="focus-title"><b>QA Dogfood – Thủ đô các nước</b><span id="title-progress">Question 1 of 4</span></div>
+	<span class="timer" id="timer" role="timer" aria-label="Time left"><svg class="icon icon-16" aria-hidden="true"><use href="#i-clock"/></svg><span id="timer-val">10:00</span></span>
+	<button class="btn btn-ghost icon-btn btn-sm" type="button" data-theme-toggle aria-label="Switch theme"><svg class="icon icon-16" aria-hidden="true"><use href="#i-sun-moon"/></svg></button>
+</header>
+
+<nav class="segments" aria-label="Questions" id="segments"></nav>
+
+<main class="q-wrap" id="main">
+	<p class="q-meta" id="q-meta"></p>
+	<h1 class="q-text" id="q-text"></h1>
+	<form id="q-form" onsubmit="return false">
+		<fieldset id="q-fieldset"></fieldset>
+	</form>
+	<p class="kbd-hint">Keys: <kbd>A</kbd>–<kbd>D</kbd> choose · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>F</kbd> flag</p>
+</main>
+
+<div class="action-bar">
+	<div class="action-inner">
+		<button class="btn btn-secondary icon-btn" type="button" id="back-btn" aria-label="Previous question"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+		<button class="btn btn-secondary btn-flag" type="button" id="flag-btn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg><span class="btn-label-sm-hide">Flag for review</span></button>
+		<p class="action-status" id="status" aria-live="polite"></p>
+		<button class="btn btn-primary next-btn" type="button" id="next-btn"></button>
+	</div>
+</div>
+<p class="sr-only" aria-live="assertive" id="timer-announce"></p>
+
+<dialog class="dialog" id="review-dialog" aria-labelledby="review-title">
+	<div class="dialog-body">
+		<h2 id="review-title">Review before submitting</h2>
+		<p class="subtle" id="review-summary"></p>
+		<ul class="review-list" id="review-list"></ul>
+		<div class="legend"><span><svg class="icon icon-16" aria-hidden="true" style="color:var(--brand);vertical-align:-3px"><use href="#i-check"/></svg> answered</span><span style="color:var(--attention)"><svg class="icon icon-16" aria-hidden="true" style="vertical-align:-3px"><use href="#i-flag"/></svg> flagged</span><span><svg class="icon icon-16" aria-hidden="true" style="vertical-align:-3px"><use href="#i-circle-dashed"/></svg> not answered</span></div>
+	</div>
+	<div class="dialog-actions">
+		<button class="btn btn-secondary" type="button" data-close>Keep working</button>
+		<button class="btn btn-primary" type="button" id="submit-btn">Submit answers</button>
+	</div>
+</dialog>
+
+<dialog class="dialog" id="leave-dialog" aria-labelledby="leave-title">
+	<div class="dialog-body">
+		<h2 id="leave-title">Leave this quiz?</h2>
+		<p class="subtle">Your answers are not submitted yet and will be lost.</p>
+	</div>
+	<div class="dialog-actions">
+		<button class="btn btn-secondary" type="button" data-close>Stay</button>
+		<a class="btn btn-danger" href="home-student.html">Leave quiz</a>
+	</div>
+</dialog>
+
+<script>
+const QUESTIONS = [
+	{ type: 'single', label: 'Single choice', text: 'Thủ đô của Việt Nam là gì?', options: ['Hà Nội', 'Thành phố Hồ Chí Minh', 'Đà Nẵng', 'Huế'] },
+	{ type: 'truefalse', label: 'True or false', text: 'Paris là thủ đô của Pháp.', options: ['True', 'False'] },
+	{ type: 'multiple', label: 'Multiple choice', text: 'Những thành phố nào sau đây là thủ đô?', options: ['Canberra', 'Sydney', 'Ottawa', 'Toronto'] },
+	{ type: 'blank', label: 'Fill in the blank', text: 'Thủ đô của Nhật Bản là ____.' },
+];
+const answers = QUESTIONS.map((q) => (q.type === 'multiple' ? [] : null));
+const flags = QUESTIONS.map(() => false);
+let current = 0;
+
+const $ = (id) => document.getElementById(id);
+const isAnswered = (i) => { const a = answers[i]; return Array.isArray(a) ? a.length > 0 : a !== null && a !== ''; };
+const stateOf = (i) => (flags[i] ? 'flagged' : isAnswered(i) ? 'answered' : 'todo');
+const answeredCount = () => answers.filter((_, i) => isAnswered(i)).length;
+const keys = 'ABCD';
+
+function renderSegments() {
+	$('segments').innerHTML = QUESTIONS.map((_, i) => {
+		const st = stateOf(i);
+		const words = { answered: 'answered', flagged: 'flagged', todo: 'not answered' }[st];
+		return `<button class="seg" type="button" data-i="${i}" data-state="${st}" ${i === current ? 'aria-current="step"' : ''} aria-label="Question ${i + 1}, ${words}"></button>`;
+	}).join('');
+}
+
+function render() {
+	const q = QUESTIONS[current];
+	$('q-meta').innerHTML = `Question ${current + 1} of ${QUESTIONS.length} · ${q.label}${flags[current] ? ' · <span class="flagged">Flagged</span>' : ''}`;
+	$('q-text').textContent = q.text;
+	$('title-progress').textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+	const fs = $('q-fieldset');
+	if (q.type === 'blank') {
+		fs.innerHTML = `<legend class="sr-only">${q.text}</legend>
+			<label class="label" for="blank">Your answer</label>
+			<input class="input blank-input" id="blank" autocomplete="off" spellcheck="false" value="${answers[current] ?? ''}">`;
+		$('blank').addEventListener('input', (e) => { answers[current] = e.target.value.trim() || null; update(); });
+	} else {
+		const multi = q.type === 'multiple';
+		fs.innerHTML = `<legend class="instr">${multi ? 'Choose all that apply.' : 'Choose one answer.'}</legend><div class="opts">` +
+			q.options.map((o, i) => {
+				const checked = multi ? answers[current].includes(i) : answers[current] === i;
+				return `<label class="opt"><input type="${multi ? 'checkbox' : 'radio'}" name="q${current}" value="${i}" ${checked ? 'checked' : ''}>
+					<span class="key" aria-hidden="true">${keys[i]}</span><span class="opt-text">${o}</span>
+					<svg class="icon check-mark" aria-hidden="true"><use href="#i-check"/></svg></label>`;
+			}).join('') + '</div>';
+		fs.querySelectorAll('input').forEach((inp) => inp.addEventListener('change', () => choose(Number(inp.value), true)));
+	}
+	update();
+}
+
+function choose(i, fromInput) {
+	const q = QUESTIONS[current];
+	if (q.type === 'blank' || i >= q.options.length) return;
+	if (q.type === 'multiple') {
+		const set = new Set(answers[current]);
+		const inp = $('q-fieldset').querySelectorAll('input')[i];
+		const on = fromInput ? inp.checked : !set.has(i);
+		on ? set.add(i) : set.delete(i);
+		answers[current] = [...set].sort();
+		if (!fromInput) inp.checked = on;
+	} else {
+		answers[current] = i;
+		if (!fromInput) $('q-fieldset').querySelectorAll('input')[i].checked = true;
+	}
+	update();
+}
+
+function update() {
+	const last = current === QUESTIONS.length - 1;
+	$('back-btn').disabled = current === 0;
+	$('flag-btn').setAttribute('aria-pressed', String(flags[current]));
+	$('next-btn').innerHTML = last ? 'Review &amp; submit' : 'Next <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>';
+	$('status').textContent = `${answeredCount()} of ${QUESTIONS.length} answered`;
+	renderSegments();
+}
+
+function go(i) {
+	if (i < 0 || i >= QUESTIONS.length || i === current) return;
+	current = i; render();
+	$('q-text').focus({ preventScroll: true });
+	window.scrollTo({ top: 0 });
+}
+
+function openReview() {
+	const unanswered = QUESTIONS.length - answeredCount();
+	const flagged = flags.filter(Boolean).length;
+	const parts = [];
+	if (unanswered) parts.push(`${unanswered} not answered`);
+	if (flagged) parts.push(`${flagged} flagged for review`);
+	$('review-summary').textContent = parts.length ? `${parts.join(' and ')}. You can still submit.` : `All ${QUESTIONS.length} questions answered.`;
+	$('review-list').innerHTML = QUESTIONS.map((_, i) => {
+		const st = stateOf(i);
+		return `<li><button type="button" data-i="${i}" data-state="${st}" aria-label="Go to question ${i + 1}, ${st === 'todo' ? 'not answered' : st}">${i + 1}${st === 'flagged' ? '<svg class="icon icon-16" aria-hidden="true"><use href="#i-flag"/></svg>' : ''}</button></li>`;
+	}).join('');
+	$('review-dialog').showModal();
+}
+
+$('q-text').tabIndex = -1;
+$('segments').addEventListener('click', (e) => { const b = e.target.closest('.seg'); if (b) go(Number(b.dataset.i)); });
+$('review-list').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('review-dialog').close(); go(Number(b.dataset.i)); } });
+$('back-btn').addEventListener('click', () => go(current - 1));
+$('next-btn').addEventListener('click', () => (current === QUESTIONS.length - 1 ? openReview() : go(current + 1)));
+$('flag-btn').addEventListener('click', () => { flags[current] = !flags[current]; render(); });
+$('exit-btn').addEventListener('click', () => $('leave-dialog').showModal());
+$('submit-btn').addEventListener('click', () => { location.href = 'quiz-results.html'; });
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+
+document.addEventListener('keydown', (e) => {
+	if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
+	const typing = e.target.matches('input[type="text"], input:not([type]), textarea');
+	if (e.key === 'ArrowRight' && !typing) { e.preventDefault(); go(current + 1); }
+	else if (e.key === 'ArrowLeft' && !typing) { e.preventDefault(); go(current - 1); }
+	else if (!typing && /^[a-d1-4]$/i.test(e.key)) { const i = /\d/.test(e.key) ? Number(e.key) - 1 : keys.indexOf(e.key.toUpperCase()); choose(i, false); }
+	else if (!typing && e.key.toLowerCase() === 'f') { flags[current] = !flags[current]; render(); }
+});
+
+// Countdown: visual every second; screen readers hear only the 1-minute and 10-second marks.
+let left = 600;
+setInterval(() => {
+	if (left <= 0) return;
+	left -= 1;
+	$('timer-val').textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+	$('timer').classList.toggle('low', left <= 60);
+	if (left === 60) $('timer-announce').textContent = '1 minute left.';
+	if (left === 10) $('timer-announce').textContent = '10 seconds left.';
+}, 1000);
+
+render();
+</script>
+</body>
+</html>

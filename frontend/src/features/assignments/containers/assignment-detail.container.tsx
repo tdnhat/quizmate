@@ -1,9 +1,13 @@
+import { ClassroomTabs } from '@/features/classrooms';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDateTime } from '@/lib/format';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { Trash2 } from '@/shared/icons';
+import { RowActions } from '@/shared/ui/row-actions';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -42,38 +46,43 @@ function Detail({ id }: { id: number }) {
 	const back = R.classAssignments(a.classroomId);
 	const toggle = a.status === 'Closed' ? 'reopen' : 'close';
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+		<div className="page-reading space-y-6">
 			<PageHeader
 				title={a.title}
 				subtitle={a.quizTitle}
 				eyebrow={M.modes[a.mode] + ' · ' + availability(a)}
-				breadcrumbs={[{ label: a.classroomName, to: back }, { label: a.title }]}
+				breadcrumbs={[
+					{ label: UI_MESSAGES.breadcrumb.classrooms, to: R.classrooms },
+					{ label: a.classroomName, to: R.classroom(a.classroomId) },
+					{ label: M.title, to: back },
+					{ label: a.title },
+				]}
 				actions={
-					<div className="flex flex-wrap gap-2">
-						{a.canManage && (
-							<>
-								<Button onClick={() => setDialog('edit')}>{M.edit}</Button>
-								<Button variant="outline" onClick={() => setDialog(toggle)}>
-									{M[toggle]}
-								</Button>
-								<Button variant="outline" onClick={() => setDialog('remove')}>
-									{M.remove}
-								</Button>
-							</>
-						)}
-						<Button
-							variant="outline"
-							disabled={q.isFetching}
-							onClick={() => {
-								void q.refetch();
-								if (a.canManage) void submissions.refetch();
-							}}
-						>
-							{M.refresh}
-						</Button>
-					</div>
+					a.canManage && (
+						<div className="flex flex-wrap gap-2">
+							<Button onClick={() => setDialog('edit')}>{M.edit}</Button>
+							<RowActions
+								ariaLabel={UI_MESSAGES.common.actionsFor(a.title)}
+								items={[
+									{
+										key: toggle,
+										label: M[toggle],
+										onSelect: () => setDialog(toggle),
+									},
+									{
+										key: 'delete',
+										label: M.remove,
+										icon: Trash2,
+										tone: 'danger',
+										onSelect: () => setDialog('remove'),
+									},
+								]}
+							/>
+						</div>
+					)
 				}
 			/>
+			<ClassroomTabs id={a.classroomId} manager={a.canManage} assignment />
 			{a.instructions && <p className="whitespace-pre-wrap break-words">{a.instructions}</p>}
 			<dl className="grid gap-4 sm:grid-cols-3">
 				{[
@@ -117,14 +126,15 @@ function Detail({ id }: { id: number }) {
 								title={M.confirm(M[dialog], a.title)}
 								confirmText={M[dialog]}
 								tone={dialog === 'reopen' ? 'default' : 'danger'}
+								errorMessage={
+									action.error ? getApiErrorMessage(action.error) : undefined
+								}
 								message={
-									action.error
-										? getApiErrorMessage(action.error)
-										: dialog === 'remove'
-											? M.deleteInfo
-											: dialog === 'close'
-												? M.closeInfo
-												: M.reopenInfo
+									dialog === 'remove'
+										? M.deleteInfo
+										: dialog === 'close'
+											? M.closeInfo
+											: M.reopenInfo
 								}
 								onOpenChange={(o) => {
 									if (!o) close();

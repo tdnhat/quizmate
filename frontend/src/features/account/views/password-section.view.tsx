@@ -12,11 +12,7 @@ export interface PasswordSectionViewProps {
 	onSubmit: () => void;
 }
 
-export function PasswordSectionView({
-	control,
-	isSubmitting,
-	onSubmit,
-}: PasswordSectionViewProps) {
+export function PasswordSectionView({ control, isSubmitting, onSubmit }: PasswordSectionViewProps) {
 	return (
 		<form
 			onSubmit={(e) => {
@@ -80,13 +76,12 @@ export function PasswordSectionView({
 			</div>
 
 			<div className="flex justify-end">
-				<Button
-					type="submit"
-					disabled={isSubmitting}
-					className="bg-brand text-brand-foreground hover:bg-brand-hover"
-				>
+				<Button type="submit" disabled={isSubmitting} className="min-h-11 w-full sm:w-auto">
 					{isSubmitting && (
-						<Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+						<Loader2
+							className="mr-2 h-4 w-4 motion-safe:animate-spin"
+							aria-hidden="true"
+						/>
 					)}
 					{isSubmitting
 						? ACCOUNT_SETTINGS_MESSAGES.changingPasswordButton
