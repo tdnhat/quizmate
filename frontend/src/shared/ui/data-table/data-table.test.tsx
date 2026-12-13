@@ -46,6 +46,22 @@ describe('DataTable', () => {
 		await user.tab();
 		expect(link).toHaveFocus();
 	});
+	it('announces desktop loading and leaves nested links independent of row actions', async () => {
+		const user = userEvent.setup();
+		const onRowClick = vi.fn();
+		vi.mocked(useMediaQuery).mockReturnValue(false);
+		const { rerender } = render(<DataTable {...props} isLoading />);
+		expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
+		rerender(<DataTable {...props} onRowClick={onRowClick} />);
+		const link = screen.getByRole('link');
+		link.addEventListener('click', (e) => e.preventDefault());
+		link.focus();
+		await user.keyboard('{Enter}');
+		expect(onRowClick).not.toHaveBeenCalled();
+		screen.getByRole('rowheader').closest('tr')?.focus();
+		await user.keyboard('{Enter}');
+		expect(onRowClick).toHaveBeenCalledWith(row);
+	});
 	it('replaces phone skeletons with the supplied empty state', () => {
 		vi.mocked(useMediaQuery).mockReturnValue(true);
 		const { rerender } = render(<DataTable {...props} isLoading skeletonRows={2} />);

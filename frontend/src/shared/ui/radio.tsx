@@ -17,7 +17,7 @@ export function Radio({
 		<Choice
 			value={value}
 			{...props}
-			className={cn(choiceStyles, 'size-4 justify-center rounded-full')}
+			className={cn(choiceStyles, 'size-6 justify-center rounded-full')}
 		>
 			<RadioIndicator className="size-2.5 rounded-full bg-brand-default" />
 		</Choice>

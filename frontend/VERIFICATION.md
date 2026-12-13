@@ -1,5 +1,17 @@
 # Frontend verification
 
+## Redesign M8 · Responsive layout and accessibility
+
+2026-12-13 · M8-01 and M8-02 · Local automated checks
+
+- Ran Chrome via Playwright against Vite on 127.0.0.1 with reduced motion and axe-core WCAG A/AA tags through 2.2 plus best practices. Used 390×844, 768×960 and 1440×960. The matrix covered all 40 entries in `kb/frontend/routes.json`, including an unknown path for the wildcard. Used numeric IDs, join code 123456, guest auth pages and a simulated multi-role account. Requests outside the local frontend were intercepted. Most data requests returned simulated 404 responses, so many checks exercised recovery screens.
+- After allowing for the query retry and rerunning the quiz after fixing its accessible name, all 120 route and viewport pairs kept their expected path with zero document overflow, uncaught page errors or axe violations. The first pass caught missing main landmarks and headings. The brand link overlapped the temporary focused skip link during an initial scan. Activating the skip link with Enter moved focus to main in all 48 observed cases. Scanned the settled page after that transition.
+- On a sample quiz with a long title, pressing 1 selected an answer. Enter on the focused question map trigger opened the dialog. Escape restored focus and the count showed 1 / 1. The open dialog passed axe at each width.
+- Additional classroom fixtures included a long student name and 14 columns, with missing and zero mastery represented separately. ArrowRight moved both focused table regions by 40 px at all widths. No page overflow or axe violations in those six checks.
+- Checked 54 token combinations on default, page and muted surfaces in light and dark mode. Minimum text contrast was 4.59 to 1 in light mode and 4.78 to 1 in dark mode. Focus and control borders reached at least 3.03 to 1.
+- Vitest passed 208 tests across 51 files with 1–3 workers. ESLint passed with six Fast Refresh warnings. Tailwind guardrails passed for 303 files. Production build passed with a large chunk warning. The unslop review of 382 files retained the default avatar check, personalized greeting, radio and swatch indicators, and motion-safe indeterminate progress.
+- Remaining acceptance covers populated routes with representative roles and live sessions, manual keyboard traversal, visual checks in both themes and performance profiling. Automated samples alone do not establish WCAG conformance.
+
 ## Redesign M4 · Public pages and authentication
 
 2026-12-13 · M4-01 and M4-02 · Source review

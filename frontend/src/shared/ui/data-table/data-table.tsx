@@ -137,7 +137,7 @@ export function DataTable<T>({
 	}
 
 	const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, row: T) => {
-		if (!onRowClick) return;
+		if (!onRowClick || event.target !== event.currentTarget) return;
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
 			onRowClick(row);
@@ -145,8 +145,13 @@ export function DataTable<T>({
 	};
 
 	return (
-		<div className={cn('rounded-lg border border-border-default bg-surface', className)}>
-			<Table>
+		<div
+			className={cn(
+				'min-w-0 max-w-full rounded-lg border border-border-default bg-surface',
+				className,
+			)}
+		>
+			<Table aria-busy={isLoading || undefined}>
 				<TableHeader>
 					<TableRow>
 						{columns.map((column) => (
@@ -184,7 +189,20 @@ export function DataTable<T>({
 									<TableRow
 										key={rowId}
 										tabIndex={isClickable ? 0 : undefined}
-										onClick={isClickable ? () => onRowClick?.(row) : undefined}
+										onClick={
+											isClickable
+												? (event) => {
+														if (
+															event.target instanceof Element &&
+															event.target.closest(
+																'a,button,input,select,textarea,[role="button"],[role="link"]',
+															)
+														)
+															return;
+														onRowClick?.(row);
+													}
+												: undefined
+										}
 										onKeyDown={
 											isClickable
 												? (event) => handleRowKeyDown(event, row)

@@ -38,13 +38,13 @@ export function HeatmapView({ data, assign }: { data: Heatmap; assign?: (t: Topi
 				role="region"
 				aria-label={M.heatmap}
 				tabIndex={0}
-				className="max-h-[65dvh] overflow-auto rounded-md border border-border-default"
+				className="max-h-[65dvh] max-w-full overflow-auto scroll-pl-36 rounded-md border border-border-default"
 			>
 				<table className={tableStyle}>
 					<caption className="p-3 text-left">{M.legend}</caption>
 					<thead className="sticky top-0 z-10 bg-surface">
 						<tr>
-							<th scope="col" className="sticky left-0 bg-surface">
+							<th scope="col" className="sticky left-0 z-10 bg-surface">
 								{M.student}
 							</th>
 							{data.topics.map((t) => (
@@ -75,7 +75,7 @@ export function HeatmapView({ data, assign }: { data: Heatmap; assign?: (t: Topi
 							return (
 								<tr key={s.studentId}>
 									<th
-										className="sticky left-0 max-w-44 break-words bg-surface"
+										className="sticky left-0 min-w-24 max-w-32 wrap-anywhere bg-surface"
 										scope="row"
 									>
 										{s.displayName || s.userName}

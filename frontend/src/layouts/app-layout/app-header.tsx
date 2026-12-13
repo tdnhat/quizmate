@@ -2,7 +2,6 @@ import { Button as ActionButton } from '@ui-sdk/react/button';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { cn } from '@/lib/cn';
 import { useSession } from '@/shared/auth/use-session';
 import { FolderOpen, LogOut, Plus, Settings } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';

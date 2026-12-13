@@ -130,6 +130,15 @@ describe('TakeQuizContainer', () => {
 
 		const answerBtn = await screen.findByRole('radio', { name: 'useState' });
 		await user.click(answerBtn);
+		expect(
+			screen.getByRole('button', {
+				name: [
+					TAKE_QUIZ_MESSAGES.mapLabel,
+					TAKE_QUIZ_MESSAGES.questionProgress(1, 1),
+					TAKE_QUIZ_MESSAGES.answeredCount(1, 1),
+				].join(' '),
+			}),
+		).toBeInTheDocument();
 
 		await user.click(screen.getByRole('button', { name: TAKE_QUIZ_MESSAGES.review }));
 		expect(submitSpy).not.toHaveBeenCalled();

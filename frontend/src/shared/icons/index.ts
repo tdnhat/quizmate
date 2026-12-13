@@ -65,7 +65,6 @@ export {
 	Send,
 	Settings,
 	ShieldAlert,
-	Sparkles,
 	SquarePen,
 	Sun,
 	Tags,

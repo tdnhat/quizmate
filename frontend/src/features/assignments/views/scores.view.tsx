@@ -1,3 +1,4 @@
+import { DataTable } from '@/shared/ui/data-table';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -17,45 +18,57 @@ export function SubmissionsView({ rows }: { rows: Submission[] }) {
 	if (!rows.length)
 		return <EmptyState variant="none-yet" title={M.emptySubmissions} layout="inline" />;
 	return (
-		<div className="overflow-x-auto">
-			<table className={table} aria-label={M.submissions}>
-				<thead>
-					<tr>
-						{[M.student, M.state, M.attempts, M.best, M.last].map((label) => (
-							<th scope="col" key={label}>
-								{label}
-							</th>
-						))}
-					</tr>
-				</thead>
-				<tbody>
-					{rows.map((r) => (
-						<tr key={r.studentId}>
-							<th scope="row">{r.displayName || r.userName}</th>
-							<td>{M.statuses[r.submissionStatus]}</td>
-							<td>{r.attemptCount}</td>
-							<td>{score(r)}</td>
-							<td>{r.lastSubmittedAt ? formatDateTime(r.lastSubmittedAt) : '—'}</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-		</div>
+		<section aria-label={M.submissions}>
+			<DataTable<Submission>
+				cardsBelow="lg"
+				rows={rows}
+				getRowId={(r) => r.studentId}
+				columns={[
+					{
+						key: 'studentId',
+						header: M.student,
+						cardRole: 'title',
+						cell: (r) => r.displayName || r.userName,
+					},
+					{
+						key: 'submissionStatus',
+						header: M.state,
+						cardRole: 'status',
+						cell: (r) => M.statuses[r.submissionStatus],
+					},
+					{ key: 'attemptCount', header: M.attempts },
+					{ key: 'bestScore', header: M.best, cell: score },
+					{
+						key: 'lastSubmittedAt',
+						header: M.last,
+						cell: (r) =>
+							r.lastSubmittedAt ? formatDateTime(r.lastSubmittedAt) : '\u2014',
+					},
+				]}
+			/>
+		</section>
 	);
 }
 export function GradebookView({ book }: { book: Gradebook }) {
 	if (!book.students.length || !book.assignments.length)
 		return <EmptyState variant="none-yet" title={M.emptyBook} description={M.bookHint} />;
 	return (
-		<div className="overflow-x-auto">
+		<div
+			role="region"
+			aria-label={M.book}
+			tabIndex={0}
+			className="max-w-full overflow-x-auto scroll-px-3 rounded-lg border border-border-default"
+		>
 			<table className={table} aria-label={M.book}>
 				<thead>
 					<tr>
-						<th scope="col">{M.student}</th>
+						<th scope="col" className="min-w-32">
+							{M.student}
+						</th>
 						{book.assignments.map((a) => (
 							<th className="min-w-40" scope="col" key={a.assignmentId}>
 								<Link
-									className="underline"
+									className="inline-flex min-h-11 items-center underline"
 									to={APP_ROUTES.assignment(a.assignmentId)}
 								>
 									{a.title}

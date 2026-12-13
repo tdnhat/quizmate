@@ -27,6 +27,7 @@ describe('auth route guards', () => {
 			token: null,
 			isAuthenticated: false,
 			isLoading: false,
+			isSessionPaused: false,
 			setSession: vi.fn(),
 			clearSession: vi.fn(),
 		});
@@ -64,6 +65,7 @@ describe('auth route guards', () => {
 			token: 'jwt',
 			isAuthenticated: true,
 			isLoading: false,
+			isSessionPaused: false,
 			setSession: vi.fn(),
 			clearSession: vi.fn(),
 		});
@@ -97,6 +99,7 @@ describe('auth route guards', () => {
 			token: 'jwt',
 			isAuthenticated: true,
 			isLoading: false,
+			isSessionPaused: false,
 			setSession: vi.fn(),
 			clearSession: vi.fn(),
 		});

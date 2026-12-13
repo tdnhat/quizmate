@@ -64,14 +64,15 @@ export function AppLayout() {
 			<SidebarProvider open={open} onOpenChange={handleOpenChange}>
 				<div className="flex min-h-screen w-full overflow-hidden bg-surface-subtle pt-14">
 					<NavigationRail />
-					<div className="flex w-full flex-1 flex-col overflow-hidden">
+					<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
 						<main
 							id="main-content"
 							tabIndex={-1}
 							className={cn(
-								'w-full max-w-full flex-1 overflow-y-auto bg-surface-subtle px-page-x-mobile py-stack-lg md:px-stack-lg lg:px-page-x-desktop',
+								'w-full min-w-0 max-w-full flex-1 overflow-y-auto scroll-py-4 bg-surface-subtle px-page-x-mobile py-stack-lg md:px-stack-lg lg:px-page-x-desktop',
 								compact && 'px-3 py-0 md:px-4 lg:px-5',
-								bottom && 'pb-[calc(6rem+env(safe-area-inset-bottom))]',
+								bottom &&
+									'scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] pb-[calc(6rem+env(safe-area-inset-bottom))]',
 							)}
 						>
 							<div className="page-data">

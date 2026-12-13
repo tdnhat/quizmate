@@ -303,7 +303,10 @@ export function QuizAttempt({
 							<ChevronLeft aria-hidden="true" />
 							{M.exit}
 						</Button>
-						<h1 className="min-w-0 flex-1 truncate font-semibold" title={quiz.title}>
+						<h1
+							className="min-w-0 flex-1 line-clamp-2 wrap-anywhere py-0.5 font-semibold leading-snug"
+							title={quiz.title}
+						>
 							{quiz.title}
 						</h1>
 						<span

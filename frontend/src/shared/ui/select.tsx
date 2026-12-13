@@ -39,7 +39,7 @@ export function SelectTrigger({
 		<SDK.SelectTrigger
 			className={cn(
 				fieldStyles,
-				'h-10 items-center justify-between gap-2 data-placeholder:text-text-muted [&_[data-slot=select-value]]:truncate',
+				'min-h-11 items-center md:min-h-10 justify-between gap-2 data-placeholder:text-text-muted [&_[data-slot=select-value]]:truncate',
 				className,
 			)}
 			{...props}
@@ -75,7 +75,7 @@ export function SelectItem({
 	return (
 		<SDK.SelectItem
 			className={cn(
-				'relative flex min-h-10 cursor-pointer items-center rounded-control py-1.5 pr-8 pl-2 data-highlighted:ring-2 data-highlighted:ring-inset data-highlighted:ring-ring data-selected:font-medium data-selected:text-brand-on-subtle data-selected:bg-brand-subtle data-highlighted:bg-brand-subtle data-disabled:pointer-events-none data-disabled:opacity-50',
+				'relative flex min-h-11 wrap-anywhere md:min-h-10 cursor-pointer items-center rounded-control py-1.5 pr-8 pl-2 data-highlighted:ring-2 data-highlighted:ring-inset data-highlighted:ring-ring data-selected:font-medium data-selected:text-brand-on-subtle data-selected:bg-brand-subtle data-highlighted:bg-brand-subtle data-disabled:pointer-events-none data-disabled:opacity-50',
 				className,
 			)}
 			{...props}

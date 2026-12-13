@@ -33,15 +33,13 @@ export function QuestionMapView({
 		<Sheet open={open} onOpenChange={onOpenChange}>
 			<SheetTrigger
 				className="flex min-h-11 w-full min-w-0 flex-col justify-center gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-				aria-label={[
-					M.mapLabel,
-					M.questionProgress(current + 1, items.length),
-					summary,
-				].join(', ')}
 			>
+				<span className="sr-only">{M.mapLabel}</span>
 				<span className="flex w-full flex-wrap justify-between gap-x-2 text-xs font-medium text-text-secondary sm:text-sm">
 					<span>{M.questionProgress(current + 1, items.length)}</span>
-					<span>{summary}</span>
+					<span aria-live="polite" aria-atomic="true">
+						{summary}
+					</span>
 				</span>
 				<span
 					aria-hidden="true"

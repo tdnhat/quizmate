@@ -10,7 +10,7 @@ export function SystemPage({ code }: { code: 403 | 404 }) {
 	const navigate = useNavigate();
 	const copy = code === 403 ? UI_MESSAGES.forbidden : UI_MESSAGES.notFound;
 	return (
-		<div className="min-h-dvh bg-surface-subtle p-5">
+		<main className="min-h-dvh bg-surface-subtle p-5">
 			<Link
 				className="inline-flex rounded-md focus-visible:ring-2 focus-visible:ring-focus-ring"
 				to={APP_ROUTES.home}
@@ -39,6 +39,6 @@ export function SystemPage({ code }: { code: 403 | 404 }) {
 					{UI_MESSAGES.common.goBack}
 				</Button>
 			</FeedbackPanel>
-		</div>
+		</main>
 	);
 }

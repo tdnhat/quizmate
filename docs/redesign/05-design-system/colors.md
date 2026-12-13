@@ -23,12 +23,12 @@ Brand hiện tại đọc từ computed style trên production: `--brand: light-
 | paper.50 / 100 / 150 | `#FBFCFB` / `#F4F7F6` / `#EEF2F1` | Nền, sunken, muted |
 | ink.950 | `#0E1A1F` | Nền dark |
 | night.900 / 800 | `#152429` / `#1C2F35` | Surface dark |
-| night.100 / 300 / 500 / 600 | `#E6EEF0` / `#A3B5BA` / `#7E9399` / `#5D7880` | Text & viền dark |
+| night.100 / 300 / 500 / 600 | `#E6EEF0` / `#A3B5BA` / `#859BA1` / `#627E86` | Text & viền dark |
 | cyan.50 / 700 / 800 / 900 / 950 | `#E2F0F3` / `#007595` / `#005A73` / `#00475B` / `#062A33` | Brand light |
 | cyan.300 / 400 | `#5EC8DD` / `#00D3F2` | Brand dark |
 | orange.700 / 400 | `#C2410C` / `#FB923C` | Attention |
 | red.50 / 700 / 400 | `#FDECEA` / `#B42318` / `#F87171` | Danger |
-| green.50 / 700 / 800 / 400 | `#F0FAF3` / `#15803D` / `#166534` / `#4ADE80` | Success |
+| green.50 / 700 / 800 / 400 | `#F0FAF3` / `#147B3B` / `#166534` / `#4ADE80` | Success |
 
 ## Bảng tương phản đã tính
 
@@ -47,8 +47,8 @@ Brand hiện tại đọc từ computed style trên production: `--brand: light-
 | `#C2410C` attention | 5.04 | Flag, timer | AA |
 | `#B42318` danger | 6.39 | Lỗi, sai | AA |
 | `#B42318` trên `#FDECEA` | 5.75 | Lỗi inline | AA |
-| `#15803D` success trên paper | 4.88 | Đúng | AA |
-| `#15803D` trên trắng | 5.02 | Đúng trên card | AA |
+| `#147B3B` success trên paper | 5.20 | Đúng | AA |
+| `#147B3B` trên trắng | 5.35 | Đúng trên card | AA |
 | `#166534` trên `#F0FAF3` | 6.68 | Text trong nền success | AA |
 | `#7A8F8D` border.control | 3.32 | Viền input (non-text 3:1) | Đạt 1.4.11 |
 | ~~`#9FB2B0`~~ | 2.16 | Viền input dự kiến ban đầu | **Trượt**, đã thay bằng `#7A8F8D` |
@@ -61,14 +61,14 @@ Brand hiện tại đọc từ computed style trên production: `--brand: light-
 | --- | --- | --- |
 | `#E6EEF0` text.default | 15.05 | AAA |
 | `#A3B5BA` text.subtle | 8.33 | AAA |
-| `#7E9399` text.muted | 5.50 | AA |
+| `#859BA1` text.muted | 6.07 | AA |
 | `#00D3F2` brand | 9.78 | AAA |
 | `#062A33` trên `#00D3F2` (nút primary) | 8.36 | AAA |
 | `#5EC8DD` brand.strong | 9.09 | AAA |
 | `#F87171` danger | 6.40 | AA |
 | `#4ADE80` success | 10.16 | AAA |
 | `#FB923C` attention | 7.82 | AAA |
-| `#5D7880` border.control | 3.76 | Đạt 3:1 |
+| `#627E86` border.control | 4.09 | Đạt 3:1 |
 | `#4F6B76` | 3.12 | Đạt 3:1, sát ngưỡng (không dùng) |
 | Trắng trên `#00D3F2` | 1.81 | **Trượt**: cấm |
 | `#007595` trên nền dark | 3.35 | **Trượt cho text**: không dùng brand light trong dark |

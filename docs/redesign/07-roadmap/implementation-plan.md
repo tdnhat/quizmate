@@ -1,6 +1,6 @@
 # Implementation plan
 
-> **Đã triển khai M4-01 và M4-02, chờ nghiệm thu.** Tiếp theo là M8. Xem [hợp đồng làm lại câu sai và thứ tự triển khai](retry-missed-contract.md), [backlog](task-backlog.md), [tiến độ](milestones.md) và [phụ thuộc](dependency-map.md).
+> **Đã triển khai M8-01 và M8-02.** Còn kiểm tra thủ công và các luồng có dữ liệu trước khi chốt baseline M9. Xem [hợp đồng làm lại câu sai và thứ tự triển khai](retry-missed-contract.md), [backlog](task-backlog.md), [tiến độ](milestones.md) và [phụ thuộc](dependency-map.md).
 
 ## Quy tắc khi implement
 

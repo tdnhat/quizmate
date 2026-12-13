@@ -21,50 +21,56 @@
 		@apply bg-background text-foreground;
 	}
 
-	/*
-	 * Reduced motion: menus, sheets and the sidebar appear without sliding or fading, and
-	 * hover transitions are instant. Spinners keep turning: they are the loading signal.
-	 */
-	@media (prefers-reduced-motion: reduce) {
-		*:not(.animate-spin),
-		:root:has([data-ui-gallery]) .animate-spin,
-		*::before,
-		*::after {
-			animation-duration: 0.01ms !important;
-			animation-iteration-count: 1 !important;
-			transition-duration: 0.01ms !important;
-			scroll-behavior: auto !important;
-		}
+	:where(h1, h2, h3, h4, p, li, dt, dd, th, td, legend) {
+		overflow-wrap: anywhere;
+	}
+
+	:where(fieldset, main, section, article) {
+		min-inline-size: 0;
 	}
 }
 
-@theme {
-	--font-sans: 'Inter Variable', system-ui, sans-serif;
+:root:has(#main-content) {
+	scroll-padding-top: 4.5rem;
+}
+
+:where([role="region"], [data-slot="table-row"]):focus-visible {
+	--focus-offset: -2px;
+}
+
+@media (max-width: 767px) {
+	:root:has(#main-content) {
+		scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+	}
+}
+
+:root:has(.host-lobby-actions) {
+	scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
 }
 
 :root {
-	font-family: var(--font-sans);
+	font-family: var(--font-family-sans);
 }
 
-/* Override utility rings only in the preview, including portalled controls. */
-:root:has([data-ui-gallery]) :focus-visible {
+:focus-visible {
 	outline: var(--focus-width) solid var(--focus-ring);
 	outline-offset: var(--focus-offset);
 	--tw-ring-shadow: 0 0 transparent;
 	--tw-ring-offset-shadow: 0 0 transparent;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	:root:has([data-ui-gallery]) {
-		--duration-fast: var(--duration-instant);
-		--duration-base: var(--duration-instant);
-		--duration-slow: var(--duration-instant);
+@media (forced-colors: active) {
+	:focus-visible {
+		outline-color: Highlight;
 	}
+}
 
-	:root:has([data-ui-gallery]) *,
-	:root:has([data-ui-gallery]) *::before,
-	:root:has([data-ui-gallery]) *::after {
-		transition-property: opacity !important;
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
 	}
 }
 

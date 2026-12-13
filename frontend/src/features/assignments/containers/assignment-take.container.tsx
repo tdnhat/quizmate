@@ -21,7 +21,7 @@ export default function AssignmentTakeContainer() {
 		return (
 			<div className="page-reading space-y-4">
 				<LoadError
-					mode="inline"
+					mode="page"
 					message={query.error ? getApiErrorMessage(query.error) : M.invalid}
 					onRetry={id ? () => void query.refetch() : undefined}
 				/>

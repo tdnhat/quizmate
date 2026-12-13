@@ -25,6 +25,10 @@ it('distinguishes a missing selection from an explicit empty-string option', asy
 	expect(trigger).toHaveTextContent('Choose curriculum');
 	rerender(field(''));
 	expect(trigger).toHaveTextContent('All curricula');
+	rerender(field('1'));
+	expect(trigger).toHaveTextContent('Science');
+	rerender(field(null));
+	expect(trigger).toHaveTextContent('Choose curriculum');
 	expect(change).not.toHaveBeenCalled();
 });
 

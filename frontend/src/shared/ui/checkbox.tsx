@@ -14,7 +14,7 @@ export function Checkbox({ className, onCheckedChange, checked, ...props }: Chec
 			onCheckedChange={(next) => onCheckedChange?.(next === true)}
 			className={cn(
 				choiceStyles,
-				'size-4 justify-center rounded-control text-text-on-brand data-checked:bg-brand-default data-indeterminate:border-brand-default data-indeterminate:bg-brand-default',
+				'size-6 justify-center rounded-control text-text-on-brand data-checked:bg-brand-default data-indeterminate:border-brand-default data-indeterminate:bg-brand-default',
 				className,
 			)}
 		>

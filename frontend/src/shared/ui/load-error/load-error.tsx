@@ -69,7 +69,7 @@ export function LoadError({
 			icon={AlertCircle}
 			danger
 			focusHeading
-			heading={heading}
+			heading={heading ?? 'h1'}
 			title={title}
 			description={message}
 			className={className}

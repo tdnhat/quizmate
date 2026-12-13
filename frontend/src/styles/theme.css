@@ -10,8 +10,8 @@
 	--paper-150: #EEF2F1;
 	--night-100: #E6EEF0;
 	--night-300: #A3B5BA;
-	--night-500: #7E9399;
-	--night-600: #5D7880;
+	--night-500: #859BA1;
+	--night-600: #627E86;
 	--night-800: #1C2F35;
 	--night-900: #152429;
 	--cyan-50: #E2F0F3;
@@ -28,7 +28,7 @@
 	--red-700: #B42318;
 	--green-50: #F0FAF3;
 	--green-400: #4ADE80;
-	--green-700: #15803D;
+	--green-700: #147B3B;
 	--green-800: #166534;
 	--white: #FFFFFF;
 
@@ -141,36 +141,8 @@
 }
 
 :root {
-	--surface: light-dark(#ffffff, #171e29);
-	--surface-subtle: light-dark(var(--color-slate-50), #101620);
-	--surface-muted: light-dark(var(--color-slate-100), #232e3d);
-	--text-primary: light-dark(var(--color-slate-900), var(--color-slate-50));
-	--text-secondary: light-dark(var(--color-slate-600), var(--color-slate-300));
-	--text-muted: light-dark(var(--color-slate-600), var(--color-slate-400));
-	--border-default: light-dark(var(--color-slate-200), var(--color-slate-700));
-	--border-subtle: light-dark(var(--color-slate-100), #293546);
-	--input: light-dark(#8493a8, #71849e);
-	--brand: light-dark(var(--color-cyan-700), var(--color-cyan-400));
-	--brand-hover: light-dark(var(--color-cyan-800), var(--color-cyan-300));
-	--brand-foreground: light-dark(#ffffff, var(--color-cyan-950));
-	--brand-subtle: light-dark(var(--color-cyan-50), #102f3c);
-	--brand-muted: light-dark(var(--color-cyan-100), var(--color-cyan-900));
-	--brand-border: light-dark(var(--color-cyan-200), var(--color-cyan-700));
-	--destructive: var(--color-red-700);
 	--danger-hover: light-dark(var(--color-red-800), var(--color-red-200));
-	--success: light-dark(var(--color-green-700), var(--color-green-300));
-	--success-subtle: light-dark(var(--color-green-100), var(--color-green-950));
-	--success-foreground: light-dark(var(--color-green-800), var(--color-green-200));
-	--danger: light-dark(var(--color-red-700), var(--color-red-300));
-	--danger-subtle: light-dark(var(--color-red-100), var(--color-red-950));
-	--danger-foreground: light-dark(var(--color-red-800), var(--color-red-200));
-	--warning: light-dark(var(--color-amber-700), var(--color-amber-300));
 	--warning-subtle: light-dark(var(--color-amber-100), var(--color-amber-950));
-	--warning-foreground: light-dark(var(--color-amber-800), var(--color-amber-200));
-	--info: light-dark(var(--color-blue-700), var(--color-blue-300));
-	--info-subtle: light-dark(var(--color-blue-100), var(--color-blue-950));
-	--info-foreground: light-dark(var(--color-blue-800), var(--color-blue-200));
-
 	--background: var(--surface-subtle);
 	--foreground: var(--text-primary);
 	--card: var(--surface);
@@ -187,7 +159,6 @@
 	--accent-foreground: var(--text-primary);
 	--destructive-foreground: var(--danger);
 	--border: var(--border-default);
-	--ring: var(--brand);
 	--sidebar: var(--surface);
 	--sidebar-foreground: var(--text-primary);
 	--sidebar-primary: var(--brand);
@@ -201,11 +172,10 @@
 	--chart-3: oklch(0.398 0.07 227.392);
 	--chart-4: oklch(0.828 0.189 84.429);
 	--chart-5: oklch(0.769 0.188 70.08);
-	--radius: 0.625rem;
 }
 
-/* Activate at the root so dialogs rendered outside the gallery inherit the same aliases. */
-:root:has([data-ui-gallery]) {
+/* Share the semantic aliases with the app shell, gallery and portalled controls. */
+:root {
 	--surface: var(--surface-default);
 	--surface-subtle: var(--background-default);
 	--text-primary: var(--text-default);
@@ -223,7 +193,7 @@
 	--danger: var(--danger-default);
 	--danger-foreground: var(--danger-default);
 	--warning: var(--attention-default);
-	--warning-foreground: var(--attention-default);
+	--warning-foreground: light-dark(var(--color-amber-900), var(--orange-400));
 	--info: var(--brand-default);
 	--info-subtle: var(--brand-subtle);
 	--info-foreground: var(--brand-on-subtle);
@@ -252,6 +222,7 @@
 	--color-text-subtle: var(--text-subtle);
 	--color-text-on-brand: var(--text-on-brand);
 	--color-brand-default: var(--brand-default);
+	--color-qr-paper: var(--white);
 	--color-mastery-1: var(--cyan-50);
 	--color-mastery-2: color-mix(in srgb, var(--cyan-50), var(--cyan-300));
 	--color-mastery-3: var(--cyan-300);

@@ -8,7 +8,7 @@ import { Loader2, Users } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
 import { JoinCodeForm } from '@/shared/ui/join-code-form';
 import { Label } from '@/shared/ui/label';
@@ -44,11 +44,11 @@ export function JoinSessionContainer() {
 			<div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center p-4">
 				<Card className="w-full max-w-md border-border-default bg-surface">
 					<CardHeader>
-						<CardTitle className="text-xl text-text-primary">
+						<h1 className="text-xl font-semibold text-text-primary">
 							{isClosed
 								? QUIZ_SESSIONS_MESSAGES.join.notJoinableTitle
 								: QUIZ_SESSIONS_MESSAGES.join.notFoundTitle}
-						</CardTitle>
+						</h1>
 						<CardDescription>
 							{isClosed
 								? error.message
@@ -142,9 +142,9 @@ export function JoinSessionContainer() {
 					<div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-brand-subtle text-brand">
 						<Users className="h-6 w-6" aria-hidden="true" />
 					</div>
-					<CardTitle className="text-xl text-text-primary">
+					<h1 className="text-xl font-semibold text-text-primary">
 						{QUIZ_SESSIONS_MESSAGES.join.title}
-					</CardTitle>
+					</h1>
 					<CardDescription className="text-text-secondary">
 						{session.quizTitle}
 					</CardDescription>

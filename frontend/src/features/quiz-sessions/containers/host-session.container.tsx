@@ -374,17 +374,22 @@ export function HostSessionContainer() {
 							</CardTitle>
 						</CardHeader>
 						<CardContent className="flex flex-col items-center gap-4">
-							<div className="rounded-lg border border-border-subtle bg-surface p-3">
-								<QRCodeSVG value={joinUrl} size={180} />
+							<div className="max-w-full rounded-lg border border-border-subtle bg-qr-paper p-3">
+								<QRCodeSVG
+									value={joinUrl}
+									size={180}
+									aria-hidden="true"
+									className="h-auto max-w-full"
+								/>
 							</div>
-							<div className="w-full text-center">
+							<div className="@container w-full text-center">
 								<div className="text-xs text-text-muted">
 									{QUIZ_SESSIONS_MESSAGES.host.joinCodeLabel}
 								</div>
 								<div
 									role="img"
 									aria-label={session.joinCode.split('').join(' ')}
-									className="font-mono text-[clamp(3rem,18.5vw,4.5rem)] leading-tight font-bold tracking-tight text-brand-default md:text-7xl lg:text-8xl"
+									className="font-mono text-[clamp(1.5rem,26cqi,6rem)] leading-tight font-bold tracking-tight text-brand-default"
 								>
 									{session.joinCode}
 								</div>
@@ -547,7 +552,7 @@ export function HostSessionContainer() {
 				</div>
 			</div>
 			{phase === 'lobby' && (
-				<div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-border-default bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+				<div className="host-lobby-actions min-h-16 [@media(min-height:32rem)]:sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-border-default bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
 					<>
 						{!canStart && (
 							<p
