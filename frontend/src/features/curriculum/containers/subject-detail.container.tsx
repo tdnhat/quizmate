@@ -1,4 +1,6 @@
-import { useCallback, useMemo } from 'react';
+import { hasRole, isAdmin } from '@/shared/auth/permissions';
+import { useSession } from '@/shared/auth/use-session';
+import { lazy, Suspense, useState, useCallback, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { QuizDifficulty } from '@/shared/types/enums';
@@ -25,7 +27,13 @@ import {
 } from '../models/view/subject-quizzes-filter.model';
 import { SubjectQuizCardView } from '../views/subject-quiz-card.view';
 
+const PersonalTopics = lazy(() =>
+	import('@/features/curriculum-management').then((m) => ({ default: m.TopicsDialogContainer })),
+);
 export function SubjectDetailContainer() {
+	const { user } = useSession();
+	const [open, setOpen] = useState(false);
+	const canManage = user && (isAdmin(user) || hasRole(user, 'Teacher'));
 	const { slug = '' } = useParams<{ slug: string }>();
 	const [searchParams, setSearchParams] = useSearchParams();
 
@@ -74,6 +82,13 @@ export function SubjectDetailContainer() {
 	return (
 		<div className="container mx-auto max-w-6xl space-y-6 p-4">
 			<PageHeader
+				actions={
+					canManage && subject ? (
+						<Button variant="outline" onClick={() => setOpen(true)}>
+							{SUBJECT_DETAIL_MESSAGES.myTopics}
+						</Button>
+					) : undefined
+				}
 				title={subject?.name}
 				eyebrow={subject?.gradeName}
 				subtitle={subject?.description || undefined}
@@ -85,6 +100,11 @@ export function SubjectDetailContainer() {
 				]}
 			/>
 
+			{open && canManage && user && subject && (
+				<Suspense fallback={<Skeleton className="h-12 w-full" />}>
+					<PersonalTopics ownerId={user.id} subject={subject} onOpenChange={setOpen} />
+				</Suspense>
+			)}
 			{topics.length > 0 && (
 				<div
 					role="group"

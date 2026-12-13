@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Curriculum.Responses;
 using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
@@ -8,17 +9,21 @@ namespace QuizMate.Application.Curriculum.Queries.Grades
 {
     internal sealed class GradeQueryService : IGradeQueryService
     {
+        private readonly ICurrentUser _currentUser;
         private readonly IGradeRepository _gradeRepo;
 
-        public GradeQueryService(IGradeRepository gradeRepo)
+        public GradeQueryService(IGradeRepository gradeRepo
+            , ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _gradeRepo = gradeRepo;
         }
 
-        public Task<List<GradeResponse>> ListByCurriculumAsync(int curriculumId, EducationStage? educationStage, CancellationToken cancellationToken)
+        public Task<List<GradeResponse>> ListByCurriculumAsync(int curriculumId, EducationStage? educationStage, bool includeInactive, CancellationToken cancellationToken)
         {
-            var query = _gradeRepo.GetActiveQuery(curriculumId)
-                .AsNoTracking();
+            var query = (includeInactive && _currentUser.IsAdmin
+                ? _gradeRepo.GetQuery().Where(grade => grade.CurriculumId == curriculumId)
+                : _gradeRepo.GetActiveQuery(curriculumId)).AsNoTracking();
 
             if (educationStage.HasValue)
             {
@@ -32,8 +37,8 @@ namespace QuizMate.Application.Curriculum.Queries.Grades
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<GradeResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            await _gradeRepo.GetActiveQuery()
+        public async Task<GradeResponse> GetByIdAsync(int id, bool includeInactive, CancellationToken cancellationToken) =>
+            await (includeInactive && _currentUser.IsAdmin ? _gradeRepo.GetQuery() : _gradeRepo.GetActiveQuery())
                     .AsNoTracking()
                     .Where(grade => grade.Id == id)
                     .Select(GradeResponse.GetSelection())

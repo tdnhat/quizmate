@@ -72,3 +72,24 @@ export function useSubjectQuizzes(slug: string, filter: SubjectQuizzesRequest) {
 		placeholderData: keepPreviousData,
 	});
 }
+
+/** Keep the saved ids visible without offering descendants of an unavailable curriculum. */
+export function useCurriculumOptions(curriculumId?: number, gradeId?: number, stage?: string) {
+	const curriculums = useCurriculums();
+	const available = curriculums.data?.some((c) => c.id === curriculumId && c.isActive);
+	const grades = useGrades(available ? curriculumId : undefined);
+	const options =
+		grades.data?.filter((g) => g.isActive && (!stage || g.educationStage === stage)) ?? [];
+	const missingCurriculum = !!curriculumId && curriculums.isSuccess && !available;
+	const missingGrade =
+		!!gradeId &&
+		(missingCurriculum || (grades.isSuccess && !options.some((g) => g.id === gradeId)));
+	return {
+		curriculums,
+		grades,
+		options,
+		missingCurriculum,
+		missingGrade,
+		validGrade: !!gradeId && available && options.some((g) => g.id === gradeId),
+	};
+}

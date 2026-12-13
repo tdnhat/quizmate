@@ -27,20 +27,23 @@ namespace QuizMate.Api.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        public Task<List<CurriculumResponse>> GetAllCurriculums(CancellationToken cancellationToken) =>
-            _queryDispatcher.QueryAsync(new GetCurriculumsQuery(), cancellationToken);
+        public Task<List<CurriculumResponse>> GetAllCurriculums([FromQuery] bool includeInactive, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetCurriculumsQuery(includeInactive), cancellationToken);
 
         [HttpGet("{id:int}")]
         [AllowAnonymous]
-        public Task<CurriculumResponse> GetCurriculumById([FromRoute] int id, CancellationToken cancellationToken) =>
-            _queryDispatcher.QueryAsync(new GetCurriculumByIdQuery(id), cancellationToken);
+        public Task<CurriculumResponse> GetCurriculumById([FromRoute] int id
+            , [FromQuery] bool includeInactive
+            , CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetCurriculumByIdQuery(id, includeInactive), cancellationToken);
 
         [HttpGet("{curriculumId:int}/grades")]
         [AllowAnonymous]
         public Task<List<GradeResponse>> GetGradesByCurriculum([FromRoute] int curriculumId
             , [FromQuery] EducationStage? educationStage
+            , [FromQuery] bool includeInactive
             , CancellationToken cancellationToken) =>
-            _queryDispatcher.QueryAsync(new GetGradesByCurriculumQuery(curriculumId, educationStage), cancellationToken);
+            _queryDispatcher.QueryAsync(new GetGradesByCurriculumQuery(curriculumId, educationStage, includeInactive), cancellationToken);
 
         [HttpPost]
         [Authorize(Roles = RoleNames.Admin)]

@@ -95,6 +95,7 @@ export const ACCOUNT_TOAST_MESSAGES = {
 } as const;
 
 export const PERSONA_MESSAGES = {
+	unavailable: (id: string) => `#${id} (unavailable)`,
 	roles: 'Account roles',
 	active: 'Default',
 	activate: 'Activate',

@@ -12,10 +12,15 @@ export const ACCOUNT_ENDPOINTS = {
 
 export const CURRICULUM_ENDPOINTS = {
 	list: 'curriculums',
+	byId: (id: number) => `curriculums/${id}`,
+	toggleActive: (id: number) => `curriculums/${id}/toggle-active`,
 	grades: (curriculumId: number) => `curriculums/${curriculumId}/grades`,
 } as const;
 
 export const GRADE_ENDPOINTS = {
+	list: 'grades',
+	byId: (id: number) => `grades/${id}`,
+	toggleActive: (id: number) => `grades/${id}/toggle-active`,
 	subjects: (gradeId: number) => `grades/${gradeId}/subjects`,
 } as const;
 
@@ -31,6 +36,8 @@ export const SUBJECT_ENDPOINTS = {
 
 export const TOPIC_ENDPOINTS = {
 	list: 'topics',
+	custom: 'topics/custom',
+	customById: (id: number) => `topics/custom/${id}`,
 	byId: (id: number) => `topics/${id}`,
 	toggleActive: (id: number) => `topics/${id}/toggle-active`,
 } as const;

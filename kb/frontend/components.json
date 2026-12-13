@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 227,
-    "hook": 76,
+    "component": 228,
+    "hook": 84,
     "context": 0,
     "provider": 2,
     "unused": 58,
-    "unreferencedFiles": 9,
+    "unreferencedFiles": 8,
     "unresolvedImports": 0
   },
   "items": [
@@ -287,11 +287,24 @@
       "name": "CurriculumManagementContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
-      "line": 40,
+      "line": 42,
       "default": true,
       "area": "curriculum-management",
       "layer": "containers",
       "importers": 2,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "LevelsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/containers/levels.container.tsx",
+      "line": 30,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "containers",
+      "importers": 1,
       "importedBy": [
         "curriculum-management"
       ]
@@ -313,7 +326,7 @@
       "name": "TopicFormContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/topic-form.container.tsx",
-      "line": 23,
+      "line": 26,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
@@ -326,12 +339,13 @@
       "name": "TopicsDialogContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/topics-dialog.container.tsx",
-      "line": 35,
+      "line": 37,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "curriculum",
         "curriculum-management"
       ]
     },
@@ -339,7 +353,7 @@
       "name": "useManagedSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 35,
+      "line": 32,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -352,7 +366,7 @@
       "name": "useManagedTopics",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 43,
+      "line": 40,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -365,7 +379,7 @@
       "name": "useSaveSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 50,
+      "line": 47,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -378,7 +392,7 @@
       "name": "useToggleSubjectFeatured",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 110,
+      "line": 111,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -391,7 +405,7 @@
       "name": "useToggleSubjectActive",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 118,
+      "line": 119,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -404,7 +418,7 @@
       "name": "useReorderSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 129,
+      "line": 130,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -417,7 +431,7 @@
       "name": "useDeleteSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 138,
+      "line": 139,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -430,7 +444,7 @@
       "name": "useSaveTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 151,
+      "line": 152,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -443,7 +457,7 @@
       "name": "useDeactivateTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 173,
+      "line": 177,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -456,7 +470,98 @@
       "name": "useDeleteTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 186,
+      "line": 190,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useManagedCurriculums",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 9,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useManagedGrades",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 12,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useLevelDetail",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 19,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useManagedTopicDetail",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 27,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useDeleteLevel",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 45,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useToggleLevel",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 48,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useSaveLevel",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 51,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -547,7 +652,7 @@
       "name": "TopicListView",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/views/topic-list.view.tsx",
-      "line": 22,
+      "line": 23,
       "default": false,
       "area": "curriculum-management",
       "layer": "views",
@@ -560,7 +665,7 @@
       "name": "SubjectDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum/containers/subject-detail.container.tsx",
-      "line": 28,
+      "line": 33,
       "default": true,
       "area": "curriculum",
       "layer": "containers",
@@ -573,12 +678,13 @@
       "name": "SubjectPickerContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum/containers/subject-picker.container.tsx",
-      "line": 32,
+      "line": 34,
       "default": false,
       "area": "curriculum",
       "layer": "containers",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "curriculum-management",
         "quiz-studio"
       ]
     },
@@ -603,9 +709,8 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 5,
+      "importers": 3,
       "importedBy": [
-        "account",
         "curriculum",
         "curriculum-management"
       ]
@@ -618,9 +723,8 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 5,
+      "importers": 3,
       "importedBy": [
-        "account",
         "curriculum",
         "curriculum-management"
       ]
@@ -686,9 +790,10 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "curriculum",
+        "curriculum-management",
         "quiz-studio"
       ]
     },
@@ -702,6 +807,20 @@
       "layer": "hooks",
       "importers": 1,
       "importedBy": [
+        "curriculum"
+      ]
+    },
+    {
+      "name": "useCurriculumOptions",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 77,
+      "default": false,
+      "area": "curriculum",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "account",
         "curriculum"
       ]
     },
@@ -1382,7 +1501,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 762,
+      "line": 778,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1395,7 +1514,7 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 766,
+      "line": 782,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1978,10 +2097,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 20,
+      "importers": 21,
       "importedBy": [
         "account",
         "app-shell",
+        "curriculum",
         "landing",
         "leaderboards",
         "quiz-sessions",
@@ -1999,7 +2119,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 11,
+      "importers": 12,
       "importedBy": [
         "account",
         "curriculum-management",
@@ -2435,7 +2555,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 40,
+      "importers": 42,
       "importedBy": [
         "account",
         "app-shell",
@@ -2591,7 +2711,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 8,
       "importedBy": [
         "app-shell",
         "curriculum-management",
@@ -2952,7 +3072,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "app-shell",
         "curriculum-management",
@@ -3056,7 +3176,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 17,
+      "importers": 18,
       "importedBy": [
         "account",
         "app-shell",
@@ -3134,7 +3254,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 10,
+      "importers": 11,
       "importedBy": [
         "account",
         "curriculum",
@@ -3852,7 +3972,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 12,
+      "importers": 13,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -4073,7 +4193,6 @@
   ],
   "unreferencedFiles": [
     "frontend/src/features/account/index.ts",
-    "frontend/src/features/curriculum-management/index.ts",
     "frontend/src/features/discover/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",

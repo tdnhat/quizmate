@@ -52,6 +52,10 @@ Ngoài phạm vi tích hợp lần này gồm thay nền tảng UI, thiết kế
 
 ## P2 — Chương trình, khối và chủ đề
 
+**Đang triển khai** · P1 đã commit tại `49b9049`. Cả 14 operation P2 đã có caller. Bốn GET danh sách và chi tiết chương trình/khối nhận thêm `includeInactive=true` cho Admin. Truy vấn mặc định vẫn chỉ trả mục đang hoạt động. Mở `/admin/curriculum?tab=curriculums` hoặc `?tab=grades` để quản lý. Giáo viên mở **My topics** từ trang môn học. [Các ca nghiệm thu P2](../frontend/VERIFICATION.md#p2-curriculum-grades-and-topics) chưa chạy.
+
+Hồ sơ và Studio dùng chung `useCurriculumOptions`. Studio dùng tên môn và chủ đề từ bản nháp khi không còn trong danh sách. Trường chỉ có ID được ghi là không khả dụng kèm ID. Tích hợp bộ chọn vào màn hình lớp học và ngân hàng khi triển khai P3 và P5.
+
 - [ ] Mở rộng `curriculum-management` với tab Curriculum và Grade. Dùng danh sách hiện có, tải chi tiết khi sửa, thêm tạo/sửa/xóa/bật tắt theo quyền Admin. Xác nhận trước khi xóa và hiển thị lỗi phụ thuộc từ BE.
 - [ ] Trong `curriculum`, dùng chung bộ chọn Curriculum → Grade → Subject → Topic cho hồ sơ, lớp, Studio và ngân hàng. Xóa lựa chọn con khi đổi cha, giữ nhãn dữ liệu cũ đã ngừng hoạt động, ngăn chọn mới nếu không hợp lệ.
 - [ ] Bổ sung chi tiết Topic và CRUD chủ đề cá nhân theo quyền sở hữu. Phân biệt với chủ đề chính thức. Làm mới danh sách và cây chủ đề sau lưu. Xử lý trùng tên, vòng lặp và chuyển môn khi còn chủ đề con.

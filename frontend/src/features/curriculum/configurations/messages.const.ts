@@ -23,6 +23,7 @@ export const SUBJECTS_BROWSE_MESSAGES = {
 } as const;
 
 export const SUBJECT_DETAIL_MESSAGES = {
+	myTopics: 'My topics',
 	notFoundTitle: 'Subject not found',
 	notFoundMessage: 'The subject you are looking for does not exist or is no longer active.',
 	topicsLabel: 'Topics',
@@ -49,6 +50,8 @@ export const SUBJECT_DETAIL_MESSAGES = {
 } as const;
 
 export const SUBJECT_PICKER_MESSAGES = {
+	unavailable: (id: number, name?: string | null) => `${name || '#' + id} (unavailable)`,
+	retry: 'Retry',
 	curriculumLabel: 'Curriculum',
 	curriculumPlaceholder: 'Select curriculum',
 	gradeLabel: 'Grade',

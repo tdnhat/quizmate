@@ -1593,7 +1593,13 @@
       "file": "backend/QuizMate.Api/Controllers/CurriculumController.cs",
       "verb": "GET",
       "route": "api/curriculums",
-      "params": [],
+      "params": [
+        {
+          "name": "includeInactive",
+          "type": "bool",
+          "source": "query"
+        }
+      ],
       "response": "List<CurriculumResponse>",
       "auth": {
         "anonymous": true,
@@ -1649,6 +1655,11 @@
           "name": "educationStage",
           "type": "EducationStage?",
           "source": "query"
+        },
+        {
+          "name": "includeInactive",
+          "type": "bool",
+          "source": "query"
         }
       ],
       "response": "List<GradeResponse>",
@@ -1701,6 +1712,11 @@
           "name": "id",
           "type": "int",
           "source": "route"
+        },
+        {
+          "name": "includeInactive",
+          "type": "bool",
+          "source": "query"
         }
       ],
       "response": "CurriculumResponse",
@@ -1864,6 +1880,11 @@
           "name": "id",
           "type": "int",
           "source": "route"
+        },
+        {
+          "name": "includeInactive",
+          "type": "bool",
+          "source": "query"
         }
       ],
       "response": "GradeResponse",

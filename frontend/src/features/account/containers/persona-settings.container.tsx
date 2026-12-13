@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useCurriculums, useGrades } from '@/features/curriculum';
+import { useCurriculumOptions } from '@/features/curriculum';
 import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { hasRole } from '@/shared/auth/permissions';
 import type { SessionUser } from '@/shared/auth/session.queries';
@@ -92,8 +92,18 @@ function StudentSettings({ user }: { user: SessionUser }) {
 	});
 	const curriculumId = form.watch('curriculumId');
 	const stage = form.watch('educationStage');
-	const curricula = useCurriculums();
-	const grades = useGrades(Number(curriculumId) || undefined);
+	const gradeId = form.watch('gradeId');
+	const {
+		curriculums: curricula,
+		grades,
+		options,
+		missingGrade,
+		missingCurriculum,
+	} = useCurriculumOptions(
+		Number(curriculumId) || undefined,
+		Number(gradeId) || undefined,
+		stage,
+	);
 	const failed = curricula.isError ? curricula : grades.isError ? grades : null;
 	const submit = form.handleSubmit((values) =>
 		save.mutate(
@@ -168,6 +178,11 @@ function StudentSettings({ user }: { user: SessionUser }) {
 										}}
 									>
 										<option value="">{M.none}</option>
+										{missingCurriculum && (
+											<option disabled value={curriculumId}>
+												{M.unavailable(curriculumId)}
+											</option>
+										)}
 										{curricula.data?.map((c) => (
 											<option key={c.id} value={c.id} disabled={!c.isActive}>
 												{c.name}
@@ -182,20 +197,21 @@ function StudentSettings({ user }: { user: SessionUser }) {
 										{...field}
 										{...props}
 										className={selectStyle}
-										disabled={!curriculumId || grades.isPending}
+										disabled={
+											!curriculumId || missingCurriculum || grades.isPending
+										}
 									>
 										<option value="">{M.none}</option>
-										{grades.data
-											?.filter((g) => !stage || g.educationStage === stage)
-											.map((g) => (
-												<option
-													key={g.id}
-													value={g.id}
-													disabled={!g.isActive}
-												>
-													{g.name}
-												</option>
-											))}
+										{missingGrade && (
+											<option disabled value={gradeId}>
+												{M.unavailable(gradeId)}
+											</option>
+										)}
+										{options.map((g) => (
+											<option key={g.id} value={g.id} disabled={!g.isActive}>
+												{g.name}
+											</option>
+										))}
 									</select>
 								)}
 							</FormField>

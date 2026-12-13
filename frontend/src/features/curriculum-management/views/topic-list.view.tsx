@@ -5,9 +5,10 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { RowActions } from '@/shared/ui/row-actions';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { TOPIC_MESSAGES } from '../configurations/messages.const';
+import { LEVEL_MESSAGES as M, TOPIC_MESSAGES } from '../configurations/messages.const';
 
 export interface TopicListViewProps {
+	ownerId?: number;
 	topics: TopicResponse[];
 	isLoading: boolean;
 	isError: boolean;
@@ -20,6 +21,7 @@ export interface TopicListViewProps {
 }
 
 export function TopicListView({
+	ownerId,
 	topics,
 	isLoading,
 	isError,
@@ -57,7 +59,7 @@ export function TopicListView({
 				variant="none-yet"
 				title={TOPIC_MESSAGES.emptyTitle}
 				description={TOPIC_MESSAGES.emptyDescription}
-				action={{ label: TOPIC_MESSAGES.addButton, onClick: onAdd }}
+				action={{ label: ownerId ? M.customAdd : TOPIC_MESSAGES.addButton, onClick: onAdd }}
 			/>
 		);
 	}
@@ -74,6 +76,9 @@ export function TopicListView({
 								</span>
 							)}
 							<span className="truncate">{topic.name}</span>
+							{ownerId && topic.isOfficial && (
+								<Badge variant="outline">{M.official}</Badge>
+							)}
 							{!topic.isOfficial && (
 								<Badge variant="outline" className="text-[11px]">
 									{TOPIC_MESSAGES.customBadge}
@@ -84,7 +89,9 @@ export function TopicListView({
 							{topic.parentTopicName ?? `/${topic.slug}`}
 						</p>
 					</div>
-					{topic.isOfficial && (
+					{(ownerId === undefined
+						? topic.isOfficial
+						: !topic.isOfficial && topic.ownerId === ownerId) && (
 						<RowActions
 							ariaLabel={TOPIC_MESSAGES.rowActionsAriaLabel(topic.name)}
 							disabled={busyIds.has(topic.id)}
@@ -95,12 +102,16 @@ export function TopicListView({
 									icon: Pencil,
 									onSelect: () => onEdit(topic),
 								},
-								{
-									key: 'deactivate',
-									label: TOPIC_MESSAGES.actions.deactivate,
-									icon: EyeOff,
-									onSelect: () => onDeactivate(topic),
-								},
+								...(ownerId
+									? []
+									: [
+											{
+												key: 'deactivate',
+												label: TOPIC_MESSAGES.actions.deactivate,
+												icon: EyeOff,
+												onSelect: () => onDeactivate(topic),
+											},
+										]),
 								{
 									key: 'delete',
 									label: TOPIC_MESSAGES.actions.delete,

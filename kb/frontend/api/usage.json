@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 78,
-    "matched": 78,
+    "callSites": 94,
+    "matched": 94,
     "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 77,
-    "operationsUncalled": 73
+    "operationsCalled": 91,
+    "operationsUncalled": 59
   },
   "calls": [
     {
@@ -120,10 +120,170 @@
       "route": "api/auth/me/change-password"
     },
     {
+      "verb": "GET",
+      "url": "curriculums",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 25,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Curriculum.GetAllCurriculums",
+      "route": "api/curriculums"
+    },
+    {
+      "verb": "GET",
+      "url": "curriculums/{}/grades",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 32,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Curriculum.GetGradesByCurriculum",
+      "route": "api/curriculums/{curriculumId:int}/grades"
+    },
+    {
+      "verb": "GET",
+      "url": "topics/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 38,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Topic.GetTopicById",
+      "route": "api/topics/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "topics/custom",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 41,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Topic.CreateCustomTopic",
+      "route": "api/topics/custom"
+    },
+    {
+      "verb": "PUT",
+      "url": "topics/custom/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 44,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Topic.UpdateCustomTopic",
+      "route": "api/topics/custom/{id:int}"
+    },
+    {
+      "verb": "DELETE",
+      "url": "topics/custom/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 47,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Topic.DeleteCustomTopic",
+      "route": "api/topics/custom/{id:int}"
+    },
+    {
+      "verb": "GET",
+      "url": "curriculums/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 52,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Curriculum.GetCurriculumById",
+      "route": "api/curriculums/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "curriculums",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 58,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Curriculum.CreateCurriculum",
+      "route": "api/curriculums"
+    },
+    {
+      "verb": "PUT",
+      "url": "curriculums/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 61,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Curriculum.UpdateCurriculum",
+      "route": "api/curriculums/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "curriculums/{}/toggle-active",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 64,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Curriculum.ToggleActive",
+      "route": "api/curriculums/{id:int}/toggle-active"
+    },
+    {
+      "verb": "DELETE",
+      "url": "curriculums/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 69,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Curriculum.DeleteCurriculum",
+      "route": "api/curriculums/{id:int}"
+    },
+    {
+      "verb": "GET",
+      "url": "grades/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 74,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Grade.GetGradeById",
+      "route": "api/grades/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "grades",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 80,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Grade.CreateGrade",
+      "route": "api/grades"
+    },
+    {
+      "verb": "PUT",
+      "url": "grades/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 83,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Grade.UpdateGrade",
+      "route": "api/grades/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "grades/{}/toggle-active",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 86,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Grade.ToggleActive",
+      "route": "api/grades/{id:int}/toggle-active"
+    },
+    {
+      "verb": "DELETE",
+      "url": "grades/{}",
+      "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
+      "line": 89,
+      "function": null,
+      "area": "curriculum-management",
+      "operationId": "Grade.DeleteGrade",
+      "route": "api/grades/{id:int}"
+    },
+    {
       "verb": "POST",
       "url": "subjects",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 13,
+      "line": 93,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Subject.CreateSubject",
@@ -133,7 +293,7 @@
       "verb": "PUT",
       "url": "subjects/{}",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 18,
+      "line": 98,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Subject.UpdateSubject",
@@ -143,7 +303,7 @@
       "verb": "POST",
       "url": "subjects/{}/toggle-featured",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 22,
+      "line": 102,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Subject.ToggleFeatured",
@@ -153,7 +313,7 @@
       "verb": "POST",
       "url": "subjects/{}/toggle-active",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 26,
+      "line": 106,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Subject.ToggleActive",
@@ -163,7 +323,7 @@
       "verb": "PATCH",
       "url": "subjects/display-order",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 33,
+      "line": 113,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Subject.ReorderSubjects",
@@ -173,7 +333,7 @@
       "verb": "DELETE",
       "url": "subjects/{}",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 37,
+      "line": 117,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Subject.DeleteSubject",
@@ -183,7 +343,7 @@
       "verb": "POST",
       "url": "topics",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 41,
+      "line": 121,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Topic.CreateOfficialTopic",
@@ -193,7 +353,7 @@
       "verb": "PUT",
       "url": "topics/{}",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 46,
+      "line": 126,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Topic.UpdateOfficialTopic",
@@ -203,7 +363,7 @@
       "verb": "POST",
       "url": "topics/{}/toggle-active",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 50,
+      "line": 130,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Topic.ToggleActive",
@@ -213,7 +373,7 @@
       "verb": "DELETE",
       "url": "topics/{}",
       "file": "frontend/src/features/curriculum-management/api/curriculum-management.api.ts",
-      "line": 57,
+      "line": 137,
       "function": null,
       "area": "curriculum-management",
       "operationId": "Topic.DeleteOfficialTopic",
@@ -1020,36 +1180,6 @@
       "area": "classrooms"
     },
     {
-      "operationId": "Curriculum.CreateCurriculum",
-      "verb": "POST",
-      "route": "api/curriculums",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Curriculum.DeleteCurriculum",
-      "verb": "DELETE",
-      "route": "api/curriculums/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Curriculum.GetCurriculumById",
-      "verb": "GET",
-      "route": "api/curriculums/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Curriculum.ToggleActive",
-      "verb": "POST",
-      "route": "api/curriculums/{id:int}/toggle-active",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Curriculum.UpdateCurriculum",
-      "verb": "PUT",
-      "route": "api/curriculums/{id:int}",
-      "area": "curriculum"
-    },
-    {
       "operationId": "Family.AcceptInvite",
       "verb": "POST",
       "route": "api/family/links/accept",
@@ -1096,36 +1226,6 @@
       "verb": "POST",
       "route": "api/family/children/{studentId:int}/upgrade",
       "area": "account"
-    },
-    {
-      "operationId": "Grade.CreateGrade",
-      "verb": "POST",
-      "route": "api/grades",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Grade.DeleteGrade",
-      "verb": "DELETE",
-      "route": "api/grades/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Grade.GetGradeById",
-      "verb": "GET",
-      "route": "api/grades/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Grade.ToggleActive",
-      "verb": "POST",
-      "route": "api/grades/{id:int}/toggle-active",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Grade.UpdateGrade",
-      "verb": "PUT",
-      "route": "api/grades/{id:int}",
-      "area": "curriculum"
     },
     {
       "operationId": "QuestionBank.CreateItem",
@@ -1204,30 +1304,6 @@
       "verb": "GET",
       "route": "api/results",
       "area": "results"
-    },
-    {
-      "operationId": "Topic.CreateCustomTopic",
-      "verb": "POST",
-      "route": "api/topics/custom",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Topic.DeleteCustomTopic",
-      "verb": "DELETE",
-      "route": "api/topics/custom/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Topic.GetTopicById",
-      "verb": "GET",
-      "route": "api/topics/{id:int}",
-      "area": "curriculum"
-    },
-    {
-      "operationId": "Topic.UpdateCustomTopic",
-      "verb": "PUT",
-      "route": "api/topics/custom/{id:int}",
-      "area": "curriculum"
     }
   ],
   "realtime": {

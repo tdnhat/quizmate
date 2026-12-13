@@ -28,6 +28,20 @@ Use a different browser profile for each actor. Record date, revision and observ
 | P1-6 | Managed child signs in by username and edits display name without email | Email stays null. No role activation or teacher profile controls | Not run | Not run |
 | P1-7 | Log out and sign in as a different account in the same browser | Previous private data and role controls are absent | Not run | Not run |
 
+## P2 curriculum, grades and topics
+
+Use synthetic records. Capture the revision, actor, date, actual result and evidence for each viewport.
+
+| ID | Actor and action | Expected | Desktop | Phone |
+|---|---|---|---|---|
+| P2-1 | Admin creates a curriculum, grade, subject and topic, then edits the curriculum code and grade stage | Detail loads before editing. Reload preserves each change. The subject belongs to the selected grade | Not run | Not run |
+| P2-2 | Admin deactivates a grade and curriculum, reloads each management tab and reactivates both | Inactive records remain manageable. Public and non-admin reads exclude them even with includeInactive=true | Not run | Not run |
+| P2-3 | Admin attempts to delete a curriculum with dependent grades, then deletes an unused one | Confirmation precedes DELETE. Dependency error keeps dialog open. Successful delete refreshes lists | Not run | Not run |
+| P2-4 | Teacher opens My topics on a subject, creates and edits a personal topic, then checks Studio | Official topics are read-only here. Own topics are distinguished and usable. Another teacher cannot edit them | Not run | Not run |
+| P2-5 | Teacher nests a topic, tries a cycle, moves a leaf to another subject and deletes it | Descendants are excluded as parents. Moving a parent is blocked. Leaf move resets parent and refreshes both lists | Not run | Not run |
+| P2-6 | Student changes curriculum in Settings. Teacher changes subject in Studio with tagged questions | Old grade and all dependent topic IDs clear. Saved unavailable values remain identifiable and cannot be picked anew | Not run | Not run |
+| P2-7 | Admin or teacher encounters a failed detail request, retries, then submits a duplicate name | No blank edit overwrites a record. Retry reloads detail and conflict preserves inputs | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.

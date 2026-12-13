@@ -3,7 +3,7 @@ using QuizMate.Contracts.Curriculum.Responses;
 
 namespace QuizMate.Application.Curriculum.Queries.Curriculums
 {
-    public record GetCurriculumsQuery() : IQuery<List<CurriculumResponse>>;
+    public record GetCurriculumsQuery(bool IncludeInactive = false) : IQuery<List<CurriculumResponse>>;
 
     internal sealed class GetCurriculumsQueryHandler
         : IQueryHandler<GetCurriculumsQuery, List<CurriculumResponse>>
@@ -16,10 +16,10 @@ namespace QuizMate.Application.Curriculum.Queries.Curriculums
         }
 
         public Task<List<CurriculumResponse>> HandleAsync(GetCurriculumsQuery query, CancellationToken cancellationToken) =>
-            _curriculumQueryService.ListAsync(cancellationToken);
+            _curriculumQueryService.ListAsync(query.IncludeInactive, cancellationToken);
     }
 
-    public record GetCurriculumByIdQuery(int Id) : IQuery<CurriculumResponse>;
+    public record GetCurriculumByIdQuery(int Id, bool IncludeInactive = false) : IQuery<CurriculumResponse>;
 
     internal sealed class GetCurriculumByIdQueryHandler
         : IQueryHandler<GetCurriculumByIdQuery, CurriculumResponse>
@@ -32,6 +32,6 @@ namespace QuizMate.Application.Curriculum.Queries.Curriculums
         }
 
         public Task<CurriculumResponse> HandleAsync(GetCurriculumByIdQuery query, CancellationToken cancellationToken) =>
-            _curriculumQueryService.GetByIdAsync(query.Id, cancellationToken);
+            _curriculumQueryService.GetByIdAsync(query.Id, query.IncludeInactive, cancellationToken);
     }
 }

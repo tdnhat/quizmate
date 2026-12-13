@@ -25,7 +25,7 @@
     "shared": {
       "metrics": {
         "files": 97,
-        "lines": 5867,
+        "lines": 5874,
         "filesOver300": 1,
         "components": 148,
         "hooks": 10,
@@ -68,7 +68,7 @@
     "account": {
       "metrics": {
         "files": 17,
-        "lines": 1770,
+        "lines": 1787,
         "filesOver300": 1,
         "components": 8,
         "hooks": 10,
@@ -92,11 +92,11 @@
     "curriculum": {
       "metrics": {
         "files": 17,
-        "lines": 1359,
+        "lines": 1462,
         "components": 6,
-        "hooks": 8,
+        "hooks": 9,
         "useQuery": 8,
-        "useState": 2,
+        "useState": 3,
         "httpCallSites": 8,
         "testFiles": 1
       },
@@ -113,16 +113,16 @@
     },
     "curriculum-management": {
       "metrics": {
-        "files": 22,
-        "lines": 2135,
-        "components": 10,
-        "hooks": 11,
-        "useQuery": 2,
-        "useMutation": 7,
-        "useState": 5,
-        "httpCallSites": 10,
-        "testFiles": 3,
-        "unreferencedFiles": 1
+        "files": 25,
+        "lines": 2827,
+        "filesOver300": 2,
+        "components": 11,
+        "hooks": 18,
+        "useQuery": 6,
+        "useMutation": 8,
+        "useState": 8,
+        "httpCallSites": 26,
+        "testFiles": 3
       },
       "folders": [
         "features/curriculum-management",
@@ -234,7 +234,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 18,
-        "lines": 2819,
+        "lines": 2835,
         "filesOver300": 3,
         "components": 7,
         "hooks": 4,

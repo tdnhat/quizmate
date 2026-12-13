@@ -1,10 +1,10 @@
 import { useState } from 'react';
+import { Button } from '@/shared/ui/button';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { SUBJECT_PICKER_MESSAGES } from '../configurations/messages.const';
 import {
-	useCurriculums,
-	useGrades,
+	useCurriculumOptions,
 	useGradeSubjects,
 	useSubject,
 	useTopics,
@@ -20,6 +20,8 @@ export interface SubjectPickerContainerProps {
 	topicId?: number | null;
 	initialCurriculumId?: number | null;
 	initialGradeId?: number | null;
+	savedSubjectName?: string;
+	savedTopicName?: string | null;
 	/** Receives the whole subject so the caller can copy its grade, curriculum and stage. */
 	onSubjectChange: (subject: SubjectResponse | null) => void;
 	/** Omit to hide the topic select. */
@@ -35,6 +37,8 @@ export function SubjectPickerContainer({
 	topicId,
 	initialCurriculumId,
 	initialGradeId,
+	savedSubjectName,
+	savedTopicName,
 	onSubjectChange,
 	onTopicChange,
 	disabled = false,
@@ -51,14 +55,16 @@ export function SubjectPickerContainer({
 	const curriculumId = curriculumChoice ?? subjectLookup.data?.curriculumId ?? null;
 	const gradeId = gradeChoice ?? subjectLookup.data?.gradeId ?? null;
 
-	const curriculums = useCurriculums();
-	const grades = useGrades(curriculumId ?? undefined);
-	const subjects = useGradeSubjects(gradeId ?? undefined);
-	const topics = useTopics(onTopicChange ? (subjectId ?? undefined) : undefined);
+	const { curriculums, grades, options, missingCurriculum, missingGrade, validGrade } =
+		useCurriculumOptions(curriculumId ?? undefined, gradeId ?? undefined);
+	const subjects = useGradeSubjects(validGrade ? (gradeId ?? undefined) : undefined);
+	const validSubject = validGrade && subjects.data?.some((s) => s.id === subjectId && s.isActive);
+	const topics = useTopics(onTopicChange && validSubject ? (subjectId ?? undefined) : undefined);
 
 	const noGrades = Boolean(curriculumId) && grades.isSuccess && grades.data.length === 0;
 	const noSubjects = Boolean(gradeId) && subjects.isSuccess && subjects.data.length === 0;
-	const isError = curriculums.isError || grades.isError || subjects.isError;
+	const failed = [curriculums, grades, subjects, topics, subjectLookup].find((q) => q.isError);
+	const isError = !!failed;
 	const errorId = `${idPrefix}-subject-error`;
 
 	return (
@@ -83,8 +89,17 @@ export function SubjectPickerContainer({
 							/>
 						</SelectTrigger>
 						<SelectContent>
+							{missingCurriculum && curriculumId && (
+								<SelectItem disabled value={String(curriculumId)}>
+									{SUBJECT_PICKER_MESSAGES.unavailable(curriculumId)}
+								</SelectItem>
+							)}
 							{(curriculums.data ?? []).map((curriculum) => (
-								<SelectItem key={curriculum.id} value={String(curriculum.id)}>
+								<SelectItem
+									disabled={!curriculum.isActive}
+									key={curriculum.id}
+									value={String(curriculum.id)}
+								>
 									{curriculum.name}
 								</SelectItem>
 							))}
@@ -103,13 +118,24 @@ export function SubjectPickerContainer({
 							setGradeChoice(Number(value));
 							onSubjectChange(null);
 						}}
-						disabled={disabled || !curriculumId || grades.isLoading || noGrades}
+						disabled={
+							disabled ||
+							!curriculumId ||
+							missingCurriculum ||
+							grades.isLoading ||
+							noGrades
+						}
 					>
 						<SelectTrigger id={`${idPrefix}-grade`}>
 							<SelectValue placeholder={SUBJECT_PICKER_MESSAGES.gradePlaceholder} />
 						</SelectTrigger>
 						<SelectContent>
-							{(grades.data ?? []).map((grade) => (
+							{missingGrade && gradeId && (
+								<SelectItem disabled value={String(gradeId)}>
+									{SUBJECT_PICKER_MESSAGES.unavailable(gradeId)}
+								</SelectItem>
+							)}
+							{options.map((grade) => (
 								<SelectItem key={grade.id} value={String(grade.id)}>
 									{grade.name}
 								</SelectItem>
@@ -138,7 +164,7 @@ export function SubjectPickerContainer({
 							setGradeChoice(gradeId);
 							onSubjectChange(subject);
 						}}
-						disabled={disabled || !gradeId || subjects.isLoading || noSubjects}
+						disabled={disabled || !validGrade || subjects.isLoading || noSubjects}
 					>
 						<SelectTrigger
 							id={`${idPrefix}-subject`}
@@ -149,18 +175,22 @@ export function SubjectPickerContainer({
 						</SelectTrigger>
 						<SelectContent>
 							{(subjects.data ?? []).map((subject) => (
-								<SelectItem key={subject.id} value={String(subject.id)}>
+								<SelectItem
+									disabled={!subject.isActive}
+									key={subject.id}
+									value={String(subject.id)}
+								>
 									{subject.name}
 								</SelectItem>
 							))}
-							{subjectLookup.data &&
-								!(subjects.data ?? []).some(
-									(item) => item.id === subjectLookup.data?.id,
-								) && (
-									<SelectItem value={String(subjectLookup.data.id)}>
-										{subjectLookup.data.name}
-									</SelectItem>
-								)}
+							{subjectId && !subjects.data?.some((s) => s.id === subjectId) && (
+								<SelectItem disabled value={String(subjectId)}>
+									{SUBJECT_PICKER_MESSAGES.unavailable(
+										subjectId,
+										savedSubjectName ?? subjectLookup.data?.name,
+									)}
+								</SelectItem>
+							)}
 						</SelectContent>
 					</Select>
 					{subjectError && (
@@ -181,7 +211,7 @@ export function SubjectPickerContainer({
 						onValueChange={(value) =>
 							onTopicChange(value === NO_TOPIC ? null : Number(value))
 						}
-						disabled={disabled || !subjectId}
+						disabled={disabled || !validSubject}
 					>
 						<SelectTrigger id={`${idPrefix}-topic`}>
 							<SelectValue />
@@ -190,8 +220,22 @@ export function SubjectPickerContainer({
 							<SelectItem value={NO_TOPIC}>
 								{SUBJECT_PICKER_MESSAGES.topicNone}
 							</SelectItem>
+							{topicId &&
+								(topics.isSuccess || !validSubject) &&
+								!topics.data?.some((t) => t.id === topicId) && (
+									<SelectItem disabled value={String(topicId)}>
+										{SUBJECT_PICKER_MESSAGES.unavailable(
+											topicId,
+											savedTopicName,
+										)}
+									</SelectItem>
+								)}
 							{(topics.data ?? []).map((topic) => (
-								<SelectItem key={topic.id} value={String(topic.id)}>
+								<SelectItem
+									disabled={!topic.isActive}
+									key={topic.id}
+									value={String(topic.id)}
+								>
 									{topic.parentTopicName
 										? `${topic.parentTopicName} / ${topic.name}`
 										: topic.name}
@@ -211,7 +255,16 @@ export function SubjectPickerContainer({
 			)}
 			{isError && (
 				<p role="alert" className="text-xs text-danger">
-					{SUBJECT_PICKER_MESSAGES.loadError}
+					{SUBJECT_PICKER_MESSAGES.loadError}{' '}
+					{failed && (
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => void failed.refetch()}
+						>
+							{SUBJECT_PICKER_MESSAGES.retry}
+						</Button>
+					)}
 				</p>
 			)}
 		</div>

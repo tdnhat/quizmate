@@ -1,7 +1,13 @@
 export { curriculumApi } from './api/curriculum.api';
 export { SubjectPickerContainer } from './containers/subject-picker.container';
 export { curriculumKeys } from './hooks/curriculum.keys';
-export { useCurriculums, useGrades, useSubjects, useTopics } from './hooks/curriculum.queries';
+export {
+	useCurriculumOptions,
+	useCurriculums,
+	useGrades,
+	useSubjects,
+	useTopics,
+} from './hooks/curriculum.queries';
 export type { ListSubjectsRequest } from './models/request/subject-list.request';
 export type {
 	CurriculumResponse,

@@ -15,10 +15,7 @@ import {
 import { notify } from '@/shared/notify';
 import type { PagingResult } from '@/shared/types/paging';
 import { curriculumManagementApi } from '../api/curriculum-management.api';
-import {
-	SUBJECT_TOAST_MESSAGES,
-	TOPIC_TOAST_MESSAGES,
-} from '../configurations/messages.const';
+import { SUBJECT_TOAST_MESSAGES, TOPIC_TOAST_MESSAGES } from '../configurations/messages.const';
 import type {
 	SaveSubjectRequest,
 	SaveTopicRequest,
@@ -27,7 +24,7 @@ import type {
 import { curriculumManagementKeys } from './curriculum-management.keys';
 
 /** Admin edits change what the browse pages and the studio picker show too. */
-function invalidateCurriculum(queryClient: QueryClient) {
+export function invalidateCurriculum(queryClient: QueryClient) {
 	void queryClient.invalidateQueries({ queryKey: curriculumManagementKeys.all });
 	void queryClient.invalidateQueries({ queryKey: curriculumKeys.all });
 }
@@ -85,15 +82,19 @@ function useToggleSubjectFlag(
 			const snapshots = queryClient.getQueriesData<PagingResult<SubjectResponse>>({
 				queryKey: listKey,
 			});
-			queryClient.setQueriesData<PagingResult<SubjectResponse>>({ queryKey: listKey }, (old) =>
-				old
-					? {
-							...old,
-							items: old.items.map((item) =>
-								item.id === subject.id ? { ...item, [flag]: !item[flag] } : item,
-							),
-						}
-					: old,
+			queryClient.setQueriesData<PagingResult<SubjectResponse>>(
+				{ queryKey: listKey },
+				(old) =>
+					old
+						? {
+								...old,
+								items: old.items.map((item) =>
+									item.id === subject.id
+										? { ...item, [flag]: !item[flag] }
+										: item,
+								),
+							}
+						: old,
 			);
 			return { snapshots };
 		},
@@ -148,16 +149,19 @@ export function useDeleteSubject() {
 	});
 }
 
-export function useSaveTopic() {
+export function useSaveTopic(custom = false) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
 		mutationFn: async ({ id, request }: { id?: number; request: SaveTopicRequest }) => {
 			if (id) {
-				await curriculumManagementApi.updateTopic(id, request);
+				if (custom) await curriculumManagementApi.updateCustomTopic(id, request);
+				else await curriculumManagementApi.updateTopic(id, request);
 				return id;
 			}
-			return curriculumManagementApi.createTopic(request);
+			return custom
+				? curriculumManagementApi.createCustomTopic(request)
+				: curriculumManagementApi.createTopic(request);
 		},
 		onSuccess: (_data, variables) => {
 			notify.success(
@@ -188,7 +192,9 @@ export function useDeleteTopic() {
 
 	return useMutation({
 		mutationFn: ({ topic }: { topic: TopicResponse }) =>
-			curriculumManagementApi.deleteTopic(topic.id),
+			topic.isOfficial
+				? curriculumManagementApi.deleteTopic(topic.id)
+				: curriculumManagementApi.deleteCustomTopic(topic.id),
 		onSuccess: (_data, { topic }) => {
 			notify.success(TOPIC_TOAST_MESSAGES.deleted(topic.name));
 			invalidateCurriculum(queryClient);

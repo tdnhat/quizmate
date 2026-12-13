@@ -1,3 +1,5 @@
+import { LevelsContainer } from './levels.container';
+import { LEVEL_MESSAGES as M } from '../configurations/messages.const';
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCurriculums, useGrades } from '@/features/curriculum';
@@ -38,6 +40,32 @@ import { TopicsDialogContainer } from './topics-dialog.container';
 const ALL = 'all';
 
 export function CurriculumManagementContainer() {
+	const [params, setParams] = useSearchParams();
+	const tab = params.get('tab');
+	const selected = tab === 'grades' || tab === 'curriculums' ? tab : 'subjects';
+	return (
+		<div className="container mx-auto max-w-6xl space-y-4 p-4">
+			<nav aria-label={M.nav} className="flex flex-wrap gap-2">
+				{(['curriculums', 'grades', 'subjects'] as const).map((key) => (
+					<Button
+						key={key}
+						variant={selected === key ? 'default' : 'outline'}
+						aria-current={selected === key ? 'page' : undefined}
+						onClick={() => setParams(key === 'subjects' ? {} : { tab: key })}
+					>
+						{M[key]}
+					</Button>
+				))}
+			</nav>
+			{selected === 'subjects' ? (
+				<SubjectManagement />
+			) : (
+				<LevelsContainer key={selected} grade={selected === 'grades'} />
+			)}
+		</div>
+	);
+}
+function SubjectManagement() {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const [state, dispatch] = useCurriculumManagementState();
 
@@ -142,7 +170,7 @@ export function CurriculumManagementContainer() {
 	};
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 p-4">
+		<div className="space-y-6">
 			<PageHeader
 				title={SUBJECT_LIST_MESSAGES.title}
 				subtitle={SUBJECT_LIST_MESSAGES.subtitle}

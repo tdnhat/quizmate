@@ -564,6 +564,16 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					<SubjectPickerContainer
 						key={`${draftQuery.data?.id ?? 'new'}-${pickerKey}`}
 						idPrefix="studio"
+						savedSubjectName={
+							draftQuery.data?.subjectId === subjectId
+								? draftQuery.data?.subjectName
+								: undefined
+						}
+						savedTopicName={
+							draftQuery.data?.primaryTopicId === primaryTopicId
+								? draftQuery.data?.primaryTopicName
+								: undefined
+						}
 						subjectId={subjectId}
 						topicId={primaryTopicId}
 						initialCurriculumId={form.getValues('curriculumId')}
@@ -572,6 +582,12 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 						subjectError={form.formState.errors.subjectId?.message}
 						onSubjectChange={(subject) => {
 							const options = { shouldDirty: true, shouldValidate: Boolean(subject) };
+							if (form.getValues('subjectId') !== (subject?.id ?? 0)) {
+								form.getValues('questions').forEach((question, i) => {
+									if (question.topicId)
+										form.setValue(`questions.${i}.topicId`, null, options);
+								});
+							}
 							form.setValue('subjectId', subject?.id ?? 0, options);
 							form.setValue('curriculumId', subject?.curriculumId ?? null, options);
 							form.setValue('gradeId', subject?.gradeId ?? null, options);

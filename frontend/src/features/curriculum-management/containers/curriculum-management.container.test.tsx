@@ -5,10 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { curriculumApi, type SubjectResponse } from '@/features/curriculum';
 import { curriculumManagementApi } from '../api/curriculum-management.api';
-import {
-	SUBJECT_DELETE_MESSAGES,
-	SUBJECT_LIST_MESSAGES,
-} from '../configurations/messages.const';
+import { SUBJECT_DELETE_MESSAGES, SUBJECT_LIST_MESSAGES } from '../configurations/messages.const';
 import { CurriculumManagementContainer } from './curriculum-management.container';
 
 vi.mock('@/shared/ui/select', () => import('@/test/mock-select'));
@@ -59,6 +56,30 @@ describe('CurriculumManagementContainer', () => {
 		});
 	});
 
+	it('can reactivate an inactive curriculum from the admin list', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(curriculumManagementApi, 'listCurriculums').mockResolvedValue([
+			{
+				id: 9,
+				name: 'National',
+				code: 'N',
+				countryCode: null,
+				description: null,
+				displayOrder: 0,
+				isActive: false,
+				gradeCount: 0,
+				createdAt: '2026-12-01T00:00:00Z',
+			},
+		]);
+		const toggle = vi
+			.spyOn(curriculumManagementApi, 'toggleCurriculum')
+			.mockResolvedValue(undefined);
+		renderPage('/admin/curriculum?tab=curriculums');
+		await user.click(await screen.findByRole('button', { name: 'Activate' }));
+		await waitFor(() => expect(toggle.mock.calls[0]?.[0]).toBe(9));
+		expect(curriculumApi.listSubjects).not.toHaveBeenCalled();
+	});
+
 	it('asks for inactive subjects only when the URL says so', async () => {
 		renderPage('/admin/curriculum?isActive=false');
 		await screen.findByText('Mathematics');
@@ -83,7 +104,9 @@ describe('CurriculumManagementContainer', () => {
 				name: SUBJECT_LIST_MESSAGES.rowActionsAriaLabel('Mathematics'),
 			}),
 		);
-		await user.click(screen.getByRole('menuitem', { name: SUBJECT_LIST_MESSAGES.actions.delete }));
+		await user.click(
+			screen.getByRole('menuitem', { name: SUBJECT_LIST_MESSAGES.actions.delete }),
+		);
 		await user.click(
 			await screen.findByRole('button', { name: SUBJECT_DELETE_MESSAGES.confirmButton }),
 		);

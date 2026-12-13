@@ -23,13 +23,13 @@ const SUBJECT: SubjectResponse = {
 	createdAt: '2026-12-01T00:00:00Z',
 };
 
-function renderDialog() {
+function renderDialog(ownerId?: number) {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 	});
 	return render(
 		<QueryClientProvider client={queryClient}>
-			<TopicsDialogContainer subject={SUBJECT} onOpenChange={vi.fn()} />
+			<TopicsDialogContainer ownerId={ownerId} subject={SUBJECT} onOpenChange={vi.fn()} />
 		</QueryClientProvider>,
 	);
 }
@@ -65,6 +65,34 @@ describe('TopicsDialogContainer', () => {
 		).toBeInTheDocument();
 		expect(await screen.findByText('Algebra')).toBeInTheDocument();
 		expect(curriculumApi.listTopics).toHaveBeenCalledWith(1);
+	});
+
+	it('only offers personal actions for the signed-in owner', async () => {
+		const topic = {
+			id: 10,
+			subjectId: 1,
+			parentTopicId: null,
+			parentTopicName: null,
+			name: 'Shared',
+			slug: 'shared',
+			description: null,
+			isOfficial: true,
+			ownerId: null,
+			displayOrder: 0,
+			isActive: true,
+			createdAt: '2026-12-01T00:00:00Z',
+		};
+		vi.spyOn(curriculumApi, 'listTopics').mockResolvedValue([
+			topic,
+			{ ...topic, id: 11, name: 'Mine', isOfficial: false, ownerId: 7 },
+		]);
+		renderDialog(7);
+		expect(
+			await screen.findByRole('button', { name: TOPIC_MESSAGES.rowActionsAriaLabel('Mine') }),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: TOPIC_MESSAGES.rowActionsAriaLabel('Shared') }),
+		).not.toBeInTheDocument();
 	});
 
 	it('offers to add the first topic when there are none', async () => {
