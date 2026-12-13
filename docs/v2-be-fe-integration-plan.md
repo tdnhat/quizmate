@@ -170,8 +170,10 @@ Tách thành ba thay đổi có thể triển khai độc lập. Xác minh lại
 
 ## P10 — Kiểm thử và phát hành
 
+**Đang triển khai** · P9 đã commit tại `e687aac`. Phần kiểm tra tĩnh đã đạt, [kết quả và bảng E1–E5](../frontend/VERIFICATION.md#p10-cross-flow-release-checks). KB còn 0 unmatched và 3 operation chưa gọi, đúng ba ngoại lệ P8. `npm run check` và ArchitectureTests đạt. Riêng ArchitectureTests chạy trên runtime .NET 9 qua roll-forward vì máy chưa có runtime 8. IntegrationTests và năm luồng E1–E5 chưa chạy vì Docker chưa bật.
+
 - [ ] Chạy lại các kịch bản dưới đây trên môi trường local/test. Ghi revision, vai trò, thiết bị, kết quả và liên kết bằng chứng vào VERIFICATION. Không dùng dữ liệu thật của học sinh.
-- [ ] Tạo lại KB sau thay đổi route/API bằng `python -B tools/kb.py generate`, đối chiếu `fe-api` và `fe-api --uncalled` với phụ lục. Mục tiêu 0 unmatched, 0 operation chưa giải trình. Nếu chỉ miễn slug và hai API ghi thì còn 3 uncalled trên tập ban đầu. Không thêm caller giả để đạt chỉ số.
+- [x] Tạo lại KB sau thay đổi route/API bằng `python -B tools/kb.py generate`, đối chiếu `fe-api` và `fe-api --uncalled` với phụ lục. Mục tiêu 0 unmatched, 0 operation chưa giải trình. Nếu chỉ miễn slug và hai API ghi thì còn 3 uncalled trên tập ban đầu. Không thêm caller giả để đạt chỉ số.
 - [ ] Khi có yêu cầu chạy build/test, dùng `npm run check` trong frontend, `python -B tools/kb.py check` từ root, ArchitectureTests và IntegrationTests cho BE theo [README](../README.md). Xác minh database đích trước mọi migration. Ghi rõ kiểm tra chưa chạy.
 - [ ] Triển khai thử cho một lớp sau P4, thêm kho và phân tích sau P6, mở gia đình sau P7, bật riêng các tích hợp P9 sau khi xác nhận quyền. Theo dõi lỗi đăng nhập, nộp trùng, 403/409 bất thường, độ trễ job và email thất bại.
 - [ ] Dừng mở rộng nếu lộ đáp án, sai điểm, mất bài, nhầm người nhận hoặc sai quyền. Tắt chức năng mới bị ảnh hưởng, ngừng job gửi nếu cần, quay về bản FE tương thích trước đó. Giữ dữ liệu đã nộp, đối soát bản ghi rồi mới mở lại. Không tự rollback schema làm mất dữ liệu.

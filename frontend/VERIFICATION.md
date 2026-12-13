@@ -123,6 +123,27 @@ Use the owning teacher, another teacher and two students in isolated sessions. R
 | Generate with explanations on and off, save, then reopen. Check curriculum, grade, stage, subject, primary and question topics, cognitive levels and explanations. | Not run | Not run |
 | Simulate an unknown level, missing requested explanations and timeout. Check the error, unchanged editor and retry. Repeat generation with a legacy subject-only client. | Not run | Not run |
 
+## P10 Cross-flow release checks
+
+Revision `e687aac`, static checks recorded 2026-12-13. Run each flow on the local Docker stack with the seeded fixtures and synthetic data only. Record date, tester, revision, role, device and an evidence link in each cell. Redact tokens, real emails and child details.
+
+| Check | Result |
+| --- | --- |
+| `python -B tools/kb.py check` | Passed: 0 errors, 0 warnings, 150 operations, 0 unresolved |
+| `python -B tools/kb.py fe-api` | 150 call sites, 150 matched, 0 unmatched, 147 operations called |
+| `python -B tools/kb.py fe-api --uncalled` | 3 left: `Quiz.CreateQuiz`, `Quiz.UpdateQuiz`, `Quiz.GetQuizBySlug`, each exempted in the plan appendix |
+| `npm run check` (frontend) | Passed: lint, 35 test files / 133 tests, Tailwind guardrails, build |
+| `dotnet test QuizMate.ArchitectureTests` | 27 passed. The machine has no .NET 8 runtime, so the run used `DOTNET_ROLL_FORWARD=Major` on .NET 9 |
+| `dotnet test QuizMate.IntegrationTests` | Not run: Docker was not running. The project builds with 0 errors |
+
+| ID | Flow | Pass condition | Desktop | Phone |
+| --- | --- | --- | --- | --- |
+| E1 | Admin creates a grade, teacher picks the subject, builds a quiz from the bank, assigns a group, student submits | Gradebook shows the right targets, pinned version, attempts and fractional score | Not run | Not run |
+| E2 | Exam, republish, submit, open history, solo and mistake notebook, then reveal answers | Nothing leaks before reveal. Answers appear once BE allows | Not run | Not run |
+| E3 | Host live from a class, drop network, reconnect, end, aggregate, create remedial assignment | One player keeps one identity. No double-counted analytics | Not run | Not run |
+| E4 | Create child, sign in, take an assignment, read report, upgrade, revoke link | Old links and cache give no access after revocation | Not run | Not run |
+| E5 | Legacy sign-in, AI draft, publish, solo, review, leaderboard, live guest | No regression on desktop or phone | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.
