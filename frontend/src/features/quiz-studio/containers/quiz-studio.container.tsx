@@ -1,7 +1,6 @@
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useEffect, useRef, useState } from 'react';
-import { useMediaQuery } from '@/shared/hooks/use-media-query';
-import { Sheet, SheetContent, SheetTitle } from '@/shared/ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
 import { QuestionOutline } from '../views/question-outline.view';
 import {
 	type SubmitErrorHandler,
@@ -31,12 +30,11 @@ import { useSession } from '@/shared/auth/use-session';
 import { FormField } from '@/shared/forms/form-field';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
-import { AlertCircle, Eye, Plus, RefreshCw } from '@/shared/icons';
+import { AlertCircle, Eye, Plus, RefreshCw, Settings } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
-import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Button, buttonVariants } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -132,7 +130,6 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		name: 'questions',
 	});
 
-	const narrow = useMediaQuery('(max-width: 1023px)');
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const [selected, setSelected] = useState(0);
 	const active = Math.min(selected, Math.max(0, questionsArray.fields.length - 1));
@@ -157,10 +154,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	};
 	const revealField = (index: number | null, path?: string | null) => {
 		if (index !== null) selectQuestion(index);
-		else if (path !== 'title') {
-			if (narrow) setSettingsOpen(true);
-			else document.getElementById('studio-settings')?.scrollIntoView?.({ block: 'start' });
-		}
+		else if (path !== 'title') setSettingsOpen(true);
 		window.setTimeout(() => {
 			if (index === null && (!path || path === 'subjectId' || path === 'primaryTopicId')) {
 				document
@@ -518,175 +512,184 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		mode === 'edit' ? QUIZ_STUDIO_MESSAGES.editTitle : QUIZ_STUDIO_MESSAGES.createTitle;
 
 	const settings = (
-		<Card id="studio-settings" className="@container min-w-0 border-border-default bg-surface">
-			<CardHeader>
-				<CardTitle className="text-lg text-text-primary">
-					{QUIZ_STUDIO_MESSAGES.detailsSectionTitle}
-				</CardTitle>
-			</CardHeader>
-			<CardContent className="space-y-4">
-				<SubjectPickerContainer
-					key={`${draftQuery.data?.id ?? 'new'}-${pickerKey}`}
-					idPrefix="studio"
-					savedSubjectName={
-						draftQuery.data?.subjectId === subjectId
-							? draftQuery.data?.subjectName
-							: undefined
+		<div className="@container min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5">
+			<SubjectPickerContainer
+				key={`${draftQuery.data?.id ?? 'new'}-${pickerKey}`}
+				idPrefix="studio"
+				savedSubjectName={
+					draftQuery.data?.subjectId === subjectId
+						? draftQuery.data?.subjectName
+						: undefined
+				}
+				savedTopicName={
+					draftQuery.data?.primaryTopicId === primaryTopicId
+						? draftQuery.data?.primaryTopicName
+						: undefined
+				}
+				subjectId={subjectId}
+				topicId={primaryTopicId}
+				initialCurriculumId={form.getValues('curriculumId')}
+				initialGradeId={form.getValues('gradeId')}
+				disabled={busy}
+				subjectError={form.formState.errors.subjectId?.message}
+				onSubjectChange={(subject) => {
+					const options = { shouldDirty: true, shouldValidate: Boolean(subject) };
+					if (form.getValues('subjectId') !== (subject?.id ?? 0)) {
+						form.getValues('questions').forEach((question, i) => {
+							if (question.topicId)
+								form.setValue(`questions.${i}.topicId`, null, options);
+						});
 					}
-					savedTopicName={
-						draftQuery.data?.primaryTopicId === primaryTopicId
-							? draftQuery.data?.primaryTopicName
-							: undefined
+					form.setValue('subjectId', subject?.id ?? 0, options);
+					form.setValue('curriculumId', subject?.curriculumId ?? null, options);
+					form.setValue('gradeId', subject?.gradeId ?? null, options);
+					form.setValue('primaryTopicId', null, options);
+					if (subject) {
+						form.setValue(
+							'educationStage',
+							toEducationStageName(subject.educationStage),
+							options,
+						);
 					}
-					subjectId={subjectId}
-					topicId={primaryTopicId}
-					initialCurriculumId={form.getValues('curriculumId')}
-					initialGradeId={form.getValues('gradeId')}
-					disabled={busy}
-					subjectError={form.formState.errors.subjectId?.message}
-					onSubjectChange={(subject) => {
-						const options = { shouldDirty: true, shouldValidate: Boolean(subject) };
-						if (form.getValues('subjectId') !== (subject?.id ?? 0)) {
-							form.getValues('questions').forEach((question, i) => {
-								if (question.topicId)
-									form.setValue(`questions.${i}.topicId`, null, options);
-							});
-						}
-						form.setValue('subjectId', subject?.id ?? 0, options);
-						form.setValue('curriculumId', subject?.curriculumId ?? null, options);
-						form.setValue('gradeId', subject?.gradeId ?? null, options);
-						form.setValue('primaryTopicId', null, options);
-						if (subject) {
-							form.setValue(
-								'educationStage',
-								toEducationStageName(subject.educationStage),
-								options,
-							);
-						}
-					}}
-					onTopicChange={(topicId) =>
-						form.setValue('primaryTopicId', topicId, { shouldDirty: true })
-					}
-				/>
+				}}
+				onTopicChange={(topicId) =>
+					form.setValue('primaryTopicId', topicId, { shouldDirty: true })
+				}
+			/>
 
-				<div className="grid grid-cols-1 gap-4">
-					<FormField
-						control={form.control}
-						name="difficulty"
-						label={QUIZ_STUDIO_MESSAGES.fields.difficulty}
-					>
-						{(field, fieldProps) => (
-							<Select
-								value={field.value}
-								onValueChange={field.onChange}
-								disabled={busy}
-							>
-								<SelectTrigger id={fieldProps.id}>
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="Beginner">Beginner</SelectItem>
-									<SelectItem value="Intermediate">Intermediate</SelectItem>
-									<SelectItem value="Advanced">Advanced</SelectItem>
-								</SelectContent>
-							</Select>
-						)}
-					</FormField>
-
-					<FormField
-						control={form.control}
-						name="timeMinutes"
-						label={QUIZ_STUDIO_MESSAGES.fields.timeMinutes}
-					>
-						{(field, fieldProps) => (
-							<Input
-								{...field}
-								{...fieldProps}
-								value={field.value ?? ''}
-								onChange={(e) =>
-									field.onChange(e.target.value ? Number(e.target.value) : null)
-								}
-								type="number"
-								min={1}
-								disabled={busy}
-							/>
-						)}
-					</FormField>
-
-					<FormField
-						control={form.control}
-						name="passingScore"
-						label={QUIZ_STUDIO_MESSAGES.fields.passingScore}
-					>
-						{(field, fieldProps) => (
-							<Input
-								{...field}
-								{...fieldProps}
-								type="number"
-								min={0}
-								max={100}
-								disabled={busy}
-							/>
-						)}
-					</FormField>
-				</div>
+			<div className="grid grid-cols-1 gap-4">
+				<FormField
+					control={form.control}
+					name="difficulty"
+					label={QUIZ_STUDIO_MESSAGES.fields.difficulty}
+				>
+					{(field, fieldProps) => (
+						<Select value={field.value} onValueChange={field.onChange} disabled={busy}>
+							<SelectTrigger id={fieldProps.id}>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="Beginner">Beginner</SelectItem>
+								<SelectItem value="Intermediate">Intermediate</SelectItem>
+								<SelectItem value="Advanced">Advanced</SelectItem>
+							</SelectContent>
+						</Select>
+					)}
+				</FormField>
 
 				<FormField
 					control={form.control}
-					name="description"
-					label={QUIZ_STUDIO_MESSAGES.fields.description}
+					name="timeMinutes"
+					label={QUIZ_STUDIO_MESSAGES.fields.timeMinutes}
 				>
 					{(field, fieldProps) => (
-						<Textarea
+						<Input
 							{...field}
 							{...fieldProps}
-							rows={3}
-							placeholder={QUIZ_STUDIO_MESSAGES.fields.descriptionPlaceholder}
+							value={field.value ?? ''}
+							onChange={(e) =>
+								field.onChange(e.target.value ? Number(e.target.value) : null)
+							}
+							type="number"
+							min={1}
 							disabled={busy}
 						/>
 					)}
 				</FormField>
 
-				<div className="space-y-1.5">
-					<Label>{QUIZ_STUDIO_MESSAGES.fields.tags}</Label>
-					<Controller
-						control={form.control}
-						name="tags"
-						render={({ field }) => (
-							<TagInput
-								value={field.value}
-								onChange={field.onChange}
-								placeholder={QUIZ_STUDIO_MESSAGES.fields.tagsPlaceholder}
-								ariaLabel={QUIZ_STUDIO_MESSAGES.fields.tags}
-								disabled={busy}
-							/>
-						)}
-					/>
-				</div>
+				<FormField
+					control={form.control}
+					name="passingScore"
+					label={QUIZ_STUDIO_MESSAGES.fields.passingScore}
+				>
+					{(field, fieldProps) => (
+						<Input
+							{...field}
+							{...fieldProps}
+							type="number"
+							min={0}
+							max={100}
+							disabled={busy}
+						/>
+					)}
+				</FormField>
+			</div>
 
+			<FormField
+				control={form.control}
+				name="description"
+				label={QUIZ_STUDIO_MESSAGES.fields.description}
+			>
+				{(field, fieldProps) => (
+					<Textarea
+						{...field}
+						{...fieldProps}
+						rows={3}
+						placeholder={QUIZ_STUDIO_MESSAGES.fields.descriptionPlaceholder}
+						disabled={busy}
+					/>
+				)}
+			</FormField>
+
+			<div className="space-y-1.5">
+				<Label>{QUIZ_STUDIO_MESSAGES.fields.tags}</Label>
 				<Controller
 					control={form.control}
-					name="isPublic"
+					name="tags"
 					render={({ field }) => (
-						<div className="flex items-center gap-2">
-							<Checkbox
-								id="studio-is-public"
-								checked={field.value}
-								onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-								disabled={busy}
-							/>
-							<Label htmlFor="studio-is-public">
-								{QUIZ_STUDIO_MESSAGES.fields.visibility}
-							</Label>
-						</div>
+						<TagInput
+							value={field.value}
+							onChange={field.onChange}
+							placeholder={QUIZ_STUDIO_MESSAGES.fields.tagsPlaceholder}
+							ariaLabel={QUIZ_STUDIO_MESSAGES.fields.tags}
+							disabled={busy}
+						/>
 					)}
 				/>
-			</CardContent>
-		</Card>
+			</div>
+
+			<Controller
+				control={form.control}
+				name="isPublic"
+				render={({ field }) => (
+					<div className="flex items-center gap-2">
+						<Checkbox
+							id="studio-is-public"
+							checked={field.value}
+							onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+							disabled={busy}
+						/>
+						<Label htmlFor="studio-is-public">
+							{QUIZ_STUDIO_MESSAGES.fields.visibility}
+						</Label>
+					</div>
+				)}
+			/>
+		</div>
 	);
 	return (
 		<div className="@container flex h-[calc(100dvh-3.5rem)] min-h-[20rem] min-w-0 flex-col gap-2 py-2">
 			<StudioActionBarView
+				settings={
+					<Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
+						<SheetTrigger
+							className={buttonVariants({
+								variant: 'ghost',
+								size: 'sm',
+								className: 'min-h-11 justify-self-end',
+							})}
+						>
+							<Settings className="size-4 shrink-0" aria-hidden="true" />
+							{QUIZ_STUDIO_MESSAGES.settings}
+						</SheetTrigger>
+						<SheetContent className="w-full gap-0 bg-surface sm:max-w-lg">
+							<SheetTitle className="shrink-0 border-b border-border-default py-4 pr-14 pl-5 text-lg text-text-primary">
+								{QUIZ_STUDIO_MESSAGES.settings}
+							</SheetTitle>
+							{settings}
+						</SheetContent>
+					</Sheet>
+				}
 				isDirty={dirty}
 				saved={saved && !isStaleDraft}
 				saveFailed={saveFailed && !isStaleDraft}
@@ -815,17 +818,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 				{hasPublishedVersion && (
 					<p className="text-sm text-text-secondary">{QUIZ_STUDIO_MESSAGES.pending}</p>
 				)}
-				{narrow && (
-					<Button
-						variant="outline"
-						type="button"
-						className="min-h-11 w-full"
-						onClick={() => setSettingsOpen(true)}
-					>
-						{QUIZ_STUDIO_MESSAGES.settings}
-					</Button>
-				)}
-				<div className="grid min-w-0 items-start gap-4 md:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[11rem_minmax(0,1fr)_16rem] xl:grid-cols-[13rem_minmax(0,1fr)_18rem]">
+				<div className="grid min-w-0 items-start gap-4 md:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-6">
 					<QuestionOutline
 						items={questionsArray.fields.map((q, i) => ({
 							id: q.id,
@@ -908,17 +901,6 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 							),
 						)}
 					</div>
-
-					{narrow ? (
-						<Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
-							<SheetContent className="w-full overflow-y-auto bg-surface p-4 sm:max-w-md">
-								<SheetTitle>{QUIZ_STUDIO_MESSAGES.settings}</SheetTitle>
-								{settings}
-							</SheetContent>
-						</Sheet>
-					) : (
-						settings
-					)}
 				</div>
 			</div>
 			{importOpen && canImport && (

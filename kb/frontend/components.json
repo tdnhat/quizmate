@@ -2466,7 +2466,7 @@
       "name": "QuizStudioContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 95,
+      "line": 93,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2479,7 +2479,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 975,
+      "line": 957,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2492,7 +2492,7 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 979,
+      "line": 961,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2583,7 +2583,7 @@
       "name": "StudioActionBarView",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/studio-action-bar.view.tsx",
-      "line": 21,
+      "line": 23,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -3372,10 +3372,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/hooks",
-      "importers": 4,
+      "importers": 3,
       "importedBy": [
         "app-shell",
-        "quiz-studio",
         "shared"
       ]
     },
@@ -3813,7 +3812,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 15,
       "importedBy": [
         "account",
         "app-shell",
@@ -3832,7 +3831,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 15,
       "importedBy": [
         "account",
         "app-shell",
@@ -3851,7 +3850,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 12,
+      "importers": 11,
       "importedBy": [
         "account",
         "app-shell",
@@ -3884,7 +3883,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 15,
       "importedBy": [
         "account",
         "app-shell",
@@ -4936,9 +4935,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "app-shell",
+        "quiz-studio",
         "quizzes"
       ]
     },

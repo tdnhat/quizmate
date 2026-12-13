@@ -334,7 +334,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 19,
-        "lines": 3220,
+        "lines": 3205,
         "filesOver300": 3,
         "components": 8,
         "hooks": 4,

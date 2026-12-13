@@ -20,7 +20,6 @@ export const QUIZ_STUDIO_MESSAGES = {
 		archived: 'Archived',
 	},
 	viewQuizButton: 'View quiz',
-	detailsSectionTitle: 'Quiz Details',
 	questionsSectionTitle: 'Questions',
 	addQuestionButton: 'Add Question',
 	removeQuestionButton: 'Remove question',
