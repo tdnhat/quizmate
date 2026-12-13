@@ -63,7 +63,7 @@ export function LoginFormView({
 
 					<FormField
 						control={control}
-						name="email"
+						name="identifier"
 						label={ACCOUNT_LOGIN_MESSAGES.emailLabel}
 						required
 					>
@@ -71,8 +71,8 @@ export function LoginFormView({
 							<Input
 								{...field}
 								{...fieldProps}
-								type="email"
-								autoComplete="email"
+								type="text"
+								autoComplete="username"
 								placeholder={ACCOUNT_LOGIN_MESSAGES.emailPlaceholder}
 								disabled={isSubmitting}
 							/>

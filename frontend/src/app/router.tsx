@@ -1,3 +1,4 @@
+import { useAccountUpdates } from './use-account-updates';
 import { lazy, useEffect } from 'react';
 import { createBrowserRouter, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -6,6 +7,11 @@ import { CurriculumManagementPage } from '@/features/curriculum-management/lazy'
 import { SubjectsPage, SubjectDetailPage } from '@/features/curriculum/lazy';
 import { HomePage } from '@/features/discover/lazy';
 import { LandingPage } from '@/features/landing/lazy';
+import { ReviewDetailPage } from '@/features/reviews/lazy';
+import { FamilyPage, CompleteUpgradePage } from '@/features/family/lazy';
+import { LearningPage, HeatmapPage } from '@/features/analytics/lazy';
+import { AssignmentsPage, AssignmentPage, AssignmentTakePage } from '@/features/assignments/lazy';
+import { ClassroomsPage, ClassroomDetailPage } from '@/features/classrooms/lazy';
 import { LibraryPage } from '@/features/library/lazy';
 import {
 	JoinQuizPage,
@@ -14,9 +20,12 @@ import {
 	HostSessionPage,
 	QuizSessionReportPage,
 } from '@/features/quiz-sessions/lazy';
+import { QuestionBankPage } from '@/features/question-bank/lazy';
 import { CreateQuizPage, EditQuizPage } from '@/features/quiz-studio/lazy';
 import {
 	QuizzesPage,
+	AdminQuizzesPage,
+	AdminResultsPage,
 	AllQuizzesPage,
 	QuizDetailPage,
 	TakeQuizPage,
@@ -44,6 +53,7 @@ function UnauthorizedBridge() {
 	useEffect(() => {
 		registerUnauthorizedHandler(() => {
 			clearSession();
+			if (location.pathname === APP_ROUTES.completeUpgrade) return;
 			const returnUrl = encodeURIComponent(`${location.pathname}${location.search}`);
 			navigate(`${APP_ROUTES.login}?returnUrl=${returnUrl}`, { replace: true });
 		});
@@ -53,6 +63,7 @@ function UnauthorizedBridge() {
 }
 
 function RootProviders() {
+	useAccountUpdates();
 	return (
 		<>
 			<UnauthorizedBridge />
@@ -81,6 +92,10 @@ export const router = createBrowserRouter([
 				],
 			},
 			{
+				element: <AuthLayout />,
+				children: [{ path: APP_ROUTES.completeUpgrade, element: <CompleteUpgradePage /> }],
+			},
+			{
 				element: <RequireGuest />,
 				children: [
 					{
@@ -101,10 +116,28 @@ export const router = createBrowserRouter([
 					{ path: APP_ROUTES.quizzes, element: <QuizzesPage /> },
 					{ path: APP_ROUTES.quizzesAll, element: <AllQuizzesPage /> },
 					{ path: '/quizzes/:quizId', element: <QuizDetailPage /> },
+					{ path: '/quizzes/by-slug/:slug', element: <QuizDetailPage /> },
+					{ path: '/quizzes/:quizId/reviews/:reviewId', element: <ReviewDetailPage /> },
 					{
 						element: <RequireAuth />,
 						children: [
 							{ path: APP_ROUTES.home, element: <HomePage /> },
+							{ path: APP_ROUTES.family, element: <FamilyPage /> },
+							{ path: APP_ROUTES.learning, element: <LearningPage /> },
+							{ path: '/classrooms/:classroomId/heatmap', element: <HeatmapPage /> },
+							{ path: APP_ROUTES.assignments, element: <AssignmentsPage /> },
+							{ path: '/assignments/:assignmentId', element: <AssignmentPage /> },
+							{
+								path: '/assignments/:assignmentId/take',
+								element: <AssignmentTakePage />,
+							},
+							{
+								path: '/classrooms/:classroomId/assignments',
+								element: <AssignmentsPage />,
+							},
+							{ path: APP_ROUTES.classrooms, element: <ClassroomsPage /> },
+							{ path: '/classrooms/:classroomId', element: <ClassroomDetailPage /> },
+							{ path: APP_ROUTES.questionBank, element: <QuestionBankPage /> },
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
 							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },
@@ -126,6 +159,18 @@ export const router = createBrowserRouter([
 							{
 								element: <RequireRole role="Admin" />,
 								children: [
+									{
+										path: APP_ROUTES.adminQuizzes,
+										element: <AdminQuizzesPage />,
+									},
+									{
+										path: APP_ROUTES.adminResults,
+										element: <AdminResultsPage />,
+									},
+									{
+										path: '/admin/results/:resultId',
+										element: <QuizResultsPage admin />,
+									},
 									{
 										path: APP_ROUTES.adminCurriculum,
 										element: <CurriculumManagementPage />,

@@ -253,6 +253,14 @@ public sealed class CurriculumTests(QuizMateApiFactory api)
         await client.GetJsonAsync($"/api/curriculums/{id}", HttpStatusCode.NotFound);
         Assert.DoesNotContain(await client.GetAsync<List<CurriculumResponse>>("/api/curriculums"), curriculum => curriculum.Id == id);
 
+        var all = await client.GetAsync<List<CurriculumResponse>>("/api/curriculums?includeInactive=true");
+        Assert.Contains(all, item => item.Id == id && !item.IsActive);
+        var detail = $"/api/curriculums/{id}?includeInactive=true";
+        Assert.False((await client.GetAsync<CurriculumResponse>(detail)).IsActive);
+        using var guest = api.Client();
+        await guest.GetJsonAsync(detail, HttpStatusCode.NotFound);
+        Assert.DoesNotContain(await guest.GetAsync<List<CurriculumResponse>>("/api/curriculums?includeInactive=true"), item => item.Id == id);
+
         var on = await (await client.PostAsync($"/api/curriculums/{id}/toggle-active", null))
             .ShouldHaveStatus<ToggleActiveCurriculumItemResponse>(HttpStatusCode.OK);
         Assert.True(on.IsActive);
@@ -335,6 +343,14 @@ public sealed class CurriculumTests(QuizMateApiFactory api)
         Assert.False(off.IsActive);
         await client.GetJsonAsync($"/api/grades/{id}", HttpStatusCode.NotFound);
         Assert.Empty(await client.GetAsync<List<GradeResponse>>($"/api/curriculums/{curriculumId}/grades"));
+
+        var all = await client.GetAsync<List<GradeResponse>>($"/api/curriculums/{curriculumId}/grades?includeInactive=true");
+        Assert.Contains(all, item => item.Id == id && !item.IsActive);
+        var detail = $"/api/grades/{id}?includeInactive=true";
+        Assert.False((await client.GetAsync<GradeResponse>(detail)).IsActive);
+        using var guest = api.Client();
+        await guest.GetJsonAsync(detail, HttpStatusCode.NotFound);
+        Assert.DoesNotContain(await guest.GetAsync<List<GradeResponse>>($"/api/curriculums/{curriculumId}/grades?includeInactive=true"), item => item.Id == id);
 
         var on = await (await client.PostAsync($"/api/grades/{id}/toggle-active", null))
             .ShouldHaveStatus<ToggleActiveCurriculumItemResponse>(HttpStatusCode.OK);

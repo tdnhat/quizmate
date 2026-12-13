@@ -12,7 +12,7 @@ updated: 2026-12-11
 
 ## Owns
 
-Creating and editing quiz drafts (metadata, subject and primary topic, tags, questions of all six types, answers), AI draft generation, and publishing a draft to its published copy. Read the [draft/publish skill](../../../skills/quizmate-draft-publish/SKILL.md) before changing publish or versioning.
+Creating and editing quiz drafts (metadata, subject and primary topic, tags, questions of all six types, answers), AI draft generation, and publishing a draft to its published copy. Read the `quizmate-draft-publish` skill before changing publish or versioning.
 
 ## Layout
 
@@ -20,6 +20,7 @@ Creating and editing quiz drafts (metadata, subject and primary topic, tags, que
 - `frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx`: `FormDialog` that calls `POST quizzes/generate-draft` and fills the form.
 - `frontend/src/features/quiz-studio/containers/question-editor.container.tsx`: one question card with the per-type answer editor (choice, true/false, fill-in-the-blank accepted answers, matching pairs, ordering rows) and grading options.
 - Schema: `frontend/src/features/quiz-studio/configurations/quiz-studio.schema.ts`; copy in `messages.const.ts`.
+- AI generation starts with the editor selection. The server resolves the active subject hierarchy and visible topic. The mapper prefers returned grade and curriculum IDs and falls back to the dialog selection on older servers. A failed generation leaves the editor intact.
 - Mapper: `frontend/src/features/quiz-studio/mappers/quiz-studio-form.mapper.ts` converts draft ⇄ form values ⇄ `SaveQuizDraftRequest` (stage as a number, `orderIndex` from row position, `gradingConfig` JSON that keeps keys the studio does not edit) and AI drafts into form values.
 - API: `frontend/src/features/quiz-studio/api/quiz-studio.api.ts` (`quizStudioApi`) calls `Quiz.GetQuizForEdit`, `CreateDraft`, `UpdateDraft`, `PublishQuiz`, `ValidatePublish`, `GetPublishStatus`, `GenerateAiQuiz` (own longer timeout), the image upload and delete operations, and the lifecycle operations library uses (`ArchiveQuiz`, `ReactivateQuiz`, `DuplicateQuiz`, `UpdateQuizVisibility`, `DeleteQuiz`).
 - Phase 11 adds `utils/validate-for-publish.utility.ts` (one pure `validateForPublish`), `utils/poll-publish-tracking.utility.ts`, and `views/publish-checklist.view.tsx` inside the feature folder.

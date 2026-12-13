@@ -42,6 +42,17 @@ internal sealed class BackgroundJobManager : IBackgroundJobManager
         return jobId;
     }
 
+    public string Schedule<T>(Expression<Func<T, Task>> methodCall, TimeSpan delay)
+    {
+        if (_dbFactory.DbContext.Database.CurrentTransaction != null)
+        {
+            // Deferred jobs are released as enqueued, which would drop the delay.
+            throw new InvalidOperationException("Delayed jobs must be scheduled after the transaction commits.");
+        }
+
+        return _backgroundJobClient.Schedule(methodCall, delay);
+    }
+
     internal void Flush(Guid transactionId) => ChangeDeferredJobsState(transactionId, new EnqueuedState());
 
     internal void Rollback(Guid transactionId) => ChangeDeferredJobsState(transactionId, new DeletedState());

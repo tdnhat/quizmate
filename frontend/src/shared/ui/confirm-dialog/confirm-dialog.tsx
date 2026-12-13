@@ -13,13 +13,7 @@ import {
 import { Button } from '../button';
 import { Input } from '../input';
 import { Label } from '../label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '../select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
 import { UI_MESSAGES } from '../ui-messages.const';
 
 export interface ConfirmDialogProps {
@@ -107,14 +101,9 @@ export function ConfirmDialog({
 		<AlertDialog open={open} onOpenChange={handleOpenChange}>
 			<AlertDialogContent
 				className={cn('max-sm:max-w-[calc(100%-2rem)]', className)}
-				onOpenAutoFocus={(event) => {
-					event.preventDefault();
-					if (tone === 'danger' && !hideCancel) {
-						cancelRef.current?.focus();
-					} else {
-						confirmRef.current?.focus();
-					}
-				}}
+				initialFocus={() =>
+					tone === 'danger' && !hideCancel ? cancelRef.current : confirmRef.current
+				}
 			>
 				<AlertDialogHeader>
 					<AlertDialogTitle className="flex items-center gap-2">

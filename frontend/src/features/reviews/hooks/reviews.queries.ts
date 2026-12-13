@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSession } from '@/shared/auth/use-session';
 import { notify } from '@/shared/notify';
 import { reviewsApi } from '../api/reviews.api';
 import { REVIEWS_MESSAGES } from '../configurations/messages.const';
@@ -64,5 +65,17 @@ export function useDeleteReview(quizId: number) {
 			notify.success(REVIEWS_MESSAGES.toasts.deleted);
 			void queryClient.invalidateQueries({ queryKey: reviewsKeys.byQuiz(quizId) });
 		},
+	});
+}
+
+export function useReviewDetail(quizId: number, reviewId: number) {
+	const { user } = useSession();
+	return useQuery({
+		queryKey: reviewsKeys.detail(quizId, reviewId, user?.id ?? 0),
+		queryFn: ({ signal }) => reviewsApi.byId(quizId, reviewId, signal),
+		enabled: !!quizId && !!reviewId,
+		retry: false,
+		staleTime: 0,
+		gcTime: 0,
 	});
 }

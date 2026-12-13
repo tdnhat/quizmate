@@ -11,7 +11,11 @@ namespace QuizMate.Contracts.QuizGeneration.Responses
         int PassingScore,
         bool IsPublic,
         List<string> Tags,
-        List<GeneratedQuizQuestionResponse> Questions);
+        List<GeneratedQuizQuestionResponse> Questions)
+    {
+        public int? CurriculumId { get; init; }
+        public int? GradeId { get; init; }
+    }
 
     public sealed record GeneratedQuizQuestionResponse(
         string Text,

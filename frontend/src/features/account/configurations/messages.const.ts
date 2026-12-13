@@ -1,27 +1,29 @@
 export const ACCOUNT_LOGIN_MESSAGES = {
-	title: 'Welcome back',
-	subtitle: 'Sign in to your QuizMate account to continue',
-	emailLabel: 'Email',
-	emailPlaceholder: 'you@example.com',
+	title: 'Sign in to QuizMate',
+	subtitle: 'Use your email or username.',
+	emailLabel: 'Email or username',
+	emailPlaceholder: 'Email or username',
 	passwordLabel: 'Password',
 	passwordPlaceholder: 'Enter your password',
 	submitButton: 'Sign in',
 	submittingButton: 'Signing in...',
 	noAccountPrompt: "Don't have an account?",
 	registerLink: 'Create one',
-	invalidCredentials: 'Invalid email or password.',
+	invalidCredentials: 'Check your email or username and password.',
 	rateLimited: (seconds?: number) =>
 		seconds
 			? `Too many login attempts. Try again in ${seconds} seconds.`
 			: 'Too many login attempts. Please try again later.',
 	validation: {
-		emailRequired: 'Email is required.',
-		emailInvalid: 'Enter a valid email address.',
+		emailRequired: 'Enter your email or username.',
 		passwordRequired: 'Password is required.',
 	},
 } as const;
 
 export const ACCOUNT_REGISTER_MESSAGES = {
+	roles: 'How will you use QuizMate?',
+	defaultRole: 'Default role',
+	invalidDefault: 'Choose one of your selected roles.',
 	title: 'Create an account',
 	subtitle: 'Join QuizMate to create, share, and play quizzes',
 	usernameLabel: 'Username',
@@ -90,4 +92,34 @@ export const ACCOUNT_TOAST_MESSAGES = {
 	avatarUploaded: 'Updated profile picture',
 	avatarDeleted: 'Removed profile picture',
 	passwordChanged: 'Updated password',
+} as const;
+
+export const PERSONA_MESSAGES = {
+	unavailable: (id: string) => `#${id} (unavailable)`,
+	roles: 'Account roles',
+	active: 'Default',
+	activate: 'Activate',
+	makeDefault: 'Make default',
+	saved: 'Changes saved.',
+	student: 'Student profile',
+	teacher: 'Teacher profile',
+	learningGoal: 'Learning goal',
+	bio: 'Bio',
+	specialization: 'Specialization',
+	organizationName: 'Organization',
+	stage: 'Education stage',
+	curriculum: 'Curriculum',
+	grade: 'Grade',
+	none: 'Not selected',
+	save: 'Save changes',
+	saving: 'Saving�',
+	retry: 'Retry',
+	loadError: 'Could not load study options.',
+	stages: {
+		Primary: 'Primary',
+		LowerSecondary: 'Lower secondary',
+		UpperSecondary: 'Upper secondary',
+		HigherEd: 'Higher education',
+		Professional: 'Professional',
+	},
 } as const;

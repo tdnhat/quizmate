@@ -94,13 +94,14 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
             studentIds,
         })).ShouldHaveStatus<int>(HttpStatusCode.Created);
 
-    private async Task<HttpResponseMessage> SubmitAsync(ClassSetup setup, TestUser student, int assignmentId)
+    private async Task<HttpResponseMessage> SubmitAsync(ClassSetup setup, TestUser student, int assignmentId, int? expectedAttemptCount = null)
     {
         var questions = await api.GetPublishedQuestionsAsync(setup.Quiz);
         return await api.Client(student).PostAsJsonAsync("/api/results", new SubmitResultRequest
         {
             QuizId = setup.Quiz.Id,
             AssignmentId = assignmentId,
+            ExpectedAttemptCount = expectedAttemptCount,
             TimeTaken = 30,
             ResultAnswers = questions.Select(question => new SubmitResultAnswerRequest
             {
@@ -348,6 +349,27 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task RetryAfterLostResponse_RejectsStaleAttemptCountAndShowsOnlyOwnResult()
+    {
+        var setup = await CreateClassAsync();
+        var id = await CreateAssignmentAsync(setup);
+        var student = setup.Students[0];
+        var resultId = await (await SubmitAsync(setup, student, id, 0)).ShouldHaveStatus<int>(HttpStatusCode.Created);
+        await (await SubmitAsync(setup, student, id, 0)).ShouldHaveStatus(HttpStatusCode.Conflict);
+
+        var url = $"/api/assignments/{id}";
+        var own = await api.Client(student).GetAsync<AssignmentResponse>(url);
+        Assert.Equal(1, own.MyAttemptCount);
+        Assert.Equal(resultId, own.MyLatestResultId);
+        Assert.False(own.CanManage);
+        var teacher = await api.Client(setup.Teacher).GetAsync<AssignmentResponse>(url);
+        Assert.True(teacher.CanManage);
+        Assert.Equal(0, teacher.MyAttemptCount);
+        Assert.Null(teacher.MyLatestResultId);
+        await (await SubmitAsync(setup, student, id, 1)).ShouldHaveStatus(HttpStatusCode.Created);
+    }
+
+    [Fact]
     public async Task MaxAttempts_AllowsUpToLimit()
     {
         var setup = await CreateClassAsync();
@@ -374,6 +396,36 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
     #endregion
 
     #region Failure cases
+
+    [Fact]
+    public async Task GroupChanges_RefreshOnlyCurrentTargetsAndInvalidateFormerAccess()
+    {
+        var setup = await CreateClassAsync(2);
+        var first = setup.Students[0];
+        var second = setup.Students[1];
+        var groupId = await CreateGroupAsync(setup, first.Id);
+        await using var member = await HubClient.ConnectAsync(api, first);
+        await using var outside = await HubClient.ConnectAsync(api, second);
+        var assignmentId = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id
+            , targetType: AssignmentTargetType.Group
+            , targetGroupId: groupId));
+
+        var envelope = await member.NextEnvelopeAsync(WebSocketEnum.MessageContentType.AssignmentsChanged);
+        Assert.Equal("AccountUpdatesHub", envelope.GetProperty("action").GetString());
+        var payload = envelope.GetProperty("data").GetProperty("message");
+        Assert.Equal(1, payload.GetProperty("version").GetInt32());
+        Assert.Single(payload.EnumerateObject());
+        await Assert.ThrowsAsync<TimeoutException>(() =>
+            outside.NextAsync(WebSocketEnum.MessageContentType.AssignmentsChanged, timeoutSeconds: 1));
+
+        await (await api.Client(setup.Teacher).PutAsJsonAsync(
+            $"/api/classrooms/{setup.ClassroomId}/groups/{groupId}/members", new { studentIds = new[] { second.Id } }))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        await member.NextAsync(WebSocketEnum.MessageContentType.AccessChanged);
+        await outside.NextAsync(WebSocketEnum.MessageContentType.AccessChanged);
+        await api.Client(first).GetJsonAsync($"/api/assignments/{assignmentId}/take", HttpStatusCode.NotFound);
+        await api.Client(second).GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+    }
 
     [Fact]
     public async Task DeleteGroup_TargetedByAnAssignment_ReturnsConflictUntilTheAssignmentIsGone()

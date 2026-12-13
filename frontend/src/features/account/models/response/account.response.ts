@@ -1,12 +1,5 @@
-export interface UserResponse {
-	id: number;
-	email: string | null;
-	userName: string | null;
-	displayName: string;
-	avatarUrl: string;
-	phoneNumber: string | null;
-	role: string;
-	createdAt: string;
+import type { SessionUser } from '@/shared/auth/session.queries';
+export interface UserResponse extends SessionUser {
 	token: string;
 }
 

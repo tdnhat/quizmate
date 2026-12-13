@@ -33,6 +33,8 @@ namespace QuizMate.Contracts.Analytics.Responses
     public sealed class StudentSkillMapResponse
     {
         public int StudentId { get; set; }
+        public bool HasAttempts { get; set; }
+        public bool HasPendingAnalytics { get; set; }
         public decimal OverallMastery { get; set; }
         public List<TopicMasteryItemResponse> Strengths { get; set; } = [];
         public List<TopicMasteryItemResponse> Weaknesses { get; set; } = [];

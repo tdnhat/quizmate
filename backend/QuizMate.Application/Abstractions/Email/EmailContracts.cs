@@ -4,7 +4,8 @@ namespace QuizMate.Application.Abstractions.Email
         , string Subject
         , string HtmlBody
         , string PlainTextBody
-        , string? ReplyTo = null);
+        , string? ReplyTo = null
+        , string? IdempotencyKey = null);
 
     public sealed record EmailSendResult(bool IsSuccess
         , string Provider
@@ -20,6 +21,8 @@ namespace QuizMate.Application.Abstractions.Email
 
     public interface IEmailSendingService
     {
+        Task SendWeeklyDigestAsync(int digestId, CancellationToken cancellationToken);
+
         Task<EmailSendResult> SendManagedChildUpgradeAsync(int childUserId
             , string recipientEmail
             , string childDisplayName

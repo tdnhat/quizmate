@@ -1,3 +1,4 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import type { PublishValidationError } from '@/shared/api/api-error';
 import { AlertCircle } from '@/shared/icons';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
@@ -19,7 +20,9 @@ export function PublishChecklistView({ errors, onSelect }: PublishChecklistViewP
 			<AlertCircle className="h-4 w-4" aria-hidden="true" />
 			<AlertTitle>{QUIZ_STUDIO_MESSAGES.publishErrorsTitle(errors.length)}</AlertTitle>
 			<AlertDescription>
-				{hasBroken && <p className="text-xs">{QUIZ_STUDIO_MESSAGES.brokenReferencesTitle}</p>}
+				{hasBroken && (
+					<p className="text-xs">{QUIZ_STUDIO_MESSAGES.brokenReferencesTitle}</p>
+				)}
 				<ul className="mt-1 space-y-2 text-xs">
 					{groups.map((group) => (
 						<li key={group.questionIndex ?? 'quiz'}>
@@ -29,13 +32,13 @@ export function PublishChecklistView({ errors, onSelect }: PublishChecklistViewP
 							<ul className="list-disc pl-5">
 								{group.errors.map((error, idx) => (
 									<li key={`${error.field}-${idx}`}>
-										<button
+										<ActionButton
 											type="button"
 											className="text-left underline-offset-2 hover:underline focus-visible:underline"
 											onClick={() => onSelect(error)}
 										>
 											{error.message}
-										</button>
+										</ActionButton>
 										{error.isBroken && (
 											<span className="ml-2 text-xs font-medium">
 												{QUIZ_STUDIO_MESSAGES.brokenBadge}

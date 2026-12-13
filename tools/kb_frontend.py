@@ -44,6 +44,10 @@ EXTS = (".ts", ".tsx")
 # Keys follow the glossary and, where one exists, the backend area of the same name.
 FEATURE_AREAS = (
     "account",
+    "family",
+    "analytics",
+    "assignments",
+    "classrooms",
     "curriculum",
     "curriculum-management",
     "discover",
@@ -52,6 +56,7 @@ FEATURE_AREAS = (
     "library",
     "quiz-sessions",
     "quiz-studio",
+    "question-bank",
     "quizzes",
     "reviews",
 )

@@ -132,6 +132,18 @@
           "type": "bool"
         },
         {
+          "name": "MyAttemptCount",
+          "type": "int"
+        },
+        {
+          "name": "MyLatestResultId",
+          "type": "int?"
+        },
+        {
+          "name": "CanManage",
+          "type": "bool"
+        },
+        {
           "name": "SubmissionCount",
           "type": "int"
         },
@@ -370,6 +382,10 @@
         {
           "name": "IsArchived",
           "type": "bool"
+        },
+        {
+          "name": "MembershipStatus",
+          "type": "string?"
         },
         {
           "name": "ActiveMemberCount",
@@ -1206,6 +1222,14 @@
           "type": "string"
         },
         {
+          "name": "CurriculumId",
+          "type": "int?"
+        },
+        {
+          "name": "GradeId",
+          "type": "int?"
+        },
+        {
           "name": "EducationStage",
           "type": "EducationStage"
         },
@@ -1290,6 +1314,14 @@
         {
           "name": "Questions",
           "type": "List<GeneratedQuizQuestionResponse>"
+        },
+        {
+          "name": "CurriculumId",
+          "type": "int?"
+        },
+        {
+          "name": "GradeId",
+          "type": "int?"
         }
       ]
     },
@@ -1938,6 +1970,10 @@
     "ListWeeklyDigestsRequest": {
       "file": "backend/QuizMate.Contracts/Analytics/Requests/AnalyticsRequests.cs",
       "fields": [
+        {
+          "name": "DigestId",
+          "type": "int?"
+        },
         {
           "name": "StudentId",
           "type": "int?"
@@ -3712,6 +3748,14 @@
           "type": "int"
         },
         {
+          "name": "HasAttempts",
+          "type": "bool"
+        },
+        {
+          "name": "HasPendingAnalytics",
+          "type": "bool"
+        },
+        {
           "name": "OverallMastery",
           "type": "decimal"
         },
@@ -3928,6 +3972,10 @@
         },
         {
           "name": "AssignmentId",
+          "type": "int?"
+        },
+        {
+          "name": "ExpectedAttemptCount",
           "type": "int?"
         },
         {

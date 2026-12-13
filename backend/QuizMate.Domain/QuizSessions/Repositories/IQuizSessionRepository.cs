@@ -20,6 +20,7 @@ namespace QuizMate.Domain.QuizSessions.Repositories
 
         IQueryable<QuizSession> GetByHostQuery(int hostId);
 
+        Task<int> ClaimPendingAnalyticsAsync(int sessionId, CancellationToken cancellationToken);
         Task<QuizSession?> FindWithQuestionsAndAnswersAsync(int sessionId, CancellationToken cancellationToken);
     }
 }

@@ -14,6 +14,7 @@ export interface EmptyStateProps {
 	onClearFilters?: () => void;
 	clearFiltersLabel?: string;
 	size?: 'sm' | 'md';
+	layout?: 'panel' | 'inline';
 	icon?: LucideIcon;
 	className?: string;
 }
@@ -26,11 +27,37 @@ export function EmptyState({
 	onClearFilters,
 	clearFiltersLabel = UI_MESSAGES.common.clearFilters,
 	size = 'md',
+	layout = 'panel',
 	icon,
 	className,
 }: EmptyStateProps) {
 	const Icon = icon ?? (variant === 'no-results' ? SearchX : Inbox);
 	const isSmall = size === 'sm';
+
+	if (layout === 'inline') {
+		return (
+			<div
+				className={cn(
+					'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2',
+					className,
+				)}
+			>
+				<p className="min-w-0 text-sm text-text-secondary">
+					<span className="font-medium text-text-primary">{title}.</span> {description}
+				</p>
+				{variant === 'none-yet' && action && (
+					<Button type="button" size="sm" variant="outline" onClick={action.onClick}>
+						{action.label}
+					</Button>
+				)}
+				{variant === 'no-results' && onClearFilters && (
+					<Button type="button" size="sm" variant="outline" onClick={onClearFilters}>
+						{clearFiltersLabel}
+					</Button>
+				)}
+			</div>
+		);
+	}
 
 	return (
 		<div
@@ -49,19 +76,11 @@ export function EmptyState({
 				<Icon className={isSmall ? 'h-5 w-5' : 'h-6 w-6'} aria-hidden="true" />
 			</div>
 			<h3
-				className={cn(
-					'font-semibold text-text-primary',
-					isSmall ? 'text-sm' : 'text-base',
-				)}
+				className={cn('font-semibold text-text-primary', isSmall ? 'text-sm' : 'text-base')}
 			>
 				{title}
 			</h3>
-			<p
-				className={cn(
-					'mt-1 max-w-md text-text-secondary',
-					isSmall ? 'text-xs' : 'text-sm',
-				)}
-			>
+			<p className={cn('mt-1 max-w-md text-text-secondary', isSmall ? 'text-xs' : 'text-sm')}>
 				{description}
 			</p>
 			{variant === 'none-yet' && action && (

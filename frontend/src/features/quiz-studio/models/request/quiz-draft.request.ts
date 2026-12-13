@@ -51,6 +51,8 @@ export interface UpdateQuizVisibilityRequest {
 }
 
 export interface GenerateQuizRequest {
+	curriculumId?: number | null;
+	gradeId?: number | null;
 	title: string;
 	difficulty: QuizDifficulty | string;
 	/** Backend `EducationStage` as a number. */

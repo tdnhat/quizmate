@@ -36,13 +36,18 @@
     "frontend/api/usage.json",
     "frontend/areas.json",
     "frontend/areas/account.md",
+    "frontend/areas/analytics.md",
     "frontend/areas/app-shell.md",
+    "frontend/areas/assignments.md",
+    "frontend/areas/classrooms.md",
     "frontend/areas/curriculum-management.md",
     "frontend/areas/curriculum.md",
     "frontend/areas/discover.md",
+    "frontend/areas/family.md",
     "frontend/areas/landing.md",
     "frontend/areas/leaderboards.md",
     "frontend/areas/library.md",
+    "frontend/areas/question-bank.md",
     "frontend/areas/quiz-sessions.md",
     "frontend/areas/quiz-studio.md",
     "frontend/areas/quizzes.md",
@@ -82,7 +87,7 @@
     "contexts": 1,
     "entities": 31,
     "events": 1,
-    "jobs": 10,
+    "jobs": 11,
     "hubs": 1
   },
   "architecture": [
@@ -664,6 +669,17 @@
         ]
       },
       {
+        "file": "frontend/areas/analytics.md",
+        "headings": [
+          "Owns"
+        ],
+        "area": "analytics",
+        "routes": [
+          "/learning",
+          "/classrooms/:classroomId/heatmap"
+        ]
+      },
+      {
         "file": "frontend/areas/app-shell.md",
         "headings": [
           "Owns",
@@ -679,6 +695,32 @@
           "/forbidden",
           "/404",
           "*"
+        ]
+      },
+      {
+        "file": "frontend/areas/assignments.md",
+        "headings": [
+          "Owns",
+          "Attempt lifecycle"
+        ],
+        "area": "assignments",
+        "routes": [
+          "/assignments",
+          "/classrooms/:classroomId/assignments",
+          "/assignments/:assignmentId",
+          "/assignments/:assignmentId/take"
+        ]
+      },
+      {
+        "file": "frontend/areas/classrooms.md",
+        "headings": [
+          "Owns",
+          "Layout"
+        ],
+        "area": "classrooms",
+        "routes": [
+          "/classrooms",
+          "/classrooms/:classroomId"
         ]
       },
       {
@@ -731,6 +773,18 @@
         ]
       },
       {
+        "file": "frontend/areas/family.md",
+        "headings": [
+          "Owns",
+          "Access and freshness"
+        ],
+        "area": "family",
+        "routes": [
+          "/family",
+          "/account/complete-upgrade"
+        ]
+      },
+      {
         "file": "frontend/areas/landing.md",
         "headings": [
           "Owns",
@@ -774,6 +828,17 @@
         "area": "library",
         "routes": [
           "/library"
+        ]
+      },
+      {
+        "file": "frontend/areas/question-bank.md",
+        "headings": [
+          "Owns",
+          "Integration"
+        ],
+        "area": "question-bank",
+        "routes": [
+          "/question-bank"
         ]
       },
       {
@@ -829,7 +894,11 @@
           "/quizzes/all",
           "/quizzes/:quizId",
           "/quizzes/:quizId/take",
-          "/quizzes/:quizId/results/:resultId"
+          "/quizzes/:quizId/results/:resultId",
+          "/quizzes/by-slug/:slug",
+          "/admin/quizzes",
+          "/admin/results",
+          "/admin/results/:resultId"
         ]
       },
       {
@@ -844,7 +913,9 @@
           "Read next"
         ],
         "area": "reviews",
-        "routes": []
+        "routes": [
+          "/quizzes/:quizId/reviews/:reviewId"
+        ]
       },
       {
         "file": "frontend/areas/shared.md",

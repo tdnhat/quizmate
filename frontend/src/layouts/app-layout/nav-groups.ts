@@ -2,6 +2,7 @@ import { APP_ROUTES } from '@/config/app-routes';
 import {
 	BookCheck,
 	BookOpen,
+	GraduationCap,
 	FolderTree,
 	House,
 	Layers,
@@ -28,9 +29,13 @@ export interface NavGroup {
  */
 export function buildNavGroups({
 	isAdmin,
+	family = false,
+	teacher = false,
 	isAuthenticated = true,
 }: {
 	isAdmin: boolean;
+	family?: boolean;
+	teacher?: boolean;
 	isAuthenticated?: boolean;
 }): NavGroup[] {
 	// Guests can browse the public catalogue; everything else needs an account.
@@ -53,7 +58,16 @@ export function buildNavGroups({
 				{ icon: House, name: 'Home', path: APP_ROUTES.home },
 				{ icon: Layers, name: 'Subjects', path: APP_ROUTES.subjects },
 				{ icon: BookCheck, name: 'Quizzes', path: APP_ROUTES.quizzes },
+				...(teacher || isAdmin
+					? [{ icon: FolderTree, name: 'Question bank', path: APP_ROUTES.questionBank }]
+					: []),
 				{ icon: BookOpen, name: 'Library', path: APP_ROUTES.library },
+				{ icon: GraduationCap, name: 'Classrooms', path: APP_ROUTES.classrooms },
+				...(family || isAdmin
+					? [{ icon: House, name: 'Family', path: APP_ROUTES.family }]
+					: []),
+				{ icon: BookOpen, name: 'My learning', path: APP_ROUTES.learning },
+				{ icon: BookCheck, name: 'Assignments', path: APP_ROUTES.assignments },
 			],
 		},
 		...(isAdmin
@@ -67,6 +81,12 @@ export function buildNavGroups({
 								name: 'Manage Curriculum',
 								path: APP_ROUTES.adminCurriculum,
 							},
+							{
+								icon: BookOpen,
+								name: 'Manage quizzes',
+								path: APP_ROUTES.adminQuizzes,
+							},
+							{ icon: BookCheck, name: 'All results', path: APP_ROUTES.adminResults },
 						],
 					},
 				]

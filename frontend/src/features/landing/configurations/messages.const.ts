@@ -1,4 +1,20 @@
 export const LANDING_MESSAGES = {
+	heroTitle: 'Create a quiz and host it live',
+	heroDescription:
+		'Write your questions, share a join code, and review the results in your library.',
+	featuresTitle: 'Create and Host Quizzes',
+	featuresDescription: 'Write a quiz, host it live, or let learners take it at their own pace.',
+	liveTitle: 'See scores as players answer',
+	liveDescription: 'Share a join code, then follow the leaderboard during the live quiz.',
+	browseTitle: 'Browse by Subject',
+	browseDescription:
+		'Browse public quizzes by subject and filter by difficulty to find your next challenge.',
+	aiTitle: 'Draft questions with AI',
+	aiDescription: 'Generate draft questions, then review and edit them before publishing.',
+	ctaTitle: 'Ready to Create Your First Quiz?',
+	ctaDescription: 'Add questions, save a draft, and publish when you are ready.',
+	createQuiz: 'Create a quiz',
+	exploreFeatures: 'Explore features',
 	joinTitle: 'Joining a live quiz?',
 	joinHint: 'Enter the code your host shows on screen.',
 	previewAriaLabel: 'Preview of a live QuizMate session',

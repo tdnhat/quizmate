@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.QuizGeneration.Requests;
 using QuizMate.Contracts.QuizGeneration.Responses;
+using QuizMate.Domain.Enums;
 using QuizMate.Infrastructure.Settings;
 
 namespace QuizMate.Infrastructure.Services
@@ -34,7 +35,7 @@ namespace QuizMate.Infrastructure.Services
         }
 
         public async Task<GeneratedQuizDraftResponse> GenerateQuizAsync(
-            GenerateQuizRequest request,
+            GenerateQuizRequest request, QuizGenerationContext context,
             CancellationToken cancellationToken = default)
         {
             try
@@ -43,14 +44,20 @@ namespace QuizMate.Infrastructure.Services
                 {
                     title = request.Title,
                     difficulty = request.Difficulty,
-                    education_stage = request.EducationStage.ToString(),
+                    education_stage = context.EducationStage,
+                    curriculum_id = context.CurriculumId.ToString(CultureInfo.InvariantCulture),
+                    curriculum_name = context.CurriculumName,
+                    grade_id = context.GradeId.ToString(CultureInfo.InvariantCulture),
+                    grade_name = context.GradeName,
+                    subject_name = context.SubjectName,
+                    topic_name = context.TopicName,
                     subject_id = request.SubjectId.ToString(CultureInfo.InvariantCulture),
                     topic_id = request.TopicId?.ToString(CultureInfo.InvariantCulture),
                     num_questions = request.NumQuestions,
                     include_explanations = request.IncludeExplanations,
                 };
 
-                var content = new StringContent(
+                using var content = new StringContent(
                     JsonSerializer.Serialize(payload),
                     Encoding.UTF8,
                     "application/json");
@@ -60,30 +67,28 @@ namespace QuizMate.Infrastructure.Services
                     request.SubjectId,
                     request.NumQuestions);
 
-                var response = await _httpClient.PostAsync("/api/quiz", content, cancellationToken);
-
-                var responseString = await response.Content.ReadAsStringAsync(cancellationToken);
-
+                using var response = await _httpClient.PostAsync("/api/quiz", content, cancellationToken);
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogError(
-                        "AI service returned error: Status {StatusCode}, Content: {Content}",
-                        response.StatusCode,
-                        responseString);
-                    throw new HttpRequestException($"AI service error: {response.StatusCode}. Response: {responseString}");
+                    _logger.LogWarning("Quiz generation upstream status {StatusCode}", response.StatusCode);
+                    throw new QuizGenerationException(response.StatusCode is System.Net.HttpStatusCode.GatewayTimeout
+                        or System.Net.HttpStatusCode.RequestTimeout);
                 }
 
+                var responseString = await response.Content.ReadAsStringAsync(cancellationToken);
                 var aiResponse = JsonSerializer.Deserialize<AiQuizResponse>(responseString, JsonOptions);
-
-                if (aiResponse == null)
+                if (aiResponse?.Questions == null || aiResponse.Questions.Count != request.NumQuestions
+                    || string.IsNullOrWhiteSpace(aiResponse.Title)
+                    || !Enum.GetNames<QuizDifficulty>().Contains(aiResponse.Difficulty)
+                    || aiResponse.Questions.Any(q => !IsUsable(q, request.IncludeExplanations)))
                 {
-                    throw new InvalidOperationException("Failed to deserialize AI service response");
+                    throw new QuizGenerationException();
                 }
 
                 return new GeneratedQuizDraftResponse(
                     aiResponse.Title,
                     aiResponse.Description,
-                    request.EducationStage.ToString(),
+                    context.EducationStage,
                     request.SubjectId,
                     request.TopicId,
                     aiResponse.Difficulty,
@@ -97,24 +102,45 @@ namespace QuizMate.Infrastructure.Services
                         question.CognitiveLevel,
                         question.Points,
                         question.ImageUrl,
-                        question.Explanation,
+                        request.IncludeExplanations ? question.Explanation : null,
                         question.Answers.Select(answer => new GeneratedQuizAnswerResponse(
-                            answer.Text, answer.IsCorrect, answer.Explanation)).ToList())).ToList());
+                            answer.Text, answer.IsCorrect, request.IncludeExplanations ? answer.Explanation : null)).ToList())).ToList());
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 throw;
             }
-            catch (HttpRequestException ex)
+            catch (OperationCanceledException)
             {
-                _logger.LogError(ex, "Error calling AI service: {Message}", ex.Message);
-                throw new InvalidOperationException("Failed to connect to AI service", ex);
+                throw new QuizGenerationException(timedOut: true);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not QuizGenerationException)
             {
-                _logger.LogError(ex, "Error in AI quiz generation: {Message}", ex.Message);
-                throw new InvalidOperationException("Failed to generate AI quiz", ex);
+                _logger.LogWarning("AI quiz generation failed with {ErrorType}", ex.GetType().Name);
+                throw new QuizGenerationException();
             }
+        }
+
+        private static bool IsUsable(AiQuestion? question, bool requireExplanation)
+        {
+            if (question?.Answers is not { Count: >= 2 } answers
+                || string.IsNullOrWhiteSpace(question.Text) || question.Points <= 0
+                || !Enum.GetNames<CognitiveLevel>().Contains(question.CognitiveLevel)
+                || answers.Any(a => a == null || string.IsNullOrWhiteSpace(a.Text))
+                || (requireExplanation && string.IsNullOrWhiteSpace(question.Explanation)
+                    && !answers.Any(a => !string.IsNullOrWhiteSpace(a.Explanation))))
+            {
+                return false;
+            }
+
+            var correct = answers.Count(a => a.IsCorrect);
+            return question.QuestionType switch
+            {
+                nameof(QuestionType.SingleChoice) => correct == 1,
+                nameof(QuestionType.MultipleChoice) => correct >= 1,
+                nameof(QuestionType.TrueFalse) => answers.Count == 2 && correct == 1,
+                _ => false,
+            };
         }
     }
 }

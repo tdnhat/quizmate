@@ -1,3 +1,5 @@
+import { Input } from '@ui-sdk/react/input';
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { type KeyboardEvent, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { X } from '@/shared/icons';
@@ -74,18 +76,18 @@ export function TagInput({
 				<Badge key={tag} variant="secondary" className="gap-1 pr-1 font-normal">
 					<span className="min-w-0 truncate">{tag}</span>
 					{!disabled && (
-						<button
+						<ActionButton
 							type="button"
 							onClick={() => removeTag(index)}
 							aria-label={UI_MESSAGES.tagInput.removeTag(tag)}
 							className="shrink-0 rounded-sm p-0.5 text-text-secondary hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
 						>
 							<X className="h-3 w-3" aria-hidden="true" />
-						</button>
+						</ActionButton>
 					)}
 				</Badge>
 			))}
-			<input
+			<Input
 				type="text"
 				value={inputValue}
 				onChange={(event) => setInputValue(event.target.value)}

@@ -5,6 +5,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_ROUTES } from '@/config/app-routes';
 import { SubjectPickerContainer, useTopics } from '@/features/curriculum';
+import { ImportDialog, BANK_MESSAGES } from '@/features/question-bank';
+import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { libraryKeys } from '@/features/library';
 import { parseEntityId } from '@/lib/entity-id';
 import {
@@ -19,12 +21,10 @@ import { useSession } from '@/shared/auth/use-session';
 import { FormField } from '@/shared/forms/form-field';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
-import { cn } from '@/lib/cn';
-import { AlertCircle, Eye, Loader2, Plus, RefreshCw, Sparkles } from '@/shared/icons';
+import { AlertCircle, Eye, Plus, RefreshCw, Sparkles } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
-import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Checkbox } from '@/shared/ui/checkbox';
@@ -34,6 +34,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { TagInput } from '@/shared/ui/tag-input';
 import { Textarea } from '@/shared/ui/textarea';
 import { quizStudioApi } from '../api/quiz-studio.api';
@@ -85,7 +86,9 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	const { id: rawId } = useParams<{ id: string }>();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
-	const { token } = useSession();
+	const { token, user } = useSession();
+	const [importOpen, setImportOpen] = useState(false);
+	const canImport = isAdmin(user) || hasRole(user, 'Teacher');
 
 	const parsedId = mode === 'edit' ? parseEntityId(rawId) : undefined;
 	const [quizId, setQuizId] = useState<number | undefined>(parsedId);
@@ -120,19 +123,6 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	});
 
 	useUnsavedChanges(form.formState.isDirty);
-
-	// Show the floating Save / Publish bar once the header (and its buttons) scrolls away.
-	const [headerNode, setHeaderNode] = useState<HTMLDivElement | null>(null);
-	const [isHeaderVisible, setIsHeaderVisible] = useState(true);
-	useEffect(() => {
-		const node = headerNode;
-		if (!node || typeof IntersectionObserver === 'undefined') return;
-		const observer = new IntersectionObserver(([entry]) =>
-			setIsHeaderVisible(entry.isIntersecting),
-		);
-		observer.observe(node);
-		return () => observer.disconnect();
-	}, [headerNode]);
 
 	const subjectId = useWatch({ control: form.control, name: 'subjectId' });
 	const topicsQuery = useTopics(subjectId > 0 ? subjectId : undefined);
@@ -238,7 +228,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		);
 	}
 
-	const saveCurrentDraft = async (values: QuizStudioFormValues): Promise<number | undefined> => {
+	const saveCurrentDraft = async (values: QuizStudioFormValues, redirect = true) => {
 		setIsStaleDraft(false);
 		setPublishErrors([]);
 		try {
@@ -264,12 +254,15 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					})),
 				};
 			});
-			form.reset({ ...values, questions: updatedQuestions });
+			form.reset({
+				...values,
+				questions: updatedQuestions.length ? updatedQuestions : [createEmptyQuestion()],
+			});
 
-			if (mode === 'create') {
+			if (mode === 'create' && redirect) {
 				navigate(APP_ROUTES.quizEdit(response.id), { replace: true });
 			}
-			return response.id;
+			return response;
 		} catch (error) {
 			if (isApiError(error)) {
 				if (error.status === 409) {
@@ -297,8 +290,12 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		setPublishErrors(clientErrors);
 		if (clientErrors.length > 0) return;
 
-		const savedId = form.formState.isDirty || !quizId ? await saveCurrentDraft(values) : quizId;
-		if (!savedId) return;
+		const draft =
+			form.formState.isDirty || !quizId
+				? await saveCurrentDraft(values)
+				: { id: quizId, draftVersion };
+		if (!draft) return;
+		const savedId = draft.id;
 
 		// The dry run also catches inactive subject, grade or topic references.
 		try {
@@ -327,7 +324,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 			setIsPublishing(true);
 			const res = await publishMutation.mutateAsync({
 				id: savedId,
-				expectedDraftVersion: draftVersion,
+				expectedDraftVersion: draft.draftVersion,
 			});
 			if (res.status === 'Succeeded' || res.status === 'Failed') {
 				finishPublish(savedId, res.status === 'Succeeded', res.errorMessage);
@@ -407,8 +404,8 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	};
 
 	return (
-		<div className="@container mx-auto max-w-5xl space-y-6 p-4 pb-24">
-			<div ref={setHeaderNode}>
+		<div className="@container mx-auto max-w-5xl space-y-6 p-4 pb-40 sm:pb-24">
+			<div>
 				<PageHeader
 					title={
 						mode === 'edit'
@@ -418,17 +415,11 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					subtitle={QUIZ_STUDIO_MESSAGES.subtitle}
 					titleAddon={
 						publishStateLabel && (
-							<Badge
-								variant="secondary"
-								className={cn(
-									publishState === 'published' &&
-										'bg-success-subtle text-success-foreground hover:bg-success-subtle',
-									publishState === 'neverPublished' &&
-										'bg-warning-subtle text-warning-foreground hover:bg-warning-subtle',
-								)}
+							<StatusBadge
+								tone={publishState === 'published' ? 'success' : 'warning'}
 							>
 								{publishStateLabel}
-							</Badge>
+							</StatusBadge>
 						)
 					}
 					actions={
@@ -461,34 +452,6 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 							>
 								<Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
 								{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
-							</Button>
-
-							<Button
-								type="button"
-								variant="outline"
-								disabled={busy}
-								onClick={() => void handleSave()}
-							>
-								{saveMutation.isPending && (
-									<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-								)}
-								{saveMutation.isPending
-									? QUIZ_STUDIO_MESSAGES.savingDraftButton
-									: QUIZ_STUDIO_MESSAGES.saveDraftButton}
-							</Button>
-
-							<Button
-								type="button"
-								disabled={busy}
-								onClick={() => void handlePublish()}
-								className="bg-brand text-brand-foreground hover:bg-brand-hover"
-							>
-								{isPublishing && (
-									<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-								)}
-								{isPublishing
-									? QUIZ_STUDIO_MESSAGES.publishingButton
-									: QUIZ_STUDIO_MESSAGES.publishButton}
 							</Button>
 						</div>
 					}
@@ -564,6 +527,16 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					<SubjectPickerContainer
 						key={`${draftQuery.data?.id ?? 'new'}-${pickerKey}`}
 						idPrefix="studio"
+						savedSubjectName={
+							draftQuery.data?.subjectId === subjectId
+								? draftQuery.data?.subjectName
+								: undefined
+						}
+						savedTopicName={
+							draftQuery.data?.primaryTopicId === primaryTopicId
+								? draftQuery.data?.primaryTopicName
+								: undefined
+						}
 						subjectId={subjectId}
 						topicId={primaryTopicId}
 						initialCurriculumId={form.getValues('curriculumId')}
@@ -572,6 +545,12 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 						subjectError={form.formState.errors.subjectId?.message}
 						onSubjectChange={(subject) => {
 							const options = { shouldDirty: true, shouldValidate: Boolean(subject) };
+							if (form.getValues('subjectId') !== (subject?.id ?? 0)) {
+								form.getValues('questions').forEach((question, i) => {
+									if (question.topicId)
+										form.setValue(`questions.${i}.topicId`, null, options);
+								});
+							}
 							form.setValue('subjectId', subject?.id ?? 0, options);
 							form.setValue('curriculumId', subject?.curriculumId ?? null, options);
 							form.setValue('gradeId', subject?.gradeId ?? null, options);
@@ -722,6 +701,16 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					</Button>
 				</div>
 
+				{canImport && (
+					<Button
+						type="button"
+						variant="outline"
+						disabled={busy || !subjectId || isStaleDraft}
+						onClick={() => setImportOpen(true)}
+					>
+						{BANK_MESSAGES.import}
+					</Button>
+				)}
 				{questionsArray.fields.map((item, idx) => (
 					<QuestionEditorContainer
 						key={item.id}
@@ -735,21 +724,58 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 				))}
 			</div>
 
-			{!isHeaderVisible && (
-				<StudioActionBarView
-					isDirty={form.formState.isDirty}
-					publishStateLabel={publishStateLabel}
-					isSaving={saveMutation.isPending}
-					isPublishing={isPublishing}
-					disabled={busy}
-					onSave={() => void handleSave()}
-					onPublish={() => void handlePublish()}
+			<StudioActionBarView
+				isDirty={form.formState.isDirty}
+				publishStateLabel={publishStateLabel}
+				isSaving={saveMutation.isPending}
+				isPublishing={isPublishing}
+				disabled={busy}
+				onSave={() => void handleSave()}
+				onPublish={() => void handlePublish()}
+			/>
+
+			{importOpen && canImport && (
+				<ImportDialog
+					subjectId={subjectId}
+					close={() => setImportOpen(false)}
+					save={async () => {
+						let saved: Awaited<ReturnType<typeof saveCurrentDraft>>;
+						await form.handleSubmit(async (values) => {
+							// Exclude only the untouched starter card when creating from the bank.
+							const starter =
+								!values.questions[0]?.id &&
+								values.questions.length === 1 &&
+								!form.getFieldState('questions').isDirty &&
+								!values.questions[0].text.trim() &&
+								values.questions[0].answers.every((a) => !a.text.trim());
+							saved = await saveCurrentDraft(
+								starter ? { ...values, questions: [] } : values,
+								false,
+							);
+						})();
+						return saved;
+					}}
+					reload={async (result) => {
+						const key = quizStudioKeys.draft(result.id);
+						await queryClient.cancelQueries({ queryKey: key });
+						const fresh = await quizStudioApi.getDraft(result.id);
+						queryClient.setQueryData(key, fresh);
+						setDraftVersion(result.draftVersion);
+						form.reset(toFormValues(fresh));
+						if (mode === 'create')
+							navigate(APP_ROUTES.quizEdit(result.id), { replace: true });
+					}}
 				/>
 			)}
-
 			{aiOpen && (
 				<AiDraftDialogContainer
 					open={aiOpen}
+					initialContext={{
+						curriculumId: form.getValues('curriculumId'),
+						gradeId: form.getValues('gradeId'),
+					}}
+					initialStage={form.getValues('educationStage')}
+					initialTopicId={primaryTopicId}
 					initialSubjectId={subjectId > 0 ? subjectId : null}
 					onOpenChange={setAiOpen}
 					onGenerated={handleAiGenerated}

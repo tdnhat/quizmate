@@ -1,44 +1,29 @@
-import * as React from 'react';
-import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { Checkbox as Root, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+import { Check, Minus } from 'lucide-react';
+import { cn } from '@/lib/cn';
 
-export interface CheckboxProps
-	extends Omit<React.ComponentProps<'input'>, 'checked' | 'value' | 'onChange' | 'type' | 'size'> {
-	checked?: boolean | 'indeterminate';
+export type CheckboxProps = Omit<React.ComponentProps<typeof Root>, 'onCheckedChange' | 'size'> & {
 	onCheckedChange?: (checked: boolean) => void;
-}
-
-function Checkbox({
-	className,
-	checked = false,
-	onCheckedChange,
-	disabled,
-	id,
-	name,
-	ref,
-	onFocus,
-	onBlur,
-	'aria-label': ariaLabel,
-	'aria-describedby': ariaDescribedBy,
-	'aria-invalid': ariaInvalid,
-}: CheckboxProps) {
+};
+export function Checkbox({ className, onCheckedChange, checked, ...props }: CheckboxProps) {
 	return (
-		<CheckboxInput
-			ref={ref}
-			id={id}
-			htmlName={name}
-			label={ariaLabel ?? ''}
-			isLabelHidden
-			value={checked}
-			onChange={(nextChecked) => onCheckedChange?.(nextChecked)}
-			isDisabled={disabled}
-			status={ariaInvalid ? { type: 'error' } : undefined}
-			onFocus={onFocus}
-			onBlur={onBlur}
-			aria-label={ariaLabel}
-			aria-describedby={ariaDescribedBy}
-			className={className}
-		/>
+		<Root
+			{...props}
+			checked={checked}
+			onCheckedChange={(next) => onCheckedChange?.(next === true)}
+			className={cn(
+				'inline-flex shrink-0 cursor-pointer items-center border border-input bg-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger data-checked:border-brand data-checked:bg-brand',
+				'size-4 justify-center rounded text-brand-foreground data-indeterminate:bg-brand',
+				className,
+			)}
+		>
+			<CheckboxIndicator>
+				{checked === 'indeterminate' ? (
+					<Minus className="size-3.5" />
+				) : (
+					<Check className="size-3.5" />
+				)}
+			</CheckboxIndicator>
+		</Root>
 	);
 }
-
-export { Checkbox };

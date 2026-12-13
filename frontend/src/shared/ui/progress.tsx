@@ -1,12 +1,11 @@
 import * as React from 'react';
-import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Progress as Root, ProgressTrack, ProgressIndicator } from '@ui-sdk/react/progress';
 import { cn } from '@/lib/cn';
 
 type ProgressProps = React.ComponentProps<'div'> & {
 	value?: number | null;
 	max?: number;
 	label?: string;
-	/** Fill color by meaning; the default is the accent color. */
 	variant?: 'accent' | 'success' | 'warning' | 'neutral' | 'error';
 };
 
@@ -15,19 +14,33 @@ function Progress({
 	value,
 	max = 100,
 	label = 'Progress',
+	variant = 'accent',
 	...props
 }: ProgressProps) {
+	const fill = {
+		accent: 'bg-brand',
+		success: 'bg-success',
+		warning: 'bg-warning',
+		neutral: 'bg-text-secondary',
+		error: 'bg-danger',
+	};
 	return (
-		<ProgressBar
-			data-slot="progress"
-			label={label}
-			isLabelHidden
-			value={value ?? 0}
+		<Root
+			aria-label={label}
+			value={value === undefined ? 0 : value}
 			max={max}
-			className={cn('w-full', className)}
+			className={cn('h-2 w-full overflow-hidden rounded-full bg-surface-muted', className)}
 			{...props}
-		/>
+		>
+			<ProgressTrack className="size-full">
+				<ProgressIndicator
+					className={cn(
+						'h-full w-(--progress-value) rounded-full data-indeterminate:w-1/2 motion-safe:data-indeterminate:animate-pulse',
+						fill[variant],
+					)}
+				/>
+			</ProgressTrack>
+		</Root>
 	);
 }
-
 export { Progress };

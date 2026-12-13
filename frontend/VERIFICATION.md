@@ -1,5 +1,167 @@
 # Frontend verification
 
+## Shared controls with ui-sdk
+
+2026-12-13 · Codex · local working tree based on `b06d699` · Chrome. The registration checks used the public page without submitting it. The dialog checks used an isolated preview of the shared components.
+
+| Action | Desktop, 1280 × 812, light | Phone, 375 × 812, dark |
+|---|---|---|
+| On Register, add Teacher, open Default role, press End and Enter, then remove Teacher and add Parent. | Teacher selected, then Student restored. No horizontal overflow. | Teacher selected, then Student restored. No horizontal overflow. |
+| Open a dirty FormDialog, press Escape, then choose Discard. | Centered 512 px dialog. Focus moved from Name to Cancel, then back to Edit. | Full-screen dialog. Focus moved from Name to Cancel, then back to Edit. |
+
+## P0 integration baseline
+
+Application revision `69c541e`, inventory recorded 2026-12-13. [Contract inventory and fixture](../docs/v2-p0-baseline.md). Use separate browser profiles for host and guest. Use synthetic data and redact tokens and personal details. Each result cell should include date, tester, tested revision, observed behavior and evidence. Record failures before applying P1 changes. HTTP paths below use the `/api` prefix.
+
+| ID | Actor and action | Request or event | Expected | Desktop actual | Phone actual (375 × 812) |
+|---|---|---|---|---|---|
+| P0-1 | Owner signs in by email and reloads | POST auth/login, GET auth/me | Same account and return route after reload | Not run | Not run |
+| P0-2 | Owner saves a six-type draft, edits and reopens it | POST quizzes/drafts, PUT and GET quizzes/{id}/draft | Same draft ID, six types and grading settings preserved | Not run | Not run |
+| P0-3 | Owner validates and publishes the draft | GET quizzes/{id}/publish-validation, POST quizzes/{id}/publish, tracking or push | Finished publication, published ID available | Not run | Not run |
+| P0-4 | Signed-in user takes the published quiz solo with one partial answer | GET quizzes/{id}, POST results, GET results/{resultId} | Correct published ID, no assignment, fractional score survives reload | Not run | Not run |
+| P0-5 | Host opens live session, guest joins by code and answers | POST quiz-sessions, then POST guest-tokens, join and answers under that session | Host sees one participant and their answer is accepted | Not run | Not run |
+| P0-6 | Host and guest interrupt and restore network separately | SignalR reconnect, POST host-subscription or join under the session | Same participant, next question arrives, no duplicate response | Not run | Not run |
+| P0-7 | Host ends session and reopens report from history, unrelated user tries same URL | GET quiz-sessions/mine and quiz-sessions/{id}/report | Counts match opened questions, unrelated user receives no report data | Not run | Not run |
+
+## P1 accounts and personas
+
+Use a different browser profile for each actor. Record date, revision and observed results separately on desktop and phone.
+
+| ID | Actor and action | Expected | Desktop | Phone |
+|---|---|---|---|---|
+| P1-1 | Existing account signs in with email, then username from a protected URL | Both send identifier, preserve returnUrl and show the same account | Not run | Not run |
+| P1-2 | Register Student + Teacher, select Teacher as default, remove Teacher, add Parent | Default returns to Student. Register sends personas [0,2] and defaultPersona 0. No Admin option | Not run | Not run |
+| P1-3 | Student activates Teacher in Settings, makes it default and signs in again | Activation renews token. Both profiles remain available. Menu shows Teacher. Admin-only route stays blocked | Not run | Not run |
+| P1-4 | Student changes curriculum and education stage, selects a grade, saves a goal and reloads | Dependent grade clears on parent change. Saved selection and goal survive reload. Retry works on lookup failure | Not run | Not run |
+| P1-5 | Teacher edits organization, specialization and bio, saves and reloads | Updated fields persist. Failed save retains edits and shows error | Not run | Not run |
+| P1-6 | Managed child signs in by username and edits display name without email | Email stays null. No role activation or teacher profile controls | Not run | Not run |
+| P1-7 | Log out and sign in as a different account in the same browser | Previous private data and role controls are absent | Not run | Not run |
+
+## P2 curriculum, grades and topics
+
+Use synthetic records. Capture the revision, actor, date, actual result and evidence for each viewport.
+
+| ID | Actor and action | Expected | Desktop | Phone |
+|---|---|---|---|---|
+| P2-1 | Admin creates a curriculum, grade, subject and topic, then edits the curriculum code and grade stage | Detail loads before editing. Reload preserves each change. The subject belongs to the selected grade | Not run | Not run |
+| P2-2 | Admin deactivates a grade and curriculum, reloads each management tab and reactivates both | Inactive records remain manageable. Public and non-admin reads exclude them even with includeInactive=true | Not run | Not run |
+| P2-3 | Admin attempts to delete a curriculum with dependent grades, then deletes an unused one | Confirmation precedes DELETE. Dependency error keeps dialog open. Successful delete refreshes lists | Not run | Not run |
+| P2-4 | Teacher opens My topics on a subject, creates and edits a personal topic, then checks Studio | Official topics are read-only here. Own topics are distinguished and usable. Another teacher cannot edit them | Not run | Not run |
+| P2-5 | Teacher nests a topic, tries a cycle, moves a leaf to another subject and deletes it | Descendants are excluded as parents. Moving a parent is blocked. Leaf move resets parent and refreshes both lists | Not run | Not run |
+| P2-6 | Student changes curriculum in Settings. Teacher changes subject in Studio with tagged questions | Old grade and all dependent topic IDs clear. Saved unavailable values remain identifiable and cannot be picked anew | Not run | Not run |
+| P2-7 | Admin or teacher encounters a failed detail request, retries, then submits a duplicate name | No blank edit overwrites a record. Retry reloads detail and conflict preserves inputs | Not run | Not run |
+
+## P3 classrooms and live hosting
+
+Use the owning teacher, another teacher and two students in isolated sessions. Record revision, date, tester and observed behavior for each viewport. Redact codes and personal information from captures.
+
+| ID | Actor and action | Expected | Desktop | Phone |
+|---|---|---|---|---|
+| P3-1 | Teacher creates a classroom with approval and a subject, edits its name, searches and reloads | Teaching list and detail show saved data. Changing subject resets dependent IDs. Students cannot open management actions | Not run | Not run |
+| P3-2 | Student joins by code, reloads Enrolled, withdraws and rejoins | Pending survives reload. No active-only detail link. Withdrawal removes the entry. Rejoining needs approval | Not run | Not run |
+| P3-3 | Owner approves the student and replaces the code. Second student tries both codes | Refresh opens approved class. Old code fails, new code works. Members see active roster only | Not run | Not run |
+| P3-4 | Owner creates two groups, renames one, updates membership, then removes a student | Only active students are selectable. Both the roster and group lists refresh. Removed student loses access | Not run | Not run |
+| P3-5 | Owner deletes an unused group and then one targeted by an assignment fixture | First deletion succeeds. A 409 keeps the second group and confirmation dialog intact with corrective guidance | Not run | Not run |
+| P3-6 | Teacher archives a classroom, filters archived records, restores and deletes a disposable class | Archived join fails. Restore returns controls. Cancel preserves the record. Confirm removes it | Not run | Not run |
+| P3-7 | Owner hosts a published quiz from class, reloads host page and reconnects a participant. Another teacher attempts to host against the same class | One session linked to the classroom, same host and participant after reconnect. Other teacher refused. Library hosting omits classroomId | Not run | Not run |
+| P3-8 | Student leaves, then another account signs in. Open the former class directly | No stale group or roster data. A non-member receives no classroom details | Not run | Not run |
+
+## P4 Assignments and gradebook
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Create for a class, a group and selected students. Verify local times and edit without changing the quiz. Deny outsiders and revoked members. | Not run | Not run |
+| Publish B after assigning A. Verify six question types, server ordering, pinned scoring, scheduled, late, closed and exhausted attempts. | Not run | Not run |
+| Double submit, drop the response and retry with the original count. Verify one result and refresh both lists. | Not run | Not run |
+| Inspect Exam payloads, cache, history, solo and reload before release. Check close and reopen after release. | Not run | Not run |
+| Compare fractional scores and counts in submissions and gradebook, including NotAssigned and NotStarted. Delete the assignment. | Not run | Not run |
+
+## P5 Question bank and matrix
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Deny students. Compare teacher and admin scopes. Filter and page. Create, edit and delete across all six types. Check stale version, tags, media and partial grading. | Not run | Not run |
+| Save and import into new and existing drafts. Check subject restrictions, inactive topics, retained selections, dropped responses and copied content after editing the source. | Not run | Not run |
+| Generate with overlapping rules and insufficient supply. Verify 1–100 bounds, counts, unique IDs and draft editing before publish. | Not run | Not run |
+| Check long Markdown, LaTeX, raw HTML, broken audio and plaintext in preview, solo, live and results. Inspect learner payloads for answers and verify fractional scoring. | Not run | Not run |
+
+## P6 Learning and remedial assignments
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Compare no attempts, pending jobs, results without topics, empty filters and errors. Verify refresh after solo, assignment and live jobs, then retry each job and check counts. | Not run | Not run |
+| Filter by subject and topic. Page through mistakes and include resolved entries. Verify unreleased exam mistakes stay out of responses and practice. | Not run | Not run |
+| Generate 1 and 30 questions with both priorities. Check shortages, source counts, mismatched publication and result refresh. | Not run | Not run |
+| Verify manager access, archived rooms, keyboard scrolling, empty cells and actual zeroes. Compare unrounded threshold eligibility, including nobody below threshold. | Not run | Not run |
+| Review and edit both modes, local deadline and question count before confirmation. Verify target students, new detail and refreshed list. | Not run | Not run |
+
+## P7 Family and weekly reports
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Check parent, student, both personas and admin. Accept an invitation once. Try expired, invalid, reused and duplicate invitations. Cancel and confirm unlinking. | Not run | Not run |
+| Create a managed child and reset the password. Check both sides cannot unlink. Request an upgrade and verify management remains until confirmation. | Not run | Not run |
+| Open both email link formats as a guest and while signed in. Verify URL cleanup, password mismatch, expiration, resend and replay. Never record secrets or child details. | Not run | Not run |
+| Verify new login, rejection of the previous password and session, updated link type, removal of parent reset rights and ordinary unlinking. | Not run | Not run |
+| Switch between siblings with requests in flight. Filter weekly reports, page and mark read. Revoke on a second device, check cached views close and direct dashboard and digest requests lose access. | Not run | Not run |
+
+## P8 Admin and review links
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Admin searches titles and descriptions across owners. Compare private, draft, published and archived rows with My quizzes. Page through results, reload filters and open the correct draft. | Not run | Not run |
+| Open both lists and a direct admin result URL as guest and regular user. Check redirects, absent menu entries and API denials. | Not run | Not run |
+| Compare two students and a withheld exam. Check numeric IDs, fractional scores and the answersRevealed flag in each response. Verify list cache excludes answer payloads. Return to the original page. | Not run | Not run |
+| Open a review link anonymously, reload and try a deleted review, wrong quiz ID and invalid ID. Follow a retired quiz slug to search. | Not run | Not run |
+| Publish after editing a draft. Confirm the saved version is used, no legacy create or update runs and a failed save prevents publish. | Not run | Not run |
+
+## P9b and P9c — Weekly email and account updates
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Run weekly generation twice with a test mailbox. Verify one message per child, no child details or scores, sign-in return to the exact report and access denied for a different account. | Not run | Not run |
+| Retry a temporary provider error, exhaust retries and inspect the final audit. Revoke the link before delivery. Confirm no send and no loss of in-app records. | Not run | Not run |
+| Connect two students and the teacher. Assign to one group, change members, submit, close and delete. Check recipients, restricted answers, no details in the event and REST after revocation. | Not run | Not run |
+| Deliver duplicate digest hints, disconnect, change data, reconnect and sign out. Verify list contents, REST fallback, cache cleanup and no events for guests. | Not run | Not run |
+
+## P9a — Curriculum-aware AI drafts
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Open AI generation with a preselected subject and topic. Change grades and confirm the old topic clears. Check the signed AI request against the final selection. | Not run | Not run |
+| Generate with explanations on and off, save, then reopen. Check curriculum, grade, stage, subject, primary and question topics, cognitive levels and explanations. | Not run | Not run |
+| Simulate an unknown level, missing requested explanations and timeout. Check the error, unchanged editor and retry. Repeat generation with a legacy subject-only client. | Not run | Not run |
+
+## P10 Cross-flow release checks
+
+Recorded 2026-12-13 by Claude Code on the local Docker stack. Desktop flows ran against `8a0a0b2`, which the `web` container served from its start. Commit `df063f7` (UI refinement) landed during the run, and the container did not reload it. Phone layout sweeps ran after a `web` restart on `df063f7` plus the classroom tab fix in `2c60490`. Desktop flows have not been repeated on `df063f7`. Seed accounts come from `dev/seed-test-accounts.sql`. A script added one student, one managed child and the P10 grade, subject, topics, bank items, classroom and groups. Synthetic data only. Desktop runs used the in-app browser. API steps called `http://127.0.0.1:5118` with the same accounts. A Node SignalR client played the live guest and the class player.
+
+| Check | Result |
+| --- | --- |
+| `python -B tools/kb.py check` | Passed: 0 errors, 0 warnings, 150 operations, 0 unresolved |
+| `python -B tools/kb.py fe-api` | 150 call sites, 150 matched, 0 unmatched, 147 operations called |
+| `python -B tools/kb.py fe-api --uncalled` | 3 left: `Quiz.CreateQuiz`, `Quiz.UpdateQuiz`, `Quiz.GetQuizBySlug`, each exempted in the plan appendix |
+| `npm run check` (frontend) | Passed after the tab fix: lint, 36 test files / 136 tests, Tailwind guardrails, build |
+| `dotnet test QuizMate.ArchitectureTests` | 27 passed. The machine has no .NET 8 runtime, so the run used `DOTNET_ROLL_FORWARD=Major` on .NET 9 |
+| `dotnet test QuizMate.IntegrationTests` | 702 passed in the `mcr.microsoft.com/dotnet/sdk:8.0` container, as the README describes. A roll-forward run on .NET 9 fails 651 tests in TestHost with `PipeWriter.UnflushedBytes`. That is a runtime mismatch, not a code failure |
+
+| ID | Flow | Pass condition | Desktop | Phone (375 × 812) |
+| --- | --- | --- | --- | --- |
+| E1 | Admin grade, subject and topics (API). Teacher builds quiz 3 from a 3+1+1 matrix (API), then assigns it to Group A with 2 attempts (UI). Student submits in the UI | Passed. Matrix rows produced 3 Fractions single-choice, 1 Fractions multiple-choice and 1 Geometry question. Score 9/10 with partial credit on the multiple-choice question. Gradebook: A has 1 attempt, 9/10, Submitted. B shows `NotAssigned`. B gets 404 on detail and take and has an empty `mine` list | Layout checked on gradebook, assignments, take and result. Tab bar fixed, see notes |
+| E2 | Group exam due in 75 s with reveal after due. Teacher republishes the quiz as version 5. Student takes and submits (API) | Passed. Take and result stay on pinned version 4. Before due, the result shows `answersRevealed` false and score 0. No correct flags in the history item and no exam question in the mistake notebook. After due, the result shows 9/10 and the UI result page shows the correct answers | Not run in the UI before reveal |
+| E3 | Teacher starts live from the class (UI). Student joins over SignalR, drops after 15 s and reconnects. Host ends, then remedial from the heatmap (UI) | Passed. Session 2 stores `classroom_id` 1. The student keeps participant 2 and score 3 after reconnect. Analytics ran once: topic 1 has 12 attempts (4 practice, 4 exam, 4 live) and topic 2 has 3. The remedial for threshold 70 targets only `student` at 61.55%. The student with no attempts is excluded | Layout checked on heatmap and session report |
+| E4 | Parent creates a managed child. Child signs in by username and submits solo. Parent reads the dashboard. Upgrade request. Invited link with `student`, then revoke (API, parent UI) | Partly passed. Child has no email and gets 403 on Teacher activation. Another account gets 403 on the dashboard. Revoking the managed link before upgrade returns 409 and the UI explains why. After revoking the invited link, the dashboard returns 404 and the student leaves the list. **Blocked:** completing the upgrade, because the local `ConsoleEmailSender` logs metadata only (no link or token, confirmed in API logs) | `/family` layout checked |
+| E5 | Teacher signs in by email, AI draft (US-K12, Grade 1, Mathematics), save, publish. Student signs in by username through `returnUrl`, submits solo, posts a review and appears on the leaderboard. Teacher-hosted live session with a guest who drops and reconnects | Passed. Reopened draft keeps curriculum 2, grade 13, stage Primary, five cognitive levels and explanations. Review persists after reload. Guest keeps participant 1 through reconnect and answers all 5. Report shows 1 participant and 5/5 opened | Layout checked on home, quiz detail, Studio, take and report |
+
+Notes:
+
+- Phone checks were layout sweeps in the in-app browser at 375 × 812. Each check looked for controls past the right edge outside scroll containers, and screenshots confirmed the result. Full flows were not repeated on the phone.
+- Found and fixed: the classroom tab bars in `classroom-detail.container.tsx` and `classrooms.container.tsx` cut off **Topic mastery** at 375 px. They now wrap.
+- The Docker `web` container did not hot-reload edits from the Windows host. Restart it after a source change.
+- E2 republish went through `POST /quizzes/{id}/publish` after a script `PUT /draft` with the GET payload returned 400. The new version 5 shows that pinning works. The 400 came from reusing the GET shape and was not investigated further.
+
+## Existing acceptance checks
+
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.
 
 Roles: **Guest** (not signed in), **User** (signed in, not the owner), **Owner** (signed in, owns the quiz or hosts the session), **Admin**. Expected text is copied from the feature's `configurations/messages.const.ts`. Change the row when that text changes.
@@ -26,11 +188,11 @@ Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and comp
 | C3 | Leaderboard | User | Quiz detail with the realtime hub unreachable | Badge "Not live: reload for new scores"; list still loads | | |
 | C4 | Reviews | User | Quiz detail → Write a review → submit | Review appears in "Reviews"; summary updates | | |
 | C5 | Reviews | Owner of a review | Delete review → confirm | Confirm dialog "Delete review"; review removed | | |
-| D1 | Studio draft | User | `/quizzes/create` → title, curriculum → grade → subject (topic optional), one question → Save Draft | URL becomes `/quizzes/:id/edit`; badge "Draft · not published yet" in the header and in the floating bar; after reload the same curriculum, grade, subject and topic are selected | 2026-12-13, Claude, local dev against the deployed API, agent-browser headless, Admin | Pass for the URL and badge; reload not re-checked |
+| D1 | Studio draft | User | `/quizzes/create` → title, curriculum → grade → subject (topic optional), one question → Save Draft | URL becomes `/quizzes/:id/edit`; status "Draft · not published yet" in the header and persistent action bar; after reload the same curriculum, grade, subject and topic are selected | 2026-12-13, Claude, local dev against the deployed API, agent-browser headless, Admin | Pass for the URL and badge; reload not re-checked |
 | D2 | Studio publish checks | Owner | Edit draft: clear one answer's text on a Single Choice question, add a Matching question with one pair missing its match → Publish | Checklist under "Question 1" ("An answer must have text.") and the matching question ("A matching question must have at least 2 pairs." or "Every matching pair must have both left text and match text."); no publish request sent | | |
 | D3 | Studio publish checks | Owner | Click a checklist item | Page scrolls to that question; focus in the named answer field (the match field for matching errors) | | |
 | D4 | Studio publish | Owner | Complete draft with one question of each of the six types → Publish | Dry run passes; "Publishing quiz..." then "Published quiz successfully"; badge "Unpublished changes" gone | | |
-| D8 | Studio publish, no answer | Owner | Block `POST /api/quizzes/:id/publish` (network off or request blocked), scroll to the bottom → Publish in the floating bar; restore the network → Try again | Page scrolls to the banner "The quiz was not published" with "Try again"; the quiz stays Draft. Try again publishes: "Published quiz successfully", banner gone. A request that timed out after the server published shows success instead of the banner | 2026-12-13, Claude, local dev against the deployed API, agent-browser headless (request aborted with `network route --abort`), Admin | Pass for the blocked request and Try again. The timed-out-but-published case was not reproduced |
+| D8 | Studio publish, no answer | Owner | Block `POST /api/quizzes/:id/publish` (network off or request blocked), scroll to the bottom → Publish in the persistent action bar; restore the network → Try again | Page scrolls to the banner "The quiz was not published" with "Try again"; the quiz stays Draft. Try again publishes: "Published quiz successfully", banner gone. A request that timed out after the server published shows success instead of the banner | 2026-12-13, Claude, local dev against the deployed API, agent-browser headless (request aborted with `network route --abort`), Admin | Pass for the blocked request and Try again. The timed-out-but-published case was not reproduced |
 | D9 | Draft quiz detail | Owner | Open `/quizzes/:id` of a quiz that was never published | "Draft" badge before the subject; no Start Quiz or Host Live Session; "Publish this quiz to play it or host a live session." After publishing both buttons return and the badge is gone | 2026-12-13, Claude, local dev against the deployed API, agent-browser headless, Admin | Pass on a duplicated quiz before and after publishing |
 | D10 | Publish checklist wording and spare blank rows | Owner | New quiz with a Fill in the Blank question: one accepted answer filled, a second left empty; plus a Single Choice question with one empty answer → Publish | Checklist lists only "An answer must have text." under Question 2, with no raw field key; the empty Fill in the Blank row is not reported and is left out when the draft saves; clicking the item focuses the empty answer | 2026-12-13, Claude, local dev against the deployed API, agent-browser headless, Admin | Pass for the checklist (stopped before saving). Leaving out the empty row on save is covered by a mapper unit test, not by a save in the browser |
 | D11 | Studio publish state | Owner | Publish the D1 draft; then change the title → Save Draft; open a published quiz without edits | After publishing: green "Published" badge and a "View quiz" link to `/quizzes/:id`; after the saved edit: "Unpublished changes"; the untouched published quiz shows "Published" and "View quiz" | 2026-12-13, Claude, local dev against the deployed API, agent-browser headless, Admin | Pass (test quiz deleted afterwards) |
@@ -82,3 +244,22 @@ Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and comp
 | J3 | Sign-in failure | Guest | Phone viewport, `/login` with the API unreachable → Sign in | One message, inline above the fields: "Can't reach QuizMate. Check your connection."; no repeated toast | 2026-12-13, Claude, local dev, 375 × 812 | Before the fix the same text also showed as a toast |
 | J4 | Reduced motion | User | OS "reduce motion" on; open the user menu, a select, the mobile menu; collapse the sidebar | Menus and sheets appear without sliding; sidebar snaps; spinners still turn | | |
 | J5 | Page crash | User | Force a render error (dev tools) | "This page stopped working" with "Reload page" | | |
+
+## UI refinement acceptance (not a replacement for flow checks above)
+
+- Check light and dark at 1280 × 800 and 375 × 812, with public fixture data. No horizontal overflow; search and filters remain reachable.
+- Browse tiles with and without thumbnails expose one named link per quiz. Keyboard focus is visible; any separate save/menu control remains independently focusable. Long titles wrap.
+- Detail preserves start, host, save and edit permissions. The question list retains the whole prompt and point value; empty reviews do not introduce a nested panel.
+- Studio shows one Save Draft and one Publish control both before and after scrolling. Check pending and error states, including the mobile safe area and keyboard.
+- Solo and live choice selection shows a check in addition to color; keyboard activation and answer/submit behavior are unchanged. The solo navigator names answered and flagged states.
+
+### UI refinement observations (2026-12-13, local Vite preview)
+
+| Scope | Observed | Remaining checks |
+| --- | --- | --- |
+| Landing and UI Gallery | At 320, 375, 768, 1280 and 1920 px in light and dark, neither page scrolled horizontally. Both guest create links led to registration. All three status examples rendered through Astryx Badge. | Search and filters in the authenticated browse flow |
+| Gallery buttons, cards and form | At 375 × 812 and 1280 × 800, Tab and Enter opened the sample form and focused its input. Escape returned focus directly to Open FormDialog. Reopening, typing, pressing Escape and choosing Discard also returned focus to the opener. | Cancel and Save covered by component tests only |
+| Quiz cards and answer input | At both sizes, local component fixtures with long titles, with and without thumbnails, linked the title to each card's accessible name. Tab reached Save separately. Enter on phone and Space on desktop exposed the pressed state and check mark. | Full solo and live submissions and navigator state |
+| Studio action bar | A standalone dirty draft fixture showed one Save Draft and one Publish. The bar stayed 16 px above the viewport bottom after scrolling at both sizes. | Full editor, pending and error states, phone keyboard and safe area |
+
+These observations cover the local components only. Quiz detail permissions, Markdown, audio and authenticated flows were not rechecked in this pass.

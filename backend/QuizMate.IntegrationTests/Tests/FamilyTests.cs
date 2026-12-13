@@ -215,6 +215,9 @@ public sealed class FamilyTests(QuizMateApiFactory api)
             Assert.Equal(OutboundEmailStatus.Sent, outbound.Status);
         }
 
+        var message = api.Emails.LatestFor(email);
+        Assert.True(message.PlainTextBody.Contains("/account/complete-upgrade#token=", StringComparison.Ordinal));
+        Assert.False(message.HtmlBody.Contains("?token=", StringComparison.Ordinal));
         var token = api.Emails.ExtractTokenFor(email);
         var newPassword = NewPassword();
         await (await CompleteUpgradeRequestAsync(token, newPassword)).ShouldHaveStatus(HttpStatusCode.NoContent);

@@ -1,6 +1,6 @@
 # Frontend digest
 
-The one frontend page to read whole. Retrieve everything else through the CLI: `python3 tools/kb.py fe-area <key>`, `fe-routes [prefix]`, `fe-api [text] [--uncalled]`, `fe-show <Component|hook>`, `fe-search <words>`, and `exemplar <pattern>`. Rules and file formats: [kb/README.md](../README.md). Backend orientation: [backend digest](../digest.md). Layer rules: [frontend/AGENTS.md](../../frontend/AGENTS.md); feature checklist: [frontend feature skill](../../skills/quizmate-frontend-feature/SKILL.md).
+The one frontend page to read whole. Retrieve everything else through the CLI: `python3 tools/kb.py fe-area <key>`, `fe-routes [prefix]`, `fe-api [text] [--uncalled]`, `fe-show <Component|hook>`, `fe-search <words>`, and `exemplar <pattern>`. Rules and file formats: [kb/README.md](../README.md). Backend orientation: [backend digest](../digest.md). Layer rules: the frontend rules (local agent file); feature checklist: `quizmate-frontend-feature` skill (local agent file).
 
 This knowledge base describes the frontend **as built** on this branch (the V2 layout of the [Frontend V2 plan](../../docs/frontend-v2-plan.md)). Where code is still due to change, pages name the target and say so.
 
@@ -62,10 +62,15 @@ Copy `frontend/src/features/curriculum-management/` (the reference feature, plan
 | [`landing`](areas/landing.md) | Public marketing page at `/` | — |
 | [`discover`](areas/discover.md) | Signed-in home (`/home`) | `curriculum`, `quizzes` |
 | [`curriculum`](areas/curriculum.md) | Subject browse and detail; the subject picker | `curriculum`, `quizzes` |
+| [`question-bank`](areas/question-bank.md) | Bank editor, Studio import and matrix generation | `question-bank`, `quizzes` |
+| [`family`](areas/family.md) | Parent links, managed child accounts and weekly reports | `account`, `analytics` |
+| [`analytics`](areas/analytics.md) | Skill map, mistakes, smart practice and classroom heatmap | `analytics`, `classrooms` |
+| [`assignments`](areas/assignments.md) | Assignment management, pinned attempts and gradebook | `assignments`, `results` |
+| [`classrooms`](areas/classrooms.md) | Teaching and enrolled classrooms, rosters, groups and live hosting | `classrooms`, `quiz-sessions` |
 | [`curriculum-management`](areas/curriculum-management.md) | Admin subjects and topics; the reference feature | `curriculum` |
-| [`quizzes`](areas/quizzes.md) | Quiz browse, detail, take, results | `quizzes`, `results` |
+| [`quizzes`](areas/quizzes.md) | Quiz browse, detail, take, results and admin lists | `quizzes`, `results` |
 | [`leaderboards`](areas/leaderboards.md) | Live quiz leaderboard inside quiz detail | `leaderboards`, `websockets` |
-| [`reviews`](areas/reviews.md) | Quiz reviews inside quiz detail | `quizzes` |
+| [`reviews`](areas/reviews.md) | Quiz reviews and individual review links | `quizzes` |
 | [`library`](areas/library.md) | Own quizzes, saved quizzes, results, hosted sessions | `quizzes`, `results`, `quiz-sessions` |
 | [`quiz-studio`](areas/quiz-studio.md) | Drafts, AI draft, publish | `quizzes`, `websockets` |
 | [`quiz-sessions`](areas/quiz-sessions.md) | Host, join (users and guests), participate, report | `quiz-sessions`, `websockets` |

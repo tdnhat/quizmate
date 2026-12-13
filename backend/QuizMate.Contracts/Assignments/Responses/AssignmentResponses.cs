@@ -25,10 +25,13 @@ namespace QuizMate.Contracts.Assignments.Responses
         public bool ShuffleQuestions { get; set; }
         public bool ShuffleAnswers { get; set; }
         public bool ShowCorrectAnswersAfterDue { get; set; }
+        public int MyAttemptCount { get; set; }
+        public int? MyLatestResultId { get; set; }
+        public bool CanManage { get; set; }
         public int SubmissionCount { get; set; }
         public DateTime CreatedAt { get; set; }
 
-        public static Expression<Func<Assignment, AssignmentResponse>> GetSelection() =>
+        public static Expression<Func<Assignment, AssignmentResponse>> GetSelection(int callerId, bool isAdmin) =>
             assignment => new AssignmentResponse
             {
                 Id = assignment.Id,
@@ -51,6 +54,13 @@ namespace QuizMate.Contracts.Assignments.Responses
                 ShuffleQuestions = assignment.ShuffleQuestions,
                 ShuffleAnswers = assignment.ShuffleAnswers,
                 ShowCorrectAnswersAfterDue = assignment.ShowCorrectAnswersAfterDue,
+                MyAttemptCount = assignment.Results.Count(result => result.UserId == callerId),
+                MyLatestResultId = assignment.Results.Where(result => result.UserId == callerId)
+                    .OrderByDescending(result => result.AttemptedAt)
+                    .ThenByDescending(result => result.Id)
+                    .Select(result => (int?)result.Id)
+                    .FirstOrDefault(),
+                CanManage = isAdmin || assignment.Classroom.TeacherId == callerId,
                 SubmissionCount = assignment.Results.Count,
                 CreatedAt = assignment.CreatedAt,
             };

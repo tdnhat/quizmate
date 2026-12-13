@@ -4,6 +4,21 @@ import { httpClient } from '@/shared/api/http-client';
 import { getAccessToken } from './token-storage';
 
 export interface SessionUser {
+	personas?: string[];
+	defaultPersona?: string;
+	isManagedChild?: boolean;
+	preferredLocale?: string;
+	studentProfile?: {
+		educationStage: import('@/shared/types/enums').EducationStage | null;
+		curriculumId: number | null;
+		gradeId: number | null;
+		learningGoal: string | null;
+	} | null;
+	teacherProfile?: {
+		bio: string | null;
+		specialization: string | null;
+		organizationName: string | null;
+	} | null;
 	id: number;
 	email: string | null;
 	userName: string | null;

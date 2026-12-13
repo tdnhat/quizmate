@@ -1,5 +1,9 @@
 export const ACCOUNT_ENDPOINTS = {
 	me: 'auth/me',
+	activatePersona: 'auth/me/personas',
+	defaultPersona: 'auth/me/default-persona',
+	studentProfile: 'auth/me/student-profile',
+	teacherProfile: 'auth/me/teacher-profile',
 	avatar: 'auth/me/avatar',
 	register: 'auth/register',
 	login: 'auth/login',
@@ -8,10 +12,15 @@ export const ACCOUNT_ENDPOINTS = {
 
 export const CURRICULUM_ENDPOINTS = {
 	list: 'curriculums',
+	byId: (id: number) => `curriculums/${id}`,
+	toggleActive: (id: number) => `curriculums/${id}/toggle-active`,
 	grades: (curriculumId: number) => `curriculums/${curriculumId}/grades`,
 } as const;
 
 export const GRADE_ENDPOINTS = {
+	list: 'grades',
+	byId: (id: number) => `grades/${id}`,
+	toggleActive: (id: number) => `grades/${id}/toggle-active`,
 	subjects: (gradeId: number) => `grades/${gradeId}/subjects`,
 } as const;
 
@@ -27,6 +36,8 @@ export const SUBJECT_ENDPOINTS = {
 
 export const TOPIC_ENDPOINTS = {
 	list: 'topics',
+	custom: 'topics/custom',
+	customById: (id: number) => `topics/custom/${id}`,
 	byId: (id: number) => `topics/${id}`,
 	toggleActive: (id: number) => `topics/${id}/toggle-active`,
 } as const;
@@ -96,4 +107,61 @@ export const QUIZ_SESSION_ENDPOINTS = {
 	end: (id: number) => `quiz-sessions/${id}/end`,
 	close: (id: number) => `quiz-sessions/${id}/close`,
 	answers: (id: number) => `quiz-sessions/${id}/answers`,
+} as const;
+
+export const CLASSROOM_ENDPOINTS = {
+	list: 'classrooms',
+	teaching: 'classrooms/teaching',
+	enrolled: 'classrooms/enrolled',
+	join: 'classrooms/join',
+	byId: (id: number) => `classrooms/${id}`,
+	archive: (id: number) => `classrooms/${id}/archive`,
+	reactivate: (id: number) => `classrooms/${id}/reactivate`,
+	regenerate: (id: number) => `classrooms/${id}/regenerate-join-code`,
+	members: (id: number) => `classrooms/${id}/members`,
+	approve: (id: number, studentId: number) => `classrooms/${id}/members/${studentId}/approve`,
+	member: (id: number, studentId: number) => `classrooms/${id}/members/${studentId}`,
+	groups: (id: number) => `classrooms/${id}/groups`,
+	group: (id: number, groupId: number) => `classrooms/${id}/groups/${groupId}`,
+	groupMembers: (id: number, groupId: number) => `classrooms/${id}/groups/${groupId}/members`,
+} as const;
+
+export const ASSIGNMENT_ENDPOINTS = {
+	mine: 'assignments/mine',
+	list: (id: number) => `classrooms/${id}/assignments`,
+	gradebook: (id: number) => `classrooms/${id}/gradebook`,
+	byId: (id: number) => `assignments/${id}`,
+	close: (id: number) => `assignments/${id}/close`,
+	reopen: (id: number) => `assignments/${id}/reopen`,
+	take: (id: number) => `assignments/${id}/take`,
+	submissions: (id: number) => `assignments/${id}/submissions`,
+} as const;
+
+export const QUESTION_BANK_ENDPOINTS = {
+	list: 'question-bank',
+	item: (id: number) => `question-bank/${id}`,
+	generate: 'quizzes/generate-from-matrix',
+	importItems: (id: number) => `quizzes/${id}/questions/import-from-bank`,
+} as const;
+
+export const ANALYTICS_ENDPOINTS = {
+	skills: 'analytics/skill-map/mine',
+	mistakes: 'analytics/mistakes/mine',
+	practice: 'analytics/smart-practice',
+	heatmap: (id: number) => `classrooms/${id}/heatmap`,
+	remedial: (id: number) => `classrooms/${id}/remedial-assignments`,
+} as const;
+
+export const FAMILY_ENDPOINTS = {
+	children: 'family/children',
+	parents: 'family/parents',
+	invite: 'family/invite-codes',
+	accept: 'family/links/accept',
+	link: (id: number) => `family/links/${id}`,
+	reset: (id: number) => `family/children/${id}/reset-password`,
+	upgrade: (id: number) => `family/children/${id}/upgrade`,
+	complete: 'auth/complete-managed-upgrade',
+	dashboard: (id: number) => `analytics/children/${id}/dashboard`,
+	digests: 'analytics/weekly-digests/mine',
+	read: (id: number) => `analytics/weekly-digests/${id}/read`,
 } as const;

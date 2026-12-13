@@ -1,5 +1,9 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
+import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
+import type { TakeQuizResponse } from '../models/response/quiz.response';
+import { isApiError } from '@/shared/api/api-error';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useBlocker, useNavigate, useParams } from 'react-router-dom';
+import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { parseEntityId } from '@/lib/entity-id';
@@ -8,7 +12,7 @@ import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { ChevronLeft, ChevronRight, Clock, Flag } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Card, CardContent, CardHeader } from '@/shared/ui/card';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
@@ -26,9 +30,52 @@ const LOW_TIME_SECONDS = 60;
 export function TakeQuizContainer() {
 	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
 	const quizId = parseEntityId(rawQuizId);
-	const navigate = useNavigate();
+	const [params] = useSearchParams();
+	const pinned = params.get('publishedId');
+	const quizQuery = useQuizById(quizId, pinned);
+	if (quizQuery.isLoading) {
+		return <PageLoader />;
+	}
 
-	const quizQuery = useQuizById(quizId);
+	const quiz = quizQuery.data;
+	if (
+		quizQuery.isError ||
+		!quiz ||
+		quiz.questions.length === 0 ||
+		(pinned !== null &&
+			(quiz.id !== quizId || String(quiz.publishedId) !== pinned || !quiz.publishedId))
+	) {
+		return (
+			<div className="container mx-auto max-w-4xl p-4">
+				<LoadError
+					mode="page"
+					title={TAKE_QUIZ_MESSAGES.loadErrorTitle}
+					message={TAKE_QUIZ_MESSAGES.loadErrorMessage}
+					onRetry={() => void quizQuery.refetch()}
+				/>
+			</div>
+		);
+	}
+
+	return <QuizAttempt key={quiz.id} quiz={quiz} />;
+}
+
+interface AssignedAttempt {
+	id: number;
+	expectedAttemptCount: number;
+	refresh: () => void;
+	check: () => Promise<number | null>;
+}
+export function QuizAttempt({
+	quiz,
+	assignment,
+}: {
+	quiz: TakeQuizResponse;
+	assignment?: AssignedAttempt;
+}) {
+	const navigate = useNavigate();
+	const [checking, setChecking] = useState(false);
+	const [uncertain, setUncertain] = useState(false);
 	const submitMutation = useSubmitResultMutation();
 	const [state, dispatch] = useTakeQuizState();
 	const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -42,28 +89,50 @@ export function TakeQuizContainer() {
 			setElapsedSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
 		}, 1000);
 		return () => window.clearInterval(timer);
-	}, [quizId]);
+	}, [quiz.id]);
 
 	// Solo attempts receive ordering items in their correct order; show them shuffled.
 	const questions = useMemo<AnswerableQuestion[]>(
 		() =>
-			(quizQuery.data?.questions ?? []).map((q) => ({
+			quiz.questions.map((q) => ({
 				id: q.id,
 				questionType: q.questionType,
-				answers: q.questionType === 'Ordering' ? seededShuffle(q.answers, q.id) : q.answers,
+				answers:
+					!assignment && q.questionType === 'Ordering'
+						? seededShuffle(q.answers, q.id)
+						: q.answers,
 				matchOptions: q.matchOptions ?? [],
 			})),
-		[quizQuery.data],
+		[quiz, assignment],
 	);
 
-	const quizData = quizQuery.data;
+	const quizData = quiz;
 	const timeLimitSeconds = quizData?.timeMinutes ? quizData.timeMinutes * 60 : null;
 	const remainingSeconds =
 		timeLimitSeconds === null ? null : Math.max(0, timeLimitSeconds - elapsedSeconds);
 	const hasStartedAnswering = Object.keys(state.answers).length > 0;
 
+	const checkSubmission = async () => {
+		if (!assignment) return;
+		setChecking(true);
+		try {
+			const resultId = await assignment.check();
+			if (resultId) {
+				submittedRef.current = true;
+				assignment.refresh();
+				navigate(APP_ROUTES.quizResults(quiz.id, resultId), { replace: true });
+			} else {
+				setUncertain(false);
+				notify.info(TAKE_QUIZ_MESSAGES.retryAllowed);
+			}
+		} catch (error) {
+			notify.error(error);
+		} finally {
+			setChecking(false);
+		}
+	};
 	const submitAttempt = async () => {
-		if (!quizData || submittedRef.current) return;
+		if (checking || uncertain || submittedRef.current) return;
 		submittedRef.current = true;
 		const timeTaken = Math.max(1, Math.floor((Date.now() - startedAtRef.current) / 1000));
 		const resultAnswers = questions.flatMap<SubmitResultAnswerRequest>((q) => {
@@ -73,14 +142,35 @@ export function TakeQuizContainer() {
 
 		try {
 			const resultId = await submitMutation.mutateAsync({
+				...(assignment
+					? {
+							assignmentId: assignment.id,
+							expectedAttemptCount: assignment.expectedAttemptCount,
+						}
+					: {}),
 				quizId: quizData.id,
 				publishedId: quizData.publishedId,
 				timeTaken,
 				resultAnswers,
 			});
+			assignment?.refresh();
 			navigate(APP_ROUTES.quizResults(quizData.id, resultId), { replace: true });
 		} catch (error) {
 			submittedRef.current = false;
+			if (
+				assignment &&
+				(!isApiError(error) ||
+					error.isNetworkError ||
+					error.status === 0 ||
+					error.status === 409 ||
+					error.status >= 500 ||
+					error.status === 408)
+			) {
+				dispatch({ type: 'setConfirmOpen', open: false });
+				setUncertain(true);
+				await checkSubmission();
+				return;
+			}
 			notify.error(error);
 			throw error;
 		}
@@ -106,24 +196,6 @@ export function TakeQuizContainer() {
 			currentLocation.pathname !== nextLocation.pathname,
 	);
 
-	if (quizQuery.isLoading) {
-		return <PageLoader />;
-	}
-
-	const quiz = quizQuery.data;
-	if (quizQuery.isError || !quiz || quiz.questions.length === 0) {
-		return (
-			<div className="container mx-auto max-w-4xl p-4">
-				<LoadError
-					mode="page"
-					title={TAKE_QUIZ_MESSAGES.loadErrorTitle}
-					message={TAKE_QUIZ_MESSAGES.loadErrorMessage}
-					onRetry={() => void quizQuery.refetch()}
-				/>
-			</div>
-		);
-	}
-
 	const total = quiz.questions.length;
 	const safeIndex = Math.min(state.currentIndex, total - 1);
 	const question = quiz.questions[safeIndex];
@@ -146,9 +218,11 @@ export function TakeQuizContainer() {
 
 	return (
 		<div className="container mx-auto max-w-6xl space-y-6 p-4">
-			<div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border-default bg-surface p-4">
+			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-4">
 				<div>
-					<h1 className="text-lg font-bold text-text-primary">{quiz.title}</h1>
+					<h1 className="text-lg font-semibold text-text-primary [overflow-wrap:anywhere]">
+						{quiz.title}
+					</h1>
 					<p className="text-xs text-text-secondary">
 						{TAKE_QUIZ_MESSAGES.questionProgress(safeIndex + 1, total)} ·{' '}
 						{TAKE_QUIZ_MESSAGES.answeredCount(answeredCount, total)}
@@ -175,7 +249,7 @@ export function TakeQuizContainer() {
 						<Button
 							type="button"
 							variant="outline"
-							disabled={submitMutation.isPending}
+							disabled={submitMutation.isPending || checking || uncertain}
 							onClick={handleSubmitClick}
 						>
 							{TAKE_QUIZ_MESSAGES.submitButton}
@@ -184,21 +258,34 @@ export function TakeQuizContainer() {
 				</div>
 			</div>
 
+			{uncertain && (
+				<div role="alert" className="flex flex-wrap items-center gap-3">
+					<p>{TAKE_QUIZ_MESSAGES.verifySubmission}</p>
+					<Button disabled={checking} onClick={() => void checkSubmission()}>
+						{TAKE_QUIZ_MESSAGES.checkSubmission}
+					</Button>
+				</div>
+			)}
 			<Progress
 				value={progressValue}
 				label={TAKE_QUIZ_MESSAGES.answeredCount(answeredCount, total)}
 				className="h-2"
 			/>
 
-			<div className="grid gap-6 lg:grid-cols-[1fr_260px]">
+			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
 				<Card className="border-border-default bg-surface">
-					<CardHeader className="flex flex-row items-start justify-between gap-4">
-						<CardTitle className="text-lg leading-snug text-text-primary">
-							{safeIndex + 1}. {question.text}
-						</CardTitle>
+					<CardHeader className="flex-row flex-wrap items-start justify-between gap-3 px-4 sm:px-6">
+						<div
+							role="heading"
+							aria-level={2}
+							className="min-w-0 flex-1 text-lg leading-snug font-semibold text-text-primary [overflow-wrap:anywhere]"
+						>
+							<QuestionContent question={question} number={safeIndex + 1} />
+						</div>
 						<Button
 							type="button"
 							variant={isFlagged ? 'secondary' : 'ghost'}
+							aria-pressed={isFlagged}
 							size="sm"
 							onClick={() =>
 								dispatch({ type: 'toggleFlag', questionId: question.id })
@@ -217,20 +304,8 @@ export function TakeQuizContainer() {
 						</Button>
 					</CardHeader>
 
-					<CardContent className="space-y-4">
-						{question.imageUrl && (
-							<img
-								src={question.imageUrl}
-								alt={question.text}
-								className="max-h-64 rounded-lg object-contain"
-							/>
-						)}
-
-						{question.audioUrl && (
-							<audio controls src={question.audioUrl} className="w-full">
-								<track kind="captions" />
-							</audio>
-						)}
+					<CardContent className="space-y-4 px-4 sm:px-6">
+						<QuestionMedia question={question} />
 
 						<AnswerInputView
 							key={question.id}
@@ -241,7 +316,7 @@ export function TakeQuizContainer() {
 							}
 						/>
 
-						<div className="flex items-center justify-between pt-4">
+						<div className="flex items-center justify-between gap-2 border-t border-border-default pt-4">
 							<Button
 								type="button"
 								variant="outline"
@@ -260,7 +335,6 @@ export function TakeQuizContainer() {
 									onClick={() =>
 										dispatch({ type: 'goToQuestion', index: safeIndex + 1 })
 									}
-									className="bg-brand text-brand-foreground hover:bg-brand-hover"
 								>
 									{TAKE_QUIZ_MESSAGES.nextButton}
 									<ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />
@@ -268,9 +342,8 @@ export function TakeQuizContainer() {
 							) : (
 								<Button
 									type="button"
-									disabled={submitMutation.isPending}
+									disabled={submitMutation.isPending || checking || uncertain}
 									onClick={handleSubmitClick}
-									className="bg-brand text-brand-foreground hover:bg-brand-hover"
 								>
 									{submitMutation.isPending
 										? TAKE_QUIZ_MESSAGES.submittingButton
@@ -281,24 +354,30 @@ export function TakeQuizContainer() {
 					</CardContent>
 				</Card>
 
-				<Card className="h-fit border-border-default bg-surface">
-					<CardHeader className="pb-3">
-						<CardTitle className="text-sm font-semibold text-text-primary">
+				<aside className="h-fit rounded-lg border border-border-default p-4">
+					<div className="pb-3">
+						<h2 className="text-sm font-semibold text-text-primary">
 							{TAKE_QUIZ_MESSAGES.navigatorTitle}
-						</CardTitle>
-					</CardHeader>
-					<CardContent className="grid grid-cols-5 gap-2">
+						</h2>
+					</div>
+					<div className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-2">
 						{quiz.questions.map((item, idx) => {
 							const isCurrent = idx === safeIndex;
 							const answered = isAnswered(questions[idx], state.answers[item.id]);
 							const flagged = state.flaggedQuestionIds.includes(item.id);
 							return (
-								<button
+								<ActionButton
 									key={item.id}
 									type="button"
+									aria-current={isCurrent ? 'step' : undefined}
+									aria-label={TAKE_QUIZ_MESSAGES.navigatorQuestionLabel(
+										idx + 1,
+										answered,
+										flagged,
+									)}
 									onClick={() => dispatch({ type: 'goToQuestion', index: idx })}
 									className={cn(
-										'relative flex h-9 cursor-pointer items-center justify-center rounded-md border text-xs font-medium transition-colors',
+										'relative flex h-9 cursor-pointer items-center justify-center rounded-md border text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
 										isCurrent
 											? 'border-brand bg-brand text-brand-foreground'
 											: answered
@@ -307,14 +386,22 @@ export function TakeQuizContainer() {
 									)}
 								>
 									{idx + 1}
-									{flagged && (
-										<span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-warning" />
+									{answered && (
+										<span aria-hidden="true" className="ml-0.5">
+											✓
+										</span>
 									)}
-								</button>
+									{flagged && (
+										<Flag
+											aria-hidden="true"
+											className="absolute -right-1 -top-1 size-3 fill-warning text-warning"
+										/>
+									)}
+								</ActionButton>
 							);
 						})}
-					</CardContent>
-				</Card>
+					</div>
+				</aside>
 			</div>
 
 			<ConfirmDialog

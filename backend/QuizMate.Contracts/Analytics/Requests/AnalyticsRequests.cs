@@ -43,6 +43,7 @@ namespace QuizMate.Contracts.Analytics.Requests
 
     public sealed class ListWeeklyDigestsRequest : PagingRequest
     {
+        public int? DigestId { get; set; }
         public int? StudentId { get; set; }
         public bool UnreadOnly { get; set; }
     }

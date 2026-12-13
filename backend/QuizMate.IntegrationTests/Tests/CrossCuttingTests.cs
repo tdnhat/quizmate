@@ -73,15 +73,22 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
         Assert.False(string.IsNullOrEmpty(problem.Str("traceId")));
     }
 
-    [Fact]
-    public async Task AiService_Request_CarriesApiKeyTimestampAndHmacOfTheBody()
+    [Theory]
+    [InlineData("Apply", true, true, HttpStatusCode.OK)]
+    [InlineData("Apply", false, true, HttpStatusCode.OK)]
+    [InlineData("Apply", true, true, HttpStatusCode.GatewayTimeout)]
+    [InlineData("Unknown", true, true, HttpStatusCode.BadGateway)]
+    [InlineData("Apply", true, false, HttpStatusCode.BadGateway)]
+    public async Task AiService_Request_CarriesApiKeyTimestampAndHmacOfTheBody(
+        string level, bool includeExplanations, bool hasExplanation, HttpStatusCode expected)
     {
         const string apiKey = "integration-ai-key";
         const string secretKey = "integration-ai-secret";
         var requests = new ConcurrentQueue<RecordedHttpRequest>();
-        const string aiResponse = """
+        var aiResponse = $$"""
             {"title":"Signed","description":"d","difficulty":"Beginner","timeMinutes":1,"passingScore":70,
              "questions":[{"text":"q?","questionType":"SingleChoice","points":1,
+                           "cognitiveLevel":"{{level}}","explanation":"{{(hasExplanation ? "Because." : "")}}",
                            "answers":[{"text":"a","isCorrect":true},{"text":"b","isCorrect":false}]}]}
             """;
 
@@ -94,7 +101,8 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
             {
                 services.RemoveAll<IQuizAiService>();
                 services.AddHttpClient<IQuizAiService, QuizAiService>()
-                    .ConfigurePrimaryHttpMessageHandler(() => new RecordingHttpMessageHandler(requests, aiResponse));
+                    .ConfigurePrimaryHttpMessageHandler(() => new RecordingHttpMessageHandler(requests,
+                        expected == HttpStatusCode.GatewayTimeout ? null : aiResponse));
             });
         });
         var user = await api.CreateUserAsync();
@@ -105,12 +113,29 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
         {
             Title = "Signed",
             Difficulty = "Beginner",
+            CurriculumId = TestApi.SeededCurriculumId,
+            GradeId = TestApi.SeededGradeId,
             SubjectId = TestApi.SeededSubjectId,
+            TopicId = TestApi.SeededTopicId,
+            IncludeExplanations = includeExplanations,
             NumQuestions = 1,
         });
 
-        await response.ShouldHaveStatus(HttpStatusCode.OK);
+        var body = await response.ShouldHaveStatus(expected);
+        if (expected == HttpStatusCode.OK)
+        {
+            var question = body["questions"]![0]!;
+            Assert.Equal(level, question.Str("cognitiveLevel"));
+            Assert.Equal(includeExplanations ? "Because." : null, question["explanation"]?.GetValue<string>());
+        }
+
         var sent = Assert.Single(requests);
+        var payload = System.Text.Json.Nodes.JsonNode.Parse(sent.Body)!;
+        Assert.Equal(TestApi.SeededSubjectName, payload.Str("subject_name"));
+        Assert.Equal("Test Grade 10", payload.Str("grade_name"));
+        Assert.Equal("Test Topic", payload.Str("topic_name"));
+        Assert.Equal("UpperSecondary", payload.Str("education_stage"));
+        Assert.Equal(includeExplanations, payload["include_explanations"]!.GetValue<bool>());
         Assert.Equal(apiKey, sent.Headers[RequestHeader.XApiKey]);
         var timestamp = sent.Headers[RequestHeader.XTimestamp];
         Assert.InRange(long.Parse(timestamp, System.Globalization.CultureInfo.InvariantCulture),

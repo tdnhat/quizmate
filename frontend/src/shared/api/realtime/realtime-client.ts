@@ -14,10 +14,7 @@ import {
 const RECEIVE_MESSAGE_METHOD = 'ReceiveMessage';
 const MAX_RECONNECT_ATTEMPTS = 5;
 
-export type RealtimeHandler<T = unknown> = (
-	message: T,
-	envelope: WebSocketMessage<T>,
-) => void;
+export type RealtimeHandler<T = unknown> = (message: T, envelope: WebSocketMessage<T>) => void;
 
 interface SubscriptionEntry {
 	channel?: WebSocketActionType;
@@ -30,6 +27,7 @@ export class RealtimeClient {
 	private token = '';
 	private connectedId: string | null = null;
 	private connectPromise: Promise<string> | null = null;
+	private pendingConnectReject: ((reason: Error) => void) | null = null;
 	private pendingConnectResolve: ((id: string) => void) | null = null;
 	private wasConnectedBefore = false;
 	private awaitReconnectCallback = false;
@@ -59,13 +57,19 @@ export class RealtimeClient {
 			return this.connectPromise;
 		}
 
-		if (this.connection) {
-			await this.disconnect();
+		// A new token replaces the shared connection. Callers still waiting on the old one follow the
+		// new connection, and subscribers get onReconnected once it is ready so they refetch or rejoin.
+		// The old connection stops in the background: the new one is set before any await, so a second
+		// caller in the same tick reuses it instead of opening another.
+		const replacing = this.connection !== null;
+		const waiting = { resolve: this.pendingConnectResolve, reject: this.pendingConnectReject };
+		if (replacing) {
+			void this.stopConnection();
 		}
 
 		this.token = token;
-		this.wasConnectedBefore = false;
-		this.awaitReconnectCallback = false;
+		this.wasConnectedBefore = replacing;
+		this.awaitReconnectCallback = replacing;
 
 		const connection = new HubConnectionBuilder()
 			.withUrl(HUB_URL, {
@@ -84,10 +88,11 @@ export class RealtimeClient {
 		this.connection = connection;
 
 		connection.on(RECEIVE_MESSAGE_METHOD, (envelope: WebSocketMessage<unknown>) => {
-			this.dispatchEnvelope(envelope);
+			if (this.connection === connection) this.dispatchEnvelope(envelope);
 		});
 
 		connection.onreconnecting(() => {
+			if (this.connection !== connection) return;
 			this.connectedId = null;
 			this.awaitReconnectCallback = true;
 		});
@@ -98,21 +103,42 @@ export class RealtimeClient {
 
 		this.connectPromise = new Promise<string>((resolve, reject) => {
 			this.pendingConnectResolve = resolve;
+			this.pendingConnectReject = reject;
 			connection.onclose((error) => {
+				if (this.connection !== connection) return;
 				this.connectedId = null;
 				this.connectPromise = null;
 				if (this.pendingConnectResolve) {
 					this.pendingConnectResolve = null;
+					this.pendingConnectReject = null;
 					reject(error ?? new Error('Realtime connection closed before ready'));
 				}
 			});
 		});
 
-		await connection.start();
-		return this.connectPromise;
+		const ready = this.connectPromise;
+		if (waiting.resolve) {
+			ready.then(waiting.resolve, (error: Error) => waiting.reject?.(error));
+		}
+		void connection.start().catch((error: Error) => {
+			if (this.connection !== connection) return;
+			this.connection = null;
+			this.connectPromise = null;
+			this.pendingConnectReject?.(error);
+			this.pendingConnectReject = null;
+			this.pendingConnectResolve = null;
+		});
+		return ready;
 	}
 
 	async disconnect(): Promise<void> {
+		this.token = '';
+		this.pendingConnectReject?.(new Error('Realtime connection stopped'));
+		await this.stopConnection();
+	}
+
+	private async stopConnection(): Promise<void> {
+		this.pendingConnectReject = null;
 		this.connectedId = null;
 		this.connectPromise = null;
 		this.pendingConnectResolve = null;
@@ -159,6 +185,7 @@ export class RealtimeClient {
 			const newId = typeof message === 'string' ? message : String(message ?? '');
 			this.connectedId = newId;
 			if (this.pendingConnectResolve) {
+				this.pendingConnectReject = null;
 				this.pendingConnectResolve(newId);
 				this.pendingConnectResolve = null;
 			}

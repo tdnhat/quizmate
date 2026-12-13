@@ -14,8 +14,7 @@ export interface StudioActionBarViewProps {
 }
 
 /**
- * Save Draft / Publish kept in reach once the page header scrolls away on long quizzes.
- * Floats at the bottom centre so it clears the toasts (bottom right) and the sidebar.
+ * One action group remains available while editing, including on narrow screens.
  */
 export function StudioActionBarView({
 	isDirty,
@@ -30,9 +29,9 @@ export function StudioActionBarView({
 		<div
 			role="region"
 			aria-label={QUIZ_STUDIO_MESSAGES.actionBarLabel}
-			className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center gap-2 rounded-xl border border-border-default bg-surface p-2 shadow-lg"
+			className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-lg grid-cols-2 items-center gap-2 rounded-lg border border-border-default bg-surface p-2 shadow-lg sm:grid-cols-[minmax(0,1fr)_auto_auto]"
 		>
-			<span className="min-w-0 flex-1 truncate px-2 text-sm text-text-secondary">
+			<span className="col-span-2 min-w-0 px-2 text-sm text-text-secondary [overflow-wrap:anywhere] sm:col-span-1">
 				{isDirty ? QUIZ_STUDIO_MESSAGES.actionBarUnsaved : publishStateLabel}
 			</span>
 			<Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onSave}>
@@ -41,13 +40,7 @@ export function StudioActionBarView({
 					? QUIZ_STUDIO_MESSAGES.savingDraftButton
 					: QUIZ_STUDIO_MESSAGES.saveDraftButton}
 			</Button>
-			<Button
-				type="button"
-				size="sm"
-				disabled={disabled}
-				onClick={onPublish}
-				className="bg-brand text-brand-foreground hover:bg-brand-hover"
-			>
+			<Button type="button" size="sm" disabled={disabled} onClick={onPublish}>
 				{isPublishing && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
 				{isPublishing
 					? QUIZ_STUDIO_MESSAGES.publishingButton

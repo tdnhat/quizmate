@@ -1,3 +1,4 @@
+import { realtimeClient } from '@/shared/api/realtime/realtime-client';
 import { useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { sessionKeys, type SessionUser, useSessionQuery } from './session.queries';
@@ -10,10 +11,14 @@ export function useSession() {
 
 	const setSession = useCallback(
 		(nextToken: string, nextUser?: SessionUser | null) => {
+			const previous = queryClient.getQueryData<SessionUser>(sessionKeys.me());
+			if (!nextUser || previous?.id !== nextUser.id)
+				queryClient.removeQueries({
+					predicate: (q) => q.queryKey[0] !== sessionKeys.all[0],
+				});
+			void queryClient.cancelQueries({ queryKey: sessionKeys.me() });
 			setAccessToken(nextToken);
-			if (nextUser) {
-				queryClient.setQueryData(sessionKeys.me(), nextUser);
-			}
+			queryClient.setQueryData(sessionKeys.me(), nextUser ?? null);
 			void queryClient.invalidateQueries({ queryKey: sessionKeys.me() });
 		},
 		[queryClient],
@@ -21,8 +26,12 @@ export function useSession() {
 
 	const clearSession = useCallback(() => {
 		clearAccessToken();
+		void realtimeClient.disconnect().catch(() => {
+			// Session data is cleared even if the socket has already closed.
+		});
 		queryClient.setQueryData(sessionKeys.me(), null);
-		queryClient.removeQueries({ queryKey: sessionKeys.all });
+		queryClient.removeQueries();
+		queryClient.getMutationCache().clear();
 	}, [queryClient]);
 
 	const resolvedUser = token ? (user ?? null) : null;

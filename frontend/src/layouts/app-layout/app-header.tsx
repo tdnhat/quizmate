@@ -1,8 +1,9 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
-import { isAdmin } from '@/shared/auth/permissions';
+import { isAdmin, hasRole } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { BookOpen, LogOut, Menu, Plus, Settings } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
@@ -61,7 +62,12 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 
-	const navGroups = buildNavGroups({ isAdmin: admin, isAuthenticated });
+	const navGroups = buildNavGroups({
+		family: hasRole(user, 'Student') || hasRole(user, 'Parent'),
+		teacher: hasRole(user, 'Teacher'),
+		isAdmin: admin,
+		isAuthenticated,
+	});
 	const loginPath = buildLoginPath(location.pathname, location.search);
 
 	return (
@@ -116,7 +122,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
-									<button
+									<ActionButton
 										type="button"
 										aria-label="User menu"
 										className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
@@ -133,7 +139,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 												{initial}
 											</div>
 										)}
-									</button>
+									</ActionButton>
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end" className="w-56">
 									<div className="flex items-center px-3 py-2">
@@ -142,6 +148,11 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 										</div>
 										<div className="truncate px-3 py-1 text-sm font-semibold text-text-primary">
 											{displayName}
+											{user?.defaultPersona && (
+												<span className="block text-xs font-normal text-text-secondary">
+													{user.defaultPersona}
+												</span>
+											)}
 										</div>
 									</div>
 									<DropdownMenuSeparator />
@@ -179,7 +190,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 					)}
 
 					<div className="flex items-center md:hidden">
-						<button
+						<ActionButton
 							type="button"
 							onClick={handleToggleMobile}
 							className="text-text-primary"
@@ -188,13 +199,13 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 							aria-controls={MOBILE_MENU_ID}
 						>
 							<Menu className="h-5 w-5" aria-hidden="true" />
-						</button>
+						</ActionButton>
 					</div>
 				</div>
 			</header>
 
 			{mobileOpen && (
-				<button
+				<ActionButton
 					type="button"
 					tabIndex={-1}
 					aria-hidden="true"
@@ -276,14 +287,14 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 									</Link>
 								))}
 								{group.key === 'account' && (
-									<button
+									<ActionButton
 										type="button"
 										onClick={handleLogout}
 										className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-danger hover:bg-surface-muted"
 									>
 										<LogOut className="h-4 w-4" aria-hidden="true" />
 										<span>{LOGOUT_LABEL}</span>
-									</button>
+									</ActionButton>
 								)}
 							</div>
 						))}

@@ -80,20 +80,10 @@ export function FormDialog({
 			<Dialog open={open} onOpenChange={handleOpenChange}>
 				<DialogContent
 					className={cn(
-						'max-sm:h-dvh max-sm:max-w-none max-sm:rounded-none max-sm:border-0',
+						'max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none max-sm:border-0',
 						SIZE_CLASSES[size],
 						className,
 					)}
-					onEscapeKeyDown={(event) => {
-						if (isSubmitting) {
-							event.preventDefault();
-						}
-					}}
-					onInteractOutside={(event) => {
-						if (isSubmitting) {
-							event.preventDefault();
-						}
-					}}
 				>
 					<DialogHeader>
 						<DialogTitle>{title}</DialogTitle>

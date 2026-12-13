@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Infrastructure.Data;
 using QuizMate.Contracts.Assignments.Responses;
 using QuizMate.Contracts.Classrooms.Responses;
 using QuizMate.Contracts.Common;
@@ -90,6 +93,27 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task HostSession_ClassroomOwnerPersistsLink_OtherTeacherForbidden()
+    {
+        var owner = await CreateTeacherAsync();
+        var other = await CreateTeacherAsync();
+        var room = await CreateClassroomAsync(owner);
+        var quiz = await api.CreateQuizAsync(owner);
+        var request = new { quizId = quiz.Id, classroomId = room.Id };
+        using var outsider = api.Client(other);
+        await (await outsider.PostAsJsonAsync("/api/quiz-sessions", request))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+
+        using var host = api.Client(owner);
+        var sessionId = await (await host.PostAsJsonAsync("/api/quiz-sessions", request))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var stored = await db.QuizSessions.AsNoTracking().SingleAsync(session => session.Id == sessionId);
+        Assert.Equal(room.Id, stored.ClassroomId);
+    }
+
+    [Fact]
     public async Task GetEnrolled_IncludesActiveAndPendingButNotRemoved()
     {
         var teacher = await CreateTeacherAsync();
@@ -105,7 +129,10 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
         await (await api.Client(student).DeleteAsync($"/api/classrooms/{left.Id}/members/{student.Id}"))
             .ShouldHaveStatus(HttpStatusCode.NoContent);
 
-        var ids = await ListIdsAsync(api.Client(student), "/api/classrooms/enrolled?pageSize=100");
+        var page = await api.Client(student).GetAsync<PagingResult<ClassroomResponse>>("/api/classrooms/enrolled?pageSize=100");
+        Assert.Equal("Active", page.Items.Single(item => item.Id == open.Id).MembershipStatus);
+        Assert.Equal("Pending", page.Items.Single(item => item.Id == gated.Id).MembershipStatus);
+        var ids = page.Items.Select(item => item.Id);
 
         Assert.Contains(open.Id, ids);
         Assert.Contains(gated.Id, ids);
@@ -395,6 +422,45 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
         await (await client.PostAsync($"/api/classrooms/{classroom.Id}/archive", null)).ShouldHaveStatus(HttpStatusCode.OK);
         await client.GetJsonAsync($"/api/classrooms/{classroom.Id}/groups");
         await client.GetJsonAsync($"/api/classrooms/{classroom.Id}/gradebook");
+    }
+
+    [Fact]
+    public async Task MembershipAndLifecycleChanges_PushAccessChangedOnlyToAffectedAccounts()
+    {
+        var teacher = await CreateTeacherAsync();
+        var member = await CreateStudentAsync();
+        var outsider = await CreateStudentAsync();
+        var classroom = await CreateClassroomAsync(teacher, requireApproval: true);
+        await using var teacherHub = await HubClient.ConnectAsync(api, teacher);
+        await using var memberHub = await HubClient.ConnectAsync(api, member);
+        await using var outsiderHub = await HubClient.ConnectAsync(api, outsider);
+        var owner = api.Client(teacher);
+        const WebSocketEnum.MessageContentType changed = WebSocketEnum.MessageContentType.AccessChanged;
+
+        Assert.Equal("Pending", (await JoinOkAsync(member, classroom)).Status);
+        await memberHub.NextAsync(changed);
+        await (await owner.PostAsync($"/api/classrooms/{classroom.Id}/members/{member.Id}/approve", null))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        await memberHub.NextAsync(changed);
+
+        foreach (var action in new[] { "archive", "reactivate" })
+        {
+            await (await owner.PostAsync($"/api/classrooms/{classroom.Id}/{action}", null)).ShouldHaveStatus(HttpStatusCode.OK);
+            var hint = await memberHub.NextAsync(changed);
+            Assert.Equal(1, hint.GetProperty("version").GetInt32());
+            Assert.Single(hint.EnumerateObject());
+            await teacherHub.NextAsync(changed);
+        }
+
+        await (await owner.DeleteAsync($"/api/classrooms/{classroom.Id}/members/{member.Id}"))
+            .ShouldHaveStatus(HttpStatusCode.NoContent);
+        await memberHub.NextAsync(changed);
+
+        // A removed student is no longer affected by deleting the classroom.
+        await (await owner.DeleteAsync($"/api/classrooms/{classroom.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        await teacherHub.NextAsync(changed);
+        await Assert.ThrowsAsync<TimeoutException>(() => memberHub.NextAsync(changed, timeoutSeconds: 1));
+        await Assert.ThrowsAsync<TimeoutException>(() => outsiderHub.NextAsync(changed, timeoutSeconds: 1));
     }
 
     #endregion

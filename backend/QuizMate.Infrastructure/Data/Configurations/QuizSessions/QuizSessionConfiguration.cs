@@ -33,6 +33,10 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuizSessions
             entity.Property(qs => qs.Status)
                 .HasConversion<string>();
 
+            entity.Property(qs => qs.AnalyticsProcessed)
+                .HasColumnName("analytics_processed")
+                .HasDefaultValue(false);
+
             entity.Property(qs => qs.ClassroomId)
                 .HasColumnName("classroom_id");
 

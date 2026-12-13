@@ -70,7 +70,7 @@ class KbScannerAndCheckTests(unittest.TestCase):
             self._write(
                 root,
                 "backend/QuizMate.Domain/Constants/RoleNames.cs",
-                'namespace QuizMate.Domain.Constants;\npublic static class RoleNames { public const string Admin = "Admin"; }\n',
+                'namespace QuizMate.Domain.Constants;\npublic static class RoleNames { public const string Admin = "Admin"; public const string Educator = "Teacher"; }\n',
             )
             self._write(
                 root,
@@ -95,6 +95,7 @@ public sealed class AccountController : ControllerBase
 
     [HttpPut("me")]
     [HttpPut("update-profile")] // Compatibility route
+    [Authorize(Roles = $"{RoleNames.Educator},{RoleNames.Admin}")]
     public Task<ActionResult<int>> UpdateProfile([FromBody] UpdateProfileRequest request, CancellationToken cancellationToken) => throw null!;
 
     [HttpPost("register")]
@@ -120,6 +121,7 @@ public sealed class AccountController : ControllerBase
             self.assertEqual(by_route[("GET", "api/auth/me")]["style"], "cqrs")
 
             primary_put = by_route[("PUT", "api/auth/me")]
+            self.assertEqual(primary_put["auth"]["roles"], ["Admin", "Teacher"])
             compat_put = by_route[("PUT", "api/auth/update-profile")]
             self.assertFalse(primary_put.get("compatibility", False))
             self.assertTrue(compat_put.get("compatibility", False))

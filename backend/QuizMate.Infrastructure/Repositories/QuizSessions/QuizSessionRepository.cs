@@ -60,6 +60,7 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
                     || (session.Status == QuizSessionStatus.Active && session.StartedAt < activeStartedBefore))
                 .ExecuteUpdateAsync(setters => setters
                         .SetProperty(session => session.Status, QuizSessionStatus.Completed)
+                        .SetProperty(session => session.AnalyticsProcessed, true)
                         .SetProperty(session => session.EndedAt, (DateTime?)now),
                     cancellationToken);
 
@@ -73,6 +74,12 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
 
         public IQueryable<QuizSession> GetByHostQuery(int hostId) =>
             DbSet.Where(session => session.HostId == hostId);
+
+        public Task<int> ClaimPendingAnalyticsAsync(int sessionId, CancellationToken cancellationToken) =>
+            DbSet.Where(session => session.Id == sessionId
+                    && session.Status == QuizSessionStatus.Completed && !session.AnalyticsProcessed)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(session => session.AnalyticsProcessed, true)
+                    , cancellationToken);
 
         public Task<QuizSession?> FindWithQuestionsAndAnswersAsync(int sessionId, CancellationToken cancellationToken) =>
             DbSet.Where(session => session.Id == sessionId)

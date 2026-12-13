@@ -34,8 +34,8 @@ Implementing or extending Draft/Publish lifecycles, published copies, pre-publis
 
 ## Gotchas
 
-- Always verify `skills/quizmate-draft-publish/SKILL.md` when designing a new authorable entity (Archetype A version table vs Archetype B same-table copy).
+- Always verify the `quizmate-draft-publish` skill when designing a new authorable entity (Archetype A version table vs Archetype B same-table copy).
 
 ## Related
 
-`patterns/transaction-boundary`, `patterns/background-job`, `patterns/realtime-push`, `skills/quizmate-draft-publish/SKILL.md`.
+`patterns/transaction-boundary`, `patterns/background-job`, `patterns/realtime-push`, the `quizmate-draft-publish` skill.

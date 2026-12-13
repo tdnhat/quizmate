@@ -1,3 +1,4 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { useState } from 'react';
 import {
 	Controller,
@@ -15,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import { Radio } from '@/shared/ui/radio';
+import { Radio, RadioGroup } from '@/shared/ui/radio';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 import {
@@ -101,6 +102,8 @@ export function QuestionEditorContainer({
 	const advancedRegionId = `${idPrefix}-more-options`;
 
 	const isExclusive = EXCLUSIVE_CORRECT_TYPES.includes(questionType);
+	const answers = useWatch({ control, name: `${base}.answers` });
+	const correctIndex = answers?.findIndex((answer) => answer.isCorrect) ?? -1;
 	const showCorrect =
 		questionType !== 'FillInTheBlank' &&
 		questionType !== 'Matching' &&
@@ -144,6 +147,103 @@ export function QuestionEditorContainer({
 				: questionType === 'Ordering'
 					? QUIZ_STUDIO_MESSAGES.fields.orderItem(answerIndex + 1)
 					: QUIZ_STUDIO_MESSAGES.fields.answerText;
+
+	const answerRows = answersArray.fields.map((ans, answerIndex) => (
+		<div key={ans.id} className="flex items-center gap-2">
+			{showCorrect && (
+				<Controller
+					control={control}
+					name={`${base}.answers.${answerIndex}.isCorrect`}
+					render={({ field }) =>
+						isExclusive ? (
+							<Radio
+								value={ans.id}
+								disabled={disabled}
+								aria-label={`${QUIZ_STUDIO_MESSAGES.fields.correctAnswer} ${answerIndex + 1}`}
+							/>
+						) : (
+							<Checkbox
+								checked={field.value}
+								onCheckedChange={(checked) =>
+									markCorrect(answerIndex, Boolean(checked))
+								}
+								disabled={disabled}
+								aria-label={`${QUIZ_STUDIO_MESSAGES.fields.correctAnswer} ${answerIndex + 1}`}
+							/>
+						)
+					}
+				/>
+			)}
+			{questionType === 'Ordering' && (
+				<span className="w-6 shrink-0 text-center text-sm text-text-muted">
+					{answerIndex + 1}
+				</span>
+			)}
+			<Controller
+				control={control}
+				name={`${base}.answers.${answerIndex}.text`}
+				render={({ field }) => (
+					<Input
+						{...field}
+						id={`${idPrefix}-a${answerIndex}`}
+						aria-label={answerLabel(answerIndex)}
+						placeholder={answerPlaceholder}
+						disabled={disabled}
+					/>
+				)}
+			/>
+			{questionType === 'Matching' && (
+				<Controller
+					control={control}
+					name={`${base}.answers.${answerIndex}.matchText`}
+					render={({ field }) => (
+						<Input
+							{...field}
+							aria-label={`${QUIZ_STUDIO_MESSAGES.fields.matchRight} ${answerIndex + 1}`}
+							placeholder={QUIZ_STUDIO_MESSAGES.fields.matchRightPlaceholder}
+							disabled={disabled}
+						/>
+					)}
+				/>
+			)}
+			{questionType === 'Ordering' && (
+				<>
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						disabled={disabled || answerIndex === 0}
+						aria-label={QUIZ_STUDIO_MESSAGES.fields.moveUp}
+						onClick={() => answersArray.move(answerIndex, answerIndex - 1)}
+					>
+						<ArrowUp className="h-4 w-4" aria-hidden="true" />
+					</Button>
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						disabled={disabled || answerIndex === answersArray.fields.length - 1}
+						aria-label={QUIZ_STUDIO_MESSAGES.fields.moveDown}
+						onClick={() => answersArray.move(answerIndex, answerIndex + 1)}
+					>
+						<ArrowDown className="h-4 w-4" aria-hidden="true" />
+					</Button>
+				</>
+			)}
+			{canRemoveRow && (
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					disabled={disabled}
+					aria-label={QUIZ_STUDIO_MESSAGES.removeAnswerButton}
+					onClick={() => answersArray.remove(answerIndex)}
+				>
+					<Trash2 className="h-4 w-4 text-text-muted" aria-hidden="true" />
+				</Button>
+			)}
+		</div>
+	));
 
 	return (
 		<Card id={`studio-question-${questionIndex}`} className="border-border-default bg-surface">
@@ -229,7 +329,7 @@ export function QuestionEditorContainer({
 				</div>
 
 				<div>
-					<button
+					<ActionButton
 						type="button"
 						aria-expanded={showAdvanced}
 						aria-controls={advancedRegionId}
@@ -252,7 +352,7 @@ export function QuestionEditorContainer({
 									: QUIZ_STUDIO_MESSAGES.moreOptions.hint}
 							</span>
 						)}
-					</button>
+					</ActionButton>
 
 					{showAdvanced && (
 						<div id={advancedRegionId} className="mt-3 space-y-4">
@@ -381,119 +481,22 @@ export function QuestionEditorContainer({
 						{QUIZ_STUDIO_MESSAGES.answerHints[questionType]}
 					</legend>
 
-					{answersArray.fields.map((ans, answerIndex) => (
-						<div key={ans.id} className="flex items-center gap-2">
-							{showCorrect && (
-								<Controller
-									control={control}
-									name={`${base}.answers.${answerIndex}.isCorrect`}
-									render={({ field }) =>
-										isExclusive ? (
-											<Radio
-												name={`${idPrefix}-correct`}
-												checked={field.value}
-												onCheckedChange={(checked) =>
-													checked && markCorrect(answerIndex, true)
-												}
-												disabled={disabled}
-												aria-label={`${QUIZ_STUDIO_MESSAGES.fields.correctAnswer} ${answerIndex + 1}`}
-											/>
-										) : (
-											<Checkbox
-												checked={field.value}
-												onCheckedChange={(checked) =>
-													markCorrect(answerIndex, Boolean(checked))
-												}
-												disabled={disabled}
-												aria-label={`${QUIZ_STUDIO_MESSAGES.fields.correctAnswer} ${answerIndex + 1}`}
-											/>
-										)
-									}
-								/>
-							)}
-							{questionType === 'Ordering' && (
-								<span className="w-6 shrink-0 text-center text-sm text-text-muted">
-									{answerIndex + 1}
-								</span>
-							)}
-							<Controller
-								control={control}
-								name={`${base}.answers.${answerIndex}.text`}
-								render={({ field }) => (
-									<Input
-										{...field}
-										id={`${idPrefix}-a${answerIndex}`}
-										aria-label={answerLabel(answerIndex)}
-										placeholder={answerPlaceholder}
-										disabled={disabled}
-									/>
-								)}
-							/>
-							{questionType === 'Matching' && (
-								<Controller
-									control={control}
-									name={`${base}.answers.${answerIndex}.matchText`}
-									render={({ field }) => (
-										<Input
-											{...field}
-											aria-label={`${QUIZ_STUDIO_MESSAGES.fields.matchRight} ${answerIndex + 1}`}
-											placeholder={
-												QUIZ_STUDIO_MESSAGES.fields.matchRightPlaceholder
-											}
-											disabled={disabled}
-										/>
-									)}
-								/>
-							)}
-							{questionType === 'Ordering' && (
-								<>
-									<Button
-										type="button"
-										variant="ghost"
-										size="icon"
-										disabled={disabled || answerIndex === 0}
-										aria-label={QUIZ_STUDIO_MESSAGES.fields.moveUp}
-										onClick={() =>
-											answersArray.move(answerIndex, answerIndex - 1)
-										}
-									>
-										<ArrowUp className="h-4 w-4" aria-hidden="true" />
-									</Button>
-									<Button
-										type="button"
-										variant="ghost"
-										size="icon"
-										disabled={
-											disabled ||
-											answerIndex === answersArray.fields.length - 1
-										}
-										aria-label={QUIZ_STUDIO_MESSAGES.fields.moveDown}
-										onClick={() =>
-											answersArray.move(answerIndex, answerIndex + 1)
-										}
-									>
-										<ArrowDown className="h-4 w-4" aria-hidden="true" />
-									</Button>
-								</>
-							)}
-							{canRemoveRow && (
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									disabled={disabled}
-									aria-label={QUIZ_STUDIO_MESSAGES.removeAnswerButton}
-									onClick={() => answersArray.remove(answerIndex)}
-								>
-									<Trash2
-										className="h-4 w-4 text-text-muted"
-										aria-hidden="true"
-									/>
-								</Button>
-							)}
-						</div>
-					))}
-
+					{isExclusive ? (
+						<RadioGroup
+							aria-label={QUIZ_STUDIO_MESSAGES.answerHints[questionType]}
+							className="space-y-2"
+							name={`${idPrefix}-correct`}
+							value={answersArray.fields[correctIndex]?.id ?? null}
+							onValueChange={(id) => {
+								const index = answersArray.fields.findIndex((row) => row.id === id);
+								if (index >= 0) markCorrect(index, true);
+							}}
+						>
+							{answerRows}
+						</RadioGroup>
+					) : (
+						answerRows
+					)}
 					<div className="flex flex-wrap items-center gap-4 pt-1">
 						{canAddRows && (
 							<Button

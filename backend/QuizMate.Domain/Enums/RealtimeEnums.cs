@@ -17,6 +17,9 @@ namespace QuizMate.Domain.Enums
 
             [StringValue("QuizPublishHub")]
             QuizPublish = 3,
+
+            [StringValue("AccountUpdatesHub")]
+            AccountUpdates = 4,
         }
 
         // Values are part of the client contract. Add new values without renumbering existing ones.
@@ -40,6 +43,10 @@ namespace QuizMate.Domain.Enums
 
             QuizPublishSucceeded = 300,
             QuizPublishFailed = 301,
+
+            AssignmentsChanged = 400,
+            WeeklyDigestReady = 401,
+            AccessChanged = 402,
         }
     }
 }

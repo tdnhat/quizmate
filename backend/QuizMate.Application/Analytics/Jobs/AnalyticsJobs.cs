@@ -1,4 +1,5 @@
 using Hangfire;
+using QuizMate.Application.Abstractions.Email;
 using QuizMate.Application.Abstractions.Jobs;
 
 namespace QuizMate.Application.Analytics.Jobs
@@ -66,6 +67,22 @@ namespace QuizMate.Application.Analytics.Jobs
                 throw;
             }
         }
+    }
+
+    public sealed class SendWeeklyDigestJob : BaseJob
+    {
+        private readonly IEmailSendingService _emailSendingService;
+
+        public SendWeeklyDigestJob(IEmailSendingService emailSendingService)
+        {
+            _emailSendingService = emailSendingService;
+        }
+
+        // No global lock: a backlog waiting on one would spend retries before any audit row exists.
+        // The audit check and the provider idempotency key dedupe a digest. Scheduling spaces out sends.
+        [AutomaticRetry(Attempts = 3)]
+        public Task ExecuteAsync(int digestId, CancellationToken cancellationToken) =>
+            _emailSendingService.SendWeeklyDigestAsync(digestId, cancellationToken);
     }
 
     [RecurringJobAttribute("GenerateParentWeeklyDigestsJob", "0 1 * * 1")]

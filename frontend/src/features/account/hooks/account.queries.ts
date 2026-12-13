@@ -3,7 +3,7 @@ import { sessionKeys } from '@/shared/auth/session.queries';
 import { useSession } from '@/shared/auth/use-session';
 import { notify } from '@/shared/notify';
 import { accountApi } from '../api/account.api';
-import { ACCOUNT_TOAST_MESSAGES } from '../configurations/messages.const';
+import { PERSONA_MESSAGES, ACCOUNT_TOAST_MESSAGES } from '../configurations/messages.const';
 import type {
 	ChangePasswordRequest,
 	LoginRequest,
@@ -85,4 +85,35 @@ export function useChangePasswordMutation() {
 			notify.success(ACCOUNT_TOAST_MESSAGES.passwordChanged);
 		},
 	});
+}
+
+export function useActivatePersonaMutation() {
+	const { setSession } = useSession();
+	return useMutation({
+		mutationFn: accountApi.activatePersona,
+		onSuccess: (user) => {
+			setSession(user.token, user);
+			notify.success(PERSONA_MESSAGES.saved);
+		},
+	});
+}
+
+function useAccountChange<T>(mutationFn: (request: T) => Promise<void>) {
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn,
+		onSuccess: async () => {
+			await client.invalidateQueries({ queryKey: sessionKeys.me() });
+			notify.success(PERSONA_MESSAGES.saved);
+		},
+	});
+}
+export function useDefaultPersonaMutation() {
+	return useAccountChange(accountApi.setDefaultPersona);
+}
+export function useStudentProfileMutation() {
+	return useAccountChange(accountApi.updateStudentProfile);
+}
+export function useTeacherProfileMutation() {
+	return useAccountChange(accountApi.updateTeacherProfile);
 }

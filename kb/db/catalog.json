@@ -4,7 +4,7 @@
     "contexts": 1,
     "entities": 31,
     "events": 1,
-    "jobs": 10,
+    "jobs": 11,
     "hubs": 1
   },
   "contexts": [
@@ -3143,6 +3143,11 @@
           "type": "DateTime?"
         },
         {
+          "name": "AnalyticsProcessed",
+          "type": "bool",
+          "column": "analytics_processed"
+        },
+        {
           "name": "EndedAt",
           "type": "DateTime?"
         },
@@ -4766,6 +4771,13 @@
       "recurring": [
         "0 1 * * 1"
       ]
+    },
+    {
+      "name": "SendWeeklyDigestJob",
+      "full": "QuizMate.Application.Analytics.Jobs.SendWeeklyDigestJob",
+      "area": "analytics",
+      "file": "backend/QuizMate.Application/Analytics/Jobs/AnalyticsJobs.cs",
+      "base": "BaseJob"
     },
     {
       "name": "UpdateStudentAnalyticsFromResultJob",

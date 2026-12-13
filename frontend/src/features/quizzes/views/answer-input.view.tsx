@@ -1,15 +1,10 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { cn } from '@/lib/cn';
-import { ArrowDown, ArrowUp } from '@/shared/icons';
+import { ArrowDown, ArrowUp, Check } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { ANSWER_INPUT_MESSAGES } from '../configurations/messages.const';
 import type { AnswerableQuestion, AnswerValue } from '../models/view/answer-input.model';
 import { moveOrderingItem, pickChoice } from '../utils/answer-input.utility';
@@ -63,7 +58,7 @@ function AnswerInputBody({
 					{question.answers.map((answer) => {
 						const isSelected = selected.includes(answer.id);
 						return (
-							<button
+							<ActionButton
 								key={answer.id}
 								type="button"
 								aria-pressed={isSelected}
@@ -72,14 +67,30 @@ function AnswerInputBody({
 									onChange(pickChoice(question.questionType, value, answer.id))
 								}
 								className={cn(
-									'flex w-full cursor-pointer items-center rounded-lg border px-4 py-3 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+									'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60',
 									isSelected
 										? 'border-brand bg-brand-subtle font-medium text-brand-hover'
 										: 'border-border-default bg-surface text-text-primary hover:bg-surface-subtle',
 								)}
 							>
-								{answer.text}
-							</button>
+								<span
+									aria-hidden="true"
+									className={cn(
+										'grid size-5 shrink-0 place-items-center border',
+										question.questionType === 'MultipleChoice'
+											? 'rounded-sm'
+											: 'rounded-full',
+										isSelected
+											? 'border-brand bg-brand text-brand-foreground'
+											: 'border-input',
+									)}
+								>
+									{isSelected && <Check className="size-3.5" />}
+								</span>
+								<span className="min-w-0 [overflow-wrap:anywhere]">
+									{answer.text}
+								</span>
+							</ActionButton>
 						);
 					})}
 				</div>
@@ -100,7 +111,11 @@ function AnswerInputBody({
 						onChange={(event) => onChange({ kind: 'text', text: event.target.value })}
 						onKeyDown={(event) => {
 							// Skip Enter while an IME is composing (Vietnamese, Japanese input).
-							if (event.key !== 'Enter' || event.nativeEvent.isComposing || !onSubmit) {
+							if (
+								event.key !== 'Enter' ||
+								event.nativeEvent.isComposing ||
+								!onSubmit
+							) {
 								return;
 							}
 							event.preventDefault();
@@ -139,7 +154,9 @@ function AnswerInputBody({
 										id={id}
 										aria-label={ANSWER_INPUT_MESSAGES.matchLabel(answer.text)}
 									>
-										<SelectValue placeholder={ANSWER_INPUT_MESSAGES.matchPlaceholder} />
+										<SelectValue
+											placeholder={ANSWER_INPUT_MESSAGES.matchPlaceholder}
+										/>
 									</SelectTrigger>
 									<SelectContent>
 										{question.matchOptions.map((option) => (
@@ -211,7 +228,9 @@ function AnswerInputBody({
 						})}
 					</ol>
 					{isSet ? (
-						<p className="text-xs text-text-muted">{ANSWER_INPUT_MESSAGES.orderSaved}</p>
+						<p className="text-xs text-text-muted">
+							{ANSWER_INPUT_MESSAGES.orderSaved}
+						</p>
 					) : (
 						<Button
 							type="button"

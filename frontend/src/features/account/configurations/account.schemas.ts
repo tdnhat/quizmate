@@ -6,11 +6,7 @@ import {
 } from './messages.const';
 
 export const loginSchema = z.object({
-	email: z
-		.string()
-		.trim()
-		.min(1, ACCOUNT_LOGIN_MESSAGES.validation.emailRequired)
-		.email(ACCOUNT_LOGIN_MESSAGES.validation.emailInvalid),
+	identifier: z.string().trim().min(1, ACCOUNT_LOGIN_MESSAGES.validation.emailRequired),
 	password: z.string().min(1, ACCOUNT_LOGIN_MESSAGES.validation.passwordRequired),
 });
 
@@ -18,6 +14,8 @@ export type LoginFormValues = z.infer<typeof loginSchema>;
 
 export const registerSchema = z
 	.object({
+		personas: z.array(z.enum(['Student', 'Teacher', 'Parent'])).min(1),
+		defaultPersona: z.enum(['Student', 'Teacher', 'Parent']),
 		username: z
 			.string()
 			.trim()
@@ -33,6 +31,10 @@ export const registerSchema = z
 			.string()
 			.min(1, ACCOUNT_REGISTER_MESSAGES.validation.confirmPasswordRequired),
 	})
+	.refine((data) => data.personas.includes(data.defaultPersona), {
+		path: ['defaultPersona'],
+		message: ACCOUNT_REGISTER_MESSAGES.invalidDefault,
+	})
 	.refine((data) => data.password === data.confirmPassword, {
 		message: ACCOUNT_REGISTER_MESSAGES.validation.passwordsMismatch,
 		path: ['confirmPassword'],
@@ -41,31 +43,43 @@ export const registerSchema = z
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export const profileSchema = z.object({
-	displayName: z
-		.string()
-		.trim()
-		.min(1, ACCOUNT_SETTINGS_MESSAGES.validation.displayNameRequired),
-	userName: z
-		.string()
-		.trim()
-		.min(1, ACCOUNT_SETTINGS_MESSAGES.validation.usernameRequired),
+	displayName: z.string().trim().min(1, ACCOUNT_SETTINGS_MESSAGES.validation.displayNameRequired),
+	userName: z.string().trim().min(1, ACCOUNT_SETTINGS_MESSAGES.validation.usernameRequired),
 	email: z
 		.string()
 		.trim()
-		.email(ACCOUNT_SETTINGS_MESSAGES.validation.emailInvalid),
+		.email(ACCOUNT_SETTINGS_MESSAGES.validation.emailInvalid)
+		.or(z.literal('')),
 	phoneNumber: z.string().trim().default(''),
 });
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;
+
+export const studentSchema = z.object({
+	educationStage: z.enum([
+		'',
+		'Primary',
+		'LowerSecondary',
+		'UpperSecondary',
+		'HigherEd',
+		'Professional',
+	]),
+	curriculumId: z.string(),
+	gradeId: z.string(),
+	learningGoal: z.string().max(250),
+});
+export const teacherSchema = z.object({
+	bio: z.string().max(1000),
+	specialization: z.string().max(200),
+	organizationName: z.string().max(200),
+});
 
 export const changePasswordSchema = z
 	.object({
 		currentPassword: z
 			.string()
 			.min(1, ACCOUNT_SETTINGS_MESSAGES.validation.currentPasswordRequired),
-		newPassword: z
-			.string()
-			.min(8, ACCOUNT_SETTINGS_MESSAGES.validation.newPasswordMin),
+		newPassword: z.string().min(8, ACCOUNT_SETTINGS_MESSAGES.validation.newPasswordMin),
 		confirmPassword: z.string().min(1, ACCOUNT_SETTINGS_MESSAGES.validation.newPasswordMin),
 	})
 	.refine((data) => data.newPassword === data.confirmPassword, {

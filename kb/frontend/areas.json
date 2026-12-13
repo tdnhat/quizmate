@@ -3,10 +3,13 @@
   "areas": {
     "app-shell": {
       "metrics": {
-        "files": 15,
-        "lines": 1225,
+        "files": 16,
+        "lines": 1367,
+        "filesOver300": 1,
         "components": 11,
-        "useState": 12
+        "hooks": 1,
+        "useState": 12,
+        "testFiles": 1
       },
       "folders": [
         "app/app-error-boundary.tsx",
@@ -14,6 +17,8 @@
         "app/query-client.ts",
         "app/router.tsx",
         "app/ui-gallery.page.tsx",
+        "app/use-account-updates.test.ts",
+        "app/use-account-updates.ts",
         "layouts/app-layout",
         "layouts/auth-layout",
         "layouts/pages",
@@ -24,21 +29,21 @@
     },
     "shared": {
       "metrics": {
-        "files": 97,
-        "lines": 5841,
+        "files": 101,
+        "lines": 5521,
         "filesOver300": 1,
-        "components": 148,
+        "components": 137,
         "hooks": 10,
-        "providers": 2,
+        "providers": 1,
         "useQuery": 1,
-        "useState": 11,
+        "useState": 12,
         "createContext": 3,
         "httpCallSites": 1,
         "toast": 4,
         "paletteClasses": 14,
-        "testFiles": 9,
-        "unusedExports": 56,
-        "unreferencedFiles": 6
+        "testFiles": 12,
+        "unusedExports": 37,
+        "unreferencedFiles": 5
       },
       "folders": [
         "config/api-endpoints.ts",
@@ -67,13 +72,14 @@
     },
     "account": {
       "metrics": {
-        "files": 16,
-        "lines": 1282,
-        "components": 7,
-        "hooks": 6,
-        "useMutation": 6,
+        "files": 17,
+        "lines": 1780,
+        "filesOver300": 1,
+        "components": 8,
+        "hooks": 10,
+        "useMutation": 8,
         "useState": 2,
-        "httpCallSites": 7,
+        "httpCallSites": 11,
         "testFiles": 3,
         "unreferencedFiles": 1
       },
@@ -88,14 +94,103 @@
         "features/account/views"
       ]
     },
+    "family": {
+      "metrics": {
+        "files": 13,
+        "lines": 1091,
+        "components": 6,
+        "hooks": 7,
+        "useQuery": 4,
+        "useMutation": 5,
+        "useState": 7,
+        "httpCallSites": 12,
+        "testFiles": 1
+      },
+      "folders": [
+        "features/family",
+        "features/family/api",
+        "features/family/configurations",
+        "features/family/containers",
+        "features/family/hooks",
+        "features/family/models",
+        "features/family/views"
+      ]
+    },
+    "analytics": {
+      "metrics": {
+        "files": 14,
+        "lines": 859,
+        "components": 7,
+        "hooks": 4,
+        "useQuery": 3,
+        "useMutation": 2,
+        "useState": 4,
+        "httpCallSites": 5,
+        "testFiles": 1
+      },
+      "folders": [
+        "features/analytics",
+        "features/analytics/api",
+        "features/analytics/configurations",
+        "features/analytics/containers",
+        "features/analytics/hooks",
+        "features/analytics/models",
+        "features/analytics/views"
+      ]
+    },
+    "assignments": {
+      "metrics": {
+        "files": 13,
+        "lines": 1107,
+        "components": 6,
+        "hooks": 7,
+        "useQuery": 5,
+        "useMutation": 2,
+        "useState": 7,
+        "httpCallSites": 11,
+        "testFiles": 1
+      },
+      "folders": [
+        "features/assignments",
+        "features/assignments/api",
+        "features/assignments/configurations",
+        "features/assignments/containers",
+        "features/assignments/hooks",
+        "features/assignments/models",
+        "features/assignments/views"
+      ]
+    },
+    "classrooms": {
+      "metrics": {
+        "files": 15,
+        "lines": 1375,
+        "filesOver300": 1,
+        "components": 9,
+        "hooks": 11,
+        "useQuery": 4,
+        "useMutation": 2,
+        "useState": 9,
+        "httpCallSites": 18,
+        "testFiles": 1
+      },
+      "folders": [
+        "features/classrooms",
+        "features/classrooms/api",
+        "features/classrooms/configurations",
+        "features/classrooms/containers",
+        "features/classrooms/hooks",
+        "features/classrooms/models",
+        "features/classrooms/views"
+      ]
+    },
     "curriculum": {
       "metrics": {
         "files": 17,
-        "lines": 1359,
+        "lines": 1462,
         "components": 6,
-        "hooks": 8,
+        "hooks": 9,
         "useQuery": 8,
-        "useState": 2,
+        "useState": 3,
         "httpCallSites": 8,
         "testFiles": 1
       },
@@ -112,16 +207,16 @@
     },
     "curriculum-management": {
       "metrics": {
-        "files": 22,
-        "lines": 2135,
-        "components": 10,
-        "hooks": 11,
-        "useQuery": 2,
-        "useMutation": 7,
-        "useState": 5,
-        "httpCallSites": 10,
-        "testFiles": 3,
-        "unreferencedFiles": 1
+        "files": 25,
+        "lines": 2806,
+        "filesOver300": 2,
+        "components": 11,
+        "hooks": 18,
+        "useQuery": 6,
+        "useMutation": 8,
+        "useState": 8,
+        "httpCallSites": 26,
+        "testFiles": 3
       },
       "folders": [
         "features/curriculum-management",
@@ -154,7 +249,7 @@
     "landing": {
       "metrics": {
         "files": 9,
-        "lines": 368,
+        "lines": 371,
         "components": 7
       },
       "folders": [
@@ -187,7 +282,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1065,
+        "lines": 1055,
         "components": 5,
         "hooks": 10,
         "useQuery": 4,
@@ -209,7 +304,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 17,
-        "lines": 2293,
+        "lines": 2295,
         "filesOver300": 2,
         "components": 8,
         "hooks": 8,
@@ -233,13 +328,13 @@
     "quiz-studio": {
       "metrics": {
         "files": 18,
-        "lines": 2819,
+        "lines": 2891,
         "filesOver300": 3,
         "components": 7,
         "hooks": 4,
         "useQuery": 1,
         "useMutation": 3,
-        "useState": 15,
+        "useState": 14,
         "httpCallSites": 16,
         "testFiles": 5
       },
@@ -255,18 +350,40 @@
         "features/quiz-studio/views"
       ]
     },
+    "question-bank": {
+      "metrics": {
+        "files": 15,
+        "lines": 967,
+        "components": 7,
+        "hooks": 4,
+        "useQuery": 2,
+        "useMutation": 4,
+        "useState": 15,
+        "httpCallSites": 7,
+        "testFiles": 2
+      },
+      "folders": [
+        "features/question-bank",
+        "features/question-bank/api",
+        "features/question-bank/configurations",
+        "features/question-bank/containers",
+        "features/question-bank/hooks",
+        "features/question-bank/models",
+        "features/question-bank/views"
+      ]
+    },
     "quizzes": {
       "metrics": {
-        "files": 23,
-        "lines": 2435,
+        "files": 27,
+        "lines": 3001,
         "filesOver300": 1,
-        "components": 9,
-        "hooks": 7,
-        "useQuery": 4,
+        "components": 13,
+        "hooks": 9,
+        "useQuery": 6,
         "useMutation": 2,
-        "useState": 1,
-        "httpCallSites": 5,
-        "testFiles": 3
+        "useState": 3,
+        "httpCallSites": 7,
+        "testFiles": 5
       },
       "folders": [
         "features/quizzes",
@@ -281,14 +398,15 @@
     },
     "reviews": {
       "metrics": {
-        "files": 11,
-        "lines": 690,
-        "components": 3,
-        "hooks": 5,
-        "useQuery": 2,
+        "files": 13,
+        "lines": 779,
+        "components": 4,
+        "hooks": 6,
+        "useQuery": 3,
         "useMutation": 3,
         "useState": 2,
-        "httpCallSites": 5
+        "httpCallSites": 6,
+        "testFiles": 1
       },
       "folders": [
         "features/reviews",

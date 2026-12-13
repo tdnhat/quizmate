@@ -1,5 +1,10 @@
 export const REVIEWS_MESSAGES = {
 	title: 'Reviews',
+	detail: 'Review details',
+	open: 'View review',
+	missing: 'This review is no longer available for this quiz.',
+	back: 'Back to quiz',
+	browse: 'Find a quiz',
 	writeReviewButton: 'Write a review',
 	editReviewTitle: 'Edit your review',
 	createReviewTitle: 'Write a review',

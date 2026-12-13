@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Application.Assignments.Realtime;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Assignments;
 using QuizMate.Application.Classrooms;
 using QuizMate.Contracts.Analytics.Requests;
 using QuizMate.Contracts.Analytics.Responses;
+using QuizMate.Domain.Account.Repositories;
 using QuizMate.Domain.Analytics.Repositories;
 using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Assignments.Repositories;
@@ -26,12 +28,14 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
         private readonly IStudentTopicMasteryRepository _studentTopicMasteryRepo;
         private readonly IMistakeEntryRepository _mistakeEntryRepo;
+        private readonly IParentStudentLinkRepository _parentStudentLinkRepo;
         private readonly IParentWeeklyDigestRepository _parentWeeklyDigestRepo;
         private readonly IQuestionBankRepository _questionBankRepo;
         private readonly IQuizRepository _quizRepo;
         private readonly ISubjectRepository _subjectRepo;
         private readonly ITopicRepository _topicRepo;
         private readonly IClassroomMemberRepository _classroomMemberRepo;
+        private readonly IAssignmentRealtimePusher _assignmentRealtimePusher;
         private readonly IAssignmentRepository _assignmentRepo;
         private readonly IClassroomPermissionChecker _classroomPermissionChecker;
         private readonly IUnrevealedExamProvider _unrevealedExamProvider;
@@ -41,6 +45,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
         public AnalyticsCommandService(IStudentTopicMasteryRepository studentTopicMasteryRepo
             , IMistakeEntryRepository mistakeEntryRepo
+            , IParentStudentLinkRepository parentStudentLinkRepo
             , IParentWeeklyDigestRepository parentWeeklyDigestRepo
             , IQuestionBankRepository questionBankRepo
             , IQuizRepository quizRepo
@@ -50,12 +55,14 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             , IAssignmentRepository assignmentRepo
             , IClassroomPermissionChecker classroomPermissionChecker
             , IUnrevealedExamProvider unrevealedExamProvider
+            , IAssignmentRealtimePusher assignmentRealtimePusher
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
             _studentTopicMasteryRepo = studentTopicMasteryRepo;
             _mistakeEntryRepo = mistakeEntryRepo;
+            _parentStudentLinkRepo = parentStudentLinkRepo;
             _parentWeeklyDigestRepo = parentWeeklyDigestRepo;
             _questionBankRepo = questionBankRepo;
             _quizRepo = quizRepo;
@@ -65,6 +72,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             _assignmentRepo = assignmentRepo;
             _classroomPermissionChecker = classroomPermissionChecker;
             _unrevealedExamProvider = unrevealedExamProvider;
+            _assignmentRealtimePusher = assignmentRealtimePusher;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -147,7 +155,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             }, cancellationToken: cancellationToken);
         }
 
-        public Task<RemedialAssignmentResponse> CreateRemedialAssignmentAsync(int classroomId
+        public async Task<RemedialAssignmentResponse> CreateRemedialAssignmentAsync(int classroomId
             , CreateRemedialAssignmentRequest request
             , CancellationToken cancellationToken)
         {
@@ -155,7 +163,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
             var teacherId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
 
-            return _unitOfWork.ExecuteTransactionAsync(async token =>
+            var response = await _unitOfWork.ExecuteTransactionAsync(async token =>
             {
                 var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken: token);
                 if (classroom.IsArchived)
@@ -250,13 +258,16 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
                     QuestionCount = drafts.Count,
                 };
             }, cancellationToken: cancellationToken);
+            await _assignmentRealtimePusher.NotifyAssignmentAsync(response.AssignmentId);
+            return response;
         }
 
         public async Task MarkWeeklyDigestAsReadAsync(int digestId, CancellationToken cancellationToken)
         {
             EnsureAuthenticated();
             var digest = await _parentWeeklyDigestRepo.FindByIdAsync(digestId, cancellationToken);
-            if (digest == null || digest.ParentId != _currentUser.Id)
+            if (digest == null || digest.ParentId != _currentUser.Id
+                || !await _parentStudentLinkRepo.HasActiveLinkAsync(_currentUser.Id, digest.StudentId, cancellationToken))
             {
                 throw new NotFoundException("Weekly digest not found.");
             }

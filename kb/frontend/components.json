@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 226,
-    "hook": 72,
+    "component": 257,
+    "hook": 121,
     "context": 0,
-    "provider": 2,
-    "unused": 58,
-    "unreferencedFiles": 9,
+    "provider": 1,
+    "unused": 39,
+    "unreferencedFiles": 7,
     "unresolvedImports": 0
   },
   "items": [
@@ -27,7 +27,7 @@
       "name": "App",
       "kind": "component",
       "file": "frontend/src/app/app.tsx",
-      "line": 12,
+      "line": 10,
       "default": true,
       "area": "app-shell",
       "layer": "app",
@@ -40,11 +40,24 @@
       "name": "UiGalleryPage",
       "kind": "component",
       "file": "frontend/src/app/ui-gallery.page.tsx",
-      "line": 30,
+      "line": 31,
       "default": true,
       "area": "app-shell",
       "layer": "app",
       "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "useAccountUpdates",
+      "kind": "hook",
+      "file": "frontend/src/app/use-account-updates.ts",
+      "line": 11,
+      "default": false,
+      "area": "app-shell",
+      "layer": "app",
+      "importers": 2,
       "importedBy": [
         "app-shell"
       ]
@@ -63,10 +76,23 @@
       ]
     },
     {
+      "name": "PersonaSettings",
+      "kind": "component",
+      "file": "frontend/src/features/account/containers/persona-settings.container.tsx",
+      "line": 23,
+      "default": false,
+      "area": "account",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
       "name": "RegisterContainer",
       "kind": "component",
       "file": "frontend/src/features/account/containers/register.container.tsx",
-      "line": 19,
+      "line": 26,
       "default": true,
       "area": "account",
       "layer": "containers",
@@ -79,7 +105,7 @@
       "name": "SettingsContainer",
       "kind": "component",
       "file": "frontend/src/features/account/containers/settings.container.tsx",
-      "line": 32,
+      "line": 33,
       "default": true,
       "area": "account",
       "layer": "containers",
@@ -167,6 +193,58 @@
       ]
     },
     {
+      "name": "useActivatePersonaMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/account/hooks/account.queries.ts",
+      "line": 90,
+      "default": false,
+      "area": "account",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "useDefaultPersonaMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/account/hooks/account.queries.ts",
+      "line": 111,
+      "default": false,
+      "area": "account",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "useStudentProfileMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/account/hooks/account.queries.ts",
+      "line": 114,
+      "default": false,
+      "area": "account",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "useTeacherProfileMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/account/hooks/account.queries.ts",
+      "line": 117,
+      "default": false,
+      "area": "account",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
       "name": "LoginFormView",
       "kind": "component",
       "file": "frontend/src/features/account/views/login-form.view.tsx",
@@ -196,7 +274,7 @@
       "name": "ProfileSectionView",
       "kind": "component",
       "file": "frontend/src/features/account/views/profile-section.view.tsx",
-      "line": 26,
+      "line": 27,
       "default": false,
       "area": "account",
       "layer": "views",
@@ -209,7 +287,7 @@
       "name": "RegisterFormView",
       "kind": "component",
       "file": "frontend/src/features/account/views/register-form.view.tsx",
-      "line": 28,
+      "line": 33,
       "default": false,
       "area": "account",
       "layer": "views",
@@ -219,14 +297,605 @@
       ]
     },
     {
+      "name": "HeatmapContainer",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/containers/heatmap.container.tsx",
+      "line": 20,
+      "default": true,
+      "area": "analytics",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "LearningContainer",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/containers/learning.container.tsx",
+      "line": 16,
+      "default": true,
+      "area": "analytics",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "PracticeForm",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/containers/practice.container.tsx",
+      "line": 14,
+      "default": false,
+      "area": "analytics",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "RemedialDialog",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/containers/remedial.container.tsx",
+      "line": 20,
+      "default": false,
+      "area": "analytics",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "useLearning",
+      "kind": "hook",
+      "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
+      "line": 9,
+      "default": false,
+      "area": "analytics",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "usePractice",
+      "kind": "hook",
+      "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
+      "line": 35,
+      "default": false,
+      "area": "analytics",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "useHeatmap",
+      "kind": "hook",
+      "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
+      "line": 45,
+      "default": false,
+      "area": "analytics",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "useRemedial",
+      "kind": "hook",
+      "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
+      "line": 56,
+      "default": false,
+      "area": "analytics",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "HeatmapView",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/views/heatmap.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "analytics",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "SkillsView",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/views/skills.view.tsx",
+      "line": 6,
+      "default": false,
+      "area": "analytics",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "analytics",
+        "family"
+      ]
+    },
+    {
+      "name": "MistakesView",
+      "kind": "component",
+      "file": "frontend/src/features/analytics/views/skills.view.tsx",
+      "line": 63,
+      "default": false,
+      "area": "analytics",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "AssignmentDetailContainer",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/containers/assignment-detail.container.tsx",
+      "line": 18,
+      "default": true,
+      "area": "assignments",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "AssignmentForm",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/containers/assignment-form.container.tsx",
+      "line": 74,
+      "default": false,
+      "area": "assignments",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "AssignmentTakeContainer",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/containers/assignment-take.container.tsx",
+      "line": 14,
+      "default": true,
+      "area": "assignments",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "AssignmentsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/containers/assignments.container.tsx",
+      "line": 21,
+      "default": true,
+      "area": "assignments",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useAssignments",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 15,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useAssignment",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 23,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useAssignmentAttempt",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 33,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useSubmissions",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 57,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useGradebook",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 65,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useSaveAssignment",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 73,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useAssignmentAction",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 85,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "SubmissionsView",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/views/scores.view.tsx",
+      "line": 15,
+      "default": false,
+      "area": "assignments",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "GradebookView",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/views/scores.view.tsx",
+      "line": 44,
+      "default": false,
+      "area": "assignments",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "ClassroomDetailContainer",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/classroom-detail.container.tsx",
+      "line": 33,
+      "default": true,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "ClassroomsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/classrooms.container.tsx",
+      "line": 20,
+      "default": true,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "GroupForm",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/group-form.container.tsx",
+      "line": 21,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "GroupMembersForm",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/group-form.container.tsx",
+      "line": 88,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "RoomConfirmation",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/room-action.container.tsx",
+      "line": 11,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "RoomForm",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/room-form.container.tsx",
+      "line": 23,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "JoinForm",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/room-form.container.tsx",
+      "line": 164,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "StartLive",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/start-live.container.tsx",
+      "line": 15,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassrooms",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 10,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassroom",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 16,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 3,
+      "importedBy": [
+        "analytics",
+        "assignments",
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassroomMembers",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 24,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "assignments",
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassroomGroups",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 27,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "assignments",
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useJoinClassroom",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 44,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useSaveClassroom",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 47,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useRoomAction",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 63,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useApproveMember",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 93,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useSaveGroup",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 96,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useSetMembers",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 105,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassroomSession",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 108,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "MemberPicker",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/views/member-picker.view.tsx",
+      "line": 4,
+      "default": false,
+      "area": "classrooms",
+      "layer": "views",
+      "importers": 3,
+      "importedBy": [
+        "assignments",
+        "classrooms"
+      ]
+    },
+    {
       "name": "CurriculumManagementContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
-      "line": 40,
+      "line": 42,
       "default": true,
       "area": "curriculum-management",
       "layer": "containers",
       "importers": 2,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "LevelsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/containers/levels.container.tsx",
+      "line": 30,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "containers",
+      "importers": 1,
       "importedBy": [
         "curriculum-management"
       ]
@@ -248,7 +917,7 @@
       "name": "TopicFormContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/topic-form.container.tsx",
-      "line": 23,
+      "line": 26,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
@@ -261,12 +930,13 @@
       "name": "TopicsDialogContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/topics-dialog.container.tsx",
-      "line": 35,
+      "line": 37,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "curriculum",
         "curriculum-management"
       ]
     },
@@ -274,7 +944,7 @@
       "name": "useManagedSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 35,
+      "line": 32,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -287,7 +957,7 @@
       "name": "useManagedTopics",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 43,
+      "line": 40,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -300,7 +970,7 @@
       "name": "useSaveSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 50,
+      "line": 47,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -313,7 +983,7 @@
       "name": "useToggleSubjectFeatured",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 110,
+      "line": 111,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -326,7 +996,7 @@
       "name": "useToggleSubjectActive",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 118,
+      "line": 119,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -339,7 +1009,7 @@
       "name": "useReorderSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 129,
+      "line": 130,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -352,7 +1022,7 @@
       "name": "useDeleteSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 138,
+      "line": 139,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -365,7 +1035,7 @@
       "name": "useSaveTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 151,
+      "line": 152,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -378,7 +1048,7 @@
       "name": "useDeactivateTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 173,
+      "line": 177,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -391,7 +1061,98 @@
       "name": "useDeleteTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 186,
+      "line": 190,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useManagedCurriculums",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 9,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useManagedGrades",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 12,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useLevelDetail",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 19,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useManagedTopicDetail",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 27,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useDeleteLevel",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 45,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useToggleLevel",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 48,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "useSaveLevel",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
+      "line": 51,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -430,7 +1191,7 @@
       "name": "SubjectFormView",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/views/subject-form.view.tsx",
-      "line": 30,
+      "line": 25,
       "default": false,
       "area": "curriculum-management",
       "layer": "views",
@@ -482,7 +1243,7 @@
       "name": "TopicListView",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/views/topic-list.view.tsx",
-      "line": 22,
+      "line": 23,
       "default": false,
       "area": "curriculum-management",
       "layer": "views",
@@ -495,7 +1256,7 @@
       "name": "SubjectDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum/containers/subject-detail.container.tsx",
-      "line": 28,
+      "line": 33,
       "default": true,
       "area": "curriculum",
       "layer": "containers",
@@ -508,12 +1269,16 @@
       "name": "SubjectPickerContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum/containers/subject-picker.container.tsx",
-      "line": 32,
+      "line": 34,
       "default": false,
       "area": "curriculum",
       "layer": "containers",
-      "importers": 2,
+      "importers": 9,
       "importedBy": [
+        "analytics",
+        "classrooms",
+        "curriculum-management",
+        "question-bank",
         "quiz-studio"
       ]
     },
@@ -538,7 +1303,7 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 4,
+      "importers": 3,
       "importedBy": [
         "curriculum",
         "curriculum-management"
@@ -552,7 +1317,7 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 4,
+      "importers": 3,
       "importedBy": [
         "curriculum",
         "curriculum-management"
@@ -619,9 +1384,11 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 3,
+      "importers": 6,
       "importedBy": [
         "curriculum",
+        "curriculum-management",
+        "question-bank",
         "quiz-studio"
       ]
     },
@@ -635,6 +1402,20 @@
       "layer": "hooks",
       "importers": 1,
       "importedBy": [
+        "curriculum"
+      ]
+    },
+    {
+      "name": "useCurriculumOptions",
+      "kind": "hook",
+      "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
+      "line": 77,
+      "default": false,
+      "area": "curriculum",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "account",
         "curriculum"
       ]
     },
@@ -744,10 +1525,179 @@
       ]
     },
     {
+      "name": "CompleteUpgradeContainer",
+      "kind": "component",
+      "file": "frontend/src/features/family/containers/complete-upgrade.container.tsx",
+      "line": 15,
+      "default": true,
+      "area": "family",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "FamilyAction",
+      "kind": "component",
+      "file": "frontend/src/features/family/containers/family-action.container.tsx",
+      "line": 23,
+      "default": false,
+      "area": "family",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "FamilyContainer",
+      "kind": "component",
+      "file": "frontend/src/features/family/containers/family.container.tsx",
+      "line": 20,
+      "default": true,
+      "area": "family",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "Reports",
+      "kind": "component",
+      "file": "frontend/src/features/family/containers/reports.container.tsx",
+      "line": 20,
+      "default": false,
+      "area": "family",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useLinks",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 23,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useInvite",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 40,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useRevoke",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 43,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useFamilyAction",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 56,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useCompleteUpgrade",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 85,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useDashboard",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 96,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useDigests",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 104,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "ProgressView",
+      "kind": "component",
+      "file": "frontend/src/features/family/views/progress.view.tsx",
+      "line": 35,
+      "default": false,
+      "area": "family",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "DigestView",
+      "kind": "component",
+      "file": "frontend/src/features/family/views/progress.view.tsx",
+      "line": 55,
+      "default": false,
+      "area": "family",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
       "name": "CTASection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/CTASection.tsx",
-      "line": 4,
+      "line": 5,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -760,7 +1710,7 @@
       "name": "FeaturesSection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/FeaturesSection.tsx",
-      "line": 1,
+      "line": 3,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -786,7 +1736,7 @@
       "name": "HeroSection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/HeroSection.tsx",
-      "line": 9,
+      "line": 10,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -894,8 +1844,10 @@
       "default": false,
       "area": "library",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 3,
       "importedBy": [
+        "assignments",
+        "classrooms",
         "library"
       ]
     },
@@ -1069,10 +2021,153 @@
       ]
     },
     {
+      "name": "ImportDialog",
+      "kind": "component",
+      "file": "frontend/src/features/question-bank/containers/import.container.tsx",
+      "line": 11,
+      "default": false,
+      "area": "question-bank",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "ItemDialog",
+      "kind": "component",
+      "file": "frontend/src/features/question-bank/containers/item.container.tsx",
+      "line": 32,
+      "default": false,
+      "area": "question-bank",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
+      "name": "BankList",
+      "kind": "component",
+      "file": "frontend/src/features/question-bank/containers/list.container.tsx",
+      "line": 17,
+      "default": false,
+      "area": "question-bank",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
+      "name": "MatrixDialog",
+      "kind": "component",
+      "file": "frontend/src/features/question-bank/containers/matrix.container.tsx",
+      "line": 19,
+      "default": false,
+      "area": "question-bank",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
+      "name": "QuestionBankContainer",
+      "kind": "component",
+      "file": "frontend/src/features/question-bank/containers/question-bank.container.tsx",
+      "line": 12,
+      "default": true,
+      "area": "question-bank",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
+      "name": "useItems",
+      "kind": "hook",
+      "file": "frontend/src/features/question-bank/hooks/question-bank.queries.ts",
+      "line": 7,
+      "default": false,
+      "area": "question-bank",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
+      "name": "useItem",
+      "kind": "hook",
+      "file": "frontend/src/features/question-bank/hooks/question-bank.queries.ts",
+      "line": 16,
+      "default": false,
+      "area": "question-bank",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
+      "name": "useBankMutations",
+      "kind": "hook",
+      "file": "frontend/src/features/question-bank/hooks/question-bank.queries.ts",
+      "line": 26,
+      "default": false,
+      "area": "question-bank",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
+      "name": "useImportItems",
+      "kind": "hook",
+      "file": "frontend/src/features/question-bank/hooks/question-bank.queries.ts",
+      "line": 46,
+      "default": false,
+      "area": "question-bank",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
+      "name": "ScopeField",
+      "kind": "component",
+      "file": "frontend/src/features/question-bank/views/filters.view.tsx",
+      "line": 5,
+      "default": false,
+      "area": "question-bank",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
+      "name": "Criteria",
+      "kind": "component",
+      "file": "frontend/src/features/question-bank/views/filters.view.tsx",
+      "line": 19,
+      "default": false,
+      "area": "question-bank",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "question-bank"
+      ]
+    },
+    {
       "name": "HostSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-      "line": 54,
+      "line": 55,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1098,7 +2193,7 @@
       "name": "ParticipateSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx",
-      "line": 55,
+      "line": 51,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1276,7 +2371,7 @@
       "name": "AiDraftDialogContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx",
-      "line": 45,
+      "line": 39,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1289,12 +2384,13 @@
       "name": "QuestionEditorContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/question-editor.container.tsx",
-      "line": 62,
+      "line": 63,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "question-bank",
         "quiz-studio"
       ]
     },
@@ -1302,7 +2398,7 @@
       "name": "QuizStudioContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 84,
+      "line": 85,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1315,7 +2411,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 762,
+      "line": 788,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1328,7 +2424,7 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 766,
+      "line": 792,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1393,7 +2489,7 @@
       "name": "PublishChecklistView",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/publish-checklist.view.tsx",
-      "line": 13,
+      "line": 14,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -1406,13 +2502,39 @@
       "name": "StudioActionBarView",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/studio-action-bar.view.tsx",
-      "line": 20,
+      "line": 19,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
       "importers": 1,
       "importedBy": [
         "quiz-studio"
+      ]
+    },
+    {
+      "name": "AdminQuizzesContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/containers/admin-quizzes.container.tsx",
+      "line": 16,
+      "default": true,
+      "area": "quizzes",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AdminResultsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/containers/admin-results.container.tsx",
+      "line": 14,
+      "default": true,
+      "area": "quizzes",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
       ]
     },
     {
@@ -1432,7 +2554,7 @@
       "name": "QuizDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/quiz-detail.container.tsx",
-      "line": 40,
+      "line": 29,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -1445,7 +2567,7 @@
       "name": "QuizResultsContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/quiz-results.container.tsx",
-      "line": 17,
+      "line": 18,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -1471,7 +2593,7 @@
       "name": "TakeQuizContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 26,
+      "line": 30,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -1481,10 +2603,24 @@
       ]
     },
     {
+      "name": "QuizAttempt",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
+      "line": 69,
+      "default": false,
+      "area": "quizzes",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "assignments",
+        "quizzes"
+      ]
+    },
+    {
       "name": "useQuizzesList",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 9,
+      "line": 12,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -1497,7 +2633,7 @@
       "name": "usePopularQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 17,
+      "line": 20,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -1510,7 +2646,7 @@
       "name": "useRecentQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 27,
+      "line": 30,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -1523,7 +2659,7 @@
       "name": "useQuizById",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 37,
+      "line": 40,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -1536,7 +2672,7 @@
       "name": "useSubmitResultMutation",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 45,
+      "line": 54,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -1549,7 +2685,33 @@
       "name": "useResultById",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 54,
+      "line": 63,
+      "default": false,
+      "area": "quizzes",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useManagedQuizzes",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
+      "line": 75,
+      "default": false,
+      "area": "quizzes",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useAllResults",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
+      "line": 86,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -1572,10 +2734,23 @@
       ]
     },
     {
+      "name": "AdminTable",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/admin-table.view.tsx",
+      "line": 6,
+      "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
       "name": "AnswerInputView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/answer-input.view.tsx",
-      "line": 27,
+      "line": 22,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -1589,11 +2764,11 @@
       "name": "QuizCardView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/quiz-card.view.tsx",
-      "line": 15,
+      "line": 14,
       "default": false,
       "area": "quizzes",
       "layer": "views",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "library",
         "quizzes"
@@ -1616,7 +2791,7 @@
       "name": "ResultQuestionReviewView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/result-question-review.view.tsx",
-      "line": 16,
+      "line": 17,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -1629,7 +2804,7 @@
       "name": "QuizReviewsContainer",
       "kind": "component",
       "file": "frontend/src/features/reviews/containers/quiz-reviews.container.tsx",
-      "line": 139,
+      "line": 140,
       "default": false,
       "area": "reviews",
       "layer": "containers",
@@ -1639,10 +2814,23 @@
       ]
     },
     {
+      "name": "ReviewDetailContainer",
+      "kind": "component",
+      "file": "frontend/src/features/reviews/containers/review-detail.container.tsx",
+      "line": 11,
+      "default": true,
+      "area": "reviews",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "reviews"
+      ]
+    },
+    {
       "name": "useQuizReviews",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 11,
+      "line": 12,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -1655,7 +2843,7 @@
       "name": "useQuizReviewSummary",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 20,
+      "line": 21,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -1668,7 +2856,7 @@
       "name": "useCreateReview",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 28,
+      "line": 29,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -1681,7 +2869,7 @@
       "name": "useUpdateReview",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 40,
+      "line": 41,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -1694,7 +2882,20 @@
       "name": "useDeleteReview",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 58,
+      "line": 59,
+      "default": false,
+      "area": "reviews",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "reviews"
+      ]
+    },
+    {
+      "name": "useReviewDetail",
+      "kind": "hook",
+      "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
+      "line": 71,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -1707,7 +2908,7 @@
       "name": "ReviewListView",
       "kind": "component",
       "file": "frontend/src/features/reviews/views/review-list.view.tsx",
-      "line": 25,
+      "line": 27,
       "default": false,
       "area": "reviews",
       "layer": "views",
@@ -1733,7 +2934,7 @@
       "name": "AppHeader",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/app-header.tsx",
-      "line": 34,
+      "line": 35,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -1841,8 +3042,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/api",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
+        "app-shell",
         "leaderboards",
         "quiz-sessions",
         "quiz-studio"
@@ -1894,7 +3096,7 @@
       "name": "useSessionQuery",
       "kind": "hook",
       "file": "frontend/src/shared/auth/session.queries.ts",
-      "line": 28,
+      "line": 43,
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
@@ -1907,16 +3109,22 @@
       "name": "useSession",
       "kind": "hook",
       "file": "frontend/src/shared/auth/use-session.ts",
-      "line": 6,
+      "line": 7,
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 20,
+      "importers": 38,
       "importedBy": [
         "account",
+        "analytics",
         "app-shell",
+        "assignments",
+        "classrooms",
+        "curriculum",
+        "family",
         "landing",
         "leaderboards",
+        "question-bank",
         "quiz-sessions",
         "quiz-studio",
         "quizzes",
@@ -1932,10 +3140,15 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 10,
+      "importers": 20,
       "importedBy": [
         "account",
+        "analytics",
+        "assignments",
+        "classrooms",
         "curriculum-management",
+        "family",
+        "question-bank",
         "quiz-studio",
         "reviews"
       ]
@@ -2041,7 +3254,7 @@
       "importedBy": []
     },
     {
-      "name": "AlertDialogPortal",
+      "name": "AlertDialogOverlay",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert-dialog.tsx",
       "line": 17,
@@ -2052,21 +3265,10 @@
       "importedBy": []
     },
     {
-      "name": "AlertDialogOverlay",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/alert-dialog.tsx",
-      "line": 21,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "AlertDialogContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert-dialog.tsx",
-      "line": 37,
+      "line": 33,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2079,7 +3281,7 @@
       "name": "AlertDialogHeader",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert-dialog.tsx",
-      "line": 56,
+      "line": 52,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2092,7 +3294,7 @@
       "name": "AlertDialogFooter",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert-dialog.tsx",
-      "line": 66,
+      "line": 62,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2105,7 +3307,7 @@
       "name": "AlertDialogTitle",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert-dialog.tsx",
-      "line": 76,
+      "line": 72,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2118,7 +3320,7 @@
       "name": "AlertDialogDescription",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert-dialog.tsx",
-      "line": 89,
+      "line": 85,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2131,7 +3333,7 @@
       "name": "AlertDialogAction",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert-dialog.tsx",
-      "line": 102,
+      "line": 98,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2142,7 +3344,7 @@
       "name": "AlertDialogCancel",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert-dialog.tsx",
-      "line": 109,
+      "line": 110,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2155,7 +3357,7 @@
       "name": "AlertTitle",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert.tsx",
-      "line": 22,
+      "line": 21,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2170,7 +3372,7 @@
       "name": "AlertDescription",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert.tsx",
-      "line": 33,
+      "line": 32,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2186,7 +3388,7 @@
       "name": "Alert",
       "kind": "component",
       "file": "frontend/src/shared/ui/alert.tsx",
-      "line": 47,
+      "line": 40,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2199,10 +3401,25 @@
       ]
     },
     {
+      "name": "Avatar",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/avatar.tsx",
+      "line": 4,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 3,
+      "importedBy": [
+        "account",
+        "leaderboards",
+        "reviews"
+      ]
+    },
+    {
       "name": "AvatarImage",
       "kind": "component",
       "file": "frontend/src/shared/ui/avatar.tsx",
-      "line": 14,
+      "line": 15,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2217,22 +3434,7 @@
       "name": "AvatarFallback",
       "kind": "component",
       "file": "frontend/src/shared/ui/avatar.tsx",
-      "line": 17,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 3,
-      "importedBy": [
-        "account",
-        "leaderboards",
-        "reviews"
-      ]
-    },
-    {
-      "name": "Avatar",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/avatar.tsx",
-      "line": 20,
+      "line": 18,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2247,11 +3449,11 @@
       "name": "Badge",
       "kind": "component",
       "file": "frontend/src/shared/ui/badge.tsx",
-      "line": 40,
+      "line": 27,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 22,
+      "importers": 20,
       "importedBy": [
         "app-shell",
         "curriculum",
@@ -2260,7 +3462,6 @@
         "leaderboards",
         "library",
         "quiz-sessions",
-        "quiz-studio",
         "quizzes",
         "shared"
       ]
@@ -2364,17 +3565,23 @@
       "name": "Button",
       "kind": "component",
       "file": "frontend/src/shared/ui/button.tsx",
-      "line": 70,
+      "line": 34,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 39,
+      "importers": 62,
       "importedBy": [
         "account",
+        "analytics",
         "app-shell",
+        "assignments",
+        "classrooms",
         "curriculum",
         "curriculum-management",
+        "family",
+        "landing",
         "library",
+        "question-bank",
         "quiz-sessions",
         "quiz-studio",
         "quizzes",
@@ -2386,11 +3593,11 @@
       "name": "Card",
       "kind": "component",
       "file": "frontend/src/shared/ui/card.tsx",
-      "line": 5,
+      "line": 4,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 20,
+      "importers": 21,
       "importedBy": [
         "account",
         "app-shell",
@@ -2407,11 +3614,11 @@
       "name": "CardHeader",
       "kind": "component",
       "file": "frontend/src/shared/ui/card.tsx",
-      "line": 19,
+      "line": 17,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "account",
         "app-shell",
@@ -2426,11 +3633,11 @@
       "name": "CardTitle",
       "kind": "component",
       "file": "frontend/src/shared/ui/card.tsx",
-      "line": 29,
+      "line": 27,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 15,
       "importedBy": [
         "account",
         "app-shell",
@@ -2445,7 +3652,7 @@
       "name": "CardDescription",
       "kind": "component",
       "file": "frontend/src/shared/ui/card.tsx",
-      "line": 39,
+      "line": 37,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2459,7 +3666,7 @@
       "name": "CardContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/card.tsx",
-      "line": 49,
+      "line": 47,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2480,7 +3687,7 @@
       "name": "CardFooter",
       "kind": "component",
       "file": "frontend/src/shared/ui/card.tsx",
-      "line": 53,
+      "line": 51,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2493,12 +3700,18 @@
       "name": "Checkbox",
       "kind": "component",
       "file": "frontend/src/shared/ui/checkbox.tsx",
-      "line": 10,
+      "line": 8,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 13,
       "importedBy": [
+        "account",
+        "analytics",
+        "assignments",
+        "classrooms",
+        "family",
+        "question-bank",
         "quiz-studio"
       ]
     },
@@ -2519,15 +3732,19 @@
       "name": "ConfirmDialog",
       "kind": "component",
       "file": "frontend/src/shared/ui/confirm-dialog/confirm-dialog.tsx",
-      "line": 49,
+      "line": 43,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 12,
       "importedBy": [
         "app-shell",
+        "assignments",
+        "classrooms",
         "curriculum-management",
+        "family",
         "library",
+        "question-bank",
         "quizzes",
         "reviews",
         "shared"
@@ -2556,9 +3773,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "curriculum-management",
+        "question-bank",
         "shared"
       ]
     },
@@ -2574,7 +3792,7 @@
       "importedBy": []
     },
     {
-      "name": "DialogPortal",
+      "name": "DialogClose",
       "kind": "component",
       "file": "frontend/src/shared/ui/dialog.tsx",
       "line": 17,
@@ -2585,7 +3803,7 @@
       "importedBy": []
     },
     {
-      "name": "DialogClose",
+      "name": "DialogOverlay",
       "kind": "component",
       "file": "frontend/src/shared/ui/dialog.tsx",
       "line": 21,
@@ -2596,27 +3814,17 @@
       "importedBy": []
     },
     {
-      "name": "DialogOverlay",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dialog.tsx",
-      "line": 25,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "DialogContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/dialog.tsx",
-      "line": 41,
+      "line": 37,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "curriculum-management",
+        "question-bank",
         "shared"
       ]
     },
@@ -2624,7 +3832,7 @@
       "name": "DialogHeader",
       "kind": "component",
       "file": "frontend/src/shared/ui/dialog.tsx",
-      "line": 67,
+      "line": 65,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2638,7 +3846,7 @@
       "name": "DialogFooter",
       "kind": "component",
       "file": "frontend/src/shared/ui/dialog.tsx",
-      "line": 77,
+      "line": 75,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2652,13 +3860,14 @@
       "name": "DialogTitle",
       "kind": "component",
       "file": "frontend/src/shared/ui/dialog.tsx",
-      "line": 87,
+      "line": 85,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "curriculum-management",
+        "question-bank",
         "shared"
       ]
     },
@@ -2666,7 +3875,7 @@
       "name": "DialogDescription",
       "kind": "component",
       "file": "frontend/src/shared/ui/dialog.tsx",
-      "line": 97,
+      "line": 98,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2680,7 +3889,7 @@
       "name": "DropdownMenu",
       "kind": "component",
       "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 7,
+      "line": 4,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2691,21 +3900,10 @@
       ]
     },
     {
-      "name": "DropdownMenuPortal",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 11,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "DropdownMenuTrigger",
       "kind": "component",
       "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 17,
+      "line": 5,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2719,7 +3917,7 @@
       "name": "DropdownMenuContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 23,
+      "line": 13,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2728,81 +3926,12 @@
         "app-shell",
         "shared"
       ]
-    },
-    {
-      "name": "DropdownMenuGroup",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 43,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "DropdownMenuItem",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 47,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 2,
-      "importedBy": [
-        "app-shell",
-        "shared"
-      ]
-    },
-    {
-      "name": "DropdownMenuCheckboxItem",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 70,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "DropdownMenuRadioGroup",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 96,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "DropdownMenuRadioItem",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 102,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "DropdownMenuLabel",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 126,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
     },
     {
       "name": "DropdownMenuSeparator",
       "kind": "component",
       "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 143,
+      "line": 28,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2813,54 +3942,24 @@
       ]
     },
     {
-      "name": "DropdownMenuShortcut",
+      "name": "DropdownMenuItem",
       "kind": "component",
       "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 156,
+      "line": 34,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "DropdownMenuSub",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 166,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "DropdownMenuSubTrigger",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 170,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "DropdownMenuSubContent",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/dropdown-menu.tsx",
-      "line": 194,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
+      "importers": 2,
+      "importedBy": [
+        "app-shell",
+        "shared"
+      ]
     },
     {
       "name": "EmptyState",
       "kind": "component",
       "file": "frontend/src/shared/ui/empty-state/empty-state.tsx",
-      "line": 21,
+      "line": 22,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -2884,12 +3983,18 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 16,
       "importedBy": [
+        "analytics",
         "app-shell",
+        "assignments",
+        "classrooms",
         "curriculum-management",
+        "family",
+        "question-bank",
         "quiz-studio",
-        "reviews"
+        "reviews",
+        "shared"
       ]
     },
     {
@@ -2984,15 +4089,20 @@
       "name": "Input",
       "kind": "component",
       "file": "frontend/src/shared/ui/input.tsx",
-      "line": 7,
+      "line": 4,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 28,
       "importedBy": [
         "account",
+        "analytics",
         "app-shell",
+        "assignments",
+        "classrooms",
         "curriculum-management",
+        "family",
+        "question-bank",
         "quiz-sessions",
         "quiz-studio",
         "quizzes",
@@ -3019,7 +4129,7 @@
       "name": "Label",
       "kind": "component",
       "file": "frontend/src/shared/ui/label.tsx",
-      "line": 4,
+      "line": 5,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3044,14 +4154,19 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 23,
+      "importers": 40,
       "importedBy": [
+        "analytics",
         "app-shell",
+        "assignments",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "discover",
+        "family",
         "leaderboards",
         "library",
+        "question-bank",
         "quiz-sessions",
         "quiz-studio",
         "quizzes",
@@ -3066,16 +4181,22 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 10,
+      "importers": 22,
       "importedBy": [
         "account",
+        "analytics",
+        "assignments",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "discover",
+        "family",
         "library",
+        "question-bank",
         "quiz-sessions",
         "quiz-studio",
-        "quizzes"
+        "quizzes",
+        "reviews"
       ]
     },
     {
@@ -3086,9 +4207,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 17,
+      "importers": 18,
       "importedBy": [
         "app-shell",
+        "assignments",
         "quiz-sessions",
         "quiz-studio",
         "quizzes",
@@ -3099,16 +4221,21 @@
       "name": "Pagination",
       "kind": "component",
       "file": "frontend/src/shared/ui/pagination/pagination.tsx",
-      "line": 19,
+      "line": 27,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 15,
       "importedBy": [
+        "analytics",
         "app-shell",
+        "assignments",
+        "classrooms",
         "curriculum",
         "curriculum-management",
+        "family",
         "library",
+        "question-bank",
         "quizzes",
         "reviews"
       ]
@@ -3117,7 +4244,7 @@
       "name": "Popover",
       "kind": "component",
       "file": "frontend/src/shared/ui/popover.tsx",
-      "line": 6,
+      "line": 4,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3130,7 +4257,7 @@
       "name": "PopoverTrigger",
       "kind": "component",
       "file": "frontend/src/shared/ui/popover.tsx",
-      "line": 10,
+      "line": 5,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3143,7 +4270,7 @@
       "name": "PopoverContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/popover.tsx",
-      "line": 14,
+      "line": 8,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3153,21 +4280,10 @@
       ]
     },
     {
-      "name": "PopoverAnchor",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/popover.tsx",
-      "line": 36,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "Progress",
       "kind": "component",
       "file": "frontend/src/shared/ui/progress.tsx",
-      "line": 13,
+      "line": 12,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3179,15 +4295,73 @@
       ]
     },
     {
-      "name": "Radio",
+      "name": "QuestionContent",
       "kind": "component",
-      "file": "frontend/src/shared/ui/radio.tsx",
-      "line": 13,
+      "file": "frontend/src/shared/ui/question-content/index.tsx",
+      "line": 6,
       "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 6,
+      "importedBy": [
+        "question-bank",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionMedia",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/question-content/index.tsx",
+      "line": 36,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 6,
+      "importedBy": [
+        "question-bank",
+        "quiz-sessions",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuestionMarkdown",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/question-content/markdown.tsx",
+      "line": 5,
+      "default": true,
       "area": "shared",
       "layer": "shared/ui",
       "importers": 1,
       "importedBy": [
+        "shared"
+      ]
+    },
+    {
+      "name": "RadioGroup",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/radio.tsx",
+      "line": 2,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 2,
+      "importedBy": [
+        "classrooms",
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "Radio",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/radio.tsx",
+      "line": 3,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 2,
+      "importedBy": [
+        "classrooms",
         "quiz-studio"
       ]
     },
@@ -3226,24 +4400,69 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 11,
       "importedBy": [
         "app-shell",
+        "assignments",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "library",
+        "question-bank",
         "quizzes"
       ]
     },
     {
-      "name": "Select",
+      "name": "SelectField",
       "kind": "component",
-      "file": "frontend/src/shared/ui/select.tsx",
+      "file": "frontend/src/shared/ui/select-field.tsx",
       "line": 7,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 12,
+      "importedBy": [
+        "account",
+        "analytics",
+        "assignments",
+        "classrooms",
+        "curriculum-management",
+        "family",
+        "question-bank",
+        "quizzes",
+        "shared"
+      ]
+    },
+    {
+      "name": "SelectOption",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/select-field.tsx",
+      "line": 31,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 12,
+      "importedBy": [
+        "account",
+        "analytics",
+        "assignments",
+        "classrooms",
+        "curriculum-management",
+        "family",
+        "question-bank",
+        "quizzes",
+        "shared"
+      ]
+    },
+    {
+      "name": "SelectValue",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/select.tsx",
+      "line": 5,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 16,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -3254,25 +4473,14 @@
       ]
     },
     {
-      "name": "SelectGroup",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/select.tsx",
-      "line": 11,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SelectValue",
+      "name": "Select",
       "kind": "component",
       "file": "frontend/src/shared/ui/select.tsx",
       "line": 15,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 16,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -3286,11 +4494,11 @@
       "name": "SelectTrigger",
       "kind": "component",
       "file": "frontend/src/shared/ui/select.tsx",
-      "line": 19,
+      "line": 28,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 16,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -3304,11 +4512,11 @@
       "name": "SelectContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/select.tsx",
-      "line": 41,
+      "line": 48,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 16,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -3317,27 +4525,16 @@
         "quizzes",
         "shared"
       ]
-    },
-    {
-      "name": "SelectLabel",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/select.tsx",
-      "line": 76,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
     },
     {
       "name": "SelectItem",
       "kind": "component",
       "file": "frontend/src/shared/ui/select.tsx",
-      "line": 86,
+      "line": 64,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 16,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -3346,39 +4543,6 @@
         "quizzes",
         "shared"
       ]
-    },
-    {
-      "name": "SelectSeparator",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/select.tsx",
-      "line": 110,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SelectScrollUpButton",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/select.tsx",
-      "line": 123,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SelectScrollDownButton",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/select.tsx",
-      "line": 138,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
     },
     {
       "name": "Separator",
@@ -3433,7 +4597,7 @@
       "name": "SheetContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/sheet.tsx",
-      "line": 39,
+      "line": 35,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3446,7 +4610,7 @@
       "name": "SheetHeader",
       "kind": "component",
       "file": "frontend/src/shared/ui/sheet.tsx",
-      "line": 76,
+      "line": 73,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3459,7 +4623,7 @@
       "name": "SheetFooter",
       "kind": "component",
       "file": "frontend/src/shared/ui/sheet.tsx",
-      "line": 86,
+      "line": 83,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3470,7 +4634,7 @@
       "name": "SheetTitle",
       "kind": "component",
       "file": "frontend/src/shared/ui/sheet.tsx",
-      "line": 96,
+      "line": 93,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3496,7 +4660,7 @@
       "name": "useSidebar",
       "kind": "hook",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 34,
+      "line": 35,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3509,7 +4673,7 @@
       "name": "SidebarProvider",
       "kind": "provider",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 43,
+      "line": 44,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3522,7 +4686,7 @@
       "name": "Sidebar",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 138,
+      "line": 137,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3535,7 +4699,7 @@
       "name": "SidebarTrigger",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 240,
+      "line": 239,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3546,7 +4710,7 @@
       "name": "SidebarRail",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 262,
+      "line": 261,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3557,7 +4721,7 @@
       "name": "SidebarInset",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 287,
+      "line": 291,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3568,7 +4732,7 @@
       "name": "SidebarInput",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 301,
+      "line": 305,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3579,7 +4743,7 @@
       "name": "SidebarHeader",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 312,
+      "line": 316,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3590,7 +4754,7 @@
       "name": "SidebarFooter",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 323,
+      "line": 327,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3601,7 +4765,7 @@
       "name": "SidebarSeparator",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 334,
+      "line": 338,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3614,7 +4778,7 @@
       "name": "SidebarContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 345,
+      "line": 349,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3625,7 +4789,7 @@
       "name": "SidebarGroup",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 359,
+      "line": 363,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3638,7 +4802,7 @@
       "name": "SidebarGroupLabel",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 370,
+      "line": 374,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3651,7 +4815,7 @@
       "name": "SidebarGroupAction",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 391,
+      "line": 395,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3662,7 +4826,7 @@
       "name": "SidebarGroupContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 414,
+      "line": 420,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3675,7 +4839,7 @@
       "name": "SidebarMenu",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 425,
+      "line": 431,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3688,7 +4852,7 @@
       "name": "SidebarMenuItem",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 436,
+      "line": 442,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3701,7 +4865,7 @@
       "name": "SidebarMenuButton",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 469,
+      "line": 475,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3714,7 +4878,7 @@
       "name": "SidebarMenuAction",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 519,
+      "line": 522,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3725,7 +4889,7 @@
       "name": "SidebarMenuBadge",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 551,
+      "line": 556,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3736,7 +4900,7 @@
       "name": "SidebarMenuSkeleton",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 570,
+      "line": 575,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3747,7 +4911,7 @@
       "name": "SidebarMenuSub",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 605,
+      "line": 610,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3758,7 +4922,7 @@
       "name": "SidebarMenuSubItem",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 620,
+      "line": 625,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3769,7 +4933,7 @@
       "name": "SidebarMenuSubButton",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 631,
+      "line": 636,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3780,32 +4944,54 @@
       "name": "Skeleton",
       "kind": "component",
       "file": "frontend/src/shared/ui/skeleton.tsx",
-      "line": 5,
+      "line": 4,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 12,
+      "importers": 27,
       "importedBy": [
+        "analytics",
+        "assignments",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "discover",
+        "family",
         "leaderboards",
         "library",
+        "question-bank",
         "quizzes",
         "reviews",
         "shared"
       ]
     },
     {
-      "name": "Switch",
+      "name": "StatusBadge",
       "kind": "component",
-      "file": "frontend/src/shared/ui/switch.tsx",
-      "line": 11,
+      "file": "frontend/src/shared/ui/status-badge.tsx",
+      "line": 12,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
+      "importers": 3,
+      "importedBy": [
+        "app-shell",
+        "quiz-studio",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "Switch",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/switch.tsx",
+      "line": 9,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 1,
+      "importedBy": [
+        "shared"
+      ]
     },
     {
       "name": "Table",
@@ -3911,7 +5097,7 @@
       "name": "TagInput",
       "kind": "component",
       "file": "frontend/src/shared/ui/tag-input/tag-input.tsx",
-      "line": 19,
+      "line": 21,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3925,12 +5111,14 @@
       "name": "Textarea",
       "kind": "component",
       "file": "frontend/src/shared/ui/textarea.tsx",
-      "line": 5,
+      "line": 4,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 7,
       "importedBy": [
+        "assignments",
+        "classrooms",
         "curriculum-management",
         "quiz-studio",
         "reviews"
@@ -3940,7 +5128,7 @@
       "name": "ThemeModeControl",
       "kind": "component",
       "file": "frontend/src/shared/ui/theme-mode-control/theme-mode-control.tsx",
-      "line": 20,
+      "line": 21,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3951,10 +5139,10 @@
       ]
     },
     {
-      "name": "TooltipProvider",
-      "kind": "provider",
+      "name": "Tooltip",
+      "kind": "component",
       "file": "frontend/src/shared/ui/tooltip.tsx",
-      "line": 14,
+      "line": 4,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3967,7 +5155,7 @@
       "name": "TooltipTrigger",
       "kind": "component",
       "file": "frontend/src/shared/ui/tooltip.tsx",
-      "line": 23,
+      "line": 5,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -3980,20 +5168,7 @@
       "name": "TooltipContent",
       "kind": "component",
       "file": "frontend/src/shared/ui/tooltip.tsx",
-      "line": 35,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 1,
-      "importedBy": [
-        "shared"
-      ]
-    },
-    {
-      "name": "Tooltip",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/tooltip.tsx",
-      "line": 38,
+      "line": 8,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -4005,14 +5180,12 @@
   ],
   "unreferencedFiles": [
     "frontend/src/features/account/index.ts",
-    "frontend/src/features/curriculum-management/index.ts",
     "frontend/src/features/discover/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",
     "frontend/src/shared/ui/form.tsx",
     "frontend/src/shared/ui/routed-tabs/index.ts",
-    "frontend/src/shared/ui/routed-tabs/routed-tabs.tsx",
-    "frontend/src/shared/ui/switch.tsx"
+    "frontend/src/shared/ui/routed-tabs/routed-tabs.tsx"
   ],
   "unresolvedImports": []
 }

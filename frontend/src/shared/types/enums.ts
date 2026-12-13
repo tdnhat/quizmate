@@ -1,4 +1,6 @@
-export type UserRole = 'User' | 'Teacher' | 'Admin';
+export const PERSONA_VALUES = { Student: 0, Teacher: 1, Parent: 2 } as const;
+export type Persona = keyof typeof PERSONA_VALUES;
+export type UserRole = 'User' | Persona | 'Admin';
 
 export type QuizDifficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 

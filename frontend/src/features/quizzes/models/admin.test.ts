@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { managementFilter, readPage, toResultRow } from './admin';
+describe('admin lists', () => {
+	it('preserves private and published filters when paging', () => {
+		expect(
+			managementFilter(
+				new URLSearchParams(
+					'page=2&visibility=private&status=Published&search=+Math+&sort=title',
+				),
+			),
+		).toMatchObject({
+			page: 2,
+			isPublic: false,
+			status: 'Published',
+			search: 'Math',
+			sortBy: 'title',
+			isDescending: false,
+		});
+	});
+	it('rejects invalid offsets and unsupported statuses', () => {
+		for (const page of ['-1', '0', '1.1', '2147483647'])
+			expect(readPage(new URLSearchParams({ page }))).toBe(1);
+		expect(
+			managementFilter(new URLSearchParams('status=PublishedCopy')).status,
+		).toBeUndefined();
+	});
+	it('discards questions, answers and withheld scores even when the API supplies them', () => {
+		const raw = {
+			id: 1,
+			userId: 24,
+			attemptedAt: '2026-12-13T00:00:00Z',
+			quiz: { title: 'Math', questions: [{}] },
+			resultAnswers: [{}],
+			score: 1.5,
+			maxScore: 2,
+			answersRevealed: false,
+			source: 'Assignment',
+		};
+		expect(toResultRow(raw)).toEqual({
+			id: 1,
+			userId: 24,
+			title: 'Math',
+			attemptedAt: raw.attemptedAt,
+			source: 'Assignment',
+			grade: null,
+		});
+		expect(toResultRow({ ...raw, answersRevealed: true }).grade).toEqual({
+			score: 1.5,
+			maxScore: 2,
+		});
+	});
+});

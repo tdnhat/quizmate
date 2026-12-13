@@ -13,6 +13,13 @@ import type {
 } from '../models/response/review.response';
 
 export const reviewsApi = {
+	async byId(quizId: number, reviewId: number, signal: AbortSignal) {
+		return (
+			await httpClient.get<QuizReviewResponse>(REVIEW_ENDPOINTS.byId(quizId, reviewId), {
+				signal,
+			})
+		).data;
+	},
 	async list(
 		quizId: number,
 		params: PagingParams = {},

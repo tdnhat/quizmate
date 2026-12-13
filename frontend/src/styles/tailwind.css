@@ -1,12 +1,9 @@
-@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+@import '@ui-sdk/core/layer.css';
 
+@layer theme, base, components, utilities;
 @import '@fontsource-variable/inter/index.css';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
-@import '@astryxdesign/core/reset.css';
-@import '@astryxdesign/core/astryx.css';
-@import '@astryxdesign/theme-neutral/theme.css';
-/* QuizMate owns the Tailwind scale. The optional Astryx bridge remaps text-sm and shadow-sm. */
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import 'tw-animate-css';
 @import './theme.css';
@@ -43,16 +40,22 @@
 	font-family: var(--font-sans);
 }
 
-/* Match Astryx scopes, including portalled content, to the app typography. */
-[data-astryx-theme='neutral'] {
-	--font-family-body: var(--font-sans);
-	--font-family-heading: var(--font-sans);
-	--color-text-primary: var(--text-primary);
-	--color-text-secondary: var(--text-secondary);
-	--color-accent: var(--brand);
-	--color-on-accent: var(--brand-foreground);
-	--color-border-control: var(--input);
-	--focus-outline-color: var(--ring);
-	--text-body-size: 1rem;
-	--text-body-leading: 1.5;
+:root {
+	color-scheme: light dark;
+}
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+@custom-variant dark {
+	&:where([data-theme='dark'], [data-theme='dark'] *) {
+		@slot;
+	}
+	@media (prefers-color-scheme: dark) {
+		&:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+			@slot;
+		}
+	}
 }

@@ -26,8 +26,10 @@ namespace QuizMate.Api.Controllers
 
         [HttpGet("{id:int}")]
         [AllowAnonymous]
-        public Task<GradeResponse> GetGradeById([FromRoute] int id, CancellationToken cancellationToken) =>
-            _queryDispatcher.QueryAsync(new GetGradeByIdQuery(id), cancellationToken);
+        public Task<GradeResponse> GetGradeById([FromRoute] int id
+            , [FromQuery] bool includeInactive
+            , CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetGradeByIdQuery(id, includeInactive), cancellationToken);
 
         [HttpGet("{gradeId:int}/subjects")]
         [AllowAnonymous]

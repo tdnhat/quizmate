@@ -16,11 +16,10 @@ namespace QuizMate.Infrastructure.Email
         public Task<EmailSendResult> SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
         {
             var messageId = $"console-{Guid.NewGuid():N}";
-            _logger.LogInformation("Email [{MessageId}] To={To} Subject={Subject} Body={PlainTextBody}"
+            _logger.LogInformation("Email [{MessageId}] To={To} Subject={Subject}"
                 , messageId
                 , message.To
-                , message.Subject
-                , message.PlainTextBody);
+                , message.Subject);
 
             return Task.FromResult(new EmailSendResult(true, ProviderName, messageId));
         }

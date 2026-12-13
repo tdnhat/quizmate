@@ -17,3 +17,5 @@ export { isAnswered, toAnswerFields } from './utils/answer-input.utility';
 export { AnswerInputView } from './views/answer-input.view';
 export { QuizCardView } from './views/quiz-card.view';
 export { QuizGridView } from './views/quiz-grid.view';
+export type { TakeQuizResponse } from './models/response/quiz.response';
+export { QuizAttempt } from './containers/take-quiz.container';

@@ -48,6 +48,8 @@ export interface GeneratedQuizQuestionResponse {
 }
 
 export interface GeneratedQuizDraftResponse {
+	curriculumId?: number | null;
+	gradeId?: number | null;
 	title: string;
 	description: string | null;
 	educationStage: EducationStage | string;

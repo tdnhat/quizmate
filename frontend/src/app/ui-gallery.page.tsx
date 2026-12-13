@@ -14,6 +14,7 @@ import { PageLoader } from '@/shared/ui/page-loader';
 import { Pagination } from '@/shared/ui/pagination';
 import { RowActions } from '@/shared/ui/row-actions';
 import { SearchBox } from '@/shared/ui/search-box';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { TagInput } from '@/shared/ui/tag-input';
 
 interface SampleRow {
@@ -81,7 +82,7 @@ export function UiGalleryPage() {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Dialogs & Notifications</CardTitle>
+					<CardTitle>Actions, dialogs & notifications</CardTitle>
 				</CardHeader>
 				<CardContent className="flex flex-wrap gap-3">
 					<Button onClick={() => setFormOpen(true)}>Open FormDialog</Button>
@@ -142,6 +143,17 @@ export function UiGalleryPage() {
 					<CardTitle>States: EmptyState, LoadError, PageLoader</CardTitle>
 				</CardHeader>
 				<CardContent className="space-y-6">
+					<div className="flex flex-wrap gap-2" aria-label="Status examples">
+						<StatusBadge tone="warning">Draft</StatusBadge>
+						<StatusBadge tone="success">Published</StatusBadge>
+						<StatusBadge tone="danger">Publish failed</StatusBadge>
+					</div>
+					<EmptyState
+						layout="inline"
+						variant="none-yet"
+						title="No reviews yet"
+						description="Finish the quiz to leave the first review."
+					/>
 					<div className="grid gap-4 md:grid-cols-2">
 						<EmptyState
 							variant="none-yet"

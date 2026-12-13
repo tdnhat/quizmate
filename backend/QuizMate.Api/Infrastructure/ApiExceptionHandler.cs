@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Application.Interfaces;
 using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Api.Infrastructure
@@ -31,6 +32,8 @@ namespace QuizMate.Api.Infrastructure
 
             var (status, title) = exception switch
             {
+                QuizGenerationException { TimedOut: true } => (StatusCodes.Status504GatewayTimeout, "Quiz generation timed out"),
+                QuizGenerationException => (StatusCodes.Status502BadGateway, "Quiz generation failed"),
                 UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
                 BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),
                 ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),

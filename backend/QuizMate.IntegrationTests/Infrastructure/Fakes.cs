@@ -42,7 +42,7 @@ public sealed class FakeImageStorage : IImageStorage
 /// <summary>Deterministic stand-in for the external AI quiz service.</summary>
 public sealed class FakeQuizAiService : IQuizAiService
 {
-    public Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateQuizRequest request, CancellationToken cancellationToken = default)
+    public Task<GeneratedQuizDraftResponse> GenerateQuizAsync(GenerateQuizRequest request, QuizGenerationContext context, CancellationToken cancellationToken = default)
     {
         var questions = Enumerable.Range(1, request.NumQuestions)
             .Select(i => new GeneratedQuizQuestionResponse(
@@ -54,7 +54,7 @@ public sealed class FakeQuizAiService : IQuizAiService
                 ])).ToList();
 
         return Task.FromResult(new GeneratedQuizDraftResponse(
-            request.Title, $"Generated quiz about {request.Title}", request.EducationStage.ToString(), request.SubjectId,
+            request.Title, $"Generated quiz about {request.Title}", context.EducationStage, request.SubjectId,
             request.TopicId, request.Difficulty, request.NumQuestions, 70, true, [], questions));
     }
 }
@@ -63,7 +63,7 @@ public sealed class FakeQuizAiService : IQuizAiService
 /// Primary handler for an outbound HTTP client: records each request as sent (headers and body) and answers with
 /// <paramref name="responseJson"/>.
 /// </summary>
-public sealed class RecordingHttpMessageHandler(ConcurrentQueue<RecordedHttpRequest> requests, string responseJson) : HttpMessageHandler
+public sealed class RecordingHttpMessageHandler(ConcurrentQueue<RecordedHttpRequest> requests, string? responseJson) : HttpMessageHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -73,6 +73,11 @@ public sealed class RecordingHttpMessageHandler(ConcurrentQueue<RecordedHttpRequ
             request.RequestUri,
             request.Headers.ToDictionary(header => header.Key, header => string.Join(",", header.Value)),
             body));
+
+        if (responseJson == null)
+        {
+            throw new TaskCanceledException("Simulated upstream timeout.");
+        }
 
         return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
         {

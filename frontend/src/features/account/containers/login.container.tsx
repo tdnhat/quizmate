@@ -11,7 +11,7 @@ import { useLoginMutation } from '../hooks/account.queries';
 import { resolveReturnUrl } from '@/shared/auth/return-url.utility';
 import { LoginFormView } from '../views/login-form.view';
 
-const LOGIN_FIELDS = ['email', 'password'] as const;
+const LOGIN_FIELDS = ['identifier', 'password'] as const;
 
 export function LoginContainer() {
 	const [formError, setFormError] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export function LoginContainer() {
 
 	const form = useForm<LoginFormValues>({
 		resolver: zodResolver(loginSchema),
-		defaultValues: { email: '', password: '' },
+		defaultValues: { identifier: '', password: '' },
 		mode: 'onTouched',
 	});
 

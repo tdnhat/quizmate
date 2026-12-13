@@ -122,6 +122,8 @@ export const QUIZ_STUDIO_MESSAGES = {
 		numQuestionsLabel: 'Number of questions',
 		includeExplanationsLabel: 'Include answer explanations',
 		submitText: 'Generate Draft',
+		timeout: 'Quiz generation timed out. Try fewer questions or try again later.',
+		failed: 'AI could not generate a usable draft. Your current draft is unchanged. Try again.',
 		rateLimited: (seconds?: number) =>
 			seconds
 				? `AI generation limit reached. Try again in ${seconds} seconds.`

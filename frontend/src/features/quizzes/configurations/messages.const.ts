@@ -24,6 +24,7 @@ export const QUIZZES_BROWSE_MESSAGES = {
 	sortNewest: 'Newest',
 	sortPopular: 'Most popular',
 	sortRating: 'Highest rated',
+	ratingLabel: 'Rating:',
 	loadErrorTitle: 'Unable to load quizzes',
 	loadErrorMessage: 'Failed to load quizzes. Please try again.',
 	emptyNoneTitle: 'No quizzes yet',
@@ -35,6 +36,9 @@ export const QUIZZES_BROWSE_MESSAGES = {
 } as const;
 
 export const QUIZ_DETAIL_MESSAGES = {
+	pointsLabel: (points: number) => `${points} pts`,
+	legacy: 'This quiz link is no longer supported. Search by quiz title instead.',
+	browse: 'Find a quiz',
 	notFoundTitle: 'Quiz not found',
 	notFoundMessage: 'The quiz you are looking for does not exist or is no longer available.',
 	startQuizButton: 'Start Quiz',
@@ -57,6 +61,10 @@ export const QUIZ_DETAIL_MESSAGES = {
 } as const;
 
 export const TAKE_QUIZ_MESSAGES = {
+	verifySubmission: 'Submission not confirmed. Check your attempt before submitting again.',
+	checkSubmission: 'Check submission',
+	retryAllowed: 'No new submission was found. You can retry.',
+
 	loadErrorTitle: 'Unable to load quiz',
 	loadErrorMessage: 'Failed to load quiz questions. Please try again.',
 	questionProgress: (current: number, total: number) => `Question ${current} of ${total}`,
@@ -68,6 +76,8 @@ export const TAKE_QUIZ_MESSAGES = {
 	submitButton: 'Submit Quiz',
 	submittingButton: 'Submitting...',
 	navigatorTitle: 'Questions',
+	navigatorQuestionLabel: (number: number, answered: boolean, flagged: boolean) =>
+		`Question ${number}, ${answered ? 'answered' : 'unanswered'}${flagged ? ', flagged' : ''}`,
 	confirmTitle: 'Submit quiz?',
 	confirmMessageFlagged: (flagged: number) =>
 		`You answered every question but flagged ${flagged} to check again. Submit anyway?`,
@@ -84,6 +94,7 @@ export const TAKE_QUIZ_MESSAGES = {
 } as const;
 
 export const QUIZ_RESULTS_MESSAGES = {
+	backToAssignment: 'Back to assignment',
 	notFoundTitle: 'Result not found',
 	notFoundMessage: 'The quiz result you are looking for could not be found.',
 	passedBadge: 'Passed',
@@ -132,4 +143,40 @@ export const ANSWER_INPUT_MESSAGES = {
 	keepOrderButton: 'Use this order',
 	orderSaved: 'Order saved. Move items to change it.',
 	unsupportedType: (type: string) => `This question type (${type}) cannot be answered here.`,
+} as const;
+
+export const ADMIN_MESSAGES = {
+	quizzes: 'Manage quizzes',
+	statuses: { Draft: 'Draft', Published: 'Published', Archived: 'Archived' },
+	results: 'All results',
+	quiz: 'Quiz',
+	subject: 'Subject',
+	owner: 'Owner',
+	status: 'Status',
+	visibility: 'Visibility',
+	public: 'Public',
+	private: 'Private',
+	any: 'All',
+	sort: 'Sort by',
+	sortOptions: {
+		createdAt: 'Newest first',
+		updatedAt: 'Recently updated',
+		title: 'Title A–Z',
+		completions: 'Most attempts',
+	},
+	search: 'Search titles and descriptions',
+	questions: 'Questions',
+	created: 'Created',
+	noQuizzes: 'No quizzes match these filters.',
+	noResults: 'No results yet.',
+	refresh: 'Refresh',
+	student: 'Student ID',
+	attempt: 'Attempt',
+	source: 'Source',
+	score: 'Score',
+	date: 'Submitted',
+	hidden: 'Not released',
+	back: 'Back to all results',
+	first: 'First page',
+	count: (n: number) => `${n} total`,
 } as const;

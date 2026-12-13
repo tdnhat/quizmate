@@ -1,3 +1,4 @@
+import { Tabs, TabsList, TabsTab, TabsPanel } from '@ui-sdk/react/tabs';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -5,7 +6,6 @@ import type { QuizSummaryResponse } from '@/features/quizzes';
 import { Plus } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import type { QuizStatus } from '@/shared/types/enums';
-import { cn } from '@/lib/cn';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Pagination } from '@/shared/ui/pagination';
@@ -91,9 +91,15 @@ export function LibraryContainer() {
 				}
 			/>
 
-			<div className="space-y-4">
-				<div
-					role="tablist"
+			<Tabs
+				value={activeTab}
+				onValueChange={(tab) => {
+					if (tab) handleTabChange(tab);
+				}}
+				className="space-y-4"
+			>
+				<TabsList
+					aria-label={LIBRARY_MESSAGES.title}
 					className="flex h-10 max-w-full items-center gap-1 overflow-x-auto whitespace-nowrap rounded-lg bg-surface-muted p-1 text-text-secondary @md:inline-flex"
 				>
 					{(
@@ -104,166 +110,149 @@ export function LibraryContainer() {
 							['sessions', LIBRARY_MESSAGES.tabs.sessions],
 						] as const
 					).map(([tabKey, label]) => (
-						<button
+						<TabsTab
 							key={tabKey}
-							type="button"
-							role="tab"
-							aria-selected={activeTab === tabKey}
-							onClick={() => handleTabChange(tabKey)}
-							className={cn(
-								'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-								activeTab === tabKey
-									? 'bg-surface text-text-primary shadow-sm'
-									: 'hover:text-text-primary',
-							)}
+							value={tabKey}
+							className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-ring data-selected:bg-surface data-selected:text-text-primary data-selected:shadow-sm"
 						>
 							{label}
-						</button>
+						</TabsTab>
 					))}
-				</div>
-
-				{activeTab === 'mine' && (
-					<div className="space-y-4">
-						<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 @xl:flex-row @xl:items-center @xl:justify-between">
-							<SearchBox
-								value={search}
-								onChange={(value) => {
-									setSearch(value);
-									setMinePage(1);
-								}}
-								placeholder={LIBRARY_MESSAGES.filters.searchPlaceholder}
-								ariaLabel={LIBRARY_MESSAGES.filters.searchAriaLabel}
-								className="flex-1 sm:max-w-sm"
-							/>
-
-							<Select
-								value={status ?? 'all'}
-								onValueChange={(value) => {
-									setStatus(value === 'all' ? undefined : (value as QuizStatus));
-									setMinePage(1);
-								}}
-							>
-								<SelectTrigger
-									className="w-full sm:w-44"
-									aria-label={LIBRARY_MESSAGES.filters.statusLabel}
-								>
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">
-										{LIBRARY_MESSAGES.filters.statusAll}
-									</SelectItem>
-									<SelectItem value="Draft">
-										{LIBRARY_MESSAGES.filters.statusDraft}
-									</SelectItem>
-									<SelectItem value="Published">
-										{LIBRARY_MESSAGES.filters.statusPublished}
-									</SelectItem>
-									<SelectItem value="Archived">
-										{LIBRARY_MESSAGES.filters.statusArchived}
-									</SelectItem>
-								</SelectContent>
-							</Select>
-						</div>
-
-						<MyQuizzesTabView
-							quizzes={mineQuery.data?.items ?? []}
-							isLoading={mineQuery.isLoading}
-							isError={mineQuery.isError}
-							isNarrowing={search.trim().length > 0 || status !== undefined}
-							onRetry={() => void mineQuery.refetch()}
-							onCreate={() => navigate(APP_ROUTES.quizCreate)}
-							onClearFilters={() => {
-								setSearch('');
-								setStatus(undefined);
+				</TabsList>
+				<TabsPanel value="mine" className="space-y-4">
+					<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 @xl:flex-row @xl:items-center @xl:justify-between">
+						<SearchBox
+							value={search}
+							onChange={(value) => {
+								setSearch(value);
 								setMinePage(1);
 							}}
-							onEdit={(quiz) => navigate(APP_ROUTES.quizEdit(quiz.id))}
-							onHost={(quiz) => navigate(APP_ROUTES.quizHost(quiz.id))}
-							onToggleVisibility={(quiz) =>
-								visibilityMutation.mutate({
-									quizId: quiz.id,
-									isPublic: !quiz.isPublic,
-								})
-							}
-							onDuplicate={(quiz) => duplicateMutation.mutate(quiz.id)}
-							onArchive={(quiz) => archiveMutation.mutate(quiz.id)}
-							onReactivate={(quiz) => reactivateMutation.mutate(quiz.id)}
-							onDelete={(quiz) => setDeletingQuiz(quiz)}
+							placeholder={LIBRARY_MESSAGES.filters.searchPlaceholder}
+							ariaLabel={LIBRARY_MESSAGES.filters.searchAriaLabel}
+							className="flex-1 sm:max-w-sm"
 						/>
 
-						{mineQuery.data && (
-							<Pagination
-								page={mineQuery.data.page}
-								pageSize={mineQuery.data.pageSize}
-								totalCount={mineQuery.data.totalCount}
-								onPageChange={setMinePage}
-							/>
-						)}
+						<Select
+							value={status ?? 'all'}
+							onValueChange={(value) => {
+								setStatus(value === 'all' ? undefined : (value as QuizStatus));
+								setMinePage(1);
+							}}
+						>
+							<SelectTrigger
+								className="w-full sm:w-44"
+								aria-label={LIBRARY_MESSAGES.filters.statusLabel}
+							>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="all">
+									{LIBRARY_MESSAGES.filters.statusAll}
+								</SelectItem>
+								<SelectItem value="Draft">
+									{LIBRARY_MESSAGES.filters.statusDraft}
+								</SelectItem>
+								<SelectItem value="Published">
+									{LIBRARY_MESSAGES.filters.statusPublished}
+								</SelectItem>
+								<SelectItem value="Archived">
+									{LIBRARY_MESSAGES.filters.statusArchived}
+								</SelectItem>
+							</SelectContent>
+						</Select>
 					</div>
-				)}
 
-				{activeTab === 'saved' && (
-					<div className="space-y-4">
-						<SavedQuizzesTabView
-							quizzes={savedQuery.data?.items ?? []}
-							isLoading={savedQuery.isLoading}
-							isError={savedQuery.isError}
-							onRetry={() => void savedQuery.refetch()}
-							onUnsave={(quizId) => toggleSavedMutation.mutate(quizId)}
+					<MyQuizzesTabView
+						quizzes={mineQuery.data?.items ?? []}
+						isLoading={mineQuery.isLoading}
+						isError={mineQuery.isError}
+						isNarrowing={search.trim().length > 0 || status !== undefined}
+						onRetry={() => void mineQuery.refetch()}
+						onCreate={() => navigate(APP_ROUTES.quizCreate)}
+						onClearFilters={() => {
+							setSearch('');
+							setStatus(undefined);
+							setMinePage(1);
+						}}
+						onEdit={(quiz) => navigate(APP_ROUTES.quizEdit(quiz.id))}
+						onHost={(quiz) => navigate(APP_ROUTES.quizHost(quiz.id))}
+						onToggleVisibility={(quiz) =>
+							visibilityMutation.mutate({
+								quizId: quiz.id,
+								isPublic: !quiz.isPublic,
+							})
+						}
+						onDuplicate={(quiz) => duplicateMutation.mutate(quiz.id)}
+						onArchive={(quiz) => archiveMutation.mutate(quiz.id)}
+						onReactivate={(quiz) => reactivateMutation.mutate(quiz.id)}
+						onDelete={(quiz) => setDeletingQuiz(quiz)}
+					/>
+
+					{mineQuery.data && (
+						<Pagination
+							page={mineQuery.data.page}
+							pageSize={mineQuery.data.pageSize}
+							totalCount={mineQuery.data.totalCount}
+							onPageChange={setMinePage}
 						/>
+					)}
+				</TabsPanel>
 
-						{savedQuery.data && (
-							<Pagination
-								page={savedQuery.data.page}
-								pageSize={savedQuery.data.pageSize}
-								totalCount={savedQuery.data.totalCount}
-								onPageChange={setSavedPage}
-							/>
-						)}
-					</div>
-				)}
+				<TabsPanel value="saved" className="space-y-4">
+					<SavedQuizzesTabView
+						quizzes={savedQuery.data?.items ?? []}
+						isLoading={savedQuery.isLoading}
+						isError={savedQuery.isError}
+						onRetry={() => void savedQuery.refetch()}
+						onUnsave={(quizId) => toggleSavedMutation.mutate(quizId)}
+					/>
 
-				{activeTab === 'results' && (
-					<div className="space-y-4">
-						<MyResultsTabView
-							results={resultsQuery.data?.items ?? []}
-							isLoading={resultsQuery.isLoading}
-							isError={resultsQuery.isError}
-							onRetry={() => void resultsQuery.refetch()}
+					{savedQuery.data && (
+						<Pagination
+							page={savedQuery.data.page}
+							pageSize={savedQuery.data.pageSize}
+							totalCount={savedQuery.data.totalCount}
+							onPageChange={setSavedPage}
 						/>
+					)}
+				</TabsPanel>
 
-						{resultsQuery.data && (
-							<Pagination
-								page={resultsQuery.data.page}
-								pageSize={resultsQuery.data.pageSize}
-								totalCount={resultsQuery.data.totalCount}
-								onPageChange={setResultsPage}
-							/>
-						)}
-					</div>
-				)}
+				<TabsPanel value="results" className="space-y-4">
+					<MyResultsTabView
+						results={resultsQuery.data?.items ?? []}
+						isLoading={resultsQuery.isLoading}
+						isError={resultsQuery.isError}
+						onRetry={() => void resultsQuery.refetch()}
+					/>
 
-				{activeTab === 'sessions' && (
-					<div className="space-y-4">
-						<HostedSessionsTabView
-							sessions={sessionsQuery.data?.items ?? []}
-							isLoading={sessionsQuery.isLoading}
-							isError={sessionsQuery.isError}
-							onRetry={() => void sessionsQuery.refetch()}
+					{resultsQuery.data && (
+						<Pagination
+							page={resultsQuery.data.page}
+							pageSize={resultsQuery.data.pageSize}
+							totalCount={resultsQuery.data.totalCount}
+							onPageChange={setResultsPage}
 						/>
+					)}
+				</TabsPanel>
 
-						{sessionsQuery.data && (
-							<Pagination
-								page={sessionsQuery.data.page}
-								pageSize={sessionsQuery.data.pageSize}
-								totalCount={sessionsQuery.data.totalCount}
-								onPageChange={setSessionsPage}
-							/>
-						)}
-					</div>
-				)}
-			</div>
+				<TabsPanel value="sessions" className="space-y-4">
+					<HostedSessionsTabView
+						sessions={sessionsQuery.data?.items ?? []}
+						isLoading={sessionsQuery.isLoading}
+						isError={sessionsQuery.isError}
+						onRetry={() => void sessionsQuery.refetch()}
+					/>
+
+					{sessionsQuery.data && (
+						<Pagination
+							page={sessionsQuery.data.page}
+							pageSize={sessionsQuery.data.pageSize}
+							totalCount={sessionsQuery.data.totalCount}
+							onPageChange={setSessionsPage}
+						/>
+					)}
+				</TabsPanel>
+			</Tabs>
 
 			{deletingQuiz && (
 				<ConfirmDialog

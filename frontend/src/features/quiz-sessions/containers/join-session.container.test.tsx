@@ -83,14 +83,14 @@ describe('JoinSessionContainer', () => {
 		const submitButton = await screen.findByRole('button', {
 			name: QUIZ_SESSIONS_MESSAGES.join.joinGuestButton,
 		});
-		expect(submitButton).toHaveAttribute('aria-disabled', 'true');
+		expect(submitButton).toBeDisabled();
 
 		const input = screen.getByLabelText(QUIZ_SESSIONS_MESSAGES.join.displayNameLabel);
 		await user.type(input, '   ');
-		expect(submitButton).toHaveAttribute('aria-disabled', 'true');
+		expect(submitButton).toBeDisabled();
 
 		await user.type(input, 'Alice');
-		expect(submitButton).not.toHaveAttribute('aria-disabled', 'true');
+		expect(submitButton).toBeEnabled();
 	});
 
 	it('shows ended message and hides join form when session is completed', async () => {

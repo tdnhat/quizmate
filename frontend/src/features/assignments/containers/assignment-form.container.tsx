@@ -1,0 +1,245 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { MemberPicker, useClassroomMembers, useClassroomGroups } from '@/features/classrooms';
+import { useMyQuizzes } from '@/features/library';
+import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
+import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
+import { FormField } from '@/shared/forms/form-field';
+import { FormDialog } from '@/shared/ui/form-dialog';
+import { Input } from '@/shared/ui/input';
+import { Textarea } from '@/shared/ui/textarea';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { SearchBox } from '@/shared/ui/search-box';
+import { Pagination } from '@/shared/ui/pagination';
+import { LoadError } from '@/shared/ui/load-error';
+import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
+import { schema, defaults, toInput } from '../configurations/assignment.schema';
+import { useSaveAssignment } from '../hooks/assignments.queries';
+import type { Assignment } from '../models/assignments';
+
+function PublishedPicker({ id, change }: { id: number; change: (id: number) => void }) {
+	const [search, setSearch] = useState('');
+	const [page, setPage] = useState(1);
+	const q = useMyQuizzes({ status: 'Published', page, pageSize: 8, search: search || undefined });
+	const items =
+		q.data?.items.filter((item) => item.publishedId && item.status === 'Published') ?? [];
+	return (
+		<fieldset className="space-y-2">
+			<legend>{M.quiz}</legend>
+			<SearchBox
+				value={search}
+				onChange={(v) => {
+					setSearch(v);
+					setPage(1);
+					change(0);
+				}}
+				ariaLabel={M.quizSearch}
+				placeholder={M.quizSearch}
+			/>
+			{q.isError ? (
+				<LoadError mode="inline" onRetry={() => void q.refetch()} />
+			) : (
+				<>
+					<SelectField
+						required
+						aria-label={M.quiz}
+						value={id || ''}
+						disabled={q.isFetching}
+						onChange={(e) => change(Number(e))}
+					>
+						<SelectOption value="">{M.choose}</SelectOption>
+						{items.map((item) => (
+							<SelectOption key={item.id} value={item.id}>
+								{item.title}
+							</SelectOption>
+						))}
+					</SelectField>
+					{!q.isFetching && !items.length && <p>{M.emptyQuiz}</p>}
+					<Pagination
+						page={page}
+						pageSize={8}
+						totalCount={q.data?.totalCount ?? 0}
+						onPageChange={(n) => {
+							change(0);
+							setPage(n);
+						}}
+					/>
+				</>
+			)}
+		</fieldset>
+	);
+}
+export function AssignmentForm({
+	roomId,
+	assignment: a,
+	close,
+}: {
+	roomId: number;
+	assignment?: Assignment;
+	close: () => void;
+}) {
+	const [quizId, setQuiz] = useState(a?.quizId ?? 0);
+	const save = useSaveAssignment(roomId, a?.id);
+	const form = useForm({
+		resolver: zodResolver(schema),
+		mode: 'onChange',
+		defaultValues: defaults(a),
+	});
+	const { control } = form;
+	const [target, mode, group, ids] = useWatch({
+		control,
+		name: ['targetType', 'mode', 'targetGroupId', 'targetStudentIds'],
+	});
+	const groups = useClassroomGroups(roomId, target === 'Group');
+	const members = useClassroomMembers(roomId, target === 'SelectedStudents');
+	const active = members.data?.filter((m) => m.status === 'Active') ?? [];
+	const validTarget =
+		target === 'WholeClass' ||
+		(target === 'Group'
+			? !groups.isError && groups.data?.some((g) => g.id === group)
+			: !members.isError && ids.every((id) => active.some((m) => m.studentId === id)));
+	const submit = form.handleSubmit((values) => {
+		if (!quizId || !validTarget || save.isPending) return;
+		save.mutate(
+			{ quizId, input: toInput(values) },
+			{
+				onSuccess: close,
+				onError: (error) => {
+					if (isApiError(error))
+						applyApiFormErrors(error, {
+							setError: form.setError,
+							knownFields: [
+								'title',
+								'instructions',
+								'startAt',
+								'dueAt',
+								'maxAttempts',
+								'targetGroupId',
+								'targetStudentIds',
+							],
+						});
+				},
+			},
+		);
+	});
+	return (
+		<FormDialog
+			open
+			title={a ? M.edit : M.create}
+			description={M.pinned}
+			submitText={a ? M.save : M.assign}
+			isDirty={form.formState.isDirty || (!a && !!quizId)}
+			onOpenChange={(o) => {
+				if (!o) close();
+			}}
+			isSubmitting={save.isPending}
+			submitDisabled={!quizId || !validTarget || !form.formState.isValid}
+			onSubmit={submit}
+		>
+			<div className="max-h-[60dvh] space-y-4 overflow-y-auto p-1">
+				{a ? <p>{a.quizTitle}</p> : <PublishedPicker id={quizId} change={setQuiz} />}
+				<FormField control={control} name="title" label={M.name} required>
+					{(field, p) => <Input {...field} {...p} maxLength={200} />}
+				</FormField>
+				<FormField control={control} name="instructions" label={M.instructions}>
+					{(field, p) => <Textarea {...field} {...p} maxLength={2000} />}
+				</FormField>
+				<FormField control={control} name="targetType" label={M.target}>
+					{(field, p) => (
+						<SelectField {...field} {...p}>
+							{Object.entries(M.targets).map(([k, v]) => (
+								<SelectOption key={k} value={k}>
+									{v}
+								</SelectOption>
+							))}
+						</SelectField>
+					)}
+				</FormField>
+				{target === 'Group' &&
+					(groups.isError ? (
+						<LoadError mode="inline" onRetry={() => void groups.refetch()} />
+					) : (
+						<FormField control={control} name="targetGroupId" label={M.group} required>
+							{(field, p) => (
+								<SelectField
+									{...field}
+									{...p}
+									onChange={(e) => field.onChange(Number(e))}
+								>
+									<SelectOption value={0}>
+										{groups.data?.length === 0 ? M.noGroups : M.chooseGroup}
+									</SelectOption>
+									{groups.data?.map((g) => (
+										<SelectOption key={g.id} value={g.id}>
+											{g.name}
+										</SelectOption>
+									))}
+								</SelectField>
+							)}
+						</FormField>
+					))}
+				{target === 'SelectedStudents' &&
+					(members.isError ? (
+						<LoadError mode="inline" onRetry={() => void members.refetch()} />
+					) : (
+						<FormField
+							control={control}
+							name="targetStudentIds"
+							label={M.members}
+							required
+						>
+							{(field) => (
+								<MemberPicker
+									members={active}
+									disabled={save.isPending}
+									ids={field.value}
+									onChange={field.onChange}
+								/>
+							)}
+						</FormField>
+					))}
+				<FormField control={control} name="mode" label={M.mode}>
+					{(field, p) => (
+						<SelectField {...field} {...p}>
+							{Object.entries(M.modes).map(([k, v]) => (
+								<SelectOption key={k} value={k}>
+									{v}
+								</SelectOption>
+							))}
+						</SelectField>
+					)}
+				</FormField>
+				<p className="text-sm">{M.local}</p>
+				{(['startAt', 'dueAt'] as const).map((name) => (
+					<FormField key={name} control={control} name={name} label={M[name]}>
+						{(field, p) => <Input {...field} {...p} type="datetime-local" step={1} />}
+					</FormField>
+				))}
+				<FormField control={control} name="maxAttempts" label={M.maxAttempts}>
+					{(field, p) => (
+						<Input {...field} {...p} inputMode="numeric" placeholder={M.unlimited} />
+					)}
+				</FormField>
+				{(
+					['shuffleQuestions', 'shuffleAnswers', 'showCorrectAnswersAfterDue'] as const
+				).map((name) =>
+					name === 'showCorrectAnswersAfterDue' && mode !== 'Exam' ? null : (
+						<FormField key={name} control={control} name={name} label={M[name]}>
+							{(field, p) => (
+								<Checkbox
+									{...p}
+									checked={field.value}
+									onCheckedChange={field.onChange}
+									aria-label={M[name]}
+								/>
+							)}
+						</FormField>
+					),
+				)}
+				{save.error && <p role="alert">{getApiErrorMessage(save.error)}</p>}
+			</div>
+		</FormDialog>
+	);
+}

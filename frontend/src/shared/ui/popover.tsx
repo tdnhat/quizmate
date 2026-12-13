@@ -1,40 +1,22 @@
-import * as React from 'react';
-import * as PopoverPrimitive from '@radix-ui/react-popover';
-
+import * as SDK from '@ui-sdk/react/popover';
 import { cn } from '@/lib/cn';
 
-function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-	return <PopoverPrimitive.Root data-slot="popover" {...props} />;
+export const Popover = SDK.Popover;
+export function PopoverTrigger({ children }: { asChild?: boolean; children: React.ReactElement }) {
+	return <SDK.PopoverTrigger render={children} />;
 }
-
-function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
-	return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
-}
-
-function PopoverContent({
+export function PopoverContent({
 	className,
-	align = 'center',
-	sideOffset = 4,
 	...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof SDK.PopoverContent>) {
 	return (
-		<PopoverPrimitive.Portal>
-			<PopoverPrimitive.Content
-				data-slot="popover-content"
-				align={align}
-				sideOffset={sideOffset}
-				className={cn(
-					'bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-72 rounded-md border p-4 shadow-md outline-hidden',
-					className,
-				)}
-				{...props}
-			/>
-		</PopoverPrimitive.Portal>
+		<SDK.PopoverContent
+			sideOffset={6}
+			className={cn(
+				'z-50 max-w-[min(100vw-1rem,var(--available-width))] rounded-lg text-sm shadow-lg focus-visible:outline-2 focus-visible:outline-ring max-h-(--available-height) overflow-auto border bg-surface text-text-primary p-4',
+				className,
+			)}
+			{...props}
+		/>
 	);
 }
-
-function PopoverAnchor({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
-	return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
-}
-
-export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor };

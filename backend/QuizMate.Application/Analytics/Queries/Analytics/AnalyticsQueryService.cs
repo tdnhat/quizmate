@@ -12,6 +12,7 @@ using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Classrooms.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.QuizSessions.Repositories;
 using QuizMate.Domain.Results.Repositories;
 
 namespace QuizMate.Application.Analytics.Queries.Analytics
@@ -24,6 +25,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         private readonly IParentStudentLinkRepository _parentStudentLinkRepo;
         private readonly IClassroomMemberRepository _classroomMemberRepo;
         private readonly IAssignmentRepository _assignmentRepo;
+        private readonly IQuizSessionRepository _quizSessionRepo;
         private readonly IResultRepository _resultRepo;
         private readonly IClassroomPermissionChecker _classroomPermissionChecker;
         private readonly IUnrevealedExamProvider _unrevealedExamProvider;
@@ -36,6 +38,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             , IParentStudentLinkRepository parentStudentLinkRepo
             , IClassroomMemberRepository classroomMemberRepo
             , IAssignmentRepository assignmentRepo
+            , IQuizSessionRepository quizSessionRepo
             , IResultRepository resultRepo
             , IClassroomPermissionChecker classroomPermissionChecker
             , IUnrevealedExamProvider unrevealedExamProvider
@@ -48,6 +51,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             _parentStudentLinkRepo = parentStudentLinkRepo;
             _classroomMemberRepo = classroomMemberRepo;
             _assignmentRepo = assignmentRepo;
+            _quizSessionRepo = quizSessionRepo;
             _resultRepo = resultRepo;
             _classroomPermissionChecker = classroomPermissionChecker;
             _unrevealedExamProvider = unrevealedExamProvider;
@@ -205,13 +209,21 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         {
             EnsureAuthenticated();
             var parentId = _currentUser.Id;
-            var query = _parentWeeklyDigestRepo.GetQuery(digest => digest.ParentId == parentId)
+            var activeStudentIds = _parentStudentLinkRepo.GetActiveByParentQuery(parentId)
+                .Select(link => link.StudentId!.Value);
+            var query = _parentWeeklyDigestRepo.GetQuery(digest => digest.ParentId == parentId
+                    && activeStudentIds.Contains(digest.StudentId))
                 .AsNoTracking();
 
             if (request.StudentId.HasValue)
             {
                 var filterStudentId = request.StudentId.Value;
                 query = query.Where(digest => digest.StudentId == filterStudentId);
+            }
+
+            if (request.DigestId is int digestId)
+            {
+                query = query.Where(digest => digest.Id == digestId);
             }
 
             if (request.UnreadOnly)
@@ -230,6 +242,14 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             , int? subjectId
             , CancellationToken cancellationToken)
         {
+            var results = _resultRepo.GetQuery(result => result.UserId == studentId
+                && (!subjectId.HasValue || result.Publication.SubjectId == subjectId));
+            var sessions = _quizSessionRepo.GetQuery(session => session.Status == QuizSessionStatus.Completed
+                && (!subjectId.HasValue || session.Publication.SubjectId == subjectId)
+                && session.Participants.Any(participant => participant.UserId == studentId && participant.Answers.Any()));
+            var pending = await results.AnyAsync(result => !result.AnalyticsProcessed, cancellationToken)
+                || await sessions.AnyAsync(session => !session.AnalyticsProcessed, cancellationToken);
+
             var query = _studentTopicMasteryRepo.GetQuery(mastery => mastery.StudentId == studentId)
                 .AsNoTracking();
             if (subjectId.HasValue)
@@ -252,6 +272,9 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
 
             return new StudentSkillMapResponse
             {
+                HasAttempts = pending || items.Count > 0 || await results.AnyAsync(cancellationToken)
+                    || await sessions.AnyAsync(cancellationToken),
+                HasPendingAnalytics = pending,
                 StudentId = studentId,
                 OverallMastery = overall,
                 Items = items,

@@ -1,4 +1,6 @@
 export const UI_MESSAGES = {
+	audioUnavailable: 'Audio could not be played.',
+	retryAudio: 'Retry audio',
 	common: {
 		save: 'Save',
 		cancel: 'Cancel',

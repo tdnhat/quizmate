@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,10 +19,7 @@ function renderEditStudio() {
 		<QueryClientProvider client={queryClient}>
 			<MemoryRouter initialEntries={['/quizzes/15/edit']}>
 				<Routes>
-					<Route
-						path="/quizzes/:id/edit"
-						element={<QuizStudioContainer mode="edit" />}
-					/>
+					<Route path="/quizzes/:id/edit" element={<QuizStudioContainer mode="edit" />} />
 				</Routes>
 			</MemoryRouter>
 		</QueryClientProvider>,
@@ -89,8 +86,22 @@ describe('QuizStudioContainer', () => {
 					explanation: null,
 					gradingConfig: null,
 					answers: [
-						{ id: 11, text: 'A', matchText: null, orderIndex: null, isCorrect: true, explanation: '' },
-						{ id: 12, text: 'B', matchText: null, orderIndex: null, isCorrect: false, explanation: '' },
+						{
+							id: 11,
+							text: 'A',
+							matchText: null,
+							orderIndex: null,
+							isCorrect: true,
+							explanation: '',
+						},
+						{
+							id: 12,
+							text: 'B',
+							matchText: null,
+							orderIndex: null,
+							isCorrect: false,
+							explanation: '',
+						},
 					],
 				},
 			],
@@ -114,14 +125,43 @@ describe('QuizStudioContainer', () => {
 		});
 		await user.click(saveButton);
 
-		expect(
-			await screen.findByText(QUIZ_STUDIO_MESSAGES.staleDraftBanner),
-		).toBeInTheDocument();
+		expect(await screen.findByText(QUIZ_STUDIO_MESSAGES.staleDraftBanner)).toBeInTheDocument();
 		expect(
 			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.reloadDraftButton }),
 		).toBeInTheDocument();
 	});
 
+	it('publishes the version returned by the immediately preceding save', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
+			id: 15,
+			draftVersion: 42,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [11, 12] }],
+		});
+		vi.spyOn(quizStudioApi, 'validatePublish').mockResolvedValue({
+			isValid: true,
+			hasBrokenReferences: false,
+			errors: [],
+		});
+		const publish = vi
+			.spyOn(quizStudioApi, 'publish')
+			.mockResolvedValue({
+				trackingId: 1,
+				quizId: 15,
+				status: 'Succeeded',
+				publishedId: 23,
+				errorMessage: null,
+				createdAt: '2026-12-13T00:00:00Z',
+				completedAt: '2026-12-13T00:00:01Z',
+			});
+		renderEditStudio();
+		await user.type(await screen.findByDisplayValue('Draft Quiz'), ' revised');
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }));
+		await waitFor(() => expect(publish).toHaveBeenCalledWith(15, 42));
+	});
 	it('shows backend publish-validation errors before publishing', async () => {
 		const user = userEvent.setup();
 		const publish = vi.spyOn(quizStudioApi, 'publish');

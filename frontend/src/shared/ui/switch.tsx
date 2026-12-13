@@ -1,47 +1,29 @@
-import * as React from 'react';
-import { Switch as AstryxSwitch } from '@astryxdesign/core/Switch';
+import { Switch as Root, SwitchThumb } from '@ui-sdk/react/switch';
 
-export interface SwitchProps
-	extends Omit<React.ComponentProps<'input'>, 'checked' | 'value' | 'onChange' | 'type' | 'size'> {
-	checked?: boolean;
+import { cn } from '@/lib/cn';
+
+export type SwitchProps = Omit<React.ComponentProps<typeof Root>, 'onCheckedChange' | 'size'> & {
 	onCheckedChange?: (checked: boolean) => void;
 	size?: 'sm' | 'md';
-}
-
-function Switch({
-	className,
-	checked = false,
-	onCheckedChange,
-	disabled,
-	id,
-	name,
-	size = 'md',
-	ref,
-	onFocus,
-	onBlur,
-	'aria-label': ariaLabel,
-	'aria-describedby': ariaDescribedBy,
-	'aria-invalid': ariaInvalid,
-}: SwitchProps) {
+};
+export function Switch({ className, onCheckedChange, size = 'md', ...props }: SwitchProps) {
 	return (
-		<AstryxSwitch
-			ref={ref}
-			id={id}
-			htmlName={name}
-			label={ariaLabel ?? 'Toggle'}
-			isLabelHidden
-			value={checked}
-			onChange={(nextChecked) => onCheckedChange?.(nextChecked)}
-			isDisabled={disabled}
-			size={size}
-			status={ariaInvalid ? { type: 'error' } : undefined}
-			onFocus={onFocus}
-			onBlur={onBlur}
-			aria-label={ariaLabel}
-			aria-describedby={ariaDescribedBy}
-			className={className}
-		/>
+		<Root
+			{...props}
+			onCheckedChange={(next) => onCheckedChange?.(next === true)}
+			className={cn(
+				'inline-flex shrink-0 cursor-pointer items-center border border-input bg-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger data-checked:border-brand data-checked:bg-brand',
+				'rounded-full p-0.5',
+				size === 'sm' ? 'h-5 w-9' : 'h-6 w-10',
+				className,
+			)}
+		>
+			<SwitchThumb
+				className={cn(
+					'rounded-full bg-text-secondary transition-transform data-checked:translate-x-4 data-checked:bg-brand-foreground rtl:data-checked:-translate-x-4',
+					size === 'sm' ? 'size-3.5' : 'size-[18px]',
+				)}
+			/>
+		</Root>
 	);
 }
-
-export { Switch };

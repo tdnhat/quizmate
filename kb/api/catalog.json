@@ -239,7 +239,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Student"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -264,7 +267,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -308,7 +314,10 @@
       "response": "List<LinkedChildResponse>",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Parent"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -333,7 +342,10 @@
       "response": "ManagedChildResponse",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Parent"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -363,7 +375,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Parent"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -393,7 +408,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Parent"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -412,7 +430,10 @@
       "response": "FamilyInviteResponse",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Parent"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -437,7 +458,10 @@
       "response": "ParentStudentLinkResponse",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Student"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -481,7 +505,10 @@
       "response": "List<LinkedParentResponse>",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Student"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -506,7 +533,10 @@
       "response": "ParentChildDashboardResponse",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Parent"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -606,7 +636,10 @@
       "response": "PagingResult<ParentWeeklyDigestResponse>",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Parent"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -631,7 +664,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Parent"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -681,7 +717,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -736,7 +775,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -761,7 +803,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -786,7 +831,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -811,7 +859,10 @@
       "response": "List<AssignmentSubmissionSummaryResponse>",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -861,7 +912,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -936,7 +990,10 @@
       "response": "PagingResult<ClassroomResponse>",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -961,7 +1018,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1016,7 +1076,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1041,7 +1104,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1101,7 +1167,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1126,7 +1195,10 @@
       "response": "ClassroomGradebookResponse",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1151,7 +1223,10 @@
       "response": "List<ClassroomGroupResponse>",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1181,7 +1256,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1211,7 +1289,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1246,7 +1327,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1281,7 +1365,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1311,7 +1398,10 @@
       "response": "ClassKnowledgeHeatmapResponse",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1396,7 +1486,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1421,7 +1514,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1446,7 +1542,10 @@
       "response": "string",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1476,7 +1575,10 @@
       "response": "RemedialAssignmentResponse",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -1491,7 +1593,13 @@
       "file": "backend/QuizMate.Api/Controllers/CurriculumController.cs",
       "verb": "GET",
       "route": "api/curriculums",
-      "params": [],
+      "params": [
+        {
+          "name": "includeInactive",
+          "type": "bool",
+          "source": "query"
+        }
+      ],
       "response": "List<CurriculumResponse>",
       "auth": {
         "anonymous": true,
@@ -1547,6 +1655,11 @@
           "name": "educationStage",
           "type": "EducationStage?",
           "source": "query"
+        },
+        {
+          "name": "includeInactive",
+          "type": "bool",
+          "source": "query"
         }
       ],
       "response": "List<GradeResponse>",
@@ -1599,6 +1712,11 @@
           "name": "id",
           "type": "int",
           "source": "route"
+        },
+        {
+          "name": "includeInactive",
+          "type": "bool",
+          "source": "query"
         }
       ],
       "response": "CurriculumResponse",
@@ -1762,6 +1880,11 @@
           "name": "id",
           "type": "int",
           "source": "route"
+        },
+        {
+          "name": "includeInactive",
+          "type": "bool",
+          "source": "query"
         }
       ],
       "response": "GradeResponse",
@@ -2145,7 +2268,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -2170,7 +2296,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -2200,7 +2329,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -2416,7 +2548,10 @@
       "response": "PagingResult<QuestionBankItemResponse>",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -2441,7 +2576,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -2466,7 +2604,10 @@
       "response": "IActionResult",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -2491,7 +2632,10 @@
       "response": "QuestionBankItemResponse",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -2521,7 +2665,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -3090,7 +3237,10 @@
       "response": "int",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
@@ -3599,7 +3749,10 @@
       "response": "SaveQuizDraftResponse",
       "auth": {
         "anonymous": false,
-        "roles": [],
+        "roles": [
+          "Admin",
+          "Teacher"
+        ],
         "policy": null,
         "attributes": []
       },
