@@ -170,7 +170,9 @@ Tách thành ba thay đổi có thể triển khai độc lập. Xác minh lại
 
 ## P10 — Kiểm thử và phát hành
 
-**Đang triển khai** · P9 đã commit tại `e687aac`. Phần kiểm tra tĩnh đã đạt, [kết quả và bảng E1–E5](../frontend/VERIFICATION.md#p10-cross-flow-release-checks). KB còn 0 unmatched và 3 operation chưa gọi, đúng ba ngoại lệ P8. `npm run check` và ArchitectureTests đạt. Riêng ArchitectureTests chạy trên runtime .NET 9 qua roll-forward vì máy chưa có runtime 8. IntegrationTests và năm luồng E1–E5 chưa chạy vì Docker chưa bật.
+**Đang triển khai** · P9 đã commit tại `e687aac`. Kết quả ghi ở [VERIFICATION](../frontend/VERIFICATION.md#p10-cross-flow-release-checks). KB còn 0 unmatched và 3 operation chưa gọi, đúng ba ngoại lệ P8. `npm run check` đạt. ArchitectureTests đạt 27/27, chạy trên runtime .NET 9 qua roll-forward. IntegrationTests đạt 702/702 trong container SDK 8.0.
+
+Trên stack Docker local, E1, E2, E3 và E5 đạt trên desktop qua UI kết hợp API. E4 đạt trừ bước hoàn tất nâng cấp, vì `ConsoleEmailSender` không gửi link. Cần môi trường có Resend thử nghiệm để đóng bước này. Trên điện thoại mới kiểm bố cục từng màn hình, chưa chạy lại toàn luồng. Đã sửa thanh tab lớp học bị cắt ở 375 px. Tồn đọng P9 sau review vẫn mở.
 
 - [ ] Chạy lại các kịch bản dưới đây trên môi trường local/test. Ghi revision, vai trò, thiết bị, kết quả và liên kết bằng chứng vào VERIFICATION. Không dùng dữ liệu thật của học sinh.
 - [x] Tạo lại KB sau thay đổi route/API bằng `python -B tools/kb.py generate`, đối chiếu `fe-api` và `fe-api --uncalled` với phụ lục. Mục tiêu 0 unmatched, 0 operation chưa giải trình. Nếu chỉ miễn slug và hai API ghi thì còn 3 uncalled trên tập ban đầu. Không thêm caller giả để đạt chỉ số.

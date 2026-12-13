@@ -115,7 +115,7 @@ function RoomDetail({ id }: { id: number }) {
 					)
 				}
 			/>
-			<nav aria-label={M.title} className="flex gap-2">
+			<nav aria-label={M.title} className="flex flex-wrap gap-2">
 				<Button variant="secondary" aria-current="page">
 					{M.members}
 				</Button>

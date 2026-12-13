@@ -58,7 +58,7 @@ export function ClassroomsContainer() {
 			/>
 			<div className="flex flex-wrap items-center gap-3">
 				{canTeach && (
-					<nav aria-label={M.title} className="flex gap-2">
+					<nav aria-label={M.title} className="flex flex-wrap gap-2">
 						{(['teaching', 'enrolled'] as const).map((key) => (
 							<Button
 								key={key}

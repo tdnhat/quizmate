@@ -125,24 +125,31 @@ Use the owning teacher, another teacher and two students in isolated sessions. R
 
 ## P10 Cross-flow release checks
 
-Revision `e687aac`, static checks recorded 2026-12-13. Run each flow on the local Docker stack with the seeded fixtures and synthetic data only. Record date, tester, revision, role, device and an evidence link in each cell. Redact tokens, real emails and child details.
+Recorded 2026-12-13 by Claude Code on the local Docker stack at `8a0a0b2` plus the classroom tab fix below. Seed accounts come from `dev/seed-test-accounts.sql`. A script added one student, one managed child and the P10 grade, subject, topics, bank items, classroom and groups. Synthetic data only. Desktop runs used the in-app browser. API steps called `http://127.0.0.1:5118` with the same accounts. A Node SignalR client played the live guest and the class player.
 
 | Check | Result |
 | --- | --- |
 | `python -B tools/kb.py check` | Passed: 0 errors, 0 warnings, 150 operations, 0 unresolved |
 | `python -B tools/kb.py fe-api` | 150 call sites, 150 matched, 0 unmatched, 147 operations called |
 | `python -B tools/kb.py fe-api --uncalled` | 3 left: `Quiz.CreateQuiz`, `Quiz.UpdateQuiz`, `Quiz.GetQuizBySlug`, each exempted in the plan appendix |
-| `npm run check` (frontend) | Passed: lint, 35 test files / 133 tests, Tailwind guardrails, build |
+| `npm run check` (frontend) | Passed after the tab fix: lint, 36 test files / 136 tests, Tailwind guardrails, build |
 | `dotnet test QuizMate.ArchitectureTests` | 27 passed. The machine has no .NET 8 runtime, so the run used `DOTNET_ROLL_FORWARD=Major` on .NET 9 |
-| `dotnet test QuizMate.IntegrationTests` | Not run: Docker was not running. The project builds with 0 errors |
+| `dotnet test QuizMate.IntegrationTests` | 702 passed in the `mcr.microsoft.com/dotnet/sdk:8.0` container, as the README describes. A roll-forward run on .NET 9 fails 651 tests in TestHost with `PipeWriter.UnflushedBytes`. That is a runtime mismatch, not a code failure |
 
-| ID | Flow | Pass condition | Desktop | Phone |
+| ID | Flow | Pass condition | Desktop | Phone (375 × 812) |
 | --- | --- | --- | --- | --- |
-| E1 | Admin creates a grade, teacher picks the subject, builds a quiz from the bank, assigns a group, student submits | Gradebook shows the right targets, pinned version, attempts and fractional score | Not run | Not run |
-| E2 | Exam, republish, submit, open history, solo and mistake notebook, then reveal answers | Nothing leaks before reveal. Answers appear once BE allows | Not run | Not run |
-| E3 | Host live from a class, drop network, reconnect, end, aggregate, create remedial assignment | One player keeps one identity. No double-counted analytics | Not run | Not run |
-| E4 | Create child, sign in, take an assignment, read report, upgrade, revoke link | Old links and cache give no access after revocation | Not run | Not run |
-| E5 | Legacy sign-in, AI draft, publish, solo, review, leaderboard, live guest | No regression on desktop or phone | Not run | Not run |
+| E1 | Admin grade, subject and topics (API). Teacher builds quiz 3 from a 3+1+1 matrix (API), then assigns it to Group A with 2 attempts (UI). Student submits in the UI | Passed. Matrix rows produced 3 Fractions single-choice, 1 Fractions multiple-choice and 1 Geometry question. Score 9/10 with partial credit on the multiple-choice question. Gradebook: A has 1 attempt, 9/10, Submitted. B shows `NotAssigned`. B gets 404 on detail and take and has an empty `mine` list | Layout checked on gradebook, assignments, take and result. Tab bar fixed, see notes |
+| E2 | Group exam due in 75 s with reveal after due. Teacher republishes the quiz as version 5. Student takes and submits (API) | Passed. Take and result stay on pinned version 4. Before due, the result shows `answersRevealed` false and score 0. No correct flags in the history item and no exam question in the mistake notebook. After due, the result shows 9/10 and the UI result page shows the correct answers | Not run in the UI before reveal |
+| E3 | Teacher starts live from the class (UI). Student joins over SignalR, drops after 15 s and reconnects. Host ends, then remedial from the heatmap (UI) | Passed. Session 2 stores `classroom_id` 1. The student keeps participant 2 and score 3 after reconnect. Analytics ran once: topic 1 has 12 attempts (4 practice, 4 exam, 4 live) and topic 2 has 3. The remedial for threshold 70 targets only `student` at 61.55%. The student with no attempts is excluded | Layout checked on heatmap and session report |
+| E4 | Parent creates a managed child. Child signs in by username and submits solo. Parent reads the dashboard. Upgrade request. Invited link with `student`, then revoke (API, parent UI) | Partly passed. Child has no email and gets 403 on Teacher activation. Another account gets 403 on the dashboard. Revoking the managed link before upgrade returns 409 and the UI explains why. After revoking the invited link, the dashboard returns 404 and the student leaves the list. **Blocked:** completing the upgrade, because the local `ConsoleEmailSender` logs metadata only (no link or token, confirmed in API logs) | `/family` layout checked |
+| E5 | Teacher signs in by email, AI draft (US-K12, Grade 1, Mathematics), save, publish. Student signs in by username through `returnUrl`, submits solo, posts a review and appears on the leaderboard. Teacher-hosted live session with a guest who drops and reconnects | Passed. Reopened draft keeps curriculum 2, grade 13, stage Primary, five cognitive levels and explanations. Review persists after reload. Guest keeps participant 1 through reconnect and answers all 5. Report shows 1 participant and 5/5 opened | Layout checked on home, quiz detail, Studio, take and report |
+
+Notes:
+
+- Phone checks were layout sweeps in the in-app browser at 375 × 812. Each check looked for controls past the right edge outside scroll containers, and screenshots confirmed the result. Full flows were not repeated on the phone.
+- Found and fixed: the classroom tab bars in `classroom-detail.container.tsx` and `classrooms.container.tsx` cut off **Topic mastery** at 375 px. They now wrap.
+- The Docker `web` container did not hot-reload edits from the Windows host. Restart it after a source change.
+- E2 republish went through `POST /quizzes/{id}/publish` after a script `PUT /draft` with the GET payload returned 400. The new version 5 shows that pinning works. The 400 came from reusing the GET shape and was not investigated further.
 
 ## Existing acceptance checks
 
