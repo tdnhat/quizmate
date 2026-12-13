@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 16,
-        "lines": 1352,
+        "lines": 1364,
         "filesOver300": 1,
         "components": 11,
         "hooks": 1,
@@ -29,10 +29,10 @@
     },
     "shared": {
       "metrics": {
-        "files": 99,
-        "lines": 6042,
+        "files": 100,
+        "lines": 6094,
         "filesOver300": 1,
-        "components": 151,
+        "components": 152,
         "hooks": 10,
         "providers": 2,
         "useQuery": 1,
@@ -249,7 +249,7 @@
     "landing": {
       "metrics": {
         "files": 9,
-        "lines": 368,
+        "lines": 356,
         "components": 7
       },
       "folders": [
@@ -328,13 +328,13 @@
     "quiz-studio": {
       "metrics": {
         "files": 18,
-        "lines": 2942,
+        "lines": 2885,
         "filesOver300": 3,
         "components": 7,
         "hooks": 4,
         "useQuery": 1,
         "useMutation": 3,
-        "useState": 16,
+        "useState": 14,
         "httpCallSites": 16,
         "testFiles": 5
       },
@@ -375,7 +375,7 @@
     "quizzes": {
       "metrics": {
         "files": 27,
-        "lines": 2962,
+        "lines": 2995,
         "filesOver300": 1,
         "components": 13,
         "hooks": 9,
@@ -383,7 +383,7 @@
         "useMutation": 2,
         "useState": 3,
         "httpCallSites": 7,
-        "testFiles": 4
+        "testFiles": 5
       },
       "folders": [
         "features/quizzes",
@@ -399,7 +399,7 @@
     "reviews": {
       "metrics": {
         "files": 13,
-        "lines": 781,
+        "lines": 778,
         "components": 4,
         "hooks": 6,
         "useQuery": 3,

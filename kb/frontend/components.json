@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 271,
+    "component": 272,
     "hook": 121,
     "context": 0,
     "provider": 2,
@@ -40,7 +40,7 @@
       "name": "UiGalleryPage",
       "kind": "component",
       "file": "frontend/src/app/ui-gallery.page.tsx",
-      "line": 30,
+      "line": 31,
       "default": true,
       "area": "app-shell",
       "layer": "app",
@@ -1736,7 +1736,7 @@
       "name": "HeroSection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/HeroSection.tsx",
-      "line": 9,
+      "line": 10,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -2398,7 +2398,7 @@
       "name": "QuizStudioContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 86,
+      "line": 85,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2411,7 +2411,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 838,
+      "line": 788,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2424,7 +2424,7 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 842,
+      "line": 792,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2502,7 +2502,7 @@
       "name": "StudioActionBarView",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/studio-action-bar.view.tsx",
-      "line": 20,
+      "line": 19,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -2750,7 +2750,7 @@
       "name": "AnswerInputView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/answer-input.view.tsx",
-      "line": 27,
+      "line": 21,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -2764,11 +2764,11 @@
       "name": "QuizCardView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/quiz-card.view.tsx",
-      "line": 15,
+      "line": 14,
       "default": false,
       "area": "quizzes",
       "layer": "views",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "library",
         "quizzes"
@@ -3464,7 +3464,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 22,
+      "importers": 19,
       "importedBy": [
         "app-shell",
         "curriculum",
@@ -3473,7 +3473,6 @@
         "leaderboards",
         "library",
         "quiz-sessions",
-        "quiz-studio",
         "quizzes",
         "shared"
       ]
@@ -3577,11 +3576,11 @@
       "name": "Button",
       "kind": "component",
       "file": "frontend/src/shared/ui/button.tsx",
-      "line": 70,
+      "line": 69,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 61,
+      "importers": 62,
       "importedBy": [
         "account",
         "analytics",
@@ -3591,6 +3590,7 @@
         "curriculum",
         "curriculum-management",
         "family",
+        "landing",
         "library",
         "question-bank",
         "quiz-sessions",
@@ -3648,7 +3648,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 17,
+      "importers": 15,
       "importedBy": [
         "account",
         "app-shell",
@@ -3681,7 +3681,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 21,
+      "importers": 20,
       "importedBy": [
         "account",
         "app-shell",
@@ -4091,7 +4091,7 @@
       "name": "EmptyState",
       "kind": "component",
       "file": "frontend/src/shared/ui/empty-state/empty-state.tsx",
-      "line": 21,
+      "line": 22,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5103,6 +5103,21 @@
         "quizzes",
         "reviews",
         "shared"
+      ]
+    },
+    {
+      "name": "StatusBadge",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/status-badge.tsx",
+      "line": 12,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 3,
+      "importedBy": [
+        "app-shell",
+        "quiz-studio",
+        "quizzes"
       ]
     },
     {

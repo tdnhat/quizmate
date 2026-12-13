@@ -125,7 +125,7 @@ Use the owning teacher, another teacher and two students in isolated sessions. R
 
 ## P10 Cross-flow release checks
 
-Recorded 2026-12-13 by Claude Code on the local Docker stack at `8a0a0b2` plus the classroom tab fix below. Seed accounts come from `dev/seed-test-accounts.sql`. A script added one student, one managed child and the P10 grade, subject, topics, bank items, classroom and groups. Synthetic data only. Desktop runs used the in-app browser. API steps called `http://127.0.0.1:5118` with the same accounts. A Node SignalR client played the live guest and the class player.
+Recorded 2026-12-13 by Claude Code on the local Docker stack. Desktop flows ran against `8a0a0b2`, which the `web` container served from its start. Commit `df063f7` (UI refinement) landed during the run, and the container did not reload it. Phone layout sweeps ran after a `web` restart on `df063f7` plus the classroom tab fix in `2c60490`. Desktop flows have not been repeated on `df063f7`. Seed accounts come from `dev/seed-test-accounts.sql`. A script added one student, one managed child and the P10 grade, subject, topics, bank items, classroom and groups. Synthetic data only. Desktop runs used the in-app browser. API steps called `http://127.0.0.1:5118` with the same accounts. A Node SignalR client played the live guest and the class player.
 
 | Check | Result |
 | --- | --- |
