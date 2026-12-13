@@ -69,10 +69,10 @@
     },
     "quiz-sessions": {
       "controllers": 1,
-      "operations": 13,
+      "operations": 15,
       "compatibility_routes": 0,
-      "commands": 9,
-      "queries": 5,
+      "commands": 10,
+      "queries": 6,
       "entities": 3,
       "events": 0,
       "jobs": 1,
@@ -140,7 +140,7 @@
       "tests": 24
     },
     "QuizMate.Contracts": {
-      "cs_files": 83,
+      "cs_files": 85,
       "migrations": 0,
       "tests": 0
     },
@@ -157,7 +157,7 @@
     "QuizMate.IntegrationTests": {
       "cs_files": 26,
       "migrations": 0,
-      "tests": 555
+      "tests": 560
     }
   }
 }

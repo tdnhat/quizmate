@@ -13,6 +13,13 @@ export const QUIZ_STUDIO_MESSAGES = {
 	publishButton: 'Publish',
 	publishingButton: 'Publishing...',
 	unpublishedChangesBadge: 'Unpublished changes',
+	publishStateBadge: {
+		neverPublished: 'Draft · not published yet',
+		unpublishedChanges: 'Unpublished changes',
+		published: 'Published',
+		archived: 'Archived',
+	},
+	viewQuizButton: 'View quiz',
 	detailsSectionTitle: 'Quiz Details',
 	questionsSectionTitle: 'Questions',
 	addQuestionButton: 'Add Question',
@@ -97,11 +104,14 @@ export const QUIZ_STUDIO_MESSAGES = {
 	validatingPublish: 'Checking...',
 	brokenReferencesTitle:
 		'This quiz points at a subject, grade or topic that is no longer active. Pick an active one, then publish.',
+	publishFailedTitle: 'The quiz was not published',
+	publishUnconfirmed:
+		'No answer came back from the server, and the quiz is still unpublished. Check your connection and try again.',
+	retryPublishButton: 'Try again',
 	publishErrorsTitle: (count: number) =>
 		`${count} ${count === 1 ? 'issue' : 'issues'} must be fixed before publishing:`,
 	publishErrorGroup: (questionIndex: number | null) =>
 		questionIndex === null ? 'Quiz details' : `Question ${questionIndex + 1}`,
-	publishErrorItem: (field: string, message: string) => `${message} (${field})`,
 	brokenBadge: 'Inactive reference',
 	aiDialog: {
 		title: 'Generate Quiz with AI',

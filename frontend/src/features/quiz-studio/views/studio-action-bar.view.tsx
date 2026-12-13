@@ -4,7 +4,8 @@ import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 
 export interface StudioActionBarViewProps {
 	isDirty: boolean;
-	hasUnpublishedChanges: boolean;
+	/** Publish state to show when there are no unsaved edits; null shows nothing. */
+	publishStateLabel: string | null;
 	isSaving: boolean;
 	isPublishing: boolean;
 	disabled: boolean;
@@ -18,7 +19,7 @@ export interface StudioActionBarViewProps {
  */
 export function StudioActionBarView({
 	isDirty,
-	hasUnpublishedChanges,
+	publishStateLabel,
 	isSaving,
 	isPublishing,
 	disabled,
@@ -32,11 +33,7 @@ export function StudioActionBarView({
 			className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center gap-2 rounded-xl border border-border-default bg-surface p-2 shadow-lg"
 		>
 			<span className="min-w-0 flex-1 truncate px-2 text-sm text-text-secondary">
-				{isDirty
-					? QUIZ_STUDIO_MESSAGES.actionBarUnsaved
-					: hasUnpublishedChanges
-						? QUIZ_STUDIO_MESSAGES.unpublishedChangesBadge
-						: null}
+				{isDirty ? QUIZ_STUDIO_MESSAGES.actionBarUnsaved : publishStateLabel}
 			</span>
 			<Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onSave}>
 				{isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

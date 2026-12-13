@@ -23,7 +23,7 @@ export interface NavigationRailProps {
 }
 
 export function NavigationRail({ className }: NavigationRailProps) {
-	const { user, clearSession } = useSession();
+	const { user, isAuthenticated, clearSession } = useSession();
 	const navigate = useNavigate();
 	const location = useLocation();
 	const { state, toggleSidebar } = useSidebar();
@@ -34,7 +34,7 @@ export function NavigationRail({ className }: NavigationRailProps) {
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 
-	const groups = buildNavGroups({ isAdmin: isAdmin(user) });
+	const groups = buildNavGroups({ isAdmin: isAdmin(user), isAuthenticated });
 	const mainGroups = groups.filter((group) => group.key !== 'account');
 	const accountGroup = groups.find((group) => group.key === 'account');
 

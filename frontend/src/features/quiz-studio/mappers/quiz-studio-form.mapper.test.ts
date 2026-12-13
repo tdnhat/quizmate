@@ -42,6 +42,24 @@ describe('toSaveDraftRequest', () => {
 		};
 		expect(toSaveDraftRequest(values).questions[0]?.answers[0]?.isCorrect).toBe(true);
 	});
+
+	it('drops empty fill-in-the-blank rows but keeps empty rows of other types', () => {
+		const values = {
+			...toFormValues(),
+			title: 'Quiz',
+			subjectId: 4,
+			questions: [
+				{
+					...createEmptyQuestion('FillInTheBlank'),
+					answers: [createEmptyAnswer({ text: 'Tokyo' }), createEmptyAnswer({ text: ' ' })],
+				},
+				createEmptyQuestion('SingleChoice'),
+			],
+		};
+		const [blank, choice] = toSaveDraftRequest(values).questions;
+		expect(blank?.answers.map((a) => a.text)).toEqual(['Tokyo']);
+		expect(choice?.answers).toHaveLength(2);
+	});
 });
 
 describe('toGradingConfig', () => {

@@ -85,6 +85,9 @@ export function QuizDetailContainer() {
 
 	const isOwner = user?.id === quiz.owner.id;
 	const isSaved = savedStatusQuery.data?.isSaved ?? false;
+	// Only a published quiz can be taken or hosted; owners also open their drafts here.
+	const isPlayable = quiz.status === 'Published';
+	const statusLabel = QUIZ_DETAIL_MESSAGES.statusBadge[quiz.status];
 
 	return (
 		<div className="container mx-auto max-w-6xl space-y-6 p-4">
@@ -129,6 +132,11 @@ export function QuizDetailContainer() {
 					<div className="flex flex-col justify-between gap-5">
 						<div className="space-y-3">
 							<div className="flex flex-wrap items-center gap-2">
+								{statusLabel && (
+									<Badge className="bg-warning-subtle text-warning-foreground hover:bg-warning-subtle">
+										{statusLabel}
+									</Badge>
+								)}
 								<Badge variant="secondary">{quiz.subjectName}</Badge>
 								{quiz.primaryTopicName && (
 									<Badge variant="outline">{quiz.primaryTopicName}</Badge>
@@ -178,23 +186,31 @@ export function QuizDetailContainer() {
 						</div>
 
 						<div className="flex flex-wrap items-center gap-3">
-							<Button
-								type="button"
-								className="bg-brand text-brand-foreground hover:bg-brand-hover"
-								onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
-							>
-								<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
-								{QUIZ_DETAIL_MESSAGES.startQuizButton}
-							</Button>
+							{isPlayable ? (
+								<>
+									<Button
+										type="button"
+										className="bg-brand text-brand-foreground hover:bg-brand-hover"
+										onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
+									>
+										<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
+										{QUIZ_DETAIL_MESSAGES.startQuizButton}
+									</Button>
 
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
-							>
-								<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
-								{QUIZ_DETAIL_MESSAGES.hostSessionButton}
-							</Button>
+									<Button
+										type="button"
+										variant="outline"
+										onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
+									>
+										<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
+										{QUIZ_DETAIL_MESSAGES.hostSessionButton}
+									</Button>
+								</>
+							) : (
+								<p className="w-full text-sm text-text-secondary">
+									{QUIZ_DETAIL_MESSAGES.notPlayableHint}
+								</p>
+							)}
 
 							{isAuthenticated && (
 								<Button

@@ -19,6 +19,7 @@ export const APP_ROUTES = {
 		`/quizzes/${quizId}/results/${resultId}`,
 	joinSession: (joinCode: string) => `/join/${joinCode}`,
 	participateSession: (sessionId: number | string) => `/quizzes/participate/${sessionId}`,
+	sessionHost: (sessionId: number | string) => `/quiz-sessions/${sessionId}/host`,
 	sessionReport: (sessionId: number | string) => `/quiz-sessions/${sessionId}/report`,
 	forbidden: '/forbidden',
 	notFound: '/404',

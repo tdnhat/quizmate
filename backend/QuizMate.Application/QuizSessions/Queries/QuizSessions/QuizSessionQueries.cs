@@ -11,6 +11,21 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
 
     public record GetQuizSessionResultsQuery(int SessionId) : IQuery<QuizSessionResultResponse>;
 
+    public record GetQuizSessionAnswerKeyQuery(int SessionId, int QuestionId) : IQuery<QuizSessionAnswerKeyResponse>;
+
+    internal sealed class GetQuizSessionAnswerKeyQueryHandler : IQueryHandler<GetQuizSessionAnswerKeyQuery, QuizSessionAnswerKeyResponse>
+    {
+        private readonly IQuizSessionQueryService _quizSessionQueryService;
+
+        public GetQuizSessionAnswerKeyQueryHandler(IQuizSessionQueryService quizSessionQueryService)
+        {
+            _quizSessionQueryService = quizSessionQueryService;
+        }
+
+        public Task<QuizSessionAnswerKeyResponse> HandleAsync(GetQuizSessionAnswerKeyQuery query, CancellationToken cancellationToken) =>
+            _quizSessionQueryService.GetAnswerKeyAsync(query.SessionId, query.QuestionId, cancellationToken);
+    }
+
     internal sealed class GetQuizSessionQueryHandler : IQueryHandler<GetQuizSessionQuery, QuizSessionDetailsResponse>
     {
         private readonly IQuizSessionQueryService _quizSessionQueryService;

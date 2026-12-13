@@ -2,10 +2,13 @@ using System.Data;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Jobs;
+using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.Analytics.Jobs;
 using QuizMate.Application.Classrooms;
 using QuizMate.Application.Quizzes;
+using QuizMate.Application.QuizSessions.Mappers;
 using QuizMate.Application.QuizSessions.Realtime;
+using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
@@ -23,6 +26,8 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
         private readonly IQuizSessionRealtimePusher _quizSessionRealtimePusher;
+        private readonly IWebSocketConnectionStore _webSocketConnectionStore;
+        private readonly ILogger<QuizSessionCommandService> _logger;
         private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public QuizSessionCommandService(IQuizSessionRepository quizSessionRepo
@@ -32,6 +37,8 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             , ICurrentUser currentUser
             , TimeProvider timeProvider
             , IQuizSessionRealtimePusher quizSessionRealtimePusher
+            , IWebSocketConnectionStore webSocketConnectionStore
+            , ILogger<QuizSessionCommandService> logger
             , IBackgroundJobManager? backgroundJobManager = null)
         {
             _quizSessionRepo = quizSessionRepo;
@@ -41,6 +48,8 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             _currentUser = currentUser;
             _timeProvider = timeProvider;
             _quizSessionRealtimePusher = quizSessionRealtimePusher;
+            _webSocketConnectionStore = webSocketConnectionStore;
+            _logger = logger;
             _backgroundJobManager = backgroundJobManager;
         }
 
@@ -117,6 +126,49 @@ namespace QuizMate.Application.QuizSessions.Commands.QuizSessions
             _backgroundJobManager?.Enqueue<UpdateStudentAnalyticsFromSessionJob>(
                 job => job.ExecuteAsync(sessionId, CancellationToken.None));
             await _quizSessionRealtimePusher.PushRealtimeWhenEndedAsync(session, cancellationToken);
+        }
+
+        // The host controls the session but is not a participant, so it subscribes without joining.
+        public async Task<SubscribeQuizSessionHostResponse> SubscribeHostAsync(int sessionId, CancellationToken cancellationToken)
+        {
+            var connectionId = _currentUser.WsConnectionId;
+            if (string.IsNullOrEmpty(connectionId))
+            {
+                throw new BadRequestException("A realtime connection is required to host a session.");
+            }
+
+            var hostId = _currentUser.Id;
+            var session = await _quizSessionRepo.FindLiveAsync(sessionId, cancellationToken) ?? throw new NotFoundException("Session not found");
+            if (!session.IsHost(hostId))
+            {
+                throw new ForbiddenException("Only the host can follow this session.");
+            }
+
+            bool subscribed;
+            try
+            {
+                subscribed = await _webSocketConnectionStore.TrySubscribeAsync(hostId
+                    , connectionId
+                    , WebSocketEnum.ActionType.QuizSession
+                    , WebSocketServiceExtensions.ToHubData(sessionId)
+                    , cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                _logger.LogWarning(exception, "Could not subscribe host {HostId} to quiz session {SessionId}", hostId, sessionId);
+                throw new ConflictException("Could not subscribe to realtime updates. Retry opening the session.");
+            }
+
+            if (!subscribed)
+            {
+                throw new ConflictException("The realtime connection closed. Reconnect and retry opening the session.");
+            }
+
+            var current = session.Status == QuizSessionStatus.Active ? session.CurrentQuestion : null;
+            return new SubscribeQuizSessionHostResponse
+            {
+                CurrentQuestion = current == null ? null : LiveQuestionMapper.Map(current, session.CurrentQuestionIndex, session.Id, session.GetRemainingAnswerSeconds(current, Now)),
+            };
         }
     }
 }

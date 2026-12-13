@@ -19,11 +19,24 @@ export const PUBLISH_RULES = {
 type PublishInput = Pick<QuizStudioFormValues, 'title' | 'questions'>;
 type Answers = StudioQuestionValues['answers'];
 
+/**
+ * The answer rows a question saves with. A fill-in-the-blank question drops empty accepted
+ * answers (the editor always offers one), so a spare row does not block publishing.
+ */
+export function answersToSave(
+	question: Pick<StudioQuestionValues, 'questionType' | 'answers'>,
+): Answers {
+	const answers = question.answers ?? [];
+	return question.questionType === 'FillInTheBlank'
+		? answers.filter((a) => a.text?.trim())
+		: answers;
+}
+
 const correctCount = (answers: Answers) => answers.filter((a) => a.isCorrect).length;
 
 /** Per-type answer rules, worded as the backend words them. */
 function typeProblems(question: Pick<StudioQuestionValues, 'questionType' | 'answers'>): string[] {
-	const answers = question.answers ?? [];
+	const answers = answersToSave(question);
 	const min = PUBLISH_RULES.minAnswers;
 	const problems: string[] = [];
 	switch (question.questionType) {
@@ -97,7 +110,7 @@ export function validateForPublish(values: PublishInput): PublishValidationError
 				`A question time limit must be between ${PUBLISH_RULES.minTimeLimitSeconds} and ${PUBLISH_RULES.maxTimeLimitSeconds} seconds.`,
 			);
 		}
-		const answers = q.answers ?? [];
+		const answers = answersToSave(q);
 		if (answers.some((a) => !a.text?.trim())) add('answers', 'An answer must have text.');
 		for (const message of typeProblems(q)) add('answers', message);
 	});

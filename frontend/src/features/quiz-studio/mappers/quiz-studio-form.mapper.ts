@@ -16,6 +16,7 @@ import type {
 	SaveQuizDraftRequest,
 } from '../models/request/quiz-draft.request';
 import type { GeneratedQuizDraftResponse } from '../models/response/quiz-draft.response';
+import { answersToSave } from '../utils/validate-for-publish.utility';
 
 type StudioQuestionType = StudioQuestionValues['questionType'];
 type StudioDifficulty = QuizStudioFormValues['difficulty'];
@@ -257,7 +258,7 @@ export function toSaveDraftRequest(values: QuizStudioFormValues): SaveQuizDraftR
 			audioUrl: q.audioUrl?.trim() || null,
 			explanation: q.explanation.trim() || null,
 			gradingConfig: toGradingConfig(q),
-			answers: q.answers.map((a, index) => ({
+			answers: answersToSave(q).map((a, index) => ({
 				id: a.id ?? null,
 				text: a.text.trim() || null,
 				matchText: q.questionType === 'Matching' ? a.matchText.trim() || null : null,

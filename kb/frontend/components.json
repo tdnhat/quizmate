@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 222,
-    "hook": 70,
+    "component": 226,
+    "hook": 72,
     "context": 0,
     "provider": 2,
     "unused": 58,
@@ -786,7 +786,7 @@
       "name": "HeroSection",
       "kind": "component",
       "file": "frontend/src/features/landing/components/HeroSection.tsx",
-      "line": 6,
+      "line": 9,
       "default": true,
       "area": "landing",
       "layer": "components",
@@ -1020,7 +1020,7 @@
       "name": "HostedSessionsTabView",
       "kind": "component",
       "file": "frontend/src/features/library/views/hosted-sessions-tab.view.tsx",
-      "line": 64,
+      "line": 75,
       "default": false,
       "area": "library",
       "layer": "views",
@@ -1072,7 +1072,7 @@
       "name": "HostSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-      "line": 28,
+      "line": 54,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1085,7 +1085,7 @@
       "name": "JoinSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/join-session.container.tsx",
-      "line": 23,
+      "line": 25,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1098,7 +1098,7 @@
       "name": "ParticipateSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx",
-      "line": 44,
+      "line": 55,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1111,7 +1111,20 @@
       "name": "SessionReportContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/session-report.container.tsx",
-      "line": 16,
+      "line": 18,
+      "default": true,
+      "area": "quiz-sessions",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "StartHostSessionContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/containers/start-host-session.container.tsx",
+      "line": 14,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -1124,7 +1137,7 @@
       "name": "useSessionByJoinCode",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 6,
+      "line": 7,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -1137,7 +1150,7 @@
       "name": "useSessionDetails",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 14,
+      "line": 18,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -1148,7 +1161,20 @@
       "name": "useSessionResults",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 22,
+      "line": 26,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useSessionAnswerKey",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
+      "line": 46,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -1161,7 +1187,7 @@
       "name": "useSessionReport",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 34,
+      "line": 63,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -1174,7 +1200,7 @@
       "name": "useCreateSessionMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 42,
+      "line": 71,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -1185,11 +1211,63 @@
       "name": "useCreateGuestTokenMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 48,
+      "line": 77,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
       "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useQuestionCountdown",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-sessions/hooks/use-question-countdown.ts",
+      "line": 11,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "hooks",
+      "importers": 3,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "AnswerKeyView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/answer-key.view.tsx",
+      "line": 10,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "FinalStandingsView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/final-standings.view.tsx",
+      "line": 12,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "QuestionCountdownView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/question-countdown.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 2,
       "importedBy": [
         "quiz-sessions"
       ]
@@ -1224,7 +1302,7 @@
       "name": "QuizStudioContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 78,
+      "line": 84,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1237,7 +1315,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 669,
+      "line": 762,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1250,7 +1328,7 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 673,
+      "line": 766,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -1328,7 +1406,7 @@
       "name": "StudioActionBarView",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/studio-action-bar.view.tsx",
-      "line": 19,
+      "line": 20,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -1393,7 +1471,7 @@
       "name": "TakeQuizContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 23,
+      "line": 26,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -1497,11 +1575,11 @@
       "name": "AnswerInputView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/answer-input.view.tsx",
-      "line": 25,
+      "line": 27,
       "default": false,
       "area": "quizzes",
       "layer": "views",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "quiz-sessions",
         "quizzes"
@@ -1655,7 +1733,7 @@
       "name": "AppHeader",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/app-header.tsx",
-      "line": 26,
+      "line": 34,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -1905,9 +1983,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
-        "quiz-studio"
+        "quiz-studio",
+        "quizzes"
       ]
     },
     {
@@ -2172,7 +2251,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 21,
+      "importers": 22,
       "importedBy": [
         "app-shell",
         "curriculum",
@@ -2311,7 +2390,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 19,
+      "importers": 20,
       "importedBy": [
         "account",
         "app-shell",
@@ -2332,7 +2411,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 16,
       "importedBy": [
         "account",
         "app-shell",
@@ -2351,7 +2430,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 16,
       "importedBy": [
         "account",
         "app-shell",
@@ -2384,7 +2463,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 19,
+      "importers": 20,
       "importedBy": [
         "account",
         "app-shell",
@@ -2928,10 +3007,12 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 4,
       "importedBy": [
         "app-shell",
-        "discover"
+        "discover",
+        "landing",
+        "quiz-sessions"
       ]
     },
     {
@@ -2963,7 +3044,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 22,
+      "importers": 23,
       "importedBy": [
         "app-shell",
         "curriculum",
@@ -3005,7 +3086,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "app-shell",
         "quiz-sessions",
@@ -3086,11 +3167,11 @@
       "name": "Progress",
       "kind": "component",
       "file": "frontend/src/shared/ui/progress.tsx",
-      "line": 11,
+      "line": 13,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "quiz-sessions",
         "quizzes",

@@ -1,4 +1,6 @@
 export const LANDING_MESSAGES = {
+	joinTitle: 'Joining a live quiz?',
+	joinHint: 'Enter the code your host shows on screen.',
 	previewAriaLabel: 'Preview of a live QuizMate session',
 	previewHeaderTitle: 'Sample session',
 	previewJoinCodeLabel: 'Join code',

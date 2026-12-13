@@ -35,6 +35,8 @@ export interface LiveQuestionResponse {
 	audioUrl: string | null;
 	/** The question's own limit, else the session default. */
 	timeLimitSeconds: number;
+	/** Seconds left when the response was made; missing from APIs before 2026-12-13. */
+	remainingSeconds?: number;
 	/** Empty for fill-in-the-blank; shuffled for ordering. */
 	answers: LiveAnswerResponse[];
 	/** Right-hand texts of a matching question, shuffled; empty for other types. */
@@ -75,6 +77,10 @@ export interface QuizSessionJoinInfoResponse {
 
 export interface JoinQuizSessionResponse {
 	participant: QuizSessionParticipantJoinedMessage;
+	currentQuestion: LiveQuestionResponse | null;
+}
+
+export interface SubscribeQuizSessionHostResponse {
 	currentQuestion: LiveQuestionResponse | null;
 }
 
@@ -165,4 +171,23 @@ export interface HostedQuizSessionResponse {
 	startedAt: string | null;
 	endedAt: string | null;
 	participantCount: number;
+}
+
+/** Sent to the session for each submitted answer. */
+export interface QuizSessionScoreUpdatedMessage {
+	participantId: number;
+	userId: number;
+	score: number;
+	lastPoints: number;
+	timeTaken: number | null;
+}
+
+/** The right answer to a live question, available once answering it has closed. */
+export interface QuizSessionAnswerKeyResponse {
+	questionId: number;
+	/** Correct choice ids; the order for ordering; empty for fill-in-the-blank and matching. */
+	correctAnswerIds: number[];
+	/** Text lines: correct choices, accepted answers, "left → right" pairs, or the ordered items. */
+	correctAnswers: string[];
+	explanation: string | null;
 }

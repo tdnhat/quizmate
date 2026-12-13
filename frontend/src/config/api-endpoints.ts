@@ -86,8 +86,11 @@ export const QUIZ_SESSION_ENDPOINTS = {
 	byJoinCode: (code: string) => `quiz-sessions/by-join-code/${encodeURIComponent(code)}`,
 	guestTokens: (id: number) => `quiz-sessions/${id}/guest-tokens`,
 	results: (id: number) => `quiz-sessions/${id}/results`,
+	answerKey: (id: number, questionId: number) =>
+		`quiz-sessions/${id}/questions/${questionId}/answer-key`,
 	report: (id: number) => `quiz-sessions/${id}/report`,
 	join: (id: number) => `quiz-sessions/${id}/join`,
+	hostSubscription: (id: number) => `quiz-sessions/${id}/host-subscription`,
 	start: (id: number) => `quiz-sessions/${id}/start`,
 	advanceQuestion: (id: number) => `quiz-sessions/${id}/advance-question`,
 	end: (id: number) => `quiz-sessions/${id}/end`,

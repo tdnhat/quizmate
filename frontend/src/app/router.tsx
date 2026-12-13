@@ -11,6 +11,7 @@ import {
 	JoinQuizPage,
 	ParticipateQuizPage,
 	HostQuizPage,
+	HostSessionPage,
 	QuizSessionReportPage,
 } from '@/features/quiz-sessions/lazy';
 import { CreateQuizPage, EditQuizPage } from '@/features/quiz-studio/lazy';
@@ -92,19 +93,22 @@ export const router = createBrowserRouter([
 				],
 			},
 			{
-				element: <RequireAuth />,
+				// One shell for everyone: browse pages are public, the rest needs a signed-in user.
+				element: <AppLayout />,
 				children: [
+					{ path: APP_ROUTES.subjects, element: <SubjectsPage /> },
+					{ path: '/subjects/:slug', element: <SubjectDetailPage /> },
+					{ path: APP_ROUTES.quizzes, element: <QuizzesPage /> },
+					{ path: APP_ROUTES.quizzesAll, element: <AllQuizzesPage /> },
+					{ path: '/quizzes/:quizId', element: <QuizDetailPage /> },
 					{
-						element: <AppLayout />,
+						element: <RequireAuth />,
 						children: [
 							{ path: APP_ROUTES.home, element: <HomePage /> },
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
-							{ path: APP_ROUTES.quizzes, element: <QuizzesPage /> },
-							{ path: APP_ROUTES.quizzesAll, element: <AllQuizzesPage /> },
 							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },
 							{ path: '/quizzes/:id/edit', element: <EditQuizPage /> },
-							{ path: '/quizzes/:quizId', element: <QuizDetailPage /> },
 							{ path: '/quizzes/:quizId/take', element: <TakeQuizPage /> },
 							{ path: '/quizzes/:quizId/host', element: <HostQuizPage /> },
 							{
@@ -112,11 +116,13 @@ export const router = createBrowserRouter([
 								element: <QuizResultsPage />,
 							},
 							{
+								path: '/quiz-sessions/:sessionId/host',
+								element: <HostSessionPage />,
+							},
+							{
 								path: '/quiz-sessions/:sessionId/report',
 								element: <QuizSessionReportPage />,
 							},
-							{ path: APP_ROUTES.subjects, element: <SubjectsPage /> },
-							{ path: '/subjects/:slug', element: <SubjectDetailPage /> },
 							{
 								element: <RequireRole role="Admin" />,
 								children: [

@@ -39,6 +39,8 @@ export const QUIZ_DETAIL_MESSAGES = {
 	notFoundMessage: 'The quiz you are looking for does not exist or is no longer available.',
 	startQuizButton: 'Start Quiz',
 	hostSessionButton: 'Host Live Session',
+	statusBadge: { Draft: 'Draft', Archived: 'Archived' } as Record<string, string>,
+	notPlayableHint: 'Publish this quiz to play it or host a live session.',
 	editQuizButton: 'Edit Quiz',
 	saveButton: 'Save',
 	savedButton: 'Saved',
@@ -48,7 +50,8 @@ export const QUIZ_DETAIL_MESSAGES = {
 	timeLimit: (minutes: number) => `${minutes} minutes`,
 	noTimeLimit: 'No time limit',
 	passingScore: (score: number) => `Passing score: ${score}%`,
-	completions: (count: number) => pluralize(count, 'completion'),
+	// Counts every solo play; the leaderboard counts each player once, so the two differ.
+	completions: (count: number) => pluralize(count, 'play'),
 	createdBy: (name: string) => `Created by ${name}`,
 	questionsPreviewTitle: 'Questions overview',
 } as const;
@@ -66,7 +69,14 @@ export const TAKE_QUIZ_MESSAGES = {
 	submittingButton: 'Submitting...',
 	navigatorTitle: 'Questions',
 	confirmTitle: 'Submit quiz?',
-	confirmMessageAllAnswered: 'You have answered all questions. Ready to submit your answers?',
+	confirmMessageFlagged: (flagged: number) =>
+		`You answered every question but flagged ${flagged} to check again. Submit anyway?`,
+	timeLeft: (time: string) => `${time} left`,
+	timeUpToast: "Time's up. Your answers were submitted.",
+	leaveTitle: 'Leave this quiz?',
+	leaveMessage: 'Your answers are not submitted yet and will be lost.',
+	leaveConfirm: 'Leave',
+	leaveCancel: 'Keep answering',
 	confirmMessageUnanswered: (remaining: number) =>
 		`You still have ${remaining} unanswered ${remaining === 1 ? 'question' : 'questions'}. Are you sure you want to submit?`,
 	confirmSubmit: 'Submit',

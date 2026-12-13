@@ -6,6 +6,8 @@ type ProgressProps = React.ComponentProps<'div'> & {
 	value?: number | null;
 	max?: number;
 	label?: string;
+	/** Fill color by meaning; the default is the accent color. */
+	variant?: 'accent' | 'success' | 'warning' | 'neutral' | 'error';
 };
 
 function Progress({

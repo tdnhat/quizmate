@@ -24,7 +24,9 @@ function Textarea({
 				ref={ref}
 				id={id}
 				htmlName={name}
-				label={ariaLabel ?? placeholder ?? 'Textarea'}
+				// With an id, the FormField <label htmlFor> names the control; a hidden
+				// Astryx label would be appended to that name.
+				label={ariaLabel ?? (id ? '' : (placeholder ?? ''))}
 				isLabelHidden
 				value={String(value)}
 				onChange={(_val, e) => onChange?.(e)}

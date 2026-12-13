@@ -17,6 +17,8 @@ import type {
 } from '../models/response/quiz-draft.response';
 
 const AI_DRAFT_TIMEOUT_MS = 45_000;
+// Publishing copies the draft into a new published version, which can outlast the default timeout.
+const PUBLISH_TIMEOUT_MS = 60_000;
 
 export const quizStudioApi = {
 	async getDraft(id: number): Promise<QuizResponse> {
@@ -44,6 +46,8 @@ export const quizStudioApi = {
 		const qs = buildQueryString({ expectedDraftVersion });
 		const response = await httpClient.post<QuizPublishResponse>(
 			`${QUIZ_ENDPOINTS.publish(id)}${qs}`,
+			undefined,
+			{ timeout: PUBLISH_TIMEOUT_MS },
 		);
 		return response.data;
 	},

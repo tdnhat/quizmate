@@ -13,8 +13,10 @@ import type {
 	QuizSessionDetailsResponse,
 	QuizSessionJoinInfoResponse,
 	QuizSessionReportResponse,
+	QuizSessionAnswerKeyResponse,
 	QuizSessionResultResponse,
 	SubmitQuizSessionAnswerResponse,
+	SubscribeQuizSessionHostResponse,
 } from '../models/response/quiz-session.response';
 
 export const quizSessionsApi = {
@@ -57,6 +59,19 @@ export const quizSessionsApi = {
 		return response.data;
 	},
 
+	/** 409 while the question is still open; 404 on an API without the endpoint (before 2026-12-13). */
+	async getAnswerKey(
+		id: number,
+		questionId: number,
+		guestSessionId?: number,
+	): Promise<QuizSessionAnswerKeyResponse> {
+		const response = await httpClient.get<QuizSessionAnswerKeyResponse>(
+			QUIZ_SESSION_ENDPOINTS.answerKey(id, questionId),
+			guestSessionId ? { authMode: 'guest', guestSessionId } : undefined,
+		);
+		return response.data;
+	},
+
 	async getResults(id: number, guestSessionId?: number): Promise<QuizSessionResultResponse> {
 		const response = await httpClient.get<QuizSessionResultResponse>(
 			QUIZ_SESSION_ENDPOINTS.results(id),
@@ -81,6 +96,14 @@ export const quizSessionsApi = {
 			QUIZ_SESSION_ENDPOINTS.join(id),
 			request,
 			guestSessionId ? { authMode: 'guest', guestSessionId } : undefined,
+		);
+		return response.data;
+	},
+
+	/** Subscribes the host's realtime connection; returns the open question when the session is active. */
+	async subscribeHost(id: number): Promise<SubscribeQuizSessionHostResponse> {
+		const response = await httpClient.post<SubscribeQuizSessionHostResponse>(
+			QUIZ_SESSION_ENDPOINTS.hostSubscription(id),
 		);
 		return response.data;
 	},
