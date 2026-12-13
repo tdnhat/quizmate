@@ -25,7 +25,7 @@ public sealed class FakeEmailSender : IEmailSender
     public string ExtractTokenFor(string recipient)
     {
         var message = LatestFor(recipient);
-        var match = Regex.Match(message.PlainTextBody, @"[?&]token=([^\s]+)");
+        var match = Regex.Match(message.PlainTextBody, @"[#?&]token=([^\s]+)");
         if (!match.Success)
         {
             throw new InvalidOperationException($"Could not extract token from email body for '{recipient}'.");

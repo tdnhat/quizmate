@@ -6,6 +6,7 @@ import { CurriculumManagementPage } from '@/features/curriculum-management/lazy'
 import { SubjectsPage, SubjectDetailPage } from '@/features/curriculum/lazy';
 import { HomePage } from '@/features/discover/lazy';
 import { LandingPage } from '@/features/landing/lazy';
+import { FamilyPage, CompleteUpgradePage } from '@/features/family/lazy';
 import { LearningPage, HeatmapPage } from '@/features/analytics/lazy';
 import { AssignmentsPage, AssignmentPage, AssignmentTakePage } from '@/features/assignments/lazy';
 import { ClassroomsPage, ClassroomDetailPage } from '@/features/classrooms/lazy';
@@ -48,6 +49,7 @@ function UnauthorizedBridge() {
 	useEffect(() => {
 		registerUnauthorizedHandler(() => {
 			clearSession();
+			if (location.pathname === APP_ROUTES.completeUpgrade) return;
 			const returnUrl = encodeURIComponent(`${location.pathname}${location.search}`);
 			navigate(`${APP_ROUTES.login}?returnUrl=${returnUrl}`, { replace: true });
 		});
@@ -85,6 +87,10 @@ export const router = createBrowserRouter([
 				],
 			},
 			{
+				element: <AuthLayout />,
+				children: [{ path: APP_ROUTES.completeUpgrade, element: <CompleteUpgradePage /> }],
+			},
+			{
 				element: <RequireGuest />,
 				children: [
 					{
@@ -109,6 +115,7 @@ export const router = createBrowserRouter([
 						element: <RequireAuth />,
 						children: [
 							{ path: APP_ROUTES.home, element: <HomePage /> },
+							{ path: APP_ROUTES.family, element: <FamilyPage /> },
 							{ path: APP_ROUTES.learning, element: <LearningPage /> },
 							{ path: '/classrooms/:classroomId/heatmap', element: <HeatmapPage /> },
 							{ path: APP_ROUTES.assignments, element: <AssignmentsPage /> },

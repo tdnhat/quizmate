@@ -61,8 +61,8 @@ namespace QuizMate.Infrastructure.Email
                 var rawBody = await response.Content.ReadAsStringAsync(cancellationToken);
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogError("Resend email delivery failed with status {StatusCode}: {Body}", (int)response.StatusCode, rawBody);
-                    return new EmailSendResult(false, ProviderName, ErrorMessage: $"HTTP {(int)response.StatusCode}: {rawBody}");
+                    _logger.LogError("Resend email delivery failed with status {StatusCode}", (int)response.StatusCode);
+                    return new EmailSendResult(false, ProviderName, ErrorMessage: $"HTTP {(int)response.StatusCode}");
                 }
 
                 var parsed = JsonSerializer.Deserialize<ResendEmailResponse>(rawBody);
@@ -70,8 +70,8 @@ namespace QuizMate.Infrastructure.Email
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
-                _logger.LogError(ex, "Resend email delivery threw an exception for recipient {Recipient}", message.To);
-                return new EmailSendResult(false, ProviderName, ErrorMessage: ex.Message);
+                _logger.LogError("Resend email delivery failed with {ErrorType}", ex.GetType().Name);
+                return new EmailSendResult(false, ProviderName, ErrorMessage: ex.GetType().Name);
             }
         }
 

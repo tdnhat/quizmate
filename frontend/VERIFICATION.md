@@ -86,6 +86,16 @@ Use the owning teacher, another teacher and two students in isolated sessions. R
 | Verify manager access, archived rooms, keyboard scrolling, empty cells and actual zeroes. Compare unrounded threshold eligibility, including nobody below threshold. | Not run | Not run |
 | Review and edit both modes, local deadline and question count before confirmation. Verify target students, new detail and refreshed list. | Not run | Not run |
 
+## P7 Family and weekly reports
+
+| Scenario | Desktop | Phone |
+| --- | --- | --- |
+| Check parent, student, both personas and admin. Accept an invitation once. Try expired, invalid, reused and duplicate invitations. Cancel and confirm unlinking. | Not run | Not run |
+| Create a managed child and reset the password. Check both sides cannot unlink. Request an upgrade and verify management remains until confirmation. | Not run | Not run |
+| Open both email link formats as a guest and while signed in. Verify URL cleanup, password mismatch, expiration, resend and replay. Never record secrets or child details. | Not run | Not run |
+| Verify new login, rejection of the previous password and session, updated link type, removal of parent reset rights and ordinary unlinking. | Not run | Not run |
+| Switch between siblings with requests in flight. Filter weekly reports, page and mark read. Revoke on a second device, check cached views close and direct dashboard and digest requests lose access. | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.

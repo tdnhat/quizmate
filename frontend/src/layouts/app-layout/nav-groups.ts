@@ -29,10 +29,12 @@ export interface NavGroup {
  */
 export function buildNavGroups({
 	isAdmin,
+	family = false,
 	teacher = false,
 	isAuthenticated = true,
 }: {
 	isAdmin: boolean;
+	family?: boolean;
 	teacher?: boolean;
 	isAuthenticated?: boolean;
 }): NavGroup[] {
@@ -61,6 +63,9 @@ export function buildNavGroups({
 					: []),
 				{ icon: BookOpen, name: 'Library', path: APP_ROUTES.library },
 				{ icon: GraduationCap, name: 'Classrooms', path: APP_ROUTES.classrooms },
+				...(family || isAdmin
+					? [{ icon: House, name: 'Family', path: APP_ROUTES.family }]
+					: []),
 				{ icon: BookOpen, name: 'My learning', path: APP_ROUTES.learning },
 				{ icon: BookCheck, name: 'Assignments', path: APP_ROUTES.assignments },
 			],

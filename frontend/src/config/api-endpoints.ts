@@ -151,3 +151,17 @@ export const ANALYTICS_ENDPOINTS = {
 	heatmap: (id: number) => `classrooms/${id}/heatmap`,
 	remedial: (id: number) => `classrooms/${id}/remedial-assignments`,
 } as const;
+
+export const FAMILY_ENDPOINTS = {
+	children: 'family/children',
+	parents: 'family/parents',
+	invite: 'family/invite-codes',
+	accept: 'family/links/accept',
+	link: (id: number) => `family/links/${id}`,
+	reset: (id: number) => `family/children/${id}/reset-password`,
+	upgrade: (id: number) => `family/children/${id}/upgrade`,
+	complete: 'auth/complete-managed-upgrade',
+	dashboard: (id: number) => `analytics/children/${id}/dashboard`,
+	digests: 'analytics/weekly-digests/mine',
+	read: (id: number) => `analytics/weekly-digests/${id}/read`,
+} as const;

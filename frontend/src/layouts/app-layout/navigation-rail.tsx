@@ -35,6 +35,7 @@ export function NavigationRail({ className }: NavigationRailProps) {
 	};
 
 	const groups = buildNavGroups({
+		family: hasRole(user, 'Student') || hasRole(user, 'Parent'),
 		teacher: hasRole(user, 'Teacher'),
 		isAdmin: isAdmin(user),
 		isAuthenticated,

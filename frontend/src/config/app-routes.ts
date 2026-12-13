@@ -5,6 +5,8 @@ export const APP_ROUTES = {
 	home: '/home',
 	library: '/library',
 	questionBank: '/question-bank',
+	family: '/family',
+	completeUpgrade: '/account/complete-upgrade',
 	learning: '/learning',
 	heatmap: (id: number) => `/classrooms/${id}/heatmap`,
 	assignments: '/assignments',

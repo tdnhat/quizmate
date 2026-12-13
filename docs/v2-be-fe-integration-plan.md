@@ -120,6 +120,12 @@ Job solo và bài giao đã khóa kết quả chưa tổng hợp. Job live nay �
 
 ## P7 — Gia đình và báo cáo phụ huynh
 
+**Đang triển khai** · P6 đã commit tại `67947d7`. Đã nối 12 operation qua [family](../frontend/src/features/family/api/family.api.ts). [Ca nghiệm thu](../frontend/VERIFICATION.md#p7-family-and-weekly-reports) chưa chạy.
+
+Trang `/family` hiển thị theo vai trò. Tài khoản con dùng ba trường bắt buộc gồm tên đăng nhập, tên hiển thị và mật khẩu. Danh sách liên kết cập nhật khi quay lại tab và định kỳ 30 giây. BE kiểm tra liên kết còn hiệu lực khi trả danh sách báo cáo tuần và đánh dấu đã đọc.
+
+Email mới dùng `/account/complete-upgrade#token=…` để token không đi vào URL yêu cầu tải trang. FE vẫn nhận liên kết cũ dùng query, xóa token khỏi URL và yêu cầu mở lại email nếu tải lại trang. BE gửi trực tiếp sau khi lưu hash để tránh lưu token gốc trong đối số Hangfire. Cần cấu hình Resend và FrontendBaseUrl cho email thật. Console chỉ ghi metadata, không gửi thư và không in liên kết. Các job đã xếp hàng trước thay đổi vẫn dùng handler cũ.
+
 - [ ] Tạo `features/family` tại `/family`. Tải danh sách con hoặc phụ huynh theo tài khoản. Tạo mã, nhận lời mời, xác nhận hủy liên kết. Xử lý mã sai, hết hạn, đã dùng và liên kết đã tồn tại.
 - [ ] Cho phụ huynh tạo tài khoản con, đặt lại mật khẩu và yêu cầu nâng cấp. Thêm trang hoàn tất từ liên kết email đúng URL do BE tạo. Gửi token và thông tin theo DTO, xử lý token hết hạn hoặc đã dùng, không ghi token vào log hay bộ nhớ lâu dài. Chỉ cập nhật trạng thái sau xác nhận thành công.
 - [ ] Không cho phụ huynh tự gỡ liên kết ManagedChild trước nâng cấp. Sau nâng cấp tải lại loại liên kết và quyền. Kiểm tra đăng nhập mới, tài khoản cũ và quyền đặt lại mật khẩu.

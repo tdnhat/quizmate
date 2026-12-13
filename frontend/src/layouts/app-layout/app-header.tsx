@@ -62,6 +62,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 	};
 
 	const navGroups = buildNavGroups({
+		family: hasRole(user, 'Student') || hasRole(user, 'Parent'),
 		teacher: hasRole(user, 'Teacher'),
 		isAdmin: admin,
 		isAuthenticated,

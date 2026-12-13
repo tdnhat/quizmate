@@ -209,7 +209,10 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
         {
             EnsureAuthenticated();
             var parentId = _currentUser.Id;
-            var query = _parentWeeklyDigestRepo.GetQuery(digest => digest.ParentId == parentId)
+            var activeStudentIds = _parentStudentLinkRepo.GetActiveByParentQuery(parentId)
+                .Select(link => link.StudentId!.Value);
+            var query = _parentWeeklyDigestRepo.GetQuery(digest => digest.ParentId == parentId
+                    && activeStudentIds.Contains(digest.StudentId))
                 .AsNoTracking();
 
             if (request.StudentId.HasValue)

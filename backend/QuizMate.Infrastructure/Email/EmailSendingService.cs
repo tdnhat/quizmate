@@ -40,7 +40,7 @@ namespace QuizMate.Infrastructure.Email
             , CancellationToken cancellationToken = default)
         {
             var baseUrl = _settings.FrontendBaseUrl.TrimEnd('/');
-            var actionUrl = $"{baseUrl}/account/complete-upgrade?token={Uri.EscapeDataString(rawToken)}";
+            var actionUrl = $"{baseUrl}/account/complete-upgrade#token={Uri.EscapeDataString(rawToken)}";
             var now = _timeProvider.GetUtcNow().UtcDateTime;
             var isVietnamese = locale.StartsWith("vi", StringComparison.OrdinalIgnoreCase);
 

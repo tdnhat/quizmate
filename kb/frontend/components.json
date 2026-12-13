@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 261,
-    "hook": 110,
+    "component": 267,
+    "hook": 117,
     "context": 0,
     "provider": 2,
     "unused": 58,
@@ -408,9 +408,10 @@
       "default": false,
       "area": "analytics",
       "layer": "views",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
-        "analytics"
+        "analytics",
+        "family"
       ]
     },
     {
@@ -1508,6 +1509,175 @@
       "importers": 1,
       "importedBy": [
         "discover"
+      ]
+    },
+    {
+      "name": "CompleteUpgradeContainer",
+      "kind": "component",
+      "file": "frontend/src/features/family/containers/complete-upgrade.container.tsx",
+      "line": 15,
+      "default": true,
+      "area": "family",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "FamilyAction",
+      "kind": "component",
+      "file": "frontend/src/features/family/containers/family-action.container.tsx",
+      "line": 23,
+      "default": false,
+      "area": "family",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "FamilyContainer",
+      "kind": "component",
+      "file": "frontend/src/features/family/containers/family.container.tsx",
+      "line": 20,
+      "default": true,
+      "area": "family",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "Reports",
+      "kind": "component",
+      "file": "frontend/src/features/family/containers/reports.container.tsx",
+      "line": 18,
+      "default": false,
+      "area": "family",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useLinks",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 23,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useInvite",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 40,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useRevoke",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 43,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useFamilyAction",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 56,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useCompleteUpgrade",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 85,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useDashboard",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 96,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "useDigests",
+      "kind": "hook",
+      "file": "frontend/src/features/family/hooks/family.queries.ts",
+      "line": 104,
+      "default": false,
+      "area": "family",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "ProgressView",
+      "kind": "component",
+      "file": "frontend/src/features/family/views/progress.view.tsx",
+      "line": 35,
+      "default": false,
+      "area": "family",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "family"
+      ]
+    },
+    {
+      "name": "DigestView",
+      "kind": "component",
+      "file": "frontend/src/features/family/views/progress.view.tsx",
+      "line": 55,
+      "default": false,
+      "area": "family",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "family"
       ]
     },
     {
@@ -2838,7 +3008,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 32,
+      "importers": 34,
       "importedBy": [
         "account",
         "analytics",
@@ -2846,6 +3016,7 @@
         "assignments",
         "classrooms",
         "curriculum",
+        "family",
         "landing",
         "leaderboards",
         "question-bank",
@@ -2864,13 +3035,14 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 18,
+      "importers": 20,
       "importedBy": [
         "account",
         "analytics",
         "assignments",
         "classrooms",
         "curriculum-management",
+        "family",
         "question-bank",
         "quiz-studio",
         "reviews"
@@ -3304,7 +3476,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 55,
+      "importers": 58,
       "importedBy": [
         "account",
         "analytics",
@@ -3313,6 +3485,7 @@
         "classrooms",
         "curriculum",
         "curriculum-management",
+        "family",
         "library",
         "question-bank",
         "quiz-sessions",
@@ -3437,12 +3610,13 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 12,
+      "importers": 13,
       "importedBy": [
         "account",
         "analytics",
         "assignments",
         "classrooms",
+        "family",
         "question-bank",
         "quiz-studio"
       ]
@@ -3468,12 +3642,13 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 11,
+      "importers": 12,
       "importedBy": [
         "app-shell",
         "assignments",
         "classrooms",
         "curriculum-management",
+        "family",
         "library",
         "question-bank",
         "quizzes",
@@ -3835,13 +4010,14 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 14,
+      "importers": 15,
       "importedBy": [
         "analytics",
         "app-shell",
         "assignments",
         "classrooms",
         "curriculum-management",
+        "family",
         "question-bank",
         "quiz-studio",
         "reviews"
@@ -3943,7 +4119,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 25,
+      "importers": 27,
       "importedBy": [
         "account",
         "analytics",
@@ -3951,6 +4127,7 @@
         "assignments",
         "classrooms",
         "curriculum-management",
+        "family",
         "question-bank",
         "quiz-sessions",
         "quiz-studio",
@@ -4003,7 +4180,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 35,
+      "importers": 37,
       "importedBy": [
         "analytics",
         "app-shell",
@@ -4012,6 +4189,7 @@
         "curriculum",
         "curriculum-management",
         "discover",
+        "family",
         "leaderboards",
         "library",
         "question-bank",
@@ -4029,7 +4207,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 18,
+      "importers": 19,
       "importedBy": [
         "account",
         "analytics",
@@ -4038,6 +4216,7 @@
         "curriculum",
         "curriculum-management",
         "discover",
+        "family",
         "library",
         "question-bank",
         "quiz-sessions",
@@ -4071,7 +4250,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 14,
       "importedBy": [
         "analytics",
         "app-shell",
@@ -4079,6 +4258,7 @@
         "classrooms",
         "curriculum",
         "curriculum-management",
+        "family",
         "library",
         "question-bank",
         "quizzes",
@@ -4802,7 +4982,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 22,
+      "importers": 24,
       "importedBy": [
         "analytics",
         "assignments",
@@ -4810,6 +4990,7 @@
         "curriculum",
         "curriculum-management",
         "discover",
+        "family",
         "leaderboards",
         "library",
         "question-bank",
@@ -5029,8 +5210,8 @@
   ],
   "unreferencedFiles": [
     "frontend/src/features/account/index.ts",
-    "frontend/src/features/analytics/index.ts",
     "frontend/src/features/discover/index.ts",
+    "frontend/src/features/family/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",
     "frontend/src/shared/ui/form.tsx",

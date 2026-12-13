@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 15,
-        "lines": 1266,
+        "lines": 1280,
         "filesOver300": 1,
         "components": 11,
         "useState": 12
@@ -26,7 +26,7 @@
     "shared": {
       "metrics": {
         "files": 99,
-        "lines": 6000,
+        "lines": 6016,
         "filesOver300": 1,
         "components": 151,
         "hooks": 10,
@@ -90,18 +90,40 @@
         "features/account/views"
       ]
     },
+    "family": {
+      "metrics": {
+        "files": 13,
+        "lines": 1053,
+        "components": 6,
+        "hooks": 7,
+        "useQuery": 4,
+        "useMutation": 5,
+        "useState": 7,
+        "httpCallSites": 12,
+        "testFiles": 1,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "features/family",
+        "features/family/api",
+        "features/family/configurations",
+        "features/family/containers",
+        "features/family/hooks",
+        "features/family/models",
+        "features/family/views"
+      ]
+    },
     "analytics": {
       "metrics": {
         "files": 14,
-        "lines": 861,
+        "lines": 862,
         "components": 7,
         "hooks": 4,
         "useQuery": 3,
         "useMutation": 2,
         "useState": 4,
         "httpCallSites": 5,
-        "testFiles": 1,
-        "unreferencedFiles": 1
+        "testFiles": 1
       },
       "folders": [
         "features/analytics",

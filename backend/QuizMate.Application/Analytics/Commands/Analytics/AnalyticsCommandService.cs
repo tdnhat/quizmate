@@ -4,6 +4,7 @@ using QuizMate.Application.Assignments;
 using QuizMate.Application.Classrooms;
 using QuizMate.Contracts.Analytics.Requests;
 using QuizMate.Contracts.Analytics.Responses;
+using QuizMate.Domain.Account.Repositories;
 using QuizMate.Domain.Analytics.Repositories;
 using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Assignments.Repositories;
@@ -26,6 +27,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
         private readonly IStudentTopicMasteryRepository _studentTopicMasteryRepo;
         private readonly IMistakeEntryRepository _mistakeEntryRepo;
+        private readonly IParentStudentLinkRepository _parentStudentLinkRepo;
         private readonly IParentWeeklyDigestRepository _parentWeeklyDigestRepo;
         private readonly IQuestionBankRepository _questionBankRepo;
         private readonly IQuizRepository _quizRepo;
@@ -41,6 +43,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
 
         public AnalyticsCommandService(IStudentTopicMasteryRepository studentTopicMasteryRepo
             , IMistakeEntryRepository mistakeEntryRepo
+            , IParentStudentLinkRepository parentStudentLinkRepo
             , IParentWeeklyDigestRepository parentWeeklyDigestRepo
             , IQuestionBankRepository questionBankRepo
             , IQuizRepository quizRepo
@@ -56,6 +59,7 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
         {
             _studentTopicMasteryRepo = studentTopicMasteryRepo;
             _mistakeEntryRepo = mistakeEntryRepo;
+            _parentStudentLinkRepo = parentStudentLinkRepo;
             _parentWeeklyDigestRepo = parentWeeklyDigestRepo;
             _questionBankRepo = questionBankRepo;
             _quizRepo = quizRepo;
@@ -256,7 +260,8 @@ namespace QuizMate.Application.Analytics.Commands.Analytics
         {
             EnsureAuthenticated();
             var digest = await _parentWeeklyDigestRepo.FindByIdAsync(digestId, cancellationToken);
-            if (digest == null || digest.ParentId != _currentUser.Id)
+            if (digest == null || digest.ParentId != _currentUser.Id
+                || !await _parentStudentLinkRepo.HasActiveLinkAsync(_currentUser.Id, digest.StudentId, cancellationToken))
             {
                 throw new NotFoundException("Weekly digest not found.");
             }

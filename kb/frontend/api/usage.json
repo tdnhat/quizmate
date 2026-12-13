@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 135,
-    "matched": 135,
+    "callSites": 147,
+    "matched": 147,
     "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 132,
-    "operationsUncalled": 18
+    "operationsCalled": 144,
+    "operationsUncalled": 6
   },
   "calls": [
     {
@@ -801,6 +801,126 @@
     },
     {
       "verb": "GET",
+      "url": "family/children",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 15,
+      "function": null,
+      "area": "family",
+      "operationId": "Family.GetChildren",
+      "route": "api/family/children"
+    },
+    {
+      "verb": "GET",
+      "url": "family/parents",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 18,
+      "function": null,
+      "area": "family",
+      "operationId": "Family.GetParents",
+      "route": "api/family/parents"
+    },
+    {
+      "verb": "POST",
+      "url": "family/invite-codes",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 21,
+      "function": null,
+      "area": "family",
+      "operationId": "Family.CreateInviteCode",
+      "route": "api/family/invite-codes"
+    },
+    {
+      "verb": "POST",
+      "url": "family/links/accept",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 24,
+      "function": null,
+      "area": "family",
+      "operationId": "Family.AcceptInvite",
+      "route": "api/family/links/accept"
+    },
+    {
+      "verb": "DELETE",
+      "url": "family/links/{}",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 27,
+      "function": null,
+      "area": "family",
+      "operationId": "Family.RevokeLink",
+      "route": "api/family/links/{linkId:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "family/children",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 30,
+      "function": null,
+      "area": "family",
+      "operationId": "Family.CreateManagedChild",
+      "route": "api/family/children"
+    },
+    {
+      "verb": "POST",
+      "url": "family/children/{}/reset-password",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 33,
+      "function": null,
+      "area": "family",
+      "operationId": "Family.ResetManagedChildPassword",
+      "route": "api/family/children/{studentId:int}/reset-password"
+    },
+    {
+      "verb": "POST",
+      "url": "family/children/{}/upgrade",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 36,
+      "function": null,
+      "area": "family",
+      "operationId": "Family.UpgradeManagedChild",
+      "route": "api/family/children/{studentId:int}/upgrade"
+    },
+    {
+      "verb": "POST",
+      "url": "auth/complete-managed-upgrade",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 39,
+      "function": null,
+      "area": "family",
+      "operationId": "Account.CompleteManagedUpgrade",
+      "route": "api/auth/complete-managed-upgrade"
+    },
+    {
+      "verb": "GET",
+      "url": "analytics/children/{}/dashboard",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 46,
+      "function": null,
+      "area": "family",
+      "operationId": "Analytics.GetChildDashboard",
+      "route": "api/analytics/children/{studentId:int}/dashboard"
+    },
+    {
+      "verb": "GET",
+      "url": "analytics/weekly-digests/mine",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 50,
+      "function": null,
+      "area": "family",
+      "operationId": "Analytics.GetMyWeeklyDigests",
+      "route": "api/analytics/weekly-digests/mine"
+    },
+    {
+      "verb": "POST",
+      "url": "analytics/weekly-digests/{}/read",
+      "file": "frontend/src/features/family/api/family.api.ts",
+      "line": 57,
+      "function": null,
+      "area": "family",
+      "operationId": "Analytics.MarkWeeklyDigestAsRead",
+      "route": "api/analytics/weekly-digests/{id:int}/read"
+    },
+    {
+      "verb": "GET",
       "url": "quizzes/{}/leaderboard",
       "file": "frontend/src/features/leaderboards/api/leaderboards.api.ts",
       "line": 9,
@@ -1361,78 +1481,6 @@
     }
   ],
   "uncalled": [
-    {
-      "operationId": "Account.CompleteManagedUpgrade",
-      "verb": "POST",
-      "route": "api/auth/complete-managed-upgrade",
-      "area": "account"
-    },
-    {
-      "operationId": "Analytics.GetChildDashboard",
-      "verb": "GET",
-      "route": "api/analytics/children/{studentId:int}/dashboard",
-      "area": "analytics"
-    },
-    {
-      "operationId": "Analytics.GetMyWeeklyDigests",
-      "verb": "GET",
-      "route": "api/analytics/weekly-digests/mine",
-      "area": "analytics"
-    },
-    {
-      "operationId": "Analytics.MarkWeeklyDigestAsRead",
-      "verb": "POST",
-      "route": "api/analytics/weekly-digests/{id:int}/read",
-      "area": "analytics"
-    },
-    {
-      "operationId": "Family.AcceptInvite",
-      "verb": "POST",
-      "route": "api/family/links/accept",
-      "area": "account"
-    },
-    {
-      "operationId": "Family.CreateInviteCode",
-      "verb": "POST",
-      "route": "api/family/invite-codes",
-      "area": "account"
-    },
-    {
-      "operationId": "Family.CreateManagedChild",
-      "verb": "POST",
-      "route": "api/family/children",
-      "area": "account"
-    },
-    {
-      "operationId": "Family.GetChildren",
-      "verb": "GET",
-      "route": "api/family/children",
-      "area": "account"
-    },
-    {
-      "operationId": "Family.GetParents",
-      "verb": "GET",
-      "route": "api/family/parents",
-      "area": "account"
-    },
-    {
-      "operationId": "Family.ResetManagedChildPassword",
-      "verb": "POST",
-      "route": "api/family/children/{studentId:int}/reset-password",
-      "area": "account"
-    },
-    {
-      "operationId": "Family.RevokeLink",
-      "verb": "DELETE",
-      "route": "api/family/links/{linkId:int}",
-      "area": "account"
-    },
-    {
-      "operationId": "Family.UpgradeManagedChild",
-      "verb": "POST",
-      "route": "api/family/children/{studentId:int}/upgrade",
-      "area": "account"
-    },
     {
       "operationId": "Quiz.CreateQuiz",
       "verb": "POST",

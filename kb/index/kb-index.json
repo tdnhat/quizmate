@@ -43,6 +43,7 @@
     "frontend/areas/curriculum-management.md",
     "frontend/areas/curriculum.md",
     "frontend/areas/discover.md",
+    "frontend/areas/family.md",
     "frontend/areas/landing.md",
     "frontend/areas/leaderboards.md",
     "frontend/areas/library.md",
@@ -769,6 +770,18 @@
         "area": "discover",
         "routes": [
           "/home"
+        ]
+      },
+      {
+        "file": "frontend/areas/family.md",
+        "headings": [
+          "Owns",
+          "Access and freshness"
+        ],
+        "area": "family",
+        "routes": [
+          "/family",
+          "/account/complete-upgrade"
         ]
       },
       {

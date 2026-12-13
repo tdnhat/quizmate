@@ -4,8 +4,7 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Caching;
-using QuizMate.Application.Abstractions.Jobs;
-using QuizMate.Application.Account.Jobs;
+using QuizMate.Application.Abstractions.Email;
 using QuizMate.Contracts.Account.Requests;
 using QuizMate.Contracts.Account.Responses;
 using QuizMate.Domain.Account.Entities;
@@ -33,9 +32,7 @@ namespace QuizMate.Application.Account.Commands.Family
         private readonly ICurrentUser _currentUser;
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
-        private readonly SendManagedChildUpgradeEmailJob _sendUpgradeEmailJob;
-        private readonly ILogger<FamilyCommandService> _logger;
-        private readonly IBackgroundJobManager? _backgroundJobManager;
+        private readonly IEmailSendingService _emailSendingService;
 
         public FamilyCommandService(UserManager<AppUser> userManager
             , IParentStudentLinkRepository parentStudentLinkRepo
@@ -47,9 +44,7 @@ namespace QuizMate.Application.Account.Commands.Family
             , ICurrentUser currentUser
             , IUnitOfWork unitOfWork
             , TimeProvider timeProvider
-            , SendManagedChildUpgradeEmailJob sendUpgradeEmailJob
-            , ILogger<FamilyCommandService> logger
-            , IBackgroundJobManager? backgroundJobManager = null)
+            , IEmailSendingService emailSendingService)
         {
             _userManager = userManager;
             _parentStudentLinkRepo = parentStudentLinkRepo;
@@ -61,9 +56,7 @@ namespace QuizMate.Application.Account.Commands.Family
             _currentUser = currentUser;
             _unitOfWork = unitOfWork;
             _timeProvider = timeProvider;
-            _sendUpgradeEmailJob = sendUpgradeEmailJob;
-            _logger = logger;
-            _backgroundJobManager = backgroundJobManager;
+            _emailSendingService = emailSendingService;
         }
 
         public async Task<FamilyInviteResponse> CreateInviteCodeAsync(CancellationToken cancellationToken)
@@ -217,13 +210,18 @@ namespace QuizMate.Application.Account.Commands.Family
 
             var parentUser = await _userManager.FindByIdAsync(_currentUser.Id.ToString(CultureInfo.InvariantCulture));
             var parentDisplayName = parentUser?.DisplayName ?? _currentUser.UserName;
-            await DispatchUpgradeEmailAsync(child.Id
+            // Hangfire persists job arguments. Keep the raw upgrade token out of its storage.
+            var delivery = await _emailSendingService.SendManagedChildUpgradeAsync(child.Id
                 , normalizedEmail
                 , child.DisplayName
                 , parentDisplayName
                 , rawToken
                 , child.PreferredLocale
                 , cancellationToken);
+            if (!delivery.IsSuccess)
+            {
+                throw new BadRequestException("The upgrade email could not be delivered. Please try again.");
+            }
         }
 
         public async Task CompleteManagedChildUpgradeAsync(CompleteManagedChildUpgradeRequest request
@@ -317,42 +315,6 @@ namespace QuizMate.Application.Account.Commands.Family
             {
                 throw new ForbiddenException("Only student accounts can accept parent invites.");
             }
-        }
-
-        private async Task DispatchUpgradeEmailAsync(int childUserId
-            , string recipientEmail
-            , string childDisplayName
-            , string parentDisplayName
-            , string rawToken
-            , string locale
-            , CancellationToken cancellationToken)
-        {
-            if (_backgroundJobManager != null)
-            {
-                try
-                {
-                    _backgroundJobManager.Enqueue<SendManagedChildUpgradeEmailJob>(job => job.ExecuteAsync(childUserId
-                        , recipientEmail
-                        , childDisplayName
-                        , parentDisplayName
-                        , rawToken
-                        , locale
-                        , CancellationToken.None));
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Could not enqueue upgrade email for user {UserId}", childUserId);
-                }
-            }
-
-            await _sendUpgradeEmailJob.ExecuteAsync(childUserId
-                , recipientEmail
-                , childDisplayName
-                , parentDisplayName
-                , rawToken
-                , locale
-                , cancellationToken);
         }
 
         private static string GenerateUrlSafeToken()

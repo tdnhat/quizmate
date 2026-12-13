@@ -1,0 +1,21 @@
+---
+kind: fe-area
+area: family
+routes: ["/family", "/account/complete-upgrade"]
+backend_areas: [account, analytics]
+exemplar: frontend/src/features/family/hooks/family.queries.ts
+target: "features/family"
+owner: frontend
+status: as-built
+updated: 2026-12-13
+---
+
+## Owns
+
+Parent and student links, invitation codes, managed accounts, child progress and the weekly inbox. Parent and student sections can appear together. Managed links cannot be removed from this screen. The upgrade request leaves permissions unchanged until the email recipient confirms and sets a password.
+
+## Access and freshness
+
+Account, child, unread filter and page identify the relevant queries. Changing child remounts the report panel. When a link disappears the affected subtree unmounts and inactive family queries expire immediately. Access errors close the reports and invalidate the active link list. The list refreshes on focus and every 30 seconds while visible.
+
+New upgrade links use a fragment. The public completion route accepts older query links as well, replaces the URL and posts without a bearer token. No token is written to browser storage or query keys. Reloading requires reopening the email.

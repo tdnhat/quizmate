@@ -399,6 +399,15 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
         var unread = await parentClient.GetAsync<PagingResult<ParentWeeklyDigestResponse>>(
             $"/api/analytics/weekly-digests/mine?studentId={student.Id}&unreadOnly=true");
         Assert.Empty(unread.Items);
+
+        var children = await parentClient.GetAsync<List<LinkedChildResponse>>("/api/family/children");
+        var link = Assert.Single(children);
+        await (await parentClient.DeleteAsync($"/api/family/links/{link.LinkId}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+        var afterRevoke = await parentClient.GetAsync<PagingResult<ParentWeeklyDigestResponse>>("/api/analytics/weekly-digests/mine");
+        Assert.Empty(afterRevoke.Items);
+        await (await parentClient.PostAsync($"/api/analytics/weekly-digests/{digest.Id}/read", null))
+            .ShouldHaveStatus(HttpStatusCode.NotFound);
+        await parentClient.GetJsonAsync($"/api/analytics/children/{student.Id}/dashboard", HttpStatusCode.NotFound);
     }
 
     #endregion
