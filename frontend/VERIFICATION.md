@@ -1,5 +1,16 @@
 # Frontend verification
 
+## Redesign M5 · Learning and live sessions
+
+2026-12-13 · Source review for M5-01 through M5-06
+
+- R20 and R29 share a full-height attempt with a persistent action bar. Check timer expiry, offline submission recovery, flagging, review, Escape and the leave guard. A–F and 1–6 select choices. F flags a question unless it selects option six, in which case Shift+F flags it. Inputs and dialogs keep their own keyboard behavior. Shortcuts can be disabled in the question map.
+- R31 and R35 retain the original question numbers when showing incorrect answers first. Check hidden exam totals, partial credit, the passing marker and student labels for all answer formats in Admin.
+- R02, R03 and R32 share a play header. Leaving the page keeps the session open. Check projected code, copy feedback, zero and one participant, Start, answering, reconnect and host controls with two clients. No SignalR contract changed.
+- R08 uses the existing assignment pages, recent results and hosted sessions. Check deadlines across pages, timezone display, multi-role ordering, hidden empty blocks and grade selection. R06, R07, R10 and R12 cover role-specific actions, grade groups and unique quizzes. R11 already synchronizes filters with the URL and provides Clear filters.
+- Added regression cases for choice shortcuts, text input, review and assignment priority. No project build, lint or test run was requested. Browser access was unavailable. Verify rendering at 390, 768 and 1440px before acceptance.
+- The UI detector scanned 35 files. Retained the personalized greeting flagged by the detector because R08 explicitly requests it. Vite returned HTTP 200 for 35 local requests including the entry page, CSS and changed application modules. These checks do not verify rendering or runtime behavior.
+
 ## Redesign M3 · Shell and navigation
 
 2026-12-13 · Source and asset review · M3-02 through M3-05

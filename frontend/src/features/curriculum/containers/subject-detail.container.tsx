@@ -212,6 +212,17 @@ export function SubjectDetailContainer() {
 						variant="none-yet"
 						title={SUBJECT_DETAIL_MESSAGES.emptyNoneTitle}
 						description={SUBJECT_DETAIL_MESSAGES.emptyNoneDescription}
+						action={
+							canManage
+								? {
+										to: APP_ROUTES.quizCreate,
+										label: SUBJECT_DETAIL_MESSAGES.createQuiz,
+									}
+								: {
+										to: APP_ROUTES.subjects,
+										label: SUBJECT_DETAIL_MESSAGES.otherSubjects,
+									}
+						}
 					/>
 				)
 			) : (

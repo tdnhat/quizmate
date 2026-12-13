@@ -1,5 +1,6 @@
-import { PageHeader } from '@/shared/ui/page-header';
-import { Button as ActionButton } from '@ui-sdk/react/button';
+import { QuestionMapView } from '../views/question-map.view';
+import { AttemptAnswerView } from '../views/attempt-answer.view';
+import { useAttemptShortcuts } from '../hooks/use-attempt-shortcuts';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
 import { isApiError } from '@/shared/api/api-error';
@@ -13,18 +14,15 @@ import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { ChevronLeft, ChevronRight, Clock, Flag } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardHeader } from '@/shared/ui/card';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
-import { Progress } from '@/shared/ui/progress';
-import { TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';
+import { TAKE_QUIZ_MESSAGES as M } from '../configurations/messages.const';
 import { useQuizById, useSubmitResultMutation } from '../hooks/quizzes.queries';
 import { useTakeQuizState } from '../hooks/use-take-quiz-state';
 import type { SubmitResultAnswerRequest } from '../models/request/submit-result.request';
 import type { AnswerableQuestion } from '../models/view/answer-input.model';
 import { isAnswered, seededShuffle, toAnswerFields } from '../utils/answer-input.utility';
-import { AnswerInputView } from '../views/answer-input.view';
 
 const LOW_TIME_SECONDS = 60;
 
@@ -50,8 +48,8 @@ export function TakeQuizContainer() {
 			<div className="page-data">
 				<LoadError
 					mode="page"
-					title={TAKE_QUIZ_MESSAGES.loadErrorTitle}
-					message={TAKE_QUIZ_MESSAGES.loadErrorMessage}
+					title={M.loadErrorTitle}
+					message={M.loadErrorMessage}
 					onRetry={() => void quizQuery.refetch()}
 				/>
 			</div>
@@ -75,6 +73,9 @@ export function QuizAttempt({
 	assignment?: AssignedAttempt;
 }) {
 	const navigate = useNavigate();
+	const [mapOpen, setMapOpen] = useState(false);
+	const [shortcuts, setShortcuts] = useState(true);
+	const heading = useRef<HTMLDivElement>(null);
 	const [checking, setChecking] = useState(false);
 	const [uncertain, setUncertain] = useState(false);
 	const submitMutation = useSubmitResultMutation();
@@ -124,7 +125,7 @@ export function QuizAttempt({
 				navigate(APP_ROUTES.quizResults(quiz.id, resultId), { replace: true });
 			} else {
 				setUncertain(false);
-				notify.info(TAKE_QUIZ_MESSAGES.retryAllowed);
+				notify.info(M.retryAllowed);
 			}
 		} catch (error) {
 			notify.error(error);
@@ -181,7 +182,8 @@ export function QuizAttempt({
 	const isTimeUp = remainingSeconds === 0;
 	useEffect(() => {
 		if (!isTimeUp || submittedRef.current) return;
-		notify.info(TAKE_QUIZ_MESSAGES.timeUpToast);
+		setMapOpen(false);
+		notify.info(M.timeUpToast);
 		dispatch({ type: 'setConfirmOpen', open: false });
 		// The error is already shown; there is nothing more to do here.
 		submitAttempt().catch(() => {});
@@ -202,10 +204,34 @@ export function QuizAttempt({
 	const question = quiz.questions[safeIndex];
 	const answerable = questions[safeIndex];
 	const isFlagged = state.flaggedQuestionIds.includes(question.id);
-	const answeredCount = questions.filter((q) => isAnswered(q, state.answers[q.id])).length;
-	const unansweredCount = total - answeredCount;
-	const progressValue = Math.round((answeredCount / total) * 100);
+	const items = questions.map((q) => ({
+		id: q.id,
+		answered: isAnswered(q, state.answers[q.id]),
+		flagged: state.flaggedQuestionIds.includes(q.id),
+	}));
+	const unansweredCount = items.filter((item) => !item.answered).length;
 	const isLastQuestion = safeIndex === total - 1;
+	const busy = submitMutation.isPending || checking || uncertain;
+	const sixth = useAttemptShortcuts(
+		answerable,
+		state,
+		dispatch,
+		safeIndex,
+		total,
+		shortcuts && !busy && !mapOpen && !state.confirmOpen && leaveBlocker.state !== 'blocked',
+	);
+	useEffect(() => {
+		const frame = window.setTimeout(() => {
+			heading.current?.focus({ preventScroll: true });
+			heading.current?.scrollIntoView?.({ block: 'start' });
+		});
+		return () => window.clearTimeout(frame);
+	}, [question.id]);
+	const jump = (index: number) => {
+		setMapOpen(false);
+		dispatch({ type: 'goToQuestion', index });
+	};
+	const low = remainingSeconds !== null && remainingSeconds < LOW_TIME_SECONDS;
 
 	// Ask first only when something may be unfinished: an unanswered or a flagged question.
 	const handleSubmitClick = () => {
@@ -218,201 +244,168 @@ export function QuizAttempt({
 	};
 
 	return (
-		<div className="page-data space-y-6">
-			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-4">
-				<div className="min-w-0 flex-[1_1_18rem]">
-					<PageHeader title={quiz.title} />
-					<p className="text-xs text-text-secondary">
-						{TAKE_QUIZ_MESSAGES.questionProgress(safeIndex + 1, total)} ·{' '}
-						{TAKE_QUIZ_MESSAGES.answeredCount(answeredCount, total)}
-					</p>
-				</div>
-
-				<div className="flex items-center gap-3">
-					<span
-						className={cn(
-							'flex items-center gap-1.5 rounded-md bg-surface-subtle px-3 py-1.5 text-sm font-medium tabular-nums',
-							remainingSeconds !== null && remainingSeconds <= LOW_TIME_SECONDS
-								? 'text-danger'
-								: 'text-text-primary',
-						)}
-					>
-						<Clock className="h-4 w-4 text-brand" aria-hidden="true" />
-						{remainingSeconds === null
-							? formatDuration(elapsedSeconds)
-							: TAKE_QUIZ_MESSAGES.timeLeft(formatDuration(remainingSeconds))}
-					</span>
-
-					{/* On the last question the Submit button sits under the answer instead. */}
-					{!isLastQuestion && (
+		<div className="flex h-dvh flex-col bg-surface-subtle text-text-primary">
+			<header className="shrink-0 border-b border-border-subtle bg-surface">
+				<div className="mx-auto w-full max-w-3xl px-4 py-2 sm:px-6">
+					<div className="flex items-center gap-2 sm:gap-4">
 						<Button
-							type="button"
-							variant="outline"
-							disabled={submitMutation.isPending || checking || uncertain}
-							onClick={handleSubmitClick}
+							variant="ghost"
+							className="min-h-11 px-2"
+							disabled={submitMutation.isPending}
+							onClick={() =>
+								navigate(
+									assignment
+										? APP_ROUTES.assignment(assignment.id)
+										: APP_ROUTES.quizDetail(quiz.id),
+								)
+							}
 						>
-							{TAKE_QUIZ_MESSAGES.submitButton}
+							<ChevronLeft aria-hidden="true" />
+							{M.exit}
 						</Button>
+						<h1 className="min-w-0 flex-1 truncate font-semibold" title={quiz.title}>
+							{quiz.title}
+						</h1>
+						<span
+							role="timer"
+							className={cn(
+								'flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums',
+								low && 'text-danger',
+							)}
+						>
+							<Clock aria-hidden="true" className="size-4" />
+							{remainingSeconds === null
+								? formatDuration(elapsedSeconds)
+								: M.timeLeft(formatDuration(remainingSeconds))}
+						</span>
+						<span className="sr-only" aria-live="polite" aria-atomic="true">
+							{remainingSeconds !== null &&
+								remainingSeconds > 0 &&
+								(low
+									? M.minuteWarning
+									: M.minutesLeft(Math.ceil(remainingSeconds / 60)))}
+						</span>
+					</div>
+					<QuestionMapView
+						items={items}
+						current={safeIndex}
+						open={mapOpen}
+						onOpenChange={setMapOpen}
+						onJump={jump}
+						onSubmit={() => {
+							setMapOpen(false);
+							handleSubmitClick();
+						}}
+						shortcuts={shortcuts}
+						onShortcutsChange={setShortcuts}
+						disabled={busy}
+					/>
+				</div>
+			</header>
+			<div className="min-h-0 flex-1 overflow-y-auto">
+				<div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-5 sm:px-6 sm:py-9">
+					{uncertain && (
+						<div role="alert" className="flex flex-wrap items-center gap-3">
+							<p>{M.verifySubmission}</p>
+							<Button disabled={checking} onClick={() => void checkSubmission()}>
+								{M.checkSubmission}
+							</Button>
+						</div>
 					)}
-				</div>
-			</div>
-
-			{uncertain && (
-				<div role="alert" className="flex flex-wrap items-center gap-3">
-					<p>{TAKE_QUIZ_MESSAGES.verifySubmission}</p>
-					<Button disabled={checking} onClick={() => void checkSubmission()}>
-						{TAKE_QUIZ_MESSAGES.checkSubmission}
-					</Button>
-				</div>
-			)}
-			<Progress
-				value={progressValue}
-				label={TAKE_QUIZ_MESSAGES.answeredCount(answeredCount, total)}
-				className="h-2"
-			/>
-
-			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
-				<Card className="border-border-default bg-surface">
-					<CardHeader className="flex-row flex-wrap items-start justify-between gap-3 px-4 sm:px-6">
+					<div className="flex items-start gap-3">
 						<div
+							ref={heading}
+							tabIndex={-1}
 							role="heading"
 							aria-level={2}
-							className="min-w-0 flex-1 text-lg leading-snug font-semibold text-text-primary [overflow-wrap:anywhere]"
+							className="min-w-0 flex-1 scroll-mt-9 text-xl leading-snug font-semibold wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:text-2xl"
 						>
 							<QuestionContent question={question} number={safeIndex + 1} />
 						</div>
 						<Button
 							type="button"
+							disabled={busy}
 							variant={isFlagged ? 'secondary' : 'ghost'}
 							aria-pressed={isFlagged}
-							size="sm"
+							className="min-h-11 shrink-0 px-2"
 							onClick={() =>
 								dispatch({ type: 'toggleFlag', questionId: question.id })
 							}
 						>
 							<Flag
-								className={cn(
-									'mr-1.5 h-4 w-4',
-									isFlagged && 'fill-current text-warning',
-								)}
+								className={cn('size-4', isFlagged && 'fill-current text-warning')}
 								aria-hidden="true"
 							/>
-							{isFlagged
-								? TAKE_QUIZ_MESSAGES.unflagButton
-								: TAKE_QUIZ_MESSAGES.flagButton}
-						</Button>
-					</CardHeader>
-
-					<CardContent className="space-y-4 px-4 sm:px-6">
-						<QuestionMedia question={question} />
-
-						<AnswerInputView
-							key={question.id}
-							question={answerable}
-							value={state.answers[question.id]}
-							onChange={(value) =>
-								dispatch({ type: 'setAnswer', questionId: question.id, value })
-							}
-						/>
-
-						<div className="flex items-center justify-between gap-2 border-t border-border-default pt-4">
-							<Button
-								type="button"
-								variant="outline"
-								disabled={safeIndex === 0}
-								onClick={() =>
-									dispatch({ type: 'goToQuestion', index: safeIndex - 1 })
-								}
-							>
-								<ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />
-								{TAKE_QUIZ_MESSAGES.previousButton}
-							</Button>
-
-							{safeIndex < total - 1 ? (
-								<Button
-									type="button"
-									onClick={() =>
-										dispatch({ type: 'goToQuestion', index: safeIndex + 1 })
-									}
+							{isFlagged ? M.unflagButton : M.flagButton}
+							{shortcuts && (
+								<kbd
+									aria-hidden="true"
+									className="hidden text-xs text-text-secondary sm:block"
 								>
-									{TAKE_QUIZ_MESSAGES.nextButton}
-									<ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />
-								</Button>
-							) : (
-								<Button
-									type="button"
-									disabled={submitMutation.isPending || checking || uncertain}
-									onClick={handleSubmitClick}
-								>
-									{submitMutation.isPending
-										? TAKE_QUIZ_MESSAGES.submittingButton
-										: TAKE_QUIZ_MESSAGES.submitButton}
-								</Button>
+									{sixth ? M.alternateFlagKey : M.flagKey}
+								</kbd>
 							)}
-						</div>
-					</CardContent>
-				</Card>
-
-				<aside className="h-fit rounded-lg border border-border-default p-4">
-					<div className="pb-3">
-						<h2 className="text-sm font-semibold text-text-primary">
-							{TAKE_QUIZ_MESSAGES.navigatorTitle}
-						</h2>
+						</Button>
 					</div>
-					<div className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-2">
-						{quiz.questions.map((item, idx) => {
-							const isCurrent = idx === safeIndex;
-							const answered = isAnswered(questions[idx], state.answers[item.id]);
-							const flagged = state.flaggedQuestionIds.includes(item.id);
-							return (
-								<ActionButton
-									key={item.id}
-									type="button"
-									aria-current={isCurrent ? 'step' : undefined}
-									aria-label={TAKE_QUIZ_MESSAGES.navigatorQuestionLabel(
-										idx + 1,
-										answered,
-										flagged,
-									)}
-									onClick={() => dispatch({ type: 'goToQuestion', index: idx })}
-									className={cn(
-										'relative flex h-9 cursor-pointer items-center justify-center rounded-md border text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-										isCurrent
-											? 'border-brand bg-brand text-brand-foreground'
-											: answered
-												? 'border-brand-border bg-brand-subtle text-brand-hover'
-												: 'border-border-default bg-surface text-text-secondary hover:bg-surface-subtle',
-									)}
-								>
-									{idx + 1}
-									{answered && (
-										<span aria-hidden="true" className="ml-0.5">
-											✓
-										</span>
-									)}
-									{flagged && (
-										<Flag
-											aria-hidden="true"
-											className="absolute -right-1 -top-1 size-3 fill-warning text-warning"
-										/>
-									)}
-								</ActionButton>
-							);
-						})}
-					</div>
-				</aside>
+					<QuestionMedia question={question} />
+					<AttemptAnswerView
+						key={question.id}
+						disabled={busy}
+						shortcuts={shortcuts}
+						question={answerable}
+						value={state.answers[question.id]}
+						onChange={(value) =>
+							dispatch({ type: 'setAnswer', questionId: question.id, value })
+						}
+					/>
+				</div>
 			</div>
-
+			<footer className="shrink-0 border-t border-border-default bg-surface pb-[env(safe-area-inset-bottom)]">
+				<div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-3 py-3 sm:px-6">
+					<Button
+						variant="outline"
+						className="min-h-11 px-2 sm:px-4"
+						aria-label={M.previousButton}
+						disabled={safeIndex === 0 || busy}
+						onClick={() => jump(safeIndex - 1)}
+					>
+						<ChevronLeft aria-hidden="true" />
+						<span className="hidden sm:inline">{M.previousButton}</span>
+					</Button>
+					<Button
+						className="ml-auto min-h-11 px-3"
+						variant={isLastQuestion ? 'default' : 'ghost'}
+						disabled={busy}
+						onClick={() => (isLastQuestion ? setMapOpen(true) : handleSubmitClick())}
+					>
+						{submitMutation.isPending
+							? M.submittingButton
+							: isLastQuestion
+								? M.review
+								: M.submitButton}
+					</Button>
+					{!isLastQuestion && (
+						<Button
+							className="min-h-11 px-3 sm:px-5"
+							disabled={busy}
+							onClick={() => jump(safeIndex + 1)}
+						>
+							{M.nextButton}
+							<ChevronRight aria-hidden="true" />
+						</Button>
+					)}
+				</div>
+			</footer>
 			<ConfirmDialog
 				open={state.confirmOpen}
 				onOpenChange={(open) => dispatch({ type: 'setConfirmOpen', open })}
-				title={TAKE_QUIZ_MESSAGES.confirmTitle}
+				title={M.confirmTitle}
 				message={
 					unansweredCount === 0
-						? TAKE_QUIZ_MESSAGES.confirmMessageFlagged(state.flaggedQuestionIds.length)
-						: TAKE_QUIZ_MESSAGES.confirmMessageUnanswered(unansweredCount)
+						? M.confirmMessageFlagged(state.flaggedQuestionIds.length)
+						: M.confirmMessageUnanswered(unansweredCount)
 				}
-				confirmText={TAKE_QUIZ_MESSAGES.confirmSubmit}
+				confirmText={M.confirmSubmit}
 				onConfirm={submitAttempt}
 			/>
 
@@ -421,10 +414,10 @@ export function QuizAttempt({
 				onOpenChange={(open) => {
 					if (!open && leaveBlocker.state === 'blocked') leaveBlocker.reset();
 				}}
-				title={TAKE_QUIZ_MESSAGES.leaveTitle}
-				message={TAKE_QUIZ_MESSAGES.leaveMessage}
-				confirmText={TAKE_QUIZ_MESSAGES.leaveConfirm}
-				cancelText={TAKE_QUIZ_MESSAGES.leaveCancel}
+				title={M.leaveTitle}
+				message={M.leaveMessage}
+				confirmText={M.leaveConfirm}
+				cancelText={M.leaveCancel}
 				tone="danger"
 				onConfirm={() => {
 					if (leaveBlocker.state === 'blocked') leaveBlocker.proceed();

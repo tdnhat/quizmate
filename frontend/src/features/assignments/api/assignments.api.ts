@@ -5,10 +5,11 @@ import type { PagingResult } from '@/shared/types/paging';
 import type { Assignment, AssignmentInput, Gradebook, Submission } from '../models/assignments';
 
 export const assignmentsApi = {
-	async mine(page: number) {
+	async mine(page: number, pageSize = 12, signal?: AbortSignal) {
 		return (
 			await httpClient.get<PagingResult<Assignment>>(ASSIGNMENT_ENDPOINTS.mine, {
-				params: { page, pageSize: 12 },
+				params: { page, pageSize },
+				signal,
 			})
 		).data;
 	},

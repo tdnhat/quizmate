@@ -35,7 +35,7 @@ import { AppLayout } from '@/layouts/app-layout/app-layout';
 import { AuthLayout } from '@/layouts/auth-layout/auth-layout';
 import { ForbiddenPage } from '@/layouts/pages/forbidden.page';
 import { NotFoundPage } from '@/layouts/pages/not-found.page';
-import { PlayLayout } from '@/layouts/play-layout/play-layout';
+import { FocusLayout, PlayLayout } from '@/layouts/play-layout/play-layout';
 import { PublicLayout } from '@/layouts/public-layout/public-layout';
 import { registerUnauthorizedHandler } from '@/shared/api/http-client';
 import { RequireAuth } from '@/shared/auth/require-auth';
@@ -85,6 +85,31 @@ export const router = createBrowserRouter([
 				children: [{ path: APP_ROUTES.landing, element: <LandingPage /> }],
 			},
 			{
+				element: <RequireAuth />,
+				children: [
+					{
+						element: <FocusLayout />,
+						children: [
+							{ path: '/quizzes/:quizId/take', element: <TakeQuizPage /> },
+							{
+								path: '/assignments/:assignmentId/take',
+								element: <AssignmentTakePage />,
+							},
+						],
+					},
+					{
+						element: <PlayLayout host />,
+						children: [
+							{ path: '/quizzes/:quizId/host', element: <HostQuizPage /> },
+							{
+								path: '/quiz-sessions/:sessionId/host',
+								element: <HostSessionPage />,
+							},
+						],
+					},
+				],
+			},
+			{
 				element: <PlayLayout />,
 				children: [
 					{ path: '/join/:joinCode', element: <JoinQuizPage /> },
@@ -128,10 +153,6 @@ export const router = createBrowserRouter([
 							{ path: APP_ROUTES.assignments, element: <AssignmentsPage /> },
 							{ path: '/assignments/:assignmentId', element: <AssignmentPage /> },
 							{
-								path: '/assignments/:assignmentId/take',
-								element: <AssignmentTakePage />,
-							},
-							{
 								path: '/classrooms/:classroomId/assignments',
 								element: <AssignmentsPage />,
 							},
@@ -142,15 +163,9 @@ export const router = createBrowserRouter([
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
 							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },
 							{ path: '/quizzes/:id/edit', element: <EditQuizPage /> },
-							{ path: '/quizzes/:quizId/take', element: <TakeQuizPage /> },
-							{ path: '/quizzes/:quizId/host', element: <HostQuizPage /> },
 							{
 								path: '/quizzes/:quizId/results/:resultId',
 								element: <QuizResultsPage />,
-							},
-							{
-								path: '/quiz-sessions/:sessionId/host',
-								element: <HostSessionPage />,
 							},
 							{
 								path: '/quiz-sessions/:sessionId/report',

@@ -18,11 +18,8 @@ export function AppLayout() {
 	const { isLoading, isSessionPaused, user } = useSession();
 	const mobile = useIsMobile();
 	const { pathname } = useLocation();
-	// Keep navigation clear of the studio action bar and active attempts.
 	const compact =
-		pathname === APP_ROUTES.quizCreate ||
-		/^\/(quizzes|assignments)\/[^/]+\/(edit|take|host)\/?$/.test(pathname) ||
-		/^\/quiz-sessions\/[^/]+\/host\/?$/.test(pathname);
+		pathname === APP_ROUTES.quizCreate || /^\/quizzes\/[^/]+\/edit\/?$/.test(pathname);
 	const bottom = mobile && !!user && !compact;
 	const tablet = useMediaQuery('(min-width: 768px) and (max-width: 1279px)');
 	const [tabletOpen, setTabletOpen] = useState(false);

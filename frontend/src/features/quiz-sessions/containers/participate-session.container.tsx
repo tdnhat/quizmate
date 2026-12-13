@@ -243,7 +243,7 @@ export function ParticipateSessionContainer() {
 
 	if (!sessionId) {
 		return (
-			<div className="flex min-h-screen items-center justify-center p-4">
+			<div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center p-4">
 				<LoadError
 					mode="page"
 					title={QUIZ_SESSIONS_MESSAGES.join.notFoundTitle}
@@ -259,7 +259,7 @@ export function ParticipateSessionContainer() {
 
 	if (joinError && phase !== 'ended') {
 		return (
-			<div className="flex min-h-screen items-center justify-center p-4">
+			<div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center p-4">
 				<LoadError
 					mode="page"
 					title={QUIZ_SESSIONS_MESSAGES.participate.connectionErrorTitle}
@@ -307,12 +307,16 @@ export function ParticipateSessionContainer() {
 	};
 
 	return (
-		<div className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-4 p-4">
+		<div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-2xl flex-col justify-center gap-4 p-4">
 			<div className="flex items-center justify-between rounded-lg border border-border-default bg-surface px-4 py-3">
 				<Badge variant="secondary">
 					{QUIZ_SESSIONS_MESSAGES.participate.yourScore(score)}
 				</Badge>
-				<span className="flex items-center gap-1.5 text-xs text-text-secondary">
+				<span
+					aria-live="polite"
+					aria-atomic="true"
+					className="flex items-center gap-1.5 text-sm text-text-secondary"
+				>
 					<Users className="h-4 w-4" aria-hidden="true" />
 					{QUIZ_SESSIONS_MESSAGES.participate.participantsCount(participants.length)}
 				</span>
@@ -321,11 +325,8 @@ export function ParticipateSessionContainer() {
 			{phase === 'waiting' && (
 				<Card className="border-border-default bg-surface text-center">
 					<CardContent className="space-y-4 p-8">
-						<Loader2
-							className="mx-auto h-10 w-10 animate-spin text-brand"
-							aria-hidden="true"
-						/>
-						<h1 className="text-xl font-bold text-text-primary">
+						<Users className="mx-auto size-10 text-brand" aria-hidden="true" />
+						<h1 aria-live="polite" className="text-xl font-bold text-text-primary">
 							{QUIZ_SESSIONS_MESSAGES.participate.waitingTitle}
 						</h1>
 					</CardContent>
@@ -335,7 +336,7 @@ export function ParticipateSessionContainer() {
 			{phase === 'between' && (
 				<Card className="border-border-default bg-surface text-center">
 					<CardContent className="space-y-3 p-8">
-						<h1 className="text-xl font-bold text-text-primary">
+						<h1 aria-live="polite" className="text-xl font-bold text-text-primary">
 							{QUIZ_SESSIONS_MESSAGES.participate.betweenQuestionsTitle}
 						</h1>
 					</CardContent>
@@ -370,6 +371,7 @@ export function ParticipateSessionContainer() {
 						<QuestionMedia question={currentQuestion} />
 
 						<AnswerInputView
+							liveTiles
 							key={currentQuestion.questionId}
 							question={liveQuestion(currentQuestion)}
 							value={answer}
@@ -444,11 +446,11 @@ export function ParticipateSessionContainer() {
 									isSubmitting
 								}
 								onClick={() => void handleSubmitAnswer()}
-								className="w-full bg-brand text-brand-foreground hover:bg-brand-hover"
+								className="min-h-12 w-full bg-brand text-brand-foreground hover:bg-brand-hover"
 							>
 								{isSubmitting ? (
 									<Loader2
-										className="mr-2 h-4 w-4 animate-spin"
+										className="mr-2 h-4 w-4 motion-safe:animate-spin"
 										aria-hidden="true"
 									/>
 								) : (

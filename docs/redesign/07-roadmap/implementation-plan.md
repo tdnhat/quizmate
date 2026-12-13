@@ -1,6 +1,6 @@
 # Implementation plan
 
-> **M3-01 đến M3-05 đã triển khai, chờ nghiệm thu.** Tiếp theo là M5-01. Backlog chi tiết (AC, tests, DoD từng task): [task-backlog.md](task-backlog.md). Tiến độ và thứ tự: [milestones.md](milestones.md). Phụ thuộc: [dependency-map.md](dependency-map.md).
+> **M5-01 đến M5-06 đã triển khai, chờ nghiệm thu.** BE-01 và M5-07 phụ thuộc [hợp đồng làm lại câu sai](retry-missed-contract.md). Backlog chi tiết (AC, tests, DoD từng task): [task-backlog.md](task-backlog.md). Tiến độ và thứ tự: [milestones.md](milestones.md). Phụ thuộc: [dependency-map.md](dependency-map.md).
 
 ## Quy tắc khi implement
 

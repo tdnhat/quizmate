@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { Crown, List } from '@/shared/icons';
+import { List } from '@/shared/icons';
 import { Pagination } from '@/shared/ui/pagination';
 import { SearchBox } from '@/shared/ui/search-box';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
@@ -17,15 +17,11 @@ import {
 } from '../models/view/subjects-filter.model';
 import { SubjectGridView } from '../views/subject-grid.view';
 
-const FEATURED_FILTER = { isFeatured: true, page: 1, pageSize: 6 } as const;
-
 export function SubjectsOverviewContainer() {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const filter = useMemo(() => parseSubjectsFilter(searchParams), [searchParams]);
 	const request = useMemo(() => toListSubjectsRequest(filter), [filter]);
 	const isNarrowing = isSubjectsFilterNarrowing(filter);
-
-	const featured = useSubjects(FEATURED_FILTER);
 	const subjects = useSubjects(request);
 	const curriculums = useCurriculums();
 	const grades = useGrades(filter.curriculumId);
@@ -45,9 +41,16 @@ export function SubjectsOverviewContainer() {
 		},
 		[filter, setSearchParams],
 	);
-
-	const featuredSubjects = featured.data?.items ?? [];
 	const page = subjects.data;
+	type SubjectList = NonNullable<typeof page>['items'];
+	const groups = new Map<number, Map<number, SubjectList>>();
+	for (const subject of page?.items ?? []) {
+		const byGrade = groups.get(subject.curriculumId) ?? new Map<number, SubjectList>();
+		const list = byGrade.get(subject.gradeId) ?? [];
+		list.push(subject);
+		byGrade.set(subject.gradeId, list);
+		groups.set(subject.curriculumId, byGrade);
+	}
 
 	return (
 		<div className="page-data space-y-10">
@@ -59,22 +62,6 @@ export function SubjectsOverviewContainer() {
 					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbSubjects },
 				]}
 			/>
-
-			{(featured.isLoading || featured.isError || featuredSubjects.length > 0) && (
-				<section className="space-y-4">
-					<h2 className="flex items-center gap-2 text-xl font-bold text-text-primary">
-						<Crown className="h-5 w-5 text-warning" aria-hidden="true" />
-						<span>{SUBJECTS_BROWSE_MESSAGES.featuredHeading}</span>
-					</h2>
-					<SubjectGridView
-						subjects={featuredSubjects}
-						isLoading={featured.isLoading}
-						isError={featured.isError}
-						skeletonCount={3}
-						onRetry={() => void featured.refetch()}
-					/>
-				</section>
-			)}
 
 			<section className="space-y-4">
 				<h2 className="flex items-center gap-2 text-xl font-bold text-text-primary">
@@ -140,14 +127,41 @@ export function SubjectsOverviewContainer() {
 					</Select>
 				</div>
 
-				<SubjectGridView
-					subjects={page?.items ?? []}
-					isLoading={subjects.isLoading}
-					isError={subjects.isError}
-					isNarrowing={isNarrowing}
-					onRetry={() => void subjects.refetch()}
-					onClearFilters={() => setSearchParams(new URLSearchParams(), { replace: true })}
-				/>
+				{groups.size > 0 && !subjects.isError ? (
+					[...groups].map(([id, byGrade]) => (
+						<section key={id} className="space-y-3">
+							<h3 className="text-lg font-semibold">
+								{curriculums.data?.find((item) => item.id === id)?.name ??
+									SUBJECTS_BROWSE_MESSAGES.breadcrumbSubjects}
+							</h3>
+							{[...byGrade].map(([grade, items], index) => (
+								<details
+									key={grade}
+									open={index === 0 || isNarrowing}
+									className="rounded-lg border border-border-default bg-surface"
+								>
+									<summary className="min-h-12 cursor-pointer rounded-lg px-4 py-3 font-semibold focus-visible:ring-2 focus-visible:ring-focus-ring">
+										{items[0].gradeName} ({items.length})
+									</summary>
+									<div className="p-4 pt-0">
+										<SubjectGridView subjects={items} />
+									</div>
+								</details>
+							))}
+						</section>
+					))
+				) : (
+					<SubjectGridView
+						subjects={page?.items ?? []}
+						isLoading={subjects.isLoading}
+						isError={subjects.isError}
+						isNarrowing={isNarrowing}
+						onRetry={() => void subjects.refetch()}
+						onClearFilters={() =>
+							setSearchParams(new URLSearchParams(), { replace: true })
+						}
+					/>
+				)}
 
 				{page && page.totalCount > 0 && (
 					<Pagination

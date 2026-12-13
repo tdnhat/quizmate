@@ -1,4 +1,11 @@
 export const UI_MESSAGES = {
+	play: {
+		leave: 'Leave',
+		stay: 'Stay',
+		title: 'Leave this room?',
+		host: 'The session will stay open. You can return from your library.',
+		player: 'You will return to the start page. The session will continue for other players.',
+	},
 	brandName: 'QuizMate',
 	ratingLabel: 'Rating',
 	breadcrumb: {

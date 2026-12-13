@@ -120,7 +120,7 @@ describe('TakeQuizContainer', () => {
 	it('refuses to start another publication for smart practice', async () => {
 		renderTakeQuiz('?publishedId=56');
 		expect(await screen.findByText(TAKE_QUIZ_MESSAGES.loadErrorTitle)).toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: 'useState' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('radio', { name: 'useState' })).not.toBeInTheDocument();
 	});
 	it('submits without asking when every question is answered, and sends publishedId', async () => {
 		const user = userEvent.setup();
@@ -128,15 +128,14 @@ describe('TakeQuizContainer', () => {
 
 		renderTakeQuiz();
 
-		const answerBtn = await screen.findByRole('button', { name: 'useState' });
+		const answerBtn = await screen.findByRole('radio', { name: 'useState' });
 		await user.click(answerBtn);
 
-		// One question: it is the last one, so only the button under the answer is shown.
-		const submitButtons = screen.getAllByRole('button', {
-			name: TAKE_QUIZ_MESSAGES.submitButton,
-		});
-		expect(submitButtons).toHaveLength(1);
-		await user.click(submitButtons[0]);
+		await user.click(screen.getByRole('button', { name: TAKE_QUIZ_MESSAGES.review }));
+		expect(submitSpy).not.toHaveBeenCalled();
+		await user.click(
+			await screen.findByRole('button', { name: TAKE_QUIZ_MESSAGES.submitButton }),
+		);
 
 		await waitFor(() => {
 			expect(screen.getByText('Results Screen')).toBeInTheDocument();
@@ -156,6 +155,7 @@ describe('TakeQuizContainer', () => {
 
 		renderTakeQuiz();
 
+		await user.click(await screen.findByRole('button', { name: TAKE_QUIZ_MESSAGES.review }));
 		await user.click(
 			await screen.findByRole('button', { name: TAKE_QUIZ_MESSAGES.submitButton }),
 		);
@@ -163,6 +163,60 @@ describe('TakeQuizContainer', () => {
 			await screen.findByText(TAKE_QUIZ_MESSAGES.confirmMessageUnanswered(1)),
 		).toBeInTheDocument();
 		expect(submitSpy).not.toHaveBeenCalled();
+	});
+
+	it('preserves flagged choices across navigation and ignores shortcuts in text answers', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(quizzesApi, 'getById').mockResolvedValue({
+			...SAMPLE_QUIZ,
+			questionCount: 2,
+			questions: [
+				...SAMPLE_QUIZ.questions,
+				{
+					...SAMPLE_QUIZ.questions[0],
+					id: 101,
+					questionType: 'FillInTheBlank',
+					answers: [],
+				},
+			],
+		});
+		renderTakeQuiz();
+		await screen.findByRole('radio', { name: 'useMemo' });
+		await user.keyboard('2f{ArrowRight}');
+		const input = await screen.findByRole('textbox');
+		await user.type(input, 'af12{ArrowLeft}');
+		expect(input).toHaveValue('af12');
+		await user.click(screen.getByRole('button', { name: TAKE_QUIZ_MESSAGES.review }));
+		await user.click(
+			await screen.findByRole('button', {
+				name: TAKE_QUIZ_MESSAGES.navigatorQuestionLabel(1, true, true),
+			}),
+		);
+		expect(await screen.findByRole('radio', { name: 'useMemo' })).toBeChecked();
+	});
+
+	it('reserves Shift+F for flagging when the sixth answer exists', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(quizzesApi, 'getById').mockResolvedValue({
+			...SAMPLE_QUIZ,
+			questions: [
+				{
+					...SAMPLE_QUIZ.questions[0],
+					answers: Array.from({ length: 6 }, (_, i) => ({
+						id: 1000 + i,
+						text: String(i + 1),
+					})),
+				},
+			],
+		});
+		renderTakeQuiz();
+		const sixth = await screen.findByRole('radio', { name: '6' });
+		await user.keyboard('f');
+		expect(sixth).toBeChecked();
+		await user.keyboard('{Shift>}f{/Shift}');
+		expect(
+			screen.getByRole('button', { name: TAKE_QUIZ_MESSAGES.unflagButton }),
+		).toHaveAttribute('aria-pressed', 'true');
 	});
 
 	it('shows a count-down for a timed quiz', async () => {
@@ -174,7 +228,7 @@ describe('TakeQuizContainer', () => {
 		const user = userEvent.setup();
 		renderTakeQuiz();
 
-		await user.click(await screen.findByRole('button', { name: 'useState' }));
+		await user.click(await screen.findByRole('radio', { name: 'useState' }));
 		await user.click(screen.getByRole('link', { name: 'Library' }));
 
 		expect(await screen.findByText(TAKE_QUIZ_MESSAGES.leaveMessage)).toBeInTheDocument();

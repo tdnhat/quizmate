@@ -1,14 +1,28 @@
 import { useQuery } from '@tanstack/react-query';
 import { curriculumApi } from '@/features/curriculum';
 import { quizzesApi } from '@/features/quizzes';
+import { quizSessionsApi } from '@/features/quiz-sessions';
+import { libraryKeys } from '@/features/library';
 import { discoverKeys } from './discover.keys';
 
 /** Featured subjects first; any active subjects when none is featured. */
-export function useDiscoverSubjects() {
+export function useDiscoverSubjects(grade?: number | null) {
 	return useQuery({
-		queryKey: discoverKeys.subjects(),
+		queryKey: discoverKeys.subjects(grade),
 		queryFn: async () => {
-			const featured = await curriculumApi.listSubjects({ isFeatured: true, page: 1, pageSize: 6 });
+			if (grade) {
+				const subjects = await curriculumApi.listSubjects({
+					gradeId: grade,
+					page: 1,
+					pageSize: 6,
+				});
+				if (subjects.items.length) return subjects.items;
+			}
+			const featured = await curriculumApi.listSubjects({
+				isFeatured: true,
+				page: 1,
+				pageSize: 6,
+			});
 			if (featured.items.length > 0) return featured.items;
 			const all = await curriculumApi.listSubjects({ page: 1, pageSize: 6 });
 			return all.items;
@@ -27,5 +41,18 @@ export function useRecommendedQuizzes() {
 				sortBy: 'completions',
 				isDescending: true,
 			}),
+	});
+}
+
+export function useOpenRooms(enabled: boolean) {
+	return useQuery({
+		queryKey: libraryKeys.sessions(),
+		queryFn: () => quizSessionsApi.listMine(),
+		enabled,
+		meta: { skipGlobalError: true },
+		select: (rooms) =>
+			rooms
+				.filter((room) => room.status === 'Waiting' || room.status === 'Active')
+				.slice(0, 3),
 	});
 }

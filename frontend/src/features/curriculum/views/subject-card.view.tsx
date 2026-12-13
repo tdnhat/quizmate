@@ -25,7 +25,9 @@ export function SubjectCardView({ subject }: SubjectCardViewProps) {
 							{curriculumCode}
 						</span>
 					)}
-					<span>{SUBJECTS_BROWSE_MESSAGES.topicCountLabel(subject.topicCount)}</span>
+					{subject.topicCount > 0 && (
+						<span>{SUBJECTS_BROWSE_MESSAGES.topicCountLabel(subject.topicCount)}</span>
+					)}
 				</>
 			}
 		/>
