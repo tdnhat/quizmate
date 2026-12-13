@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Result: Thủ đô các nước — QuizMate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="qm.css">
+<script src="qm.js"></script>
+<style>
+	.band { border: 1px solid var(--border); border-radius: var(--r-md); padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end; }
+	.verdict { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9375rem; }
+	.verdict.fail { color: var(--danger); }
+	.verdict.pass { color: var(--success); }
+	.verdict .ic { width: 28px; height: 28px; border-radius: var(--r-sm); display: grid; place-items: center; }
+	.verdict.fail .ic { background: var(--danger-subtle); }
+	.score { font-family: var(--mono); font-weight: 700; font-size: 2.5rem; line-height: 1.1; margin-top: 12px; }
+	.score small { font-size: 1rem; color: var(--text-subtle); font-weight: 600; margin-left: 8px; }
+	.band .score-bar { margin-top: 16px; max-width: 480px; }
+	.bar-scale { position: relative; height: 1.4em; max-width: 480px; margin-top: 6px; font-family: var(--mono); font-size: .75rem; color: var(--text-muted); }
+	.bar-scale span { position: absolute; top: 0; }
+	.facts { display: flex; gap: 24px; font-size: .875rem; color: var(--text-subtle); }
+	.facts b { display: block; font-family: var(--mono); color: var(--text); font-size: 1rem; }
+	.band-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border-control); }
+
+	.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; margin-top: 32px; align-items: start; }
+	.qrow { display: flex; gap: 14px; padding: 16px; border-top: 1px solid var(--border); }
+	.qrow:first-child { border-top: 0; }
+	.qnum { min-width: 36px; white-space: nowrap; flex: none; font-family: var(--mono); font-weight: 700; font-size: .875rem; display: flex; align-items: center; align-self: flex-start; gap: 2px; padding-top: 2px; }
+	.qnum.wrong { color: var(--danger); }
+	.qnum.right { color: var(--success); }
+	.qtext { font-weight: 600; }
+	.answer-line { margin-top: 6px; font-size: .9375rem; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+	.yours s { color: var(--danger); text-decoration-thickness: 2px; }
+	.correct b { color: var(--success); }
+	.explain { margin-top: 8px; font-size: .875rem; color: var(--text-subtle); padding-left: 10px; border-left: 2px solid var(--border); }
+	.group-label { padding: 10px 16px; background: var(--bg-sunken); border-bottom: 1px solid var(--border); font-size: .8125rem; font-weight: 600; color: var(--text-subtle); }
+	.group-label + .qrow { border-top: 0; }
+	.aside-list a { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border); text-decoration: none; color: var(--text); font-weight: 600; font-size: .9375rem; }
+	.aside-list a:first-of-type { border-top: 0; }
+	.aside-list a:hover { background: var(--surface-muted); }
+	.aside-list .icon { color: var(--text-muted); }
+	@media (max-width: 1023px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+	@media (max-width: 767px) {
+		.band { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
+		.score { font-size: 2rem; }
+		.band-actions .btn { flex: 1 1 auto; }
+		.band-actions .btn-primary { flex-basis: 100%; }
+	}
+</style>
+</head>
+<body>
+<div class="ref-bar">Reference page · R31 Quiz results (T-RESULT; Q1 retry approved) · <a href="index.html">All reference pages</a>
+	<button class="btn btn-ghost" type="button" data-theme-toggle>Toggle theme</button></div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app">
+	<header class="app-header">
+		<a class="brand" href="home-student.html" aria-label="QuizMate home">
+			<svg class="logomark" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="4" fill="var(--brand)"/><path d="M10 1v26M18 1v26M1 10h26M1 18h26" stroke="var(--text-on-brand)" stroke-opacity=".3"/><path d="m8.5 14.5 3.5 3.5 7.5-8" stroke="var(--text-on-brand)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			QuizMate
+		</a>
+		<div class="header-end">
+			<button class="btn btn-ghost icon-btn" type="button" data-theme-toggle aria-label="Switch theme"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"/></svg></button>
+			<button class="avatar" type="button" aria-label="Account menu for Minh Anh">MA</button>
+		</div>
+	</header>
+	<nav class="rail" aria-label="Primary">
+		<div class="rail-group">
+			<p class="rail-label">Learn</p>
+			<a href="home-student.html"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg><span>Home</span></a>
+			<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-library-big"/></svg><span>Subjects</span></a>
+			<a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg><span>Quizzes</span></a>
+			<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-chart-line"/></svg><span>My learning</span></a>
+			<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-clipboard-list"/></svg><span>Assignments</span></a>
+		</div>
+	</nav>
+
+	<main class="main" id="main">
+		<div class="container">
+			<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="#">Quizzes</a></li><li><a href="#">QA Dogfood – Thủ đô các nước</a></li><li aria-current="page">Result</li></ol></nav>
+			<h1 class="sr-only">Your result</h1>
+
+			<section class="band grid-paper" aria-labelledby="verdict">
+				<div>
+					<p class="verdict fail" id="verdict"><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></span>Not passed</p>
+					<p class="score" aria-label="You scored 2 of 3, 67 percent">2/3<small>67%</small></p>
+					<div class="score-bar fail" role="img" aria-label="Score 67 percent, pass mark 70 percent"><i style="width:67%"></i><span class="mark" style="left:70%"></span></div>
+					<div class="bar-scale" aria-hidden="true"><span style="left:0">0</span><span style="left:70%;transform:translateX(-50%)">pass 70%</span><span style="right:0">100</span></div>
+				</div>
+				<div class="facts">
+					<div>Time<b>0:13</b></div>
+					<div>Attempt<b>#4</b></div>
+					<div>Submitted<b>09:41</b></div>
+				</div>
+				<div class="band-actions">
+					<a class="btn btn-primary" href="take-quiz.html"><svg class="icon" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Retry the 1 you missed</a>
+					<a class="btn btn-secondary" href="#review">Review answers</a>
+					<a class="btn btn-ghost" href="take-quiz.html">Retake whole quiz</a>
+				</div>
+			</section>
+
+			<div class="layout">
+				<section id="review" aria-labelledby="h-review">
+					<div class="section-head"><h2 id="h-review">Answers</h2><span class="small muted">Mistakes first</span></div>
+					<div class="card">
+						<p class="group-label">Missed · 1</p>
+						<article class="qrow" aria-label="Question 3, incorrect">
+							<span class="qnum wrong"><svg class="icon icon-16" aria-hidden="true"><use href="#i-x"/></svg>3</span>
+							<div>
+								<p class="qtext">Thủ đô của Nhật Bản là ____.</p>
+								<p class="answer-line"><span class="yours">You wrote <s>Tokyu</s></span><span class="correct">Accepted <b>Tokyo</b></span></p>
+								<p class="explain">Tokyo (東京) là thủ đô của Nhật Bản từ năm 1868.</p>
+							</div>
+						</article>
+						<p class="group-label">Correct · 2</p>
+						<article class="qrow" aria-label="Question 1, correct">
+							<span class="qnum right"><svg class="icon icon-16" aria-hidden="true"><use href="#i-check"/></svg>1</span>
+							<div><p class="qtext">Thủ đô của Việt Nam là gì?</p><p class="answer-line subtle">Hà Nội</p></div>
+						</article>
+						<article class="qrow" aria-label="Question 2, correct">
+							<span class="qnum right"><svg class="icon icon-16" aria-hidden="true"><use href="#i-check"/></svg>2</span>
+							<div><p class="qtext">Paris là thủ đô của Pháp.</p><p class="answer-line subtle">True</p></div>
+						</article>
+					</div>
+				</section>
+
+				<aside aria-labelledby="h-next">
+					<div class="section-head"><h2 id="h-next">Next</h2></div>
+					<nav class="card aside-list" aria-labelledby="h-next">
+						<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-book-open-check"/></svg>Mistake notebook<svg class="icon icon-16" aria-hidden="true" style="margin-left:auto"><use href="#i-chevron-right"/></svg></a>
+						<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-chart-line"/></svg>Progress in Geography<svg class="icon icon-16" aria-hidden="true" style="margin-left:auto"><use href="#i-chevron-right"/></svg></a>
+						<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg>Back to quiz<svg class="icon icon-16" aria-hidden="true" style="margin-left:auto"><use href="#i-chevron-right"/></svg></a>
+					</nav>
+					<p class="small muted" style="margin-top:12px">Retrying the missed question saves a new result linked to this one (BE-01).</p>
+				</aside>
+			</div>
+		</div>
+	</main>
+</div>
+
+<nav class="bottom-nav" aria-label="Primary">
+	<a href="home-student.html"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg>Home</a>
+	<a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg>Quizzes</a>
+	<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-clipboard-list"/></svg>Assignments</a>
+	<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-chart-line"/></svg>Learning</a>
+	<a href="#"><svg class="icon" aria-hidden="true"><use href="#i-more-horizontal"/></svg>More</a>
+</nav>
+</body>
+</html>

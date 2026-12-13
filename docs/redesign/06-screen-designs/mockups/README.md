@@ -7,6 +7,7 @@
 | Direction B, C | HTML tĩnh | [direction-b.html](../../04-brand/moodboards/direction-b.html), [direction-c.html](../../04-brand/moodboards/direction-c.html) |
 | Results mobile (A) | HTML tĩnh | [results-mobile.html](results-mobile.html) |
 | Take quiz mobile (A) | Prototype tương tác | [../prototypes/take-quiz-mobile.html](../prototypes/take-quiz-mobile.html) |
+| 5 trang mẫu responsive: Home, Take quiz, Results, Host lobby, Admin results | HTML tương tác, light/dark | [../reference-pages/README.md](../reference-pages/README.md) |
 
 Mockup chi tiết chỉ có cho 4 màn đại diện + 2 mobile. Các màn khác thiết kế theo **template** trong spec (wireframe ASCII + component + token). Những nhóm dưới đây chưa có mockup hình ảnh; spec của chúng trỏ về đây.
 

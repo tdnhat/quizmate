@@ -10,7 +10,7 @@ Mỗi quy tắc có mã để review và test (RT-X*) tham chiếu.
 | CR-04 | Dialog: tác vụ ngắn ≤5 field. Sheet (drawer): builder/filter phức tạp, cần xem nội dung nền. Page: tác vụ dài hoặc cần URL. Matrix builder → sheet. | I-14 |
 | CR-05 | Một `EmptyState` (icon 24 + tiêu đề + 1 câu + tối đa 1 action). Một `LoadError` phân biệt: không tìm thấy (404, không có Retry) vs lỗi mạng (Retry). Không bắn toast song song với inline error. | I-03, I-09, I-25 |
 | CR-06 | Không nút Refresh thủ công; dữ liệu làm mới qua TanStack Query (refetch on focus/invalidate) hoặc SignalR. Trường hợp cần thiết dùng icon button trong toolbar bảng. | I-10 |
-| CR-07 | Bảng <768px chuyển list mode (row card: tiêu đề, 2 metadata, 1 hành động). Không cuộn ngang ẩn cột hành động. | I-04 |
+| CR-07 | Bảng <768px chuyển list mode (row card: tiêu đề, 2 metadata, 1 hành động); bảng >5 cột chuyển list mode từ <1024px. Không cuộn ngang ẩn cột hành động. | I-04 |
 | CR-08 | Join code luôn uppercase, mono, letter-spacing .12em (hiển thị); input chấp nhận mọi kiểu chữ. | I-19 |
 | CR-09 | Grid texture ô li chỉ ở: results band, join ticket/lobby, empty state lớn, landing, 404/403. | — |
 | CR-10 | Màn làm bài (take quiz, assignment) và play dùng layout riêng không rail, không global join code. | I-02, I-23 |

@@ -32,7 +32,7 @@
 | Quy tắc nhất quán CR-01..17 | [consistency-rules.md](05-design-system/consistency-rules.md) |
 | Điều hướng | [sitemap.md](06-screen-designs/sitemap.md), [navigation.md](06-screen-designs/navigation.md) |
 | Layout/state từng màn | `06-screen-designs/specifications/Rxx.md` |
-| Hình tham chiếu | [mockups/README.md](06-screen-designs/mockups/README.md), prototype [take-quiz-mobile.html](06-screen-designs/prototypes/take-quiz-mobile.html) |
+| Hình tham chiếu | [mockups/README.md](06-screen-designs/mockups/README.md), prototype [take-quiz-mobile.html](06-screen-designs/prototypes/take-quiz-mobile.html), **trang mẫu** [reference-pages/](06-screen-designs/reference-pages/README.md) (R08, R29, R31, R32, R34) |
 
 ## 4. Thứ tự thực hiện
 
