@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 94,
-    "matched": 94,
+    "callSites": 112,
+    "matched": 112,
     "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 91,
-    "operationsUncalled": 59
+    "operationsCalled": 109,
+    "operationsUncalled": 41
   },
   "calls": [
     {
@@ -118,6 +118,186 @@
       "area": "account",
       "operationId": "Account.ChangePassword",
       "route": "api/auth/me/change-password"
+    },
+    {
+      "verb": "GET",
+      "url": "classrooms/teaching",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 16,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.GetTeachingClassrooms",
+      "route": "api/classrooms/teaching"
+    },
+    {
+      "verb": "GET",
+      "url": "classrooms/enrolled",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 21,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.GetEnrolledClassrooms",
+      "route": "api/classrooms/enrolled"
+    },
+    {
+      "verb": "GET",
+      "url": "classrooms/{}",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 25,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.GetClassroomById",
+      "route": "api/classrooms/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "classrooms",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 28,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.CreateClassroom",
+      "route": "api/classrooms"
+    },
+    {
+      "verb": "PUT",
+      "url": "classrooms/{}",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 31,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.UpdateClassroom",
+      "route": "api/classrooms/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "classrooms/{}/archive",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 34,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.ArchiveClassroom",
+      "route": "api/classrooms/{id:int}/archive"
+    },
+    {
+      "verb": "POST",
+      "url": "classrooms/{}/reactivate",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 37,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.ReactivateClassroom",
+      "route": "api/classrooms/{id:int}/reactivate"
+    },
+    {
+      "verb": "DELETE",
+      "url": "classrooms/{}",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 40,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.DeleteClassroom",
+      "route": "api/classrooms/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "classrooms/join",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 43,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.JoinClassroom",
+      "route": "api/classrooms/join"
+    },
+    {
+      "verb": "POST",
+      "url": "classrooms/{}/regenerate-join-code",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 46,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.RegenerateJoinCode",
+      "route": "api/classrooms/{id:int}/regenerate-join-code"
+    },
+    {
+      "verb": "GET",
+      "url": "classrooms/{}/members",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 49,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.GetMembers",
+      "route": "api/classrooms/{id:int}/members"
+    },
+    {
+      "verb": "POST",
+      "url": "classrooms/{}/members/{}/approve",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 52,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.ApproveMember",
+      "route": "api/classrooms/{id:int}/members/{studentId:int}/approve"
+    },
+    {
+      "verb": "DELETE",
+      "url": "classrooms/{}/members/{}",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 55,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.RemoveMember",
+      "route": "api/classrooms/{id:int}/members/{studentId:int}"
+    },
+    {
+      "verb": "GET",
+      "url": "classrooms/{}/groups",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 58,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.GetGroups",
+      "route": "api/classrooms/{id:int}/groups"
+    },
+    {
+      "verb": "POST",
+      "url": "classrooms/{}/groups",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 61,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.CreateGroup",
+      "route": "api/classrooms/{id:int}/groups"
+    },
+    {
+      "verb": "PUT",
+      "url": "classrooms/{}/groups/{}",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 64,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.UpdateGroup",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}"
+    },
+    {
+      "verb": "DELETE",
+      "url": "classrooms/{}/groups/{}",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 67,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.DeleteGroup",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}"
+    },
+    {
+      "verb": "PUT",
+      "url": "classrooms/{}/groups/{}/members",
+      "file": "frontend/src/features/classrooms/api/classrooms.api.ts",
+      "line": 70,
+      "function": null,
+      "area": "classrooms",
+      "operationId": "Classroom.SetGroupMembers",
+      "route": "api/classrooms/{id:int}/groups/{groupId:int}/members"
     },
     {
       "verb": "GET",
@@ -1042,33 +1222,9 @@
       "area": "assignments"
     },
     {
-      "operationId": "Classroom.ApproveMember",
-      "verb": "POST",
-      "route": "api/classrooms/{id:int}/members/{studentId:int}/approve",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.ArchiveClassroom",
-      "verb": "POST",
-      "route": "api/classrooms/{id:int}/archive",
-      "area": "classrooms"
-    },
-    {
       "operationId": "Classroom.CreateAssignment",
       "verb": "POST",
       "route": "api/classrooms/{id:int}/assignments",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.CreateClassroom",
-      "verb": "POST",
-      "route": "api/classrooms",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.CreateGroup",
-      "verb": "POST",
-      "route": "api/classrooms/{id:int}/groups",
       "area": "classrooms"
     },
     {
@@ -1078,33 +1234,9 @@
       "area": "classrooms"
     },
     {
-      "operationId": "Classroom.DeleteClassroom",
-      "verb": "DELETE",
-      "route": "api/classrooms/{id:int}",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.DeleteGroup",
-      "verb": "DELETE",
-      "route": "api/classrooms/{id:int}/groups/{groupId:int}",
-      "area": "classrooms"
-    },
-    {
       "operationId": "Classroom.GetClassroomAssignments",
       "verb": "GET",
       "route": "api/classrooms/{id:int}/assignments",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.GetClassroomById",
-      "verb": "GET",
-      "route": "api/classrooms/{id:int}",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.GetEnrolledClassrooms",
-      "verb": "GET",
-      "route": "api/classrooms/enrolled",
       "area": "classrooms"
     },
     {
@@ -1114,69 +1246,9 @@
       "area": "classrooms"
     },
     {
-      "operationId": "Classroom.GetGroups",
-      "verb": "GET",
-      "route": "api/classrooms/{id:int}/groups",
-      "area": "classrooms"
-    },
-    {
       "operationId": "Classroom.GetHeatmap",
       "verb": "GET",
       "route": "api/classrooms/{id:int}/heatmap",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.GetMembers",
-      "verb": "GET",
-      "route": "api/classrooms/{id:int}/members",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.GetTeachingClassrooms",
-      "verb": "GET",
-      "route": "api/classrooms/teaching",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.JoinClassroom",
-      "verb": "POST",
-      "route": "api/classrooms/join",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.ReactivateClassroom",
-      "verb": "POST",
-      "route": "api/classrooms/{id:int}/reactivate",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.RegenerateJoinCode",
-      "verb": "POST",
-      "route": "api/classrooms/{id:int}/regenerate-join-code",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.RemoveMember",
-      "verb": "DELETE",
-      "route": "api/classrooms/{id:int}/members/{studentId:int}",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.SetGroupMembers",
-      "verb": "PUT",
-      "route": "api/classrooms/{id:int}/groups/{groupId:int}/members",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.UpdateClassroom",
-      "verb": "PUT",
-      "route": "api/classrooms/{id:int}",
-      "area": "classrooms"
-    },
-    {
-      "operationId": "Classroom.UpdateGroup",
-      "verb": "PUT",
-      "route": "api/classrooms/{id:int}/groups/{groupId:int}",
       "area": "classrooms"
     },
     {

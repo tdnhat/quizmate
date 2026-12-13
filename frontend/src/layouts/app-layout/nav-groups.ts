@@ -2,6 +2,7 @@ import { APP_ROUTES } from '@/config/app-routes';
 import {
 	BookCheck,
 	BookOpen,
+	GraduationCap,
 	FolderTree,
 	House,
 	Layers,
@@ -54,6 +55,7 @@ export function buildNavGroups({
 				{ icon: Layers, name: 'Subjects', path: APP_ROUTES.subjects },
 				{ icon: BookCheck, name: 'Quizzes', path: APP_ROUTES.quizzes },
 				{ icon: BookOpen, name: 'Library', path: APP_ROUTES.library },
+				{ icon: GraduationCap, name: 'Classrooms', path: APP_ROUTES.classrooms },
 			],
 		},
 		...(isAdmin

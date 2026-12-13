@@ -43,7 +43,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
             var query = _classroomRepo.GetManagedByQuery(_currentUser.Id, _currentUser.IsAdmin)
                 .AsNoTracking();
 
-            return ApplyFiltersAndPageAsync(query, request, cancellationToken);
+            return ApplyFiltersAndPageAsync(query, request, null, cancellationToken);
         }
 
         public Task<PagingResult<ClassroomResponse>> ListEnrolledAsync(ListClassroomsRequest request, CancellationToken cancellationToken)
@@ -51,7 +51,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
             var query = _classroomRepo.GetEnrolledByStudentQuery(_currentUser.Id)
                 .AsNoTracking();
 
-            return ApplyFiltersAndPageAsync(query, request, cancellationToken);
+            return ApplyFiltersAndPageAsync(query, request, _currentUser.Id, cancellationToken);
         }
 
         public async Task<ClassroomResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
@@ -97,6 +97,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
 
         private static Task<PagingResult<ClassroomResponse>> ApplyFiltersAndPageAsync(IQueryable<Classroom> query
             , ListClassroomsRequest request
+            , int? studentId
             , CancellationToken cancellationToken)
         {
             if (!request.IncludeArchived)
@@ -127,7 +128,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
                 .OrderByDescending(classroom => classroom.CreatedAt)
                 .ThenBy(classroom => classroom.Id)
                 .AsSplitQuery()
-                .Select(ClassroomResponse.GetSelection())
+                .Select(ClassroomResponse.GetSelection(studentId))
                 .ToPagingResultAsync(request, cancellationToken);
         }
     }

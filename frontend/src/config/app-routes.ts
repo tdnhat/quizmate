@@ -4,6 +4,8 @@ export const APP_ROUTES = {
 	register: '/register',
 	home: '/home',
 	library: '/library',
+	classrooms: '/classrooms',
+	classroom: (id: number) => `/classrooms/${id}`,
 	settings: '/settings',
 	subjects: '/subjects',
 	subjectDetail: (slug: string) => `/subjects/${slug}`,

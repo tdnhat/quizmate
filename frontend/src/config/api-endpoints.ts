@@ -108,3 +108,20 @@ export const QUIZ_SESSION_ENDPOINTS = {
 	close: (id: number) => `quiz-sessions/${id}/close`,
 	answers: (id: number) => `quiz-sessions/${id}/answers`,
 } as const;
+
+export const CLASSROOM_ENDPOINTS = {
+	list: 'classrooms',
+	teaching: 'classrooms/teaching',
+	enrolled: 'classrooms/enrolled',
+	join: 'classrooms/join',
+	byId: (id: number) => `classrooms/${id}`,
+	archive: (id: number) => `classrooms/${id}/archive`,
+	reactivate: (id: number) => `classrooms/${id}/reactivate`,
+	regenerate: (id: number) => `classrooms/${id}/regenerate-join-code`,
+	members: (id: number) => `classrooms/${id}/members`,
+	approve: (id: number, studentId: number) => `classrooms/${id}/members/${studentId}/approve`,
+	member: (id: number, studentId: number) => `classrooms/${id}/members/${studentId}`,
+	groups: (id: number) => `classrooms/${id}/groups`,
+	group: (id: number, groupId: number) => `classrooms/${id}/groups/${groupId}`,
+	groupMembers: (id: number, groupId: number) => `classrooms/${id}/groups/${groupId}/members`,
+} as const;

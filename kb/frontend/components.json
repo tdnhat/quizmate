@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 228,
-    "hook": 84,
+    "component": 237,
+    "hook": 95,
     "context": 0,
     "provider": 2,
     "unused": 58,
-    "unreferencedFiles": 8,
+    "unreferencedFiles": 9,
     "unresolvedImports": 0
   },
   "items": [
@@ -281,6 +281,266 @@
       "importers": 1,
       "importedBy": [
         "account"
+      ]
+    },
+    {
+      "name": "ClassroomDetailContainer",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/classroom-detail.container.tsx",
+      "line": 33,
+      "default": true,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "ClassroomsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/classrooms.container.tsx",
+      "line": 20,
+      "default": true,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "GroupForm",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/group-form.container.tsx",
+      "line": 21,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "GroupMembersForm",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/group-form.container.tsx",
+      "line": 88,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "RoomConfirmation",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/room-action.container.tsx",
+      "line": 11,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "RoomForm",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/room-form.container.tsx",
+      "line": 22,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "JoinForm",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/room-form.container.tsx",
+      "line": 168,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "StartLive",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/containers/start-live.container.tsx",
+      "line": 14,
+      "default": false,
+      "area": "classrooms",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassrooms",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 10,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassroom",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 16,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassroomMembers",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 24,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassroomGroups",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 27,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useJoinClassroom",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 44,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useSaveClassroom",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 47,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useRoomAction",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 63,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useApproveMember",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 93,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useSaveGroup",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 96,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useSetMembers",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 105,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "useClassroomSession",
+      "kind": "hook",
+      "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
+      "line": 108,
+      "default": false,
+      "area": "classrooms",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "classrooms"
+      ]
+    },
+    {
+      "name": "MemberPicker",
+      "kind": "component",
+      "file": "frontend/src/features/classrooms/views/member-picker.view.tsx",
+      "line": 4,
+      "default": false,
+      "area": "classrooms",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "classrooms"
       ]
     },
     {
@@ -682,8 +942,9 @@
       "default": false,
       "area": "curriculum",
       "layer": "containers",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
+        "classrooms",
         "curriculum-management",
         "quiz-studio"
       ]
@@ -1080,8 +1341,9 @@
       "default": false,
       "area": "library",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "classrooms",
         "library"
       ]
     },
@@ -2097,10 +2359,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 21,
+      "importers": 23,
       "importedBy": [
         "account",
         "app-shell",
+        "classrooms",
         "curriculum",
         "landing",
         "leaderboards",
@@ -2119,9 +2382,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 12,
+      "importers": 14,
       "importedBy": [
         "account",
+        "classrooms",
         "curriculum-management",
         "quiz-studio",
         "reviews"
@@ -2555,10 +2819,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 42,
+      "importers": 44,
       "importedBy": [
         "account",
         "app-shell",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "library",
@@ -2684,9 +2949,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 7,
       "importedBy": [
         "account",
+        "classrooms",
         "quiz-studio"
       ]
     },
@@ -2711,9 +2977,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 8,
+      "importers": 9,
       "importedBy": [
         "app-shell",
+        "classrooms",
         "curriculum-management",
         "library",
         "quizzes",
@@ -3072,9 +3339,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 9,
       "importedBy": [
         "app-shell",
+        "classrooms",
         "curriculum-management",
         "quiz-studio",
         "reviews"
@@ -3176,10 +3444,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 18,
+      "importers": 20,
       "importedBy": [
         "account",
         "app-shell",
+        "classrooms",
         "curriculum-management",
         "quiz-sessions",
         "quiz-studio",
@@ -3232,9 +3501,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 23,
+      "importers": 26,
       "importedBy": [
         "app-shell",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "discover",
@@ -3254,9 +3524,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 11,
+      "importers": 13,
       "importedBy": [
         "account",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "discover",
@@ -3291,9 +3562,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 9,
       "importedBy": [
         "app-shell",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "library",
@@ -3414,9 +3686,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 8,
       "importedBy": [
         "app-shell",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "library",
@@ -3972,8 +4245,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 16,
       "importedBy": [
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "discover",
@@ -4117,8 +4391,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 6,
       "importedBy": [
+        "classrooms",
         "curriculum-management",
         "quiz-studio",
         "reviews"
@@ -4193,6 +4468,7 @@
   ],
   "unreferencedFiles": [
     "frontend/src/features/account/index.ts",
+    "frontend/src/features/classrooms/index.ts",
     "frontend/src/features/discover/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",

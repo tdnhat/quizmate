@@ -64,6 +64,12 @@ Hồ sơ và Studio dùng chung `useCurriculumOptions`. Studio dùng tên môn v
 
 ## P3 — Lớp học, nhóm và phiên live
 
+**Đã triển khai, chờ nghiệm thu** · P2 đã commit tại `7207636`. Đã nối 18 operation P3 trong [classrooms](../frontend/src/features/classrooms/api/classrooms.api.ts). [Ca nghiệm thu](../frontend/VERIFICATION.md#p3-classrooms-and-live-hosting) chưa chạy.
+
+- Trang `/classrooms` dùng `?tab=teaching` hoặc `?tab=enrolled`. Danh sách enrolled nhận thêm `membershipStatus` của người gọi để phân biệt Pending và Active sau khi tải lại. Học sinh đang chờ có thể rút yêu cầu.
+- Tại `/classrooms/:classroomId`, giao diện quản lý lớp lưu trữ cho xem danh sách, kích hoạt lại hoặc xóa. Thao tác sửa, đổi mã, duyệt, quản lý nhóm và mở live được ẩn tới khi kích hoạt lại. BE hiện chặn tham gia bằng mã khi lớp lưu trữ. Việc ẩn nút không thay đổi quyền BE.
+- Mở live từ lớp sử dụng quiz đã xuất bản trong thư viện của người host và gửi `classroomId`. Mở từ thư viện vẫn tạo phiên độc lập. Mã lớp và mã phòng live có mục đích riêng. Các API giao bài và bảng điểm thuộc P4, heatmap và bài bổ trợ thuộc P6.
+
 - [ ] Tạo `features/classrooms` tại `/classrooms` với tab lớp dạy và lớp đã tham gia. Tạo, xem, sửa, lưu trữ, kích hoạt lại và xóa lớp. Sau lưu trữ kiểm tra hành động còn được phép.
 - [ ] Tại `/classrooms/:classroomId`, thêm vào lớp bằng mã, đổi mã, danh sách thành viên, duyệt và loại thành viên. Phân biệt đang chờ với đã tham gia. Tải lại danh sách sau đổi mã hoặc duyệt.
 - [ ] Thêm tạo/sửa/xóa nhóm và cập nhật thành viên nhóm. Khi xóa thành viên làm mới cả nhóm. Khi nhóm đang được bài tập tham chiếu, giữ dữ liệu và giải thích lỗi 409.

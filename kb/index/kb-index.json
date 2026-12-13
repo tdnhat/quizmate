@@ -37,6 +37,7 @@
     "frontend/areas.json",
     "frontend/areas/account.md",
     "frontend/areas/app-shell.md",
+    "frontend/areas/classrooms.md",
     "frontend/areas/curriculum-management.md",
     "frontend/areas/curriculum.md",
     "frontend/areas/discover.md",
@@ -679,6 +680,18 @@
           "/forbidden",
           "/404",
           "*"
+        ]
+      },
+      {
+        "file": "frontend/areas/classrooms.md",
+        "headings": [
+          "Owns",
+          "Layout"
+        ],
+        "area": "classrooms",
+        "routes": [
+          "/classrooms",
+          "/classrooms/:classroomId"
         ]
       },
       {

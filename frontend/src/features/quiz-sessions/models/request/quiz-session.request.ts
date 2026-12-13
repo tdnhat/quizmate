@@ -2,6 +2,7 @@ import type { AnswerFields } from '@/features/quizzes';
 
 export interface CreateQuizSessionRequest {
 	quizId: number;
+	classroomId?: number | null;
 }
 
 export interface CreateGuestSessionTokenRequest {

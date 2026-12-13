@@ -42,6 +42,21 @@ Use synthetic records. Capture the revision, actor, date, actual result and evid
 | P2-6 | Student changes curriculum in Settings. Teacher changes subject in Studio with tagged questions | Old grade and all dependent topic IDs clear. Saved unavailable values remain identifiable and cannot be picked anew | Not run | Not run |
 | P2-7 | Admin or teacher encounters a failed detail request, retries, then submits a duplicate name | No blank edit overwrites a record. Retry reloads detail and conflict preserves inputs | Not run | Not run |
 
+## P3 classrooms and live hosting
+
+Use the owning teacher, another teacher and two students in isolated sessions. Record revision, date, tester and observed behavior for each viewport. Redact codes and personal information from captures.
+
+| ID | Actor and action | Expected | Desktop | Phone |
+|---|---|---|---|---|
+| P3-1 | Teacher creates a classroom with approval and a subject, edits its name, searches and reloads | Teaching list and detail show saved data. Changing subject resets dependent IDs. Students cannot open management actions | Not run | Not run |
+| P3-2 | Student joins by code, reloads Enrolled, withdraws and rejoins | Pending survives reload. No active-only detail link. Withdrawal removes the entry. Rejoining needs approval | Not run | Not run |
+| P3-3 | Owner approves the student and replaces the code. Second student tries both codes | Refresh opens approved class. Old code fails, new code works. Members see active roster only | Not run | Not run |
+| P3-4 | Owner creates two groups, renames one, updates membership, then removes a student | Only active students are selectable. Both the roster and group lists refresh. Removed student loses access | Not run | Not run |
+| P3-5 | Owner deletes an unused group and then one targeted by an assignment fixture | First deletion succeeds. A 409 keeps the second group and confirmation dialog intact with corrective guidance | Not run | Not run |
+| P3-6 | Teacher archives a classroom, filters archived records, restores and deletes a disposable class | Archived join fails. Restore returns controls. Cancel preserves the record. Confirm removes it | Not run | Not run |
+| P3-7 | Owner hosts a published quiz from class, reloads host page and reconnects a participant. Another teacher attempts to host against the same class | One session linked to the classroom, same host and participant after reconnect. Other teacher refused. Library hosting omits classroomId | Not run | Not run |
+| P3-8 | Student leaves, then another account signs in. Open the former class directly | No stale group or roster data. A non-member receives no classroom details | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.

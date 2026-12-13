@@ -1,0 +1,206 @@
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { SubjectPickerContainer, type SubjectResponse } from '@/features/curriculum';
+import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
+import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
+import { FormField } from '@/shared/forms/form-field';
+import { EDUCATION_STAGE_VALUES, type EducationStage } from '@/shared/types/enums';
+import { FormDialog } from '@/shared/ui/form-dialog';
+import { Input } from '@/shared/ui/input';
+import { Textarea } from '@/shared/ui/textarea';
+import { Checkbox } from '@/shared/ui/checkbox';
+import type { Classroom } from '../models/classrooms';
+import { roomSchema, joinSchema } from '../configurations/classrooms.schema';
+import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
+import { useJoinClassroom, useSaveClassroom } from '../hooks/classrooms.queries';
+
+interface Props {
+	close: () => void;
+	done: (id: number) => void;
+}
+export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
+	const save = useSaveClassroom(room?.id);
+	const [linked, setLinked] = useState(!!room?.subjectId);
+	const [subject, setSubject] = useState<SubjectResponse | null | undefined>(undefined);
+	const subjectId = subject === undefined ? room?.subjectId : subject?.id;
+	const form = useForm({
+		resolver: zodResolver(roomSchema),
+		mode: 'onChange',
+		defaultValues: {
+			name: room?.name ?? '',
+			description: room?.description ?? '',
+			educationStage: String(
+				EDUCATION_STAGE_VALUES[room?.educationStage ?? 'UpperSecondary'],
+			),
+			requireApproval: room?.requireApproval ?? false,
+		},
+	});
+	const submit = form.handleSubmit((values) => {
+		if (linked && !subjectId) return;
+		const unchanged =
+			subject === undefined &&
+			linked === !!room?.subjectId &&
+			Number(values.educationStage) ===
+				EDUCATION_STAGE_VALUES[room?.educationStage ?? 'UpperSecondary'];
+		save.mutate(
+			{
+				...values,
+				description: values.description || null,
+				educationStage: Number(values.educationStage),
+				subjectId: linked ? (subjectId ?? null) : null,
+				gradeId: unchanged
+					? (room?.gradeId ?? null)
+					: linked
+						? (subject?.gradeId ?? null)
+						: null,
+				curriculumId: unchanged
+					? (room?.curriculumId ?? null)
+					: linked
+						? (subject?.curriculumId ?? null)
+						: null,
+			},
+			{
+				onSuccess: done,
+				onError: (error) => {
+					if (isApiError(error))
+						applyApiFormErrors(error, {
+							setError: form.setError,
+							knownFields: [
+								'name',
+								'description',
+								'educationStage',
+								'requireApproval',
+							],
+						});
+				},
+			},
+		);
+	});
+	return (
+		<FormDialog
+			open
+			onOpenChange={(o) => {
+				if (!o) close();
+			}}
+			title={room ? M.editRoom : M.newRoom}
+			submitText={room ? M.save : M.newRoom}
+			isDirty={form.formState.isDirty || subject !== undefined}
+			submitDisabled={!form.formState.isValid || (linked && !subjectId)}
+			isSubmitting={save.isPending}
+			onSubmit={submit}
+		>
+			<fieldset
+				disabled={save.isPending}
+				className="max-h-[60dvh] space-y-4 overflow-y-auto p-1"
+			>
+				<FormField control={form.control} name="name" label={M.name} required>
+					{(field, props) => <Input {...field} {...props} maxLength={150} />}
+				</FormField>
+				<FormField control={form.control} name="description" label={M.description}>
+					{(field, props) => <Textarea {...field} {...props} rows={2} maxLength={1000} />}
+				</FormField>
+				<FormField control={form.control} name="educationStage" label={M.stage}>
+					{(field, props) => (
+						<select
+							{...field}
+							{...props}
+							disabled={linked}
+							className="w-full rounded-md border border-border-default bg-surface p-2"
+						>
+							{M.stages.map((stage, i) => (
+								<option key={stage} value={i}>
+									{stage}
+								</option>
+							))}
+						</select>
+					)}
+				</FormField>
+				<div className="flex gap-2">
+					<Checkbox
+						id="link-subject"
+						aria-label={M.specific}
+						checked={linked}
+						onCheckedChange={(value) => {
+							setLinked(value);
+							setSubject(null);
+						}}
+					/>
+					<label htmlFor="link-subject">{M.specific}</label>
+				</div>
+				{linked && (
+					<SubjectPickerContainer
+						idPrefix="room"
+						disabled={save.isPending}
+						subjectId={subjectId}
+						initialCurriculumId={subject === undefined ? room?.curriculumId : null}
+						initialGradeId={subject === undefined ? room?.gradeId : null}
+						savedSubjectName={room?.subjectName ?? undefined}
+						onSubjectChange={(s) => {
+							setSubject(s);
+							if (s)
+								form.setValue(
+									'educationStage',
+									String(
+										EDUCATION_STAGE_VALUES[s.educationStage as EducationStage],
+									),
+									{ shouldValidate: true, shouldDirty: true },
+								);
+						}}
+					/>
+				)}
+				<FormField control={form.control} name="requireApproval" label={M.approval}>
+					{(field, props) => (
+						<Checkbox
+							{...props}
+							aria-label={M.approval}
+							checked={field.value}
+							onCheckedChange={field.onChange}
+						/>
+					)}
+				</FormField>
+			</fieldset>
+			{save.error && <p role="alert">{getApiErrorMessage(save.error)}</p>}
+		</FormDialog>
+	);
+}
+
+export function JoinForm({ close, done, pending }: Props & { pending: () => void }) {
+	const join = useJoinClassroom();
+	const form = useForm({
+		resolver: zodResolver(joinSchema),
+		mode: 'onChange',
+		defaultValues: { joinCode: '' },
+	});
+	return (
+		<FormDialog
+			open
+			title={M.join}
+			description={M.joinHelp}
+			submitText={M.join}
+			onOpenChange={(o) => {
+				if (!o) close();
+			}}
+			isSubmitting={join.isPending}
+			submitDisabled={!form.formState.isValid}
+			onSubmit={form.handleSubmit(({ joinCode }) =>
+				join.mutate(joinCode, {
+					onSuccess: (r) => (r.status === 'Pending' ? pending() : done(r.classroomId)),
+				}),
+			)}
+		>
+			<FormField control={form.control} name="joinCode" label={M.code} required>
+				{(field, props) => (
+					<Input
+						{...field}
+						{...props}
+						maxLength={12}
+						autoComplete="off"
+						disabled={join.isPending}
+					/>
+				)}
+			</FormField>
+			{join.error && <p role="alert">{getApiErrorMessage(join.error)}</p>}
+		</FormDialog>
+	);
+}

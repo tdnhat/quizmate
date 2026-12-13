@@ -19,12 +19,13 @@ namespace QuizMate.Contracts.Classrooms.Responses
         public string JoinCode { get; set; } = string.Empty;
         public bool RequireApproval { get; set; }
         public bool IsArchived { get; set; }
+        public string? MembershipStatus { get; set; }
         public int ActiveMemberCount { get; set; }
         public int PendingMemberCount { get; set; }
         public int GroupCount { get; set; }
         public DateTime CreatedAt { get; set; }
 
-        public static Expression<Func<Classroom, ClassroomResponse>> GetSelection() =>
+        public static Expression<Func<Classroom, ClassroomResponse>> GetSelection(int? studentId = null) =>
             classroom => new ClassroomResponse
             {
                 Id = classroom.Id,
@@ -40,6 +41,10 @@ namespace QuizMate.Contracts.Classrooms.Responses
                 JoinCode = classroom.JoinCode,
                 RequireApproval = classroom.RequireApproval,
                 IsArchived = classroom.IsArchived,
+                MembershipStatus = studentId == null ? null : classroom.Members
+                    .Where(member => member.StudentId == studentId)
+                    .Select(member => member.Status.ToString())
+                    .FirstOrDefault(),
                 ActiveMemberCount = classroom.Members.Count(member => member.Status == ClassroomMemberStatus.Active),
                 PendingMemberCount = classroom.Members.Count(member => member.Status == ClassroomMemberStatus.Pending),
                 GroupCount = classroom.Groups.Count,

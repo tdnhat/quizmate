@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Infrastructure.Data;
 using QuizMate.Contracts.Assignments.Responses;
 using QuizMate.Contracts.Classrooms.Responses;
 using QuizMate.Contracts.Common;
@@ -90,6 +93,27 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task HostSession_ClassroomOwnerPersistsLink_OtherTeacherForbidden()
+    {
+        var owner = await CreateTeacherAsync();
+        var other = await CreateTeacherAsync();
+        var room = await CreateClassroomAsync(owner);
+        var quiz = await api.CreateQuizAsync(owner);
+        var request = new { quizId = quiz.Id, classroomId = room.Id };
+        using var outsider = api.Client(other);
+        await (await outsider.PostAsJsonAsync("/api/quiz-sessions", request))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+
+        using var host = api.Client(owner);
+        var sessionId = await (await host.PostAsJsonAsync("/api/quiz-sessions", request))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var stored = await db.QuizSessions.AsNoTracking().SingleAsync(session => session.Id == sessionId);
+        Assert.Equal(room.Id, stored.ClassroomId);
+    }
+
+    [Fact]
     public async Task GetEnrolled_IncludesActiveAndPendingButNotRemoved()
     {
         var teacher = await CreateTeacherAsync();
@@ -105,7 +129,10 @@ public sealed class ClassroomTests(QuizMateApiFactory api)
         await (await api.Client(student).DeleteAsync($"/api/classrooms/{left.Id}/members/{student.Id}"))
             .ShouldHaveStatus(HttpStatusCode.NoContent);
 
-        var ids = await ListIdsAsync(api.Client(student), "/api/classrooms/enrolled?pageSize=100");
+        var page = await api.Client(student).GetAsync<PagingResult<ClassroomResponse>>("/api/classrooms/enrolled?pageSize=100");
+        Assert.Equal("Active", page.Items.Single(item => item.Id == open.Id).MembershipStatus);
+        Assert.Equal("Pending", page.Items.Single(item => item.Id == gated.Id).MembershipStatus);
+        var ids = page.Items.Select(item => item.Id);
 
         Assert.Contains(open.Id, ids);
         Assert.Contains(gated.Id, ids);

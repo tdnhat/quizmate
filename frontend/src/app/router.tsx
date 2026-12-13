@@ -6,6 +6,7 @@ import { CurriculumManagementPage } from '@/features/curriculum-management/lazy'
 import { SubjectsPage, SubjectDetailPage } from '@/features/curriculum/lazy';
 import { HomePage } from '@/features/discover/lazy';
 import { LandingPage } from '@/features/landing/lazy';
+import { ClassroomsPage, ClassroomDetailPage } from '@/features/classrooms/lazy';
 import { LibraryPage } from '@/features/library/lazy';
 import {
 	JoinQuizPage,
@@ -105,6 +106,8 @@ export const router = createBrowserRouter([
 						element: <RequireAuth />,
 						children: [
 							{ path: APP_ROUTES.home, element: <HomePage /> },
+							{ path: APP_ROUTES.classrooms, element: <ClassroomsPage /> },
+							{ path: '/classrooms/:classroomId', element: <ClassroomDetailPage /> },
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
 							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },

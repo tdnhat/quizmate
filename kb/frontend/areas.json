@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 15,
-        "lines": 1230,
+        "lines": 1235,
         "components": 11,
         "useState": 12
       },
@@ -25,7 +25,7 @@
     "shared": {
       "metrics": {
         "files": 97,
-        "lines": 5874,
+        "lines": 5893,
         "filesOver300": 1,
         "components": 148,
         "hooks": 10,
@@ -87,6 +87,29 @@
         "features/account/models",
         "features/account/utils",
         "features/account/views"
+      ]
+    },
+    "classrooms": {
+      "metrics": {
+        "files": 15,
+        "lines": 1363,
+        "components": 9,
+        "hooks": 11,
+        "useQuery": 4,
+        "useMutation": 2,
+        "useState": 9,
+        "httpCallSites": 18,
+        "testFiles": 1,
+        "unreferencedFiles": 1
+      },
+      "folders": [
+        "features/classrooms",
+        "features/classrooms/api",
+        "features/classrooms/configurations",
+        "features/classrooms/containers",
+        "features/classrooms/hooks",
+        "features/classrooms/models",
+        "features/classrooms/views"
       ]
     },
     "curriculum": {
@@ -188,7 +211,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1065,
+        "lines": 1066,
         "components": 5,
         "hooks": 10,
         "useQuery": 4,
@@ -210,7 +233,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 17,
-        "lines": 2293,
+        "lines": 2294,
         "filesOver300": 2,
         "components": 8,
         "hooks": 8,
