@@ -134,7 +134,8 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         await SubmitAsync(host.Client(fastUser), quiz, correct: 3, timeTaken: 15);
 
         var leaderboard = await WaitForLeaderboardAsync(
-            host.Client(fastUser), quiz.Id, lb => lb.TotalRankedUsers == 2);
+            // Top entries and the total are separate Redis reads, so wait until both include the second submit.
+            host.Client(fastUser), quiz.Id, lb => lb.TotalRankedUsers == 2 && lb.Entries.Count == 2);
 
         Assert.Equal(new[] { fastUser.Id, slowUser.Id }, leaderboard.Entries.Select(e => e.UserId).ToArray());
         Assert.Equal(new[] { 1, 2 }, leaderboard.Entries.Select(e => e.Rank).ToArray());
