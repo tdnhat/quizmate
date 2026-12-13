@@ -14,7 +14,7 @@ export function DiscoverContainer() {
 	const quizzesQuery = useRecommendedQuizzes();
 
 	return (
-		<div className="mx-auto flex max-w-6xl flex-col gap-8 p-4">
+		<div className="page-data flex flex-col gap-8">
 			<div className="space-y-4">
 				<PageHeader title={DISCOVER_MESSAGES.title} subtitle={DISCOVER_MESSAGES.subtitle} />
 

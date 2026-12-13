@@ -74,7 +74,7 @@ export function LibraryContainer() {
 	};
 
 	return (
-		<div className="@container mx-auto max-w-6xl space-y-6 py-4 sm:px-4">
+		<div className="@container page-data space-y-6">
 			<PageHeader
 				title={LIBRARY_MESSAGES.title}
 				subtitle={LIBRARY_MESSAGES.subtitle}

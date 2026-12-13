@@ -61,7 +61,7 @@ function RoomDetail({ id }: { id: number }) {
 	const depart = () => navigate(APP_ROUTES.classrooms, { replace: true });
 	const modal = typeof dialog === 'object' ? dialog : null;
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+		<div className="page-data space-y-6">
 			<PageHeader
 				title={room.name}
 				subtitle={room.description || undefined}

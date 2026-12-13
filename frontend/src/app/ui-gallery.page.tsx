@@ -11,6 +11,7 @@ import { FormDialog } from '@/shared/ui/form-dialog';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { LoadError } from '@/shared/ui/load-error';
+import { PageHeader } from '@/shared/ui/page-header';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Pagination } from '@/shared/ui/pagination';
 import { Radio, RadioGroup } from '@/shared/ui/radio';
@@ -33,6 +34,11 @@ const SAMPLE_ROWS: SampleRow[] = [
 	{ id: 1, name: 'Science & Nature', status: 'Active' },
 	{ id: 2, name: 'World History', status: 'Draft' },
 ];
+
+const GALLERY_MESSAGES = {
+	title: 'QuizMate V2 UI Gallery',
+	subtitle: 'Development-only showcase of shared UI composites and semantic tokens.',
+};
 
 const RESULT_SAMPLE = {
 	title: 'Sample quiz results',
@@ -206,15 +212,11 @@ export function UiGalleryPage() {
 
 	return (
 		<div data-ui-gallery="" className="mx-auto max-w-5xl space-y-6 p-4 sm:space-y-8 sm:p-8">
-			<div className="flex flex-wrap items-center justify-between gap-stack-md">
-				<div>
-					<h1 className="type-h1 text-text-primary">QuizMate V2 UI Gallery</h1>
-					<p className="type-small text-text-secondary">
-						Development-only showcase of shared UI composites and semantic tokens.
-					</p>
-				</div>
-				<ThemeModeControl size="sm" />
-			</div>
+			<PageHeader
+				title={GALLERY_MESSAGES.title}
+				subtitle={GALLERY_MESSAGES.subtitle}
+				actions={<ThemeModeControl size="sm" />}
+			/>
 
 			<section className="overflow-hidden rounded-container border bg-surface">
 				<div className="bg-notebook-grid flex flex-wrap items-center justify-between gap-stack-md p-stack-md">

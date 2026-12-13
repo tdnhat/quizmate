@@ -1,3 +1,4 @@
+import { PageHeader } from '@/shared/ui/page-header';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
@@ -10,7 +11,11 @@ import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
-import { ADMIN_MESSAGES, QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
+import {
+	ADMIN_MESSAGES,
+	QUIZ_RESULTS_MESSAGES,
+	QUIZZES_BROWSE_MESSAGES,
+} from '../configurations/messages.const';
 import { readPage } from '../models/admin';
 import { useResultById } from '../hooks/quizzes.queries';
 import { ResultQuestionReviewView } from '../views/result-question-review.view';
@@ -29,7 +34,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 
 	if (!resultId) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-reading">
 				<LoadError
 					mode="page"
 					title={QUIZ_RESULTS_MESSAGES.notFoundTitle}
@@ -46,7 +51,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 	const result = resultQuery.data;
 	if (resultQuery.isError || !result || result.id !== resultId) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-reading">
 				<LoadError
 					mode="page"
 					title={QUIZ_RESULTS_MESSAGES.notFoundTitle}
@@ -63,7 +68,19 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 	const totalsHidden = result.answersRevealed !== true;
 
 	return (
-		<div className="container mx-auto max-w-4xl space-y-6 p-4">
+		<div className="page-reading space-y-6">
+			<PageHeader
+				title={result.quiz.title}
+				breadcrumbs={[
+					admin
+						? { label: ADMIN_MESSAGES.results, to: back }
+						: {
+								label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes,
+								to: APP_ROUTES.quizzes,
+							},
+					{ label: result.quiz.title },
+				]}
+			/>
 			{admin && (
 				<p>
 					{ADMIN_MESSAGES.attempt} #{result.id} · {ADMIN_MESSAGES.student} {result.userId}
@@ -84,24 +101,19 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 						<Trophy className="h-7 w-7" aria-hidden="true" />
 					</div>
 
-					<div className="space-y-1">
-						{!totalsHidden && (
-							<Badge
-								className={
-									result.isPassed
-										? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
-										: 'bg-danger-subtle text-danger-foreground hover:bg-danger-subtle'
-								}
-							>
-								{result.isPassed
-									? QUIZ_RESULTS_MESSAGES.passedBadge
-									: QUIZ_RESULTS_MESSAGES.failedBadge}
-							</Badge>
-						)}
-						<h1 className="text-2xl font-bold text-text-primary">
-							{result.quiz.title}
-						</h1>
-					</div>
+					{!totalsHidden && (
+						<Badge
+							className={
+								result.isPassed
+									? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
+									: 'bg-danger-subtle text-danger-foreground hover:bg-danger-subtle'
+							}
+						>
+							{result.isPassed
+								? QUIZ_RESULTS_MESSAGES.passedBadge
+								: QUIZ_RESULTS_MESSAGES.failedBadge}
+						</Badge>
+					)}
 
 					<div className="flex flex-wrap items-center justify-center gap-4 text-sm">
 						{!totalsHidden && (

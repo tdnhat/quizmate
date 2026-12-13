@@ -20,7 +20,7 @@ export default function LearningContainer() {
 	const { skills, mistakes } = useLearning(f);
 	const pending = skills.data?.hasPendingAnalytics;
 	return (
-		<div className="container mx-auto max-w-5xl space-y-7 p-4">
+		<div className="page-data space-y-7">
 			<PageHeader
 				title={M.learning}
 				actions={

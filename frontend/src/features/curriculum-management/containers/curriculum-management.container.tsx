@@ -44,7 +44,7 @@ export function CurriculumManagementContainer() {
 	const tab = params.get('tab');
 	const selected = tab === 'grades' || tab === 'curriculums' ? tab : 'subjects';
 	return (
-		<div className="container mx-auto max-w-6xl space-y-4 p-4">
+		<div className="page-data space-y-4">
 			<nav aria-label={M.nav} className="flex flex-wrap gap-2">
 				{(['curriculums', 'grades', 'subjects'] as const).map((key) => (
 					<Button

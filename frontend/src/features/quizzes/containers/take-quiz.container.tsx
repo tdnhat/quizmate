@@ -1,3 +1,4 @@
+import { PageHeader } from '@/shared/ui/page-header';
 import { Button as ActionButton } from '@ui-sdk/react/button';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
@@ -46,7 +47,7 @@ export function TakeQuizContainer() {
 			(quiz.id !== quizId || String(quiz.publishedId) !== pinned || !quiz.publishedId))
 	) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-data">
 				<LoadError
 					mode="page"
 					title={TAKE_QUIZ_MESSAGES.loadErrorTitle}
@@ -217,12 +218,10 @@ export function QuizAttempt({
 	};
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 p-4">
+		<div className="page-data space-y-6">
 			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-4">
-				<div>
-					<h1 className="text-lg font-semibold text-text-primary [overflow-wrap:anywhere]">
-						{quiz.title}
-					</h1>
+				<div className="min-w-0 flex-[1_1_18rem]">
+					<PageHeader title={quiz.title} />
 					<p className="text-xs text-text-secondary">
 						{TAKE_QUIZ_MESSAGES.questionProgress(safeIndex + 1, total)} ·{' '}
 						{TAKE_QUIZ_MESSAGES.answeredCount(answeredCount, total)}

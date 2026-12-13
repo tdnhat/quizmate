@@ -16,7 +16,7 @@ export default function AdminResultsContainer() {
 	const page = readPage(params);
 	const q = useAllResults(page);
 	return (
-		<div className="container mx-auto max-w-6xl space-y-5 p-4">
+		<div className="page-data space-y-5">
 			<PageHeader
 				title={M.results}
 				actions={

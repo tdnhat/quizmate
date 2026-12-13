@@ -63,7 +63,7 @@ export function SubjectDetailContainer() {
 
 	if (subjectQuery.isError) {
 		return (
-			<div className="container mx-auto max-w-6xl p-4">
+			<div className="page-data">
 				<LoadError
 					mode="page"
 					title={SUBJECT_DETAIL_MESSAGES.notFoundTitle}
@@ -80,7 +80,7 @@ export function SubjectDetailContainer() {
 	const quizzes = quizzesPage?.items ?? [];
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 p-4">
+		<div className="page-data space-y-6">
 			<PageHeader
 				actions={
 					canManage && subject ? (

@@ -1,3 +1,4 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
@@ -42,12 +43,17 @@ function Detail({ id }: { id: number }) {
 	const back = R.classAssignments(a.classroomId);
 	const toggle = a.status === 'Closed' ? 'reopen' : 'close';
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+		<div className="page-reading space-y-6">
 			<PageHeader
 				title={a.title}
 				subtitle={a.quizTitle}
 				eyebrow={M.modes[a.mode] + ' · ' + availability(a)}
-				breadcrumbs={[{ label: a.classroomName, to: back }, { label: a.title }]}
+				breadcrumbs={[
+					{ label: UI_MESSAGES.breadcrumb.classrooms, to: R.classrooms },
+					{ label: a.classroomName, to: R.classroom(a.classroomId) },
+					{ label: M.title, to: back },
+					{ label: a.title },
+				]}
 				actions={
 					<div className="flex flex-wrap gap-2">
 						{a.canManage && (

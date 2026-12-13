@@ -125,7 +125,7 @@ export function SettingsContainer() {
 	};
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 p-4">
+		<div className="page-reading space-y-6">
 			<PageHeader
 				title={ACCOUNT_SETTINGS_MESSAGES.title}
 				subtitle={ACCOUNT_SETTINGS_MESSAGES.subtitle}

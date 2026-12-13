@@ -1,3 +1,4 @@
+import { PageHeader } from '@/shared/ui/page-header';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -10,14 +11,6 @@ import { cn } from '@/lib/cn';
 import { useSession } from '@/shared/auth/use-session';
 import { BookOpen, Bookmark, Clock, Pencil, Play, Radio, Star, Users } from '@/shared/icons';
 import { notify } from '@/shared/notify';
-import {
-	Breadcrumb,
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbList,
-	BreadcrumbPage,
-	BreadcrumbSeparator,
-} from '@/shared/ui/breadcrumb';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader } from '@/shared/ui/card';
 import { LoadError } from '@/shared/ui/load-error';
@@ -57,8 +50,8 @@ export function QuizDetailContainer() {
 
 	if (!quizId)
 		return (
-			<div className="container mx-auto max-w-3xl space-y-4 p-4">
-				<h1 className="text-xl font-semibold">{QUIZ_DETAIL_MESSAGES.notFoundTitle}</h1>
+			<div className="page-reading space-y-4">
+				<PageHeader title={QUIZ_DETAIL_MESSAGES.notFoundTitle} />
 				<p>{QUIZ_DETAIL_MESSAGES.legacy}</p>
 				<Button asChild>
 					<Link to={APP_ROUTES.quizzesAll}>{QUIZ_DETAIL_MESSAGES.browse}</Link>
@@ -71,7 +64,7 @@ export function QuizDetailContainer() {
 
 	if (quizQuery.isError || !quiz) {
 		return (
-			<div className="container mx-auto max-w-6xl p-4">
+			<div className="page-reading">
 				<LoadError
 					mode="page"
 					title={QUIZ_DETAIL_MESSAGES.notFoundTitle}
@@ -89,30 +82,17 @@ export function QuizDetailContainer() {
 	const statusLabel = QUIZ_DETAIL_MESSAGES.statusBadge[quiz.status];
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-6 p-4">
-			<Breadcrumb>
-				<BreadcrumbList>
-					<BreadcrumbItem>
-						<BreadcrumbLink asChild>
-							<Link to={APP_ROUTES.home}>
-								{QUIZZES_BROWSE_MESSAGES.breadcrumbHome}
-							</Link>
-						</BreadcrumbLink>
-					</BreadcrumbItem>
-					<BreadcrumbSeparator />
-					<BreadcrumbItem>
-						<BreadcrumbLink asChild>
-							<Link to={APP_ROUTES.quizzes}>
-								{QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes}
-							</Link>
-						</BreadcrumbLink>
-					</BreadcrumbItem>
-					<BreadcrumbSeparator />
-					<BreadcrumbItem>
-						<BreadcrumbPage>{quiz.title}</BreadcrumbPage>
-					</BreadcrumbItem>
-				</BreadcrumbList>
-			</Breadcrumb>
+		<div className="page-reading space-y-6">
+			<PageHeader
+				title={quiz.title}
+				breadcrumbs={[
+					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes, to: APP_ROUTES.quizzes },
+					{ label: quiz.title },
+				]}
+				icon={
+					!quiz.thumbnail && <BookOpen className="size-5 shrink-0" aria-hidden="true" />
+				}
+			/>
 
 			<Card className="py-0">
 				<CardContent
@@ -158,18 +138,6 @@ export function QuizDetailContainer() {
 										{quiz.rating.toFixed(1)}
 									</span>
 								)}
-							</div>
-
-							<div className="flex min-w-0 items-start gap-2.5">
-								{!quiz.thumbnail && (
-									<BookOpen
-										className="mt-1.5 size-5 shrink-0 text-brand"
-										aria-hidden="true"
-									/>
-								)}
-								<h1 className="min-w-0 text-2xl leading-tight font-semibold text-text-primary [overflow-wrap:anywhere] sm:text-3xl">
-									{quiz.title}
-								</h1>
 							</div>
 							{quiz.description && (
 								<p className="text-sm text-text-secondary">{quiz.description}</p>

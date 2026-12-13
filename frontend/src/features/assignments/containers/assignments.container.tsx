@@ -1,3 +1,4 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
@@ -47,12 +48,13 @@ function List({ id }: { id: number }) {
 		);
 	if (id && !room.data) return <Skeleton className="h-40" />;
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+		<div className="page-data space-y-6">
 			<PageHeader
 				title={show ? M.book : id ? M.title : M.mine}
 				breadcrumbs={
 					id
 						? [
+								{ label: UI_MESSAGES.breadcrumb.classrooms, to: R.classrooms },
 								{ label: room.data?.name ?? M.members, to: R.classroom(id) },
 								{ label: show ? M.book : M.title },
 							]

@@ -13,7 +13,7 @@ export function QuizzesOverviewContainer() {
 	const all = useQuizzesList({ isPublic: true, page: 1, pageSize: 6 });
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-10 p-4">
+		<div className="page-data space-y-10">
 			<PageHeader
 				title={QUIZZES_BROWSE_MESSAGES.title}
 				subtitle={QUIZZES_BROWSE_MESSAGES.subtitle}

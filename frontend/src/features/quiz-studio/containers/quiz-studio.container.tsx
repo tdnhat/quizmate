@@ -1,3 +1,4 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
@@ -201,7 +202,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 
 	if (mode === 'edit' && !parsedId) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-reading">
 				<LoadError
 					mode="page"
 					title={QUIZ_STUDIO_MESSAGES.loadErrorTitle}
@@ -217,7 +218,7 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 
 	if (mode === 'edit' && (draftQuery.isError || !draftQuery.data)) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-reading">
 				<LoadError
 					mode="page"
 					title={QUIZ_STUDIO_MESSAGES.loadErrorTitle}
@@ -403,15 +404,18 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 		if (path) form.setFocus(path as Parameters<typeof form.setFocus>[0]);
 	};
 
+	const pageTitle =
+		mode === 'edit' ? QUIZ_STUDIO_MESSAGES.editTitle : QUIZ_STUDIO_MESSAGES.createTitle;
+
 	return (
-		<div className="@container mx-auto max-w-5xl space-y-6 p-4 pb-40 sm:pb-24">
+		<div className="@container page-reading space-y-6 pb-40 sm:pb-24">
 			<div>
 				<PageHeader
-					title={
-						mode === 'edit'
-							? QUIZ_STUDIO_MESSAGES.editTitle
-							: QUIZ_STUDIO_MESSAGES.createTitle
-					}
+					breadcrumbs={[
+						{ label: UI_MESSAGES.breadcrumb.library, to: APP_ROUTES.library },
+						{ label: pageTitle },
+					]}
+					title={pageTitle}
 					subtitle={QUIZ_STUDIO_MESSAGES.subtitle}
 					titleAddon={
 						publishStateLabel && (

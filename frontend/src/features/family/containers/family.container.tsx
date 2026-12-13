@@ -61,7 +61,7 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 		select(person);
 	};
 	return (
-		<div className="container mx-auto max-w-5xl space-y-7 p-4">
+		<div className="page-data space-y-7">
 			<PageHeader
 				title={M.title}
 				actions={

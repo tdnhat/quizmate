@@ -1,3 +1,4 @@
+import { PageHeader } from '@/shared/ui/page-header';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -227,7 +228,7 @@ export function HostSessionContainer() {
 
 	if (error || !session) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-data">
 				<LoadError
 					mode="page"
 					message={error ?? undefined}
@@ -299,13 +300,13 @@ export function HostSessionContainer() {
 	};
 
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+		<div className="page-data space-y-6">
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div>
-					<h1 className="text-2xl font-bold text-text-primary">
-						{QUIZ_SESSIONS_MESSAGES.host.title}
-					</h1>
-					<p className="text-sm text-text-secondary">{session.quizTitle}</p>
+				<div className="min-w-0 sm:flex-1">
+					<PageHeader
+						title={QUIZ_SESSIONS_MESSAGES.host.title}
+						subtitle={session.quizTitle}
+					/>
 					{!isLive && phase !== 'ended' && (
 						<p role="status" className="mt-1 text-xs text-text-muted">
 							{QUIZ_SESSIONS_MESSAGES.host.liveUnavailable}

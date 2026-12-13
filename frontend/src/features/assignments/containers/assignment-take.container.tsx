@@ -19,7 +19,7 @@ export default function AssignmentTakeContainer() {
 	if (query.isLoading) return <PageLoader />;
 	if (!query.data || query.isError || !query.data.quiz.questions.length)
 		return (
-			<div className="container mx-auto space-y-4 p-4">
+			<div className="page-reading space-y-4">
 				<LoadError
 					mode="inline"
 					message={query.error ? getApiErrorMessage(query.error) : M.invalid}

@@ -1,4 +1,11 @@
 export const UI_MESSAGES = {
+	breadcrumb: {
+		label: 'Breadcrumb',
+		classrooms: 'Classrooms',
+		quizzes: 'Quizzes',
+		library: 'Library',
+		sessions: 'Hosted sessions',
+	},
 	audioUnavailable: 'Audio could not be played.',
 	retryAudio: 'Retry audio',
 	common: {

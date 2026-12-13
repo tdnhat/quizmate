@@ -41,7 +41,7 @@ export function ClassroomsContainer() {
 		setParams(next, { replace: true });
 	};
 	return (
-		<div className="container mx-auto max-w-6xl space-y-5 p-4">
+		<div className="page-data space-y-5">
 			<PageHeader
 				title={M.title}
 				actions={

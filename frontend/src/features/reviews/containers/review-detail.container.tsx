@@ -1,3 +1,4 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
@@ -20,8 +21,14 @@ export default function ReviewDetailContainer() {
 		(isApiError(q.error) && [403, 404].includes(q.error.status)) ||
 		(!!review && (review.id !== reviewId || review.quizId !== quizId));
 	return (
-		<div className="container mx-auto max-w-3xl space-y-5 p-4">
-			<PageHeader title={M.detail} />
+		<div className="page-reading space-y-5">
+			<PageHeader
+				title={M.detail}
+				breadcrumbs={[
+					{ label: UI_MESSAGES.breadcrumb.quizzes, to: APP_ROUTES.quizzes },
+					{ label: M.detail },
+				]}
+			/>
 			{missing ? (
 				<p role="alert">{M.missing}</p>
 			) : q.isError ? (

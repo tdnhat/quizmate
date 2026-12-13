@@ -50,7 +50,7 @@ export function SubjectsOverviewContainer() {
 	const page = subjects.data;
 
 	return (
-		<div className="container mx-auto max-w-6xl space-y-10 p-4">
+		<div className="page-data space-y-10">
 			<PageHeader
 				title={SUBJECTS_BROWSE_MESSAGES.title}
 				subtitle={SUBJECTS_BROWSE_MESSAGES.subtitle}

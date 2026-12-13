@@ -1,3 +1,4 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
@@ -24,7 +25,7 @@ export function SessionReportContainer() {
 
 	if (!sessionId) {
 		return (
-			<div className="container mx-auto max-w-5xl p-4">
+			<div className="page-data">
 				<LoadError
 					mode="page"
 					title={QUIZ_SESSIONS_MESSAGES.report.loadErrorTitle}
@@ -41,7 +42,7 @@ export function SessionReportContainer() {
 	const report = reportQuery.data;
 	if (reportQuery.isError || !report) {
 		return (
-			<div className="container mx-auto max-w-5xl p-4">
+			<div className="page-data">
 				<LoadError
 					mode="page"
 					title={QUIZ_SESSIONS_MESSAGES.report.loadErrorTitle}
@@ -55,9 +56,14 @@ export function SessionReportContainer() {
 	const heldAt = formatDateTime(report.startedAt ?? report.completedAt);
 
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+		<div className="page-data space-y-6">
 			<PageHeader
 				title={QUIZ_SESSIONS_MESSAGES.report.title}
+				breadcrumbs={[
+					{ label: UI_MESSAGES.breadcrumb.library, to: APP_ROUTES.library },
+					{ label: UI_MESSAGES.breadcrumb.sessions, to: APP_ROUTES.library + '?tab=sessions' },
+					{ label: QUIZ_SESSIONS_MESSAGES.report.title },
+				]}
 				subtitle={
 					heldAt
 						? `${report.quizTitle} · ${QUIZ_SESSIONS_MESSAGES.report.heldAt(heldAt)}`

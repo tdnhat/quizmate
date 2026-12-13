@@ -1,3 +1,4 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -39,10 +40,11 @@ function ClassTopics({ room }: { room: Classroom }) {
 	const [topic, setTopic] = useState<Topic>();
 	const q = useHeatmap(room.id, subject);
 	return (
-		<div className="container mx-auto max-w-6xl space-y-5 p-4">
+		<div className="page-data space-y-5">
 			<PageHeader
 				title={M.heatmap}
 				breadcrumbs={[
+					{ label: UI_MESSAGES.breadcrumb.classrooms, to: APP_ROUTES.classrooms },
 					{ label: room.name, to: APP_ROUTES.classroom(room.id) },
 					{ label: M.heatmap },
 				]}

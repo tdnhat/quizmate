@@ -41,7 +41,7 @@ export function StartHostSessionContainer() {
 
 	if (error) {
 		return (
-			<div className="container mx-auto max-w-4xl p-4">
+			<div className="page-reading">
 				<LoadError mode="page" message={error} onRetry={() => void createSession()} />
 			</div>
 		);

@@ -33,8 +33,8 @@ export function AppLayout() {
 				<div className="flex min-h-screen w-full overflow-hidden bg-surface-subtle pt-16">
 					<NavigationRail />
 					<div className="flex w-full flex-1 flex-col overflow-hidden">
-						<main className="w-full max-w-full flex-1 overflow-y-auto bg-surface-subtle p-4">
-							<div className="mx-auto w-full max-w-7xl">
+						<main className="w-full max-w-full flex-1 overflow-y-auto bg-surface-subtle px-page-x-mobile py-stack-lg md:px-stack-lg lg:px-page-x-desktop">
+							<div className="page-data">
 								<Suspense fallback={<PageLoader />}>
 									<Outlet />
 								</Suspense>

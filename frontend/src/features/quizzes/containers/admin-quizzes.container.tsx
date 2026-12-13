@@ -40,7 +40,7 @@ export default function AdminQuizzesContainer() {
 		{ key: 'sort', label: M.sort, value: filter.sortBy, options: M.sortOptions },
 	];
 	return (
-		<div className="container mx-auto max-w-6xl space-y-5 p-4">
+		<div className="page-data space-y-5">
 			<PageHeader
 				title={M.quizzes}
 				actions={

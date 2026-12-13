@@ -16,7 +16,7 @@ export default function QuestionBankContainer() {
 		return <Navigate replace to={APP_ROUTES.forbidden} />;
 	const close = () => set(null);
 	return (
-		<div className="container mx-auto max-w-5xl space-y-6 p-4">
+		<div className="page-data space-y-6">
 			<PageHeader
 				title={M.title}
 				actions={

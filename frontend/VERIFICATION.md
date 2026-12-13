@@ -2,6 +2,13 @@
 
 ## Redesign M2 · Shared controls
 
+2026-12-13 · Chrome · M2-02
+
+- Verified the shared heading and theme controls on `/__ui`. The dark busy button retained a full-contrast label and spinner.
+- On `/quizzes`, Chrome exposed a Breadcrumb navigation landmark and Explore Quizzes heading. The heading and description fit at 100% and 400% zoom. The local API was unreachable. Only the error state rendered. Repeated error panels and the connection toast remain for M2-06.
+- Source review covered AppLayout content headers, the 960 px reading width and the 1280 px data width. Loading-only redirects and error-only branches retain their state components. The detector flagged the existing labeled AI generation icon in Studio, which is unrelated to heading layout.
+- Still pending authenticated routes, data-loaded states, exact phone and tablet viewports, project lint, builds and tests.
+
 2026-12-13 · Chrome · local `/__ui` · M2-01
 
 - In dark mode, tabbed to Curriculum, saw “Choose curriculum”, then selected World History with Enter, End, Enter. Entering “Tiếng Việt” cleared the title error.
