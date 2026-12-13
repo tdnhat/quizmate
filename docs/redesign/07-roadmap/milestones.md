@@ -1,0 +1,17 @@
+# Milestones
+
+Chưa bắt đầu. Ước lượng tương đối (S ≈ ≤1 ngày, M ≈ 2–3 ngày, L ≈ 1 tuần, XL > 1 tuần) cho 1 dev frontend; không phải cam kết.
+
+| Milestone | Mục tiêu | Task | Exit criteria |
+| --- | --- | --- | --- |
+| M1 Foundations | Token, font, motion, texture | M1-01..04 | Token mới cùng tồn tại với alias cũ; không thay đổi thị giác ngoài font khi chưa bật |
+| M2 Core components | Chuẩn hoá component dùng chung | M2-01..07 | `/__ui` (R40, local) hiển thị đủ states; RT-X01..04 pass |
+| M3 Shell & navigation | Rail nhóm, header gọn, mobile nav, hết flash guest | M3-01..05 | RT-R00 pass ở 3 viewport |
+| M4 Public & auth | Landing, auth | M4-01..02 | RT-R01, R04, R05, R09 pass |
+| M5 Learning core | Làm bài, kết quả, play, Home, discover | M5-01..07 + BE-01 | RT-F01..F03 pass; PT-01..03 tái hiện trên app thật |
+| M6 Creation | Studio, question bank, library | M6-01..03 | RT-F04 pass; I-13, I-14 đóng |
+| M7 Teach, family, admin | Classroom, learning, family, settings, admin | M7-01..05 + BE-02 | RT-F05, F06 pass |
+| M8 Responsive & a11y | Pass toàn route | M8-01..02 | axe 0 lỗi serious/critical; reflow 390 không cuộn ngang ngoài bảng có chủ đích |
+| M9 Verification | Visual regression + chạy toàn bộ RT | M9-01..02 | [redesign-test-cases.md](../08-testing/redesign-test-cases.md) không còn Pending |
+
+Thứ tự ưu tiên giao giá trị sớm: M1 → M2 → M3 → **M5** → M6 → M7 → M4 → M8 → M9 (M4 landing có ngoại lệ thiết kế riêng, ít rủi ro nhất khi để sau).

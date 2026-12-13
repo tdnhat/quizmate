@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype — Take quiz (mobile, Direction A)</title>
+<!-- Standalone prototype of the proposed focus layout (S-R29). Proposed UI, not current product. No network calls except Google Fonts. -->
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10262E;--ink-2:#3A535C;--ink-3:#5A7078;--brand:#007595;--brand-subtle:#E2F0F3;--brand-strong:#00475B;--line:#DDE5E3;--input:#7A8F8D;--paper:#FBFCFB;--attention:#C2410C}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF2F1;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink)}
+.app{max-width:390px;min-height:100vh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.icon-btn{width:44px;height:44px;border:1px solid var(--input);background:#fff;border-radius:4px;font-size:18px;color:var(--ink-2)}
+.title{margin:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{display:flex;gap:4px;margin-top:6px}.segs span{flex:1;height:6px;border-radius:1px;background:var(--line)}
+.segs span[data-s=answered]{background:var(--brand)}.segs span[data-s=current]{background:#7FB8C8}
+.timer{margin:0;font:700 14px 'JetBrains Mono',monospace}
+main{flex:1;padding:28px 20px;display:flex;flex-direction:column;gap:18px}
+.meta{margin:0;font:600 11px 'JetBrains Mono',monospace;color:var(--ink-3);letter-spacing:.06em}
+h1{margin:0;font-size:24px;line-height:1.35;font-weight:600}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 14px;border:1px solid var(--input);background:#fff;border-radius:6px;font:600 16px 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .k{width:28px;height:28px;flex:none;border-radius:4px;border:1px solid var(--input);font:700 13px 'JetBrains Mono',ui-monospace,monospace;display:flex;align-items:center;justify-content:center}
+.opt:has(input:checked){border:2px solid var(--brand);background:var(--brand-subtle)}
+.opt:has(input:checked) .k{background:var(--brand);border-color:var(--brand);color:#fff}
+.opt:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.bar{display:flex;gap:10px;padding:12px 16px 24px;border-top:1px solid var(--line);background:#F4F7F6;position:sticky;bottom:0}
+.btn{height:48px;padding:0 16px;border:1px solid var(--input);background:#fff;border-radius:4px;font:600 15px 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink)}
+.btn.primary{flex:1;border:0;background:var(--brand);color:#fff}
+.btn.flag{width:48px;padding:0;color:var(--attention)}
+.btn.flag[aria-pressed=true]{background:#FFF1E8;border-color:var(--attention)}
+@media (prefers-reduced-motion:no-preference){.opt{transition:background .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="icon-btn" aria-label="Leave quiz">×</button>
+    <div style="flex:1;min-width:0">
+      <p class="title">QA Dogfood – Thủ đô các nước</p>
+      <div class="segs" id="segs" aria-hidden="true"></div>
+    </div>
+    <p class="timer" aria-label="Time left 9 minutes 48 seconds">09:48</p>
+  </header>
+  <main>
+    <p class="meta" id="meta"></p>
+    <h1 id="prompt"></h1>
+    <fieldset id="opts" aria-labelledby="prompt"></fieldset>
+    <p id="status" class="meta" aria-live="polite"></p>
+  </main>
+  <nav class="bar" aria-label="Question navigation">
+    <button class="btn" id="back">Back</button>
+    <button class="btn flag" id="flag" aria-pressed="false" aria-label="Flag for review"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg></button>
+    <button class="btn primary" id="next">Next question</button>
+  </nav>
+</div>
+<script>
+const qs=[
+ {meta:'QUESTION 1 OF 3 · SINGLE CHOICE',prompt:'Thủ đô của Việt Nam là gì?',opts:['Hà Nội','TP. Hồ Chí Minh']},
+ {meta:'QUESTION 2 OF 3 · TRUE OR FALSE',prompt:'Paris là thủ đô của Pháp.',opts:['True','False']},
+ {meta:'QUESTION 3 OF 3 · PICK ONE',prompt:'Thủ đô của Nhật Bản là ____.',opts:['Tokyo','Kyoto','Osaka']}];
+let q=0;const picks={},flags={};
+const $=id=>document.getElementById(id);
+function render(){
+  const c=qs[q];$('meta').textContent=c.meta;$('prompt').textContent=c.prompt;
+  $('opts').innerHTML=c.opts.map((o,i)=>`<label class="opt" data-testid="opt-${i}"><input type="radio" name="q${q}" value="${i}" ${picks[q]===i?'checked':''}><span class="k">${'ABC'[i]}</span>${o}</label>`).join('');
+  $('segs').innerHTML=qs.map((_,i)=>`<span data-s="${picks[i]!=null?'answered':i===q?'current':'todo'}"></span>`).join('');
+  $('next').textContent=q===qs.length-1?'Review & submit':'Next question';
+  $('flag').setAttribute('aria-pressed',!!flags[q]);
+  $('status').textContent=`${Object.keys(picks).length} of ${qs.length} answered`;
+}
+$('opts').addEventListener('change',e=>{picks[q]=Number(e.target.value);render();});
+$('back').onclick=()=>{q=Math.max(0,q-1);render();};
+$('next').onclick=()=>{if(q<qs.length-1){q++;render();}};
+$('flag').onclick=()=>{flags[q]=!flags[q];render();};
+document.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
+  const i='abc'.indexOf(e.key.toLowerCase()); if(i>=0&&i<qs[q].opts.length){picks[q]=i;render();}
+  if(e.key==='ArrowRight')$('next').click(); if(e.key==='ArrowLeft')$('back').click(); if(e.key.toLowerCase()==='f')$('flag').click();});
+render();
+</script>
+</body>
+</html>
