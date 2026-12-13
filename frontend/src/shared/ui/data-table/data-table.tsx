@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { useIsMobile } from '@/shared/hooks/use-media-query';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { Skeleton } from '../skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../table';
 
@@ -23,8 +23,9 @@ export interface DataTableProps<T> {
 	empty?: ReactNode;
 	onRowClick?: (row: T) => void;
 	busyRowIds?: Set<number | string>;
-	/** Below md, use a list by default. Clickable table rows retain their keyboard handler. */
+	/** Below the selected breakpoint, use a list by default. Clickable table rows retain their keyboard handler. */
 	mobileLayout?: 'table' | 'cards';
+	cardsBelow?: 'md' | 'lg';
 	className?: string;
 }
 
@@ -43,10 +44,13 @@ export function DataTable<T>({
 	empty,
 	onRowClick,
 	busyRowIds,
+	cardsBelow = 'md',
 	mobileLayout = onRowClick ? 'table' : 'cards',
 	className,
 }: DataTableProps<T>) {
-	const isMobile = useIsMobile();
+	const isNarrow = useMediaQuery(
+		cardsBelow === 'lg' ? '(max-width: 1023px)' : '(max-width: 767px)',
+	);
 
 	if (!isLoading && rows.length === 0 && empty) {
 		return <>{empty}</>;
@@ -55,7 +59,7 @@ export function DataTable<T>({
 	const renderCell = (column: ColumnConfig<T>, row: T) =>
 		column.cell ? column.cell(row) : String((row as Record<string, unknown>)[column.key] ?? '');
 
-	if (isMobile && mobileLayout === 'cards') {
+	if (isNarrow && mobileLayout === 'cards') {
 		const titleColumn = columns.find((column) => column.cardRole === 'title');
 		const actionsColumn = columns.find((column) => column.cardRole === 'actions');
 		const statusColumn = columns.find((column) => column.cardRole === 'status');

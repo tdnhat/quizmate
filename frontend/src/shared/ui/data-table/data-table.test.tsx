@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { useIsMobile } from '@/shared/hooks/use-media-query';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { DataTable, type ColumnConfig } from './data-table';
 
-vi.mock('@/shared/hooks/use-media-query', () => ({ useIsMobile: vi.fn() }));
+vi.mock('@/shared/hooks/use-media-query', () => ({ useMediaQuery: vi.fn() }));
 
 const row = { id: 7, title: 'World history', status: 'Pending', score: 'Not released' };
 const columns: ColumnConfig<typeof row>[] = [
@@ -21,13 +21,19 @@ const columns: ColumnConfig<typeof row>[] = [
 const props = { columns, rows: [row], getRowId: (item: typeof row) => item.id };
 
 describe('DataTable', () => {
+	it('retains metadata and actions for wide admin tables at tablet widths', () => {
+		vi.mocked(useMediaQuery).mockImplementation((query) => query === '(max-width: 1023px)');
+		render(<DataTable {...props} cardsBelow="lg" />);
+		expect(screen.getByText(row.score)).toBeInTheDocument();
+		expect(screen.getByRole('link')).toHaveAttribute('href', '/results/7');
+	});
 	it('keeps one focusable link and labelled metadata when a table becomes a list', async () => {
 		const user = userEvent.setup();
-		vi.mocked(useIsMobile).mockReturnValue(false);
+		vi.mocked(useMediaQuery).mockReturnValue(false);
 		const { rerender } = render(<DataTable {...props} />);
 		expect(screen.getByRole('columnheader', { name: 'Score' })).toHaveAttribute('scope', 'col');
 		expect(screen.getByRole('rowheader', { name: row.title })).toHaveAttribute('scope', 'row');
-		vi.mocked(useIsMobile).mockReturnValue(true);
+		vi.mocked(useMediaQuery).mockReturnValue(true);
 		rerender(<DataTable {...props} />);
 		expect(screen.queryByRole('table')).toBeNull();
 		const item = screen.getByRole('listitem');
@@ -41,7 +47,7 @@ describe('DataTable', () => {
 		expect(link).toHaveFocus();
 	});
 	it('replaces phone skeletons with the supplied empty state', () => {
-		vi.mocked(useIsMobile).mockReturnValue(true);
+		vi.mocked(useMediaQuery).mockReturnValue(true);
 		const { rerender } = render(<DataTable {...props} isLoading skeletonRows={2} />);
 		expect(screen.getByRole('list')).toHaveAttribute('aria-busy', 'true');
 		expect(screen.getAllByRole('listitem')).toHaveLength(2);

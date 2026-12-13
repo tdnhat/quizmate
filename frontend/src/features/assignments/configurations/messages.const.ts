@@ -1,4 +1,9 @@
 export const ASSIGNMENT_MESSAGES = {
+	deadlines: 'Upcoming deadlines',
+	available: 'Open without a deadline',
+	submittedGroup: 'Submitted',
+	ended: 'Closed or past due',
+	upcoming: 'Not yet open',
 	title: 'Assignments',
 	mine: 'My assignments',
 	members: 'Students',

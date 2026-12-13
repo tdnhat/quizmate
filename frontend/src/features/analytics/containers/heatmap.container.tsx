@@ -1,14 +1,12 @@
-import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { useClassroom, type Classroom } from '@/features/classrooms';
+import { ClassroomHeader, useClassroom, type Classroom } from '@/features/classrooms';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import { PageHeader } from '@/shared/ui/page-header';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { M } from '../configurations/messages.const';
@@ -40,15 +38,9 @@ function ClassTopics({ room }: { room: Classroom }) {
 	const q = useHeatmap(room.id, subject);
 	return (
 		<div className="page-data space-y-5">
-			<PageHeader
-				title={M.heatmap}
-				breadcrumbs={[
-					{ label: UI_MESSAGES.breadcrumb.classrooms, to: APP_ROUTES.classrooms },
-					{ label: room.name, to: APP_ROUTES.classroom(room.id) },
-					{ label: M.heatmap },
-				]}
-			/>
+			<ClassroomHeader room={room} manager section={M.heatmap} />
 			<SubjectPickerContainer
+				optional
 				idPrefix="heatmap"
 				subjectId={subject}
 				initialCurriculumId={room.curriculumId}

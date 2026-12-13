@@ -1,5 +1,15 @@
 # Frontend verification
 
+## Redesign M7 · Teaching, learning, family and administration
+
+2026-12-13 · M7-01 through M7-05 and BE-02 · Source and contract review
+
+- Traced Result.GetAllResults and Result.GetResultById through quizzes.api.ts and the query hooks. Admin results use the projected display name. Personal results and the retry flow use the same detail read without rendering an admin label. The new property is optional, with a numbered fallback for older API responses. No database change is required for BE-02.
+- Regenerated the KB, including earlier retry metadata. All 150 frontend HTTP calls matched. The unslop source scan reported no findings across 39 files. Vite returned HTTP 200 for 34 changed application files. Browser rendering, interaction, performance, lint, type checking, builds and project tests remain unverified.
+- Added cases for admin and regular-user responses, missing names, tablet metadata and links, deadline groups, learning feedback, score zero versus missing data, unanswered questions and the exact 35% boundary.
+- RT-F05, RT-F06 and R15–R23 — Check teacher and student classroom links and breadcrumbs, archived classes, assignment deadlines across pages, optional subject selection, processing, heatmap contrast and family actions. Check the settings unload warning and per-section saves on R26.
+- R33–R37 — Verify responsive rows at 390px and 768px and tables at desktop width. Check every question type in personal and admin reviews, withheld answers, and report links. Include unanswered responses in the denominator. Only flag rates strictly below 35% and leave missing rates unflagged.
+
 ## Redesign M6 · Creation
 
 2026-12-13 · M6-01 through M6-03 · Source review

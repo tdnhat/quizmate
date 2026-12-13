@@ -63,6 +63,9 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 		);
 	}
 
+	const studentName = admin
+		? ADMIN_MESSAGES.studentName(result.userId, result.studentDisplayName)
+		: undefined;
 	const missed = admin ? 0 : missedQuestions(result, user?.id).length;
 	const quizId = result.quiz.id || rawQuizId || '';
 	const answersByQuestion = new Map(result.resultAnswers.map((ra) => [ra.questionId, ra]));
@@ -98,7 +101,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 			/>
 			{admin && (
 				<p>
-					{ADMIN_MESSAGES.attempt} #{result.id} · {ADMIN_MESSAGES.student} {result.userId}
+					{ADMIN_MESSAGES.attempt} #{result.id} · {studentName}
 				</p>
 			)}
 			<Card className="border-border-default bg-surface">
@@ -185,7 +188,7 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 							<ResultQuestionReviewView
 								key={question.id}
 								index={index}
-								admin={admin}
+								studentName={studentName}
 								question={question}
 								resultAnswer={answer}
 							/>

@@ -1,9 +1,9 @@
+import { assignmentGroups } from '../utils/assignment-groups.utility';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
-import { useClassroom } from '@/features/classrooms';
+import { ClassroomHeader, useClassroom } from '@/features/classrooms';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDateTime } from '@/lib/format';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -50,30 +50,27 @@ function List({ id }: { id: number }) {
 	if (id && !room.data) return <Skeleton className="h-40" />;
 	return (
 		<div className="page-data space-y-6">
-			<PageHeader
-				title={show ? M.book : id ? M.title : M.mine}
-				breadcrumbs={
-					id
-						? [
-								{ label: UI_MESSAGES.breadcrumb.classrooms, to: R.classrooms },
-								{ label: room.data?.name ?? M.members, to: R.classroom(id) },
-								{ label: show ? M.book : M.title },
-							]
-						: undefined
-				}
-				actions={
-					manager && (
-						<div className="flex flex-wrap gap-2">
-							<Button variant="outline" onClick={() => setBook(!book)}>
-								{show ? M.title : M.book}
-							</Button>
-							{!room.data?.isArchived && (
-								<Button onClick={() => setCreate(true)}>{M.create}</Button>
-							)}
-						</div>
-					)
-				}
-			/>
+			{id && room.data ? (
+				<ClassroomHeader
+					room={room.data}
+					manager={manager}
+					section={show ? M.book : M.title}
+					actions={
+						manager && (
+							<div className="flex flex-wrap gap-2">
+								<Button variant="outline" onClick={() => setBook(!book)}>
+									{show ? M.title : M.book}
+								</Button>
+								{!room.data?.isArchived && (
+									<Button onClick={() => setCreate(true)}>{M.create}</Button>
+								)}
+							</div>
+						)
+					}
+				/>
+			) : (
+				<PageHeader title={M.mine} />
+			)}
 			{query.isError ? (
 				<LoadError
 					mode="inline"
@@ -88,34 +85,46 @@ function List({ id }: { id: number }) {
 				)
 			) : list.data ? (
 				<>
-					<ul className="divide-y divide-border-default">
-						{list.data.items.map((a) => (
-							<li key={a.id}>
-								<Link
-									to={R.assignment(a.id)}
-									className="flex flex-wrap items-center justify-between gap-3 py-4 hover:underline"
-								>
-									<div className="min-w-0">
-										<h2 className="break-words font-semibold">{a.title}</h2>
-										<p className="text-sm">
-											{a.classroomName} · {M.modes[a.mode]} ·{' '}
-											{availability(a)}
-										</p>
-									</div>
-									<div className="text-sm">
-										{a.dueAt
-											? M.dueAt + ' ' + formatDateTime(a.dueAt)
-											: M.noDue}
-										<p>
-											{a.canManage
-												? M.total(a.submissionCount)
-												: M.tries(a.myAttemptCount, a.maxAttempts)}
-										</p>
-									</div>
-								</Link>
-							</li>
-						))}
-					</ul>
+					{(id
+						? [{ title: null, items: list.data.items }]
+						: assignmentGroups(list.data.items)
+					).map((group) => (
+						<section key={group.title ?? id} className="space-y-2">
+							{group.title && (
+								<h2 className="font-semibold text-lg">{group.title}</h2>
+							)}
+							<ul className="divide-y divide-border-default">
+								{group.items.map((a) => (
+									<li key={a.id}>
+										<Link
+											to={R.assignment(a.id)}
+											className="grid min-w-0 gap-2 rounded-md py-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
+										>
+											<div className="min-w-0">
+												<h3 className="wrap-anywhere font-semibold">
+													{a.title}
+												</h3>
+												<p className="wrap-anywhere text-sm text-text-secondary">
+													{a.classroomName} · {M.modes[a.mode]} ·{' '}
+													{availability(a)}
+												</p>
+											</div>
+											<div className="flex flex-wrap justify-between gap-2 text-sm tabular-nums sm:block sm:text-right">
+												{a.dueAt
+													? M.dueAt + ' ' + formatDateTime(a.dueAt)
+													: M.noDue}
+												<p>
+													{a.canManage
+														? M.total(a.submissionCount)
+														: M.tries(a.myAttemptCount, a.maxAttempts)}
+												</p>
+											</div>
+										</Link>
+									</li>
+								))}
+							</ul>
+						</section>
+					))}
 					{!list.data.items.length && (
 						<EmptyState
 							variant="none-yet"

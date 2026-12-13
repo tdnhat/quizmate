@@ -9,8 +9,7 @@ import { Archive, ArchiveRestore, Trash2, Pencil } from '@/shared/icons';
 import { RowActions } from '@/shared/ui/row-actions';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { Button } from '@/shared/ui/button';
-import { TabLinks } from '@/shared/ui/routed-tabs';
-import { PageHeader } from '@/shared/ui/page-header';
+import { ClassroomHeader } from '../views/classroom-header.view';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
@@ -66,17 +65,9 @@ function RoomDetail({ id }: { id: number }) {
 	const modal = typeof dialog === 'object' ? dialog : null;
 	return (
 		<div className="page-data space-y-6">
-			<PageHeader
-				title={room.name}
-				subtitle={room.description || undefined}
-				eyebrow={[
-					room.teacherDisplayName,
-					room.subjectName,
-					room.isArchived ? M.archived : null,
-				]
-					.filter(Boolean)
-					.join(' · ')}
-				breadcrumbs={[{ label: M.title, to: APP_ROUTES.classrooms }, { label: room.name }]}
+			<ClassroomHeader
+				room={room}
+				manager={manager}
 				actions={
 					manager ? (
 						<div className="flex flex-wrap gap-2">
@@ -145,14 +136,7 @@ function RoomDetail({ id }: { id: number }) {
 					)
 				}
 			/>
-			<TabLinks
-				label={M.title}
-				tabs={[
-					{ label: M.members, to: APP_ROUTES.classroom(id), end: true },
-					{ label: M.assignments, to: APP_ROUTES.classAssignments(id) },
-					...(manager ? [{ label: M.heatmap, to: APP_ROUTES.heatmap(id) }] : []),
-				]}
-			/>
+
 			{canEdit && (
 				<div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4">
 					<span className="text-sm text-text-secondary">{M.classCode}</span>

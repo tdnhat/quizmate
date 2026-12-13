@@ -221,6 +221,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.Equal(1, first.Page);
         Assert.Equal(1, first.PageSize);
         Assert.Equal(newerId, Assert.Single(first.Items).Id);
+        Assert.Null(Assert.Single(first.Items).StudentDisplayName);
         Assert.Equal(2, second.Page);
         Assert.Equal(olderId, Assert.Single(second.Items).Id);
         Assert.Equal(2, beyondLast.TotalCount);
@@ -232,7 +233,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
         var olderId = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
-        var newerId = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 2);
+        var student = await api.CreateUserAsync();
+        var newerId = await SubmitAsync(student, quiz, correct: 2);
         var admin = api.Client(await api.CreateAdminAsync());
 
         var first = await admin.GetAsync<PagingResult<ResultResponse>>("/api/results?pageSize=1");
@@ -241,6 +243,7 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.True(first.TotalCount >= 2);
         Assert.Equal(first.TotalCount, second.TotalCount);
         Assert.Equal(newerId, Assert.Single(first.Items).Id);
+        Assert.Equal(student.UserName, Assert.Single(first.Items).StudentDisplayName);
         Assert.Equal(olderId, Assert.Single(second.Items).Id);
     }
 
@@ -261,11 +264,16 @@ public sealed class ResultTests(QuizMateApiFactory api)
     public async Task GetById_Admin_CanReadAnyResult()
     {
         var quiz = await api.CreateQuizAsync(await api.CreateUserAsync());
-        var resultId = await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 1);
-
-        var body = await api.Client(await api.CreateAdminAsync()).GetAsync<ResultResponse>($"/api/results/{resultId}");
+        var student = await api.CreateUserAsync();
+        var resultId = await SubmitAsync(student, quiz, correct: 1);
+        var url = $"/api/results/{resultId}";
+        var admin = api.Client(await api.CreateAdminAsync());
+        var body = await admin.GetAsync<ResultResponse>(url);
 
         Assert.Equal(resultId, body.Id);
+        Assert.Equal(student.UserName, body.StudentDisplayName);
+        var own = await api.Client(student).GetJsonAsync(url);
+        Assert.False(own.AsObject().ContainsKey("studentDisplayName"));
     }
 
     [Fact]

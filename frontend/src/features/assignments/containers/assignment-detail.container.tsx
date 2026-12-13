@@ -1,3 +1,4 @@
+import { ClassroomTabs } from '@/features/classrooms';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -81,6 +82,7 @@ function Detail({ id }: { id: number }) {
 					)
 				}
 			/>
+			<ClassroomTabs id={a.classroomId} manager={a.canManage} assignment />
 			{a.instructions && <p className="whitespace-pre-wrap break-words">{a.instructions}</p>}
 			<dl className="grid gap-4 sm:grid-cols-3">
 				{[

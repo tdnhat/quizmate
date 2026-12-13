@@ -1,18 +1,49 @@
+import { APP_ROUTES } from '@/config/app-routes';
+import { EmptyState } from '@/shared/ui/empty-state';
+import { Progress } from '@/shared/ui/progress';
 import { formatDateTime, formatPoints } from '@/lib/format';
 import type { SkillMap, Mistake } from '../models/analytics';
 import { M } from '../configurations/messages.const';
 export const tableStyle =
 	'w-full text-left text-sm [&_th]:p-3 [&_td]:p-3 [&_tr]:border-b [&_tr]:border-border-default';
-export function SkillsView({ data, topic }: { data: SkillMap; topic?: number }) {
+function MasteryBar({ score, label }: { score: number; label: string }) {
+	return (
+		<div className="min-w-32 max-w-96 space-y-1">
+			<span className="font-semibold tabular-nums">{formatPoints(score)}%</span>
+			<Progress value={score} label={label} className="h-2" />
+		</div>
+	);
+}
+export function SkillsView({
+	data,
+	topic,
+	subject,
+}: {
+	data: SkillMap;
+	topic?: number;
+	subject?: number;
+}) {
+	const status = subject && data.hasPendingAnalytics ? <p role="status">{M.pending}</p> : null;
 	const rows = data.items.filter((s) => !topic || s.topicId === topic);
 	if (!rows.length)
-		return data.hasPendingAnalytics ? null : <p>{data.hasAttempts ? M.noTopics : M.empty}</p>;
+		return (
+			status ?? (
+				<EmptyState
+					variant="none-yet"
+					title={!subject ? M.chooseSubject : data.hasAttempts ? M.noTopics : M.empty}
+					description={M.startHint}
+					action={{ label: M.browse, to: APP_ROUTES.quizzes }}
+				/>
+			)
+		);
 	return (
 		<>
+			{status}
 			{!topic && (
-				<p className="text-lg font-semibold">
-					{M.overall} {formatPoints(data.overallMastery)}%
-				</p>
+				<div className="space-y-1">
+					<p>{M.overall}</p>
+					<MasteryBar score={data.overallMastery} label={M.overall} />
+				</div>
 			)}
 			<div className="overflow-x-auto" tabIndex={0} role="region" aria-label={M.map}>
 				<table className={tableStyle}>
@@ -38,7 +69,10 @@ export function SkillsView({ data, topic }: { data: SkillMap; topic?: number }) 
 									</th>
 									<td>{s.cognitiveLevel}</td>
 									<td>
-										{formatPoints(s.masteryScore)}%
+										<MasteryBar
+											score={s.masteryScore}
+											label={s.topicName + ' ' + s.cognitiveLevel}
+										/>
 										<div>
 											{data.strengths.some(same)
 												? M.strength
@@ -61,7 +95,15 @@ export function SkillsView({ data, topic }: { data: SkillMap; topic?: number }) 
 	);
 }
 export function MistakesView({ rows }: { rows: Mistake[] }) {
-	if (!rows.length) return <p>{M.clean}</p>;
+	if (!rows.length)
+		return (
+			<EmptyState
+				variant="none-yet"
+				title={M.clean}
+				description={M.mistakeHint}
+				layout="inline"
+			/>
+		);
 	return (
 		<ul className="divide-y divide-border-default">
 			{rows.map((m) => (

@@ -3642,6 +3642,11 @@
           "stored_as": "string"
         },
         {
+          "name": "RetryOfResultId",
+          "type": "int?",
+          "column": "retry_of_result_id"
+        },
+        {
           "name": "AssignmentId",
           "type": "int?",
           "column": "assignment_id"
@@ -3712,6 +3717,14 @@
       "indexes": [
         {
           "properties": [
+            "RetryOfResultId",
+            "PublishedId"
+          ],
+          "unique": false,
+          "name": "ix_result_retry_of_result_id_published_id"
+        },
+        {
+          "properties": [
             "QuizId",
             "UserId"
           ],
@@ -3748,9 +3761,20 @@
         "ck_results_score",
         "ck_results_source",
         "ck_results_answer_counts",
+        "ck_result_retry",
         "ck_results_time_taken"
       ],
       "foreign_keys": [
+        {
+          "navigation": null,
+          "properties": [
+            "RetryOfResultId",
+            "PublishedId"
+          ],
+          "target": "Result",
+          "constraint_name": "fk_result_result_retry_of_result_id",
+          "on_delete": "NoAction"
+        },
         {
           "navigation": "Publication",
           "properties": [
@@ -3791,6 +3815,13 @@
       ],
       "query_filter": false,
       "referenced_by": [
+        {
+          "entity": "Result",
+          "properties": [
+            "RetryOfResultId",
+            "PublishedId"
+          ]
+        },
         {
           "entity": "ResultAnswer",
           "properties": [

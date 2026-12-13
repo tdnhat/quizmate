@@ -36,7 +36,7 @@ namespace QuizMate.Application.Results.Queries.Results
                 throw new ForbiddenException("Only administrators can list every result.");
             }
 
-            return ListPageAsync(_resultRepo.GetQuery(), request, cancellationToken);
+            return ListPageAsync(_resultRepo.GetQuery(), request, cancellationToken, includeStudentName: true);
         }
 
         public Task<PagingResult<ResultResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken)
@@ -46,13 +46,14 @@ namespace QuizMate.Application.Results.Queries.Results
         }
 
         private async Task<PagingResult<ResultResponse>> ListPageAsync(
-            IQueryable<Result> query, PagingRequest request, CancellationToken cancellationToken)
+            IQueryable<Result> query, PagingRequest request, CancellationToken cancellationToken
+            , bool includeStudentName = false)
         {
             var page = await query.AsNoTracking()
                 .AsSplitQuery()
                 .OrderByDescending(result => result.AttemptedAt)
                 .ThenByDescending(result => result.Id)
-                .Select(ResultResponse.GetSelection())
+                .Select(ResultResponse.GetSelection(includeStudentName))
                 .ToPagingResultAsync(request, cancellationToken);
             await PrepareResultsAsync(page.Items, cancellationToken);
             return page;
@@ -69,7 +70,8 @@ namespace QuizMate.Application.Results.Queries.Results
                 query = query.Where(result => result.UserId == callerId);
             }
 
-            var response = await query.Select(ResultResponse.GetSelection()).FirstOrDefaultAsync(cancellationToken);
+            var response = await query.Select(ResultResponse.GetSelection(_currentUser.IsAdmin))
+                .FirstOrDefaultAsync(cancellationToken);
             if (response != null)
             {
                 await PrepareResultsAsync([response], cancellationToken);

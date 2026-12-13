@@ -39,6 +39,7 @@ export function BankList({ subjectId, selected, open, context, changeContext }: 
 					</summary>
 					<SubjectPickerContainer
 						key={pickerKey}
+						optional
 						idPrefix="bank-list"
 						subjectId={filter.subjectId}
 						topicId={filter.topicId}

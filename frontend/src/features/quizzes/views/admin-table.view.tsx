@@ -34,7 +34,12 @@ export function AdminTable<T extends { id: number | string }>({
 				<p className="text-sm text-text-secondary" role="status">
 					{M.count(total)}
 				</p>
-				<DataTable columns={columns} rows={rows} getRowId={(row) => row.id} />
+				<DataTable
+					cardsBelow="lg"
+					columns={columns}
+					rows={rows}
+					getRowId={(row) => row.id}
+				/>
 			</section>
 			<Pagination page={page} pageSize={PAGE_SIZE} totalCount={total} onPageChange={onPage} />
 		</>

@@ -28,12 +28,20 @@ export function managementFilter(params: URLSearchParams): ListQuizzesRequest {
 export function toResultRow(
 	r: Pick<
 		ResultResponse,
-		'id' | 'userId' | 'attemptedAt' | 'score' | 'maxScore' | 'source' | 'answersRevealed'
+		| 'id'
+		| 'userId'
+		| 'studentDisplayName'
+		| 'attemptedAt'
+		| 'score'
+		| 'maxScore'
+		| 'source'
+		| 'answersRevealed'
 	> & { quiz: { title: string } },
 ) {
 	return {
 		id: r.id,
 		userId: r.userId,
+		studentDisplayName: r.studentDisplayName,
 		title: r.quiz.title,
 		source: r.source,
 		attemptedAt: r.attemptedAt,

@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,7 +31,9 @@ export function PersonaSettings({ user }: { user: SessionUser }) {
 			{!user.isManagedChild && (
 				<Card>
 					<CardHeader>
-						<CardTitle>{M.roles}</CardTitle>
+						<CardTitle role="heading" aria-level={2}>
+							{M.roles}
+						</CardTitle>
 					</CardHeader>
 					<CardContent className="space-y-3">
 						{(['Student', 'Teacher', 'Parent'] as const).map((role) => {
@@ -104,6 +107,7 @@ function StudentSettings({ user }: { user: SessionUser }) {
 		stage,
 	);
 	const failed = curricula.isError ? curricula : grades.isError ? grades : null;
+	useUnsavedChanges(form.formState.isDirty);
 	const submit = form.handleSubmit((values) =>
 		save.mutate(
 			{
@@ -134,7 +138,9 @@ function StudentSettings({ user }: { user: SessionUser }) {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>{M.student}</CardTitle>
+				<CardTitle role="heading" aria-level={2}>
+					{M.student}
+				</CardTitle>
 			</CardHeader>
 			<CardContent>
 				<form onSubmit={submit}>
@@ -268,6 +274,7 @@ function TeacherSettings({ user }: { user: SessionUser }) {
 		},
 	});
 	const fields = ['organizationName', 'specialization', 'bio'] as const;
+	useUnsavedChanges(form.formState.isDirty);
 	const submit = form.handleSubmit((values) =>
 		save.mutate(
 			{
@@ -287,7 +294,9 @@ function TeacherSettings({ user }: { user: SessionUser }) {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>{M.teacher}</CardTitle>
+				<CardTitle role="heading" aria-level={2}>
+					{M.teacher}
+				</CardTitle>
 			</CardHeader>
 			<CardContent>
 				<form onSubmit={submit}>

@@ -8,7 +8,7 @@ import type { ResultAnswerResponse } from '../models/response/result.response';
 import { parseSubmittedPayload } from '../utils/answer-input.utility';
 
 export interface ResultQuestionReviewViewProps {
-	admin?: boolean;
+	studentName?: string;
 	index: number;
 	question: QuestionResponse;
 	resultAnswer: ResultAnswerResponse | undefined;
@@ -16,7 +16,7 @@ export interface ResultQuestionReviewViewProps {
 
 /** One graded question: what the taker sent, the correct answer, and the points earned. */
 export function ResultQuestionReviewView({
-	admin = false,
+	studentName,
 	index,
 	question,
 	resultAnswer,
@@ -48,7 +48,7 @@ export function ResultQuestionReviewView({
 			</div>
 
 			<QuestionReviewBody
-				admin={admin}
+				studentName={studentName}
 				question={question}
 				payload={payload}
 				answerId={resultAnswer?.answerId ?? null}
@@ -62,12 +62,12 @@ export function ResultQuestionReviewView({
 }
 
 function QuestionReviewBody({
-	admin,
+	studentName,
 	question,
 	payload,
 	answerId,
 }: {
-	admin: boolean;
+	studentName?: string;
 	question: QuestionResponse;
 	payload: ReturnType<typeof parseSubmittedPayload>;
 	answerId: number | null;
@@ -78,8 +78,8 @@ function QuestionReviewBody({
 				<div className="space-y-1 text-sm">
 					{payload.text !== null && (
 						<p className="text-text-primary">
-							{(admin
-								? QUIZ_RESULTS_MESSAGES.studentTextAnswer
+							{(studentName
+								? QUIZ_RESULTS_MESSAGES.studentTextAnswer(studentName)
 								: QUIZ_RESULTS_MESSAGES.yourTextAnswer)(payload.text)}
 						</p>
 					)}
@@ -118,8 +118,8 @@ function QuestionReviewBody({
 								<p className="font-medium">{answer.text}</p>
 								{mine !== undefined && (
 									<p className="text-xs">
-										{(admin
-											? QUIZ_RESULTS_MESSAGES.studentMatch
+										{(studentName
+											? QUIZ_RESULTS_MESSAGES.studentMatch(studentName)
 											: QUIZ_RESULTS_MESSAGES.yourMatch)(mine)}
 									</p>
 								)}
@@ -145,8 +145,8 @@ function QuestionReviewBody({
 					{payload.orderedAnswerIds.length > 0 && (
 						<div>
 							<p className="mb-1 text-xs font-medium text-text-muted">
-								{admin
-									? QUIZ_RESULTS_MESSAGES.studentOrderTitle
+								{studentName
+									? QUIZ_RESULTS_MESSAGES.studentOrderTitle(studentName)
 									: QUIZ_RESULTS_MESSAGES.yourOrderTitle}
 							</p>
 							<ol className="list-decimal space-y-1 pl-5">
@@ -216,8 +216,8 @@ function QuestionReviewBody({
 								</span>
 								<span className="text-xs font-medium">
 									{isChosen
-										? admin
-											? QUIZ_RESULTS_MESSAGES.studentAnswerTag
+										? studentName
+											? QUIZ_RESULTS_MESSAGES.studentAnswerTag(studentName)
 											: QUIZ_RESULTS_MESSAGES.yourAnswerTag
 										: answer.isCorrect
 											? QUIZ_RESULTS_MESSAGES.correctAnswerTag

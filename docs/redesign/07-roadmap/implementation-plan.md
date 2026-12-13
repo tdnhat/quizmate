@@ -1,6 +1,6 @@
 # Implementation plan
 
-> **Đã triển khai đến M6-03, chờ nghiệm thu.** Tiếp theo là M7. Xem [hợp đồng làm lại câu sai và thứ tự triển khai](retry-missed-contract.md), [backlog](task-backlog.md), [tiến độ](milestones.md) và [phụ thuộc](dependency-map.md).
+> **Đã triển khai đến M7-05 và BE-02, chờ nghiệm thu.** Tiếp theo là M4 theo thứ tự ưu tiên. Xem [hợp đồng làm lại câu sai và thứ tự triển khai](retry-missed-contract.md), [backlog](task-backlog.md), [tiến độ](milestones.md) và [phụ thuộc](dependency-map.md).
 
 ## Quy tắc khi implement
 

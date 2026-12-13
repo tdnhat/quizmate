@@ -1,3 +1,4 @@
+import { ADMIN_MESSAGES } from '../configurations/messages.const';
 import { describe, expect, it } from 'vitest';
 import { managementFilter, readPage, toResultRow } from './admin';
 describe('admin lists', () => {
@@ -23,6 +24,11 @@ describe('admin lists', () => {
 		expect(
 			managementFilter(new URLSearchParams('status=PublishedCopy')).status,
 		).toBeUndefined();
+	});
+	it('uses the display name or the numbered student label', () => {
+		expect(ADMIN_MESSAGES.studentName(4, ' Ada ')).toBe('Ada');
+		expect(ADMIN_MESSAGES.studentName(4, '  ')).toBe('Student #4');
+		expect(ADMIN_MESSAGES.studentName(4)).toBe('Student #4');
 	});
 	it('discards questions, answers and withheld scores even when the API supplies them', () => {
 		const raw = {

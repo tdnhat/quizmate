@@ -252,6 +252,13 @@
 	--color-text-subtle: var(--text-subtle);
 	--color-text-on-brand: var(--text-on-brand);
 	--color-brand-default: var(--brand-default);
+	--color-mastery-1: var(--cyan-50);
+	--color-mastery-2: color-mix(in srgb, var(--cyan-50), var(--cyan-300));
+	--color-mastery-3: var(--cyan-300);
+	--color-mastery-4: var(--cyan-700);
+	--color-mastery-5: var(--cyan-900);
+	--color-mastery-low: var(--cyan-950);
+	--color-mastery-high: var(--white);
 	--color-brand-strong: var(--brand-strong);
 	--color-brand-on-subtle: var(--brand-on-subtle);
 	--color-border-control: var(--border-control);
@@ -419,4 +426,8 @@
 		linear-gradient(var(--grid-line) 1px, transparent 1px),
 		linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
 	background-size: var(--space-4) var(--space-4);
+}
+
+.mastery-missing {
+	background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--border-default) 6px 7px);
 }

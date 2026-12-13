@@ -3423,8 +3423,16 @@
           "type": "int"
         },
         {
+          "name": "StudentDisplayName",
+          "type": "string?"
+        },
+        {
           "name": "Source",
           "type": "string"
+        },
+        {
+          "name": "RetryOfResultId",
+          "type": "int?"
         },
         {
           "name": "AssignmentId",
@@ -3969,6 +3977,10 @@
         {
           "name": "Source",
           "type": "ResultSource"
+        },
+        {
+          "name": "RetryOfResultId",
+          "type": "int?"
         },
         {
           "name": "AssignmentId",

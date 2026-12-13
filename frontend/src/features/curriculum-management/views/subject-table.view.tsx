@@ -40,6 +40,7 @@ export function SubjectTableView({
 
 	return (
 		<DataTable
+			cardsBelow="lg"
 			columns={columns}
 			rows={rows}
 			getRowId={(row) => row.id}

@@ -1,5 +1,12 @@
 export const M = {
 	learning: 'My learning',
+	chooseSubject: 'Choose a subject to explore your topic scores.',
+	browse: 'Browse quizzes',
+	startHint: 'Complete a quiz with tagged questions to see your scores here.',
+	emptyRoster: 'No students in this classroom yet.',
+	rosterHint: 'Invite students to join before reviewing their progress.',
+	classHint: 'Scores appear after students answer questions linked to topics.',
+	mistakeHint: 'Questions you miss will appear here for review.',
 	map: 'Skill map',
 	mistakes: 'Mistake notebook',
 	practice: 'Smart practice',

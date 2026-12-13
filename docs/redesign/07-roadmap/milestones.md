@@ -1,5 +1,7 @@
 # Milestones
 
+**M7-01 đến M7-05 và BE-02 đã triển khai, chờ nghiệm thu** (2026-12-13). Các trang lớp học dùng chung thanh điều hướng. My learning và heatmap phân biệt điểm 0 với chưa có dữ liệu. My assignments nhóm theo hạn trong từng trang. Đã cập nhật Family, Settings, bảng Admin và báo cáo phiên chơi theo Q7. Theo Q10, API trả thêm `studentDisplayName` cho Admin ở danh sách toàn hệ thống và chi tiết kết quả. Không cần migration cho BE-02. Chờ kiểm tra RT-F05, RT-F06 và các màn liên quan trong [VERIFICATION.md](../../../frontend/VERIFICATION.md). Mốc tiếp theo là M4.
+
 **M6-01 đến M6-03 đã triển khai, chờ nghiệm thu** (2026-12-13). Studio tách danh sách câu hỏi, vùng soạn thảo và cài đặt. Thanh lưu và xuất bản có vùng riêng. Bản nháp hợp lệ tự lưu sau 2 giây ngừng nhập. Question bank nhớ môn học và hiển thị số câu khớp mỗi quy tắc. Library nhóm phiên chơi theo quiz trước khi phân trang. Chờ kiểm tra RT-F04, R24, R25, R27 và R28 trước khi đóng I-13 và I-14. Mốc tiếp theo là M7.
 
 **M5-01 đến M5-07 và BE-01 đã triển khai, chờ nghiệm thu** (2026-12-13). Đã thay đổi luồng làm bài, kết quả, phòng chơi, Home và danh mục. [Làm lại câu sai](retry-missed-contract.md) lưu kết quả riêng, cập nhật My learning và giữ nguyên bảng xếp hạng. Chưa áp dụng migration. Xem [kiểm tra còn lại](../../../frontend/VERIFICATION.md).

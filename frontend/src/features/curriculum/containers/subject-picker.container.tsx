@@ -16,6 +16,7 @@ const NO_TOPIC = 'none';
 export interface SubjectPickerContainerProps {
 	/** Prefix for the control ids, unique on the page. */
 	idPrefix: string;
+	optional?: boolean;
 	subjectId: number | null | undefined;
 	topicId?: number | null;
 	initialCurriculumId?: number | null;
@@ -33,6 +34,7 @@ export interface SubjectPickerContainerProps {
 /** Curriculum → grade → subject (→ topic) cascade used wherever a quiz picks its subject. */
 export function SubjectPickerContainer({
 	idPrefix,
+	optional = false,
 	subjectId,
 	topicId,
 	initialCurriculumId,
@@ -150,9 +152,11 @@ export function SubjectPickerContainer({
 						className={subjectError ? 'text-danger' : undefined}
 					>
 						{SUBJECT_PICKER_MESSAGES.subjectLabel}
-						<span className="ml-1 text-danger" aria-hidden="true">
-							*
-						</span>
+						{!optional && (
+							<span className="ml-1 text-danger" aria-hidden="true">
+								*
+							</span>
+						)}
 					</Label>
 					<Select
 						value={subjectId ? String(subjectId) : undefined}

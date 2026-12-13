@@ -19,7 +19,7 @@ export const quizColumns: ColumnConfig<QuizSummaryResponse>[] = [
 		cell: (item) => (
 			<Link className={linkStyle} to={APP_ROUTES.quizEdit(item.id)}>
 				<span>{item.title || '#' + item.id}</span>
-				<ChevronRight aria-hidden="true" className="size-4 shrink-0 md:hidden" />
+				<ChevronRight aria-hidden="true" className="size-4 shrink-0 lg:hidden" />
 			</Link>
 		),
 	},
@@ -53,13 +53,17 @@ export function resultColumns(page: number): ColumnConfig<ReturnType<typeof toRe
 			cell: (item) => (
 				<Link className={linkStyle} to={APP_ROUTES.adminResult(item.id) + '?page=' + page}>
 					<span>
-						<span className="md:hidden">{M.attempt} </span>#{item.id}
+						<span className="lg:hidden">{M.attempt} </span>#{item.id}
 					</span>
-					<ChevronRight aria-hidden="true" className="size-4 shrink-0 md:hidden" />
+					<ChevronRight aria-hidden="true" className="size-4 shrink-0 lg:hidden" />
 				</Link>
 			),
 		},
-		{ key: 'userId', header: M.student },
+		{
+			key: 'userId',
+			header: M.student,
+			cell: (item) => M.studentName(item.userId, item.studentDisplayName),
+		},
 		{ key: 'title', header: M.quiz },
 		{ key: 'source', header: M.source },
 		{
