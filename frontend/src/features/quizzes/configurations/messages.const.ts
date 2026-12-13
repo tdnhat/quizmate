@@ -74,6 +74,8 @@ export const TAKE_QUIZ_MESSAGES = {
 	submitButton: 'Submit Quiz',
 	submittingButton: 'Submitting...',
 	navigatorTitle: 'Questions',
+	navigatorQuestionLabel: (number: number, answered: boolean, flagged: boolean) =>
+		`Question ${number}, ${answered ? 'answered' : 'unanswered'}${flagged ? ', flagged' : ''}`,
 	confirmTitle: 'Submit quiz?',
 	confirmMessageFlagged: (flagged: number) =>
 		`You answered every question but flagged ${flagged} to check again. Submit anyway?`,

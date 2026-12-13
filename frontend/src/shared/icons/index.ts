@@ -11,6 +11,7 @@ export {
 	BookCheck,
 	BookOpen,
 	Bookmark,
+	Check,
 	CheckCircle2,
 	ChevronDown,
 	ChevronLeft,

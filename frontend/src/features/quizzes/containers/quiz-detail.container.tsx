@@ -10,7 +10,6 @@ import { cn } from '@/lib/cn';
 import { useSession } from '@/shared/auth/use-session';
 import { BookOpen, Bookmark, Clock, Pencil, Play, Radio, Star, Users } from '@/shared/icons';
 import { notify } from '@/shared/notify';
-import { Badge } from '@/shared/ui/badge';
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -20,9 +19,10 @@ import {
 	BreadcrumbSeparator,
 } from '@/shared/ui/breadcrumb';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Card, CardContent, CardHeader } from '@/shared/ui/card';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { QUIZ_DETAIL_MESSAGES, QUIZZES_BROWSE_MESSAGES } from '../configurations/messages.const';
 import { useQuizById } from '../hooks/quizzes.queries';
 
@@ -114,47 +114,61 @@ export function QuizDetailContainer() {
 				</BreadcrumbList>
 			</Breadcrumb>
 
-			<Card className="overflow-hidden border-border-default bg-surface">
-				<CardContent className="grid gap-6 p-6 md:grid-cols-[280px_1fr]">
-					<div className="overflow-hidden rounded-lg bg-brand-subtle">
-						{quiz.thumbnail ? (
-							<img
-								src={quiz.thumbnail}
-								alt={quiz.title}
-								className="h-48 w-full object-cover md:h-full"
-							/>
-						) : (
-							<div className="flex h-48 w-full items-center justify-center text-brand md:h-full">
-								<BookOpen className="h-14 w-14" aria-hidden="true" />
-							</div>
-						)}
-					</div>
+			<Card className="py-0">
+				<CardContent
+					className={cn(
+						'grid gap-5 p-4 sm:p-6',
+						quiz.thumbnail && 'md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]',
+					)}
+				>
+					{quiz.thumbnail && (
+						<img
+							src={quiz.thumbnail}
+							alt=""
+							className="aspect-video w-full rounded-md object-cover"
+						/>
+					)}
 
-					<div className="flex flex-col justify-between gap-5">
-						<div className="space-y-3">
-							<div className="flex flex-wrap items-center gap-2">
+					<div className="flex min-w-0 flex-col justify-between gap-5">
+						<div className="space-y-2.5">
+							<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-text-secondary">
 								{statusLabel && (
-									<Badge className="bg-warning-subtle text-warning-foreground hover:bg-warning-subtle">
+									<StatusBadge
+										tone={quiz.status === 'Draft' ? 'warning' : 'neutral'}
+									>
 										{statusLabel}
-									</Badge>
+									</StatusBadge>
 								)}
-								<Badge variant="secondary">{quiz.subjectName}</Badge>
+								<span className="[overflow-wrap:anywhere]">{quiz.subjectName}</span>
 								{quiz.primaryTopicName && (
-									<Badge variant="outline">{quiz.primaryTopicName}</Badge>
+									<span className="[overflow-wrap:anywhere]">
+										· {quiz.primaryTopicName}
+									</span>
 								)}
-								<Badge variant="outline">{quiz.difficulty}</Badge>
+								{quiz.difficulty && <span>· {quiz.difficulty}</span>}
 								{quiz.rating > 0 && (
-									<Badge className="gap-1 bg-warning-subtle text-warning-foreground hover:bg-warning-subtle">
+									<span className="inline-flex items-center gap-1">
 										<Star
-											className="h-3.5 w-3.5 fill-current"
+											className="size-3.5 text-warning"
 											aria-hidden="true"
 										/>
+										<span className="sr-only">Rating:</span>{' '}
 										{quiz.rating.toFixed(1)}
-									</Badge>
+									</span>
 								)}
 							</div>
 
-							<h1 className="text-2xl font-bold text-text-primary">{quiz.title}</h1>
+							<div className="flex min-w-0 items-start gap-2.5">
+								{!quiz.thumbnail && (
+									<BookOpen
+										className="mt-1.5 size-5 shrink-0 text-brand"
+										aria-hidden="true"
+									/>
+								)}
+								<h1 className="min-w-0 text-2xl leading-tight font-semibold text-text-primary [overflow-wrap:anywhere] sm:text-3xl">
+									{quiz.title}
+								</h1>
+							</div>
 							{quiz.description && (
 								<p className="text-sm text-text-secondary">{quiz.description}</p>
 							)}
@@ -243,27 +257,29 @@ export function QuizDetailContainer() {
 				</CardContent>
 			</Card>
 
-			<Card className="border-border-default bg-surface">
-				<CardHeader>
-					<CardTitle className="text-lg text-text-primary">
+			<Card className="gap-2">
+				<CardHeader className="px-4 sm:px-6">
+					<h2 className="text-lg font-semibold text-text-primary">
 						{QUIZ_DETAIL_MESSAGES.questionsPreviewTitle}
-					</CardTitle>
+					</h2>
 				</CardHeader>
-				<CardContent className="space-y-2">
-					{quiz.questions.map((q, index) => (
-						<div
-							key={q.id}
-							className="flex items-center justify-between rounded-md border border-border-subtle px-3 py-2 text-sm"
-						>
-							<div className="min-w-0 flex-1 space-y-2">
-								<QuestionContent question={q} number={index + 1} />
-								<QuestionMedia question={q} />
-							</div>
-							<Badge variant="secondary" className="shrink-0 text-xs">
-								{q.points} pts
-							</Badge>
-						</div>
-					))}
+				<CardContent className="px-4 sm:px-6">
+					<ol className="divide-y divide-border-default">
+						{quiz.questions.map((q, index) => (
+							<li
+								key={q.id}
+								className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2.5 text-sm"
+							>
+								<div className="min-w-0 space-y-2">
+									<QuestionContent question={q} number={index + 1} />
+									<QuestionMedia question={q} />
+								</div>
+								<span className="whitespace-nowrap text-text-secondary tabular-nums">
+									{q.points} pts
+								</span>
+							</li>
+						))}
+					</ol>
 				</CardContent>
 			</Card>
 

@@ -60,7 +60,7 @@ export function ReviewListView({
 		return (
 			<EmptyState
 				variant="none-yet"
-				size="sm"
+				layout="inline"
 				title={REVIEWS_MESSAGES.emptyTitle}
 				description={emptyDescription}
 				action={
@@ -73,16 +73,13 @@ export function ReviewListView({
 	}
 
 	return (
-		<div className="space-y-3">
+		<div className="divide-y divide-border-default">
 			{reviews.map((review) => {
 				const isOwn = currentUserId === review.authorId;
 				const initial = (review.authorDisplayName || 'U').charAt(0).toUpperCase();
 
 				return (
-					<div
-						key={review.id}
-						className="rounded-lg border border-border-subtle bg-surface p-4"
-					>
+					<div key={review.id} className="py-4">
 						<div className="flex items-start justify-between gap-3">
 							<div className="flex items-center gap-3">
 								<Avatar className="h-9 w-9">

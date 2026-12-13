@@ -11,7 +11,7 @@ import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { ChevronLeft, ChevronRight, Clock, Flag } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Card, CardContent, CardHeader } from '@/shared/ui/card';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
@@ -217,9 +217,11 @@ export function QuizAttempt({
 
 	return (
 		<div className="container mx-auto max-w-6xl space-y-6 p-4">
-			<div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border-default bg-surface p-4">
+			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-4">
 				<div>
-					<h1 className="text-lg font-bold text-text-primary">{quiz.title}</h1>
+					<h1 className="text-lg font-semibold text-text-primary [overflow-wrap:anywhere]">
+						{quiz.title}
+					</h1>
 					<p className="text-xs text-text-secondary">
 						{TAKE_QUIZ_MESSAGES.questionProgress(safeIndex + 1, total)} ·{' '}
 						{TAKE_QUIZ_MESSAGES.answeredCount(answeredCount, total)}
@@ -269,19 +271,20 @@ export function QuizAttempt({
 				className="h-2"
 			/>
 
-			<div className="grid gap-6 lg:grid-cols-[1fr_260px]">
+			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
 				<Card className="border-border-default bg-surface">
-					<CardHeader className="flex flex-row items-start justify-between gap-4">
+					<CardHeader className="flex flex-wrap items-start justify-between gap-3 px-4 sm:px-6">
 						<div
 							role="heading"
 							aria-level={3}
-							className="min-w-0 text-lg font-semibold text-text-primary"
+							className="min-w-0 flex-1 text-lg leading-snug font-semibold text-text-primary [overflow-wrap:anywhere]"
 						>
 							<QuestionContent question={question} number={safeIndex + 1} />
 						</div>
 						<Button
 							type="button"
 							variant={isFlagged ? 'secondary' : 'ghost'}
+							aria-pressed={isFlagged}
 							size="sm"
 							onClick={() =>
 								dispatch({ type: 'toggleFlag', questionId: question.id })
@@ -300,7 +303,7 @@ export function QuizAttempt({
 						</Button>
 					</CardHeader>
 
-					<CardContent className="space-y-4">
+					<CardContent className="space-y-4 px-4 sm:px-6">
 						<QuestionMedia question={question} />
 
 						<AnswerInputView
@@ -312,7 +315,7 @@ export function QuizAttempt({
 							}
 						/>
 
-						<div className="flex items-center justify-between pt-4">
+						<div className="flex items-center justify-between gap-2 border-t border-border-default pt-4">
 							<Button
 								type="button"
 								variant="outline"
@@ -331,7 +334,6 @@ export function QuizAttempt({
 									onClick={() =>
 										dispatch({ type: 'goToQuestion', index: safeIndex + 1 })
 									}
-									className="bg-brand text-brand-foreground hover:bg-brand-hover"
 								>
 									{TAKE_QUIZ_MESSAGES.nextButton}
 									<ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />
@@ -341,7 +343,6 @@ export function QuizAttempt({
 									type="button"
 									disabled={submitMutation.isPending || checking || uncertain}
 									onClick={handleSubmitClick}
-									className="bg-brand text-brand-foreground hover:bg-brand-hover"
 								>
 									{submitMutation.isPending
 										? TAKE_QUIZ_MESSAGES.submittingButton
@@ -352,13 +353,13 @@ export function QuizAttempt({
 					</CardContent>
 				</Card>
 
-				<Card className="h-fit border-border-default bg-surface">
-					<CardHeader className="pb-3">
-						<CardTitle className="text-sm font-semibold text-text-primary">
+				<aside className="h-fit rounded-lg border border-border-default p-4">
+					<div className="pb-3">
+						<h2 className="text-sm font-semibold text-text-primary">
 							{TAKE_QUIZ_MESSAGES.navigatorTitle}
-						</CardTitle>
-					</CardHeader>
-					<CardContent className="grid grid-cols-5 gap-2">
+						</h2>
+					</div>
+					<div className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-2">
 						{quiz.questions.map((item, idx) => {
 							const isCurrent = idx === safeIndex;
 							const answered = isAnswered(questions[idx], state.answers[item.id]);
@@ -367,9 +368,15 @@ export function QuizAttempt({
 								<button
 									key={item.id}
 									type="button"
+									aria-current={isCurrent ? 'step' : undefined}
+									aria-label={TAKE_QUIZ_MESSAGES.navigatorQuestionLabel(
+										idx + 1,
+										answered,
+										flagged,
+									)}
 									onClick={() => dispatch({ type: 'goToQuestion', index: idx })}
 									className={cn(
-										'relative flex h-9 cursor-pointer items-center justify-center rounded-md border text-xs font-medium transition-colors',
+										'relative flex h-9 cursor-pointer items-center justify-center rounded-md border text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
 										isCurrent
 											? 'border-brand bg-brand text-brand-foreground'
 											: answered
@@ -378,22 +385,22 @@ export function QuizAttempt({
 									)}
 								>
 									{idx + 1}
+									{answered && (
+										<span aria-hidden="true" className="ml-0.5">
+											✓
+										</span>
+									)}
 									{flagged && (
-										<>
-											<Flag
-												aria-hidden="true"
-												className="absolute -right-1 -top-1 h-3 w-3 fill-current text-warning"
-											/>
-											<span className="sr-only">
-												{TAKE_QUIZ_MESSAGES.unflagButton}
-											</span>
-										</>
+										<Flag
+											aria-hidden="true"
+											className="absolute -right-1 -top-1 size-3 fill-warning text-warning"
+										/>
 									)}
 								</button>
 							);
 						})}
-					</CardContent>
-				</Card>
+					</div>
+				</aside>
 			</div>
 
 			<ConfirmDialog

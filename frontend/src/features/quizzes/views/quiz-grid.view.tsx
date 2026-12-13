@@ -39,7 +39,7 @@ export function QuizGridView({
 		return (
 			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{Array.from({ length: skeletonCount }).map((_, idx) => (
-					<Skeleton key={idx} className="h-60 w-full rounded-xl" />
+					<Skeleton key={idx} className="h-36 w-full rounded-lg" />
 				))}
 			</div>
 		);

@@ -61,7 +61,7 @@ export function AllQuizzesContainer() {
 				]}
 			/>
 
-			<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 lg:flex-row lg:items-center lg:justify-between">
+			<div className="flex flex-col gap-3 border-y border-border-default py-3 lg:flex-row lg:items-center lg:justify-between">
 				<SearchBox
 					value={filter.search}
 					onChange={(search) => updateFilter({ search })}

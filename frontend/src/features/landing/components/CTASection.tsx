@@ -13,10 +13,10 @@ const CTASection = ({ startUrl }: { startUrl: string }) => {
 				</p>
 				<Link
 					to={startUrl}
-					className="bg-surface text-brand-hover px-8 py-3 rounded-lg font-medium inline-flex items-center gap-2 hover:shadow-lg transition-shadow"
+					className="bg-surface text-brand-hover px-8 py-3 rounded-lg font-medium inline-flex items-center gap-2 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface"
 				>
-					Get Started Now
-					<MoveRight size={20} />
+					Create a quiz
+					<MoveRight size={16} aria-hidden="true" />
 				</Link>
 			</div>
 		</section>

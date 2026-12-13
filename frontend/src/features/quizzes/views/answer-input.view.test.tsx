@@ -33,3 +33,28 @@ describe('AnswerInputView fill in the blank', () => {
 		expect(onChange).not.toHaveBeenCalled();
 	});
 });
+
+describe('AnswerInputView selected choices', () => {
+	it('keeps the answer accessible and exposes selection to assistive technology', async () => {
+		const user = userEvent.setup();
+		const onChange = vi.fn();
+		render(
+			<AnswerInputView
+				question={{
+					id: 12,
+					questionType: 'SingleChoice',
+					answers: [
+						{ id: 21, text: 'Tokyo' },
+						{ id: 22, text: 'Hà Nội' },
+					],
+					matchOptions: [],
+				}}
+				value={{ kind: 'choice', answerIds: [21] }}
+				onChange={onChange}
+			/>,
+		);
+		expect(screen.getByRole('button', { name: 'Tokyo', pressed: true })).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Hà Nội', pressed: false }));
+		expect(onChange).toHaveBeenCalledWith({ kind: 'choice', answerIds: [22] });
+	});
+});

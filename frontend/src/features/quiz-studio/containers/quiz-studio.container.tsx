@@ -21,12 +21,10 @@ import { useSession } from '@/shared/auth/use-session';
 import { FormField } from '@/shared/forms/form-field';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
-import { cn } from '@/lib/cn';
-import { AlertCircle, Eye, Loader2, Plus, RefreshCw, Sparkles } from '@/shared/icons';
+import { AlertCircle, Eye, Plus, RefreshCw, Sparkles } from '@/shared/icons';
 import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert';
-import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Checkbox } from '@/shared/ui/checkbox';
@@ -36,6 +34,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { TagInput } from '@/shared/ui/tag-input';
 import { Textarea } from '@/shared/ui/textarea';
 import { quizStudioApi } from '../api/quiz-studio.api';
@@ -124,19 +123,6 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	});
 
 	useUnsavedChanges(form.formState.isDirty);
-
-	// Show the floating Save / Publish bar once the header (and its buttons) scrolls away.
-	const [headerNode, setHeaderNode] = useState<HTMLDivElement | null>(null);
-	const [isHeaderVisible, setIsHeaderVisible] = useState(true);
-	useEffect(() => {
-		const node = headerNode;
-		if (!node || typeof IntersectionObserver === 'undefined') return;
-		const observer = new IntersectionObserver(([entry]) =>
-			setIsHeaderVisible(entry.isIntersecting),
-		);
-		observer.observe(node);
-		return () => observer.disconnect();
-	}, [headerNode]);
 
 	const subjectId = useWatch({ control: form.control, name: 'subjectId' });
 	const topicsQuery = useTopics(subjectId > 0 ? subjectId : undefined);
@@ -418,8 +404,8 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 	};
 
 	return (
-		<div className="@container mx-auto max-w-5xl space-y-6 p-4 pb-24">
-			<div ref={setHeaderNode}>
+		<div className="@container mx-auto max-w-5xl space-y-6 p-4 pb-40 sm:pb-24">
+			<div>
 				<PageHeader
 					title={
 						mode === 'edit'
@@ -429,17 +415,11 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 					subtitle={QUIZ_STUDIO_MESSAGES.subtitle}
 					titleAddon={
 						publishStateLabel && (
-							<Badge
-								variant="secondary"
-								className={cn(
-									publishState === 'published' &&
-										'bg-success-subtle text-success-foreground hover:bg-success-subtle',
-									publishState === 'neverPublished' &&
-										'bg-warning-subtle text-warning-foreground hover:bg-warning-subtle',
-								)}
+							<StatusBadge
+								tone={publishState === 'published' ? 'success' : 'warning'}
 							>
 								{publishStateLabel}
-							</Badge>
+							</StatusBadge>
 						)
 					}
 					actions={
@@ -472,34 +452,6 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 							>
 								<Sparkles className="h-4 w-4 text-brand" aria-hidden="true" />
 								{QUIZ_STUDIO_MESSAGES.aiGenerateButton}
-							</Button>
-
-							<Button
-								type="button"
-								variant="outline"
-								disabled={busy}
-								onClick={() => void handleSave()}
-							>
-								{saveMutation.isPending && (
-									<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-								)}
-								{saveMutation.isPending
-									? QUIZ_STUDIO_MESSAGES.savingDraftButton
-									: QUIZ_STUDIO_MESSAGES.saveDraftButton}
-							</Button>
-
-							<Button
-								type="button"
-								disabled={busy}
-								onClick={() => void handlePublish()}
-								className="bg-brand text-brand-foreground hover:bg-brand-hover"
-							>
-								{isPublishing && (
-									<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-								)}
-								{isPublishing
-									? QUIZ_STUDIO_MESSAGES.publishingButton
-									: QUIZ_STUDIO_MESSAGES.publishButton}
 							</Button>
 						</div>
 					}
@@ -772,17 +724,15 @@ export function QuizStudioContainer({ mode }: QuizStudioContainerProps) {
 				))}
 			</div>
 
-			{!isHeaderVisible && (
-				<StudioActionBarView
-					isDirty={form.formState.isDirty}
-					publishStateLabel={publishStateLabel}
-					isSaving={saveMutation.isPending}
-					isPublishing={isPublishing}
-					disabled={busy}
-					onSave={() => void handleSave()}
-					onPublish={() => void handlePublish()}
-				/>
-			)}
+			<StudioActionBarView
+				isDirty={form.formState.isDirty}
+				publishStateLabel={publishStateLabel}
+				isSaving={saveMutation.isPending}
+				isPublishing={isPublishing}
+				disabled={busy}
+				onSave={() => void handleSave()}
+				onPublish={() => void handlePublish()}
+			/>
 
 			{importOpen && canImport && (
 				<ImportDialog
