@@ -1,9 +1,9 @@
-import { type ChangeEvent, useRef } from 'react';
+import { FileInput, FileInputTrigger } from '@ui-sdk/react/file-input';
 import type { Control } from 'react-hook-form';
 import { FormField } from '@/shared/forms/form-field';
 import { Loader2, Trash2, Upload, User } from '@/shared/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
-import { Button } from '@/shared/ui/button';
+import { Button, buttonVariants } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import type { ProfileFormValues } from '../configurations/account.schemas';
@@ -37,16 +37,7 @@ export function ProfileSectionView({
 	onUploadAvatar,
 	onDeleteAvatar,
 }: ProfileSectionViewProps) {
-	const fileInputRef = useRef<HTMLInputElement>(null);
 	const initial = (displayName || 'U').charAt(0).toUpperCase();
-
-	const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-		const file = event.target.files?.[0];
-		if (file) {
-			onUploadAvatar(file);
-		}
-		event.target.value = '';
-	};
 
 	return (
 		<div className="space-y-6">
@@ -61,30 +52,29 @@ export function ProfileSectionView({
 				<div className="space-y-1.5">
 					<Label>{ACCOUNT_SETTINGS_MESSAGES.avatarLabel}</Label>
 					<div className="flex items-center gap-2">
-						<input
-							ref={fileInputRef}
-							type="file"
+						<FileInput
+							aria-label={ACCOUNT_SETTINGS_MESSAGES.avatarLabel}
 							accept="image/*"
-							className="hidden"
-							onChange={handleFileChange}
-						/>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
 							disabled={isAvatarBusy}
-							onClick={() => fileInputRef.current?.click()}
+							value={[]}
+							onValueChange={([file]) => {
+								if (file) onUploadAvatar(file);
+							}}
 						>
-							{isAvatarBusy ? (
-								<Loader2
-									className="mr-1.5 h-3.5 w-3.5 animate-spin"
-									aria-hidden="true"
-								/>
-							) : (
-								<Upload className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-							)}
-							{ACCOUNT_SETTINGS_MESSAGES.uploadAvatarButton}
-						</Button>
+							<FileInputTrigger
+								className={buttonVariants({ variant: 'outline', size: 'sm' })}
+							>
+								{isAvatarBusy ? (
+									<Loader2
+										className="mr-1.5 h-3.5 w-3.5 animate-spin"
+										aria-hidden="true"
+									/>
+								) : (
+									<Upload className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+								)}
+								{ACCOUNT_SETTINGS_MESSAGES.uploadAvatarButton}
+							</FileInputTrigger>
+						</FileInput>
 						{canRemoveAvatar && (
 							<Button
 								type="button"

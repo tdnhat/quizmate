@@ -1,15 +1,10 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { Controller, type Control } from 'react-hook-form';
 import { cn } from '@/lib/cn';
 import { FormField } from '@/shared/forms/form-field';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/shared/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Textarea } from '@/shared/ui/textarea';
 import type { CurriculumResponse, GradeResponse } from '@/features/curriculum';
 import { SUBJECT_FORM_MESSAGES } from '../configurations/messages.const';
@@ -88,7 +83,9 @@ export function SubjectFormView({
 								aria-invalid={fieldProps['aria-invalid']}
 								aria-describedby={fieldProps['aria-describedby']}
 							>
-								<SelectValue placeholder={SUBJECT_FORM_MESSAGES.fields.gradePlaceholder} />
+								<SelectValue
+									placeholder={SUBJECT_FORM_MESSAGES.fields.gradePlaceholder}
+								/>
 							</SelectTrigger>
 							<SelectContent>
 								{grades.map((grade) => (
@@ -145,7 +142,7 @@ export function SubjectFormView({
 					render={({ field }) => (
 						<div className="flex flex-wrap gap-2">
 							{SUBJECT_COLOR_PRESETS.map((preset) => (
-								<button
+								<ActionButton
 									key={preset}
 									type="button"
 									disabled={isSubmitting}
@@ -159,7 +156,7 @@ export function SubjectFormView({
 									)}
 								>
 									{preset}
-								</button>
+								</ActionButton>
 							))}
 						</div>
 					)}
@@ -167,11 +164,7 @@ export function SubjectFormView({
 			</div>
 
 			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				<FormField
-					control={control}
-					name="icon"
-					label={SUBJECT_FORM_MESSAGES.fields.icon}
-				>
+				<FormField control={control} name="icon" label={SUBJECT_FORM_MESSAGES.fields.icon}>
 					{(field, fieldProps) => (
 						<Input
 							{...field}

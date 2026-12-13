@@ -1,5 +1,14 @@
 # Frontend verification
 
+## Shared controls with ui-sdk
+
+2026-12-13 · Codex · local working tree based on `b06d699` · Chrome. The registration checks used the public page without submitting it. The dialog checks used an isolated preview of the shared components.
+
+| Action | Desktop, 1280 × 812, light | Phone, 375 × 812, dark |
+|---|---|---|
+| On Register, add Teacher, open Default role, press End and Enter, then remove Teacher and add Parent. | Teacher selected, then Student restored. No horizontal overflow. | Teacher selected, then Student restored. No horizontal overflow. |
+| Open a dirty FormDialog, press Escape, then choose Discard. | Centered 512 px dialog. Focus moved from Name to Cancel, then back to Edit. | Full-screen dialog. Focus moved from Name to Cancel, then back to Edit. |
+
 ## P0 integration baseline
 
 Application revision `69c541e`, inventory recorded 2026-12-13. [Contract inventory and fixture](../docs/v2-p0-baseline.md). Use separate browser profiles for host and guest. Use synthetic data and redact tokens and personal details. Each result cell should include date, tester, tested revision, observed behavior and evidence. Record failures before applying P1 changes. HTTP paths below use the `/api` prefix.

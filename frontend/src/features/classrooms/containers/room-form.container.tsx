@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -102,18 +103,13 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 				</FormField>
 				<FormField control={form.control} name="educationStage" label={M.stage}>
 					{(field, props) => (
-						<select
-							{...field}
-							{...props}
-							disabled={linked}
-							className="w-full rounded-md border border-border-default bg-surface p-2"
-						>
+						<SelectField {...field} {...props} disabled={linked}>
 							{M.stages.map((stage, i) => (
-								<option key={stage} value={i}>
+								<SelectOption key={stage} value={i}>
 									{stage}
-								</option>
+								</SelectOption>
 							))}
-						</select>
+						</SelectField>
 					)}
 				</FormField>
 				<div className="flex gap-2">

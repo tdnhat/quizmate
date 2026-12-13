@@ -39,13 +39,13 @@ describe('RegisterContainer', () => {
 		await user.type(screen.getByLabelText(/^Password/i), 'fixture-only');
 		await user.type(screen.getByLabelText(/Confirm password/i), 'fixture-only');
 		await user.click(screen.getByRole('checkbox', { name: 'Teacher' }));
-		await user.selectOptions(
-			screen.getByRole('combobox', { name: /Default role/i }),
-			'Teacher',
-		);
+		await user.click(screen.getByRole('combobox', { name: /Default role/i }));
+		await user.click(await screen.findByRole('option', { name: 'Teacher' }));
 		await user.click(screen.getByRole('checkbox', { name: 'Teacher' }));
 		await user.click(screen.getByRole('checkbox', { name: 'Parent' }));
-		expect(screen.getByRole('combobox', { name: /Default role/i })).toHaveValue('Student');
+		expect(screen.getByRole('combobox', { name: /Default role/i })).toHaveTextContent(
+			'Student',
+		);
 		await user.click(
 			screen.getByRole('button', { name: ACCOUNT_REGISTER_MESSAGES.submitButton }),
 		);

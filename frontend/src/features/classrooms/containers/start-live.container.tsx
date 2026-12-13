@@ -1,3 +1,4 @@
+import { Radio, RadioGroup } from '@/shared/ui/radio';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -63,23 +64,21 @@ export function StartLive({ id, close }: { id: number; close: () => void }) {
 				<Skeleton className="h-24 w-full" />
 			) : (
 				<>
-					<fieldset
+					<RadioGroup
+						aria-label={M.chooseQuiz}
+						name="quiz"
+						value={selected == null ? null : String(selected)}
+						onValueChange={(id) => setSelected(id === null ? undefined : Number(id))}
 						disabled={create.isPending}
 						className="max-h-[46dvh] divide-y divide-border-subtle overflow-auto"
 					>
-						<legend className="sr-only">{M.chooseQuiz}</legend>
 						{!available?.length && <p>{search ? M.noQuizMatch : M.noQuiz}</p>}
 						{available?.map((q) => (
 							<label
 								key={q.id}
 								className="flex cursor-pointer items-center gap-3 py-3"
 							>
-								<input
-									type="radio"
-									name="quiz"
-									checked={selected === q.id}
-									onChange={() => setSelected(q.id)}
-								/>
+								<Radio value={String(q.id)} />
 								<span className="min-w-0 break-words">
 									{q.title}
 									<span className="block text-sm text-text-secondary">
@@ -88,7 +87,7 @@ export function StartLive({ id, close }: { id: number; close: () => void }) {
 								</span>
 							</label>
 						))}
-					</fieldset>
+					</RadioGroup>
 					<Pagination
 						page={page}
 						pageSize={8}

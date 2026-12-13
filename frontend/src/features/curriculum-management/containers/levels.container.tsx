@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,7 +26,6 @@ import {
 
 type Level = CurriculumResponse | GradeResponse;
 type Dialog = { kind: 'edit'; id: number } | { kind: 'delete'; row: Level } | null;
-const selectStyle = 'w-full rounded-md border border-border-default bg-surface p-2 text-sm';
 
 export function LevelsContainer({ grade }: { grade: boolean }) {
 	const [choice, setChoice] = useState(0);
@@ -63,18 +63,14 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 			{grade && options.length > 0 && (
 				<label className="block max-w-sm space-y-2 text-sm">
 					{M.curriculum}
-					<select
-						className={selectStyle}
-						value={curriculumId}
-						onChange={(e) => setChoice(Number(e.target.value))}
-					>
+					<SelectField value={curriculumId} onChange={(e) => setChoice(Number(e))}>
 						{options.map((c) => (
-							<option key={c.id} value={c.id}>
+							<SelectOption key={c.id} value={c.id}>
 								{c.name}
 								{!c.isActive && ' · ' + M.inactive}
-							</option>
+							</SelectOption>
 						))}
-					</select>
+					</SelectField>
 				</label>
 			)}
 			{toggle.error && <p role="alert">{getApiErrorMessage(toggle.error)}</p>}
@@ -273,34 +269,24 @@ function LevelForm({
 				<>
 					<FormField control={form.control} name="curriculumId" label={M.curriculum}>
 						{(field, props) => (
-							<select
-								{...field}
-								{...props}
-								disabled={save.isPending}
-								className={selectStyle}
-							>
+							<SelectField {...field} {...props} disabled={save.isPending}>
 								{options.map((c) => (
-									<option key={c.id} value={c.id} disabled={!c.isActive}>
+									<SelectOption key={c.id} value={c.id} disabled={!c.isActive}>
 										{c.name}
-									</option>
+									</SelectOption>
 								))}
-							</select>
+							</SelectField>
 						)}
 					</FormField>
 					<FormField control={form.control} name="educationStage" label={M.stage}>
 						{(field, props) => (
-							<select
-								{...field}
-								{...props}
-								disabled={save.isPending}
-								className={selectStyle}
-							>
+							<SelectField {...field} {...props} disabled={save.isPending}>
 								{M.stages.map((name, i) => (
-									<option key={name} value={i}>
+									<SelectOption key={name} value={i}>
 										{name}
-									</option>
+									</SelectOption>
 								))}
-							</select>
+							</SelectField>
 						)}
 					</FormField>
 				</>

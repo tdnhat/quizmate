@@ -1,3 +1,4 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -121,7 +122,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
-									<button
+									<ActionButton
 										type="button"
 										aria-label="User menu"
 										className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
@@ -138,7 +139,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 												{initial}
 											</div>
 										)}
-									</button>
+									</ActionButton>
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end" className="w-56">
 									<div className="flex items-center px-3 py-2">
@@ -189,7 +190,7 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 					)}
 
 					<div className="flex items-center md:hidden">
-						<button
+						<ActionButton
 							type="button"
 							onClick={handleToggleMobile}
 							className="text-text-primary"
@@ -198,13 +199,13 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 							aria-controls={MOBILE_MENU_ID}
 						>
 							<Menu className="h-5 w-5" aria-hidden="true" />
-						</button>
+						</ActionButton>
 					</div>
 				</div>
 			</header>
 
 			{mobileOpen && (
-				<button
+				<ActionButton
 					type="button"
 					tabIndex={-1}
 					aria-hidden="true"
@@ -286,14 +287,14 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 									</Link>
 								))}
 								{group.key === 'account' && (
-									<button
+									<ActionButton
 										type="button"
 										onClick={handleLogout}
 										className="flex items-center gap-2 rounded px-2 py-2 text-left text-sm text-danger hover:bg-surface-muted"
 									>
 										<LogOut className="h-4 w-4" aria-hidden="true" />
 										<span>{LOGOUT_LABEL}</span>
-									</button>
+									</ActionButton>
 								)}
 							</div>
 						))}

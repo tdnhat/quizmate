@@ -1,3 +1,4 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { cn } from '@/lib/cn';
 import { ArrowDown, ArrowUp, Check } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
@@ -57,7 +58,7 @@ function AnswerInputBody({
 					{question.answers.map((answer) => {
 						const isSelected = selected.includes(answer.id);
 						return (
-							<button
+							<ActionButton
 								key={answer.id}
 								type="button"
 								aria-pressed={isSelected}
@@ -89,7 +90,7 @@ function AnswerInputBody({
 								<span className="min-w-0 [overflow-wrap:anywhere]">
 									{answer.text}
 								</span>
-							</button>
+							</ActionButton>
 						);
 					})}
 				</div>

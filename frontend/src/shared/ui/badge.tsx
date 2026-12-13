@@ -1,8 +1,5 @@
 import * as React from 'react';
-import {
-	Badge as AstryxBadge,
-	type BadgeVariant as AstryxBadgeVariant,
-} from '@astryxdesign/core/Badge';
+
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/cn';
@@ -27,16 +24,6 @@ const badgeVariants = cva(
 	},
 );
 
-const VARIANT_MAP: Record<
-	NonNullable<VariantProps<typeof badgeVariants>['variant']>,
-	AstryxBadgeVariant
-> = {
-	default: 'cyan',
-	secondary: 'neutral',
-	destructive: 'error',
-	outline: 'neutral',
-};
-
 function Badge({
 	className,
 	variant = 'default',
@@ -44,27 +31,13 @@ function Badge({
 	children,
 	...props
 }: React.ComponentProps<'span'> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-	if (asChild) {
-		return (
-			<Slot
-				data-slot="badge"
-				className={cn(badgeVariants({ variant }), className)}
-				{...props}
-			>
-				{children}
-			</Slot>
-		);
-	}
-
-	const mappedVariant = variant ? VARIANT_MAP[variant] : 'cyan';
-
+	const Component = asChild ? Slot : 'span';
 	return (
-		<AstryxBadge
+		<Component
 			data-slot="badge"
-			variant={mappedVariant}
-			label={children}
 			className={cn(
-				'inline-flex max-w-full items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium',
+				badgeVariants({ variant }),
+				'max-w-full',
 				variant === 'outline' &&
 					'border border-border-default bg-transparent text-text-primary',
 				variant === 'secondary' && 'bg-surface-muted text-text-primary',
@@ -73,7 +46,9 @@ function Badge({
 				className,
 			)}
 			{...props}
-		/>
+		>
+			{children}
+		</Component>
 	);
 }
 

@@ -1,3 +1,4 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
 import { isApiError } from '@/shared/api/api-error';
@@ -365,7 +366,7 @@ export function QuizAttempt({
 							const answered = isAnswered(questions[idx], state.answers[item.id]);
 							const flagged = state.flaggedQuestionIds.includes(item.id);
 							return (
-								<button
+								<ActionButton
 									key={item.id}
 									type="button"
 									aria-current={isCurrent ? 'step' : undefined}
@@ -396,7 +397,7 @@ export function QuizAttempt({
 											className="absolute -right-1 -top-1 size-3 fill-warning text-warning"
 										/>
 									)}
-								</button>
+								</ActionButton>
 							);
 						})}
 					</div>

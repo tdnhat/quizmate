@@ -1,3 +1,4 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -87,7 +88,7 @@ function ReviewFormDialog({
 						render={({ field }) => (
 							<div className="flex items-center gap-1.5">
 								{[1, 2, 3, 4, 5].map((star) => (
-									<button
+									<ActionButton
 										key={star}
 										type="button"
 										disabled={isSubmitting}
@@ -108,7 +109,7 @@ function ReviewFormDialog({
 											)}
 											aria-hidden="true"
 										/>
-									</button>
+									</ActionButton>
 								))}
 							</div>
 						)}

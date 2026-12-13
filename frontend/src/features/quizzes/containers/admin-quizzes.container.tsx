@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { Link, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { formatDate } from '@/lib/format';
@@ -63,17 +64,13 @@ export default function AdminQuizzesContainer() {
 				{fields.map((f) => (
 					<label key={f.key} className="space-y-1 text-sm">
 						{f.label}
-						<select
-							className="block w-full rounded-md border border-border-default bg-surface p-2"
-							value={f.value}
-							onChange={(e) => change(f.key, e.target.value)}
-						>
+						<SelectField value={f.value} onChange={(e) => change(f.key, e)}>
 							{Object.entries(f.options).map(([value, text]) => (
-								<option key={value} value={value}>
+								<SelectOption key={value} value={value}>
 									{text}
-								</option>
+								</SelectOption>
 							))}
-						</select>
+						</SelectField>
 					</label>
 				))}
 			</div>

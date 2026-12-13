@@ -1,3 +1,4 @@
+import { Button as ActionButton } from '@ui-sdk/react/button';
 import { useState } from 'react';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { LoadError } from '@/shared/ui/load-error';
@@ -87,13 +88,13 @@ export function BankList({ subjectId, selected, open }: Props) {
 											{content}
 										</label>
 									) : (
-										<button
+										<ActionButton
 											type="button"
 											className="w-full py-4 text-left hover:underline"
 											onClick={() => open(item.id)}
 										>
 											{content}
-										</button>
+										</ActionButton>
 									)}
 								</li>
 							);

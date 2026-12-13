@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import type { z } from 'zod';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -105,17 +106,13 @@ export function RemedialDialog({
 					</FormField>
 					<FormField control={control} name="mode" label={M.mode}>
 						{(f, p) => (
-							<select
-								{...f}
-								{...p}
-								className="w-full rounded-md border border-border-default bg-surface p-2"
-							>
+							<SelectField {...f} {...p}>
 								{M.modes.map((name, i) => (
-									<option key={name} value={i}>
+									<SelectOption key={name} value={i}>
 										{name}
-									</option>
+									</SelectOption>
 								))}
-							</select>
+							</SelectField>
 						)}
 					</FormField>
 					<FormField control={control} name="dueAt" label={M.due}>

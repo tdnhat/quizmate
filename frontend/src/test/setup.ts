@@ -8,6 +8,16 @@ afterEach(() => {
 });
 
 if (typeof Element !== 'undefined') {
+	// jsdom has no layout boxes, so the SDK needs a CSS-based visibility check for focus.
+	Element.prototype.checkVisibility ??= function () {
+		const style = getComputedStyle(this);
+		if (style.display === 'none' || style.visibility !== 'visible') return false;
+		for (let node = this.parentElement; node; node = node.parentElement) {
+			if (getComputedStyle(node).display === 'none') return false;
+		}
+		return true;
+	};
+
 	if (!Element.prototype.hasPointerCapture) {
 		Element.prototype.hasPointerCapture = () => false;
 	}

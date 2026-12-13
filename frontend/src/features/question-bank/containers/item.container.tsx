@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -27,7 +28,6 @@ import { M } from '../configurations/messages.const';
 import { useBankMutations, useItem } from '../hooks/question-bank.queries';
 import type { Item } from '../models/question-bank';
 import { toBankInput } from '../models/item.mapper';
-import { selectStyle } from '../views/filters.view';
 
 export function ItemDialog({ id, close }: { id: number; close: () => void }) {
 	const { user } = useSession();
@@ -186,10 +186,10 @@ function Editor({ item, close }: { item?: Item; close: () => void }) {
 				</FormField>
 				<FormField control={control} name="questions.0.contentFormat" label={M.format}>
 					{(f, p) => (
-						<select {...f} {...p} className={selectStyle}>
-							<option value="PlainText">{M.plain}</option>
-							<option value="MarkdownLatex">{M.markdown}</option>
-						</select>
+						<SelectField {...f} {...p}>
+							<SelectOption value="PlainText">{M.plain}</SelectOption>
+							<SelectOption value="MarkdownLatex">{M.markdown}</SelectOption>
+						</SelectField>
 					)}
 				</FormField>
 				<FormField control={control} name="tags" label={M.tags}>

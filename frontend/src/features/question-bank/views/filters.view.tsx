@@ -1,23 +1,18 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { QUESTION_TYPES } from '@/shared/types/enums';
 import type { Scope } from '../models/question-bank';
 import { M } from '../configurations/messages.const';
-export const selectStyle =
-	'block w-full rounded-md border border-border-default bg-surface p-2 text-sm';
 export function ScopeField({ value, change }: { value: Scope; change: (v: Scope) => void }) {
 	return (
 		<label>
 			{M.scope}
-			<select
-				className={selectStyle}
-				value={value}
-				onChange={(e) => change(e.target.value as Scope)}
-			>
+			<SelectField value={value} onChange={(e) => change(e as Scope)}>
 				{Object.entries(M.scopes).map(([k, v]) => (
-					<option key={k} value={k}>
+					<SelectOption key={k} value={k}>
 						{v}
-					</option>
+					</SelectOption>
 				))}
-			</select>
+			</SelectField>
 		</label>
 	);
 }
@@ -33,23 +28,20 @@ export function Criteria({
 			{(['questionType', 'cognitiveLevel'] as const).map((key) => (
 				<label key={key}>
 					{key === 'questionType' ? M.type : M.level}
-					<select
-						className={selectStyle}
+					<SelectField
 						value={value[key] ?? ''}
-						onChange={(e) =>
-							change(key, e.target.value === '' ? null : Number(e.target.value))
-						}
+						onChange={(e) => change(key, e === '' ? null : Number(e))}
 					>
-						<option value="">{M.any}</option>
+						<SelectOption value="">{M.any}</SelectOption>
 						{(key === 'questionType'
 							? QUESTION_TYPES
 							: ['Remember', 'Understand', 'Apply', 'Analyze']
 						).map((v, i) => (
-							<option key={v} value={i}>
+							<SelectOption key={v} value={i}>
 								{v.replace(/([a-z])([A-Z])/g, '$1 $2')}
-							</option>
+							</SelectOption>
 						))}
-					</select>
+					</SelectField>
 				</label>
 			))}
 		</>

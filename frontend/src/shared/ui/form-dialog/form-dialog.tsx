@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { Loader2 } from '@/shared/icons';
 import { Button } from '../button';
@@ -51,7 +51,6 @@ export function FormDialog({
 	className,
 }: FormDialogProps) {
 	const [discardOpen, setDiscardOpen] = useState(false);
-	const opener = useRef<HTMLElement | null>(null);
 
 	const handleRequestClose = () => {
 		if (isSubmitting) return;
@@ -80,35 +79,11 @@ export function FormDialog({
 		<>
 			<Dialog open={open} onOpenChange={handleOpenChange}>
 				<DialogContent
-					onOpenAutoFocus={() => {
-						// Controlled forms open from external buttons without a DialogTrigger.
-						const active = document.activeElement;
-						opener.current = active instanceof HTMLElement ? active : null;
-					}}
-					onCloseAutoFocus={(event) => {
-						const target = opener.current;
-						opener.current = null;
-						// Respect focus already moved by navigation or a replacement dialog.
-						if (target?.isConnected && document.activeElement === document.body) {
-							event.preventDefault();
-							target.focus();
-						}
-					}}
 					className={cn(
-						'max-sm:h-dvh max-sm:max-w-none max-sm:rounded-none max-sm:border-0',
+						'max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none max-sm:border-0',
 						SIZE_CLASSES[size],
 						className,
 					)}
-					onEscapeKeyDown={(event) => {
-						if (isSubmitting) {
-							event.preventDefault();
-						}
-					}}
-					onInteractOutside={(event) => {
-						if (isSubmitting) {
-							event.preventDefault();
-						}
-					}}
 				>
 					<DialogHeader>
 						<DialogTitle>{title}</DialogTitle>

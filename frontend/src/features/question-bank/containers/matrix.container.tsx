@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -13,7 +14,7 @@ import { M } from '../configurations/messages.const';
 import type { Rule, Scope } from '../models/question-bank';
 import { emptyRule, overlaps, validCount } from '../models/rules';
 import { useBankMutations } from '../hooks/question-bank.queries';
-import { Criteria, ScopeField, selectStyle } from '../views/filters.view';
+import { Criteria, ScopeField } from '../views/filters.view';
 
 export function MatrixDialog({ close }: { close: () => void }) {
 	const navigate = useNavigate();
@@ -94,23 +95,20 @@ export function MatrixDialog({ close }: { close: () => void }) {
 						</legend>
 						<label>
 							{M.topic}
-							<select
-								className={selectStyle}
+							<SelectField
 								disabled={!subject}
 								value={r.topicId ?? ''}
-								onChange={(e) =>
-									update(i, { topicId: Number(e.target.value) || null })
-								}
+								onChange={(e) => update(i, { topicId: Number(e) || null })}
 							>
-								<option value="">{M.any}</option>
+								<SelectOption value="">{M.any}</SelectOption>
 								{topics.data
 									?.filter((t) => t.isActive)
 									.map((t) => (
-										<option key={t.id} value={t.id}>
+										<SelectOption key={t.id} value={t.id}>
 											{t.name}
-										</option>
+										</SelectOption>
 									))}
-							</select>
+							</SelectField>
 						</label>
 						<Criteria value={r} change={(k, v) => update(i, { [k]: v })} />
 						<label>

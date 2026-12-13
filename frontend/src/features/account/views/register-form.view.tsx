@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useWatch } from 'react-hook-form';
 import { Checkbox } from '@/shared/ui/checkbox';
 import type { Persona } from '@/shared/types/enums';
@@ -171,15 +172,13 @@ export function RegisterFormView({
 								label={ACCOUNT_REGISTER_MESSAGES.defaultRole}
 							>
 								{(field, props) => (
-									<select
-										{...field}
-										{...props}
-										className="w-full rounded-md border border-border-default bg-surface p-2"
-									>
+									<SelectField {...field} {...props}>
 										{roles.map((role) => (
-											<option key={role}>{role}</option>
+											<SelectOption key={role} value={role}>
+												{role}
+											</SelectOption>
 										))}
-									</select>
+									</SelectField>
 								)}
 							</FormField>
 						)}

@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,7 +19,6 @@ import { schema, defaults, toInput } from '../configurations/assignment.schema';
 import { useSaveAssignment } from '../hooks/assignments.queries';
 import type { Assignment } from '../models/assignments';
 
-const select = 'w-full rounded-md border border-border-default bg-surface p-2';
 function PublishedPicker({ id, change }: { id: number; change: (id: number) => void }) {
 	const [search, setSearch] = useState('');
 	const [page, setPage] = useState(1);
@@ -42,21 +42,20 @@ function PublishedPicker({ id, change }: { id: number; change: (id: number) => v
 				<LoadError mode="inline" onRetry={() => void q.refetch()} />
 			) : (
 				<>
-					<select
+					<SelectField
 						required
 						aria-label={M.quiz}
-						className={select}
 						value={id || ''}
 						disabled={q.isFetching}
-						onChange={(e) => change(Number(e.target.value))}
+						onChange={(e) => change(Number(e))}
 					>
-						<option value="">{M.choose}</option>
+						<SelectOption value="">{M.choose}</SelectOption>
 						{items.map((item) => (
-							<option key={item.id} value={item.id}>
+							<SelectOption key={item.id} value={item.id}>
 								{item.title}
-							</option>
+							</SelectOption>
 						))}
-					</select>
+					</SelectField>
 					{!q.isFetching && !items.length && <p>{M.emptyQuiz}</p>}
 					<Pagination
 						page={page}
@@ -149,13 +148,13 @@ export function AssignmentForm({
 				</FormField>
 				<FormField control={control} name="targetType" label={M.target}>
 					{(field, p) => (
-						<select {...field} {...p} className={select}>
+						<SelectField {...field} {...p}>
 							{Object.entries(M.targets).map(([k, v]) => (
-								<option key={k} value={k}>
+								<SelectOption key={k} value={k}>
 									{v}
-								</option>
+								</SelectOption>
 							))}
-						</select>
+						</SelectField>
 					)}
 				</FormField>
 				{target === 'Group' &&
@@ -164,21 +163,20 @@ export function AssignmentForm({
 					) : (
 						<FormField control={control} name="targetGroupId" label={M.group} required>
 							{(field, p) => (
-								<select
+								<SelectField
 									{...field}
 									{...p}
-									className={select}
-									onChange={(e) => field.onChange(Number(e.target.value))}
+									onChange={(e) => field.onChange(Number(e))}
 								>
-									<option value={0}>
+									<SelectOption value={0}>
 										{groups.data?.length === 0 ? M.noGroups : M.chooseGroup}
-									</option>
+									</SelectOption>
 									{groups.data?.map((g) => (
-										<option key={g.id} value={g.id}>
+										<SelectOption key={g.id} value={g.id}>
 											{g.name}
-										</option>
+										</SelectOption>
 									))}
-								</select>
+								</SelectField>
 							)}
 						</FormField>
 					))}
@@ -204,13 +202,13 @@ export function AssignmentForm({
 					))}
 				<FormField control={control} name="mode" label={M.mode}>
 					{(field, p) => (
-						<select {...field} {...p} className={select}>
+						<SelectField {...field} {...p}>
 							{Object.entries(M.modes).map(([k, v]) => (
-								<option key={k} value={k}>
+								<SelectOption key={k} value={k}>
 									{v}
-								</option>
+								</SelectOption>
 							))}
-						</select>
+						</SelectField>
 					)}
 				</FormField>
 				<p className="text-sm">{M.local}</p>

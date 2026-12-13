@@ -1,69 +1,22 @@
-import * as React from 'react';
-import { Tooltip as AstryxTooltip } from '@astryxdesign/core/Tooltip';
+import * as SDK from '@ui-sdk/react/tooltip';
+import { cn } from '@/lib/cn';
 
-type LayerPlacement = 'above' | 'below' | 'start' | 'end';
-type LayerAlignment = 'start' | 'center' | 'end';
-
-const SIDE_TO_PLACEMENT: Record<'top' | 'right' | 'bottom' | 'left', LayerPlacement> = {
-	top: 'above',
-	bottom: 'below',
-	left: 'start',
-	right: 'end',
-};
-
-function TooltipProvider({ children }: { delayDuration?: number; children: React.ReactNode }) {
-	return <>{children}</>;
+export const Tooltip = SDK.Tooltip;
+export function TooltipTrigger({ children }: { asChild?: boolean; children: React.ReactElement }) {
+	return <SDK.TooltipTrigger render={children} />;
 }
-
-interface TooltipTriggerProps {
-	asChild?: boolean;
-	children?: React.ReactNode;
-}
-
-const TooltipTrigger: React.FC<TooltipTriggerProps> = ({ children }) => <>{children}</>;
-TooltipTrigger.displayName = 'TooltipTrigger';
-
-interface TooltipContentProps {
-	side?: 'top' | 'right' | 'bottom' | 'left';
-	align?: LayerAlignment;
-	sideOffset?: number;
-	hidden?: boolean;
-	className?: string;
-	children?: React.ReactNode;
-}
-
-const TooltipContent: React.FC<TooltipContentProps> = () => null;
-TooltipContent.displayName = 'TooltipContent';
-
-function Tooltip({ children }: { children?: React.ReactNode }) {
-	let trigger: React.ReactNode = null;
-	let contentProps: TooltipContentProps | null = null;
-
-	React.Children.forEach(children, (child) => {
-		if (!React.isValidElement(child)) return;
-		if (child.type === TooltipTrigger) {
-			trigger = (child.props as TooltipTriggerProps).children;
-		} else if (child.type === TooltipContent) {
-			contentProps = child.props as TooltipContentProps;
-		}
-	});
-
-	if (!contentProps || (contentProps as TooltipContentProps).hidden || !(contentProps as TooltipContentProps).children) {
-		return <>{trigger}</>;
-	}
-
-	const resolved = contentProps as TooltipContentProps;
-	const placement = resolved.side ? SIDE_TO_PLACEMENT[resolved.side] : 'above';
-
+export function TooltipContent({
+	className,
+	...props
+}: React.ComponentProps<typeof SDK.TooltipContent>) {
 	return (
-		<AstryxTooltip
-			content={resolved.children}
-			placement={placement}
-			alignment={resolved.align ?? 'center'}
-		>
-			{trigger}
-		</AstryxTooltip>
+		<SDK.TooltipContent
+			sideOffset={6}
+			className={cn(
+				'z-50 max-w-[min(100vw-1rem,var(--available-width))] rounded-lg text-sm shadow-lg bg-foreground px-3 py-1.5 text-background',
+				className,
+			)}
+			{...props}
+		/>
 	);
 }
-
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };

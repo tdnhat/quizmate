@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCurriculumOptions } from '@/features/curriculum';
@@ -75,8 +76,6 @@ export function PersonaSettings({ user }: { user: SessionUser }) {
 	);
 }
 
-const selectStyle = 'w-full rounded-md border border-border-default bg-surface p-2 text-sm';
-
 function StudentSettings({ user }: { user: SessionUser }) {
 	const current = user.studentProfile;
 	const save = useStudentProfileMutation();
@@ -143,22 +142,21 @@ function StudentSettings({ user }: { user: SessionUser }) {
 						<div className="grid gap-4 md:grid-cols-3">
 							<FormField control={form.control} name="educationStage" label={M.stage}>
 								{(field, props) => (
-									<select
+									<SelectField
 										{...field}
 										{...props}
-										className={selectStyle}
 										onChange={(e) => {
 											field.onChange(e);
 											form.setValue('gradeId', '', { shouldDirty: true });
 										}}
 									>
-										<option value="">{M.none}</option>
+										<SelectOption value="">{M.none}</SelectOption>
 										{Object.entries(M.stages).map(([k, v]) => (
-											<option key={k} value={k}>
+											<SelectOption key={k} value={k}>
 												{v}
-											</option>
+											</SelectOption>
 										))}
-									</select>
+									</SelectField>
 								)}
 							</FormField>
 							<FormField
@@ -167,52 +165,58 @@ function StudentSettings({ user }: { user: SessionUser }) {
 								label={M.curriculum}
 							>
 								{(field, props) => (
-									<select
+									<SelectField
 										{...field}
 										{...props}
-										className={selectStyle}
 										disabled={curricula.isPending}
 										onChange={(e) => {
 											field.onChange(e);
 											form.setValue('gradeId', '', { shouldDirty: true });
 										}}
 									>
-										<option value="">{M.none}</option>
+										<SelectOption value="">{M.none}</SelectOption>
 										{missingCurriculum && (
-											<option disabled value={curriculumId}>
+											<SelectOption disabled value={curriculumId}>
 												{M.unavailable(curriculumId)}
-											</option>
+											</SelectOption>
 										)}
 										{curricula.data?.map((c) => (
-											<option key={c.id} value={c.id} disabled={!c.isActive}>
+											<SelectOption
+												key={c.id}
+												value={c.id}
+												disabled={!c.isActive}
+											>
 												{c.name}
-											</option>
+											</SelectOption>
 										))}
-									</select>
+									</SelectField>
 								)}
 							</FormField>
 							<FormField control={form.control} name="gradeId" label={M.grade}>
 								{(field, props) => (
-									<select
+									<SelectField
 										{...field}
 										{...props}
-										className={selectStyle}
 										disabled={
 											!curriculumId || missingCurriculum || grades.isPending
 										}
 									>
-										<option value="">{M.none}</option>
+										<SelectOption value="">{M.none}</SelectOption>
 										{missingGrade && (
-											<option disabled value={gradeId}>
+											<SelectOption disabled value={gradeId}>
 												{M.unavailable(gradeId)}
-											</option>
+											</SelectOption>
 										)}
 										{options.map((g) => (
-											<option key={g.id} value={g.id} disabled={!g.isActive}>
+											<SelectOption
+												key={g.id}
+												value={g.id}
+												disabled={!g.isActive}
+											>
 												{g.name}
-											</option>
+											</SelectOption>
 										))}
-									</select>
+									</SelectField>
 								)}
 							</FormField>
 						</div>

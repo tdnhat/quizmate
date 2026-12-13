@@ -1,3 +1,4 @@
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -46,22 +47,22 @@ export function Reports({ user, childrenList }: Props) {
 			)}
 			<label className="block max-w-sm font-medium">
 				{M.child}
-				<select
-					className="mt-2 w-full rounded-md border border-border-default bg-surface p-2"
+				<SelectField
+					className="mt-2"
 					value={(digestId ? undefined : studentId) ?? ''}
 					onChange={(e) => {
 						block(false);
 						if (digestId) clearDigest();
-						set(Number(e.target.value) || undefined);
+						set(Number(e) || undefined);
 					}}
 				>
-					<option value="">{M.all}</option>
+					<SelectOption value="">{M.all}</SelectOption>
 					{childrenList.map((c) => (
-						<option key={c.linkId} value={c.studentId}>
+						<SelectOption key={c.linkId} value={c.studentId}>
 							{c.displayName} (@{c.userName})
-						</option>
+						</SelectOption>
 					))}
-				</select>
+				</SelectField>
 			</label>
 			{blocked ? (
 				<LoadError mode="inline" message={M.lost} onRetry={() => block(false)} />
