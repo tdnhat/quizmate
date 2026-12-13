@@ -32,7 +32,7 @@
     "shared": {
       "metrics": {
         "files": 108,
-        "lines": 6143,
+        "lines": 6160,
         "filesOver300": 1,
         "components": 147,
         "hooks": 10,
@@ -381,7 +381,7 @@
     "quizzes": {
       "metrics": {
         "files": 33,
-        "lines": 3488,
+        "lines": 3597,
         "filesOver300": 1,
         "components": 16,
         "hooks": 10,

@@ -4025,7 +4025,7 @@
       "params": [
         {
           "name": "request",
-          "type": "PagingRequest",
+          "type": "ListAllResultsRequest",
           "source": "query"
         }
       ],

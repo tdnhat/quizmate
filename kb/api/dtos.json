@@ -1739,6 +1739,36 @@
         }
       ]
     },
+    "ListAllResultsRequest": {
+      "file": "backend/QuizMate.Contracts/Results/Requests/ListAllResultsRequest.cs",
+      "fields": [
+        {
+          "name": "Search",
+          "type": "string?"
+        },
+        {
+          "name": "Source",
+          "type": "ResultSource?"
+        },
+        {
+          "name": "SortBy",
+          "type": "string"
+        },
+        {
+          "name": "IsDescending",
+          "type": "bool"
+        },
+        {
+          "name": "Page",
+          "type": "int"
+        },
+        {
+          "name": "PageSize",
+          "type": "int"
+        }
+      ],
+      "base": "PagingRequest"
+    },
     "ListAssignmentsRequest": {
       "file": "backend/QuizMate.Contracts/Assignments/Requests/AssignmentRequests.cs",
       "fields": [
