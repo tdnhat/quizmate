@@ -2,6 +2,7 @@ export const UI_MESSAGES = {
 	audioUnavailable: 'Audio could not be played.',
 	retryAudio: 'Retry audio',
 	common: {
+		chooseOption: 'Choose an option',
 		save: 'Save',
 		cancel: 'Cancel',
 		confirm: 'Confirm',

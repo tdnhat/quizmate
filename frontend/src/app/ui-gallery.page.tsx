@@ -3,6 +3,7 @@ import { notify } from '@/shared/notify';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Checkbox } from '@/shared/ui/checkbox';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { type ColumnConfig, DataTable } from '@/shared/ui/data-table';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -12,10 +13,14 @@ import { Label } from '@/shared/ui/label';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Pagination } from '@/shared/ui/pagination';
+import { Radio, RadioGroup } from '@/shared/ui/radio';
 import { RowActions } from '@/shared/ui/row-actions';
 import { SearchBox } from '@/shared/ui/search-box';
+import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { StatusBadge } from '@/shared/ui/status-badge';
+import { Switch } from '@/shared/ui/switch';
 import { TagInput } from '@/shared/ui/tag-input';
+import { Textarea } from '@/shared/ui/textarea';
 import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
 
 interface SampleRow {
@@ -38,7 +43,125 @@ const RESULT_SAMPLE = {
 	answer: 'Chữ viết rõ ràng, sạch sẽ.',
 };
 
+const CONTROL_SAMPLE = {
+	title: 'Quiz settings',
+	curriculum: 'Curriculum',
+	placeholder: 'Choose curriculum',
+	quiz: 'Quiz title',
+	required: 'Enter a quiz title.',
+	notes: 'Notes',
+	notesHint: 'Add a note for students',
+	options: 'Answer order',
+	fixed: 'Original',
+	shuffled: 'Shuffled',
+	feedback: 'Show explanations',
+	mixed: 'Select all questions',
+	disabled: 'Allow retries',
+	busy: 'Preview saving state',
+	save: 'Preview save',
+	reset: 'Reset',
+};
+
+function ControlExamples({ onReset }: { onReset: () => void }) {
+	const [curriculum, setCurriculum] = useState<string | null>(null);
+	const [title, setTitle] = useState('');
+	const [busy, setBusy] = useState(false);
+	const [selected, setSelected] = useState<boolean | 'indeterminate'>('indeterminate');
+	const invalid = !title.trim();
+	const m = CONTROL_SAMPLE;
+
+	return (
+		<Card>
+			<CardHeader>
+				<CardTitle>{m.title}</CardTitle>
+			</CardHeader>
+			<CardContent className="grid gap-4 md:grid-cols-2">
+				<div className="space-y-2">
+					<Label htmlFor="sample-curriculum">{m.curriculum}</Label>
+					<SelectField
+						id="sample-curriculum"
+						value={curriculum}
+						placeholder={m.placeholder}
+						onChange={setCurriculum}
+					>
+						{SAMPLE_ROWS.map((row) => (
+							<SelectOption key={row.id} value={row.id}>
+								{row.name}
+							</SelectOption>
+						))}
+					</SelectField>
+				</div>
+				<div className="space-y-2">
+					<Label htmlFor="sample-title">{m.quiz}</Label>
+					<Input
+						id="sample-title"
+						value={title}
+						onChange={(event) => setTitle(event.target.value)}
+						aria-invalid={invalid}
+						aria-describedby={invalid ? 'sample-title-error' : undefined}
+					/>
+					{invalid && (
+						<p id="sample-title-error" className="text-sm text-danger">
+							{m.required}
+						</p>
+					)}
+				</div>
+				<div className="space-y-2">
+					<Label htmlFor="sample-notes">{m.notes}</Label>
+					<Textarea id="sample-notes" placeholder={m.notesHint} rows={2} />
+				</div>
+				<div className="space-y-2">
+					<p id="sample-order" className="text-sm font-medium">
+						{m.options}
+					</p>
+					<RadioGroup
+						aria-labelledby="sample-order"
+						defaultValue="fixed"
+						className="flex flex-wrap gap-4"
+					>
+						<label className="flex min-h-10 items-center gap-2 text-sm">
+							<Radio value="fixed" />
+							{m.fixed}
+						</label>
+						<label className="flex min-h-10 items-center gap-2 text-sm">
+							<Radio value="shuffled" />
+							{m.shuffled}
+						</label>
+					</RadioGroup>
+				</div>
+				<div className="flex flex-wrap gap-x-5 md:col-span-2">
+					<Label className="min-h-10">
+						<Checkbox defaultChecked />
+						{m.feedback}
+					</Label>
+					<Label className="min-h-10">
+						<Checkbox checked={selected} onCheckedChange={setSelected} />
+						{m.mixed}
+					</Label>
+					<Label className="min-h-10">
+						<Checkbox disabled />
+						{m.disabled}
+					</Label>
+				</div>
+				<div className="flex flex-wrap items-center gap-3 md:col-span-2">
+					<Label className="min-h-10">
+						<Switch checked={busy} onCheckedChange={setBusy} />
+						{m.busy}
+					</Label>
+					<Button loading={busy} onClick={() => setBusy(true)}>
+						{m.save}
+					</Button>
+					<Button size="sm" variant="ghost" disabled={busy} onClick={onReset}>
+						{m.reset}
+					</Button>
+				</div>
+			</CardContent>
+		</Card>
+	);
+}
+
 export function UiGalleryPage() {
+	const [exampleKey, setExampleKey] = useState(0);
 	const [search, setSearch] = useState('');
 	const [tags, setTags] = useState<string[]>(['quiz', 'react']);
 	const [page, setPage] = useState(1);
@@ -113,6 +236,8 @@ export function UiGalleryPage() {
 					<p className="type-body">{RESULT_SAMPLE.answer}</p>
 				</div>
 			</section>
+
+			<ControlExamples key={exampleKey} onReset={() => setExampleKey((key) => key + 1)} />
 
 			<Card>
 				<CardHeader>

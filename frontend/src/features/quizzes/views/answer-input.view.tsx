@@ -141,7 +141,7 @@ function AnswerInputBody({
 									{answer.text}
 								</Label>
 								<Select
-									value={matches[answer.id] ?? ''}
+									value={matches[answer.id] ?? undefined}
 									onValueChange={(matched) =>
 										onChange({
 											kind: 'matching',

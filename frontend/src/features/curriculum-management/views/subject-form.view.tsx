@@ -39,7 +39,7 @@ export function SubjectFormView({
 				>
 					{(field, fieldProps) => (
 						<Select
-							value={field.value ? String(field.value) : ''}
+							value={field.value ? String(field.value) : undefined}
 							onValueChange={(value) => {
 								field.onChange(Number(value));
 								onCurriculumChange(Number(value));
@@ -74,7 +74,7 @@ export function SubjectFormView({
 				>
 					{(field, fieldProps) => (
 						<Select
-							value={field.value ? String(field.value) : ''}
+							value={field.value ? String(field.value) : undefined}
 							onValueChange={(value) => field.onChange(Number(value))}
 							disabled={isSubmitting || grades.length === 0}
 						>

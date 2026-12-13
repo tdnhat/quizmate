@@ -1,5 +1,14 @@
 # Frontend verification
 
+## Redesign M2 · Shared controls
+
+2026-12-13 · Chrome · local `/__ui` · M2-01
+
+- In dark mode, tabbed to Curriculum, saw “Choose curriculum”, then selected World History with Enter, End, Enter. Entering “Tiếng Việt” cleared the title error.
+- Preview save disabled both buttons and retained the label and button width in light mode. Turning the switch off enabled Reset, which restored the placeholder and required message. Increased busy label contrast after review.
+- The review detector flagged the selected radio indicator and TagInput's inner outline. The indicator communicates selection and the enclosing field draws the focus outline.
+- Added regression cases for empty options and busy buttons. Project tests, lint and build were not run. Check the actual Studio, matching question and administration forms with data before release.
+
 ## Redesign M1 · Foundations
 
 2026-12-13 · Chrome · local development gallery (`/__ui`). The gallery activates

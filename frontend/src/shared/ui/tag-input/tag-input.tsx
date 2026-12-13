@@ -66,8 +66,8 @@ export function TagInput({
 	return (
 		<div
 			className={cn(
-				'flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-surface px-2.5 py-1.5 text-sm shadow-xs focus-within:border-ring focus-within:ring-1 focus-within:ring-ring',
-				invalid && 'border-danger focus-within:border-danger focus-within:ring-danger',
+				'flex min-h-10 flex-wrap items-center gap-1.5 rounded-control border border-border-control bg-surface-default px-2.5 py-1.5 text-sm focus-within:border-focus-ring focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring',
+				invalid && 'border-danger-default focus-within:border-danger-default',
 				disabled && 'cursor-not-allowed opacity-50',
 				className,
 			)}

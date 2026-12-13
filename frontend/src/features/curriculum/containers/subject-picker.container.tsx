@@ -75,7 +75,7 @@ export function SubjectPickerContainer({
 						{SUBJECT_PICKER_MESSAGES.curriculumLabel}
 					</Label>
 					<Select
-						value={curriculumId ? String(curriculumId) : ''}
+						value={curriculumId ? String(curriculumId) : undefined}
 						onValueChange={(value) => {
 							setCurriculumChoice(Number(value));
 							setGradeChoice(null);
@@ -112,7 +112,7 @@ export function SubjectPickerContainer({
 						{SUBJECT_PICKER_MESSAGES.gradeLabel}
 					</Label>
 					<Select
-						value={gradeId ? String(gradeId) : ''}
+						value={gradeId ? String(gradeId) : undefined}
 						onValueChange={(value) => {
 							setCurriculumChoice(curriculumId);
 							setGradeChoice(Number(value));
@@ -155,7 +155,7 @@ export function SubjectPickerContainer({
 						</span>
 					</Label>
 					<Select
-						value={subjectId ? String(subjectId) : ''}
+						value={subjectId ? String(subjectId) : undefined}
 						onValueChange={(value) => {
 							const subject =
 								(subjects.data ?? []).find((item) => item.id === Number(value)) ??

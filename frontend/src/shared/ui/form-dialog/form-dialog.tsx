@@ -1,6 +1,5 @@
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { Loader2 } from '@/shared/icons';
 import { Button } from '../button';
 import { ConfirmDialog } from '../confirm-dialog';
 import {
@@ -104,15 +103,9 @@ export function FormDialog({
 							</Button>
 							<Button
 								type="submit"
-								disabled={isSubmitting || submitDisabled}
-								className="bg-brand text-brand-foreground hover:bg-brand-hover"
+								disabled={submitDisabled}
+								loading={isSubmitting}
 							>
-								{isSubmitting && (
-									<Loader2
-										className="mr-2 h-4 w-4 animate-spin"
-										aria-hidden="true"
-									/>
-								)}
 								{submitText}
 							</Button>
 						</DialogFooter>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { AlertTriangle, Loader2 } from '@/shared/icons';
+import { AlertTriangle } from '@/shared/icons';
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -188,16 +188,10 @@ export function ConfirmDialog({
 						ref={confirmRef}
 						type="button"
 						variant={tone === 'danger' ? 'destructive' : 'default'}
-						className={cn(
-							tone === 'default' &&
-								'bg-brand text-brand-foreground hover:bg-brand-hover',
-						)}
+						loading={isPending}
 						disabled={isConfirmDisabled}
 						onClick={() => void handleConfirmClick()}
 					>
-						{isPending && (
-							<Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-						)}
 						{confirmText}
 					</Button>
 				</AlertDialogFooter>
