@@ -1,6 +1,8 @@
 # Milestones
 
-**Đang triển khai M2** (2026-12-13). M1-01 đến M1-04 có bản xem thử ở `/__ui`. M2-01 đến M2-04 đã áp dụng cho các control, tiêu đề, khung nội dung, tab, thẻ và hàng danh sách dùng chung. Tiếp theo là M2-05 (DataTable trên màn hình nhỏ). Xem [kết quả kiểm tra và phần còn lại](../../../frontend/VERIFICATION.md) trước khi nghiệm thu.
+**M2 đã triển khai đến M2-07, chờ nghiệm thu** (2026-12-13). M1-01 đến M1-04 có bản xem thử ở `/__ui`. M2-01 đến M2-04 đã áp dụng cho các control, tiêu đề, khung nội dung, tab, thẻ và hàng danh sách dùng chung. M2-05 chuyển bảng sang danh sách dưới 768px. M2-06 thống nhất trạng thái trống và trang lỗi. M2-07 đưa thao tác xoá vào menu và yêu cầu xác nhận ở R19, R23, R25 và R36. Xoá lớp cần nhập tên lớp.
+
+Còn kiểm tra M2-05 đến M2-07 trên trình duyệt và các tiêu chí RT-X01 đến RT-X04. Xem [kết quả kiểm tra và phần còn lại](../../../frontend/VERIFICATION.md). Mục triển khai tiếp theo là M3-01 (nhóm điều hướng trên NavigationRail).
 
 Ước lượng tương đối (S ≈ ≤1 ngày, M ≈ 2–3 ngày, L ≈ 1 tuần, XL > 1 tuần) cho 1 dev frontend; không phải cam kết.
 

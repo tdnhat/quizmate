@@ -159,6 +159,55 @@ describe('LibraryContainer', () => {
 		expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();
 	});
 
+	it('keeps failed deletion visible and clears the error when cancelled', async () => {
+		const user = userEvent.setup();
+		const remove = vi
+			.spyOn(quizStudioApi, 'remove')
+			.mockRejectedValue(new Error('Cannot delete this quiz'));
+		renderLibrary();
+		const trigger = await screen.findByRole('button', {
+			name: LIBRARY_MESSAGES.mine.rowActionsAriaLabel('TypeScript Quiz'),
+		});
+		const open = async () => {
+			await user.click(trigger);
+			await user.click(
+				await screen.findByRole('menuitem', { name: LIBRARY_MESSAGES.mine.actions.delete }),
+			);
+			return screen.findByRole('button', {
+				name: LIBRARY_MESSAGES.deleteDialog.confirmButton,
+			});
+		};
+		const confirm = await open();
+		expect(remove).not.toHaveBeenCalled();
+		await user.click(confirm);
+		expect(await screen.findByRole('alert')).toHaveTextContent('Cannot delete this quiz');
+		expect(confirm).toBeEnabled();
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+		await open();
+		expect(screen.queryByText('Cannot delete this quiz')).not.toBeInTheDocument();
+		expect(remove).toHaveBeenCalledTimes(1);
+	});
+	it('archives only after explicit confirmation', async () => {
+		const user = userEvent.setup();
+		const archive = vi.spyOn(quizStudioApi, 'archive').mockResolvedValue(7);
+		renderLibrary();
+		await user.click(
+			await screen.findByRole('button', {
+				name: LIBRARY_MESSAGES.mine.rowActionsAriaLabel('TypeScript Quiz'),
+			}),
+		);
+		await user.click(
+			await screen.findByRole('menuitem', { name: LIBRARY_MESSAGES.mine.actions.archive }),
+		);
+		expect(archive).not.toHaveBeenCalled();
+		await user.click(
+			await screen.findByRole('button', {
+				name: LIBRARY_MESSAGES.archiveDialog.confirmButton,
+			}),
+		);
+		await waitFor(() => expect(archive).toHaveBeenCalledWith(7));
+	});
 	it('awaits delete confirmation before closing dialog', async () => {
 		const user = userEvent.setup();
 		const removeSpy = vi.spyOn(quizStudioApi, 'remove').mockResolvedValue(undefined);

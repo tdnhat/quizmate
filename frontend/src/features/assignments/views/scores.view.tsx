@@ -1,3 +1,4 @@
+import { EmptyState } from '@/shared/ui/empty-state';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { formatDateTime, formatPoints } from '@/lib/format';
@@ -13,7 +14,8 @@ function score(cell: Cell) {
 const table =
 	'w-full text-left text-sm [&_th]:p-3 [&_td]:p-3 [&_tr]:border-b [&_tr]:border-border-default';
 export function SubmissionsView({ rows }: { rows: Submission[] }) {
-	if (!rows.length) return <p>{M.emptySubmissions}</p>;
+	if (!rows.length)
+		return <EmptyState variant="none-yet" title={M.emptySubmissions} layout="inline" />;
 	return (
 		<div className="overflow-x-auto">
 			<table className={table} aria-label={M.submissions}>
@@ -42,7 +44,8 @@ export function SubmissionsView({ rows }: { rows: Submission[] }) {
 	);
 }
 export function GradebookView({ book }: { book: Gradebook }) {
-	if (!book.students.length || !book.assignments.length) return <p>{M.emptyBook}</p>;
+	if (!book.students.length || !book.assignments.length)
+		return <EmptyState variant="none-yet" title={M.emptyBook} description={M.bookHint} />;
 	return (
 		<div className="overflow-x-auto">
 			<table className={table} aria-label={M.book}>

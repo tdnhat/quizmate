@@ -37,6 +37,7 @@ export const CLASSROOM_MESSAGES = {
 	save: 'Save changes',
 	removeGroup: 'Delete group',
 	deleteRoom: 'Delete classroom',
+	typeName: (name: string) => `Type "${name}" to confirm deletion.`,
 	archive: 'Archive',
 	restore: 'Reactivate',
 	regenerate: 'Replace code',

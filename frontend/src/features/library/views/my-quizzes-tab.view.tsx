@@ -98,6 +98,7 @@ export function MyQuizzesTabView({
 						label: LIBRARY_MESSAGES.mine.actions.host,
 						icon: Radio,
 						disabled: quiz.status !== 'Published',
+						disabledReason: LIBRARY_MESSAGES.mine.actions.hostDisabled,
 						onSelect: () => onHost(quiz),
 					},
 					{

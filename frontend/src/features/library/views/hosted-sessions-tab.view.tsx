@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ChevronRight } from '@/shared/icons';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { HostedQuizSessionResponse } from '@/features/quiz-sessions';
 import { formatDateTime } from '@/lib/format';
@@ -19,6 +20,7 @@ export interface HostedSessionsTabViewProps {
 const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 	{
 		key: 'quizTitle',
+		cardRole: 'title',
 		header: LIBRARY_MESSAGES.sessions.columns.quiz,
 		cell: (row) => <span className="font-medium text-text-primary">{row.quizTitle}</span>,
 	},
@@ -31,6 +33,7 @@ const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 	},
 	{
 		key: 'status',
+		cardRole: 'status',
 		header: LIBRARY_MESSAGES.sessions.columns.status,
 		align: 'center',
 		cell: (row) => <Badge variant="secondary">{row.status}</Badge>,
@@ -49,6 +52,7 @@ const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 	},
 	{
 		key: 'actions',
+		cardRole: 'link',
 		header: LIBRARY_MESSAGES.sessions.columns.actions,
 		align: 'end',
 		cell: (row) =>
@@ -56,6 +60,8 @@ const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 				<Button asChild variant="outline" size="sm">
 					<Link to={APP_ROUTES.sessionReport(row.id)}>
 						{LIBRARY_MESSAGES.sessions.viewReport}
+						<span className="sr-only"> {row.quizTitle}</span>
+						<ChevronRight aria-hidden="true" className="size-4 md:hidden" />
 					</Link>
 				</Button>
 			) : (
@@ -66,6 +72,8 @@ const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 				>
 					<Link to={APP_ROUTES.sessionHost(row.id)}>
 						{LIBRARY_MESSAGES.sessions.resumeSession}
+						<span className="sr-only"> {row.quizTitle}</span>
+						<ChevronRight aria-hidden="true" className="size-4 md:hidden" />
 					</Link>
 				</Button>
 			),

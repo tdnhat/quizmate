@@ -11,6 +11,7 @@ export const UI_MESSAGES = {
 	retryAudio: 'Retry audio',
 	common: {
 		tabs: 'Tabs',
+		actionsFor: (name: string) => `Actions for ${name}`,
 		chooseOption: 'Choose an option',
 		save: 'Save',
 		cancel: 'Cancel',

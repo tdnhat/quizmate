@@ -5,6 +5,8 @@ import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDateTime } from '@/lib/format';
 import { getApiErrorMessage } from '@/shared/api/api-error';
+import { Trash2, RefreshCw } from '@/shared/icons';
+import { RowActions } from '@/shared/ui/row-actions';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -56,27 +58,47 @@ function Detail({ id }: { id: number }) {
 				]}
 				actions={
 					<div className="flex flex-wrap gap-2">
-						{a.canManage && (
+						{a.canManage ? (
 							<>
 								<Button onClick={() => setDialog('edit')}>{M.edit}</Button>
-								<Button variant="outline" onClick={() => setDialog(toggle)}>
-									{M[toggle]}
-								</Button>
-								<Button variant="outline" onClick={() => setDialog('remove')}>
-									{M.remove}
-								</Button>
+								<RowActions
+									ariaLabel={UI_MESSAGES.common.actionsFor(a.title)}
+									items={[
+										{
+											key: toggle,
+											label: M[toggle],
+											onSelect: () => setDialog(toggle),
+										},
+										{
+											key: 'refresh',
+											label: M.refresh,
+											icon: RefreshCw,
+											disabled: q.isFetching,
+											disabledReason: M.refreshing,
+											onSelect: () => {
+												void q.refetch();
+												void submissions.refetch();
+											},
+										},
+										{
+											key: 'delete',
+											label: M.remove,
+											icon: Trash2,
+											tone: 'danger',
+											onSelect: () => setDialog('remove'),
+										},
+									]}
+								/>
 							</>
+						) : (
+							<Button
+								variant="outline"
+								disabled={q.isFetching}
+								onClick={() => void q.refetch()}
+							>
+								{M.refresh}
+							</Button>
 						)}
-						<Button
-							variant="outline"
-							disabled={q.isFetching}
-							onClick={() => {
-								void q.refetch();
-								if (a.canManage) void submissions.refetch();
-							}}
-						>
-							{M.refresh}
-						</Button>
 					</div>
 				}
 			/>
@@ -123,14 +145,15 @@ function Detail({ id }: { id: number }) {
 								title={M.confirm(M[dialog], a.title)}
 								confirmText={M[dialog]}
 								tone={dialog === 'reopen' ? 'default' : 'danger'}
+								errorMessage={
+									action.error ? getApiErrorMessage(action.error) : undefined
+								}
 								message={
-									action.error
-										? getApiErrorMessage(action.error)
-										: dialog === 'remove'
-											? M.deleteInfo
-											: dialog === 'close'
-												? M.closeInfo
-												: M.reopenInfo
+									dialog === 'remove'
+										? M.deleteInfo
+										: dialog === 'close'
+											? M.closeInfo
+											: M.reopenInfo
 								}
 								onOpenChange={(o) => {
 									if (!o) close();

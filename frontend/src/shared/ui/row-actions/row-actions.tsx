@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { cn } from '@/lib/cn';
 import { MoreHorizontal, type LucideIcon } from '@/shared/icons';
 import { Button } from '../button';
@@ -15,6 +16,7 @@ export interface RowActionItem {
 	icon?: LucideIcon;
 	tone?: 'default' | 'danger';
 	disabled?: boolean;
+	disabledReason?: string;
 	onSelect: () => void;
 }
 
@@ -38,40 +40,41 @@ export function RowActions({ items, ariaLabel, disabled = false, className }: Ro
 					type="button"
 					variant="ghost"
 					size="icon"
-					className={cn('h-8 w-8', className)}
+					className={cn('md:size-8', className)}
 					aria-label={ariaLabel}
+					title={ariaLabel}
 					disabled={disabled}
 				>
 					<MoreHorizontal className="h-4 w-4" aria-hidden="true" />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
-				{standardItems.map((item) => {
+				{[...standardItems, ...dangerItems].map((item, index) => {
 					const Icon = item.icon;
 					return (
-						<DropdownMenuItem
-							key={item.key}
-							disabled={item.disabled}
-							onSelect={item.onSelect}
-						>
-							{Icon && <Icon className="mr-2 h-4 w-4" aria-hidden="true" />}
-							<span>{item.label}</span>
-						</DropdownMenuItem>
-					);
-				})}
-				{standardItems.length > 0 && dangerItems.length > 0 && <DropdownMenuSeparator />}
-				{dangerItems.map((item) => {
-					const Icon = item.icon;
-					return (
-						<DropdownMenuItem
-							key={item.key}
-							disabled={item.disabled}
-							onSelect={item.onSelect}
-							className="text-danger focus:text-danger"
-						>
-							{Icon && <Icon className="mr-2 h-4 w-4" aria-hidden="true" />}
-							<span>{item.label}</span>
-						</DropdownMenuItem>
+						<Fragment key={item.key}>
+							{index > 0 && index === standardItems.length && (
+								<DropdownMenuSeparator />
+							)}
+							<DropdownMenuItem
+								disabled={item.disabled}
+								onSelect={item.onSelect}
+								className={cn(
+									'gap-2 max-md:min-h-11',
+									item.tone === 'danger' && 'text-danger focus:text-danger',
+								)}
+							>
+								{Icon && <Icon className="size-4 shrink-0" aria-hidden="true" />}
+								<span className="min-w-0 wrap-anywhere">
+									{item.label}
+									{item.disabled && item.disabledReason && (
+										<span className="block max-w-48 text-xs">
+											{item.disabledReason}
+										</span>
+									)}
+								</span>
+							</DropdownMenuItem>
+						</Fragment>
 					);
 				})}
 			</DropdownMenuContent>

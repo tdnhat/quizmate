@@ -1,7 +1,6 @@
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
-import { Link, useSearchParams } from 'react-router-dom';
-import { APP_ROUTES } from '@/config/app-routes';
-import { formatDate } from '@/lib/format';
+import { useSearchParams } from 'react-router-dom';
+import { quizColumns } from '../configurations/admin-table-columns.const';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
@@ -85,38 +84,13 @@ export default function AdminQuizzesContainer() {
 			) : (
 				<AdminTable
 					label={M.quizzes}
-					headers={[
-						M.quiz,
-						M.owner,
-						M.subject,
-						M.status,
-						M.visibility,
-						M.questions,
-						M.created,
-					]}
+					rows={q.data.items}
+					columns={quizColumns}
 					page={q.data.page}
 					total={q.data.totalCount}
 					onPage={(p) => change('page', String(p))}
 					empty={M.noQuizzes}
-				>
-					{q.data.items.map((item) => (
-						<tr key={item.id}>
-							<th scope="row" className="min-w-48 break-words">
-								<Link className="underline" to={APP_ROUTES.quizEdit(item.id)}>
-									{item.title || '#' + item.id}
-								</Link>
-							</th>
-							<td>
-								{item.owner.displayName || item.owner.userName || item.owner.id}
-							</td>
-							<td>{item.subjectName}</td>
-							<td>{item.status}</td>
-							<td>{item.isPublic ? M.public : M.private}</td>
-							<td>{item.questionCount}</td>
-							<td>{formatDate(item.createdAt)}</td>
-						</tr>
-					))}
-				</AdminTable>
+				/>
 			)}
 		</div>
 	);

@@ -1,3 +1,4 @@
+import { EmptyState } from '@/shared/ui/empty-state';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -116,7 +117,12 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 					) : !rows ? (
 						<Skeleton className="h-32" />
 					) : !rows.length ? (
-						<p>{M.noChildren}</p>
+						<EmptyState
+							variant="none-yet"
+							title={M.noChildren}
+							description={M.childrenHint}
+							layout="inline"
+						/>
 					) : (
 						<>
 							<Links people={rows} unlink={unlink} edit={set} />
@@ -144,7 +150,12 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 					) : !adults ? (
 						<Skeleton className="h-24" />
 					) : !adults.length ? (
-						<p>{M.noParents}</p>
+						<EmptyState
+							variant="none-yet"
+							title={M.noParents}
+							description={M.parentsHint}
+							layout="inline"
+						/>
 					) : (
 						<Links people={adults} unlink={unlink} />
 					)}

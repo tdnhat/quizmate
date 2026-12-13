@@ -15,6 +15,7 @@ export function refreshAssignments(client: QueryClient) {
 export function useAssignments(room: number, page: number, enabled: boolean) {
 	const { user } = useSession();
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: keys.list(user?.id ?? 0, room, page),
 		queryFn: () => (room ? api.list(room, page) : api.mine(page)),
 		enabled: !!user && enabled,
@@ -65,6 +66,7 @@ export function useSubmissions(id: number, enabled: boolean) {
 export function useGradebook(room: number, enabled: boolean) {
 	const { user } = useSession();
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: keys.gradebook(user?.id ?? 0, room),
 		queryFn: () => api.gradebook(room),
 		enabled: enabled && !!room && !!user,

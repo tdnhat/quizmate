@@ -32,16 +32,20 @@ export function RoomConfirmation({
 		withdraw: M.undo,
 	}[action];
 	const error = mutation.error;
-	const message = error
+	const errorMessage = error
 		? action === 'removeGroup' && isApiError(error) && error.status === 409
 			? M.groupConflict
 			: getApiErrorMessage(error)
-		: hint;
+		: undefined;
 	return (
 		<ConfirmDialog
 			open
 			title={M.titleFor(M[action], name)}
-			message={message}
+			message={hint}
+			errorMessage={errorMessage}
+			typedConfirmation={
+				action === 'deleteRoom' ? { label: M.typeName(name), expected: name } : undefined
+			}
 			confirmText={M[action]}
 			tone={action === 'restore' ? 'default' : 'danger'}
 			onOpenChange={(o) => {

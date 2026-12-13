@@ -3,9 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDateTime } from '@/lib/format';
-import { isApiError, getApiErrorMessage } from '@/shared/api/api-error';
+import { getDetailFailure } from '@/shared/api/api-error';
 import { PageHeader } from '@/shared/ui/page-header';
-import { LoadError } from '@/shared/ui/load-error';
+import { DetailError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { REVIEWS_MESSAGES as M } from '../configurations/messages.const';
 import { useReviewDetail } from '../hooks/reviews.queries';
@@ -15,11 +15,14 @@ export default function ReviewDetailContainer() {
 	const reviewId = parseEntityId(params.reviewId) ?? 0;
 	const q = useReviewDetail(quizId, reviewId);
 	const review = q.data;
-	const missing =
+	const unavailable =
 		!quizId ||
 		!reviewId ||
-		(isApiError(q.error) && [403, 404].includes(q.error.status)) ||
-		(!!review && (review.id !== reviewId || review.quizId !== quizId));
+		q.isError ||
+		(q.isSuccess && (!review || review.id !== reviewId || review.quizId !== quizId));
+	const back = quizId
+		? { label: M.back, to: APP_ROUTES.quizDetail(quizId) }
+		: { label: M.browse, to: APP_ROUTES.quizzesAll };
 	return (
 		<div className="page-reading space-y-5">
 			<PageHeader
@@ -29,12 +32,11 @@ export default function ReviewDetailContainer() {
 					{ label: M.detail },
 				]}
 			/>
-			{missing ? (
-				<p role="alert">{M.missing}</p>
-			) : q.isError ? (
-				<LoadError
-					mode="inline"
-					message={getApiErrorMessage(q.error)}
+			{unavailable ? (
+				<DetailError
+					layout="panel"
+					failure={getDetailFailure(q.error)}
+					missing={{ title: M.missing, description: M.missingDescription, action: back }}
 					onRetry={() => void q.refetch()}
 				/>
 			) : !review ? (
@@ -48,12 +50,11 @@ export default function ReviewDetailContainer() {
 					{review.comment && <p className="whitespace-pre-wrap">{review.comment}</p>}
 				</article>
 			)}
-			<Link
-				className="underline"
-				to={quizId ? APP_ROUTES.quizDetail(quizId) : APP_ROUTES.quizzesAll}
-			>
-				{quizId ? M.back : M.browse}
-			</Link>
+			{!unavailable && (
+				<Link className="underline" to={back.to}>
+					{back.label}
+				</Link>
+			)}
 		</div>
 	);
 }

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ChevronRight } from '@/shared/icons';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { ResultResponse } from '@/features/quizzes';
 import { formatDateTime, formatDuration, formatPassRate, formatPoints } from '@/lib/format';
@@ -19,6 +20,7 @@ export interface MyResultsTabViewProps {
 const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
 	{
 		key: 'quiz',
+		cardRole: 'title',
 		header: LIBRARY_MESSAGES.results.columns.quiz,
 		cell: (row) => <span className="font-medium text-text-primary">{row.quiz.title}</span>,
 	},
@@ -30,17 +32,21 @@ const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
 				<span className="text-sm text-text-secondary">{'\u2014'}</span>
 			) : (
 				<span className="text-sm text-text-primary">
-					{formatPoints(row.score)} / {formatPoints(row.maxScore)} ({formatPassRate(row.passRate)})
+					{formatPoints(row.score)} / {formatPoints(row.maxScore)} (
+					{formatPassRate(row.passRate)})
 				</span>
 			),
 	},
 	{
 		key: 'status',
+		cardRole: 'status',
 		header: LIBRARY_MESSAGES.results.columns.status,
 		align: 'center',
 		cell: (row) =>
 			row.answersRevealed === false ? (
-				<span className="text-sm text-text-secondary">{LIBRARY_MESSAGES.results.pendingBadge}</span>
+				<span className="text-sm text-text-secondary">
+					{LIBRARY_MESSAGES.results.pendingBadge}
+				</span>
 			) : (
 				<Badge
 					className={
@@ -66,31 +72,27 @@ const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
 		key: 'attemptedAt',
 		header: LIBRARY_MESSAGES.results.columns.attemptedAt,
 		cell: (row) => (
-			<span className="text-sm text-text-secondary">
-				{formatDateTime(row.attemptedAt)}
-			</span>
+			<span className="text-sm text-text-secondary">{formatDateTime(row.attemptedAt)}</span>
 		),
 	},
 	{
 		key: 'actions',
+		cardRole: 'link',
 		header: LIBRARY_MESSAGES.results.columns.actions,
 		align: 'end',
 		cell: (row) => (
 			<Button asChild variant="outline" size="sm">
 				<Link to={APP_ROUTES.quizResults(row.quiz.id, row.id)}>
 					{LIBRARY_MESSAGES.results.viewResult}
+					<span className="sr-only"> {row.quiz.title}</span>
+					<ChevronRight aria-hidden="true" className="size-4 md:hidden" />
 				</Link>
 			</Button>
 		),
 	},
 ];
 
-export function MyResultsTabView({
-	results,
-	isLoading,
-	isError,
-	onRetry,
-}: MyResultsTabViewProps) {
+export function MyResultsTabView({ results, isLoading, isError, onRetry }: MyResultsTabViewProps) {
 	if (isError) {
 		return (
 			<LoadError

@@ -1,20 +1,19 @@
+import { Link } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { Inbox, SearchX, type LucideIcon } from '@/shared/icons';
 import { Button } from '../button';
+import { FeedbackPanel } from '../feedback-panel';
 import { UI_MESSAGES } from '../ui-messages.const';
 
 export interface EmptyStateProps {
-	variant: 'none-yet' | 'no-results';
+	variant: 'none-yet' | 'no-results' | 'not-found';
 	title: string;
-	description: string;
-	action?: {
-		label: string;
-		onClick: () => void;
-	};
+	description?: string;
+	action?: { label: string } & ({ onClick: () => void } | { to: string });
 	onClearFilters?: () => void;
 	clearFiltersLabel?: string;
 	size?: 'sm' | 'md';
-	layout?: 'panel' | 'inline';
+	layout?: 'panel' | 'inline' | 'page';
 	icon?: LucideIcon;
 	className?: string;
 }
@@ -31,79 +30,56 @@ export function EmptyState({
 	icon,
 	className,
 }: EmptyStateProps) {
-	const Icon = icon ?? (variant === 'no-results' ? SearchX : Inbox);
-	const isSmall = size === 'sm';
+	const Icon = icon ?? (variant === 'none-yet' ? Inbox : SearchX);
+	const inline = layout === 'inline';
+	const small = size === 'sm';
+	const buttonProps = {
+		variant: inline || variant === 'no-results' ? 'outline' : 'default',
+		size: inline || small ? 'sm' : 'default',
+		className: 'max-md:min-h-11',
+	} as const;
+	const primary =
+		variant === 'no-results'
+			? onClearFilters && { label: clearFiltersLabel, onClick: onClearFilters }
+			: action;
+	const button =
+		primary &&
+		('to' in primary ? (
+			<Button {...buttonProps} asChild>
+				<Link to={primary.to}>{primary.label}</Link>
+			</Button>
+		) : (
+			<Button {...buttonProps} type="button" onClick={primary.onClick}>
+				{primary.label}
+			</Button>
+		));
 
-	if (layout === 'inline') {
+	if (inline)
 		return (
-			<div
-				className={cn(
-					'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2',
-					className,
-				)}
-			>
-				<p className="min-w-0 text-sm text-text-secondary">
-					<span className="font-medium text-text-primary">{title}.</span> {description}
-				</p>
-				{variant === 'none-yet' && action && (
-					<Button type="button" size="sm" variant="outline" onClick={action.onClick}>
-						{action.label}
-					</Button>
-				)}
-				{variant === 'no-results' && onClearFilters && (
-					<Button type="button" size="sm" variant="outline" onClick={onClearFilters}>
-						{clearFiltersLabel}
-					</Button>
-				)}
+			<div className={cn('flex flex-wrap items-center gap-3 py-2 text-sm', className)}>
+				<Icon aria-hidden="true" className="size-5 shrink-0 text-text-muted" />
+				<div className="min-w-0 flex-1 basis-48 wrap-anywhere">
+					<p className="font-medium text-text-primary">{title}</p>
+					{description && <p className="text-text-secondary">{description}</p>}
+				</div>
+				{button}
 			</div>
 		);
-	}
 
 	return (
-		<div
+		<FeedbackPanel
+			icon={Icon}
+			title={title}
+			description={description}
+			small={small}
+			heading={layout === 'page' ? 'h1' : variant === 'not-found' ? 'h2' : 'h3'}
+			focusHeading={variant === 'not-found'}
 			className={cn(
-				'flex flex-col items-center justify-center rounded-lg border border-dashed border-border-default bg-surface text-center',
-				isSmall ? 'px-4 py-8' : 'px-6 py-12',
+				layout === 'panel' && 'rounded-lg border border-border-default bg-surface',
 				className,
 			)}
 		>
-			<div
-				className={cn(
-					'mb-3 flex items-center justify-center rounded-full bg-surface-subtle text-text-muted',
-					isSmall ? 'h-10 w-10' : 'h-12 w-12',
-				)}
-			>
-				<Icon className={isSmall ? 'h-5 w-5' : 'h-6 w-6'} aria-hidden="true" />
-			</div>
-			<h3
-				className={cn('font-semibold text-text-primary', isSmall ? 'text-sm' : 'text-base')}
-			>
-				{title}
-			</h3>
-			<p className={cn('mt-1 max-w-md text-text-secondary', isSmall ? 'text-xs' : 'text-sm')}>
-				{description}
-			</p>
-			{variant === 'none-yet' && action && (
-				<Button
-					type="button"
-					onClick={action.onClick}
-					className="mt-4 bg-brand text-brand-foreground hover:bg-brand-hover"
-					size={isSmall ? 'sm' : 'default'}
-				>
-					{action.label}
-				</Button>
-			)}
-			{variant === 'no-results' && onClearFilters && (
-				<Button
-					type="button"
-					variant="outline"
-					onClick={onClearFilters}
-					className="mt-4"
-					size={isSmall ? 'sm' : 'default'}
-				>
-					{clearFiltersLabel}
-				</Button>
-			)}
-		</div>
+			{button}
+		</FeedbackPanel>
 	);
 }

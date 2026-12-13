@@ -1,1 +1,1 @@
-export { LoadError, type LoadErrorProps } from './load-error';
+export { DetailError, LoadError, type LoadErrorProps } from './load-error';

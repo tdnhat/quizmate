@@ -2,6 +2,27 @@
 
 ## Redesign M2 · Shared controls
 
+2026-12-13 · Source review · M2-07
+
+- Reviewed assignment, classroom, library and curriculum menus and confirmations. Destructive items appear last. Classroom deletion requires the displayed name. Failed requests retain the dialog and show the error alongside the original warning.
+- Added or updated regression cases for permissions, cancellation, classroom name matching, focus return, rejection and retry, archiving and pending deletion. No project tests or builds were run.
+- The detector reported no candidates across 55 changed frontend files for M2-05 through M2-07. Vite served `/__ui?tab=actions` with HTTP 200. Browser access was unavailable. The Geometry example in the gallery simulates deletion locally.
+- Pending at 390px, 768px and 1440px in both themes. Check keyboard navigation and Escape, focus return, long names, disabled actions and touch targets. On RT-R19 check learner and manager views. On RT-R23 check active and archived classes, group deletion and name entry. On RT-R25 check quiz archive and delete separately. On RT-R36 check curriculum, grade, subject and nested topic menus. Use disposable local fixtures for successful deletions.
+
+2026-12-13 · Source review · M2-06
+
+- Quiz and review details now handle missing content, denied access and connection failures separately. Suppressed the global error toast for queries with local feedback. Reviewed empty assignment, family, report and admin lists.
+- Added regression cases for a single quiz 404 request without a toast, review retry and recovery, forbidden reviews, system heading focus and navigation. No project tests or builds were run.
+- The detector reported no candidates in 36 changed frontend files across M2-05 and M2-06. Vite served `/__ui?tab=feedback`, `/forbidden` and `/404` with HTTP 200. Browser rendering was unavailable.
+- Pending at 390px, 768px and 1440px in both themes. For RT-R12 and RT-R14, check the 404 exit link, 403 Home link and offline retry without a second notification. For RT-R38 and RT-R39, verify initial H1 focus, Home and Back. In Family reports, check that Include read reports resets page and unread status while retaining the selected child.
+
+2026-12-13 · Source review · M2-05
+
+- Reviewed Library results and hosted sessions, admin quizzes and attempts, and curriculum subjects. A phone row keeps its title, status, labelled metadata and either one primary link or independent controls. The table uses scoped headers and wrapping cells at 768px and above.
+- Added regression cases for link focus, table headers, metadata, loading and empty states. The UI detector reported no candidates across 11 files. No project tests or builds were run.
+- Browser verification pending. At `/__ui?tab=data` check long titles, menu focus and pagination at 390px, 768px and desktop. Confirm the list switches to a table at 768px. Check both themes and 200% zoom.
+- At 390px verify no horizontal scrolling on RT-R25 (View result, View report, Resume session), RT-R33 (edit quiz), RT-R34 (hidden grades and return to the current page) and RT-R36 (reorder and row menu). At 768px check that Topics, Status and Actions remain visible together.
+
 2026-12-13 · Chrome · M2-04
 
 - Inspected two compact subject cards and a long Vietnamese quiz row at `/__ui?tab=lists` in dark mode. Tab moved through each subject link, the quiz link and Save. Space toggled Saved without opening the quiz.

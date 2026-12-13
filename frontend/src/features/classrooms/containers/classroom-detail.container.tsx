@@ -5,6 +5,9 @@ import { parseEntityId } from '@/lib/entity-id';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
+import { Archive, ArchiveRestore, Trash2, Pencil } from '@/shared/icons';
+import { RowActions } from '@/shared/ui/row-actions';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { Button } from '@/shared/ui/button';
 import { TabLinks } from '@/shared/ui/routed-tabs';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -85,34 +88,60 @@ function RoomDetail({ id }: { id: number }) {
 									</Button>
 								</>
 							)}
-							<Button
-								variant="outline"
-								onClick={() =>
-									setDialog({
-										action: room.isArchived ? 'restore' : 'archive',
-										name: room.name,
-									})
-								}
-							>
-								{room.isArchived ? M.restore : M.archive}
-							</Button>
-							<Button
-								variant="ghost"
-								className="text-danger"
-								onClick={() => setDialog({ action: 'deleteRoom', name: room.name })}
-							>
-								{M.deleteRoom}
-							</Button>
+							<RowActions
+								ariaLabel={UI_MESSAGES.common.actionsFor(room.name)}
+								items={[
+									...(canEdit
+										? [
+												{
+													key: 'regenerate',
+													label: M.regenerate,
+													onSelect: () =>
+														setDialog({
+															action: 'regenerate',
+															name: room.name,
+														}),
+												},
+											]
+										: []),
+									{
+										key: 'archive',
+										label: room.isArchived ? M.restore : M.archive,
+										icon: room.isArchived ? ArchiveRestore : Archive,
+										onSelect: () =>
+											setDialog({
+												action: room.isArchived ? 'restore' : 'archive',
+												name: room.name,
+											}),
+									},
+									{
+										key: 'delete',
+										label: M.deleteRoom,
+										icon: Trash2,
+										tone: 'danger',
+										onSelect: () =>
+											setDialog({ action: 'deleteRoom', name: room.name }),
+									},
+								]}
+							/>
 						</div>
 					) : (
-						<Button
-							variant="outline"
-							onClick={() =>
-								setDialog({ action: 'leave', name: room.name, target: user.id })
-							}
-						>
-							{M.leave}
-						</Button>
+						<RowActions
+							ariaLabel={UI_MESSAGES.common.actionsFor(room.name)}
+							items={[
+								{
+									key: 'leave',
+									label: M.leave,
+									tone: 'danger',
+									onSelect: () =>
+										setDialog({
+											action: 'leave',
+											name: room.name,
+											target: user.id,
+										}),
+								},
+							]}
+						/>
 					)
 				}
 			/>
@@ -128,12 +157,6 @@ function RoomDetail({ id }: { id: number }) {
 				<div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4">
 					<span className="text-sm text-text-secondary">{M.classCode}</span>
 					<strong className="font-mono text-lg tracking-widest">{room.joinCode}</strong>
-					<Button
-						variant="outline"
-						onClick={() => setDialog({ action: 'regenerate', name: room.name })}
-					>
-						{M.regenerate}
-					</Button>
 				</div>
 			)}
 			<section className="space-y-3">
@@ -185,19 +208,25 @@ function RoomDetail({ id }: { id: number }) {
 												{M.approve}
 											</Button>
 										)}
-										<Button
-											variant="outline"
+										<RowActions
+											ariaLabel={UI_MESSAGES.common.actionsFor(
+												M.selectStudent(m.displayName, m.userName),
+											)}
 											disabled={approve.isPending}
-											onClick={() =>
-												setDialog({
-													action: 'remove',
-													target: m.studentId,
-													name: m.displayName || m.userName,
-												})
-											}
-										>
-											{M.remove}
-										</Button>
+											items={[
+												{
+													key: 'remove',
+													tone: 'danger',
+													label: M.remove,
+													onSelect: () =>
+														setDialog({
+															action: 'remove',
+															target: m.studentId,
+															name: m.displayName || m.userName,
+														}),
+												},
+											]}
+										/>
 									</div>
 								)}
 							</li>
@@ -253,25 +282,29 @@ function RoomDetail({ id }: { id: number }) {
 											>
 												{M.groupMembers}
 											</Button>
-											<Button
-												variant="outline"
-												onClick={() => setDialog({ edit: g })}
-											>
-												{M.edit}
-											</Button>
-											<Button
-												variant="ghost"
-												className="text-danger"
-												onClick={() =>
-													setDialog({
-														action: 'removeGroup',
-														name: g.name,
-														target: g.id,
-													})
-												}
-											>
-												{M.removeGroup}
-											</Button>
+											<RowActions
+												ariaLabel={UI_MESSAGES.common.actionsFor(g.name)}
+												items={[
+													{
+														key: 'edit',
+														label: M.edit,
+														icon: Pencil,
+														onSelect: () => setDialog({ edit: g }),
+													},
+													{
+														key: 'delete',
+														label: M.removeGroup,
+														icon: Trash2,
+														tone: 'danger',
+														onSelect: () =>
+															setDialog({
+																action: 'removeGroup',
+																name: g.name,
+																target: g.id,
+															}),
+													},
+												]}
+											/>
 										</div>
 									)}
 								</li>

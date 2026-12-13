@@ -1,6 +1,5 @@
-import { Link, useSearchParams } from 'react-router-dom';
-import { APP_ROUTES } from '@/config/app-routes';
-import { formatDateTime, formatPoints } from '@/lib/format';
+import { useSearchParams } from 'react-router-dom';
+import { resultColumns } from '../configurations/admin-table-columns.const';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
@@ -40,36 +39,13 @@ export default function AdminResultsContainer() {
 			) : (
 				<AdminTable
 					label={M.results}
-					headers={[M.attempt, M.student, M.quiz, M.source, M.score, M.date]}
+					rows={q.data.items}
+					columns={resultColumns(page)}
 					page={page}
 					total={q.data.totalCount}
 					onPage={(p) => set({ page: String(p) })}
 					empty={M.noResults}
-				>
-					{q.data.items.map((item) => (
-						<tr key={item.id}>
-							<th scope="row">
-								<Link
-									className="underline"
-									to={APP_ROUTES.adminResult(item.id) + '?page=' + page}
-								>
-									#{item.id}
-								</Link>
-							</th>
-							<td>{item.userId}</td>
-							<td className="min-w-48 break-words">{item.title}</td>
-							<td>{item.source}</td>
-							<td>
-								{item.grade
-									? formatPoints(item.grade.score) +
-										' / ' +
-										formatPoints(item.grade.maxScore)
-									: M.hidden}
-							</td>
-							<td>{formatDateTime(item.attemptedAt)}</td>
-						</tr>
-					))}
-				</AdminTable>
+				/>
 			)}
 		</div>
 	);

@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { QuizSummaryResponse } from '@/features/quizzes';
 import { Plus } from '@/shared/icons';
-import { notify } from '@/shared/notify';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import type { QuizStatus } from '@/shared/types/enums';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
@@ -48,7 +48,10 @@ export function LibraryContainer() {
 	const [savedPage, setSavedPage] = useState(1);
 	const [resultsPage, setResultsPage] = useState(1);
 	const [sessionsPage, setSessionsPage] = useState(1);
-	const [deletingQuiz, setDeletingQuiz] = useState<QuizSummaryResponse | null>(null);
+	const [confirmation, setConfirmation] = useState<{
+		action: 'delete' | 'archive';
+		quiz: QuizSummaryResponse;
+	} | null>(null);
 
 	const mineQuery = useMyQuizzes({
 		search: search.trim() || undefined,
@@ -66,6 +69,9 @@ export function LibraryContainer() {
 	const reactivateMutation = useReactivateQuiz();
 	const visibilityMutation = useToggleQuizVisibility();
 	const deleteMutation = useDeleteQuiz();
+	const deleting = confirmation?.action === 'delete';
+	const dialogCopy = deleting ? LIBRARY_MESSAGES.deleteDialog : LIBRARY_MESSAGES.archiveDialog;
+	const mutation = deleting ? deleteMutation : archiveMutation;
 
 	const handleTabChange = (nextTab: string) => {
 		const nextParams = new URLSearchParams(searchParams);
@@ -164,9 +170,9 @@ export function LibraryContainer() {
 							})
 						}
 						onDuplicate={(quiz) => duplicateMutation.mutate(quiz.id)}
-						onArchive={(quiz) => archiveMutation.mutate(quiz.id)}
+						onArchive={(quiz) => setConfirmation({ action: 'archive', quiz })}
 						onReactivate={(quiz) => reactivateMutation.mutate(quiz.id)}
-						onDelete={(quiz) => setDeletingQuiz(quiz)}
+						onDelete={(quiz) => setConfirmation({ action: 'delete', quiz })}
 					/>
 
 					{mineQuery.data && (
@@ -235,26 +241,27 @@ export function LibraryContainer() {
 				</TabsPanel>
 			</Tabs>
 
-			{deletingQuiz && (
+			{confirmation && (
 				<ConfirmDialog
 					open
 					onOpenChange={(open) => {
-						if (!open) setDeletingQuiz(null);
-					}}
-					title={LIBRARY_MESSAGES.deleteDialog.title}
-					message={LIBRARY_MESSAGES.deleteDialog.message(deletingQuiz.title)}
-					confirmText={LIBRARY_MESSAGES.deleteDialog.confirmButton}
-					tone="danger"
-					onConfirm={async () => {
-						try {
-							await deleteMutation.mutateAsync({
-								id: deletingQuiz.id,
-								title: deletingQuiz.title,
-							});
-						} catch (error) {
-							notify.error(error);
-							throw error;
+						if (!open) {
+							mutation.reset();
+							setConfirmation(null);
 						}
+					}}
+					title={dialogCopy.title}
+					message={dialogCopy.message(confirmation.quiz.title)}
+					confirmText={dialogCopy.confirmButton}
+					tone={deleting ? 'danger' : 'default'}
+					errorMessage={mutation.error ? getApiErrorMessage(mutation.error) : undefined}
+					onConfirm={async () => {
+						if (deleting)
+							await deleteMutation.mutateAsync({
+								id: confirmation.quiz.id,
+								title: confirmation.quiz.title,
+							});
+						else await archiveMutation.mutateAsync(confirmation.quiz.id);
 					}}
 				/>
 			)}

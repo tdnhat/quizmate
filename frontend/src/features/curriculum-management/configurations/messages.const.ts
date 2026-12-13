@@ -176,6 +176,8 @@ export const LEVEL_MESSAGES = {
 	deactivate: 'Deactivate',
 	edit: 'Edit',
 	remove: 'Delete',
+	deleteGrade: 'Delete grade',
+	deleteCurriculum: 'Delete curriculum',
 	save: 'Save changes',
 	saved: 'Changes saved.',
 	emptyCurriculum: 'No curriculums yet.',

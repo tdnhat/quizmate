@@ -9,6 +9,7 @@ import { libraryKeys } from './library.keys';
 
 export function useMyQuizzes(filter: ListQuizzesRequest) {
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: libraryKeys.mine(filter),
 		queryFn: () => libraryApi.listMyQuizzes(filter),
 		placeholderData: keepPreviousData,
@@ -17,6 +18,7 @@ export function useMyQuizzes(filter: ListQuizzesRequest) {
 
 export function useSavedQuizzes(page = 1) {
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: libraryKeys.saved(page),
 		queryFn: () => libraryApi.listSavedQuizzes({ page, pageSize: 12 }),
 		placeholderData: keepPreviousData,
@@ -25,6 +27,7 @@ export function useSavedQuizzes(page = 1) {
 
 export function useMyResults(page = 1) {
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: libraryKeys.results(page),
 		queryFn: () => quizzesApi.listMyResults({ page, pageSize: 10 }),
 		placeholderData: keepPreviousData,
@@ -33,6 +36,7 @@ export function useMyResults(page = 1) {
 
 export function useHostedSessions(page = 1) {
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: libraryKeys.sessions(),
 		queryFn: () => quizSessionsApi.listMine(),
 		select: (sessions) => {
@@ -77,6 +81,7 @@ export function useArchiveQuiz() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: (quizId: number) => quizStudioApi.archive(quizId),
 		onSuccess: () => {
 			notify.success(LIBRARY_MESSAGES.toasts.archived);
@@ -114,6 +119,7 @@ export function useDeleteQuiz() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({ id }: { id: number; title: string }) => quizStudioApi.remove(id),
 		onSuccess: (_data, variables) => {
 			notify.success(LIBRARY_MESSAGES.toasts.deleted(variables.title));

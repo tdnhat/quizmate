@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCurriculums, useGrades } from '@/features/curriculum';
 import { GraduationCap, Plus } from '@/shared/icons';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
@@ -300,19 +301,18 @@ function SubjectManagement() {
 			{dialog?.kind === 'delete' && (
 				<ConfirmDialog
 					open
-					onOpenChange={closeDialog}
+					onOpenChange={(open) => {
+						if (!open) deleteMutation.reset();
+						closeDialog(open);
+					}}
 					title={SUBJECT_DELETE_MESSAGES.title}
 					message={SUBJECT_DELETE_MESSAGES.message(dialog.subject.name)}
 					confirmText={SUBJECT_DELETE_MESSAGES.confirmButton}
 					tone="danger"
-					onConfirm={async () => {
-						try {
-							await deleteMutation.mutateAsync({ subject: dialog.subject });
-						} catch (error) {
-							notify.error(error);
-							throw error;
-						}
-					}}
+					errorMessage={
+						deleteMutation.error ? getApiErrorMessage(deleteMutation.error) : undefined
+					}
+					onConfirm={() => deleteMutation.mutateAsync({ subject: dialog.subject })}
 				/>
 			)}
 		</div>

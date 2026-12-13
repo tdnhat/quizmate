@@ -1,3 +1,4 @@
+import { EmptyState } from '@/shared/ui/empty-state';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -122,7 +123,13 @@ function List({ id }: { id: number }) {
 							</li>
 						))}
 					</ul>
-					{!list.data.items.length && <p>{id ? M.emptyClass : M.empty}</p>}
+					{!list.data.items.length && (
+						<EmptyState
+							variant="none-yet"
+							title={id ? M.emptyClass : M.empty}
+							description={manager ? undefined : M.emptyHint}
+						/>
+					)}
 					<Pagination
 						page={page}
 						pageSize={12}

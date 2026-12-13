@@ -32,9 +32,13 @@ export function useManagedTopicDetail(id: number) {
 		gcTime: 0,
 	});
 }
-function useLevelMutation<T>(mutationFn: (arg: T) => Promise<void>) {
+function useLevelMutation<T>(
+	mutationFn: (arg: T) => Promise<void>,
+	options?: { skipGlobalError: boolean },
+) {
 	const client = useQueryClient();
 	return useMutation({
+		meta: options,
 		mutationFn,
 		onSuccess: () => {
 			invalidateCurriculum(client);
@@ -43,7 +47,9 @@ function useLevelMutation<T>(mutationFn: (arg: T) => Promise<void>) {
 	});
 }
 export function useDeleteLevel(grade: boolean) {
-	return useLevelMutation(grade ? api.deleteGrade : api.deleteCurriculum);
+	return useLevelMutation(grade ? api.deleteGrade : api.deleteCurriculum, {
+		skipGlobalError: true,
+	});
 }
 export function useToggleLevel(grade: boolean) {
 	return useLevelMutation(grade ? api.toggleGrade : api.toggleCurriculum);

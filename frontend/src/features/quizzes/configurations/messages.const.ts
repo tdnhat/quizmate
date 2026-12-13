@@ -38,7 +38,7 @@ export const QUIZZES_BROWSE_MESSAGES = {
 export const QUIZ_DETAIL_MESSAGES = {
 	pointsLabel: (points: number) => `${points} pts`,
 	legacy: 'This quiz link is no longer supported. Search by quiz title instead.',
-	browse: 'Find a quiz',
+	browse: 'Browse quizzes',
 	notFoundTitle: 'Quiz not found',
 	notFoundMessage: 'The quiz you are looking for does not exist or is no longer available.',
 	startQuizButton: 'Start Quiz',

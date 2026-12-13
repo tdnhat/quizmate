@@ -13,7 +13,9 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import { LoadError } from '@/shared/ui/load-error';
+import { API_ERROR_MESSAGES } from '@/shared/api/api-error';
+import { APP_ROUTES } from '@/config/app-routes';
+import { DetailError, LoadError } from '@/shared/ui/load-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { Pagination } from '@/shared/ui/pagination';
@@ -200,21 +202,25 @@ export function UiGalleryPage() {
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState(10);
 	const [confirmOpen, setConfirmOpen] = useState(false);
+	const [classroomOpen, setClassroomOpen] = useState(false);
 	const [dangerOpen, setDangerOpen] = useState(false);
 	const [formOpen, setFormOpen] = useState(false);
+	const [failure, setFailure] = useState<'not-found' | 'forbidden' | 'network'>();
 	const [formName, setFormName] = useState('');
 
 	const columns: ColumnConfig<SampleRow>[] = [
 		{ key: 'id', header: 'ID', width: '64px' },
-		{ key: 'name', header: 'Name' },
+		{ key: 'name', header: 'Name', cardRole: 'title' },
 		{
 			key: 'status',
 			header: 'Status',
+			cardRole: 'status',
 			cell: (row) => <Badge variant="secondary">{row.status}</Badge>,
 		},
 		{
 			key: 'actions',
-			header: '',
+			cardRole: 'actions',
+			header: 'Actions',
 			align: 'end',
 			cell: (row) => (
 				<RowActions
@@ -356,9 +362,25 @@ export function UiGalleryPage() {
 							<Button variant="outline" onClick={() => setConfirmOpen(true)}>
 								Open ConfirmDialog
 							</Button>
-							<Button variant="destructive" onClick={() => setDangerOpen(true)}>
-								Open Danger Confirm (Replacement)
-							</Button>
+							<div className="flex items-center gap-2 text-sm">
+								Geometry
+								<RowActions
+									ariaLabel="Actions for Geometry"
+									items={[
+										{
+											key: 'edit',
+											label: 'Edit',
+											onSelect: () => setFormOpen(true),
+										},
+										{
+											key: 'delete',
+											label: 'Delete classroom',
+											tone: 'danger',
+											onSelect: () => setClassroomOpen(true),
+										},
+									]}
+								/>
+							</div>
 							<Button
 								variant="secondary"
 								onClick={() => notify.success('Action succeeded')}
@@ -382,7 +404,14 @@ export function UiGalleryPage() {
 						<CardContent className="space-y-4">
 							<DataTable
 								columns={columns}
-								rows={SAMPLE_ROWS}
+								rows={[
+									...SAMPLE_ROWS,
+									{
+										id: 3,
+										name: 'Introduction to mathematical reasoning and problem solving',
+										status: 'Draft',
+									},
+								]}
 								getRowId={(r) => r.id}
 							/>
 							<Pagination
@@ -434,6 +463,40 @@ export function UiGalleryPage() {
 								message="Failed to fetch records."
 								onRetry={() => notify.info('Retrying...')}
 							/>
+							<div className="flex flex-wrap gap-2">
+								{(['forbidden', 'not-found', 'network'] as const).map((status) => (
+									<Button
+										key={status}
+										variant="outline"
+										onClick={() => setFailure(status)}
+									>
+										{status === 'network'
+											? 'Network error'
+											: status === 'forbidden'
+												? '403'
+												: '404'}
+									</Button>
+								))}
+							</div>
+							{failure && (
+								<DetailError
+									layout="panel"
+									failure={
+										failure === 'network'
+											? { message: API_ERROR_MESSAGES.networkError }
+											: failure
+									}
+									missing={{
+										title: 'Quiz not found',
+										description: 'This quiz is no longer available.',
+										action: {
+											label: 'Browse quizzes',
+											to: APP_ROUTES.quizzesAll,
+										},
+									}}
+									onRetry={() => setFailure(undefined)}
+								/>
+							)}
 							<PageLoader className="min-h-[100px]" />
 						</CardContent>
 					</Card>
@@ -470,6 +533,19 @@ export function UiGalleryPage() {
 				onConfirm={() => notify.success('Confirmed')}
 			/>
 
+			<ConfirmDialog
+				open={classroomOpen}
+				onOpenChange={setClassroomOpen}
+				title="Delete Geometry?"
+				message="This is a preview. No classroom will be deleted."
+				tone="danger"
+				confirmText="Delete classroom"
+				typedConfirmation={{
+					label: 'Type "Geometry" to confirm deletion.',
+					expected: 'Geometry',
+				}}
+				onConfirm={() => notify.success('Confirmation preview complete')}
+			/>
 			<ConfirmDialog
 				open={dangerOpen}
 				onOpenChange={setDangerOpen}

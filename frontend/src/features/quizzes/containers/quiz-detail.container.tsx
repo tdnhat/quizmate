@@ -1,3 +1,4 @@
+import { getDetailFailure } from '@/shared/api/api-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +14,7 @@ import { BookOpen, Bookmark, Clock, Pencil, Play, Radio, Star, Users } from '@/s
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader } from '@/shared/ui/card';
-import { LoadError } from '@/shared/ui/load-error';
+import { DetailError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
 import { StatusBadge } from '@/shared/ui/status-badge';
 import { QUIZ_DETAIL_MESSAGES, QUIZZES_BROWSE_MESSAGES } from '../configurations/messages.const';
@@ -32,7 +33,7 @@ export function QuizDetailContainer() {
 	const savedStatusQuery = useQuery({
 		queryKey: libraryKeys.savedStatus(quiz?.id ?? 0),
 		queryFn: () => libraryApi.getSavedQuizStatus(quiz!.id),
-		enabled: Boolean(isAuthenticated && quiz?.id),
+		enabled: Boolean(isAuthenticated && quiz?.id && !quizQuery.isError),
 	});
 
 	const toggleSavedMutation = useMutation({
@@ -48,33 +49,24 @@ export function QuizDetailContainer() {
 		},
 	});
 
-	if (!quizId)
-		return (
-			<div className="page-reading space-y-4">
-				<PageHeader title={QUIZ_DETAIL_MESSAGES.notFoundTitle} />
-				<p>{QUIZ_DETAIL_MESSAGES.legacy}</p>
-				<Button asChild>
-					<Link to={APP_ROUTES.quizzesAll}>{QUIZ_DETAIL_MESSAGES.browse}</Link>
-				</Button>
-			</div>
-		);
-	if (quizQuery.isLoading) {
-		return <PageLoader />;
-	}
-
-	if (quizQuery.isError || !quiz) {
+	if (quizId && quizQuery.isLoading) return <PageLoader />;
+	if (!quizId || quizQuery.isError || !quiz) {
 		return (
 			<div className="page-reading">
-				<LoadError
-					mode="page"
-					title={QUIZ_DETAIL_MESSAGES.notFoundTitle}
-					message={QUIZ_DETAIL_MESSAGES.notFoundMessage}
+				<DetailError
+					failure={getDetailFailure(quizQuery.error)}
+					missing={{
+						title: QUIZ_DETAIL_MESSAGES.notFoundTitle,
+						description: quizId
+							? QUIZ_DETAIL_MESSAGES.notFoundMessage
+							: QUIZ_DETAIL_MESSAGES.legacy,
+						action: { label: QUIZ_DETAIL_MESSAGES.browse, to: APP_ROUTES.quizzesAll },
+					}}
 					onRetry={() => void quizQuery.refetch()}
 				/>
 			</div>
 		);
 	}
-
 	const isOwner = user?.id === quiz.owner.id;
 	const isSaved = savedStatusQuery.data?.isSaved ?? false;
 	// Only a published quiz can be taken or hosted; owners also open their drafts here.

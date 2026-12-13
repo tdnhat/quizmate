@@ -1,0 +1,53 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { useIsMobile } from '@/shared/hooks/use-media-query';
+import { DataTable, type ColumnConfig } from './data-table';
+
+vi.mock('@/shared/hooks/use-media-query', () => ({ useIsMobile: vi.fn() }));
+
+const row = { id: 7, title: 'World history', status: 'Pending', score: 'Not released' };
+const columns: ColumnConfig<typeof row>[] = [
+	{ key: 'title', header: 'Quiz', cardRole: 'title' },
+	{ key: 'status', header: 'Status', cardRole: 'status' },
+	{ key: 'score', header: 'Score' },
+	{
+		key: 'actions',
+		header: 'Actions',
+		cardRole: 'link',
+		cell: (item) => <a href={'/results/' + item.id}>View result</a>,
+	},
+];
+const props = { columns, rows: [row], getRowId: (item: typeof row) => item.id };
+
+describe('DataTable', () => {
+	it('keeps one focusable link and labelled metadata when a table becomes a list', async () => {
+		const user = userEvent.setup();
+		vi.mocked(useIsMobile).mockReturnValue(false);
+		const { rerender } = render(<DataTable {...props} />);
+		expect(screen.getByRole('columnheader', { name: 'Score' })).toHaveAttribute('scope', 'col');
+		expect(screen.getByRole('rowheader', { name: row.title })).toHaveAttribute('scope', 'row');
+		vi.mocked(useIsMobile).mockReturnValue(true);
+		rerender(<DataTable {...props} />);
+		expect(screen.queryByRole('table')).toBeNull();
+		const item = screen.getByRole('listitem');
+		expect(item).toHaveTextContent(row.title);
+		expect(item).toHaveTextContent(row.status);
+		expect(screen.getByRole('term')).toHaveTextContent('Score');
+		expect(screen.getByRole('definition')).toHaveTextContent(row.score);
+		const link = screen.getByRole('link', { name: 'View result' });
+		expect(link).toHaveAttribute('href', '/results/7');
+		await user.tab();
+		expect(link).toHaveFocus();
+	});
+	it('replaces phone skeletons with the supplied empty state', () => {
+		vi.mocked(useIsMobile).mockReturnValue(true);
+		const { rerender } = render(<DataTable {...props} isLoading skeletonRows={2} />);
+		expect(screen.getByRole('list')).toHaveAttribute('aria-busy', 'true');
+		expect(screen.getAllByRole('listitem')).toHaveLength(2);
+		expect(screen.queryByRole('link')).toBeNull();
+		rerender(<DataTable {...props} rows={[]} empty={<p>No results</p>} />);
+		expect(screen.getByText('No results')).toBeInTheDocument();
+		expect(screen.queryByRole('list')).toBeNull();
+	});
+});

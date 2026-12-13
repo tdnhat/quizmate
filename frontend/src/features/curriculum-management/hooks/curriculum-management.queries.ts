@@ -140,6 +140,7 @@ export function useDeleteSubject() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({ subject }: { subject: SubjectResponse }) =>
 			curriculumManagementApi.deleteSubject(subject.id),
 		onSuccess: (_data, { subject }) => {
@@ -191,6 +192,7 @@ export function useDeleteTopic() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({ topic }: { topic: TopicResponse }) =>
 			topic.isOfficial
 				? curriculumManagementApi.deleteTopic(topic.id)

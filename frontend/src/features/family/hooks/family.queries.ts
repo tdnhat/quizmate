@@ -7,6 +7,7 @@ import type { Action } from '../configurations/family.schema';
 import { familyKeys as keys } from './family.keys';
 
 const sensitive = {
+	meta: { skipGlobalError: true },
 	gcTime: 0,
 	staleTime: 0,
 	retry: false,

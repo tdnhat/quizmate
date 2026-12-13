@@ -34,6 +34,7 @@ export const LIBRARY_MESSAGES = {
 			makePrivate: 'Make Private',
 			duplicate: 'Duplicate',
 			archive: 'Archive',
+			hostDisabled: 'Publish the quiz to host it.',
 			reactivate: 'Reactivate',
 			delete: 'Delete',
 		},
@@ -79,11 +80,16 @@ export const LIBRARY_MESSAGES = {
 		resumeSession: 'Resume',
 		viewReport: 'View report',
 	},
+	archiveDialog: {
+		title: 'Archive quiz',
+		message: (title: string) => `Archive "${title}"? You can reactivate it from your library.`,
+		confirmButton: 'Archive quiz',
+	},
 	deleteDialog: {
 		title: 'Delete quiz',
 		message: (title: string) =>
 			`Are you sure you want to delete "${title}"? This action cannot be undone.`,
-		confirmButton: 'Delete',
+		confirmButton: 'Delete quiz',
 	},
 	toasts: {
 		duplicated: 'Duplicated quiz',
