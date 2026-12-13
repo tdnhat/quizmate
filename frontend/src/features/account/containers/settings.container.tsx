@@ -22,6 +22,7 @@ import {
 	useUpdateProfileMutation,
 	useUploadAvatarMutation,
 } from '../hooks/account.queries';
+import { PersonaSettings } from './persona-settings.container';
 import { PasswordSectionView } from '../views/password-section.view';
 import { hasCustomAvatar } from '../utils/avatar.utility';
 import { ProfileSectionView } from '../views/profile-section.view';
@@ -49,12 +50,15 @@ export function SettingsContainer() {
 
 	useEffect(() => {
 		if (!user) return;
-		profileForm.reset({
-			displayName: user.displayName ?? '',
-			userName: user.userName ?? '',
-			email: user.email ?? '',
-			phoneNumber: user.phoneNumber ?? '',
-		});
+		profileForm.reset(
+			{
+				displayName: user.displayName ?? '',
+				userName: user.userName ?? '',
+				email: user.email ?? '',
+				phoneNumber: user.phoneNumber ?? '',
+			},
+			{ keepDirtyValues: true },
+		);
 	}, [user, profileForm]);
 
 	const passwordForm = useForm<ChangePasswordFormValues>({
@@ -72,7 +76,7 @@ export function SettingsContainer() {
 			await updateProfileMutation.mutateAsync({
 				displayName: values.displayName,
 				userName: values.userName,
-				email: values.email,
+				email: user?.isManagedChild ? null : values.email || null,
 				phoneNumber: values.phoneNumber || null,
 			});
 			profileForm.reset(values);
@@ -139,6 +143,7 @@ export function SettingsContainer() {
 					<CardContent>
 						<ProfileSectionView
 							control={profileForm.control}
+							managed={user?.isManagedChild}
 							avatarUrl={user?.avatarUrl ?? ''}
 							canRemoveAvatar={hasCustomAvatar(user?.avatarUrl)}
 							displayName={user?.displayName || user?.userName || ''}
@@ -154,6 +159,7 @@ export function SettingsContainer() {
 					</CardContent>
 				</Card>
 
+				{user && <PersonaSettings key={user.id} user={user} />}
 				<Card>
 					<CardHeader>
 						<CardTitle>{ACCOUNT_SETTINGS_MESSAGES.securityTitle}</CardTitle>

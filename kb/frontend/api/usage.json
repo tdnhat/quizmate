@@ -1,19 +1,59 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 74,
-    "matched": 74,
+    "callSites": 78,
+    "matched": 78,
     "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 73,
-    "operationsUncalled": 77
+    "operationsCalled": 77,
+    "operationsUncalled": 73
   },
   "calls": [
+    {
+      "verb": "POST",
+      "url": "auth/me/personas",
+      "file": "frontend/src/features/account/api/account.api.ts",
+      "line": 19,
+      "function": null,
+      "area": "account",
+      "operationId": "Account.ActivatePersona",
+      "route": "api/auth/me/personas"
+    },
+    {
+      "verb": "PATCH",
+      "url": "auth/me/default-persona",
+      "file": "frontend/src/features/account/api/account.api.ts",
+      "line": 25,
+      "function": null,
+      "area": "account",
+      "operationId": "Account.SetDefaultPersona",
+      "route": "api/auth/me/default-persona"
+    },
+    {
+      "verb": "PUT",
+      "url": "auth/me/student-profile",
+      "file": "frontend/src/features/account/api/account.api.ts",
+      "line": 28,
+      "function": null,
+      "area": "account",
+      "operationId": "Account.UpdateStudentProfile",
+      "route": "api/auth/me/student-profile"
+    },
+    {
+      "verb": "PUT",
+      "url": "auth/me/teacher-profile",
+      "file": "frontend/src/features/account/api/account.api.ts",
+      "line": 31,
+      "function": null,
+      "area": "account",
+      "operationId": "Account.UpdateTeacherProfile",
+      "route": "api/auth/me/teacher-profile"
+    },
     {
       "verb": "GET",
       "url": "auth/me",
       "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 17,
+      "line": 34,
       "function": null,
       "area": "account",
       "operationId": "Account.GetMe",
@@ -23,7 +63,7 @@
       "verb": "PUT",
       "url": "auth/me",
       "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 22,
+      "line": 39,
       "function": null,
       "area": "account",
       "operationId": "Account.UpdateProfile",
@@ -33,7 +73,7 @@
       "verb": "POST",
       "url": "auth/me/avatar",
       "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 29,
+      "line": 46,
       "function": null,
       "area": "account",
       "operationId": "Account.UploadAvatar",
@@ -43,7 +83,7 @@
       "verb": "DELETE",
       "url": "auth/me/avatar",
       "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 36,
+      "line": 53,
       "function": null,
       "area": "account",
       "operationId": "Account.DestroyAvatar",
@@ -53,7 +93,7 @@
       "verb": "POST",
       "url": "auth/register",
       "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 40,
+      "line": 57,
       "function": null,
       "area": "account",
       "operationId": "Account.Register",
@@ -63,7 +103,7 @@
       "verb": "POST",
       "url": "auth/login",
       "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 49,
+      "line": 66,
       "function": null,
       "area": "account",
       "operationId": "Account.Login",
@@ -73,7 +113,7 @@
       "verb": "POST",
       "url": "auth/me/change-password",
       "file": "frontend/src/features/account/api/account.api.ts",
-      "line": 56,
+      "line": 73,
       "function": null,
       "area": "account",
       "operationId": "Account.ChangePassword",
@@ -743,7 +783,7 @@
       "verb": "GET",
       "url": "auth/me",
       "file": "frontend/src/shared/auth/session.queries.ts",
-      "line": 24,
+      "line": 39,
       "function": "fetchCurrentUser",
       "area": "shared",
       "operationId": "Account.GetMe",
@@ -752,33 +792,9 @@
   ],
   "uncalled": [
     {
-      "operationId": "Account.ActivatePersona",
-      "verb": "POST",
-      "route": "api/auth/me/personas",
-      "area": "account"
-    },
-    {
       "operationId": "Account.CompleteManagedUpgrade",
       "verb": "POST",
       "route": "api/auth/complete-managed-upgrade",
-      "area": "account"
-    },
-    {
-      "operationId": "Account.SetDefaultPersona",
-      "verb": "PATCH",
-      "route": "api/auth/me/default-persona",
-      "area": "account"
-    },
-    {
-      "operationId": "Account.UpdateStudentProfile",
-      "verb": "PUT",
-      "route": "api/auth/me/student-profile",
-      "area": "account"
-    },
-    {
-      "operationId": "Account.UpdateTeacherProfile",
-      "verb": "PUT",
-      "route": "api/auth/me/teacher-profile",
       "area": "account"
     },
     {

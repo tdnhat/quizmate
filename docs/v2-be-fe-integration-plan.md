@@ -41,6 +41,8 @@ Ngoài phạm vi tích hợp lần này gồm thay nền tảng UI, thiết kế
 
 ## P1 — Tài khoản và persona
 
+**Đang triển khai** · Đã nối bốn operation P1 trong [account API](../frontend/src/features/account/api/account.api.ts). Vai trò mặc định hiển thị trong menu tài khoản. Giữ `/home` và ưu tiên `returnUrl` hợp lệ cho tới khi có màn hình lớp học và gia đình. [Bảy ca nghiệm thu](../frontend/VERIFICATION.md#p1-accounts-and-personas) chưa chạy. Phụ lục và CSV P0 giữ số liệu mốc ban đầu.
+
 - [ ] Mở rộng `features/account` và `shared/auth`. Đổi form đăng nhập từ bắt buộc email sang định danh theo [LoginRequest](../backend/QuizMate.Contracts/Account/Requests/LoginRequest.cs). Xác minh BE nhận username của trẻ và email của tài khoản cũ.
 - [ ] Cho chọn nhiều persona lúc đăng ký và chọn mặc định trong tập đã chọn. Thêm thao tác kích hoạt, đổi mặc định và chỉnh hồ sơ Student/Teacher trong cài đặt. Tách lựa chọn giao diện hiện tại khỏi quyền do BE cấp.
 - [ ] Sau thay đổi tải lại `auth/me`, kiểm tra claims và cơ chế cấp lại token nếu cần. Cập nhật menu, guard và trang đích. Xóa cache riêng tư khi đăng xuất hoặc đổi tài khoản. Không giả định Teacher có quyền Admin.

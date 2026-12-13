@@ -1,3 +1,6 @@
+import { useWatch } from 'react-hook-form';
+import { Checkbox } from '@/shared/ui/checkbox';
+import type { Persona } from '@/shared/types/enums';
 import type { Control } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -19,6 +22,7 @@ import { ACCOUNT_REGISTER_MESSAGES } from '../configurations/messages.const';
 
 export interface RegisterFormViewProps {
 	control: Control<RegisterFormValues>;
+	onChangeRoles: (roles: Persona[]) => void;
 	isSubmitting: boolean;
 	formError: string | null;
 	loginHref: string;
@@ -27,11 +31,13 @@ export interface RegisterFormViewProps {
 
 export function RegisterFormView({
 	control,
+	onChangeRoles,
 	isSubmitting,
 	formError,
 	loginHref,
 	onSubmit,
 }: RegisterFormViewProps) {
+	const roles = useWatch({ control, name: 'personas' });
 	return (
 		<Card className="border-border-default bg-surface shadow-sm">
 			<CardHeader className="space-y-1 text-center">
@@ -131,6 +137,53 @@ export function RegisterFormView({
 							/>
 						)}
 					</FormField>
+					<fieldset disabled={isSubmitting} className="space-y-2">
+						<legend className="text-sm font-medium">
+							{ACCOUNT_REGISTER_MESSAGES.roles}
+						</legend>
+						<div className="flex flex-wrap gap-4">
+							{(['Student', 'Teacher', 'Parent'] as const).map((role) => (
+								<div key={role} className="flex items-center gap-2 py-1 text-sm">
+									<Checkbox
+										id={'register-' + role}
+										aria-label={role}
+										checked={roles.includes(role)}
+										disabled={
+											isSubmitting ||
+											(roles.length === 1 && roles.includes(role))
+										}
+										onCheckedChange={(checked) =>
+											onChangeRoles(
+												checked
+													? [...roles, role]
+													: roles.filter((p) => p !== role),
+											)
+										}
+									/>
+									<label htmlFor={'register-' + role}>{role}</label>
+								</div>
+							))}
+						</div>
+						{roles.length > 1 && (
+							<FormField
+								control={control}
+								name="defaultPersona"
+								label={ACCOUNT_REGISTER_MESSAGES.defaultRole}
+							>
+								{(field, props) => (
+									<select
+										{...field}
+										{...props}
+										className="w-full rounded-md border border-border-default bg-surface p-2"
+									>
+										{roles.map((role) => (
+											<option key={role}>{role}</option>
+										))}
+									</select>
+								)}
+							</FormField>
+						)}
+					</fieldset>
 				</CardContent>
 
 				<CardFooter className="flex flex-col gap-4 pt-5">

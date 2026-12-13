@@ -1,6 +1,8 @@
 import { ACCOUNT_ENDPOINTS } from '@/config/api-endpoints';
 import { httpClient } from '@/shared/api/http-client';
 import type {
+	StudentProfileRequest,
+	TeacherProfileRequest,
 	ChangePasswordRequest,
 	LoginRequest,
 	RegisterRequest,
@@ -13,6 +15,21 @@ import type {
 } from '../models/response/account.response';
 
 export const accountApi = {
+	async activatePersona(persona: number) {
+		const response = await httpClient.post<UserResponse>(ACCOUNT_ENDPOINTS.activatePersona, {
+			persona,
+		});
+		return response.data;
+	},
+	async setDefaultPersona(persona: number) {
+		await httpClient.patch<void>(ACCOUNT_ENDPOINTS.defaultPersona, { persona });
+	},
+	async updateStudentProfile(request: StudentProfileRequest) {
+		await httpClient.put<void>(ACCOUNT_ENDPOINTS.studentProfile, request);
+	},
+	async updateTeacherProfile(request: TeacherProfileRequest) {
+		await httpClient.put<void>(ACCOUNT_ENDPOINTS.teacherProfile, request);
+	},
 	async getMe(): Promise<UserResponse> {
 		const response = await httpClient.get<UserResponse>(ACCOUNT_ENDPOINTS.me);
 		return response.data;

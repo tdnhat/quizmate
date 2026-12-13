@@ -142,6 +142,11 @@ export function AppHeader({ className, onMobileMenuOpenChange }: AppHeaderProps)
 										</div>
 										<div className="truncate px-3 py-1 text-sm font-semibold text-text-primary">
 											{displayName}
+											{user?.defaultPersona && (
+												<span className="block text-xs font-normal text-text-secondary">
+													{user.defaultPersona}
+												</span>
+											)}
 										</div>
 									</div>
 									<DropdownMenuSeparator />

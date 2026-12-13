@@ -35,9 +35,7 @@ describe('LoginContainer', () => {
 		const user = userEvent.setup();
 		renderLogin();
 
-		await user.click(
-			screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }),
-		);
+		await user.click(screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }));
 
 		expect(
 			await screen.findByText(ACCOUNT_LOGIN_MESSAGES.validation.emailRequired),
@@ -45,6 +43,18 @@ describe('LoginContainer', () => {
 		expect(
 			await screen.findByText(ACCOUNT_LOGIN_MESSAGES.validation.passwordRequired),
 		).toBeInTheDocument();
+	});
+
+	it('accepts a managed child username and sends a trimmed identifier', async () => {
+		const user = userEvent.setup();
+		const login = vi.spyOn(accountApi, 'login').mockRejectedValue(new Error());
+		renderLogin();
+		await user.type(screen.getByLabelText(/Email or username/i), '  learner  ');
+		await user.type(screen.getByLabelText(/Password/i), 'fixture-only');
+		await user.click(screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }));
+		await waitFor(() =>
+			expect(login).toHaveBeenCalledWith({ identifier: 'learner', password: 'fixture-only' }),
+		);
 	});
 
 	it('shows 429 rate-limit message with Retry-After seconds', async () => {
@@ -62,13 +72,9 @@ describe('LoginContainer', () => {
 
 		await user.type(screen.getByLabelText(/Email/i), 'alice@example.com');
 		await user.type(screen.getByLabelText(/Password/i), 'Secret123!');
-		await user.click(
-			screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }),
-		);
+		await user.click(screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }));
 
-		expect(
-			await screen.findByText(ACCOUNT_LOGIN_MESSAGES.rateLimited(30)),
-		).toBeInTheDocument();
+		expect(await screen.findByText(ACCOUNT_LOGIN_MESSAGES.rateLimited(30))).toBeInTheDocument();
 	});
 
 	it('stores token and navigates to safe returnUrl on success', async () => {
@@ -89,9 +95,7 @@ describe('LoginContainer', () => {
 
 		await user.type(screen.getByLabelText(/Email/i), 'alice@example.com');
 		await user.type(screen.getByLabelText(/Password/i), 'Secret123!');
-		await user.click(
-			screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }),
-		);
+		await user.click(screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }));
 
 		await waitFor(() => {
 			expect(screen.getByText('Library Screen')).toBeInTheDocument();

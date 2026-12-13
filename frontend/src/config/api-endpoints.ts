@@ -1,5 +1,9 @@
 export const ACCOUNT_ENDPOINTS = {
 	me: 'auth/me',
+	activatePersona: 'auth/me/personas',
+	defaultPersona: 'auth/me/default-persona',
+	studentProfile: 'auth/me/student-profile',
+	teacherProfile: 'auth/me/teacher-profile',
 	avatar: 'auth/me/avatar',
 	register: 'auth/register',
 	login: 'auth/login',

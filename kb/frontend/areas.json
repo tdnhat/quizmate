@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 15,
-        "lines": 1225,
+        "lines": 1230,
         "components": 11,
         "useState": 12
       },
@@ -25,7 +25,7 @@
     "shared": {
       "metrics": {
         "files": 97,
-        "lines": 5841,
+        "lines": 5867,
         "filesOver300": 1,
         "components": 148,
         "hooks": 10,
@@ -67,13 +67,14 @@
     },
     "account": {
       "metrics": {
-        "files": 16,
-        "lines": 1282,
-        "components": 7,
-        "hooks": 6,
-        "useMutation": 6,
+        "files": 17,
+        "lines": 1770,
+        "filesOver300": 1,
+        "components": 8,
+        "hooks": 10,
+        "useMutation": 8,
         "useState": 2,
-        "httpCallSites": 7,
+        "httpCallSites": 11,
         "testFiles": 3,
         "unreferencedFiles": 1
       },

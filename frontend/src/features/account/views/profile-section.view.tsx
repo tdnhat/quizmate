@@ -13,6 +13,7 @@ export interface ProfileSectionViewProps {
 	control: Control<ProfileFormValues>;
 	avatarUrl: string;
 	/** False for the generated default avatar, which the backend will not delete. */
+	managed?: boolean;
 	canRemoveAvatar: boolean;
 	displayName: string;
 	isSaving: boolean;
@@ -26,6 +27,7 @@ export interface ProfileSectionViewProps {
 export function ProfileSectionView({
 	control,
 	avatarUrl,
+	managed,
 	canRemoveAvatar,
 	displayName,
 	isSaving,
@@ -140,10 +142,14 @@ export function ProfileSectionView({
 						control={control}
 						name="email"
 						label={ACCOUNT_SETTINGS_MESSAGES.emailLabel}
-						required
 					>
 						{(field, fieldProps) => (
-							<Input {...field} {...fieldProps} type="email" disabled={isSaving} />
+							<Input
+								{...field}
+								{...fieldProps}
+								type="email"
+								disabled={managed || isSaving}
+							/>
 						)}
 					</FormField>
 

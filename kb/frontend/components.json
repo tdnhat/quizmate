@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 226,
-    "hook": 72,
+    "component": 227,
+    "hook": 76,
     "context": 0,
     "provider": 2,
     "unused": 58,
@@ -63,10 +63,23 @@
       ]
     },
     {
+      "name": "PersonaSettings",
+      "kind": "component",
+      "file": "frontend/src/features/account/containers/persona-settings.container.tsx",
+      "line": 22,
+      "default": false,
+      "area": "account",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
       "name": "RegisterContainer",
       "kind": "component",
       "file": "frontend/src/features/account/containers/register.container.tsx",
-      "line": 19,
+      "line": 26,
       "default": true,
       "area": "account",
       "layer": "containers",
@@ -79,7 +92,7 @@
       "name": "SettingsContainer",
       "kind": "component",
       "file": "frontend/src/features/account/containers/settings.container.tsx",
-      "line": 32,
+      "line": 33,
       "default": true,
       "area": "account",
       "layer": "containers",
@@ -167,6 +180,58 @@
       ]
     },
     {
+      "name": "useActivatePersonaMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/account/hooks/account.queries.ts",
+      "line": 90,
+      "default": false,
+      "area": "account",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "useDefaultPersonaMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/account/hooks/account.queries.ts",
+      "line": 111,
+      "default": false,
+      "area": "account",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "useStudentProfileMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/account/hooks/account.queries.ts",
+      "line": 114,
+      "default": false,
+      "area": "account",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "useTeacherProfileMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/account/hooks/account.queries.ts",
+      "line": 117,
+      "default": false,
+      "area": "account",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
       "name": "LoginFormView",
       "kind": "component",
       "file": "frontend/src/features/account/views/login-form.view.tsx",
@@ -196,7 +261,7 @@
       "name": "ProfileSectionView",
       "kind": "component",
       "file": "frontend/src/features/account/views/profile-section.view.tsx",
-      "line": 26,
+      "line": 27,
       "default": false,
       "area": "account",
       "layer": "views",
@@ -209,7 +274,7 @@
       "name": "RegisterFormView",
       "kind": "component",
       "file": "frontend/src/features/account/views/register-form.view.tsx",
-      "line": 28,
+      "line": 32,
       "default": false,
       "area": "account",
       "layer": "views",
@@ -538,8 +603,9 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
+        "account",
         "curriculum",
         "curriculum-management"
       ]
@@ -552,8 +618,9 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
+        "account",
         "curriculum",
         "curriculum-management"
       ]
@@ -1894,7 +1961,7 @@
       "name": "useSessionQuery",
       "kind": "hook",
       "file": "frontend/src/shared/auth/session.queries.ts",
-      "line": 28,
+      "line": 43,
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
@@ -1932,7 +1999,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 10,
+      "importers": 11,
       "importedBy": [
         "account",
         "curriculum-management",
@@ -2368,7 +2435,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 39,
+      "importers": 40,
       "importedBy": [
         "account",
         "app-shell",
@@ -2390,7 +2457,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 20,
+      "importers": 21,
       "importedBy": [
         "account",
         "app-shell",
@@ -2411,7 +2478,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "account",
         "app-shell",
@@ -2430,7 +2497,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "account",
         "app-shell",
@@ -2463,7 +2530,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 20,
+      "importers": 21,
       "importedBy": [
         "account",
         "app-shell",
@@ -2497,8 +2564,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
+        "account",
         "quiz-studio"
       ]
     },
@@ -2988,7 +3056,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "account",
         "app-shell",

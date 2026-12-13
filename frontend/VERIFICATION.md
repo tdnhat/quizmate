@@ -14,6 +14,20 @@ Application revision `69c541e`, inventory recorded 2026-12-13. [Contract invento
 | P0-6 | Host and guest interrupt and restore network separately | SignalR reconnect, POST host-subscription or join under the session | Same participant, next question arrives, no duplicate response | Not run | Not run |
 | P0-7 | Host ends session and reopens report from history, unrelated user tries same URL | GET quiz-sessions/mine and quiz-sessions/{id}/report | Counts match opened questions, unrelated user receives no report data | Not run | Not run |
 
+## P1 accounts and personas
+
+Use a different browser profile for each actor. Record date, revision and observed results separately on desktop and phone.
+
+| ID | Actor and action | Expected | Desktop | Phone |
+|---|---|---|---|---|
+| P1-1 | Existing account signs in with email, then username from a protected URL | Both send identifier, preserve returnUrl and show the same account | Not run | Not run |
+| P1-2 | Register Student + Teacher, select Teacher as default, remove Teacher, add Parent | Default returns to Student. Register sends personas [0,2] and defaultPersona 0. No Admin option | Not run | Not run |
+| P1-3 | Student activates Teacher in Settings, makes it default and signs in again | Activation renews token. Both profiles remain available. Menu shows Teacher. Admin-only route stays blocked | Not run | Not run |
+| P1-4 | Student changes curriculum and education stage, selects a grade, saves a goal and reloads | Dependent grade clears on parent change. Saved selection and goal survive reload. Retry works on lookup failure | Not run | Not run |
+| P1-5 | Teacher edits organization, specialization and bio, saves and reloads | Updated fields persist. Failed save retains edits and shows error | Not run | Not run |
+| P1-6 | Managed child signs in by username and edits display name without email | Email stays null. No role activation or teacher profile controls | Not run | Not run |
+| P1-7 | Log out and sign in as a different account in the same browser | Previous private data and role controls are absent | Not run | Not run |
+
 ## Existing acceptance checks
 
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.

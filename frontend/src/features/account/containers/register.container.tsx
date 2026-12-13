@@ -1,3 +1,4 @@
+import { PERSONA_VALUES } from '@/shared/types/enums';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -10,7 +11,13 @@ import { useRegisterMutation } from '../hooks/account.queries';
 import { resolveReturnUrl } from '@/shared/auth/return-url.utility';
 import { RegisterFormView } from '../views/register-form.view';
 
-const REGISTER_FIELDS = ['username', 'email', 'password', 'confirmPassword'] as const;
+const REGISTER_FIELDS = [
+	'username',
+	'email',
+	'password',
+	'confirmPassword',
+	'defaultPersona',
+] as const;
 const REGISTER_CODE_MAP = {
 	DuplicateEmail: 'email',
 	DuplicateUserName: 'username',
@@ -30,6 +37,8 @@ export function RegisterContainer() {
 	const form = useForm<RegisterFormValues>({
 		resolver: zodResolver(registerSchema),
 		defaultValues: {
+			personas: ['Student'],
+			defaultPersona: 'Student',
 			username: '',
 			email: '',
 			password: '',
@@ -41,7 +50,11 @@ export function RegisterContainer() {
 	const handleSubmit = form.handleSubmit(async (values) => {
 		setFormError(null);
 		try {
-			await registerMutation.mutateAsync(values);
+			await registerMutation.mutateAsync({
+				...values,
+				personas: values.personas.map((p) => PERSONA_VALUES[p]),
+				defaultPersona: PERSONA_VALUES[values.defaultPersona],
+			});
 			navigate(targetUrl, { replace: true });
 		} catch (error) {
 			if (isApiError(error)) {
@@ -61,6 +74,11 @@ export function RegisterContainer() {
 	return (
 		<RegisterFormView
 			control={form.control}
+			onChangeRoles={(roles) => {
+				form.setValue('personas', roles, { shouldDirty: true });
+				if (!roles.includes(form.getValues('defaultPersona')))
+					form.setValue('defaultPersona', roles[0]!, { shouldValidate: true });
+			}}
 			isSubmitting={registerMutation.isPending}
 			formError={formError}
 			loginHref={loginHref}
