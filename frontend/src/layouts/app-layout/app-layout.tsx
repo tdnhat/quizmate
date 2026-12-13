@@ -70,6 +70,7 @@ export function AppLayout() {
 							tabIndex={-1}
 							className={cn(
 								'w-full max-w-full flex-1 overflow-y-auto bg-surface-subtle px-page-x-mobile py-stack-lg md:px-stack-lg lg:px-page-x-desktop',
+								compact && 'px-3 py-0 md:px-4 lg:px-5',
 								bottom && 'pb-[calc(6rem+env(safe-area-inset-bottom))]',
 							)}
 						>

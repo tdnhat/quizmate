@@ -80,7 +80,7 @@ export function LibraryContainer() {
 	};
 
 	return (
-		<div className="@container page-data space-y-6">
+		<div className="@container page-data min-w-0 space-y-6">
 			<PageHeader
 				title={LIBRARY_MESSAGES.title}
 				subtitle={LIBRARY_MESSAGES.subtitle}
@@ -106,7 +106,7 @@ export function LibraryContainer() {
 					label: LIBRARY_MESSAGES.tabs[value],
 				}))}
 			>
-				<TabsPanel value="mine" className="space-y-4">
+				<TabsPanel value="mine" className="min-w-0 space-y-4">
 					<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 @xl:flex-row @xl:items-center @xl:justify-between">
 						<SearchBox
 							value={search}
@@ -185,7 +185,7 @@ export function LibraryContainer() {
 					)}
 				</TabsPanel>
 
-				<TabsPanel value="saved" className="space-y-4">
+				<TabsPanel value="saved" className="min-w-0 space-y-4">
 					<SavedQuizzesTabView
 						quizzes={savedQuery.data?.items ?? []}
 						isLoading={savedQuery.isLoading}
@@ -204,7 +204,7 @@ export function LibraryContainer() {
 					)}
 				</TabsPanel>
 
-				<TabsPanel value="results" className="space-y-4">
+				<TabsPanel value="results" className="min-w-0 space-y-4">
 					<MyResultsTabView
 						results={resultsQuery.data?.items ?? []}
 						isLoading={resultsQuery.isLoading}
@@ -222,7 +222,7 @@ export function LibraryContainer() {
 					)}
 				</TabsPanel>
 
-				<TabsPanel value="sessions" className="space-y-4">
+				<TabsPanel value="sessions" className="min-w-0 space-y-4">
 					<HostedSessionsTabView
 						sessions={sessionsQuery.data?.items ?? []}
 						isLoading={sessionsQuery.isLoading}

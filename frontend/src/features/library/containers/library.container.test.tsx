@@ -125,9 +125,21 @@ describe('LibraryContainer', () => {
 
 		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
 		expect(await screen.findByText('TypeScript Live')).toBeInTheDocument();
-		expect(screen.getByText('ABC123')).toBeInTheDocument();
+		expect(screen.getByText('ABC 123')).toBeInTheDocument();
 	});
 
+	it('groups different rooms of one quiz without losing report links', async () => {
+		const [session] = await quizSessionsApi.listMine();
+		vi.mocked(quizSessionsApi.listMine).mockResolvedValue([
+			session,
+			{ ...session, id: 124, joinCode: 'def456' },
+		]);
+		renderLibrary('/library?tab=sessions');
+		expect(await screen.findByRole('heading', { name: /TypeScript Live/ })).toBeInTheDocument();
+		expect(screen.getAllByRole('link', { name: /TypeScript Live/ })).toHaveLength(2);
+		expect(screen.getByText('DEF 456')).toBeInTheDocument();
+		expect(screen.getByText('ABC 123')).toBeInTheDocument();
+	});
 	it('pages the hosted list without requesting it again', async () => {
 		const user = userEvent.setup();
 		const [session] = await quizSessionsApi.listMine();
@@ -137,6 +149,7 @@ describe('LibraryContainer', () => {
 				Array.from({ length: 11 }, (_, i) => ({
 					...session,
 					id: i + 1,
+					quizId: i + 1,
 					quizTitle: 'Session ' + (i + 1),
 				})),
 			);

@@ -1,4 +1,6 @@
 import { Button as ActionButton } from '@ui-sdk/react/button';
+import { useIsMobile } from '@/shared/hooks/use-media-query';
+import { Button } from '@/shared/ui/button';
 import { useState } from 'react';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { LoadError } from '@/shared/ui/load-error';
@@ -11,13 +13,16 @@ import { useItems } from '../hooks/question-bank.queries';
 import type { Filters } from '../models/question-bank';
 import { ScopeField, Criteria } from '../views/filters.view';
 
-type Props =
+type Props = { context?: number; changeContext?: (id?: number) => void } & (
 	| { open: (id: number) => void; subjectId?: undefined; selected?: undefined }
-	| { subjectId: number; selected: number[]; open: (id: number) => void };
-export function BankList({ subjectId, selected, open }: Props) {
+	| { subjectId: number; selected: number[]; open: (id: number) => void }
+);
+export function BankList({ subjectId, selected, open, context, changeContext }: Props) {
+	const mobile = useIsMobile();
+	const [pickerKey, resetPicker] = useState(0);
 	const [filter, set] = useState<Filters>({
 		scope: subjectId ? 'all' : 'mine',
-		subjectId,
+		subjectId: subjectId ?? context,
 		page: 1,
 	});
 	const update = (patch: Partial<Filters>) => set((f) => ({ ...f, ...patch, page: 1 }));
@@ -25,13 +30,25 @@ export function BankList({ subjectId, selected, open }: Props) {
 	return (
 		<div className="space-y-4">
 			{!subjectId && (
-				<SubjectPickerContainer
-					idPrefix="bank-list"
-					subjectId={filter.subjectId}
-					topicId={filter.topicId}
-					onSubjectChange={(s) => update({ subjectId: s?.id, topicId: undefined })}
-					onTopicChange={(v) => update({ topicId: v ?? undefined })}
-				/>
+				<details
+					open={!mobile}
+					className="rounded-lg border border-border-default bg-surface p-4"
+				>
+					<summary className="min-h-11 cursor-pointer py-2 font-semibold">
+						{M.context}
+					</summary>
+					<SubjectPickerContainer
+						key={pickerKey}
+						idPrefix="bank-list"
+						subjectId={filter.subjectId}
+						topicId={filter.topicId}
+						onSubjectChange={(s) => {
+							changeContext?.(s?.id);
+							update({ subjectId: s?.id, topicId: undefined });
+						}}
+						onTopicChange={(v) => update({ topicId: v ?? undefined })}
+					/>
+				</details>
 			)}
 			<div className="grid gap-3 sm:grid-cols-3">
 				<ScopeField value={filter.scope} change={(scope) => update({ scope })} />
@@ -48,13 +65,36 @@ export function BankList({ subjectId, selected, open }: Props) {
 					/>
 				))}
 			</div>
+			{!selected && <h2 className="text-lg font-semibold">{M.list}</h2>}{' '}
 			{q.isError ? (
 				<LoadError mode="inline" onRetry={() => void q.refetch()} />
 			) : !q.data ? (
 				<Skeleton className="h-32" />
 			) : (
 				<>
-					{!q.data.items.length && <p>{M.empty}</p>}
+					{!q.data.items.length && (
+						<div className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm text-text-secondary">
+							{filter.subjectId &&
+							!filter.search &&
+							!filter.tag &&
+							!filter.topicId &&
+							filter.questionType == null &&
+							filter.cognitiveLevel == null
+								? M.noSubjectQuestions
+								: M.empty}
+							<Button
+								variant="outline"
+								type="button"
+								onClick={() => {
+									changeContext?.(undefined);
+									resetPicker((v) => v + 1);
+									set({ scope: 'all', subjectId, page: 1 });
+								}}
+							>
+								{M.clear}
+							</Button>
+						</div>
+					)}
 					<ul className="divide-y divide-border-default">
 						{q.data.items.map((item) => {
 							const content = (

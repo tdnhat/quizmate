@@ -2,6 +2,7 @@ export { curriculumApi } from './api/curriculum.api';
 export { SubjectPickerContainer } from './containers/subject-picker.container';
 export { curriculumKeys } from './hooks/curriculum.keys';
 export {
+	useSubject,
 	useCurriculumOptions,
 	useCurriculums,
 	useGrades,

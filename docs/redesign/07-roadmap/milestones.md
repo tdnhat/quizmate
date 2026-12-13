@@ -1,6 +1,8 @@
 # Milestones
 
-**M5-01 đến M5-07 và BE-01 đã triển khai, chờ nghiệm thu** (2026-12-13). Đã thay đổi luồng làm bài, kết quả, phòng chơi, Home và danh mục. [Làm lại câu sai](retry-missed-contract.md) lưu kết quả riêng, cập nhật My learning và giữ nguyên bảng xếp hạng. Chưa áp dụng migration. Xem [kiểm tra còn lại](../../../frontend/VERIFICATION.md). Mốc tiếp theo là M6.
+**M6-01 đến M6-03 đã triển khai, chờ nghiệm thu** (2026-12-13). Studio tách danh sách câu hỏi, vùng soạn thảo và cài đặt. Thanh lưu và xuất bản có vùng riêng. Bản nháp hợp lệ tự lưu sau 2 giây ngừng nhập. Question bank nhớ môn học và hiển thị số câu khớp mỗi quy tắc. Library nhóm phiên chơi theo quiz trước khi phân trang. Chờ kiểm tra RT-F04, R24, R25, R27 và R28 trước khi đóng I-13 và I-14. Mốc tiếp theo là M7.
+
+**M5-01 đến M5-07 và BE-01 đã triển khai, chờ nghiệm thu** (2026-12-13). Đã thay đổi luồng làm bài, kết quả, phòng chơi, Home và danh mục. [Làm lại câu sai](retry-missed-contract.md) lưu kết quả riêng, cập nhật My learning và giữ nguyên bảng xếp hạng. Chưa áp dụng migration. Xem [kiểm tra còn lại](../../../frontend/VERIFICATION.md).
 
 **M3 đã triển khai đến M3-05, chờ nghiệm thu** (2026-12-13). M3-01 nhóm rail theo Q4. M3-02 hiển thị khung chờ khi xác thực phiên. M3-03 thu gọn header và chuyển các màn có nút Refresh sang tự cập nhật khi quay lại tab. Hai màn Admin giữ lệnh Refresh trong menu. M3-04 dùng rail 232px trên desktop, rail 64px kèm drawer ở 768–1279px theo R00 và bốn lối tắt theo vai trò trên di động. M3-05 thay biểu tượng compa bằng lưới ô li và chữ QuizMate.
 

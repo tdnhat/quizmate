@@ -4,12 +4,12 @@ import { useSession } from '@/shared/auth/use-session';
 import type { Filters, SaveItem, ImportRequest } from '../models/question-bank';
 import { bankApi } from '../api/question-bank.api';
 import { bankKeys } from './question-bank.keys';
-export function useItems(f: Filters) {
+export function useItems(f: Filters, enabled = true) {
 	const { user } = useSession();
 	return useQuery({
 		queryKey: bankKeys.list(user?.id ?? 0, f),
 		queryFn: () => bankApi.list(f),
-		enabled: !!user,
+		enabled: !!user && enabled,
 		retry: false,
 	});
 }

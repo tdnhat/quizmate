@@ -4,6 +4,8 @@ import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 
 export interface StudioActionBarViewProps {
 	isDirty: boolean;
+	saveFailed: boolean;
+	saved: boolean;
 	/** Publish state to show when there are no unsaved edits; null shows nothing. */
 	publishStateLabel: string | null;
 	isSaving: boolean;
@@ -18,6 +20,8 @@ export interface StudioActionBarViewProps {
  */
 export function StudioActionBarView({
 	isDirty,
+	saveFailed,
+	saved,
 	publishStateLabel,
 	isSaving,
 	isPublishing,
@@ -29,19 +33,47 @@ export function StudioActionBarView({
 		<div
 			role="region"
 			aria-label={QUIZ_STUDIO_MESSAGES.actionBarLabel}
-			className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-lg grid-cols-2 items-center gap-2 rounded-lg border border-border-default bg-surface p-2 shadow-lg sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+			className="grid shrink-0 grid-cols-2 items-center gap-2 rounded-lg border border-border-default bg-surface p-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
 		>
-			<span className="col-span-2 min-w-0 px-2 text-sm text-text-secondary [overflow-wrap:anywhere] sm:col-span-1">
-				{isDirty ? QUIZ_STUDIO_MESSAGES.actionBarUnsaved : publishStateLabel}
+			<span
+				role="status"
+				className="col-span-2 min-w-0 px-2 text-sm text-text-secondary [overflow-wrap:anywhere] sm:col-span-1"
+			>
+				{isSaving
+					? QUIZ_STUDIO_MESSAGES.saving
+					: saveFailed
+						? QUIZ_STUDIO_MESSAGES.saveFailed
+						: isDirty
+							? QUIZ_STUDIO_MESSAGES.actionBarUnsaved
+							: saved
+								? QUIZ_STUDIO_MESSAGES.saved
+								: publishStateLabel}
 			</span>
-			<Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onSave}>
-				{isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+			<Button
+				type="button"
+				variant="outline"
+				size="sm"
+				className="min-h-11"
+				disabled={disabled}
+				onClick={onSave}
+			>
+				{isSaving && (
+					<Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+				)}
 				{isSaving
 					? QUIZ_STUDIO_MESSAGES.savingDraftButton
 					: QUIZ_STUDIO_MESSAGES.saveDraftButton}
 			</Button>
-			<Button type="button" size="sm" disabled={disabled} onClick={onPublish}>
-				{isPublishing && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+			<Button
+				type="button"
+				size="sm"
+				className="min-h-11"
+				disabled={disabled}
+				onClick={onPublish}
+			>
+				{isPublishing && (
+					<Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+				)}
 				{isPublishing
 					? QUIZ_STUDIO_MESSAGES.publishingButton
 					: QUIZ_STUDIO_MESSAGES.publishButton}

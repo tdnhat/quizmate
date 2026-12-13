@@ -11,7 +11,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 
 export interface HostedSessionsTabViewProps {
-	sessions: HostedQuizSessionResponse[];
+	sessions: HostedQuizSessionResponse[][];
 	isLoading: boolean;
 	isError: boolean;
 	onRetry: () => void;
@@ -19,16 +19,13 @@ export interface HostedSessionsTabViewProps {
 
 const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 	{
-		key: 'quizTitle',
-		cardRole: 'title',
-		header: LIBRARY_MESSAGES.sessions.columns.quiz,
-		cell: (row) => <span className="font-medium text-text-primary">{row.quizTitle}</span>,
-	},
-	{
 		key: 'joinCode',
+		cardRole: 'title',
 		header: LIBRARY_MESSAGES.sessions.columns.joinCode,
 		cell: (row) => (
-			<span className="font-mono text-sm font-semibold text-brand">{row.joinCode}</span>
+			<span className="font-mono text-sm font-semibold text-brand">
+				{row.joinCode.toUpperCase().replace(/^(.{3})(.{3})$/, '$1 $2')}
+			</span>
 		),
 	},
 	{
@@ -60,7 +57,10 @@ const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 				<Button asChild variant="outline" size="sm">
 					<Link to={APP_ROUTES.sessionReport(row.id)}>
 						{LIBRARY_MESSAGES.sessions.viewReport}
-						<span className="sr-only"> {row.quizTitle}</span>
+						<span className="sr-only">
+							{' '}
+							{row.quizTitle} ({row.joinCode})
+						</span>
 						<ChevronRight aria-hidden="true" className="size-4 md:hidden" />
 					</Link>
 				</Button>
@@ -72,7 +72,10 @@ const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 				>
 					<Link to={APP_ROUTES.sessionHost(row.id)}>
 						{LIBRARY_MESSAGES.sessions.resumeSession}
-						<span className="sr-only"> {row.quizTitle}</span>
+						<span className="sr-only">
+							{' '}
+							{row.quizTitle} ({row.joinCode})
+						</span>
 						<ChevronRight aria-hidden="true" className="size-4 md:hidden" />
 					</Link>
 				</Button>
@@ -97,10 +100,28 @@ export function HostedSessionsTabView({
 		);
 	}
 
+	if (!isLoading && sessions.length)
+		return (
+			<div className="min-w-0 space-y-5">
+				{sessions.map((group) => (
+					<section key={group[0].quizId} className="space-y-2">
+						<h2 className="flex min-w-0 items-center gap-2 font-semibold">
+							<span className="min-w-0 wrap-anywhere">{group[0].quizTitle}</span>
+							<Badge variant="secondary">{group.length}</Badge>
+						</h2>
+						<DataTable
+							columns={SESSION_COLUMNS}
+							rows={group}
+							getRowId={(row) => row.id}
+						/>
+					</section>
+				))}
+			</div>
+		);
 	return (
 		<DataTable
 			columns={SESSION_COLUMNS}
-			rows={sessions}
+			rows={[]}
 			getRowId={(row) => row.id}
 			isLoading={isLoading}
 			empty={

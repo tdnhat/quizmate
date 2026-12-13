@@ -108,6 +108,47 @@ describe('QuizStudioContainer', () => {
 		});
 	});
 
+	it('moves a question with the keyboard and preserves its text when switching editors', async () => {
+		const user = userEvent.setup();
+		renderEditStudio();
+		await screen.findByDisplayValue('Q1');
+		await user.click(
+			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.addQuestionButton }),
+		);
+		const buttons = screen.getAllByRole('button', { name: QUIZ_STUDIO_MESSAGES.moveUp(2) });
+		const up = buttons[buttons.length - 1];
+		up.focus();
+		await user.keyboard('{Enter}');
+		await user.click(screen.getByRole('button', { name: /2\s*Q1/ }));
+		expect(screen.getByDisplayValue('Q1')).toBeInTheDocument();
+	});
+	it('keeps newer text when an automatic save finishes after another edit', async () => {
+		const user = userEvent.setup();
+		let finish!: () => void;
+		const delayed = new Promise<void>((resolve) => {
+			finish = resolve;
+		});
+		const save = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(async () => {
+			await delayed;
+			return {
+				id: 15,
+				draftVersion: 42,
+				status: 'Draft' as const,
+				publishedId: null,
+				hasUnpublishedChanges: true,
+				questions: [{ id: 1, answerIds: [11, 12] }],
+			};
+		});
+		renderEditStudio();
+		const title = await screen.findByDisplayValue('Draft Quiz');
+		await user.type(title, ' A');
+		await waitFor(() => expect(save).toHaveBeenCalledTimes(1), { timeout: 3500 });
+		await user.type(title, ' B');
+		finish();
+		await screen.findByText(QUIZ_STUDIO_MESSAGES.actionBarUnsaved);
+		expect(title).toHaveValue('Draft Quiz A B');
+		expect(quizStudioApi.getDraft).toHaveBeenCalledTimes(1);
+	});
 	it('shows stale draft reload banner on 409 conflict during save', async () => {
 		const user = userEvent.setup();
 		vi.spyOn(quizStudioApi, 'saveDraft').mockRejectedValue(
@@ -146,17 +187,15 @@ describe('QuizStudioContainer', () => {
 			hasBrokenReferences: false,
 			errors: [],
 		});
-		const publish = vi
-			.spyOn(quizStudioApi, 'publish')
-			.mockResolvedValue({
-				trackingId: 1,
-				quizId: 15,
-				status: 'Succeeded',
-				publishedId: 23,
-				errorMessage: null,
-				createdAt: '2026-12-13T00:00:00Z',
-				completedAt: '2026-12-13T00:00:01Z',
-			});
+		const publish = vi.spyOn(quizStudioApi, 'publish').mockResolvedValue({
+			trackingId: 1,
+			quizId: 15,
+			status: 'Succeeded',
+			publishedId: 23,
+			errorMessage: null,
+			createdAt: '2026-12-13T00:00:00Z',
+			completedAt: '2026-12-13T00:00:01Z',
+		});
 		renderEditStudio();
 		await user.type(await screen.findByDisplayValue('Draft Quiz'), ' revised');
 		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }));

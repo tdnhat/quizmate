@@ -40,12 +40,19 @@ export function useHostedSessions(page = 1) {
 		queryKey: libraryKeys.sessions(),
 		queryFn: () => quizSessionsApi.listMine(),
 		select: (sessions) => {
+			const byQuiz = new Map<number, typeof sessions>();
+			for (const session of sessions) {
+				const group = byQuiz.get(session.quizId) ?? [];
+				group.push(session);
+				byQuiz.set(session.quizId, group);
+			}
+			const groups = Array.from(byQuiz.values());
 			const pageSize = 10;
-			const current = Math.min(page, Math.max(1, Math.ceil(sessions.length / pageSize)));
+			const current = Math.min(page, Math.max(1, Math.ceil(groups.length / pageSize)));
 			const start = (current - 1) * pageSize;
 			return {
-				items: sessions.slice(start, start + pageSize),
-				totalCount: sessions.length,
+				items: groups.slice(start, start + pageSize),
+				totalCount: groups.length,
 				page: current,
 				pageSize,
 			};

@@ -29,14 +29,23 @@ import { useBankMutations, useItem } from '../hooks/question-bank.queries';
 import type { Item } from '../models/question-bank';
 import { toBankInput } from '../models/item.mapper';
 
-export function ItemDialog({ id, close }: { id: number; close: () => void }) {
+export function ItemDialog({
+	id,
+	close,
+	initialSubjectId,
+}: {
+	initialSubjectId?: number;
+	id: number;
+	close: () => void;
+}) {
 	const { user } = useSession();
 	const q = useItem(id);
 	const [mode, set] = useState<'details' | 'edit' | 'remove'>('details');
 	const { remove } = useBankMutations();
 	const item = q.isError ? undefined : q.data;
 	const manage = item && (isAdmin(user) || item.ownerId === user?.id);
-	if (!id || (manage && mode === 'edit')) return <Editor item={item} close={close} />;
+	if (!id || (manage && mode === 'edit'))
+		return <Editor initialSubjectId={initialSubjectId} item={item} close={close} />;
 	if (manage && mode === 'remove')
 		return (
 			<ConfirmDialog
@@ -111,7 +120,15 @@ export function ItemDialog({ id, close }: { id: number; close: () => void }) {
 		</Dialog>
 	);
 }
-function Editor({ item, close }: { item?: Item; close: () => void }) {
+function Editor({
+	item,
+	close,
+	initialSubjectId,
+}: {
+	initialSubjectId?: number;
+	item?: Item;
+	close: () => void;
+}) {
 	const [original] = useState(item);
 	const [error, setError] = useState('');
 	const { save } = useBankMutations();
@@ -121,7 +138,7 @@ function Editor({ item, close }: { item?: Item; close: () => void }) {
 		defaultValues: {
 			...initial,
 			title: M.title,
-			subjectId: original?.subjectId ?? 0,
+			subjectId: original?.subjectId ?? initialSubjectId ?? 0,
 			questions: original ? [toStudioQuestion(original)] : initial.questions,
 			isPublic: original?.isPublic ?? false,
 			tags: original?.tags ?? [],

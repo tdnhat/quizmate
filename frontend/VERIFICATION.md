@@ -1,5 +1,15 @@
 # Frontend verification
 
+## Redesign M6 · Creation
+
+2026-12-13 · M6-01 through M6-03 · Source review
+
+- Reviewed Studio, Question bank, Library and the compact application shell. The unslop review covered 20 source files. Vite served all 17 changed application modules over localhost with HTTP 200.
+- Added cases for keyboard reordering, an edit arriving during autosave, matrix preview filters, session grouping and pagination. Project tests, lint, type checking and builds await an explicit request. Browser interaction and visual checks remain open.
+- RT-F04, RT-R27 and RT-R28 — Check an existing quiz and a new draft. Pause for two seconds, edit during a slow save, navigate to another question, reorder via keyboard and drag, and follow validation links. Exercise conflicts, AI generation, bank import and publishing. Verify the save bar leaves focused fields visible.
+- RT-R24 — Restore and clear the subject, change scope and criteria, and compare per-rule counts with bank results. Overlapping rules can match the same question. Confirm the drawer scrolls once and warns before discarding edits.
+- RT-R25 — Check the tab strip at 390px, multiple rooms for the same quiz, report links and pagination across more than ten quizzes. Check all affected screens in both themes at phone, tablet and desktop widths.
+
 ## Redesign M5 · Learning and live sessions
 
 2026-12-13 · BE-01 and M5-07 · Source and contract review
