@@ -829,9 +829,17 @@ class Scanner:
                             policy = None
                             for x in auth_attrs:
                                 if attr_name(x) == "Authorize":
-                                    rm = re.search(r"Roles\s*=\s*([\w.]+|\"[^\"]*\")", x)
+                                    rm = re.search(r'Roles\s*=\s*([\w.]+|\$?"[^"]*")', x)
                                     if rm:
-                                        rval, rok = self.resolve_expr(rm.group(1))
+                                        expr = rm.group(1)
+                                        if expr.startswith('$"'):
+                                            rval = re.sub(
+                                                r"\{\s*([\w.]+)\s*\}",
+                                                lambda m: self.resolve_expr(m.group(1))[0],
+                                                expr[2:-1],
+                                            )
+                                        else:
+                                            rval, _ = self.resolve_expr(expr)
                                         roles.extend(r.strip() for r in rval.split(",") if r.strip())
                                     pm = re.search(r"Policy\s*=\s*([\w.]+|\"[^\"]*\")", x)
                                     if pm:

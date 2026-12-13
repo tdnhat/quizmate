@@ -1,5 +1,21 @@
 # Frontend verification
 
+## P0 integration baseline
+
+Application revision `69c541e`, inventory recorded 2026-12-13. [Contract inventory and fixture](../docs/v2-p0-baseline.md). Use separate browser profiles for host and guest. Use synthetic data and redact tokens and personal details. Each result cell should include date, tester, tested revision, observed behavior and evidence. Record failures before applying P1 changes. HTTP paths below use the `/api` prefix.
+
+| ID | Actor and action | Request or event | Expected | Desktop actual | Phone actual (375 × 812) |
+|---|---|---|---|---|---|
+| P0-1 | Owner signs in by email and reloads | POST auth/login, GET auth/me | Same account and return route after reload | Not run | Not run |
+| P0-2 | Owner saves a six-type draft, edits and reopens it | POST quizzes/drafts, PUT and GET quizzes/{id}/draft | Same draft ID, six types and grading settings preserved | Not run | Not run |
+| P0-3 | Owner validates and publishes the draft | GET quizzes/{id}/publish-validation, POST quizzes/{id}/publish, tracking or push | Finished publication, published ID available | Not run | Not run |
+| P0-4 | Signed-in user takes the published quiz solo with one partial answer | GET quizzes/{id}, POST results, GET results/{resultId} | Correct published ID, no assignment, fractional score survives reload | Not run | Not run |
+| P0-5 | Host opens live session, guest joins by code and answers | POST quiz-sessions, then POST guest-tokens, join and answers under that session | Host sees one participant and their answer is accepted | Not run | Not run |
+| P0-6 | Host and guest interrupt and restore network separately | SignalR reconnect, POST host-subscription or join under the session | Same participant, next question arrives, no duplicate response | Not run | Not run |
+| P0-7 | Host ends session and reopens report from history, unrelated user tries same URL | GET quiz-sessions/mine and quiz-sessions/{id}/report | Counts match opened questions, unrelated user receives no report data | Not run | Not run |
+
+## Existing acceptance checks
+
 One row per acceptance criterion and role. Run the rows a change touches before handing it off, on a desktop viewport and a phone viewport (375 × 812). Record the date and who ran each row. A row that fails stays in the table with the observed text in **Notes** until it passes.
 
 Roles: **Guest** (not signed in), **User** (signed in, not the owner), **Owner** (signed in, owns the quiz or hosts the session), **Admin**. Expected text is copied from the feature's `configurations/messages.const.ts`. Change the row when that text changes.
