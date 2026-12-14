@@ -1646,8 +1646,9 @@ def gen_metrics(catalog: dict, db: dict) -> dict:
         for k in AREA_KEYS
     }
     projects: dict[str, dict] = {}
-    for proj_dir in sorted(BACKEND.iterdir()):
-        if not proj_dir.is_dir() or not proj_dir.name.startswith("QuizMate."):
+    # Removed projects can leave ignored bin/ and obj/ directories in local checkouts.
+    for proj_dir in sorted(BACKEND.glob("QuizMate.*")):
+        if not any(proj_dir.glob("*.csproj")):
             continue
         cs_files = 0
         migrations = 0

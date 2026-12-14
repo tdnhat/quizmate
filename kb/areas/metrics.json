@@ -145,11 +145,6 @@
       "migrations": 0,
       "tests": 0
     },
-    "QuizMate.ArchitectureTests": {
-      "cs_files": 0,
-      "migrations": 0,
-      "tests": 0
-    },
     "QuizMate.Contracts": {
       "cs_files": 87,
       "migrations": 0,

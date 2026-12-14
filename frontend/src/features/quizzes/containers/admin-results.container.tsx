@@ -50,10 +50,10 @@ function ResultsList({ resultId }: { resultId?: string }) {
 		return () => cancelAnimationFrame(frame);
 	}, [resultId, q.data]);
 
-	const pendingMove = useRef(0);
+	const pendingMove = useRef<symbol | null>(null);
 	useLayoutEffect(() => {
 		// Ignore a late page response after Back, Close or another route change.
-		return () => { pendingMove.current++; };
+		return () => { pendingMove.current = null; };
 	}, [resultId, page]);
 
 	function move(direction: 1 | -1) {
@@ -63,7 +63,8 @@ function ResultsList({ resultId }: { resultId?: string }) {
 			return;
 		}
 		const target = page + direction;
-		const request = ++pendingMove.current;
+		const request = Symbol();
+		pendingMove.current = request;
 		adjacent.mutate({ ...filter, page: target }, {
 			onSuccess: ({ items }) => {
 				if (request !== pendingMove.current) return;
