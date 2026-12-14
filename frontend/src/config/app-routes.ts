@@ -39,4 +39,5 @@ export const APP_ROUTES = {
 	forbidden: '/forbidden',
 	notFound: '/404',
 	uiGallery: '/__ui',
+	arcadePrototype: '/__arcade',
 } as const;

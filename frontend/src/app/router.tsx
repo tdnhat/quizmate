@@ -73,7 +73,13 @@ function RootProviders() {
 }
 
 const devRoutes = import.meta.env.DEV
-	? [{ path: APP_ROUTES.uiGallery, element: <UiGalleryPage /> }]
+	? [
+			{ path: APP_ROUTES.uiGallery, element: <UiGalleryPage /> },
+			{
+				path: APP_ROUTES.arcadePrototype,
+				Component: lazy(() => import('@/features/arcade/pages/arcade-prototype.page')),
+			},
+		]
 	: [];
 
 export const router = createBrowserRouter([
