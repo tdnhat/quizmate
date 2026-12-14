@@ -1,0 +1,13 @@
+<!-- @dsCard group="Inputs" height=200 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TextField — preview</title></head>
+<body>
+<div class="qm-stage" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6)">
+<div class="qm-field"><label for="t1">Quiz title</label><input id="t1" class="qm-input" value="Phân số · Lớp 5" aria-describedby="h1"><span id="h1" class="qm-hint">Shown to students on the quiz card.</span></div>
+<div class="qm-field"><label for="t2">Time limit (minutes)</label><input id="t2" class="qm-input" value="0" aria-invalid="true" aria-describedby="e2"><span id="e2" class="qm-error"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Enter a number from 1 to 180.</span></div>
+<div class="qm-field"><label for="t3">Search quizzes</label><input id="t3" class="qm-input qm-focus" placeholder="Search by title or subject"></div>
+<div class="qm-field"><label for="t4">Curriculum</label><input id="t4" class="qm-input" placeholder="Choose curriculum" disabled></div>
+</div>
+</body>
+</html>

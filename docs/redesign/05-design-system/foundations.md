@@ -1,6 +1,8 @@
 # Foundations — Direction A "Ô li"
 
-> Trạng thái: **Proposed**. Chưa implement. Nguồn token: [design-tokens.json](design-tokens.json).
+> **Đã thay thế bởi [docs/design-system](../../design-system/README.md)** (source of truth từ 2026-12-14). Tài liệu này giữ lại lý do thiết kế; khi giá trị khác nhau, dùng `docs/design-system`.
+>
+> Trạng thái cũ: **Proposed**. Nguồn token cũ: [design-tokens.json](design-tokens.json).
 
 ## Ý tưởng
 
