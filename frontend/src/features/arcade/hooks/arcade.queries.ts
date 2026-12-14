@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { arcadeApi } from '../api/arcade.api';
 import type { ArcadeSessionResponse } from '../models/response/arcade.response';
@@ -29,7 +29,6 @@ export function useArcadeHistory(topicId: number | undefined, page: number, page
 		meta: { skipGlobalError: true },
 		queryKey: [...arcadeKeys.history(topicId), page, pageSize],
 		queryFn: ({ signal }) => arcadeApi.history(topicId, { page, pageSize }, signal),
-		placeholderData: keepPreviousData,
 		staleTime: 0,
 	});
 }

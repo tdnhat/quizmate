@@ -16,6 +16,7 @@ export const M = {
 	pending: 'Results are being processed.',
 	empty: 'No attempts yet for this selection.',
 	noTopics: 'No topic scores for this selection.',
+	noMistakes: 'No mistakes yet.',
 	clean: 'No matching mistakes.',
 	resolved: 'Resolved',
 	unresolved: 'Needs review',

@@ -38,6 +38,8 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 2 · Classrooms và Assignments
 
+**Chờ nghiệm thu** trên `feat/classroom-assignment-filters`. Đã thêm truy vấn theo tiêu đề, bộ lọc URL, tìm thành viên và test hồi quy. Kiểm tra lại bằng Back sau khi mở chi tiết, chuyển Teaching/Enrolled và đổi cỡ trang từ 50 về 20. So sánh kết quả trang 2 với API cho cả hai danh sách bài tập.
+
 - [ ] Dùng [useListParams](../frontend/src/shared/hooks/use-list-params.ts), [ListToolbar](../frontend/src/shared/ui/list-toolbar.tsx) và Pagination cho danh sách lớp, bài tập cá nhân và bài tập trong lớp. Giữ query hiện có khi chuyển tab. Thay điều kiện hoặc cỡ trang đưa về trang 1. Search dùng replace khi gõ, Back khôi phục truy vấn trước khi mở chi tiết.
 - [ ] [AssignmentsContainer](../frontend/src/features/assignments/containers/assignments.container.tsx) còn giữ page bằng state và dùng 12 dòng. Chuyển sang URL, mặc định 20, tùy chọn 50/100. Truyền page, pageSize, status, mode và search xuyên suốt container, query key, hook và [API client](../frontend/src/features/assignments/api/assignments.api.ts).
 - [ ] [ListAssignmentsRequest](../backend/QuizMate.Contracts/Assignments/Requests/AssignmentRequests.cs) đã có Status và Mode. Thêm Search tùy chọn theo tiêu đề cho cả hai truy vấn của [AssignmentQueryService](../backend/QuizMate.Application/Assignments/Queries/Assignments/AssignmentQueryService.cs). Trim từ khóa, giữ giới hạn lớp và đối tượng được giao, lọc trước khi đếm và phân trang, thêm ID làm khóa phụ nếu cần. Giữ mặc định của API khi client cũ không truyền tham số.
@@ -47,6 +49,8 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 3 · Bài nộp và bảng điểm
 
+**Chờ nghiệm thu** cùng nhánh PR 2. Đã nối drawer và trang tổng hợp với danh sách được cấp quyền, thêm tìm kiếm theo học sinh, lọc trạng thái và chuyển bảng điểm sang DataTable. Đã viết test cho điều hướng, quyền truy cập, điểm trống và tiêu đề bảng. Cần chạy test và kiểm tra thủ công Back, thay đổi quyền trong lúc mở drawer, bài Exam và cuộn trên điện thoại.
+
 - [ ] Dùng [SubmissionsView](../frontend/src/features/assignments/views/scores.view.tsx) và [DetailDrawer](../frontend/src/shared/ui/detail-drawer.tsx). Đề xuất route `/assignments/:assignmentId/submissions/:studentId`. Chọn dòng mở drawer trên danh sách, truy cập trực tiếp mở trang đầy đủ dùng chung nội dung.
 - [ ] Mỗi dòng hiện là [tổng hợp theo học sinh](../frontend/src/features/assignments/models/assignments.ts). Hiển thị số lượt, điểm tốt nhất, điểm tối đa, lần nộp cuối và tình trạng trễ theo dữ liệu được trả về. Không suy ra điểm 0 khi chưa có điểm. Phân biệt NotAssigned, NotStarted, Submitted và Late.
 - [ ] Lấy dữ liệu từ danh sách submissions mà người dùng được phép đọc. [ResultQueryService](../backend/QuizMate.Application/Results/Queries/Results/ResultQueryService.cs) chỉ cho admin hoặc người làm bài đọc chi tiết lượt. Không dùng route admin cho giáo viên. Nếu cần xem từng đáp án, tách yêu cầu API và quy tắc công bố kết quả để duyệt riêng.
@@ -55,6 +59,12 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 **Đạt khi** giáo viên phụ trách xem được tổng hợp, người không có quyền không thấy dữ liệu bằng URL trực tiếp, bài Exam chưa công bố không lộ đáp án. Kiểm tra tên dài và lớp có nhiều bài tập.
 
 ### PR 4 · Các danh sách còn lại
+
+**Chờ nghiệm thu** trên nhánh tích hợp `feat/classroom-assignment-filters`. Đã cập nhật năm nhóm màn hình bên dưới và viết test cho URL Analytics, Family, thứ tự môn và lịch sử Arcade. Cần chạy test và kiểm tra Back, tải lại, bàn phím và cờ Arcade trên trình duyệt.
+
+- Heatmap dùng `subjectId=default` khi bỏ chọn môn để quay về môn của lớp. API hiện dùng môn của lớp khi không truyền ID. Muốn xem tất cả môn trong lớp đã gắn môn cần bổ sung lựa chọn ở API.
+- Admin cho phép đổi thứ tự khi đã chọn khối và đang xem toàn bộ môn hoạt động trong khối. Nút lên và xuống dùng cùng một thao tác cho chuột và bàn phím. Kiểm tra môn trùng thứ tự và hai môn ở ranh giới trang.
+- Lịch sử Arcade chỉ lọc theo chủ đề. Tìm theo tên trên toàn bộ lịch sử cần hỗ trợ tìm kiếm phía server.
 
 | Màn hình | Việc cần làm | Kiểm tra riêng |
 | --- | --- | --- |

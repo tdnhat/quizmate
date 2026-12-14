@@ -12,6 +12,7 @@ export interface SubjectTableHandlers {
 	busyIds: Set<number>;
 	/** Display order is kept per grade, so reordering needs one grade in view. */
 	canReorder: boolean;
+	reordering: boolean;
 	/** Subject already shown first or last across all pages: it cannot move further that way. */
 	firstSubjectId?: number;
 	lastSubjectId?: number;
@@ -42,13 +43,12 @@ export function createSubjectTableColumns(
 							type="button"
 							className="md:size-7"
 							disabled={
-								subject.displayOrder === 0 ||
 								subject.id === handlers.firstSubjectId ||
-								handlers.busyIds.has(subject.id)
+								handlers.reordering || handlers.busyIds.has(subject.id)
 							}
 							onClick={() => handlers.onMoveOrder(subject, -1)}
 							disabledReason={
-								handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.firstItem
+								handlers.reordering || handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.firstItem
 							}
 							label={SUBJECT_LIST_MESSAGES.decreaseOrderLabel(subject.name)}
 						>
@@ -59,11 +59,11 @@ export function createSubjectTableColumns(
 							className="md:size-7"
 							disabled={
 								subject.id === handlers.lastSubjectId ||
-								handlers.busyIds.has(subject.id)
+								handlers.reordering || handlers.busyIds.has(subject.id)
 							}
 							onClick={() => handlers.onMoveOrder(subject, 1)}
 							disabledReason={
-								handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.lastItem
+								handlers.reordering || handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.lastItem
 							}
 							label={SUBJECT_LIST_MESSAGES.increaseOrderLabel(subject.name)}
 						>

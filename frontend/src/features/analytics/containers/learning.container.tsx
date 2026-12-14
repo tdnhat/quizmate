@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAnalyticsFilter } from '../hooks/use-analytics-filter';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { useSession } from '@/shared/auth/use-session';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -9,13 +9,11 @@ import { Checkbox } from '@/shared/ui/checkbox';
 import { Pagination } from '@/shared/ui/pagination';
 import { useLearning } from '../hooks/analytics.queries';
 import { M } from '../configurations/messages.const';
-import type { Filter } from '../models/analytics';
 import { SkillsView, MistakesView } from '../views/skills.view';
 import { PracticeForm } from './practice.container';
 export default function LearningContainer() {
 	const { user } = useSession();
-	const [f, set] = useState<Filter>({ page: 1, includeResolved: false });
-	const update = (patch: Partial<Filter>) => set((prev) => ({ ...prev, page: 1, ...patch }));
+	const { filter: f, update } = useAnalyticsFilter();
 	const { skills, mistakes } = useLearning(f);
 
 	return (
@@ -23,12 +21,13 @@ export default function LearningContainer() {
 			<PageHeader title={M.learning} />
 			<SubjectPickerContainer
 				optional
+				followSubject
 				idPrefix="learning"
-				initialCurriculumId={user?.studentProfile?.curriculumId}
-				initialGradeId={user?.studentProfile?.gradeId}
+				initialCurriculumId={f.subjectId ? undefined : user?.studentProfile?.curriculumId}
+				initialGradeId={f.subjectId ? undefined : user?.studentProfile?.gradeId}
 				subjectId={f.subjectId}
 				topicId={f.topicId}
-				onSubjectChange={(s) => update({ subjectId: s?.id, topicId: undefined })}
+				onSubjectChange={(s) => update({ subjectId: s?.id })}
 				onTopicChange={(id) => update({ topicId: id ?? undefined })}
 			/>
 			<section className="space-y-3">
@@ -66,7 +65,12 @@ export default function LearningContainer() {
 					/>
 				) : mistakes.data && !mistakes.isFetching ? (
 					<>
-						<MistakesView rows={mistakes.data.items} />
+						<MistakesView
+							rows={mistakes.data.items}
+							onClear={f.subjectId || f.includeResolved || f.page > 1
+								? () => update({ subjectId: undefined, includeResolved: false })
+								: undefined}
+						/>
 						<Pagination
 							page={f.page}
 							pageSize={10}

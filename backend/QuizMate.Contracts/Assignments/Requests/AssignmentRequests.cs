@@ -74,6 +74,7 @@ namespace QuizMate.Contracts.Assignments.Requests
 
     public sealed class ListAssignmentsRequest : PagingRequest
     {
+        public string? Search { get; set; }
         public AssignmentStatus? Status { get; set; }
         public AssignmentMode? Mode { get; set; }
     }

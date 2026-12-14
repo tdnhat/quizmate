@@ -1,5 +1,5 @@
+import { moveSubject } from '../models/view/subject-order.model';
 import {
-	keepPreviousData,
 	type QueryClient,
 	useMutation,
 	useQuery,
@@ -19,7 +19,6 @@ import { SUBJECT_TOAST_MESSAGES, TOPIC_TOAST_MESSAGES } from '../configurations/
 import type {
 	SaveSubjectRequest,
 	SaveTopicRequest,
-	SubjectOrderItem,
 } from '../models/request/save-curriculum-item.request';
 import { curriculumManagementKeys } from './curriculum-management.keys';
 
@@ -33,7 +32,7 @@ export function useManagedSubjects(filter: ListSubjectsRequest) {
 	return useQuery({
 		queryKey: curriculumManagementKeys.subjectList(filter),
 		queryFn: () => curriculumApi.listSubjects(filter),
-		placeholderData: keepPreviousData,
+		meta: { skipGlobalError: true },
 	});
 }
 
@@ -132,7 +131,12 @@ export function useReorderSubjects() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: (items: SubjectOrderItem[]) => curriculumManagementApi.reorderSubjects(items),
+		meta: { skipGlobalError: true },
+		mutationFn: async ({ subject, delta }: { subject: SubjectResponse; delta: -1 | 1 }) => {
+			const rows = await curriculumApi.listGradeSubjects(subject.gradeId);
+			const changes = moveSubject(rows, subject.id, delta);
+			if (changes.length) await curriculumManagementApi.reorderSubjects(changes);
+		},
 		onSuccess: () => invalidateCurriculum(queryClient),
 	});
 }

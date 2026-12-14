@@ -1,3 +1,4 @@
+import { useAnalyticsFilter } from '../hooks/use-analytics-filter';
 import { useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -33,31 +34,38 @@ export default function HeatmapContainer() {
 	return <ClassTopics key={id + '-' + user.id} room={room.data} />;
 }
 function ClassTopics({ room }: { room: Classroom }) {
-	const [subject, setSubject] = useState(room.subjectId ?? undefined);
-	const [topic, setTopic] = useState<Topic>();
-	const q = useHeatmap(room.id, subject);
+	const { filter, update } = useAnalyticsFilter(room.subjectId);
+	const subject = filter.subjectId;
 	return (
 		<div className="page-data space-y-5">
 			<ClassroomHeader room={room} manager section={M.heatmap} />
 			<SubjectPickerContainer
 				optional
+				followSubject
 				idPrefix="heatmap"
 				subjectId={subject}
-				initialCurriculumId={room.curriculumId}
-				initialGradeId={room.gradeId}
+				initialCurriculumId={subject ? undefined : room.curriculumId}
+				initialGradeId={subject ? undefined : room.gradeId}
 				savedSubjectName={
 					subject === room.subjectId ? (room.subjectName ?? undefined) : undefined
 				}
-				onSubjectChange={(s) => {
-					setSubject(s?.id);
-					setTopic(undefined);
-				}}
+				onSubjectChange={(s) => update({ subjectId: s?.id })}
 			/>
 			{!subject && room.subjectName && (
 				<p>
 					{M.roomDefault} · {room.subjectName}
 				</p>
 			)}
+			<HeatmapResults key={subject ?? 'default'} room={room} subject={subject} />
+		</div>
+	);
+}
+
+function HeatmapResults({ room, subject }: { room: Classroom; subject?: number }) {
+	const [topic, setTopic] = useState<Topic>();
+	const q = useHeatmap(room.id, subject ?? room.subjectId ?? undefined);
+	return (
+		<>
 			{q.isError ? (
 				<LoadError
 					mode="inline"
@@ -72,6 +80,6 @@ function ClassTopics({ room }: { room: Classroom }) {
 			{topic && !room.isArchived && !q.isError && (
 				<RemedialDialog id={room.id} topic={topic} close={() => setTopic(undefined)} />
 			)}
-		</div>
+		</>
 	);
 }

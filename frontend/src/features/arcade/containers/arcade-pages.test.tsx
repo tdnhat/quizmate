@@ -1,5 +1,6 @@
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/shared/api/api-error';
@@ -142,6 +143,24 @@ describe('Arcade history', () => {
 			'href',
 			'/arcade/sessions/9/summary',
 		);
+	});
+
+	it('clears the topic and page together from filtered history', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(arcadeApi, 'topics').mockResolvedValue([topic]);
+		const history = vi.spyOn(arcadeApi, 'history').mockResolvedValue({
+			items: [], totalCount: 0, page: 1, pageSize: 20,
+		});
+		renderAt('/arcade/history?topic=2&page=3');
+		await screen.findByText(M.historyFilteredEmpty);
+		expect(history).toHaveBeenCalledWith(2, { page: 3, pageSize: 20 }, expect.anything());
+		await user.click(await screen.findByRole('button', {
+			name: 'Remove ' + M.topicFilter + ': ' + topic.name,
+		}));
+		await waitFor(() => expect(history).toHaveBeenLastCalledWith(
+			undefined, { page: 1, pageSize: 20 }, expect.anything(),
+		));
+		expect(await screen.findByText(M.historyEmpty)).toBeInTheDocument();
 	});
 
 	it('invites a first session when there is no history', async () => {

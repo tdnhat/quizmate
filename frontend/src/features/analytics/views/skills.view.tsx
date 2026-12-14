@@ -110,13 +110,14 @@ export function SkillsView({
 		</>
 	);
 }
-export function MistakesView({ rows }: { rows: Mistake[] }) {
+export function MistakesView({ rows, onClear }: { rows: Mistake[]; onClear?: () => void }) {
 	if (!rows.length)
 		return (
 			<EmptyState
-				variant="none-yet"
-				title={M.clean}
-				description={M.mistakeHint}
+				variant={onClear ? 'no-results' : 'none-yet'}
+				title={onClear ? M.clean : M.noMistakes}
+				description={onClear ? undefined : M.mistakeHint}
+				onClearFilters={onClear}
 				layout="inline"
 			/>
 		);

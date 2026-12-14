@@ -2,21 +2,22 @@ import { ASSIGNMENT_ENDPOINTS } from '@/config/api-endpoints';
 import type { TakeQuizResponse } from '@/features/quizzes';
 import { httpClient } from '@/shared/api/http-client';
 import type { PagingResult } from '@/shared/types/paging';
-import type { Assignment, AssignmentInput, Gradebook, Submission } from '../models/assignments';
+import type { Assignment, AssignmentFilter, AssignmentInput, Gradebook, Submission } from '../models/assignments';
 
 export const assignmentsApi = {
-	async mine(page: number, pageSize = 12, signal?: AbortSignal) {
+	async mine(params: AssignmentFilter, signal?: AbortSignal) {
 		return (
 			await httpClient.get<PagingResult<Assignment>>(ASSIGNMENT_ENDPOINTS.mine, {
-				params: { page, pageSize },
+				params,
 				signal,
 			})
 		).data;
 	},
-	async list(id: number, page: number) {
+	async list(id: number, params: AssignmentFilter, signal?: AbortSignal) {
 		return (
 			await httpClient.get<PagingResult<Assignment>>(ASSIGNMENT_ENDPOINTS.list(id), {
-				params: { page, pageSize: 12 },
+				params,
+				signal,
 			})
 		).data;
 	},

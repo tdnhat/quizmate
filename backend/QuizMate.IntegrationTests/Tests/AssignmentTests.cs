@@ -123,6 +123,37 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
     #region Happy cases
 
     [Fact]
+    public async Task Search_FiltersBeforePagingAndRespectsGroupAndClassroomAccess()
+    {
+        var setup = await CreateClassAsync(studentCount: 2);
+        var student = setup.Students[0];
+        var groupId = await CreateGroupAsync(setup, student.Id);
+        var request = AssignmentRequest(setup.Quiz.Id, "Algebra review", AssignmentTargetType.Group, groupId);
+        var first = await CreateAssignmentAsync(setup, request);
+        var second = await CreateAssignmentAsync(setup, request);
+        await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, "Geometry"));
+
+        var classroom = $"/api/classrooms/{setup.ClassroomId}/assignments";
+        const string filter = "?search=%20Algebra%20&mode=Practice&status=Published&pageSize=1";
+        foreach (var path in new[] { classroom, "/api/assignments/mine" })
+        {
+            var client = api.Client(student);
+            var all = await client.GetAsync<PagingResult<AssignmentResponse>>(path + "?search=Algebra");
+            var page = await client.GetAsync<PagingResult<AssignmentResponse>>(path + filter + "&page=2");
+            Assert.Equal(2, page.TotalCount);
+            Assert.Equal(all.Items.Last().Id, Assert.Single(page.Items).Id);
+            Assert.Equal(new[] { first, second }.OrderBy(id => id), all.Items.Select(item => item.Id).OrderBy(id => id));
+            Assert.Empty((await client.GetAsync<PagingResult<AssignmentResponse>>(path + "?search=Unknown")).Items);
+            Assert.Empty((await client.GetAsync<PagingResult<AssignmentResponse>>(path + "?search=Algebra&mode=Exam")).Items);
+            var other = await api.Client(setup.Students[1]).GetAsync<PagingResult<AssignmentResponse>>(path + filter);
+            Assert.Equal(0, other.TotalCount);
+        }
+
+        var outsider = await api.CreateUserAsync("student");
+        await (await api.Client(outsider).GetAsync(classroom + filter)).ShouldHaveStatus(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Create_WholeClass_VisibleToEveryMember()
     {
         var setup = await CreateClassAsync(studentCount: 2);

@@ -1,5 +1,5 @@
 import { libraryKey } from '@/shared/api/library-key';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api/api-error';
 import { isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
@@ -16,7 +16,6 @@ export function useQuizzesList(filter: ListQuizzesRequest) {
 		meta: { skipGlobalError: true },
 		queryKey: quizzesKeys.list(filter),
 		queryFn: () => quizzesApi.list(filter),
-		placeholderData: keepPreviousData,
 	});
 }
 

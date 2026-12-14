@@ -5,20 +5,20 @@ import { useSession } from '@/shared/auth/use-session';
 import { notify } from '@/shared/notify';
 import { assignmentsApi as api } from '../api/assignments.api';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import type { AssignmentInput } from '../models/assignments';
+import type { AssignmentFilter, AssignmentInput } from '../models/assignments';
 import { assignmentKeys as keys } from './assignments.keys';
 export function refreshAssignments(client: QueryClient) {
 	void client.invalidateQueries({ queryKey: keys.all });
 	void client.invalidateQueries({ queryKey: quizzesKeys.results() });
 	void client.invalidateQueries({ queryKey: libraryKeys.all });
 }
-export function useAssignments(room: number, page: number, enabled: boolean) {
+export function useAssignments(room: number, filter: AssignmentFilter, enabled: boolean) {
 	const { user } = useSession();
 	return useQuery({
 		refetchOnWindowFocus: 'always',
 		meta: { skipGlobalError: true },
-		queryKey: keys.list(user?.id ?? 0, room, page),
-		queryFn: () => (room ? api.list(room, page) : api.mine(page)),
+		queryKey: keys.list(user?.id ?? 0, room, filter),
+		queryFn: ({ signal }) => (room ? api.list(room, filter, signal) : api.mine(filter, signal)),
 		enabled: !!user && enabled,
 	});
 }
@@ -61,6 +61,9 @@ export function useSubmissions(id: number, enabled: boolean) {
 	const { user } = useSession();
 	return useQuery({
 		refetchOnWindowFocus: 'always',
+		meta: { skipGlobalError: true },
+		staleTime: 0,
+		retry: false,
 		queryKey: keys.submissions(user?.id ?? 0, id),
 		queryFn: () => api.submissions(id),
 		enabled: enabled && !!id && !!user,
@@ -71,6 +74,8 @@ export function useGradebook(room: number, enabled: boolean) {
 	return useQuery({
 		refetchOnWindowFocus: 'always',
 		meta: { skipGlobalError: true },
+		staleTime: 0,
+		retry: false,
 		queryKey: keys.gradebook(user?.id ?? 0, room),
 		queryFn: () => api.gradebook(room),
 		enabled: enabled && !!room && !!user,

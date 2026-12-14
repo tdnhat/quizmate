@@ -190,6 +190,10 @@ export const router = createBrowserRouter([
 							{ path: APP_ROUTES.learning, element: <LearningPage /> },
 							{ path: '/classrooms/:classroomId/heatmap', element: <HeatmapPage /> },
 							{ path: APP_ROUTES.assignments, element: <AssignmentsPage /> },
+							{
+								path: '/assignments/:assignmentId/submissions/:studentId',
+								element: <AssignmentPage />,
+							},
 							{ path: '/assignments/:assignmentId', element: <AssignmentPage /> },
 							{
 								path: '/classrooms/:classroomId/assignments',

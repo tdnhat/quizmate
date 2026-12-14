@@ -9,8 +9,7 @@ import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { Pagination } from '@/shared/ui/pagination';
-import { SearchBox } from '@/shared/ui/search-box';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
 import {
@@ -53,7 +52,7 @@ export function SubjectDetailContainer() {
 				...patch,
 				page: resetPage ? 1 : (patch.page ?? filter.page),
 			};
-			setSearchParams(toSubjectQuizzesSearchParams(next), { replace: true });
+			setSearchParams(toSubjectQuizzesSearchParams(next), { replace: patch.search !== undefined });
 		},
 		[filter, setSearchParams],
 	);
@@ -106,6 +105,9 @@ export function SubjectDetailContainer() {
 					<PersonalTopics ownerId={user.id} subject={subject} onOpenChange={setOpen} />
 				</Suspense>
 			)}
+			{topicsQuery.isError && (
+				<LoadError mode="inline" onRetry={() => void topicsQuery.refetch()} />
+			)}
 			{topics.length > 0 && (
 				<SegmentedControl
 					label={SUBJECT_DETAIL_MESSAGES.topicsLabel}
@@ -121,70 +123,35 @@ export function SubjectDetailContainer() {
 				/>
 			)}
 
-			<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-				<SearchBox
-					value={filter.search}
-					onChange={(search) => updateFilter({ search })}
-					placeholder={SUBJECT_DETAIL_MESSAGES.searchPlaceholder}
-					ariaLabel={SUBJECT_DETAIL_MESSAGES.searchAriaLabel}
-					className="flex-1 sm:max-w-sm"
-				/>
-
-				<div className="flex flex-wrap items-center gap-3">
-					<Select
-						value={filter.difficulty ?? 'all'}
-						onValueChange={(value) =>
-							updateFilter({
-								difficulty: value === 'all' ? undefined : (value as QuizDifficulty),
-							})
-						}
-					>
-						<SelectTrigger
-							className="w-full sm:w-44"
-							aria-label={SUBJECT_DETAIL_MESSAGES.difficultyLabel}
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">
-								{SUBJECT_DETAIL_MESSAGES.difficultyAll}
-							</SelectItem>
-							<SelectItem value="Beginner">
-								{SUBJECT_DETAIL_MESSAGES.difficultyBeginner}
-							</SelectItem>
-							<SelectItem value="Intermediate">
-								{SUBJECT_DETAIL_MESSAGES.difficultyIntermediate}
-							</SelectItem>
-							<SelectItem value="Advanced">
-								{SUBJECT_DETAIL_MESSAGES.difficultyAdvanced}
-							</SelectItem>
-						</SelectContent>
-					</Select>
-
-					<Select
-						value={filter.sort}
-						onValueChange={(value) => updateFilter({ sort: value as SubjectQuizSort })}
-					>
-						<SelectTrigger
-							className="w-full sm:w-40"
-							aria-label={SUBJECT_DETAIL_MESSAGES.sortLabel}
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="newest">
-								{SUBJECT_DETAIL_MESSAGES.sortNewest}
-							</SelectItem>
-							<SelectItem value="popular">
-								{SUBJECT_DETAIL_MESSAGES.sortPopular}
-							</SelectItem>
-							<SelectItem value="rating">
-								{SUBJECT_DETAIL_MESSAGES.sortRating}
-							</SelectItem>
-						</SelectContent>
-					</Select>
-				</div>
-			</div>
+			<ListToolbar
+				searchLabel={SUBJECT_DETAIL_MESSAGES.searchAriaLabel}
+				search={filter.search}
+				fields={[
+					{
+						key: 'difficulty', label: SUBJECT_DETAIL_MESSAGES.difficultyLabel, value: filter.difficulty ?? '',
+						options: {
+							'': SUBJECT_DETAIL_MESSAGES.difficultyAll,
+							Beginner: SUBJECT_DETAIL_MESSAGES.difficultyBeginner,
+							Intermediate: SUBJECT_DETAIL_MESSAGES.difficultyIntermediate,
+							Advanced: SUBJECT_DETAIL_MESSAGES.difficultyAdvanced,
+						},
+					},
+					{
+						key: 'sort', label: SUBJECT_DETAIL_MESSAGES.sortLabel, value: filter.sort,
+						options: {
+							newest: SUBJECT_DETAIL_MESSAGES.sortNewest,
+							popular: SUBJECT_DETAIL_MESSAGES.sortPopular,
+							rating: SUBJECT_DETAIL_MESSAGES.sortRating,
+						},
+					},
+				]}
+				onChange={(key, value) => {
+					if (key === 'sort') updateFilter({ sort: value as SubjectQuizSort });
+					else if (key === 'difficulty') updateFilter({ difficulty: value ? value as QuizDifficulty : undefined });
+					else updateFilter({ search: value });
+				}}
+				onClear={clearFilters}
+			/>
 
 			{quizzesQuery.isError ? (
 				<LoadError

@@ -1,6 +1,6 @@
 import { DataTable } from '@/shared/ui/data-table';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { formatDateTime, formatPoints } from '@/lib/format';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
@@ -12,15 +12,45 @@ function score(cell: Cell) {
 		: formatPoints(cell.bestScore) +
 				(cell.maxScore === null ? '' : ' / ' + formatPoints(cell.maxScore));
 }
-const table =
-	'w-full text-left text-sm [&_th]:p-3 [&_td]:p-3 [&_tr]:border-b [&_tr]:border-border-default';
-export function SubmissionsView({ rows }: { rows: Submission[] }) {
+export function SubmissionSummary({ row }: { row: Submission }) {
+	const fields = [
+		[M.state, M.statuses[row.submissionStatus]],
+		[M.attempts, String(row.attemptCount)],
+		[M.best, row.bestScore === null ? '—' : formatPoints(row.bestScore)],
+		[M.maximum, row.maxScore === null ? '—' : formatPoints(row.maxScore)],
+		[M.last, row.lastSubmittedAt ? formatDateTime(row.lastSubmittedAt) : '—'],
+	];
+	return (
+		<div className="min-w-0 space-y-4 wrap-anywhere">
+			<p className="text-text-secondary">@{row.userName}</p>
+			<dl className="divide-y divide-border-default">
+				{fields.map(([label, value]) => (
+					<div className="flex flex-wrap justify-between gap-2 py-3" key={label}>
+						<dt className="text-text-secondary">{label}</dt>
+						<dd className="font-medium tabular-nums">{value}</dd>
+					</div>
+				))}
+			</dl>
+		</div>
+	);
+}
+
+type SubmissionListProps = {
+	rows: Submission[];
+	detailUrl: (studentId: number) => string;
+};
+
+export function SubmissionsView({ rows, detailUrl }: SubmissionListProps) {
+	const navigate = useNavigate();
+	const state = (row: Submission) => ({ submissionOrigin: row.studentId });
 	if (!rows.length)
 		return <EmptyState variant="none-yet" title={M.emptySubmissions} layout="inline" />;
 	return (
 		<section aria-label={M.submissions}>
 			<DataTable<Submission>
 				cardsBelow="lg"
+				mobileLayout="cards"
+				onRowClick={(row) => navigate(detailUrl(row.studentId), { state: state(row) })}
 				rows={rows}
 				getRowId={(r) => r.studentId}
 				columns={[
@@ -28,7 +58,16 @@ export function SubmissionsView({ rows }: { rows: Submission[] }) {
 						key: 'studentId',
 						header: M.student,
 						cardRole: 'title',
-						cell: (r) => r.displayName || r.userName,
+						cell: (r) => (
+							<Link
+								id={'submission-' + r.studentId}
+								to={detailUrl(r.studentId)}
+								state={state(r)}
+								className="inline-flex min-h-11 items-center wrap-anywhere text-brand underline"
+							>
+								{r.displayName || r.userName}
+							</Link>
+						),
 					},
 					{
 						key: 'submissionStatus',
@@ -52,62 +91,47 @@ export function SubmissionsView({ rows }: { rows: Submission[] }) {
 export function GradebookView({ book }: { book: Gradebook }) {
 	if (!book.students.length || !book.assignments.length)
 		return <EmptyState variant="none-yet" title={M.emptyBook} description={M.bookHint} />;
+	const rows = book.students.map((student) => ({
+		...student,
+		byAssignment: new Map(student.cells.map((cell) => [cell.assignmentId, cell])),
+	}));
 	return (
-		<div
-			role="region"
-			aria-label={M.book}
-			tabIndex={0}
-			className="max-w-full overflow-x-auto scroll-px-3 rounded-lg border border-border-default"
-		>
-			<table className={table} aria-label={M.book}>
-				<thead>
-					<tr>
-						<th scope="col" className="min-w-32">
-							{M.student}
-						</th>
-						{book.assignments.map((a) => (
-							<th className="min-w-40" scope="col" key={a.assignmentId}>
-								<Link
-									className="inline-flex min-h-11 items-center underline"
-									to={APP_ROUTES.assignment(a.assignmentId)}
-								>
-									{a.title}
-								</Link>
-							</th>
-						))}
-					</tr>
-				</thead>
-				<tbody>
-					{book.students.map((s) => {
-						const cells = new Map(s.cells.map((c) => [c.assignmentId, c]));
+		<DataTable
+			caption={M.book}
+			mobileLayout="table"
+			rows={rows}
+			getRowId={(row) => row.studentId}
+			columns={[
+				{
+					key: 'studentId',
+					header: <span className="block min-w-32">{M.student}</span>,
+					cardRole: 'title',
+					cell: (row) => row.displayName || row.userName,
+				},
+				...book.assignments.map((assignment) => ({
+					key: String(assignment.assignmentId),
+					header: (
+						<Link
+							className="inline-flex min-h-11 min-w-40 max-w-80 items-center wrap-anywhere underline"
+							to={APP_ROUTES.assignment(assignment.assignmentId)}
+						>
+							{assignment.title}
+						</Link>
+					),
+					cell: (row: (typeof rows)[number]) => {
+						const cell = row.byAssignment.get(assignment.assignmentId);
+						if (!cell) return '—';
 						return (
-							<tr key={s.studentId}>
-								<th scope="row">{s.displayName || s.userName}</th>
-								{book.assignments.map((a) => {
-									const c = cells.get(a.assignmentId);
-									return (
-										<td key={a.assignmentId}>
-											{c ? (
-												<>
-													{M.statuses[c.submissionStatus]}
-													{c.attemptCount > 0 && (
-														<div>
-															{score(c)} · {M.attempts}{' '}
-															{c.attemptCount}
-														</div>
-													)}
-												</>
-											) : (
-												'—'
-											)}
-										</td>
-									);
-								})}
-							</tr>
+							<>
+								{M.statuses[cell.submissionStatus]}
+								{cell.attemptCount > 0 && (
+									<div>{score(cell)} · {M.attempts} {cell.attemptCount}</div>
+								)}
+							</>
 						);
-					})}
-				</tbody>
-			</table>
-		</div>
+					},
+				})),
+			]}
+		/>
 	);
 }

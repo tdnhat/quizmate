@@ -352,6 +352,12 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             , ListAssignmentsRequest request
             , CancellationToken cancellationToken)
         {
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                var search = request.Search.Trim();
+                query = query.Where(assignment => assignment.Title.Contains(search));
+            }
+
             if (request.Status.HasValue)
             {
                 var status = request.Status.Value;

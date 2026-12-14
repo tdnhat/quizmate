@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 19,
-        "lines": 1954,
+        "lines": 1958,
         "filesOver300": 1,
         "components": 16,
         "hooks": 1,
@@ -33,7 +33,7 @@
     "shared": {
       "metrics": {
         "files": 118,
-        "lines": 6543,
+        "lines": 6577,
         "filesOver300": 1,
         "components": 152,
         "hooks": 12,
@@ -102,14 +102,14 @@
     "family": {
       "metrics": {
         "files": 13,
-        "lines": 1135,
+        "lines": 1145,
         "components": 6,
         "hooks": 7,
         "useQuery": 4,
         "useMutation": 5,
         "useState": 7,
         "httpCallSites": 12,
-        "testFiles": 1
+        "testFiles": 2
       },
       "folders": [
         "features/family",
@@ -123,15 +123,15 @@
     },
     "analytics": {
       "metrics": {
-        "files": 14,
-        "lines": 922,
+        "files": 15,
+        "lines": 968,
         "components": 7,
-        "hooks": 4,
+        "hooks": 5,
         "useQuery": 3,
         "useMutation": 2,
-        "useState": 4,
+        "useState": 2,
         "httpCallSites": 5,
-        "testFiles": 2
+        "testFiles": 3
       },
       "folders": [
         "features/analytics",
@@ -146,7 +146,7 @@
     "arcade": {
       "metrics": {
         "files": 37,
-        "lines": 3324,
+        "lines": 3320,
         "components": 25,
         "hooks": 10,
         "useQuery": 5,
@@ -175,14 +175,14 @@
     "assignments": {
       "metrics": {
         "files": 16,
-        "lines": 1225,
-        "components": 6,
+        "lines": 1405,
+        "components": 7,
         "hooks": 8,
         "useQuery": 6,
         "useMutation": 2,
-        "useState": 7,
+        "useState": 6,
         "httpCallSites": 11,
-        "testFiles": 3
+        "testFiles": 5
       },
       "folders": [
         "features/assignments",
@@ -198,13 +198,13 @@
     "classrooms": {
       "metrics": {
         "files": 16,
-        "lines": 1460,
+        "lines": 1463,
         "filesOver300": 1,
         "components": 11,
         "hooks": 11,
         "useQuery": 4,
         "useMutation": 2,
-        "useState": 9,
+        "useState": 10,
         "httpCallSites": 18,
         "testFiles": 2
       },
@@ -221,7 +221,7 @@
     "curriculum": {
       "metrics": {
         "files": 17,
-        "lines": 1422,
+        "lines": 1374,
         "components": 6,
         "hooks": 9,
         "useQuery": 8,
@@ -242,16 +242,16 @@
     },
     "curriculum-management": {
       "metrics": {
-        "files": 26,
-        "lines": 2907,
+        "files": 27,
+        "lines": 2961,
         "filesOver300": 2,
         "components": 12,
         "hooks": 18,
         "useQuery": 6,
         "useMutation": 8,
-        "useState": 7,
+        "useState": 6,
         "httpCallSites": 26,
-        "testFiles": 3
+        "testFiles": 4
       },
       "folders": [
         "features/curriculum-management",
@@ -413,7 +413,7 @@
     "quizzes": {
       "metrics": {
         "files": 43,
-        "lines": 4623,
+        "lines": 4573,
         "filesOver300": 1,
         "components": 23,
         "hooks": 12,

@@ -1,15 +1,16 @@
+import { useListParams } from '@/shared/hooks/use-list-params';
+import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
-import { Checkbox } from '@/shared/ui/checkbox';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Pagination } from '@/shared/ui/pagination';
-import { SearchBox } from '@/shared/ui/search-box';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
@@ -21,47 +22,34 @@ import type { Classroom } from '../models/classrooms';
 export function ClassroomsContainer() {
 	const { user } = useSession();
 	const navigate = useNavigate();
-	const [params, setParams] = useSearchParams();
+	const { params, change, clear, pagination } = useListParams();
 	const canTeach = isAdmin(user) || hasRole(user, 'Teacher');
 	const teaching =
 		canTeach &&
 		(params.get('tab') ?? (user?.defaultPersona === 'Student' ? 'enrolled' : 'teaching')) ===
 			'teaching';
-	const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1);
+	const { page, pageSize } = pagination;
+	const reset = () => clear(['search', 'archived']);
 	const search = params.get('search') ?? '';
 	const includeArchived = params.get('archived') === '1';
-	const list = useClassrooms(teaching, { page, pageSize: 12, search, includeArchived });
+	const list = useClassrooms(teaching, { page, pageSize, search: search.trim(), includeArchived });
 	const [dialog, setDialog] = useState<'new' | 'join' | Classroom | null>(null);
 	const close = () => setDialog(null);
 	const done = (id: number) => navigate(APP_ROUTES.classroom(id));
-	const change = (key: string, value: string) => {
-		const next = new URLSearchParams(params);
-		next.delete('page');
-		if (value) next.set(key, value);
-		else next.delete(key);
-		setParams(next, { replace: true });
-	};
 	const classroomList = (
 		<div className="space-y-5">
-			<div className="flex flex-wrap items-center gap-3">
-				<SearchBox
-					key={String(teaching)}
-					className="min-w-0 flex-1"
-					ariaLabel={M.search}
-					placeholder={M.search}
-					value={search}
-					onChange={(v) => change('search', v)}
-				/>
-				<div className="flex items-center gap-2">
-					<Checkbox
-						id="include-archived"
-						aria-label={M.archives}
-						checked={includeArchived}
-						onCheckedChange={(v) => change('archived', v ? '1' : '')}
-					/>
-					<label htmlFor="include-archived">{M.archives}</label>
-				</div>
-			</div>
+			<ListToolbar
+				searchLabel={M.search}
+				search={search}
+				fields={[{
+					key: 'archived',
+					label: M.visibility,
+					value: includeArchived ? '1' : '',
+					options: { '': M.activeOnly, '1': M.archives },
+				}]}
+				onChange={change}
+				onClear={reset}
+			/>
 			{list.isError ? (
 				<LoadError mode="inline" onRetry={() => void list.refetch()} />
 			) : !list.data ? (
@@ -69,13 +57,11 @@ export function ClassroomsContainer() {
 			) : (
 				<>
 					{!list.data.items.length && (
-						<p role="status">
-							{search || page > 1
-								? M.none
-								: teaching
-									? M.emptyTeaching
-									: M.emptyEnrolled}
-						</p>
+						search.trim() || page > 1 ? (
+							<EmptyState variant="no-results" title={M.none} onClearFilters={reset} />
+						) : (
+							<EmptyState variant="none-yet" title={teaching ? M.emptyTeaching : M.emptyEnrolled} />
+						)
 					)}
 					<ul className="divide-y divide-border-subtle rounded-lg border border-border-default bg-surface">
 						{list.data.items.map((room) => {
@@ -127,12 +113,7 @@ export function ClassroomsContainer() {
 							);
 						})}
 					</ul>
-					<Pagination
-						page={page}
-						pageSize={12}
-						totalCount={list.data.totalCount}
-						onPageChange={(v) => change('page', String(v))}
-					/>
+					<Pagination {...pagination} totalCount={list.data.totalCount} />
 				</>
 			)}
 		</div>
@@ -158,7 +139,7 @@ export function ClassroomsContainer() {
 				<Tabs
 					label={M.title}
 					value={teaching ? 'teaching' : 'enrolled'}
-					onValueChange={(tab) => setParams({ tab })}
+					onValueChange={(tab) => change('tab', tab)}
 					items={[
 						{ value: 'teaching', label: M.teaching },
 						{ value: 'enrolled', label: M.enrolled },
@@ -177,7 +158,7 @@ export function ClassroomsContainer() {
 					done={done}
 					pending={() => {
 						close();
-						setParams({ tab: 'enrolled' });
+						change('tab', 'enrolled');
 						notify.success(M.pending);
 					}}
 				/>

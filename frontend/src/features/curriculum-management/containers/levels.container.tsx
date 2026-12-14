@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router-dom';
+import { parseEntityId } from '@/lib/entity-id';
 import { DeactivateDialog } from '../views/deactivate-dialog.view';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useState } from 'react';
@@ -32,11 +34,19 @@ type Level = CurriculumResponse | GradeResponse;
 type Dialog = { kind: 'edit'; id: number } | { kind: 'deactivate' | 'delete'; row: Level } | null;
 
 export function LevelsContainer({ grade }: { grade: boolean }) {
-	const [choice, setChoice] = useState(0);
+	const [params, setParams] = useSearchParams();
+	const choice = parseEntityId(params.get('curriculumId') ?? undefined);
+	const changeCurriculum = (value: string) => {
+		const next = new URLSearchParams(params);
+		next.set('curriculumId', value);
+		for (const key of ['gradeId', 'subjectId', 'topicId', 'page']) next.delete(key);
+		setDialog(null);
+		setParams(next);
+	};
 	const [dialog, setDialog] = useState<Dialog>(null);
 	const curricula = useManagedCurriculums();
 	const options = curricula.data ?? [];
-	const curriculumId = options.some((c) => c.id === choice)
+	const curriculumId = choice && options.some((c) => c.id === choice)
 		? choice
 		: (options.find((c) => c.isActive)?.id ?? options[0]?.id ?? 0);
 	const grades = useManagedGrades(grade ? curriculumId : 0);
@@ -67,7 +77,7 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 			{grade && options.length > 0 && (
 				<label className="block max-w-sm space-y-2 text-sm">
 					{M.curriculum}
-					<SelectField value={curriculumId} onChange={(e) => setChoice(Number(e))}>
+					<SelectField value={curriculumId} onChange={changeCurriculum}>
 						{options.map((c) => (
 							<SelectOption key={c.id} value={c.id}>
 								{c.name}

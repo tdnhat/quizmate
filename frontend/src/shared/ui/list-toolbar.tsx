@@ -12,8 +12,8 @@ export type ListField = {
 };
 
 type Props = {
-	searchLabel: string;
-	search: string;
+	searchLabel?: string;
+	search?: string;
 	fields: ListField[];
 	onChange: (key: string, value: string) => void;
 	onClear: () => void;
@@ -22,15 +22,23 @@ type Props = {
 export function ListToolbar({ searchLabel, search, fields, onChange, onClear }: Props) {
 	const filters = fields.filter((field) => field.key !== 'sort');
 	const sort = fields.find((field) => field.key === 'sort');
-	const active = filters.filter((field) => field.value);
+	const active = filters.filter((field) => field.value).map(({ key, label, options, value }) => ({
+		key,
+		label,
+		text: Object.prototype.hasOwnProperty.call(options, value) ? options[value] : value,
+	}));
 	function select(field: ListField) {
+		const entries = Object.entries(field.options);
+		// Numeric option keys otherwise precede the empty "All" option.
+		const options = entries.filter(([value]) => value !== '');
+		if (field.options[''] !== undefined) options.unshift(['', field.options['']]);
 		return (
 			<SelectField
 				aria-label={field.label}
 				value={field.value}
 				onChange={(value) => onChange(field.key, value)}
 			>
-				{Object.entries(field.options).map(([value, text]) => (
+				{options.map(([value, text]) => (
 					<SelectOption key={value} value={value}>{text}</SelectOption>
 				))}
 			</SelectField>
@@ -40,13 +48,13 @@ export function ListToolbar({ searchLabel, search, fields, onChange, onClear }: 
 	return (
 		<div className="space-y-2">
 			<div className="flex min-w-0 flex-wrap items-center gap-2">
-				<SearchBox
+				{searchLabel && <SearchBox
 					className="grow basis-72"
 					ariaLabel={searchLabel}
 					placeholder={searchLabel}
-					value={search}
+					value={search ?? ''}
 					onChange={(value) => onChange('search', value)}
-				/>
+				/>}
 				{filters.length > 0 && (
 					<Popover>
 						<PopoverTrigger>
@@ -68,11 +76,11 @@ export function ListToolbar({ searchLabel, search, fields, onChange, onClear }: 
 			</div>
 			{active.length > 0 && (
 				<div className="flex flex-wrap items-center gap-2">
-					{active.map(({ key, label, options, value }) => (
+					{active.map(({ key, label, text }) => (
 						<Button key={key} variant="outline" size="sm"
-							aria-label={'Remove ' + label + ': ' + options[value]}
+							aria-label={'Remove ' + label + ': ' + text}
 							onClick={() => onChange(key, '')}>
-							{label}: {options[value]} <X aria-hidden="true" />
+							{label}: {text} <X aria-hidden="true" />
 						</Button>
 					))}
 					<Button variant="ghost" size="sm" onClick={onClear}>Clear all</Button>

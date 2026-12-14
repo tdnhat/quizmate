@@ -7,10 +7,15 @@ import { LEVEL_MESSAGES as M } from '../configurations/messages.const';
 import type { LevelValues } from '../configurations/level.schema';
 
 export function useManagedCurriculums() {
-	return useQuery({ queryKey: [...keys.all, 'curriculums'], queryFn: api.listCurriculums });
+	return useQuery({
+		meta: { skipGlobalError: true },
+		queryKey: [...keys.all, 'curriculums'],
+		queryFn: api.listCurriculums,
+	});
 }
 export function useManagedGrades(id: number) {
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: [...keys.all, 'grades', id],
 		queryFn: () => api.listGrades(id),
 		enabled: !!id,

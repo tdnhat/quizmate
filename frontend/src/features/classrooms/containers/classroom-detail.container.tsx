@@ -1,3 +1,4 @@
+import { SearchBox } from '@/shared/ui/search-box';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -41,6 +42,7 @@ export function ClassroomDetailContainer() {
 function RoomDetail({ id }: { id: number }) {
 	const { user } = useSession();
 	const navigate = useNavigate();
+	const [memberSearch, setMemberSearch] = useState('');
 	const [dialog, setDialog] = useState<Dialog>(null);
 	const close = () => setDialog(null);
 	const query = useClassroom(id);
@@ -59,6 +61,12 @@ function RoomDetail({ id }: { id: number }) {
 		);
 	if (!room || !user) return <Skeleton className="m-4 h-40" />;
 	const roster = members.data ?? [];
+	const term = memberSearch.trim().toLowerCase();
+	const visibleMembers = term
+		? roster.filter((member) =>
+				M.selectStudent(member.displayName, member.userName).toLowerCase().includes(term),
+			)
+		: roster;
 	const names = new Map(roster.map((m) => [m.studentId, m.displayName || m.userName]));
 	const canEdit = manager && !room.isArchived;
 	const depart = () => navigate(APP_ROUTES.classrooms, { replace: true });
@@ -149,6 +157,14 @@ function RoomDetail({ id }: { id: number }) {
 						{M.members} ({room.activeMemberCount})
 					</h2>
 				</div>
+				{!!roster.length && !members.isError && (
+					<SearchBox
+						ariaLabel={M.searchMembers}
+						placeholder={M.searchMembers}
+						value={memberSearch}
+						onChange={setMemberSearch}
+					/>
+				)}
 				{approve.error && <p role="alert">{getApiErrorMessage(approve.error)}</p>}
 				{members.isError ? (
 					<LoadError mode="inline" onRetry={() => void members.refetch()} />
@@ -156,9 +172,11 @@ function RoomDetail({ id }: { id: number }) {
 					<Skeleton className="h-24 w-full" />
 				) : !roster.length ? (
 					<p className="text-text-secondary">{M.noMembers}</p>
+				) : !visibleMembers.length ? (
+					<p role="status">{M.noMemberMatches}</p>
 				) : (
 					<ul className="divide-y divide-border-subtle rounded-lg border border-border-default bg-surface">
-						{roster.map((m) => (
+						{visibleMembers.map((m) => (
 							<li
 								key={m.studentId}
 								className="flex flex-wrap items-center justify-between gap-2 p-3"

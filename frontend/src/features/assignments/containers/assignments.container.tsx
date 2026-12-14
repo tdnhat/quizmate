@@ -1,3 +1,5 @@
+import { useListParams } from '@/shared/hooks/use-list-params';
+import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { assignmentGroups } from '../utils/assignment-groups.utility';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { useState } from 'react';
@@ -29,7 +31,14 @@ export default function AssignmentsContainer() {
 function List({ id }: { id: number }) {
 	const { user } = useSession();
 	const room = useClassroom(id);
-	const [page, setPage] = useState(1);
+	const { params, change, clear, pagination } = useListParams();
+	const { page, pageSize } = pagination;
+	const search = params.get('search') ?? '';
+	const rawStatus = params.get('status');
+	const rawMode = params.get('mode');
+	const status = rawStatus === 'Published' || rawStatus === 'Closed' ? rawStatus : undefined;
+	const mode = rawMode === 'Practice' || rawMode === 'Exam' ? rawMode : undefined;
+	const reset = () => clear(['search', 'mode', 'status']);
 	const [book, setBook] = useState(false);
 	const [create, setCreate] = useState(false);
 	const manager =
@@ -37,7 +46,11 @@ function List({ id }: { id: number }) {
 		(isAdmin(user) || (hasRole(user, 'Teacher') && room.data.teacherId === user?.id));
 	const show = book && manager;
 	const AssignmentHeading = id ? 'h2' : 'h3';
-	const list = useAssignments(id, page, !show && (!id || (!!room.data && !room.isError)));
+	const list = useAssignments(
+		id,
+		{ page, pageSize, search: search.trim() || undefined, status, mode },
+		!show && (!id || (!!room.data && !room.isError)),
+	);
 	const grades = useGradebook(id, show && !room.isError);
 	const query = show ? grades : list;
 	if (id && room.isError)
@@ -72,6 +85,28 @@ function List({ id }: { id: number }) {
 			) : (
 				<PageHeader title={M.mine} />
 			)}
+			{!show && (
+				<ListToolbar
+					searchLabel={M.search}
+					search={search}
+					fields={[
+						{
+							key: 'status',
+							label: M.status,
+							value: status ?? '',
+							options: { '': M.allStatuses, Published: M.published, Closed: M.closed },
+						},
+						{
+							key: 'mode',
+							label: M.mode,
+							value: mode ?? '',
+							options: { '': M.allModes, ...M.modes },
+						},
+					]}
+					onChange={change}
+					onClear={reset}
+				/>
+			)}
 			{query.isError ? (
 				<LoadError
 					mode="inline"
@@ -79,7 +114,7 @@ function List({ id }: { id: number }) {
 					onRetry={() => void query.refetch()}
 				/>
 			) : show ? (
-				grades.data ? (
+				grades.isFetchedAfterMount && grades.data ? (
 					<GradebookView book={grades.data} />
 				) : (
 					<Skeleton className="h-40" />
@@ -127,18 +162,17 @@ function List({ id }: { id: number }) {
 						</section>
 					))}
 					{!list.data.items.length && (
-						<EmptyState
-							variant="none-yet"
-							title={id ? M.emptyClass : M.empty}
-							description={manager ? undefined : M.emptyHint}
-						/>
+						search.trim() || mode || status || page > 1 ? (
+							<EmptyState variant="no-results" title={M.noMatches} onClearFilters={reset} />
+						) : (
+							<EmptyState
+								variant="none-yet"
+								title={id ? M.emptyClass : M.empty}
+								description={manager ? undefined : M.emptyHint}
+							/>
+						)
 					)}
-					<Pagination
-						page={page}
-						pageSize={12}
-						totalCount={list.data.totalCount}
-						onPageChange={setPage}
-					/>
+					<Pagination {...pagination} totalCount={list.data.totalCount} />
 				</>
 			) : (
 				<Skeleton className="h-40" />

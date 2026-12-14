@@ -1,7 +1,7 @@
 import { ClassroomTabs } from '@/features/classrooms';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
-import { useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDateTime } from '@/lib/format';
@@ -16,7 +16,11 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
 import { availability, canStart } from '../configurations/assignment.schema';
 import { useAssignment, useSubmissions, useAssignmentAction } from '../hooks/assignments.queries';
-import { SubmissionsView } from '../views/scores.view';
+import { DetailDrawer } from '@/shared/ui/detail-drawer';
+import { ListToolbar } from '@/shared/ui/list-toolbar';
+import { EmptyState } from '@/shared/ui/empty-state';
+import { useListParams } from '@/shared/hooks/use-list-params';
+import { SubmissionSummary, SubmissionsView } from '../views/scores.view';
 import { AssignmentForm } from './assignment-form.container';
 
 export default function AssignmentDetailContainer() {
@@ -26,8 +30,46 @@ export default function AssignmentDetailContainer() {
 function Detail({ id }: { id: number }) {
 	const navigate = useNavigate();
 	const q = useAssignment(id);
-	const a = q.data;
+	const { studentId } = useParams();
+	const location = useLocation();
+	const { params, change, clear } = useListParams();
+	const search = params.get('search') ?? '';
+	const status = params.get('status') ?? '';
+	const activeStatus = Object.keys(M.statuses).includes(status) ? status : '';
+	const a = q.isFetchedAfterMount ? q.data : undefined;
 	const submissions = useSubmissions(id, !!a?.canManage && !q.isError);
+	const rows = submissions.isFetchedAfterMount && !submissions.isError && a?.canManage
+		? submissions.data
+		: undefined;
+	const term = search.trim().toLowerCase();
+	const filtered = (rows ?? []).filter((row) =>
+		(!activeStatus || row.submissionStatus === activeStatus) &&
+		(!term || row.displayName.toLowerCase().includes(term) || row.userName.toLowerCase().includes(term)),
+	);
+	const origin: unknown = location.state?.submissionOrigin;
+	const drawer = !!studentId && typeof origin === 'number';
+	const selectedId = parseEntityId(studentId);
+	const index = filtered.findIndex((row) => row.studentId === selectedId);
+	const selected = drawer ? filtered[index] : rows?.find((row) => row.studentId === selectedId);
+	const detailUrl = (student: number) => R.submission(id, student) + location.search;
+	const lastOrigin = useRef<number | null>(null);
+	useLayoutEffect(() => {
+		if (drawer) {
+			lastOrigin.current = origin;
+			return;
+		}
+		if (studentId || !rows || !lastOrigin.current) return;
+		const link = document.getElementById('submission-' + lastOrigin.current);
+		const frame = requestAnimationFrame(() => {
+			link?.focus();
+			lastOrigin.current = null;
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [drawer, origin, studentId, rows]);
+	const move = (offset: number) => {
+		const target = filtered[index + offset];
+		if (target) navigate(detailUrl(target.studentId), { replace: true, state: location.state });
+	};
 	const action = useAssignmentAction(id);
 	const [dialog, setDialog] = useState<'close' | 'reopen' | 'remove' | 'edit' | null>(null);
 	const close = () => {
@@ -43,6 +85,33 @@ function Detail({ id }: { id: number }) {
 			/>
 		);
 	if (!a) return <Skeleton className="h-40" />;
+	const submissionError = submissions.isError ? (
+		<LoadError
+			mode="inline"
+			message={getApiErrorMessage(submissions.error)}
+			onRetry={() => void submissions.refetch()}
+		/>
+	) : null;
+	if (studentId && (!drawer || !selected)) {
+		const unavailable = !a.canManage || !selectedId || (!!rows && !selected);
+		return (
+			<div className="page-reading space-y-6">
+				<Link className="text-brand underline" to={R.assignment(id) + location.search}>
+					{a.title}
+				</Link>
+				{unavailable ? (
+					<EmptyState variant="not-found" title={M.unavailableSubmission} />
+				) : submissionError ?? (selected ? (
+					<>
+						<PageHeader title={selected.displayName || selected.userName} subtitle={a.title} />
+						<SubmissionSummary row={selected} />
+					</>
+				) : (
+					<Skeleton className="h-40" />
+				))}
+			</div>
+		);
+	}
 	const back = R.classAssignments(a.classroomId);
 	const toggle = a.status === 'Closed' ? 'reopen' : 'close';
 	return (
@@ -106,17 +175,44 @@ function Detail({ id }: { id: number }) {
 					<h2 className="text-lg font-semibold">
 						{M.submissions} · {M.targets[a.targetType]}
 					</h2>
-					{submissions.isError ? (
-						<LoadError
-							mode="inline"
-							message={getApiErrorMessage(submissions.error)}
-							onRetry={() => void submissions.refetch()}
-						/>
-					) : submissions.data ? (
-						<SubmissionsView rows={submissions.data} />
+					{submissionError ?? (rows ? (
+						<>
+							<ListToolbar
+								searchLabel={M.studentSearch}
+								search={search}
+								fields={[{
+									key: 'status',
+									label: M.state,
+									value: activeStatus,
+									options: { '': M.allStatuses, ...M.statuses },
+								}]}
+								onChange={change}
+								onClear={() => clear(['search', 'status'])}
+							/>
+							{!filtered.length && (term || activeStatus) ? (
+								<EmptyState
+									variant="no-results"
+									title={M.noStudents}
+									onClearFilters={() => clear(['search', 'status'])}
+								/>
+							) : (
+								<SubmissionsView rows={filtered} detailUrl={detailUrl} />
+							)}
+							{drawer && selected && (
+								<DetailDrawer
+									title={selected.displayName || selected.userName}
+									fullPage={detailUrl(selected.studentId)}
+									onClose={() => navigate(-1)}
+									onPrevious={index > 0 ? () => move(-1) : undefined}
+									onNext={index + 1 < filtered.length ? () => move(1) : undefined}
+								>
+									<SubmissionSummary row={selected} />
+								</DetailDrawer>
+							)}
+						</>
 					) : (
 						<Skeleton className="h-40" />
-					)}
+					))}
 					{dialog === 'edit' ? (
 						<AssignmentForm assignment={a} roomId={a.classroomId} close={close} />
 					) : (

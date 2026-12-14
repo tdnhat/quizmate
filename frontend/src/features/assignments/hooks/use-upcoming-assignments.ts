@@ -15,7 +15,7 @@ export function useUpcomingAssignments(enabled: boolean) {
 			const items: Assignment[] = [];
 			// The server orders by creation date, so a later page can contain the nearest deadline.
 			for (let page = 1; ; page++) {
-				const batch = await assignmentsApi.mine(page, 100, signal);
+				const batch = await assignmentsApi.mine({ page, pageSize: 100 }, signal);
 				items.push(...batch.items);
 				if (!batch.items.length || page * batch.pageSize >= batch.totalCount) return items;
 			}
