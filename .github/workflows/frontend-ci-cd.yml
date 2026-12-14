@@ -1,12 +1,21 @@
 name: Frontend CI/CD
 
+# Pull requests and the merge queue lint, test and build the frontend, check the
+# knowledge base, and deploy a preview. A release (called by production-release.yml)
+# only builds: the merge queue already ran the checks on the commit being released,
+# and production-release.yml deploys the build once the API release has passed.
+
 on:
   workflow_call:
     inputs:
       release:
-        description: Release this component to production
+        description: Build this component for a production release
         required: true
         type: boolean
+    outputs:
+      artifact-id:
+        description: Id of the uploaded frontend-dist artifact; empty when the frontend did not change
+        value: ${{ jobs.build-frontend.outputs.artifact-id }}
   pull_request:
     types: [opened, synchronize, reopened, edited, closed]
     branches: [main]
@@ -36,7 +45,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
+          # A push needs history to find what changed. On a pull request HEAD is the
+          # merge commit and HEAD^1 the base branch tip, used for affected-only tests.
+          fetch-depth: ${{ github.event_name == 'push' && '0' || (github.event_name == 'pull_request' && '2' || '1') }}
           persist-credentials: false
 
       - name: Check frontend changes on main
@@ -66,6 +77,35 @@ jobs:
         if: steps.changes.outputs.skip != 'true'
         run: npm ci
 
+      - name: Lint
+        if: ${{ !inputs.release }}
+        run: npm run lint
+
+      # Pull requests run only the tests affected by the change: Vitest follows the
+      # import graph from each changed file. A change to tooling or shared test
+      # setup can affect every test, so it runs the full suite, as do the merge
+      # queue and manual runs, so nothing reaches main without the full suite.
+      # Label a pull request `ci:full` to force the full suite.
+      - name: Unit and component tests
+        if: ${{ !inputs.release }}
+        env:
+          FULL_SUITE: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:full') }}
+        run: |
+          if [[ "$FULL_SUITE" == 'true' ]] || ! git cat-file -e 'HEAD^1^{commit}' 2>/dev/null; then
+            npm run test
+          elif git diff --name-only HEAD^1 HEAD -- \
+                 package.json package-lock.json 'vite.config.*' 'vitest.config.*' \
+                 'tsconfig*.json' src/test/ | grep -q .; then
+            echo 'Tooling or shared test setup changed; running the full suite.'
+            npm run test
+          else
+            npm run test -- --changed HEAD^1 --passWithNoTests
+          fi
+
+      - name: Tailwind guardrails (shrink-only baseline)
+        if: ${{ !inputs.release }}
+        run: npm run check:tailwind
+
       - name: Type-check and build frontend
         if: steps.changes.outputs.skip != 'true'
         env:
@@ -87,10 +127,40 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  deploy-frontend:
-    name: Deploy frontend to Azure
+  knowledge-base:
+    name: Knowledge base check
+    if: ${{ !inputs.release && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Generated files are current
+        run: |
+          python3 tools/kb.py generate
+          git diff --exit-code -- kb || {
+            echo "::error::kb/ is out of date. Run 'python3 tools/kb.py generate' and commit the result."
+            exit 1
+          }
+
+      - name: Check links, paths and overlay keys
+        run: python3 tools/kb.py check
+
+  deploy-preview:
+    name: Deploy frontend preview
     needs: build-frontend
-    if: needs.build-frontend.outputs.artifact-id != ''
+    if: ${{ !inputs.release && needs.build-frontend.outputs.artifact-id != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -103,11 +173,11 @@ jobs:
           name: frontend-dist
           path: frontend/dist
 
-      - name: Upload site to Azure Static Web Apps
+      - name: Upload preview to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_GLACIER_086D82100 }}
-          repo_token: ${{ github.event_name == 'pull_request' && github.token || '' }}
+          repo_token: ${{ github.token }}
           action: upload
           app_location: frontend/dist
           output_location: ''

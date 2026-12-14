@@ -64,10 +64,11 @@ jobs:
   # Integration tests are split by test class over parallel runners; each shard
   # starts its own Postgres and Redis containers. tools/ci/integration_shards.py
   # decides the split, and its last shard catches any class the others miss.
+  # Releases skip them: the merge queue already ran them on the commit being released.
   test-integration:
     name: Test backend (integration ${{ matrix.shard }}/3)
     needs: check-backend-changes
-    if: needs.check-backend-changes.outputs.required == 'true'
+    if: ${{ !inputs.release && needs.check-backend-changes.outputs.required == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -134,78 +135,10 @@ jobs:
           --build-arg "QUIZMATE_REVISION=$GITHUB_SHA"
           --tag quizmate-api:ci .
 
-      - name: Scan API image for vulnerabilities
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: quizmate-api:ci
-          format: table
-          exit-code: '0'
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: CRITICAL,HIGH
-
-  publish-api-image:
-    name: Publish API image
-    needs: test-integration
-    if: github.ref == 'refs/heads/main' && inputs.release
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      image: ${{ steps.publish.outputs.image }}
-    permissions:
-      contents: read
-      packages: write
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Build API image locally for security scan
-        run: >-
-          docker buildx build --load --file "$API_DOCKERFILE"
-          --build-arg "QUIZMATE_REVISION=$GITHUB_SHA"
-          --tag quizmate-api:release .
-
-      - name: Scan API image before push
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: quizmate-api:release
-          format: table
-          exit-code: '0'
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: CRITICAL,HIGH
-
-      - name: Log in to GHCR
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-
-      - name: Build and push API image
-        id: publish
-        shell: bash
-        run: |
-          repository="ghcr.io/${GITHUB_REPOSITORY,,}-api"
-          tag="$repository:sha-$GITHUB_SHA"
-          metadata="$RUNNER_TEMP/quizmate-image.json"
-          docker buildx build --push --metadata-file "$metadata" \
-            --file "$API_DOCKERFILE" \
-            --build-arg "QUIZMATE_REVISION=$GITHUB_SHA" \
-            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-            --tag "$tag" .
-
-          digest="$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$metadata")"
-          printf 'image=%s@%s\n' "$repository" "$digest" >> "$GITHUB_OUTPUT"
-          printf 'API container image `%s@%s` (`%s`)\n' "$repository" "$digest" "$tag" >> "$GITHUB_STEP_SUMMARY"
-
   build-migration-bundle:
     name: Build EF migration bundle
-    needs: test-integration
-    if: github.ref == 'refs/heads/main' && inputs.release
+    needs: check-backend-changes
+    if: github.ref == 'refs/heads/main' && inputs.release && needs.check-backend-changes.outputs.required == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -241,7 +174,7 @@ jobs:
 
   migrate-database:
     name: Migrate production database
-    needs: [build-migration-bundle, publish-api-image]
+    needs: build-migration-bundle
     if: github.ref == 'refs/heads/main' && inputs.release
     runs-on: ubuntu-latest
     timeout-minutes: 20

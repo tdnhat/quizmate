@@ -2,7 +2,7 @@
 
 Render builds the API from `main` using `backend/QuizMate.Api/Dockerfile` with the repository root as the build context. Keep the health check at `/health/ready`. Render auto-deploy runs independently of GitHub Actions. Use backward-compatible schema changes because the API may start before migrations complete.
 
-[Production release](../.github/workflows/production-release.yml) uses the Production environment secret `QUIZMATE_DB_CONNECTION_STRING` for the backup and EF bundle. Verify that it targets the same database as Render's `ConnectionStrings__DefaultConnection`. GitHub also publishes the scanned image to GHCR for backend releases.
+[Production release](../.github/workflows/production-release.yml) uses the Production environment secret `QUIZMATE_DB_CONNECTION_STRING` for the backup and EF bundle. Verify that it targets the same database as Render's `ConnectionStrings__DefaultConnection`. A release does not rerun tests: every commit on `main` already passed them in the merge queue. The frontend builds alongside the API release and deploys only after it passes.
 
 Azure Static Web Apps serves the frontend. The repository variable `QUIZMATE_API_URL` defaults to `https://quizmate-ztdq.onrender.com`. Use an HTTPS origin without a path. Vite adds `/api` for REST and `/hubs/websocket` for SignalR. Keep the deployed frontend origin in the API CORS allowlist.
 
@@ -24,5 +24,5 @@ pg_restore --clean --if-exists --no-owner --no-privileges --dbname "$QUIZMATE_DB
 ## Security checks and ReadyToRun
 
 - [Security checks](../.github/workflows/security-checks.yml) runs on PRs, `main`, merge groups, and weekly on Monday (`02:00 UTC`): Gitleaks secret scanning (configured via [`.gitleaks.toml`](../.gitleaks.toml)), NuGet vulnerable package audit (`dotnet list package --vulnerable`), `npm audit --omit=dev --audit-level=high`, and Trivy Dockerfile config scanning.
-- [Backend CI/CD](../.github/workflows/backend-ci-cd.yml) scans the built API image with Trivy (`CRITICAL,HIGH`, `ignore-unfixed: true`) on PRs and before pushing to GHCR on `main`.
+- The same workflow builds the API image on `main` and weekly and scans it with Trivy (`CRITICAL,HIGH`, `ignore-unfixed: true`). The scan reports only; it does not fail the run. Pull requests build the image in [Backend CI/CD](../.github/workflows/backend-ci-cd.yml) without scanning it.
 - [Dockerfile](../backend/QuizMate.Api/Dockerfile) publishes with `-p:PublishReadyToRun=true` for `linux-x64` to reduce container cold-start latency.
