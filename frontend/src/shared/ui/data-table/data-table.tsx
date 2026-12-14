@@ -198,7 +198,7 @@ export function DataTable<T>({
 														if (
 															event.target instanceof Element &&
 															event.target.closest(
-																'a,button,input,select,textarea,[role="button"],[role="link"]',
+																'a,button,input,label,select,textarea,[role="checkbox"],[role="button"],[role="link"]',
 															)
 														)
 															return;

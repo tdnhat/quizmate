@@ -62,6 +62,21 @@ describe('DataTable', () => {
 		await user.keyboard('{Enter}');
 		expect(onRowClick).toHaveBeenCalledWith(row);
 	});
+	it('allows checkbox selection without opening the row', async () => {
+		const user = userEvent.setup();
+		const onRowClick = vi.fn();
+		vi.mocked(useMediaQuery).mockReturnValue(false);
+		const select = {
+			key: 'select',
+			header: 'Select',
+			cell: () => <label><input type="checkbox" />Select attempt</label>,
+		};
+		render(<DataTable {...props} columns={[select, ...columns]} onRowClick={onRowClick} />);
+		await user.click(screen.getByText('Select attempt'));
+		expect(screen.getByRole('checkbox')).toBeChecked();
+		expect(onRowClick).not.toHaveBeenCalled();
+	});
+
 	it('replaces phone skeletons with the supplied empty state', () => {
 		vi.mocked(useMediaQuery).mockReturnValue(true);
 		const { rerender } = render(<DataTable {...props} isLoading skeletonRows={2} />);

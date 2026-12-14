@@ -32,6 +32,7 @@ export {
 	FolderTree,
 	Gamepad2,
 	Globe,
+	GripVertical,
 	History,
 	GraduationCap,
 	House,

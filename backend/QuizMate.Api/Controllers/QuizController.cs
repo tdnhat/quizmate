@@ -146,10 +146,17 @@ namespace QuizMate.Api.Controllers
         public Task<QuizPublishValidationResponse> ValidatePublish([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new ValidateQuizPublishQuery(id), cancellationToken);
 
+        [HttpPost("{id:int}/draft/discard")]
+        [Authorize]
+        public Task<int> DiscardDraft([FromRoute] int id
+            , [FromQuery, Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired] uint expectedDraftVersion
+            , CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new DiscardQuizDraftCommand(id, expectedDraftVersion), cancellationToken);
+
         [HttpPost("{id:int}/archive")]
         [Authorize]
-        public Task<int> ArchiveQuiz([FromRoute] int id, CancellationToken cancellationToken) =>
-            _commandDispatcher.SendAsync(new ArchiveQuizCommand(id), cancellationToken);
+        public Task<int> ArchiveQuiz([FromRoute] int id, [FromQuery] uint? expectedDraftVersion, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new ArchiveQuizCommand(id, expectedDraftVersion), cancellationToken);
 
         [HttpPost("{id:int}/reactivate")]
         [Authorize]

@@ -23,6 +23,9 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public bool IsPublic { get; set; }
         public string Status { get; set; } = string.Empty;
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public uint DraftVersion { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool HasUnpublishedChanges { get; set; }
 
         public double Rating { get; set; }
@@ -59,6 +62,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 PassingScore = content.PassingScore,
                 IsPublic = quiz.IsPublic,
                 Status = quiz.Status.ToString(),
+                DraftVersion = quiz.Id == content.Id ? quiz.Version : 0u,
                 HasUnpublishedChanges = quiz.HasUnpublishedChanges,
                 Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
                 Completions = quiz.Results.Count(result => result.RetryOfResultId == null),

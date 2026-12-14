@@ -857,7 +857,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
         await (await client.PostAsync($"/api/quizzes/{draft.Id}/publish", null))
             .ShouldHaveStatus(HttpStatusCode.BadRequest);
 
-        var saved = await (await client.PutAsJsonAsync($"/api/quizzes/{draft.Id}/draft", new SaveQuizDraftRequest
+        var input = new SaveQuizDraftRequest
         {
             Title = title,
             SubjectId = TestApi.SeededSubjectId,
@@ -879,7 +879,13 @@ public sealed class QuizTests(QuizMateApiFactory api)
                     ],
                 },
             ],
-        })).ShouldHaveStatus<SaveQuizDraftResponse>(HttpStatusCode.OK);
+        };
+        var saved = await (await client.PutAsJsonAsync($"/api/quizzes/{draft.Id}/draft", input))
+            .ShouldHaveStatus<SaveQuizDraftResponse>(HttpStatusCode.OK);
+        var check = await client.GetAsync<QuizPublishValidationResponse>($"/api/quizzes/{draft.Id}/publish-validation");
+        Assert.True(check.IsValid);
+        Assert.Equal(saved.DraftVersion, check.DraftVersion);
+        Assert.Equal(1, check.QuestionCount);
 
         var response = await client.PostAsync($"/api/quizzes/{draft.Id}/publish?expectedDraftVersion={saved.DraftVersion}", null);
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
@@ -898,6 +904,36 @@ public sealed class QuizTests(QuizMateApiFactory api)
         Assert.Equal(question.Answers.Select(answer => answer.Id), savedQuestion.AnswerIds);
         Assert.Equal(30, question.TimeLimitSeconds);
         await api.Client().GetAsync<TakeQuizResponse>($"/api/quizzes/{draft.Id}");
+
+        input.Title = title + " revised";
+        await (await client.PutAsJsonAsync($"/api/quizzes/{draft.Id}/draft", input))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+        var changes = await client.GetAsync<QuizPublishValidationResponse>($"/api/quizzes/{draft.Id}/publish-validation");
+        Assert.True(changes.DetailsChanged);
+        Assert.False(changes.QuestionsChanged);
+
+        input.Title = title;
+        var restored = await (await client.PutAsJsonAsync($"/api/quizzes/{draft.Id}/draft", input))
+            .ShouldHaveStatus<SaveQuizDraftResponse>(HttpStatusCode.OK);
+        Assert.False(restored.HasUnpublishedChanges);
+
+        input.Title = title + " to discard";
+        input.ExpectedDraftVersion = restored.DraftVersion;
+        var edited = await (await client.PutAsJsonAsync($"/api/quizzes/{draft.Id}/draft", input))
+            .ShouldHaveStatus<SaveQuizDraftResponse>(HttpStatusCode.OK);
+        await (await client.PutAsJsonAsync($"/api/quizzes/{draft.Id}/draft", input))
+            .ShouldHaveStatus(HttpStatusCode.Conflict);
+        await (await client.PostAsync($"/api/quizzes/{draft.Id}/archive?expectedDraftVersion={restored.DraftVersion}", null))
+            .ShouldHaveStatus(HttpStatusCode.Conflict);
+        var discard = $"/api/quizzes/{draft.Id}/draft/discard?expectedDraftVersion=";
+        await (await client.PostAsync(discard + restored.DraftVersion, null)).ShouldHaveStatus(HttpStatusCode.Conflict);
+        await (await client.PostAsync(discard + edited.DraftVersion, null)).ShouldHaveStatus(HttpStatusCode.OK);
+        var reverted = await client.GetAsync<QuizResponse>($"/api/quizzes/{draft.Id}/draft");
+        Assert.Equal(title, reverted.Title);
+        Assert.Equal(published.PublishedId, reverted.PublishedId);
+        Assert.False(reverted.HasUnpublishedChanges);
+        Assert.NotEqual(edited.DraftVersion, reverted.DraftVersion);
+        Assert.Equal(question.Text, Assert.Single(reverted.Questions).Text);
     }
 
     [Fact]

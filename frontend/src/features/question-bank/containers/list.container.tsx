@@ -2,7 +2,7 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { LIST_PAGE_SIZES } from '@/shared/api/list-paging';
 import { QUESTION_TYPES } from '@/shared/types/enums';
 import { Button } from '@/shared/ui/button';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -11,12 +11,12 @@ import { Pagination } from '@/shared/ui/pagination';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { M } from '../configurations/messages.const';
 import { useItems } from '../hooks/question-bank.queries';
-import type { Filters } from '../models/question-bank';
+import type { Filters, Item } from '../models/question-bank';
 import { ScopeField } from '../views/filters.view';
 import { bankSearch, levels } from '../models/list-filter';
 
 type Props = { open: (id: number) => void } & (
-	| { filter: Filters; onChange: (next: Filters, replace: boolean) => void; subjectId?: undefined; selected?: undefined }
+	| { detail?: (rows: Item[], total: number) => ReactNode; filter: Filters; onChange: (next: Filters, replace: boolean) => void; subjectId?: undefined; selected?: undefined }
 	| { subjectId: number; selected: number[] }
 );
 
@@ -52,6 +52,7 @@ export function BankList(props: Props) {
 	}
 	return (
 		<div className="space-y-4">
+			{'filter' in props && props.detail?.(q.data?.items ?? [], q.data?.totalCount ?? 0)}
 			{!subjectId && (
 				<details
 					className="rounded-lg border border-border-default bg-surface p-4"
@@ -143,6 +144,7 @@ export function BankList(props: Props) {
 										</label>
 									) : (
 										<Button variant="ghost"
+											id={'bank-item-' + item.id}
 											type="button"
 											className="w-full justify-start py-4 text-left hover:underline"
 											onClick={() => open(item.id)}

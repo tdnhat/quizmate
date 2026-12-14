@@ -45,6 +45,25 @@ export function useSaveDraftMutation() {
 	});
 }
 
+export function useManageDraftMutation() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		meta: { skipGlobalError: true },
+		mutationFn: ({ id, action, version }: {
+			id: number;
+			action: 'archive' | 'discard';
+			version: DraftVersion;
+		}) => action === 'archive'
+			? quizStudioApi.archive(id, version)
+			: quizStudioApi.discardDraft(id, version),
+		onSuccess: (_, { id, action }) => {
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(id), refetchType: 'none' });
+			notify.success(action === 'archive' ? 'Quiz archived.' : 'Draft restored to the published version.');
+		},
+	});
+}
+
 export function usePublishQuizMutation() {
 	const queryClient = useQueryClient();
 

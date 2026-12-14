@@ -50,6 +50,7 @@ export const QUIZ_ENDPOINTS = {
 	bySubjectSlug: (slug: string) => `quizzes/by-subject-slug/${encodeURIComponent(slug)}`,
 	drafts: 'quizzes/drafts',
 	draft: (id: number) => `quizzes/${id}/draft`,
+	discardDraft: (id: number) => `quizzes/${id}/draft/discard`,
 	publishValidation: (id: number) => `quizzes/${id}/publish-validation`,
 	publish: (id: number) => `quizzes/${id}/publish`,
 	publishTracking: (id: number, trackingId: string) =>

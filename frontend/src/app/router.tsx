@@ -197,7 +197,7 @@ export const router = createBrowserRouter([
 							},
 							{ path: APP_ROUTES.classrooms, element: <ClassroomsPage /> },
 							{ path: '/classrooms/:classroomId', element: <ClassroomDetailPage /> },
-							{ path: APP_ROUTES.questionBank, element: <QuestionBankPage /> },
+							{ path: APP_ROUTES.questionBankItem(':itemId?'), element: <QuestionBankPage /> },
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
 							...arcadeAppRoutes,

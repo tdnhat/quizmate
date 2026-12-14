@@ -4,7 +4,6 @@ import { ListToolbar, type ListField } from '@/shared/ui/list-toolbar';
 import { APP_ROUTES } from '@/config/app-routes';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { resultColumns } from '../configurations/admin-table-columns.const';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -14,7 +13,7 @@ import { resultFilter } from '../models/admin';
 import { DetailDrawer } from '@/shared/ui/detail-drawer';
 import { QuizResultsContainer } from './quiz-results.container';
 import { useAdjacentResult, useAllResults } from '../hooks/quizzes.queries';
-import { AdminTable } from '../views/admin-table.view';
+import { ResultListView } from '../views/result-list.view';
 
 export default function AdminResultsContainer() {
 	const { resultId } = useParams();
@@ -127,17 +126,13 @@ function ResultsList({ resultId }: { resultId?: string }) {
 					onClearFilters={clearFilters}
 				/>
 			) : (
-				<AdminTable
-					label={M.results}
-					rows={q.data.items}
-					columns={resultColumns(detailUrl)}
-					onRowClick={(row) => navigate(detailUrl(row.id), { state })}
-					page={page}
-					total={q.data.totalCount}
-					pageSize={q.data.pageSize}
+				<ResultListView
+					key={JSON.stringify(filter)}
+					data={q.data}
+					detailUrl={detailUrl}
+					onOpen={(id) => navigate(detailUrl(id), { state })}
 					onPageSize={(size) => change('pageSize', String(size))}
 					onPage={(p) => change('page', String(p))}
-					empty={M.noResults}
 				/>
 			)}
 			{resultId && (

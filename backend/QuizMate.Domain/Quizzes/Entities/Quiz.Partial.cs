@@ -77,6 +77,45 @@ namespace QuizMate.Domain.Quizzes.Entities
             SetUpdatedAt(utcNow);
         }
 
+        public (bool Details, bool Questions) ComparePublication(Quiz publication)
+        {
+            // The published copy has different database IDs. Compare the ordered content instead.
+            var details = (GetDetails() with { Tags = publication.Tags, IsPublic = publication.IsPublic }) != publication.GetDetails()
+                || !Tags.SequenceEqual(publication.Tags);
+            var questions = Questions.Count != publication.Questions.Count ||
+                Questions.OrderBy(q => q.Index).Zip(publication.Questions.OrderBy(q => q.Index))
+                    .Any(pair =>
+                    {
+                        var draft = pair.First.ToNewQuestionDraft();
+                        var published = pair.Second.ToNewQuestionDraft();
+                        return (draft with { Answers = published.Answers }) != published
+                            || !draft.Answers.SequenceEqual(published.Answers);
+                    });
+            return (details, questions);
+        }
+
+        public void DiscardUnpublishedChanges(Quiz publication, DateTime utcNow)
+        {
+            EnsureAuthoringQuiz();
+            if (PublishedId != publication.Id || publication.OriginalQuizId != Id
+                || publication.Status != QuizStatus.PublishedCopy)
+            {
+                throw new ConflictException("The published quiz has changed.");
+            }
+
+            // Visibility is managed independently and takes effect immediately.
+            var details = publication.GetDetails() with { IsPublic = IsPublic, Tags = publication.Tags.ToList() };
+            var questions = publication.Questions.OrderBy(q => q.Index).Select(q => q.ToNewQuestionDraft()).ToList();
+            SaveDraft(details, questions, strictValidation: false, utcNow);
+            HasUnpublishedChanges = false;
+        }
+
+        public void RefreshPublicationState(Quiz publication)
+        {
+            var changes = ComparePublication(publication);
+            HasUnpublishedChanges = changes.Details || changes.Questions;
+        }
+
         public void AppendQuestions(IReadOnlyList<QuestionDraft> newQuestions, DateTime utcNow)
         {
             EnsureAuthoringQuiz();

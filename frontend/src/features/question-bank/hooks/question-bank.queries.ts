@@ -14,9 +14,22 @@ export function useItems(f: Filters, enabled = true) {
 		retry: false,
 	});
 }
+export function useAdjacentQuestion() {
+	const client = useQueryClient();
+	const { user } = useSession();
+	return useMutation({
+		mutationFn: (filter: Filters) => client.fetchQuery({
+			queryKey: bankKeys.list(user?.id ?? 0, filter),
+			queryFn: () => bankApi.list(filter),
+			retry: false,
+		}),
+	});
+}
+
 export function useItem(id: number) {
 	const { user } = useSession();
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: bankKeys.detail(user?.id ?? 0, id),
 		queryFn: () => bankApi.detail(id),
 		enabled: !!id && !!user,

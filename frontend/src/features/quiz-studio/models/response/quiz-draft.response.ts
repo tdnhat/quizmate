@@ -74,6 +74,12 @@ export interface QuizPublishErrorResponse {
 
 /** Dry run of a publish: the same errors a publish request would report. */
 export interface QuizPublishValidationResponse {
+	draftVersion: DraftVersion;
+	classroomCount: number;
+	assignmentCount: number;
+	detailsChanged: boolean;
+	questionsChanged: boolean;
+	questionCount: number;
 	isValid: boolean;
 	hasBrokenReferences: boolean;
 	errors: QuizPublishErrorResponse[];
