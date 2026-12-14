@@ -44,7 +44,7 @@ Browse and detail are public. Taking quizzes and reading results require authent
 - Quiz slugs are gone: `GET quizzes/by-slug/{slug}` returns 410 and summaries carry no slug, so routes use the quiz id (`parseEntityId`).
 - Ordering items arrive in their correct order; the take screen shuffles them with `seededShuffle` before showing them. Ordering answers must list every item.
 - The result list and detail require `answersRevealed === true` before displaying scores or answer feedback.
-- Studio uses the draft and publish endpoints. The legacy create and update operations are compatibility APIs. See the [P8 decisions](../../../docs/v2-be-fe-integration-plan.md#p8--6-operation).
+- Studio uses the draft and publish endpoints. The legacy create and update operations are compatibility APIs.
 
 ## V2 target
 

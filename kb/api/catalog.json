@@ -1,10 +1,10 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 150,
+    "operations": 160,
     "compatibility_routes": 0,
     "unresolved": 0,
-    "controllers": 16
+    "controllers": 17
   },
   "operations": [
     {
@@ -672,6 +672,285 @@
         "attributes": []
       },
       "style": "cqrs"
+    },
+    {
+      "operationId": "Arcade.Import",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Import",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "POST",
+      "route": "api/arcade/challenges/import",
+      "params": [
+        {
+          "name": "request",
+          "type": "ImportArcadeRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Admin"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
+    },
+    {
+      "operationId": "Arcade.History",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "History",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "GET",
+      "route": "api/arcade/history",
+      "params": [
+        {
+          "name": "topicId",
+          "type": "int?",
+          "source": "query"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "source": "query"
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "source": "query"
+        }
+      ],
+      "response": "PagingResult<ArcadeHistoryResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
+    },
+    {
+      "operationId": "Arcade.Start",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Start",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "POST",
+      "route": "api/arcade/sessions",
+      "params": [
+        {
+          "name": "request",
+          "type": "StartArcadeRequest",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
+    },
+    {
+      "operationId": "Arcade.Session",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Session",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "GET",
+      "route": "api/arcade/sessions/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ArcadeSessionResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
+    },
+    {
+      "operationId": "Arcade.Check",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Check",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "POST",
+      "route": "api/arcade/sessions/{id:int}/answers",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "request",
+          "type": "CheckArcadeRequest",
+          "source": "body"
+        }
+      ],
+      "response": "ArcadeFeedbackResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
+    },
+    {
+      "operationId": "Arcade.Finish",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Finish",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "POST",
+      "route": "api/arcade/sessions/{id:int}/finish",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
+    },
+    {
+      "operationId": "Arcade.Retry",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Retry",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "POST",
+      "route": "api/arcade/sessions/{id:int}/retry",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
+    },
+    {
+      "operationId": "Arcade.Summary",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Summary",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "GET",
+      "route": "api/arcade/sessions/{id:int}/summary",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ArcadeSummaryResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
+    },
+    {
+      "operationId": "Arcade.Topics",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Topics",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "GET",
+      "route": "api/arcade/topics",
+      "params": [],
+      "response": "List<ArcadeTopicResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
+    },
+    {
+      "operationId": "Arcade.Topic",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Topic",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "GET",
+      "route": "api/arcade/topics/{id:int}",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        }
+      ],
+      "response": "ArcadeTopicResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "service"
     },
     {
       "operationId": "Assignment.GetMyAssignments",

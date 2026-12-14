@@ -1,8 +1,18 @@
 # Frontend verification
 
+## Arcade · Visual regression
+
+2026-12-14 · [Reproduction steps](../tools/redesign/README.md)
+
+- Compared the 40 existing screens at three sizes against `main`. With `VITE_ARCADE_PRACTICE` off, all 120 screenshots matched. With it on, 33 tablet and desktop screenshots changed only inside the navigation, where the Arcade item is added.
+- Added Arcade rows `R41`–`R48`: home, topic, a Recall turn reopened on its feedback, Odd one out, Build it, Find the mistake, summary and history. All 24 captures passed with no overflow, axe findings, missing fixtures or page errors. The 40 existing routes still matched after the fixture change, and `flows.cjs` passed.
+- Fixed: the summary showed a Recall statement with its raw `___`. It now draws a line that screen readers read as "blank". Only `R47` changed on recapture.
+- Mobile layout: the session page now has a sticky header and a sticky bottom action bar. Rechecked `R41`–`R48` at 390, 768 and 1440 and in an extra 320px pass: no overflow, axe findings or page errors. A review word squeezed a half-width answer tile at 320px; it now wraps below the answer.
+- Bottom navigation: labels stay on one line instead of breaking mid-word. At 390px all five fit, and at 320px Assignments and My learning end in an ellipsis. Recapturing all 48 routes changed only the phone-size bottom bar.
+
 ## Redesign M9 · Visual regression and frontend acceptance
 
-2026-12-13 · [Comparison and reproduction steps](../docs/redesign/08-testing/visual-regression.md) · [Acceptance matrix](../docs/redesign/08-testing/redesign-test-cases.md)
+2026-12-13 · [Reproduction steps](../tools/redesign/README.md)
 
 - Checked 40 screens at three sizes using synthetic API responses. No horizontal page overflow, reported axe violations or uncaught exceptions. Independent captures matched 119 JPEGs exactly. The tablet review error screen passed the documented pixel tolerance.
 - Fixed heading order and card link names. Verified the stretched link activates at the card edge and its parent displays a keyboard outline of at least 2 px. This resolves the focus removal warning from the UI review. Added assignment title and deadline to the attempt header. Replaced SignalR negotiation details with user-facing copy and removed the duplicate host polling notification.
@@ -55,7 +65,7 @@
 
 2026-12-13 · BE-01 and M5-07 · Source and contract review
 
-- Reviewed Result.SubmitQuiz, Result.GetResultById, Result.GetMyResults and Result.GetAllResults with the KB. Deploy the migration and API before enabling the frontend. See the [retry contract](../docs/redesign/07-roadmap/retry-missed-contract.md).
+- Reviewed Result.SubmitQuiz, Result.GetResultById, Result.GetMyResults and Result.GetAllResults with the KB. Deploy the migration and API before enabling the frontend.
 - Added coverage for the original publication, wrong answers only, a skipped retry question, foreign results, invalid versions, repeat chains, score totals, learning processing and ranking. The frontend cases check eligibility and removal of grading fields. These tests have not been run.
 - Static backend convention checks passed. The migration designer and model snapshot have matching model bodies. UI review reported no findings across ten retry files. Eleven local Vite requests returned HTTP 200. No migration was applied.
 - Pending RT-F01 and RT-R31 checks include review after republishing, Library links, My learning after processing, and unchanged completion counts and ranking. Verify deployment with a local PostgreSQL database before release.
@@ -166,7 +176,7 @@ Project lint, tests and build were not run. Cross-route RT cases remain open.
 
 ## P0 integration baseline
 
-Application revision `69c541e`, inventory recorded 2026-12-13. [Contract inventory and fixture](../docs/v2-p0-baseline.md). Use separate browser profiles for host and guest. Use synthetic data and redact tokens and personal details. Each result cell should include date, tester, tested revision, observed behavior and evidence. Record failures before applying P1 changes. HTTP paths below use the `/api` prefix.
+Application revision `69c541e`, inventory recorded 2026-12-13. Fixture: [V2Baseline](../backend/QuizMate.IntegrationTests/Infrastructure/V2Baseline.cs). Use separate browser profiles for host and guest. Use synthetic data and redact tokens and personal details. Each result cell should include date, tester, tested revision, observed behavior and evidence. Record failures before applying P1 changes. HTTP paths below use the `/api` prefix.
 
 | ID | Actor and action | Request or event | Expected | Desktop actual | Phone actual (375 × 812) |
 |---|---|---|---|---|---|
@@ -321,7 +331,7 @@ One row per acceptance criterion and role. Run the rows a change touches before 
 
 Roles: **Guest** (not signed in), **User** (signed in, not the owner), **Owner** (signed in, owns the quiz or hosts the session), **Admin**. Expected text is copied from the feature's `configurations/messages.const.ts`. Change the row when that text changes.
 
-Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and component tests cover logic; this table covers what a person sees.
+Rule: a feature that changes a user flow adds or updates its rows here, one row per criterion and per role, with the text actually seen. Unit and component tests cover logic; this table covers what a person sees.
 
 | # | Flow | Role | Steps | Expected | Last check | Notes |
 |---|---|---|---|---|---|---|
@@ -335,6 +345,8 @@ Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and comp
 | B1 | Browse | User | `/home` | "Explore Subjects" and "Recommended Quizzes" sections, or their empty states | | |
 | B2 | Browse | User | `/quizzes/all` → search with no match | "No quizzes found" / "Try adjusting your search or filter criteria." | | |
 | B3 | Subject | User | `/subjects/<unknown-slug>` | "Subject not found"; `/subjects` lists active subjects and filters by curriculum and grade | | |
+| C1-Arcade | Solo Arcade pilot | Signed-in volunteer | Enable the isolated pilot, open an untimed publication, compare coverage, play Mixed Play with all six types, edit and revisit each board, review and submit | Every question retains its ID and position. Only confirmed rounds count. An incomplete attempt returns to the first gap. Compare the result, release rules and Classic Retry with C1 | Not run | Not run |
+| C1-Rollback | Arcade recovery | Signed-in volunteer | Switch to Classic during a round, disable the pilot from another tab, simulate renderer and submission failures in separate runs | Drafts and clock survive. No automatic resubmission. Confirm before leaving. Timed, pinned, assigned, Exam, Live, Retry and flag-off play stay in Classic | Not run | Not run |
 | C1 | Take quiz | User | Quiz detail → Start Quiz → answer one question of each type (single, multiple, true/false, fill in the blank, matching, ordering) → submit | Result page `/quizzes/:quizId/results/:id` with score (decimals shown as e.g. 7.5) and pass/fail; each question shows the answer given, and a "Partial credit" tag where points were partly earned | | |
 | C7 | Timed solo quiz | User | Start a quiz with a time limit; answer one question → click Library in the rail → Keep answering; answer the rest; on the last question Submit Quiz | Clock counts down ("9:56 left"), red under a minute; at 0 the answers are submitted with a toast. Progress bar and "x / N answered" follow answered questions. Leaving asks "Leave this quiz?". Only one Submit Quiz on the last question; with every question answered and none flagged it submits without asking; with gaps or flags it asks first | 2026-12-13, Claude, local dev against the deployed API, agent-browser headless, Admin | Pass except the time-up submit, covered only by reading the code |
 | C8 | Plays and leaderboard counts | User | Quiz detail of a quiz with results | Meta shows "N plays" (every solo play); the leaderboard shows "N players · best result each" | 2026-12-13, Claude, local dev against the deployed API, agent-browser headless, Admin | Pass ("1 play", "1 player · best result each") |

@@ -20,6 +20,7 @@
     "architecture/persistence.md",
     "areas/account.md",
     "areas/analytics.md",
+    "areas/arcade.md",
     "areas/assignments.md",
     "areas/classrooms.md",
     "areas/curriculum.md",
@@ -38,6 +39,7 @@
     "frontend/areas/account.md",
     "frontend/areas/analytics.md",
     "frontend/areas/app-shell.md",
+    "frontend/areas/arcade.md",
     "frontend/areas/assignments.md",
     "frontend/areas/classrooms.md",
     "frontend/areas/curriculum-management.md",
@@ -82,10 +84,10 @@
     "patterns/realtime-push.md",
     "patterns/transaction-boundary.md"
   ],
-  "operations": 150,
+  "operations": 160,
   "db": {
     "contexts": 1,
-    "entities": 31,
+    "entities": 36,
     "events": 1,
     "jobs": 11,
     "hubs": 1
@@ -245,6 +247,22 @@
       "area": "analytics",
       "style": "cqrs",
       "route_prefix": "api/analytics"
+    },
+    {
+      "file": "areas/arcade.md",
+      "headings": [
+        "Owns",
+        "Layout and features",
+        "Persistence",
+        "Jobs and realtime",
+        "Permissions",
+        "Run and test",
+        "Hazards",
+        "Read next"
+      ],
+      "area": "arcade",
+      "style": "cqrs",
+      "route_prefix": "api/arcade"
     },
     {
       "file": "areas/assignments.md",
@@ -695,6 +713,26 @@
           "/forbidden",
           "/404",
           "*"
+        ]
+      },
+      {
+        "file": "frontend/areas/arcade.md",
+        "headings": [
+          "Owns",
+          "Flag and routes",
+          "Layout",
+          "Session state",
+          "Hazards",
+          "Tests"
+        ],
+        "area": "arcade",
+        "routes": [
+          "/arcade",
+          "/arcade/topics/:topicId",
+          "/arcade/sessions/:sessionId",
+          "/arcade/sessions/:sessionId/summary",
+          "/arcade/history",
+          "/__arcade"
         ]
       },
       {

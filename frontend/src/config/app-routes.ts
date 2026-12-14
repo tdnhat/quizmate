@@ -36,7 +36,13 @@ export const APP_ROUTES = {
 	participateSession: (sessionId: number | string) => `/quizzes/participate/${sessionId}`,
 	sessionHost: (sessionId: number | string) => `/quiz-sessions/${sessionId}/host`,
 	sessionReport: (sessionId: number | string) => `/quiz-sessions/${sessionId}/report`,
+	arcade: '/arcade',
+	arcadeTopic: (id: number) => `/arcade/topics/${id}`,
+	arcadeHistory: '/arcade/history',
+	arcadeSession: (id: number) => `/arcade/sessions/${id}`,
+	arcadeSummary: (id: number) => `/arcade/sessions/${id}/summary`,
 	forbidden: '/forbidden',
 	notFound: '/404',
 	uiGallery: '/__ui',
+	arcadePrototype: '/__arcade',
 } as const;

@@ -2,7 +2,7 @@
 
 Status: **Open.** Last updated: 2026-12-11.
 
-Related: [V2 architecture plan](v2-architecture-plan.md) · [Phase 1 spec](v2-phase1-spec.md) · [Glossary](../glossary.md)
+Related: [V2 architecture plan](v2-architecture-plan.md) · [Glossary](../glossary.md)
 
 Issues found by reading the code on branch `v2` while writing the V2 integration tests. Reading the code is the only evidence so far: none was reproduced by a test run. Each entry gives the file to start from. Remove an entry when it is fixed, and add its test.
 

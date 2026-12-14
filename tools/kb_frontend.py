@@ -46,6 +46,7 @@ FEATURE_AREAS = (
     "account",
     "family",
     "analytics",
+    "arcade",
     "assignments",
     "classrooms",
     "curriculum",

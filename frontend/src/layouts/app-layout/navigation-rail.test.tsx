@@ -45,6 +45,24 @@ describe('Main navigation', () => {
 		},
 	);
 
+	it('shows Arcade to students only while its flag is on', () => {
+		const learn = (role: string) =>
+			buildNavGroups({ role })
+				.find((g) => g.key === 'learn')!
+				.items.map((i) => i.path);
+		expect(learn('Student')).not.toContain(R.arcade);
+		vi.stubEnv('VITE_ARCADE_PRACTICE', 'true');
+		try {
+			expect(learn('Student')).toContain(R.arcade);
+			expect(learn('Teacher')).not.toContain(R.arcade);
+			expect(activeNavPath(buildNavGroups({ role: 'Student' }), R.arcadeTopic(2))).toBe(
+				R.arcade,
+			);
+		} finally {
+			vi.unstubAllEnvs();
+		}
+	});
+
 	it('matches the most specific complete path, including detail pages', () => {
 		const groups = buildNavGroups({ role: 'Admin' });
 		expect(activeNavPath(groups, R.quizCreate + '/')).toBe(R.quizCreate);

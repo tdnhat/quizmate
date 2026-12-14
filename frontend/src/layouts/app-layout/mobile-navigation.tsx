@@ -114,7 +114,7 @@ export function TabletDrawer({
 }
 
 const target =
-	'flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-center text-xs font-medium leading-tight wrap-anywhere focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
+	'flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-center text-xs font-medium leading-tight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
 export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 	const { user } = useSession();
 	const { pathname } = useLocation();
@@ -143,7 +143,9 @@ export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 					)}
 				>
 					<MoreHorizontal className="size-5" aria-hidden="true" />
-					{NAV_MESSAGES.more}
+					<span className="block max-w-full truncate tracking-tight">
+						{NAV_MESSAGES.more}
+					</span>
 				</SheetTrigger>
 			)}
 			<DrawerContent groups={more} active={active} close={() => setOpen(false)} />
@@ -153,7 +155,7 @@ export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 	return (
 		<nav
 			aria-label={NAV_MESSAGES.primary}
-			className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 items-stretch border-t border-border-subtle bg-surface px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-text-subtle md:hidden"
+			className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 items-stretch border-t border-border-subtle bg-surface px-0.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-text-subtle md:hidden"
 		>
 			{primary.map((item) => (
 				<Link
@@ -166,7 +168,8 @@ export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 					)}
 				>
 					<item.icon aria-hidden="true" className="size-5" />
-					<span>
+					{/* One line, never broken mid-word; a label that cannot fit ends in an ellipsis. */}
+					<span className="block max-w-full truncate tracking-tight">
 						{item.path === APP_ROUTES.quizCreate ? NAV_MESSAGES.create : item.name}
 					</span>
 				</Link>

@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 19,
-        "lines": 1818,
+        "lines": 1866,
         "filesOver300": 1,
         "components": 16,
         "hooks": 1,
@@ -31,8 +31,8 @@
     },
     "shared": {
       "metrics": {
-        "files": 108,
-        "lines": 6160,
+        "files": 109,
+        "lines": 6184,
         "filesOver300": 1,
         "components": 147,
         "hooks": 10,
@@ -51,6 +51,7 @@
         "config/api-endpoints.ts",
         "config/app-routes.ts",
         "config/env.ts",
+        "config/feature-flags.ts",
         "lib/cn.ts",
         "lib/entity-id.ts",
         "lib/format.ts",
@@ -138,6 +139,35 @@
         "features/analytics/hooks",
         "features/analytics/models",
         "features/analytics/views"
+      ]
+    },
+    "arcade": {
+      "metrics": {
+        "files": 37,
+        "lines": 3324,
+        "components": 25,
+        "hooks": 10,
+        "useQuery": 5,
+        "useMutation": 4,
+        "useState": 22,
+        "createContext": 1,
+        "httpCallSites": 9,
+        "filesWithVietnamese": 1,
+        "silentCatches": 1,
+        "testFiles": 6,
+        "unusedExports": 1
+      },
+      "folders": [
+        "features/arcade",
+        "features/arcade/api",
+        "features/arcade/configurations",
+        "features/arcade/containers",
+        "features/arcade/fixtures",
+        "features/arcade/hooks",
+        "features/arcade/models",
+        "features/arcade/pages",
+        "features/arcade/utils",
+        "features/arcade/views"
       ]
     },
     "assignments": {
@@ -380,16 +410,16 @@
     },
     "quizzes": {
       "metrics": {
-        "files": 33,
-        "lines": 3597,
+        "files": 40,
+        "lines": 4463,
         "filesOver300": 1,
-        "components": 16,
-        "hooks": 10,
+        "components": 21,
+        "hooks": 11,
         "useQuery": 6,
         "useMutation": 2,
-        "useState": 5,
+        "useState": 17,
         "httpCallSites": 7,
-        "testFiles": 6
+        "testFiles": 7
       },
       "folders": [
         "features/quizzes",

@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
-// Layer boundaries (docs/frontend-v2-plan.md §5.1 and Appendix A.9).
+// Layer boundaries (kb/frontend/digest.md §2 "Folder map and layers").
 // config → lib → shared → shared/ui → features → layouts → app.
 // Imports across layers use the `@/` alias, so core `no-restricted-imports` enforces the
 // direction without an import resolver.
@@ -40,7 +40,7 @@ const restrict = (groups, allowWrapped = []) => ({
 	patterns: [
 		{
 			group: groups,
-			message: 'Layer boundary: see docs/frontend-v2-plan.md §5.1 and Appendix A.9.',
+			message: 'Layer boundary: see kb/frontend/digest.md §2.',
 		},
 	],
 });

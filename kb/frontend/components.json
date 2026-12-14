@@ -1,11 +1,11 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 279,
-    "hook": 124,
+    "component": 309,
+    "hook": 135,
     "context": 0,
     "provider": 1,
-    "unused": 37,
+    "unused": 38,
     "unreferencedFiles": 5,
     "unresolvedImports": 0
   },
@@ -439,6 +439,459 @@
       "importedBy": [
         "analytics"
       ]
+    },
+    {
+      "name": "ArcadeHistoryContainer",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/containers/arcade-history.container.tsx",
+      "line": 17,
+      "default": true,
+      "area": "arcade",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "ArcadeHomeContainer",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/containers/arcade-home.container.tsx",
+      "line": 20,
+      "default": true,
+      "area": "arcade",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "ArcadeSessionContainer",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/containers/arcade-session.container.tsx",
+      "line": 30,
+      "default": true,
+      "area": "arcade",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "ArcadeSummaryContainer",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/containers/arcade-summary.container.tsx",
+      "line": 18,
+      "default": true,
+      "area": "arcade",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "ArcadeTopicContainer",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/containers/arcade-topic.container.tsx",
+      "line": 14,
+      "default": true,
+      "area": "arcade",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useArcadeTopics",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 8,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useArcadeTopic",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 17,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 3,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useArcadeHistory",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 27,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useArcadeSession",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 37,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useArcadeSummary",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 48,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useStartArcade",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 58,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useCheckArcade",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 70,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useRetryArcade",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 103,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useFinishArcade",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 111,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "ArcadePrototypePage",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/arcade-prototype.page.tsx",
+      "line": 35,
+      "default": true,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "ActionBar",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/action-bar.view.tsx",
+      "line": 9,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "AnswerTile",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/boards/board-parts.tsx",
+      "line": 63,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 4,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "AnswerSlot",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/boards/board-parts.tsx",
+      "line": 101,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "BoardFrame",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/boards/board-parts.tsx",
+      "line": 167,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 4,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "BuildBoard",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/boards/build-board.view.tsx",
+      "line": 13,
+      "default": true,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "OddBoard",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/boards/odd-board.view.tsx",
+      "line": 10,
+      "default": true,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "RecallBoard",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/boards/recall-board.view.tsx",
+      "line": 13,
+      "default": true,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "RepairBoard",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/boards/repair-board.view.tsx",
+      "line": 10,
+      "default": true,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useSlots",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/views/boards/use-slots.ts",
+      "line": 5,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "History",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/catalogue.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "Catalogue",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/catalogue.view.tsx",
+      "line": 46,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "ChallengeBoard",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/challenge-board.view.tsx",
+      "line": 28,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "ChallengeFeedback",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/challenge-feedback.view.tsx",
+      "line": 13,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "HistoryList",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/practice-history.view.tsx",
+      "line": 18,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "PracticeHistory",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/practice-history.view.tsx",
+      "line": 55,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "PracticeView",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/practice.view.tsx",
+      "line": 19,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "PracticeSummary",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/practice.view.tsx",
+      "line": 147,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "PromptText",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/prompt-text.view.tsx",
+      "line": 6,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "SessionHeader",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/session-header.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "SegmentedProgress",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/session-header.view.tsx",
+      "line": 45,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 0,
+      "importedBy": []
     },
     {
       "name": "AssignmentDetailContainer",
@@ -2674,7 +3127,7 @@
       "name": "TakeQuizContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 31,
+      "line": 41,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -2687,7 +3140,7 @@
       "name": "QuizAttempt",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 105,
+      "line": 155,
       "default": false,
       "area": "quizzes",
       "layer": "containers",
@@ -2802,6 +3255,19 @@
       ]
     },
     {
+      "name": "useArcadePilot",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/use-arcade-pilot.ts",
+      "line": 23,
+      "default": false,
+      "area": "quizzes",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
       "name": "useAttemptShortcuts",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/use-attempt-shortcuts.ts",
@@ -2855,6 +3321,32 @@
       ]
     },
     {
+      "name": "ArcadeBoardView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/arcade-board.view.tsx",
+      "line": 38,
+      "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "ArcadeSelectorView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/arcade-selector.view.tsx",
+      "line": 8,
+      "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
       "name": "AttemptAnswerView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/attempt-answer.view.tsx",
@@ -2868,10 +3360,23 @@
       ]
     },
     {
+      "name": "ConnectView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/connect.view.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
       "name": "QuestionMapView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/question-map.view.tsx",
-      "line": 20,
+      "line": 21,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -2927,6 +3432,32 @@
       "file": "frontend/src/features/quizzes/views/result-question-review.view.tsx",
       "line": 18,
       "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "RunnerView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/runner.view.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TimelineView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/timeline.view.tsx",
+      "line": 7,
+      "default": true,
       "area": "quizzes",
       "layer": "views",
       "importers": 1,
@@ -3567,8 +4098,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
+        "arcade",
         "quiz-studio",
         "quizzes",
         "shared"
@@ -3582,9 +4114,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 7,
       "importedBy": [
         "account",
+        "arcade",
         "quiz-studio",
         "quizzes",
         "shared"
@@ -3598,9 +4131,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 6,
+      "importers": 7,
       "importedBy": [
         "account",
+        "arcade",
         "quiz-studio",
         "quizzes",
         "shared"
@@ -3783,11 +4317,12 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 68,
+      "importers": 84,
       "importedBy": [
         "account",
         "analytics",
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum",
@@ -3915,7 +4450,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "account",
         "analytics",
@@ -3949,9 +4484,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 15,
       "importedBy": [
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum-management",
@@ -4225,10 +4761,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 23,
+      "importers": 25,
       "importedBy": [
         "analytics",
         "app-shell",
+        "arcade",
         "assignments",
         "curriculum",
         "curriculum-management",
@@ -4437,10 +4974,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 39,
+      "importers": 44,
       "importedBy": [
         "analytics",
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum",
@@ -4479,11 +5017,12 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 25,
+      "importers": 31,
       "importedBy": [
         "account",
         "analytics",
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum",
@@ -4506,9 +5045,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 18,
+      "importers": 20,
       "importedBy": [
         "app-shell",
+        "arcade",
         "assignments",
         "quiz-sessions",
         "quiz-studio",
@@ -4524,10 +5064,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 16,
       "importedBy": [
         "analytics",
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum",
@@ -4734,9 +5275,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 12,
+      "importers": 14,
       "importedBy": [
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum",
@@ -4768,11 +5310,12 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 18,
       "importedBy": [
         "account",
         "analytics",
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum-management",
@@ -4792,11 +5335,12 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 18,
       "importedBy": [
         "account",
         "analytics",
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum-management",
@@ -5314,10 +5858,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 29,
+      "importers": 33,
       "importedBy": [
         "analytics",
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum",
@@ -5340,9 +5885,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "app-shell",
+        "arcade",
         "quiz-studio",
         "quizzes"
       ]
@@ -5517,10 +6063,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "account",
-        "app-shell"
+        "app-shell",
+        "arcade"
       ]
     },
     {

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>QuizMate · Arcade lab</title>
+	<link rel="stylesheet" href="style.css" />
+	<header><strong>QuizMate</strong> / Arcade lab <span>Practice only</span></header>
+	<main>
+		<nav aria-label="Games">
+			<button>Connect</button><button>Timeline</button><button>Runner</button>
+			<button>Sort Rush</button><button>Word Forge</button><button>Memory Garden</button>
+			<button>Team Relay</button><button>Knowledge Rescue</button>
+		</nav>
+		<section>
+			<small id="topic"></small>
+			<h1></h1>
+			<p id="hint"></p>
+			<div id="board"></div>
+			<p role="status" id="notice"></p>
+			<footer><button id="reset">Reset</button><button id="confirm">Confirm</button></footer>
+		</section>
+		<details hidden>
+			<summary>Runner performance</summary>
+			<select aria-label="Renderer">
+				<option>Canvas</option>
+				<option>Phaser</option>
+			</select>
+			<button id="measure">Measure 60 s</button>
+			<output></output>
+			<ol id="history" aria-label="Completed measurements"></ol>
+		</details>
+	</main>
+	<script src="runner.js"></script>
+	<script src="learning.js"></script>
+	<script src="team.js"></script>
+	<script src="lab.js"></script>
+</html>

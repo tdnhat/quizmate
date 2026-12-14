@@ -198,6 +198,127 @@ const report = {
     mostCommonWrongAnswer: null,
   })),
 };
+const choices = (...texts) => texts.map(([id, text]) => ({ id, text }));
+const games = [
+  {
+    game: "recall",
+    prompt: "Thủ đô của Việt Nam là ___.",
+    slots: 1,
+    steps: [],
+    choices: choices([2, "Đà Nẵng"], [0, "Hà Nội"], [1, "Huế"]),
+    key: [0],
+    explanation: "Hà Nội là thủ đô của Việt Nam, nằm bên sông Hồng.",
+  },
+  {
+    game: "odd",
+    prompt: "Thành phố nào không thuộc Đông Nam Á?",
+    slots: 1,
+    steps: [],
+    choices: choices(
+      [3, "Jakarta"],
+      [0, "Hà Nội"],
+      [2, "Tokyo"],
+      [1, "Bangkok"],
+    ),
+    key: [2],
+    explanation: "Tokyo là thủ đô của Nhật Bản, thuộc Đông Á.",
+  },
+  {
+    game: "build",
+    prompt: "Xếp các thành phố từ Bắc vào Nam.",
+    slots: 3,
+    steps: [],
+    choices: choices(
+      [1, "Huế"],
+      [3, "Bangkok"],
+      [2, "TP. Hồ Chí Minh"],
+      [0, "Hà Nội"],
+    ),
+    key: [0, 1, 2],
+    explanation:
+      "Hà Nội ở miền Bắc, Huế ở miền Trung và TP. Hồ Chí Minh ở miền Nam.",
+  },
+  {
+    game: "repair",
+    prompt: "Which step needs correcting?",
+    slots: 2,
+    steps: ["Việt Nam nằm ở Đông Nam Á.", "Thủ đô của Việt Nam là Huế."],
+    choices: choices(
+      [1, "Thủ đô của Việt Nam là Đà Nẵng."],
+      [0, "Thủ đô của Việt Nam là Hà Nội."],
+    ),
+    key: [1, 0],
+    explanation: "Huế là kinh đô cũ. Thủ đô hiện nay là Hà Nội.",
+  },
+];
+// Eight turns; the first `answered` are checked, and `wrong` lists positions answered with the first other choice.
+function arcadeTurns(answered, wrong = []) {
+  return [...games, ...games].map(({ key, explanation, ...turn }, position) => {
+    const miss = turn.choices.find((c) => !key.includes(c.id))?.id;
+    const answer = wrong.includes(position)
+      ? turn.game === "repair"
+        ? [0, key[1]]
+        : [miss, ...key.slice(1)]
+      : key;
+    const feedback = {
+      position,
+      answer,
+      correct: !wrong.includes(position),
+      solution: key,
+      explanation,
+    };
+    return {
+      position,
+      isRetry: false,
+      ...turn,
+      feedback: position < answered ? feedback : null,
+    };
+  });
+}
+const arcadeTopic = {
+  id: 1,
+  name: "Đông Nam Á",
+  subject: subject.name,
+  grade: subject.gradeName,
+  challengeCount: 8,
+  reviewCount: 1,
+  lastPlayedAt: "2026-12-12T08:00:00Z",
+  activeSessionId: 2,
+};
+const arcadeTopics = [
+  arcadeTopic,
+  {
+    ...arcadeTopic,
+    id: 2,
+    name: "Đông Á",
+    reviewCount: 0,
+    activeSessionId: null,
+  },
+  {
+    ...arcadeTopic,
+    id: 3,
+    name: "Tây Á",
+    reviewCount: 0,
+    lastPlayedAt: null,
+    activeSessionId: null,
+  },
+];
+const arcadeSession = (id, answered, wrong) => ({
+  id,
+  topicId: 1,
+  review: false,
+  startedAt: "2026-12-13T03:50:00Z",
+  finishedAt: null,
+  items: arcadeTurns(answered, wrong),
+});
+const finished = (id, topicId, firstCorrect, corrected) => ({
+  id,
+  topicId,
+  finishedAt: "2026-12-12T08:00:00Z",
+  total: 8,
+  firstCorrect,
+  corrected,
+});
 const page = (...items) => ({
   items,
   totalCount: items.length,
@@ -276,15 +397,29 @@ const data = {
   "assignments/1": assignment,
   "assignments/1/submissions": [],
   "assignments/1/take": quiz,
+  "arcade/topics": arcadeTopics,
+  "arcade/topics/1": arcadeTopic,
+  "arcade/sessions/1": arcadeSession(1, 1, [0]),
+  "arcade/sessions/2": arcadeSession(2, 1),
+  "arcade/sessions/3": arcadeSession(3, 2),
+  "arcade/sessions/4": arcadeSession(4, 3),
+  "arcade/sessions/1/summary": {
+    ...finished(1, 1, 6, 1),
+    remaining: 1,
+    mistakes: arcadeTurns(2, [0, 1]).slice(0, 2),
+    correctedPositions: [0],
+  },
+  "arcade/history": page(finished(1, 1, 6, 1), finished(5, 2, 8, 0)),
   "question-bank": page(),
   "results/1": result,
   "results/mine": page(result),
   results: page(result),
 };
 module.exports = function fixture(path, method, id) {
-  const user = ["R08", "R16", "R18", "R20", "R29", "R31"].includes(id)
-    ? student
-    : teacher;
+  const user =
+    ["R08", "R16", "R18", "R20", "R29", "R31"].includes(id) || id >= "R41"
+      ? student
+      : teacher;
   if (path === "auth/me") return user;
   if (path === "assignments/1" && id === "R20")
     return { ...assignment, canManage: false };

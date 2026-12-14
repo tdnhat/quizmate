@@ -96,6 +96,11 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 | Term | Meaning |
 |---|---|
 | **Take** | Play a quiz alone, outside any quiz session (`TakeQuizResponse`). |
+| **Classic** | The standard Solo answer controls. |
+| **Arcade** | Topic-based practice with short challenges, immediate feedback and its own review queue. Currently a [development prototype](docs/arcade/13-arcade-prototype.md). |
+| **Arcade challenge** | One learning task in Recall, Odd one out, Build it or Find the mistake. |
+| **Arcade session** | A practice or review round for one topic, including an optional second pass over mistakes. Independent of Solo results. |
+| **Solo Arcade pilot** | Earlier optional Solo presentation using Connect, Timeline and Knowledge Runner. Mixed Play selects a compatible game per question and keeps Classic for the rest. |
 | **Player-facing read** | A read shaped for whoever takes a quiz: no correctness, no explanations ([ADR 0003](docs/adr/0003-quiz-visibility-and-read-contracts.md)). |
 | **Result** | One graded solo play of a quiz (`Result`, `api/results`). Not *attempt* or *submission* in type names; `AttemptedAt` is when it happened. |
 | **Retry** | A new practice result for incorrect answers from one Solo result. `RetryOfResultId` links to the original result on the same publication. It updates learning skills and stays out of full-quiz completion counts and leaderboards. |

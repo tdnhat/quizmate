@@ -8,7 +8,7 @@ The knowledge base combines generated backend and frontend facts with curated en
 - **One exemplar per pattern card.** Each card under `kb/patterns/` names a real exemplar file to copy.
 - **Paths are checked.** Every backtick path in a curated file starting with `backend/`, `frontend/`, `docs/`, `skills/`, `tools/`, or `kb/` must exist on disk; `python3 tools/kb.py check` fails otherwise. Name members and attributes, not line numbers.
 - **Retrieve, don't load.** Read `kb/digest.md` (backend) or `kb/frontend/digest.md` (frontend) once per session, then use `python3 tools/kb.py search|show|resolve|area|exemplar` and `fe-area|fe-routes|fe-api|fe-show|fe-search` instead of reading the generated JSON whole.
-- **As built, target named.** Frontend pages describe the code on the branch. A planned change appears only as a `target` (header) or a "V2 target" section citing the [Frontend V2 plan](../docs/frontend-v2-plan.md).
+- **As built, target named.** Frontend pages describe the code on the branch. A planned change appears only as a `target` (header) or a "V2 target" section.
 - **No secrets.** Never put connection strings, keys, tokens, or credentials in KB pages.
 
 ## Area keys
@@ -25,6 +25,7 @@ The knowledge base combines generated backend and frontend facts with curated en
 | `results` | `ResultController` | `api/results` | `backend/QuizMate.Application/Results` |
 | `analytics` | `AnalyticsController` | `api/analytics` | `backend/QuizMate.Application/Analytics` |
 | `leaderboards` | `QuizLeaderboardController` | `api/quizzes/{quizId:int}/leaderboard` | `backend/QuizMate.Application/Leaderboards` |
+| `arcade` | `ArcadeController` | `api/arcade` | `backend/QuizMate.Application/Arcade` |
 | `websockets` | `WebSocketHub` | `/hubs/websocket` | `backend/QuizMate.Application/WebSockets` |
 
 ## Frontend area keys
@@ -44,6 +45,7 @@ The knowledge base combines generated backend and frontend facts with curated en
 | `library` | Own quizzes, saved quizzes, result history, hosted sessions | `quizzes`, `results`, `quiz-sessions` |
 | `quiz-studio` | Drafts, AI draft, publish | `quizzes`, `websockets` |
 | `quiz-sessions` | Host, join, participate, session report | `quiz-sessions`, `websockets` |
+| `arcade` | Topic practice behind `VITE_ARCADE_PRACTICE` (students only) | `arcade` |
 
 The file-to-area table is `AREA_PREFIXES` in `tools/kb_frontend.py`: one key per folder under `frontend/src/features/`, plus `app-shell` and `shared`. A new feature folder needs a key there and a page under `frontend/areas/`.
 

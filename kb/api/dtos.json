@@ -48,6 +48,258 @@
         }
       ]
     },
+    "ArcadeChoiceResponse": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "Id",
+          "type": "int"
+        },
+        {
+          "name": "Text",
+          "type": "string"
+        }
+      ]
+    },
+    "ArcadeContentRequest": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "Code",
+          "type": "string"
+        },
+        {
+          "name": "Revision",
+          "type": "int"
+        },
+        {
+          "name": "Game",
+          "type": "string"
+        },
+        {
+          "name": "Prompt",
+          "type": "string"
+        },
+        {
+          "name": "Choices",
+          "type": "string[]"
+        },
+        {
+          "name": "Slots",
+          "type": "int"
+        },
+        {
+          "name": "Steps",
+          "type": "string[]"
+        },
+        {
+          "name": "Accepted",
+          "type": "int[][]"
+        },
+        {
+          "name": "Explanation",
+          "type": "string"
+        }
+      ]
+    },
+    "ArcadeFeedbackResponse": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "Position",
+          "type": "int"
+        },
+        {
+          "name": "Answer",
+          "type": "int[]"
+        },
+        {
+          "name": "Correct",
+          "type": "bool"
+        },
+        {
+          "name": "Solution",
+          "type": "int[]"
+        },
+        {
+          "name": "Explanation",
+          "type": "string"
+        }
+      ]
+    },
+    "ArcadeHistoryResponse": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "Id",
+          "type": "int"
+        },
+        {
+          "name": "TopicId",
+          "type": "int"
+        },
+        {
+          "name": "FinishedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "Total",
+          "type": "int"
+        },
+        {
+          "name": "FirstCorrect",
+          "type": "int"
+        },
+        {
+          "name": "Corrected",
+          "type": "int"
+        }
+      ]
+    },
+    "ArcadeItemResponse": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "Position",
+          "type": "int"
+        },
+        {
+          "name": "IsRetry",
+          "type": "bool"
+        },
+        {
+          "name": "Game",
+          "type": "string"
+        },
+        {
+          "name": "Prompt",
+          "type": "string"
+        },
+        {
+          "name": "Slots",
+          "type": "int"
+        },
+        {
+          "name": "Steps",
+          "type": "string[]"
+        },
+        {
+          "name": "Choices",
+          "type": "ArcadeChoiceResponse[]"
+        },
+        {
+          "name": "Feedback",
+          "type": "ArcadeFeedbackResponse?"
+        }
+      ]
+    },
+    "ArcadeSessionResponse": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "Id",
+          "type": "int"
+        },
+        {
+          "name": "TopicId",
+          "type": "int"
+        },
+        {
+          "name": "Review",
+          "type": "bool"
+        },
+        {
+          "name": "StartedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "FinishedAt",
+          "type": "DateTime?"
+        },
+        {
+          "name": "Items",
+          "type": "ArcadeItemResponse[]"
+        }
+      ]
+    },
+    "ArcadeSummaryResponse": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "Id",
+          "type": "int"
+        },
+        {
+          "name": "TopicId",
+          "type": "int"
+        },
+        {
+          "name": "FinishedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "Total",
+          "type": "int"
+        },
+        {
+          "name": "FirstCorrect",
+          "type": "int"
+        },
+        {
+          "name": "Corrected",
+          "type": "int"
+        },
+        {
+          "name": "Remaining",
+          "type": "int"
+        },
+        {
+          "name": "Mistakes",
+          "type": "ArcadeItemResponse[]"
+        },
+        {
+          "name": "CorrectedPositions",
+          "type": "int[]"
+        }
+      ]
+    },
+    "ArcadeTopicResponse": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "Id",
+          "type": "int"
+        },
+        {
+          "name": "Name",
+          "type": "string"
+        },
+        {
+          "name": "Subject",
+          "type": "string"
+        },
+        {
+          "name": "Grade",
+          "type": "string"
+        },
+        {
+          "name": "ChallengeCount",
+          "type": "int"
+        },
+        {
+          "name": "ReviewCount",
+          "type": "int"
+        },
+        {
+          "name": "LastPlayedAt",
+          "type": "DateTime?"
+        },
+        {
+          "name": "ActiveSessionId",
+          "type": "int?"
+        }
+      ]
+    },
     "AssignmentResponse": {
       "file": "backend/QuizMate.Contracts/Assignments/Responses/AssignmentResponses.cs",
       "fields": [
@@ -221,6 +473,23 @@
         {
           "name": "ConfirmPassword",
           "type": "string"
+        }
+      ]
+    },
+    "CheckArcadeRequest": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "Position",
+          "type": "int"
+        },
+        {
+          "name": "RequestId",
+          "type": "Guid"
+        },
+        {
+          "name": "Answer",
+          "type": "int[]"
         }
       ]
     },
@@ -1601,6 +1870,19 @@
         {
           "name": "ParticipantCount",
           "type": "int"
+        }
+      ]
+    },
+    "ImportArcadeRequest": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "TopicId",
+          "type": "int"
+        },
+        {
+          "name": "Challenges",
+          "type": "ArcadeContentRequest[]"
         }
       ]
     },
@@ -3754,6 +4036,19 @@
         {
           "name": "FocusTopicIds",
           "type": "List<int>"
+        }
+      ]
+    },
+    "StartArcadeRequest": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
+      "fields": [
+        {
+          "name": "TopicId",
+          "type": "int"
+        },
+        {
+          "name": "Review",
+          "type": "bool"
         }
       ]
     },

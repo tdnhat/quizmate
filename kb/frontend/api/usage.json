@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 150,
-    "matched": 150,
+    "callSites": 159,
+    "matched": 159,
     "unmatched": 0,
     "dynamic": 0,
-    "operationsCalled": 147,
-    "operationsUncalled": 3
+    "operationsCalled": 156,
+    "operationsUncalled": 4
   },
   "calls": [
     {
@@ -168,6 +168,96 @@
       "area": "analytics",
       "operationId": "Classroom.CreateRemedialAssignment",
       "route": "api/classrooms/{id:int}/remedial-assignments"
+    },
+    {
+      "verb": "GET",
+      "url": "arcade/topics",
+      "file": "frontend/src/features/arcade/api/arcade.api.ts",
+      "line": 17,
+      "function": null,
+      "area": "arcade",
+      "operationId": "Arcade.Topics",
+      "route": "api/arcade/topics"
+    },
+    {
+      "verb": "GET",
+      "url": "arcade/topics/{}",
+      "file": "frontend/src/features/arcade/api/arcade.api.ts",
+      "line": 21,
+      "function": null,
+      "area": "arcade",
+      "operationId": "Arcade.Topic",
+      "route": "api/arcade/topics/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "arcade/sessions",
+      "file": "frontend/src/features/arcade/api/arcade.api.ts",
+      "line": 25,
+      "function": null,
+      "area": "arcade",
+      "operationId": "Arcade.Start",
+      "route": "api/arcade/sessions"
+    },
+    {
+      "verb": "GET",
+      "url": "arcade/sessions/{}",
+      "file": "frontend/src/features/arcade/api/arcade.api.ts",
+      "line": 29,
+      "function": null,
+      "area": "arcade",
+      "operationId": "Arcade.Session",
+      "route": "api/arcade/sessions/{id:int}"
+    },
+    {
+      "verb": "POST",
+      "url": "arcade/sessions/{}/answers",
+      "file": "frontend/src/features/arcade/api/arcade.api.ts",
+      "line": 34,
+      "function": null,
+      "area": "arcade",
+      "operationId": "Arcade.Check",
+      "route": "api/arcade/sessions/{id:int}/answers"
+    },
+    {
+      "verb": "POST",
+      "url": "arcade/sessions/{}/retry",
+      "file": "frontend/src/features/arcade/api/arcade.api.ts",
+      "line": 38,
+      "function": null,
+      "area": "arcade",
+      "operationId": "Arcade.Retry",
+      "route": "api/arcade/sessions/{id:int}/retry"
+    },
+    {
+      "verb": "POST",
+      "url": "arcade/sessions/{}/finish",
+      "file": "frontend/src/features/arcade/api/arcade.api.ts",
+      "line": 41,
+      "function": null,
+      "area": "arcade",
+      "operationId": "Arcade.Finish",
+      "route": "api/arcade/sessions/{id:int}/finish"
+    },
+    {
+      "verb": "GET",
+      "url": "arcade/sessions/{}/summary",
+      "file": "frontend/src/features/arcade/api/arcade.api.ts",
+      "line": 45,
+      "function": null,
+      "area": "arcade",
+      "operationId": "Arcade.Summary",
+      "route": "api/arcade/sessions/{id:int}/summary"
+    },
+    {
+      "verb": "GET",
+      "url": "arcade/history",
+      "file": "frontend/src/features/arcade/api/arcade.api.ts",
+      "line": 51,
+      "function": null,
+      "area": "arcade",
+      "operationId": "Arcade.History",
+      "route": "api/arcade/history"
     },
     {
       "verb": "GET",
@@ -1511,6 +1601,12 @@
     }
   ],
   "uncalled": [
+    {
+      "operationId": "Arcade.Import",
+      "verb": "POST",
+      "route": "api/arcade/challenges/import",
+      "area": "arcade"
+    },
     {
       "operationId": "Quiz.CreateQuiz",
       "verb": "POST",

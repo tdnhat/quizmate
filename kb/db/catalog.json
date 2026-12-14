@@ -2,7 +2,7 @@
   "schema": "quizmate-be-kb-db/1",
   "counts": {
     "contexts": 1,
-    "entities": 31,
+    "entities": 36,
     "events": 1,
     "jobs": 11,
     "hubs": 1
@@ -225,6 +225,18 @@
       "query_filter": false,
       "referenced_by": [
         {
+          "entity": "ArcadeChallengeProgress",
+          "properties": [
+            "StudentId"
+          ]
+        },
+        {
+          "entity": "ArcadeSession",
+          "properties": [
+            "StudentId"
+          ]
+        },
+        {
           "entity": "Assignment",
           "properties": [
             "CreatedById"
@@ -360,6 +372,479 @@
           "entity": "Topic",
           "properties": [
             "OwnerId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArcadeChallenge",
+      "full": "QuizMate.Domain.Arcade.Entities.ArcadeChallenge",
+      "context": "ApplicationDbContext",
+      "area": "arcade",
+      "table": "arcade_challenge",
+      "table_source": "explicit",
+      "base": "Entity",
+      "file": "backend/QuizMate.Domain/Arcade/Entities/ArcadeChallenge.cs",
+      "files": [
+        "backend/QuizMate.Domain/Arcade/Entities/ArcadeChallenge.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Arcade/ArcadeChallengeConfiguration.cs",
+      "registered_by": [
+        "configuration"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "TopicId",
+          "type": "int",
+          "column": "topic_id"
+        },
+        {
+          "name": "Code",
+          "type": "string",
+          "column": "code"
+        },
+        {
+          "name": "Revision",
+          "type": "int",
+          "column": "revision"
+        },
+        {
+          "name": "Game",
+          "type": "ArcadeGame",
+          "column": "game",
+          "stored_as": "string"
+        },
+        {
+          "name": "IsApproved",
+          "type": "bool",
+          "column": "is_approved"
+        },
+        {
+          "name": "Content",
+          "type": "ArcadeContent",
+          "column": "content",
+          "column_type": "jsonb"
+        }
+      ],
+      "inherited_columns": [
+        "Id"
+      ],
+      "navigations": [],
+      "indexes": [
+        {
+          "properties": [
+            "TopicId",
+            "Code",
+            "Revision"
+          ],
+          "unique": true,
+          "name": "ux_arcade_challenge_topic_id_code_revision"
+        }
+      ],
+      "check_constraints": [
+        "ck_arcade_challenge_game",
+        "ck_arcade_challenge_revision"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": null,
+          "properties": [
+            "TopicId"
+          ],
+          "target": "Topic",
+          "constraint_name": "fk_arcade_challenge_topic_topic_id",
+          "on_delete": "Restrict"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "ArcadeSessionTurn",
+          "properties": [
+            "ChallengeId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArcadeChallengeProgress",
+      "full": "QuizMate.Domain.Arcade.Entities.ArcadeChallengeProgress",
+      "context": "ApplicationDbContext",
+      "area": "arcade",
+      "table": "arcade_challenge_progress",
+      "table_source": "explicit",
+      "base": "Entity",
+      "file": "backend/QuizMate.Domain/Arcade/Entities/ArcadeChallengeProgress.cs",
+      "files": [
+        "backend/QuizMate.Domain/Arcade/Entities/ArcadeChallengeProgress.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Arcade/ArcadeChallengeProgressConfiguration.cs",
+      "registered_by": [
+        "configuration"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "StudentId",
+          "type": "int",
+          "column": "student_id"
+        },
+        {
+          "name": "TopicId",
+          "type": "int",
+          "column": "topic_id"
+        },
+        {
+          "name": "ChallengeCode",
+          "type": "string",
+          "column": "challenge_code"
+        },
+        {
+          "name": "NeedsReview",
+          "type": "bool",
+          "column": "needs_review"
+        },
+        {
+          "name": "LastPlayedAt",
+          "type": "DateTime",
+          "column": "last_played_at"
+        }
+      ],
+      "inherited_columns": [
+        "Id"
+      ],
+      "navigations": [],
+      "indexes": [
+        {
+          "properties": [
+            "StudentId",
+            "TopicId",
+            "ChallengeCode"
+          ],
+          "unique": true,
+          "name": "ux_arcade_challenge_progress_student_id_topic_id_challenge_code"
+        },
+        {
+          "properties": [
+            "TopicId"
+          ],
+          "unique": false,
+          "name": "ix_arcade_challenge_progress_topic_id"
+        }
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "navigation": null,
+          "properties": [
+            "StudentId"
+          ],
+          "target": "AppUser",
+          "constraint_name": "fk_arcade_challenge_progress_asp_net_users_student_id",
+          "on_delete": "Cascade"
+        },
+        {
+          "navigation": null,
+          "properties": [
+            "TopicId"
+          ],
+          "target": "Topic",
+          "constraint_name": "fk_arcade_challenge_progress_topic_topic_id",
+          "on_delete": "Restrict"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "ArcadeSession",
+      "full": "QuizMate.Domain.Arcade.Entities.ArcadeSession",
+      "context": "ApplicationDbContext",
+      "area": "arcade",
+      "table": "arcade_session",
+      "table_source": "explicit",
+      "base": "Entity",
+      "file": "backend/QuizMate.Domain/Arcade/Entities/ArcadeSession.cs",
+      "files": [
+        "backend/QuizMate.Domain/Arcade/Entities/ArcadeSession.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Arcade/ArcadeSessionConfiguration.cs",
+      "registered_by": [
+        "configuration"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "StudentId",
+          "type": "int",
+          "column": "student_id"
+        },
+        {
+          "name": "TopicId",
+          "type": "int",
+          "column": "topic_id"
+        },
+        {
+          "name": "IsReview",
+          "type": "bool",
+          "column": "is_review"
+        },
+        {
+          "name": "StartedAt",
+          "type": "DateTime",
+          "column": "started_at"
+        },
+        {
+          "name": "FinishedAt",
+          "type": "DateTime?",
+          "column": "finished_at"
+        }
+      ],
+      "inherited_columns": [
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Turns",
+          "type": "ArcadeSessionTurn",
+          "many": true
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "StudentId"
+          ],
+          "unique": false,
+          "name": "ix_arcade_session_student_id"
+        },
+        {
+          "properties": [
+            "TopicId"
+          ],
+          "unique": false,
+          "name": "ix_arcade_session_topic_id"
+        }
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "navigation": null,
+          "properties": [
+            "StudentId"
+          ],
+          "target": "AppUser",
+          "constraint_name": "fk_arcade_session_asp_net_users_student_id",
+          "on_delete": "Cascade"
+        },
+        {
+          "navigation": null,
+          "properties": [
+            "TopicId"
+          ],
+          "target": "Topic",
+          "constraint_name": "fk_arcade_session_topic_topic_id",
+          "on_delete": "Restrict"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "ArcadeSessionTurn",
+          "properties": [
+            "SessionId"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArcadeSessionAnswer",
+      "full": "QuizMate.Domain.Arcade.Entities.ArcadeSessionAnswer",
+      "context": "ApplicationDbContext",
+      "area": "arcade",
+      "table": "arcade_session_answer",
+      "table_source": "explicit",
+      "base": "Entity",
+      "file": "backend/QuizMate.Domain/Arcade/Entities/ArcadeSessionAnswer.cs",
+      "files": [
+        "backend/QuizMate.Domain/Arcade/Entities/ArcadeSessionAnswer.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Arcade/ArcadeSessionAnswerConfiguration.cs",
+      "registered_by": [
+        "configuration"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "TurnId",
+          "type": "int",
+          "column": "turn_id"
+        },
+        {
+          "name": "RequestId",
+          "type": "Guid",
+          "column": "request_id"
+        },
+        {
+          "name": "Answer",
+          "type": "int[]",
+          "column": "answer"
+        },
+        {
+          "name": "IsCorrect",
+          "type": "bool",
+          "column": "is_correct"
+        },
+        {
+          "name": "AnsweredAt",
+          "type": "DateTime",
+          "column": "answered_at"
+        }
+      ],
+      "inherited_columns": [
+        "Id"
+      ],
+      "navigations": [],
+      "indexes": [
+        {
+          "properties": [
+            "TurnId"
+          ],
+          "unique": true,
+          "name": "ux_arcade_session_answer_turn_id"
+        }
+      ],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "navigation": null,
+          "properties": [
+            "TurnId"
+          ],
+          "target": "ArcadeSessionTurn",
+          "constraint_name": "fk_arcade_session_answer_arcade_session_turn_turn_id",
+          "on_delete": "Cascade"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "ArcadeSessionTurn",
+      "full": "QuizMate.Domain.Arcade.Entities.ArcadeSessionTurn",
+      "context": "ApplicationDbContext",
+      "area": "arcade",
+      "table": "arcade_session_turn",
+      "table_source": "explicit",
+      "base": "Entity",
+      "file": "backend/QuizMate.Domain/Arcade/Entities/ArcadeSessionTurn.cs",
+      "files": [
+        "backend/QuizMate.Domain/Arcade/Entities/ArcadeSessionTurn.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Arcade/ArcadeSessionTurnConfiguration.cs",
+      "registered_by": [
+        "configuration"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "SessionId",
+          "type": "int",
+          "column": "session_id"
+        },
+        {
+          "name": "ChallengeId",
+          "type": "int",
+          "column": "challenge_id"
+        },
+        {
+          "name": "Position",
+          "type": "int",
+          "column": "position"
+        },
+        {
+          "name": "IsRetry",
+          "type": "bool",
+          "column": "is_retry"
+        },
+        {
+          "name": "ChoiceOrder",
+          "type": "int[]",
+          "column": "choice_order"
+        }
+      ],
+      "inherited_columns": [
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "Challenge",
+          "type": "ArcadeChallenge",
+          "many": false
+        },
+        {
+          "name": "Answer",
+          "type": "ArcadeSessionAnswer",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "SessionId",
+            "Position"
+          ],
+          "unique": true,
+          "name": "ux_arcade_session_turn_session_id_position"
+        },
+        {
+          "properties": [
+            "ChallengeId"
+          ],
+          "unique": false,
+          "name": "ix_arcade_session_turn_challenge_id"
+        }
+      ],
+      "check_constraints": [
+        "ck_arcade_session_turn_position"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": null,
+          "properties": [
+            "SessionId"
+          ],
+          "target": "ArcadeSession",
+          "constraint_name": "fk_arcade_session_turn_arcade_session_session_id",
+          "on_delete": "Cascade"
+        },
+        {
+          "navigation": "Challenge",
+          "properties": [
+            "ChallengeId"
+          ],
+          "constraint_name": "fk_arcade_session_turn_arcade_challenge_challenge_id",
+          "on_delete": "Restrict",
+          "target": "ArcadeChallenge"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": [
+        {
+          "entity": "ArcadeSessionAnswer",
+          "properties": [
+            "TurnId"
           ]
         }
       ]
@@ -4709,6 +5194,24 @@
       ],
       "query_filter": false,
       "referenced_by": [
+        {
+          "entity": "ArcadeChallenge",
+          "properties": [
+            "TopicId"
+          ]
+        },
+        {
+          "entity": "ArcadeChallengeProgress",
+          "properties": [
+            "TopicId"
+          ]
+        },
+        {
+          "entity": "ArcadeSession",
+          "properties": [
+            "TopicId"
+          ]
+        },
         {
           "entity": "MistakeEntry",
           "properties": [

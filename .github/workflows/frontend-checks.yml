@@ -35,6 +35,9 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          # On a pull request HEAD is the merge commit; HEAD^1 is the base branch tip.
+          fetch-depth: ${{ github.event_name == 'pull_request' && '2' || '1' }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -49,8 +52,25 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Pull requests run only the tests affected by the change: Vitest follows the
+      # import graph from each changed file. A change to tooling or shared test
+      # setup can affect every test, so it runs the full suite, as do pushes to
+      # main and manual runs; anything the affected-only run misses is still
+      # caught before release. Label a pull request `ci:full` to force the full suite.
       - name: Unit and component tests
-        run: npm run test
+        env:
+          FULL_SUITE: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:full') }}
+        run: |
+          if [[ "$FULL_SUITE" == 'true' ]] || ! git cat-file -e 'HEAD^1^{commit}' 2>/dev/null; then
+            npm run test
+          elif git diff --name-only HEAD^1 HEAD -- \
+                 package.json package-lock.json 'vite.config.*' 'vitest.config.*' \
+                 'tsconfig*.json' src/test/ | grep -q .; then
+            echo 'Tooling or shared test setup changed; running the full suite.'
+            npm run test
+          else
+            npm run test -- --changed HEAD^1 --passWithNoTests
+          fi
 
       - name: Tailwind guardrails (shrink-only baseline)
         run: npm run check:tailwind
