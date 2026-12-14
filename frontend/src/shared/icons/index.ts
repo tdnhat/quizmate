@@ -30,6 +30,7 @@ export {
 	Flag,
 	FolderOpen,
 	FolderTree,
+	Gamepad2,
 	Globe,
 	GraduationCap,
 	House,

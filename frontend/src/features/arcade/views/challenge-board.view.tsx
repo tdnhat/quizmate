@@ -20,10 +20,12 @@ interface Props {
 	item: Challenge;
 	order: number[];
 	answer?: number[];
+	/** Keeps the board editable but blocks Check while an answer is being sent. */
+	busy?: boolean;
 	onCheck: (answer: number[]) => void;
 }
 
-export function ChallengeBoard({ item, order, answer, onCheck }: Props) {
+export function ChallengeBoard({ item, order, answer, busy = false, onCheck }: Props) {
 	const empty = Array<number>(item.slots).fill(-1);
 	const [draft, setDraft] = useState(empty);
 	const values = answer ?? draft;
@@ -179,7 +181,12 @@ export function ChallengeBoard({ item, order, answer, onCheck }: Props) {
 						<RotateCcw aria-hidden="true" />
 						Reset
 					</Button>
-					<Button size="lg" disabled={!complete} onClick={() => onCheck(values)}>
+					<Button
+						size="lg"
+						disabled={!complete || busy}
+						aria-busy={busy}
+						onClick={() => onCheck(values)}
+					>
 						Check
 					</Button>
 				</footer>

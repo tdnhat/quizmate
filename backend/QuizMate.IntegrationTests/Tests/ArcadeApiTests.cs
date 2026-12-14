@@ -35,6 +35,7 @@ public sealed class ArcadeApiTests(QuizMateApiFactory api)
         var id = await (await student.PostAsJsonAsync("/api/arcade/sessions", new StartArcadeRequest(topic, false)))
             .ShouldHaveStatus<int>(HttpStatusCode.OK);
         var url = $"/api/arcade/sessions/{id}";
+        Assert.Equal(id, (await student.GetAsync<ArcadeTopicResponse>(details)).ActiveSessionId);
         await other.GetJsonAsync(url, HttpStatusCode.NotFound);
         var raw = (await student.GetJsonAsync(url)).ToJsonString();
         Assert.DoesNotContain("Two is even.", raw);
@@ -62,7 +63,8 @@ public sealed class ArcadeApiTests(QuizMateApiFactory api)
         var summary = await student.GetAsync<ArcadeSummaryResponse>(url + "/summary");
         Assert.Equal((8, 7, 1, 0), (summary.Total, summary.FirstCorrect, summary.Corrected, summary.Remaining));
         Assert.Single(summary.Mistakes);
-        Assert.Equal(0, (await student.GetAsync<ArcadeTopicResponse>(details)).ReviewCount);
+        var finished = await student.GetAsync<ArcadeTopicResponse>(details);
+        Assert.Equal((0, (int?)null), (finished.ReviewCount, finished.ActiveSessionId));
         var history = $"/api/arcade/history?topicId={topic}";
         Assert.Equal(id, Assert.Single((await student.GetAsync<PagingResult<ArcadeHistoryResponse>>(history)).Items).Id);
         Assert.Empty((await other.GetAsync<PagingResult<ArcadeHistoryResponse>>(history)).Items);

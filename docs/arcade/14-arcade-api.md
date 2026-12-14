@@ -1,6 +1,6 @@
 # Arcade — API luyện tập theo chủ đề
 
-Phase 2 của [kế hoạch Arcade](12-arcade-redesign-plan.md). [Prototype](13-arcade-prototype.md) vẫn dùng fixture trong tab. API này chưa được kiểm chứng trên PostgreSQL.
+Phase 2 của [kế hoạch Arcade](12-arcade-redesign-plan.md). [Frontend](15-arcade-frontend.md) dùng API này sau feature flag. [Prototype](13-arcade-prototype.md) vẫn dùng fixture trong tab. API này chưa được kiểm chứng trên PostgreSQL.
 
 ## Mô hình dữ liệu
 
@@ -49,7 +49,7 @@ Tất cả đường dẫn dưới đây có prefix `/api/arcade`. Chỉ chủ p
 
 | Request | Cách dùng |
 | --- | --- |
-| GET /topics hoặc /topics/{id} | Danh mục, môn, khối, số câu, số cần ôn và lần luyện gần nhất |
+| GET /topics hoặc /topics/{id} | Danh mục, môn, khối, số câu, số cần ôn, lần luyện gần nhất và `activeSessionId` của phiên chưa kết thúc mới nhất |
 | POST /sessions | Gửi `{"topicId":1,"review":false}`, nhận ID. Dùng true để chỉ ôn câu sai. |
 | GET /sessions/{id} | Lấy items theo position, khôi phục feedback đã có. Câu chưa trả lời có feedback null. |
 | POST /sessions/{id}/answers | Gửi position, requestId dạng UUID và answer dạng mảng số. Nhận ngay kết quả, đáp án và giải thích. |
@@ -64,6 +64,8 @@ Giữ nguyên requestId, position và answer khi gửi lại cùng thao tác. D�
 
 ## Kiểm chứng còn lại
 
-- [ ] Kiểm tra migration trên database mới và database đã có dữ liệu. Đối chiếu snapshot với model và thử rollback trên database tạm.
-- [ ] Chạy [domain tests](../../backend/QuizMate.IntegrationTests/Tests/ArcadeSessionTests.cs) và [API tests](../../backend/QuizMate.IntegrationTests/Tests/ArcadeApiTests.cs), bao gồm gửi đồng thời và quyền sở hữu.
-- [ ] Duyệt nội dung thật, nhập theo Topic và kết nối frontend qua feature flag.
+- [x] Áp dụng migration trên PostgreSQL mới qua integration test. Snapshot khớp model Arcade. EF còn báo lệch index `IX_result_UserId` có từ trước Arcade.
+- [ ] Kiểm tra migration trên database đã có dữ liệu và thử rollback trên database tạm.
+- [x] Chạy [domain tests](../../backend/QuizMate.IntegrationTests/Tests/ArcadeSessionTests.cs) và [API tests](../../backend/QuizMate.IntegrationTests/Tests/ArcadeApiTests.cs), bao gồm gửi đồng thời và quyền sở hữu.
+- [x] Kết nối frontend qua feature flag.
+- [ ] Duyệt nội dung thật và nhập theo Topic.

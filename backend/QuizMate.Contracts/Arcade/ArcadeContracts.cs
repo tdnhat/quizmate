@@ -6,7 +6,7 @@ public sealed record ImportArcadeRequest(int TopicId, ArcadeContentRequest[] Cha
 public sealed record ArcadeContentRequest(string Code, int Revision, string Game, string Prompt,
     string[] Choices, int Slots, string[] Steps, int[][] Accepted, string Explanation);
 public sealed record ArcadeTopicResponse(int Id, string Name, string Subject, string Grade,
-    int ChallengeCount, int ReviewCount, DateTime? LastPlayedAt);
+    int ChallengeCount, int ReviewCount, DateTime? LastPlayedAt, int? ActiveSessionId);
 public sealed record ArcadeChoiceResponse(int Id, string Text);
 public sealed record ArcadeFeedbackResponse(int Position, int[] Answer, bool Correct, int[] Solution, string Explanation);
 public sealed record ArcadeItemResponse(int Position, bool IsRetry, string Game, string Prompt,

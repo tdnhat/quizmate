@@ -1,4 +1,5 @@
 import { APP_ROUTES } from '@/config/app-routes';
+import { isArcadePracticeEnabled } from '@/config/feature-flags';
 import { hasRole, isAdmin, type RoleBearer } from '@/shared/auth/permissions';
 import {
 	ChartLine,
@@ -7,6 +8,7 @@ import {
 	Database,
 	FileCog,
 	FolderOpen,
+	Gamepad2,
 	House,
 	LibraryBig,
 	ListChecks,
@@ -53,6 +55,9 @@ export function buildNavGroups(user: RoleBearer | null): NavGroup[] {
 		items: [
 			{ icon: House, name: 'Home', path: APP_ROUTES.home },
 			...catalogue,
+			...(student && isArcadePracticeEnabled()
+				? [{ icon: Gamepad2, name: 'Arcade', path: APP_ROUTES.arcade }]
+				: []),
 			{ icon: ChartLine, name: 'My learning', path: APP_ROUTES.learning },
 			{ icon: ClipboardList, name: 'Assignments', path: APP_ROUTES.assignments },
 		],

@@ -1,0 +1,133 @@
+import { useNavigate, useParams } from 'react-router-dom';
+import { APP_ROUTES as R } from '@/config/app-routes';
+import { parseEntityId } from '@/lib/entity-id';
+import { formatDateTime } from '@/lib/format';
+import { getApiErrorMessage } from '@/shared/api/api-error';
+import { Play } from '@/shared/icons';
+import { Button } from '@/shared/ui/button';
+import { LoadError } from '@/shared/ui/load-error';
+import { PageHeader } from '@/shared/ui/page-header';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
+import { useArcadeSummary, useArcadeTopic, useStartArcade } from '../hooks/arcade.queries';
+import { describe, gameNames } from '../models/challenge.model';
+import { toChallenge } from '../utils/session-state';
+
+export default function ArcadeSummaryContainer() {
+	const id = parseEntityId(useParams().sessionId) ?? 0;
+	const navigate = useNavigate();
+	const summary = useArcadeSummary(id);
+	const s = summary.data;
+	const topic = useArcadeTopic(s?.topicId ?? 0);
+	const start = useStartArcade();
+	const t = topic.data;
+
+	if (!id || summary.isError)
+		return (
+			<LoadError
+				mode="page"
+				title={M.summaryMissing}
+				message={summary.error ? getApiErrorMessage(summary.error) : undefined}
+				onRetry={id ? () => void summary.refetch() : undefined}
+			/>
+		);
+	if (!s) return <Skeleton className="h-60" />;
+
+	const begin = (review: boolean) =>
+		start.mutate(
+			{ topicId: s.topicId, review },
+			{ onSuccess: (sessionId) => navigate(R.arcadeSession(sessionId)) },
+		);
+	const due = t?.reviewCount ?? 0;
+
+	return (
+		<div className="page-reading space-y-6">
+			<PageHeader
+				title={M.summary}
+				eyebrow={t?.name}
+				subtitle={formatDateTime(s.finishedAt)}
+				breadcrumbs={[
+					{ label: M.title, to: R.arcade },
+					{ label: t?.name ?? '', to: R.arcadeTopic(s.topicId) },
+					{ label: M.summary },
+				]}
+			/>
+			<section className="bg-notebook-grid space-y-3 rounded-container border border-border-default bg-surface-default p-6">
+				<h2 className="type-h3">{M.firstTry}</h2>
+				<p className="type-display font-mono tabular-nums">
+					{s.firstCorrect} / {s.total}
+				</p>
+				<p>{M.summaryLine(s.corrected, s.remaining)}</p>
+			</section>
+			<div className="flex flex-wrap gap-3">
+				<Button
+					size="lg"
+					variant={due ? 'default' : 'outline'}
+					disabled={!due || start.isPending}
+					onClick={() => begin(true)}
+				>
+					{M.review(due)}
+				</Button>
+				<Button
+					size="lg"
+					variant={due ? 'outline' : 'default'}
+					disabled={start.isPending}
+					onClick={() => begin(false)}
+				>
+					<Play aria-hidden="true" />
+					{M.practiceAgain}
+				</Button>
+				<Button
+					size="lg"
+					variant="ghost"
+					onClick={() => navigate(R.arcadeTopic(s.topicId))}
+				>
+					{M.backToTopic}
+				</Button>
+			</div>
+			{s.mistakes.length > 0 && (
+				<section className="space-y-3">
+					<h2 className="type-h2">{M.mistakes}</h2>
+					{s.mistakes.map((item) => {
+						const challenge = toChallenge(item);
+						return (
+							<article
+								key={item.position}
+								className="space-y-2 rounded-container border border-border-default bg-surface-default p-4"
+							>
+								<p className="type-small text-text-subtle">
+									{gameNames[item.game]}
+								</p>
+								<h3 className="type-h3">{item.prompt}</h3>
+								{item.steps.length > 0 && (
+									<ol className="list-inside list-decimal">
+										{item.steps.map((step, i) => (
+											<li key={i}>{step}</li>
+										))}
+									</ol>
+								)}
+								{item.feedback && (
+									<>
+										<p>
+											{M.yourAnswer} ·{' '}
+											{describe(challenge, item.feedback.answer)}
+										</p>
+										<p>
+											{M.correctAnswer} ·{' '}
+											<strong>
+												{describe(challenge, item.feedback.solution)}
+											</strong>
+										</p>
+										<p className="text-text-subtle">
+											{item.feedback.explanation}
+										</p>
+									</>
+								)}
+							</article>
+						);
+					})}
+				</section>
+			)}
+		</div>
+	);
+}

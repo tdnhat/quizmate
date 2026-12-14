@@ -165,3 +165,15 @@ export const FAMILY_ENDPOINTS = {
 	digests: 'analytics/weekly-digests/mine',
 	read: (id: number) => `analytics/weekly-digests/${id}/read`,
 } as const;
+
+export const ARCADE_ENDPOINTS = {
+	topics: 'arcade/topics',
+	topic: (id: number) => `arcade/topics/${id}`,
+	sessions: 'arcade/sessions',
+	session: (id: number) => `arcade/sessions/${id}`,
+	answers: (id: number) => `arcade/sessions/${id}/answers`,
+	retry: (id: number) => `arcade/sessions/${id}/retry`,
+	finish: (id: number) => `arcade/sessions/${id}/finish`,
+	summary: (id: number) => `arcade/sessions/${id}/summary`,
+	history: 'arcade/history',
+} as const;

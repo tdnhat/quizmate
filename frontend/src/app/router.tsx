@@ -2,7 +2,14 @@ import { useAccountUpdates } from './use-account-updates';
 import { lazy, useEffect } from 'react';
 import { createBrowserRouter, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
+import { isArcadePracticeEnabled } from '@/config/feature-flags';
 import { LoginPage, RegisterPage, SettingsPage } from '@/features/account/lazy';
+import {
+	ArcadeHomePage,
+	ArcadeSessionPage,
+	ArcadeSummaryPage,
+	ArcadeTopicPage,
+} from '@/features/arcade/lazy';
 import { CurriculumManagementPage } from '@/features/curriculum-management/lazy';
 import { SubjectsPage, SubjectDetailPage } from '@/features/curriculum/lazy';
 import { HomePage } from '@/features/discover/lazy';
@@ -82,6 +89,29 @@ const devRoutes = import.meta.env.DEV
 		]
 	: [];
 
+// Arcade practice is for students and stays out of the router until its flag is on.
+const arcade = isArcadePracticeEnabled();
+const arcadeFocusRoutes = arcade
+	? [
+			{
+				element: <RequireRole role="Student" />,
+				children: [{ path: '/arcade/sessions/:sessionId', element: <ArcadeSessionPage /> }],
+			},
+		]
+	: [];
+const arcadeAppRoutes = arcade
+	? [
+			{
+				element: <RequireRole role="Student" />,
+				children: [
+					{ path: APP_ROUTES.arcade, element: <ArcadeHomePage /> },
+					{ path: '/arcade/topics/:topicId', element: <ArcadeTopicPage /> },
+					{ path: '/arcade/sessions/:sessionId/summary', element: <ArcadeSummaryPage /> },
+				],
+			},
+		]
+	: [];
+
 export const router = createBrowserRouter([
 	{
 		element: <RootProviders />,
@@ -101,6 +131,7 @@ export const router = createBrowserRouter([
 								path: '/assignments/:assignmentId/take',
 								element: <AssignmentTakePage />,
 							},
+							...arcadeFocusRoutes,
 						],
 					},
 					{
@@ -167,6 +198,7 @@ export const router = createBrowserRouter([
 							{ path: APP_ROUTES.questionBank, element: <QuestionBankPage /> },
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
+							...arcadeAppRoutes,
 							{ path: APP_ROUTES.quizCreate, element: <CreateQuizPage /> },
 							{ path: '/quizzes/:id/edit', element: <EditQuizPage /> },
 							{

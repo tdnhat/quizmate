@@ -25,6 +25,7 @@ internal sealed class ArcadeQueryService(IArcadeSessionRepository sessions,
         var latest = approved.Where(c => !approved.Any(n => n.TopicId == c.TopicId
             && n.Code == c.Code && n.Revision > c.Revision));
         var played = progress.GetQuery(r => r.StudentId == user.Id);
+        var open = sessions.GetQuery(s => s.StudentId == user.Id && s.FinishedAt == null);
         var active = topics.GetQuery().Active();
         if (id.HasValue) active = active.Where(t => t.Id == id.Value);
         return await active.Where(t => latest.Count(c => c.TopicId == t.Id) >= ArcadeSession.RoundSize
@@ -33,7 +34,9 @@ internal sealed class ArcadeQueryService(IArcadeSessionRepository sessions,
             .Select(t => new ArcadeTopicResponse(t.Id, t.Name, t.Subject.Name, t.Subject.Grade.Name,
                 latest.Count(c => c.TopicId == t.Id),
                 played.Count(r => r.TopicId == t.Id && r.NeedsReview),
-                played.Where(r => r.TopicId == t.Id).Max(r => (DateTime?)r.LastPlayedAt)))
+                played.Where(r => r.TopicId == t.Id).Max(r => (DateTime?)r.LastPlayedAt),
+                open.Where(s => s.TopicId == t.Id).OrderByDescending(s => s.StartedAt)
+                    .ThenByDescending(s => s.Id).Select(s => (int?)s.Id).FirstOrDefault()))
             .ToListAsync(ct);
     }
 
