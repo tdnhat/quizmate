@@ -55,7 +55,7 @@ Tất cả đường dẫn dưới đây có prefix `/api/arcade`. Chỉ chủ p
 | POST /sessions/{id}/answers | Gửi position, requestId dạng UUID và answer dạng mảng số. Nhận ngay kết quả, đáp án và giải thích. |
 | POST /sessions/{id}/retry | Sau vòng chính, thêm một lượt cho các câu sai. Nhận ID phiên và lấy lại session. |
 | POST /sessions/{id}/finish | Kết thúc khi đã trả lời đủ. Có thể bỏ qua retry. Nhận ID phiên. |
-| GET /sessions/{id}/summary | Tổng số câu chính, đúng lần đầu, đã sửa, còn sai và chi tiết lỗi ban đầu |
+| GET /sessions/{id}/summary | Tổng số câu chính, đúng lần đầu, đã sửa, còn sai, chi tiết lỗi ban đầu và `correctedPositions` |
 | GET /history?topicId=1&page=1&pageSize=20 | Lịch sử đã hoàn thành, mới nhất trước. Bỏ topicId để lấy mọi chủ đề. PageSize tối đa 100. |
 
 Position bắt đầu từ 0 và tiếp tục tăng trong vòng retry. Gửi ID gốc của lựa chọn theo thứ tự người học đặt vào ô, không gửi vị trí sau khi đảo. Với repair, phần tử đầu là chỉ số bước tính từ 0.

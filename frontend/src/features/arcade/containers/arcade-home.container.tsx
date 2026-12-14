@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { BookOpen, ChevronRight } from '@/shared/icons';
+import { BookOpen, ChevronRight, History } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
@@ -50,12 +50,27 @@ export default function ArcadeHomeContainer() {
 
 	return (
 		<div className="page-reading space-y-6">
-			<PageHeader title={M.title} subtitle={M.subtitle} />
+			<PageHeader
+				title={M.title}
+				subtitle={M.subtitle}
+				actions={
+					<Button variant="outline" className="min-h-11" asChild>
+						<Link to={R.arcadeHistory}>
+							<History aria-hidden="true" />
+							{M.history}
+						</Link>
+					</Button>
+				}
+			/>
 			{recent && (
 				<section className="flex flex-wrap items-center justify-between gap-4 rounded-container border border-border-default bg-surface-default p-5">
 					<div className="min-w-0">
 						<p className="type-small text-text-subtle">{M.continueEyebrow}</p>
 						<h2 className="type-h2 wrap-anywhere">{recent.name}</h2>
+						<p className="type-small text-text-subtle">
+							{recent.subject} · {recent.grade} ·{' '}
+							{M.continueReview(recent.reviewCount)}
+						</p>
 					</div>
 					<Button size="lg" asChild>
 						<Link

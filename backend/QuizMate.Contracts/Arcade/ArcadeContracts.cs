@@ -14,5 +14,5 @@ public sealed record ArcadeItemResponse(int Position, bool IsRetry, string Game,
 public sealed record ArcadeSessionResponse(int Id, int TopicId, bool Review, DateTime StartedAt,
     DateTime? FinishedAt, ArcadeItemResponse[] Items);
 public sealed record ArcadeSummaryResponse(int Id, int TopicId, DateTime FinishedAt, int Total,
-    int FirstCorrect, int Corrected, int Remaining, ArcadeItemResponse[] Mistakes);
+    int FirstCorrect, int Corrected, int Remaining, ArcadeItemResponse[] Mistakes, int[] CorrectedPositions);
 public sealed record ArcadeHistoryResponse(int Id, int TopicId, DateTime FinishedAt, int Total, int FirstCorrect, int Corrected);

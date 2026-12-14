@@ -1,0 +1,151 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '@/shared/api/api-error';
+import { arcadeApi } from '../api/arcade.api';
+import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
+import type { ArcadeItemResponse } from '../models/response/arcade.response';
+import ArcadeHistoryContainer from './arcade-history.container';
+import ArcadeSummaryContainer from './arcade-summary.container';
+
+const topic = {
+	id: 2,
+	name: 'Prime numbers',
+	subject: 'Maths',
+	grade: 'Grade 6',
+	challengeCount: 8,
+	reviewCount: 1,
+	lastPlayedAt: null,
+	activeSessionId: null,
+};
+
+function mistake(position: number, prompt: string): ArcadeItemResponse {
+	return {
+		position,
+		isRetry: false,
+		game: 'odd',
+		prompt,
+		slots: 1,
+		steps: [],
+		choices: [
+			{ id: 0, text: 'Seven' },
+			{ id: 1, text: 'Nine' },
+		],
+		feedback: {
+			position,
+			answer: [0],
+			correct: false,
+			solution: [1],
+			explanation: 'Nine is 3 × 3.',
+		},
+	};
+}
+
+function renderAt(path: string) {
+	render(
+		<QueryClientProvider
+			client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+		>
+			<MemoryRouter initialEntries={[path]}>
+				<Routes>
+					<Route path="/arcade/history" element={<ArcadeHistoryContainer />} />
+					<Route
+						path="/arcade/sessions/:sessionId/summary"
+						element={<ArcadeSummaryContainer />}
+					/>
+					<Route path="/arcade/sessions/:sessionId" element={<p>Session page</p>} />
+				</Routes>
+			</MemoryRouter>
+		</QueryClientProvider>,
+	);
+}
+
+describe('Arcade summary', () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	it('says which mistakes were corrected in the retry round', async () => {
+		vi.spyOn(arcadeApi, 'topic').mockResolvedValue(topic);
+		vi.spyOn(arcadeApi, 'summary').mockResolvedValue({
+			id: 4,
+			topicId: 2,
+			finishedAt: '2026-12-14T10:00:00Z',
+			total: 8,
+			firstCorrect: 6,
+			corrected: 1,
+			remaining: 1,
+			mistakes: [mistake(0, 'Which is not prime?'), mistake(3, 'Which is even?')],
+			correctedPositions: [0],
+		});
+		renderAt('/arcade/sessions/4/summary');
+		const first = (await screen.findByRole('heading', { name: 'Which is not prime?' })).closest(
+			'article',
+		)!;
+		expect(within(first).getByText(M.correctedBadge)).toBeInTheDocument();
+		const second = screen.getByRole('heading', { name: 'Which is even?' }).closest('article')!;
+		expect(within(second).getByText(M.stillToReview)).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: M.review(1) })).toBeEnabled();
+	});
+
+	it('returns to an unfinished session', async () => {
+		vi.spyOn(arcadeApi, 'summary').mockRejectedValue(
+			new ApiError({ status: 409, title: 'Conflict', message: 'Finish practice first.' }),
+		);
+		renderAt('/arcade/sessions/4/summary');
+		expect(await screen.findByText('Session page')).toBeInTheDocument();
+	});
+});
+
+describe('Arcade history', () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	it('filters by topic from the address and names each topic', async () => {
+		vi.spyOn(arcadeApi, 'topics').mockResolvedValue([topic]);
+		const history = vi.spyOn(arcadeApi, 'history').mockResolvedValue({
+			items: [
+				{
+					id: 9,
+					topicId: 2,
+					finishedAt: '2026-12-14T10:00:00Z',
+					total: 8,
+					firstCorrect: 6,
+					corrected: 2,
+				},
+				{
+					id: 8,
+					topicId: 5,
+					finishedAt: '2026-12-13T10:00:00Z',
+					total: 8,
+					firstCorrect: 8,
+					corrected: 0,
+				},
+			],
+			totalCount: 2,
+			page: 1,
+			pageSize: 20,
+		});
+		renderAt('/arcade/history?topic=2');
+		expect(
+			await screen.findByText('Prime numbers', { selector: 'strong' }),
+		).toBeInTheDocument();
+		expect(screen.getByText(M.unknownTopic)).toBeInTheDocument();
+		expect(screen.getByText(M.correctedCount(2))).toBeInTheDocument();
+		expect(history).toHaveBeenCalledWith(2, { page: 1, pageSize: 20 }, expect.anything());
+		expect(within(screen.getAllByRole('list').at(-1)!).getAllByRole('link')[0]).toHaveAttribute(
+			'href',
+			'/arcade/sessions/9/summary',
+		);
+	});
+
+	it('invites a first session when there is no history', async () => {
+		vi.spyOn(arcadeApi, 'topics').mockResolvedValue([]);
+		vi.spyOn(arcadeApi, 'history').mockResolvedValue({
+			items: [],
+			totalCount: 0,
+			page: 1,
+			pageSize: 20,
+		});
+		renderAt('/arcade/history');
+		expect(await screen.findByText(M.historyEmpty)).toBeInTheDocument();
+	});
+});

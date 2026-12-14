@@ -15,7 +15,7 @@ export default function ArcadeTopicContainer() {
 	const id = parseEntityId(useParams().topicId) ?? 0;
 	const navigate = useNavigate();
 	const topic = useArcadeTopic(id);
-	const history = useArcadeHistory(id || undefined, 5);
+	const history = useArcadeHistory(id || undefined, 1, 5);
 	const start = useStartArcade();
 	const t = topic.data;
 
@@ -94,7 +94,14 @@ export default function ArcadeTopicContainer() {
 			{history.isError ? (
 				<LoadError mode="inline" onRetry={() => void history.refetch()} />
 			) : history.data ? (
-				<PracticeHistory entries={history.data.items} />
+				<PracticeHistory
+					entries={history.data.items}
+					more={
+						history.data.totalCount > history.data.items.length
+							? `${R.arcadeHistory}?topic=${id}`
+							: undefined
+					}
+				/>
 			) : (
 				<Skeleton className="h-32" />
 			)}

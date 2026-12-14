@@ -63,6 +63,7 @@ public sealed class ArcadeApiTests(QuizMateApiFactory api)
         var summary = await student.GetAsync<ArcadeSummaryResponse>(url + "/summary");
         Assert.Equal((8, 7, 1, 0), (summary.Total, summary.FirstCorrect, summary.Corrected, summary.Remaining));
         Assert.Single(summary.Mistakes);
+        Assert.Equal([0], summary.CorrectedPositions);
         var finished = await student.GetAsync<ArcadeTopicResponse>(details);
         Assert.Equal((0, (int?)null), (finished.ReviewCount, finished.ActiveSessionId));
         var history = $"/api/arcade/history?topicId={topic}";

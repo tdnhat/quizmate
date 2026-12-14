@@ -1,6 +1,6 @@
 # Arcade — Frontend
 
-Phase 3 và 4 của [kế hoạch Arcade](12-arcade-redesign-plan.md). Frontend gọi [Arcade API](14-arcade-api.md) để tạo, tiếp tục và kết thúc lượt luyện.
+Phase 3, 4 và 5 của [kế hoạch Arcade](12-arcade-redesign-plan.md). Frontend gọi [Arcade API](14-arcade-api.md) để tạo, tiếp tục và kết thúc lượt luyện.
 
 ## Bật tính năng
 
@@ -11,9 +11,8 @@ Build frontend với `VITE_ARCADE_PRACTICE=true`. Khi cờ tắt, router không 
 | `/arcade` | AppLayout | Tiếp tục lượt gần nhất, tìm và lọc chủ đề theo khối, môn và câu cần ôn |
 | `/arcade/topics/:topicId` | AppLayout | Tổng quan, bắt đầu, tiếp tục, ôn sai và 5 lượt gần nhất |
 | `/arcade/sessions/:sessionId` | FocusLayout | Chơi lượt chính, phản hồi, thử lại câu sai và kết thúc |
-| `/arcade/sessions/:sessionId/summary` | AppLayout | Tổng kết, lỗi ban đầu và đường luyện tiếp |
-
-Lịch sử đầy đủ tại `/arcade/history` thuộc Phase 5.
+| `/arcade/sessions/:sessionId/summary` | AppLayout | Tổng kết, lỗi ban đầu kèm trạng thái đã sửa và đường luyện tiếp |
+| `/arcade/history` | AppLayout | Lịch sử phân trang, lọc theo chủ đề qua `?topic=` |
 
 ## Cấu trúc
 
@@ -38,9 +37,19 @@ Mỗi game có module riêng trong `views/boards`, dùng chung `BoardFrame` (hư
 
 Prompt Recall có thể chứa `___` cho từng ô. Khi số `___` bằng `slots`, câu được hiển thị trên board với ô trống tại chỗ và tiêu đề đổi thành Complete the statement. Nếu không, các ô xếp thành một hàng dưới câu hỏi.
 
+## Vòng lặp luyện tập (Phase 5)
+
+- **Ôn sai**: trang chủ đề, tổng kết và thẻ tiếp tục ở trang chủ hiện số câu cần ôn. Review mistakes tạo phiên chỉ gồm các câu đó. Trả lời đúng gỡ câu khỏi danh sách ngay khi Check.
+- **Tổng kết**: mỗi lỗi ban đầu có nhãn Corrected hoặc Not corrected theo kết quả vòng thử lại của chính phiên đó. Mở lại từ lịch sử giữ nguyên kết quả lúc kết thúc. Mở tổng kết của phiên chưa xong sẽ chuyển về phiên.
+- **Lịch sử**: liệt kê phiên đã kết thúc, mới nhất trước, gồm chủ đề, thời gian, số đúng lần đầu và số đã sửa. Trang chủ đề hiện 5 phiên gần nhất và View all khi còn nhiều hơn.
+- **Khôi phục phiên**: `sessionStorage` (`quizmate.arcade.view.{id}`) nhớ câu đang xem phản hồi. Tải lại trang hoặc Continue mở lại đúng phản hồi đó, sau đó Next đến câu chưa làm. Khi bộ nhớ bị chặn, phiên tiếp tục từ câu chưa làm.
+- **Xử lý lỗi**: Check lỗi mạng giữ lựa chọn, đọc lại session và cho gửi lại với cùng `requestId`. Lỗi Retry hoặc Finish hiện ngay dưới phản hồi. Phiên, chủ đề hoặc tổng kết không tồn tại hiện trang lỗi có Retry. Lỗi tải lịch sử hiện inline.
+
 ## Thay đổi backend
 
 `ArcadeTopicResponse` có thêm `activeSessionId`, là phiên chưa kết thúc mới nhất của học sinh trong chủ đề. Trang chủ và trang chủ đề dùng giá trị này cho Continue.
+
+`ArcadeSummaryResponse` có thêm `correctedPositions`, là vị trí các lỗi ban đầu đã trả lời đúng ở vòng thử lại.
 
 ## Kiểm chứng
 
@@ -48,4 +57,6 @@ Prompt Recall có thể chứa `___` cho từng ô. Khi số `___` bằng `slots
 - [x] Integration test kiểm tra `activeSessionId` khi bắt đầu và sau khi kết thúc.
 - [x] Vitest cho từng board: điền, thay, gỡ, Undo, Reset, kéo thả, đổi bước và trạng thái sau Check.
 - [x] Chơi trọn một lượt Địa lý Việt Nam trên trình duyệt với stack riêng: migration trên database mới, nhập 24 câu mẫu qua `POST /api/arcade/challenges/import`, đăng nhập Student, chơi đủ bốn game, sai 2 câu, reload giữa lượt, Retry mistakes rồi xem tổng kết 6/8 với 2 câu đã sửa.
+- [x] Vitest cho tổng kết (nhãn đã sửa, chuyển về phiên chưa xong), lịch sử (lọc, tên chủ đề, trạng thái trống) và khôi phục phản hồi sau reload.
+- [x] Trên stack riêng: một lượt Fractions còn 2 câu cần ôn, tổng kết hiện đúng nhãn, Review mistakes, reload giữ phản hồi, Exit rồi Continue, hoàn tất ôn về 0 câu cần ôn, lịch sử lọc theo chủ đề hiện cả hai phiên.
 - [ ] Kiểm tra light/dark, 320px, zoom 200% và bàn phím trên các trang mới.

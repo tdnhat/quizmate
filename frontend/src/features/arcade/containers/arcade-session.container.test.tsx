@@ -25,7 +25,7 @@ function turn(position: number, prompt: string): ArcadeItemResponse {
 	};
 }
 
-function openSession() {
+function openSession(answeredFirst = false) {
 	const run: ArcadeSessionResponse = {
 		id: 4,
 		topicId: 2,
@@ -34,6 +34,14 @@ function openSession() {
 		finishedAt: null,
 		items: [turn(0, 'Which number is not prime?'), turn(1, 'Which number is prime?')],
 	};
+	if (answeredFirst)
+		run.items[0].feedback = {
+			position: 0,
+			answer: [0],
+			correct: false,
+			solution: [1],
+			explanation: 'Nine is 3 × 3.',
+		};
 	vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 	vi.spyOn(arcadeApi, 'session').mockImplementation(async () => structuredClone(run));
 	vi.spyOn(arcadeApi, 'topic').mockResolvedValue({
@@ -81,6 +89,23 @@ function openSession() {
 describe('Arcade session', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
+		sessionStorage.clear();
+	});
+
+	it('shows the feedback that was on screen before a reload', async () => {
+		sessionStorage.setItem('quizmate.arcade.view.4', '0');
+		openSession(true);
+		expect(await screen.findByRole('heading', { name: M.incorrect })).toBeInTheDocument();
+		expect(
+			screen.getByRole('heading', { name: 'Which number is not prime?' }),
+		).toBeInTheDocument();
+	});
+
+	it('resumes at the next challenge when no feedback was open', async () => {
+		openSession(true);
+		expect(
+			await screen.findByRole('heading', { name: 'Which number is prime?' }),
+		).toBeInTheDocument();
 	});
 
 	it('checks each turn, resends a lost answer once and finishes', async () => {

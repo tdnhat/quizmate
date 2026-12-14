@@ -57,6 +57,8 @@ export interface ArcadeSummaryResponse {
 	corrected: number;
 	remaining: number;
 	mistakes: ArcadeItemResponse[];
+	/** Positions of mistakes that were answered correctly in the retry round. */
+	correctedPositions: number[];
 }
 
 export interface ArcadeHistoryResponse {

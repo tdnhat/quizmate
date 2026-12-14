@@ -5,6 +5,7 @@ import { APP_ROUTES } from '@/config/app-routes';
 import { isArcadePracticeEnabled } from '@/config/feature-flags';
 import { LoginPage, RegisterPage, SettingsPage } from '@/features/account/lazy';
 import {
+	ArcadeHistoryPage,
 	ArcadeHomePage,
 	ArcadeSessionPage,
 	ArcadeSummaryPage,
@@ -106,6 +107,7 @@ const arcadeAppRoutes = arcade
 				children: [
 					{ path: APP_ROUTES.arcade, element: <ArcadeHomePage /> },
 					{ path: '/arcade/topics/:topicId', element: <ArcadeTopicPage /> },
+					{ path: APP_ROUTES.arcadeHistory, element: <ArcadeHistoryPage /> },
 					{ path: '/arcade/sessions/:sessionId/summary', element: <ArcadeSummaryPage /> },
 				],
 			},

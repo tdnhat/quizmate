@@ -20,6 +20,7 @@ import {
 import { gameNames } from '../models/challenge.model';
 import type { ArcadeSessionResponse } from '../models/response/arcade.response';
 import { sessionState, toChallenge } from '../utils/session-state';
+import { readView, writeView } from '../utils/view-store';
 import { boardHeading, boards } from '../views/boards';
 import { ChallengeFeedback } from '../views/challenge-feedback.view';
 import { SessionHeader } from '../views/session-header.view';
@@ -48,14 +49,18 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 	const retry = useRetryArcade(run.id);
 	const finish = useFinishArcade(run.id);
 	const [exiting, setExiting] = useState(false);
-	// The checked turn stays on screen until the learner moves on.
-	const [viewing, setViewing] = useState<number>();
+	// The checked turn stays on screen until the learner moves on, also across a reload.
+	const [viewing, setView] = useState(() => readView(run.id));
+	const setViewing = (position?: number) => {
+		setView(position);
+		writeView(run.id, position);
+	};
 	const heading = useRef<HTMLHeadingElement>(null);
 	const feedbackRef = useRef<HTMLDivElement>(null);
 
 	const state = sessionState(run.items);
 	const item =
-		state.ordered.find((turn) => turn.position === viewing) ??
+		state.ordered.find((turn) => turn.position === viewing && turn.feedback) ??
 		state.pending ??
 		state.ordered[state.ordered.length - 1];
 	const feedback = item?.feedback;
@@ -83,7 +88,12 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 	}
 
 	function complete() {
-		finish.mutate(undefined, { onSuccess: () => navigate(R.arcadeSummary(run.id)) });
+		finish.mutate(undefined, {
+			onSuccess: () => {
+				writeView(run.id, undefined);
+				navigate(R.arcadeSummary(run.id));
+			},
+		});
 	}
 
 	return (

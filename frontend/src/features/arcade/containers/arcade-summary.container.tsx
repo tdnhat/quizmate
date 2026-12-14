@@ -1,11 +1,12 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDateTime } from '@/lib/format';
-import { getApiErrorMessage } from '@/shared/api/api-error';
+import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { Play } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
@@ -22,6 +23,9 @@ export default function ArcadeSummaryContainer() {
 	const start = useStartArcade();
 	const t = topic.data;
 
+	// An unfinished session has no summary yet: send the learner back to it.
+	if (isApiError(summary.error) && summary.error.status === 409)
+		return <Navigate to={R.arcadeSession(id)} replace />;
 	if (!id || summary.isError)
 		return (
 			<LoadError
@@ -95,9 +99,16 @@ export default function ArcadeSummaryContainer() {
 								key={item.position}
 								className="space-y-2 rounded-container border border-border-default bg-surface-default p-4"
 							>
-								<p className="type-small text-text-subtle">
-									{gameNames[item.game]}
-								</p>
+								<div className="flex flex-wrap items-center gap-2">
+									<span className="type-small text-text-subtle">
+										{gameNames[item.game]}
+									</span>
+									{s.correctedPositions.includes(item.position) ? (
+										<StatusBadge tone="success">{M.correctedBadge}</StatusBadge>
+									) : (
+										<StatusBadge tone="warning">{M.stillToReview}</StatusBadge>
+									)}
+								</div>
 								<h3 className="type-h3">{item.prompt}</h3>
 								{item.steps.length > 0 && (
 									<ol className="list-inside list-decimal">

@@ -59,9 +59,13 @@ internal sealed class ArcadeQueryService(IArcadeSessionRepository sessions,
     {
         var run = await LoadAsync(id, ct);
         var score = run.GetSummary();
+        var mistakes = run.Turns.Where(i => !i.IsRetry && !i.Answer!.IsCorrect).OrderBy(i => i.Position).ToList();
+        // A challenge appears once per main round, so its retry turn shares the challenge ID.
+        var fixedIds = run.Turns.Where(i => i.IsRetry && i.Answer?.IsCorrect == true)
+            .Select(i => i.ChallengeId).ToHashSet();
         return new(run.Id, run.TopicId, run.FinishedAt!.Value, score.Total, score.FirstCorrect,
-            score.Corrected, score.Remaining, run.Turns.Where(i => !i.IsRetry && !i.Answer!.IsCorrect)
-                .OrderBy(i => i.Position).Select(ArcadeRead.Item).ToArray());
+            score.Corrected, score.Remaining, mistakes.Select(ArcadeRead.Item).ToArray(),
+            mistakes.Where(i => fixedIds.Contains(i.ChallengeId)).Select(i => i.Position).ToArray());
     }
 
     public async Task<PagingResult<ArcadeHistoryResponse>> HistoryAsync(int? topicId, int page, int pageSize, CancellationToken ct)
