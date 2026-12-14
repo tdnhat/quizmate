@@ -97,7 +97,7 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 |---|---|
 | **Take** | Play a quiz alone, outside any quiz session (`TakeQuizResponse`). |
 | **Classic** | The standard Solo answer controls. |
-| **Arcade** | Topic-based practice with short challenges, immediate feedback and its own review queue. Currently a [development prototype](docs/arcade/13-arcade-prototype.md). |
+| **Arcade** | Topic-based practice with short challenges, immediate feedback and its own review queue. See [Arcade practice and rollout](docs/arcade/README.md). |
 | **Arcade challenge** | One learning task in Recall, Odd one out, Build it or Find the mistake. |
 | **Arcade session** | A practice or review round for one topic, including an optional second pass over mistakes. Independent of Solo results. |
 | **Solo Arcade pilot** | Earlier optional Solo presentation using Connect, Timeline and Knowledge Runner. Mixed Play selects a compatible game per question and keeps Classic for the rest. |
@@ -136,7 +136,7 @@ See [WebSockets area](kb/areas/websockets.md).
 
 ## V2 domain terms
 
-Active V2 domain terms ([V2 architecture plan](docs/v2-architecture-plan.md)).
+See the [architecture overview](kb/architecture/overview.md) and [domain model](kb/architecture/domain-model.md).
 
 ### Curriculum
 

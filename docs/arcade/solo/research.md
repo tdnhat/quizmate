@@ -14,7 +14,7 @@ Desk research reviewed on 2026-12-13. The product guides establish available int
 
 [Sailer and Homner, The Gamification of Learning (2020)](https://link.springer.com/article/10.1007/s10648-019-09498-w) reported positive aggregate effects across cognitive, motivational and behavioral outcomes. Motivational and behavioral findings were less stable in higher-rigor subsets. The analysis covers varied interventions and cannot predict the effect of a particular game here.
 
-Test three hypotheses separately. Connect may reduce the effort of navigating dropdowns. Timeline may make sequence errors easier to spot before submission. Runner may increase voluntary replay while introducing accidental selections. Compare corrections, unintentional inputs and next-day recall against Classic in the [pilot](07-testing-and-metrics.md).
+Test three hypotheses separately. Connect may reduce the effort of navigating dropdowns. Timeline may make sequence errors easier to spot before submission. Runner may increase voluntary replay while introducing accidental selections. Compare corrections, unintentional inputs and next-day recall against Classic in the [pilot](testing.md).
 
 ## Why these three first?
 

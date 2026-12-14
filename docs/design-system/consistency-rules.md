@@ -1,6 +1,6 @@
 # Consistency rules
 
-Mỗi quy tắc có mã để guideline, review và test tham chiếu. Cột "Sửa issue": mã `I-` là issue của đợt audit redesign 2026-12-13 (đã xóa khỏi docs, xem lịch sử git); mã `H` là mục hiện trạng trong [kế hoạch UX thống nhất](../ux-consistency-plan.md) (2026-12-14), nơi có lý do và danh sách trang cần sửa.
+Dùng mã CR khi review giao diện và viết test. Cột "Sửa issue" đối chiếu với hai đợt khảo sát trong lịch sử Git. Mã `I-` thuộc đợt ngày 13/12/2026 và mã `H` thuộc đợt ngày 14/12/2026.
 
 | Mã | Quy tắc | Sửa issue |
 | --- | --- | --- |
