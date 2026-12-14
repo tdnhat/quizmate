@@ -132,6 +132,6 @@ One message shape, `WebSocketMessage { action, data { messageContentType, messag
 
 - Guest participants have **negative** `userId`s; key session lists by `participantId`.
 - `useRealtime` does not connect; the leaderboard on quiz detail gets pushes only if another screen in the tab connected.
-- Feature cycle between `library` and `quiz-studio`; do not add to it.
+- Quiz writes use the shared cache prefix in `frontend/src/shared/api/library-key.ts`. Importing the Library barrel here would reintroduce a cycle through Studio and quiz queries.
 - Backend timestamps may lack an offset; parse with `parseServerDate` (`frontend/src/lib/server-date.ts`).
 - Data cached under two key factories (discover vs quizzes and curriculum) does not refresh together.

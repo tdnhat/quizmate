@@ -1,4 +1,4 @@
-import { libraryKeys } from '@/features/library';
+import { libraryKey } from '@/shared/api/library-key';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api/api-error';
 import { isAdmin } from '@/shared/auth/permissions';
@@ -63,7 +63,7 @@ export function useSubmitResultMutation() {
 	return useMutation({
 		mutationFn: (request: SubmitResultRequest) => quizzesApi.submitResult(request),
 		onSuccess: () => {
-			void client.invalidateQueries({ queryKey: libraryKeys.all });
+			void client.invalidateQueries({ queryKey: libraryKey });
 			void client.invalidateQueries({ queryKey: quizzesKeys.results(), refetchType: 'none' });
 			notify.success(TAKE_QUIZ_MESSAGES.submittedToast);
 		},
@@ -95,6 +95,19 @@ export function useManagedQuizzes(filter: ListQuizzesRequest) {
 		gcTime: 0,
 	});
 }
+export function useAdjacentResult() {
+	const client = useQueryClient();
+	const { user } = useSession();
+	return useMutation({
+		mutationFn: (filter: ListAllResultsRequest) => client.fetchQuery({
+			queryKey: quizzesKeys.allResults(user?.id ?? 0, filter),
+			queryFn: ({ signal }) => quizzesApi.allResults(filter, signal),
+			gcTime: 0,
+			retry: false,
+		}),
+	});
+}
+
 export function useAllResults(filter: ListAllResultsRequest) {
 	const { user } = useSession();
 	return useQuery({

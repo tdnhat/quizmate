@@ -25,9 +25,9 @@
     },
     "quizzes": {
       "controllers": 3,
-      "operations": 35,
+      "operations": 36,
       "compatibility_routes": 0,
-      "commands": 16,
+      "commands": 17,
       "queries": 13,
       "entities": 6,
       "events": 0,

@@ -75,6 +75,7 @@ export interface QuizSummaryResponse {
 }
 
 export interface QuizResponse extends QuizSummaryResponse {
+	draftVersion?: number;
 	hasUnpublishedChanges: boolean;
 	questions: QuestionResponse[];
 }

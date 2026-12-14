@@ -74,19 +74,19 @@ describe('LibraryContainer', () => {
 			],
 			totalCount: 1,
 			page: 1,
-			pageSize: 12,
+			pageSize: 20,
 		});
 		vi.spyOn(libraryApi, 'listSavedQuizzes').mockResolvedValue({
 			items: [],
 			totalCount: 0,
 			page: 1,
-			pageSize: 12,
+			pageSize: 20,
 		});
 		vi.spyOn(quizzesApi, 'listMyResults').mockResolvedValue({
 			items: [],
 			totalCount: 0,
 			page: 1,
-			pageSize: 10,
+			pageSize: 20,
 		});
 		vi.spyOn(quizSessionsApi, 'listMine').mockResolvedValue([
 			{
@@ -140,13 +140,20 @@ describe('LibraryContainer', () => {
 		expect(screen.getByText('DEF 456')).toBeInTheDocument();
 		expect(screen.getByText('ABC 123')).toBeInTheDocument();
 	});
+	it('restores search, status, sorting and paging from a shared URL', async () => {
+		renderLibrary('/library?search=math&status=Draft&sort=title&pageSize=50&page=2');
+		await waitFor(() => expect(libraryApi.listMyQuizzes).toHaveBeenCalledWith({
+			search: 'math', status: 'Draft', sortBy: 'title', isDescending: false, page: 2, pageSize: 50,
+		}));
+	});
+
 	it('pages the hosted list without requesting it again', async () => {
 		const user = userEvent.setup();
 		const [session] = await quizSessionsApi.listMine();
 		vi.mocked(quizSessionsApi.listMine)
 			.mockClear()
 			.mockResolvedValue(
-				Array.from({ length: 11 }, (_, i) => ({
+				Array.from({ length: 21 }, (_, i) => ({
 					...session,
 					id: i + 1,
 					quizId: i + 1,
@@ -155,10 +162,10 @@ describe('LibraryContainer', () => {
 			);
 		renderLibrary();
 		await user.click(screen.getByRole('tab', { name: LIBRARY_MESSAGES.tabs.sessions }));
-		expect(await screen.findByText('Session 10')).toBeInTheDocument();
-		expect(screen.queryByText('Session 11')).not.toBeInTheDocument();
+		expect(await screen.findByText('Session 20')).toBeInTheDocument();
+		expect(screen.queryByText('Session 21')).not.toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Next page' }));
-		expect(await screen.findByText('Session 11')).toBeInTheDocument();
+		expect(await screen.findByText('Session 21')).toBeInTheDocument();
 		expect(quizSessionsApi.listMine).toHaveBeenCalledTimes(1);
 	});
 

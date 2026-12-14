@@ -10,6 +10,7 @@ export interface Rule {
 export interface Filters {
 	scope: Scope;
 	page: number;
+	pageSize?: number;
 	search?: string;
 	tag?: string;
 	subjectId?: number;

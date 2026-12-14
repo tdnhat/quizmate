@@ -17,7 +17,8 @@ import { useSession } from '@/shared/auth/use-session';
 import { isAdmin } from '@/shared/auth/permissions';
 import { FormField } from '@/shared/forms/form-field';
 import { FormDialog } from '@/shared/ui/form-dialog';
-import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog';
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
+import { UnsavedChangesGuard } from '@/shared/ui/unsaved-changes-guard';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
@@ -29,7 +30,7 @@ import { useBankMutations, useItem } from '../hooks/question-bank.queries';
 import type { Item } from '../models/question-bank';
 import { toBankInput } from '../models/item.mapper';
 
-export function ItemDialog({
+export function BankItem({
 	id,
 	close,
 	initialSubjectId,
@@ -45,17 +46,22 @@ export function ItemDialog({
 	const item = q.isError ? undefined : q.data;
 	const manage = item && (isAdmin(user) || item.ownerId === user?.id);
 	if (!id || (manage && mode === 'edit'))
-		return <Editor initialSubjectId={initialSubjectId} item={item} close={close} />;
+		return (
+			<UnsavedChangesGuard>
+				<Editor initialSubjectId={initialSubjectId} item={item} close={close} />
+			</UnsavedChangesGuard>
+		);
 	if (manage && mode === 'remove')
 		return (
 			<ConfirmDialog
 				open
 				title={M.remove}
-				message={remove.error ? getApiErrorMessage(remove.error) : M.confirm}
+				message={M.confirm}
+				errorMessage={remove.error ? getApiErrorMessage(remove.error) : undefined}
 				confirmText={M.remove}
 				tone="danger"
 				onOpenChange={(o) => {
-					if (!o) close();
+					if (!o) set('details');
 				}}
 				onConfirm={async () => {
 					await remove.mutateAsync(id);
@@ -64,60 +70,52 @@ export function ItemDialog({
 			/>
 		);
 	return (
-		<Dialog
-			open
-			onOpenChange={(o) => {
-				if (!o) close();
-			}}
-		>
-			<DialogContent className="max-h-[85dvh] overflow-y-auto break-words">
-				<DialogTitle>{M.details}</DialogTitle>
-				{q.isError ? (
-					<LoadError mode="inline" onRetry={() => void q.refetch()} />
-				) : !item || q.isFetching ? (
-					<Skeleton className="h-40" />
-				) : (
-					<>
-						<p className="text-sm">
-							{[
-								item.subjectName,
-								item.topicName,
-								item.questionType,
-								item.cognitiveLevel,
-								item.contentFormat,
-							]
-								.filter(Boolean)
-								.join(' · ')}
-						</p>
-						<QuestionContent question={item} />
-						<QuestionMedia question={item} />
-						<h3 className="font-semibold">{M.answers}</h3>
-						<ol className="list-decimal space-y-2 pl-5">
-							{[...item.answers]
-								.sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
-								.map((a) => (
-									<li key={a.id}>
-										{a.text}
-										{a.matchText && ' → ' + a.matchText}
-										{a.isCorrect && ' · ' + M.correct}
-										{a.explanation && <p>{a.explanation}</p>}
-									</li>
-								))}
-						</ol>
-						<p>{item.explanation}</p>
-						<p>{item.tags.join(', ')}</p>
-						{manage && (
-							<div className="flex flex-wrap gap-2">
-								<Button onClick={() => set('edit')}>{M.edit}</Button>
-								<Button variant="outline" onClick={() => set('remove')}>
-									{M.remove}
-								</Button>
-							</div>
-						)}
-					</>
-				)}
-			</DialogContent>
-		</Dialog>
+		<div className="space-y-4 break-words">
+			{q.isError ? (
+				<LoadError mode="inline" onRetry={() => void q.refetch()} />
+			) : !item || q.isFetching ? (
+				<Skeleton className="h-40" />
+			) : (
+				<>
+					<p className="text-sm">
+						{[
+							item.subjectName,
+							item.topicName,
+							item.questionType,
+							item.cognitiveLevel,
+							item.contentFormat,
+						]
+							.filter(Boolean)
+							.join(' · ')}
+					</p>
+					<QuestionContent question={item} />
+					<QuestionMedia question={item} />
+					<h3 className="font-semibold">{M.answers}</h3>
+					<ol className="list-decimal space-y-2 pl-5">
+						{[...item.answers]
+							.sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+							.map((a) => (
+								<li key={a.id}>
+									{a.text}
+									{a.matchText && ' → ' + a.matchText}
+									{a.isCorrect && ' · ' + M.correct}
+									{a.explanation && <p>{a.explanation}</p>}
+								</li>
+							))}
+					</ol>
+					<p>{item.explanation}</p>
+					<p>{item.tags.join(', ')}</p>
+					{manage && (
+						<div className="flex flex-wrap gap-2">
+							<Button onClick={() => set('edit')}>{M.edit}</Button>
+							<Button variant="outline" onClick={() => set('remove')}>
+								{M.remove}
+							</Button>
+						</div>
+					)}
+				</>
+			)}
+		</div>
 	);
 }
 function Editor({
@@ -144,6 +142,7 @@ function Editor({
 			tags: original?.tags ?? [],
 		},
 	});
+	const markSaved = useUnsavedChanges(form.formState.isDirty || save.isPending);
 	const { control } = form;
 	const subjectId = useWatch({ control, name: 'subjectId' });
 	const topics = useTopics(subjectId || undefined);
@@ -157,7 +156,10 @@ function Editor({
 			setError('');
 			save.mutate(
 				{ id: original?.id, input: toBankInput(values, original?.version) },
-				{ onSuccess: close },
+				{ onSuccess: () => {
+					markSaved();
+					close();
+				} },
 			);
 		},
 		() => setError(M.saveError),
@@ -171,7 +173,11 @@ function Editor({
 			isDirty={form.formState.isDirty}
 			isSubmitting={save.isPending}
 			onOpenChange={(o) => {
-				if (!o) close();
+				if (!o) {
+					// FormDialog has already confirmed discarding the changes.
+					markSaved();
+					close();
+				}
 			}}
 			onSubmit={submit}
 		>

@@ -60,16 +60,18 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 				</>
 			) : (
 				<>
-					<Button
-						type="button"
-						size="sm"
-						disabled={pathname === APP_ROUTES.quizCreate}
-						onClick={() => navigate(APP_ROUTES.quizCreate)}
-						className="hidden min-h-9 md:inline-flex"
-					>
-						<Plus aria-hidden="true" />
-						{NAV_MESSAGES.createQuiz}
-					</Button>
+					{pathname !== APP_ROUTES.library && (
+						<Button
+							type="button"
+							size="sm"
+							disabled={pathname === APP_ROUTES.quizCreate}
+							onClick={() => navigate(APP_ROUTES.quizCreate)}
+							className="hidden min-h-9 md:inline-flex"
+						>
+							<Plus aria-hidden="true" />
+							{NAV_MESSAGES.createQuiz}
+						</Button>
+					)}
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<ActionButton

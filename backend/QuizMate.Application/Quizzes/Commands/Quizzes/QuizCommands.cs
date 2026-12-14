@@ -52,7 +52,22 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             _quizCommandService.SaveDraftAsync(command.QuizId, command.Request, cancellationToken);
     }
 
-    public record ArchiveQuizCommand(int Id) : ICommand<int>;
+    public record DiscardQuizDraftCommand(int Id, uint ExpectedDraftVersion) : ICommand<int>;
+
+    internal sealed class DiscardQuizDraftCommandHandler : ICommandHandler<DiscardQuizDraftCommand, int>
+    {
+        private readonly IQuizCommandService _quizCommandService;
+
+        public DiscardQuizDraftCommandHandler(IQuizCommandService quizCommandService)
+        {
+            _quizCommandService = quizCommandService;
+        }
+
+        public Task<int> HandleAsync(DiscardQuizDraftCommand command, CancellationToken cancellationToken) =>
+            _quizCommandService.DiscardDraftAsync(command.Id, command.ExpectedDraftVersion, cancellationToken);
+    }
+
+    public record ArchiveQuizCommand(int Id, uint? ExpectedDraftVersion = null) : ICommand<int>;
 
     internal sealed class ArchiveQuizCommandHandler
         : ICommandHandler<ArchiveQuizCommand, int>
@@ -65,7 +80,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
         }
 
         public Task<int> HandleAsync(ArchiveQuizCommand command, CancellationToken cancellationToken) =>
-            _quizCommandService.ArchiveAsync(command.Id, cancellationToken);
+            _quizCommandService.ArchiveAsync(command.Id, command.ExpectedDraftVersion, cancellationToken);
     }
 
     public record ReactivateQuizCommand(int Id) : ICommand<int>;

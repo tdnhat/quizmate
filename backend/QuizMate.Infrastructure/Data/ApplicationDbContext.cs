@@ -57,7 +57,7 @@ namespace QuizMate.Infrastructure.Data
 
             builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
-            // The legacy Npgsql timestamp switch changes DateTime inference. Pin the type to match InitialCreate.
+            // Keep UTC timestamps aligned with InitialCreate and the default Npgsql mapping.
             foreach (var property in builder.Model.GetEntityTypes().SelectMany(entityType => entityType.GetProperties())
                          .Where(property => property.ClrType == typeof(DateTime) || property.ClrType == typeof(DateTime?)))
             {

@@ -2,6 +2,13 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/config/api-endpoints.ts`, the feature API modules and models under `frontend/src/features/`, and `frontend/src/shared/api/realtime/realtime-codes.ts`.
 
+## 2026-12-14 · Studio revisions and admin results
+
+- Draft reads expose `draftVersion`. Draft updates accept `expectedDraftVersion` in the JSON body. Archive accepts the same optional value in the query string. A stale version returns 409.
+- `POST /api/quizzes/{id:int}/draft/discard?expectedDraftVersion=…` requires a version and management permission. It returns the authoring ID. Refetch the draft for the restored question IDs, answer IDs and version.
+- Publish validation includes `draftVersion`, `questionCount`, `detailsChanged`, `questionsChanged`, `assignmentCount` and `classroomCount`. Confirmation publishes the checked version.
+- Admin `GET /api/results` accepts optional `isPassed`. Filtering uses the stored outcome before pagination. Equal sort values use descending result ID.
+
 ## 2026-12-13: Live answer key once time is up
 
 - New `GET /api/quiz-sessions/{id:int}/questions/{questionId:int}/answer-key` (`UserOrGuestSession`; the host or a participant) returns `QuizSessionAnswerKeyResponse { questionId, correctAnswerIds, correctAnswers, explanation }`. It answers for a question the host has moved past, for any question once the session is completed, and for the open question once its time limit has passed; before that `409`. `403` for anyone else, `404` for a question outside the session. `correctAnswers` holds text lines: the correct choices, a fill-in-the-blank's accepted answers, `left → right` matching pairs, or the ordering items in order.

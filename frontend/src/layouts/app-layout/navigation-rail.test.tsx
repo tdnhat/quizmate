@@ -67,6 +67,11 @@ describe('Main navigation', () => {
 		const groups = buildNavGroups({ role: 'Admin' });
 		expect(activeNavPath(groups, R.quizCreate + '/')).toBe(R.quizCreate);
 		expect(activeNavPath(groups, R.quizReview(7, 3))).toBe(R.quizzes);
+		const fromAdmin = { studioSource: R.adminQuizzes };
+		expect(activeNavPath(groups, R.quizEdit(7), fromAdmin)).toBe(R.adminQuizzes);
+		expect(activeNavPath(groups, R.quizEdit(7))).toBe(R.library);
+		expect(activeNavPath(buildNavGroups({ role: 'Teacher' }), R.quizEdit(7), fromAdmin))
+			.toBe(R.library);
 		expect(activeNavPath(groups, R.adminResult(4))).toBe(R.adminResults);
 		expect(activeNavPath(groups, R.classAssignments(3))).toBe(R.classrooms);
 		expect(activeNavPath(groups, '/quizzes-old')).toBeUndefined();
@@ -92,7 +97,8 @@ describe('Main navigation', () => {
 			'href',
 			R.questionBank,
 		);
-		await user.click(nav.getByRole('link', { name: 'Quizzes' }));
+		nav.getByRole('link', { name: 'Quizzes' }).focus();
+		await user.keyboard('{Enter}');
 		expect(nav.getByRole('link', { current: 'page' })).toHaveAccessibleName('Quizzes');
 	});
 });

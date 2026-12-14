@@ -100,7 +100,10 @@ describe('App shell', () => {
 		const user = userEvent.setup();
 		const before = localStorage.getItem('quizmate-sidebar-state');
 		render(shell('tablet', 'Teacher'));
-		await user.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+		await user.pointer({
+			keys: '[TouchA]',
+			target: screen.getByRole('button', { name: 'Expand sidebar' }),
+		});
 		const drawer = within(await screen.findByRole('dialog'));
 		await user.click(drawer.getByRole('link', { name: 'Classrooms' }));
 		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());

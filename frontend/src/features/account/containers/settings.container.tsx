@@ -1,3 +1,4 @@
+import { UnsavedChangesGuard } from '@/shared/ui/unsaved-changes-guard';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -32,6 +33,14 @@ const PROFILE_FIELDS = ['displayName', 'userName', 'email', 'phoneNumber'] as co
 const PASSWORD_FIELDS = ['currentPassword', 'newPassword', 'confirmPassword'] as const;
 
 export function SettingsContainer() {
+	return (
+		<UnsavedChangesGuard>
+			<SettingsContent />
+		</UnsavedChangesGuard>
+	);
+}
+
+function SettingsContent() {
 	const { user } = useSession();
 	const updateProfileMutation = useUpdateProfileMutation();
 	const uploadAvatarMutation = useUploadAvatarMutation();
@@ -72,8 +81,8 @@ export function SettingsContainer() {
 		mode: 'onTouched',
 	});
 
-	useUnsavedChanges(profileForm.formState.isDirty);
-	useUnsavedChanges(passwordForm.formState.isDirty);
+	useUnsavedChanges(profileForm.formState.isDirty || updateProfileMutation.isPending);
+	useUnsavedChanges(passwordForm.formState.isDirty || changePasswordMutation.isPending);
 	const handleProfileSubmit = profileForm.handleSubmit(async (values) => {
 		try {
 			await updateProfileMutation.mutateAsync({

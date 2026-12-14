@@ -19,7 +19,7 @@ import { useResultById } from '../hooks/quizzes.queries';
 import { ResultBandView } from '../views/result-band.view';
 import { ResultQuestionReviewView } from '../views/result-question-review.view';
 
-export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}) {
+export function QuizResultsContainer({ admin = false, embedded = false }: { admin?: boolean; embedded?: boolean } = {}) {
 	const { quizId: rawQuizId, resultId: rawResultId } = useParams<{
 		quizId: string;
 		resultId: string;
@@ -85,20 +85,22 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 				.sort((a, b) => a.rank - b.rank || a.index - b.index);
 
 	return (
-		<div className="page-reading space-y-6">
-			<PageHeader
-				title={result.quiz.title}
-				breadcrumbs={[
-					admin
-						? { label: ADMIN_MESSAGES.results, to: back }
-						: {
-								label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes,
-								to: APP_ROUTES.quizzes,
-							},
-					{ label: result.quiz.title },
-				]}
-			/>
-			{admin && (
+		<div className={embedded ? 'space-y-4' : 'page-reading space-y-6'}>
+			{embedded ? <h2 className="break-words text-lg font-semibold">{result.quiz.title}</h2> : (
+				<PageHeader
+					title={result.quiz.title}
+					breadcrumbs={[
+						admin
+							? { label: ADMIN_MESSAGES.results, to: back }
+							: {
+									label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes,
+									to: APP_ROUTES.quizzes,
+								},
+						{ label: result.quiz.title },
+					]}
+				/>
+			)}
+			{admin && !embedded && (
 				<p>
 					{ADMIN_MESSAGES.attempt} #{result.id} · {studentName}
 				</p>
@@ -123,48 +125,50 @@ export function QuizResultsContainer({ admin = false }: { admin?: boolean } = {}
 						</div>
 					)}
 					<ResultBandView result={result} />
-					<div className="flex flex-wrap gap-3 border-t border-border-subtle pt-4">
-						{admin ? (
-							<Button asChild variant="outline">
-								<Link to={back}>{ADMIN_MESSAGES.back}</Link>
-							</Button>
-						) : result.assignmentId ? (
-							<Button asChild>
-								<Link to={APP_ROUTES.assignment(result.assignmentId)}>
-									{QUIZ_RESULTS_MESSAGES.backToAssignment}
-								</Link>
-							</Button>
-						) : (
-							<>
-								{missed > 0 && (
-									<Button asChild>
-										<Link
-											to={
-												APP_ROUTES.quizTake(quizId) +
-												'?retryOfResultId=' +
-												result.id
-											}
-										>
-											{QUIZ_RESULTS_MESSAGES.retryMissed(missed)}
-										</Link>
-									</Button>
-								)}
-								<Button
-									type="button"
-									onClick={() => navigate(APP_ROUTES.quizTake(quizId))}
-									variant={missed ? 'outline' : 'default'}
-								>
-									<RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
-									{QUIZ_RESULTS_MESSAGES.retakeButton}
-								</Button>
+					{!embedded && (
+						<div className="flex flex-wrap gap-3 border-t border-border-subtle pt-4">
+							{admin ? (
 								<Button asChild variant="outline">
-									<Link to={APP_ROUTES.quizDetail(quizId)}>
-										{QUIZ_RESULTS_MESSAGES.backToQuizButton}
+									<Link to={back}>{ADMIN_MESSAGES.back}</Link>
+								</Button>
+							) : result.assignmentId ? (
+								<Button asChild>
+									<Link to={APP_ROUTES.assignment(result.assignmentId)}>
+										{QUIZ_RESULTS_MESSAGES.backToAssignment}
 									</Link>
 								</Button>
-							</>
-						)}
-					</div>
+							) : (
+								<>
+									{missed > 0 && (
+										<Button asChild>
+											<Link
+												to={
+													APP_ROUTES.quizTake(quizId) +
+													'?retryOfResultId=' +
+													result.id
+												}
+											>
+												{QUIZ_RESULTS_MESSAGES.retryMissed(missed)}
+											</Link>
+										</Button>
+									)}
+									<Button
+										type="button"
+										onClick={() => navigate(APP_ROUTES.quizTake(quizId))}
+										variant={missed ? 'outline' : 'default'}
+									>
+										<RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+										{QUIZ_RESULTS_MESSAGES.retakeButton}
+									</Button>
+									<Button asChild variant="outline">
+										<Link to={APP_ROUTES.quizDetail(quizId)}>
+											{QUIZ_RESULTS_MESSAGES.backToQuizButton}
+										</Link>
+									</Button>
+								</>
+							)}
+						</div>
+					)}
 				</CardContent>
 			</Card>
 

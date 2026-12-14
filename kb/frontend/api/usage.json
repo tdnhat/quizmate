@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-api-usage/2",
   "counts": {
-    "callSites": 159,
-    "matched": 159,
+    "callSites": 160,
+    "matched": 158,
     "unmatched": 0,
-    "dynamic": 0,
-    "operationsCalled": 156,
-    "operationsUncalled": 4
+    "dynamic": 2,
+    "operationsCalled": 155,
+    "operationsUncalled": 6
   },
   "calls": [
     {
@@ -1361,19 +1361,29 @@
     },
     {
       "verb": "POST",
-      "url": "quizzes/{}/archive",
+      "url": null,
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 70,
+      "line": 71,
       "function": null,
       "area": "quiz-studio",
-      "operationId": "Quiz.ArchiveQuiz",
-      "route": "api/quizzes/{id:int}/archive"
+      "operationId": null,
+      "dynamic": "QUIZ_ENDPOINTS.discardDraft(id) + qs"
+    },
+    {
+      "verb": "POST",
+      "url": null,
+      "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
+      "line": 77,
+      "function": null,
+      "area": "quiz-studio",
+      "operationId": null,
+      "dynamic": "QUIZ_ENDPOINTS.archive(id) + qs"
     },
     {
       "verb": "POST",
       "url": "quizzes/{}/reactivate",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 75,
+      "line": 82,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.ReactivateQuiz",
@@ -1383,7 +1393,7 @@
       "verb": "POST",
       "url": "quizzes/{}/duplicate",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 80,
+      "line": 87,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.DuplicateQuiz",
@@ -1393,7 +1403,7 @@
       "verb": "PATCH",
       "url": "quizzes/{}/visibility",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 85,
+      "line": 92,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.UpdateQuizVisibility",
@@ -1403,7 +1413,7 @@
       "verb": "DELETE",
       "url": "quizzes/{}",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 90,
+      "line": 97,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.DeleteQuiz",
@@ -1413,7 +1423,7 @@
       "verb": "POST",
       "url": "quizzes/thumbnails",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 96,
+      "line": 103,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.UploadQuizThumbnail",
@@ -1423,7 +1433,7 @@
       "verb": "DELETE",
       "url": "quizzes/thumbnails/{}",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 105,
+      "line": 112,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.DestroyQuizThumbnail",
@@ -1433,7 +1443,7 @@
       "verb": "POST",
       "url": "quizzes/question-images",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 111,
+      "line": 118,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.UploadQuestionImage",
@@ -1443,7 +1453,7 @@
       "verb": "DELETE",
       "url": "quizzes/question-images/{}",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 120,
+      "line": 127,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.DestroyQuestionImage",
@@ -1453,7 +1463,7 @@
       "verb": "POST",
       "url": "quizzes/generate-draft",
       "file": "frontend/src/features/quiz-studio/api/quiz-studio.api.ts",
-      "line": 124,
+      "line": 131,
       "function": null,
       "area": "quiz-studio",
       "operationId": "Quiz.GenerateAiQuiz",
@@ -1608,9 +1618,21 @@
       "area": "arcade"
     },
     {
+      "operationId": "Quiz.ArchiveQuiz",
+      "verb": "POST",
+      "route": "api/quizzes/{id:int}/archive",
+      "area": "quizzes"
+    },
+    {
       "operationId": "Quiz.CreateQuiz",
       "verb": "POST",
       "route": "api/quizzes",
+      "area": "quizzes"
+    },
+    {
+      "operationId": "Quiz.DiscardDraft",
+      "verb": "POST",
+      "route": "api/quizzes/{id:int}/draft/discard",
       "area": "quizzes"
     },
     {

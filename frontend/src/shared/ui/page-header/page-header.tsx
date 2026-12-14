@@ -15,6 +15,7 @@ export interface PageHeaderCrumb {
 	label: ReactNode;
 	/** Omit on the last crumb: it is the current page. */
 	to?: string;
+	state?: unknown;
 }
 
 export interface PageHeaderProps {
@@ -62,7 +63,7 @@ export function PageHeader({
 								<BreadcrumbItem>
 									{crumb.to ? (
 										<BreadcrumbLink asChild>
-											<Link to={crumb.to}>{crumb.label}</Link>
+											<Link to={crumb.to} state={crumb.state}>{crumb.label}</Link>
 										</BreadcrumbLink>
 									) : (
 										<BreadcrumbPage>{crumb.label}</BreadcrumbPage>

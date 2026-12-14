@@ -16,7 +16,7 @@
 | Guideline từng component | `artifact/components/<Tên>/README.md` |
 | Xem tất cả component, đổi light/dark | Mở [gallery.html](gallery.html) trong trình duyệt |
 | Logo | [artifact/assets/Logos/](artifact/assets/Logos/) |
-| Consistency rules CR-01…CR-17 (được brand book và guideline tham chiếu) | [consistency-rules.md](consistency-rules.md) |
+| Consistency rules CR-01…CR-27 (được brand book và guideline tham chiếu) | [consistency-rules.md](consistency-rules.md) |
 
 14 component: Button · TextField · Checkbox (Radio, Switch) · StatusBadge · ListRow · Tabs (SegmentedControl) · PageHeader · EmptyState · InlineAlert · ConfirmDialog · AnswerOption · SegmentedProgress · ScoreBand · JoinTicket.
 

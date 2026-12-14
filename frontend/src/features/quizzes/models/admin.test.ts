@@ -1,7 +1,24 @@
 import { ADMIN_MESSAGES } from '../configurations/messages.const';
 import { describe, expect, it } from 'vitest';
-import { managementFilter, readPage, toResultRow } from './admin';
+import { managementFilter, readPage, resultFilter, toResultRow } from './admin';
 describe('admin lists', () => {
+	it('keeps a failed result filter distinct from all results', () => {
+		expect(resultFilter(new URLSearchParams('result=failed&pageSize=50&page=2'))).toMatchObject({
+			isPassed: false,
+			pageSize: 50,
+			page: 2,
+		});
+		expect(resultFilter(new URLSearchParams('result=passed')).isPassed).toBe(true);
+		expect(resultFilter(new URLSearchParams('result=invalid')).isPassed).toBeUndefined();
+	});
+
+	it('validates the page offset against the selected size on both admin lists', () => {
+		for (const parse of [managementFilter, resultFilter]) {
+			expect(parse(new URLSearchParams('pageSize=500')).pageSize).toBe(20);
+			expect(parse(new URLSearchParams('pageSize=100&page=21474837')).page).toBe(1);
+		}
+	});
+
 	it('preserves private and published filters when paging', () => {
 		expect(
 			managementFilter(

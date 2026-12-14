@@ -3,13 +3,15 @@ kind: architecture
 title: Persistence and caching
 status: as-built
 owner: backend team
-updated: 2026-12-10
+updated: 2026-12-14
 related: [architecture/domain-model, architecture/jobs-and-realtime, patterns/transaction-boundary, patterns/ef-migration]
 ---
 
 ## DbContext, repositories, and Unit of Work
 
 `ApplicationDbContext` (`backend/QuizMate.Infrastructure/Data/ApplicationDbContext.cs`) derives directly from `IdentityDbContext<AppUser, IdentityRole<int>, int>` and applies all `IEntityTypeConfiguration<T>` classes from `QuizMate.Infrastructure`. It configures `UseLazyLoadingProxies()`, `EnableRetryOnFailure(3, 5s)`, PostgreSQL `ILIKE` case-insensitive translation (`CaseInsensitiveSqlTranslatingExpressionVisitorFactory`), and pins `DateTime`/`DateTime?` properties to `timestamp with time zone`.
+
+Use UTC `DateTime` values for these columns. Keep Npgsql's default UTC reads in both runtime and design-time configuration. Legacy timestamp mode materializes local wall time, which skews comparisons with `TimeProvider.GetUtcNow()` on non-UTC hosts. Regression cases include live answer deadlines and expired family invitations.
 
 - **Single scoped context via `IDbFactory`:** `DbFactory<ApplicationDbContext>` is registered once per scope and shared by `UnitOfWorkBase<ApplicationDbContext>` and every `Repository<TEntity>`.
 - **Repositories:** `IRepository<TEntity>` (`backend/QuizMate.Domain/Common/IRepository.cs`) exposes composable `GetQuery()` / `GetQuery(predicate)`, async helpers (`GetAsync`, `GetWithIncludeAsync`, `AnyAsync`, `LoadReferenceAsync`, `LoadCollectionAsync`, `QueryCollection`), and synchronous `Add` / `Update` / `Remove` staging (never saving). Specialized repositories are auto-registered by `AddRepositories()`.

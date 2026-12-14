@@ -32,6 +32,17 @@ export function answersToSave(
 		: answers;
 }
 
+function duplicateAnswerIndex(answers: Answers) {
+	const seen = new Set<string>();
+	return answers.findIndex((answer) => {
+		const key = answer.text?.trim().toUpperCase();
+		if (!key) return false;
+		if (seen.has(key)) return true;
+		seen.add(key);
+		return false;
+	});
+}
+
 const correctCount = (answers: Answers) => answers.filter((a) => a.isCorrect).length;
 
 /** Per-type answer rules, worded as the backend words them. */
@@ -112,6 +123,8 @@ export function validateForPublish(values: PublishInput): PublishValidationError
 		}
 		const answers = answersToSave(q);
 		if (answers.some((a) => !a.text?.trim())) add('answers', 'An answer must have text.');
+		const duplicate = duplicateAnswerIndex(answers);
+		if (duplicate >= 0) add('answers', `Two answers say “${answers[duplicate].text.trim()}”.`);
 		for (const message of typeProblems(q)) add('answers', message);
 	});
 	return errors;
@@ -134,6 +147,10 @@ export function publishErrorFieldPath(
 		case 'answers': {
 			const question = values.questions?.[error.questionIndex];
 			const answers = question?.answers ?? [];
+			const duplicate = duplicateAnswerIndex(answers);
+			if (duplicate >= 0 && error.message.startsWith('Two answers say')) {
+				return `${base}.answers.${duplicate}.text`;
+			}
 			const blank = answers.findIndex((a) => !a.text?.trim());
 			if (blank >= 0) return `${base}.answers.${blank}.text`;
 			if (question?.questionType === 'Matching') {

@@ -38,6 +38,10 @@ namespace QuizMate.Application.Results.Queries.Results
             }
 
             var query = _resultRepo.GetQuery();
+            if (request.IsPassed is bool isPassed)
+            {
+                query = query.Where(result => result.IsPassed == isPassed);
+            }
             if (request.Source is ResultSource source)
             {
                 query = query.Where(result => result.Source == source);

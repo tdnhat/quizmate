@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { curriculumApi } from '@/features/curriculum';
 import { ApiError } from '@/shared/api/api-error';
@@ -15,13 +15,16 @@ function renderEditStudio() {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 	});
+	const router = createMemoryRouter(
+		[
+			{ path: '/quizzes/:id/edit', element: <QuizStudioContainer mode="edit" /> },
+			{ path: '*', element: <p>Left studio</p> },
+		],
+		{ initialEntries: ['/quizzes/15/edit'] },
+	);
 	return render(
 		<QueryClientProvider client={queryClient}>
-			<MemoryRouter initialEntries={['/quizzes/15/edit']}>
-				<Routes>
-					<Route path="/quizzes/:id/edit" element={<QuizStudioContainer mode="edit" />} />
-				</Routes>
-			</MemoryRouter>
+			<RouterProvider router={router} />
 		</QueryClientProvider>,
 	);
 }
@@ -108,17 +111,59 @@ describe('QuizStudioContainer', () => {
 		});
 	});
 
+	it('keeps preview responses separate from the answer key and clears them on close', async () => {
+		const user = userEvent.setup();
+		renderEditStudio();
+		await screen.findByDisplayValue('Q1');
+		const open = screen.getByRole('button', { name: 'Preview' });
+		await user.click(open);
+		const dialog = await screen.findByRole('dialog');
+		const option = within(dialog).getByText('B').closest('button')!;
+		await user.click(option);
+		expect(option).toHaveAttribute('aria-pressed', 'true');
+		await user.click(within(dialog).getByText('Close preview'));
+		await waitFor(() => expect(dialog).not.toBeInTheDocument());
+		const label = QUIZ_STUDIO_MESSAGES.fields.correctAnswer;
+		expect(screen.getByRole('button', { name: label + ' 1' })).toHaveAttribute('aria-pressed', 'true');
+		await user.click(open);
+		const reopened = await screen.findByRole('dialog');
+		expect(within(reopened).getByText('B').closest('button')).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('adds a focused answer below the current one on Enter', async () => {
+		const user = userEvent.setup();
+		renderEditStudio();
+		await user.click(await screen.findByDisplayValue('A'));
+		await user.keyboard('{Enter}');
+		await user.keyboard('New answer');
+		expect(screen.getByDisplayValue('New answer')).toHaveFocus();
+		expect(screen.getByDisplayValue('B')).toBeInTheDocument();
+	});
+
 	it('opens quiz settings on demand and returns to the same question', async () => {
 		const user = userEvent.setup();
 		renderEditStudio();
 		const question = await screen.findByDisplayValue('Q1');
 		const name = QUIZ_STUDIO_MESSAGES.settings;
 		expect(screen.queryByRole('dialog', { name })).not.toBeInTheDocument();
-		await user.click(screen.getByRole('button', { name }));
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.actions }));
+		await user.click(await screen.findByRole('menuitem', { name }));
 		expect(await screen.findByRole('dialog', { name })).toBeInTheDocument();
 		await user.keyboard('{Escape}');
 		await waitFor(() => expect(screen.queryByRole('dialog', { name })).not.toBeInTheDocument());
 		expect(screen.getByDisplayValue('Q1')).toBe(question);
+	});
+
+	it('restores a removed question with its answers before autosave', async () => {
+		const user = userEvent.setup();
+		renderEditStudio();
+		await screen.findByDisplayValue('Q1');
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.addQuestionButton }));
+		await user.click(screen.getByRole('button', { name: /1\s*Q1/ }));
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.removeQuestionButton }));
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.undo }));
+		expect(screen.getByDisplayValue('Q1')).toBeInTheDocument();
+		expect(screen.getByDisplayValue('A')).toBeInTheDocument();
 	});
 
 	it('moves a question with the keyboard and preserves its text when switching editors', async () => {
@@ -158,7 +203,11 @@ describe('QuizStudioContainer', () => {
 		await waitFor(() => expect(save).toHaveBeenCalledTimes(1), { timeout: 3500 });
 		await user.type(title, ' B');
 		finish();
-		await screen.findByText(QUIZ_STUDIO_MESSAGES.actionBarUnsaved);
+		await waitFor(() => expect(save).toHaveBeenCalledTimes(2), { timeout: 3500 });
+		expect(save).toHaveBeenLastCalledWith(15, expect.objectContaining({
+			title: 'Draft Quiz A B',
+			expectedDraftVersion: 42,
+		}));
 		expect(title).toHaveValue('Draft Quiz A B');
 		expect(quizStudioApi.getDraft).toHaveBeenCalledTimes(1);
 	});
@@ -174,12 +223,9 @@ describe('QuizStudioContainer', () => {
 
 		renderEditStudio();
 
-		const saveButton = await screen.findByRole('button', {
-			name: QUIZ_STUDIO_MESSAGES.saveDraftButton,
-		});
-		await user.click(saveButton);
-
-		expect(await screen.findByText(QUIZ_STUDIO_MESSAGES.staleDraftBanner)).toBeInTheDocument();
+		await user.type(await screen.findByDisplayValue('Draft Quiz'), ' changed');
+		expect(await screen.findByRole('alert', {}, { timeout: 3500 }))
+			.toHaveTextContent(QUIZ_STUDIO_MESSAGES.staleDraftBanner);
 		expect(
 			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.reloadDraftButton }),
 		).toBeInTheDocument();
@@ -197,6 +243,12 @@ describe('QuizStudioContainer', () => {
 		});
 		vi.spyOn(quizStudioApi, 'validatePublish').mockResolvedValue({
 			isValid: true,
+			draftVersion: 42,
+			classroomCount: 0,
+			assignmentCount: 0,
+			questionsChanged: true,
+			detailsChanged: true,
+			questionCount: 1,
 			hasBrokenReferences: false,
 			errors: [],
 		});
@@ -212,6 +264,9 @@ describe('QuizStudioContainer', () => {
 		renderEditStudio();
 		await user.type(await screen.findByDisplayValue('Draft Quiz'), ' revised');
 		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.publishButton }));
+		const confirm = await screen.findByRole('button', { name: 'Confirm publish' });
+		expect(publish).not.toHaveBeenCalled();
+		await user.click(confirm);
 		await waitFor(() => expect(publish).toHaveBeenCalledWith(15, 42));
 	});
 	it('shows backend publish-validation errors before publishing', async () => {
@@ -219,6 +274,12 @@ describe('QuizStudioContainer', () => {
 		const publish = vi.spyOn(quizStudioApi, 'publish');
 		vi.spyOn(quizStudioApi, 'validatePublish').mockResolvedValue({
 			isValid: false,
+			draftVersion: 42,
+			classroomCount: 0,
+			assignmentCount: 0,
+			questionsChanged: true,
+			detailsChanged: true,
+			questionCount: 1,
 			hasBrokenReferences: true,
 			errors: [
 				{

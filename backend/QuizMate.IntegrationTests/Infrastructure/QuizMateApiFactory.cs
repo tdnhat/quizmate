@@ -23,12 +23,10 @@ public sealed class QuizMateApiFactory : WebApplicationFactory<Program>, IAsyncL
     private const string JwtSigningKey =
         "quizmate-integration-tests-signing-key-0123456789-0123456789-0123456789";
 
-    private readonly PostgreSqlContainer _database = new PostgreSqlBuilder()
-        .WithImage("postgres:16-alpine")
+    private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:16-alpine")
         .Build();
 
-    private readonly RedisContainer _redis = new RedisBuilder()
-        .WithImage("redis:7-alpine")
+    private readonly RedisContainer _redis = new RedisBuilder("redis:7-alpine")
         .Build();
 
     public FakeImageStorage Images { get; } = new();

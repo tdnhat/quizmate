@@ -148,6 +148,7 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             }
 
             var quiz = await GetManagedDraftAsync(quizId.Value, cancellationToken);
+            EnsureCurrentVersion(quiz, request.ExpectedDraftVersion);
             await EnsureSubjectExistsAsync(request.SubjectId, cancellationToken);
             await EnsureTopicsValidAsync(request.SubjectId, request.PrimaryTopicId, drafts, quiz.OwnerId, cancellationToken);
 
@@ -156,6 +157,11 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
                 , drafts
                 , strictValidation: false
                 , Now);
+            if (quiz.PublishedId is int publishedId)
+            {
+                var publication = await _quizRepo.FindPublishedCopyAsync(quiz.Id, publishedId, cancellationToken);
+                if (publication != null) quiz.RefreshPublicationState(publication);
+            }
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await _quizImageCleaner.DeleteUnusedAsync(previousImageUrls.Except(GetImageUrls(quiz), StringComparer.Ordinal)
                 , cancellationToken);
@@ -163,11 +169,40 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             return ToSaveDraftResponse(quiz);
         }
 
-        public async Task<int> ArchiveAsync(int id, CancellationToken cancellationToken)
+        private static void EnsureCurrentVersion(Quiz quiz, uint? expectedDraftVersion)
+        {
+            if (expectedDraftVersion.HasValue && expectedDraftVersion.Value != quiz.Version)
+            {
+                throw new ConflictException("This draft changed elsewhere. Reload to continue.");
+            }
+        }
+
+        public async Task<int> DiscardDraftAsync(int id, uint expectedDraftVersion, CancellationToken cancellationToken)
+        {
+            var quiz = await GetManagedDraftAsync(id, cancellationToken);
+            EnsureCurrentVersion(quiz, expectedDraftVersion);
+            if (quiz.PublishedId is not int publishedId)
+            {
+                throw new ConflictException("This quiz has no published version.");
+            }
+            if (!quiz.HasUnpublishedChanges) return id;
+
+            var publication = await _quizRepo.FindPublishedCopyAsync(id, publishedId, cancellationToken)
+                ?? throw new NotFoundException("Published quiz not found.");
+            var previousImageUrls = GetImageUrls(quiz).ToList();
+            quiz.DiscardUnpublishedChanges(publication, Now);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _quizImageCleaner.DeleteUnusedAsync(previousImageUrls.Except(GetImageUrls(quiz), StringComparer.Ordinal)
+                , cancellationToken);
+            return quiz.Id;
+        }
+
+        public async Task<int> ArchiveAsync(int id, uint? expectedDraftVersion, CancellationToken cancellationToken)
         {
             var quiz = await _quizRepo.GetAsync(candidate => candidate.Id == id, cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
             _quizPermissionChecker.EnsureCanManage(quiz);
+            EnsureCurrentVersion(quiz, expectedDraftVersion);
             quiz.Archive();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return quiz.Id;

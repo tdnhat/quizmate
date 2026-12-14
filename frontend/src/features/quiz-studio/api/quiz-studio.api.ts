@@ -66,8 +66,15 @@ export const quizStudioApi = {
 		return response.data;
 	},
 
-	async archive(id: number): Promise<number> {
-		const response = await httpClient.post<number>(QUIZ_ENDPOINTS.archive(id));
+	async discardDraft(id: number, expectedDraftVersion: DraftVersion): Promise<number> {
+		const qs = buildQueryString({ expectedDraftVersion });
+		const response = await httpClient.post<number>(QUIZ_ENDPOINTS.discardDraft(id) + qs);
+		return response.data;
+	},
+
+	async archive(id: number, expectedDraftVersion?: DraftVersion): Promise<number> {
+		const qs = buildQueryString({ expectedDraftVersion });
+		const response = await httpClient.post<number>(QUIZ_ENDPOINTS.archive(id) + qs);
 		return response.data;
 	},
 

@@ -7,6 +7,8 @@ namespace QuizMate.Contracts.Quizzes.Requests
 {
     public sealed class SaveQuizDraftRequest
     {
+        public uint? ExpectedDraftVersion { get; set; }
+
         [Required]
         [MaxLength(Quiz.TitleMaxLength)]
         public string Title { get; set; } = string.Empty;

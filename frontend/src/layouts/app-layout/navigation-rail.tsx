@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { useSession } from '@/shared/auth/use-session';
@@ -23,12 +24,17 @@ export interface NavigationRailProps {
 
 export function NavigationRail({ className }: NavigationRailProps) {
 	const { user } = useSession();
-	const { pathname } = useLocation();
+	const { pathname, state: routeState } = useLocation();
 	const { state, toggleSidebar, isMobile } = useSidebar();
-	if (isMobile) return null;
+
 	const collapsed = state === 'collapsed';
 	const groups = buildNavGroups(user);
-	const active = activeNavPath(groups, pathname);
+	const active = activeNavPath(groups, pathname, routeState);
+	const activeLink = useRef<HTMLAnchorElement>(null);
+	useEffect(() => {
+		activeLink.current?.scrollIntoView?.({ block: 'nearest' });
+	}, [active, collapsed, isMobile]);
+	if (isMobile) return null;
 	const toggleLabel = collapsed ? NAV_MESSAGES.expand : NAV_MESSAGES.collapse;
 	const ToggleIcon = collapsed ? PanelRightClose : PanelRightOpen;
 	return (
@@ -63,6 +69,7 @@ export function NavigationRail({ className }: NavigationRailProps) {
 													className={cn(navLinkStyles, railButton)}
 												>
 													<Link
+														ref={active === item.path ? activeLink : undefined}
 														to={item.path}
 														aria-current={
 															active === item.path

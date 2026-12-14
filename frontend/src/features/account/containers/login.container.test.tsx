@@ -1,3 +1,4 @@
+import { httpClient } from '@/shared/api/http-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -94,7 +95,7 @@ describe('LoginContainer', () => {
 
 	it('stores token and navigates to safe returnUrl on success', async () => {
 		const user = userEvent.setup();
-		vi.spyOn(accountApi, 'login').mockResolvedValue({
+		const account = {
 			id: 1,
 			email: 'alice@example.com',
 			userName: 'alice',
@@ -104,7 +105,9 @@ describe('LoginContainer', () => {
 			role: 'User',
 			createdAt: '2026-12-01T00:00:00Z',
 			token: 'jwt-token-value',
-		});
+		};
+		vi.spyOn(accountApi, 'login').mockResolvedValue(account);
+		vi.spyOn(httpClient, 'get').mockResolvedValue({ data: account });
 
 		renderLogin('/login?returnUrl=%2Flibrary');
 

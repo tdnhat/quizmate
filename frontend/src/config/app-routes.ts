@@ -5,6 +5,7 @@ export const APP_ROUTES = {
 	home: '/home',
 	library: '/library',
 	questionBank: '/question-bank',
+	questionBankItem: (id: number | string) => `/question-bank/${id}`,
 	family: '/family',
 	completeUpgrade: '/account/complete-upgrade',
 	learning: '/learning',

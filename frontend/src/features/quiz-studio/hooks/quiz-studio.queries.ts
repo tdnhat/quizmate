@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { libraryKeys } from '@/features/library';
+import { quizzesKeys } from '@/features/quizzes';
+import { libraryKey } from '@/shared/api/library-key';
 import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
 import { quizStudioApi } from '../api/quiz-studio.api';
@@ -12,6 +13,7 @@ import { quizStudioKeys } from './quiz-studio.keys';
 
 export function useQuizDraft(id: number | undefined) {
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: quizStudioKeys.draft(id ?? 0),
 		queryFn: () => quizStudioApi.getDraft(id!),
 		enabled: Boolean(id && id > 0),
@@ -24,6 +26,7 @@ export function useSaveDraftMutation() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({
 			id,
 			request,
@@ -38,15 +41,37 @@ export function useSaveDraftMutation() {
 				queryKey: quizStudioKeys.draft(response.id),
 				refetchType: 'none',
 			});
-			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+			void queryClient.invalidateQueries({ queryKey: libraryKey });
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
+		},
+	});
+}
+
+export function useManageDraftMutation() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		meta: { skipGlobalError: true },
+		mutationFn: ({ id, action, version }: {
+			id: number;
+			action: 'archive' | 'discard';
+			version: DraftVersion;
+		}) => action === 'archive'
+			? quizStudioApi.archive(id, version)
+			: quizStudioApi.discardDraft(id, version),
+		onSuccess: (_, { id, action }) => {
+			void queryClient.invalidateQueries({ queryKey: libraryKey });
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
+			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(id), refetchType: 'none' });
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.detail(id) });
+			notify.success(action === 'archive' ? 'Quiz archived.' : 'Draft restored to the published version.');
 		},
 	});
 }
 
 export function usePublishQuizMutation() {
-	const queryClient = useQueryClient();
-
+	// Studio refreshes queries after tracking confirms completion, including async publishes.
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({
 			id,
 			expectedDraftVersion,
@@ -54,10 +79,6 @@ export function usePublishQuizMutation() {
 			id: number;
 			expectedDraftVersion?: DraftVersion;
 		}) => quizStudioApi.publish(id, expectedDraftVersion),
-		onSuccess: (_data, variables) => {
-			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(variables.id) });
-			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
-		},
 	});
 }
 

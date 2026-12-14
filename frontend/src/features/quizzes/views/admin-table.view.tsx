@@ -1,7 +1,6 @@
 import { DataTable, type ColumnConfig } from '@/shared/ui/data-table';
 import { Pagination } from '@/shared/ui/pagination';
 import { EmptyState } from '@/shared/ui/empty-state';
-import { PAGE_SIZE } from '../models/admin';
 import { ADMIN_MESSAGES as M } from '../configurations/messages.const';
 export function AdminTable<T extends { id: number | string }>({
 	label,
@@ -9,6 +8,8 @@ export function AdminTable<T extends { id: number | string }>({
 	rows,
 	total,
 	page,
+	pageSize,
+	onPageSize,
 	onPage,
 	onRowClick,
 	empty,
@@ -19,10 +20,12 @@ export function AdminTable<T extends { id: number | string }>({
 	total: number;
 	page: number;
 	onRowClick?: (row: T) => void;
+	pageSize: number;
+	onPageSize: (size: number) => void;
 	onPage: (page: number) => void;
 	empty: string;
 }) {
-	if (!total || (page - 1) * PAGE_SIZE >= total)
+	if (!total || (page - 1) * pageSize >= total)
 		return (
 			<EmptyState
 				variant="none-yet"
@@ -46,7 +49,15 @@ export function AdminTable<T extends { id: number | string }>({
 					getRowId={(row) => row.id}
 				/>
 			</section>
-			<Pagination page={page} pageSize={PAGE_SIZE} totalCount={total} onPageChange={onPage} />
+			<Pagination
+				compact
+				page={page}
+				pageSize={pageSize}
+				totalCount={total}
+				onPageChange={onPage}
+				onPageSizeChange={onPageSize}
+				pageSizeOptions={[20, 50, 100]}
+			/>
 		</>
 	);
 }

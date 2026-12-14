@@ -95,7 +95,6 @@ namespace QuizMate.Infrastructure
 
         private static IServiceCollection AddPersistence(this IServiceCollection services)
         {
-            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
             AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
 
             services.AddScoped<AuditSaveChangesInterceptor>();

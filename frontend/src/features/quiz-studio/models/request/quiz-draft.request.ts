@@ -29,6 +29,7 @@ export interface DraftQuestionRequest {
 }
 
 export interface SaveQuizDraftRequest {
+	expectedDraftVersion?: number;
 	title: string;
 	description?: string | null;
 	/** Backend `EducationStage` as a number. */
