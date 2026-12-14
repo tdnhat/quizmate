@@ -1,4 +1,4 @@
-import { Button as ActionButton } from '@ui-sdk/react/button';
+import { IconButton } from '@/shared/ui/icon-button';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -88,15 +88,15 @@ function ReviewFormDialog({
 						render={({ field }) => (
 							<div className="flex items-center gap-1.5">
 								{[1, 2, 3, 4, 5].map((star) => (
-									<ActionButton
+									<IconButton
 										key={star}
 										type="button"
 										disabled={isSubmitting}
-										aria-label={REVIEWS_MESSAGES.ratingOptionLabel(star)}
+										label={REVIEWS_MESSAGES.ratingOptionLabel(star)}
 										aria-pressed={field.value === star}
 										onClick={() => field.onChange(star)}
 										className={cn(
-											'cursor-pointer rounded p-1 transition-colors',
+											'cursor-pointer rounded p-1 md:size-8 transition-colors',
 											star <= field.value
 												? 'text-warning'
 												: 'text-text-muted hover:text-warning',
@@ -109,7 +109,7 @@ function ReviewFormDialog({
 											)}
 											aria-hidden="true"
 										/>
-									</ActionButton>
+									</IconButton>
 								))}
 							</div>
 						)}

@@ -5,6 +5,7 @@ export type CurriculumManagementDialogState =
 	| { kind: 'create' }
 	| { kind: 'edit'; subject: SubjectResponse }
 	| { kind: 'topics'; subject: SubjectResponse }
+	| { kind: 'deactivate'; subject: SubjectResponse }
 	| { kind: 'delete'; subject: SubjectResponse }
 	| null;
 
@@ -17,6 +18,7 @@ export type CurriculumManagementAction =
 	| { type: 'openCreate' }
 	| { type: 'openEdit'; subject: SubjectResponse }
 	| { type: 'openTopics'; subject: SubjectResponse }
+	| { type: 'openDeactivate'; subject: SubjectResponse }
 	| { type: 'openDelete'; subject: SubjectResponse }
 	| { type: 'closeDialog' }
 	| { type: 'addBusy'; id: number }
@@ -37,6 +39,8 @@ export function curriculumManagementReducer(
 			return { ...state, dialog: { kind: 'edit', subject: action.subject } };
 		case 'openTopics':
 			return { ...state, dialog: { kind: 'topics', subject: action.subject } };
+		case 'openDeactivate':
+			return { ...state, dialog: { kind: 'deactivate', subject: action.subject } };
 		case 'openDelete':
 			return { ...state, dialog: { kind: 'delete', subject: action.subject } };
 		case 'closeDialog':

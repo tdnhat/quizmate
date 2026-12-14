@@ -27,6 +27,8 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 1 · Nút và thao tác có hậu quả
 
+**Đang nghiệm thu** trên `feat/ux-actions-and-confirmations`. Đã thêm code và test cho gallery và xác nhận ngừng kích hoạt. Cần chạy test, kiểm tra thiết bị và thử cả End Session lẫn Finish and Show Results ở câu cuối. Trong lúc chờ API, thử nhấn hai lần. Sau lỗi, thử xác nhận lại và kiểm tra số request.
+
 - [ ] Bổ sung ví dụ vào [UI gallery](../frontend/src/app/ui-gallery.page.tsx) cho `IconButton`, `ListToolbar`, `DetailDrawer` và trạng thái disabled, loading, không có dữ liệu, không khớp bộ lọc. Có test cho tên truy cập, focus và Escape.
 - [ ] Thay các nút chỉ có biểu tượng dùng `size="icon"` trực tiếp trong Studio, Library, curriculum management và quiz bằng [IconButton](../frontend/src/shared/ui/icon-button.tsx). Truyền `label`, `disabledReason` khi cần. Kiểm tra cả nút hiện mật khẩu tại Login, Register và Join nếu có.
 - [ ] Rà ba chỗ dùng `@ui-sdk/react/button` trực tiếp trong subject form, quiz reviews và answer input. Dùng nút chung phù hợp. Giữ `aria-pressed`, thao tác bàn phím và bố cục ô đáp án khi làm bài.

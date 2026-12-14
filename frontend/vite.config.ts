@@ -25,16 +25,6 @@ export default defineConfig(({ mode }) => {
 		build: {
 			outDir: 'dist',
 			sourcemap: false,
-			rollupOptions: {
-				output: {
-					manualChunks(id) {
-						if (!id.includes('/node_modules/')) return;
-						if (/\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(id)) return 'react';
-						if (/\/(@ui-sdk|@floating-ui|lucide-react)\//.test(id)) return 'ui';
-						if (/\/(@tanstack|axios|@microsoft\/signalr)\//.test(id)) return 'network';
-					},
-				},
-			},
 		},
 		esbuild: {
 			// Strip console and debugger statements from production bundles only.

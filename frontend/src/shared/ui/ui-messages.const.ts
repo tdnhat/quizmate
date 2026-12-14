@@ -1,4 +1,7 @@
 export const UI_MESSAGES = {
+	firstItem: 'Already the first item',
+	lastItem: 'Already the last item',
+	saving: 'Saving changes',
 	passwordField: {
 		show: 'Show',
 		hide: 'Hide',

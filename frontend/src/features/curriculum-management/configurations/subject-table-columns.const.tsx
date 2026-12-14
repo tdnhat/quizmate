@@ -1,6 +1,7 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { IconButton } from '@/shared/ui/icon-button';
 import { ArrowDown, ArrowUp } from '@/shared/icons';
 import { Badge } from '@/shared/ui/badge';
-import { Button } from '@/shared/ui/button';
 import { ColorSwatch } from '@/shared/ui/color-swatch';
 import type { ColumnConfig } from '@/shared/ui/data-table';
 import type { SubjectResponse } from '@/features/curriculum';
@@ -37,10 +38,8 @@ export function createSubjectTableColumns(
 						<span className="w-6 font-mono text-xs text-text-secondary">
 							{subject.displayOrder}
 						</span>
-						<Button
+						<IconButton
 							type="button"
-							variant="ghost"
-							size="icon"
 							className="md:size-7"
 							disabled={
 								subject.displayOrder === 0 ||
@@ -48,24 +47,28 @@ export function createSubjectTableColumns(
 								handlers.busyIds.has(subject.id)
 							}
 							onClick={() => handlers.onMoveOrder(subject, -1)}
-							aria-label={SUBJECT_LIST_MESSAGES.decreaseOrderLabel(subject.name)}
+							disabledReason={
+								handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.firstItem
+							}
+							label={SUBJECT_LIST_MESSAGES.decreaseOrderLabel(subject.name)}
 						>
 							<ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-						</Button>
-						<Button
+						</IconButton>
+						<IconButton
 							type="button"
-							variant="ghost"
-							size="icon"
 							className="md:size-7"
 							disabled={
 								subject.id === handlers.lastSubjectId ||
 								handlers.busyIds.has(subject.id)
 							}
 							onClick={() => handlers.onMoveOrder(subject, 1)}
-							aria-label={SUBJECT_LIST_MESSAGES.increaseOrderLabel(subject.name)}
+							disabledReason={
+								handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.lastItem
+							}
+							label={SUBJECT_LIST_MESSAGES.increaseOrderLabel(subject.name)}
 						>
 							<ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-						</Button>
+						</IconButton>
 					</div>
 				) : (
 					<span className="font-mono text-xs text-text-muted">

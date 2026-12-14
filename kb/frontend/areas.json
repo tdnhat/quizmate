@@ -4,13 +4,13 @@
     "app-shell": {
       "metrics": {
         "files": 19,
-        "lines": 1882,
+        "lines": 1954,
         "filesOver300": 1,
         "components": 16,
         "hooks": 1,
-        "useState": 22,
+        "useState": 25,
         "filesWithVietnamese": 1,
-        "testFiles": 4
+        "testFiles": 5
       },
       "folders": [
         "app/app-error-boundary.tsx",
@@ -18,6 +18,7 @@
         "app/detail-feedback.test.tsx",
         "app/query-client.ts",
         "app/router.tsx",
+        "app/ui-gallery.page.test.tsx",
         "app/ui-gallery.page.tsx",
         "app/use-account-updates.test.ts",
         "app/use-account-updates.ts",
@@ -32,9 +33,9 @@
     "shared": {
       "metrics": {
         "files": 118,
-        "lines": 6521,
+        "lines": 6543,
         "filesOver300": 1,
-        "components": 151,
+        "components": 152,
         "hooks": 12,
         "providers": 1,
         "useQuery": 1,
@@ -241,14 +242,14 @@
     },
     "curriculum-management": {
       "metrics": {
-        "files": 25,
-        "lines": 2833,
+        "files": 26,
+        "lines": 2907,
         "filesOver300": 2,
-        "components": 11,
+        "components": 12,
         "hooks": 18,
         "useQuery": 6,
         "useMutation": 8,
-        "useState": 8,
+        "useState": 7,
         "httpCallSites": 26,
         "testFiles": 3
       },
@@ -318,7 +319,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1100,
+        "lines": 1098,
         "components": 5,
         "hooks": 10,
         "useQuery": 4,
@@ -340,13 +341,13 @@
     "quiz-sessions": {
       "metrics": {
         "files": 19,
-        "lines": 2425,
+        "lines": 2462,
         "filesOver300": 2,
         "components": 9,
         "hooks": 8,
         "useQuery": 5,
         "useMutation": 2,
-        "useState": 27,
+        "useState": 29,
         "httpCallSites": 15,
         "testFiles": 3,
         "unusedExports": 2
@@ -365,7 +366,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 21,
-        "lines": 3535,
+        "lines": 3530,
         "filesOver300": 3,
         "components": 9,
         "hooks": 5,
@@ -412,7 +413,7 @@
     "quizzes": {
       "metrics": {
         "files": 43,
-        "lines": 4624,
+        "lines": 4623,
         "filesOver300": 1,
         "components": 23,
         "hooks": 12,

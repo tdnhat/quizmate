@@ -1,3 +1,4 @@
+import { DeactivateDialog } from '../views/deactivate-dialog.view';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -28,7 +29,7 @@ import {
 } from '../hooks/levels.queries';
 
 type Level = CurriculumResponse | GradeResponse;
-type Dialog = { kind: 'edit'; id: number } | { kind: 'delete'; row: Level } | null;
+type Dialog = { kind: 'edit'; id: number } | { kind: 'deactivate' | 'delete'; row: Level } | null;
 
 export function LevelsContainer({ grade }: { grade: boolean }) {
 	const [choice, setChoice] = useState(0);
@@ -76,7 +77,7 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 					</SelectField>
 				</label>
 			)}
-			{toggle.error && <p role="alert">{getApiErrorMessage(toggle.error)}</p>}
+			{dialog?.kind !== 'deactivate' && toggle.error && <p role="alert">{getApiErrorMessage(toggle.error)}</p>}
 			{failed ? (
 				<div role="alert">
 					{M.loadError}{' '}
@@ -127,7 +128,11 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 										{
 											key: 'toggle',
 											label: row.isActive ? M.deactivate : M.activate,
-											onSelect: () => toggle.mutate(row.id),
+											onSelect: () => {
+												if (!row.isActive) return toggle.mutate(row.id);
+												toggle.reset();
+												setDialog({ kind: 'deactivate', row });
+											},
 										},
 										{
 											key: 'delete',
@@ -153,6 +158,17 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 					curriculumId={curriculumId}
 					options={options}
 					close={close}
+				/>
+			)}
+			{dialog?.kind === 'deactivate' && (
+				<DeactivateDialog
+					name={dialog.row.name}
+					error={toggle.error}
+					onClose={() => {
+						toggle.reset();
+						setDialog(null);
+					}}
+					onConfirm={() => toggle.mutateAsync(dialog.row.id)}
 				/>
 			)}
 			{dialog?.kind === 'delete' && (

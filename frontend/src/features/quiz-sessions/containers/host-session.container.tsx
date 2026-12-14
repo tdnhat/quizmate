@@ -5,7 +5,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
-import { ApiError } from '@/shared/api/api-error';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
+import { ApiError, getApiErrorMessage } from '@/shared/api/api-error';
 import { quizzesApi } from '@/features/quizzes';
 import { MessageContentType, WebSocketAction } from '@/shared/api/realtime/realtime-codes';
 import { realtimeClient } from '@/shared/api/realtime/realtime-client';
@@ -66,6 +67,8 @@ export function HostSessionContainer() {
 	const [currentQuestionIndex, setCurrentQuestionIndex] = useState(-1);
 	const [totalQuestions, setTotalQuestions] = useState(0);
 	const [isLoading, setIsLoading] = useState(true);
+	const [endAction, setEndAction] = useState<'finish' | 'end' | null>(null);
+	const [endError, setEndError] = useState<string>();
 	const [error, setError] = useState<string | null>(null);
 	const [isActionBusy, setIsActionBusy] = useState(false);
 	const [copied, setCopied] = useState('');
@@ -263,7 +266,10 @@ export function HostSessionContainer() {
 	};
 	// A control request can lose a race with the session finishing (last question, cleanup job).
 	// Reload the session first, so a finished session shows its results instead of an error.
-	const runHostAction = async (action: () => Promise<void>) => {
+	const runHostAction = async (
+		action: () => Promise<void>,
+		onFailure?: (message: string) => void,
+	) => {
 		setIsActionBusy(true);
 		try {
 			await action();
@@ -271,6 +277,10 @@ export function HostSessionContainer() {
 		} catch (err) {
 			const latest = await refreshDetails();
 			if (latest?.status !== 'Completed') {
+				if (onFailure) {
+					onFailure(getApiErrorMessage(err));
+					throw err;
+				}
 				notify.error(err);
 			}
 		} finally {
@@ -286,10 +296,6 @@ export function HostSessionContainer() {
 			await quizSessionsApi.advanceQuestion(session.id);
 		});
 	const canStart = participants.length > 0;
-	const handleNextQuestion = () =>
-		runHostAction(() => quizSessionsApi.advanceQuestion(session.id));
-	const handleEnd = () => runHostAction(() => quizSessionsApi.end(session.id));
-
 	const isLastQuestion = totalQuestions > 0 && currentQuestionIndex >= totalQuestions - 1;
 
 	const handleCloseAndLeave = async () => {
@@ -306,6 +312,32 @@ export function HostSessionContainer() {
 
 	return (
 		<div className="page-data flex min-h-[calc(100dvh-3.5rem)] flex-col gap-5 p-4 sm:p-6">
+			{phase === 'active' && endAction && (
+				<ConfirmDialog
+					open
+					tone="danger"
+					title={QUIZ_SESSIONS_MESSAGES.host.endTitle}
+					message={QUIZ_SESSIONS_MESSAGES.host.endMessage}
+					confirmText={
+						endAction === 'finish'
+							? QUIZ_SESSIONS_MESSAGES.host.finishSessionButton
+							: QUIZ_SESSIONS_MESSAGES.host.endSessionButton
+					}
+					errorMessage={endError}
+					onOpenChange={(open) => {
+						if (!open) {
+							setEndAction(null);
+							setEndError(undefined);
+						}
+					}}
+					onConfirm={() => runHostAction(
+						() => endAction === 'finish'
+							? quizSessionsApi.advanceQuestion(session.id)
+							: quizSessionsApi.end(session.id),
+						setEndError,
+					)}
+				/>
+			)}
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="min-w-0 sm:flex-1">
 					<PageHeader
@@ -325,7 +357,10 @@ export function HostSessionContainer() {
 							<Button
 								type="button"
 								disabled={isActionBusy}
-								onClick={() => void handleNextQuestion()}
+								onClick={() => {
+									if (isLastQuestion) setEndAction('finish');
+									else void runHostAction(() => quizSessionsApi.advanceQuestion(session.id));
+								}}
 								className="bg-brand text-brand-foreground hover:bg-brand-hover"
 							>
 								{isLastQuestion
@@ -336,7 +371,7 @@ export function HostSessionContainer() {
 								type="button"
 								variant="destructive"
 								disabled={isActionBusy}
-								onClick={() => void handleEnd()}
+								onClick={() => setEndAction('end')}
 							>
 								{QUIZ_SESSIONS_MESSAGES.host.endSessionButton}
 							</Button>

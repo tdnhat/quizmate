@@ -75,6 +75,7 @@ function useToggleSubjectFlag(
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({ subject }: { subject: SubjectResponse }) => request(subject),
 		onMutate: async ({ subject }) => {
 			const listKey = curriculumManagementKeys.subjectLists();
@@ -179,6 +180,7 @@ export function useDeactivateTopic() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({ topic }: { topic: TopicResponse }) =>
 			curriculumManagementApi.toggleTopicActive(topic.id),
 		onSuccess: (_data, { topic }) => {

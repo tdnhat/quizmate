@@ -52,7 +52,9 @@ export function useDeleteLevel(grade: boolean) {
 	});
 }
 export function useToggleLevel(grade: boolean) {
-	return useLevelMutation(grade ? api.toggleGrade : api.toggleCurriculum);
+	return useLevelMutation(grade ? api.toggleGrade : api.toggleCurriculum, {
+		skipGlobalError: true,
+	});
 }
 export function useSaveLevel(grade: boolean, id: number) {
 	return useLevelMutation((values: LevelValues) => {

@@ -1,3 +1,5 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { IconButton } from '@/shared/ui/icon-button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { AlertCircle, ArrowUp, ArrowDown } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
@@ -16,18 +18,17 @@ export function QuestionOutline({ items, active, disabled, select, move }: Props
 	const controls = (index: number) => (
 		<div className="flex shrink-0">
 			{[-1, 1].map((delta) => (
-				<Button
+				<IconButton
 					key={delta}
 					type="button"
-					variant="ghost"
-					size="icon"
 					className="size-11 md:size-8"
-					aria-label={delta < 0 ? M.moveUp(index + 1) : M.moveDown(index + 1)}
+					label={delta < 0 ? M.moveUp(index + 1) : M.moveDown(index + 1)}
 					disabled={disabled || !items[index + delta]}
+					disabledReason={disabled ? undefined : delta < 0 ? UI_MESSAGES.firstItem : UI_MESSAGES.lastItem}
 					onClick={() => move(index, index + delta)}
 				>
 					{delta < 0 ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
-				</Button>
+				</IconButton>
 			))}
 		</div>
 	);
