@@ -1,6 +1,6 @@
 # QuizMate · Kế hoạch hoàn tất UX
 
-**Ngày rà soát 14/12/2026 · Mốc code `689204bc` sau PR #76 và #77.** Đây là kế hoạch triển khai và nghiệm thu. Các ô chưa đánh dấu bên dưới biểu thị công việc còn lại hoặc cần xác minh.
+**14/12/2026 · Nhánh `base` · PR 1–5 đã triển khai đến `4e570090`. PR 6 đang nghiệm thu local.** Đây là kế hoạch triển khai và nghiệm thu. Các ô chưa đánh dấu bên dưới biểu thị công việc còn lại hoặc cần xác minh.
 
 Mục tiêu là giúp người dùng tìm đúng bản ghi, thao tác an toàn và quay lại đúng vị trí trên cả điện thoại lẫn desktop. Dùng [CR-01–CR-27](design-system/consistency-rules.md) và [quy trình review UI](../kb/architecture/frontend-ui-review.md) khi duyệt từng PR.
 
@@ -27,7 +27,7 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 1 · Nút và thao tác có hậu quả
 
-**Đang nghiệm thu** trên `feat/ux-actions-and-confirmations`. Đã thêm code và test cho gallery và xác nhận ngừng kích hoạt. Cần chạy test, kiểm tra thiết bị và thử cả End Session lẫn Finish and Show Results ở câu cuối. Trong lúc chờ API, thử nhấn hai lần. Sau lỗi, thử xác nhận lại và kiểm tra số request.
+**Đã kiểm tra một phần trên `base`**. Hover sidebar thu gọn hiển thị đúng tooltip Question bank. Đã thêm code và test cho gallery và xác nhận ngừng kích hoạt. Cần chạy test, kiểm tra thiết bị và thử cả End Session lẫn Finish and Show Results ở câu cuối. Trong lúc chờ API, thử nhấn hai lần. Sau lỗi, thử xác nhận lại và kiểm tra số request.
 
 - [ ] Bổ sung ví dụ vào [UI gallery](../frontend/src/app/ui-gallery.page.tsx) cho `IconButton`, `ListToolbar`, `DetailDrawer` và trạng thái disabled, loading, không có dữ liệu, không khớp bộ lọc. Có test cho tên truy cập, focus và Escape.
 - [ ] Thay các nút chỉ có biểu tượng dùng `size="icon"` trực tiếp trong Studio, Library, curriculum management và quiz bằng [IconButton](../frontend/src/shared/ui/icon-button.tsx). Truyền `label`, `disabledReason` khi cần. Kiểm tra cả nút hiện mật khẩu tại Login, Register và Join nếu có.
@@ -38,7 +38,7 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 2 · Classrooms và Assignments
 
-**Chờ nghiệm thu** trên `base`. Đã thêm truy vấn theo tiêu đề, bộ lọc URL, tìm thành viên và test hồi quy. Kiểm tra lại bằng Back sau khi mở chi tiết, chuyển Teaching/Enrolled và đổi cỡ trang từ 50 về 20. So sánh kết quả trang 2 với API cho cả hai danh sách bài tập.
+**Đã kiểm tra bố cục** của Classrooms và Assignments trên `base`. Đã thêm truy vấn theo tiêu đề, bộ lọc URL, tìm thành viên và test hồi quy. Kiểm tra lại bằng Back sau khi mở chi tiết, chuyển Teaching/Enrolled và đổi cỡ trang từ 50 về 20. So sánh kết quả trang 2 với API cho cả hai danh sách bài tập.
 
 - [ ] Dùng [useListParams](../frontend/src/shared/hooks/use-list-params.ts), [ListToolbar](../frontend/src/shared/ui/list-toolbar.tsx) và Pagination cho danh sách lớp, bài tập cá nhân và bài tập trong lớp. Giữ query hiện có khi chuyển tab. Thay điều kiện hoặc cỡ trang đưa về trang 1. Search dùng replace khi gõ, Back khôi phục truy vấn trước khi mở chi tiết.
 - [ ] [AssignmentsContainer](../frontend/src/features/assignments/containers/assignments.container.tsx) còn giữ page bằng state và dùng 12 dòng. Chuyển sang URL, mặc định 20, tùy chọn 50/100. Truyền page, pageSize, status, mode và search xuyên suốt container, query key, hook và [API client](../frontend/src/features/assignments/api/assignments.api.ts).
@@ -49,7 +49,7 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 3 · Bài nộp và bảng điểm
 
-**Chờ nghiệm thu** cùng nhánh PR 2. Đã nối drawer và trang tổng hợp với danh sách được cấp quyền, thêm tìm kiếm theo học sinh, lọc trạng thái và chuyển bảng điểm sang DataTable. Đã viết test cho điều hướng, quyền truy cập, điểm trống và tiêu đề bảng. Cần chạy test và kiểm tra thủ công Back, thay đổi quyền trong lúc mở drawer, bài Exam và cuộn trên điện thoại.
+**Chờ nghiệm thu chức năng** trên `base`. Đã nối drawer và trang tổng hợp với danh sách được cấp quyền, thêm tìm kiếm theo học sinh, lọc trạng thái và chuyển bảng điểm sang DataTable. Đã viết test cho điều hướng, quyền truy cập, điểm trống và tiêu đề bảng. Cần chạy test và kiểm tra thủ công Back, thay đổi quyền trong lúc mở drawer, bài Exam và cuộn trên điện thoại.
 
 - [ ] Dùng [SubmissionsView](../frontend/src/features/assignments/views/scores.view.tsx) và [DetailDrawer](../frontend/src/shared/ui/detail-drawer.tsx). Đề xuất route `/assignments/:assignmentId/submissions/:studentId`. Chọn dòng mở drawer trên danh sách, truy cập trực tiếp mở trang đầy đủ dùng chung nội dung.
 - [ ] Mỗi dòng hiện là [tổng hợp theo học sinh](../frontend/src/features/assignments/models/assignments.ts). Hiển thị số lượt, điểm tốt nhất, điểm tối đa, lần nộp cuối và tình trạng trễ theo dữ liệu được trả về. Không suy ra điểm 0 khi chưa có điểm. Phân biệt NotAssigned, NotStarted, Submitted và Late.
@@ -60,7 +60,7 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 4 · Các danh sách còn lại
 
-**Chờ nghiệm thu** trên nhánh tích hợp `base`. Đã cập nhật năm nhóm màn hình bên dưới và viết test cho URL Analytics, Family, thứ tự môn và lịch sử Arcade. Cần chạy test và kiểm tra Back, tải lại, bàn phím và cờ Arcade trên trình duyệt.
+**Đã kiểm tra một phần** bố cục Subjects, All quizzes, My learning, Family và Admin curriculum trên `base`. Đã cập nhật năm nhóm màn hình bên dưới và viết test cho URL Analytics, Family, thứ tự môn và lịch sử Arcade. Cần chạy test và kiểm tra Back, tải lại, bàn phím và cờ Arcade trên trình duyệt.
 
 - Heatmap dùng `subjectId=default` khi bỏ chọn môn để quay về môn của lớp. API hiện dùng môn của lớp khi không truyền ID. Muốn xem tất cả môn trong lớp đã gắn môn cần bổ sung lựa chọn ở API.
 - Admin cho phép đổi thứ tự khi đã chọn khối và đang xem toàn bộ môn hoạt động trong khối. Nút lên và xuống dùng cùng một thao tác cho chuột và bàn phím. Kiểm tra môn trùng thứ tự và hai môn ở ranh giới trang.
@@ -78,11 +78,11 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 5 · Header, trạng thái và phản hồi
 
-**Chờ nghiệm thu trên `base`**. Đã chuyển thao tác cấp trang vào header, đưa điều khiển phiên live cạnh câu hỏi, bổ sung nhãn trạng thái, xử lý lỗi form và hoàn tác bỏ lưu trong Library. PR 2–4 đã được lưu tại `759a88b6`.
+**Đã kiểm tra một phần trên `base`**. Library hiện nút tạo trên mobile. Undo khôi phục quiz sau khi tải lại. Đã chuyển thao tác cấp trang vào header, đưa điều khiển phiên live cạnh câu hỏi, bổ sung nhãn trạng thái, xử lý lỗi form và hoàn tác bỏ lưu trong Library. PR 2–4 đã được lưu tại `759a88b6`.
 
 - Kiểm tra thao tác Undo gần nhất trong tab Saved khi bấm liên tiếp, khi request thất bại và khi một tab khác đã lưu lại quiz. Chỉ hiện Undo khi lần ghi trả về `isSaved=false`.
 - Client kiểm tra trạng thái trước mỗi lần đảo trạng thái. Hai tab vẫn có thể cùng ghi sau khi cả hai đã đọc. Để loại bỏ hoàn toàn tình huống này, API cần hỗ trợ đặt trạng thái đích hoặc kiểm tra phiên bản khi ghi.
-- Kiểm tra focus sau khi form hết trạng thái disabled, tiêu đề 403/404 và bố cục header ở 320 px. Chưa chạy bộ test hay nghiệm thu trình duyệt.
+- Kiểm tra focus sau khi form hết trạng thái disabled, tiêu đề 403/404 và bố cục header ở 320 px. Chưa chạy bộ test tự động.
 
 - [ ] Rà PageHeader đã có tại Quiz detail, Quiz results, Host session, Arcade và Admin curriculum. Đưa hành động cấp trang về header, giữ tối đa một hành động chính. Giữ nút điều khiển câu hỏi cạnh nội dung khi host đang phát trực tiếp.
 - [ ] Ánh xạ trạng thái sang nhãn và StatusBadge cho lớp, bài tập, bài nộp, session report và curriculum. Kiểm tra cả chế độ card. Không hiển thị enum thô.
@@ -93,13 +93,21 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ## PR 6 · Nghiệm thu trước phát hành
 
-- [ ] **Studio và Settings.** Rời trang khi còn trong 900 ms chờ lưu, đang lưu, lưu lỗi và xung đột 409. Kiểm tra giữ nội dung khi sửa tiếp trong lúc lưu và khi hủy điều hướng. Settings phải tiếp tục cảnh báo nếu chỉ một trong hai form đã lưu.
-- [ ] **Xuất bản.** Tạo đáp án trùng, sửa từ checklist, Preview, xác nhận đúng phiên bản, kiểm tra cả publish đồng bộ và chạy nền. Discard giữ visibility. Lượt đang làm và bài đã giao giữ phiên bản ban đầu.
-- [ ] **Quay về danh sách.** Mở Studio từ Library và Manage quizzes, lọc Draft rồi publish dòng cuối trang cuối. Kiểm tra breadcrumb, sidebar, Back, focus dòng gần nhất và trang hợp lệ.
-- [ ] **All results.** Lọc theo nguồn và kết quả, duyệt qua ranh giới trang rồi đóng drawer. Kiểm tra thứ tự khi trùng điểm, CSV chỉ chứa dòng đã chọn, đổi trang hoặc filter xóa lựa chọn. Đo dung lượng và thời gian tải 100 dòng trước khi quyết định có cần DTO rút gọn.
-- [ ] **Question bank.** Chọn câu ở hai trang cùng môn, hủy rồi nhập lại. Kiểm tra không nhân đôi khi retry, giữ đúng môn và không mất lựa chọn khi đổi trang trong lần nhập.
-- [ ] **Responsive và accessibility.** Kiểm tra 320, 390 × 844, 768, 1024, 1280 × 633 và 1440 px ở sáng/tối. Kiểm tra zoom 200%, Tab, Escape, hover, cảm ứng và tiêu đề dài. Theo CR-07, chuyển bảng trên 5 cột sang card dưới 1024 px và bảng còn lại dưới 768 px, trừ ma trận cần giữ đối chiếu hàng/cột.
-- [ ] **Bằng chứng.** Ghi route, vai trò, dữ liệu mẫu, kích thước, kết quả và ảnh cho từng màn đã đổi. Đính kèm kết quả CI liên quan, cập nhật [KB](../kb/README.md) và kiểm tra lại liên kết. Sau deploy, xác minh đúng bản build trên Azure và API trước khi đóng kế hoạch.
+**Đã nghiệm thu một phần trên Docker local. Chưa đủ điều kiện đóng PR 6.** Xem [báo cáo từng ca](ux-pr6-qa.md). Các ô đã đánh dấu chỉ áp dụng cho tình huống đã quan sát.
+
+- [x] **Studio và Settings.** Chặn rời trang trong 900 ms chờ lưu, khi đang lưu offline và khi xung đột hai tab. Escape giữ nội dung. Reload draft lấy bản mới. Settings vẫn cảnh báo sau khi lưu một trong hai form.
+- [ ] Thử lỗi ghi khi mạng vẫn hoạt động và hủy điều hướng sau lỗi.
+- [x] **Xuất bản.** Checklist đưa focus đến đáp án trùng. Sửa đáp án, Preview, xác nhận Publish và Discard giữ quiz riêng tư.
+- [ ] Xác minh phiên bản khi publish đồng bộ và chạy nền, sửa trong lúc publish và bài đã giao giữ phiên bản ban đầu.
+- [x] **Quay về danh sách.** Breadcrumb từ Studio khôi phục tìm kiếm PR6 và focus đúng dòng trong Library và Manage quizzes.
+- [ ] Lọc Draft rồi publish dòng cuối trang cuối. Kiểm tra sidebar, Back, focus dòng gần nhất và trang hợp lệ.
+- [x] **All results.** Lọc nguồn và kết quả, Next/Previous qua ranh giới trang với 21 lượt cùng điểm. CSV chỉ chứa hai dòng đã chọn. Đổi trang hoặc nguồn xóa lựa chọn.
+- [ ] Kiểm tra Escape và Back khi tooltip đang mở. Đo dung lượng và thời gian tải đủ 100 dòng trước khi quyết định có cần DTO rút gọn.
+- [ ] **Question bank.** Cần dữ liệu hai trang cùng môn để thử chọn, hủy, nhập lại và retry. Kiểm tra không nhân đôi và giữ lựa chọn khi đổi trang.
+- [x] **Responsive.** Đo 12 trang ở 320×700, 390×844, 768×1024, 1024×768, 1280×633 và 1440×900 trong sáng và tối. Không tràn ngang tài liệu. All results hiện card ở 768 và bảng ở 1024. Đã thử hover sidebar và nộp lại liên tiếp trên mobile sau sửa lỗi toast.
+- [ ] Kiểm tra zoom 200%, Tab, Escape và cảm ứng. Rà CR-07 cho các bảng còn lại, trừ ma trận cần giữ đối chiếu hàng và cột.
+- [x] **Bằng chứng local.** Đã lưu báo cáo, 169 ảnh và CSV. Đã cập nhật KB.
+- [ ] Chạy bộ test tự động và build production frontend, kiểm tra liên kết, đính kèm CI. Sau deploy, xác minh đúng bản build trên Azure và API.
 
 ## Phạm vi cần quyết định riêng
 

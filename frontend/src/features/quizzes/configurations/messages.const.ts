@@ -102,7 +102,6 @@ export const TAKE_QUIZ_MESSAGES = {
 	confirmMessageUnanswered: (remaining: number) =>
 		`You still have ${remaining} unanswered ${remaining === 1 ? 'question' : 'questions'}. Are you sure you want to submit?`,
 	confirmSubmit: 'Submit',
-	submittedToast: 'Submitted quiz answers',
 } as const;
 
 export const QUIZ_RESULTS_MESSAGES = {
