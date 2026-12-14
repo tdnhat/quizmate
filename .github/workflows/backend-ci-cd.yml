@@ -54,19 +54,20 @@ jobs:
           required=true
           if [[ -n "$base" ]] && git cat-file -e "$base^{commit}" 2>/dev/null; then
             changes="$(git diff --name-only --no-renames "$base" HEAD -- \
-              backend/ quizmate.sln .dockerignore .github/workflows/backend-ci-cd.yml)"
+              backend/ quizmate.sln .dockerignore .github/workflows/backend-ci-cd.yml tools/ci/)"
             if [[ -z "$changes" ]]; then
               required=false
             fi
           fi
           echo "required=$required" >> "$GITHUB_OUTPUT"
 
-  test:
-    name: Test backend
+  # Architecture tests need no database, so they run on their own and finish early.
+  test-architecture:
+    name: Test backend (architecture)
     needs: check-backend-changes
     if: needs.check-backend-changes.outputs.required == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
@@ -78,22 +79,86 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Run architecture and integration tests
-        run: dotnet test quizmate.sln --logger "console;verbosity=normal" --logger trx
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/**/*.csproj', 'backend/Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Run architecture tests
+        run: >-
+          dotnet test backend/QuizMate.ArchitectureTests/QuizMate.ArchitectureTests.csproj
+          --logger "console;verbosity=normal" --logger trx
 
       - name: Upload test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: backend-test-results
+          name: backend-test-results-architecture
+          path: backend/**/TestResults/*.trx
+          retention-days: 14
+          overwrite: true
+
+  # Integration tests are split by test class over parallel runners; each shard
+  # starts its own Postgres and Redis containers. tools/ci/integration_shards.py
+  # decides the split, and its last shard catches any class the others miss.
+  test-integration:
+    name: Test backend (integration ${{ matrix.shard }}/3)
+    needs: check-backend-changes
+    if: needs.check-backend-changes.outputs.required == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/**/*.csproj', 'backend/Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Pull test container images
+        run: |
+          docker pull --quiet postgres:16-alpine &
+          docker pull --quiet redis:7-alpine &
+          wait
+
+      - name: Run integration tests (shard ${{ matrix.shard }} of 3)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          filter="$(python3 tools/ci/integration_shards.py "$SHARD" 3)"
+          echo "Filter: $filter"
+          dotnet test backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj \
+            --filter "$filter" --logger "console;verbosity=normal" --logger trx
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results-integration-${{ matrix.shard }}
           path: backend/**/TestResults/*.trx
           retention-days: 14
           overwrite: true
 
   build-api-image:
     name: Build API image
-    needs: test
-    if: ${{ !inputs.release }}
+    needs: check-backend-changes
+    if: ${{ !inputs.release && needs.check-backend-changes.outputs.required == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -120,7 +185,7 @@ jobs:
 
   publish-api-image:
     name: Publish API image
-    needs: test
+    needs: [test-architecture, test-integration]
     if: github.ref == 'refs/heads/main' && inputs.release
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -178,7 +243,7 @@ jobs:
 
   build-migration-bundle:
     name: Build EF migration bundle
-    needs: test
+    needs: [test-architecture, test-integration]
     if: github.ref == 'refs/heads/main' && inputs.release
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -371,7 +436,7 @@ jobs:
 
   backend-checks:
     name: Backend checks
-    needs: [check-backend-changes, test, build-api-image]
+    needs: [check-backend-changes, test-architecture, test-integration, build-api-image]
     if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -382,14 +447,16 @@ jobs:
         env:
           CHANGE_CHECK: ${{ needs.check-backend-changes.result }}
           BACKEND_CHANGED: ${{ needs.check-backend-changes.outputs.required }}
-          TEST_RESULT: ${{ needs.test.result }}
+          ARCH_RESULT: ${{ needs.test-architecture.result }}
+          INTEGRATION_RESULT: ${{ needs.test-integration.result }}
           IMAGE_RESULT: ${{ needs.build-api-image.result }}
         run: |
           if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'false' ]]; then
             exit 0
           fi
           if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'true' &&
-                "$TEST_RESULT" == 'success' && "$IMAGE_RESULT" == 'success' ]]; then
+                "$ARCH_RESULT" == 'success' && "$INTEGRATION_RESULT" == 'success' &&
+                "$IMAGE_RESULT" == 'success' ]]; then
             exit 0
           fi
           echo 'Backend change detection, tests or image build did not pass.'
