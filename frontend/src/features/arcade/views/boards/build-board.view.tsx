@@ -71,8 +71,9 @@ export default function BuildBoard({ item, busy, onCheck }: BoardProps) {
 					return (
 						<AnswerTile
 							key={id}
-							state={used ? 'selected' : 'idle'}
-							aria-pressed={used}
+							// After Check the spaces carry the verdict, so the bank goes quiet.
+							state={used && !feedback ? 'selected' : 'idle'}
+							aria-pressed={feedback ? undefined : used}
 							disabled={slots.locked || (!used && slots.target < 0)}
 							className="justify-center"
 							onClick={() => slots.tap(id)}

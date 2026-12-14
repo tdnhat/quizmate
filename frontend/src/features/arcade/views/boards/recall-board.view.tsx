@@ -23,6 +23,16 @@ export default function RecallBoard({ item, busy, onCheck }: BoardProps) {
 				? 'correct'
 				: 'incorrect';
 
+	// After Check the spaces carry the verdict; the bank only points out a correct word left unused.
+	const bankState = (id: number, used: boolean): TileState =>
+		!feedback
+			? used
+				? 'selected'
+				: 'idle'
+			: feedback.solution.includes(id) && !feedback.answer.includes(id)
+				? 'solution'
+				: 'idle';
+
 	const space = (i: number, inline: boolean) => (
 		<AnswerSlot
 			key={i}
@@ -71,8 +81,8 @@ export default function RecallBoard({ item, busy, onCheck }: BoardProps) {
 					return (
 						<AnswerTile
 							key={id}
-							state={used ? 'selected' : 'idle'}
-							aria-pressed={used}
+							state={bankState(id, used)}
+							aria-pressed={feedback ? undefined : used}
 							disabled={slots.locked || (!used && slots.target < 0)}
 							onClick={() => slots.tap(id)}
 						>

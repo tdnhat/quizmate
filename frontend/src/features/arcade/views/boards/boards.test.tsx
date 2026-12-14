@@ -81,6 +81,10 @@ describe('Recall board', () => {
 		expect(
 			screen.queryByRole('button', { name: ARCADE_MESSAGES.check }),
 		).not.toBeInTheDocument();
+		// The wrong pick is not marked selected in the bank; the unused correct word is named.
+		expect(tile('Huế')).not.toHaveAttribute('aria-pressed');
+		expect(tile('Huế')).not.toHaveTextContent(M.states.correct);
+		expect(tile(`Hà Nội ${M.states.solution}`)).toBeInTheDocument();
 	});
 
 	it('shows a row of spaces when the prompt is a question', () => {
@@ -134,6 +138,19 @@ describe('Build it board', () => {
 		expect(onCheck).toHaveBeenCalledWith([3, 1, 0]);
 		await user.click(screen.getByRole('button', { name: M.reset }));
 		expect(check()).toBeDisabled();
+	});
+
+	it('leaves the bank neutral after checking', () => {
+		render(
+			<BuildBoard
+				item={{ ...item, ...reviewed([2, 1, 0], [0, 1, 3]) }}
+				busy={false}
+				onCheck={vi.fn()}
+			/>,
+		);
+		const bank = within(screen.getByRole('group', { name: M.choices })).getAllByRole('button');
+		bank.forEach((b) => expect(b).not.toHaveAttribute('aria-pressed'));
+		expect(screen.getByText(M.states.incorrect)).toBeInTheDocument();
 	});
 
 	it('accepts a tile dragged onto a space', () => {

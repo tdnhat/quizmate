@@ -4,7 +4,7 @@
 
 The [Arcade redesign plan](12-arcade-redesign-plan.md) describes a standalone practice area where learners choose a topic, play a mix of short games and review mistakes. Practice history stays separate from Solo results.
 
-Students reach `/arcade` when the frontend is built with `VITE_ARCADE_PRACTICE=true`. It runs on the [Arcade API](14-arcade-api.md); see the [frontend foundation](15-arcade-frontend.md). Open `/__arcade` in the development server to try the [practice prototype](13-arcade-prototype.md) with sample data in the current tab. The documents below cover the earlier Solo pilot and labs.
+Students reach `/arcade` when the frontend is built with `VITE_ARCADE_PRACTICE=true`. It runs on the [Arcade API](14-arcade-api.md); see the [frontend foundation](15-arcade-frontend.md) and the [validation and rollout guide](16-arcade-validation-and-rollout.md). Open `/__arcade` in the development server to try the [practice prototype](13-arcade-prototype.md) with sample data in the current tab. The documents below cover the earlier Solo pilot and labs.
 
 ## Current Solo pilot
 

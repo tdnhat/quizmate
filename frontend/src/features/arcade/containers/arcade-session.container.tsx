@@ -18,10 +18,10 @@ import {
 	useRetryArcade,
 } from '../hooks/arcade.queries';
 import { gameNames } from '../models/challenge.model';
-import type { ArcadeSessionResponse } from '../models/response/arcade.response';
+import type { ArcadeGame, ArcadeSessionResponse } from '../models/response/arcade.response';
 import { sessionState, toChallenge } from '../utils/session-state';
 import { readView, writeView } from '../utils/view-store';
-import { boardHeading, boards } from '../views/boards';
+import { boardHeading, boards, preloadBoards } from '../views/boards';
 import { ChallengeFeedback } from '../views/challenge-feedback.view';
 import { SessionHeader } from '../views/session-header.view';
 
@@ -66,6 +66,11 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 	const feedback = item?.feedback;
 	const Board = item ? boards[item.game] : undefined;
 	const busy = check.isPending || retry.isPending || finish.isPending;
+
+	const games = [...new Set(run.items.map((turn) => turn.game))].join();
+	useEffect(() => {
+		preloadBoards(games.split(',') as ArcadeGame[]);
+	}, [games]);
 
 	useEffect(() => {
 		const target = feedback ? feedbackRef.current : heading.current;

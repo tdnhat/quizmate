@@ -394,23 +394,25 @@ MVP quản lý nội dung bằng bộ dữ liệu có version, validation và qu
 
 ### Functional
 
-- [ ] Tạo lượt gồm 8 thử thách đúng chủ đề, không trùng câu.
-- [ ] Chấm chính xác cả 4 game, bao gồm nhiều đáp án hợp lệ.
-- [ ] Không tiết lộ đáp án trước khi kiểm tra.
-- [ ] Gửi request lặp không tạo thêm attempt.
-- [ ] Câu sai được thêm vào danh sách ôn và loại khỏi danh sách khi sửa đúng.
-- [ ] Kết quả lần đầu không bị ghi đè bởi lần luyện lại.
-- [ ] Reload và mất kết nối không làm mất câu đã ghi nhận.
-- [ ] Không ảnh hưởng Solo, Assignment, Live, Exam và leaderboard.
+- [x] Tạo lượt gồm 8 thử thách đúng chủ đề, không trùng câu.
+- [x] Chấm chính xác cả 4 game, bao gồm nhiều đáp án hợp lệ.
+- [x] Không tiết lộ đáp án trước khi kiểm tra.
+- [x] Gửi request lặp không tạo thêm attempt.
+- [x] Câu sai được thêm vào danh sách ôn và loại khỏi danh sách khi sửa đúng.
+- [x] Kết quả lần đầu không bị ghi đè bởi lần luyện lại.
+- [x] Reload và mất kết nối không làm mất câu đã ghi nhận.
+- [x] Không ảnh hưởng Solo, Assignment, Live, Exam và leaderboard.
 
 ### UI/UX
 
-- [ ] Light mode và dark mode đúng semantic token.
-- [ ] Hoàn thành được toàn bộ game bằng bàn phím.
-- [ ] Hoạt động tại 320px và zoom 200%.
-- [ ] Không cắt dấu tiếng Việt hoặc che nội dung bằng action bar.
+- [x] Light mode và dark mode đúng semantic token.
+- [x] Hoàn thành được toàn bộ game bằng bàn phím.
+- [x] Hoạt động tại 320px và zoom 200%.
+- [x] Không cắt dấu tiếng Việt hoặc che nội dung bằng action bar.
 - [ ] Hỗ trợ screen reader và reduced motion.
-- [ ] Không có trạng thái chỉ được biểu diễn bằng màu.
+- [x] Không có trạng thái chỉ được biểu diễn bằng màu.
+
+Kết quả và phần còn cần người thật kiểm tra nằm trong [nghiệm thu và triển khai](16-arcade-validation-and-rollout.md).
 
 ### Product validation
 
