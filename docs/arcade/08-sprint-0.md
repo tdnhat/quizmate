@@ -1,6 +1,6 @@
 # Sprint 0 · Prototype lab
 
-Open [the lab](../../dev/arcade/index.html) in a browser. No account, API or local server is required. Each tab opens one fixture and discards the previous board. Reset repeats a round. Confirm reveals the sample solution and changes to Next. Nothing is saved.
+Open [the lab](../../dev/arcade/index.html) in a browser. No account, API or local server is required. The first three tabs cover Sprint 0. The remaining tabs cover [Phase 2](10-phase-2-lab.md) and [Phase 3](11-phase-3-lab.md). Each tab opens one fixture and discards the previous board. Reset repeats a round. Confirm reveals the sample solution and changes to Next. Nothing is saved.
 
 ## Scope and integration findings
 

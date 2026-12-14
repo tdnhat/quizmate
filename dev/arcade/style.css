@@ -179,3 +179,51 @@ output {
 		font-size: 0.74rem;
 	}
 }
+nav {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+nav button,
+.practice-grid button {
+	overflow-wrap: anywhere;
+}
+.practice-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-block: 12px;
+}
+.practice-grid button {
+	min-height: 64px;
+}
+.practice-grid.tiles {
+	grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+}
+.practice-grid .matched {
+	background: #d4f6de;
+	color: #10594f;
+	opacity: 1;
+}
+.team-progress {
+	display: flex;
+	gap: 6px;
+	padding: 0;
+	list-style: none;
+}
+.team-progress li {
+	flex: 1;
+	padding: 8px;
+	text-align: center;
+	border-bottom: 4px solid #afbfba;
+}
+.team-progress [aria-current] {
+	font-weight: 700;
+	border-color: #10594f;
+}
+#board h2 {
+	font-size: 1.15rem;
+}
+#board h2 ~ button {
+	margin: 4px;
+	max-width: calc(100% - 8px);
+}

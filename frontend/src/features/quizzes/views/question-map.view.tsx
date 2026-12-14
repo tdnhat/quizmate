@@ -13,6 +13,7 @@ interface MapProps {
 	onJump: (index: number) => void;
 	onSubmit: () => void;
 	shortcuts: boolean;
+	hideShortcuts?: boolean;
 	onShortcutsChange: (enabled: boolean) => void;
 	disabled: boolean;
 }
@@ -24,6 +25,7 @@ export function QuestionMapView({
 	onOpenChange,
 	onJump,
 	onSubmit,
+	hideShortcuts,
 	shortcuts,
 	onShortcutsChange,
 	disabled,
@@ -31,9 +33,7 @@ export function QuestionMapView({
 	const summary = M.answeredCount(items.filter((item) => item.answered).length, items.length);
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetTrigger
-				className="flex min-h-11 w-full min-w-0 flex-col justify-center gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-			>
+			<SheetTrigger className="flex min-h-11 w-full min-w-0 flex-col justify-center gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
 				<span className="sr-only">{M.mapLabel}</span>
 				<span className="flex w-full flex-wrap justify-between gap-x-2 text-xs font-medium text-text-secondary sm:text-sm">
 					<span>{M.questionProgress(current + 1, items.length)}</span>
@@ -100,11 +100,15 @@ export function QuestionMapView({
 					</div>
 				</div>
 				<div className="border-t border-border-subtle pb-[env(safe-area-inset-bottom)]">
-					<label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-						<Checkbox checked={shortcuts} onCheckedChange={onShortcutsChange} />
-						{M.shortcuts}
-					</label>
-					{shortcuts && <p className="mb-4 text-sm text-text-secondary">{M.keyHint}</p>}
+					{!hideShortcuts && (
+						<label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+							<Checkbox checked={shortcuts} onCheckedChange={onShortcutsChange} />
+							{M.shortcuts}
+						</label>
+					)}
+					{!hideShortcuts && shortcuts && (
+						<p className="mb-4 text-sm text-text-secondary">{M.keyHint}</p>
+					)}
 					<Button className="min-h-11 w-full" disabled={disabled} onClick={onSubmit}>
 						{M.submitButton}
 					</Button>

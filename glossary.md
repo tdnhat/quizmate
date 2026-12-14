@@ -96,6 +96,8 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 | Term | Meaning |
 |---|---|
 | **Take** | Play a quiz alone, outside any quiz session (`TakeQuizResponse`). |
+| **Classic** | The standard Solo answer controls. |
+| **Arcade** | Optional Solo presentation using Connect (matching), Timeline (ordering) and Knowledge Runner (choice). Mixed Play selects a compatible game per question and keeps Classic for the rest. |
 | **Player-facing read** | A read shaped for whoever takes a quiz: no correctness, no explanations ([ADR 0003](docs/adr/0003-quiz-visibility-and-read-contracts.md)). |
 | **Result** | One graded solo play of a quiz (`Result`, `api/results`). Not *attempt* or *submission* in type names; `AttemptedAt` is when it happened. |
 | **Retry** | A new practice result for incorrect answers from one Solo result. `RetryOfResultId` links to the original result on the same publication. It updates learning skills and stays out of full-quiz completion counts and leaderboards. |

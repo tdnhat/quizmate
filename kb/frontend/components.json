@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 279,
-    "hook": 124,
+    "component": 284,
+    "hook": 125,
     "context": 0,
     "provider": 1,
     "unused": 37,
@@ -2674,7 +2674,7 @@
       "name": "TakeQuizContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 31,
+      "line": 41,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -2687,7 +2687,7 @@
       "name": "QuizAttempt",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 105,
+      "line": 155,
       "default": false,
       "area": "quizzes",
       "layer": "containers",
@@ -2802,6 +2802,19 @@
       ]
     },
     {
+      "name": "useArcadePilot",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/use-arcade-pilot.ts",
+      "line": 23,
+      "default": false,
+      "area": "quizzes",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
       "name": "useAttemptShortcuts",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/use-attempt-shortcuts.ts",
@@ -2855,6 +2868,32 @@
       ]
     },
     {
+      "name": "ArcadeBoardView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/arcade-board.view.tsx",
+      "line": 38,
+      "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "ArcadeSelectorView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/arcade-selector.view.tsx",
+      "line": 8,
+      "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
       "name": "AttemptAnswerView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/attempt-answer.view.tsx",
@@ -2868,10 +2907,23 @@
       ]
     },
     {
+      "name": "ConnectView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/connect.view.tsx",
+      "line": 7,
+      "default": true,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
       "name": "QuestionMapView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/question-map.view.tsx",
-      "line": 20,
+      "line": 21,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -2927,6 +2979,32 @@
       "file": "frontend/src/features/quizzes/views/result-question-review.view.tsx",
       "line": 18,
       "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "RunnerView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/runner.view.tsx",
+      "line": 6,
+      "default": true,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "TimelineView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/timeline.view.tsx",
+      "line": 7,
+      "default": true,
       "area": "quizzes",
       "layer": "views",
       "importers": 1,
@@ -3783,7 +3861,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 68,
+      "importers": 73,
       "importedBy": [
         "account",
         "analytics",
@@ -3915,7 +3993,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "account",
         "analytics",
@@ -4506,7 +4584,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 18,
+      "importers": 19,
       "importedBy": [
         "app-shell",
         "assignments",

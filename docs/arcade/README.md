@@ -1,6 +1,6 @@
 # QuizMate Arcade
 
-Proposed on 2026-12-13. This directory describes future work. No game is enabled by this proposal.
+Phase 1 is implemented behind a default-off frontend flag. The pilot remains on hold pending usability, device and grading checks.
 
 A teacher publishes a quiz once. A learner can connect concepts, arrange a sequence or steer through an answer gate using that same publication. The first pilot asks whether these interactions help learners finish a quiz and remember the material a day later.
 
@@ -15,6 +15,9 @@ A teacher publishes a quiz once. A learner can connect concepts, arrange a seque
 | Where do answers and scores go? | [Architecture](05-technical-architecture.md) |
 | What ships first and what blocks release? | [Roadmap](06-implementation-roadmap.md) |
 | How do we judge the pilot? | [Testing and metrics](07-testing-and-metrics.md) |
+| What is implemented and how do I roll back? | [Phase 1 handoff](09-phase-1.md) |
+| How do I try the three expanded learning games? | [Phase 2 lab](10-phase-2-lab.md) |
+| How do we rehearse team turns? | [Phase 3 lab](11-phase-3-lab.md) |
 | How can I play the prototypes? | [Sprint 0 lab](08-sprint-0.md) |
 
 Start with three playable prototypes using fixtures. Advance to an opt-in Solo pilot only after the usability and grading checks pass. Classic remains available throughout. Live games, new authoring tools and persistent game rewards are later decisions.

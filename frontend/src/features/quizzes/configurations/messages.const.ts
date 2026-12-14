@@ -217,3 +217,46 @@ export const ADMIN_MESSAGES = {
 	first: 'First page',
 	count: (n: number) => `${n} total`,
 } as const;
+
+export const ARCADE_MESSAGES = {
+	choose: 'How would you like to play?',
+	unknown: 'Did your quiz already submit?',
+	retryWarning:
+		'The server may have saved your result. Check your results in another tab before submitting again. A second submission could count twice.',
+	names: {
+		classic: 'Classic',
+		mixed: 'Mixed Play',
+		connect: 'Connect',
+		timeline: 'Timeline',
+		runner: 'Knowledge Runner',
+	},
+	coverage: (games: number, total: number) => `${games} in Arcade · ${total - games} in Classic`,
+	instructions: {
+		connect: 'Choose a card and its match, or drag between them. Repeat a pair to unlink it.',
+		timeline:
+			'Drag cards or use the arrows to put them in order. Confirm even if nothing moves.',
+		runner: 'Tap a gate, swipe or use the arrow keys. Confirm to cross.',
+	},
+	examples: {
+		connect: 'Cat → Meow · Dog → Bark',
+		timeline: 'Seed → Sprout → Tree',
+		runner: '2 + 3 → [4] [5 ✓] [6]',
+	},
+	start: 'Start quiz',
+	help: 'How to play',
+	classic: 'Use Classic',
+	fallback: 'This board is unavailable. Continue in Classic with your answers.',
+	confirm: 'Confirm answer',
+	saved: 'Answer saved for this question',
+	incomplete: (number: number) => `Complete question ${number} before submitting.`,
+	source: 'Cards',
+	target: 'Matches',
+	selected: (text: string) => `Selected ${text}`,
+	unlinked: (text: string) => `Unlinked ${text}. `,
+	linked: (text: string, target: string) => `${text} linked to ${target}.`,
+	moved: (text: string, position: number) => `${text} moved to position ${position}.`,
+	gates: 'Answer gates',
+	left: 'Left',
+	right: 'Right',
+	sound: 'Confirmation sound',
+};

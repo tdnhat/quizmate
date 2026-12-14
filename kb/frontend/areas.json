@@ -380,16 +380,16 @@
     },
     "quizzes": {
       "metrics": {
-        "files": 33,
-        "lines": 3597,
+        "files": 40,
+        "lines": 4463,
         "filesOver300": 1,
-        "components": 16,
-        "hooks": 10,
+        "components": 21,
+        "hooks": 11,
         "useQuery": 6,
         "useMutation": 2,
-        "useState": 5,
+        "useState": 17,
         "httpCallSites": 7,
-        "testFiles": 6
+        "testFiles": 7
       },
       "folders": [
         "features/quizzes",

@@ -19,7 +19,33 @@ const games = [
 		'Which number is prime?',
 		'Swipe on the track, use ← → or choose a gate. Confirm to cross.',
 	],
+	[
+		'Biology',
+		'Which animals are mammals?',
+		'Select an animal, then a category. Select it again to change its category.',
+	],
+	[
+		'Vocabulary',
+		'What planet do we live on?',
+		'Choose tiles to build the word. Select a placed tile to return it.',
+	],
+	[
+		'Computing',
+		'Find three matching pairs.',
+		'Turn over two cards. Match each abbreviation to its meaning.',
+	],
+	[
+		'Shared device · Three players',
+		'Team Relay',
+		'Take one turn each. Confirm your choice and pass the device to the next player.',
+	],
+	[
+		'Shared device · Two players',
+		'Knowledge Rescue',
+		'Describe the term without naming it. Hide it before passing the device. Your partner chooses a process.',
+	],
 ];
+let practice;
 const countries = ['Vietnam', 'Japan', 'France', 'Egypt'];
 const cities = ['Tokyo', 'Cairo', 'Hanoi', 'Paris'];
 const stages = ['Egg', 'Caterpillar', 'Chrysalis', 'Butterfly'];
@@ -35,6 +61,8 @@ let mode,
 const name = (button, text) => button.setAttribute('aria-label', text);
 function start(index) {
 	stopTrack();
+	stopTrack = () => {};
+	practice = undefined;
 	mode = index;
 	done = false;
 	drag = null;
@@ -48,7 +76,14 @@ function start(index) {
 	submit.disabled = true;
 	$('details').hidden = mode !== 2;
 	board.className = mode === 0 ? 'pairs' : '';
-	if (mode === 0) {
+	if (mode >= 3) {
+		board.replaceChildren();
+		practice = [sortRush, wordForge, memoryGarden, teamRelay, knowledgeRescue][mode - 3](
+			board,
+			notice,
+			submit,
+		);
+	} else if (mode === 0) {
 		board.innerHTML =
 			countries
 				.map(
@@ -163,7 +198,7 @@ document.onkeydown = (e) => {
 	steer((lane ?? 1) + (e.key === 'ArrowLeft' ? -1 : 1));
 };
 board.onclick = (e) => {
-	if (done) return;
+	if (done || mode >= 3) return;
 	const { grab, city, step, lane: gate } = e.target.dataset;
 	if (gate !== undefined) steer(+gate);
 	if (city !== undefined) pair(+city);
@@ -233,23 +268,28 @@ window.addEventListener('pointerup', (e) => {
 });
 submit.onclick = () => {
 	if (done) {
-		start((mode + 1) % 3);
+		start((mode + 1) % games.length);
 		tabs[mode].focus();
 		return;
 	}
+	const review = practice?.();
+	if (review === null) return; // Team games have more turns before review.
 	done = true;
 	board.querySelectorAll('button').forEach((button) => (button.disabled = true));
-	const expected = [[2, 0, 3, 1], [0, 1, 2, 3], [1]][mode];
-	const answer = [links, order, [lane]][mode];
-	const correct = expected.every((id, i) => id === answer[i]);
-	notice.textContent =
-		(correct ? 'Correct! ' : 'Review: ') +
-		[
-			countries.map((country, i) => country + ' → ' + cities[expected[i]]).join(' · '),
-			stages.join(' → '),
-			'7 has exactly two positive divisors, 1 and 7.',
-		][mode];
-	submit.textContent = 'Next: ' + tabs[(mode + 1) % 3].textContent;
+	if (practice) notice.textContent = review;
+	else {
+		const expected = [[2, 0, 3, 1], [0, 1, 2, 3], [1]][mode];
+		const answer = [links, order, [lane]][mode];
+		const correct = expected.every((id, i) => id === answer[i]);
+		notice.textContent =
+			(correct ? 'Correct! ' : 'Review: ') +
+			[
+				countries.map((country, i) => country + ' → ' + cities[expected[i]]).join(' · '),
+				stages.join(' → '),
+				'7 has exactly two positive divisors, 1 and 7.',
+			][mode];
+	}
+	submit.textContent = 'Next: ' + tabs[(mode + 1) % games.length].textContent;
 };
 tabs.forEach(
 	(button, i) =>

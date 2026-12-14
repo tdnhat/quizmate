@@ -1,8 +1,19 @@
+import type { TakeQuizResponse } from '../models/response/quiz.response';
 import type {
 	AnswerableQuestion,
 	AnswerFields,
 	AnswerValue,
 } from '../models/view/answer-input.model';
+
+export function prepareQuestions(quiz: TakeQuizResponse, assigned = false): AnswerableQuestion[] {
+	return quiz.questions.map(({ id, questionType, answers, matchOptions }) => ({
+		id,
+		questionType,
+		// Solo receives the solution order. Shuffle once before preview or play.
+		answers: !assigned && questionType === 'Ordering' ? seededShuffle(answers, id) : answers,
+		matchOptions: matchOptions ?? [],
+	}));
+}
 
 /**
  * Request fields for one answer, per the backend graders (`QuizMate.Domain/Quizzes/Grading`),
