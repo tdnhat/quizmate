@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { SearchBox } from '@/shared/ui/search-box';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -184,9 +185,7 @@ function RoomDetail({ id }: { id: number }) {
 								<div className="min-w-0 break-words">
 									<p>{M.selectStudent(m.displayName, m.userName)}</p>
 									{m.status === 'Pending' && (
-										<span className="text-sm text-text-secondary">
-											{M.pending}
-										</span>
+										<StatusBadge tone="warning">{M.pending}</StatusBadge>
 									)}
 								</div>
 								{canEdit && (

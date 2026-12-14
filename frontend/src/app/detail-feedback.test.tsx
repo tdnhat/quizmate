@@ -44,7 +44,7 @@ describe('Detail and system feedback', () => {
 			'href',
 			APP_ROUTES.quizzesAll,
 		);
-		expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+		expect(screen.getByRole('heading', { level: 1, name: M.notFound.title })).toHaveFocus();
 		expect(screen.queryByRole('button', { name: M.common.retry })).not.toBeInTheDocument();
 		expect(request).toHaveBeenCalledTimes(1);
 		expect(notify.error).not.toHaveBeenCalled();

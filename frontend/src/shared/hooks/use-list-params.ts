@@ -1,3 +1,4 @@
+import { LIST_PAGE_SIZES, listPaging } from '@/shared/api/list-paging';
 import { useSearchParams } from 'react-router-dom';
 
 export function useListParams() {
@@ -18,16 +19,9 @@ export function useListParams() {
 		setParams(next);
 	}
 
-	const size = Number(params.get('pageSize'));
-	const pageSize = size === 50 || size === 100 ? size : 20;
-	const requested = Number(params.get('page'));
-	const page = Number.isInteger(requested) && requested > 0 && requested <= 2_147_483_647 / pageSize
-		? requested
-		: 1;
 	const pagination = {
-		page,
-		pageSize,
-		pageSizeOptions: [20, 50, 100],
+		...listPaging(params),
+		pageSizeOptions: LIST_PAGE_SIZES,
 		onPageChange: (value: number) => change('page', String(value)),
 		onPageSizeChange: (value: number) => change('pageSize', String(value)),
 	};

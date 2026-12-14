@@ -38,7 +38,7 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 2 · Classrooms và Assignments
 
-**Chờ nghiệm thu** trên `feat/classroom-assignment-filters`. Đã thêm truy vấn theo tiêu đề, bộ lọc URL, tìm thành viên và test hồi quy. Kiểm tra lại bằng Back sau khi mở chi tiết, chuyển Teaching/Enrolled và đổi cỡ trang từ 50 về 20. So sánh kết quả trang 2 với API cho cả hai danh sách bài tập.
+**Chờ nghiệm thu** trên `base`. Đã thêm truy vấn theo tiêu đề, bộ lọc URL, tìm thành viên và test hồi quy. Kiểm tra lại bằng Back sau khi mở chi tiết, chuyển Teaching/Enrolled và đổi cỡ trang từ 50 về 20. So sánh kết quả trang 2 với API cho cả hai danh sách bài tập.
 
 - [ ] Dùng [useListParams](../frontend/src/shared/hooks/use-list-params.ts), [ListToolbar](../frontend/src/shared/ui/list-toolbar.tsx) và Pagination cho danh sách lớp, bài tập cá nhân và bài tập trong lớp. Giữ query hiện có khi chuyển tab. Thay điều kiện hoặc cỡ trang đưa về trang 1. Search dùng replace khi gõ, Back khôi phục truy vấn trước khi mở chi tiết.
 - [ ] [AssignmentsContainer](../frontend/src/features/assignments/containers/assignments.container.tsx) còn giữ page bằng state và dùng 12 dòng. Chuyển sang URL, mặc định 20, tùy chọn 50/100. Truyền page, pageSize, status, mode và search xuyên suốt container, query key, hook và [API client](../frontend/src/features/assignments/api/assignments.api.ts).
@@ -60,7 +60,7 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 
 ### PR 4 · Các danh sách còn lại
 
-**Chờ nghiệm thu** trên nhánh tích hợp `feat/classroom-assignment-filters`. Đã cập nhật năm nhóm màn hình bên dưới và viết test cho URL Analytics, Family, thứ tự môn và lịch sử Arcade. Cần chạy test và kiểm tra Back, tải lại, bàn phím và cờ Arcade trên trình duyệt.
+**Chờ nghiệm thu** trên nhánh tích hợp `base`. Đã cập nhật năm nhóm màn hình bên dưới và viết test cho URL Analytics, Family, thứ tự môn và lịch sử Arcade. Cần chạy test và kiểm tra Back, tải lại, bàn phím và cờ Arcade trên trình duyệt.
 
 - Heatmap dùng `subjectId=default` khi bỏ chọn môn để quay về môn của lớp. API hiện dùng môn của lớp khi không truyền ID. Muốn xem tất cả môn trong lớp đã gắn môn cần bổ sung lựa chọn ở API.
 - Admin cho phép đổi thứ tự khi đã chọn khối và đang xem toàn bộ môn hoạt động trong khối. Nút lên và xuống dùng cùng một thao tác cho chuột và bàn phím. Kiểm tra môn trùng thứ tự và hai môn ở ranh giới trang.
@@ -77,6 +77,12 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 **Đạt khi** tải lại và Back giữ đúng trạng thái, mỗi danh sách có loading, lỗi kèm Retry, dữ liệu trống và không khớp bộ lọc. Ghi rõ trường nào cần mở rộng API trước khi thêm control.
 
 ### PR 5 · Header, trạng thái và phản hồi
+
+**Chờ nghiệm thu trên `base`**. Đã chuyển thao tác cấp trang vào header, đưa điều khiển phiên live cạnh câu hỏi, bổ sung nhãn trạng thái, xử lý lỗi form và hoàn tác bỏ lưu trong Library. PR 2–4 đã được lưu tại `759a88b6`.
+
+- Kiểm tra thao tác Undo gần nhất trong tab Saved khi bấm liên tiếp, khi request thất bại và khi một tab khác đã lưu lại quiz. Chỉ hiện Undo khi lần ghi trả về `isSaved=false`.
+- Client kiểm tra trạng thái trước mỗi lần đảo trạng thái. Hai tab vẫn có thể cùng ghi sau khi cả hai đã đọc. Để loại bỏ hoàn toàn tình huống này, API cần hỗ trợ đặt trạng thái đích hoặc kiểm tra phiên bản khi ghi.
+- Kiểm tra focus sau khi form hết trạng thái disabled, tiêu đề 403/404 và bố cục header ở 320 px. Chưa chạy bộ test hay nghiệm thu trình duyệt.
 
 - [ ] Rà PageHeader đã có tại Quiz detail, Quiz results, Host session, Arcade và Admin curriculum. Đưa hành động cấp trang về header, giữ tối đa một hành động chính. Giữ nút điều khiển câu hỏi cạnh nội dung khi host đang phát trực tiếp.
 - [ ] Ánh xạ trạng thái sang nhãn và StatusBadge cho lớp, bài tập, bài nộp, session report và curriculum. Kiểm tra cả chế độ card. Không hiển thị enum thô.

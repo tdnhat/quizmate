@@ -60,6 +60,7 @@ export function RegisterContainer() {
 			if (isApiError(error)) {
 				const mapped = applyApiFormErrors(error, {
 					setError: form.setError,
+					setFocus: form.setFocus,
 					knownFields: REGISTER_FIELDS,
 					codeFieldMap: { ...REGISTER_CODE_MAP },
 				});

@@ -14,7 +14,8 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import { availability, canStart } from '../configurations/assignment.schema';
+import { AssignmentStatus } from '../views/assignment-status.view';
+import { canStart } from '../configurations/assignment.schema';
 import { useAssignment, useSubmissions, useAssignmentAction } from '../hooks/assignments.queries';
 import { DetailDrawer } from '@/shared/ui/detail-drawer';
 import { ListToolbar } from '@/shared/ui/list-toolbar';
@@ -119,7 +120,8 @@ function Detail({ id }: { id: number }) {
 			<PageHeader
 				title={a.title}
 				subtitle={a.quizTitle}
-				eyebrow={M.modes[a.mode] + ' · ' + availability(a)}
+				eyebrow={M.modes[a.mode]}
+				titleAddon={<AssignmentStatus assignment={a} />}
 				breadcrumbs={[
 					{ label: UI_MESSAGES.breadcrumb.classrooms, to: R.classrooms },
 					{ label: a.classroomName, to: R.classroom(a.classroomId) },

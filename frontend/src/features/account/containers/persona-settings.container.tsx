@@ -3,7 +3,7 @@ import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCurriculumOptions } from '@/features/curriculum';
-import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import { hasRole } from '@/shared/auth/permissions';
 import type { SessionUser } from '@/shared/auth/session.queries';
 import { FormField } from '@/shared/forms/form-field';
@@ -121,16 +121,17 @@ function StudentSettings({ user }: { user: SessionUser }) {
 			{
 				onSuccess: () => form.reset(values),
 				onError: (error) => {
-					if (isApiError(error))
-						applyApiFormErrors(error, {
-							setError: form.setError,
-							knownFields: [
-								'educationStage',
-								'curriculumId',
-								'gradeId',
-								'learningGoal',
-							],
-						});
+					const mapped = applyApiFormErrors(error, {
+						setError: form.setError,
+						setFocus: form.setFocus,
+						knownFields: [
+							'educationStage',
+							'curriculumId',
+							'gradeId',
+							'learningGoal',
+						],
+					});
+					if (mapped) save.reset();
 				},
 			},
 		),
@@ -285,8 +286,8 @@ function TeacherSettings({ user }: { user: SessionUser }) {
 			{
 				onSuccess: () => form.reset(values),
 				onError: (error) => {
-					if (isApiError(error))
-						applyApiFormErrors(error, { setError: form.setError, knownFields: fields });
+					const mapped = applyApiFormErrors(error, { setError: form.setError, setFocus: form.setFocus, knownFields: fields });
+					if (mapped) save.reset();
 				},
 			},
 		),

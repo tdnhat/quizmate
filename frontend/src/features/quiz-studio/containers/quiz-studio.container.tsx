@@ -403,6 +403,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 				}
 				const mapped = applyApiFormErrors(error, {
 					setError: form.setError,
+					setFocus: form.setFocus,
 					knownFields: STUDIO_FIELDS,
 				});
 				if (mapped) return undefined;

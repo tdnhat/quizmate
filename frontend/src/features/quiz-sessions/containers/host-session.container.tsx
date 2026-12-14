@@ -338,66 +338,33 @@ export function HostSessionContainer() {
 					)}
 				/>
 			)}
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div className="min-w-0 sm:flex-1">
-					<PageHeader
-						title={QUIZ_SESSIONS_MESSAGES.host.title}
-						subtitle={session.quizTitle}
-					/>
-					{!isLive && phase !== 'ended' && (
-						<p role="status" className="mt-1 text-xs text-text-muted">
-							{QUIZ_SESSIONS_MESSAGES.host.liveUnavailable}
-						</p>
-					)}
-				</div>
-
-				<div className="flex flex-wrap items-center gap-2">
-					{phase === 'active' && (
-						<>
-							<Button
-								type="button"
-								disabled={isActionBusy}
-								onClick={() => {
-									if (isLastQuestion) setEndAction('finish');
-									else void runHostAction(() => quizSessionsApi.advanceQuestion(session.id));
-								}}
-								className="bg-brand text-brand-foreground hover:bg-brand-hover"
-							>
-								{isLastQuestion
-									? QUIZ_SESSIONS_MESSAGES.host.finishSessionButton
-									: QUIZ_SESSIONS_MESSAGES.host.nextQuestionButton}
-							</Button>
-							<Button
-								type="button"
-								variant="destructive"
-								disabled={isActionBusy}
-								onClick={() => setEndAction('end')}
-							>
-								{QUIZ_SESSIONS_MESSAGES.host.endSessionButton}
-							</Button>
-						</>
-					)}
-
-					{phase === 'ended' && (
-						<>
-							<Button asChild variant="outline">
-								<Link to={APP_ROUTES.sessionReport(session.id)}>
-									<BarChart3 className="mr-1.5 h-4 w-4" aria-hidden="true" />
-									{QUIZ_SESSIONS_MESSAGES.host.viewReportButton}
-								</Link>
-							</Button>
-							<Button
-								type="button"
-								disabled={isActionBusy}
-								onClick={() => void handleCloseAndLeave()}
-								className="bg-brand text-brand-foreground hover:bg-brand-hover"
-							>
-								{QUIZ_SESSIONS_MESSAGES.host.closeAndLeaveButton}
-							</Button>
-						</>
-					)}
-				</div>
-			</div>
+			<PageHeader
+				title={QUIZ_SESSIONS_MESSAGES.host.title}
+				subtitle={session.quizTitle}
+				actions={phase === 'ended' && (
+					<>
+						<Button asChild variant="outline">
+							<Link to={APP_ROUTES.sessionReport(session.id)}>
+								<BarChart3 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+								{QUIZ_SESSIONS_MESSAGES.host.viewReportButton}
+							</Link>
+						</Button>
+						<Button
+							type="button"
+							disabled={isActionBusy}
+							onClick={() => void handleCloseAndLeave()}
+							className="bg-brand text-brand-foreground hover:bg-brand-hover"
+						>
+							{QUIZ_SESSIONS_MESSAGES.host.closeAndLeaveButton}
+						</Button>
+					</>
+				)}
+			/>
+			{!isLive && phase !== 'ended' && (
+				<p role="status" className="text-xs text-text-muted">
+					{QUIZ_SESSIONS_MESSAGES.host.liveUnavailable}
+				</p>
+			)}
 
 			<div className="grid flex-1 items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
 				{phase !== 'ended' && (
@@ -479,7 +446,8 @@ export function HostSessionContainer() {
 				)}
 
 				<div
-					className={phase === 'ended' ? 'space-y-6 md:col-span-2' : 'min-w-0 space-y-6'}
+					className={phase === 'ended' ? 'space-y-6 md:col-span-2'
+						: phase === 'active' ? 'order-first min-w-0 space-y-6 md:order-none' : 'min-w-0 space-y-6'}
 				>
 					{phase === 'active' && !currentQuestion && currentQuestionIndex >= 0 && (
 						<Card className="border-border-default bg-surface">
@@ -534,6 +502,31 @@ export function HostSessionContainer() {
 						</Card>
 					)}
 
+					{phase === 'active' && (
+						<div className="flex flex-wrap gap-2">
+							<Button
+								type="button"
+								disabled={isActionBusy}
+								onClick={() => {
+									if (isLastQuestion) setEndAction('finish');
+									else void runHostAction(() => quizSessionsApi.advanceQuestion(session.id));
+								}}
+								className="bg-brand text-brand-foreground hover:bg-brand-hover"
+							>
+								{isLastQuestion
+									? QUIZ_SESSIONS_MESSAGES.host.finishSessionButton
+									: QUIZ_SESSIONS_MESSAGES.host.nextQuestionButton}
+							</Button>
+							<Button
+								type="button"
+								variant="destructive"
+								disabled={isActionBusy}
+								onClick={() => setEndAction('end')}
+							>
+								{QUIZ_SESSIONS_MESSAGES.host.endSessionButton}
+							</Button>
+						</div>
+					)}
 					{phase === 'ended' && (
 						<Card className="border-border-default bg-surface">
 							<CardHeader>

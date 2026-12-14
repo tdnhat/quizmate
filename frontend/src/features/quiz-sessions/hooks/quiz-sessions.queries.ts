@@ -62,6 +62,7 @@ export function useSessionAnswerKey(
 
 export function useSessionReport(id: number | undefined) {
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: quizSessionsKeys.report(id ?? 0),
 		queryFn: () => quizSessionsApi.getReport(id!),
 		enabled: Boolean(id && id > 0),
@@ -76,6 +77,7 @@ export function useCreateSessionMutation() {
 
 export function useCreateGuestTokenMutation() {
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({
 			sessionId,
 			request,

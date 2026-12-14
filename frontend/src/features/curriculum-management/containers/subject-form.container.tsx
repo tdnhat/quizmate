@@ -61,6 +61,7 @@ export function SubjectFormContainer({
 				}
 				const mapped = applyApiFormErrors(error, {
 					setError: form.setError,
+					setFocus: form.setFocus,
 					knownFields: FORM_FIELDS,
 				});
 				if (mapped) return;

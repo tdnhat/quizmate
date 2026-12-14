@@ -1,3 +1,4 @@
+import { SubmissionStatus } from './assignment-status.view';
 import { DataTable } from '@/shared/ui/data-table';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Link, useNavigate } from 'react-router-dom';
@@ -14,7 +15,6 @@ function score(cell: Cell) {
 }
 export function SubmissionSummary({ row }: { row: Submission }) {
 	const fields = [
-		[M.state, M.statuses[row.submissionStatus]],
 		[M.attempts, String(row.attemptCount)],
 		[M.best, row.bestScore === null ? '—' : formatPoints(row.bestScore)],
 		[M.maximum, row.maxScore === null ? '—' : formatPoints(row.maxScore)],
@@ -24,6 +24,10 @@ export function SubmissionSummary({ row }: { row: Submission }) {
 		<div className="min-w-0 space-y-4 wrap-anywhere">
 			<p className="text-text-secondary">@{row.userName}</p>
 			<dl className="divide-y divide-border-default">
+				<div className="flex flex-wrap justify-between gap-2 py-3">
+					<dt className="text-text-secondary">{M.state}</dt>
+					<dd><SubmissionStatus status={row.submissionStatus} /></dd>
+				</div>
 				{fields.map(([label, value]) => (
 					<div className="flex flex-wrap justify-between gap-2 py-3" key={label}>
 						<dt className="text-text-secondary">{label}</dt>
@@ -73,7 +77,7 @@ export function SubmissionsView({ rows, detailUrl }: SubmissionListProps) {
 						key: 'submissionStatus',
 						header: M.state,
 						cardRole: 'status',
-						cell: (r) => M.statuses[r.submissionStatus],
+						cell: (r) => <SubmissionStatus status={r.submissionStatus} />,
 					},
 					{ key: 'attemptCount', header: M.attempts },
 					{ key: 'bestScore', header: M.best, cell: score },
@@ -123,7 +127,7 @@ export function GradebookView({ book }: { book: Gradebook }) {
 						if (!cell) return '—';
 						return (
 							<>
-								{M.statuses[cell.submissionStatus]}
+								<SubmissionStatus status={cell.submissionStatus} />
 								{cell.attemptCount > 0 && (
 									<div>{score(cell)} · {M.attempts} {cell.attemptCount}</div>
 								)}

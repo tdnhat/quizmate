@@ -11,7 +11,8 @@ export interface SavedQuizzesTabViewProps {
 	isLoading: boolean;
 	isError: boolean;
 	onRetry: () => void;
-	onUnsave: (quizId: number) => void;
+	pending: boolean;
+	onUnsave: (quiz: QuizSummaryResponse) => void;
 }
 
 export function SavedQuizzesTabView({
@@ -19,6 +20,7 @@ export function SavedQuizzesTabView({
 	isLoading,
 	isError,
 	onRetry,
+	pending,
 	onUnsave,
 }: SavedQuizzesTabViewProps) {
 	if (isError) {
@@ -66,7 +68,8 @@ export function SavedQuizzesTabView({
 							type="button"
 							className="text-brand"
 							label={LIBRARY_MESSAGES.saved.unsaveButton}
-							onClick={() => onUnsave(quiz.id)}
+							disabled={pending}
+							onClick={() => onUnsave(quiz)}
 						>
 							<Bookmark className="h-4 w-4 fill-current" aria-hidden="true" />
 						</IconButton>

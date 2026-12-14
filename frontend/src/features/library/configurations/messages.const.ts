@@ -100,5 +100,7 @@ export const LIBRARY_MESSAGES = {
 			isPublic ? 'Quiz is now public' : 'Quiz is now private',
 		deleted: (title: string) => `Deleted quiz ${title}`,
 		unsaved: 'Removed quiz from saved',
+		undo: 'Undo',
+		restored: 'Quiz saved',
 	},
 } as const;

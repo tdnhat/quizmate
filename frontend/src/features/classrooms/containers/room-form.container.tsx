@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubjectPickerContainer, type SubjectResponse } from '@/features/curriculum';
-import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { FormField } from '@/shared/forms/form-field';
 import { EDUCATION_STAGE_VALUES, type EducationStage } from '@/shared/types/enums';
@@ -64,16 +64,17 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 			{
 				onSuccess: done,
 				onError: (error) => {
-					if (isApiError(error))
-						applyApiFormErrors(error, {
-							setError: form.setError,
-							knownFields: [
-								'name',
-								'description',
-								'educationStage',
-								'requireApproval',
-							],
-						});
+					const mapped = applyApiFormErrors(error, {
+						setError: form.setError,
+						setFocus: form.setFocus,
+						knownFields: [
+							'name',
+							'description',
+							'educationStage',
+							'requireApproval',
+						],
+					});
+					if (mapped) save.reset();
 				},
 			},
 		);

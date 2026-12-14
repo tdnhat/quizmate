@@ -1,7 +1,7 @@
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { IconButton } from '@/shared/ui/icon-button';
 import { ArrowDown, ArrowUp } from '@/shared/icons';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { ColorSwatch } from '@/shared/ui/color-swatch';
 import type { ColumnConfig } from '@/shared/ui/data-table';
 import type { SubjectResponse } from '@/features/curriculum';
@@ -117,22 +117,15 @@ export function createSubjectTableColumns(
 			align: 'center',
 			cell: (subject) => (
 				<div className="flex flex-wrap items-center gap-1.5 md:justify-center">
-					<Badge
-						variant={subject.isActive ? 'default' : 'secondary'}
-						className={
-							subject.isActive
-								? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
-								: 'bg-surface-muted text-text-secondary'
-						}
-					>
+					<StatusBadge tone={subject.isActive ? 'success' : 'neutral'}>
 						{subject.isActive
 							? SUBJECT_LIST_MESSAGES.statusActive
 							: SUBJECT_LIST_MESSAGES.statusInactive}
-					</Badge>
+					</StatusBadge>
 					{subject.isFeatured && (
-						<Badge className="bg-warning-subtle text-warning-foreground hover:bg-warning-subtle">
+						<StatusBadge tone="warning">
 							{SUBJECT_LIST_MESSAGES.statusFeatured}
-						</Badge>
+						</StatusBadge>
 					)}
 				</div>
 			),

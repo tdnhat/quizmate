@@ -173,6 +173,7 @@ export const LEVEL_MESSAGES = {
 	createGrade: 'New grade',
 	editCurriculum: 'Edit curriculum',
 	editGrade: 'Edit grade',
+	active: 'Active',
 	inactive: 'Inactive',
 	activate: 'Activate',
 	deactivate: 'Deactivate',

@@ -84,6 +84,7 @@ export function usePublishQuizMutation() {
 
 export function useGenerateAiDraftMutation() {
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: (request: GenerateQuizRequest) => quizStudioApi.generateDraft(request),
 		onSuccess: () => {
 			notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);

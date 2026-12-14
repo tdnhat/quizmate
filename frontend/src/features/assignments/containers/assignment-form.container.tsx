@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MemberPicker, useClassroomMembers, useClassroomGroups } from '@/features/classrooms';
 import { useMyQuizzes } from '@/features/library';
-import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { FormField } from '@/shared/forms/form-field';
 import { FormDialog } from '@/shared/ui/form-dialog';
@@ -107,19 +107,20 @@ export function AssignmentForm({
 			{
 				onSuccess: close,
 				onError: (error) => {
-					if (isApiError(error))
-						applyApiFormErrors(error, {
-							setError: form.setError,
-							knownFields: [
-								'title',
-								'instructions',
-								'startAt',
-								'dueAt',
-								'maxAttempts',
-								'targetGroupId',
-								'targetStudentIds',
-							],
-						});
+					const mapped = applyApiFormErrors(error, {
+						setError: form.setError,
+						setFocus: form.setFocus,
+						knownFields: [
+							'title',
+							'instructions',
+							'startAt',
+							'dueAt',
+							'maxAttempts',
+							'targetGroupId',
+							'targetStudentIds',
+						],
+					});
+					if (mapped) save.reset();
 				},
 			},
 		);

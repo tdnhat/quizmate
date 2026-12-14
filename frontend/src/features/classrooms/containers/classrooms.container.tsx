@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { useListParams } from '@/shared/hooks/use-list-params';
 import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { useState } from 'react';
@@ -92,15 +93,15 @@ export function ClassroomsContainer() {
 												teaching && room.pendingMemberCount > 0
 													? M.awaiting(room.pendingMemberCount)
 													: null,
-												room.isArchived ? M.archived : null,
 											]
 												.filter(Boolean)
 												.join(' · ')}
 										</p>
 									</div>
+									{room.isArchived && <StatusBadge>{M.archived}</StatusBadge>}
 									{waiting && (
 										<div className="flex flex-wrap items-center gap-2">
-											<span>{M.pending}</span>
+											<StatusBadge tone="warning">{M.pending}</StatusBadge>
 											<Button
 												variant="outline"
 												onClick={() => setDialog(room)}

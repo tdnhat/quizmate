@@ -17,7 +17,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { Pagination } from '@/shared/ui/pagination';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import { availability } from '../configurations/assignment.schema';
+import { AssignmentStatus } from '../views/assignment-status.view';
 import { useAssignments, useGradebook } from '../hooks/assignments.queries';
 import { GradebookView } from '../views/scores.view';
 import { AssignmentForm } from './assignment-form.container';
@@ -142,7 +142,7 @@ function List({ id }: { id: number }) {
 												</AssignmentHeading>
 												<p className="wrap-anywhere text-sm text-text-secondary">
 													{a.classroomName} · {M.modes[a.mode]} ·{' '}
-													{availability(a)}
+													<AssignmentStatus assignment={a} />
 												</p>
 											</div>
 											<div className="flex flex-wrap justify-between gap-2 text-sm tabular-nums sm:block sm:text-right">

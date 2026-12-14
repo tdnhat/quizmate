@@ -78,6 +78,63 @@ export function QuizDetailContainer() {
 	return (
 		<div className="page-data space-y-6">
 			<PageHeader
+				actions={(
+					<div className="flex flex-wrap items-center gap-3">
+						{isPlayable ? (
+							<>
+								<Button
+									type="button"
+									variant={hostFirst ? 'outline' : 'default'}
+									onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
+								>
+									<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
+									{QUIZ_DETAIL_MESSAGES.startQuizButton}
+								</Button>
+
+								<Button
+									type="button"
+									variant={hostFirst ? 'default' : 'outline'}
+									onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
+								>
+									<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
+									{QUIZ_DETAIL_MESSAGES.hostSessionButton}
+								</Button>
+							</>
+						) : (
+							<p className="w-full text-sm text-text-secondary">
+								{QUIZ_DETAIL_MESSAGES.notPlayableHint}
+							</p>
+						)}
+
+						{isAuthenticated && (
+							<Button
+								type="button"
+								variant="outline"
+								disabled={toggleSavedMutation.isPending}
+								onClick={() => toggleSavedMutation.mutate(quiz.id)}
+							>
+								<Bookmark
+									className={cn('mr-1.5 h-4 w-4', isSaved && 'fill-current')}
+									aria-hidden="true"
+								/>
+								{isSaved
+									? QUIZ_DETAIL_MESSAGES.savedButton
+									: QUIZ_DETAIL_MESSAGES.saveButton}
+							</Button>
+						)}
+
+						{isOwner && (
+							<Button
+								type="button"
+								variant={isPlayable ? 'ghost' : 'default'}
+								onClick={() => navigate(APP_ROUTES.quizEdit(quiz.id))}
+							>
+								<Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
+								{QUIZ_DETAIL_MESSAGES.editQuizButton}
+							</Button>
+						)}
+					</div>
+				)}
 				title={quiz.title}
 				breadcrumbs={[
 					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes, to: APP_ROUTES.quizzes },
@@ -162,61 +219,6 @@ export function QuizDetailContainer() {
 							</p>
 						</div>
 
-						<div className="flex flex-wrap items-center gap-3">
-							{isPlayable ? (
-								<>
-									<Button
-										type="button"
-										variant={hostFirst ? 'outline' : 'default'}
-										onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
-									>
-										<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
-										{QUIZ_DETAIL_MESSAGES.startQuizButton}
-									</Button>
-
-									<Button
-										type="button"
-										variant={hostFirst ? 'default' : 'outline'}
-										onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
-									>
-										<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
-										{QUIZ_DETAIL_MESSAGES.hostSessionButton}
-									</Button>
-								</>
-							) : (
-								<p className="w-full text-sm text-text-secondary">
-									{QUIZ_DETAIL_MESSAGES.notPlayableHint}
-								</p>
-							)}
-
-							{isAuthenticated && (
-								<Button
-									type="button"
-									variant="outline"
-									disabled={toggleSavedMutation.isPending}
-									onClick={() => toggleSavedMutation.mutate(quiz.id)}
-								>
-									<Bookmark
-										className={cn('mr-1.5 h-4 w-4', isSaved && 'fill-current')}
-										aria-hidden="true"
-									/>
-									{isSaved
-										? QUIZ_DETAIL_MESSAGES.savedButton
-										: QUIZ_DETAIL_MESSAGES.saveButton}
-								</Button>
-							)}
-
-							{isOwner && (
-								<Button
-									type="button"
-									variant={isPlayable ? 'ghost' : 'default'}
-									onClick={() => navigate(APP_ROUTES.quizEdit(quiz.id))}
-								>
-									<Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
-									{QUIZ_DETAIL_MESSAGES.editQuizButton}
-								</Button>
-							)}
-						</div>
 					</div>
 				</CardContent>
 			</Card>

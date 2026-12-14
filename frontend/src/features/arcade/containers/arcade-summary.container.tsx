@@ -48,6 +48,34 @@ export default function ArcadeSummaryContainer() {
 	return (
 		<div className="page-reading space-y-6">
 			<PageHeader
+				actions={(
+					<div className="flex flex-wrap gap-3">
+						<Button
+							size="lg"
+							variant={due ? 'default' : 'outline'}
+							disabled={!due || start.isPending}
+							onClick={() => begin(true)}
+						>
+							{M.review(due)}
+						</Button>
+						<Button
+							size="lg"
+							variant={due ? 'outline' : 'default'}
+							disabled={start.isPending}
+							onClick={() => begin(false)}
+						>
+							<Play aria-hidden="true" />
+							{M.practiceAgain}
+						</Button>
+						<Button
+							size="lg"
+							variant="ghost"
+							onClick={() => navigate(R.arcadeTopic(s.topicId))}
+						>
+							{M.backToTopic}
+						</Button>
+					</div>
+				)}
 				title={M.summary}
 				eyebrow={t?.name}
 				subtitle={formatDateTime(s.finishedAt)}
@@ -64,32 +92,6 @@ export default function ArcadeSummaryContainer() {
 				</p>
 				<p>{M.summaryLine(s.corrected, s.remaining)}</p>
 			</section>
-			<div className="grid gap-3 sm:flex sm:flex-wrap">
-				<Button
-					size="lg"
-					variant={due ? 'default' : 'outline'}
-					disabled={!due || start.isPending}
-					onClick={() => begin(true)}
-				>
-					{M.review(due)}
-				</Button>
-				<Button
-					size="lg"
-					variant={due ? 'outline' : 'default'}
-					disabled={start.isPending}
-					onClick={() => begin(false)}
-				>
-					<Play aria-hidden="true" />
-					{M.practiceAgain}
-				</Button>
-				<Button
-					size="lg"
-					variant="ghost"
-					onClick={() => navigate(R.arcadeTopic(s.topicId))}
-				>
-					{M.backToTopic}
-				</Button>
-			</div>
 			{s.mistakes.length > 0 && (
 				<section className="space-y-3">
 					<h2 className="type-h2">{M.mistakes}</h2>

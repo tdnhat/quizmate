@@ -87,6 +87,7 @@ export function AiDraftDialogContainer({
 				}
 				const mapped = applyApiFormErrors(error, {
 					setError: form.setError,
+					setFocus: form.setFocus,
 					knownFields: AI_FIELDS,
 				});
 				if (mapped) return;

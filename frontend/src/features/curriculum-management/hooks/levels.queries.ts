@@ -82,5 +82,5 @@ export function useSaveLevel(grade: boolean, id: number) {
 			description: values.description || null,
 		};
 		return id ? api.updateCurriculum(id, request) : api.createCurriculum(request);
-	});
+	}, { skipGlobalError: true });
 }

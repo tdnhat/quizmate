@@ -105,7 +105,15 @@ export function DetailError({ failure, missing, onRetry, layout = 'page' }: Deta
 		);
 	}
 	if (failure === 'not-found') {
-		return <EmptyState variant="not-found" layout={layout} {...missing} />;
+		return (
+			<EmptyState
+				variant="not-found"
+				layout={layout}
+				title={layout === 'page' ? UI_MESSAGES.notFound.title : missing.title}
+				description={missing.description}
+				action={missing.action}
+			/>
+		);
 	}
 	return (
 		<LoadError

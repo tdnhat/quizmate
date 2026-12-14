@@ -23,7 +23,7 @@ import {
 	useReactivateQuiz,
 	useSavedQuizzes,
 	useToggleQuizVisibility,
-	useToggleSavedQuiz,
+	useSavedQuizActions,
 } from '../hooks/library.queries';
 import { HostedSessionsTabView } from '../views/hosted-sessions-tab.view';
 import { MyQuizzesTabView } from '../views/my-quizzes-tab.view';
@@ -93,7 +93,7 @@ export function LibraryContainer() {
 	const resultsQuery = useMyResults(resultsPage, pageSize);
 	const sessionsQuery = useHostedSessions(sessionsPage, pageSize);
 
-	const toggleSavedMutation = useToggleSavedQuiz();
+	const savedActions = useSavedQuizActions();
 	const duplicateMutation = useDuplicateQuiz();
 	const archiveMutation = useArchiveQuiz();
 	const reactivateMutation = useReactivateQuiz();
@@ -118,7 +118,7 @@ export function LibraryContainer() {
 					<Button
 						type="button"
 						onClick={() => navigate(APP_ROUTES.quizCreate, { state: studioState })}
-						className="bg-brand text-brand-foreground hover:bg-brand-hover"
+						className="min-h-11 max-sm:w-full"
 					>
 						<Plus className="h-4 w-4" aria-hidden="true" />
 						{LIBRARY_MESSAGES.createQuizButton}
@@ -192,12 +192,23 @@ export function LibraryContainer() {
 				</TabsPanel>
 
 				<TabsPanel value="saved" className="min-w-0 space-y-4">
+					{savedActions.removed && (
+						<div className="flex flex-wrap items-center gap-2 rounded-lg bg-surface-muted p-3">
+							<p role="status" className="min-w-0 flex-1 wrap-anywhere">
+								{LIBRARY_MESSAGES.toasts.unsaved} · {savedActions.removed.title}
+							</p>
+							<Button variant="outline" disabled={savedActions.pending} onClick={savedActions.undo}>
+								{LIBRARY_MESSAGES.toasts.undo}
+							</Button>
+						</div>
+					)}
 					<SavedQuizzesTabView
 						quizzes={savedQuery.data?.items ?? []}
 						isLoading={savedQuery.isLoading}
 						isError={savedQuery.isError}
 						onRetry={() => void savedQuery.refetch()}
-						onUnsave={(quizId) => toggleSavedMutation.mutate(quizId)}
+						pending={savedActions.pending}
+						onUnsave={savedActions.remove}
 					/>
 
 					{savedQuery.data && (

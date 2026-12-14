@@ -96,6 +96,7 @@ function SettingsContent() {
 			if (isApiError(error)) {
 				const mapped = applyApiFormErrors(error, {
 					setError: profileForm.setError,
+					setFocus: profileForm.setFocus,
 					knownFields: PROFILE_FIELDS,
 					codeFieldMap: {
 						DuplicateEmail: 'email',
@@ -116,6 +117,7 @@ function SettingsContent() {
 			if (isApiError(error)) {
 				const mapped = applyApiFormErrors(error, {
 					setError: passwordForm.setError,
+					setFocus: passwordForm.setFocus,
 					knownFields: PASSWORD_FIELDS,
 				});
 				if (mapped) return;

@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { useSearchParams } from 'react-router-dom';
 import { parseEntityId } from '@/lib/entity-id';
 import { DeactivateDialog } from '../views/deactivate-dialog.view';
@@ -7,7 +8,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CurriculumResponse, GradeResponse } from '@/features/curriculum';
 import { EDUCATION_STAGE_VALUES, type EducationStage } from '@/shared/types/enums';
-import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { FormField } from '@/shared/forms/form-field';
 import { Trash2 } from '@/shared/icons';
@@ -117,7 +118,9 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 													row.educationStage as EducationStage
 												]
 											] ?? row.educationStage)}
-									{!row.isActive && ' · ' + M.inactive}
+									<StatusBadge tone={row.isActive ? 'success' : 'neutral'}>
+										{row.isActive ? M.active : M.inactive}
+									</StatusBadge>
 								</p>
 							</div>
 							<fieldset
@@ -264,19 +267,20 @@ function LevelForm({
 		save.mutate(values, {
 			onSuccess: () => close(false),
 			onError: (error) => {
-				if (isApiError(error))
-					applyApiFormErrors(error, {
-						setError: form.setError,
-						knownFields: [
-							'name',
-							'code',
-							'countryCode',
-							'description',
-							'displayOrder',
-							'educationStage',
-							'curriculumId',
-						],
-					});
+				const mapped = applyApiFormErrors(error, {
+					setError: form.setError,
+					setFocus: form.setFocus,
+					knownFields: [
+						'name',
+						'code',
+						'countryCode',
+						'description',
+						'displayOrder',
+						'educationStage',
+						'curriculumId',
+					],
+				});
+				if (mapped) save.reset();
 			},
 		}),
 	);

@@ -1,10 +1,10 @@
 import { formatPoints } from '@/lib/format';
 
 export const QUIZ_SESSIONS_MESSAGES = {
+	status: { waiting: 'Waiting for players', live: 'Live', completed: 'Completed', unknown: 'Unavailable' },
 	join: {
 		title: 'Join Quiz Session',
 		hostLabel: (host: string) => `Hosted by ${host}`,
-		statusLabel: (status: string) => `Status: ${status}`,
 		displayNameLabel: 'Your display name',
 		displayNamePlaceholder: 'Enter your name (max 50 chars)',
 		joinButton: 'Join Room',

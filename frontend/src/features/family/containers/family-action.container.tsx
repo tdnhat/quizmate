@@ -56,7 +56,8 @@ export function FamilyAction({
 				close();
 			},
 			onError: (error) => {
-				applyApiFormErrors(error, { setError: form.setError, knownFields: fields[kind] });
+				const mapped = applyApiFormErrors(error, { setError: form.setError, setFocus: form.setFocus, knownFields: fields[kind] });
+				if (mapped) mutation.reset();
 			},
 		});
 	});

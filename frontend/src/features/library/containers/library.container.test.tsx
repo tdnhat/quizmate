@@ -103,6 +103,38 @@ describe('LibraryContainer', () => {
 		]);
 	});
 
+	it('does not offer Undo or toggle a quiz already removed in another tab', async () => {
+		const user = userEvent.setup();
+		vi.mocked(libraryApi.listSavedQuizzes).mockResolvedValueOnce(await libraryApi.listMyQuizzes());
+		vi.spyOn(libraryApi, 'getSavedQuizStatus').mockResolvedValue({ isSaved: false });
+		const toggle = vi.spyOn(libraryApi, 'toggleSavedQuiz');
+		renderLibrary('/library?tab=saved');
+		await user.click(await screen.findByRole('button', { name: LIBRARY_MESSAGES.saved.unsaveButton }));
+		await screen.findByText(LIBRARY_MESSAGES.saved.emptyTitle);
+		expect(toggle).not.toHaveBeenCalled();
+		expect(screen.queryByRole('button', { name: LIBRARY_MESSAGES.toasts.undo })).not.toBeInTheDocument();
+	});
+
+	it.each([true, false])('checks current saved state before Undo (already saved: %s)', async (alreadySaved) => {
+		const user = userEvent.setup();
+		const page = await libraryApi.listMyQuizzes();
+		vi.mocked(libraryApi.listSavedQuizzes).mockResolvedValueOnce(page);
+		const status = vi.spyOn(libraryApi, 'getSavedQuizStatus')
+			.mockResolvedValueOnce({ isSaved: true })
+			.mockResolvedValue({ isSaved: alreadySaved });
+		const toggle = vi.spyOn(libraryApi, 'toggleSavedQuiz')
+			.mockResolvedValueOnce({ isSaved: false })
+			.mockResolvedValue({ isSaved: true });
+		renderLibrary('/library?tab=saved');
+		await user.click(await screen.findByRole('button', { name: LIBRARY_MESSAGES.saved.unsaveButton }));
+		const undo = await screen.findByRole('button', { name: LIBRARY_MESSAGES.toasts.undo });
+		await waitFor(() => expect(undo).toBeEnabled());
+		await user.dblClick(undo);
+		await waitFor(() => expect(undo).not.toBeInTheDocument());
+		expect(status).toHaveBeenCalledTimes(2);
+		expect(toggle).toHaveBeenCalledTimes(alreadySaved ? 1 : 2);
+	});
+
 	it('opens a linked tab and keeps unrelated query parameters during keyboard navigation', async () => {
 		const user = userEvent.setup();
 		renderLibrary('/library?tab=sessions&source=home');

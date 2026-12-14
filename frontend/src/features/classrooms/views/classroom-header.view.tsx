@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/shared/ui/status-badge';
 import type { ReactNode } from 'react';
 import { APP_ROUTES } from '@/config/app-routes';
 import { TabLinks } from '@/shared/ui/routed-tabs';
@@ -17,11 +18,11 @@ export function ClassroomHeader({ room, manager, section, actions }: Props) {
 		<>
 			<PageHeader
 				title={room.name}
+				titleAddon={room.isArchived && <StatusBadge>{M.archived}</StatusBadge>}
 				subtitle={section ? undefined : room.description || undefined}
 				eyebrow={[
 					room.teacherDisplayName,
 					room.subjectName,
-					room.isArchived ? M.archived : null,
 				]
 					.filter(Boolean)
 					.join(' · ')}

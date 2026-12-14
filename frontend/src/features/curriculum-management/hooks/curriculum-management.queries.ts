@@ -47,6 +47,7 @@ export function useSaveSubject() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: async ({ id, request }: { id?: number; request: SaveSubjectRequest }) => {
 			if (id) {
 				await curriculumManagementApi.updateSubject(id, request);
@@ -159,6 +160,7 @@ export function useSaveTopic(custom = false) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: async ({ id, request }: { id?: number; request: SaveTopicRequest }) => {
 			if (id) {
 				if (custom) await curriculumManagementApi.updateCustomTopic(id, request);
