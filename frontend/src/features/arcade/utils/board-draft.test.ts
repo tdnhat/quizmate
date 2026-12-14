@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY, nextSpace, placeTile, removeTile, splitBlanks } from './board-draft';
+import { EMPTY, fitsTwoUp, nextSpace, placeTile, removeTile, splitBlanks } from './board-draft';
 
 describe('board drafts', () => {
 	it('keeps each tile in one space and replaces a chosen space', () => {
@@ -20,5 +20,11 @@ describe('board drafts', () => {
 		expect(splitBlanks('The capital is ___.', 1)).toEqual(['The capital is ', '.']);
 		expect(splitBlanks('Which is prime?', 1)).toBeUndefined();
 		expect(splitBlanks('___ and ___', 1)).toBeUndefined();
+	});
+
+	it('puts choices two to a row only when every one is short', () => {
+		const short = [{ text: 'Hà Nội' }, { text: 'Tokyo' }];
+		expect(fitsTwoUp(short, 12)).toBe(true);
+		expect(fitsTwoUp([...short, { text: 'Thành phố Hồ Chí Minh' }], 12)).toBe(false);
 	});
 });

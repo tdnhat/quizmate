@@ -1,5 +1,15 @@
 # Frontend verification
 
+## Arcade · Visual regression
+
+2026-12-14 · [Reproduction steps](../tools/redesign/README.md)
+
+- Compared the 40 existing screens at three sizes against `main`. With `VITE_ARCADE_PRACTICE` off, all 120 screenshots matched. With it on, 33 tablet and desktop screenshots changed only inside the navigation, where the Arcade item is added.
+- Added Arcade rows `R41`–`R48`: home, topic, a Recall turn reopened on its feedback, Odd one out, Build it, Find the mistake, summary and history. All 24 captures passed with no overflow, axe findings, missing fixtures or page errors. The 40 existing routes still matched after the fixture change, and `flows.cjs` passed.
+- Fixed: the summary showed a Recall statement with its raw `___`. It now draws a line that screen readers read as "blank". Only `R47` changed on recapture.
+- Mobile layout: the session page now has a sticky header and a sticky bottom action bar. Rechecked `R41`–`R48` at 390, 768 and 1440 and in an extra 320px pass: no overflow, axe findings or page errors. A review word squeezed a half-width answer tile at 320px; it now wraps below the answer.
+- Bottom navigation: labels stay on one line instead of breaking mid-word. At 390px all five fit, and at 320px Assignments and My learning end in an ellipsis. Recapturing all 48 routes changed only the phone-size bottom bar.
+
 ## Redesign M9 · Visual regression and frontend acceptance
 
 2026-12-13 · [Reproduction steps](../tools/redesign/README.md)

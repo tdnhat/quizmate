@@ -4,6 +4,7 @@ import { Button } from '@/shared/ui/button';
 import { cn } from '@/lib/cn';
 import { ARCADE_MESSAGES } from '../../configurations/messages.const';
 import { DRAG_TYPE } from '../../utils/board-draft';
+import { ActionBar } from '../action-bar.view';
 
 const M = ARCADE_MESSAGES.board;
 
@@ -70,10 +71,15 @@ export function AnswerTile({
 }: TileProps) {
 	const word = quiet ? undefined : (stateLabel ?? defaultLabels[state]);
 	return (
-		<button type="button" className={cn(tileBase, tileStates[state], className)} {...button}>
+		// In a narrow tile the review word wraps below the answer instead of squeezing it.
+		<button
+			type="button"
+			className={cn(tileBase, 'flex-wrap', tileStates[state], className)}
+			{...button}
+		>
 			{lead}
 			<StateIcon state={state} />
-			<span className="min-w-0 flex-1">{children}</span>
+			<span className="min-w-0 flex-[1_1_5rem]">{children}</span>
 			{word && <span className="type-small shrink-0 font-semibold">{word}</span>}
 		</button>
 	);
@@ -173,10 +179,10 @@ export function BoardFrame({
 }: FrameProps) {
 	return (
 		<>
-			{!locked && <p className="text-text-subtle">{M.instructions[game]}</p>}
+			{!locked && <p className="type-small text-text-subtle">{M.instructions[game]}</p>}
 			<section
 				aria-label={M.label}
-				className="space-y-5 rounded-container border border-border-default bg-surface-default p-4 md:p-6"
+				className="space-y-5 sm:rounded-container sm:border sm:border-border-default sm:bg-surface-default sm:p-6"
 			>
 				{children}
 				<p className="sr-only" role="status">
@@ -184,28 +190,40 @@ export function BoardFrame({
 				</p>
 			</section>
 			{!locked && (
-				<footer className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-border-default bg-background-sunken py-3">
+				<ActionBar>
 					{onUndo && (
-						<Button size="lg" variant="ghost" disabled={!canUndo} onClick={onUndo}>
+						<Button
+							size="lg"
+							variant="ghost"
+							className="max-sm:px-3"
+							disabled={!canUndo}
+							onClick={onUndo}
+						>
 							{M.undo}
 						</Button>
 					)}
 					{onReset && (
-						<Button size="lg" variant="ghost" disabled={!canReset} onClick={onReset}>
+						<Button
+							size="lg"
+							variant="ghost"
+							className="max-sm:px-3"
+							disabled={!canReset}
+							onClick={onReset}
+						>
 							<RotateCcw aria-hidden="true" />
 							{M.reset}
 						</Button>
 					)}
 					<Button
 						size="lg"
-						className="ml-auto"
+						className="min-w-32 flex-1 sm:ml-auto sm:flex-none"
 						disabled={!complete || busy}
 						aria-busy={busy}
 						onClick={onCheck}
 					>
 						{ARCADE_MESSAGES.check}
 					</Button>
-				</footer>
+				</ActionBar>
 			)}
 		</>
 	);

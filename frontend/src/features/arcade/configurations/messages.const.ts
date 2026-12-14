@@ -81,6 +81,7 @@ export const ARCADE_MESSAGES = {
 		reset: 'Reset',
 		undo: 'Undo',
 		completeStatement: 'Complete the statement',
+		blank: 'blank',
 		instructions: {
 			recall: 'Choose a tile for each space. Select a space to change it, or a used tile to take it back.',
 			odd: 'Select the one that does not belong. You can change it before checking.',

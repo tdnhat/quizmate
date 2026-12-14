@@ -63,16 +63,16 @@ export default function ArcadeHomeContainer() {
 				}
 			/>
 			{recent && (
-				<section className="flex flex-wrap items-center justify-between gap-4 rounded-container border border-border-default bg-surface-default p-5">
+				<section className="flex flex-wrap items-center justify-between gap-4 rounded-container border border-border-default bg-surface-default p-4 sm:p-5">
 					<div className="min-w-0">
 						<p className="type-small text-text-subtle">{M.continueEyebrow}</p>
-						<h2 className="type-h2 wrap-anywhere">{recent.name}</h2>
+						<h2 className="type-h2 line-clamp-2 wrap-anywhere">{recent.name}</h2>
 						<p className="type-small text-text-subtle">
 							{recent.subject} · {recent.grade} ·{' '}
 							{M.continueReview(recent.reviewCount)}
 						</p>
 					</div>
-					<Button size="lg" asChild>
+					<Button size="lg" className="max-sm:w-full" asChild>
 						<Link
 							to={
 								recent.activeSessionId
@@ -98,9 +98,9 @@ export default function ArcadeHomeContainer() {
 						{M.needsReview}
 					</Button>
 				</div>
-				<div className="flex flex-wrap gap-2">
+				<div className="grid grid-cols-2 gap-2 sm:flex">
 					<SearchBox
-						className="min-w-0 basis-full sm:flex-1 [&_button]:size-11 [&_input]:min-h-11"
+						className="col-span-2 min-w-0 sm:flex-1 [&_button]:size-11 [&_input]:min-h-11"
 						value={query}
 						onChange={setQuery}
 						ariaLabel={M.search}
@@ -109,7 +109,7 @@ export default function ArcadeHomeContainer() {
 					/>
 					<SelectField
 						aria-label={M.gradeFilter}
-						className="min-h-11 sm:w-44"
+						className="min-h-11 min-w-0 sm:w-44"
 						value={grade}
 						onChange={setGrade}
 					>
@@ -122,7 +122,7 @@ export default function ArcadeHomeContainer() {
 					</SelectField>
 					<SelectField
 						aria-label={M.subjectFilter}
-						className="min-h-11 sm:w-44"
+						className="min-h-11 min-w-0 sm:w-44"
 						value={subject}
 						onChange={setSubject}
 					>
@@ -146,10 +146,10 @@ export default function ArcadeHomeContainer() {
 										aria-hidden="true"
 									/>
 									<span className="min-w-0 flex-1 space-y-1">
-										<span className="type-small block text-text-subtle">
+										<span className="type-small block truncate text-text-subtle">
 											{t.subject} · {t.grade}
 										</span>
-										<strong className="type-h3 block wrap-anywhere">
+										<strong className="type-h3 line-clamp-2 wrap-anywhere">
 											{t.name}
 										</strong>
 										<span className="type-small block">

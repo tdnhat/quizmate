@@ -14,18 +14,30 @@ interface Props {
 export function SessionHeader({ topic, turns, current, onExit }: Props) {
 	const answered = turns.filter((turn) => turn.checked).length;
 	return (
-		<header className="space-y-3">
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<Button variant="ghost" className="min-h-11" onClick={onExit}>
-					<ChevronLeft aria-hidden="true" />
-					{M.exit}
-				</Button>
-				<strong className="min-w-0 wrap-anywhere">{topic}</strong>
-				<span aria-live="polite" className="type-numeric">
-					{M.answered(answered, turns.length)}
-				</span>
+		<header className="sticky top-0 z-20 border-b border-border-default bg-background-default">
+			<div className="mx-auto max-w-3xl space-y-2 px-4 pt-2 pb-3 md:px-8">
+				<div className="flex items-center gap-2">
+					<Button
+						variant="ghost"
+						className="-ml-2 min-h-11 shrink-0 px-2"
+						onClick={onExit}
+					>
+						<ChevronLeft aria-hidden="true" />
+						{M.exit}
+					</Button>
+					<strong className="min-w-0 flex-1 truncate text-center" title={topic}>
+						{topic}
+					</strong>
+					{/* Phones show 3/8; the full phrase is still read out. */}
+					<span aria-live="polite" className="type-numeric shrink-0">
+						<span className="max-sm:sr-only">{M.answered(answered, turns.length)}</span>
+						<span aria-hidden="true" className="sm:hidden">
+							{answered}/{turns.length}
+						</span>
+					</span>
+				</div>
+				<SegmentedProgress turns={turns} current={current} />
 			</div>
-			<SegmentedProgress turns={turns} current={current} />
 		</header>
 	);
 }

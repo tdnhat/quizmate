@@ -45,7 +45,7 @@ export default function ArcadeTopicContainer() {
 			/>
 			{t ? (
 				<>
-					<section className="flex flex-wrap gap-x-6 gap-y-3 rounded-container border border-border-default bg-surface-default p-5">
+					<section className="flex flex-wrap gap-x-6 gap-y-2 rounded-container border border-border-default bg-surface-default p-4 sm:p-5">
 						<span className="flex items-center gap-2">
 							<Layers aria-hidden="true" className="size-5" />
 							{M.challenges(t.challengeCount)}
@@ -59,7 +59,7 @@ export default function ArcadeTopicContainer() {
 							{M.toReview(t.reviewCount)}
 						</span>
 					</section>
-					<div className="flex flex-wrap gap-3">
+					<div className="grid gap-3 sm:flex sm:flex-wrap">
 						{t.activeSessionId && (
 							<Button
 								size="lg"

@@ -1,4 +1,4 @@
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef } from 'react';
 import { CheckCircle2, XCircle } from '@/shared/icons';
 import { cn } from '@/lib/cn';
 import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
@@ -8,16 +8,16 @@ import type { ArcadeFeedbackResponse } from '../models/response/arcade.response'
 interface Props {
 	challenge: Challenge;
 	feedback: ArcadeFeedbackResponse;
-	children?: ReactNode;
 }
 
 export const ChallengeFeedback = forwardRef<HTMLDivElement, Props>(function ChallengeFeedback(
-	{ challenge, feedback, children },
+	{ challenge, feedback },
 	ref,
 ) {
 	const { correct } = feedback;
 	return (
-		<div ref={ref} tabIndex={-1} className="space-y-4 outline-none">
+		// Scroll margins keep the panel clear of the sticky header and action bar.
+		<div ref={ref} tabIndex={-1} className="scroll-mt-28 scroll-mb-28 outline-none">
 			<section
 				className={cn(
 					'space-y-2 rounded-container border p-4',
@@ -48,9 +48,6 @@ export const ChallengeFeedback = forwardRef<HTMLDivElement, Props>(function Chal
 				<p>{feedback.explanation}</p>
 				{!correct && <p className="type-small">{M.savedForReview}</p>}
 			</section>
-			{children && (
-				<footer className="flex flex-wrap justify-end gap-2 pb-4">{children}</footer>
-			)}
 		</div>
 	);
 });

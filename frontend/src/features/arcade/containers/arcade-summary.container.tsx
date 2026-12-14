@@ -13,6 +13,7 @@ import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
 import { useArcadeSummary, useArcadeTopic, useStartArcade } from '../hooks/arcade.queries';
 import { describe, gameNames } from '../models/challenge.model';
 import { toChallenge } from '../utils/session-state';
+import { PromptText } from '../views/prompt-text.view';
 
 export default function ArcadeSummaryContainer() {
 	const id = parseEntityId(useParams().sessionId) ?? 0;
@@ -56,14 +57,14 @@ export default function ArcadeSummaryContainer() {
 					{ label: M.summary },
 				]}
 			/>
-			<section className="bg-notebook-grid space-y-3 rounded-container border border-border-default bg-surface-default p-6">
+			<section className="bg-notebook-grid space-y-2 rounded-container border border-border-default bg-surface-default p-4 sm:space-y-3 sm:p-6">
 				<h2 className="type-h3">{M.firstTry}</h2>
 				<p className="type-display font-mono tabular-nums">
 					{s.firstCorrect} / {s.total}
 				</p>
 				<p>{M.summaryLine(s.corrected, s.remaining)}</p>
 			</section>
-			<div className="flex flex-wrap gap-3">
+			<div className="grid gap-3 sm:flex sm:flex-wrap">
 				<Button
 					size="lg"
 					variant={due ? 'default' : 'outline'}
@@ -109,7 +110,9 @@ export default function ArcadeSummaryContainer() {
 										<StatusBadge tone="warning">{M.stillToReview}</StatusBadge>
 									)}
 								</div>
-								<h3 className="type-h3">{item.prompt}</h3>
+								<h3 className="type-h3">
+									<PromptText prompt={item.prompt} slots={item.slots} />
+								</h3>
 								{item.steps.length > 0 && (
 									<ol className="list-inside list-decimal">
 										{item.steps.map((step, i) => (

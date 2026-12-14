@@ -35,3 +35,8 @@ export function dragTile(id: number) {
 			event.dataTransfer.setData(DRAG_TYPE, String(id)),
 	};
 }
+
+/** Choices short enough to sit two to a row even on a 320px phone. */
+export function fitsTwoUp(choices: { text: string }[], maxLength: number) {
+	return choices.every((choice) => choice.text.length <= maxLength);
+}

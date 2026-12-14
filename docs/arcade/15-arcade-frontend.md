@@ -45,6 +45,13 @@ Prompt Recall có thể chứa `___` cho từng ô. Khi số `___` bằng `slots
 - **Khôi phục phiên**: `sessionStorage` (`quizmate.arcade.view.{id}`) nhớ câu đang xem phản hồi. Tải lại trang hoặc Continue mở lại đúng phản hồi đó, sau đó Next đến câu chưa làm. Khi bộ nhớ bị chặn, phiên tiếp tục từ câu chưa làm.
 - **Xử lý lỗi**: Check lỗi mạng giữ lựa chọn, đọc lại session và cho gửi lại với cùng `requestId`. Lỗi Retry hoặc Finish hiện ngay dưới phản hồi. Phiên, chủ đề hoặc tổng kết không tồn tại hiện trang lỗi có Retry. Lỗi tải lịch sử hiện inline.
 
+## Bố cục trên điện thoại
+
+- Trang phiên dùng khung như trang làm quiz. Header dính ở đầu trang, gồm Exit, tên chủ đề cắt gọn trên một dòng, số câu đã làm và thanh tiến độ. Trên điện thoại số câu rút thành `3/8`, trình đọc màn hình vẫn đọc đủ câu.
+- Check, Undo, Reset, Next, Retry mistakes và View summary nằm trong thanh hành động dính ở đáy màn hình, nền `background-sunken`, chừa vùng an toàn. Board và phần phản hồi đưa nút vào thanh này qua `ActionBar`. Khi board đứng riêng, như trong test, nút hiện ngay dưới board.
+- Trên điện thoại board bỏ khung thẻ để tiết kiệm chiều ngang. Lựa chọn ngắn của Odd one out và ngân hàng từ Recall xếp hai cột. Từ đánh giá như Correct answer xuống dòng khi ô hẹp.
+- Danh sách chủ đề và lịch sử giới hạn tên ở hai dòng và cắt dòng phụ. Bộ lọc ở trang chủ xếp lưới hai cột. Nhóm nút ở trang chủ đề và tổng kết trải hết chiều ngang trên điện thoại.
+
 ## Thay đổi backend
 
 `ArcadeTopicResponse` có thêm `activeSessionId`, là phiên chưa kết thúc mới nhất của học sinh trong chủ đề. Trang chủ và trang chủ đề dùng giá trị này cho Continue.

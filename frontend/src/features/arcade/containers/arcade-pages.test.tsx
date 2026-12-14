@@ -74,7 +74,10 @@ describe('Arcade summary', () => {
 			firstCorrect: 6,
 			corrected: 1,
 			remaining: 1,
-			mistakes: [mistake(0, 'Which is not prime?'), mistake(3, 'Which is even?')],
+			mistakes: [
+				mistake(0, 'Which is not prime?'),
+				{ ...mistake(3, 'Three times three is ___.'), game: 'recall' },
+			],
 			correctedPositions: [0],
 		});
 		renderAt('/arcade/sessions/4/summary');
@@ -82,7 +85,11 @@ describe('Arcade summary', () => {
 			'article',
 		)!;
 		expect(within(first).getByText(M.correctedBadge)).toBeInTheDocument();
-		const second = screen.getByRole('heading', { name: 'Which is even?' }).closest('article')!;
+		// A Recall space is drawn as a line and read as "blank", never as underscores.
+		const second = screen
+			.getByRole('heading', { name: /^Three times three is blank/ })
+			.closest('article')!;
+		expect(second).not.toHaveTextContent('___');
 		expect(within(second).getByText(M.stillToReview)).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: M.review(1) })).toBeEnabled();
 	});

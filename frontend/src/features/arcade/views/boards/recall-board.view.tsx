@@ -1,7 +1,8 @@
 import { Fragment } from 'react';
+import { cn } from '@/lib/cn';
 import { ARCADE_MESSAGES } from '../../configurations/messages.const';
 import { describe } from '../../models/challenge.model';
-import { splitBlanks } from '../../utils/board-draft';
+import { fitsTwoUp, splitBlanks } from '../../utils/board-draft';
 import { toChallenge } from '../../utils/session-state';
 import { AnswerSlot, AnswerTile, BoardFrame, type TileState } from './board-parts';
 import type { BoardProps } from './index';
@@ -75,7 +76,14 @@ export default function RecallBoard({ item, busy, onCheck }: BoardProps) {
 					{slots.values.map((_, i) => space(i, false))}
 				</div>
 			)}
-			<div role="group" aria-label={M.choices} className="grid gap-3 sm:grid-cols-2">
+			<div
+				role="group"
+				aria-label={M.choices}
+				className={cn(
+					'grid gap-3',
+					fitsTwoUp(item.choices, 16) ? 'grid-cols-2' : 'sm:grid-cols-2',
+				)}
+			>
 				{item.choices.map(({ id, text }) => {
 					const used = slots.values.includes(id);
 					return (
