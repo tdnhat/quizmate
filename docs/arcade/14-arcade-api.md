@@ -41,7 +41,7 @@ Ví dụ một phần tử trong batch cho chủ đề phân số, thay topicId 
 }
 ```
 
-API trả số câu đã nhập. Chỉ hiển thị chủ đề có ít nhất 8 mã câu đã duyệt thuộc ít nhất 2 game, tính theo revision cao nhất từng mã. Bốn game dùng `recall`, `odd`, `build`, `repair`. Với repair, steps chứa các bước và mỗi đáp án gồm chỉ số bước sai cùng chỉ số bản sửa. Các game khác gửi steps rỗng.
+API trả số câu đã nhập. Chỉ hiển thị chủ đề có ít nhất 8 mã câu đã duyệt thuộc ít nhất 2 game, tính theo revision cao nhất từng mã. Bốn game dùng `recall`, `odd`, `build`, `repair`. Với recall, prompt có thể dùng `___` đánh dấu từng ô khi số dấu bằng `slots`. Với repair, steps chứa các bước và mỗi đáp án gồm chỉ số bước sai cùng chỉ số bản sửa. Các game khác gửi steps rỗng.
 
 ## Luồng Student
 

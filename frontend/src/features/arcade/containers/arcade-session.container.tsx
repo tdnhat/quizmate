@@ -20,7 +20,7 @@ import {
 import { gameNames } from '../models/challenge.model';
 import type { ArcadeSessionResponse } from '../models/response/arcade.response';
 import { sessionState, toChallenge } from '../utils/session-state';
-import { boards } from '../views/boards';
+import { boardHeading, boards } from '../views/boards';
 import { ChallengeFeedback } from '../views/challenge-feedback.view';
 import { SessionHeader } from '../views/session-header.view';
 
@@ -102,7 +102,7 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 					{label} · {gameNames[item.game]} · {index + 1}/{state.round.length}
 				</p>
 				<h1 ref={heading} tabIndex={-1} className="type-question max-w-[72ch] outline-none">
-					{item.prompt}
+					{boardHeading(item)}
 				</h1>
 			</div>
 			<Suspense fallback={<PageLoader />}>
