@@ -1,9 +1,9 @@
-name: Frontend CI/CD
+name: Frontend
 
 # Pull requests and the merge queue lint, test and build the frontend, check the
-# knowledge base, and deploy a preview. A release (called by production-release.yml)
+# knowledge base, and deploy a preview. A release (called by release.yml)
 # only builds: the merge queue already ran the checks on the commit being released,
-# and production-release.yml deploys the build once the API release has passed.
+# and release.yml deploys the build once the API release has passed.
 
 on:
   workflow_call:
@@ -15,7 +15,7 @@ on:
     outputs:
       artifact-id:
         description: Id of the uploaded frontend-dist artifact; empty when the frontend did not change
-        value: ${{ jobs.build-frontend.outputs.artifact-id }}
+        value: ${{ jobs.build.outputs.artifact-id }}
   pull_request:
     types: [opened, synchronize, reopened, edited, closed]
     branches: [main]
@@ -31,8 +31,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build-frontend:
-    name: Build frontend
+  build:
+    name: ${{ inputs.release && 'Build' || 'Lint, test and build' }}
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -50,7 +50,7 @@ jobs:
           fetch-depth: ${{ github.event_name == 'push' && '0' || (github.event_name == 'pull_request' && '2' || '1') }}
           persist-credentials: false
 
-      - name: Check frontend changes on main
+      - name: Detect changes
         if: github.event_name == 'push'
         id: changes
         working-directory: .
@@ -59,7 +59,7 @@ jobs:
         run: |
           if [[ -n "$BEFORE_SHA" ]] && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
             changes="$(git diff --name-only --no-renames "$BEFORE_SHA" HEAD -- \
-              frontend/ .github/workflows/frontend-ci-cd.yml)"
+              frontend/ .github/workflows/frontend.yml)"
             if [[ -z "$changes" ]]; then
               echo 'skip=true' >> "$GITHUB_OUTPUT"
             fi
@@ -127,8 +127,8 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  knowledge-base:
-    name: Knowledge base check
+  kb:
+    name: Knowledge base
     if: ${{ !inputs.release && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -157,10 +157,31 @@ jobs:
       - name: Check links, paths and overlay keys
         run: python3 tools/kb.py check
 
+  checks:
+    # Branch protection requires this one check; keep its name stable.
+    name: Frontend checks
+    needs: [build, kb]
+    if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Check frontend CI results
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          KB_RESULT: ${{ needs.kb.result }}
+        run: |
+          if [[ "$BUILD_RESULT" == 'success' && "$KB_RESULT" == 'success' ]]; then
+            exit 0
+          fi
+          echo 'Frontend lint, tests, build or knowledge base check did not pass.'
+          exit 1
+
   deploy-preview:
-    name: Deploy frontend preview
-    needs: build-frontend
-    if: ${{ !inputs.release && needs.build-frontend.outputs.artifact-id != '' }}
+    name: Deploy preview
+    needs: build
+    if: ${{ !inputs.release && needs.build.outputs.artifact-id != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -186,7 +207,7 @@ jobs:
           skip_api_build: true
 
   close-preview:
-    name: Close frontend preview
+    name: Close preview
     if: >-
       github.event_name == 'pull_request' && github.event.action == 'closed' &&
       github.event.pull_request.head.repo.full_name == github.repository &&

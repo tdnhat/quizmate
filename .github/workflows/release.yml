@@ -1,4 +1,4 @@
-name: Production release
+name: Release
 
 # Every commit on main already passed the merge queue, so a release does not test
 # again. The API release (migrations, then a live check) and the frontend build run
@@ -13,30 +13,30 @@ permissions:
   contents: read
 
 concurrency:
-  group: quizmate-production-release
+  group: quizmate-release
   queue: max
 
 jobs:
-  release-api:
-    name: Release API
+  api:
+    name: API
     if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/backend-ci-cd.yml
+    uses: ./.github/workflows/backend.yml
     with:
       release: true
     secrets: inherit
 
-  build-frontend:
-    name: Build frontend
+  frontend:
+    name: Frontend
     if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/frontend-ci-cd.yml
+    uses: ./.github/workflows/frontend.yml
     with:
       release: true
     secrets: inherit
 
   deploy-frontend:
-    name: Deploy frontend to Azure
-    needs: [release-api, build-frontend]
-    if: github.ref == 'refs/heads/main' && needs.build-frontend.outputs.artifact-id != ''
+    name: Deploy frontend
+    needs: [api, frontend]
+    if: github.ref == 'refs/heads/main' && needs.frontend.outputs.artifact-id != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

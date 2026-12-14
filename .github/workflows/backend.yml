@@ -1,4 +1,4 @@
-name: Backend CI/CD
+name: Backend
 
 on:
   workflow_call:
@@ -26,8 +26,8 @@ env:
   API_DOCKERFILE: backend/QuizMate.Api/Dockerfile
 
 jobs:
-  check-backend-changes:
-    name: Check backend changes
+  changes:
+    name: Detect changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -54,7 +54,7 @@ jobs:
           required=true
           if [[ -n "$base" ]] && git cat-file -e "$base^{commit}" 2>/dev/null; then
             changes="$(git diff --name-only --no-renames "$base" HEAD -- \
-              backend/ quizmate.sln .dockerignore .github/workflows/backend-ci-cd.yml tools/ci/)"
+              backend/ quizmate.sln .dockerignore .github/workflows/backend.yml tools/ci/)"
             if [[ -z "$changes" ]]; then
               required=false
             fi
@@ -65,10 +65,10 @@ jobs:
   # starts its own Postgres and Redis containers. tools/ci/integration_shards.py
   # decides the split, and its last shard catches any class the others miss.
   # Releases skip them: the merge queue already ran them on the commit being released.
-  test-integration:
-    name: Test backend (integration ${{ matrix.shard }}/3)
-    needs: check-backend-changes
-    if: ${{ !inputs.release && needs.check-backend-changes.outputs.required == 'true' }}
+  integration-tests:
+    name: Integration tests (${{ matrix.shard }}/3)
+    needs: changes
+    if: ${{ !inputs.release && needs.changes.outputs.required == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -117,10 +117,10 @@ jobs:
           retention-days: 14
           overwrite: true
 
-  build-api-image:
-    name: Build API image
-    needs: check-backend-changes
-    if: ${{ !inputs.release && needs.check-backend-changes.outputs.required == 'true' }}
+  build-image:
+    name: Build image
+    needs: changes
+    if: ${{ !inputs.release && needs.changes.outputs.required == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -135,10 +135,10 @@ jobs:
           --build-arg "QUIZMATE_REVISION=$GITHUB_SHA"
           --tag quizmate-api:ci .
 
-  build-migration-bundle:
-    name: Build EF migration bundle
-    needs: check-backend-changes
-    if: github.ref == 'refs/heads/main' && inputs.release && needs.check-backend-changes.outputs.required == 'true'
+  build-migrations:
+    name: Build migration bundle
+    needs: changes
+    if: github.ref == 'refs/heads/main' && inputs.release && needs.changes.outputs.required == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -155,7 +155,7 @@ jobs:
       - name: Install EF Core tools
         run: dotnet tool install --global dotnet-ef --version 8.0.*
 
-      - name: Build migrations bundle
+      - name: Build migration bundle
         run: >
           dotnet ef migrations bundle
           --project backend/QuizMate.Infrastructure
@@ -163,7 +163,7 @@ jobs:
           --runtime linux-x64 --self-contained
           --output efbundle
 
-      - name: Upload migrations bundle
+      - name: Upload migration bundle
         uses: actions/upload-artifact@v4
         with:
           name: ef-migration-bundle
@@ -172,9 +172,9 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  migrate-database:
-    name: Migrate production database
-    needs: build-migration-bundle
+  migrate:
+    name: Migrate database
+    needs: build-migrations
     if: github.ref == 'refs/heads/main' && inputs.release
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -191,7 +191,7 @@ jobs:
             exit 1
           fi
 
-      - name: Download migrations bundle
+      - name: Download migration bundle
         uses: actions/download-artifact@v4
         with:
           name: ef-migration-bundle
@@ -302,13 +302,13 @@ jobs:
           chmod +x efbundle
           ./efbundle --connection "$DB_CONNECTION_STRING"
 
-  confirm-api-release:
-    name: Verify Render API
-    needs: [check-backend-changes, migrate-database]
+  verify:
+    name: Verify API
+    needs: [changes, migrate]
     if: >-
       !cancelled() && inputs.release && github.ref == 'refs/heads/main' &&
-      needs.check-backend-changes.result == 'success' &&
-      (needs.check-backend-changes.outputs.required == 'false' || needs.migrate-database.result == 'success')
+      needs.changes.result == 'success' &&
+      (needs.changes.outputs.required == 'false' || needs.migrate.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
@@ -328,9 +328,10 @@ jobs:
           done
           exit 1
 
-  backend-checks:
+  checks:
+    # Branch protection requires this one check; keep its name stable.
     name: Backend checks
-    needs: [check-backend-changes, test-integration, build-api-image]
+    needs: [changes, integration-tests, build-image]
     if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -339,10 +340,10 @@ jobs:
     steps:
       - name: Check backend CI results
         env:
-          CHANGE_CHECK: ${{ needs.check-backend-changes.result }}
-          BACKEND_CHANGED: ${{ needs.check-backend-changes.outputs.required }}
-          INTEGRATION_RESULT: ${{ needs.test-integration.result }}
-          IMAGE_RESULT: ${{ needs.build-api-image.result }}
+          CHANGE_CHECK: ${{ needs.changes.result }}
+          BACKEND_CHANGED: ${{ needs.changes.outputs.required }}
+          INTEGRATION_RESULT: ${{ needs.integration-tests.result }}
+          IMAGE_RESULT: ${{ needs.build-image.result }}
         run: |
           if [[ "$CHANGE_CHECK" == 'success' && "$BACKEND_CHANGED" == 'false' ]]; then
             exit 0
