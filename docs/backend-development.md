@@ -4,7 +4,7 @@ New features follow the [architecture standard](../kb/architecture/overview.md),
 
 ## Feature layout
 
-Feature messages, handlers and services live under `Application/<Area>/{Commands,Queries}/<Feature>/`. Read services apply access scope before projecting through the response DTO's `GetSelection()`. Write services own the commit boundary. `ReferenceLayoutTests` checks message placement and handler names across the application.
+Feature messages, handlers and services live under `Application/<Area>/{Commands,Queries}/<Feature>/`. Read services apply access scope before projecting through the response DTO's `GetSelection()`. Write services own the commit boundary.
 
 ## Commands and queries
 

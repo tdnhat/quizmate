@@ -14,12 +14,6 @@
         "backend/QuizMate.Domain/QuizMate.Domain.csproj"
       ]
     },
-    "backend/QuizMate.ArchitectureTests/QuizMate.ArchitectureTests.csproj": {
-      "target_framework": "net8.0",
-      "references": [
-        "backend/QuizMate.Api/QuizMate.Api.csproj"
-      ]
-    },
     "backend/QuizMate.Contracts/QuizMate.Contracts.csproj": {
       "target_framework": "net8.0",
       "references": [

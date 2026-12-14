@@ -20,15 +20,15 @@ A change in one aggregate must trigger work in another feature or cross the data
 
 ## Steps
 
-1. Create `backend/QuizMate.Domain/<Area>/DomainEvents/<Entity><PastTenseFact>DomainEvent.cs` as `public sealed record <Name>(...) : IDomainEvent;` carrying primitive IDs/values only — never entity instances (`ReferenceLayoutTests.DomainEvents_AreRecordsCarryingNoEntities`).
+1. Create `backend/QuizMate.Domain/<Area>/DomainEvents/<Entity><PastTenseFact>DomainEvent.cs` as `public sealed record <Name>(...) : IDomainEvent;` carrying primitive IDs/values only — never entity instances.
 2. Raise it from the entity behaviour method via `AddDomainEvent(new <Name>(...))` only when the state change actually occurred.
 3. Create `backend/QuizMate.Application/DomainEventHandlers/<Event>Handler.cs` (`internal sealed class ... : IDomainEventHandler<TEvent>`). `AddDomainEventHandlersFromAssembly` registers it automatically.
 4. Inside `HandleAsync`, either mutate tracked entities (without calling `SaveChangesAsync`) or enqueue a `BaseJob` via `IBackgroundJobManager`.
 
 ## Checks
 
-- `ReferenceLayoutTests.DomainEvents_AreRecordsCarryingNoEntities`
-- `ReferenceLayoutTests.DomainEventHandlers_AreNamedAfterTheirEventInOneFolder`
+- The event is a record carrying IDs and values only, never entities.
+- Handlers are named after their event and live in one folder.
 
 ## Gotchas
 

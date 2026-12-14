@@ -45,9 +45,8 @@ QuizMate V2 evolves the platform from a standalone quiz-and-live-game tool into 
 ### Preserved from V1
 
 The core architectural foundations documented in [Backend digest](../kb/digest.md) remain intact:
-- **.NET 8 Modular Monolith** (`Domain`, `Contracts`, `Application`, `Infrastructure`, `Api`, `ArchitectureTests`, `IntegrationTests`).
+- **.NET 8 Modular Monolith** (`Domain`, `Contracts`, `Application`, `Infrastructure`, `Api`, `IntegrationTests`).
 - **CQRS Dispatchers** (`ICommandDispatcher`, `IQueryDispatcher`) with one-line handlers forwarding to internal feature services and `IUnitOfWork` (`UnitOfWorkBase` + `IDbFactory`).
-- **`QuizMate.ArchitectureTests`** enforcing dependency direction, DTO purity, handler naming, and read-only query services.
 - **Draft/Publish & Version Pinning** (`PublishedCopy` + `PublishedId` pinning on `Result`, `QuizSession`, and now `Assignment`).
 - **SignalR `/hubs/websocket` + Redis scale-out** and **Hangfire transactional job flush** (`TransactionalJobFlushInterceptor`).
 
@@ -169,6 +168,5 @@ erDiagram
 Open bugs and unimplemented plan items are tracked in [V2 known issues](v2-known-issues.md).
 
 ### Definition of Done (per phase)
-1. All `QuizMate.ArchitectureTests` pass without relaxed rules.
-2. Integration tests (`QuizMate.IntegrationTests`) cover happy, failure, and validation cases for every new/modified endpoint against Testcontainers PostgreSQL and Redis.
-3. `kb/` area docs, `kb/index/kb-index.json`, and `glossary.md` are updated and `python3 tools/kb.py check` passes with zero errors.
+1. Integration tests (`QuizMate.IntegrationTests`) cover happy, failure, and validation cases for every new/modified endpoint against Testcontainers PostgreSQL and Redis.
+2. `kb/` area docs, `kb/index/kb-index.json`, and `glossary.md` are updated and `python3 tools/kb.py check` passes with zero errors.

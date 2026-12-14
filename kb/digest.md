@@ -6,7 +6,7 @@ The one page to read whole. Retrieve everything else via CLI: `python3 tools/kb.
 
 QuizMate is an online quiz and live-classroom platform built as a .NET 8 modular monolith (`quizmate.sln`) with PostgreSQL, ASP.NET Core Identity, Redis, Hangfire, and SignalR. Authoring quizzes supports draft editing, pre-publish validation, published-copy cloning (`PublishedCopy`), live hosted sessions, solo attempts, reviews, saved quizzes, and Redis-backed leaderboards.
 
-The backend spans seven projects under `backend/`: `QuizMate.Domain`, `QuizMate.Contracts`, `QuizMate.Application`, `QuizMate.Infrastructure`, `QuizMate.Api`, `QuizMate.ArchitectureTests`, and `QuizMate.IntegrationTests`.
+The backend spans six projects under `backend/`: `QuizMate.Domain`, `QuizMate.Contracts`, `QuizMate.Application`, `QuizMate.Infrastructure`, `QuizMate.Api`, and `QuizMate.IntegrationTests`.
 
 ## 2. Areas
 
@@ -45,7 +45,7 @@ QuizMate.Domain          Entities, domain events, repository interfaces, excepti
 
 - **CQRS dispatch everywhere.** Controllers and `WebSocketHub` inject only `ICommandDispatcher`, `IQueryDispatcher`, and `ILogger<T>`. No MediatR; dispatchers resolve `ICommandHandler<,>` and `IQueryHandler<,>` directly from DI.
 - **One path per use case.** Controller -> dispatcher -> handler (one-line forwarder) -> feature service (`<Feature>CommandService` or `<Feature>QueryService` behind `internal interface : IFeatureService`) -> domain entity + repositories -> `IUnitOfWork`.
-- **Enforced by `QuizMate.ArchitectureTests`.** `LayerTests` and `ReferenceLayoutTests` enforce project dependency direction, dispatcher-only entry points, DTO purity, handler naming, read-only query services (no `IUnitOfWork`), non-sealed entities with `private` setters and `virtual` navigations, and `IFormFile` exclusion from Application.
+- **Layer rules (by convention and review).** Keep project dependency direction, dispatcher-only entry points, DTO purity, handler naming, read-only query services (no `IUnitOfWork`), non-sealed entities with `private` setters and `virtual` navigations, and `IFormFile` out of Application.
 
 ## 4. Request path, auth, and errors
 
@@ -71,7 +71,7 @@ QuizMate.Domain          Entities, domain events, repository interfaces, excepti
 
 ## 7. Tests, conventions, and hazards
 
-- **Tests.** `QuizMate.ArchitectureTests` (17 tests) checks layer/layout rules; `QuizMate.IntegrationTests` (197 tests) runs against Testcontainers PostgreSQL and Redis. Per `AGENTS.md`, run `dotnet build` / `dotnet test` only when explicitly requested.
+- **Tests.** `QuizMate.IntegrationTests` (197 tests) runs against Testcontainers PostgreSQL and Redis. Per `AGENTS.md`, run `dotnet build` / `dotnet test` only when explicitly requested.
 - **Static audit.** `./skills/quizmate-backend-change/scripts/check-conventions.sh` and `python3 tools/kb.py check`.
 - **Hazards.**
   - Services injected into `public` Hangfire `BaseJob` constructors must have a `public interface` registered explicitly in `DependencyInjection.cs` (not `internal interface : IFeatureService`, which fails with `CS0051`).

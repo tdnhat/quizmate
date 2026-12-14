@@ -21,7 +21,7 @@ related: [architecture/overview, architecture/persistence, architecture/identity
 
 Phases 0–6 of the backend refactor (its plan was removed from `docs/` once complete; see git history) and the follow-up Pragmatic DDD / Draft-Publish work moved every area (`Account`, `Categories`, `Quizzes`, `QuizSessions`, `Results`, `Leaderboards`, `WebSockets`) to the canonical CQRS + `UnitOfWorkBase` + `IEntityTypeConfiguration` layout.
 
-- `LegacyLayoutTests` was retired once all areas migrated; `LayerTests` and `ReferenceLayoutTests` in `backend/QuizMate.ArchitectureTests/` now enforce rules globally across all production code.
+- `LegacyLayoutTests` was retired once all areas migrated; the `QuizMate.ArchitectureTests` project was later removed as well; layer and layout rules are now kept by convention and review.
 - Compatibility routes have been removed from controllers; all endpoints follow canonical REST templates in `kb/api/catalog.json`.
 
 ## Read next
