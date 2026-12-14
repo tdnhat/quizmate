@@ -6,7 +6,7 @@ Status: Accepted (2026-12-10). Reference snapshot audited: commit `e2097e095704`
 
 ## Context
 
-QuizMate V2 changes backend contracts (int ids, slim write responses, draft and publish, guest participation, ProblemDetails errors). The V1 frontend has no design tokens in use (brand colours hardcoded in about 600 classes), two API layers, server data wrapped in ten React contexts, three confirmation styles, dead code and unused dependencies ([plan §2](../frontend-v2-plan.md#2-quizmate-current-frontend-assessment)).
+QuizMate V2 changes backend contracts (int ids, slim write responses, draft and publish, guest participation, ProblemDetails errors). The V1 frontend has no design tokens in use (brand colours hardcoded in about 600 classes), two API layers, server data wrapped in ten React contexts, three confirmation styles, dead code and unused dependencies (assessed in §2 of the former Frontend V2 plan, see git history).
 
 An internal design system and frontend foundation already runs in production in a private repository (the *reference frontend*). It is Angular 21 in an Nx monorepo, with DevExtreme widgets under most inputs and popups, NgRx Signal Store, and Tailwind 4 configured only in CSS from a generated token file. QuizMate is React with Radix primitives, TanStack Query and react-hook-form.
 
@@ -28,4 +28,4 @@ An internal design system and frontend foundation already runs in production in 
 - Validate stylesheet coexistence and replacement component behaviour before migrating existing screens. Use before/after screenshots to review visual differences.
 - Four unused runtime dependencies are removed; visual libraries (framer-motion, embla, lucide) stay.
 - Reference updates do not flow in; QuizMate follows the rules recorded in the plan.
-- The plan, roadmap and inventories live in [frontend-v2-plan.md](../frontend-v2-plan.md).
+- The plan, roadmap and inventories lived in `docs/frontend-v2-plan.md`, removed once the migration was done (see git history). The layer rules are in [kb/frontend/digest.md](../../kb/frontend/digest.md) and enforced by `frontend/eslint.config.js`.

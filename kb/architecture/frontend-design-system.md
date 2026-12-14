@@ -9,7 +9,7 @@ related: [architecture/frontend-ui-review]
 
 # Frontend design system and Astryx adoption
 
-QuizMate plans to replace shadcn/ui with Astryx in [Frontend V2](../../docs/frontend-v2-plan.md). The CLI has its own [tooling package](../../frontend/tools/astryx/package.json) because it requires a newer Node.js version than the existing frontend pipelines. The current app uses React 18 and shadcn/ui. Astryx Core requires React and React DOM 19 or later, and Astryx is in beta. [Astryx setup](https://github.com/meta/astryx#getting-started)
+QuizMate replaced shadcn/ui with Astryx during Frontend V2. The CLI has its own [tooling package](../../frontend/tools/astryx/package.json) because it requires a newer Node.js version than the existing frontend pipelines. Astryx Core requires React and React DOM 19 or later (the app is on React 19), and Astryx is in beta. [Astryx setup](https://github.com/meta/astryx#getting-started)
 
 ## Development workflow
 

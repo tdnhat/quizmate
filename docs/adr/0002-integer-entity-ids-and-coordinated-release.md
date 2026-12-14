@@ -16,4 +16,4 @@ Expose numeric entity IDs to REST, SignalR and React. Send decimal user IDs in J
 
 ## Consequences
 
-Legacy GUID links expire. Users can reopen data from lists and history, and slug and join-code links continue to work. If smoke checks fail before writes resume, restore the backup and redeploy both previous versions. After writes resume, fix forward to preserve new data. The [refactor plan](../backend-refactor-plan.md#phase-4-migrate-entity-ids-to-auto-incrementing-integers) records the synthetic-data rehearsal and remaining production steps.
+Legacy GUID links expire. Users can reopen data from lists and history, and slug and join-code links continue to work. If smoke checks fail before writes resume, restore the backup and redeploy both previous versions. After writes resume, fix forward to preserve new data. The synthetic-data rehearsal was recorded in the backend refactor plan, Phase 4 (removed from `docs/` once complete; see git history).

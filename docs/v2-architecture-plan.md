@@ -2,7 +2,7 @@
 
 Status: **Accepted — in implementation on branch `v2`** (see "Implementation progress" in section 7). Last updated: 2026-12-11.
 
-Related documents: [Backend digest](../kb/digest.md) · [Glossary](../glossary.md) · [Frontend V2 plan](frontend-v2-plan.md) · [V2 known issues](v2-known-issues.md)
+Related documents: [Backend digest](../kb/digest.md) · [Glossary](../glossary.md) · [V2 known issues](v2-known-issues.md)
 
 ---
 

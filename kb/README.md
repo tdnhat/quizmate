@@ -8,7 +8,7 @@ The knowledge base combines generated backend and frontend facts with curated en
 - **One exemplar per pattern card.** Each card under `kb/patterns/` names a real exemplar file to copy.
 - **Paths are checked.** Every backtick path in a curated file starting with `backend/`, `frontend/`, `docs/`, `skills/`, `tools/`, or `kb/` must exist on disk; `python3 tools/kb.py check` fails otherwise. Name members and attributes, not line numbers.
 - **Retrieve, don't load.** Read `kb/digest.md` (backend) or `kb/frontend/digest.md` (frontend) once per session, then use `python3 tools/kb.py search|show|resolve|area|exemplar` and `fe-area|fe-routes|fe-api|fe-show|fe-search` instead of reading the generated JSON whole.
-- **As built, target named.** Frontend pages describe the code on the branch. A planned change appears only as a `target` (header) or a "V2 target" section citing the [Frontend V2 plan](../docs/frontend-v2-plan.md).
+- **As built, target named.** Frontend pages describe the code on the branch. A planned change appears only as a `target` (header) or a "V2 target" section.
 - **No secrets.** Never put connection strings, keys, tokens, or credentials in KB pages.
 
 ## Area keys

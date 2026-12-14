@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const { chromium } = require("playwright");
 const fixture = require("./fixtures.cjs");
 const origin = "http://127.0.0.1:3199";
-const base = "docs/redesign/08-testing";
+const base = "tools/redesign";
 const routes = fs
   .readFileSync(base + "/route-coverage.md", "utf8")
   .split(/\r?\n/)

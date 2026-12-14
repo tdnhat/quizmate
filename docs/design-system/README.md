@@ -16,6 +16,7 @@
 | Guideline từng component | `artifact/components/<Tên>/README.md` |
 | Xem tất cả component, đổi light/dark | Mở [gallery.html](gallery.html) trong trình duyệt |
 | Logo | [artifact/assets/Logos/](artifact/assets/Logos/) |
+| Consistency rules CR-01…CR-17 (được brand book và guideline tham chiếu) | [consistency-rules.md](consistency-rules.md) |
 
 14 component: Button · TextField · Checkbox (Radio, Switch) · StatusBadge · ListRow · Tabs (SegmentedControl) · PageHeader · EmptyState · InlineAlert · ConfirmDialog · AnswerOption · SegmentedProgress · ScoreBand · JoinTicket.
 
@@ -53,4 +54,4 @@ Khi bổ sung, thêm vào artifact và vào đây.
 
 ## Quan hệ với tài liệu cũ
 
-[`docs/redesign/05-design-system/`](../redesign/05-design-system/foundations.md) và [`design-tokens.json`](../redesign/05-design-system/design-tokens.json) là tài liệu nghiên cứu đã dẫn tới hệ thống này. Ở đó vẫn còn lý do thiết kế, chi tiết từng consistency rule (CR-01…CR-17) và các component chưa có ở đây. Khi giá trị ở hai nơi khác nhau, dùng giá trị ở `docs/design-system/`.
+Thư mục `docs/redesign` (audit, nghiên cứu, spec màn hình R00–R40, roadmap M1–M9) đã triển khai xong và được xóa ngày 2026-12-14. Xem lại trong lịch sử git nếu cần lý do thiết kế. Danh sách consistency rule được giữ lại ở [consistency-rules.md](consistency-rules.md).

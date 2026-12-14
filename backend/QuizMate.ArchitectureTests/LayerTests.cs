@@ -10,7 +10,7 @@ using QuizMate.Application.Abstractions.Messaging;
 
 namespace QuizMate.ArchitectureTests;
 
-/// <summary>Reflection-based checks of the layering rules in docs/backend-refactor-plan.md.</summary>
+/// <summary>Reflection-based checks of the layering rules in kb/architecture/overview.md and kb/architecture/decisions.md.</summary>
 public sealed class LayerTests
 {
     private static readonly Assembly Api = typeof(Program).Assembly;

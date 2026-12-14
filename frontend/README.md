@@ -26,7 +26,7 @@ src/
 └── test/       # Vitest setup
 ```
 
-See [AGENTS.md](AGENTS.md) for architecture rules and [docs/frontend-v2-plan.md](../docs/frontend-v2-plan.md) for the full design spec.
+See [AGENTS.md](AGENTS.md) for architecture rules, [kb/frontend/digest.md](../kb/frontend/digest.md) for layers and structure, and [docs/design-system](../docs/design-system/README.md) for the UI.
 
 ## Environment Variables
 

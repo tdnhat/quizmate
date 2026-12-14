@@ -1,6 +1,6 @@
 # Consistency rules
 
-Mỗi quy tắc có mã để review và test (RT-X*) tham chiếu.
+Mỗi quy tắc có mã để guideline, review và test tham chiếu. Cột "Sửa issue" là mã issue của đợt audit redesign 2026-12-13 (đã xóa khỏi docs, xem lịch sử git).
 
 | Mã | Quy tắc | Sửa issue |
 | --- | --- | --- |

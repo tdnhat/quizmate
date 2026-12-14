@@ -2,7 +2,7 @@
 
 ## Redesign M9 · Visual regression and frontend acceptance
 
-2026-12-13 · [Comparison and reproduction steps](../docs/redesign/08-testing/visual-regression.md) · [Acceptance matrix](../docs/redesign/08-testing/redesign-test-cases.md)
+2026-12-13 · [Reproduction steps](../tools/redesign/README.md)
 
 - Checked 40 screens at three sizes using synthetic API responses. No horizontal page overflow, reported axe violations or uncaught exceptions. Independent captures matched 119 JPEGs exactly. The tablet review error screen passed the documented pixel tolerance.
 - Fixed heading order and card link names. Verified the stretched link activates at the card edge and its parent displays a keyboard outline of at least 2 px. This resolves the focus removal warning from the UI review. Added assignment title and deadline to the attempt header. Replaced SignalR negotiation details with user-facing copy and removed the duplicate host polling notification.
@@ -55,7 +55,7 @@
 
 2026-12-13 · BE-01 and M5-07 · Source and contract review
 
-- Reviewed Result.SubmitQuiz, Result.GetResultById, Result.GetMyResults and Result.GetAllResults with the KB. Deploy the migration and API before enabling the frontend. See the [retry contract](../docs/redesign/07-roadmap/retry-missed-contract.md).
+- Reviewed Result.SubmitQuiz, Result.GetResultById, Result.GetMyResults and Result.GetAllResults with the KB. Deploy the migration and API before enabling the frontend.
 - Added coverage for the original publication, wrong answers only, a skipped retry question, foreign results, invalid versions, repeat chains, score totals, learning processing and ranking. The frontend cases check eligibility and removal of grading fields. These tests have not been run.
 - Static backend convention checks passed. The migration designer and model snapshot have matching model bodies. UI review reported no findings across ten retry files. Eleven local Vite requests returned HTTP 200. No migration was applied.
 - Pending RT-F01 and RT-R31 checks include review after republishing, Library links, My learning after processing, and unchanged completion counts and ranking. Verify deployment with a local PostgreSQL database before release.
@@ -166,7 +166,7 @@ Project lint, tests and build were not run. Cross-route RT cases remain open.
 
 ## P0 integration baseline
 
-Application revision `69c541e`, inventory recorded 2026-12-13. [Contract inventory and fixture](../docs/v2-p0-baseline.md). Use separate browser profiles for host and guest. Use synthetic data and redact tokens and personal details. Each result cell should include date, tester, tested revision, observed behavior and evidence. Record failures before applying P1 changes. HTTP paths below use the `/api` prefix.
+Application revision `69c541e`, inventory recorded 2026-12-13. Fixture: [V2Baseline](../backend/QuizMate.IntegrationTests/Infrastructure/V2Baseline.cs). Use separate browser profiles for host and guest. Use synthetic data and redact tokens and personal details. Each result cell should include date, tester, tested revision, observed behavior and evidence. Record failures before applying P1 changes. HTTP paths below use the `/api` prefix.
 
 | ID | Actor and action | Request or event | Expected | Desktop actual | Phone actual (375 × 812) |
 |---|---|---|---|---|---|
@@ -321,7 +321,7 @@ One row per acceptance criterion and role. Run the rows a change touches before 
 
 Roles: **Guest** (not signed in), **User** (signed in, not the owner), **Owner** (signed in, owns the quiz or hosts the session), **Admin**. Expected text is copied from the feature's `configurations/messages.const.ts`. Change the row when that text changes.
 
-Rules: [§12 rule 19 of the V2 plan](../docs/frontend-v2-plan.md). Unit and component tests cover logic; this table covers what a person sees.
+Rule: a feature that changes a user flow adds or updates its rows here, one row per criterion and per role, with the text actually seen. Unit and component tests cover logic; this table covers what a person sees.
 
 | # | Flow | Role | Steps | Expected | Last check | Notes |
 |---|---|---|---|---|---|---|

@@ -2,7 +2,7 @@
 
 The one frontend page to read whole. Retrieve everything else through the CLI: `python3 tools/kb.py fe-area <key>`, `fe-routes [prefix]`, `fe-api [text] [--uncalled]`, `fe-show <Component|hook>`, `fe-search <words>`, and `exemplar <pattern>`. Rules and file formats: [kb/README.md](../README.md). Backend orientation: [backend digest](../digest.md). Layer rules: the frontend rules (local agent file); feature checklist: `quizmate-frontend-feature` skill (local agent file).
 
-This knowledge base describes the frontend **as built** on this branch (the V2 layout of the [Frontend V2 plan](../../docs/frontend-v2-plan.md)). Where code is still due to change, pages name the target and say so.
+This knowledge base describes the frontend **as built** on this branch (the Frontend V2 layout). Where code is still due to change, pages name the target and say so.
 
 ## 1. What this is
 
