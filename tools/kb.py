@@ -56,6 +56,7 @@ AREA_KEYS = (
     "results",
     "analytics",
     "leaderboards",
+    "arcade",
     "websockets",
 )
 
@@ -76,6 +77,7 @@ CONTROLLER_AREAS = {
     "QuizSessionController": "quiz-sessions",
     "ResultController": "results",
     "QuizLeaderboardController": "leaderboards",
+    "ArcadeController": "arcade",
 }
 
 PATH_AREA_SEGMENTS = [
@@ -94,6 +96,7 @@ PATH_AREA_SEGMENTS = [
     ("/QuizSessions/", "quiz-sessions"),
     ("/Results/", "results"),
     ("/Leaderboards/", "leaderboards"),
+    ("/Arcade/", "arcade"),
     ("/WebSockets/", "websockets"),
     ("/Hubs/", "websockets"),
 ]

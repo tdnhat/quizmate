@@ -74,6 +74,7 @@ Copy `frontend/src/features/curriculum-management/` (the reference feature, plan
 | [`library`](areas/library.md) | Own quizzes, saved quizzes, results, hosted sessions | `quizzes`, `results`, `quiz-sessions` |
 | [`quiz-studio`](areas/quiz-studio.md) | Drafts, AI draft, publish | `quizzes`, `websockets` |
 | [`quiz-sessions`](areas/quiz-sessions.md) | Host, join (users and guests), participate, report | `quiz-sessions`, `websockets` |
+| [`arcade`](areas/arcade.md) | Topic practice with four games, behind `VITE_ARCADE_PRACTICE` | `arcade` |
 
 ## 5. Routes and auth
 

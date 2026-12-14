@@ -22,6 +22,7 @@ The backend spans seven projects under `backend/`: `QuizMate.Domain`, `QuizMate.
 | `results` | `api/results` | Solo, assignment and smart-practice submissions, grading of six question types, attempt history (`Result`, `ResultAnswer`) |
 | `analytics` | `api/analytics` | Topic mastery, mistake notebook, smart practice, class heatmap, remedial assignments, parent dashboard, weekly digest (`StudentTopicMastery`, `MistakeEntry`, `ParentWeeklyDigest`) |
 | `leaderboards` | `api/quizzes/{quizId:int}/leaderboard` | Per-quiz best-score Redis sorted-set rankings and live subscriptions |
+| `arcade` | `api/arcade` | Topic practice: imported challenge revisions, four games, retry and review list (`ArcadeChallenge`, `ArcadeSession`, `ArcadeChallengeProgress`) |
 | `websockets` | `/hubs/websocket` | Authenticated SignalR hub tracking active connection IDs and push channels |
 
 Use `python3 tools/kb.py area <key>` for each area's details, metrics, and hazards.
