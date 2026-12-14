@@ -55,7 +55,9 @@ export function resultColumns(
 			cell: (item) => (
 				<Link
 					className={linkStyle + ' max-lg:after:absolute max-lg:after:inset-0'}
+					id={'attempt-' + item.id}
 					to={detailUrl(item.id)}
+					state={{ resultDrawer: true }}
 				>
 					<span>
 						<span className="lg:hidden">{M.attempt} </span>#{item.id}

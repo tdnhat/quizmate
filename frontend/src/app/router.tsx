@@ -224,7 +224,7 @@ export const router = createBrowserRouter([
 									},
 									{
 										path: '/admin/results/:resultId',
-										element: <QuizResultsPage admin />,
+										element: <AdminResultsPage />,
 									},
 									{
 										path: APP_ROUTES.adminCurriculum,

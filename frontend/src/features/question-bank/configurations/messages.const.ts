@@ -5,6 +5,9 @@ export const M = {
 	context: 'Subject and topic',
 	clear: 'Clear filters',
 	list: 'Questions',
+	noMine: 'You haven’t created any questions yet.',
+	noQuestions: 'No questions available yet.',
+	browseAll: 'Browse accessible questions',
 	noSubjectQuestions: 'No questions in this subject yet.',
 	available: (available: number, requested: number) =>
 		`${available} matching / ${requested} requested`,

@@ -43,6 +43,7 @@ export function useUpdateProfileMutation() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: (request: UpdateProfileRequest) => accountApi.updateProfile(request),
 		onSuccess: () => {
 			notify.success(ACCOUNT_TOAST_MESSAGES.profileUpdated);
@@ -55,6 +56,7 @@ export function useUploadAvatarMutation() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: (file: File) => accountApi.uploadAvatar(file),
 		onSuccess: () => {
 			notify.success(ACCOUNT_TOAST_MESSAGES.avatarUploaded);
@@ -67,6 +69,7 @@ export function useDeleteAvatarMutation() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: () => accountApi.deleteAvatar(),
 		onSuccess: () => {
 			notify.success(ACCOUNT_TOAST_MESSAGES.avatarDeleted);
@@ -79,6 +82,7 @@ export function useChangePasswordMutation() {
 	const { setSession } = useSession();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: (request: ChangePasswordRequest) => accountApi.changePassword(request),
 		onSuccess: (user) => {
 			setSession(user.token, user);
@@ -90,6 +94,7 @@ export function useChangePasswordMutation() {
 export function useActivatePersonaMutation() {
 	const { setSession } = useSession();
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: accountApi.activatePersona,
 		onSuccess: (user) => {
 			setSession(user.token, user);
@@ -101,6 +106,7 @@ export function useActivatePersonaMutation() {
 function useAccountChange<T>(mutationFn: (request: T) => Promise<void>) {
 	const client = useQueryClient();
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn,
 		onSuccess: async () => {
 			await client.invalidateQueries({ queryKey: sessionKeys.me() });

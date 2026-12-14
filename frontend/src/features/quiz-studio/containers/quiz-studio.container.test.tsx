@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { curriculumApi } from '@/features/curriculum';
 import { ApiError } from '@/shared/api/api-error';
@@ -15,13 +15,16 @@ function renderEditStudio() {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 	});
+	const router = createMemoryRouter(
+		[
+			{ path: '/quizzes/:id/edit', element: <QuizStudioContainer mode="edit" /> },
+			{ path: '*', element: <p>Left studio</p> },
+		],
+		{ initialEntries: ['/quizzes/15/edit'] },
+	);
 	return render(
 		<QueryClientProvider client={queryClient}>
-			<MemoryRouter initialEntries={['/quizzes/15/edit']}>
-				<Routes>
-					<Route path="/quizzes/:id/edit" element={<QuizStudioContainer mode="edit" />} />
-				</Routes>
-			</MemoryRouter>
+			<RouterProvider router={router} />
 		</QueryClientProvider>,
 	);
 }
@@ -174,6 +177,7 @@ describe('QuizStudioContainer', () => {
 
 		renderEditStudio();
 
+		await user.type(await screen.findByDisplayValue('Draft Quiz'), ' changed');
 		const saveButton = await screen.findByRole('button', {
 			name: QUIZ_STUDIO_MESSAGES.saveDraftButton,
 		});

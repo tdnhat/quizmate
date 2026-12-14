@@ -1,4 +1,4 @@
-import { Button as ActionButton } from '@ui-sdk/react/button';
+import { EmptyState } from '@/shared/ui/empty-state';
 import { useIsMobile } from '@/shared/hooks/use-media-query';
 import { Button } from '@/shared/ui/button';
 import { useState } from 'react';
@@ -27,6 +27,15 @@ export function BankList({ subjectId, selected, open, context, changeContext }: 
 	});
 	const update = (patch: Partial<Filters>) => set((f) => ({ ...f, ...patch, page: 1 }));
 	const q = useItems(filter);
+	const filtered = Boolean(
+		filter.search || filter.tag || filter.topicId || filter.questionType != null ||
+		filter.cognitiveLevel != null || (filter.subjectId && !subjectId),
+	);
+	function clearFilters() {
+		if (!subjectId) changeContext?.(undefined);
+		resetPicker((v) => v + 1);
+		set({ scope: filter.scope, subjectId, page: 1 });
+	}
 	return (
 		<div className="space-y-4">
 			{!subjectId && (
@@ -73,29 +82,18 @@ export function BankList({ subjectId, selected, open, context, changeContext }: 
 				<Skeleton className="h-32" />
 			) : (
 				<>
-					{!q.data.items.length && (
-						<div className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm text-text-secondary">
-							{filter.subjectId &&
-							!filter.search &&
-							!filter.tag &&
-							!filter.topicId &&
-							filter.questionType == null &&
-							filter.cognitiveLevel == null
-								? M.noSubjectQuestions
-								: M.empty}
-							<Button
-								variant="outline"
-								type="button"
-								onClick={() => {
-									changeContext?.(undefined);
-									resetPicker((v) => v + 1);
-									set({ scope: 'all', subjectId, page: 1 });
-								}}
-							>
-								{M.clear}
-							</Button>
-						</div>
-					)}
+					{!q.data.totalCount && (filtered ? (
+						<EmptyState variant="no-results" title={M.empty} onClearFilters={clearFilters} />
+					) : (
+						<EmptyState
+							variant="none-yet"
+							title={subjectId ? M.noSubjectQuestions : filter.scope === 'mine' ? M.noMine : M.noQuestions}
+							action={filter.scope === 'all' ? undefined : {
+								label: M.browseAll,
+								onClick: () => update({ scope: 'all' }),
+							}}
+						/>
+					))}
 					<ul className="divide-y divide-border-default">
 						{q.data.items.map((item) => {
 							const content = (
@@ -129,13 +127,13 @@ export function BankList({ subjectId, selected, open, context, changeContext }: 
 											{content}
 										</label>
 									) : (
-										<ActionButton
+										<Button variant="ghost"
 											type="button"
-											className="w-full py-4 text-left hover:underline"
+											className="w-full justify-start py-4 text-left hover:underline"
 											onClick={() => open(item.id)}
 										>
 											{content}
-										</ActionButton>
+										</Button>
 									)}
 								</li>
 							);

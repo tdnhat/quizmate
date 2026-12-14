@@ -1,11 +1,11 @@
-import { Button as ActionButton } from '@ui-sdk/react/button';
-import { ArrowUp, ArrowDown } from '@/shared/icons';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import { AlertCircle, ArrowUp, ArrowDown } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { QUIZ_STUDIO_MESSAGES as M } from '../configurations/messages.const';
 
 interface Props {
-	items: { id: string; text: string }[];
+	items: { id: string; text: string; issues?: number }[];
 	active: number;
 	disabled: boolean;
 	select: (index: number) => void;
@@ -45,7 +45,7 @@ export function QuestionOutline({ items, active, disabled, select, move }: Props
 				>
 					{items.map((item, i) => (
 						<SelectOption key={item.id} value={i}>
-							{M.position(i + 1, items.length)}
+							{M.position(i + 1, items.length)}{item.issues ? ' · ' + M.issues(item.issues) : ''}
 						</SelectOption>
 					))}
 				</SelectField>
@@ -71,17 +71,28 @@ export function QuestionOutline({ items, active, disabled, select, move }: Props
 						}}
 						className="flex items-center rounded-md"
 					>
-						<ActionButton
+						<Button variant="ghost"
 							type="button"
 							aria-current={active === i ? 'step' : undefined}
 							onClick={() => select(i)}
 							className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring aria-[current=step]:bg-brand-subtle aria-[current=step]:font-semibold aria-[current=step]:text-brand-on-subtle"
 						>
 							<span className="font-mono">{i + 1}</span>
-							<span className="line-clamp-2 wrap-anywhere">
+							<span className="min-w-0 truncate py-[.1em]">
 								{item.text.trim() || M.untitled}
 							</span>
-						</ActionButton>
+							{item.issues ? (
+								<Tooltip delay={300}>
+									<TooltipTrigger>
+										<span className="shrink-0">
+											<AlertCircle aria-hidden="true" />
+											<span className="sr-only">{M.issues(item.issues)}</span>
+										</span>
+									</TooltipTrigger>
+									<TooltipContent>{M.issues(item.issues)}</TooltipContent>
+								</Tooltip>
+							) : null}
+						</Button>
 						{controls(i)}
 					</li>
 				))}

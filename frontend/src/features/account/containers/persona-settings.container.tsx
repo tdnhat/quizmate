@@ -107,7 +107,7 @@ function StudentSettings({ user }: { user: SessionUser }) {
 		stage,
 	);
 	const failed = curricula.isError ? curricula : grades.isError ? grades : null;
-	useUnsavedChanges(form.formState.isDirty);
+	useUnsavedChanges(form.formState.isDirty || save.isPending);
 	const submit = form.handleSubmit((values) =>
 		save.mutate(
 			{
@@ -274,7 +274,7 @@ function TeacherSettings({ user }: { user: SessionUser }) {
 		},
 	});
 	const fields = ['organizationName', 'specialization', 'bio'] as const;
-	useUnsavedChanges(form.formState.isDirty);
+	useUnsavedChanges(form.formState.isDirty || save.isPending);
 	const submit = form.handleSubmit((values) =>
 		save.mutate(
 			{

@@ -169,6 +169,17 @@ namespace QuizMate.Domain.Quizzes.Entities
                 yield return ("answers", "An answer must have text.");
             }
 
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var answer in answers)
+            {
+                var value = answer.Text?.Trim();
+                if (!string.IsNullOrEmpty(value) && !seen.Add(value))
+                {
+                    yield return ("answers", $"Two answers say “{value}”.");
+                    break;
+                }
+            }
+
             var validator = QuestionValidatorFactory.Find(questionType);
             if (validator == null)
             {

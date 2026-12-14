@@ -95,6 +95,19 @@ export function useManagedQuizzes(filter: ListQuizzesRequest) {
 		gcTime: 0,
 	});
 }
+export function useAdjacentResult() {
+	const client = useQueryClient();
+	const { user } = useSession();
+	return useMutation({
+		mutationFn: (filter: ListAllResultsRequest) => client.fetchQuery({
+			queryKey: quizzesKeys.allResults(user?.id ?? 0, filter),
+			queryFn: ({ signal }) => quizzesApi.allResults(filter, signal),
+			gcTime: 0,
+			retry: false,
+		}),
+	});
+}
+
 export function useAllResults(filter: ListAllResultsRequest) {
 	const { user } = useSession();
 	return useQuery({

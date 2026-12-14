@@ -1,3 +1,4 @@
+import { IconButton } from '../icon-button';
 import { cn } from '@/lib/cn';
 import { ChevronLeft, ChevronRight } from '@/shared/icons';
 import { buttonVariants } from '../button';
@@ -19,6 +20,7 @@ export interface PaginationProps {
 	onPageChange: (page: number) => void;
 	onPageSizeChange?: (pageSize: number) => void;
 	pageSizeOptions?: number[];
+	compact?: boolean;
 	className?: string;
 }
 
@@ -30,10 +32,11 @@ export function Pagination({
 	totalCount,
 	onPageChange,
 	onPageSizeChange,
+	compact = false,
 	pageSizeOptions = [10, 20, 50],
 	className,
 }: PaginationProps) {
-	if (totalCount <= pageSize && page === 1) {
+	if (!compact && totalCount <= pageSize && page === 1) {
 		return null;
 	}
 
@@ -55,7 +58,7 @@ export function Pagination({
 	return (
 		<div
 			className={cn(
-				'flex flex-col items-center justify-between gap-3 pt-4 sm:flex-row',
+				'flex flex-wrap items-center justify-between gap-3 pt-4',
 				className,
 			)}
 		>
@@ -83,48 +86,86 @@ export function Pagination({
 				)}
 			</div>
 
-			<Root
-				page={page}
-				pageCount={totalPages}
-				onPageChange={onPageChange}
-				aria-label="Pagination"
-			>
-				<PaginationList className="flex max-w-full flex-wrap items-center justify-center gap-1">
-					<PaginationItem>
-						<PaginationPrevious
-							aria-label={UI_MESSAGES.pagination.previousPage}
-							className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-						>
-							<ChevronLeft aria-hidden="true" />
-						</PaginationPrevious>
-					</PaginationItem>
-					{pages.map((n) => (
-						<PaginationItem key={n}>
-							<PaginationLink
-								page={n}
-								aria-label={UI_MESSAGES.pagination.pageLabel(n)}
-								className={cn(
-									buttonVariants({
-										variant: n === page ? 'default' : 'ghost',
-										size: 'sm',
-									}),
-									'min-w-8 px-2.5',
-								)}
+			{compact ? (
+				<div className="flex items-center gap-2 text-sm">
+					<IconButton
+						label={UI_MESSAGES.pagination.previousPage}
+						disabled={page <= 1}
+						onClick={() => onPageChange(page - 1)}
+					>
+						<ChevronLeft aria-hidden="true" />
+					</IconButton>
+					<form onSubmit={(event) => {
+						event.preventDefault();
+						const input = event.currentTarget.elements.namedItem('page') as HTMLInputElement;
+						if (input.valueAsNumber !== page) onPageChange(input.valueAsNumber);
+					}}>
+						<input
+							key={page}
+							className="min-h-11 w-16 rounded-control border border-border-control bg-surface text-center"
+							type="number"
+							name="page"
+							aria-label="Page"
+							min={1}
+							max={totalPages}
+							required
+							defaultValue={page}
+							onBlur={(event) => { event.currentTarget.value = String(page); }}
+						/>
+					</form>
+					<span>/ {totalPages}</span>
+					<IconButton
+						label={UI_MESSAGES.pagination.nextPage}
+						disabled={page >= totalPages}
+						onClick={() => onPageChange(page + 1)}
+					>
+						<ChevronRight aria-hidden="true" />
+					</IconButton>
+				</div>
+			) : (
+				<Root
+					page={page}
+					pageCount={totalPages}
+					onPageChange={onPageChange}
+					aria-label="Pagination"
+				>
+					<PaginationList className="flex max-w-full flex-wrap items-center justify-center gap-1">
+						<PaginationItem>
+							<PaginationPrevious
+								aria-label={UI_MESSAGES.pagination.previousPage}
+								className={buttonVariants({ variant: 'ghost', size: 'icon' })}
 							>
-								{n}
-							</PaginationLink>
+								<ChevronLeft aria-hidden="true" />
+							</PaginationPrevious>
 						</PaginationItem>
-					))}
-					<PaginationItem>
-						<PaginationNext
-							aria-label={UI_MESSAGES.pagination.nextPage}
-							className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-						>
-							<ChevronRight aria-hidden="true" />
-						</PaginationNext>
-					</PaginationItem>
-				</PaginationList>
-			</Root>
+						{pages.map((n) => (
+							<PaginationItem key={n}>
+								<PaginationLink
+									page={n}
+									aria-label={UI_MESSAGES.pagination.pageLabel(n)}
+									className={cn(
+										buttonVariants({
+											variant: n === page ? 'default' : 'ghost',
+											size: 'sm',
+										}),
+										'min-w-8 px-2.5',
+									)}
+								>
+									{n}
+								</PaginationLink>
+							</PaginationItem>
+						))}
+						<PaginationItem>
+							<PaginationNext
+								aria-label={UI_MESSAGES.pagination.nextPage}
+								className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+							>
+								<ChevronRight aria-hidden="true" />
+							</PaginationNext>
+						</PaginationItem>
+					</PaginationList>
+				</Root>
+			)}
 		</div>
 	);
 }

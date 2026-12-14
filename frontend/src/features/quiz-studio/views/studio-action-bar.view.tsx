@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
-import { Loader2 } from '@/shared/icons';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { Button } from '@/shared/ui/button';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 
 export interface StudioActionBarViewProps {
 	settings: ReactNode;
+	checklist: ReactNode;
+	publishDisabledReason?: string;
 	isDirty: boolean;
 	saveFailed: boolean;
 	saved: boolean;
@@ -22,6 +24,8 @@ export interface StudioActionBarViewProps {
  */
 export function StudioActionBarView({
 	settings,
+	checklist,
+	publishDisabledReason,
 	isDirty,
 	saveFailed,
 	saved,
@@ -32,11 +36,13 @@ export function StudioActionBarView({
 	onSave,
 	onPublish,
 }: StudioActionBarViewProps) {
+	const saveReason = isSaving ? QUIZ_STUDIO_MESSAGES.waitForSave
+		: !isDirty ? QUIZ_STUDIO_MESSAGES.noEdits : undefined;
 	return (
 		<div
 			role="region"
 			aria-label={QUIZ_STUDIO_MESSAGES.actionBarLabel}
-			className="grid shrink-0 grid-cols-2 items-center gap-2 rounded-lg border border-border-default bg-surface p-2 @2xl:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
+			className="grid shrink-0 grid-cols-2 items-center gap-2 rounded-lg border border-border-default bg-surface p-2 @2xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]"
 		>
 			<span
 				role="status"
@@ -53,35 +59,46 @@ export function StudioActionBarView({
 								: publishStateLabel}
 			</span>
 			{settings}
-			<Button
-				type="button"
-				variant="outline"
-				size="sm"
-				className="min-h-11"
-				disabled={disabled}
+			{checklist}
+			<Action
+				secondary
+				reason={saveReason}
+				disabled={disabled || !isDirty}
 				onClick={onSave}
-			>
-				{isSaving && (
-					<Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
-				)}
-				{isSaving
-					? QUIZ_STUDIO_MESSAGES.savingDraftButton
-					: QUIZ_STUDIO_MESSAGES.saveDraftButton}
-			</Button>
-			<Button
-				type="button"
-				size="sm"
-				className="min-h-11"
-				disabled={disabled}
+				label={isSaving ? QUIZ_STUDIO_MESSAGES.savingDraftButton : QUIZ_STUDIO_MESSAGES.saveDraftButton}
+			/>
+			<Action
+				reason={publishDisabledReason}
+				disabled={disabled || Boolean(publishDisabledReason)}
 				onClick={onPublish}
-			>
-				{isPublishing && (
-					<Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
-				)}
-				{isPublishing
-					? QUIZ_STUDIO_MESSAGES.publishingButton
-					: QUIZ_STUDIO_MESSAGES.publishButton}
-			</Button>
+				label={isPublishing ? QUIZ_STUDIO_MESSAGES.publishingButton : QUIZ_STUDIO_MESSAGES.publishButton}
+			/>
 		</div>
+	);
+}
+
+function Action({ reason, disabled, label, onClick, secondary }: {
+	reason?: string;
+	disabled: boolean;
+	label: string;
+	onClick: () => void;
+	secondary?: boolean;
+}) {
+	const button = (
+		<Button variant={secondary ? 'outline' : 'default'} size="sm" className="min-h-11 w-full"
+			disabled={disabled} onClick={onClick}>
+			{label}
+		</Button>
+	);
+	if (!reason) return button;
+	return (
+		<Tooltip delay={300}>
+			<TooltipTrigger>
+				<span tabIndex={0} aria-label={reason}>{button}</span>
+			</TooltipTrigger>
+			<TooltipContent side="bottom" className="max-w-60 text-xs font-medium">
+				{reason}
+			</TooltipContent>
+		</Tooltip>
 	);
 }

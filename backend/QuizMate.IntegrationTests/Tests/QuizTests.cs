@@ -638,7 +638,7 @@ public sealed class QuizTests(QuizMateApiFactory api)
     public static TheoryData<string> InvalidRequests => new()
     {
         "blank title", "title too long", "passing score below 0", "passing score above 100",
-        "blank question text", "zero points", "one answer", "blank answer text", "no correct answer",
+        "blank question text", "zero points", "one answer", "blank answer text", "duplicate answer", "no correct answer",
     };
 
     private static void Break(JsonObject request, string rule)
@@ -654,6 +654,10 @@ public sealed class QuizTests(QuizMateApiFactory api)
             case "zero points": question["points"] = 0; break;
             case "one answer": question["answers"]!.AsArray().RemoveAt(1); break;
             case "blank answer text": question["answers"]![1]!["text"] = " "; break;
+            case "duplicate answer":
+                question["answers"]![0]!["text"] = "Hà Nội";
+                question["answers"]![1]!["text"] = " HÀ NỘI ";
+                break;
             case "no correct answer": question["answers"]![0]!["isCorrect"] = false; break;
             default: throw new ArgumentOutOfRangeException(nameof(rule), rule, null);
         }

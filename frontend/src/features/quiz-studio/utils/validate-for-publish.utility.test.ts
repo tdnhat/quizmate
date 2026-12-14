@@ -21,6 +21,11 @@ const messagesFor = (q: StudioQuestionValues) =>
 	validateForPublish({ title: 'Maths', questions: [q] }).map((e) => e.message);
 
 describe('validateForPublish', () => {
+	it('reports repeated answers regardless of case and surrounding spaces', () => {
+		const answers = [answer({ text: 'Hà Nội', isCorrect: true }), answer({ text: ' HÀ NỘI ' })];
+		expect(messagesFor(question({ answers }))).toEqual(['Two answers say “HÀ NỘI”.']);
+	});
+
 	it('accepts a complete draft', () => {
 		expect(validateForPublish({ title: 'Maths', questions: [question()] })).toEqual([]);
 	});

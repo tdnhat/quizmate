@@ -1,18 +1,23 @@
 import type { ResultResponse } from './response/result.response';
 import type { ListQuizzesRequest } from './request/quiz-list-filter.request';
 import { parseEntityId } from '@/lib/entity-id';
-export const PAGE_SIZE = 10;
+function readPageSize(params: URLSearchParams) {
+	const size = params.get('pageSize');
+	return size === '50' || size === '100' ? Number(size) : 20;
+}
 export function readPage(params: URLSearchParams) {
 	const page = parseEntityId(params.get('page') ?? undefined);
-	return page && page <= Math.floor(2147483647 / PAGE_SIZE) ? page : 1;
+	return page && page <= Math.floor(2147483647 / readPageSize(params)) ? page : 1;
 }
 export function resultFilter(params: URLSearchParams) {
 	const source = params.get('source');
+	const result = params.get('result');
 	const sort = params.get('sort');
 	return {
 		page: readPage(params),
-		pageSize: PAGE_SIZE,
+		pageSize: readPageSize(params),
 		search: params.get('search')?.trim() || undefined,
+		isPassed: result === 'passed' ? true : result === 'failed' ? false : undefined,
 		source:
 			source && ['Solo', 'Assignment', 'SmartPractice', 'Retry'].includes(source)
 				? source
@@ -31,7 +36,7 @@ export function managementFilter(params: URLSearchParams): ListQuizzesRequest {
 		sort === 'title' || sort === 'updatedAt' || sort === 'completions' ? sort : 'createdAt';
 	return {
 		page: readPage(params),
-		pageSize: PAGE_SIZE,
+		pageSize: readPageSize(params),
 		search: params.get('search')?.trim() || undefined,
 		status:
 			status === 'Draft' || status === 'Published' || status === 'Archived'

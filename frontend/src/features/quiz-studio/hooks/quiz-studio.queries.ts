@@ -12,6 +12,7 @@ import { quizStudioKeys } from './quiz-studio.keys';
 
 export function useQuizDraft(id: number | undefined) {
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: quizStudioKeys.draft(id ?? 0),
 		queryFn: () => quizStudioApi.getDraft(id!),
 		enabled: Boolean(id && id > 0),
@@ -24,6 +25,7 @@ export function useSaveDraftMutation() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({
 			id,
 			request,
@@ -47,6 +49,7 @@ export function usePublishQuizMutation() {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({
 			id,
 			expectedDraftVersion,

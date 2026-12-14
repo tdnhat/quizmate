@@ -8,6 +8,8 @@ namespace QuizMate.Contracts.Results.Requests
     {
         public string? Search { get; set; }
 
+        public bool? IsPassed { get; set; }
+
         [EnumDataType(typeof(ResultSource))]
         public ResultSource? Source { get; set; }
 
