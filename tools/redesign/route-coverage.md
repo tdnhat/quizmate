@@ -43,3 +43,11 @@
 | R38 | `/forbidden` | Verified | BT-14 | RT-R38 |
 | R39 | `/404, *` | Verified | BT-13 | RT-R39 |
 | R40 | `/__ui` | Inaccessible | — | — |
+| R41 | `/arcade` | Verified | — | RT-R41 |
+| R42 | `/arcade/topics/:topicId` | Verified | — | RT-R42 |
+| R43 | `/arcade/sessions/:sessionId`, Recall feedback after a wrong answer | Verified | — | RT-R43 |
+| R44 | `/arcade/sessions/:sessionId`, Odd one out | Verified | — | RT-R44 |
+| R45 | `/arcade/sessions/:sessionId`, Build it | Verified | — | RT-R45 |
+| R46 | `/arcade/sessions/:sessionId`, Find the mistake | Verified | — | RT-R46 |
+| R47 | `/arcade/sessions/:sessionId/summary` | Verified | — | RT-R47 |
+| R48 | `/arcade/history` | Verified | — | RT-R48 |

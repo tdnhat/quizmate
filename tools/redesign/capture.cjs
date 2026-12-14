@@ -7,7 +7,7 @@ const base = "tools/redesign";
 const routes = fs
   .readFileSync(base + "/route-coverage.md", "utf8")
   .split(/\r?\n/)
-  .filter((l) => /^\| R[0-3]\d /.test(l))
+  .filter((l) => /^\| R\d\d /.test(l) && !l.includes("| Inaccessible |"))
   .map((line) => {
     const [, id, raw] = line.split("|").map((s) => s.trim());
     const path = raw
@@ -17,7 +17,12 @@ const routes = fs
       .replace(":joinCode", "123456")
       .replace(":slug", id === "R13" ? "thu-do" : "dia-ly")
       .replace(/:(quizId|id)\b/, "3")
-      .replace(/:\w+/g, "1");
+      .replace(/:\w+/g, "1")
+      // Each Arcade game is a separate sample session.
+      .replace(
+        /^(\/arcade\/sessions\/)1$/,
+        (m, p) => p + ({ R44: 2, R45: 3, R46: 4 }[id] ?? 1),
+      );
     return { id, path };
   });
 const sizes = { mobile: [390, 844], tablet: [768, 1024], desktop: [1440, 900] };
@@ -40,8 +45,22 @@ async function capture(browser, size, entry) {
     await p.addInitScript((id) => {
       localStorage.setItem(
         "quizmate-theme",
-        ["R01", "R02", "R05", "R09", "R39"].includes(id) ? "light" : "dark",
+        [
+          "R01",
+          "R02",
+          "R05",
+          "R09",
+          "R39",
+          "R41",
+          "R43",
+          "R45",
+          "R47",
+        ].includes(id)
+          ? "light"
+          : "dark",
       );
+      // Reopen the checked Recall turn, as after a reload.
+      if (id === "R43") sessionStorage.setItem("quizmate.arcade.view.1", "0");
       if (!["R01", "R02", "R04", "R05", "R09", "R39"].includes(id))
         localStorage.setItem("token", "local-fixture");
     }, id);
@@ -161,8 +180,8 @@ async function run() {
   const path = require("node:path");
   if (baseline && path.resolve(out) === path.resolve(baseline))
     throw Error("Use a separate output directory");
-  if (routes.length !== 40 || new Set(routes.map((r) => r.id)).size !== 40)
-    throw Error("Expected R00 to R39");
+  if (routes.length !== 48 || new Set(routes.map((r) => r.id)).size !== 48)
+    throw Error("Expected R00 to R39 and R41 to R48");
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     console.log(browser.version());
