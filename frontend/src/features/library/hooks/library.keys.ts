@@ -1,7 +1,8 @@
+import { libraryKey } from '@/shared/api/library-key';
 import type { ListQuizzesRequest } from '@/features/quizzes';
 
 export const libraryKeys = {
-	all: ['library'] as const,
+	all: libraryKey,
 	mine: (filter: ListQuizzesRequest) => [...libraryKeys.all, 'mine', filter] as const,
 	saved: (page: number, pageSize: number) => [...libraryKeys.all, 'saved', page, pageSize] as const,
 	savedStatus: (quizId: number) => [...libraryKeys.all, 'saved-status', quizId] as const,

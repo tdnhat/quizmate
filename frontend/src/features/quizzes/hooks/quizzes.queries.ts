@@ -1,4 +1,4 @@
-import { libraryKeys } from '@/features/library';
+import { libraryKey } from '@/shared/api/library-key';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api/api-error';
 import { isAdmin } from '@/shared/auth/permissions';
@@ -63,7 +63,7 @@ export function useSubmitResultMutation() {
 	return useMutation({
 		mutationFn: (request: SubmitResultRequest) => quizzesApi.submitResult(request),
 		onSuccess: () => {
-			void client.invalidateQueries({ queryKey: libraryKeys.all });
+			void client.invalidateQueries({ queryKey: libraryKey });
 			void client.invalidateQueries({ queryKey: quizzesKeys.results(), refetchType: 'none' });
 			notify.success(TAKE_QUIZ_MESSAGES.submittedToast);
 		},

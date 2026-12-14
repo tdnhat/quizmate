@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { quizzesKeys } from '@/features/quizzes';
-import { libraryKeys } from '@/features/library';
+import { libraryKey } from '@/shared/api/library-key';
 import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
 import { quizStudioApi } from '../api/quiz-studio.api';
@@ -41,7 +41,7 @@ export function useSaveDraftMutation() {
 				queryKey: quizStudioKeys.draft(response.id),
 				refetchType: 'none',
 			});
-			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+			void queryClient.invalidateQueries({ queryKey: libraryKey });
 			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
 		},
 	});
@@ -59,7 +59,7 @@ export function useManageDraftMutation() {
 			? quizStudioApi.archive(id, version)
 			: quizStudioApi.discardDraft(id, version),
 		onSuccess: (_, { id, action }) => {
-			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+			void queryClient.invalidateQueries({ queryKey: libraryKey });
 			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
 			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(id), refetchType: 'none' });
 			void queryClient.invalidateQueries({ queryKey: quizzesKeys.detail(id) });

@@ -84,9 +84,8 @@ export function QuestionOutline({ items, active, disabled, select, move }: Props
 							{item.issues ? (
 								<Tooltip delay={300}>
 									<TooltipTrigger>
-										<span className="shrink-0">
+										<span className="shrink-0" role="img" aria-label={M.issues(item.issues)}>
 											<AlertCircle aria-hidden="true" />
-											<span className="sr-only">{M.issues(item.issues)}</span>
 										</span>
 									</TooltipTrigger>
 									<TooltipContent>{M.issues(item.issues)}</TooltipContent>

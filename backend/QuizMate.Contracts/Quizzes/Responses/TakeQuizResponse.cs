@@ -10,7 +10,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
     {
         public List<TakeQuizQuestionResponse> Questions { get; init; } = [];
 
-        private static readonly Expression<Func<QuizEntity, QuizEntity, TakeQuizResponse>> ContentSelection =
+        private static readonly Expression<Func<QuizEntity, QuizEntity, TakeQuizResponse>> TakeContentSelection =
             (quiz, content) => new TakeQuizResponse
             {
                 Id = quiz.Id,
@@ -78,10 +78,10 @@ namespace QuizMate.Contracts.Quizzes.Responses
             };
 
         private static readonly Expression<Func<QuizEntity, TakeQuizResponse>> PublishedSelection =
-            QuizContentSelection.ForPublished(ContentSelection);
+            QuizContentSelection.ForPublished(TakeContentSelection);
 
         private static readonly Expression<Func<QuizEntity, TakeQuizResponse>> DraftSelection =
-            QuizContentSelection.ForDraft(ContentSelection);
+            QuizContentSelection.ForDraft(TakeContentSelection);
 
         public static Expression<Func<Assignment, TakeQuizResponse>> AssignmentSelection { get; } =
             CreateAssignmentSelection();
@@ -92,7 +92,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
             var quiz = Expression.Property(assignment, nameof(Assignment.Quiz));
             var publication = Expression.Property(assignment, nameof(Assignment.Publication));
             return Expression.Lambda<Func<Assignment, TakeQuizResponse>>(
-                Expression.Invoke(ContentSelection, quiz, publication), assignment);
+                Expression.Invoke(TakeContentSelection, quiz, publication), assignment);
         }
 
         public new static Expression<Func<QuizEntity, TakeQuizResponse>> GetSelection() => PublishedSelection;

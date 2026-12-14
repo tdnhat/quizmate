@@ -423,7 +423,7 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
             using var scope = api.Services.CreateScope();
             await scope.ServiceProvider.GetRequiredService<SendWeeklyDigestJob>().ExecuteAsync(digest.Id, CancellationToken.None);
         }
-        var email = Assert.Single(api.Emails.Sent.Where(e => e.IdempotencyKey == $"weekly-digest-{digest.Id}"));
+        var email = Assert.Single(api.Emails.Sent, e => e.IdempotencyKey == $"weekly-digest-{digest.Id}");
         Assert.Equal(parent.Email, email.To);
         Assert.Contains($"/family?digestId={digest.Id}", email.PlainTextBody);
         Assert.DoesNotContain(digest.SummaryJson, email.HtmlBody);

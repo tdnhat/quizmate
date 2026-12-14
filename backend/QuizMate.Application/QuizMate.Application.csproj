@@ -24,6 +24,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.13" />
     <!-- Job attributes only ([AutomaticRetry], [DisableConcurrentExecution]); storage and servers stay in Infrastructure -->
     <PackageReference Include="Hangfire.Core" Version="1.8.25" />
+    <!-- Keep Hangfire on the same JSON dependency as Infrastructure. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\QuizMate.Contracts\QuizMate.Contracts.csproj" />

@@ -9,10 +9,32 @@ export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), '');
 
 	return {
-		plugins: [react(), tailwindcss()],
+		plugins: [
+			react(),
+			tailwindcss(),
+			{
+				name: 'signalr-pure-annotations',
+				apply: 'build',
+				transform(code, id) {
+					if (!id.endsWith('/@microsoft/signalr/dist/esm/Utils.js')) return;
+					// SignalR 8 annotates declarations, but Rollup only accepts PURE on calls.
+					return code.replace(/\/\*#__PURE__\*\/ function /g, 'function ');
+				},
+			},
+		],
 		build: {
 			outDir: 'dist',
 			sourcemap: false,
+			rollupOptions: {
+				output: {
+					manualChunks(id) {
+						if (!id.includes('/node_modules/')) return;
+						if (/\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(id)) return 'react';
+						if (/\/(@ui-sdk|@floating-ui|lucide-react)\//.test(id)) return 'ui';
+						if (/\/(@tanstack|axios|@microsoft\/signalr)\//.test(id)) return 'network';
+					},
+				},
+			},
 		},
 		esbuild: {
 			// Strip console and debugger statements from production bundles only.

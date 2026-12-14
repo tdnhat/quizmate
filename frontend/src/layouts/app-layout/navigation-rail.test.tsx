@@ -97,7 +97,8 @@ describe('Main navigation', () => {
 			'href',
 			R.questionBank,
 		);
-		await user.click(nav.getByRole('link', { name: 'Quizzes' }));
+		nav.getByRole('link', { name: 'Quizzes' }).focus();
+		await user.keyboard('{Enter}');
 		expect(nav.getByRole('link', { current: 'page' })).toHaveAccessibleName('Quizzes');
 	});
 });

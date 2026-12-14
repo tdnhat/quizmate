@@ -84,7 +84,7 @@
     "patterns/realtime-push.md",
     "patterns/transaction-boundary.md"
   ],
-  "operations": 160,
+  "operations": 161,
   "db": {
     "contexts": 1,
     "entities": 36,
@@ -366,6 +366,7 @@
         "Owns",
         "Layout and features",
         "Persistence",
+        "Draft revisions",
         "Jobs and realtime",
         "Permissions",
         "Run and test",
@@ -872,6 +873,7 @@
         "file": "frontend/areas/question-bank.md",
         "headings": [
           "Owns",
+          "List navigation",
           "Integration"
         ],
         "area": "question-bank",
@@ -906,7 +908,6 @@
           "Data and state",
           "Routes and access",
           "Hazards",
-          "V2 target",
           "Read next"
         ],
         "area": "quiz-studio",
@@ -920,6 +921,7 @@
         "headings": [
           "Owns",
           "Layout",
+          "Admin lists",
           "Data and state",
           "Routes and access",
           "Hazards",

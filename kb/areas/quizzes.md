@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-10
+updated: 2026-12-14
 ---
 
 ## Owns
@@ -27,6 +27,12 @@ Tables: `Quizzes`, `Questions`, `Answers`, `quiz_publish_trackings`, `quiz_revie
 - **Draft/Publish copies:** Authoring quizzes hold editable questions/answers. Publishing clones into a `PublishedCopy` row (`OriginalQuizId` -> authoring row; authoring `PublishedId` -> latest copy), constrained by `ck_quizzes_published_copy`. Quiz URLs use the ID of the authoring row.
 - **Concurrency & uniqueness:** `Quiz.Version` (`xmin`), `ux_quiz_publish_trackings_quiz_id_in_progress`, `ux_quiz_reviews_quiz_id_author_id`, `ux_saved_quizzes_user_id_quiz_id`.
 - `QuizConfiguration` maps `Tags` (`List<string>`) with a `ValueComparer` and GIN index `ix_quizzes_tags`.
+
+## Draft revisions
+
+- `QuizResponse.GetSelection()` includes the authoring row's `xmin`. Result history supplies a constant zero to the shared projection so the draft version is omitted. Keep the PostgreSQL transaction ID out of conditional expressions with integer literals.
+- Saving compares details and ordered question content with the latest publication. Visibility changes take effect independently. Discard restores the publication as fresh draft rows and preserves visibility, the publication pointer and earlier attempts.
+- Check management rights and the expected version before changing a draft. See [API changes](../api/changes.md) for request locations and [Studio](../frontend/areas/quiz-studio.md) for conflict recovery.
 
 ## Jobs and realtime
 

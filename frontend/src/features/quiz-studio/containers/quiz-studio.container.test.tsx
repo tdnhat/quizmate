@@ -203,7 +203,11 @@ describe('QuizStudioContainer', () => {
 		await waitFor(() => expect(save).toHaveBeenCalledTimes(1), { timeout: 3500 });
 		await user.type(title, ' B');
 		finish();
-		await screen.findByText(QUIZ_STUDIO_MESSAGES.actionBarUnsaved);
+		await waitFor(() => expect(save).toHaveBeenCalledTimes(2), { timeout: 3500 });
+		expect(save).toHaveBeenLastCalledWith(15, expect.objectContaining({
+			title: 'Draft Quiz A B',
+			expectedDraftVersion: 42,
+		}));
 		expect(title).toHaveValue('Draft Quiz A B');
 		expect(quizStudioApi.getDraft).toHaveBeenCalledTimes(1);
 	});
@@ -220,9 +224,8 @@ describe('QuizStudioContainer', () => {
 		renderEditStudio();
 
 		await user.type(await screen.findByDisplayValue('Draft Quiz'), ' changed');
-		expect(await screen.findByText(QUIZ_STUDIO_MESSAGES.staleDraftBanner, {}, {
-			timeout: 3500,
-		})).toBeInTheDocument();
+		expect(await screen.findByRole('alert', {}, { timeout: 3500 }))
+			.toHaveTextContent(QUIZ_STUDIO_MESSAGES.staleDraftBanner);
 		expect(
 			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.reloadDraftButton }),
 		).toBeInTheDocument();

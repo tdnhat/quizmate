@@ -2029,6 +2029,10 @@
           "type": "string?"
         },
         {
+          "name": "IsPassed",
+          "type": "bool?"
+        },
+        {
           "name": "Source",
           "type": "ResultSource?"
         },
@@ -2930,6 +2934,30 @@
       "file": "backend/QuizMate.Contracts/Quizzes/Responses/QuizPublishValidationResponse.cs",
       "fields": [
         {
+          "name": "DraftVersion",
+          "type": "uint"
+        },
+        {
+          "name": "ClassroomCount",
+          "type": "int"
+        },
+        {
+          "name": "AssignmentCount",
+          "type": "int"
+        },
+        {
+          "name": "DetailsChanged",
+          "type": "bool"
+        },
+        {
+          "name": "QuestionsChanged",
+          "type": "bool"
+        },
+        {
+          "name": "QuestionCount",
+          "type": "int"
+        },
+        {
           "name": "IsValid",
           "type": "bool"
         },
@@ -3014,6 +3042,10 @@
         {
           "name": "Status",
           "type": "string"
+        },
+        {
+          "name": "DraftVersion",
+          "type": "uint"
         },
         {
           "name": "HasUnpublishedChanges",
@@ -3799,6 +3831,10 @@
     "SaveQuizDraftRequest": {
       "file": "backend/QuizMate.Contracts/Quizzes/Requests/SaveQuizDraftRequest.cs",
       "fields": [
+        {
+          "name": "ExpectedDraftVersion",
+          "type": "uint?"
+        },
         {
           "name": "Title",
           "type": "string"

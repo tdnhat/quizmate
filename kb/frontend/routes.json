@@ -318,7 +318,7 @@
       "line": 199
     },
     {
-      "path": "/question-bank",
+      "path": "/question-bank/{}",
       "element": "QuestionBankPage",
       "file": "frontend/src/features/question-bank/containers/question-bank.container.tsx",
       "area": "question-bank",
@@ -427,8 +427,8 @@
     },
     {
       "path": "/admin/results/:resultId",
-      "element": "QuizResultsPage",
-      "file": "frontend/src/features/quizzes/containers/quiz-results.container.tsx",
+      "element": "AdminResultsPage",
+      "file": "frontend/src/features/quizzes/containers/admin-results.container.tsx",
       "area": "quizzes",
       "layouts": [
         "AppLayout"

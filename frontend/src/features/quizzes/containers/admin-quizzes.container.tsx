@@ -30,7 +30,7 @@ export default function AdminQuizzesContainer() {
 			value: filter.isPublic === undefined ? '' : filter.isPublic ? 'public' : 'private',
 			options: { '': M.any, public: M.public, private: M.private },
 		},
-		{ key: 'sort', label: M.sort, value: filter.sortBy, options: M.sortOptions },
+		{ key: 'sort', label: M.sort, value: filter.sortBy ?? 'createdAt', options: M.sortOptions },
 	];
 	const clearFilters = () => clear(['search', 'status', 'visibility']);
 	return (

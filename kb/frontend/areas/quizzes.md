@@ -7,7 +7,7 @@ exemplar: frontend/src/features/quizzes/containers/take-quiz.container.tsx
 target: "features/quizzes (browse, detail, take, results) — Frontend V2 plan §6"
 owner: frontend
 status: as-built
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 ## Owns
@@ -21,6 +21,10 @@ Browsing published quizzes, the quiz detail page, taking a quiz solo, and the re
 - Views: `frontend/src/features/quizzes/views/quiz-card.view.tsx` (`QuizCardView`, the one quiz card, reused by discover and library) and `quiz-grid.view.tsx`.
 - API: `frontend/src/features/quizzes/api/quizzes.api.ts` (`quizzesApi`) calls `Quiz.GetAllQuizzes`, `Quiz.GetQuizById`, `Result.SubmitQuiz`, `Result.GetResultById`, `Result.GetMyResults` (the last for library's results tab).
 - Models: `frontend/src/features/quizzes/models/request/quiz-list-filter.request.ts` (`ListQuizzesRequest`), `frontend/src/features/quizzes/models/view/quizzes-filter.model.ts` (URL ⇄ filter, subject by slug), `frontend/src/features/quizzes/models/view/answer-input.model.ts` (`AnswerValue`, `AnswerFields`).
+
+## Admin lists
+
+Manage quizzes and All results keep their filters and pagination in the URL. Page size defaults to 20 with 50 and 100 as alternatives. All results filters by stored pass status and source. The result drawer uses `resultDrawer` in router state and supports adjacent pages. Direct links open a standalone detail page. CSV export uses selected rows on the current page. Changing the filter or page clears selection.
 
 ## Data and state
 

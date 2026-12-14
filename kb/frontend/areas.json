@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 19,
-        "lines": 1866,
+        "lines": 1882,
         "filesOver300": 1,
         "components": 16,
         "hooks": 1,
@@ -31,19 +31,19 @@
     },
     "shared": {
       "metrics": {
-        "files": 109,
-        "lines": 6184,
+        "files": 118,
+        "lines": 6521,
         "filesOver300": 1,
-        "components": 147,
-        "hooks": 10,
+        "components": 151,
+        "hooks": 12,
         "providers": 1,
         "useQuery": 1,
-        "useState": 14,
-        "createContext": 3,
+        "useState": 15,
+        "createContext": 4,
         "httpCallSites": 1,
         "toast": 4,
         "paletteClasses": 14,
-        "testFiles": 14,
+        "testFiles": 16,
         "unusedExports": 35,
         "unreferencedFiles": 3
       },
@@ -65,6 +65,7 @@
         "shared/hooks",
         "shared/icons",
         "shared/notify",
+        "shared/quiz-studio-source.ts",
         "shared/theme",
         "shared/types",
         "shared/ui",
@@ -76,7 +77,7 @@
     "account": {
       "metrics": {
         "files": 17,
-        "lines": 1810,
+        "lines": 1825,
         "filesOver300": 1,
         "components": 8,
         "hooks": 10,
@@ -317,12 +318,12 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1097,
+        "lines": 1100,
         "components": 5,
         "hooks": 10,
         "useQuery": 4,
         "useMutation": 6,
-        "useState": 7,
+        "useState": 1,
         "httpCallSites": 4,
         "testFiles": 2
       },
@@ -363,15 +364,15 @@
     },
     "quiz-studio": {
       "metrics": {
-        "files": 19,
-        "lines": 3205,
+        "files": 21,
+        "lines": 3535,
         "filesOver300": 3,
-        "components": 8,
-        "hooks": 4,
+        "components": 9,
+        "hooks": 5,
         "useQuery": 1,
-        "useMutation": 3,
-        "useState": 21,
-        "httpCallSites": 16,
+        "useMutation": 4,
+        "useState": 31,
+        "httpCallSites": 17,
         "testFiles": 5
       },
       "folders": [
@@ -388,15 +389,15 @@
     },
     "question-bank": {
       "metrics": {
-        "files": 15,
-        "lines": 1097,
+        "files": 16,
+        "lines": 1257,
         "components": 7,
-        "hooks": 4,
+        "hooks": 5,
         "useQuery": 2,
-        "useMutation": 4,
-        "useState": 17,
+        "useMutation": 5,
+        "useState": 16,
         "httpCallSites": 7,
-        "testFiles": 2
+        "testFiles": 3
       },
       "folders": [
         "features/question-bank",
@@ -410,16 +411,16 @@
     },
     "quizzes": {
       "metrics": {
-        "files": 40,
-        "lines": 4463,
+        "files": 43,
+        "lines": 4623,
         "filesOver300": 1,
-        "components": 21,
-        "hooks": 11,
+        "components": 23,
+        "hooks": 12,
         "useQuery": 6,
-        "useMutation": 2,
-        "useState": 17,
+        "useMutation": 3,
+        "useState": 18,
         "httpCallSites": 7,
-        "testFiles": 7
+        "testFiles": 8
       },
       "folders": [
         "features/quizzes",

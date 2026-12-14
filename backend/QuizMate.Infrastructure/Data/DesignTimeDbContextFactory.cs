@@ -8,7 +8,6 @@ namespace QuizMate.Infrastructure.Data
     {
         public ApplicationDbContext CreateDbContext(string[] args)
         {
-            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
             AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
 
             var connectionString = Environment.GetEnvironmentVariable(

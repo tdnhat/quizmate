@@ -23,7 +23,7 @@ import { ImportDialog, BANK_MESSAGES } from '@/features/question-bank';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { StudioPreviewView } from '../views/studio-preview.view';
 import { quizzesKeys } from '@/features/quizzes';
-import { libraryKeys } from '@/features/library';
+import { libraryKey } from '@/shared/api/library-key';
 import { parseEntityId } from '@/lib/entity-id';
 import {
 	getApiErrorMessage,
@@ -293,7 +293,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 					else setDraftVersion(data.draftVersion);
 				}).finally(() => setIsPublishing(false));
 			}
-			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+			void queryClient.invalidateQueries({ queryKey: libraryKey });
 			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
 			void queryClient.invalidateQueries({ queryKey: quizzesKeys.detail(id) });
 		} else {

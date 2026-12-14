@@ -2,6 +2,23 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { transferableAbortController } from 'node:util';
+
+// React Router supplies a jsdom signal to Node's Request. Bridge cancellation
+// without changing the DOM's AbortController used by event listeners.
+globalThis.Request = class extends Request {
+	constructor(input: RequestInfo | URL, init?: RequestInit) {
+		const signal = init?.signal;
+		if (!signal || !(signal instanceof window.AbortSignal)) {
+			super(input, init);
+			return;
+		}
+		const controller = transferableAbortController();
+		if (signal.aborted) controller.abort(signal.reason);
+		else signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true });
+		super(input, { ...init, signal: controller.signal });
+	}
+};
 
 afterEach(() => {
 	cleanup();

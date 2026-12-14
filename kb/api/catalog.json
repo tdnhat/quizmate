@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 160,
+    "operations": 161,
     "compatibility_routes": 0,
     "unresolved": 0,
     "controllers": 17
@@ -3771,6 +3771,11 @@
           "name": "id",
           "type": "int",
           "source": "route"
+        },
+        {
+          "name": "expectedDraftVersion",
+          "type": "uint?",
+          "source": "query"
         }
       ],
       "response": "int",
@@ -3830,6 +3835,36 @@
         }
       ],
       "response": "SaveQuizDraftResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Quiz.DiscardDraft",
+      "area": "quizzes",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "QuizController",
+      "action": "DiscardDraft",
+      "file": "backend/QuizMate.Api/Controllers/QuizController.cs",
+      "verb": "POST",
+      "route": "api/quizzes/{id:int}/draft/discard",
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "source": "route"
+        },
+        {
+          "name": "expectedDraftVersion",
+          "type": "uint",
+          "source": "query"
+        }
+      ],
+      "response": "int",
       "auth": {
         "anonymous": false,
         "roles": [],

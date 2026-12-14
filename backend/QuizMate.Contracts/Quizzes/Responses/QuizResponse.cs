@@ -45,8 +45,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
 
         public List<QuestionResponse> Questions { get; set; } = [];
 
-        internal static readonly Expression<Func<QuizEntity, QuizEntity, QuizResponse>> ContentSelection =
-            (quiz, content) => new QuizResponse
+        internal static readonly Expression<Func<QuizEntity, QuizEntity, uint, QuizResponse>> ContentSelection =
+            (quiz, content, draftVersion) => new QuizResponse
             {
                 Id = quiz.Id,
                 Title = content.Title,
@@ -62,7 +62,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 PassingScore = content.PassingScore,
                 IsPublic = quiz.IsPublic,
                 Status = quiz.Status.ToString(),
-                DraftVersion = quiz.Id == content.Id ? quiz.Version : 0u,
+                DraftVersion = draftVersion,
                 HasUnpublishedChanges = quiz.HasUnpublishedChanges,
                 Rating = quiz.Reviews.Average(review => (double?)review.Rating) ?? 0,
                 Completions = quiz.Results.Count(result => result.RetryOfResultId == null),
@@ -116,7 +116,15 @@ namespace QuizMate.Contracts.Quizzes.Responses
             };
 
         private static readonly Expression<Func<QuizEntity, QuizResponse>> DraftSelection =
-            QuizContentSelection.ForDraft(ContentSelection);
+            CreateDraftSelection();
+
+        private static Expression<Func<QuizEntity, QuizResponse>> CreateDraftSelection()
+        {
+            var quiz = Expression.Parameter(typeof(QuizEntity), "quiz");
+            var version = Expression.Property(quiz, nameof(QuizEntity.Version));
+            return Expression.Lambda<Func<QuizEntity, QuizResponse>>(
+                Expression.Invoke(ContentSelection, quiz, quiz, version), quiz);
+        }
 
         public static Expression<Func<QuizEntity, QuizResponse>> GetSelection() => DraftSelection;
     }

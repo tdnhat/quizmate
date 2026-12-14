@@ -1,3 +1,4 @@
+import { httpClient } from '@/shared/api/http-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -11,6 +12,7 @@ it('clears the token before stopping the realtime connection on sign-out', () =>
 	const disconnect = vi.spyOn(realtimeClient, 'disconnect').mockImplementation(async () => {
 		tokenWhenStopped.push(getAccessToken());
 	});
+	const me = vi.spyOn(httpClient, 'get').mockResolvedValue({ data: null });
 	setAccessToken('test-token');
 	const queryClient = new QueryClient();
 	const wrapper = ({ children }: { children: ReactNode }) => (
@@ -23,4 +25,5 @@ it('clears the token before stopping the realtime connection on sign-out', () =>
 	expect(disconnect).toHaveBeenCalledTimes(1);
 	expect(tokenWhenStopped).toEqual([null]);
 	disconnect.mockRestore();
+	me.mockRestore();
 });

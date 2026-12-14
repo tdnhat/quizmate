@@ -7,7 +7,7 @@ type Row = ReturnType<typeof toResultRow>;
 function csvCell(text: string) {
 	// Spreadsheet readers may interpret untrusted quiz titles and student names as formulas.
 	const value = /^\s*[=+@-]/.test(text) ? "'" + text : text;
-	return '"' + value.replaceAll('"', '""') + '"';
+	return '"' + value.replace(/"/g, '""') + '"';
 }
 
 export function resultsCsv(rows: Row[]) {

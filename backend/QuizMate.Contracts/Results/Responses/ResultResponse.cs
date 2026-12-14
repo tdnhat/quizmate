@@ -74,7 +74,7 @@ namespace QuizMate.Contracts.Results.Responses
             // A result shows the quiz as it was published when the attempt was graded.
             var quizNavigation = Expression.Property(parameter, nameof(Result.Quiz));
             var publication = Expression.Property(parameter, nameof(Result.Publication));
-            var quiz = Expression.Invoke(QuizResponse.ContentSelection, quizNavigation, publication);
+            var quiz = Expression.Invoke(QuizResponse.ContentSelection, quizNavigation, publication, Expression.Constant(0u));
 
             // EF can inline these lambda invocations when translating the query.
             return Expression.Lambda<Func<Result, ResultResponse>>(

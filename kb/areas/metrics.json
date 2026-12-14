@@ -25,9 +25,9 @@
     },
     "quizzes": {
       "controllers": 3,
-      "operations": 35,
+      "operations": 36,
       "compatibility_routes": 0,
-      "commands": 16,
+      "commands": 17,
       "queries": 13,
       "entities": 6,
       "events": 0,
@@ -142,6 +142,11 @@
     },
     "QuizMate.Application": {
       "cs_files": 214,
+      "migrations": 0,
+      "tests": 0
+    },
+    "QuizMate.ArchitectureTests": {
+      "cs_files": 0,
       "migrations": 0,
       "tests": 0
     },
