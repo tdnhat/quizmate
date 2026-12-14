@@ -143,7 +143,7 @@ export function MyQuizzesTabView({
 						quiz={quiz}
 						layout="row"
 						actions={
-							<div className="flex items-center gap-1">
+							<div data-studio-row={quiz.id} className="flex items-center gap-1">
 								<QuizStatusBadge status={quiz.status} />
 								<RowActions
 									ariaLabel={LIBRARY_MESSAGES.mine.rowActionsAriaLabel(

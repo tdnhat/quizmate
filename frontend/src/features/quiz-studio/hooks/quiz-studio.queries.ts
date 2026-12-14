@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { quizzesKeys } from '@/features/quizzes';
 import { libraryKeys } from '@/features/library';
 import { notify } from '@/shared/notify';
 import type { DraftVersion } from '@/shared/types/ids';
@@ -41,6 +42,7 @@ export function useSaveDraftMutation() {
 				refetchType: 'none',
 			});
 			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
 		},
 	});
 }
@@ -58,15 +60,16 @@ export function useManageDraftMutation() {
 			: quizStudioApi.discardDraft(id, version),
 		onSuccess: (_, { id, action }) => {
 			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
 			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(id), refetchType: 'none' });
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.detail(id) });
 			notify.success(action === 'archive' ? 'Quiz archived.' : 'Draft restored to the published version.');
 		},
 	});
 }
 
 export function usePublishQuizMutation() {
-	const queryClient = useQueryClient();
-
+	// Studio refreshes queries after tracking confirms completion, including async publishes.
 	return useMutation({
 		meta: { skipGlobalError: true },
 		mutationFn: ({
@@ -76,10 +79,6 @@ export function usePublishQuizMutation() {
 			id: number;
 			expectedDraftVersion?: DraftVersion;
 		}) => quizStudioApi.publish(id, expectedDraftVersion),
-		onSuccess: (_data, variables) => {
-			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(variables.id) });
-			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
-		},
 	});
 }
 

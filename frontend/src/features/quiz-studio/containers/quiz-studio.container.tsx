@@ -22,6 +22,7 @@ import { SubjectPickerContainer, useTopics } from '@/features/curriculum';
 import { ImportDialog, BANK_MESSAGES } from '@/features/question-bank';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { StudioPreviewView } from '../views/studio-preview.view';
+import { quizzesKeys } from '@/features/quizzes';
 import { libraryKeys } from '@/features/library';
 import { parseEntityId } from '@/lib/entity-id';
 import {
@@ -115,6 +116,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	const { token, user } = useSession();
 	const { state } = useLocation();
 	const source = studioSource(state, isAdmin(user));
+	const returnState = typeof state?.sourceKey === 'string' ? { studioReturnKey: state.sourceKey } : undefined;
 	const sourceLabel = source.fromAdmin ? 'Manage quizzes' : UI_MESSAGES.breadcrumb.library;
 	const [importOpen, setImportOpen] = useState(false);
 	const canImport = isAdmin(user) || hasRole(user, 'Teacher');
@@ -292,6 +294,8 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 				}).finally(() => setIsPublishing(false));
 			}
 			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
+			void queryClient.invalidateQueries({ queryKey: quizzesKeys.detail(id) });
 		} else {
 			setPublishFailure(errorMessage || QUIZ_STUDIO_MESSAGES.toasts.publishFailed);
 		}
@@ -596,7 +600,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 			throw error;
 		}
 		if (management === 'archive') {
-			navigate(source.to, { replace: true });
+			navigate(source.to, { replace: true, state: returnState });
 			return;
 		}
 		try {
@@ -859,7 +863,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 			<PageHeader
 				className="shrink-0"
 				breadcrumbs={[
-					{ label: sourceLabel, to: source.to },
+					{ label: sourceLabel, to: source.to, state: returnState },
 					{ label: pageTitle },
 				]}
 				title={

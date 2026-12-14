@@ -11,7 +11,7 @@ import { ADMIN_MESSAGES as M } from './messages.const';
 const linkStyle =
 	'flex items-center justify-between gap-2 text-brand underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring max-md:after:absolute max-md:after:inset-0';
 
-export function quizColumns(sourceSearch: string): ColumnConfig<QuizSummaryResponse>[] {
+export function quizColumns(sourceSearch: string, sourceKey: string, remember: (id: number) => void): ColumnConfig<QuizSummaryResponse>[] {
 	return [
 		{
 			key: 'title',
@@ -21,7 +21,11 @@ export function quizColumns(sourceSearch: string): ColumnConfig<QuizSummaryRespo
 				<Link
 					className={linkStyle}
 					to={APP_ROUTES.quizEdit(item.id)}
-					state={{ studioSource: APP_ROUTES.adminQuizzes, sourceSearch }}
+					state={{ studioSource: APP_ROUTES.adminQuizzes, sourceSearch, sourceKey }}
+					data-studio-row={item.id}
+					onClick={(event) => {
+						if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) remember(item.id);
+					}}
 				>
 					<span>{item.title || '#' + item.id}</span>
 					<ChevronRight aria-hidden="true" className="size-4 shrink-0 lg:hidden" />

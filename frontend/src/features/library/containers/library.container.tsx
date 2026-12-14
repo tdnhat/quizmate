@@ -1,3 +1,4 @@
+import { useStudioReturn } from '@/shared/hooks/use-studio-return';
 import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -84,6 +85,10 @@ export function LibraryContainer() {
 		sortBy: sort,
 		isDescending: sort !== 'title',
 	});
+	const { remember, sourceKey } = useStudioReturn(
+		activeTab === 'mine' ? mineQuery.data : undefined,
+		mineQuery.isFetching || mineQuery.isPlaceholderData,
+	);
 	const savedQuery = useSavedQuizzes(savedPage, pageSize);
 	const resultsQuery = useMyResults(resultsPage, pageSize);
 	const sessionsQuery = useHostedSessions(sessionsPage, pageSize);
@@ -159,9 +164,10 @@ export function LibraryContainer() {
 						onRetry={() => void mineQuery.refetch()}
 						onCreate={() => navigate(APP_ROUTES.quizCreate, { state: studioState })}
 						onClearFilters={clearFilters}
-						onEdit={(quiz) => navigate(APP_ROUTES.quizEdit(quiz.id), {
-							state: studioState,
-						})}
+						onEdit={(quiz) => {
+							remember(quiz.id);
+							navigate(APP_ROUTES.quizEdit(quiz.id), { state: { ...studioState, sourceKey } });
+						}}
 						onHost={(quiz) => navigate(APP_ROUTES.quizHost(quiz.id))}
 						onToggleVisibility={(quiz) =>
 							visibilityMutation.mutate({

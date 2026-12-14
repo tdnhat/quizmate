@@ -1,3 +1,4 @@
+import { useStudioReturn } from '@/shared/hooks/use-studio-return';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { useListParams } from '@/shared/hooks/use-list-params';
 import { ListToolbar, type ListField } from '@/shared/ui/list-toolbar';
@@ -15,6 +16,7 @@ export default function AdminQuizzesContainer() {
 	const { params, change, clear } = useListParams();
 	const filter = managementFilter(params);
 	const q = useManagedQuizzes(filter);
+	const { remember, sourceKey } = useStudioReturn(q.data, q.isFetching);
 	const fields: ListField[] = [
 		{
 			key: 'status',
@@ -55,7 +57,7 @@ export default function AdminQuizzesContainer() {
 				<AdminTable
 					label={M.quizzes}
 					rows={q.data.items}
-					columns={quizColumns(params.toString())}
+					columns={quizColumns(params.toString(), sourceKey, remember)}
 					page={q.data.page}
 					total={q.data.totalCount}
 					pageSize={q.data.pageSize}
