@@ -59,7 +59,7 @@ Trong prototype, đáp án nằm trong mã mẫu và có thể xem bằng công 
 
 `sessionStorage` dùng khóa `quizmate.arcade.prototype.v1`. Dữ liệu gồm lượt đang chơi, lịch sử hoàn thành và mã các câu cần ôn. Đóng tab sẽ kết thúc phạm vi lưu trữ thông thường. Khi trình duyệt chặn lưu trữ, người học có thể tiếp tục trong bộ nhớ. Không gửi dữ liệu đến API Solo hay ghi điểm vào tài khoản.
 
-## Checklist nghiệm thu chưa chạy
+## Checklist nghiệm thu prototype
 
 - [ ] Lọc Grade 5 và Geography, kiểm tra dấu tiếng Việt. Chuyển bộ lọc để thử trạng thái trống.
 - [ ] Chơi 8 câu Fractions. Chọn 3 ở câu mẫu đầu tiên, kiểm tra lời giải rồi tải lại. Vẫn thấy cùng phản hồi và một câu cần ôn.
@@ -71,4 +71,4 @@ Trong prototype, đáp án nằm trong mã mẫu và có thể xem bằng công 
 - [ ] Xác nhận route không mở ở production và không có request ghi kết quả Solo.
 - [ ] Ghi nhận khả năng tự chơi của ít nhất 5 học sinh theo tiêu chí trong plan trước khi quyết định chuyển sang pilot.
 
-Đã bổ sung [các ca Vitest](../../frontend/src/features/arcade/utils/practice.test.ts) cho phối câu, tham chiếu đáp án, ôn theo chủ đề, tải lại, gửi trùng và chấm nhiều đáp án. Chưa có kết quả chạy.
+Đã bổ sung [các ca Vitest](../../frontend/src/features/arcade/utils/practice.test.ts) cho phối câu, tham chiếu đáp án, ôn theo chủ đề, tải lại, gửi trùng và chấm nhiều đáp án.

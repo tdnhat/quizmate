@@ -1,6 +1,6 @@
 # QuizMate Arcade — Thiết kế lại trải nghiệm luyện tập theo chủ đề
 
-> **Kế hoạch đề xuất ngày 14/12/2026.** Tài liệu này mô tả Arcade mới. Các tài liệu 01–11 ghi lại nghiên cứu, thiết kế và hiện trạng pilot Solo trước khi thiết kế lại.
+> Bốn game đã được tích hợp với [API](14-arcade-api.md) và [frontend](15-arcade-frontend.md). Xem [nghiệm thu và triển khai](16-arcade-validation-and-rollout.md) trước khi mở pilot. [Solo Arcade](solo/pilot.md) có cờ bật riêng.
 
 ## 1. Định hướng sản phẩm
 
@@ -334,26 +334,9 @@ Dùng PostgreSQL và EF Core. Cấu hình đặc thù từng game lưu bằng JS
 
 Không ghi vào `Result`, `ResultAnswer`, `StudentTopicMastery`, `MistakeEntry` hoặc leaderboard hiện tại.
 
-### API dự kiến
+### API
 
-| Method | Endpoint | Chức năng |
-| --- | --- | --- |
-| GET | `/api/arcade/topics` | Chủ đề và tiến độ |
-| GET | `/api/arcade/topics/{id}` | Tổng quan và số câu cần ôn |
-| POST | `/api/arcade/sessions` | Tạo lượt luyện hoặc ôn sai |
-| GET | `/api/arcade/sessions/{id}` | Tải hoặc tiếp tục lượt |
-| POST | `/api/arcade/sessions/{id}/answers` | Kiểm tra và lưu câu trả lời |
-| POST | `/api/arcade/sessions/{id}/finish` | Kết thúc lượt |
-| GET | `/api/arcade/sessions/{id}/summary` | Tổng kết |
-| GET | `/api/arcade/history` | Lịch sử phân trang, lọc theo Topic |
-
-Server chịu trách nhiệm phối game, chấm từng thử thách và quản lý danh sách ôn.
-
-- Payload trước khi trả lời không chứa đáp án hoặc lời giải.
-- API trả lời trả về ngay kết quả, đáp án được phép hiển thị và giải thích.
-- Dùng mã định danh lần gửi để xử lý request lặp khi mất kết nối.
-- Lưu sau mỗi lần kiểm tra thành công. Khi reload, tiếp tục từ trạng thái đã lưu.
-- Chỉ chủ sở hữu được truy cập phiên chơi và lịch sử của mình.
+Xem [hợp đồng API và quy tắc gửi lại](14-arcade-api.md) để tra endpoint và payload.
 
 ### Nội dung ban đầu
 
@@ -370,17 +353,9 @@ Mỗi chủ đề cần ít nhất 3 loại game phù hợp. Nội dung có lờ
 
 MVP quản lý nội dung bằng bộ dữ liệu có version, validation và quy trình import nội bộ. Màn hình quản trị nội dung được triển khai ở giai đoạn sau.
 
-## 7. Roadmap triển khai
+## 7. Triển khai pilot
 
-| Phase | Công việc | Điều kiện hoàn thành |
-| --- | --- | --- |
-| **0. Product specification** | Viết lại `docs/arcade`, gameplay rules, user flow, content schema, wireframe | Thống nhất trải nghiệm và dữ liệu cho 4 game |
-| **1. Design & prototype** | Prototype Arcade home → gameplay → feedback → summary bằng fixture | Chơi được một lượt hoàn chỉnh trên mobile và desktop |
-| **2. Backend foundation** | Module, migration, import nội dung, session, grading, review và history | Chơi trọn lượt qua API, không ảnh hưởng Solo |
-| **3. Frontend foundation** | Navigation, routes, topic discovery, session container và component dùng chung | Tạo, tiếp tục và kết thúc được lượt luyện |
-| **4. Gameplay integration** | Tích hợp lần lượt Recall, Odd one out, Build it và Find the mistake | Bốn game hoạt động với dữ liệu thực |
-| **5. Learning loop** | Ôn sai, summary, lịch sử, khôi phục phiên và xử lý lỗi | Hoàn thành vòng lặp luyện tập |
-| **6. Validation & rollout** | Accessibility, usability, regression và pilot | Đạt tiêu chí nghiệm thu trước khi mở rộng |
+Các bước kiểm tra với học sinh, điều kiện mở rộng và cách rollback nằm trong [hướng dẫn triển khai](16-arcade-validation-and-rollout.md).
 
 ### Xử lý Arcade cũ
 
@@ -433,5 +408,3 @@ Các ngưỡng trên là giả thuyết cần kiểm chứng, chưa có dữ li�
 Các quyết định đề xuất cho MVP gồm 4 game mới, 8 thử thách mỗi lượt, 72 thử thách mẫu và giới hạn đối tượng ban đầu ở học sinh đăng nhập.
 
 Chưa triển khai multiplayer, bản đồ mở khóa, AI sinh nội dung, trình biên soạn game dành cho giáo viên hoặc đồng bộ điểm Arcade vào hệ thống mastery.
-
-**Ưu tiên thực hiện Phase 0 và Phase 1 trước khi xây dựng backend đầy đủ.** Bốn game cần chứng minh được giá trị luyện tập và tính dễ sử dụng qua prototype.

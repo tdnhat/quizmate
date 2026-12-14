@@ -1,6 +1,6 @@
 # Arcade — API luyện tập theo chủ đề
 
-Phase 2 của [kế hoạch Arcade](12-arcade-redesign-plan.md). [Frontend](15-arcade-frontend.md) dùng API này sau feature flag. [Prototype](13-arcade-prototype.md) vẫn dùng fixture trong tab. API này chưa được kiểm chứng trên PostgreSQL.
+Phase 2 của [kế hoạch Arcade](12-arcade-redesign-plan.md). [Frontend](15-arcade-frontend.md) dùng API này sau feature flag. [Prototype](13-arcade-prototype.md) vẫn dùng fixture trong tab. Xem [kết quả kiểm tra trên PostgreSQL](16-arcade-validation-and-rollout.md).
 
 ## Mô hình dữ liệu
 
