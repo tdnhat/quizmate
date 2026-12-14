@@ -1,5 +1,13 @@
 # QuizMate Arcade
 
+## Standalone practice redesign
+
+The [Arcade redesign plan](12-arcade-redesign-plan.md) describes a standalone practice area where learners choose a topic, play a mix of short games and review mistakes. Practice history stays separate from Solo results.
+
+Open `/__arcade` in the frontend development server to try the [practice prototype and verification guide](13-arcade-prototype.md). It uses sample data in the current tab. The [Arcade API](14-arcade-api.md) is implemented separately and is not yet connected to this prototype. The documents below cover the earlier Solo pilot and labs.
+
+## Current Solo pilot
+
 Phase 1 is implemented behind a default-off frontend flag. The pilot remains on hold pending usability, device and grading checks.
 
 A teacher publishes a quiz once. A learner can connect concepts, arrange a sequence or steer through an answer gate using that same publication. The first pilot asks whether these interactions help learners finish a quiz and remember the material a day later.

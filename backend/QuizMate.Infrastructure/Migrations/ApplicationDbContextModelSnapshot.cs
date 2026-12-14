@@ -3323,6 +3323,280 @@ namespace QuizMate.Infrastructure.Migrations
                 {
                     b.Navigation("ResultAnswers");
                 });
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeChallenge", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("integer")
+                        .HasColumnName("topic_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("game");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_approved");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("content");
+
+                    b.HasKey("Id").HasName("pk_arcade_challenge");
+
+                    b.HasIndex("TopicId", "Code", "Revision").IsUnique().HasDatabaseName("ux_arcade_challenge_topic_id_code_revision");
+                    b.ToTable("arcade_challenge", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_arcade_challenge_game", "\"game\" IN ('Recall', 'Odd', 'Build', 'Repair')");
+                            t.HasCheckConstraint("ck_arcade_challenge_revision", "\"revision\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("student_id");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("integer")
+                        .HasColumnName("topic_id");
+
+                    b.Property<bool>("IsReview")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_review");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.HasKey("Id").HasName("pk_arcade_session");
+
+                    b.HasIndex("StudentId").HasDatabaseName("ix_arcade_session_student_id");
+                    b.HasIndex("TopicId").HasDatabaseName("ix_arcade_session_topic_id");
+                    b.ToTable("arcade_session", (string)null);
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSessionTurn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("SessionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("session_id");
+
+                    b.Property<int>("ChallengeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("challenge_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<bool>("IsRetry")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_retry");
+
+                    b.Property<int[]>("ChoiceOrder")
+                        .IsRequired()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("choice_order");
+
+                    b.HasKey("Id").HasName("pk_arcade_session_turn");
+
+                    b.HasIndex("SessionId", "Position").IsUnique().HasDatabaseName("ux_arcade_session_turn_session_id_position");
+                    b.HasIndex("ChallengeId").HasDatabaseName("ix_arcade_session_turn_challenge_id");
+                    b.ToTable("arcade_session_turn", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_arcade_session_turn_position", "\"position\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSessionAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("TurnId")
+                        .HasColumnType("integer")
+                        .HasColumnName("turn_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<int[]>("Answer")
+                        .IsRequired()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("answer");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_correct");
+
+                    b.Property<DateTime>("AnsweredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("answered_at");
+
+                    b.HasKey("Id").HasName("pk_arcade_session_answer");
+
+                    b.HasIndex("TurnId").IsUnique().HasDatabaseName("ux_arcade_session_answer_turn_id");
+                    b.ToTable("arcade_session_answer", (string)null);
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeChallengeProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("student_id");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("integer")
+                        .HasColumnName("topic_id");
+
+                    b.Property<string>("ChallengeCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("challenge_code");
+
+                    b.Property<bool>("NeedsReview")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_review");
+
+                    b.Property<DateTime>("LastPlayedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_played_at");
+
+                    b.HasKey("Id").HasName("pk_arcade_challenge_progress");
+
+                    b.HasIndex("StudentId", "TopicId", "ChallengeCode").IsUnique().HasDatabaseName("ux_arcade_challenge_progress_student_id_topic_id_challenge_code");
+                    b.HasIndex("TopicId").HasDatabaseName("ix_arcade_challenge_progress_topic_id");
+                    b.ToTable("arcade_challenge_progress", (string)null);
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeChallenge", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Topic", null)
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_challenge_topic_topic_id");
+
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSession", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_session_asp_net_users_student_id");
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Topic", null)
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_session_topic_topic_id");
+
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSessionTurn", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Arcade.Entities.ArcadeSession", null)
+                        .WithMany("Turns")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_session_turn_arcade_session_session_id");
+
+                    b.HasOne("QuizMate.Domain.Arcade.Entities.ArcadeChallenge", "Challenge")
+                        .WithMany()
+                        .HasForeignKey("ChallengeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_session_turn_arcade_challenge_challenge_id");
+
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSessionAnswer", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Arcade.Entities.ArcadeSessionTurn", null)
+                        .WithOne("Answer")
+                        .HasForeignKey("QuizMate.Domain.Arcade.Entities.ArcadeSessionAnswer", "TurnId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_session_answer_arcade_session_turn_turn_id");
+
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeChallengeProgress", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_challenge_progress_asp_net_users_student_id");
+
+                    b.HasOne("QuizMate.Domain.Curriculum.Entities.Topic", null)
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_challenge_progress_topic_topic_id");
+
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSession", b => b.Navigation("Turns"));
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSessionTurn", b => b.Navigation("Challenge"));
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSessionTurn", b => b.Navigation("Answer"));
 #pragma warning restore 612, 618
         }
     }

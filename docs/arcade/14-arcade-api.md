@@ -1,0 +1,69 @@
+# Arcade — API luyện tập theo chủ đề
+
+Phase 2 của [kế hoạch Arcade](12-arcade-redesign-plan.md). [Prototype](13-arcade-prototype.md) vẫn dùng fixture trong tab. API này chưa được kiểm chứng trên PostgreSQL.
+
+## Mô hình dữ liệu
+
+| Bảng | Dữ liệu và ràng buộc |
+| --- | --- |
+| `arcade_challenge` | Mỗi phiên bản nội dung có bộ khóa duy nhất `(topic_id, code, revision)`. |
+| `arcade_session` | Một phiên luyện theo `student_id` và `topic_id`. |
+| `arcade_session_turn` | Mỗi vị trí trong phiên trỏ tới một phiên bản thử thách. Thử lại tạo lượt mới. |
+| `arcade_session_answer` | Tối đa một câu trả lời cho mỗi `turn_id`. |
+| `arcade_challenge_progress` | Một dòng cho mỗi `(student_id, topic_id, challenge_code)` để theo dõi lần luyện gần nhất và nhu cầu ôn qua các phiên bản. |
+
+Tên trong API vẫn dùng `items` và `answer`. Tên bảng và cột là chi tiết lưu trữ nội bộ.
+
+## Chuẩn bị nội dung
+
+Migration `20261214190000_AddArcadePractice` thêm 5 bảng trống. Migration và snapshot được soạn thủ công, cần đối chiếu với EF Core trước khi phát hành. Không tự động nhập nội dung từ quiz, ngân hàng đề hoặc fixture.
+
+Admin dùng `POST /api/arcade/challenges/import` cho mỗi bộ nội dung **đã duyệt**. Endpoint xuất bản ngay, không có hàng đợi duyệt. Mỗi batch có 1–100 câu cùng một Topic chính thức đang hoạt động. Mã câu duy nhất trong batch. Khi sửa, giữ code và tăng revision. Các phiên cũ giữ nguyên bản đã chọn.
+
+Ví dụ một phần tử trong batch cho chủ đề phân số, thay topicId bằng ID thật.
+
+```json
+{
+  "topicId": 1,
+  "challenges": [
+    {
+      "code": "fraction-sum",
+      "revision": 1,
+      "game": "build",
+      "prompt": "Build a sum equal to 5/6.",
+      "choices": ["1/2", "+", "1/3", "1/6"],
+      "slots": 3,
+      "steps": [],
+      "accepted": [[0, 1, 2], [2, 1, 0]],
+      "explanation": "Three sixths plus two sixths gives five sixths."
+    }
+  ]
+}
+```
+
+API trả số câu đã nhập. Chỉ hiển thị chủ đề có ít nhất 8 mã câu đã duyệt thuộc ít nhất 2 game, tính theo revision cao nhất từng mã. Bốn game dùng `recall`, `odd`, `build`, `repair`. Với repair, steps chứa các bước và mỗi đáp án gồm chỉ số bước sai cùng chỉ số bản sửa. Các game khác gửi steps rỗng.
+
+## Luồng Student
+
+Tất cả đường dẫn dưới đây có prefix `/api/arcade`. Chỉ chủ phiên được đọc hoặc thay đổi phiên. ID phiên của người khác trả 404.
+
+| Request | Cách dùng |
+| --- | --- |
+| GET /topics hoặc /topics/{id} | Danh mục, môn, khối, số câu, số cần ôn và lần luyện gần nhất |
+| POST /sessions | Gửi `{"topicId":1,"review":false}`, nhận ID. Dùng true để chỉ ôn câu sai. |
+| GET /sessions/{id} | Lấy items theo position, khôi phục feedback đã có. Câu chưa trả lời có feedback null. |
+| POST /sessions/{id}/answers | Gửi position, requestId dạng UUID và answer dạng mảng số. Nhận ngay kết quả, đáp án và giải thích. |
+| POST /sessions/{id}/retry | Sau vòng chính, thêm một lượt cho các câu sai. Nhận ID phiên và lấy lại session. |
+| POST /sessions/{id}/finish | Kết thúc khi đã trả lời đủ. Có thể bỏ qua retry. Nhận ID phiên. |
+| GET /sessions/{id}/summary | Tổng số câu chính, đúng lần đầu, đã sửa, còn sai và chi tiết lỗi ban đầu |
+| GET /history?topicId=1&page=1&pageSize=20 | Lịch sử đã hoàn thành, mới nhất trước. Bỏ topicId để lấy mọi chủ đề. PageSize tối đa 100. |
+
+Position bắt đầu từ 0 và tiếp tục tăng trong vòng retry. Gửi ID gốc của lựa chọn theo thứ tự người học đặt vào ô, không gửi vị trí sau khi đảo. Với repair, phần tử đầu là chỉ số bước tính từ 0.
+
+Giữ nguyên requestId, position và answer khi gửi lại cùng thao tác. Dùng lại requestId với dữ liệu khác hoặc trả lời sai lượt sẽ nhận 409. Khi không rõ trạng thái, đọc lại session trước khi tiếp tục. Mỗi lần chấm cập nhật danh sách ôn ngay trong giao dịch. Phiên chưa finish không hiện trong history.
+
+## Kiểm chứng còn lại
+
+- [ ] Kiểm tra migration trên database mới và database đã có dữ liệu. Đối chiếu snapshot với model và thử rollback trên database tạm.
+- [ ] Chạy [domain tests](../../backend/QuizMate.IntegrationTests/Tests/ArcadeSessionTests.cs) và [API tests](../../backend/QuizMate.IntegrationTests/Tests/ArcadeApiTests.cs), bao gồm gửi đồng thời và quyền sở hữu.
+- [ ] Duyệt nội dung thật, nhập theo Topic và kết nối frontend qua feature flag.
