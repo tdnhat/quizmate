@@ -28,6 +28,10 @@ jobs:
   frontend:
     name: Frontend
     if: github.ref == 'refs/heads/main'
+    # GitHub validates deploy-preview's permissions even when release skips it.
+    permissions:
+      contents: read
+      pull-requests: write
     uses: ./.github/workflows/frontend.yml
     with:
       release: true
