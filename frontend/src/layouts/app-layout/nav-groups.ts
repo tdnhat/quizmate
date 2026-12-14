@@ -1,3 +1,4 @@
+import { studioSource } from '@/shared/quiz-studio-source';
 import { APP_ROUTES } from '@/config/app-routes';
 import { isArcadePracticeEnabled } from '@/config/feature-flags';
 import { hasRole, isAdmin, type RoleBearer } from '@/shared/auth/permissions';
@@ -96,7 +97,13 @@ export function buildNavGroups(user: RoleBearer | null): NavGroup[] {
 }
 
 // Prefer /quizzes/create over /quizzes and match only whole path segments.
-export function activeNavPath(groups: NavGroup[], pathname: string) {
+export function activeNavPath(groups: NavGroup[], pathname: string, state?: unknown) {
+	if (/^\/quizzes\/\d+\/edit\/?$/.test(pathname)) {
+		const source = studioSource(state, groups.some((group) => group.key === 'admin'));
+		if (groups.some((group) => group.items.some((item) => item.path === source.path))) {
+			return source.path;
+		}
+	}
 	let active: string | undefined;
 	for (const group of groups) {
 		for (const { path } of group.items) {

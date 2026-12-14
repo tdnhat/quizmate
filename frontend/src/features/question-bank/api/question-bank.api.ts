@@ -8,7 +8,7 @@ export const bankApi = {
 	async list(filters: Filters) {
 		return (
 			await httpClient.get<PagingResult<Item>>(QUESTION_BANK_ENDPOINTS.list, {
-				params: { ...filters, pageSize: 10 },
+				params: { pageSize: 10, ...filters },
 			})
 		).data;
 	},

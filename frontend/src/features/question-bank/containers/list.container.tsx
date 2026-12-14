@@ -1,50 +1,63 @@
 import { EmptyState } from '@/shared/ui/empty-state';
-import { useIsMobile } from '@/shared/hooks/use-media-query';
+import { LIST_PAGE_SIZES } from '@/shared/api/list-paging';
+import { QUESTION_TYPES } from '@/shared/types/enums';
 import { Button } from '@/shared/ui/button';
 import { useState } from 'react';
 import { SubjectPickerContainer } from '@/features/curriculum';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { SearchBox } from '@/shared/ui/search-box';
+import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { Pagination } from '@/shared/ui/pagination';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { M } from '../configurations/messages.const';
 import { useItems } from '../hooks/question-bank.queries';
 import type { Filters } from '../models/question-bank';
-import { ScopeField, Criteria } from '../views/filters.view';
+import { ScopeField } from '../views/filters.view';
+import { bankSearch, levels } from '../models/list-filter';
 
-type Props = { context?: number; changeContext?: (id?: number) => void } & (
-	| { open: (id: number) => void; subjectId?: undefined; selected?: undefined }
-	| { subjectId: number; selected: number[]; open: (id: number) => void }
+type Props = { open: (id: number) => void } & (
+	| { filter: Filters; onChange: (next: Filters, replace: boolean) => void; subjectId?: undefined; selected?: undefined }
+	| { subjectId: number; selected: number[] }
 );
-export function BankList({ subjectId, selected, open, context, changeContext }: Props) {
-	const mobile = useIsMobile();
+
+function options(values: readonly string[]) {
+	return {
+		'': M.any,
+		...Object.fromEntries(values.map((v, i) => [i, v.replace(/([a-z])([A-Z])/g, '$1 $2')])),
+	};
+}
+
+export function BankList(props: Props) {
+	const { subjectId, selected, open } = props;
 	const [pickerKey, resetPicker] = useState(0);
-	const [filter, set] = useState<Filters>({
-		scope: subjectId ? 'all' : 'mine',
-		subjectId: subjectId ?? context,
-		page: 1,
+	const [importFilter, setImportFilter] = useState<Filters>({
+		scope: 'all', subjectId, page: 1, pageSize: 20,
 	});
-	const update = (patch: Partial<Filters>) => set((f) => ({ ...f, ...patch, page: 1 }));
+	const filter = 'filter' in props ? props.filter : importFilter;
+	function set(next: Filters, replace = false) {
+		if ('onChange' in props) props.onChange(next, replace);
+		else setImportFilter(next);
+	}
+	function update(patch: Partial<Filters>, replace = false) {
+		set({ ...filter, ...patch, page: 1 }, replace);
+	}
 	const q = useItems(filter);
 	const filtered = Boolean(
 		filter.search || filter.tag || filter.topicId || filter.questionType != null ||
 		filter.cognitiveLevel != null || (filter.subjectId && !subjectId),
 	);
 	function clearFilters() {
-		if (!subjectId) changeContext?.(undefined);
 		resetPicker((v) => v + 1);
-		set({ scope: filter.scope, subjectId, page: 1 });
+		set({ scope: filter.scope, subjectId, page: 1, pageSize: filter.pageSize });
 	}
 	return (
 		<div className="space-y-4">
 			{!subjectId && (
 				<details
-					open={!mobile}
 					className="rounded-lg border border-border-default bg-surface p-4"
 				>
 					<summary className="min-h-11 cursor-pointer py-2 font-semibold">
-						{M.context}
+						{M.context}{filter.subjectId ? ' · ' + (filter.topicId ? '2 filters' : '1 filter') : ''}
 					</summary>
 					<SubjectPickerContainer
 						key={pickerKey}
@@ -53,27 +66,29 @@ export function BankList({ subjectId, selected, open, context, changeContext }: 
 						subjectId={filter.subjectId}
 						topicId={filter.topicId}
 						onSubjectChange={(s) => {
-							changeContext?.(s?.id);
 							update({ subjectId: s?.id, topicId: undefined });
 						}}
 						onTopicChange={(v) => update({ topicId: v ?? undefined })}
 					/>
 				</details>
 			)}
-			<div className="grid gap-3 sm:grid-cols-3">
+			<div className="flex flex-wrap items-end gap-3">
 				<ScopeField value={filter.scope} change={(scope) => update({ scope })} />
-				<Criteria value={filter} change={(k, v) => update({ [k]: v ?? undefined })} />
-			</div>
-			<div className="grid gap-3 sm:grid-cols-2">
-				{(['search', 'tag'] as const).map((k) => (
-					<SearchBox
-						key={k}
-						ariaLabel={M[k]}
-						placeholder={M[k]}
-						value={filter[k] ?? ''}
-						onChange={(v) => update({ [k]: v || undefined })}
+				<div className="min-w-0 grow basis-80">
+					<ListToolbar
+						searchLabel={M.search + ' or #tag'}
+						search={[filter.search, filter.tag && '#' + filter.tag].filter(Boolean).join(' ')}
+						onChange={(key, value) => {
+							if (key === 'search') update(bankSearch(value), true);
+							else update({ [key]: value === '' ? undefined : Number(value) });
+						}}
+						onClear={clearFilters}
+						fields={[
+							{ key: 'questionType', label: M.type, value: String(filter.questionType ?? ''), options: options(QUESTION_TYPES) },
+							{ key: 'cognitiveLevel', label: M.level, value: String(filter.cognitiveLevel ?? ''), options: options(levels) },
+						]}
 					/>
-				))}
+				</div>
 			</div>
 			{!selected && <h2 className="text-lg font-semibold">{M.list}</h2>}{' '}
 			{q.isError ? (
@@ -141,7 +156,10 @@ export function BankList({ subjectId, selected, open, context, changeContext }: 
 					</ul>
 					<Pagination
 						page={filter.page}
-						pageSize={10}
+						compact
+						pageSize={filter.pageSize ?? 20}
+						pageSizeOptions={LIST_PAGE_SIZES}
+						onPageSizeChange={(pageSize) => update({ pageSize })}
 						totalCount={q.data.totalCount}
 						onPageChange={(page) => set({ ...filter, page })}
 					/>

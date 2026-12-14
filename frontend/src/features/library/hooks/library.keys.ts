@@ -3,8 +3,8 @@ import type { ListQuizzesRequest } from '@/features/quizzes';
 export const libraryKeys = {
 	all: ['library'] as const,
 	mine: (filter: ListQuizzesRequest) => [...libraryKeys.all, 'mine', filter] as const,
-	saved: (page: number) => [...libraryKeys.all, 'saved', page] as const,
+	saved: (page: number, pageSize: number) => [...libraryKeys.all, 'saved', page, pageSize] as const,
 	savedStatus: (quizId: number) => [...libraryKeys.all, 'saved-status', quizId] as const,
-	results: (page: number) => [...libraryKeys.all, 'results', page] as const,
+	results: (page: number, pageSize: number) => [...libraryKeys.all, 'results', page, pageSize] as const,
 	sessions: () => [...libraryKeys.all, 'sessions'] as const,
 };

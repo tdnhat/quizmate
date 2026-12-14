@@ -1,6 +1,5 @@
-import { QuizCardView, type QuizSummaryResponse } from '@/features/quizzes';
+import { QuizCardView, QuizStatusBadge, type QuizSummaryResponse } from '@/features/quizzes';
 import { Archive, ArchiveRestore, Copy, Globe, Lock, Pencil, Radio, Trash2 } from '@/shared/icons';
-import { Badge } from '@/shared/ui/badge';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { RowActions, type RowActionItem } from '@/shared/ui/row-actions';
@@ -145,9 +144,7 @@ export function MyQuizzesTabView({
 						layout="row"
 						actions={
 							<div className="flex items-center gap-1">
-								<Badge variant="outline" className="type-caption">
-									{quiz.status}
-								</Badge>
+								<QuizStatusBadge status={quiz.status} />
 								<RowActions
 									ariaLabel={LIBRARY_MESSAGES.mine.rowActionsAriaLabel(
 										quiz.title,

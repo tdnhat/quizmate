@@ -55,7 +55,7 @@ export default function AdminQuizzesContainer() {
 				<AdminTable
 					label={M.quizzes}
 					rows={q.data.items}
-					columns={quizColumns}
+					columns={quizColumns(params.toString())}
 					page={q.data.page}
 					total={q.data.totalCount}
 					pageSize={q.data.pageSize}

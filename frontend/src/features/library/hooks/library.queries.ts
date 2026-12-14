@@ -16,25 +16,25 @@ export function useMyQuizzes(filter: ListQuizzesRequest) {
 	});
 }
 
-export function useSavedQuizzes(page = 1) {
+export function useSavedQuizzes(page = 1, pageSize = 20) {
 	return useQuery({
 		meta: { skipGlobalError: true },
-		queryKey: libraryKeys.saved(page),
-		queryFn: () => libraryApi.listSavedQuizzes({ page, pageSize: 12 }),
+		queryKey: libraryKeys.saved(page, pageSize),
+		queryFn: () => libraryApi.listSavedQuizzes({ page, pageSize }),
 		placeholderData: keepPreviousData,
 	});
 }
 
-export function useMyResults(page = 1) {
+export function useMyResults(page = 1, pageSize = 10) {
 	return useQuery({
 		meta: { skipGlobalError: true },
-		queryKey: libraryKeys.results(page),
-		queryFn: () => quizzesApi.listMyResults({ page, pageSize: 10 }),
+		queryKey: libraryKeys.results(page, pageSize),
+		queryFn: () => quizzesApi.listMyResults({ page, pageSize }),
 		placeholderData: keepPreviousData,
 	});
 }
 
-export function useHostedSessions(page = 1) {
+export function useHostedSessions(page = 1, pageSize = 20) {
 	return useQuery({
 		meta: { skipGlobalError: true },
 		queryKey: libraryKeys.sessions(),
@@ -47,7 +47,6 @@ export function useHostedSessions(page = 1) {
 				byQuiz.set(session.quizId, group);
 			}
 			const groups = Array.from(byQuiz.values());
-			const pageSize = 10;
 			const current = Math.min(page, Math.max(1, Math.ceil(groups.length / pageSize)));
 			const start = (current - 1) * pageSize;
 			return {

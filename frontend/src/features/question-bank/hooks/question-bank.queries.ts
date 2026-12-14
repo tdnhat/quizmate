@@ -7,6 +7,7 @@ import { bankKeys } from './question-bank.keys';
 export function useItems(f: Filters, enabled = true) {
 	const { user } = useSession();
 	return useQuery({
+		meta: { skipGlobalError: true },
 		queryKey: bankKeys.list(user?.id ?? 0, f),
 		queryFn: () => bankApi.list(f),
 		enabled: !!user && enabled,

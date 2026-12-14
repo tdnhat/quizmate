@@ -1,3 +1,4 @@
+import { studioSource } from '@/shared/quiz-studio-source';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { useEffect, useRef, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
@@ -11,7 +12,7 @@ import {
 	useWatch,
 } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_ROUTES } from '@/config/app-routes';
 import { SubjectPickerContainer, useTopics } from '@/features/curriculum';
@@ -105,6 +106,9 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const { token, user } = useSession();
+	const { state } = useLocation();
+	const source = studioSource(state, isAdmin(user));
+	const sourceLabel = source.fromAdmin ? 'Manage quizzes' : UI_MESSAGES.breadcrumb.library;
 	const [importOpen, setImportOpen] = useState(false);
 	const canImport = isAdmin(user) || hasRole(user, 'Teacher');
 
@@ -341,7 +345,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 
 			if (mode === 'create' && redirect) {
 				markSaved();
-				navigate(APP_ROUTES.quizEdit(response.id), { replace: true });
+				navigate(APP_ROUTES.quizEdit(response.id), { replace: true, state });
 			}
 			return response;
 		} catch (error) {
@@ -772,7 +776,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 				<div>
 					<PageHeader
 						breadcrumbs={[
-							{ label: UI_MESSAGES.breadcrumb.library, to: APP_ROUTES.library },
+							{ label: sourceLabel, to: source.to },
 							{ label: pageTitle },
 						]}
 						title={pageTitle}
@@ -794,8 +798,8 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 									size="sm"
 									className="whitespace-normal text-center"
 								>
-									<Link to={APP_ROUTES.library}>
-										{QUIZ_STUDIO_MESSAGES.backToLibrary}
+									<Link to={source.to}>
+										{source.fromAdmin ? 'Back to Manage quizzes' : QUIZ_STUDIO_MESSAGES.backToLibrary}
 									</Link>
 								</Button>
 
@@ -997,7 +1001,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 						form.reset(toFormValues(fresh));
 						if (mode === 'create') {
 							markSaved();
-							navigate(APP_ROUTES.quizEdit(result.id), { replace: true });
+							navigate(APP_ROUTES.quizEdit(result.id), { replace: true, state });
 						}
 					}}
 				/>

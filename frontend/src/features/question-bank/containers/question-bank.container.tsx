@@ -1,6 +1,7 @@
 import { useSubject } from '@/features/curriculum';
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { bankParams, readBankFilters } from '../models/list-filter';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
@@ -12,25 +13,10 @@ import { ItemDialog } from './item.container';
 import { MatrixDialog } from './matrix.container';
 export default function QuestionBankContainer() {
 	const { user } = useSession();
-	const storageKey = 'quizmate-bank-subject-' + user?.id;
-	const [subjectId, setSubjectId] = useState<number | undefined>(() => {
-		try {
-			const value = Number(localStorage.getItem(storageKey));
-			return Number.isSafeInteger(value) && value > 0 ? value : undefined;
-		} catch {
-			return undefined;
-		}
-	});
+	const [params, setParams] = useSearchParams();
+	const filter = readBankFilters(params);
+	const { subjectId } = filter;
 	const subject = useSubject(subjectId);
-	const changeSubject = (id?: number) => {
-		setSubjectId(id);
-		try {
-			if (id) localStorage.setItem(storageKey, String(id));
-			else localStorage.removeItem(storageKey);
-		} catch {
-			/* Storage can be disabled in private browsing. */
-		}
-	};
 	const [dialog, set] = useState<number | 'matrix' | null>(null);
 	if (!isAdmin(user) && !hasRole(user, 'Teacher'))
 		return <Navigate replace to={APP_ROUTES.forbidden} />;
@@ -52,7 +38,11 @@ export default function QuestionBankContainer() {
 					</div>
 				}
 			/>
-			<BankList open={set} context={subjectId} changeContext={changeSubject} />
+			<BankList
+				open={set}
+				filter={filter}
+				onChange={(next, replace) => setParams(bankParams(next), { replace })}
+			/>
 			{dialog === 'matrix' ? (
 				<MatrixDialog
 					initial={subject.data?.isActive ? subject.data : undefined}

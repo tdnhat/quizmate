@@ -99,14 +99,14 @@ export function TabletDrawer({
 	onOpenChange: (open: boolean) => void;
 }) {
 	const { user } = useSession();
-	const { pathname } = useLocation();
+	const { pathname, state: routeState } = useLocation();
 	const groups = buildNavGroups(user);
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
 			<DrawerContent
 				tablet
 				groups={groups}
-				active={activeNavPath(groups, pathname)}
+				active={activeNavPath(groups, pathname, routeState)}
 				close={() => onOpenChange(false)}
 			/>
 		</Sheet>
@@ -117,11 +117,11 @@ const target =
 	'flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-center text-xs font-medium leading-tight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
 export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 	const { user } = useSession();
-	const { pathname } = useLocation();
+	const { pathname, state: routeState } = useLocation();
 	const [open, setOpen] = useState(false);
 	const groups = buildNavGroups(user);
 	if (user) groups.push(accountGroup);
-	const active = activeNavPath(groups, pathname);
+	const active = activeNavPath(groups, pathname, routeState);
 	const { primary, more } =
 		user && !compact ? mobileDestinations(user, groups) : { primary: [], more: groups };
 	const drawer = (

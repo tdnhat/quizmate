@@ -5,12 +5,11 @@ import { APP_ROUTES } from '@/config/app-routes';
 import type { QuizSummaryResponse } from '@/features/quizzes';
 import { Plus } from '@/shared/icons';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import type { QuizStatus } from '@/shared/types/enums';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { Pagination } from '@/shared/ui/pagination';
-import { SearchBox } from '@/shared/ui/search-box';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ListToolbar } from '@/shared/ui/list-toolbar';
+import { listPaging, LIST_PAGE_SIZES } from '@/shared/api/list-paging';
 import { PageHeader } from '@/shared/ui/page-header';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 import {
@@ -41,13 +40,37 @@ export function LibraryContainer() {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const navigate = useNavigate();
 
+	const studioState = { studioSource: APP_ROUTES.library, sourceSearch: searchParams.toString() };
 	const activeTab = parseTab(searchParams.get('tab'));
-	const [search, setSearch] = useState('');
-	const [status, setStatus] = useState<QuizStatus | undefined>(undefined);
-	const [minePage, setMinePage] = useState(1);
-	const [savedPage, setSavedPage] = useState(1);
-	const [resultsPage, setResultsPage] = useState(1);
-	const [sessionsPage, setSessionsPage] = useState(1);
+	const search = searchParams.get('search') ?? '';
+	const rawStatus = searchParams.get('status');
+	const status = rawStatus === 'Draft' || rawStatus === 'Published' || rawStatus === 'Archived'
+		? rawStatus : undefined;
+	const { page: minePage, pageSize } = listPaging(searchParams);
+	const savedPage = listPaging(searchParams, 'savedPage').page;
+	const sessionsPage = listPaging(searchParams, 'sessionsPage').page;
+	const resultsPage = listPaging(searchParams, 'resultsPage').page;
+	const sort = searchParams.get('sort') === 'title' ? 'title' : 'createdAt';
+	const labels = LIBRARY_MESSAGES.filters;
+
+	function update(values: Record<string, string>, replace = false) {
+		const next = new URLSearchParams(searchParams);
+		for (const [key, value] of Object.entries(values)) {
+			if (value) next.set(key, value);
+			else next.delete(key);
+		}
+		setSearchParams(next, { replace });
+	}
+
+	const clearFilters = () => update({ search: '', status: '', page: '' });
+	const pagination = (key: string) => ({
+		compact: true,
+		pageSizeOptions: LIST_PAGE_SIZES,
+		onPageChange: (page: number) => update({ [key]: String(page) }),
+		onPageSizeChange: (size: number) => update({
+			pageSize: String(size), page: '', savedPage: '', sessionsPage: '', resultsPage: '',
+		}),
+	});
 	const [confirmation, setConfirmation] = useState<{
 		action: 'delete' | 'archive';
 		quiz: QuizSummaryResponse;
@@ -57,11 +80,13 @@ export function LibraryContainer() {
 		search: search.trim() || undefined,
 		status,
 		page: minePage,
-		pageSize: 12,
+		pageSize,
+		sortBy: sort,
+		isDescending: sort !== 'title',
 	});
-	const savedQuery = useSavedQuizzes(savedPage);
-	const resultsQuery = useMyResults(resultsPage);
-	const sessionsQuery = useHostedSessions(sessionsPage);
+	const savedQuery = useSavedQuizzes(savedPage, pageSize);
+	const resultsQuery = useMyResults(resultsPage, pageSize);
+	const sessionsQuery = useHostedSessions(sessionsPage, pageSize);
 
 	const toggleSavedMutation = useToggleSavedQuiz();
 	const duplicateMutation = useDuplicateQuiz();
@@ -85,11 +110,10 @@ export function LibraryContainer() {
 				title={LIBRARY_MESSAGES.title}
 				subtitle={LIBRARY_MESSAGES.subtitle}
 				actions={
-					// The app header carries Create from `md` up; show it here only on phones.
 					<Button
 						type="button"
-						onClick={() => navigate(APP_ROUTES.quizCreate)}
-						className="bg-brand text-brand-foreground hover:bg-brand-hover md:hidden"
+						onClick={() => navigate(APP_ROUTES.quizCreate, { state: studioState })}
+						className="bg-brand text-brand-foreground hover:bg-brand-hover"
 					>
 						<Plus className="h-4 w-4" aria-hidden="true" />
 						{LIBRARY_MESSAGES.createQuizButton}
@@ -107,47 +131,25 @@ export function LibraryContainer() {
 				}))}
 			>
 				<TabsPanel value="mine" className="min-w-0 space-y-4">
-					<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 @xl:flex-row @xl:items-center @xl:justify-between">
-						<SearchBox
-							value={search}
-							onChange={(value) => {
-								setSearch(value);
-								setMinePage(1);
-							}}
-							placeholder={LIBRARY_MESSAGES.filters.searchPlaceholder}
-							ariaLabel={LIBRARY_MESSAGES.filters.searchAriaLabel}
-							className="flex-1 sm:max-w-sm"
-						/>
-
-						<Select
-							value={status ?? 'all'}
-							onValueChange={(value) => {
-								setStatus(value === 'all' ? undefined : (value as QuizStatus));
-								setMinePage(1);
-							}}
-						>
-							<SelectTrigger
-								className="w-full sm:w-44"
-								aria-label={LIBRARY_MESSAGES.filters.statusLabel}
-							>
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value="all">
-									{LIBRARY_MESSAGES.filters.statusAll}
-								</SelectItem>
-								<SelectItem value="Draft">
-									{LIBRARY_MESSAGES.filters.statusDraft}
-								</SelectItem>
-								<SelectItem value="Published">
-									{LIBRARY_MESSAGES.filters.statusPublished}
-								</SelectItem>
-								<SelectItem value="Archived">
-									{LIBRARY_MESSAGES.filters.statusArchived}
-								</SelectItem>
-							</SelectContent>
-						</Select>
-					</div>
+					<ListToolbar
+						search={search}
+						searchLabel={labels.searchAriaLabel}
+						onChange={(key, value) => update({ [key]: value, page: '' }, key === 'search')}
+						onClear={clearFilters}
+						fields={[
+							{
+								key: 'status', label: labels.statusLabel, value: status ?? '',
+								options: {
+									'': labels.statusAll, Draft: labels.statusDraft,
+									Published: labels.statusPublished, Archived: labels.statusArchived,
+								},
+							},
+							{
+								key: 'sort', label: 'Sort by', value: sort,
+								options: { createdAt: 'Newest first', title: 'Title A–Z' },
+							},
+						]}
+					/>
 
 					<MyQuizzesTabView
 						quizzes={mineQuery.data?.items ?? []}
@@ -155,13 +157,11 @@ export function LibraryContainer() {
 						isError={mineQuery.isError}
 						isNarrowing={search.trim().length > 0 || status !== undefined}
 						onRetry={() => void mineQuery.refetch()}
-						onCreate={() => navigate(APP_ROUTES.quizCreate)}
-						onClearFilters={() => {
-							setSearch('');
-							setStatus(undefined);
-							setMinePage(1);
-						}}
-						onEdit={(quiz) => navigate(APP_ROUTES.quizEdit(quiz.id))}
+						onCreate={() => navigate(APP_ROUTES.quizCreate, { state: studioState })}
+						onClearFilters={clearFilters}
+						onEdit={(quiz) => navigate(APP_ROUTES.quizEdit(quiz.id), {
+							state: studioState,
+						})}
 						onHost={(quiz) => navigate(APP_ROUTES.quizHost(quiz.id))}
 						onToggleVisibility={(quiz) =>
 							visibilityMutation.mutate({
@@ -180,7 +180,7 @@ export function LibraryContainer() {
 							page={mineQuery.data.page}
 							pageSize={mineQuery.data.pageSize}
 							totalCount={mineQuery.data.totalCount}
-							onPageChange={setMinePage}
+							{...pagination('page')}
 						/>
 					)}
 				</TabsPanel>
@@ -199,7 +199,7 @@ export function LibraryContainer() {
 							page={savedQuery.data.page}
 							pageSize={savedQuery.data.pageSize}
 							totalCount={savedQuery.data.totalCount}
-							onPageChange={setSavedPage}
+							{...pagination('savedPage')}
 						/>
 					)}
 				</TabsPanel>
@@ -217,7 +217,7 @@ export function LibraryContainer() {
 							page={resultsQuery.data.page}
 							pageSize={resultsQuery.data.pageSize}
 							totalCount={resultsQuery.data.totalCount}
-							onPageChange={setResultsPage}
+							{...pagination('resultsPage')}
 						/>
 					)}
 				</TabsPanel>
@@ -235,7 +235,7 @@ export function LibraryContainer() {
 							page={sessionsQuery.data.page}
 							pageSize={sessionsQuery.data.pageSize}
 							totalCount={sessionsQuery.data.totalCount}
-							onPageChange={setSessionsPage}
+							{...pagination('sessionsPage')}
 						/>
 					)}
 				</TabsPanel>
