@@ -1,4 +1,4 @@
-import { Button as ActionButton } from '@ui-sdk/react/button';
+import { ActionButton } from '@/shared/ui/button';
 import { Controller, type Control } from 'react-hook-form';
 import { cn } from '@/lib/cn';
 import { FormField } from '@/shared/forms/form-field';

@@ -1,7 +1,8 @@
-import { Button as ActionButton } from '@ui-sdk/react/button';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { IconButton } from '@/shared/ui/icon-button';
 import { cn } from '@/lib/cn';
 import { ArrowDown, ArrowUp, Check } from '@/shared/icons';
-import { Button } from '@/shared/ui/button';
+import { ActionButton, Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
@@ -196,13 +197,12 @@ function AnswerInputBody({
 										{index + 1}.
 									</span>
 									<span className="flex-1">{text}</span>
-									<Button
+									<IconButton
 										type="button"
-										variant="ghost"
-										size="icon"
-										className="h-8 w-8"
+										className="md:size-8"
 										disabled={disabled || index === 0}
-										aria-label={ANSWER_INPUT_MESSAGES.moveUp(text)}
+										disabledReason={disabled ? undefined : UI_MESSAGES.firstItem}
+										label={ANSWER_INPUT_MESSAGES.moveUp(text)}
 										onClick={() =>
 											onChange({
 												kind: 'ordering',
@@ -211,14 +211,13 @@ function AnswerInputBody({
 										}
 									>
 										<ArrowUp className="h-4 w-4" aria-hidden="true" />
-									</Button>
-									<Button
+									</IconButton>
+									<IconButton
 										type="button"
-										variant="ghost"
-										size="icon"
-										className="h-8 w-8"
+										className="md:size-8"
 										disabled={disabled || index === order.length - 1}
-										aria-label={ANSWER_INPUT_MESSAGES.moveDown(text)}
+										disabledReason={disabled ? undefined : UI_MESSAGES.lastItem}
+										label={ANSWER_INPUT_MESSAGES.moveDown(text)}
 										onClick={() =>
 											onChange({
 												kind: 'ordering',
@@ -227,7 +226,7 @@ function AnswerInputBody({
 										}
 									>
 										<ArrowDown className="h-4 w-4" aria-hidden="true" />
-									</Button>
+									</IconButton>
 								</li>
 							);
 						})}

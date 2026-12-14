@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { notify } from '@/shared/notify';
+import { Eye } from '@/shared/icons';
+import { DetailDrawer } from '@/shared/ui/detail-drawer';
+import { IconButton } from '@/shared/ui/icon-button';
+import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -191,6 +195,73 @@ function ControlExamples({ onReset }: { onReset: () => void }) {
 	);
 }
 
+function QuizListExample() {
+	const [search, setSearch] = useState('');
+	const [status, setStatus] = useState('');
+	const [index, setIndex] = useState<number | null>(null);
+	const rows = SAMPLE_ROWS.filter(
+		(row) => (!status || row.status === status) &&
+			row.name.toLowerCase().includes(search.trim().toLowerCase()),
+	);
+	const selected = index === null ? undefined : rows[index];
+	const clear = () => {
+		setSearch('');
+		setStatus('');
+		setIndex(null);
+	};
+
+	return (
+		<div className="space-y-2">
+			<ListToolbar
+				searchLabel="Search sample quizzes"
+				search={search}
+				fields={[{
+					key: 'status',
+					label: 'Quiz status',
+					value: status,
+					options: { '': 'All', Active: 'Active', Draft: 'Draft' },
+				}]}
+				onChange={(key, value) => {
+					setIndex(null);
+					if (key === 'search') setSearch(value);
+					else setStatus(value);
+				}}
+				onClear={clear}
+			/>
+			{rows.length === 0 && (
+				<EmptyState
+					variant="no-results"
+					title="No matching quizzes"
+					description="Try another name or status."
+					clearFiltersLabel="Reset search and filters"
+					onClearFilters={clear}
+				/>
+			)}
+			{rows.map((row, i) => (
+				<div key={row.id} className="flex items-center gap-2 border-b py-2">
+					<span className="mr-auto">{row.name}</span>
+					<Badge variant="secondary">{row.status}</Badge>
+					<IconButton label={`Preview ${row.name}`} onClick={() => setIndex(i)}>
+						<Eye aria-hidden="true" />
+					</IconButton>
+				</div>
+			))}
+			{selected && index !== null && (
+				<DetailDrawer
+					title={selected.name}
+					fullPage="?tab=results"
+					onClose={() => setIndex(null)}
+					onPrevious={index > 0 ? () => setIndex(index - 1) : undefined}
+					onNext={index < rows.length - 1 ? () => setIndex(index + 1) : undefined}
+				>
+					<p>{selected.status}</p>
+					<p>{GALLERY_MESSAGES.topics[selected.id - 1]}</p>
+				</DetailDrawer>
+			)}
+		</div>
+	);
+}
+
 export function UiGalleryPage() {
 	const [saved, setSaved] = useState(false);
 	const [params, setParams] = useSearchParams();
@@ -304,6 +375,7 @@ export function UiGalleryPage() {
 					</section>
 					<section className="space-y-3">
 						<h2 className="type-h2">{GALLERY_MESSAGES.rows}</h2>
+						<QuizListExample />
 						<ListRow
 							to="?tab=results"
 							title={GALLERY_MESSAGES.sampleQuiz}

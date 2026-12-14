@@ -1,6 +1,6 @@
+import { IconButton } from '@/shared/ui/icon-button';
 import { QuizCardView, type QuizSummaryResponse } from '@/features/quizzes';
 import { Bookmark } from '@/shared/icons';
-import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -62,16 +62,14 @@ export function SavedQuizzesTabView({
 					quiz={quiz}
 					layout="row"
 					actions={
-						<Button
+						<IconButton
 							type="button"
-							variant="ghost"
-							size="icon"
 							className="text-brand"
-							aria-label={LIBRARY_MESSAGES.saved.unsaveButton}
+							label={LIBRARY_MESSAGES.saved.unsaveButton}
 							onClick={() => onUnsave(quiz.id)}
 						>
 							<Bookmark className="h-4 w-4 fill-current" aria-hidden="true" />
-						</Button>
+						</IconButton>
 					}
 				/>
 			))}

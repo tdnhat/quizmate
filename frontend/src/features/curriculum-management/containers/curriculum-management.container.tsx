@@ -1,3 +1,4 @@
+import { DeactivateDialog } from '../views/deactivate-dialog.view';
 import { LevelsContainer } from './levels.container';
 import { LEVEL_MESSAGES as M } from '../configurations/messages.const';
 import { useCallback, useMemo } from 'react';
@@ -149,6 +150,11 @@ function SubjectManagement() {
 					);
 				},
 				onToggleActive: (subject) => {
+					if (subject.isActive) {
+						toggleActiveMutation.reset();
+						dispatch({ type: 'openDeactivate', subject });
+						return;
+					}
 					void runRowAction(subject.id, () =>
 						toggleActiveMutation.mutateAsync({ subject }),
 					);
@@ -298,6 +304,17 @@ function SubjectManagement() {
 				<TopicsDialogContainer subject={dialog.subject} onOpenChange={closeDialog} />
 			)}
 
+			{dialog?.kind === 'deactivate' && (
+				<DeactivateDialog
+					name={dialog.subject.name}
+					error={toggleActiveMutation.error}
+					onClose={() => {
+						toggleActiveMutation.reset();
+						closeDialog(false);
+					}}
+					onConfirm={() => toggleActiveMutation.mutateAsync({ subject: dialog.subject })}
+				/>
+			)}
 			{dialog?.kind === 'delete' && (
 				<ConfirmDialog
 					open

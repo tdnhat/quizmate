@@ -6,6 +6,13 @@ import { cn } from '@/lib/cn';
 import { Loader2 } from '@/shared/icons';
 import { controlFocus } from './control-styles';
 
+// Tiles and swatches supply their own layout and pressed styles.
+export function ActionButton({ className, ...props }: Omit<React.ComponentProps<typeof Control>, 'className'> & {
+	className?: string;
+}) {
+	return <Control type="button" className={cn(controlFocus, className)} {...props} />;
+}
+
 const secondaryStyles =
 	'border border-border-control bg-surface-default text-text-default hover:bg-surface-muted active:bg-surface-muted';
 

@@ -155,6 +155,8 @@ export const TOPIC_TOAST_MESSAGES = {
 } as const;
 
 export const LEVEL_MESSAGES = {
+	deactivateTitle: (name: string) => `Deactivate "${name}"?`,
+	deactivateBody: 'This item will no longer appear in active lists.',
 	loading: 'Loading…',
 	nav: 'Manage curriculum',
 	curriculums: 'Curriculums',

@@ -67,6 +67,8 @@ export const QUIZ_SESSIONS_MESSAGES = {
 		linkCopiedToast: 'Copied join link',
 		nextQuestionButton: 'Next Question',
 		endSessionButton: 'End Session',
+		endTitle: 'End this session?',
+		endMessage: 'Everyone will stop answering questions and see the results.',
 		finishSessionButton: 'Finish and Show Results',
 		creatingSession: 'Creating session...',
 		sessionNotFound: 'This session does not exist or you are not its host.',

@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 316,
+    "component": 318,
     "hook": 140,
     "context": 0,
     "provider": 1,
@@ -40,11 +40,11 @@
       "name": "UiGalleryPage",
       "kind": "component",
       "file": "frontend/src/app/ui-gallery.page.tsx",
-      "line": 194,
+      "line": 265,
       "default": true,
       "area": "app-shell",
       "layer": "app",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "app-shell"
       ]
@@ -1372,7 +1372,7 @@
       "name": "CurriculumManagementContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
-      "line": 44,
+      "line": 45,
       "default": true,
       "area": "curriculum-management",
       "layer": "containers",
@@ -1385,7 +1385,7 @@
       "name": "LevelsContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/levels.container.tsx",
-      "line": 33,
+      "line": 34,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
@@ -1477,7 +1477,7 @@
       "name": "useToggleSubjectFeatured",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 111,
+      "line": 112,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1490,7 +1490,7 @@
       "name": "useToggleSubjectActive",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 119,
+      "line": 120,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1503,7 +1503,7 @@
       "name": "useReorderSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 130,
+      "line": 131,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1516,7 +1516,7 @@
       "name": "useDeleteSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 139,
+      "line": 140,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1529,7 +1529,7 @@
       "name": "useSaveTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 153,
+      "line": 154,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1542,7 +1542,7 @@
       "name": "useDeactivateTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 178,
+      "line": 179,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1555,7 +1555,7 @@
       "name": "useDeleteTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 191,
+      "line": 193,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1646,7 +1646,7 @@
       "name": "useSaveLevel",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 57,
+      "line": 59,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1659,11 +1659,24 @@
       "name": "useCurriculumManagementState",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/use-curriculum-management-state.ts",
-      "line": 53,
+      "line": 57,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
       "importers": 1,
+      "importedBy": [
+        "curriculum-management"
+      ]
+    },
+    {
+      "name": "DeactivateDialog",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum-management/views/deactivate-dialog.view.tsx",
+      "line": 12,
+      "default": false,
+      "area": "curriculum-management",
+      "layer": "views",
+      "importers": 3,
       "importedBy": [
         "curriculum-management"
       ]
@@ -2688,7 +2701,7 @@
       "name": "HostSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-      "line": 56,
+      "line": 57,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -2918,7 +2931,7 @@
       "name": "QuestionEditorContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/question-editor.container.tsx",
-      "line": 63,
+      "line": 65,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3049,7 +3062,7 @@
       "name": "QuestionOutline",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/question-outline.view.tsx",
-      "line": 15,
+      "line": 17,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -3362,7 +3375,7 @@
       "name": "AnswerInputView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/answer-input.view.tsx",
-      "line": 23,
+      "line": 24,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -4419,14 +4432,28 @@
       "importedBy": []
     },
     {
-      "name": "Button",
+      "name": "ActionButton",
       "kind": "component",
       "file": "frontend/src/shared/ui/button.tsx",
-      "line": 44,
+      "line": 10,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 89,
+      "importers": 2,
+      "importedBy": [
+        "curriculum-management",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "Button",
+      "kind": "component",
+      "file": "frontend/src/shared/ui/button.tsx",
+      "line": 51,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 87,
       "importedBy": [
         "account",
         "analytics",
@@ -4593,7 +4620,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 17,
+      "importers": 19,
       "importedBy": [
         "app-shell",
         "arcade",
@@ -4603,6 +4630,7 @@
         "family",
         "library",
         "question-bank",
+        "quiz-sessions",
         "quiz-studio",
         "quizzes",
         "reviews",
@@ -4677,12 +4705,13 @@
       "name": "DetailDrawer",
       "kind": "component",
       "file": "frontend/src/shared/ui/detail-drawer.tsx",
-      "line": 16,
+      "line": 17,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "app-shell",
         "question-bank",
         "quizzes"
       ]
@@ -5037,8 +5066,14 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 9,
       "importedBy": [
+        "app-shell",
+        "curriculum-management",
+        "library",
+        "quiz-studio",
+        "quizzes",
+        "reviews",
         "shared"
       ]
     },
@@ -5113,8 +5148,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
+        "app-shell",
         "library",
         "question-bank",
         "quizzes"
@@ -5238,7 +5274,7 @@
       "name": "PasswordInput",
       "kind": "component",
       "file": "frontend/src/shared/ui/password-input.tsx",
-      "line": 6,
+      "line": 7,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6229,7 +6265,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
         "quiz-studio",
         "shared"
@@ -6243,7 +6279,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
         "quiz-studio",
         "shared"
@@ -6257,7 +6293,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
         "quiz-studio",
         "shared"

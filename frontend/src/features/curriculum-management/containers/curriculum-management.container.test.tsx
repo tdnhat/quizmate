@@ -89,6 +89,44 @@ describe('CurriculumManagementContainer', () => {
 		);
 	});
 
+	it('allows cancelling deactivation and keeps one error visible on failure', async () => {
+		const user = userEvent.setup();
+		let fail!: () => void;
+		const toggle = vi.spyOn(curriculumManagementApi, 'toggleSubjectActive').mockImplementation(
+			() => new Promise<never>((_, reject) => {
+				fail = () => reject(new Error('Cannot deactivate'));
+			}),
+		);
+		renderPage();
+		const open = async () => {
+			await user.click(await screen.findByRole('button', {
+				name: SUBJECT_LIST_MESSAGES.rowActionsAriaLabel('Mathematics'),
+			}));
+			await user.click(await screen.findByRole('menuitem', { name: 'Deactivate' }));
+			await screen.findByRole('alertdialog');
+		};
+
+		await open();
+		const cancel = screen.getByRole('button', { name: 'Cancel' });
+		await waitFor(() => expect(cancel).toHaveFocus());
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+		await open();
+		await user.click(screen.getByRole('button', { name: 'Cancel' }));
+		await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+		expect(toggle).not.toHaveBeenCalled();
+
+		await open();
+		const confirm = screen.getByRole('button', { name: 'Deactivate' });
+		await user.dblClick(confirm);
+		await waitFor(() => expect(toggle).toHaveBeenCalledTimes(1));
+		expect(confirm).toBeDisabled();
+		fail();
+		await screen.findByRole('alert');
+		expect(toggle).toHaveBeenCalledTimes(1);
+		expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+	});
+
 	it('keeps the delete dialog open until the request resolves', async () => {
 		const user = userEvent.setup();
 		let resolveDelete!: () => void;

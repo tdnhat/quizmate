@@ -1,3 +1,5 @@
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import { IconButton } from '@/shared/ui/icon-button';
 import { Textarea } from '@/shared/ui/textarea';
 import { useState } from 'react';
 import {
@@ -169,18 +171,16 @@ export function QuestionEditorContainer({
 					control={control}
 					name={`${base}.answers.${answerIndex}.isCorrect`}
 					render={({ field }) => (
-						<Button
+						<IconButton
 							type="button"
-							variant="ghost"
-							size="icon"
 							className={cn('shrink-0 rounded-full border', field.value && 'border-success bg-success/10 text-success')}
 							disabled={disabled}
 							aria-pressed={field.value}
-							aria-label={`${QUIZ_STUDIO_MESSAGES.fields.correctAnswer} ${answerIndex + 1}`}
+							label={`${QUIZ_STUDIO_MESSAGES.fields.correctAnswer} ${answerIndex + 1}`}
 							onClick={() => markCorrect(answerIndex, !field.value)}
 						>
 							{field.value && <Check aria-hidden="true" />}
-						</Button>
+						</IconButton>
 					)}
 				/>
 			)}
@@ -238,40 +238,36 @@ export function QuestionEditorContainer({
 			)}
 			{questionType === 'Ordering' && (
 				<>
-					<Button
+					<IconButton
 						type="button"
-						variant="ghost"
-						size="icon"
 						disabled={disabled || answerIndex === 0}
-						aria-label={QUIZ_STUDIO_MESSAGES.fields.moveUp}
+						disabledReason={disabled ? undefined : UI_MESSAGES.firstItem}
+						label={QUIZ_STUDIO_MESSAGES.fields.moveUp}
 						onClick={() => answersArray.move(answerIndex, answerIndex - 1)}
 					>
 						<ArrowUp className="h-4 w-4" aria-hidden="true" />
-					</Button>
-					<Button
+					</IconButton>
+					<IconButton
 						type="button"
-						variant="ghost"
-						size="icon"
 						disabled={disabled || answerIndex === answersArray.fields.length - 1}
-						aria-label={QUIZ_STUDIO_MESSAGES.fields.moveDown}
+						disabledReason={disabled ? undefined : UI_MESSAGES.lastItem}
+						label={QUIZ_STUDIO_MESSAGES.fields.moveDown}
 						onClick={() => answersArray.move(answerIndex, answerIndex + 1)}
 					>
 						<ArrowDown className="h-4 w-4" aria-hidden="true" />
-					</Button>
+					</IconButton>
 				</>
 			)}
 			{canRemoveRow && (
-				<Button
+				<IconButton
 					type="button"
-					variant="ghost"
-					size="icon"
 					disabled={disabled}
 					className="[@media(hover:hover)]:opacity-0 group-hover/answer:opacity-100 group-focus-within/answer:opacity-100"
-					aria-label={QUIZ_STUDIO_MESSAGES.removeAnswerButton}
+					label={QUIZ_STUDIO_MESSAGES.removeAnswerButton}
 					onClick={() => answersArray.remove(answerIndex)}
 				>
 					<Trash2 className="h-4 w-4 text-text-muted" aria-hidden="true" />
-				</Button>
+				</IconButton>
 			)}
 		</div>
 	));
@@ -300,17 +296,15 @@ export function QuestionEditorContainer({
 						{!showAdvanced && advancedSetCount > 0 && ' (' + advancedSetCount + ')'}
 					</Button>
 					{canRemove && (
-						<Button
+						<IconButton
 							type="button"
-							variant="ghost"
-							size="icon"
 							disabled={disabled}
-							aria-label={QUIZ_STUDIO_MESSAGES.removeQuestionButton}
+							label={QUIZ_STUDIO_MESSAGES.removeQuestionButton}
 							onClick={onRemove}
 							className="text-danger hover:text-danger-hover"
 						>
 							<Trash2 className="h-4 w-4" aria-hidden="true" />
-						</Button>
+						</IconButton>
 					)}
 				</CardHeader>
 

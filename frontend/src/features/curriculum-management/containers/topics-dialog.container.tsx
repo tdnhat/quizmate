@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { DeactivateDialog } from '../views/deactivate-dialog.view';
+import { useState } from 'react';
 import type { SubjectResponse, TopicResponse } from '@/features/curriculum';
 import { Plus } from '@/shared/icons';
 import { getApiErrorMessage } from '@/shared/api/api-error';
-import { notify } from '@/shared/notify';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import {
@@ -26,7 +26,7 @@ import { TopicFormContainer } from './topic-form.container';
 type TopicDialog =
 	| { kind: 'create' }
 	| { kind: 'edit'; topic: TopicResponse }
-	| { kind: 'delete'; topic: TopicResponse }
+	| { kind: 'deactivate' | 'delete'; topic: TopicResponse }
 	| null;
 
 export interface TopicsDialogContainerProps {
@@ -44,8 +44,7 @@ export function TopicsDialogContainer({
 	const deactivateMutation = useDeactivateTopic();
 	const deleteMutation = useDeleteTopic();
 	const [dialog, setDialog] = useState<TopicDialog>(null);
-	const [busyIds, setBusyIds] = useState<number[]>([]);
-	const busySet = useMemo(() => new Set(busyIds), [busyIds]);
+	const busySet = new Set(deactivateMutation.isPending ? [deactivateMutation.variables.topic.id] : []);
 	const topics = topicsQuery.data ?? [];
 	const detail = useManagedTopicDetail(dialog?.kind === 'edit' ? dialog.topic.id : 0);
 	const personal = ownerId !== undefined;
@@ -55,17 +54,6 @@ export function TopicsDialogContainer({
 		(personal
 			? !detail.data.isOfficial && detail.data.ownerId === ownerId
 			: detail.data.isOfficial);
-
-	const deactivate = async (topic: TopicResponse) => {
-		setBusyIds((ids) => [...ids, topic.id]);
-		try {
-			await deactivateMutation.mutateAsync({ topic });
-		} catch (error) {
-			notify.error(error);
-		} finally {
-			setBusyIds((ids) => ids.filter((id) => id !== topic.id));
-		}
-	};
 
 	return (
 		<>
@@ -88,7 +76,7 @@ export function TopicsDialogContainer({
 							onRetry={() => void topicsQuery.refetch()}
 							onAdd={() => setDialog({ kind: 'create' })}
 							onEdit={(topic) => setDialog({ kind: 'edit', topic })}
-							onDeactivate={(topic) => void deactivate(topic)}
+							onDeactivate={(topic) => setDialog({ kind: 'deactivate', topic })}
 							onDelete={(topic) => setDialog({ kind: 'delete', topic })}
 						/>
 					</div>
@@ -139,6 +127,17 @@ export function TopicsDialogContainer({
 				/>
 			)}
 
+			{dialog?.kind === 'deactivate' && (
+				<DeactivateDialog
+					name={dialog.topic.name}
+					error={deactivateMutation.error}
+					onClose={() => {
+						deactivateMutation.reset();
+						setDialog(null);
+					}}
+					onConfirm={() => deactivateMutation.mutateAsync({ topic: dialog.topic })}
+				/>
+			)}
 			{dialog?.kind === 'delete' && (
 				<ConfirmDialog
 					open
