@@ -1,0 +1,59 @@
+name: Release
+
+# Every commit on main already passed the merge queue, so a release does not test
+# again. The API release (migrations, then a live check) and the frontend build run
+# side by side; the frontend is deployed only once the API release has passed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quizmate-release
+  queue: max
+
+jobs:
+  api:
+    name: API
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/backend.yml
+    with:
+      release: true
+    secrets: inherit
+
+  frontend:
+    name: Frontend
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/frontend.yml
+    with:
+      release: true
+    secrets: inherit
+
+  deploy-frontend:
+    name: Deploy frontend
+    needs: [api, frontend]
+    if: github.ref == 'refs/heads/main' && needs.frontend.outputs.artifact-id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Download frontend build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+      - name: Upload site to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_GLACIER_086D82100 }}
+          action: upload
+          app_location: frontend/dist
+          output_location: ''
+          production_branch: main
+          skip_app_build: true
+          skip_api_build: true

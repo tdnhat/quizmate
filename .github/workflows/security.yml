@@ -1,4 +1,4 @@
-name: Security checks
+name: Security
 
 on:
   push:
@@ -114,3 +114,31 @@ jobs:
           format: 'table'
           exit-code: '1'
           severity: 'CRITICAL,HIGH'
+
+  # Informational: reports image vulnerabilities without failing. It runs on main and
+  # weekly rather than on every pull request, so new base-image CVEs still show up.
+  api-image-scan:
+    name: API image scan
+    if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build API image locally on the runner
+        run: >-
+          docker buildx build --load --file backend/QuizMate.Api/Dockerfile
+          --tag quizmate-api:scan .
+
+      - name: Scan API image for vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: quizmate-api:scan
+          format: table
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH

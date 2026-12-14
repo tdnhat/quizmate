@@ -13,7 +13,7 @@ related: [architecture/domain-model, architecture/jobs-and-realtime, patterns/tr
 
 - **Single scoped context via `IDbFactory`:** `DbFactory<ApplicationDbContext>` is registered once per scope and shared by `UnitOfWorkBase<ApplicationDbContext>` and every `Repository<TEntity>`.
 - **Repositories:** `IRepository<TEntity>` (`backend/QuizMate.Domain/Common/IRepository.cs`) exposes composable `GetQuery()` / `GetQuery(predicate)`, async helpers (`GetAsync`, `GetWithIncludeAsync`, `AnyAsync`, `LoadReferenceAsync`, `LoadCollectionAsync`, `QueryCollection`), and synchronous `Add` / `Update` / `Remove` staging (never saving). Specialized repositories are auto-registered by `AddRepositories()`.
-- **No repository locator on `IUnitOfWork`:** `IUnitOfWork` exposes only `SaveChangesAsync`, `ExecuteTransactionAsync`, and generic `Repository<TEntity>()` fallback (`ReferenceLayoutTests.UnitOfWork_DoesNotExposeRepositoryProperties`).
+- **No repository locator on `IUnitOfWork`:** `IUnitOfWork` exposes only `SaveChangesAsync`, `ExecuteTransactionAsync`, and generic `Repository<TEntity>()` fallback.
 
 ## Transactions and unique constraints
 

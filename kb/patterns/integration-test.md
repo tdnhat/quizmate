@@ -28,7 +28,7 @@ Adding or updating API, SignalR, Hangfire, or database integration tests in `Qui
 
 ## Checks
 
-- Run `dotnet test backend/QuizMate.ArchitectureTests` and `dotnet test backend/QuizMate.IntegrationTests` only when explicitly requested (requires Docker for Testcontainers).
+- Run `dotnet test backend/QuizMate.IntegrationTests` only when explicitly requested (requires Docker for Testcontainers).
 
 ## Gotchas
 

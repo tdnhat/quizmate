@@ -16,10 +16,9 @@ related: [architecture/overview, architecture/cqrs, architecture/coding-conventi
 | `backend/QuizMate.Application` | Commands, queries, handlers, feature services, domain event handlers, jobs, pushers | `QuizMate.Domain`, `QuizMate.Contracts` |
 | `backend/QuizMate.Infrastructure` | `ApplicationDbContext`, EF configurations, migrations, repositories, Unit of Work, Redis, Hangfire, AI/image clients | `QuizMate.Domain`, `QuizMate.Contracts`, `QuizMate.Application` |
 | `backend/QuizMate.Api` | Composition root, controllers, SignalR `WebSocketHub`, `ApiExceptionHandler`, `HttpCurrentUser` | `Application`, `Contracts`, `Domain`, `Infrastructure` |
-| `backend/QuizMate.ArchitectureTests` | Reflection gates (`LayerTests`, `ReferenceLayoutTests`) | All production projects |
 | `backend/QuizMate.IntegrationTests` | End-to-end API/Hub/DB tests using Testcontainers PostgreSQL & Redis | `QuizMate.Api` (and transitive projects) |
 
-Dependency direction and layout rules are enforced by `backend/QuizMate.ArchitectureTests/LayerTests.cs` and `backend/QuizMate.ArchitectureTests/ReferenceLayoutTests.cs`.
+Dependency direction and layout rules are conventions checked in review; no test project enforces them.
 
 ## Feature placement
 
@@ -40,8 +39,8 @@ Code is grouped by **area** (`Account`, `Curriculum`, `Quizzes`, `QuestionBank`,
 
 - **Fold Contracts by feature**, not area, because clients consume DTOs by resource. Small nested response types live in their owner's response file.
 - **Keep `Common/` domain-agnostic.** `backend/QuizMate.Application/Common/` holds only area-independent helpers (`QueryableExtensions`, `EnumValues`, `ImageFileValidator`). Cross-cutting transport/runtime contracts live in `backend/QuizMate.Application/Abstractions/`.
-- **Keep `Domain` free of EF Core and ASP.NET.** Never put `[Table]` or data-annotation attributes on Domain entities (`ReferenceLayoutTests.DomainEntities_HaveNoEfTableAttributes`).
-- **Keep `Application` free of `IFormFile`.** Convert uploaded files at the API edge using `FormFileExtensions.ToFileUpload()` (`backend/QuizMate.Api/Extensions/FormFileExtensions.cs`) into `FileUpload` (`ReferenceLayoutTests.Application_DoesNotDependOnIFormFile`).
+- **Keep `Domain` free of EF Core and ASP.NET.** Never put `[Table]` or data-annotation attributes on Domain entities.
+- **Keep `Application` free of `IFormFile`.** Convert uploaded files at the API edge using `FormFileExtensions.ToFileUpload()` (`backend/QuizMate.Api/Extensions/FormFileExtensions.cs`) into `FileUpload`.
 
 ## Read next
 

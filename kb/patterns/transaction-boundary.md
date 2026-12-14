@@ -33,7 +33,7 @@ Persisting changes in a command service, running multi-save operations, or coord
 ## Gotchas
 
 - Never call `DbContext.Database.BeginTransactionAsync` directly (`EnableRetryOnFailure` rejects manual transactions).
-- Never inject `IUnitOfWork` into `*QueryService` or `*PermissionChecker` (`ReferenceLayoutTests.QueryServices_DoNotDependOnTheUnitOfWork`).
+- Never inject `IUnitOfWork` into `*QueryService` or `*PermissionChecker`.
 
 ## Related
 

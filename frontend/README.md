@@ -50,5 +50,5 @@ npm run test            # Run Vitest unit and component tests
 
 Behaviour checks by flow and role live in [VERIFICATION.md](VERIFICATION.md). Run the rows a change touches on desktop and phone viewports before handing it off.
 
-CI (`.github/workflows/frontend-checks.yml`) runs `npm run lint`, `npm run test`, `npm run check:tailwind`, `npm run build` and `python3 tools/kb.py check` on every pull request that touches the frontend or the knowledge base. Run `npm run check` to do the same locally (except the KB check).
+CI (`.github/workflows/frontend.yml`) runs `npm run lint`, `npm run test`, `npm run check:tailwind`, `npm run build` and `python3 tools/kb.py check` on every pull request to `main` and in the merge queue. Run `npm run check` to do the same locally (except the KB check).
 

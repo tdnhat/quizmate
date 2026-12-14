@@ -227,7 +227,6 @@ See [Backend digest](kb/digest.md) and [Coding conventions](kb/architecture/codi
 
 | Term | Meaning |
 |---|---|
-| **Architecture test** | A rule about layers and layout checked by reflection (`QuizMate.ArchitectureTests`). |
 | **Integration test** | A test that calls the real API against PostgreSQL and Redis in containers (`QuizMate.IntegrationTests`). |
 | **Hub client** | The test's SignalR connection for receiving messages (`HubClient`). |
 | **Happy, failure and validation cases** | The three groups an integration test file is split into. |

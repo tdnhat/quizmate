@@ -1,0 +1,225 @@
+name: Frontend
+
+# Pull requests and the merge queue lint, test and build the frontend, check the
+# knowledge base, and deploy a preview. A release (called by release.yml)
+# only builds: the merge queue already ran the checks on the commit being released,
+# and release.yml deploys the build once the API release has passed.
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        description: Build this component for a production release
+        required: true
+        type: boolean
+    outputs:
+      artifact-id:
+        description: Id of the uploaded frontend-dist artifact; empty when the frontend did not change
+        value: ${{ jobs.build.outputs.artifact-id }}
+  pull_request:
+    types: [opened, synchronize, reopened, edited, closed]
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quizmate-frontend-${{ inputs.release && 'release' || 'checks' }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: ${{ inputs.release && 'Build' || 'Lint, test and build' }}
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.artifact.outputs.artifact-id }}
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # A push needs history to find what changed. On a pull request HEAD is the
+          # merge commit and HEAD^1 the base branch tip, used for affected-only tests.
+          fetch-depth: ${{ github.event_name == 'push' && '0' || (github.event_name == 'pull_request' && '2' || '1') }}
+          persist-credentials: false
+
+      - name: Detect changes
+        if: github.event_name == 'push'
+        id: changes
+        working-directory: .
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [[ -n "$BEFORE_SHA" ]] && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            changes="$(git diff --name-only --no-renames "$BEFORE_SHA" HEAD -- \
+              frontend/ .github/workflows/frontend.yml)"
+            if [[ -z "$changes" ]]; then
+              echo 'skip=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Set up Node.js
+        if: steps.changes.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies from lockfile
+        if: steps.changes.outputs.skip != 'true'
+        run: npm ci
+
+      - name: Lint
+        if: ${{ !inputs.release }}
+        run: npm run lint
+
+      # Pull requests run only the tests affected by the change: Vitest follows the
+      # import graph from each changed file. A change to tooling or shared test
+      # setup can affect every test, so it runs the full suite, as do the merge
+      # queue and manual runs, so nothing reaches main without the full suite.
+      # Label a pull request `ci:full` to force the full suite.
+      - name: Unit and component tests
+        if: ${{ !inputs.release }}
+        env:
+          FULL_SUITE: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ci:full') }}
+        run: |
+          if [[ "$FULL_SUITE" == 'true' ]] || ! git cat-file -e 'HEAD^1^{commit}' 2>/dev/null; then
+            npm run test
+          elif git diff --name-only HEAD^1 HEAD -- \
+                 package.json package-lock.json 'vite.config.*' 'vitest.config.*' \
+                 'tsconfig*.json' src/test/ | grep -q .; then
+            echo 'Tooling or shared test setup changed; running the full suite.'
+            npm run test
+          else
+            npm run test -- --changed HEAD^1 --passWithNoTests
+          fi
+
+      - name: Tailwind guardrails (shrink-only baseline)
+        if: ${{ !inputs.release }}
+        run: npm run check:tailwind
+
+      - name: Type-check and build frontend
+        if: steps.changes.outputs.skip != 'true'
+        env:
+          VITE_API_URL: ${{ vars.QUIZMATE_API_URL || 'https://quizmate-ztdq.onrender.com' }}
+        run: npm run build
+
+      - name: Upload frontend build
+        id: artifact
+        if: >-
+          steps.changes.outputs.skip != 'true' &&
+          ((inputs.release && github.ref == 'refs/heads/main') ||
+           (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.user.login != 'dependabot[bot]' && github.actor != 'dependabot[bot]'))
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  kb:
+    name: Knowledge base
+    if: ${{ !inputs.release && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Generated files are current
+        run: |
+          python3 tools/kb.py generate
+          git diff --exit-code -- kb || {
+            echo "::error::kb/ is out of date. Run 'python3 tools/kb.py generate' and commit the result."
+            exit 1
+          }
+
+      - name: Check links, paths and overlay keys
+        run: python3 tools/kb.py check
+
+  checks:
+    # Branch protection requires this one check; keep its name stable.
+    name: Frontend checks
+    needs: [build, kb]
+    if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Check frontend CI results
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          KB_RESULT: ${{ needs.kb.result }}
+        run: |
+          if [[ "$BUILD_RESULT" == 'success' && "$KB_RESULT" == 'success' ]]; then
+            exit 0
+          fi
+          echo 'Frontend lint, tests, build or knowledge base check did not pass.'
+          exit 1
+
+  deploy-preview:
+    name: Deploy preview
+    needs: build
+    if: ${{ !inputs.release && needs.build.outputs.artifact-id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Download frontend build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+      - name: Upload preview to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_GLACIER_086D82100 }}
+          repo_token: ${{ github.token }}
+          action: upload
+          app_location: frontend/dist
+          output_location: ''
+          production_branch: main
+          skip_app_build: true
+          skip_api_build: true
+
+  close-preview:
+    name: Close preview
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+
+    steps:
+      - name: Remove Azure Static Web Apps preview
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_GLACIER_086D82100 }}
+          action: close
+          app_location: /

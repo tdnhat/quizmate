@@ -30,11 +30,10 @@ Adding or refactoring a read-only HTTP endpoint (detail, filtered/paged list, su
 ## Checks
 
 - `./skills/quizmate-backend-change/scripts/check-conventions.sh`
-- `ReferenceLayoutTests.QueryServices_DoNotDependOnTheUnitOfWork` (when tests are requested)
 
 ## Gotchas
 
-- Never materialize entities and map them in memory with LINQ-to-Objects; `LayerTests.Contracts_HoldDataTypesAndSelections` forbids helper methods other than `GetSelection()` on Contract types.
+- Never materialize entities and map them in memory with LINQ-to-Objects; Contract types hold no helper methods other than `GetSelection()`.
 - Always allocate a fresh `Expression.Parameter` if combining expression trees; never reuse an inner lambda parameter.
 
 ## Related

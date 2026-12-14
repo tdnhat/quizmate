@@ -31,7 +31,6 @@ Adding or refactoring a state-changing HTTP endpoint (create, update, delete, pu
 
 - `./skills/quizmate-backend-change/scripts/check-conventions.sh`
 - `python3 tools/kb.py generate && python3 tools/kb.py check`
-- `LayerTests` and `ReferenceLayoutTests` (when tests are requested)
 
 ## Gotchas
 
