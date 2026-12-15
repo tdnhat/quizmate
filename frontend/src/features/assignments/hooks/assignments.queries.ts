@@ -1,11 +1,13 @@
+import { useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { libraryKeys } from '@/features/library';
 import { quizzesKeys } from '@/features/quizzes';
 import { useSession } from '@/shared/auth/use-session';
 import { notify } from '@/shared/notify';
 import { assignmentsApi as api } from '../api/assignments.api';
+import { canStart } from '../configurations/assignment.schema';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import type { AssignmentInput } from '../models/assignments';
+import type { AssignmentInput } from '../models/request/assignment.request';
 import { assignmentKeys as keys } from './assignments.keys';
 export function refreshAssignments(client: QueryClient) {
 	void client.invalidateQueries({ queryKey: keys.all });
@@ -105,4 +107,16 @@ export function useAssignmentAction(id: number) {
 			notify.success(action === 'remove' ? M.removed : M.changed);
 		},
 	});
+}
+
+export function useCheckAttempt(id: number, expected?: number) {
+	return useCallback(async () => {
+		if (expected === undefined) throw new Error(M.locked);
+		const current = await api.detail(id);
+		if (current.myAttemptCount > expected && current.myLatestResultId)
+			return current.myLatestResultId;
+		if (current.myAttemptCount !== expected || !canStart(current))
+			throw new Error(M.locked);
+		return null;
+	}, [id, expected]);
 }

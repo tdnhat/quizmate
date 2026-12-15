@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Assignments/Commands/Assignments/AssignmentCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-11
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -46,3 +46,9 @@ Writes require `Teacher`/`Admin` and classroom management rights. `GET api/assig
 
 - [Classrooms area](classrooms.md)
 - [Results area](results.md)
+
+## Gradebook and home
+
+`AssignmentGrade.Summarize` groups results by assignment and student before materialization. Highest ratio wins, then highest score and lowest result ID. The latest submission determines lateness. A missing attempt has null scores. Only the gradebook includes unassigned cells.
+
+`GET /api/assignments/mine?upcoming=true&pageSize=1` selects the first open, unattempted assignment for the active student. Undated assignments follow future deadlines. The default ordering remains newest first. The take query checks access and timing before fetching pinned content. `AssignmentQuizPreparer` keeps the seeded question and answer order stable.

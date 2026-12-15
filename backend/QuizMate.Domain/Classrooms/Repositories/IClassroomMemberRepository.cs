@@ -3,6 +3,8 @@ using QuizMate.Domain.Common;
 
 namespace QuizMate.Domain.Classrooms.Repositories
 {
+    public sealed record ClassroomStudent(int StudentId, string UserName, string DisplayName);
+
     public interface IClassroomMemberRepository : IRepository<ClassroomMember>
     {
         Task<ClassroomMember?> FindAsync(int classroomId, int studentId, CancellationToken cancellationToken);
@@ -11,7 +13,9 @@ namespace QuizMate.Domain.Classrooms.Repositories
 
         IQueryable<ClassroomMember> GetByClassroomQuery(int classroomId, bool includePending);
 
-        IQueryable<ClassroomMember> GetActiveByClassroomQuery(int classroomId);
+        IQueryable<int> GetActiveClassroomIdsQuery(int studentId);
+
+        Task<List<ClassroomStudent>> ListActiveStudentsAsync(int classroomId, CancellationToken cancellationToken);
 
         Task<List<int>> GetActiveStudentIdsAsync(int classroomId, CancellationToken cancellationToken);
 

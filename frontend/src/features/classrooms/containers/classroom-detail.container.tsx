@@ -19,8 +19,9 @@ import {
 	useClassroomGroups,
 	useApproveMember,
 } from '../hooks/classrooms.queries';
-import type { Group } from '../models/classrooms';
-import { RoomConfirmation, type Confirmation } from './room-action.container';
+import type { Group } from '../models/response/classroom.response';
+import type { Confirmation } from '../models/view/room-action.view';
+import { RoomConfirmation } from './room-action.container';
 import { RoomForm } from './room-form.container';
 import { GroupForm, GroupMembersForm } from './group-form.container';
 import { StartLive } from './start-live.container';

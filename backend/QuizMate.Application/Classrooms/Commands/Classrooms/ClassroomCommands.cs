@@ -108,15 +108,15 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
     internal sealed class JoinClassroomCommandHandler
         : ICommandHandler<JoinClassroomCommand, JoinClassroomResponse>
     {
-        private readonly IClassroomCommandService _classroomCommandService;
+        private readonly IClassroomMemberCommandService _classroomMemberCommandService;
 
-        public JoinClassroomCommandHandler(IClassroomCommandService classroomCommandService)
+        public JoinClassroomCommandHandler(IClassroomMemberCommandService classroomMemberCommandService)
         {
-            _classroomCommandService = classroomCommandService;
+            _classroomMemberCommandService = classroomMemberCommandService;
         }
 
         public Task<JoinClassroomResponse> HandleAsync(JoinClassroomCommand command, CancellationToken cancellationToken) =>
-            _classroomCommandService.JoinByCodeAsync(command.Request, cancellationToken);
+            _classroomMemberCommandService.JoinByCodeAsync(command.Request, cancellationToken);
     }
 
     public record ApproveClassroomMemberCommand(int ClassroomId, int StudentId) : ICommand;
@@ -124,16 +124,16 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
     internal sealed class ApproveClassroomMemberCommandHandler
         : ICommandHandler<ApproveClassroomMemberCommand, Unit>
     {
-        private readonly IClassroomCommandService _classroomCommandService;
+        private readonly IClassroomMemberCommandService _classroomMemberCommandService;
 
-        public ApproveClassroomMemberCommandHandler(IClassroomCommandService classroomCommandService)
+        public ApproveClassroomMemberCommandHandler(IClassroomMemberCommandService classroomMemberCommandService)
         {
-            _classroomCommandService = classroomCommandService;
+            _classroomMemberCommandService = classroomMemberCommandService;
         }
 
         public async Task<Unit> HandleAsync(ApproveClassroomMemberCommand command, CancellationToken cancellationToken)
         {
-            await _classroomCommandService.ApproveMemberAsync(command.ClassroomId, command.StudentId, cancellationToken);
+            await _classroomMemberCommandService.ApproveMemberAsync(command.ClassroomId, command.StudentId, cancellationToken);
             return Unit.Value;
         }
     }
@@ -143,16 +143,16 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
     internal sealed class RemoveClassroomMemberCommandHandler
         : ICommandHandler<RemoveClassroomMemberCommand, Unit>
     {
-        private readonly IClassroomCommandService _classroomCommandService;
+        private readonly IClassroomMemberCommandService _classroomMemberCommandService;
 
-        public RemoveClassroomMemberCommandHandler(IClassroomCommandService classroomCommandService)
+        public RemoveClassroomMemberCommandHandler(IClassroomMemberCommandService classroomMemberCommandService)
         {
-            _classroomCommandService = classroomCommandService;
+            _classroomMemberCommandService = classroomMemberCommandService;
         }
 
         public async Task<Unit> HandleAsync(RemoveClassroomMemberCommand command, CancellationToken cancellationToken)
         {
-            await _classroomCommandService.RemoveMemberAsync(command.ClassroomId, command.StudentId, cancellationToken);
+            await _classroomMemberCommandService.RemoveMemberAsync(command.ClassroomId, command.StudentId, cancellationToken);
             return Unit.Value;
         }
     }
@@ -162,15 +162,15 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
     internal sealed class CreateClassroomGroupCommandHandler
         : ICommandHandler<CreateClassroomGroupCommand, int>
     {
-        private readonly IClassroomCommandService _classroomCommandService;
+        private readonly IClassroomGroupCommandService _classroomGroupCommandService;
 
-        public CreateClassroomGroupCommandHandler(IClassroomCommandService classroomCommandService)
+        public CreateClassroomGroupCommandHandler(IClassroomGroupCommandService classroomGroupCommandService)
         {
-            _classroomCommandService = classroomCommandService;
+            _classroomGroupCommandService = classroomGroupCommandService;
         }
 
         public Task<int> HandleAsync(CreateClassroomGroupCommand command, CancellationToken cancellationToken) =>
-            _classroomCommandService.CreateGroupAsync(command.ClassroomId, command.Request, cancellationToken);
+            _classroomGroupCommandService.CreateGroupAsync(command.ClassroomId, command.Request, cancellationToken);
     }
 
     public record UpdateClassroomGroupCommand(int ClassroomId, int GroupId, UpdateClassroomGroupRequest Request) : ICommand<int>;
@@ -178,15 +178,15 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
     internal sealed class UpdateClassroomGroupCommandHandler
         : ICommandHandler<UpdateClassroomGroupCommand, int>
     {
-        private readonly IClassroomCommandService _classroomCommandService;
+        private readonly IClassroomGroupCommandService _classroomGroupCommandService;
 
-        public UpdateClassroomGroupCommandHandler(IClassroomCommandService classroomCommandService)
+        public UpdateClassroomGroupCommandHandler(IClassroomGroupCommandService classroomGroupCommandService)
         {
-            _classroomCommandService = classroomCommandService;
+            _classroomGroupCommandService = classroomGroupCommandService;
         }
 
         public Task<int> HandleAsync(UpdateClassroomGroupCommand command, CancellationToken cancellationToken) =>
-            _classroomCommandService.UpdateGroupAsync(command.ClassroomId, command.GroupId, command.Request, cancellationToken);
+            _classroomGroupCommandService.UpdateGroupAsync(command.ClassroomId, command.GroupId, command.Request, cancellationToken);
     }
 
     public record SetClassroomGroupMembersCommand(int ClassroomId, int GroupId, SetClassroomGroupMembersRequest Request) : ICommand;
@@ -194,16 +194,16 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
     internal sealed class SetClassroomGroupMembersCommandHandler
         : ICommandHandler<SetClassroomGroupMembersCommand, Unit>
     {
-        private readonly IClassroomCommandService _classroomCommandService;
+        private readonly IClassroomGroupCommandService _classroomGroupCommandService;
 
-        public SetClassroomGroupMembersCommandHandler(IClassroomCommandService classroomCommandService)
+        public SetClassroomGroupMembersCommandHandler(IClassroomGroupCommandService classroomGroupCommandService)
         {
-            _classroomCommandService = classroomCommandService;
+            _classroomGroupCommandService = classroomGroupCommandService;
         }
 
         public async Task<Unit> HandleAsync(SetClassroomGroupMembersCommand command, CancellationToken cancellationToken)
         {
-            await _classroomCommandService.SetGroupMembersAsync(command.ClassroomId, command.GroupId, command.Request, cancellationToken);
+            await _classroomGroupCommandService.SetGroupMembersAsync(command.ClassroomId, command.GroupId, command.Request, cancellationToken);
             return Unit.Value;
         }
     }
@@ -213,16 +213,16 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
     internal sealed class DeleteClassroomGroupCommandHandler
         : ICommandHandler<DeleteClassroomGroupCommand, Unit>
     {
-        private readonly IClassroomCommandService _classroomCommandService;
+        private readonly IClassroomGroupCommandService _classroomGroupCommandService;
 
-        public DeleteClassroomGroupCommandHandler(IClassroomCommandService classroomCommandService)
+        public DeleteClassroomGroupCommandHandler(IClassroomGroupCommandService classroomGroupCommandService)
         {
-            _classroomCommandService = classroomCommandService;
+            _classroomGroupCommandService = classroomGroupCommandService;
         }
 
         public async Task<Unit> HandleAsync(DeleteClassroomGroupCommand command, CancellationToken cancellationToken)
         {
-            await _classroomCommandService.DeleteGroupAsync(command.ClassroomId, command.GroupId, cancellationToken);
+            await _classroomGroupCommandService.DeleteGroupAsync(command.ClassroomId, command.GroupId, cancellationToken);
             return Unit.Value;
         }
     }

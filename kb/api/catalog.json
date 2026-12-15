@@ -966,7 +966,7 @@
       "params": [
         {
           "name": "request",
-          "type": "ListAssignmentsRequest",
+          "type": "ListMyAssignmentsRequest",
           "source": "query"
         }
       ],

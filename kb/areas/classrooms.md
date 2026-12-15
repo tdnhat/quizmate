@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Classrooms/Commands/Classrooms/ClassroomCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-10
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -44,3 +44,7 @@ No dedicated test class yet; `AnalyticsTests` creates and joins classrooms throu
 
 - [Assignments area](assignments.md)
 - [Analytics area](analytics.md)
+
+## Commands and roster reads
+
+`ClassroomCommandService` owns classroom lifecycle and join codes. `ClassroomMemberCommandService` handles joins, approvals and removals. `ClassroomGroupCommandService` handles groups and their membership. Read paths use `EnsureReadAccessAsync` to authorize and return manager status without tracking a classroom. The member repository supplies active classroom IDs and the ordered roster for heatmaps, submissions and gradebooks.

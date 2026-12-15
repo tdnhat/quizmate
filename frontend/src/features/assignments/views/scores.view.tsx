@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { formatDateTime, formatPoints } from '@/lib/format';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import type { Cell, Gradebook, Submission } from '../models/assignments';
+import type { Cell, Gradebook, Submission } from '../models/response/assignment.response';
 
 function score(cell: Cell) {
 	return cell.bestScore === null

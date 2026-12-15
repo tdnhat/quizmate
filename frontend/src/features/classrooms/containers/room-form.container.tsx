@@ -11,7 +11,7 @@ import { FormDialog } from '@/shared/ui/form-dialog';
 import { Input } from '@/shared/ui/input';
 import { Textarea } from '@/shared/ui/textarea';
 import { Checkbox } from '@/shared/ui/checkbox';
-import type { Classroom } from '../models/classrooms';
+import type { Classroom } from '../models/response/classroom.response';
 import { roomSchema, joinSchema } from '../configurations/classrooms.schema';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
 import { useJoinClassroom, useSaveClassroom } from '../hooks/classrooms.queries';

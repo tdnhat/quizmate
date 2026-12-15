@@ -16,7 +16,7 @@ import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
 import { useClassrooms } from '../hooks/classrooms.queries';
 import { JoinForm, RoomForm } from './room-form.container';
 import { RoomConfirmation } from './room-action.container';
-import type { Classroom } from '../models/classrooms';
+import type { Classroom } from '../models/response/classroom.response';
 
 export function ClassroomsContainer() {
 	const { user } = useSession();

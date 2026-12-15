@@ -1,5 +1,4 @@
-export const TARGETS = { WholeClass: 0, Group: 1, SelectedStudents: 2 } as const;
-export const MODES = { Practice: 0, Exam: 1 } as const;
+import type { MODES, TARGETS } from '../../configurations/assignment.const';
 export interface Assignment {
 	id: number;
 	classroomId: number;
@@ -27,19 +26,6 @@ export interface Assignment {
 	submissionCount: number;
 	createdAt: string;
 }
-export type AssignmentInput = Pick<
-	Assignment,
-	| 'title'
-	| 'instructions'
-	| 'targetGroupId'
-	| 'targetStudentIds'
-	| 'startAt'
-	| 'dueAt'
-	| 'maxAttempts'
-	| 'shuffleQuestions'
-	| 'shuffleAnswers'
-	| 'showCorrectAnswersAfterDue'
-> & { mode: number; targetType: number };
 export interface Cell {
 	attemptCount: number;
 	bestScore: number | null;

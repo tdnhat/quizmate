@@ -1,5 +1,5 @@
 import { Checkbox } from '@/shared/ui/checkbox';
-import type { Member } from '../models/classrooms';
+import type { Member } from '../models/response/classroom.response';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
 export function MemberPicker({
 	members,

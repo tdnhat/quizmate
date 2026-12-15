@@ -274,7 +274,8 @@
         "Permissions",
         "Run and test",
         "Hazards",
-        "Read next"
+        "Read next",
+        "Gradebook and home"
       ],
       "area": "assignments",
       "style": "cqrs",
@@ -290,7 +291,8 @@
         "Permissions",
         "Run and test",
         "Hazards",
-        "Read next"
+        "Read next",
+        "Commands and roster reads"
       ],
       "area": "classrooms",
       "style": "cqrs",
@@ -741,7 +743,8 @@
         "file": "frontend/areas/assignments.md",
         "headings": [
           "Owns",
-          "Attempt lifecycle"
+          "Attempt lifecycle",
+          "Home and realtime"
         ],
         "area": "assignments",
         "routes": [
@@ -755,7 +758,8 @@
         "file": "frontend/areas/classrooms.md",
         "headings": [
           "Owns",
-          "Layout"
+          "Layout",
+          "Models"
         ],
         "area": "classrooms",
         "routes": [

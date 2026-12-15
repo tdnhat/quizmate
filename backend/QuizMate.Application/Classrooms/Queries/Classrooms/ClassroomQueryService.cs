@@ -56,7 +56,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
 
         public async Task<ClassroomResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
-            await _classroomPermissionChecker.EnsureCanAccessAsync(id, cancellationToken);
+            await _classroomPermissionChecker.EnsureReadAccessAsync(id, cancellationToken);
 
             return await _classroomRepo.GetQuery(classroom => classroom.Id == id)
                     .AsNoTracking()
@@ -68,8 +68,7 @@ namespace QuizMate.Application.Classrooms.Queries.Classrooms
 
         public async Task<List<ClassroomMemberResponse>> ListMembersAsync(int classroomId, CancellationToken cancellationToken)
         {
-            var classroom = await _classroomPermissionChecker.EnsureCanAccessAsync(classroomId, cancellationToken);
-            var canManage = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
+            var canManage = await _classroomPermissionChecker.EnsureReadAccessAsync(classroomId, cancellationToken);
 
             var query = _classroomMemberRepo.GetByClassroomQuery(classroomId, canManage)
                 .AsNoTracking();

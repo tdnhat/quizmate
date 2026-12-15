@@ -192,24 +192,36 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ---
 
-## Đợt 6 · Classrooms + Assignments (sau PR UX 2–3)
+## Đợt 6 · Classrooms + Assignments
+
+Đã triển khai trên nhánh hiện tại. UX 2–3 vẫn có checklist riêng cho tìm kiếm, phân trang và drawer. Khi tích hợp, giữ `ListMyAssignmentsRequest` kế thừa bộ lọc chung và thêm tham số danh sách dưới `assignmentKeys.records(user)`.
 
 ### Backend
 
-- [ ] `ClassroomCommandService` (375 dòng): tách `ClassroomMemberCommandService` và `ClassroomGroupCommandService`.
-- [ ] Điều kiện "thành viên đang hoạt động" lặp 3 lần trong `AssignmentRepository`, và projection danh sách học sinh lặp ở heatmap, submissions và gradebook. Gom vào `IClassroomMemberRepository`.
-- [ ] `AssignmentQueryService` (374 dòng): `GetSubmissionsAsync` và `GetClassroomGradebookAsync` chép logic best attempt, late và status, và cách phá hòa đã lệch nhau (chỉ submissions có `ThenByDescending(Score)`). Gom về một helper trong Domain, và dùng enum thay chuỗi "Late"/"NotStarted".
-- [ ] Gradebook đang nạp mọi kết quả rồi group trong bộ nhớ. Chuyển sang tổng hợp bằng SQL.
-- [ ] `ClassroomPermissionChecker.EnsureCanAccessAsync` nạp `Classroom` có track rồi query lại. Thêm biến thể chỉ kiểm tra tồn tại cho đường đọc. `GetTakeQuizAsync` cũng nạp rồi project lại.
-- [ ] `AssignmentRealtimePusher`: đổi lambda `a`/`m`, bỏ query `TeacherId` lặp lại.
+- [x] Tách `ClassroomMemberCommandService` và `ClassroomGroupCommandService`. Các handler dùng chung kiểm tra vai trò trong `ClassroomPermissionChecker`.
+- [x] Dùng `GetActiveClassroomIdsQuery` cho bài thi, danh sách và số bài chờ làm. Heatmap, submissions và gradebook dùng `ListActiveStudentsAsync`.
+- [x] `AssignmentGrade` chọn tỷ lệ cao nhất, rồi điểm cao nhất, rồi ID nhỏ nhất. Lần nộp cuối quyết định trễ hạn. `SubmissionStatus` giữ tên chuỗi trên API.
+- [x] Gom lượt làm theo bài và học sinh trong IQueryable trước khi đọc kết quả cho cả hai màn.
+- [x] `EnsureReadAccessAsync` chỉ đọc quyền. Take kiểm tra quyền, đối tượng và lịch bằng projection trước khi đọc câu hỏi.
+- [x] `AssignmentRealtimePusher` dùng lại TeacherId từ truy vấn người nhận và đặt tên lambda theo thực thể.
 
 ### Frontend
 
-- [ ] `use-upcoming-assignments.ts` lặp mọi trang với `pageSize: 100` chỉ để hiện hạn gần nhất trên `/home`, kèm `refetchOnWindowFocus: 'always'`. Thêm filter hoặc sort "upcoming" ở server và chỉ lấy trang 1.
-- [ ] `assignmentKeys.take` trả về `['assignment-take', …]`, nằm ngoài `all`. Đưa vào trong `all` và bỏ key viết tay trong `app/use-account-updates.ts`. Thu hẹp invalidate khi nhận `AssignmentsChanged`.
-- [ ] `assignment-take.container.tsx` gọi thẳng `assignmentsApi.detail`. Chuyển sang hook. Chuyển `models/assignments.ts` và `models/classrooms.ts` sang `request/response/view`.
+- [x] Home gọi `mine?page=1&pageSize=1&upcoming=true`. Server lọc bài chưa làm đang mở, xếp hạn gần trước, bài không hạn sau cùng, rồi ID.
+- [x] Nhóm key theo tài khoản dưới `assignmentKeys.all`. Khi đổi quyền, reset dữ liệu danh sách và chi tiết, chỉ invalidate lượt làm đang mở.
+- [x] `useCheckAttempt` đọc lại trạng thái khi cần xác minh lượt nộp. Tách model cả hai feature theo request, response và view.
 
-**Đạt khi** submissions và gradebook trả cùng kết quả trên cùng dữ liệu (thêm test đối chiếu), và `/home` chỉ gửi một request cho phần bài tập sắp đến hạn.
+### Kiểm chứng
+
+- [x] Thêm test đối chiếu submissions với gradebook, test thứ tự upcoming và test một lần gọi API khi có nhiều trang.
+- [ ] Chạy integration test PostgreSQL và Vitest, kiểm tra SQL sinh ra và đo trên dữ liệu thật. Các số dưới đây suy ra từ code, chưa đo runtime.
+
+| Luồng | Trước | Sau |
+| --- | --- | --- |
+| Home với 201 bài, mỗi lần tải thành công | 3 request, 201 bài | 1 request, tối đa 1 bài |
+| Bảng điểm với 30 học sinh, 10 bài, 3 lượt mỗi cặp | 900 dòng kết quả | 300 dòng tổng hợp dự kiến |
+| Kiểm tra trước khi đọc nội dung take của học sinh hợp lệ | 4 truy vấn | 1 truy vấn |
+| Push khi nộp bài ở lớp đang hoạt động | 3 truy vấn người nhận | 2 truy vấn |
 
 ---
 

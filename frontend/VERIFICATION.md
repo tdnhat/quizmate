@@ -430,3 +430,10 @@ Rule: a feature that changes a user flow adds or updates its rows here, one row 
 | Studio action bar | A standalone dirty draft fixture showed one Save Draft and one Publish. The bar stayed 16 px above the viewport bottom after scrolling at both sizes. | Full editor, pending and error states, phone keyboard and safe area |
 
 These observations cover the local components only. Quiz detail permissions, Markdown, audio and authenticated flows were not rechecked in this pass.
+
+## Classrooms and assignments, round 6 (pending runtime verification)
+
+- [ ] Open Home with 201 assignments. Check one upcoming request and the nearest eligible deadline, then the undated fallback.
+- [ ] Compare submissions and gradebook for repeated attempts, ties, late work, no attempts and students outside the target group.
+- [ ] Verify join, approve, remove and group edits. Change access during an attempt and verify denied content disappears while valid edits survive revalidation.
+- [ ] Recover an ambiguous submission and verify that the latest result opens without submitting twice.

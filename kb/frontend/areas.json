@@ -174,15 +174,15 @@
     },
     "assignments": {
       "metrics": {
-        "files": 16,
-        "lines": 1225,
+        "files": 19,
+        "lines": 1246,
         "components": 6,
-        "hooks": 8,
+        "hooks": 9,
         "useQuery": 6,
         "useMutation": 2,
         "useState": 7,
         "httpCallSites": 11,
-        "testFiles": 3
+        "testFiles": 4
       },
       "folders": [
         "features/assignments",
@@ -197,8 +197,8 @@
     },
     "classrooms": {
       "metrics": {
-        "files": 16,
-        "lines": 1460,
+        "files": 18,
+        "lines": 1459,
         "filesOver300": 1,
         "components": 11,
         "hooks": 11,

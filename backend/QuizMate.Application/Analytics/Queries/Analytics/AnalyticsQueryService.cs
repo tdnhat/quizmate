@@ -95,17 +95,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken);
             var effectiveSubjectId = subjectId ?? classroom.SubjectId;
 
-            var students = await _classroomMemberRepo.GetActiveByClassroomQuery(classroomId)
-                .AsNoTracking()
-                .OrderBy(member => member.Student.DisplayName)
-                .ThenBy(member => member.StudentId)
-                .Select(member => new
-                {
-                    member.StudentId,
-                    UserName = member.Student.UserName ?? string.Empty,
-                    member.Student.DisplayName,
-                })
-                .ToListAsync(cancellationToken);
+            var students = await _classroomMemberRepo.ListActiveStudentsAsync(classroomId, cancellationToken);
 
             var studentIds = students.Select(student => student.StudentId).ToList();
             var masteryQuery = _studentTopicMasteryRepo.GetQuery(mastery => studentIds.Contains(mastery.StudentId))

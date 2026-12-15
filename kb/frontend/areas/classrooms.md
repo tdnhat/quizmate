@@ -7,7 +7,7 @@ exemplar: frontend/src/features/classrooms/hooks/classrooms.queries.ts
 target: "features/classrooms"
 owner: frontend
 status: as-built
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -20,3 +20,7 @@ Authenticated classroom navigation, teaching and enrollment lists, membership ap
 - The owner or an administrator manages the roster and groups. Leaving and removing a member invalidates the affected roster and groups. Archived classes remain accessible using Include archived.
 - `StartLive` uses published quizzes from the library. It passes classroomId with quizId, then navigates to the existing session host. Independent sessions omit classroomId. The classroom code does not grant access to a live session.
 - REST calls live in `api/classrooms.api.ts`. Scope the list cache by teaching/enrolled and filters, and scope detail, roster and groups by classroom ID.
+
+## Models
+
+Use `models/request` for filters and save inputs, `models/response` for classrooms, groups and members, and `models/view/room-action.view.ts` for the action and confirmation shared by the detail page and dialog.

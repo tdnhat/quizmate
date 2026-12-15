@@ -19,6 +19,8 @@ namespace QuizMate.Domain.Assignments.Repositories
 
         IQueryable<Assignment> GetByClassroomQuery(int classroomId);
 
+        IQueryable<Assignment> GetPendingForStudentQuery(int studentId, DateTime now);
+
         Task<int> CountPendingForStudentAsync(int studentId, DateTime now, CancellationToken cancellationToken);
 
         Task<bool> HasResultsAsync(int assignmentId, CancellationToken cancellationToken);

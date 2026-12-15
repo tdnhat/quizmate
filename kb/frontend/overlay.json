@@ -2,6 +2,14 @@
   "schema": "quizmate-fe-kb-overlay/1",
   "note": "Curated judgement about frontend components, hooks and files; the generator never writes here. Keys: a name from components.json, Name@frontend/src/... when the name is declared in several files, or a file or folder path. status: current (use it) | legacy (works, do not extend; replacedBy says what to use) | duplicate (one of several copies; replacedBy names the copy to reuse) | dead (no live caller; delete when touching the area). Reseeded 2026-12-11 for the V2 layout from kb/frontend/components.json (unreferencedFiles, unused items) and the Frontend V2 plan §13.1.",
   "items": {
+    "AssignmentTakeContainer": {
+      "status": "current",
+      "note": "Use useAssignmentAttempt and useCheckAttempt for pinned content and submission recovery."
+    },
+    "RoomConfirmation": {
+      "status": "current",
+      "note": "Shared classroom action dialog using the room-action view model."
+    },
     "ConfirmDialog": {
       "status": "current",
       "note": "The one confirmation dialog (danger tone, typed confirmation, replacement select, async confirm). See the dialog-and-confirm pattern."

@@ -2142,6 +2142,32 @@
       ],
       "base": "PagingRequest"
     },
+    "ListMyAssignmentsRequest": {
+      "file": "backend/QuizMate.Contracts/Assignments/Requests/AssignmentRequests.cs",
+      "fields": [
+        {
+          "name": "Upcoming",
+          "type": "bool"
+        },
+        {
+          "name": "Status",
+          "type": "AssignmentStatus?"
+        },
+        {
+          "name": "Mode",
+          "type": "AssignmentMode?"
+        },
+        {
+          "name": "Page",
+          "type": "int"
+        },
+        {
+          "name": "PageSize",
+          "type": "int"
+        }
+      ],
+      "base": "ListAssignmentsRequest"
+    },
     "ListQuestionBankRequest": {
       "file": "backend/QuizMate.Contracts/QuestionBank/Requests/QuestionBankRequests.cs",
       "fields": [

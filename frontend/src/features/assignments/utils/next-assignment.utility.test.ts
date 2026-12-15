@@ -1,6 +1,6 @@
 import { assignmentGroups } from './assignment-groups.utility';
 import { describe, expect, it } from 'vitest';
-import type { Assignment } from '../models/assignments';
+import type { Assignment } from '../models/response/assignment.response';
 import { nextAssignment } from './next-assignment.utility';
 
 describe('Home assignment priority', () => {
