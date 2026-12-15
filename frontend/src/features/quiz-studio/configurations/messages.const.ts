@@ -49,7 +49,7 @@ export const QUIZ_STUDIO_MESSAGES = {
 	removeAnswerButton: 'Remove answer',
 	moveUp: (n: number) => `Move question ${n} up`,
 	moveDown: (n: number) => `Move question ${n} down`,
-	position: (n: number, total: number) => `Question ${n} of ${total}`,
+	position: (n: number, total: number) => `${n}/${total}`,
 	untitled: 'Untitled question',
 	ready: 'Ready',
 	issues: (count: number) => count === 1 ? '1 issue' : count + ' issues',
@@ -185,8 +185,6 @@ export const QUIZ_STUDIO_MESSAGES = {
 	toasts: {
 		draftSaved: 'Saved quiz draft',
 		aiGenerated: 'Generated AI quiz draft',
-		publishStarted: 'Publishing quiz...',
-		publishSucceeded: 'Published quiz successfully',
 		publishFailed: 'Quiz publish failed',
 		publishTimedOut:
 			'Publishing is taking longer than expected. Reload the draft later to see the result.',

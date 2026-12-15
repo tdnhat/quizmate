@@ -22,6 +22,7 @@ export interface FormDialogProps {
 	onSubmit: () => void | Promise<void>;
 	isSubmitting?: boolean;
 	submitDisabled?: boolean;
+	scrollBody?: boolean;
 	isDirty?: boolean;
 	size?: 'sm' | 'md' | 'lg';
 	children: ReactNode;
@@ -44,6 +45,7 @@ export function FormDialog({
 	onSubmit,
 	isSubmitting = false,
 	submitDisabled = false,
+	scrollBody = false,
 	isDirty = false,
 	size = 'md',
 	children,
@@ -81,6 +83,7 @@ export function FormDialog({
 					className={cn(
 						'max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none max-sm:border-0',
 						SIZE_CLASSES[size],
+						scrollBody && 'grid-rows-[auto_minmax(0,1fr)] overflow-hidden',
 						className,
 					)}
 				>
@@ -89,10 +92,15 @@ export function FormDialog({
 						{description && <DialogDescription>{description}</DialogDescription>}
 					</DialogHeader>
 
-					<form onSubmit={handleFormSubmit} className="space-y-4">
-						<div className="space-y-4">{children}</div>
+					<form
+						onSubmit={handleFormSubmit}
+						className={scrollBody ? 'flex min-h-0 flex-col gap-2' : 'space-y-4'}
+					>
+						<div className={cn('space-y-4', scrollBody && 'min-h-0 overflow-y-auto')}>
+							{children}
+						</div>
 
-						<DialogFooter className="gap-2 pt-2">
+						<DialogFooter className="shrink-0 gap-2 pt-2">
 							<Button
 								type="button"
 								variant="outline"

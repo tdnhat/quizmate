@@ -223,6 +223,18 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 		background = false,
 	) => {
 		if (saveLock.current || isStaleDraft) return;
+		// Keep the untouched starter in the editor only. An autosaved ID would
+		// otherwise turn it into a real question before the first bank import.
+		if (
+			(mode === 'create' || importOpen) &&
+			values.questions.length === 1 &&
+			!values.questions[0].id &&
+			!form.getFieldState('questions').isDirty &&
+			!values.questions[0].text.trim() &&
+			values.questions[0].answers.every((answer) => !answer.text.trim())
+		) {
+			values = { ...values, questions: [] };
+		}
 		setRemoved(undefined);
 		saveLock.current = true;
 		const snapshot = formSignature(form.getValues());
@@ -490,9 +502,11 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 					/>
 				}
 				titleAddon={publishStateLabel && (
-					<StatusBadge tone={publishState === 'published' ? 'success' : publishState === 'unpublishedChanges' ? 'warning' : 'neutral'}>
-						{publishStateLabel}
-					</StatusBadge>
+					<span role="status">
+						<StatusBadge tone={publishState === 'published' ? 'success' : publishState === 'unpublishedChanges' ? 'warning' : 'neutral'}>
+							{publishStateLabel}
+						</StatusBadge>
+					</span>
 				)}
 				subtitle={
 					<span role="status">
@@ -680,14 +694,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 					save={async () => {
 						let saved: Awaited<ReturnType<typeof saveCurrentDraft>>;
 						await form.handleSubmit(async (values) => {
-							// Exclude only the untouched starter card when creating from the bank.
-							const starter =
-								!values.questions[0]?.id &&
-								values.questions.length === 1 &&
-								!form.getFieldState('questions').isDirty &&
-								!values.questions[0].text.trim() &&
-								values.questions[0].answers.every((answer) => !answer.text.trim());
-							saved = await saveCurrentDraft(starter ? { ...values, questions: [] } : values, false);
+							saved = await saveCurrentDraft(values, false);
 						})();
 						return saved;
 					}}

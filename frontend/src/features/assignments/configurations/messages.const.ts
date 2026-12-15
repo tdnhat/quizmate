@@ -90,8 +90,10 @@ export const ASSIGNMENT_MESSAGES = {
 	closeInfo: 'Students will no longer be able to submit. Exams may release answers.',
 	reopenInfo: 'The original deadline, attempt limit and release rules still apply.',
 	tries: (count: number, max: number | null) =>
-		max ? `${count} of ${max} attempts used` : `${count} attempts used`,
-	total: (n: number) => `${n} submissions`,
+		max
+			? `${count} of ${max} ${max === 1 ? 'attempt' : 'attempts'} used`
+			: `${count} ${count === 1 ? 'attempt' : 'attempts'} used`,
+	total: (n: number) => `${n} ${n === 1 ? 'submission' : 'submissions'}`,
 	pinned: 'The published quiz version is fixed after assignment.',
 	retry: 'Retry',
 	goBack: 'Back to assignment',

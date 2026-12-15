@@ -4,7 +4,7 @@
     "app-shell": {
       "metrics": {
         "files": 19,
-        "lines": 1998,
+        "lines": 2002,
         "filesOver300": 1,
         "components": 16,
         "hooks": 1,
@@ -33,7 +33,7 @@
     "shared": {
       "metrics": {
         "files": 123,
-        "lines": 6282,
+        "lines": 6292,
         "components": 137,
         "hooks": 13,
         "providers": 1,
@@ -173,7 +173,7 @@
     "assignments": {
       "metrics": {
         "files": 20,
-        "lines": 1459,
+        "lines": 1461,
         "components": 9,
         "hooks": 9,
         "useQuery": 6,
@@ -241,7 +241,7 @@
     "curriculum-management": {
       "metrics": {
         "files": 27,
-        "lines": 3005,
+        "lines": 3009,
         "filesOver300": 2,
         "components": 12,
         "hooks": 18,
@@ -319,7 +319,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1170,
+        "lines": 1197,
         "components": 5,
         "hooks": 12,
         "useQuery": 5,
@@ -364,7 +364,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 31,
-        "lines": 3995,
+        "lines": 3998,
         "filesOver300": 3,
         "components": 14,
         "hooks": 10,
@@ -389,7 +389,7 @@
     "question-bank": {
       "metrics": {
         "files": 16,
-        "lines": 1272,
+        "lines": 1273,
         "components": 7,
         "hooks": 5,
         "useQuery": 2,
@@ -413,7 +413,7 @@
     "quizzes": {
       "metrics": {
         "files": 40,
-        "lines": 3843,
+        "lines": 3847,
         "filesOver300": 1,
         "components": 19,
         "hooks": 12,

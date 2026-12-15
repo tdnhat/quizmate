@@ -56,6 +56,8 @@ describe('SubjectFormContainer', () => {
 			await screen.findByText(SUBJECT_FORM_MESSAGES.validation.nameRequired),
 		).toBeInTheDocument();
 		expect(screen.getByText(SUBJECT_FORM_MESSAGES.validation.gradeRequired)).toBeInTheDocument();
+		expect(screen.getByText(SUBJECT_FORM_MESSAGES.validation.curriculumRequired)).toBeInTheDocument();
+		expect(screen.getAllByRole('combobox')[0]).toHaveFocus();
 	});
 
 	it('maps a 409 duplicate name under the name field', async () => {

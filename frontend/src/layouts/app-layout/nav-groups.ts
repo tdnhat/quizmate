@@ -136,6 +136,7 @@ export const NAV_MESSAGES = {
 	account: 'User menu',
 	myQuizzes: 'My quizzes',
 	create: 'Create',
+	manage: 'Manage',
 	createQuiz: 'Create quiz',
 	skip: 'Skip to content',
 	expand: 'Expand sidebar',

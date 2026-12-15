@@ -58,6 +58,8 @@ export function useAttemptShortcuts(
 			const answer = choices?.[pos < 0 ? '123456'.indexOf(key) : pos];
 			if (!answer) return;
 			event.preventDefault();
+			document.querySelector<HTMLElement>(`[data-attempt-choice="${answer.id}"]`)
+				?.scrollIntoView?.({ block: 'nearest' });
 			dispatch({
 				type: 'setAnswer',
 				questionId: question.id,
