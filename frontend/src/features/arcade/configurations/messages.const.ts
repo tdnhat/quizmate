@@ -2,7 +2,15 @@ import { pluralize } from '@/lib/format';
 
 export const ARCADE_MESSAGES = {
 	title: 'Arcade',
-	subtitle: 'Pick a topic for a short mix of activities. Take as much time as you need.',
+	subtitle: 'Explore games by QuizMate and practice at your own pace.',
+	originals: 'QuizMate Originals',
+	treasureIntro: 'Solve number puzzles, open hidden paths and collect all five map pieces.',
+	openGame: 'Open game',
+	cloudError: 'Saved progress unavailable',
+	savedIsland: (n: number) => 'Saved on island ' + n,
+	islands: (n: number, total: number) => n + ' of ' + total + ' islands explored',
+	stars: (n: number, total: number) => n + ' of ' + total + ' stars',
+
 	inProgress: 'In progress',
 	caughtUp: 'All caught up',
 	caughtUpDescription: 'No mistakes to review right now. Browse topics for a new challenge.',

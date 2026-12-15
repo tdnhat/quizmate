@@ -5,6 +5,16 @@ import type { ArcadeSessionResponse } from '../models/response/arcade.response';
 import { createRequestId } from '../utils/request-id';
 import { arcadeKeys } from './arcade.keys';
 
+export function useTreasureProgress() {
+	return useQuery({
+		meta: { skipGlobalError: true },
+		queryKey: arcadeKeys.treasure(),
+		queryFn: ({ signal }) => arcadeApi.treasure(signal),
+		retry: false,
+		staleTime: 0,
+	});
+}
+
 export function useArcadeTopics() {
 	return useQuery({
 		meta: { skipGlobalError: true },

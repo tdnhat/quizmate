@@ -1,22 +1,22 @@
 ---
 kind: fe-area
 area: arcade
-routes: ["/arcade", "/arcade/topics/:topicId", "/arcade/sessions/:sessionId", "/arcade/sessions/:sessionId/summary", "/arcade/history", "/__arcade", "/__arcade/classic"]
+routes: ["/arcade", "/arcade/treasure-island", "/arcade/topics/:topicId", "/arcade/sessions/:sessionId", "/arcade/sessions/:sessionId/summary", "/arcade/history", "/__arcade", "/__arcade/classic"]
 backend_areas: [arcade]
 exemplar: frontend/src/features/arcade/containers/arcade-session.container.tsx
 target: "features/arcade"
 owner: frontend
 status: as-built
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 ## Owns
 
-Topic practice for students: the topic catalogue, topic overview, the practice session with four game boards, the summary and the practice history. Product and route notes live in `docs/arcade/15-arcade-frontend.md`. The older Solo pilot behind `VITE_ARCADE_PILOT` belongs to [quizzes](quizzes.md), not this area.
+Topic practice for students: the topic catalogue, topic overview, the practice session with four game boards, the summary and the practice history. Product and route notes live in `docs/arcade/15-arcade-frontend.md`. QuizMate publishes standalone games here. Solo Quiz has no Arcade selector or game grading. Teacher-configured games are planned for a later release.
 
 ## Flag and routes
 
-Routes and the navigation item exist only when the build sets `VITE_ARCADE_PRACTICE=true` (`frontend/src/config/feature-flags.ts`), and sit under `RequireRole role="Student"` in `frontend/src/app/router.tsx`. The session page uses `FocusLayout`; the others use `AppLayout`. `/__arcade` lazy-loads [Treasure Island](../../../docs/arcade/18-treasure-island.md) in development. The Phaser world lives in `games/treasure-island`, with a React menu and HUD. The save is per-account in localStorage, independent of practice history. `/__arcade/classic` is a dev-only prototype on in-tab fixtures (`pages/arcade-prototype.page.tsx`) and never calls the API.
+Routes and the navigation item exist only when the build sets `VITE_ARCADE_PRACTICE=true` (`frontend/src/config/feature-flags.ts`), and sit under `RequireRole role="Student"` in `frontend/src/app/router.tsx`. The session page and Treasure Island use `FocusLayout`; the others use `AppLayout`. `/__arcade` lazy-loads [Treasure Island](../../../docs/arcade/18-treasure-island.md) in development. The Phaser world lives in `games/treasure-island`, with a React menu and HUD. The Student campaign saves progress through GET and PUT /api/arcade/treasure-island. The development prototype uses localStorage. Both are independent of practice history. `/__arcade/classic` is a dev-only prototype on in-tab fixtures (`pages/arcade-prototype.page.tsx`) and never calls the API.
 
 ## Layout
 

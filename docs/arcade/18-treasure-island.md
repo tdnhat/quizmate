@@ -6,7 +6,9 @@ Trong môi trường frontend development, mở `/__arcade` để chơi hoặc `
 
 Ở Bãi biển, xuất phát phía nam. Chọn Nhà gỗ phía tây, Bệ đá phía đông hoặc qua một trong hai cầu bên để tới Rừng dừa. Mỗi khu giữ riêng lựa chọn trong phiên chơi. R chỉ đặt lại khu đang hiển thị trên HUD. Giải một khu sẽ mở cầu giữa. Giải đủ ba khu sẽ mở cổng đá dẫn tới rương phía bắc. Dấu khắc bên cầu đông gợi ý vị trí rương xu tùy chọn.
 
-Từ màn 2, đi sang phải qua ba cổng rồi mở rương ở phía đông bắc. Mũi tên chỉ hướng tương tác, không đánh dấu đáp án đúng. Vẹt nhắc quy luật. Sau ba lần sai, hỏi Vẹt để xem lời giải. Đặt lại câu đố không xóa số lần sai.
+Ở Rừng đá cổ đại, đẩy hai đá đúng lên bệ tại Vườn đá để mở cổng đông. Tại Thung lũng, chọn hai đá chia hết cho 5 để mở cổng bắc. Cả hai khu đều cho phép kéo đá về trước khi kích hoạt cột giữa. Ở Đền rêu, chạm các bội số của 3 theo thứ tự tăng dần để mở kho báu phía tây.
+
+Từ màn 3, đi sang phải qua ba cổng rồi mở rương ở phía đông bắc. Mũi tên chỉ hướng tương tác, không đánh dấu đáp án đúng. Vẹt nhắc quy luật. Sau ba lần sai, hỏi Vẹt để xem lời giải. Đặt lại câu đố không xóa số lần sai.
 
 | Màn | Ba thử thách | Kỹ năng |
 | --- | --- | --- |
@@ -29,8 +31,8 @@ Từ màn 2, mỗi cổng mở tạo checkpoint. Tải lại trả người chơ
 ## Biên soạn màn
 
 1. Sửa `levels` trong `frontend/src/features/arcade/games/treasure-island/island.ts`. Mỗi màn hiện có ba puzzle, mỗi puzzle có bốn số nguyên dương khác nhau. Chọn một quy luật có ít nhất một đáp án và một phương án sai. Riêng cầu phải có đúng một đáp án.
-2. Màn 1 dùng `beach.json` 31 × 22, đặt cầu tại cột 5, 15, 25 hàng 11. Giữ `level-0.json` cho practice. Với các màn còn lại, mở `frontend/public/treasure/level-N.json` trong Tiled. N bắt đầu từ 0. Giữ 44 × 16 tile, cạnh 64 px và thứ tự ground, decoration, collision, foreground. Xuất mảng JSON không nén. Terrain.svg là bảng màu tham chiếu trong editor. Runtime dùng ID tile để vẽ nền và đặt sprite theo chủ đề.
-3. Mỗi khu chiếm 13 cột. Chừa hàng 6–9 ở cổng bên phải, vị trí xuất phát (2,8), Vẹt (2,7), bốn điểm (5 hoặc 9, 5 hoặc 11), bệ ở hàng ngay phía trên và bàn thờ (11,8). Đối với cầu, chừa cột 6–10 tại hàng 3, 6, 9 và 12. Tọa độ này tính từ đầu khu. Rương cuối màn ở (41,5) theo bản đồ toàn màn.
+2. Màn 1 dùng `beach.json` 31 × 22, đặt cầu tại cột 5, 15, 25 hàng 11. Giữ `level-0.json` cho practice. Màn 2 dùng `forest.json` 31 × 22 và `forestSites` trong `island.ts` để xác định tâm mỗi khu và cổng cần mở. Với các màn còn lại, mở `frontend/public/treasure/level-N.json` trong Tiled. N bắt đầu từ 0. Giữ 44 × 16 tile, cạnh 64 px và thứ tự ground, decoration, collision, foreground. Xuất mảng JSON không nén. Terrain.svg là bảng màu tham chiếu trong editor. Runtime dùng ID tile để vẽ nền và đặt sprite theo chủ đề.
+3. Từ màn 3, mỗi khu chiếm 13 cột. Chừa hàng 6–9 ở cổng bên phải, vị trí xuất phát (2,8), Vẹt (2,7), bốn điểm (5 hoặc 9, 5 hoặc 11), bệ ở hàng ngay phía trên và bàn thờ (11,8). Đối với cầu, chừa cột 6–10 tại hàng 3, 6, 9 và 12. Tọa độ này tính từ đầu khu. Rương cuối màn ở (41,5) theo bản đồ toàn màn.
 4. Cập nhật kỳ vọng của `island.test.ts`. Nếu thay đổi số màn hoặc số khu, cập nhật chỉ số trong scene, save, bản đồ, nhạc và giao diện cùng lúc. Bản hiện tại cố định năm màn.
 
 ## Nguồn tài nguyên
@@ -101,3 +103,14 @@ Mở Treasure Island từ /arcade để dùng [đồng bộ campaign](14-arcade-
 - [x] Admin import 8 câu mẫu vào topic 3 (Toán lớp 6). Phiên 5 của isleqa15a dùng agent-browser cho ba câu đầu và retry, API cho năm câu còn lại. Nhặt 2 rồi 7 gửi ID [3, 0]. Gửi lại năm câu API với cùng requestId trả cùng kết quả.
 - [x] UI và history đều ghi 7/8 lần đầu, sửa đúng 1, reviewCount về 0. isleqa15b nhận 404 khi đọc phiên 5 và lịch sử riêng trống.
 - [x] Khắc phục WebGL Incomplete Attachment khi rời board bằng kích thước canvas tối thiểu 1 × 1. Không tái hiện khi gửi câu thứ ba và retry trong Chrome headless sau sửa.
+
+### Playtest Bãi biển ngày 15/12/2026
+
+- [x] Agent-browser, phiên khách tại `/__arcade`. Giải Bệ đá → Nhà gỗ → Rừng dừa. Đi thẳng từ bệ số 24 tới xu phía đông và từ (5,15) qua cầu tây tới (5,9). Mở rương phụ, lấy đủ 3 xu và đạt 3 sao.
+- [x] Chơi lại theo thứ tự Nhà gỗ → Rừng dừa → Bệ đá. Qua cầu giữa theo cả hai chiều. [Ảnh rương cuối ở 360 × 760](images/ti-chest-mobile.webp) cho thấy lời nhắc bên dưới nhân vật. Bấm nút tương tác để hoàn thành với 3 sao.
+- [ ] Kiểm tra lưu thứ tự khu qua API Student trên hai trình duyệt.
+
+### Playtest Rừng đá cổ đại ngày 15/12/2026
+
+- [x] Dùng bản lưu khách thử nghiệm mở sẵn màn 2. Tại Vườn đá, đẩy 12, kéo về, đẩy lại rồi chọn 21. Mở cổng đông, nhặt xu và tải lại. Tiếp tục ở Thung lũng với 1 xu.
+- [x] Đẩy 25 và 40, kích hoạt cột, qua cổng bắc. Chạm 15 rồi 27 tại Đền rêu. Lấy đủ 3 xu, mở rương trên màn hình 360 × 760 và nhận 3 sao.

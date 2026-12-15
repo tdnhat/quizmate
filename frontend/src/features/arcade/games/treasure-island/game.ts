@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { levels, objective, rules, solution, type Options, type Run } from './island';
+import { forestSites, levels, objective, rules, solution, type Options, type Run } from './island';
 import type { Soundtrack } from './audio';
 const T = 64,
 	at = (i: number) => T * (i + 0.5);
@@ -57,7 +57,12 @@ export interface Session {
 	hud: (data: Hud) => void;
 	error: () => void;
 }
-type Target = { sprite: Phaser.GameObjects.Container; name: string; use: () => void };
+type Target = {
+	chest: boolean;
+	sprite: Phaser.GameObjects.Container;
+	name: string;
+	use: () => void;
+};
 type Guard = {
 	sprite: Phaser.GameObjects.Image;
 	home: Point;
@@ -107,6 +112,9 @@ export class Island extends Phaser.Scene {
 	}
 	private zone = 0;
 	private picks: number[][] = [[], [], []];
+	private get forest() {
+		return !this.s.practice && this.run.level === 1;
+	}
 	private get beach() {
 		return !this.s.practice && this.run.level === 0;
 	}
@@ -137,9 +145,11 @@ export class Island extends Phaser.Scene {
 		if (this.run.stage) this.bridge(15);
 		else this.shortcut = this.block(at(15), at(11), 3 * T, T);
 		for (const x of [13, 17]) this.prop(at(x), at(5) + 20, 4, 110);
+		// Leave a straight approach to the western bridge.
+		const hutX = at(2.5);
 		// Broken timber hut on the western shore.
-		const hut = this.add.graphics().setPosition(at(5), at(13)).setDepth(at(13));
-		this.block(at(5), at(13), 144, 56);
+		const hut = this.add.graphics().setPosition(hutX, at(13)).setDepth(at(13));
+		this.block(hutX, at(13), 144, 56);
 		hut.fillStyle(0x543329).fillRoundedRect(-76, -72, 152, 99, 8);
 		for (let i = 0; i < 7; i++)
 			if (i !== 3)
@@ -148,8 +158,10 @@ export class Island extends Phaser.Scene {
 		hut.fillStyle(0xe57534).fillTriangle(-88, -56, 0, -128, 88, -56);
 		for (let j = 0; j < 3; j++)
 			hut.fillStyle(0xffb444).fillRoundedRect(-83 + j * 25, -65 - j * 21, 166 - j * 50, 8, 4);
-		this.prop(at(4), at(13) + 30, 6, 68);
-		this.prop(at(6), at(13) + 25, 5, 48);
+		this.prop(hutX - T, at(13) + 30, 6, 68);
+		this.prop(hutX + T, at(13) + 25, 5, 48);
+		// Keep the interaction radius reachable from the front of each chest.
+		for (const col of [15, 28]) this.block(at(col), at(3) - 12, 80, 88);
 		for (const x of [20, 22, 24, 26]) this.prop(at(x), at(3), 1, 126);
 	}
 	private shortcut?: Phaser.GameObjects.Rectangle;
@@ -161,17 +173,58 @@ export class Island extends Phaser.Scene {
 			for (const side of [-1, 1]) g.fillStyle(0x653722).fillCircle(side * 84, j * 16, 3);
 		}
 	}
-	private beachDestination() {
-		const target = this.puzzle
-			? { x: at(sites[this.zone][0]), y: at(sites[this.zone][1]) }
-			: this.targets[0].sprite;
-		const river = at(11);
-		if ((target.y - river) * (this.hero.y - river) >= 0) return target;
-		const bridges = this.run.stage ? [5, 15, 25] : [5, 25];
-		const route = (x: number) =>
-			distance(this.hero, { x: at(x), y: river }) + distance(target, { x: at(x), y: river });
-		const x = at(bridges.sort((a, b) => route(a) - route(b))[0]);
-		return { x, y: river + Math.sign(target.y - river) * T };
+	// Flood from the objective once per change of site or unlocked passage.
+	private navigation?: { key: string; next: Int32Array; walls: Phaser.Geom.Rectangle[] };
+	private islandDestination() {
+		const site = forestSites[this.run.stage];
+		const [col, row] = this.forest
+			? site
+				? [site.x, site.y]
+				: [4, 5]
+			: this.puzzle
+				? sites[this.zone]
+				: [15, 4];
+		const width = this.cameras.main.getBounds().width / T;
+		const goal = row * width + col;
+		const key = this.run.stage + '-' + goal;
+		const point = (id: number) => ({ x: at(id % width), y: at(Math.floor(id / width)) });
+		if (this.navigation?.key !== key) {
+			const height = this.cameras.main.getBounds().height / T;
+			const next = new Int32Array(width * height).fill(-1);
+			// Allow space for the player's feet when cutting corners.
+			const walls = Array.from(this.obstacles.values(), (r) =>
+				Phaser.Geom.Rectangle.Inflate(Phaser.Geom.Rectangle.Clone(r), 18, 19),
+			);
+			const queue = [goal];
+			next[goal] = goal;
+			for (let i = 0; i < queue.length; i++) {
+				const id = queue[i];
+				for (const n of [id - width, id + width, id - 1, id + 1]) {
+					if (next[n] !== -1 || Math.abs((id % width) - (n % width)) > 1) continue;
+					const { x, y } = point(n);
+					if (walls.some((r) => r.contains(x, y))) continue;
+					next[n] = id;
+					queue.push(n);
+				}
+			}
+			this.navigation = { key, next, walls };
+		}
+		const { next, walls } = this.navigation;
+		const h = this.hero;
+		let id = Math.floor(h.y / T) * width + Math.floor(h.x / T);
+		if (next[id] === -1) return;
+		// Aim at the furthest visible waypoint along the route, never through a wall.
+		let waypoint = point(id);
+		const ray = new Phaser.Geom.Line(h.x, h.y);
+		while (id !== goal) {
+			id = next[id];
+			const candidate = point(id);
+			ray.setTo(h.x, h.y, candidate.x, candidate.y);
+			if (walls.some((r) => Phaser.Geom.Intersects.LineToRectangle(ray, r))) break;
+			waypoint = candidate;
+		}
+		if (id === goal && distance(h, point(goal)) < (this.puzzle ? 180 : 60)) return;
+		return waypoint;
 	}
 	private buildBeach() {
 		if (this.run.stage > 0 && this.shortcut) {
@@ -248,7 +301,7 @@ export class Island extends Phaser.Scene {
 		return this.level.puzzles[this.puzzleIndex];
 	}
 	private get origin() {
-		return this.beach ? 0 : this.run.stage * 13;
+		return this.beach || this.forest ? 0 : this.run.stage * 13;
 	}
 	preload() {
 		this.load.setPath('/treasure/');
@@ -264,7 +317,11 @@ export class Island extends Phaser.Scene {
 		this.load.svg('gem', 'gem.svg');
 		this.load.tilemapTiledJSON(
 			'island',
-			this.beach ? 'beach.json' : 'level-' + this.run.level + '.json',
+			this.forest
+				? 'forest.json'
+				: this.beach
+					? 'beach.json'
+					: 'level-' + this.run.level + '.json',
 		);
 	}
 	private prop(x: number, y: number, frame: number, size: number) {
@@ -377,6 +434,7 @@ export class Island extends Phaser.Scene {
 				}
 			}
 		if (this.beach) this.beachLandscape();
+		else if (this.forest) this.forestLandscape();
 		else this.landscape();
 		// Bake only the static coast and shadows. Split for older 2048px texture limits.
 		for (let x = 0; x < width; x += 1536) {
@@ -431,8 +489,16 @@ export class Island extends Phaser.Scene {
 		);
 		for (let i = 0; i < 3; i++) {
 			if (this.beach && i === 2) continue;
-			const x = this.beach ? at(i ? 2 : 28) : at(13 * i + [11, 4, 10][i]),
-				y = this.beach ? at(i ? 3 : 18) : at([13, 2, 2][i]);
+			const x = this.forest
+					? at([2, 28, 28][i])
+					: this.beach
+						? at(i ? 2 : 28)
+						: at(13 * i + [11, 4, 10][i]),
+				y = this.forest
+					? at([17, 12, 3][i])
+					: this.beach
+						? at(i ? 3 : 18)
+						: at([13, 2, 2][i]);
 			if (!this.s.practice && !this.run.coins.includes(i)) {
 				const coin = this.prop(x, y, 10, 39);
 				coin.setName('coin' + i);
@@ -468,6 +534,92 @@ export class Island extends Phaser.Scene {
 		if (this.run.stage === 0)
 			this.say(this.s.practice ? 'Đi tới ngọc rồi nhấn E để nhặt.' : this.level.skill, 4800);
 		else this.say('Tiếp tục • ' + this.level.name, 2100);
+	}
+	private forestGates = new Map<
+		number,
+		{ wall: Phaser.GameObjects.Rectangle; seal: Phaser.GameObjects.Image }
+	>();
+	private forestLandscape() {
+		this.block(at(4), at(4) - 12, 80, 88);
+		forestSites.forEach(({ x, y, name, gateX, gateY, horizontal }, i) => {
+			this.label(at(x), at(y) - 86, name, 17);
+			if (i < this.run.stage) return;
+			const w = horizontal ? 3 * T : T,
+				h = horizontal ? T : 3 * T;
+			const wall = this.block(at(gateX), at(gateY), w, h);
+			const seal = this.add
+				.image(wall.x, wall.y, 'seal')
+				.setDisplaySize(78, 195)
+				.setAngle(horizontal ? 90 : 0)
+				.setDepth(wall.y);
+			this.forestGates.set(i, { wall, seal });
+		});
+	}
+	private openForestGates() {
+		for (const [i, { wall, seal }] of this.forestGates) {
+			if (i >= this.run.stage) continue;
+			this.obstacles.delete(wall);
+			wall.destroy();
+			seal.destroy();
+			this.forestGates.delete(i);
+		}
+	}
+	private buildForest() {
+		const { x, y } = forestSites[this.run.stage];
+		const p = this.puzzle;
+		const push = p.kind === 'push';
+		const count = solution(p).length;
+		this.target(x - 1.6, y, 'Hỏi Vẹt', 12, () => this.hint());
+		if (push)
+			this.target(x, y, 'Kích hoạt', 4, () => {
+				if (this.selected.length !== count)
+					return this.say('Cần đủ ' + count + ' bệ sáng.');
+				this.check();
+			});
+		p.values.forEach((n, i) => {
+			const col = x + (i % 2 ? 2 : -2),
+				row = y + (i < 2 ? -1 : 2);
+			const plate = this.add
+				.ellipse(at(col), at(row - (push ? 1 : 0)), 68, 32, 0x563e35)
+				.setStrokeStyle(4, 0xffd97b)
+				.setDepth(4);
+			this.pieces.push(plate);
+			const stone = this.target(
+				col,
+				row,
+				push ? 'Đẩy / kéo' : 'Kích hoạt',
+				5,
+				() => {
+					const pressed = this.selected.includes(n);
+					if (!pressed && this.selected.length === count)
+						return this.say('Kéo một đá về trước khi đẩy đá khác.');
+					if (pressed) this.selected = this.selected.filter((v) => v !== n);
+					else this.selected.push(n);
+					plate
+						.setFillStyle(pressed ? 0x563e35 : 0x18bc9a)
+						.setStrokeStyle(4, pressed ? 0xffd97b : 0xbafff2);
+					this.sparkle(stone.x, stone.y);
+					this.s.audio.effect('get');
+					if (!push) {
+						stone.setVisible(false);
+						if (this.selected.length === count) this.check();
+						return;
+					}
+					const to = at(row - (pressed ? 0 : 1));
+					this.tweens.killTweensOf(stone);
+					this.tweens.add({
+						targets: stone,
+						y: to,
+						duration: this.s.options.motion ? 195 : 0,
+						ease: 'Sine.easeOut',
+					});
+					stone.setDepth(to);
+					if (this.selected.length === count)
+						this.say('Hai bệ đã sáng. Kích hoạt cột đá ở giữa.');
+				},
+				n,
+			);
+		});
 	}
 	private landscape() {
 		for (let stage = 0; stage < 3; stage++) {
@@ -530,7 +682,14 @@ export class Island extends Phaser.Scene {
 	}
 	private respawn(hit = true) {
 		this.hero
-			.setPosition(this.beach ? at(15) : at(this.origin + 2), this.beach ? at(17) : at(8))
+			.setPosition(
+				this.forest
+					? at([15, 21, 15, 7][this.run.stage])
+					: this.beach
+						? at(15)
+						: at(this.origin + 2),
+				this.forest ? at([15, 15, 8, 5][this.run.stage]) : this.beach ? at(17) : at(8),
+			)
 			.setVelocity(0);
 		this.immune = this.clock + 2200;
 		this.dashUntil = 0;
@@ -591,7 +750,12 @@ export class Island extends Phaser.Scene {
 					repeat: -1,
 				});
 		}
-		this.targets.push({ sprite: group, name: value ? name + ' ' + value : name, use });
+		this.targets.push({
+			chest: frame === 8 || frame === 9,
+			sprite: group,
+			name: value ? name + ' ' + value : name,
+			use,
+		});
 		this.pieces.push(group);
 		return group;
 	}
@@ -636,26 +800,34 @@ export class Island extends Phaser.Scene {
 
 	private build() {
 		this.clearPuzzle();
+		if (this.forest) this.openForestGates();
 		if (this.run.stage === 3) {
-			this.target(this.beach ? 15 : 2, this.beach ? 3 : 5, 'Lấy mảnh bản đồ', 8, () => {
-				if (this.done) return;
-				this.done = true;
-				this.hero.setVelocity(0);
-				const chest = this.targets[0].sprite.getAt(0) as Phaser.GameObjects.Image;
-				chest.setFrame('9');
-				this.s.audio.effect('win');
-				this.sparkle(this.targets[0].sprite.x, this.targets[0].sprite.y);
-				this.tweens.add({
-					targets: this.hero,
-					y: this.hero.y - 22,
-					duration: 165,
-					yoyo: true,
-				});
-				this.time.delayedCall(450, () => this.s.finish());
-			});
+			this.target(
+				this.forest ? 4 : this.beach ? 15 : 2,
+				this.forest ? 4 : this.beach ? 3 : 5,
+				'Lấy mảnh bản đồ',
+				8,
+				() => {
+					if (this.done) return;
+					this.done = true;
+					this.hero.setVelocity(0);
+					const chest = this.targets[0].sprite.getAt(0) as Phaser.GameObjects.Image;
+					chest.setFrame('9');
+					this.s.audio.effect('win');
+					this.sparkle(this.targets[0].sprite.x, this.targets[0].sprite.y);
+					this.tweens.add({
+						targets: this.hero,
+						y: this.hero.y - 22,
+						duration: 165,
+						yoyo: true,
+					});
+					this.time.delayedCall(450, () => this.s.finish());
+				},
+			);
 			if (this.beach) this.buildBeach();
 			return;
 		}
+		if (this.forest) return this.buildForest();
 		if (this.beach) return this.buildBeach();
 		const p = this.puzzle,
 			x = at(this.origin + 13);
@@ -841,6 +1013,15 @@ export class Island extends Phaser.Scene {
 		this.run.stage++;
 		this.s.save();
 		this.build();
+		if (this.forest)
+			return this.say(
+				[
+					'',
+					'Cổng phía đông đã mở!',
+					'Đi qua cổng phía bắc tới Đền rêu.',
+					'Kho báu phía tây đã mở!',
+				][this.run.stage],
+			);
 		if (this.beach)
 			return this.say(
 				this.run.stage === 3
@@ -1060,14 +1241,15 @@ export class Island extends Phaser.Scene {
 				return true;
 			})
 			.sort((a, b) => distance(h, a.sprite) - distance(h, b.sprite))[0];
-		const destination = this.beach
-			? this.beachDestination()
-			: p?.kind === 'path'
-				? { x: at(this.origin + 7), y: at(7.5) }
-				: guide?.sprite;
+		const destination =
+			this.beach || this.forest
+				? this.islandDestination()
+				: p?.kind === 'path'
+					? { x: at(this.origin + 7), y: at(7.5) }
+					: guide?.sprite;
 		this.pointer.setVisible(
 			!!destination &&
-				distance(h, destination) > 200 &&
+				distance(h, destination) > (this.beach || this.forest ? 4 : 200) &&
 				(p?.kind !== 'path' || h.x < at(this.origin + 5)),
 		);
 		if (destination) {
@@ -1085,8 +1267,14 @@ export class Island extends Phaser.Scene {
 						: 'Mở rương phía bắc'
 					: p
 						? objective(p)
-						: 'Mở rương ở phía đông bắc',
-			location: this.beach && p ? sites[this.zone][2] : undefined,
+						: this.forest
+							? 'Mở rương phía tây'
+							: 'Mở rương ở phía đông bắc',
+			location: this.forest
+				? forestSites[this.run.stage]?.name
+				: this.beach && p
+					? sites[this.zone][2]
+					: undefined,
 			site: p ? this.puzzleIndex : undefined,
 			action: nearest?.name ?? (this.carried ? 'Đặt xuống' : ''),
 			hint: this.clock < this.expires ? this.message : '',
@@ -1094,9 +1282,12 @@ export class Island extends Phaser.Scene {
 			carrying: this.held,
 			cooldown: Math.max(0, Math.ceil((this.ready - this.clock) / 100) / 10),
 		};
+		const camera = this.cameras.main;
+		const above = this.held ? 125 : 102;
+		const underHud = (h.y - camera.worldView.top - above) * camera.zoom < 150;
 		this.prompt
 			.setVisible(!!data.action)
-			.setPosition(h.x, h.y < at(3) ? h.y + 42 : h.y - (this.held ? 125 : 102));
+			.setPosition(h.x, underHud || nearest?.chest ? h.y + 42 : h.y - above);
 		if (this.prompt.text !== data.action) this.prompt.setText(data.action);
 		const key = JSON.stringify(data);
 		if (key !== this.lastHud) {

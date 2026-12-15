@@ -1,5 +1,13 @@
 # QuizMate Arcade
 
+## Standalone games
+
+Arcade is a separate student destination. QuizMate authors and publishes the current games. A game can start without a quiz, publication, assignment or topic session. Game progress belongs to Arcade and never contributes to quiz grades. Topic practice remains available inside Arcade.
+
+Treasure Island runs at `/arcade/treasure-island` with its own save. Its level definitions and Tiled maps are curated by QuizMate. Future teacher tools will let teachers configure games from supported templates and publish their own versions in Arcade. Teacher authoring is outside the current release.
+
+The library features Treasure Island above topic practice. Saved island and star counts come from the Student campaign API. The game menu resolves any differences between local and server saves. The library previews use sample progress on [desktop](images/library-d.webp) and [mobile](images/library-m.webp).
+
 ## Topic practice
 
 Students open `/arcade` when the frontend is built with `VITE_ARCADE_PRACTICE=true`. Practice history and review are independent of Solo results.
@@ -14,7 +22,7 @@ Students open `/arcade` when the frontend is built with `VITE_ARCADE_PRACTICE=tr
 
 ## Earlier Solo pilot
 
-Keep `VITE_ARCADE_PILOT` off in public deployments. The Solo pilot uses ordinary quiz grading and remains on hold pending usability, device and grading checks.
+Historical references only. The Solo pilot and its build flag have been removed.
 
 - [Pilot scope, acceptance criteria and rollback](solo/pilot.md)
 - [Engineering checks and pilot metrics](solo/testing.md)

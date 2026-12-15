@@ -41,6 +41,11 @@ export function objective(p: Puzzle) {
 	}[p.kind];
 	return verb + ' ' + solution(p).length + ' ' + rules[p.rule][0];
 }
+export const forestSites = [
+	{ name: 'Vườn đá', x: 6, y: 15, gateX: 20, gateY: 15, horizontal: false },
+	{ name: 'Thung lũng', x: 25, y: 15, gateX: 15, gateY: 9, horizontal: true },
+	{ name: 'Đền rêu', x: 15, y: 5, gateX: 8, gateY: 5, horizontal: false },
+] as const;
 export const levels = [
 	{
 		name: 'Bãi biển thất lạc',
@@ -59,7 +64,7 @@ export const levels = [
 		ground: '#9fd367',
 		water: '#228f84',
 		tree: 1,
-		skill: 'Đứng sát đá và nhấn E để đẩy lên bệ hoặc kéo về. Đến cột đá bên phải để kích hoạt.',
+		skill: 'Đẩy đá lên bệ bằng E. Nhấn lại để kéo về. Khi hai bệ sáng, kích hoạt cột đá ở giữa.',
 		puzzles: [
 			puzzle('push', 'three', 14, 12, 21, 8),
 			puzzle('push', 'five', 25, 36, 12, 40),

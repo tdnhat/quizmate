@@ -1,20 +1,10 @@
-import { ArcadeSelectorView } from '../views/arcade-selector.view';
-import { ArcadeBoardView } from '../views/arcade-board.view';
-import { useArcadePilot } from '../hooks/use-arcade-pilot';
-import {
-	arcadeOptions,
-	completeAnswer,
-	validSoloSource,
-	type Round,
-} from '../utils/arcade.utility';
-import { ARCADE_MESSAGES as A } from '../configurations/messages.const';
 import { QuestionMapView } from '../views/question-map.view';
 import { AttemptAnswerView } from '../views/attempt-answer.view';
 import { useAttemptShortcuts } from '../hooks/use-attempt-shortcuts';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
 import { isApiError } from '@/shared/api/api-error';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
@@ -33,8 +23,8 @@ import { retryQuiz } from '../utils/retry.utility';
 import { useQuizById, useResultById, useSubmitResultMutation } from '../hooks/quizzes.queries';
 import { useTakeQuizState } from '../hooks/use-take-quiz-state';
 import type { SubmitResultAnswerRequest } from '../models/request/submit-result.request';
-import type { AnswerValue } from '../models/view/answer-input.model';
-import { isAnswered, prepareQuestions, toAnswerFields } from '../utils/answer-input.utility';
+import type { AnswerableQuestion } from '../models/view/answer-input.model';
+import { isAnswered, seededShuffle, toAnswerFields } from '../utils/answer-input.utility';
 
 const LOW_TIME_SECONDS = 60;
 
@@ -82,12 +72,10 @@ function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | n
 	}
 
 	const quiz = quizQuery.data;
-	const pilotBuild = pinned === null && import.meta.env.VITE_ARCADE_PILOT === 'true';
 	if (
 		quizQuery.isError ||
 		!quiz ||
 		quiz.questions.length === 0 ||
-		(pilotBuild && !validSoloSource(quiz)) ||
 		(pinned !== null &&
 			(quiz.id !== quizId || String(quiz.publishedId) !== pinned || !quiz.publishedId))
 	) {
@@ -103,45 +91,7 @@ function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | n
 		);
 	}
 
-	if (pilotBuild) return <SoloPilot key={quiz.id} quiz={quiz} />;
 	return <QuizAttempt key={quiz.id} quiz={quiz} />;
-}
-
-function SoloPilot({ quiz }: { quiz: TakeQuizResponse }) {
-	const enabled = useArcadePilot();
-	const navigate = useNavigate();
-	// Pin preview and play to the same publication even if the query refreshes.
-	const [publication] = useState(quiz);
-	const [options] = useState(() => {
-		if (
-			!enabled ||
-			publication.status !== 'Published' ||
-			!publication.publishedId ||
-			publication.timeMinutes ||
-			publication.questions.some((question) => question.timeLimitSeconds)
-		)
-			return [];
-		return arcadeOptions(prepareQuestions(publication));
-	});
-	const [selection, setSelection] = useState<(typeof options)[number]>();
-	useEffect(() => {
-		if (!enabled && !selection && options.length) setSelection(options[0]);
-	}, [enabled, selection, options]);
-	if (!selection && enabled && options.length)
-		return (
-			<ArcadeSelectorView
-				title={publication.title}
-				options={options}
-				onExit={() => navigate(APP_ROUTES.quizDetail(publication.id))}
-				onStart={setSelection}
-			/>
-		);
-	return (
-		<QuizAttempt
-			quiz={publication}
-			pilot={selection?.coverage ? { rounds: selection.rounds, enabled } : undefined}
-		/>
-	);
 }
 
 interface AssignedAttempt {
@@ -156,19 +106,16 @@ export function QuizAttempt({
 	quiz,
 	assignment,
 	retryOfResultId,
-	pilot,
 }: {
 	quiz: TakeQuizResponse;
 	assignment?: AssignedAttempt;
 	retryOfResultId?: number;
-	pilot?: { rounds: Round[]; enabled: boolean };
 }) {
 	const navigate = useNavigate();
 	const [mapOpen, setMapOpen] = useState(false);
 	const [shortcuts, setShortcuts] = useState(true);
 	const heading = useRef<HTMLDivElement>(null);
 	const [checking, setChecking] = useState(false);
-	const [retryWarning, setRetryWarning] = useState(false);
 	const [uncertain, setUncertain] = useState(false);
 	const submitMutation = useSubmitResultMutation();
 	const [state, dispatch] = useTakeQuizState();
@@ -185,26 +132,26 @@ export function QuizAttempt({
 		return () => window.clearInterval(timer);
 	}, [quiz.id]);
 
-	const questions = useMemo(() => prepareQuestions(quiz, !!assignment), [quiz, assignment]);
-	const [classic, setClassic] = useState(false);
-	const [sound, setSound] = useState(false);
-	// Each edit creates a new AnswerValue, invalidating the previous confirmation.
-	const [confirmed, setConfirmed] = useState<Record<number, AnswerValue>>({});
-	const activeRounds = pilot?.enabled && !classic ? pilot.rounds : undefined;
-	const fallback = useCallback(() => {
-		setClassic(true);
-		notify.info(A.fallback);
-		heading.current?.focus();
-	}, []);
-	useEffect(() => {
-		if (pilot && !pilot.enabled && !classic) fallback();
-	}, [pilot, classic, fallback]);
+	// Solo attempts receive ordering items in their correct order; show them shuffled.
+	const questions = useMemo<AnswerableQuestion[]>(
+		() =>
+			quiz.questions.map((q) => ({
+				id: q.id,
+				questionType: q.questionType,
+				answers:
+					!assignment && q.questionType === 'Ordering'
+						? seededShuffle(q.answers, q.id)
+						: q.answers,
+				matchOptions: q.matchOptions ?? [],
+			})),
+		[quiz, assignment],
+	);
 
 	const quizData = quiz;
 	const timeLimitSeconds = quizData?.timeMinutes ? quizData.timeMinutes * 60 : null;
 	const remainingSeconds =
 		timeLimitSeconds === null ? null : Math.max(0, timeLimitSeconds - elapsedSeconds);
-	const hasStartedAnswering = !!pilot || Object.keys(state.answers).length > 0;
+	const hasStartedAnswering = Object.keys(state.answers).length > 0;
 
 	const checkSubmission = async () => {
 		if (!assignment) return;
@@ -227,14 +174,6 @@ export function QuizAttempt({
 	};
 	const submitAttempt = async () => {
 		if (checking || uncertain || submittedRef.current) return;
-		if (pilot && unansweredCount > 0) {
-			const index = items.findIndex((item) => !item.answered);
-			dispatch({ type: 'setConfirmOpen', open: false });
-			jump(index);
-			window.setTimeout(() => heading.current?.focus());
-			notify.info(A.incomplete(index + 1));
-			return;
-		}
 		submittedRef.current = true;
 		const timeTaken = Math.max(1, Math.floor((Date.now() - startedAtRef.current) / 1000));
 		const resultAnswers = questions.flatMap<SubmitResultAnswerRequest>((q) => {
@@ -260,20 +199,15 @@ export function QuizAttempt({
 			navigate(APP_ROUTES.quizResults(quizData.id, resultId), { replace: true });
 		} catch (error) {
 			submittedRef.current = false;
-			const unknownOutcome =
-				!isApiError(error) ||
-				error.isNetworkError ||
-				error.status === 0 ||
-				error.status === 409 ||
-				error.status >= 500 ||
-				error.status === 408;
-			if (pilot && unknownOutcome) {
-				setRetryWarning(true);
-				dispatch({ type: 'setConfirmOpen', open: false });
-				notify.error(error);
-				return;
-			}
-			if (assignment && unknownOutcome) {
+			if (
+				assignment &&
+				(!isApiError(error) ||
+					error.isNetworkError ||
+					error.status === 0 ||
+					error.status === 409 ||
+					error.status >= 500 ||
+					error.status === 408)
+			) {
 				dispatch({ type: 'setConfirmOpen', open: false });
 				setUncertain(true);
 				await checkSubmission();
@@ -302,8 +236,7 @@ export function QuizAttempt({
 		({ currentLocation, nextLocation }) =>
 			hasStartedAnswering &&
 			!submittedRef.current &&
-			(currentLocation.pathname !== nextLocation.pathname ||
-				(!!pilot && currentLocation.search !== nextLocation.search)),
+			currentLocation.pathname !== nextLocation.pathname,
 	);
 
 	const total = quiz.questions.length;
@@ -311,21 +244,11 @@ export function QuizAttempt({
 	const question = quiz.questions[safeIndex];
 	const answerable = questions[safeIndex];
 	const isFlagged = state.flaggedQuestionIds.includes(question.id);
-	const round = activeRounds?.[safeIndex] ?? 'classic';
-	const board = round !== 'classic';
-	const items = questions.map((q, index) => ({
+	const items = questions.map((q) => ({
 		id: q.id,
-		answered: pilot
-			? completeAnswer(q, state.answers[q.id]) &&
-				(pilot.rounds[index] === 'classic' || confirmed[q.id] === state.answers[q.id])
-			: isAnswered(q, state.answers[q.id]),
+		answered: isAnswered(q, state.answers[q.id]),
 		flagged: state.flaggedQuestionIds.includes(q.id),
 	}));
-	const confirmAnswer = (value: AnswerValue) => {
-		dispatch({ type: 'setAnswer', questionId: question.id, value });
-		setConfirmed((previous) => ({ ...previous, [question.id]: value }));
-	};
-	const classicDraft = state.answers[question.id];
 	const unansweredCount = items.filter((item) => !item.answered).length;
 	const isLastQuestion = safeIndex === total - 1;
 	const busy = submitMutation.isPending || checking || uncertain;
@@ -335,12 +258,7 @@ export function QuizAttempt({
 		dispatch,
 		safeIndex,
 		total,
-		!board &&
-			shortcuts &&
-			!busy &&
-			!mapOpen &&
-			!state.confirmOpen &&
-			leaveBlocker.state !== 'blocked',
+		shortcuts && !busy && !mapOpen && !state.confirmOpen && leaveBlocker.state !== 'blocked',
 	);
 	useEffect(() => {
 		const frame = window.setTimeout(() => {
@@ -357,11 +275,7 @@ export function QuizAttempt({
 
 	// Ask first only when something may be unfinished: an unanswered or a flagged question.
 	const handleSubmitClick = () => {
-		if (retryWarning && !unansweredCount) {
-			dispatch({ type: 'setConfirmOpen', open: true });
-			return;
-		}
-		if (pilot || (unansweredCount === 0 && state.flaggedQuestionIds.length === 0)) {
+		if (unansweredCount === 0 && state.flaggedQuestionIds.length === 0) {
 			// The error is already shown by submitAttempt.
 			submitAttempt().catch(() => {});
 			return;
@@ -435,7 +349,6 @@ export function QuizAttempt({
 							setMapOpen(false);
 							handleSubmitClick();
 						}}
-						hideShortcuts={board}
 						shortcuts={shortcuts}
 						onShortcutsChange={setShortcuts}
 						disabled={busy}
@@ -477,7 +390,7 @@ export function QuizAttempt({
 								aria-hidden="true"
 							/>
 							{isFlagged ? M.unflagButton : M.flagButton}
-							{!board && shortcuts && (
+							{shortcuts && (
 								<kbd
 									aria-hidden="true"
 									className="hidden text-xs text-text-secondary sm:block"
@@ -488,62 +401,16 @@ export function QuizAttempt({
 						</Button>
 					</div>
 					<QuestionMedia question={question} />
-					{activeRounds && (
-						<Button
-							variant="outline"
-							disabled={busy}
-							className="min-h-11"
-							onClick={() => {
-								setClassic(true);
-								heading.current?.focus();
-							}}
-						>
-							{A.classic}
-						</Button>
-					)}
-					{round !== 'classic' ? (
-						<ArcadeBoardView
-							key={question.id}
-							game={round}
-							disabled={busy}
-							question={answerable}
-							value={state.answers[question.id]}
-							sound={sound}
-							onSoundChange={setSound}
-							confirmed={items[safeIndex].answered}
-							onChange={(value) =>
-								dispatch({ type: 'setAnswer', questionId: question.id, value })
-							}
-							onConfirm={confirmAnswer}
-							onFallback={fallback}
-						/>
-					) : (
-						<AttemptAnswerView
-							key={question.id}
-							disabled={busy}
-							shortcuts={shortcuts}
-							question={answerable}
-							value={state.answers[question.id]}
-							onChange={(value) =>
-								dispatch({ type: 'setAnswer', questionId: question.id, value })
-							}
-						/>
-					)}
-					{pilot &&
-						!activeRounds &&
-						pilot.rounds[safeIndex] !== 'classic' &&
-						completeAnswer(answerable, classicDraft) &&
-						(items[safeIndex].answered ? (
-							<p role="status">{A.saved}</p>
-						) : (
-							<Button
-								className="min-h-11"
-								disabled={busy}
-								onClick={() => confirmAnswer(classicDraft)}
-							>
-								{A.confirm}
-							</Button>
-						))}
+					<AttemptAnswerView
+						key={question.id}
+						disabled={busy}
+						shortcuts={shortcuts}
+						question={answerable}
+						value={state.answers[question.id]}
+						onChange={(value) =>
+							dispatch({ type: 'setAnswer', questionId: question.id, value })
+						}
+					/>
 				</div>
 			</div>
 			<footer className="shrink-0 border-t border-border-default bg-surface pb-[env(safe-area-inset-bottom)]">
@@ -562,13 +429,11 @@ export function QuizAttempt({
 						className="ml-auto min-h-11 px-3"
 						variant={isLastQuestion ? 'default' : 'ghost'}
 						disabled={busy}
-						onClick={() =>
-							isLastQuestion || pilot ? setMapOpen(true) : handleSubmitClick()
-						}
+						onClick={() => (isLastQuestion ? setMapOpen(true) : handleSubmitClick())}
 					>
 						{submitMutation.isPending
 							? M.submittingButton
-							: isLastQuestion || pilot
+							: isLastQuestion
 								? M.review
 								: M.submitButton}
 					</Button>
@@ -587,13 +452,11 @@ export function QuizAttempt({
 			<ConfirmDialog
 				open={state.confirmOpen}
 				onOpenChange={(open) => dispatch({ type: 'setConfirmOpen', open })}
-				title={retryWarning ? A.unknown : M.confirmTitle}
+				title={M.confirmTitle}
 				message={
-					retryWarning
-						? A.retryWarning
-						: unansweredCount === 0
-							? M.confirmMessageFlagged(state.flaggedQuestionIds.length)
-							: M.confirmMessageUnanswered(unansweredCount)
+					unansweredCount === 0
+						? M.confirmMessageFlagged(state.flaggedQuestionIds.length)
+						: M.confirmMessageUnanswered(unansweredCount)
 				}
 				confirmText={M.confirmSubmit}
 				onConfirm={submitAttempt}

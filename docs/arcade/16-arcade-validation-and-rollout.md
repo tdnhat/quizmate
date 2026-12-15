@@ -72,7 +72,7 @@ Các mục này chưa thể tự động hoá và phải hoàn thành trước k
 4. Mời nhóm học sinh pilot. Chỉ vai trò Student thấy mục Arcade.
 5. Sau một tuần, đo chỉ số bằng các truy vấn bên dưới và so với mục tiêu.
 
-Arcade cũ trong Solo (`VITE_ARCADE_PILOT`) giữ nguyên trong pilot. Chỉ gỡ khi pilot đạt mục tiêu và đã xác nhận rollback.
+Arcade là chế độ độc lập. Đã gỡ bộ chọn game và cờ thử nghiệm trong Solo Quiz.
 
 ### Truy vấn chỉ số
 
@@ -136,5 +136,4 @@ Nên dừng ở mức ẩn Arcade. Chỉ gỡ dữ liệu khi bỏ hẳn tính n
 Khi pilot đạt mục tiêu:
 
 - Bật `VITE_ARCADE_PRACTICE` cho bản build chính.
-- Gỡ Arcade cũ trong Solo: `VITE_ARCADE_PILOT`, `use-arcade-pilot`, `arcade-board.view` và phần liên quan trong `take-quiz.container`.
 - Gỡ cờ `VITE_ARCADE_PRACTICE` sau một chu kỳ phát hành ổn định.
