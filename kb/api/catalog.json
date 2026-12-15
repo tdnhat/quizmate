@@ -700,7 +700,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.History",
@@ -713,18 +713,8 @@
       "route": "api/arcade/history",
       "params": [
         {
-          "name": "topicId",
-          "type": "int?",
-          "source": "query"
-        },
-        {
-          "name": "page",
-          "type": "int",
-          "source": "query"
-        },
-        {
-          "name": "pageSize",
-          "type": "int",
+          "name": "request",
+          "type": "ArcadeHistoryRequest",
           "source": "query"
         }
       ],
@@ -737,7 +727,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Start",
@@ -764,7 +754,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Session",
@@ -791,7 +781,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Check",
@@ -823,7 +813,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Finish",
@@ -850,7 +840,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Retry",
@@ -877,7 +867,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Summary",
@@ -904,7 +894,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Topics",
@@ -925,7 +915,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Topic",
@@ -952,7 +942,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Assignment.GetMyAssignments",

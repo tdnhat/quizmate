@@ -237,11 +237,14 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ## Đợt 8 · Arcade
 
-- [ ] **BE:** đưa `Application/Arcade/**`, `ArcadeController`, các configuration và `ArcadeSessionRepository` về house style. Bỏ primary constructor, dùng block-scoped namespace, đặt tên field `_<name>Repo`, dùng `cancellationToken` ở cuối (controller đang để đầu tiên), bỏ lambda một chữ cái, đổi `Catalogue` thành `CatalogueAsync`. Làm thành PR "chỉ đổi cấu trúc".
-- [ ] **BE:** `HistoryAsync` tự kiểm tra paging. Dùng `PagingRequest` + `ToPagingResultAsync`. Đổi tên `ArcadeRead` và chuyển quy tắc hiển thị topic về `ITopicRepository`. Tạo repository riêng thay cho `IRepository<ArcadeChallenge>`.
-- [ ] **BE:** `StartAsync` nạp mọi revision đã duyệt. Chỉ query revision mới nhất. `Catalogue` chạy subquery cho mọi topic ở mỗi lần gọi; thêm cache.
-- [ ] **BE:** bổ sung test cho import, quyền admin, review mode và phân trang lịch sử. Hiện `ArcadeApiTests` chỉ có 1 test.
-- [ ] **FE:** chuyển phần prototype (`catalogue.view.tsx`, `practice.view.tsx`, `challenge-board.view.tsx`, `utils/practice.ts`, `fixtures/topics.ts`) vào `pages/prototype/`. Thêm `index.ts`. Thu hẹp invalidate sau mutation.
+- [x] **BE** Chuẩn hóa constructor, namespace, field, lambda và `cancellationToken` ở cuối. Đổi tên `CatalogueAsync`. Giữ thứ tự khóa session và học sinh khi chấm.
+- [x] **BE** Dùng `ArcadeHistoryRequest : PagingRequest` và `ToPagingResultAsync`, giữ mặc định 20, tối đa 100 và lỗi 400 khi vượt giới hạn. Tách `ArcadeResponseMapper`, `ITopicRepository.GetActiveOfficialQuery` và `IArcadeChallengeRepository`.
+- [x] **BE** Chỉ lấy revision đã duyệt mới nhất theo topic và code khi bắt đầu. Cache Redis số câu của các chủ đề đủ điều kiện trong 60 giây, xóa sau import. Quyền hiển thị và trạng thái học sinh luôn đọc từ DB.
+- [x] **BE** Bổ sung test quyền import, mã trùng, revision mới, cập nhật cache, ôn tập riêng theo học sinh và lịch sử nhiều trang.
+- [x] **FE** Đưa prototype, fixture và test vào `pages/prototype/`. Thêm `index.ts`, giới hạn invalidate theo chủ đề và phiên. Giữ riêng Solo pilot.
+- [ ] Chạy integration test, Vitest, kiểm tra convention và đo chi phí trên dữ liệu thật. Chưa mở PR riêng cho thay đổi cấu trúc.
+
+**Ước tính từ code** Với 8 mã, mỗi mã có 3 revision đã duyệt, Start đọc 8 thay vì 24 dòng challenge. Khi cache hit, catalogue đọc 1 khóa Redis và không tính lại số câu hay số game trong SQL. Khi cache miss, thêm 1 truy vấn tổng hợp và 1 lần ghi cache. Với 8 câu được chấm thành công khi trang phiên đang mở, số lần tự gọi lại chi tiết chủ đề do Check giảm từ 8 xuống 0.
 
 ---
 

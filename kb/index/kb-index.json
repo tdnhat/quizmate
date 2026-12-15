@@ -255,6 +255,7 @@
         "Layout and features",
         "Persistence",
         "Jobs and realtime",
+        "Catalogue and history",
         "Permissions",
         "Run and test",
         "Hazards",
@@ -727,6 +728,7 @@
           "Flag and routes",
           "Layout",
           "Session state",
+          "Query refresh",
           "Hazards",
           "Tests"
         ],

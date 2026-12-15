@@ -13,6 +13,10 @@ namespace QuizMate.Infrastructure.Repositories.Curriculum
         {
         }
 
+        public IQueryable<Topic> GetActiveOfficialQuery() =>
+            DbSet.Where(topic => topic.IsOfficial && topic.IsActive && topic.Subject.IsActive
+                && topic.Subject.Grade.IsActive && topic.Subject.Grade.Curriculum.IsActive);
+
         public Task<Topic?> FindByIdAsync(int id, CancellationToken cancellationToken) =>
             DbSet.FirstOrDefaultAsync(topic => topic.Id == id, cancellationToken);
 

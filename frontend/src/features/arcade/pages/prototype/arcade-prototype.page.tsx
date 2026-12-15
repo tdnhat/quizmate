@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, Clock, Layers, Play } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { PageHeader } from '@/shared/ui/page-header';
-import { topics } from '../fixtures/topics';
-import { gameNames } from '../models/challenge.model';
+import { topics } from './fixtures/topics';
+import { gameNames } from '../../models/challenge.model';
 import {
 	check,
 	choiceOrder,
@@ -13,9 +13,9 @@ import {
 	type Progress,
 	type Session,
 	type Summary,
-} from '../utils/practice';
-import { Catalogue, History } from '../views/catalogue.view';
-import { PracticeSummary, PracticeView } from '../views/practice.view';
+} from './utils/practice';
+import { Catalogue, History } from './views/catalogue.view';
+import { PracticeSummary, PracticeView } from './views/practice.view';
 
 const storageKey = 'quizmate.arcade.prototype.v1';
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, RotateCcw, X } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/lib/cn';
-import { describe, type Challenge } from '../models/challenge.model';
+import { describe, type Challenge } from '../../../models/challenge.model';
 
 const instructions = {
 	recall: 'Choose a tile for each space. Select a filled space or its tile to clear it.',

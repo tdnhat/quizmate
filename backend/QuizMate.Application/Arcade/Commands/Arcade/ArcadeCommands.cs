@@ -2,58 +2,94 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Contracts.Arcade;
 
-namespace QuizMate.Application.Arcade.Commands.Arcade;
-
-internal interface IArcadeCommandService : IFeatureService
+namespace QuizMate.Application.Arcade.Commands.Arcade
 {
-    Task<int> ImportAsync(ImportArcadeRequest request, CancellationToken ct);
-    Task<int> StartAsync(StartArcadeRequest request, CancellationToken ct);
-    Task<ArcadeFeedbackResponse> CheckAsync(int id, CheckArcadeRequest request, CancellationToken ct);
-    Task<int> RetryAsync(int id, CancellationToken ct);
-    Task<int> FinishAsync(int id, CancellationToken ct);
-}
+    internal interface IArcadeCommandService : IFeatureService
+    {
+        Task<int> ImportAsync(ImportArcadeRequest request, CancellationToken cancellationToken);
+        Task<int> StartAsync(StartArcadeRequest request, CancellationToken cancellationToken);
+        Task<ArcadeFeedbackResponse> CheckAsync(int id, CheckArcadeRequest request, CancellationToken cancellationToken);
+        Task<int> RetryAsync(int id, CancellationToken cancellationToken);
+        Task<int> FinishAsync(int id, CancellationToken cancellationToken);
+    }
 
-public sealed record ImportArcadeCommand(ImportArcadeRequest Request) : ICommand<int>;
+    public sealed record ImportArcadeCommand(ImportArcadeRequest Request) : ICommand<int>;
 
-internal sealed class ImportArcadeCommandHandler(IArcadeCommandService service)
-    : ICommandHandler<ImportArcadeCommand, int>
-{
-    public Task<int> HandleAsync(ImportArcadeCommand message, CancellationToken ct) =>
-        service.ImportAsync(message.Request, ct);
-}
+    internal sealed class ImportArcadeCommandHandler
+        : ICommandHandler<ImportArcadeCommand, int>
+    {
+        private readonly IArcadeCommandService _arcadeCommandService;
 
-public sealed record StartArcadeCommand(StartArcadeRequest Request) : ICommand<int>;
+        public ImportArcadeCommandHandler(IArcadeCommandService arcadeCommandService)
+        {
+            _arcadeCommandService = arcadeCommandService;
+        }
 
-internal sealed class StartArcadeCommandHandler(IArcadeCommandService service)
-    : ICommandHandler<StartArcadeCommand, int>
-{
-    public Task<int> HandleAsync(StartArcadeCommand message, CancellationToken ct) =>
-        service.StartAsync(message.Request, ct);
-}
+        public Task<int> HandleAsync(ImportArcadeCommand message, CancellationToken cancellationToken) =>
+            _arcadeCommandService.ImportAsync(message.Request, cancellationToken);
+    }
 
-public sealed record CheckArcadeCommand(int Id, CheckArcadeRequest Request) : ICommand<ArcadeFeedbackResponse>;
+    public sealed record StartArcadeCommand(StartArcadeRequest Request) : ICommand<int>;
 
-internal sealed class CheckArcadeCommandHandler(IArcadeCommandService service)
-    : ICommandHandler<CheckArcadeCommand, ArcadeFeedbackResponse>
-{
-    public Task<ArcadeFeedbackResponse> HandleAsync(CheckArcadeCommand message, CancellationToken ct) =>
-        service.CheckAsync(message.Id, message.Request, ct);
-}
+    internal sealed class StartArcadeCommandHandler
+        : ICommandHandler<StartArcadeCommand, int>
+    {
+        private readonly IArcadeCommandService _arcadeCommandService;
 
-public sealed record RetryArcadeCommand(int Id) : ICommand<int>;
+        public StartArcadeCommandHandler(IArcadeCommandService arcadeCommandService)
+        {
+            _arcadeCommandService = arcadeCommandService;
+        }
 
-internal sealed class RetryArcadeCommandHandler(IArcadeCommandService service)
-    : ICommandHandler<RetryArcadeCommand, int>
-{
-    public Task<int> HandleAsync(RetryArcadeCommand message, CancellationToken ct) =>
-        service.RetryAsync(message.Id, ct);
-}
+        public Task<int> HandleAsync(StartArcadeCommand message, CancellationToken cancellationToken) =>
+            _arcadeCommandService.StartAsync(message.Request, cancellationToken);
+    }
 
-public sealed record FinishArcadeCommand(int Id) : ICommand<int>;
+    public sealed record CheckArcadeCommand(int Id, CheckArcadeRequest Request) : ICommand<ArcadeFeedbackResponse>;
 
-internal sealed class FinishArcadeCommandHandler(IArcadeCommandService service)
-    : ICommandHandler<FinishArcadeCommand, int>
-{
-    public Task<int> HandleAsync(FinishArcadeCommand message, CancellationToken ct) =>
-        service.FinishAsync(message.Id, ct);
+    internal sealed class CheckArcadeCommandHandler
+        : ICommandHandler<CheckArcadeCommand, ArcadeFeedbackResponse>
+    {
+        private readonly IArcadeCommandService _arcadeCommandService;
+
+        public CheckArcadeCommandHandler(IArcadeCommandService arcadeCommandService)
+        {
+            _arcadeCommandService = arcadeCommandService;
+        }
+
+        public Task<ArcadeFeedbackResponse> HandleAsync(CheckArcadeCommand message, CancellationToken cancellationToken) =>
+            _arcadeCommandService.CheckAsync(message.Id, message.Request, cancellationToken);
+    }
+
+    public sealed record RetryArcadeCommand(int Id) : ICommand<int>;
+
+    internal sealed class RetryArcadeCommandHandler
+        : ICommandHandler<RetryArcadeCommand, int>
+    {
+        private readonly IArcadeCommandService _arcadeCommandService;
+
+        public RetryArcadeCommandHandler(IArcadeCommandService arcadeCommandService)
+        {
+            _arcadeCommandService = arcadeCommandService;
+        }
+
+        public Task<int> HandleAsync(RetryArcadeCommand message, CancellationToken cancellationToken) =>
+            _arcadeCommandService.RetryAsync(message.Id, cancellationToken);
+    }
+
+    public sealed record FinishArcadeCommand(int Id) : ICommand<int>;
+
+    internal sealed class FinishArcadeCommandHandler
+        : ICommandHandler<FinishArcadeCommand, int>
+    {
+        private readonly IArcadeCommandService _arcadeCommandService;
+
+        public FinishArcadeCommandHandler(IArcadeCommandService arcadeCommandService)
+        {
+            _arcadeCommandService = arcadeCommandService;
+        }
+
+        public Task<int> HandleAsync(FinishArcadeCommand message, CancellationToken cancellationToken) =>
+            _arcadeCommandService.FinishAsync(message.Id, cancellationToken);
+    }
 }

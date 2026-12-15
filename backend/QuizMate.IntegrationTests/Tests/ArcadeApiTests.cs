@@ -11,21 +11,98 @@ namespace QuizMate.IntegrationTests.Tests;
 [Collection(ApiCollection.Name)]
 public sealed class ArcadeApiTests(QuizMateApiFactory api)
 {
-    [Fact]
-    public async Task PracticeProtectsSolutionsAndKeepsFirstPassSeparateFromRetry()
+    private static async Task<ImportArcadeRequest> CreateBatchAsync(HttpClient admin)
     {
-        var admin = api.Client(await api.CreateAdminAsync());
-        var student = api.Client(await api.CreateUserAsync("player", PersonaType.Student));
-        var other = api.Client(await api.CreateUserAsync("other", PersonaType.Student));
         var topic = await (await admin.PostAsJsonAsync("/api/topics", new CreateTopicRequest
         {
             SubjectId = TestApi.SeededSubjectId,
             Name = $"Arcade {Guid.NewGuid():N}"
         })).ShouldHaveStatus<int>(HttpStatusCode.Created);
 
-        var batch = new ImportArcadeRequest(topic, Enumerable.Range(0, 8).Select(i =>
-            new ArcadeContentRequest($"item-{i}", 1, i % 2 == 0 ? "odd" : "recall",
-                $"Pick the even number in set {i}.", ["2", "3", "5"], 1, [], [[0]], "Two is even.")).ToArray());
+        return new ImportArcadeRequest(topic, Enumerable.Range(0, 8).Select(index =>
+            new ArcadeContentRequest($"item-{index}", 1, index % 2 == 0 ? "odd" : "recall",
+                $"Pick the even number in set {index}.", ["2", "3", "5"], 1, [], [[0]], "Two is even.")).ToArray());
+    }
+
+    [Fact]
+    public async Task Import_RequiresAdminRejectsDuplicateCodesAndRefreshesLatestRevisions()
+    {
+        var admin = api.Client(await api.CreateAdminAsync());
+        var teacher = api.Client(await api.CreateUserAsync("teacher", PersonaType.Teacher));
+        var student = api.Client(await api.CreateUserAsync("player", PersonaType.Student));
+        var batch = await CreateBatchAsync(admin);
+        const string url = "/api/arcade/challenges/import";
+        var details = $"/api/arcade/topics/{batch.TopicId}";
+        await student.GetJsonAsync(details, HttpStatusCode.NotFound);
+        await (await teacher.PostAsJsonAsync(url, batch)).ShouldHaveStatus(HttpStatusCode.Forbidden);
+        var duplicate = batch with { Challenges = [batch.Challenges[0], batch.Challenges[0]] };
+        await (await admin.PostAsJsonAsync(url, duplicate)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        await (await admin.PostAsJsonAsync(url, batch)).ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.Equal(8, (await student.GetAsync<ArcadeTopicResponse>(details)).ChallengeCount);
+
+        var revised = batch.Challenges[0] with { Revision = 2, Prompt = "Updated question" };
+        var extra = revised with { Code = "zz-extra" };
+        await (await admin.PostAsJsonAsync(url, batch with { Challenges = [revised, extra] }))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.Equal(9, (await student.GetAsync<ArcadeTopicResponse>(details)).ChallengeCount);
+        var id = await (await student.PostAsJsonAsync("/api/arcade/sessions", new StartArcadeRequest(batch.TopicId, false)))
+            .ShouldHaveStatus<int>(HttpStatusCode.OK);
+        var session = await student.GetAsync<ArcadeSessionResponse>($"/api/arcade/sessions/{id}");
+        Assert.Single(session.Items, item => item.Prompt == revised.Prompt);
+        Assert.DoesNotContain(session.Items, item => item.Prompt == batch.Challenges[0].Prompt);
+    }
+
+    [Fact]
+    public async Task Review_UsesOnlyOwnMistakesAndHistoryPagesCompletedSessions()
+    {
+        var admin = api.Client(await api.CreateAdminAsync());
+        var student = api.Client(await api.CreateUserAsync("player", PersonaType.Student));
+        var other = api.Client(await api.CreateUserAsync("other", PersonaType.Student));
+        var batch = await CreateBatchAsync(admin);
+        await (await admin.PostAsJsonAsync("/api/arcade/challenges/import", batch)).ShouldHaveStatus(HttpStatusCode.OK);
+        const string sessions = "/api/arcade/sessions";
+        var review = new StartArcadeRequest(batch.TopicId, true);
+        var first = await (await student.PostAsJsonAsync(sessions, review with { Review = false }))
+            .ShouldHaveStatus<int>(HttpStatusCode.OK);
+        for (var position = 0; position < 8; position++)
+        {
+            var answer = new CheckArcadeRequest(position, Guid.NewGuid(), [position == 0 ? 1 : 0]);
+            await (await student.PostAsJsonAsync($"{sessions}/{first}/answers", answer)).ShouldHaveStatus(HttpStatusCode.OK);
+        }
+        await (await student.PostAsync($"{sessions}/{first}/finish", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await other.PostAsJsonAsync(sessions, review)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+        var second = await (await student.PostAsJsonAsync(sessions, review)).ShouldHaveStatus<int>(HttpStatusCode.OK);
+        var run = await student.GetAsync<ArcadeSessionResponse>($"{sessions}/{second}");
+        Assert.True(run.Review);
+        Assert.Single(run.Items);
+        await (await student.PostAsJsonAsync($"{sessions}/{second}/answers", new CheckArcadeRequest(0, Guid.NewGuid(), [0])))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+        await (await student.PostAsync($"{sessions}/{second}/finish", null)).ShouldHaveStatus(HttpStatusCode.OK);
+        await (await student.PostAsJsonAsync(sessions, review)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+
+        var history = $"/api/arcade/history?topicId={batch.TopicId}";
+        var all = await student.GetAsync<PagingResult<ArcadeHistoryResponse>>(history);
+        Assert.Equal(20, all.PageSize);
+        Assert.Equal(2, all.TotalCount);
+        foreach (var page in new[] { 1, 2, 3 })
+        {
+            var result = await student.GetAsync<PagingResult<ArcadeHistoryResponse>>($"{history}&page={page}&pageSize=1");
+            Assert.Equal(2, result.TotalCount);
+            Assert.Equal(new[] { second, first }.Skip(page - 1).Take(1), result.Items.Select(item => item.Id));
+        }
+        await student.GetJsonAsync(history + "&page=0", HttpStatusCode.BadRequest);
+        await student.GetJsonAsync(history + "&pageSize=101", HttpStatusCode.BadRequest);
+        await student.GetJsonAsync(history + "&page=2147483647&pageSize=2", HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task PracticeProtectsSolutionsAndKeepsFirstPassSeparateFromRetry()
+    {
+        var admin = api.Client(await api.CreateAdminAsync());
+        var student = api.Client(await api.CreateUserAsync("player", PersonaType.Student));
+        var other = api.Client(await api.CreateUserAsync("other", PersonaType.Student));
+        var batch = await CreateBatchAsync(admin);
+        var topic = batch.TopicId;
         const string import = "/api/arcade/challenges/import";
         await (await student.PostAsJsonAsync(import, batch)).ShouldHaveStatus(HttpStatusCode.Forbidden);
         Assert.Equal(8, await (await admin.PostAsJsonAsync(import, batch)).ShouldHaveStatus<int>(HttpStatusCode.OK));

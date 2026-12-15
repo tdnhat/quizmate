@@ -47,9 +47,9 @@ export default function ArcadeSessionContainer() {
 function Session({ run }: { run: ArcadeSessionResponse }) {
 	const navigate = useNavigate();
 	const topic = useArcadeTopic(run.topicId);
-	const check = useCheckArcade(run.id);
+	const check = useCheckArcade(run.id, run.topicId);
 	const retry = useRetryArcade(run.id);
-	const finish = useFinishArcade(run.id);
+	const finish = useFinishArcade(run.id, run.topicId);
 	const [exiting, setExiting] = useState(false);
 	const [bar, setBar] = useState<HTMLElement | null>(null);
 	// The checked turn stays on screen until the learner moves on, also across a reload.

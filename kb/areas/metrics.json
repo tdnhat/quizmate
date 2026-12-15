@@ -146,24 +146,24 @@
       "tests": 0
     },
     "QuizMate.Contracts": {
-      "cs_files": 89,
+      "cs_files": 90,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Domain": {
-      "cs_files": 150,
+      "cs_files": 151,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 139,
+      "cs_files": 140,
       "migrations": 12,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
       "cs_files": 30,
       "migrations": 0,
-      "tests": 590
+      "tests": 592
     }
   }
 }

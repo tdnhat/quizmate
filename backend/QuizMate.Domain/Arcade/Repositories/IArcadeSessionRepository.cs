@@ -1,9 +1,10 @@
 using QuizMate.Domain.Arcade.Entities;
 using QuizMate.Domain.Common;
 
-namespace QuizMate.Domain.Arcade.Repositories;
-
-public interface IArcadeSessionRepository : IRepository<ArcadeSession>
+namespace QuizMate.Domain.Arcade.Repositories
 {
-    Task<ArcadeSession?> GetForUpdateAsync(int id, int studentId, CancellationToken cancellationToken);
+    public interface IArcadeSessionRepository : IRepository<ArcadeSession>
+    {
+        Task<ArcadeSession?> GetForUpdateAsync(int id, int studentId, CancellationToken cancellationToken);
+    }
 }

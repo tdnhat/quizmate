@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+	keepPreviousData,
+	type QueryClient,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from '@tanstack/react-query';
 import { useRef } from 'react';
 import { arcadeApi } from '../api/arcade.api';
 import type { ArcadeSessionResponse } from '../models/response/arcade.response';
@@ -55,11 +61,16 @@ export function useArcadeSummary(id: number) {
 	});
 }
 
+function refreshTopic(client: QueryClient, topicId: number, refetchType: 'active' | 'none') {
+	void client.invalidateQueries({ queryKey: arcadeKeys.topics(), exact: true, refetchType });
+	void client.invalidateQueries({ queryKey: arcadeKeys.topic(topicId), exact: true, refetchType });
+}
+
 export function useStartArcade() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: arcadeApi.start,
-		onSuccess: () => void queryClient.invalidateQueries({ queryKey: arcadeKeys.topics() }),
+		onSuccess: (_, request) => refreshTopic(queryClient, request.topicId, 'active'),
 	});
 }
 
@@ -67,7 +78,7 @@ export function useStartArcade() {
  * Checks the current turn. Resending the same answer for a position reuses its request ID,
  * so a retry after a lost response cannot record a second attempt.
  */
-export function useCheckArcade(sessionId: number) {
+export function useCheckArcade(sessionId: number, topicId: number) {
 	const queryClient = useQueryClient();
 	const requestIds = useRef(new Map<string, string>());
 	return useMutation({
@@ -92,7 +103,8 @@ export function useCheckArcade(sessionId: number) {
 						),
 					},
 			);
-			void queryClient.invalidateQueries({ queryKey: arcadeKeys.topics() });
+			// The session uses the topic title only. Refresh progress on the next visit.
+			refreshTopic(queryClient, topicId, 'none');
 		},
 		// The answer may have been saved before the connection dropped: reload the turn state.
 		onError: () =>
@@ -108,12 +120,16 @@ export function useRetryArcade(sessionId: number) {
 	});
 }
 
-export function useFinishArcade(sessionId: number) {
+export function useFinishArcade(sessionId: number, topicId: number) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: () => arcadeApi.finish(sessionId),
 		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: arcadeKeys.all });
+			refreshTopic(queryClient, topicId, 'active');
+			void queryClient.invalidateQueries({ queryKey: arcadeKeys.session(sessionId) });
+			void queryClient.invalidateQueries({ queryKey: arcadeKeys.summary(sessionId) });
+			void queryClient.invalidateQueries({ queryKey: arcadeKeys.history() });
+			void queryClient.invalidateQueries({ queryKey: arcadeKeys.history(topicId) });
 		},
 	});
 }

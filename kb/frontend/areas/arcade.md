@@ -7,7 +7,7 @@ exemplar: frontend/src/features/arcade/containers/arcade-session.container.tsx
 target: "features/arcade"
 owner: frontend
 status: as-built
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -16,11 +16,11 @@ Topic practice for students: the topic catalogue, topic overview, the practice s
 
 ## Flag and routes
 
-Routes and the navigation item exist only when the build sets `VITE_ARCADE_PRACTICE=true` (`frontend/src/config/feature-flags.ts`), and sit under `RequireRole role="Student"` in `frontend/src/app/router.tsx`. The session page uses `FocusLayout`; the others use `AppLayout`. `/__arcade` is a dev-only prototype on in-tab fixtures (`pages/arcade-prototype.page.tsx`) and never calls the API.
+Routes and the navigation item exist only when the build sets `VITE_ARCADE_PRACTICE=true` (`frontend/src/config/feature-flags.ts`), and sit under `RequireRole role="Student"` in `frontend/src/app/router.tsx`. The session page uses `FocusLayout`; the others use `AppLayout`. `/__arcade` is a dev-only prototype on in-tab fixtures (`pages/prototype/arcade-prototype.page.tsx`) and never calls the API.
 
 ## Layout
 
-`api/arcade.api.ts`, `hooks/arcade.queries.ts` and `hooks/arcade.keys.ts`, request and response models under `models/`, copy in `configurations/messages.const.ts`, page containers in `containers/`, and route components in `lazy.ts`. Boards live in `views/boards/` and are lazy-loaded by game from `views/boards/index.ts`; each takes `BoardProps` and shares `BoardFrame`, `AnswerTile` and `AnswerSlot` from `board-parts.tsx`.
+`api/arcade.api.ts`, `hooks/arcade.queries.ts` and `hooks/arcade.keys.ts`, request and response models under `models/`, copy in `configurations/messages.const.ts`, page containers in `containers/`, and route components in `lazy.ts` exported through `index.ts`. Boards live in `views/boards/` and are lazy-loaded by game from `views/boards/index.ts`; each takes `BoardProps` and shares `BoardFrame`, `AnswerTile` and `AnswerSlot` from `board-parts.tsx`.
 
 ## Session state
 
@@ -28,6 +28,10 @@ Routes and the navigation item exist only when the build sets `VITE_ARCADE_PRACT
 - `utils/view-store.ts` keeps the feedback being viewed in `sessionStorage` (`quizmate.arcade.view.{id}`) and falls back silently when storage is blocked.
 - `utils/request-id.ts` gives one `requestId` per position and answer. A network error keeps the selection, rereads the session and resends with the same ID.
 - Session actions move into the sticky bottom bar through `views/action-bar.context.ts`; a board rendered alone, as in tests, shows its actions below itself.
+
+## Query refresh
+
+Start refreshes the catalogue and selected topic. Check updates feedback in the session cache and marks the catalogue and topic stale for the next visit. Retry reloads only the session. Finish refreshes the session, summary, catalogue, selected topic and both global and topic history. The dev prototype keeps its fixtures, views and practice utilities together under `pages/prototype/`.
 
 ## Hazards
 

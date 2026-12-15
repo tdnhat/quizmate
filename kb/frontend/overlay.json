@@ -2,6 +2,14 @@
   "schema": "quizmate-fe-kb-overlay/1",
   "note": "Curated judgement about frontend components, hooks and files; the generator never writes here. Keys: a name from components.json, Name@frontend/src/... when the name is declared in several files, or a file or folder path. status: current (use it) | legacy (works, do not extend; replacedBy says what to use) | duplicate (one of several copies; replacedBy names the copy to reuse) | dead (no live caller; delete when touching the area). Reseeded 2026-12-11 for the V2 layout from kb/frontend/components.json (unreferencedFiles, unused items) and the Frontend V2 plan §13.1.",
   "items": {
+    "ArcadePrototypePage": {
+      "status": "current",
+      "note": "Dev-only fixture page under pages/prototype. Production sessions use ArcadeSessionContainer."
+    },
+    "ArcadeSessionContainer": {
+      "status": "current",
+      "note": "Use the session and topic IDs for targeted Arcade mutations."
+    },
     "BankItem": {
       "status": "current",
       "note": "Question bank editor uses the item mapper and account-scoped list and detail invalidation."

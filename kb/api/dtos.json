@@ -127,6 +127,24 @@
         }
       ]
     },
+    "ArcadeHistoryRequest": {
+      "file": "backend/QuizMate.Contracts/Arcade/ArcadeHistoryRequest.cs",
+      "fields": [
+        {
+          "name": "TopicId",
+          "type": "int?"
+        },
+        {
+          "name": "Page",
+          "type": "int"
+        },
+        {
+          "name": "PageSize",
+          "type": "int"
+        }
+      ],
+      "base": "PagingRequest"
+    },
     "ArcadeHistoryResponse": {
       "file": "backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs",
       "fields": [

@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Arcade/Commands/Arcade/ArcadeCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -16,8 +16,8 @@ Topic-based practice for students (`ArcadeController`): imported challenge revis
 
 ## Layout and features
 
-- **Domain (`backend/QuizMate.Domain/Arcade/`):** `ArcadeChallenge`, `ArcadeSession`, `ArcadeSessionTurn`, `ArcadeSessionAnswer`, `ArcadeChallengeProgress`, `IArcadeSessionRepository`; game enum in `backend/QuizMate.Domain/Enums/ArcadeEnums.cs`. `ArcadeSession` owns the rules: `Start`, `Check`, `RetryMistakes`, `Finish`, `GetSummary`.
-- **Application (`backend/QuizMate.Application/Arcade/`):** `ArcadeCommandService` (import, start, check, retry, finish) and `ArcadeQueryService` (topics, session, summary, history); shared read projections in `ArcadeRead.cs`.
+- **Domain (`backend/QuizMate.Domain/Arcade/`):** `ArcadeChallenge`, `ArcadeSession`, `ArcadeSessionTurn`, `ArcadeSessionAnswer`, `ArcadeChallengeProgress`, `IArcadeSessionRepository`, `IArcadeChallengeRepository`; game enum in `backend/QuizMate.Domain/Enums/ArcadeEnums.cs`. `ArcadeSession` owns the rules: `Start`, `Check`, `RetryMistakes`, `Finish`, `GetSummary`.
+- **Application (`backend/QuizMate.Application/Arcade/`):** `ArcadeCommandService` (import, start, check, retry, finish) and `ArcadeQueryService` (topics, session, summary, history); shared read projections in `ArcadeResponseMapper.cs`.
 - **Infrastructure:** `backend/QuizMate.Infrastructure/Repositories/Arcade/ArcadeSessionRepository.cs` and EF configurations under `backend/QuizMate.Infrastructure/Data/Configurations/Arcade/`.
 - **Contracts:** `backend/QuizMate.Contracts/Arcade/ArcadeContracts.cs`. API names stay `items` and `answer`; table names are storage detail.
 
@@ -30,6 +30,12 @@ A topic is listed only with at least 8 approved codes across at least 2 games, c
 ## Jobs and realtime
 
 None. Every check updates the review list inside the same transaction.
+
+## Catalogue and history
+
+`ArcadeChallengeRepository.GetLatestApprovedQuery` selects the latest approved revision per topic and code for both catalogue counts and session creation. Redis stores only playable topic IDs and counts for 60 seconds under `arcade:playable-counts:v1`. Import invalidates this key after saving. A failed cache read falls back to PostgreSQL. Concurrent cache fills or failed invalidations can leave counts stale until expiry.
+
+`ITopicRepository.GetActiveOfficialQuery` checks the full curriculum hierarchy on each read. Student progress and active session IDs are always read for the caller. History uses `ArcadeHistoryRequest` and shared paging, with a default page size of 20 and maximum 100.
 
 ## Permissions
 

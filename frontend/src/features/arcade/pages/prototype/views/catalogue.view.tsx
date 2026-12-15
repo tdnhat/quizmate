@@ -5,7 +5,7 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { SearchBox } from '@/shared/ui/search-box';
 import { ThemeModeControl } from '@/shared/ui/theme-mode-control';
 import { topics } from '../fixtures/topics';
-import type { Topic } from '../models/challenge.model';
+import type { Topic } from '../../../models/challenge.model';
 import type { Progress, Summary } from '../utils/practice';
 
 const row =

@@ -145,8 +145,8 @@
     },
     "arcade": {
       "metrics": {
-        "files": 37,
-        "lines": 3324,
+        "files": 38,
+        "lines": 3347,
         "components": 25,
         "hooks": 10,
         "useQuery": 5,
@@ -156,7 +156,7 @@
         "httpCallSites": 9,
         "filesWithVietnamese": 1,
         "silentCatches": 1,
-        "testFiles": 6,
+        "testFiles": 7,
         "unusedExports": 1
       },
       "folders": [
@@ -164,7 +164,6 @@
         "features/arcade/api",
         "features/arcade/configurations",
         "features/arcade/containers",
-        "features/arcade/fixtures",
         "features/arcade/hooks",
         "features/arcade/models",
         "features/arcade/pages",

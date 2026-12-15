@@ -1,4 +1,4 @@
-import type { Sample, Topic } from '../models/challenge.model';
+import type { Sample, Topic } from '../../../models/challenge.model';
 
 function recall(
 	id: string,

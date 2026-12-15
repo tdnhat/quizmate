@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, ChevronLeft, XCircle } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { cn } from '@/lib/cn';
-import { describe, gameNames, type Sample, type Topic } from '../models/challenge.model';
+import { describe, gameNames, type Sample, type Topic } from '../../../models/challenge.model';
 import { currentAttempt, type Session, type Summary } from '../utils/practice';
 import { ChallengeBoard } from './challenge-board.view';
 

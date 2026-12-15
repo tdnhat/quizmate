@@ -509,7 +509,7 @@
       "name": "useArcadeTopics",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 8,
+      "line": 14,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -522,7 +522,7 @@
       "name": "useArcadeTopic",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 17,
+      "line": 23,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -535,7 +535,7 @@
       "name": "useArcadeHistory",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 27,
+      "line": 33,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -548,7 +548,7 @@
       "name": "useArcadeSession",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 37,
+      "line": 43,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -561,7 +561,7 @@
       "name": "useArcadeSummary",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 48,
+      "line": 54,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -574,7 +574,7 @@
       "name": "useStartArcade",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 58,
+      "line": 69,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -587,7 +587,7 @@
       "name": "useCheckArcade",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 70,
+      "line": 81,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -600,7 +600,7 @@
       "name": "useRetryArcade",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 103,
+      "line": 115,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -613,11 +613,11 @@
       "name": "useFinishArcade",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 111,
+      "line": 123,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "arcade"
       ]
@@ -625,7 +625,7 @@
     {
       "name": "ArcadePrototypePage",
       "kind": "component",
-      "file": "frontend/src/features/arcade/pages/arcade-prototype.page.tsx",
+      "file": "frontend/src/features/arcade/pages/prototype/arcade-prototype.page.tsx",
       "line": 35,
       "default": true,
       "area": "arcade",
@@ -633,6 +633,71 @@
       "importers": 1,
       "importedBy": [
         "app-shell"
+      ]
+    },
+    {
+      "name": "History",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/catalogue.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "Catalogue",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/catalogue.view.tsx",
+      "line": 46,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "ChallengeBoard",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/challenge-board.view.tsx",
+      "line": 28,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "PracticeView",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/practice.view.tsx",
+      "line": 19,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "PracticeSummary",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/practice.view.tsx",
+      "line": 147,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
       ]
     },
     {
@@ -753,45 +818,6 @@
       ]
     },
     {
-      "name": "History",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/catalogue.view.tsx",
-      "line": 14,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
-      "name": "Catalogue",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/catalogue.view.tsx",
-      "line": 46,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
-      "name": "ChallengeBoard",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/challenge-board.view.tsx",
-      "line": 28,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
       "name": "ChallengeFeedback",
       "kind": "component",
       "file": "frontend/src/features/arcade/views/challenge-feedback.view.tsx",
@@ -822,32 +848,6 @@
       "kind": "component",
       "file": "frontend/src/features/arcade/views/practice-history.view.tsx",
       "line": 55,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
-      "name": "PracticeView",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/practice.view.tsx",
-      "line": 19,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
-      "name": "PracticeSummary",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/practice.view.tsx",
-      "line": 147,
       "default": false,
       "area": "arcade",
       "layer": "views",

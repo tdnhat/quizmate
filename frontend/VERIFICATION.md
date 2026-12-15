@@ -444,3 +444,10 @@ These observations cover the local components only. Quiz detail permissions, Mar
 - [ ] Generate overlapping rules, verify unique questions in rule order and check the shortage message.
 - [ ] Save and delete from the drawer. Confirm only the current account's lists and affected detail change, and Back preserves filters.
 - [ ] Import into Studio and verify answer order, subject checks and draft version handling.
+
+## Arcade, round 8 (pending runtime verification)
+
+- [ ] Open the dev prototype and confirm practice and history use fixtures without Arcade API requests.
+- [ ] Start a student session, check an answer and reload. Confirm feedback persists and Check does not refetch the topic title.
+- [ ] Retry mistakes and finish. Verify the topic, summary and both history lists refresh while unrelated sessions stay cached.
+- [ ] Switch students and verify review counts and unfinished sessions belong to the signed-in student.
