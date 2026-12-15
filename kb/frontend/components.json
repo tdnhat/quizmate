@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 332,
-    "hook": 149,
+    "component": 333,
+    "hook": 148,
     "context": 0,
     "provider": 1,
-    "unused": 36,
-    "unreferencedFiles": 5,
+    "unused": 35,
+    "unreferencedFiles": 3,
     "unresolvedImports": 0
   },
   "items": [
@@ -79,7 +79,7 @@
       "name": "PersonaSettings",
       "kind": "component",
       "file": "frontend/src/features/account/containers/persona-settings.container.tsx",
-      "line": 24,
+      "line": 23,
       "default": false,
       "area": "account",
       "layer": "containers",
@@ -288,6 +288,32 @@
       "kind": "component",
       "file": "frontend/src/features/account/views/register-form.view.tsx",
       "line": 29,
+      "default": false,
+      "area": "account",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "StudentSettingsView",
+      "kind": "component",
+      "file": "frontend/src/features/account/views/student-settings.view.tsx",
+      "line": 20,
+      "default": false,
+      "area": "account",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "TeacherSettingsView",
+      "kind": "component",
+      "file": "frontend/src/features/account/views/teacher-settings.view.tsx",
+      "line": 18,
       "default": false,
       "area": "account",
       "layer": "views",
@@ -1452,7 +1478,7 @@
       "name": "useManagedSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 32,
+      "line": 65,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1465,7 +1491,7 @@
       "name": "useManagedTopics",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 40,
+      "line": 73,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1478,7 +1504,7 @@
       "name": "useSaveSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 47,
+      "line": 80,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1491,7 +1517,7 @@
       "name": "useToggleSubjectFeatured",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 112,
+      "line": 145,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1504,7 +1530,7 @@
       "name": "useToggleSubjectActive",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 120,
+      "line": 153,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1517,7 +1543,7 @@
       "name": "useReorderSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 131,
+      "line": 164,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1530,7 +1556,7 @@
       "name": "useDeleteSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 140,
+      "line": 173,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1543,7 +1569,7 @@
       "name": "useSaveTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 154,
+      "line": 187,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1556,7 +1582,7 @@
       "name": "useDeactivateTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 179,
+      "line": 212,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1569,7 +1595,7 @@
       "name": "useDeleteTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 193,
+      "line": 226,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1634,7 +1660,7 @@
       "name": "useDeleteLevel",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 49,
+      "line": 51,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1647,7 +1673,7 @@
       "name": "useToggleLevel",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 54,
+      "line": 56,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1660,7 +1686,7 @@
       "name": "useSaveLevel",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 59,
+      "line": 61,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1935,7 +1961,7 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "account",
         "curriculum"
@@ -1984,7 +2010,7 @@
       "name": "DiscoverContainer",
       "kind": "component",
       "file": "frontend/src/features/discover/containers/discover.container.tsx",
-      "line": 22,
+      "line": 19,
       "default": true,
       "area": "discover",
       "layer": "containers",
@@ -1997,24 +2023,11 @@
       "name": "useDiscoverSubjects",
       "kind": "hook",
       "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 9,
+      "line": 6,
       "default": false,
       "area": "discover",
       "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "discover"
-      ]
-    },
-    {
-      "name": "useRecommendedQuizzes",
-      "kind": "hook",
-      "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 33,
-      "default": false,
-      "area": "discover",
-      "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "discover"
       ]
@@ -2023,7 +2036,7 @@
       "name": "useOpenRooms",
       "kind": "hook",
       "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 47,
+      "line": 15,
       "default": false,
       "area": "discover",
       "layer": "hooks",
@@ -3501,8 +3514,9 @@
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "discover",
         "quizzes"
       ]
     },
@@ -3931,7 +3945,7 @@
       "name": "useUpdateReview",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 41,
+      "line": 42,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -3944,7 +3958,7 @@
       "name": "useDeleteReview",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 59,
+      "line": 61,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -3957,7 +3971,7 @@
       "name": "useReviewDetail",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 71,
+      "line": 74,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -4268,7 +4282,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 21,
+      "importers": 22,
       "importedBy": [
         "account",
         "analytics",
@@ -4757,7 +4771,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 90,
+      "importers": 92,
       "importedBy": [
         "account",
         "analytics",
@@ -4787,7 +4801,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 20,
+      "importers": 22,
       "importedBy": [
         "account",
         "app-shell",
@@ -4806,7 +4820,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 19,
+      "importers": 21,
       "importedBy": [
         "account",
         "app-shell",
@@ -4825,7 +4839,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 15,
       "importedBy": [
         "account",
         "app-shell",
@@ -4858,7 +4872,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 20,
+      "importers": 22,
       "importedBy": [
         "account",
         "app-shell",
@@ -5389,7 +5403,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 31,
+      "importers": 32,
       "importedBy": [
         "account",
         "analytics",
@@ -5728,7 +5742,7 @@
       "name": "TabLinks",
       "kind": "component",
       "file": "frontend/src/shared/ui/routed-tabs/routed-tabs.tsx",
-      "line": 22,
+      "line": 20,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5736,17 +5750,6 @@
       "importedBy": [
         "classrooms"
       ]
-    },
-    {
-      "name": "RoutedTabs",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/routed-tabs/routed-tabs.tsx",
-      "line": 60,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
     },
     {
       "name": "RowActions",
@@ -6621,8 +6624,6 @@
     }
   ],
   "unreferencedFiles": [
-    "frontend/src/features/account/index.ts",
-    "frontend/src/features/discover/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",
     "frontend/src/shared/ui/form.tsx"

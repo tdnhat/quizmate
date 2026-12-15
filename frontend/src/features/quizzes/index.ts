@@ -1,3 +1,4 @@
+export { usePopularQuizzes } from './hooks/quizzes.queries';
 export { quizzesApi } from './api/quizzes.api';
 export { quizzesKeys } from './hooks/quizzes.keys';
 export type { ListQuizzesRequest } from './models/request/quiz-list-filter.request';

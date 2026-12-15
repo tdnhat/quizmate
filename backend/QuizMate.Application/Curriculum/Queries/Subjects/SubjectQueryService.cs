@@ -11,9 +11,12 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
     internal sealed class SubjectQueryService : ISubjectQueryService
     {
         private readonly ISubjectRepository _subjectRepo;
+        private readonly ICurriculumCache _curriculumCache;
 
-        public SubjectQueryService(ISubjectRepository subjectRepo)
+        public SubjectQueryService(ISubjectRepository subjectRepo
+            , ICurriculumCache curriculumCache)
         {
+            _curriculumCache = curriculumCache;
             _subjectRepo = subjectRepo;
         }
 
@@ -37,7 +40,7 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
                 query = query.Where(subject => subject.Grade.CurriculumId == request.CurriculumId.Value);
             }
 
-            if (request.GradeId.HasValue)
+            if (!request.Discover && request.GradeId.HasValue)
             {
                 query = query.Where(subject => subject.GradeId == request.GradeId.Value);
             }
@@ -52,20 +55,41 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
                 query = query.Where(subject => subject.IsFeatured == request.IsFeatured.Value);
             }
 
-            return query
+            if (request.Discover)
+            {
+                // Pick one group before counting and paging, so a short grade list stays grade-only.
+                var candidates = query;
+                var gradeId = request.GradeId;
+                query = candidates.Where(subject =>
+                    candidates.Any(candidate => candidate.GradeId == gradeId)
+                        ? subject.GradeId == gradeId
+                        : !candidates.Any(candidate => candidate.IsFeatured) || subject.IsFeatured);
+            }
+
+            Task<PagingResult<SubjectResponse>> LoadAsync() => query
                 .OrderBy(subject => subject.DisplayOrder)
                 .ThenBy(subject => subject.Id)
                 .Select(SubjectResponse.GetSelection())
                 .ToPagingResultAsync(request, cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(request.Search) || request.Page != 1)
+            {
+                return LoadAsync();
+            }
+
+            var key = $"subjects:{request.CurriculumId}:{request.GradeId}:{request.EducationStage}:" +
+                $"{request.IsFeatured}:{request.IsActive}:{request.Discover}:{request.PageSize}";
+            return _curriculumCache.GetAsync(key, LoadAsync, cancellationToken);
         }
 
         public Task<List<SubjectResponse>> ListByGradeAsync(int gradeId, CancellationToken cancellationToken) =>
-            _subjectRepo.GetActiveByGradeQuery(gradeId)
-                .AsNoTracking()
-                .OrderBy(subject => subject.DisplayOrder)
-                .ThenBy(subject => subject.Id)
-                .Select(SubjectResponse.GetSelection())
-                .ToListAsync(cancellationToken);
+            _curriculumCache.GetAsync($"grade-subjects:{gradeId}", () =>
+                _subjectRepo.GetActiveByGradeQuery(gradeId)
+                    .AsNoTracking()
+                    .OrderBy(subject => subject.DisplayOrder)
+                    .ThenBy(subject => subject.Id)
+                    .Select(SubjectResponse.GetSelection())
+                    .ToListAsync(cancellationToken), cancellationToken);
 
         public async Task<SubjectResponse> GetByIdAsync(int id, CancellationToken cancellationToken) =>
             await _subjectRepo.GetActiveQuery()

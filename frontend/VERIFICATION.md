@@ -451,3 +451,7 @@ These observations cover the local components only. Quiz detail permissions, Mar
 - [ ] Start a student session, check an answer and reload. Confirm feedback persists and Check does not refetch the topic title.
 - [ ] Retry mistakes and finish. Verify the topic, summary and both history lists refresh while unrelated sessions stay cached.
 - [ ] Switch students and verify review counts and unfinished sessions belong to the signed-in student.
+
+## Refactor round 9 · 2026-12-15
+
+Pending runtime verification. Run the Discover and curriculum management query specs. Check subject fallback, Library tab navigation with browser history, one toast per failed review mutation, and save/discard behavior on student and teacher settings.

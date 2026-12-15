@@ -30,6 +30,7 @@ export function useCreateReview(quizId: number) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: (request: SubmitQuizReviewRequest) => reviewsApi.create(quizId, request),
 		onSuccess: () => {
 			notify.success(REVIEWS_MESSAGES.toasts.created);
@@ -42,6 +43,7 @@ export function useUpdateReview(quizId: number) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: ({
 			reviewId,
 			request,
@@ -60,6 +62,7 @@ export function useDeleteReview(quizId: number) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: (reviewId: number) => reviewsApi.remove(quizId, reviewId),
 		onSuccess: () => {
 			notify.success(REVIEWS_MESSAGES.toasts.deleted);

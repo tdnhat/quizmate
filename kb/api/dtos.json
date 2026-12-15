@@ -2302,6 +2302,10 @@
       "file": "backend/QuizMate.Contracts/Curriculum/Requests/SubjectRequests.cs",
       "fields": [
         {
+          "name": "Discover",
+          "type": "bool"
+        },
+        {
           "name": "Search",
           "type": "string?"
         },

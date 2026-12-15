@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { tabListStyles, tabStyles } from '../tabs';
 import { UI_MESSAGES } from '../ui-messages.const';
@@ -12,17 +12,15 @@ export interface RoutedTabItem {
 	currentSection?: boolean;
 }
 
-export interface RoutedTabsProps {
+export interface TabLinksProps {
 	tabs: RoutedTabItem[];
 	label?: string;
-	className?: string;
-	contentClassName?: string;
 }
 
 export function TabLinks({
 	tabs,
 	label = UI_MESSAGES.common.tabs,
-}: Pick<RoutedTabsProps, 'tabs' | 'label'>) {
+}: TabLinksProps) {
 	return (
 		<nav aria-label={label} className={tabListStyles}>
 			{tabs.map((tab) =>
@@ -54,16 +52,5 @@ export function TabLinks({
 				),
 			)}
 		</nav>
-	);
-}
-
-export function RoutedTabs({ tabs, label, className, contentClassName }: RoutedTabsProps) {
-	return (
-		<div className={cn('space-y-4', className)}>
-			<TabLinks tabs={tabs} label={label} />
-			<div className={contentClassName}>
-				<Outlet />
-			</div>
-		</div>
 	);
 }

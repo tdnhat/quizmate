@@ -7,7 +7,7 @@ exemplar: frontend/src/features/curriculum/containers/subject-detail.container.t
 target: "features/curriculum (browse and subject picker) — Frontend V2 plan §13.2, Phase 12"
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -38,7 +38,7 @@ Both routes sit under `RequireAuth` + `AppLayout`. `GET subjects` returns active
 
 - Request bodies carry `EducationStage` as a number (`EDUCATION_STAGE_VALUES` in `frontend/src/shared/types/enums.ts`); responses carry the name.
 - `SubjectPickerContainer` derives curriculum and grade from `GET subjects/{id}` when the caller does not know them; remount it (change its `key`) when the whole form is replaced.
-- Curriculum management mutations invalidate `curriculumKeys.all`; quiz mutations do not, so subject quiz lists refresh after `staleTime`.
+- Curriculum management mutations invalidate affected public curriculum keys; quiz mutations do not, so subject quiz lists refresh after `staleTime`.
 
 ## V2 target
 

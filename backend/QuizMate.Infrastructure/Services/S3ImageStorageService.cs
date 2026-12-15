@@ -56,8 +56,18 @@ namespace QuizMate.Infrastructure.Services
 
         public Task<string> UploadQuizThumbnailAsync(FileUpload file, CancellationToken cancellationToken = default) =>
             UploadAsync(file, QUIZ_THUMBNAILS_FOLDER, cancellationToken);
-        public Task<string> UploadUserAvatarAsync(FileUpload file, CancellationToken cancellationToken = default) =>
-            UploadAsync(file, USER_AVATARS_FOLDER, cancellationToken);
+
+        public async Task<string> UploadUserAvatarAsync(FileUpload file, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (file.Length <= 0 || file.Length > MAX_FILE_SIZE_BYTES)
+            {
+                throw new BadRequestException("Avatar must be between 1 byte and 5 MB.");
+            }
+
+            using var avatar = AvatarEncoder.Encode(file.Content);
+            return await UploadAsync(avatar, USER_AVATARS_FOLDER, cancellationToken);
+        }
 
         public Task<string> DestroyThumbnailAsync(string publicId, CancellationToken cancellationToken = default) =>
             DeleteAsync(QUIZ_THUMBNAILS_FOLDER, publicId, cancellationToken);

@@ -11,10 +11,13 @@ namespace QuizMate.Application.Curriculum.Queries.Grades
     {
         private readonly ICurrentUser _currentUser;
         private readonly IGradeRepository _gradeRepo;
+        private readonly ICurriculumCache _curriculumCache;
 
         public GradeQueryService(IGradeRepository gradeRepo
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , ICurriculumCache curriculumCache)
         {
+            _curriculumCache = curriculumCache;
             _currentUser = currentUser;
             _gradeRepo = gradeRepo;
         }
@@ -30,11 +33,12 @@ namespace QuizMate.Application.Curriculum.Queries.Grades
                 query = query.Where(grade => grade.EducationStage == educationStage.Value);
             }
 
-            return query
-                .OrderBy(grade => grade.DisplayOrder)
-                .ThenBy(grade => grade.Id)
-                .Select(GradeResponse.GetSelection())
-                .ToListAsync(cancellationToken);
+            return _curriculumCache.GetAsync($"grades:{curriculumId}:{educationStage}:{includeInactive && _currentUser.IsAdmin}", () =>
+                query
+                    .OrderBy(grade => grade.DisplayOrder)
+                    .ThenBy(grade => grade.Id)
+                    .Select(GradeResponse.GetSelection())
+                    .ToListAsync(cancellationToken), cancellationToken);
         }
 
         public async Task<GradeResponse> GetByIdAsync(int id, bool includeInactive, CancellationToken cancellationToken) =>

@@ -7,7 +7,7 @@ exemplar: frontend/src/features/curriculum-management/containers/curriculum-mana
 target: "features/curriculum-management, the V2 reference feature — Frontend V2 plan §11, Phase 12"
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -25,7 +25,7 @@ Admin maintenance of subjects and their official topics: the paged, searchable s
 
 ## Data and state
 
-- Keys: `frontend/src/features/curriculum-management/hooks/curriculum-management.keys.ts`. Every mutation in `curriculum-management.queries.ts` invalidates `curriculumManagementKeys.all` and `curriculumKeys.all`.
+- Keys: `frontend/src/features/curriculum-management/hooks/curriculum-management.keys.ts`. Mutations invalidate affected management and public query keys by entity type.
 - The two subject toggles are the only optimistic updates: they patch every cached list page and roll back on error; the caller reports the error.
 - Filters (search, curriculum, grade, status, featured, page) live in the URL; dialog target and busy row ids live in the reducer in `frontend/src/features/curriculum-management/hooks/use-curriculum-management-state.ts` (`createInitialState()`).
 - Realtime: none.

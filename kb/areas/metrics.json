@@ -141,7 +141,7 @@
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 239,
+      "cs_files": 241,
       "migrations": 0,
       "tests": 0
     },
@@ -156,14 +156,14 @@
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 140,
+      "cs_files": 142,
       "migrations": 12,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
       "cs_files": 30,
       "migrations": 0,
-      "tests": 592
+      "tests": 596
     }
   }
 }

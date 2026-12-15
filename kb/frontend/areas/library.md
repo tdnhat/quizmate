@@ -7,7 +7,7 @@ exemplar: frontend/src/features/library/hooks/library.queries.ts
 target: "features/library (authoring quizzes, saved quizzes, result history, hosted sessions) — Frontend V2 plan §6"
 owner: frontend
 status: as-built
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -37,12 +37,11 @@ The signed-in user's own material, in four tabs: quizzes they author (edit, dupl
 
 - Quiz writes use the shared cache prefix in `frontend/src/shared/api/library-key.ts`. Importing the Library barrel here would reintroduce a cycle through Studio and quiz queries.
 - `useToggleSavedQuiz` (saved tab, fixed "unsaved" toast) and `useToggleSavedStatus` (detail page, caller's toast, writes `libraryKeys.savedStatus`) share the API call; keep their invalidation in step.
-- `RoutedTabs` in `frontend/src/shared/ui/routed-tabs/` was built for this kind of URL tab and is unused; the container renders its own tab buttons.
 - Archive and delete change public lists too; `quizzesKeys` and `curriculumKeys` are not invalidated, so browse pages refresh only after `staleTime`.
 
 ## V2 target
 
-Done, including result history (plan D3). Remaining: adopt `RoutedTabs` or delete it (plan §14 DoD 2).
+Done, including result history (plan D3).
 
 ## Read next
 

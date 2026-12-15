@@ -10,10 +10,13 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
     {
         private readonly ITopicRepository _topicRepo;
         private readonly ICurrentUser _currentUser;
+        private readonly ICurriculumCache _curriculumCache;
 
         public TopicQueryService(ITopicRepository topicRepo
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , ICurriculumCache curriculumCache)
         {
+            _curriculumCache = curriculumCache;
             _topicRepo = topicRepo;
             _currentUser = currentUser;
         }
@@ -22,12 +25,13 @@ namespace QuizMate.Application.Curriculum.Queries.Topics
         {
             int? callerId = _currentUser.IsAuthenticated ? _currentUser.Id : null;
 
-            return _topicRepo.GetActiveVisibleBySubjectQuery(subjectId, callerId)
-                .AsNoTracking()
-                .OrderBy(topic => topic.DisplayOrder)
-                .ThenBy(topic => topic.Id)
-                .Select(TopicResponse.GetSelection())
-                .ToListAsync(cancellationToken);
+            return _curriculumCache.GetAsync($"topics:{subjectId}:{callerId}", () =>
+                _topicRepo.GetActiveVisibleBySubjectQuery(subjectId, callerId)
+                    .AsNoTracking()
+                    .OrderBy(topic => topic.DisplayOrder)
+                    .ThenBy(topic => topic.Id)
+                    .Select(TopicResponse.GetSelection())
+                    .ToListAsync(cancellationToken), cancellationToken);
         }
 
         public async Task<TopicResponse> GetByIdAsync(int id, CancellationToken cancellationToken)

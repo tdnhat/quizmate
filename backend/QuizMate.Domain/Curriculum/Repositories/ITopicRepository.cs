@@ -17,6 +17,8 @@ namespace QuizMate.Domain.Curriculum.Repositories
 
         IQueryable<Topic> GetActiveVisibleByIdQuery(int id, int? callerId, bool isAdmin);
 
+        Task<bool> IsAncestorAsync(int topicId, int descendantId, CancellationToken cancellationToken);
+
         Task<bool> HasChildrenAsync(int topicId, CancellationToken cancellationToken);
     }
 }

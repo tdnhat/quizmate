@@ -99,7 +99,7 @@ namespace QuizMate.Application.Account.Commands.Auth
             };
         }
 
-        public async Task<UserResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
+        public async Task<UserResponse> LoginAsync(LoginRequest request, string? clientIp, CancellationToken cancellationToken)
         {
             var identifier = !string.IsNullOrWhiteSpace(request.Identifier)
                 ? request.Identifier.Trim()
@@ -109,7 +109,7 @@ namespace QuizMate.Application.Account.Commands.Auth
                 throw new BadRequestException("An email or username is required.");
             }
 
-            var partition = GetLoginPartition(identifier);
+            var partition = GetLoginPartition(identifier, clientIp);
             await _rateLimitService.EnsureNotLimitedAsync(RateLimitPolicy.LoginFailure, partition, cancellationToken);
 
             var user = await FindByIdentifierAsync(identifier, cancellationToken);
@@ -170,8 +170,8 @@ namespace QuizMate.Application.Account.Commands.Auth
                 ?? await _userManager.FindByEmailAsync(identifier);
         }
 
-        private static string GetLoginPartition(string identifier) =>
-            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identifier.Trim().ToUpperInvariant())));
+        private static string GetLoginPartition(string identifier, string? clientIp) =>
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{clientIp}|{identifier.Trim().ToUpperInvariant()}")));
 
         private Task<AppUser?> FindByEmailAsync(string email, CancellationToken cancellationToken)
         {

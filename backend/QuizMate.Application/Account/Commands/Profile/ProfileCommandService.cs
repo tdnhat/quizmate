@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Caching;
-using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Account;
 using QuizMate.Application.Account.Jobs;
 using QuizMate.Application.Common;
@@ -24,39 +23,36 @@ namespace QuizMate.Application.Account.Commands.Profile
         private readonly IUserSecurityStampCache _userSecurityStampCache;
         private readonly IImageStorage _imageStorage;
         private readonly ILogger<ProfileCommandService> _logger;
-        private readonly OnDeleteAvatarImageJob _onDeleteAvatarImageJob;
+        private readonly IAvatarCleanupQueue _avatarCleanupQueue;
         private readonly IStudentProfileRepository _studentProfileRepo;
         private readonly ITeacherProfileRepository _teacherProfileRepo;
         private readonly ICurriculumRepository _curriculumRepo;
         private readonly IGradeRepository _gradeRepo;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IBackgroundJobManager? _backgroundJobManager;
 
         public ProfileCommandService(UserManager<AppUser> userManager
             , IAccountUserProvider accountUserProvider
             , IUserSecurityStampCache userSecurityStampCache
             , IImageStorage imageStorage
             , ILogger<ProfileCommandService> logger
-            , OnDeleteAvatarImageJob onDeleteAvatarImageJob
+            , IAvatarCleanupQueue avatarCleanupQueue
             , IStudentProfileRepository studentProfileRepo
             , ITeacherProfileRepository teacherProfileRepo
             , ICurriculumRepository curriculumRepo
             , IGradeRepository gradeRepo
-            , IUnitOfWork unitOfWork
-            , IBackgroundJobManager? backgroundJobManager = null)
+            , IUnitOfWork unitOfWork)
         {
             _userManager = userManager;
             _accountUserProvider = accountUserProvider;
             _userSecurityStampCache = userSecurityStampCache;
             _imageStorage = imageStorage;
             _logger = logger;
-            _onDeleteAvatarImageJob = onDeleteAvatarImageJob;
+            _avatarCleanupQueue = avatarCleanupQueue;
             _studentProfileRepo = studentProfileRepo;
             _teacherProfileRepo = teacherProfileRepo;
             _curriculumRepo = curriculumRepo;
             _gradeRepo = gradeRepo;
             _unitOfWork = unitOfWork;
-            _backgroundJobManager = backgroundJobManager;
         }
 
         public async Task<int> UpdateAsync(UpdateProfileRequest request, CancellationToken cancellationToken)
@@ -115,13 +111,13 @@ namespace QuizMate.Application.Account.Commands.Profile
             var update = await _userManager.UpdateAsync(user);
             if (!update.Succeeded && previousAvatarUrl != avatarUrl)
             {
-                await DeleteAvatarImageAsync(user.Id, avatarUrl, cancellationToken);
+                QueueAvatarCleanup(user.Id, avatarUrl);
             }
 
             update.EnsureSucceeded();
             if (previousAvatarUrl != null && previousAvatarUrl != avatarUrl)
             {
-                await DeleteAvatarImageAsync(user.Id, previousAvatarUrl, cancellationToken);
+                QueueAvatarCleanup(user.Id, previousAvatarUrl);
             }
 
             return new AvatarResponse { AvatarUrl = avatarUrl };
@@ -138,7 +134,7 @@ namespace QuizMate.Application.Account.Commands.Profile
             var previousAvatarUrl = user.AvatarUrl;
             user.ResetAvatar();
             (await _userManager.UpdateAsync(user)).EnsureSucceeded();
-            await DeleteAvatarImageAsync(user.Id, previousAvatarUrl, cancellationToken);
+            QueueAvatarCleanup(user.Id, previousAvatarUrl);
             return new AvatarResponse { AvatarUrl = user.AvatarUrl };
         }
 
@@ -258,29 +254,16 @@ namespace QuizMate.Application.Account.Commands.Profile
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        private async Task DeleteAvatarImageAsync(int userId, string avatarUrl, CancellationToken cancellationToken)
+        private void QueueAvatarCleanup(int userId, string avatarUrl)
         {
-            var publicId = _imageStorage.GetPublicId(avatarUrl);
-            if (_backgroundJobManager != null)
-            {
-                try
-                {
-                    _backgroundJobManager.Enqueue<OnDeleteAvatarImageJob>(_ => _.ExecuteAsync(publicId, CancellationToken.None));
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Could not enqueue avatar cleanup for user {UserId}", userId);
-                }
-            }
-
             try
             {
-                await _onDeleteAvatarImageJob.ExecuteAsync(publicId, cancellationToken);
+                var publicId = _imageStorage.GetPublicId(avatarUrl);
+                _avatarCleanupQueue.Enqueue(publicId);
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                _logger.LogWarning(ex, "Could not delete an unused avatar image for user {UserId}", userId);
+                _logger.LogWarning(exception, "Could not enqueue avatar cleanup for user {UserId}", userId);
             }
         }
     }

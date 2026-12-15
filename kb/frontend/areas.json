@@ -33,9 +33,9 @@
     "shared": {
       "metrics": {
         "files": 118,
-        "lines": 6543,
+        "lines": 6530,
         "filesOver300": 1,
-        "components": 152,
+        "components": 151,
         "hooks": 12,
         "providers": 1,
         "useQuery": 1,
@@ -45,7 +45,7 @@
         "toast": 4,
         "paletteClasses": 14,
         "testFiles": 16,
-        "unusedExports": 35,
+        "unusedExports": 34,
         "unreferencedFiles": 3
       },
       "folders": [
@@ -77,16 +77,14 @@
     },
     "account": {
       "metrics": {
-        "files": 17,
-        "lines": 1825,
-        "filesOver300": 1,
-        "components": 8,
+        "files": 18,
+        "lines": 1879,
+        "components": 10,
         "hooks": 10,
         "useMutation": 8,
         "useState": 2,
         "httpCallSites": 11,
-        "testFiles": 3,
-        "unreferencedFiles": 1
+        "testFiles": 3
       },
       "folders": [
         "features/account",
@@ -220,7 +218,7 @@
     "curriculum": {
       "metrics": {
         "files": 17,
-        "lines": 1422,
+        "lines": 1429,
         "components": 6,
         "hooks": 9,
         "useQuery": 8,
@@ -242,7 +240,7 @@
     "curriculum-management": {
       "metrics": {
         "files": 26,
-        "lines": 2907,
+        "lines": 2949,
         "filesOver300": 2,
         "components": 12,
         "hooks": 18,
@@ -250,7 +248,7 @@
         "useMutation": 8,
         "useState": 7,
         "httpCallSites": 26,
-        "testFiles": 3
+        "testFiles": 4
       },
       "folders": [
         "features/curriculum-management",
@@ -265,12 +263,12 @@
     },
     "discover": {
       "metrics": {
-        "files": 8,
-        "lines": 400,
+        "files": 6,
+        "lines": 359,
         "components": 3,
-        "hooks": 3,
-        "useQuery": 3,
-        "unreferencedFiles": 1
+        "hooks": 2,
+        "useQuery": 2,
+        "testFiles": 1
       },
       "folders": [
         "features/discover",
@@ -414,7 +412,7 @@
     "quizzes": {
       "metrics": {
         "files": 48,
-        "lines": 4773,
+        "lines": 4774,
         "filesOver300": 1,
         "components": 25,
         "hooks": 13,
@@ -439,7 +437,7 @@
     "reviews": {
       "metrics": {
         "files": 13,
-        "lines": 789,
+        "lines": 792,
         "components": 4,
         "hooks": 6,
         "useQuery": 3,

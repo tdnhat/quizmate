@@ -70,7 +70,7 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 - [ ] Gom các bộ sinh mã (invite trong Family, join code trong Classroom) về một `IJoinCodeGenerator`. Thay `ShuffleInPlace` lặp lại bằng `Random.Shared.Shuffle`.
 - [ ] `QuizMate.Infrastructure/Hangfire/BackgroundJobManager.cs`: job được park ở `DateTimeOffset.MaxValue` sẽ kẹt mãi nếu process chết giữa chừng. Thêm job quét định kỳ *(cần xác minh)*.
 - [ ] Dùng `Configure<>` + `ValidateDataAnnotations().ValidateOnStart()` cho JWT, Email, S3 và AI settings trong `QuizMate.Infrastructure/DependencyInjection.cs`.
-- [ ] Bảo mật trong `QuizMate.Api/DependencyInjection.cs` và `QuizMate.Api/Extensions/WebApplicationExtensions.cs`. `KnownNetworks`/`KnownProxies` bị xóa, nên client có thể giả `X-Forwarded-For` và vượt rate limit. Đổi `X-XSS-Protection` sang `0`, thêm `Referrer-Policy` và CSP cho API. Sửa comment Azure/Render cho khớp hạ tầng thật *(cần xác minh)*.
+- [ ] Bảo mật trong `QuizMate.Api/DependencyInjection.cs` và `QuizMate.Api/Extensions/WebApplicationExtensions.cs`. Đợt 9 đã giới hạn proxy tin cậy cho forwarded headers. Đổi `X-XSS-Protection` sang `0`, thêm `Referrer-Policy` và CSP cho API. Sửa comment Azure/Render cho khớp hạ tầng thật *(cần xác minh)*.
 - [ ] Bỏ `#region` trong `QuizMate.Infrastructure/Caching/CacheConst.cs` và `CacheKeys.cs`. Đánh dấu `sealed` cho các job và hub còn thiếu.
 
 ### Frontend dùng chung
@@ -250,13 +250,14 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ## Đợt 9 · Curriculum, Discover, Library, Reviews, Account
 
-- [ ] **Curriculum (BE):** cache Redis cho các đọc taxonomy, invalidate khi admin ghi. Thay `EnsureNotOwnAncestorAsync` (một query mỗi cấp) bằng CTE đệ quy. Ưu tiên thấp.
-- [ ] **Curriculum-management (FE, feature tham chiếu):** `hooks/levels.queries.ts` có 4 key viết tay ngoài factory, nên feature mẫu đang vi phạm chính quy tắc của nó. Đưa các key đó vào `curriculum-management.keys.ts` và thu hẹp `invalidateCurriculum`. Làm việc này sớm, vì các feature khác chép theo feature mẫu.
-- [ ] **Discover (FE):** `useRecommendedQuizzes` gửi đúng request của `usePopularQuizzes` nhưng dưới `discoverKeys`. `useDiscoverSubjects` gọi tuần tự tới 3 lần. Dùng lại key của quizzes và curriculum, xóa `discoverKeys` không ai import, và thêm test (hiện chưa có test nào).
-- [ ] **Library (FE):** `library.container.tsx` tự dựng tab `?tab=` trong khi `RoutedTabs` không được dùng. Chọn một trong hai và xóa phần còn lại.
-- [ ] **Reviews (FE):** lỗi tạo hoặc sửa review bị toast hai lần, một từ `onError` toàn cục và một từ `notify.error` trong catch. Thêm `skipGlobalError` hoặc bỏ toast trong catch.
-- [ ] **Account:** `ProfileCommandService.UploadAvatarAsync` chưa giới hạn kích thước và chưa resize trên S3. Thêm `RequestSizeLimit`, resize hoặc chuyển WebP. Đổi `_ => _.ExecuteAsync` thành `job => …` và bỏ fallback đồng bộ. Rate limit đăng nhập đang chỉ phân vùng theo identifier, nên ai cũng có thể khóa tài khoản người khác; thêm thành phần IP. Thống nhất thư mục `Configurations/Identity` với `Account`.
-- [ ] **Account (FE):** tách `persona-settings.container.tsx` (334 dòng) thành các form view. Xóa `account/index.ts` không ai import.
+- [x] **Curriculum BE** dùng Redis cho danh sách taxonomy và trang đầu môn học không tìm kiếm. Đổi phiên bản cache sau khi ghi, TTL 2 phút. Kiểm tra tổ tiên bằng một CTE đệ quy thay cho một truy vấn mỗi cấp.
+- [x] **Curriculum management** đưa bốn key vào factory và giới hạn invalidation theo loại dữ liệu cùng các danh sách phụ thuộc.
+- [x] **Discover** dùng lại `usePopularQuizzes` và `curriculumKeys.subjectList`. Với `discover=true`, từ tối đa ba request môn học xuống một. Chọn nhóm đầu tiên có dữ liệu theo thứ tự khối lớp, nổi bật, đang hoạt động.
+- [x] **Library** giữ tab theo URL và bỏ `RoutedTabs` thừa.
+- [x] **Reviews** chỉ hiện lỗi cục bộ khi tạo, sửa hoặc xóa.
+- [x] **Account BE** giữ giới hạn request 6 MiB và file 5 MiB, chuyển avatar S3 sang WebP tĩnh tối đa 512 px, giới hạn đầu vào 24 MP. Xóa ảnh cũ qua hàng đợi. Đếm đăng nhập lỗi theo identifier và IP, giới hạn proxy tin cậy, đổi thư mục cấu hình thành Account.
+- [x] **Account FE** tách view học sinh và giáo viên, bỏ barrel không dùng.
+- [ ] Chạy các test Auth, Curriculum, Discover và curriculum management đã bổ sung. Kiểm tra Redis, proxy, upload S3, tab Library, toast Reviews và hai form trên môi trường chạy thật. Các số truy vấn và request trên dựa vào luồng code, chưa đo runtime.
 
 ---
 

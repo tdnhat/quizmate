@@ -89,10 +89,6 @@
       "status": "dead",
       "note": "No importer. Keep only if a screen adopts it and it appears on /__ui (plan §14 DoD 2)."
     },
-    "RoutedTabs": {
-      "status": "dead",
-      "note": "No importer; library renders its own ?tab= buttons. Adopt it in library or delete it (plan §14 DoD 2)."
-    },
     "frontend/src/shared/hooks/use-debounced-value.ts": {
       "status": "dead",
       "note": "No importer; SearchBox debounces internally."
@@ -101,21 +97,21 @@
       "status": "dead",
       "note": "No importer; schemas take their messages from each feature's messages.const.ts. Use it for shared zod messages or delete it."
     },
-    "frontend/src/features/account/index.ts": {
-      "status": "current",
-      "note": "Public API with no importer yet; not dead."
-    },
     "frontend/src/features/curriculum-management/index.ts": {
       "status": "current",
       "note": "Public API of the reference feature (curriculumManagementKeys) with no importer yet; not dead."
     },
-    "frontend/src/features/discover/index.ts": {
-      "status": "current",
-      "note": "Exports discoverKeys only; no importer yet."
-    },
     "frontend/src/features/landing/components": {
       "status": "legacy",
       "note": "Marketing sections still use raw palette classes (cyan-*, gray-*, slate-*) and default exports in a components/ folder. scripts/check-tailwind.mjs tolerates the existing ones as a recorded exception (excluded prefix, replaced in Phase 11 by a shrink-only baseline). Do not add more; tokenise with identical pixels (plan §14 DoD 1)."
+    },
+    "StudentSettingsView": {
+      "status": "current",
+      "note": "Student form rendered by the persona settings container."
+    },
+    "TeacherSettingsView": {
+      "status": "current",
+      "note": "Teacher form rendered by the persona settings container."
     }
   },
   "removed": {

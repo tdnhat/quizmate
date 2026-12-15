@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.Curriculum.Requests;
 using QuizMate.Contracts.Curriculum.Responses;
@@ -16,12 +15,15 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
         private readonly ISubjectRepository _subjectRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
+        private readonly ICurriculumCache _curriculumCache;
 
         public TopicCommandService(ITopicRepository topicRepo
             , ISubjectRepository subjectRepo
             , IUnitOfWork unitOfWork
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , ICurriculumCache curriculumCache)
         {
+            _curriculumCache = curriculumCache;
             _topicRepo = topicRepo;
             _subjectRepo = subjectRepo;
             _unitOfWork = unitOfWork;
@@ -44,6 +46,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 
             _topicRepo.Add(topic);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return topic.Id;
         }
 
@@ -70,6 +73,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             await EnsureOfficialSlugIsFreeAsync(topic.SubjectId, topic.Slug, topic.Id, cancellationToken);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return topic.Id;
         }
 
@@ -87,6 +91,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             await EnsureNoChildrenAsync(id, cancellationToken);
             _topicRepo.Remove(topic);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
         }
 
         public async Task<int> CreateCustomAsync(CreateTopicRequest request, CancellationToken cancellationToken)
@@ -107,6 +112,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 
             _topicRepo.Add(topic);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return topic.Id;
         }
 
@@ -127,6 +133,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             await EnsureCustomSlugIsFreeAsync(topic.OwnerId!.Value, topic.SubjectId, topic.Slug, topic.Id, cancellationToken);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return topic.Id;
         }
 
@@ -138,6 +145,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             await EnsureNoChildrenAsync(id, cancellationToken);
             _topicRepo.Remove(topic);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
         }
 
         public async Task<ToggleActiveCurriculumItemResponse> ToggleActiveAsync(int id, CancellationToken cancellationToken)
@@ -148,6 +156,7 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
 
             topic.ToggleActive();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return new ToggleActiveCurriculumItemResponse { Id = topic.Id, IsActive = topic.IsActive };
         }
 
@@ -182,30 +191,9 @@ namespace QuizMate.Application.Curriculum.Commands.Topics
             var parent = await _topicRepo.FindByIdAsync(parentTopicId.Value, cancellationToken)
                 ?? throw new NotFoundException("Parent topic not found.");
             topic.EnsureValidParent(parent);
-            await EnsureNotOwnAncestorAsync(topic, parent, cancellationToken);
-        }
-
-        private async Task EnsureNotOwnAncestorAsync(Topic topic, Topic parent, CancellationToken cancellationToken)
-        {
-            if (topic.Id == 0)
+            if (topic.Id != 0 && await _topicRepo.IsAncestorAsync(topic.Id, parent.Id, cancellationToken))
             {
-                return;
-            }
-
-            // The visited set also stops the walk if the stored tree already holds a loop.
-            var visited = new HashSet<int> { parent.Id };
-            var ancestorId = parent.ParentTopicId;
-            while (ancestorId.HasValue && visited.Add(ancestorId.Value))
-            {
-                if (ancestorId.Value == topic.Id)
-                {
-                    throw new BadRequestException("A topic cannot be nested under one of its own subtopics.");
-                }
-
-                var currentId = ancestorId.Value;
-                ancestorId = await _topicRepo.GetQuery(candidate => candidate.Id == currentId)
-                    .Select(candidate => candidate.ParentTopicId)
-                    .FirstOrDefaultAsync(cancellationToken);
+                throw new BadRequestException("A topic cannot be nested under one of its own subtopics.");
             }
         }
 

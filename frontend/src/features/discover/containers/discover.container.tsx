@@ -11,11 +11,8 @@ import { LoadError } from '@/shared/ui/load-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { DISCOVER_MESSAGES as M } from '../configurations/messages.const';
-import {
-	useDiscoverSubjects,
-	useRecommendedQuizzes,
-	useOpenRooms,
-} from '../hooks/discover.queries';
+import { usePopularQuizzes } from '@/features/quizzes';
+import { useDiscoverSubjects, useOpenRooms } from '../hooks/discover.queries';
 import { DiscoverQuizzesView } from '../views/discover-quizzes.view';
 import { DiscoverSectionHeaderView } from '../views/discover-section-header.view';
 
@@ -27,7 +24,7 @@ export function DiscoverContainer() {
 	const student = hasRole(user, 'Student') || (!teacher && !parent);
 	const grade = user?.studentProfile?.gradeId;
 	const subjects = useDiscoverSubjects(grade);
-	const quizzes = useRecommendedQuizzes();
+	const quizzes = usePopularQuizzes();
 	const assignments = useUpcomingAssignments(student);
 	const results = useMyResults();
 	const rooms = useOpenRooms(teacher);

@@ -1,1 +1,1 @@
-export { RoutedTabs, TabLinks, type RoutedTabItem, type RoutedTabsProps } from './routed-tabs';
+export { TabLinks, type RoutedTabItem, type TabLinksProps } from './routed-tabs';

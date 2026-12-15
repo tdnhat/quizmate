@@ -135,7 +135,7 @@
         "backend/QuizMate.Domain/Account/Entities/AppUser.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/AppUser.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/AppUserConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/AppUserConfiguration.cs",
       "registered_by": [
         "configuration"
       ],
@@ -1660,7 +1660,7 @@
         "backend/QuizMate.Domain/Account/Entities/EmailActionToken.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/EmailActionToken.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/EmailActionTokenConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/EmailActionTokenConfiguration.cs",
       "registered_by": [
         "configuration",
         "dbset"
@@ -2217,7 +2217,7 @@
         "backend/QuizMate.Domain/Account/Entities/ParentStudentLink.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/ParentStudentLink.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/ParentStudentLinkConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/ParentStudentLinkConfiguration.cs",
       "registered_by": [
         "configuration",
         "dbset"
@@ -4594,7 +4594,7 @@
         "backend/QuizMate.Domain/Account/Entities/StudentProfile.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/StudentProfile.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/StudentProfileConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/StudentProfileConfiguration.cs",
       "registered_by": [
         "configuration",
         "dbset"
@@ -5010,7 +5010,7 @@
         "backend/QuizMate.Domain/Account/Entities/TeacherProfile.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/TeacherProfile.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/TeacherProfileConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/TeacherProfileConfiguration.cs",
       "registered_by": [
         "configuration",
         "dbset"

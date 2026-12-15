@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using QuizMate.Domain.Constants;
 
-namespace QuizMate.Infrastructure.Data.Configurations.Identity
+namespace QuizMate.Infrastructure.Data.Configurations.Account
 {
     public sealed class RoleSeedConfiguration : IEntityTypeConfiguration<IdentityRole<int>>
     {

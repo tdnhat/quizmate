@@ -58,7 +58,7 @@ namespace QuizMate.Api.Controllers
         [AllowAnonymous]
         [HttpPost("login")]
         public Task<UserResponse> Login([FromBody] LoginRequest request, CancellationToken cancellationToken) =>
-            _commandDispatcher.SendAsync(new LoginCommand(request), cancellationToken);
+            _commandDispatcher.SendAsync(new LoginCommand(request, HttpContext.Connection.RemoteIpAddress?.MapToIPv6().ToString()), cancellationToken);
 
         [AllowAnonymous]
         [HttpPost("complete-managed-upgrade")]
