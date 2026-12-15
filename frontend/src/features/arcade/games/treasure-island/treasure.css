@@ -31,16 +31,14 @@
 	backdrop-filter: blur(5px);
 }
 .ti button,
-.ti a,
-.ti-goal,
-.ti-dialog {
+.ti a {
 	border: 2px solid #fff1be;
-	border-radius: 18px;
-	background: linear-gradient(#217e86, #105263);
+	border-radius: 28px 14px;
+	background: linear-gradient(#bd6d31, #843a1e 55%, #642614);
 	color: #fffbe1;
 	padding: 11px 20px;
 	box-shadow:
-		0 4px #092e47,
+		0 4px #472118,
 		0 6px 14px #11294255;
 	text-shadow: 0 1px 2px #12384b;
 	text-align: center;
@@ -216,36 +214,6 @@
 		transform: scale(1.06);
 	}
 }
-.ti .ti-goal {
-	display: grid;
-	padding: 8px 18px;
-	background: #103e51ed;
-	pointer-events: none;
-}
-.ti-goal small,
-.ti-hud b {
-	color: #ffdc75;
-}
-.ti-dialog {
-	position: absolute;
-	bottom: 81px;
-	left: 50%;
-	width: min(88vw, 550px);
-	transform: translateX(-50%);
-	background: #fff2bd;
-	color: #503719;
-	text-shadow: none;
-	pointer-events: none;
-}
-.ti-foot {
-	top: auto;
-	bottom: max(14px, env(safe-area-inset-bottom));
-	align-items: center;
-	justify-content: flex-end;
-}
-.ti-foot button:nth-child(2) {
-	margin-right: auto;
-}
 .ti-zone {
 	right: 48%;
 }
@@ -295,8 +263,7 @@
 		right: 7px;
 	}
 	.ti button,
-	.ti a,
-	.ti .ti-goal {
+	.ti a {
 		padding: 9px 11px;
 		border-radius: 14px;
 	}
@@ -373,22 +340,244 @@
 	top: 3%;
 	left: 16%;
 }
-@media (max-width: 410px) {
-	.ti-foot {
-		gap: 3px;
+.ti-hud,
+.ti-foot {
+	pointer-events: none;
+	align-items: center;
+	gap: 7px;
+	--size: clamp(46px, 6vw, 66px);
+}
+.ti button.ti-medal {
+	pointer-events: auto;
+	position: relative;
+	flex: none;
+	width: var(--size, 54px);
+	height: var(--size, 54px);
+	border: none;
+	padding: 0;
+	background: transparent url(/treasure/medals.webp) 0 0/300% 300%;
+	border-radius: 50%;
+	box-shadow: none;
+	filter: drop-shadow(0 3px 1px #43200c75);
+	font-size: 21px;
+	line-height: 1;
+	color: #fff8ce;
+	text-shadow: 0 2px 2px #31131e;
+}
+.ti button.ti-medal:hover:enabled {
+	filter: brightness(1.14) drop-shadow(0 4px 2px #31131e66);
+}
+.ti button.pause {
+	background-position: 50% 0;
+}
+.ti button.help {
+	background-position: 100% 0;
+	margin-left: auto;
+}
+.ti button.settings {
+	background-position: 50% 100%;
+	width: 54px;
+	height: 54px;
+}
+.ti button.reset {
+	background-position: 0 50%;
+	margin-right: auto;
+}
+.ti button.hand {
+	background-position: 50% 50%;
+	width: calc(var(--size) * 1.22);
+	height: calc(var(--size) * 1.22);
+}
+.ti button.hand:enabled {
+	animation: ti-pop 0.25s ease-out;
+	box-shadow: 0 0 20px #fff586;
+}
+.ti button.dash {
+	background-position: 100% 50%;
+}
+.ti button.dash:disabled {
+	background-image: linear-gradient(#231849a8, #231849a8), url(/treasure/medals.webp);
+	opacity: 1;
+}
+.ti button.ti-medal b,
+.ti kbd {
+	position: absolute;
+	bottom: -4px;
+	left: 50%;
+	transform: translateX(-50%);
+	font:
+		900 13px/1.3 'Be Vietnam Pro',
+		sans-serif;
+	color: #fff8d7;
+	background: #402139;
+	border: 2px solid #ffcd6a;
+	border-radius: 9px;
+	padding: 1px 6px;
+}
+.ti-loot {
+	display: flex;
+	gap: 2px;
+}
+.ti-loot i {
+	width: calc(var(--size) * 0.52);
+	aspect-ratio: 1;
+	background: url(/treasure/props.png) 66.666% 66.666%/400% 400%;
+	filter: grayscale(1) brightness(0.5) drop-shadow(0 1px 1px #33221f);
+	opacity: 0.92;
+}
+.ti-loot .found {
+	filter: drop-shadow(0 2px 1px #713911);
+	opacity: 1;
+	animation: ti-pop 0.4s;
+}
+.ti-goal {
+	position: absolute;
+	top: 4px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: max-content;
+	max-width: 48vw;
+	text-align: center;
+	color: #fff7d3;
+	font-size: clamp(15px, 1.6vw, 24px);
+	font-weight: 900;
+	line-height: 1.18;
+	text-shadow:
+		0 3px 0 #371c32,
+		0 2px 8px #31131e80;
+}
+.ti-goal strong,
+.ti-goal span {
+	paint-order: stroke fill;
+	-webkit-text-stroke: 5px #422039;
+	font-weight: 900;
+}
+.ti-goal span {
+	font-size: 0.85em;
+	margin-inline: 4px;
+}
+.ti-seals {
+	margin: 10px auto 4px;
+	display: flex;
+	justify-content: center;
+	gap: 9px;
+}
+.ti-seals i {
+	width: 13px;
+	aspect-ratio: 1;
+	transform: rotate(45deg);
+	background: #4a2a3e;
+	border: 2px solid #fff2b0;
+	box-shadow: 1px 1px 0 2px #48203a;
+	border-radius: 3px;
+}
+.ti-seals i.lit {
+	background: #ffbf19;
+	box-shadow:
+		0 0 8px #fffc98,
+		inset 2px 2px #fff7a9;
+}
+.ti-dialog {
+	position: absolute;
+	pointer-events: none;
+	bottom: max(16px, env(safe-area-inset-bottom));
+	left: 50%;
+	transform: translateX(-50%);
+	max-width: 520px;
+	width: 54vw;
+	background: linear-gradient(#fff7d4, #ffdfa0);
+	border: 3px solid #723c24;
+	border-radius: 10px 28px 24px 8px;
+	padding: 12px 18px 12px 46px;
+	color: #542411;
+	box-shadow:
+		inset 0 0 0 2px #fff7d7,
+		0 4px #4c24208c;
+	font-size: clamp(13px, 1.1vw, 17px);
+}
+.ti-dialog:before {
+	content: '';
+	position: absolute;
+	left: -46px;
+	bottom: 0;
+	width: 84px;
+	aspect-ratio: 1;
+	background: url(/treasure/props.png) 0 100%/400% 400%;
+	filter: drop-shadow(0 2px 1px #3d1d2370);
+}
+.ti-foot {
+	top: auto;
+	bottom: max(18px, env(safe-area-inset-bottom));
+	justify-content: flex-end;
+	align-items: flex-end;
+	gap: 12px;
+}
+.ti button.hand:disabled {
+	opacity: 0;
+	pointer-events: none;
+}
+@media (pointer: coarse) {
+	.ti kbd {
+		display: none;
 	}
-	.ti-foot button {
-		font-size: 11px;
-		padding: 9px 6px;
-	}
-	.ti-hud .ti-goal {
-		font-size: 12px;
+	.ti button.hand:disabled {
+		opacity: 0.34;
 	}
 }
-@media (orientation: landscape) {
+@media (max-height: 510px) {
 	.ti-dialog {
-		top: 64%;
-		bottom: auto;
-		transform: translate(-50%, -50%);
+		font-size: 12px;
+		padding: 6px 8px 6px 32px;
+		width: 52vw;
+		bottom: 10px;
 	}
+	.ti-dialog:before {
+		left: -30px;
+		width: 58px;
+	}
+	.ti-seals {
+		margin-top: 6px;
+	}
+	.ti-seals i {
+		width: 9px;
+	}
+	.ti-goal {
+		top: 0;
+	}
+}
+@media (max-width: 680px) {
+	.ti-hud,
+	.ti-foot {
+		--size: 44px;
+		gap: 4px;
+	}
+	.ti-loot {
+		position: absolute;
+		top: 55px;
+		left: 0;
+	}
+	.ti-goal {
+		left: calc(50% - 20px);
+		max-width: calc(100vw - 158px);
+		font-size: 14px;
+	}
+	.ti-dialog {
+		bottom: 102px;
+		width: calc(100% - 76px);
+		left: calc(50% + 21px);
+		padding: 9px 10px 9px 30px;
+		font-size: 12px;
+	}
+	.ti-dialog:before {
+		left: -38px;
+		width: 66px;
+	}
+	.ti-goal strong,
+	.ti-goal span {
+		-webkit-text-stroke: 4px #422039;
+	}
+}
+.ti.still * {
+	animation: none !important;
+	transition: none !important;
 }

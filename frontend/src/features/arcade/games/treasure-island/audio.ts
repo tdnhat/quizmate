@@ -59,7 +59,9 @@ export class Soundtrack {
 		if (this.context?.state === 'running') void this.context.suspend().catch(() => {});
 	}
 	destroy() {
-		this.stop();
-		void this.context?.close();
+		window.clearInterval(this.timer);
+		const context = this.context;
+		this.context = undefined;
+		if (context && context.state !== 'closed') void context.close().catch(() => {});
 	}
 }

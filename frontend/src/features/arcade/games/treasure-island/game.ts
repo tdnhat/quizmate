@@ -80,6 +80,7 @@ export class Island extends Phaser.Scene {
 	private clock = 0;
 	private heldArt!: Phaser.GameObjects.Image;
 	private pointer!: Phaser.GameObjects.Text;
+	private prompt!: Phaser.GameObjects.Text;
 	private failed = false;
 	private done = false;
 	private pathLane?: number;
@@ -105,6 +106,11 @@ export class Island extends Phaser.Scene {
 			this.s.error();
 		});
 		for (const key of ['props', 'player']) this.load.atlas(key, key + '.png', key + '.json');
+		this.load.image('coast', 'land-' + this.run.level + '.webp');
+		if (this.level.puzzles.some((p) => p.kind === 'path'))
+			this.load.image('river', 'river.webp');
+		this.load.svg('seal', 'seal.svg');
+		this.load.svg('gem', 'gem.svg');
 		this.load.tilemapTiledJSON('island', 'level-' + this.run.level + '.json');
 	}
 	private prop(x: number, y: number, frame: number, size: number) {
@@ -136,68 +142,76 @@ export class Island extends Phaser.Scene {
 		if (this.failed) return;
 		this.barriers = this.physics.add.staticGroup();
 		const map = this.make.tilemap({ key: 'island' });
-		// Tile IDs select the material. Draw the shoreline against adjacent water.
-		const tile = (x: number, y: number, layer: number) =>
-			map.layers[layer].data[y]?.[x]?.index ?? 0;
-		const terrain = this.add.graphics(),
-			land = Phaser.Display.Color.HexStringToColor(this.level.ground).color;
+		const terrain = this.add.graphics();
+		const width = map.widthInPixels,
+			height = map.heightInPixels;
 		this.cameras.main.setBackgroundColor(this.level.water);
+		this.add.image(0, 0, 'coast').setOrigin(0).setDisplaySize(width, height).setDepth(-2);
+		const tile = (col: number, row: number, layer: number) =>
+			map.layers[layer].data[row][col].index;
+		for (const side of [1, -1]) {
+			const edge = side === 1 ? 0 : width;
+			for (const [offset, color] of [
+				[60, 0xffefbe],
+				[54, 0x75dbcb],
+				[43, Phaser.Display.Color.HexStringToColor(this.level.water).color],
+			]) {
+				terrain.fillStyle(color).beginPath().moveTo(edge, 0);
+				for (let y = 0; y <= height; y += 4)
+					terrain.lineTo(
+						edge + side * (offset + Math.sin(y / 65) * 9 + Math.sin(y / 23) * 3),
+						y,
+					);
+				terrain.lineTo(edge, height).closePath().fillPath();
+			}
+		}
 		for (let j = 0; j < map.height; j++)
 			for (let i = 0; i < map.width; i++) {
 				const x = at(i),
-					y = at(j),
-					water = tile(i, j, 0) === 1;
+					y = at(j);
 				if (tile(i, j, 2) > 0) this.block(x, y, T, T);
-				if (water) {
-					if ((i + j) % 2 === 0) {
+				if (tile(i, j, 0) === 1) {
+					if (i === 0 || i === map.width - 1) {
+						if ([2, 4, 12, 13].includes(j))
+							this.prop(
+								x,
+								y + 28,
+								j === 12 ? 5 : this.level.tree,
+								j === 4 ? 156 : 118,
+							).setFlipX(j % 2 === 0);
+					} else if (i % 3 === 0 && this.s.options.motion) {
 						const foam = this.add
-							.arc(x, y, 13, 25, 155, false, 0, 0)
-							.setStrokeStyle(3, 0xe9ffff, 0.55);
-						if (this.s.options.motion)
-							this.tweens.add({
-								targets: foam,
-								x: x + 11,
-								alpha: 0.25,
-								duration: 1300 + i * 12,
-								yoyo: true,
-								repeat: -1,
-							});
+							.arc(x, y, 12, 25, 155, false, 0, 0)
+							.setStrokeStyle(2, 0xe9ffff, 0.55);
+						this.tweens.add({
+							targets: foam,
+							x: x + 11,
+							alpha: 0.12,
+							duration: 1300 + i * 12,
+							yoyo: true,
+							repeat: -1,
+						});
 					}
 					continue;
 				}
-				terrain.fillStyle(land).fillRect(x - 32, y - 32, 64, 64);
-				for (const [dx, dy] of [
-					[1, 0],
-					[-1, 0],
-					[0, -1],
-					[0, 1],
-				])
-					if (tile(i + dx, j + dy, 0) === 1) {
-						terrain
-							.fillStyle(0xffffff, 0.55)
-							.fillRoundedRect(
-								x + dx * 32 - (dx ? 4 : 32),
-								y + dy * 32 - (dy ? 4 : 32),
-								dx ? 8 : 64,
-								dy ? 8 : 64,
-								4,
-							);
-					}
-				terrain
-					.fillStyle(0x613d30, 0.09)
-					.fillEllipse(x - 12 + ((i * j) % 26), y + 14, 9, 4);
-				terrain.fillStyle(0xffffff, 0.25).fillEllipse(x + 12, y - 14, 6, 3);
 				if (tile(i, j, 1) > 0)
-					this.prop(x, y, this.run.level === 0 ? 7 : 6, 34).setDepth(1);
+					this.prop(
+						x,
+						y,
+						this.run.level === 0 ? 7 : this.run.level === 3 ? 3 : 6,
+						27,
+					).setDepth(1);
 				const fg = tile(i, j, 3);
 				if (fg > 0) {
 					terrain.fillStyle(0x163542, 0.2).fillEllipse(x, y + 15, 70, 30);
 					const tree = this.prop(
 						x,
 						y + 22,
-						fg === 5 ? 5 : this.level.tree,
-						fg === 5 ? 75 : 106,
+						fg === 5 || (i % 13 === 0 && j % 3 === 1) ? 5 : this.level.tree,
+						fg === 5 ? 81 : 108 + ((i * 7 + j * 17) % 38),
 					);
+					tree.setFlipX((j + i) % 2 === 0);
+					this.prop(x - 26, y + 31, this.run.level === 3 ? 3 : 6, 48).setDepth(y + 23);
 					if (this.s.options.motion && fg === 4 && this.run.level < 3)
 						this.tweens.add({
 							targets: tree,
@@ -208,17 +222,26 @@ export class Island extends Phaser.Scene {
 						});
 				}
 			}
-		this.landscape(terrain);
-		// Cache the thousands of static shoreline and trail primitives once per level.
-		terrain.generateTexture('ground', map.widthInPixels, map.heightInPixels);
+		this.landscape();
+		// Bake only the static coast and shadows. Split for older 2048px texture limits.
+		for (let x = 0; x < width; x += 1536) {
+			const key = 'shore-' + x;
+			const slice = Math.min(1536, width - x);
+			terrain.setScrollFactor(0).setPosition(-x, 0);
+			terrain.generateTexture(key, slice, height);
+			this.add.image(x, 0, key).setOrigin(0).setDepth(-1);
+		}
 		terrain.destroy();
-		this.add.image(0, 0, 'ground').setOrigin(0).setDepth(-1);
-		this.heldArt = this.prop(0, 0, 3, 32).setVisible(false);
-		this.pointer = this.label(0, 0, '➜', 26);
+		this.heldArt = this.add.image(0, 0, 'gem').setDisplaySize(34, 34).setVisible(false);
+		this.pointer = this.label(0, 0, '➜', 22).setColor('#ffd652');
+		this.prompt = this.label(0, 0, '', 16)
+			.setBackgroundColor('#3a2030')
+			.setPadding(10, 4)
+			.setResolution(2);
 		this.hero = this.physics.add
 			.sprite(at(2), at(8), 'player', '1')
 			.setOrigin(0.5, 0.82)
-			.setDisplaySize(44, 74);
+			.setDisplaySize(52, 88);
 		this.hero.setSize(112, 95).setOffset(28, 188);
 		this.physics.add.collider(this.hero, this.barriers);
 		this.keys = this.input.keyboard!.addKeys(
@@ -229,8 +252,8 @@ export class Island extends Phaser.Scene {
 		const resize = () =>
 			camera.setZoom(
 				Phaser.Math.Clamp(
-					Math.min(this.scale.width / 775, this.scale.height / 655),
-					this.scale.height > this.scale.width ? 0.82 : 0.52,
+					Math.min(this.scale.width / 680, this.scale.height / 617),
+					this.scale.height > this.scale.width ? 0.94 : 0.52,
 					1.65,
 				),
 			);
@@ -241,8 +264,8 @@ export class Island extends Phaser.Scene {
 		camera.startFollow(
 			this.hero,
 			true,
-			this.s.options.motion ? 0.14 : 1,
-			this.s.options.motion ? 0.14 : 1,
+			this.s.options.motion ? 0.16 : 1,
+			this.s.options.motion ? 0.16 : 1,
 		);
 		const shadow = this.add.ellipse(0, 0, 46, 15, 0x143642, 0.22);
 		this.events.on('postupdate', () =>
@@ -283,19 +306,42 @@ export class Island extends Phaser.Scene {
 				);
 		}
 		this.build();
-		this.say('Vẹt • ' + this.level.skill, 7500);
+		if (this.run.stage === 0) this.say(this.level.skill, 4800);
+		else this.say('Tiếp tục • ' + this.level.name, 2100);
 	}
-	private landscape(g: Phaser.GameObjects.Graphics) {
-		// A worn trail links the spawn, encounters and exit, independently of the collision tiles.
+	private landscape() {
 		for (let stage = 0; stage < 3; stage++) {
 			const base = stage * 13;
-			for (let i = 0; i < 64; i++) {
-				const x = at(base + 1 + i / 5);
-				const y = at(7.7 + Math.sin(i / 9 + this.run.level) * 0.48);
-				g.fillStyle(0xffefa4, 0.048).fillEllipse(x, y, 98, 72);
-				if (i % 5 === 0) g.fillStyle(0x533f34, 0.13).fillEllipse(x, y + (i % 3) * 5, 8, 5);
+			for (const row of [1, 14]) {
+				for (let k = 0; k < 12; k++) {
+					const x = at(base + k + 1),
+						y = at(row) + Math.sin(x) * 12;
+					if (k % 4 === 1) continue;
+					const tall = k % 3 === 0;
+					this.prop(
+						x,
+						y + 32,
+						tall ? this.level.tree : this.run.level === 3 ? 3 : 6,
+						tall ? 116 : 61,
+					)
+						.setDepth(2)
+						.setFlipX(k % 2 === 0);
+				}
 			}
-			this.prop(at(base + 1.5), at(9.5), 15, 60);
+			this.prop(at(base + 2), at(10), 15, 64);
+			for (const [col, row, frame, size] of [
+				[1, 5, 6, 62],
+				[2, 11, 6, 55],
+				[11, 5, 6, 65],
+				[10, 6, 7, 38],
+				[6, 9, 7, 34],
+				[12, 10, 5, 66],
+			]) {
+				if (frame === 7 && this.run.level !== 0) continue;
+				this.prop(at(base + col), at(row), this.run.level === 3 ? 3 : frame, size).setDepth(
+					1,
+				);
+			}
 			for (const row of [2, 13]) {
 				for (const col of [2, 6, 8, 12]) {
 					const x = at(base + col),
@@ -304,16 +350,6 @@ export class Island extends Phaser.Scene {
 					this.prop(x, y, frame, col === 6 ? 84 : 48).setDepth(2);
 				}
 			}
-			// Draw the puzzle area and the stone pathway to the numbered artifacts.
-			const kind = this.level.puzzles[stage].kind;
-			if (kind !== 'path')
-				for (const x of [5, 9])
-					for (const y of [5, 11]) {
-						g.fillStyle(0x63412a, 0.22).fillEllipse(at(base + x), at(y) + 3, 79, 32);
-						g.fillStyle(0xfff0b1, 0.65).fillEllipse(at(base + x), at(y), 68, 27);
-					}
-			if (kind === 'push' || kind === 'deliver')
-				this.label(at(base + 11), at(6.65), kind === 'push' ? 'Kiểm tra' : 'Bàn thờ', 15);
 		}
 		if (this.s.options.motion) {
 			for (let n = 0; n < 42; n++) {
@@ -374,15 +410,32 @@ export class Island extends Phaser.Scene {
 	) {
 		const x = at(this.origin + col),
 			y = at(row);
-		const art = this.prop(0, 0, frame, value ? 60 : 78);
+		const art =
+			value !== undefined && frame === 3
+				? this.add.image(0, -26, 'gem').setDisplaySize(62, 62)
+				: this.prop(0, 0, frame, value ? 75 : 72);
+		if (frame === 12 && this.s.options.motion)
+			this.tweens.add({ targets: art, y: -7, duration: 650, yoyo: true, repeat: -1 });
 		const group = this.add.container(x, y, [art]).setDepth(y);
-		if (value) group.add(this.label(0, -15, String(value), 24));
-		this.targets.push({ sprite: group, name, use });
+		if (value !== undefined) {
+			const label = this.label(0, frame === 3 ? -25 : -19, String(value), 25);
+			group.add(label);
+			if (frame === 3 && this.s.options.motion)
+				this.tweens.add({
+					targets: [art, label],
+					y: '-=6',
+					duration: 850 + col * 18,
+					yoyo: true,
+					repeat: -1,
+				});
+		}
+		this.targets.push({ sprite: group, name: value ? name + ' ' + value : name, use });
 		this.pieces.push(group);
 		return group;
 	}
 	private clearPuzzle() {
 		this.pieces.forEach((p) => {
+			if (p instanceof Phaser.GameObjects.Container) this.tweens.killTweensOf(p.list);
 			this.tweens.killTweensOf(p);
 			p.destroy();
 		});
@@ -422,30 +475,50 @@ export class Island extends Phaser.Scene {
 		const p = this.puzzle,
 			x = at(this.origin + 13);
 		this.gate = this.block(x, at(7.5), 64, 256);
-		for (let i = 6; i <= 9; i++) this.pieces.push(this.prop(x, at(i) + 22, 4, 85));
-		this.pieces.push(this.label(x, at(7), '✦'));
-		this.target(1.65, 6.65, 'Hỏi Vẹt', 12, () => this.hint());
+		const seal = this.add.image(x, at(7.5), 'seal').setDisplaySize(90, 260).setDepth(90);
+		this.pieces.push(seal, this.prop(x, at(5) + 34, 4, 88), this.prop(x, at(10) + 22, 4, 92));
+		if (this.s.options.motion)
+			this.tweens.add({ targets: seal, alpha: 0.76, repeat: -1, yoyo: true, duration: 950 });
+		this.target(2.35, 6.5, 'Hỏi Vẹt', 12, () => this.hint());
 		if (p.kind === 'path') {
-			this.pieces.push(
-				this.add
-					.rectangle(
-						at(this.origin + 8),
-						at(7.5),
-						T * 3,
-						T * 14,
-						Phaser.Display.Color.HexStringToColor(this.level.water).color,
-					)
-					.setDepth(2),
-			);
+			const center = at(this.origin + 8);
+			const river = this.add
+				.image(center, at(7.5), 'river')
+				.setDisplaySize(T * 3.45, T * 15)
+				.setDepth(3);
+			const bridge = this.add.graphics().setDepth(4);
+			this.pieces.push(river, bridge);
 			p.values.forEach((n, i) => {
 				const y = at(3 + 3 * i);
-				for (let k = 7; k <= 9; k++)
-					this.pieces.push(this.prop(at(this.origin + k), y + 21, 5, 68).setDepth(4));
-				this.pieces.push(this.label(at(this.origin + 6.5), y, String(n), 24));
+				bridge.fillStyle(0x281631, 0.42).fillRoundedRect(center - 118, y - 25, 236, 63, 6);
+				for (const side of [-1, 1])
+					bridge
+						.fillStyle(0x5d311d)
+						.fillRoundedRect(center - 122, y + side * 19, 244, 8, 4);
+				for (let plank = 0; plank < 11; plank++) {
+					const x = center - 115 + plank * 21,
+						top = y - 29 + Math.sin(plank * 9) * 3;
+					bridge.fillStyle(0x542b21).fillRoundedRect(x, top, 21, 61, 4);
+					bridge
+						.fillStyle(plank % 2 ? 0xbc6c37 : 0xe6994c)
+						.fillRoundedRect(x + 1, top + 1, 18, 56, 3);
+					bridge.fillStyle(0xffda82).fillRoundedRect(x + 3, top + 3, 14, 4, 2);
+					for (const k of [10, 48])
+						bridge.fillStyle(0x5a3527).fillCircle(x + 10, top + k, 2);
+				}
+				this.pieces.push(this.label(center - 79, y, String(n), 23).setResolution(2));
 			});
 			return;
 		}
 		if (p.kind === 'push' || p.kind === 'deliver') {
+			this.pieces.push(
+				this.label(
+					at(this.origin + 11),
+					at(6.65),
+					p.kind === 'push' ? 'Kiểm tra' : 'Bàn thờ',
+					16,
+				),
+			);
 			this.target(11, 8, p.kind === 'push' ? 'Kích hoạt' : 'Đặt tinh thể', 4, () => {
 				if (p.kind === 'deliver') {
 					if (this.held === undefined) {
@@ -473,6 +546,11 @@ export class Island extends Phaser.Scene {
 						.setStrokeStyle(4, 0xffdf8b)
 						.setDepth(4),
 				);
+			this.pieces.push(
+				this.add
+					.ellipse(at(this.origin + col), at(row) + 2, 69, 23, 0x4b2425, 0.23)
+					.setDepth(3),
+			);
 			const obj = this.target(
 				col,
 				row,
@@ -555,7 +633,11 @@ export class Island extends Phaser.Scene {
 		this.s.audio.effect('win');
 		if (this.s.options.motion) {
 			for (const part of this.pieces)
-				if (part instanceof Phaser.GameObjects.Image && part.x === at(this.origin + 13)) {
+				if (
+					part instanceof Phaser.GameObjects.Image &&
+					part.texture.key === 'props' &&
+					part.x === at(this.origin + 13)
+				) {
 					const stone = this.prop(part.x, part.y, 4, 85);
 					this.tweens.add({
 						targets: stone,
@@ -718,8 +800,8 @@ export class Island extends Phaser.Scene {
 			: 0;
 		h.setAngle(pose * (this.face === 1 ? -1 : 1));
 		h.setDisplaySize(
-			44,
-			74 + (this.s.options.motion && !moving ? Math.sin(this.clock / 280) * 1.6 : 0),
+			52,
+			88 + (this.s.options.motion && !moving ? Math.sin(this.clock / 280) * 1.6 : 0),
 		);
 		if (moving && this.clock > this.stepAt) {
 			this.s.audio.effect('step');
@@ -764,7 +846,7 @@ export class Island extends Phaser.Scene {
 		const p = this.puzzle;
 		this.heldArt
 			.setVisible(this.held !== undefined)
-			.setPosition(h.x, h.y - 66)
+			.setPosition(h.x, h.y - 88)
 			.setDepth(h.y + 1);
 		const candidates = this.targets.filter((t) => t.sprite.visible && t.name !== 'Hỏi Vẹt');
 		const guide = candidates
@@ -792,13 +874,17 @@ export class Island extends Phaser.Scene {
 				.setRotation(angle);
 		}
 		const data: Hud = {
-			goal: p ? objective(p) : 'Mở rương ở phía bắc bờ biển bên phải',
+			goal: p ? objective(p) : 'Mở rương ở phía đông bắc',
 			action: nearest?.name ?? (this.carried ? 'Đặt xuống' : ''),
 			hint: this.clock < this.expires ? this.message : '',
 			progress: this.selected.join(' · '),
 			carrying: this.held,
 			cooldown: Math.max(0, Math.ceil((this.ready - this.clock) / 100) / 10),
 		};
+		this.prompt
+			.setVisible(!!data.action)
+			.setPosition(h.x, h.y < at(3) ? h.y + 42 : h.y - (this.held ? 125 : 102));
+		if (this.prompt.text !== data.action) this.prompt.setText(data.action);
 		const key = JSON.stringify(data);
 		if (key !== this.lastHud) {
 			this.s.hud(data);

@@ -239,13 +239,14 @@ function Adventure({ storageKey }: { storageKey: string }) {
 							Chơi mới
 						</button>
 						<button
+							className="ti-medal settings"
+							aria-label="Cài đặt"
+							title="Cài đặt"
 							onClick={() => {
 								setBack('menu');
 								set('settings');
 							}}
-						>
-							Cài đặt
-						</button>
+						/>
 					</div>
 				</>
 			)}
@@ -275,43 +276,79 @@ function Adventure({ storageKey }: { storageKey: string }) {
 						)}
 					</div>
 					<div className="ti-hud">
-						<button onClick={() => pause('map')}>
-							⚑ {finished}/5 · <b>◉ {playing.coins.length}/3</b>
+						<button
+							className="ti-medal chart"
+							aria-label={'Bản đồ ' + finished + '/5'}
+							title="Bản đồ (M)"
+							onClick={() => pause('map')}
+						>
+							<b>{finished}/5</b>
 						</button>
-						<div className="ti-goal">
-							<small>
-								{levels[i].name} · {Math.min(3, playing.stage + 1)}/3
-							</small>
+						<div className="ti-loot" aria-label={playing.coins.length + ' trên 3 xu'}>
+							{[0, 1, 2].map((n) => (
+								<i key={n} className={n < playing.coins.length ? 'found' : ''} />
+							))}
+						</div>
+						<div className="ti-goal" aria-live="polite">
 							<strong>{hud?.goal ?? 'Đang tải đảo…'}</strong>
+							<div className="ti-seals" aria-label={playing.stage + ' trên 3 cổng'}>
+								{[0, 1, 2].map((n) => (
+									<i key={n} className={n < playing.stage ? 'lit' : ''} />
+								))}
+							</div>
 							{hud?.progress && <span>{hud.progress}</span>}
 							{hud?.carrying !== undefined && <span>Đang mang {hud.carrying}</span>}
 						</div>
-						<button aria-label="Tạm dừng" onClick={() => pause()}>
-							Ⅱ
-						</button>
+						<button
+							className="ti-medal help"
+							title="Gợi ý (H)"
+							aria-label="Gợi ý"
+							onClick={() => (input.hint = true)}
+						/>
+						<button
+							className="ti-medal pause"
+							title="Tạm dừng (Esc)"
+							aria-label="Tạm dừng"
+							onClick={() => pause()}
+						/>
 					</div>
 					{hud?.hint && (
-						<div className="ti-dialog" aria-live="polite">
-							{hud.hint}
+						<div key={hud.hint} className="ti-dialog" aria-live="polite">
+							{hud.hint.replace(/^Vẹt • /, '')}
 						</div>
 					)}
 					<div className="ti-foot">
-						<button onClick={() => (input.hint = true)}>Gợi ý · H</button>
-						<button onClick={() => (input.reset = true)}>↺ R</button>
+						{(hud?.progress ||
+							hud?.carrying !== undefined ||
+							levels[i].puzzles[playing.stage]?.kind === 'push') && (
+							<button
+								className="ti-medal reset"
+								title="Đặt lại câu đố (R)"
+								aria-label="Đặt lại câu đố"
+								onClick={() => (input.reset = true)}
+							>
+								<kbd>R</kbd>
+							</button>
+						)}
 						{i >= 3 && (
 							<button
-								onPointerDown={() => (input.dash = true)}
+								className="ti-medal dash"
+								aria-label="Lướt"
+								title="Lướt (Space)"
+								onClick={() => (input.dash = true)}
 								disabled={!!hud?.cooldown}
 							>
-								{hud?.cooldown || 'Lướt'}
+								{hud?.cooldown || <kbd>Space</kbd>}
 							</button>
 						)}
 						<button
-							className="gold"
+							className="ti-medal hand"
+							aria-label={hud?.action || 'Tương tác'}
+							title={hud?.action || 'Tương tác'}
 							disabled={!hud?.action}
 							onClick={() => (input.act = true)}
 						>
-							{hud?.action || 'Tương tác'} · E
+							<kbd>E</kbd>
 						</button>
 					</div>
 				</>
@@ -331,6 +368,16 @@ function Adventure({ storageKey }: { storageKey: string }) {
 								Tiếp tục
 							</button>
 							<button onClick={() => set('map')}>Bản đồ</button>
+							{playing && playing.stage < 3 && (
+								<button
+									onClick={() => {
+										resume();
+										input.reset = true;
+									}}
+								>
+									Đặt lại câu đố
+								</button>
+							)}
 							<button
 								onClick={() => {
 									setBack('pause');
@@ -439,6 +486,16 @@ function Adventure({ storageKey }: { storageKey: string }) {
 							</button>
 							<button onClick={() => begin(i)}>Chơi lại</button>
 							<button onClick={() => set('map')}>Bản đồ</button>
+							{playing && playing.stage < 3 && (
+								<button
+									onClick={() => {
+										resume();
+										input.reset = true;
+									}}
+								>
+									Đặt lại câu đố
+								</button>
+							)}
 						</>
 					)}
 					{screen === 'dig' && (

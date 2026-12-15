@@ -56,3 +56,18 @@ Không có asset pack ngoài. Các hình tạo bằng AI chưa qua duyệt phát
 - [x] Vitest phạm vi src/features/arcade đạt 40/40. TypeScript --noEmit và ESLint phần game qua. Không chạy production build.
 - Môi trường dùng bản sao frontend trong /tmp vì node_modules ở checkout không có quyền ghi. Khi điều hướng, dùng tham chiếu scene chỉ trong bản sao để đọc vị trí, gửi KeyboardEvent có keyCode qua trình duyệt và dùng nút UI. Không sửa save, tọa độ hay luật chấm. Đã gỡ tham chiếu và mở lại bản đồng bộ với checkout.
 - Đã sửa tile trống -1 bị vẽ thành cây, cache nền tĩnh, điều chỉnh camera và hộp thoại. FPS headless WebGL dao động theo màn và kích thước viewport. Chưa xác nhận chỉ tiêu hiệu năng trên thiết bị thật.
+
+## Art và HUD · 15/12/2026
+
+![Cảnh bãi biển khi đang chơi](images/ti-main.webp)
+
+Đối chiếu phong cách hoạt hình vẽ tay góc nhìn từ trên xuống của [The Swords of Ditto](https://store.steampowered.com/app/619780/The_Swords_of_Ditto?l=english), cách làm rõ vật thể trong [Minishoot’ Adventures](https://store.steampowered.com/app/1634860/Minishoot%27%20Adventures) và bộ [UI Adventure của Kenney](https://kenney.nl/assets/ui-pack-adventure). Hình trong game được tạo riêng. Giữ nhân vật và tán cây có viền, giảm độ tương phản của nền, dùng đá tím có mặt số sáng để nhận ra mục tiêu trong cả năm vùng.
+
+- Góc trái có bản đồ và ba vị trí xu, góc phải có trợ giúp và tạm dừng. Ba hình thoi dưới mục tiêu sáng dần theo số cổng đã mở. Bong bóng hướng dẫn chỉ hiện tạm thời.
+- [Nhặt ngọc](images/ti-act.webp) hiện cả số trên đầu nhân vật khi người chơi đến gần. Phím R đặt lại câu đố, có thể dùng menu tạm dừng. Nút bàn tay hiện khi tương tác được. Nút lướt xuất hiện từ màn 4.
+- [Cầu qua đầm lầy](images/ti-bridge.webp) có mặt ván tương ứng bề rộng làn an toàn. Người chơi chọn số ở đầu cầu. Nhãn bàn thờ, bóng và bệ đi cùng vòng đời của câu đố.
+- ImageGen tạo land-0.webp đến land-4.webp, river.webp và medals.webp. Chỉ tải nền màn đang mở và tải sông khi có cầu. Gem và seal là SVG vẽ riêng. Ba ảnh trong tài liệu lấy từ trình duyệt chạy prototype.
+
+### Kiểm tra sau khi đổi art
+
+Agent-browser trên Chrome headless với bản sao frontend trong /tmp. Chọn checkpoint qua save khách tạm để kiểm tra hình ảnh năm vùng, gồm 320 × 700, 390 × 844, 844 × 390 và 1280 × 720. Thử di chuyển, nhặt số 2, đặt lại, hỏi gợi ý, tạm dừng, thoát và vào lại. Sau khi vào lại có đúng một canvas. TypeScript, ESLint phần game và 40 test Arcade đều qua. Chưa chơi lại xuyên suốt năm màn sau khi đổi hình ảnh, chưa đo FPS thiết bị thật.

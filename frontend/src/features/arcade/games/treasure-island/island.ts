@@ -59,7 +59,7 @@ export const levels = [
 		ground: '#9fd367',
 		water: '#228f84',
 		tree: 1,
-		skill: 'Đứng sát đá và nhấn E để đẩy lên bệ hoặc kéo về. Đến cột vàng bên phải để kích hoạt.',
+		skill: 'Đứng sát đá và nhấn E để đẩy lên bệ hoặc kéo về. Đến cột đá bên phải để kích hoạt.',
 		puzzles: [
 			puzzle('push', 'three', 14, 12, 21, 8),
 			puzzle('push', 'five', 25, 36, 12, 40),
@@ -71,7 +71,7 @@ export const levels = [
 		ground: '#91bf85',
 		water: '#367978',
 		tree: 2,
-		skill: 'Nhặt từng tinh thể, mang đến bàn thờ vàng rồi đặt xuống. Tránh cua đỏ và vùng nước sâu.',
+		skill: 'Nhặt từng tinh thể, mang đến bàn thờ đá rồi đặt xuống. Tránh cua đỏ và vùng nước sâu.',
 		puzzles: [
 			puzzle('deliver', 'prime', 1, 5, 9, 7),
 			puzzle('path', 'prime', 15, 17, 21, 27),
