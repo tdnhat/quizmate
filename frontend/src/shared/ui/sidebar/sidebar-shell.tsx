@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/sheet';
-import { useSidebar } from './sidebar-provider';
+import { useSidebar } from './sidebar-context';
 
 const SIDEBAR_WIDTH_MOBILE = '18rem';
 

@@ -214,7 +214,7 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 ### Kiểm chứng
 
 - [x] Thêm test đối chiếu submissions với gradebook, test thứ tự upcoming và test một lần gọi API khi có nhiều trang.
-- [ ] Chạy integration test PostgreSQL và Vitest, kiểm tra SQL sinh ra và đo trên dữ liệu thật. Các số dưới đây suy ra từ code, chưa đo runtime.
+- [ ] Kiểm tra SQL sinh ra và đo trên dữ liệu thật. Các số dưới đây suy ra từ code, chưa đo runtime.
 
 | Luồng | Trước | Sau |
 | --- | --- | --- |
@@ -231,7 +231,7 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 - [x] **BE** Tách `MatrixQuizCommandService` và `QuestionBankValidator`. Repository lấy mẫu ngẫu nhiên bằng `EF.Functions.Random()` và `Take(count)` cho từng rule, Smart Practice và bài bổ trợ. Áp dụng lại phạm vi khi đọc đáp án. Với 10.000 ứng viên và yêu cầu 10 câu, số ID trả về dự kiến giảm từ 10.000 xuống 10. PostgreSQL vẫn phải xét tập ứng viên.
 - [ ] **BE** Đánh giá GIN trigram cho `question_bank_item.text` cùng search đợt 4. Ngày 15/12/2026, cả `quizmate-db` và `quizmate-phase12-db-1` có 0 dòng trong bảng này. Chờ `EXPLAIN (ANALYZE, BUFFERS)` trên dữ liệu đại diện trước khi tạo migration riêng.
 - [x] **FE** Chuyển mapper sang `mappers/`, rule và filter sang `utils/` cùng các test. Chi tiết dùng stale time chung. Tạo mới làm mới danh sách của tài khoản hiện tại, sửa làm mới thêm đúng câu bị sửa, xóa loại chi tiết khỏi cache.
-- [ ] Chạy integration test, Vitest và đo truy vấn thực tế. Các số trên là ví dụ tính theo code.
+- [ ] Đo truy vấn thực tế. Các số trên là ví dụ tính theo code.
 
 ---
 
@@ -242,7 +242,7 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 - [x] **BE** Chỉ lấy revision đã duyệt mới nhất theo topic và code khi bắt đầu. Cache Redis số câu của các chủ đề đủ điều kiện trong 60 giây, xóa sau import. Quyền hiển thị và trạng thái học sinh luôn đọc từ DB.
 - [x] **BE** Bổ sung test quyền import, mã trùng, revision mới, cập nhật cache, ôn tập riêng theo học sinh và lịch sử nhiều trang.
 - [x] **FE** Đưa prototype, fixture và test vào `pages/prototype/`. Thêm `index.ts`, giới hạn invalidate theo chủ đề và phiên. Giữ riêng Solo pilot.
-- [ ] Chạy integration test, Vitest, kiểm tra convention và đo chi phí trên dữ liệu thật. Chưa mở PR riêng cho thay đổi cấu trúc.
+- [ ] Kiểm tra convention và đo chi phí trên dữ liệu thật. Chưa mở PR riêng cho thay đổi cấu trúc.
 
 **Ước tính từ code** Với 8 mã, mỗi mã có 3 revision đã duyệt, Start đọc 8 thay vì 24 dòng challenge. Khi cache hit, catalogue đọc 1 khóa Redis và không tính lại số câu hay số game trong SQL. Khi cache miss, thêm 1 truy vấn tổng hợp và 1 lần ghi cache. Với 8 câu được chấm thành công khi trang phiên đang mở, số lần tự gọi lại chi tiết chủ đề do Check giảm từ 8 xuống 0.
 
@@ -257,7 +257,7 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 - [x] **Reviews** chỉ hiện lỗi cục bộ khi tạo, sửa hoặc xóa.
 - [x] **Account BE** giữ giới hạn request 6 MiB và file 5 MiB, chuyển avatar S3 sang WebP tĩnh tối đa 512 px, giới hạn đầu vào 24 MP. Xóa ảnh cũ qua hàng đợi. Đếm đăng nhập lỗi theo identifier và IP, giới hạn proxy tin cậy, đổi thư mục cấu hình thành Account.
 - [x] **Account FE** tách view học sinh và giáo viên, bỏ barrel không dùng.
-- [ ] Chạy các test Auth, Curriculum, Discover và curriculum management đã bổ sung. Kiểm tra Redis, proxy, upload S3, tab Library, toast Reviews và hai form trên môi trường chạy thật. Các số truy vấn và request trên dựa vào luồng code, chưa đo runtime.
+- [ ] Kiểm tra Redis, proxy, upload S3, tab Library, toast Reviews và hai form trên môi trường chạy thật. Các số truy vấn và request trên dựa vào luồng code, chưa đo runtime.
 
 ---
 
@@ -269,6 +269,12 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 - [ ] Kiểm tra runtime theo `frontend/VERIFICATION.md` sau khi cài dependency.
 
 ---
+
+## Kiểm tra sau đợt 10 · 2026-12-15
+
+- [x] Build .NET 8 và chạy 734/734 integration test với PostgreSQL và Redis tạm. Đã sửa lỗi EF Core dịch truy vấn bảng điểm và bài nộp, chạy lại riêng 6 ca lỗi rồi chạy toàn bộ.
+- [x] Build frontend, Vitest 290/290, Tailwind 419 file và ESLint không có lỗi. Còn 5 cảnh báo Fast Refresh và cảnh báo kích thước chunk của Vite.
+- [ ] Kiểm tra trình duyệt, hạ tầng triển khai và đo hiệu năng thực tế theo từng đợt.
 
 ## Cần quyết định riêng
 

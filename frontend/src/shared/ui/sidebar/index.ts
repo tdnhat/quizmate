@@ -1,4 +1,5 @@
-export { useSidebar, SidebarProvider } from './sidebar-provider';
+export { SidebarProvider } from './sidebar-provider';
+export { useSidebar } from './sidebar-context';
 export { Sidebar } from './sidebar-shell';
 export {
 	SidebarSeparator,

@@ -1,31 +1,11 @@
 import * as React from 'react';
 import { useIsMobile } from '@/shared/hooks/use-media-query';
 import { cn } from '@/lib/cn';
+import { SidebarContext, type SidebarContextProps } from './sidebar-context';
 
 const SIDEBAR_WIDTH = '14.5rem';
 const SIDEBAR_WIDTH_ICON = '4rem';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
-
-type SidebarContextProps = {
-	state: 'expanded' | 'collapsed';
-	open: boolean;
-	setOpen: (open: boolean) => void;
-	openMobile: boolean;
-	setOpenMobile: (open: boolean) => void;
-	isMobile: boolean;
-	toggleSidebar: () => void;
-};
-
-const SidebarContext = React.createContext<SidebarContextProps | null>(null);
-
-export function useSidebar() {
-	const context = React.useContext(SidebarContext);
-	if (!context) {
-		throw new Error('useSidebar must be used within a SidebarProvider.');
-	}
-
-	return context;
-}
 
 export function SidebarProvider({
 	defaultOpen = true,

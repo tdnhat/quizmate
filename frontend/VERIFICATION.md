@@ -454,11 +454,17 @@ These observations cover the local components only. Quiz detail permissions, Mar
 
 ## Refactor round 9 · 2026-12-15
 
-Pending runtime verification. Run the Discover and curriculum management query specs. Check subject fallback, Library tab navigation with browser history, one toast per failed review mutation, and save/discard behavior on student and teacher settings.
+Discover and curriculum management query specs passed in the full Vitest run. Browser verification remains pending. Check subject fallback, Library tab navigation with browser history, one toast per failed review mutation, and save/discard behavior on student and teacher settings.
 
 ## Refactor round 10 · 2026-12-15
 
-Tailwind guardrails passed for landing and sidebar (14 files, zero baseline violations). Runtime checks pending.
+Tailwind guardrails passed for landing and sidebar (14 files, zero baseline violations). Browser checks pending.
 
-- [ ] Verify desktop collapse via button and Ctrl/Cmd+B, reload persistence, tablet and mobile navigation, and keyboard focus with the navigation rail specs.
-- [ ] Verify landing in both themes, guest and signed-in actions, join by code, quiz search and the interactive preview with the landing container specs and browser checks.
+- [ ] Verify desktop collapse via button and Ctrl/Cmd+B, reload persistence, tablet and mobile navigation, and keyboard focus in a browser.
+- [ ] Verify landing in both themes, guest and signed-in actions, join by code, quiz search and the interactive preview in a browser.
+
+### Automated verification · 2026-12-15
+
+- Production build passed. Vite reported chunks above 500 kB after minification.
+- Vitest passed all 290 tests across 77 files, including the navigation rail and landing container. Account update tests now distinguish per-user records from active attempts on access changes.
+- ESLint reported zero errors and five Fast Refresh warnings in router, badge, button and form. The Tailwind check passed for all 419 files with no baseline exceptions.

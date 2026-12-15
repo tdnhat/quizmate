@@ -29,13 +29,14 @@ namespace QuizMate.Domain.Assignments
                     group.Key.UserId,
                     Count = group.Count(),
                     Last = group.Max(result => result.AttemptedAt),
-                    Best = group.OrderByDescending(result => result.MaxScore > 0 ? result.Score / result.MaxScore : 0m)
+                    BestId = group.OrderByDescending(result => result.MaxScore > 0 ? result.Score / result.MaxScore : 0m)
                         .ThenByDescending(result => result.Score)
                         .ThenBy(result => result.Id)
-                        .Select(result => new { result.Score, result.MaxScore })
+                        .Select(result => result.Id)
                         .First(),
                 })
-                .Select(row => new AssignmentGrade(row.AssignmentId, row.UserId, row.Count,
-                    row.Best.Score, row.Best.MaxScore, row.Last));
+                .Join(results, row => row.BestId, result => result.Id, (row, best) =>
+                    new AssignmentGrade(row.AssignmentId, row.UserId, row.Count,
+                        best.Score, best.MaxScore, row.Last));
     }
 }

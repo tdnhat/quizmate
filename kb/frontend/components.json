@@ -6061,6 +6061,20 @@
       ]
     },
     {
+      "name": "useSidebar",
+      "kind": "hook",
+      "file": "frontend/src/shared/ui/sidebar/sidebar-context.ts",
+      "line": 15,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/ui",
+      "importers": 3,
+      "importedBy": [
+        "app-shell",
+        "shared"
+      ]
+    },
+    {
       "name": "SidebarSeparator",
       "kind": "component",
       "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
@@ -6152,24 +6166,10 @@
       ]
     },
     {
-      "name": "useSidebar",
-      "kind": "hook",
-      "file": "frontend/src/shared/ui/sidebar/sidebar-provider.tsx",
-      "line": 21,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 3,
-      "importedBy": [
-        "app-shell",
-        "shared"
-      ]
-    },
-    {
       "name": "SidebarProvider",
       "kind": "provider",
       "file": "frontend/src/shared/ui/sidebar/sidebar-provider.tsx",
-      "line": 30,
+      "line": 10,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",

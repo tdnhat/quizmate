@@ -4,7 +4,7 @@ import { Slot } from '@radix-ui/react-slot';
 import { cn } from '@/lib/cn';
 import { Separator } from '@/shared/ui/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
-import { useSidebar } from './sidebar-provider';
+import { useSidebar } from './sidebar-context';
 
 export function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof Separator>) {
 	return (

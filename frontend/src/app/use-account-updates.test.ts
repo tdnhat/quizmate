@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { MessageContentType as Code, WebSocketAction } from '@/shared/api/realtime/realtime-codes';
 import { realtimeClient } from '@/shared/api/realtime/realtime-client';
+import { assignmentKeys } from '@/features/assignments';
 import { useAccountUpdates } from './use-account-updates';
 
 const client = vi.hoisted(() => ({ resetQueries: vi.fn(), invalidateQueries: vi.fn() }));
@@ -41,7 +42,8 @@ it('refreshes from REST on duplicate hints and reconnect, ignores other versions
 	(realtimeClient as unknown as { awaitReconnectCallback: boolean }).awaitReconnectCallback =
 		true;
 	connected();
-	expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['assignments'] });
+	expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: assignmentKeys.records(7) });
+	expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: assignmentKeys.attempts(7) });
 	expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['family', 7] });
 	unmount();
 	client.invalidateQueries.mockClear();
@@ -63,14 +65,19 @@ it('resets private lists on AccessChanged and refreshes assignments only on Assi
 
 	send(Code.AssignmentsChanged);
 	expect(client.resetQueries).not.toHaveBeenCalled();
-	expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['assignments'] });
+	expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: assignmentKeys.records(7) });
+	expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: assignmentKeys.attempts(7) });
 	expect(client.invalidateQueries).not.toHaveBeenCalledWith({ queryKey: ['classrooms'] });
 	expect(client.invalidateQueries).not.toHaveBeenCalledWith(
 		expect.objectContaining({ queryKey: expect.arrayContaining(['family']) }),
 	);
 
+	client.invalidateQueries.mockClear();
 	send(Code.AccessChanged);
-	expect(client.resetQueries).toHaveBeenCalledWith({ queryKey: ['assignments'] });
+	expect(client.resetQueries).toHaveBeenCalledWith({ queryKey: assignmentKeys.records(7) });
+	expect(client.resetQueries).not.toHaveBeenCalledWith({ queryKey: assignmentKeys.account(7) });
+	expect(client.resetQueries).not.toHaveBeenCalledWith({ queryKey: assignmentKeys.attempts(7) });
+	expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: assignmentKeys.attempts(7) });
 	expect(client.resetQueries).toHaveBeenCalledWith({ queryKey: ['classrooms'] });
 	expect(client.resetQueries).toHaveBeenCalledWith({ queryKey: ['family', 7] });
 	unmount();
