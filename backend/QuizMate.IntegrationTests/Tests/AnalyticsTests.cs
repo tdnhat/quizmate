@@ -1,10 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Linq.Expressions;
 using System.Text.Json;
 using Hangfire;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using QuizMate.Application.Abstractions.Jobs;
 using QuizMate.Application.Analytics.Jobs;
 using QuizMate.Contracts.Account.Responses;
 using QuizMate.Contracts.Analytics.Requests;
@@ -16,6 +20,8 @@ using QuizMate.Contracts.Curriculum.Requests;
 using QuizMate.Contracts.QuestionBank.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Contracts.Results.Requests;
+using QuizMate.Domain.Account.Entities;
+using QuizMate.Domain.Analytics.Entities;
 using QuizMate.Domain.Email.Entities;
 using QuizMate.Domain.Enums;
 using QuizMate.Infrastructure.Data;
@@ -442,6 +448,100 @@ public sealed class AnalyticsTests(QuizMateApiFactory api) : IAsyncDisposable
         await (await parentClient.PostAsync($"/api/analytics/weekly-digests/{digest.Id}/read", null))
             .ShouldHaveStatus(HttpStatusCode.NotFound);
         await parentClient.GetJsonAsync($"/api/analytics/children/{student.Id}/dashboard", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task WeeklyDigests_ManyLinks_RunInPagesAndEmailOnlyActiveUndeliveredDigests()
+    {
+        var parent = await api.CreateUserAsync("parent", PersonaType.Parent);
+        var activeChild = await api.CreateUserAsync("child");
+        await LinkParentAsync(parent, activeChild);
+        var quiz = await CreateTopicQuizAsync(await api.CreateUserAsync(), questionCount: 1);
+        var question = Assert.Single(await api.GetPublishedQuestionsAsync(quiz));
+        await (await api.Client(activeChild).PostAsJsonAsync("/api/results", new SubmitResultRequest
+        {
+            QuizId = quiz.Id,
+            TimeTaken = 30,
+            ResultAnswers = [new SubmitResultAnswerRequest { QuestionId = question.Id, AnswerId = question.Answers[0].Id }],
+        })).ShouldHaveStatus(HttpStatusCode.Created);
+
+        var (weekStart, _) = ParentWeeklyDigest.CompletedWeekBefore(DateTime.UtcNow);
+        using (var setup = api.Services.CreateScope())
+        {
+            var db = setup.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            // The result counts toward last week, the period the job reports on.
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE result SET \"AttemptedAt\" = {weekStart.AddDays(1)} WHERE \"UserId\" = {activeChild.Id}");
+
+            // More quiet children than one page of links, so the job must read several pages.
+            var children = Enumerable.Range(0, 501)
+                .Select(index => AppUser.CreateManagedChild($"bulk{Guid.NewGuid():N}"[..16], $"Quiet {index}"))
+                .ToList();
+            db.Users.AddRange(children);
+            await db.SaveChangesAsync();
+            db.Set<ParentStudentLink>().AddRange(children.Select(child =>
+                ParentStudentLink.CreateManagedChildLink(parent.Id, child.Id, DateTime.UtcNow)));
+            await db.SaveChangesAsync();
+        }
+
+        var jobs = new RecordingJobManager();
+        await using var host = api.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Database:MigrateOnStartup", "false");
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IBackgroundJobManager>();
+                services.AddSingleton<IBackgroundJobManager>(jobs);
+            });
+        });
+        async Task<List<int>> GenerateAsync()
+        {
+            jobs.ScheduledDigestIds.Clear();
+            using var scope = host.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<GenerateParentWeeklyDigestsJob>().ExecuteAsync(CancellationToken.None);
+            var parentDigestIds = await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>()
+                .Set<ParentWeeklyDigest>()
+                .Where(digest => digest.ParentId == parent.Id && digest.WeekStartUtc == weekStart)
+                .Select(digest => digest.Id)
+                .ToListAsync();
+            Assert.Equal(502, parentDigestIds.Count);
+            return jobs.ScheduledDigestIds.Intersect(parentDigestIds).ToList();
+        }
+
+        // Quiet weeks get a digest on the family page but no email.
+        var activeDigestId = Assert.Single(await GenerateAsync());
+        var digest = (await api.Client(parent).GetAsync<PagingResult<ParentWeeklyDigestResponse>>(
+            $"/api/analytics/weekly-digests/mine?studentId={activeChild.Id}")).Items.Single();
+        Assert.Equal(activeDigestId, digest.Id);
+        Assert.Equal(1, digest.QuizzesCompleted);
+
+        // A retry before any delivery schedules the missing email again; after delivery it schedules none.
+        Assert.Equal([activeDigestId], await GenerateAsync());
+        using (var delivery = host.Services.CreateScope())
+        {
+            await delivery.ServiceProvider.GetRequiredService<SendWeeklyDigestJob>().ExecuteAsync(activeDigestId, CancellationToken.None);
+        }
+        Assert.Empty(await GenerateAsync());
+        Assert.Single(api.Emails.Sent, email => email.IdempotencyKey == ParentWeeklyDigest.EmailKey(activeDigestId));
+    }
+
+    /// <summary>Records the weekly digest emails the job schedules instead of running them.</summary>
+    private sealed class RecordingJobManager : IBackgroundJobManager
+    {
+        public List<int> ScheduledDigestIds { get; } = [];
+
+        public string Enqueue<T>(Expression<Func<T, Task>> methodCall) => Guid.NewGuid().ToString();
+
+        public string Schedule<T>(Expression<Func<T, Task>> methodCall, TimeSpan delay)
+        {
+            if (typeof(T) == typeof(SendWeeklyDigestJob) && methodCall.Body is MethodCallExpression call)
+            {
+                var digestId = Expression.Lambda<Func<int>>(Expression.Convert(call.Arguments[0], typeof(int))).Compile()();
+                ScheduledDigestIds.Add(digestId);
+            }
+
+            return Guid.NewGuid().ToString();
+        }
     }
 
     #endregion

@@ -3,6 +3,7 @@ using static QuizMate.Domain.Enums.WebSocketEnum;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
+using QuizMate.Application.Abstractions.Caching;
 using QuizMate.Contracts.Classrooms.Requests;
 using QuizMate.Contracts.Classrooms.Responses;
 using QuizMate.Domain.Assignments.Repositories;
@@ -29,6 +30,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         private readonly IGradeRepository _gradeRepo;
         private readonly ISubjectRepository _subjectRepo;
         private readonly IAccountRealtimePusher _accountRealtimePusher;
+        private readonly IRateLimitService _rateLimitService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
@@ -42,6 +44,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             , IGradeRepository gradeRepo
             , ISubjectRepository subjectRepo
             , IAccountRealtimePusher accountRealtimePusher
+            , IRateLimitService rateLimitService
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
@@ -55,6 +58,7 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
             _gradeRepo = gradeRepo;
             _subjectRepo = subjectRepo;
             _accountRealtimePusher = accountRealtimePusher;
+            _rateLimitService = rateLimitService;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -146,6 +150,8 @@ namespace QuizMate.Application.Classrooms.Commands.Classrooms
         public async Task<JoinClassroomResponse> JoinByCodeAsync(JoinClassroomRequest request, CancellationToken cancellationToken)
         {
             var studentId = _currentUser.Id;
+            // Join codes are short, so attempts are limited per user to stop guessing.
+            await _rateLimitService.HitAsync(RateLimitPolicy.CodeRedemption, studentId.ToString(), cancellationToken);
             var classroom = await _classroomRepo.FindByJoinCodeAsync(request.JoinCode, cancellationToken)
                 ?? throw new NotFoundException("Classroom not found for this join code.");
 

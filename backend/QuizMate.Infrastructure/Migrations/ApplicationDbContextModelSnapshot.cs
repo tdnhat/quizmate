@@ -1716,6 +1716,9 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasIndex("Recipient")
                         .HasDatabaseName("ix_outbound_emails_recipient");
 
+                    b.HasIndex("TemplateKey")
+                        .HasDatabaseName("ix_outbound_emails_template_key");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("outbound_emails", null, t =>

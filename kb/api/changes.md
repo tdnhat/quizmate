@@ -2,6 +2,11 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/config/api-endpoints.ts`, the feature API modules and models under `frontend/src/features/`, and `frontend/src/shared/api/realtime/realtime-codes.ts`.
 
+## 2026-12-15 · Weekly digest emails and code rate limits
+
+- Weekly digest emails go out only for weeks with activity; quiet weeks still get an in-app digest. A retry of the digest job schedules only digests without a delivery attempt.
+- `POST /api/family/links/accept` and `POST /api/classrooms/join` share a limit of 20 attempts per user per 15 minutes, counted whether or not the code exists; past it they return `429` with `Retry-After`. `POST /api/family/children/{studentId:int}/upgrade` returns `429` past 5 emails per parent per hour.
+
 ## 2026-12-15 · Quiz uploads, AI drafts and unchanged publishes
 
 - `POST /api/quizzes/thumbnails`, `POST /api/quizzes/question-images` and `POST /api/auth/me/avatar` reject images over 5 MB with `400` ("Images must be 5 MB or smaller."); a request body over 6 MB gets `413`. The two quiz image routes return `429` with `Retry-After` past 120 uploads per user per hour.

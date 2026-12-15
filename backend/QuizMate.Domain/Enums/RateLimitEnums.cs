@@ -7,5 +7,9 @@ namespace QuizMate.Domain.Enums
         QuizGeneration,
 
         ImageUpload,
+
+        CodeRedemption,
+
+        ChildUpgradeEmail,
     }
 }

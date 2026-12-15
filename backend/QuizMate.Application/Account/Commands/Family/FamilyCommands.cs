@@ -41,15 +41,15 @@ namespace QuizMate.Application.Account.Commands.Family
     internal sealed class CreateManagedChildCommandHandler
         : ICommandHandler<CreateManagedChildCommand, ManagedChildResponse>
     {
-        private readonly IFamilyCommandService _familyCommandService;
+        private readonly IManagedChildCommandService _managedChildCommandService;
 
-        public CreateManagedChildCommandHandler(IFamilyCommandService familyCommandService)
+        public CreateManagedChildCommandHandler(IManagedChildCommandService managedChildCommandService)
         {
-            _familyCommandService = familyCommandService;
+            _managedChildCommandService = managedChildCommandService;
         }
 
         public Task<ManagedChildResponse> HandleAsync(CreateManagedChildCommand command, CancellationToken cancellationToken) =>
-            _familyCommandService.CreateManagedChildAsync(command.Request, cancellationToken);
+            _managedChildCommandService.CreateManagedChildAsync(command.Request, cancellationToken);
     }
 
     public record ResetManagedChildPasswordCommand(int StudentId, ResetManagedChildPasswordRequest Request) : ICommand;
@@ -57,16 +57,16 @@ namespace QuizMate.Application.Account.Commands.Family
     internal sealed class ResetManagedChildPasswordCommandHandler
         : ICommandHandler<ResetManagedChildPasswordCommand, Unit>
     {
-        private readonly IFamilyCommandService _familyCommandService;
+        private readonly IManagedChildCommandService _managedChildCommandService;
 
-        public ResetManagedChildPasswordCommandHandler(IFamilyCommandService familyCommandService)
+        public ResetManagedChildPasswordCommandHandler(IManagedChildCommandService managedChildCommandService)
         {
-            _familyCommandService = familyCommandService;
+            _managedChildCommandService = managedChildCommandService;
         }
 
         public async Task<Unit> HandleAsync(ResetManagedChildPasswordCommand command, CancellationToken cancellationToken)
         {
-            await _familyCommandService.ResetManagedChildPasswordAsync(command.StudentId, command.Request, cancellationToken);
+            await _managedChildCommandService.ResetManagedChildPasswordAsync(command.StudentId, command.Request, cancellationToken);
             return Unit.Value;
         }
     }
@@ -76,16 +76,16 @@ namespace QuizMate.Application.Account.Commands.Family
     internal sealed class UpgradeManagedChildCommandHandler
         : ICommandHandler<UpgradeManagedChildCommand, Unit>
     {
-        private readonly IFamilyCommandService _familyCommandService;
+        private readonly IManagedChildCommandService _managedChildCommandService;
 
-        public UpgradeManagedChildCommandHandler(IFamilyCommandService familyCommandService)
+        public UpgradeManagedChildCommandHandler(IManagedChildCommandService managedChildCommandService)
         {
-            _familyCommandService = familyCommandService;
+            _managedChildCommandService = managedChildCommandService;
         }
 
         public async Task<Unit> HandleAsync(UpgradeManagedChildCommand command, CancellationToken cancellationToken)
         {
-            await _familyCommandService.UpgradeManagedChildAsync(command.StudentId, command.Request, cancellationToken);
+            await _managedChildCommandService.UpgradeManagedChildAsync(command.StudentId, command.Request, cancellationToken);
             return Unit.Value;
         }
     }
@@ -95,16 +95,16 @@ namespace QuizMate.Application.Account.Commands.Family
     internal sealed class CompleteManagedChildUpgradeCommandHandler
         : ICommandHandler<CompleteManagedChildUpgradeCommand, Unit>
     {
-        private readonly IFamilyCommandService _familyCommandService;
+        private readonly IManagedChildCommandService _managedChildCommandService;
 
-        public CompleteManagedChildUpgradeCommandHandler(IFamilyCommandService familyCommandService)
+        public CompleteManagedChildUpgradeCommandHandler(IManagedChildCommandService managedChildCommandService)
         {
-            _familyCommandService = familyCommandService;
+            _managedChildCommandService = managedChildCommandService;
         }
 
         public async Task<Unit> HandleAsync(CompleteManagedChildUpgradeCommand command, CancellationToken cancellationToken)
         {
-            await _familyCommandService.CompleteManagedChildUpgradeAsync(command.Request, cancellationToken);
+            await _managedChildCommandService.CompleteManagedChildUpgradeAsync(command.Request, cancellationToken);
             return Unit.Value;
         }
     }

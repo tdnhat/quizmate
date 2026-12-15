@@ -173,14 +173,14 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ### Backend
 
-- [ ] `QuizMate.Application/Analytics/Jobs/StudentAnalyticsManager.cs:GenerateWeeklyDigestsAsync` nạp mọi liên kết không giới hạn, lưu tất cả trong một `SaveChangesAsync`, rồi lên lịch mỗi digest một job trễ `i` giây. Khi retry, toàn bộ tuần bị lên lịch lại. Xử lý theo lô, enqueue theo lô, và khi retry chỉ lên lịch các digest chưa có dòng outbound.
-- [ ] Không gửi digest cho tuần không có hoạt động. Gộp thành một email cho mỗi phụ huynh, không gửi riêng cho mỗi con (cần xác nhận sản phẩm).
-- [ ] Thêm index `ix_outbound_emails_template_key` (`OutboundEmailConfiguration`).
-- [ ] Phép tổng hợp số giây học, số quiz và tỷ lệ đạt bị chép ở cả `AnalyticsQueryService.GetChildDashboardAsync` lẫn bước sinh digest. Gom về một nơi, trong Domain hoặc repository.
-- [ ] `AnalyticsCommandService` (397 dòng): tách smart practice và remedial assignment. `CreateRemedialAssignmentAsync` không tự dựng `Assignment` mà dùng lại đường tạo của Assignments. Dùng chung một builder "quiz từ bank".
-- [ ] Chuyển ánh xạ `ResultSource` → trọng số và phép tính tuần của digest vào Domain.
-- [ ] `BuildSkillMapAsync` chạy tới 4 `AnyAsync`. Thêm index `(user_id)` cho người tham gia session.
-- [ ] Family: `FamilyCommandService` (353 dòng). Tách `ManagedChildCommandService`. Thêm rate limit cho email nâng cấp tài khoản con, chấp nhận lời mời và join bằng mã. Xóa `SendManagedChildUpgradeEmailJob` (không ai enqueue, và nếu dùng sẽ lưu token thô trong Hangfire).
+- [x] `QuizMate.Application/Analytics/Jobs/StudentAnalyticsManager.cs:GenerateWeeklyDigestsAsync` nạp mọi liên kết không giới hạn, lưu tất cả trong một `SaveChangesAsync`, rồi lên lịch mỗi digest một job trễ `i` giây. Khi retry, toàn bộ tuần bị lên lịch lại. Xử lý theo lô, enqueue theo lô, và khi retry chỉ lên lịch các digest chưa có dòng outbound. *Đã làm:* đọc liên kết theo trang 500 theo ID, lưu và lên lịch từng trang. Test với 502 liên kết. Digest đã lên lịch nhưng job gửi chưa chạy vẫn chưa có dòng outbound, nên retry sẽ lên lịch lại nó; khi đó khóa idempotency của nhà cung cấp chặn gửi trùng.
+- [ ] Không gửi digest cho tuần không có hoạt động. Gộp thành một email cho mỗi phụ huynh, không gửi riêng cho mỗi con (cần xác nhận sản phẩm). *Đã làm một phần:* tuần không có hoạt động vẫn có digest trong ứng dụng nhưng không có email. Gộp email theo phụ huynh vẫn chờ sản phẩm quyết định.
+- [x] Thêm index `ix_outbound_emails_template_key` (`OutboundEmailConfiguration`). *Đã làm:* migration `AddOutboundEmailTemplateKeyIndex`.
+- [x] Phép tổng hợp số giây học, số quiz và tỷ lệ đạt bị chép ở cả `AnalyticsQueryService.GetChildDashboardAsync` lẫn bước sinh digest. Gom về một nơi, trong Domain hoặc repository. *Đã làm:* `Domain/Analytics/Metrics/StudyActivity.Summarize`.
+- [x] `AnalyticsCommandService` (397 dòng): tách smart practice và remedial assignment. `CreateRemedialAssignmentAsync` không tự dựng `Assignment` mà dùng lại đường tạo của Assignments. Dùng chung một builder "quiz từ bank". *Đã làm:* `SmartPracticeCommandService`, `RemedialAssignmentCommandService`, `GeneratedQuizBuilder`. Cả `AssignmentCommandService` lẫn remedial đều tạo assignment qua `IAssignmentCreator`, nên remedial giờ cũng kiểm tra học sinh được giao.
+- [x] Chuyển ánh xạ `ResultSource` → trọng số và phép tính tuần của digest vào Domain. *Đã làm:* `MasterySourceWeight`, `ParentWeeklyDigest.CompletedWeekBefore` và `EmailKey`.
+- [x] `BuildSkillMapAsync` chạy tới 4 `AnyAsync`. Thêm index `(user_id)` cho người tham gia session. *Đã làm:* còn 2 truy vấn, mỗi truy vấn lấy 1 dòng (chưa xử lý xếp trước). Index `UserId` của `quiz_session_participant` đã có sẵn (index của khóa ngoại), nên không thêm.
+- [x] Family: `FamilyCommandService` (353 dòng). Tách `ManagedChildCommandService`. Thêm rate limit cho email nâng cấp tài khoản con, chấp nhận lời mời và join bằng mã. Xóa `SendManagedChildUpgradeEmailJob` (không ai enqueue, và nếu dùng sẽ lưu token thô trong Hangfire). *Đã làm:* `CodeRedemption` (20 lần/15 phút/người, dùng chung cho mời gia đình và join lớp) và `ChildUpgradeEmail` (5 lần/giờ/phụ huynh), có test.
 
 ### Frontend
 

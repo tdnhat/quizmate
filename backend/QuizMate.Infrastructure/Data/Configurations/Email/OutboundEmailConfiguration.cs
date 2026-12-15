@@ -77,6 +77,10 @@ namespace QuizMate.Infrastructure.Data.Configurations.Email
 
             entity.HasIndex(email => email.CreatedAt)
                 .HasDatabaseName("ix_outbound_emails_created_at");
+
+            // Delivery jobs and the digest scheduler look up attempts by their delivery key.
+            entity.HasIndex(email => email.TemplateKey)
+                .HasDatabaseName("ix_outbound_emails_template_key");
         }
     }
 }

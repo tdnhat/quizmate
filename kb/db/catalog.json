@@ -4,7 +4,7 @@
     "contexts": 1,
     "entities": 36,
     "events": 1,
-    "jobs": 11,
+    "jobs": 10,
     "hubs": 1
   },
   "contexts": [
@@ -2178,6 +2178,13 @@
           ],
           "unique": false,
           "name": "ix_outbound_emails_created_at"
+        },
+        {
+          "properties": [
+            "TemplateKey"
+          ],
+          "unique": false,
+          "name": "ix_outbound_emails_template_key"
         }
       ],
       "check_constraints": [
@@ -5323,13 +5330,6 @@
       "full": "QuizMate.Application.Account.Jobs.OnDeleteAvatarImageJob",
       "area": "account",
       "file": "backend/QuizMate.Application/Account/Jobs/OnDeleteAvatarImageJob.cs",
-      "base": "BaseJob"
-    },
-    {
-      "name": "SendManagedChildUpgradeEmailJob",
-      "full": "QuizMate.Application.Account.Jobs.SendManagedChildUpgradeEmailJob",
-      "area": "account",
-      "file": "backend/QuizMate.Application/Account/Jobs/SendManagedChildUpgradeEmailJob.cs",
       "base": "BaseJob"
     },
     {

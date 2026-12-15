@@ -9,7 +9,7 @@
       "queries": 3,
       "entities": 5,
       "events": 0,
-      "jobs": 2,
+      "jobs": 1,
       "hubs": 0
     },
     "curriculum": {
@@ -141,7 +141,7 @@
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 219,
+      "cs_files": 230,
       "migrations": 0,
       "tests": 0
     },
@@ -151,19 +151,19 @@
       "tests": 0
     },
     "QuizMate.Domain": {
-      "cs_files": 146,
+      "cs_files": 148,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 137,
-      "migrations": 11,
+      "cs_files": 139,
+      "migrations": 12,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
       "cs_files": 30,
       "migrations": 0,
-      "tests": 585
+      "tests": 588
     }
   }
 }

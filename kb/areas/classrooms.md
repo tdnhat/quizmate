@@ -30,7 +30,7 @@ None.
 
 ## Permissions
 
-Creating and managing require `Teacher`/`Admin`; `EnsureCanManageAsync` lets only the classroom's teacher or an admin act (`403` otherwise, `404` for a missing classroom). `EnsureCanAccessAsync` also admits active members. Any signed-in user may join with a join code; `RequireApproval` puts them in `Pending`.
+Creating and managing require `Teacher`/`Admin`; `EnsureCanManageAsync` lets only the classroom's teacher or an admin act (`403` otherwise, `404` for a missing classroom). `EnsureCanAccessAsync` also admits active members. Any signed-in user may join with a join code; `RequireApproval` puts them in `Pending`. Join attempts share the `CodeRedemption` rate limit with family invites (20 per user per 15 minutes, `429`).
 
 ## Run and test
 
