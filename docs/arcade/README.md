@@ -9,7 +9,8 @@ Students open `/arcade` when the frontend is built with `VITE_ARCADE_PRACTICE=tr
 - [Frontend routes and session recovery](15-arcade-frontend.md)
 - [Validation, remaining pilot checks and rollback](16-arcade-validation-and-rollout.md)
 - [Arcade UI/UX upgrade plan](17-arcade-ux-plan.md)
-- [Development prototype](13-arcade-prototype.md) at `/__arcade` uses fixtures.
+- [Treasure Island](18-treasure-island.md) at `/__arcade` is the development-only Phaser adventure.
+- [Classic prototype](13-arcade-prototype.md) at `/__arcade/classic` uses fixtures.
 
 ## Earlier Solo pilot
 

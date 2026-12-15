@@ -1,7 +1,7 @@
 ---
 kind: fe-area
 area: arcade
-routes: ["/arcade", "/arcade/topics/:topicId", "/arcade/sessions/:sessionId", "/arcade/sessions/:sessionId/summary", "/arcade/history", "/__arcade"]
+routes: ["/arcade", "/arcade/topics/:topicId", "/arcade/sessions/:sessionId", "/arcade/sessions/:sessionId/summary", "/arcade/history", "/__arcade", "/__arcade/classic"]
 backend_areas: [arcade]
 exemplar: frontend/src/features/arcade/containers/arcade-session.container.tsx
 target: "features/arcade"
@@ -16,7 +16,7 @@ Topic practice for students: the topic catalogue, topic overview, the practice s
 
 ## Flag and routes
 
-Routes and the navigation item exist only when the build sets `VITE_ARCADE_PRACTICE=true` (`frontend/src/config/feature-flags.ts`), and sit under `RequireRole role="Student"` in `frontend/src/app/router.tsx`. The session page uses `FocusLayout`; the others use `AppLayout`. `/__arcade` is a dev-only prototype on in-tab fixtures (`pages/arcade-prototype.page.tsx`) and never calls the API.
+Routes and the navigation item exist only when the build sets `VITE_ARCADE_PRACTICE=true` (`frontend/src/config/feature-flags.ts`), and sit under `RequireRole role="Student"` in `frontend/src/app/router.tsx`. The session page uses `FocusLayout`; the others use `AppLayout`. `/__arcade` lazy-loads [Treasure Island](../../../docs/arcade/18-treasure-island.md) in development. The Phaser world lives in `games/treasure-island`, with a React menu and HUD. The save is per-account in localStorage, independent of practice history. `/__arcade/classic` is a dev-only prototype on in-tab fixtures (`pages/arcade-prototype.page.tsx`) and never calls the API.
 
 ## Layout
 

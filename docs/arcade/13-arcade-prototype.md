@@ -4,7 +4,7 @@
 
 ## Phạm vi Phase 0–1
 
-Mở `/__arcade` trên frontend development server. Route này dùng dữ liệu mẫu, không yêu cầu đăng nhập và không xuất hiện trong menu hay router production. Có thể thử cả bốn game mà không cần bật `VITE_ARCADE_PILOT`.
+Mở `/__arcade/classic` trên frontend development server. Route này dùng dữ liệu mẫu, không yêu cầu đăng nhập và không xuất hiện trong menu hay router production. Có thể thử cả bốn game mà không cần bật `VITE_ARCADE_PILOT`.
 
 Bản mẫu có 24 thử thách, chia đều cho Fractions, Prime numbers và Địa lý Việt Nam. Tên chủ đề, khối và môn là nhãn mẫu. Trước khi dùng thật cần đối chiếu Topic trong Curriculum và duyệt nội dung. Mục tiêu 72 câu áp dụng cho bộ chính thức.
 

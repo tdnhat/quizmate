@@ -85,6 +85,10 @@ const devRoutes = import.meta.env.DEV
 			{ path: APP_ROUTES.uiGallery, element: <UiGalleryPage /> },
 			{
 				path: APP_ROUTES.arcadePrototype,
+				Component: lazy(() => import('@/features/arcade/pages/treasure.page')),
+			},
+			{
+				path: APP_ROUTES.arcadePrototype + '/classic',
 				Component: lazy(() => import('@/features/arcade/pages/arcade-prototype.page')),
 			},
 		]

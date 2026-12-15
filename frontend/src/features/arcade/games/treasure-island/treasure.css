@@ -1,0 +1,394 @@
+.ti {
+	position: fixed;
+	inset: 0;
+	isolation: isolate;
+	overflow: hidden;
+	background: #0b465a url(/treasure/menu.png) center/cover;
+	color: white;
+	display: grid;
+	place-items: center;
+	font:
+		700 16px/1.4 'Be Vietnam Pro',
+		sans-serif;
+	user-select: none;
+	touch-action: none;
+}
+.ti-world,
+.ti-shade,
+.ti-zone {
+	position: absolute;
+	inset: 0;
+}
+.ti-world canvas {
+	display: block;
+}
+.ti-shade {
+	background: linear-gradient(90deg, #052b50bd, transparent 73%);
+	pointer-events: none;
+}
+.ti:has(.ti-card) .ti-shade {
+	background: #04273fa6;
+	backdrop-filter: blur(5px);
+}
+.ti button,
+.ti a,
+.ti-goal,
+.ti-dialog {
+	border: 2px solid #fff1be;
+	border-radius: 18px;
+	background: linear-gradient(#217e86, #105263);
+	color: #fffbe1;
+	padding: 11px 20px;
+	box-shadow:
+		0 4px #092e47,
+		0 6px 14px #11294255;
+	text-shadow: 0 1px 2px #12384b;
+	text-align: center;
+	font-weight: 800;
+	text-decoration: none;
+}
+.ti button,
+.ti a {
+	cursor: pointer;
+	transition: transform 0.15s;
+}
+.ti button:hover:enabled,
+.ti a:hover {
+	filter: brightness(1.12);
+	transform: translateY(-2px);
+}
+.ti button:active:enabled {
+	transform: translateY(3px);
+}
+.ti button:disabled {
+	opacity: 0.65;
+	cursor: default;
+}
+.ti button:focus-visible,
+.ti a:focus-visible {
+	outline: 4px solid #ffba23;
+}
+.ti button.gold {
+	color: #60320f;
+	background: linear-gradient(#fff385, #ffad24);
+	box-shadow:
+		0 5px #a64918,
+		0 9px 18px #15243f66;
+	text-shadow: 0 1px #fff89a;
+}
+.ti-title,
+.ti-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	text-align: center;
+	gap: 14px;
+	max-height: 94dvh;
+	overflow: auto;
+	touch-action: pan-y;
+	padding: 16px;
+}
+.ti-title {
+	justify-self: start;
+	margin-left: 8vw;
+	width: clamp(300px, 36vw, 510px);
+	padding-top: 60px;
+}
+.ti small {
+	font-size: 0.78em;
+	letter-spacing: 0.14em;
+	font-weight: 900;
+}
+.ti-title small {
+	text-shadow: 0 2px 5px #063658;
+}
+.ti-title h1 {
+	font:
+		1000 clamp(50px, min(7vw, 11vh), 100px) / 0.89 'Be Vietnam Pro',
+		sans-serif;
+	letter-spacing: -0.065em;
+	color: #fff5b8;
+	transform: rotate(-5deg);
+	margin: 6px 0 22px;
+	text-shadow:
+		0 5px #a34c1a,
+		0 9px #5e301d,
+		0 14px 16px #17162888;
+	-webkit-text-stroke: 1px #f88c27;
+}
+.ti-title em {
+	color: #ffd341;
+}
+.ti-title button {
+	width: 84%;
+	align-self: center;
+	font-size: 1.1em;
+}
+.ti-nav,
+.ti-hud,
+.ti-foot {
+	position: absolute;
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	left: max(12px, env(safe-area-inset-left));
+	right: max(12px, env(safe-area-inset-right));
+	top: max(12px, env(safe-area-inset-top));
+	justify-content: space-between;
+}
+.ti-nav {
+	z-index: 1;
+	font-size: 0.8em;
+}
+.ti-nav a:first-child {
+	margin-right: auto;
+}
+.ti-card {
+	background: linear-gradient(#fff4c9, #f4cb80);
+	color: #58321a;
+	width: min(92%, 440px);
+	border: 5px solid #fff6cf;
+	border-radius: 26px;
+	padding: 24px;
+	box-shadow:
+		0 6px #975126,
+		0 15px 45px #05182880;
+}
+.ti-card h2 {
+	font-size: 1.75em;
+	line-height: 1.15;
+	font-weight: 950;
+}
+.ti-card label {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 6px;
+	accent-color: #007575;
+}
+.ti-card input {
+	min-height: 22px;
+}
+.ti-card input[type='checkbox'] {
+	width: 22px;
+}
+.ti-stars {
+	color: #ffba13;
+	text-shadow: 0 3px #b75112;
+	font-size: 3em;
+	animation: ti-pop 0.5s ease-out;
+}
+.ti-dig {
+	display: flex;
+	position: relative;
+	aspect-ratio: 1;
+	flex-shrink: 0;
+}
+.ti-dig span {
+	width: 20%;
+	background: url(/treasure/map.png) center/500% 100%;
+	border: 1px dashed #fff4b4;
+	animation: ti-pop 0.6s ease;
+}
+.ti-dig button {
+	position: absolute;
+	left: 25%;
+	bottom: 14%;
+	color: #fff;
+	background: #cc3b27;
+	border-radius: 50%;
+}
+.ti-chest {
+	width: 141px;
+	height: 140px;
+	flex-shrink: 0;
+	margin: auto;
+	background: url(/treasure/props.png) 33.33% 66.66%/400% 400%;
+	animation: ti-pop 0.7s ease;
+}
+@keyframes ti-pop {
+	from {
+		transform: scale(0.3) rotate(-10deg);
+		opacity: 0.2;
+	}
+	70% {
+		transform: scale(1.06);
+	}
+}
+.ti .ti-goal {
+	display: grid;
+	padding: 8px 18px;
+	background: #103e51ed;
+	pointer-events: none;
+}
+.ti-goal small,
+.ti-hud b {
+	color: #ffdc75;
+}
+.ti-dialog {
+	position: absolute;
+	bottom: 81px;
+	left: 50%;
+	width: min(88vw, 550px);
+	transform: translateX(-50%);
+	background: #fff2bd;
+	color: #503719;
+	text-shadow: none;
+	pointer-events: none;
+}
+.ti-foot {
+	top: auto;
+	bottom: max(14px, env(safe-area-inset-bottom));
+	align-items: center;
+	justify-content: flex-end;
+}
+.ti-foot button:nth-child(2) {
+	margin-right: auto;
+}
+.ti-zone {
+	right: 48%;
+}
+.ti-stick {
+	position: fixed;
+	transform: translate(-50%, -50%);
+	border-radius: 50%;
+	border: 3px solid #fff9;
+	width: 112px;
+	height: 112px;
+	background: #123a5666;
+	display: grid;
+	place-items: center;
+	pointer-events: none;
+}
+.ti-stick span {
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: #fff9;
+}
+.ti aside {
+	position: absolute;
+	bottom: 0;
+	color: white;
+	background: #872826;
+	font-size: 11px;
+}
+.ti.still * {
+	animation: none;
+	transition: none;
+}
+@media (max-width: 700px), (max-height: 510px) {
+	.ti {
+		font-size: 13px;
+	}
+	.ti-title {
+		margin: auto;
+		max-height: 100dvh;
+		padding-top: 68px;
+	}
+	.ti-nav,
+	.ti-hud,
+	.ti-foot {
+		gap: 5px;
+		left: 7px;
+		right: 7px;
+	}
+	.ti button,
+	.ti a,
+	.ti .ti-goal {
+		padding: 9px 11px;
+		border-radius: 14px;
+	}
+	.ti-hud button:first-child {
+		min-width: 66px;
+	}
+	.ti-dialog {
+		bottom: 68px;
+		font-size: 12px;
+		padding: 7px;
+	}
+	.ti-card {
+		gap: 10px;
+	}
+}
+@media (max-height: 510px) {
+	.ti-title {
+		margin-left: 5vw;
+		gap: 9px;
+	}
+	.ti-title h1 {
+		font-size: 42px;
+	}
+	.ti-title small {
+		display: none;
+	}
+	.ti-dialog {
+		max-width: 60vw;
+	}
+	.ti-goal small {
+		display: none;
+	}
+}
+.ti-map {
+	position: relative;
+	background: url(/treasure/map.png) center/cover;
+	aspect-ratio: 1;
+	flex-shrink: 0;
+	border-radius: 18px;
+	box-shadow: inset 0 0 0 3px #91461966;
+}
+.ti-map button {
+	position: absolute;
+	font-size: clamp(11px, 2.4vw, 14px);
+	padding: 4px 8px;
+	line-height: 1.2;
+}
+.ti-map button span {
+	display: block;
+	color: #ffe35e;
+	letter-spacing: 4px;
+}
+.ti-map button:disabled {
+	filter: grayscale(0.9);
+	opacity: 0.88;
+}
+.ti-map button:nth-child(1) {
+	bottom: 4%;
+	left: 3%;
+}
+.ti-map button:nth-child(2) {
+	bottom: 24%;
+	right: 2%;
+}
+.ti-map button:nth-child(3) {
+	top: 40%;
+	left: 2%;
+}
+.ti-map button:nth-child(4) {
+	top: 22%;
+	right: 2%;
+}
+.ti-map button:nth-child(5) {
+	top: 3%;
+	left: 16%;
+}
+@media (max-width: 410px) {
+	.ti-foot {
+		gap: 3px;
+	}
+	.ti-foot button {
+		font-size: 11px;
+		padding: 9px 6px;
+	}
+	.ti-hud .ti-goal {
+		font-size: 12px;
+	}
+}
+@media (orientation: landscape) {
+	.ti-dialog {
+		top: 64%;
+		bottom: auto;
+		transform: translate(-50%, -50%);
+	}
+}
