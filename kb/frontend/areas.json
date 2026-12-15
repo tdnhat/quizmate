@@ -321,11 +321,11 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1098,
+        "lines": 1124,
         "components": 5,
-        "hooks": 10,
-        "useQuery": 4,
-        "useMutation": 6,
+        "hooks": 12,
+        "useQuery": 5,
+        "useMutation": 7,
         "useState": 1,
         "httpCallSites": 4,
         "testFiles": 2
@@ -365,18 +365,16 @@
     },
     "quiz-studio": {
       "metrics": {
-        "files": 25,
-        "lines": 3922,
+        "files": 31,
+        "lines": 3992,
         "filesOver300": 3,
-        "components": 9,
-        "hooks": 9,
+        "components": 14,
+        "hooks": 10,
         "useQuery": 1,
         "useMutation": 4,
-        "useState": 35,
+        "useState": 27,
         "httpCallSites": 17,
-        "testFiles": 5,
-        "unusedExports": 4,
-        "unreferencedFiles": 3
+        "testFiles": 7
       },
       "folders": [
         "features/quiz-studio",
@@ -414,13 +412,13 @@
     },
     "quizzes": {
       "metrics": {
-        "files": 47,
-        "lines": 4772,
+        "files": 48,
+        "lines": 4773,
         "filesOver300": 1,
         "components": 25,
         "hooks": 13,
-        "useQuery": 6,
-        "useMutation": 3,
+        "useQuery": 5,
+        "useMutation": 2,
         "useState": 18,
         "httpCallSites": 7,
         "testFiles": 8
@@ -431,6 +429,7 @@
         "features/quizzes/configurations",
         "features/quizzes/containers",
         "features/quizzes/hooks",
+        "features/quizzes/mappers",
         "features/quizzes/models",
         "features/quizzes/utils",
         "features/quizzes/views"

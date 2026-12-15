@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { isApiError } from '@/shared/api/api-error';
 import { isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import type { ListAllResultsRequest } from '../models/admin';
+import type { ListAllResultsRequest } from '../models/request/list-all-results.request';
 import { notify } from '@/shared/notify';
 import { quizzesApi } from '../api/quizzes.api';
 import { TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';

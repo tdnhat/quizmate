@@ -12,7 +12,11 @@ import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
-import { type AiDraftFormValues, aiDraftSchema } from '../configurations/quiz-studio.schema';
+import {
+	type AiDraftFormValues,
+	aiDraftSchema,
+	DIFFICULTY_VALUES,
+} from '../configurations/quiz-studio.schema';
 import { useGenerateAiDraftMutation } from '../hooks/quiz-studio.queries';
 import { toEducationStageName, toGenerateQuizRequest } from '../mappers/quiz-studio-form.mapper';
 import type { GeneratedQuizDraftResponse } from '../models/response/quiz-draft.response';
@@ -70,6 +74,9 @@ export function AiDraftDialogContainer({
 				toGenerateQuizRequest(values, context),
 			);
 			onGenerated(generated, context);
+			if (generated.missingQuestionCount) {
+				notify.info(QUIZ_STUDIO_MESSAGES.aiDialog.partial(generated.missingQuestionCount));
+			}
 			onOpenChange(false);
 		} catch (error) {
 			if (isApiError(error)) {
@@ -164,9 +171,11 @@ export function AiDraftDialogContainer({
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
-								<SelectItem value="Beginner">Beginner</SelectItem>
-								<SelectItem value="Intermediate">Intermediate</SelectItem>
-								<SelectItem value="Advanced">Advanced</SelectItem>
+								{DIFFICULTY_VALUES.map((difficulty) => (
+									<SelectItem key={difficulty} value={difficulty}>
+										{QUIZ_STUDIO_MESSAGES.difficultyLabels[difficulty]}
+									</SelectItem>
+								))}
 							</SelectContent>
 						</Select>
 					)}

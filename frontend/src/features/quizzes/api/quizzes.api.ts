@@ -1,4 +1,5 @@
-import { toResultRow, type ListAllResultsRequest } from '../models/admin';
+import { toResultRow } from '../mappers/admin-list.mapper';
+import type { ListAllResultsRequest } from '../models/request/list-all-results.request';
 import { QUIZ_ENDPOINTS, RESULT_ENDPOINTS } from '@/config/api-endpoints';
 import { buildQueryString } from '@/lib/query-string';
 import { httpClient } from '@/shared/api/http-client';

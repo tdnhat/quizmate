@@ -11,6 +11,18 @@ import { QuizStudioContainer } from './quiz-studio.container';
 
 vi.mock('@/shared/ui/select', () => import('@/test/mock-select'));
 
+/** The action bar takes fresh props from the studio container, so its renders count the container's. */
+const actionBarRenders = vi.hoisted(() => ({ count: 0 }));
+vi.mock('../views/studio-action-bar.view', async (importOriginal) => {
+	const original = await importOriginal<typeof import('../views/studio-action-bar.view')>();
+	return {
+		StudioActionBarView: (props: Parameters<typeof original.StudioActionBarView>[0]) => {
+			actionBarRenders.count += 1;
+			return original.StudioActionBarView(props);
+		},
+	};
+});
+
 function renderEditStudio() {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -128,6 +140,20 @@ describe('QuizStudioContainer', () => {
 		await user.click(open);
 		const reopened = await screen.findByRole('dialog');
 		expect(within(reopened).getByText('B').closest('button')).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('does not re-render the studio container for each keystroke', async () => {
+		const user = userEvent.setup();
+		renderEditStudio();
+		const question = await screen.findByDisplayValue('Q1');
+		await user.click(question);
+		const before = actionBarRenders.count;
+
+		await user.keyboard('abcdefgh');
+
+		expect(question).toHaveValue('Q1abcdefgh');
+		// The first keystroke makes the form dirty; the rest change nothing the container reads.
+		expect(actionBarRenders.count - before).toBeLessThanOrEqual(2);
 	});
 
 	it('adds a focused answer below the current one on Enter', async () => {

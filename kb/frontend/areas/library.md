@@ -26,7 +26,7 @@ The signed-in user's own material, in four tabs: quizzes they author (edit, dupl
 
 - Keys: `frontend/src/features/library/hooks/library.keys.ts` (`mine(filter)`, `saved(page, pageSize)`, `savedStatus(quizId)`, `results(page, pageSize)`, `sessions()`). Every mutation in `library.queries.ts` invalidates `libraryKeys.all` and reports success through `notify.success`.
 - The URL holds the tab, filters, sort, page size and separate tab pages. Library and Manage quizzes share `frontend/src/shared/hooks/use-studio-return.ts`. Browser Back uses the original history key. Breadcrumb and archive navigation pass it as `studioReturnKey`. Focus follows the original quiz ID, then the nearest available row if filters exclude it. This position is held in memory until return or a full reload.
-- Public API (`frontend/src/features/library/index.ts`): `libraryApi`, `libraryKeys`, `SavedQuizStatusResponse`; the quiz detail page uses them for the save toggle, and quiz-studio invalidates the shared `libraryKey` after save and publish.
+- Public API (`frontend/src/features/library/index.ts`): `libraryApi`, `libraryKeys`, `SavedQuizStatusResponse`, `useSavedQuizStatus` and `useToggleSavedStatus` (the quiz detail page's save toggle). Quiz-studio invalidates the shared `libraryKey` after a manual save, a publish, and on leaving after autosaves.
 - Realtime: none.
 
 ## Routes and access
@@ -36,7 +36,7 @@ The signed-in user's own material, in four tabs: quizzes they author (edit, dupl
 ## Hazards
 
 - Quiz writes use the shared cache prefix in `frontend/src/shared/api/library-key.ts`. Importing the Library barrel here would reintroduce a cycle through Studio and quiz queries.
-- The quiz detail page builds its own save-toggle mutation with `libraryApi` instead of using `useToggleSavedQuiz`; keep the two in step (both write `libraryKeys.savedStatus`).
+- `useToggleSavedQuiz` (saved tab, fixed "unsaved" toast) and `useToggleSavedStatus` (detail page, caller's toast, writes `libraryKeys.savedStatus`) share the API call; keep their invalidation in step.
 - `RoutedTabs` in `frontend/src/shared/ui/routed-tabs/` was built for this kind of URL tab and is unused; the container renders its own tab buttons.
 - Archive and delete change public lists too; `quizzesKeys` and `curriculumKeys` are not invalidated, so browse pages refresh only after `staleTime`.
 

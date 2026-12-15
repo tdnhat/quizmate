@@ -156,14 +156,14 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ### Frontend
 
-- [ ] `frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx` (1157 dòng). Tách theo các đường nối có sẵn: `useDraftAutosave`, `usePublishFlow`, `useDraftManagement`, view panel settings và khối dialog.
-- [ ] Container này dùng `useWatch({control})` cho cả form, rồi `JSON.stringify(getValues())` + `validateForPublish` ở mỗi lần render, nên mỗi phím gõ đều re-render cả cây. Chuyển sang `usePublishChecklist` có memo và subscribe hẹp.
-- [ ] `draftVersion`, `quizStatus`, `hasUnpublishedChanges`, `hasPublishedVersion` và `quizId` đang được chép từ `draftQuery.data` vào `useState`, và `quizStudioApi.getDraft` bị gọi trực tiếp 3 lần. Ghi kết quả save và publish bằng `setQueryData(quizStudioKeys.draft(id))` rồi suy ra các cờ từ đó.
-- [ ] `useSaveDraftMutation`: mỗi lần autosave 900 ms gửi toàn bộ draft và invalidate Library cùng `quizzesKeys.lists()`. Với autosave, bỏ invalidate chéo tính năng và chỉ làm khi rời trang hoặc lưu tay. Cân nhắc debounce dài hơn hoặc gửi phần thay đổi (đây là việc cần quyết định riêng trong [kế hoạch UX](ux-completion-plan.md)).
-- [ ] `question-editor.container.tsx` (577 dòng): tách editor theo loại câu hỏi (choice, matching, ordering, fill-blank) và `AdvancedOptions`, bọc `memo` theo index.
-- [ ] Đưa copy cứng ('Manage quizzes', 'Save the draft first.', 'Confirm publish', Beginner/Intermediate/Advanced…) vào `messages.const.ts`.
-- [ ] `quiz-detail.container.tsx` gọi thẳng `libraryApi` bằng `useQuery`/`useMutation` inline. Export `useSavedStatus`/`useToggleSaved` từ Library. Chuyển `quizzes/models/admin.ts` vào `request/response`.
-- [ ] Quyết định giữ hay bỏ `VITE_ARCADE_PILOT`. Các board Solo cũ trong `features/quizzes` trùng với `features/arcade`.
+- [x] `frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx` (1157 dòng). Tách theo các đường nối có sẵn: `useDraftAutosave`, `usePublishFlow`, `useDraftManagement`, view panel settings và khối dialog. *Đã làm:* còn 729 dòng, phần lớn là JSX của header và khung trang; thêm `StudioSettingsPanelContainer`, `StudioChecklistContainer`, `StudioQuestionsContainer`, `StudioDialogsView`.
+- [x] Container này dùng `useWatch({control})` cho cả form, rồi `JSON.stringify(getValues())` + `validateForPublish` ở mỗi lần render, nên mỗi phím gõ đều re-render cả cây. Chuyển sang `usePublishChecklist` có memo và subscribe hẹp. *Đã làm:* chỉ checklist và danh sách câu hỏi theo dõi cả form, autosave dùng `form.watch(callback)`. Test mới đếm số lần container render: bản cũ 8 lần cho 8 phím, bản mới tối đa 2. Chưa đo bằng React Profiler trên trình duyệt.
+- [x] `draftVersion`, `quizStatus`, `hasUnpublishedChanges`, `hasPublishedVersion` và `quizId` đang được chép từ `draftQuery.data` vào `useState`, và `quizStudioApi.getDraft` bị gọi trực tiếp 3 lần. Ghi kết quả save và publish bằng `setQueryData(quizStudioKeys.draft(id))` rồi suy ra các cờ từ đó. *Đã làm một phần:* năm cờ gộp thành một `StudioDraftState`, cập nhật qua `applyDraftState`; ba lần gọi `getDraft` đi qua `fetchFreshDraft` (ghi vào cache). Không suy cờ hoàn toàn từ cache vì ở chế độ tạo mới chưa có query draft, và response publish không có `draftVersion` mới.
+- [x] `useSaveDraftMutation`: mỗi lần autosave 900 ms gửi toàn bộ draft và invalidate Library cùng `quizzesKeys.lists()`. Với autosave, bỏ invalidate chéo tính năng và chỉ làm khi rời trang hoặc lưu tay. *Đã làm*, có test; gửi phần thay đổi vẫn để cho kế hoạch UX. Cân nhắc debounce dài hơn hoặc gửi phần thay đổi (đây là việc cần quyết định riêng trong [kế hoạch UX](ux-completion-plan.md)).
+- [x] `question-editor.container.tsx` (577 dòng): tách editor theo loại câu hỏi (choice, matching, ordering, fill-blank) và `AdvancedOptions`, bọc `memo` theo index. *Đã làm:* `QuestionAdvancedOptionsContainer` và `memo`, editor còn 409 dòng. Không tách theo loại: phần khác nhau giữa các loại chỉ là vài nhánh trong cùng một dòng đáp án, tách ra sẽ lặp lại dòng đó.
+- [x] Đưa copy cứng ('Manage quizzes', 'Save the draft first.', 'Confirm publish', Beginner/Intermediate/Advanced…) vào `messages.const.ts`.
+- [x] `quiz-detail.container.tsx` gọi thẳng `libraryApi` bằng `useQuery`/`useMutation` inline. Export `useSavedStatus`/`useToggleSaved` từ Library. Chuyển `quizzes/models/admin.ts` vào `request/response`. *Đã làm:* `useSavedQuizStatus`, `useToggleSavedStatus`; `admin.ts` thành `mappers/admin-list.mapper.ts` cộng `models/request/list-all-results.request.ts`.
+- [ ] *(Chưa làm, cần chủ sản phẩm quyết định.)* Quyết định giữ hay bỏ `VITE_ARCADE_PILOT`. Các board Solo cũ trong `features/quizzes` trùng với `features/arcade`.
 
 **Đạt khi** gõ trong Studio không còn re-render toàn container (kiểm bằng React Profiler), autosave không làm refetch Library, và luồng publish, xung đột 409 cùng Undo vẫn qua test hiện có.
 
@@ -217,7 +217,7 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 - [ ] **BE:** `QuestionBankQueryService.ListAsync` hiểu scope bỏ trống là "mine", còn `QuestionBankCommandService.ApplyScopeFilter` hiểu là "all". Điều kiện truy cập còn lặp ở 4 nơi. Gom scope và quyền truy cập vào `IQuestionBankRepository` với một enum. Viết test cho hành vi hiện tại trước khi chọn một ngữ nghĩa.
 - [ ] **BE:** `GenerateQuizFromMatrixAsync` nạp mọi ID khớp rồi shuffle trong bộ nhớ. `AnalyticsCommandService.PickPublicBankItemIdsAsync` cũng làm vậy. Lấy mẫu ngẫu nhiên có `LIMIT n` trong repository. Tách service sinh đề khỏi `QuestionBankCommandService` (374 dòng).
-- [ ] **BE:** search `Text.Contains` cần index trigram (gộp với đợt 4).
+- [ ] **BE:** search `Text.Contains` cần index trigram (gộp với đợt 4; đợt 4 để lại vì cần EXPLAIN trên dữ liệu thật).
 - [ ] **FE:** chuyển `models/item.mapper.ts`, `rules.ts`, `list-filter.ts` sang `mappers/` và `utils/`. Bỏ `staleTime: 0` và thu hẹp `refresh`.
 
 ---

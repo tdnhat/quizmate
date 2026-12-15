@@ -1,6 +1,6 @@
 import { ADMIN_MESSAGES } from '../configurations/messages.const';
 import { describe, expect, it } from 'vitest';
-import { managementFilter, readPage, resultFilter, toResultRow } from './admin';
+import { managementFilter, readPage, resultFilter, toResultRow } from './admin-list.mapper';
 describe('admin lists', () => {
 	it('keeps a failed result filter distinct from all results', () => {
 		expect(resultFilter(new URLSearchParams('result=failed&pageSize=50&page=2'))).toMatchObject(

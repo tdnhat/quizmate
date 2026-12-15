@@ -1,12 +1,11 @@
 import { getDetailFailure } from '@/shared/api/api-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { QuizLeaderboardContainer } from '@/features/leaderboards';
-import { libraryApi, libraryKeys } from '@/features/library';
+import { useSavedQuizStatus, useToggleSavedStatus } from '@/features/library';
 import { QuizReviewsContainer } from '@/features/reviews';
 import { cn } from '@/lib/cn';
 import { hasRole } from '@/shared/auth/permissions';
@@ -25,30 +24,18 @@ export function QuizDetailContainer() {
 	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
 	const quizId = parseEntityId(rawQuizId);
 	const navigate = useNavigate();
-	const queryClient = useQueryClient();
 	const { user, isAuthenticated } = useSession();
 
 	const quizQuery = useQuizById(quizId);
 	const quiz = quizQuery.data;
 
-	const savedStatusQuery = useQuery({
-		queryKey: libraryKeys.savedStatus(quiz?.id ?? 0),
-		queryFn: () => libraryApi.getSavedQuizStatus(quiz!.id),
-		enabled: Boolean(isAuthenticated && quiz?.id && !quizQuery.isError),
-	});
-
-	const toggleSavedMutation = useMutation({
-		mutationFn: (quizId: number) => libraryApi.toggleSavedQuiz(quizId),
-		onSuccess: (result, quizId) => {
-			queryClient.setQueryData(libraryKeys.savedStatus(quizId), result);
-			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
-			notify.success(
-				result.isSaved
-					? QUIZ_DETAIL_MESSAGES.savedSuccess
-					: QUIZ_DETAIL_MESSAGES.unsavedSuccess,
-			);
-		},
-	});
+	const savedStatusQuery = useSavedQuizStatus(quiz?.id, isAuthenticated && !quizQuery.isError);
+	const toggleSavedMutation = useToggleSavedStatus();
+	const toggleSaved = (id: number) =>
+		toggleSavedMutation.mutate(id, {
+			onSuccess: (result) =>
+				notify.success(result.isSaved ? QUIZ_DETAIL_MESSAGES.savedSuccess : QUIZ_DETAIL_MESSAGES.unsavedSuccess),
+		});
 
 	if (quizId && quizQuery.isLoading) return <PageLoader />;
 	if (!quizId || quizQuery.isError || !quiz) {
@@ -194,7 +181,7 @@ export function QuizDetailContainer() {
 									type="button"
 									variant="outline"
 									disabled={toggleSavedMutation.isPending}
-									onClick={() => toggleSavedMutation.mutate(quiz.id)}
+									onClick={() => toggleSaved(quiz.id)}
 								>
 									<Bookmark
 										className={cn('mr-1.5 h-4 w-4', isSaved && 'fill-current')}

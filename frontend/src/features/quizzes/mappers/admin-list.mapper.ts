@@ -1,11 +1,13 @@
-import type { ResultSummaryResponse } from './response/result.response';
-import type { ListQuizzesRequest } from './request/quiz-list-filter.request';
+import type { ListAllResultsRequest } from '../models/request/list-all-results.request';
+import type { ListQuizzesRequest } from '../models/request/quiz-list-filter.request';
+import type { ResultSummaryResponse } from '../models/response/result.response';
 import { listPaging } from '@/shared/api/list-paging';
 
 export function readPage(params: URLSearchParams) {
 	return listPaging(params).page;
 }
-export function resultFilter(params: URLSearchParams) {
+/** Admin results filter from the page's URL; unknown values fall back to the defaults. */
+export function resultFilter(params: URLSearchParams): ListAllResultsRequest {
 	const source = params.get('source');
 	const result = params.get('result');
 	const sort = params.get('sort');
@@ -21,8 +23,8 @@ export function resultFilter(params: URLSearchParams) {
 		isDescending: sort !== 'lowest' && sort !== 'oldest',
 	};
 }
-export type ListAllResultsRequest = ReturnType<typeof resultFilter>;
 
+/** Admin quiz management filter from the page's URL. */
 export function managementFilter(params: URLSearchParams): ListQuizzesRequest {
 	const status = params.get('status');
 	const visibility = params.get('visibility');
@@ -41,8 +43,9 @@ export function managementFilter(params: URLSearchParams): ListQuizzesRequest {
 		isDescending: sortBy !== 'title',
 	};
 }
+/** One admin results row; the grade stays hidden until the attempt's answers are revealed. */
 export function toResultRow(
-	r: Pick<
+	result: Pick<
 		ResultSummaryResponse,
 		| 'id'
 		| 'userId'
@@ -56,12 +59,12 @@ export function toResultRow(
 	>,
 ) {
 	return {
-		id: r.id,
-		userId: r.userId,
-		studentDisplayName: r.studentDisplayName,
-		title: r.quizTitle,
-		source: r.source,
-		attemptedAt: r.attemptedAt,
-		grade: r.answersRevealed === true ? { score: r.score, maxScore: r.maxScore } : null,
+		id: result.id,
+		userId: result.userId,
+		studentDisplayName: result.studentDisplayName,
+		title: result.quizTitle,
+		source: result.source,
+		attemptedAt: result.attemptedAt,
+		grade: result.answersRevealed === true ? { score: result.score, maxScore: result.maxScore } : null,
 	};
 }

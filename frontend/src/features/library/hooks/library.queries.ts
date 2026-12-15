@@ -59,6 +59,27 @@ export function useHostedSessions(page = 1, pageSize = 20) {
 	});
 }
 
+/** Whether the signed-in user saved this quiz. */
+export function useSavedQuizStatus(quizId: number | undefined, enabled = true) {
+	return useQuery({
+		queryKey: libraryKeys.savedStatus(quizId ?? 0),
+		queryFn: () => libraryApi.getSavedQuizStatus(quizId!),
+		enabled: Boolean(enabled && quizId),
+	});
+}
+
+/** Saves or unsaves a quiz and keeps its saved status in the cache; the caller words the toast. */
+export function useToggleSavedStatus() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (quizId: number) => libraryApi.toggleSavedQuiz(quizId),
+		onSuccess: (result, quizId) => {
+			queryClient.setQueryData(libraryKeys.savedStatus(quizId), result);
+			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+		},
+	});
+}
+
 export function useToggleSavedQuiz() {
 	const queryClient = useQueryClient();
 

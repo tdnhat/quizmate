@@ -1473,7 +1473,7 @@
       "verb": "GET",
       "url": "quizzes/management",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 15,
+      "line": 16,
       "function": null,
       "area": "quizzes",
       "operationId": "Quiz.GetManageQuizzes",
@@ -1483,7 +1483,7 @@
       "verb": "GET",
       "url": "results",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 22,
+      "line": 23,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.GetAllResults",
@@ -1493,7 +1493,7 @@
       "verb": "GET",
       "url": "quizzes",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 51,
+      "line": 52,
       "function": null,
       "area": "quizzes",
       "operationId": "Quiz.GetAllQuizzes",
@@ -1503,7 +1503,7 @@
       "verb": "GET",
       "url": "quizzes/{}",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 59,
+      "line": 60,
       "function": null,
       "area": "quizzes",
       "operationId": "Quiz.GetQuizById",
@@ -1513,7 +1513,7 @@
       "verb": "POST",
       "url": "results",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 64,
+      "line": 65,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.SubmitQuiz",
@@ -1523,7 +1523,7 @@
       "verb": "GET",
       "url": "results/{}",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 69,
+      "line": 70,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.GetResultById",
@@ -1533,7 +1533,7 @@
       "verb": "GET",
       "url": "results/mine",
       "file": "frontend/src/features/quizzes/api/quizzes.api.ts",
-      "line": 76,
+      "line": 77,
       "function": null,
       "area": "quizzes",
       "operationId": "Result.GetMyResults",
@@ -1729,14 +1729,12 @@
       "QuizPublishSucceeded": {
         "code": 300,
         "files": [
-          "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
           "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts"
         ]
       },
       "QuizPublishFailed": {
         "code": 301,
         "files": [
-          "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
           "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts"
         ]
       },
