@@ -98,6 +98,10 @@ namespace QuizMate.Application.Account.Commands.Profile
             {
                 throw new BadRequestException("No file uploaded");
             }
+            if (!ImageFileValidator.IsWithinSizeLimit(file))
+            {
+                throw new BadRequestException(ImageFileValidator.TooLargeMessage);
+            }
             if (!await ImageFileValidator.IsSupportedImageAsync(file, cancellationToken))
             {
                 throw new BadRequestException("Avatar must be a JPG, PNG, GIF, or WebP image with a matching file extension.");

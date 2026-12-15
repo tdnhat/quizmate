@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Common;
 using QuizMate.Application.Quizzes;
+using QuizMate.Application.Quizzes.Commands.QuizImages;
 using QuizMate.Application.Quizzes.Policies;
 using QuizMate.Contracts.QuestionBank.Requests;
 using QuizMate.Contracts.Quizzes.Responses;
@@ -28,6 +29,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
         private readonly ITopicRepository _topicRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
+        private readonly IQuizImageCleaner _quizImageCleaner;
         private readonly TimeProvider _timeProvider;
 
         public QuestionBankCommandService(IQuestionBankRepository questionBankRepo
@@ -39,6 +41,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             , ITopicRepository topicRepo
             , IUnitOfWork unitOfWork
             , ICurrentUser currentUser
+            , IQuizImageCleaner quizImageCleaner
             , TimeProvider timeProvider)
         {
             _questionBankRepo = questionBankRepo;
@@ -50,6 +53,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             _topicRepo = topicRepo;
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
+            _quizImageCleaner = quizImageCleaner;
             _timeProvider = timeProvider;
         }
 
@@ -100,6 +104,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             await EnsureSubjectIsActiveAsync(request.SubjectId, cancellationToken);
             await EnsureTopicValidAsync(request.SubjectId, request.TopicId, bankItem.OwnerId, cancellationToken);
 
+            var previousImageUrl = bankItem.ImageUrl;
             var answers = request.Answers.Select(ToAnswerDraft).ToList();
             bankItem.Update(request.IsPublic
                 , request.SubjectId
@@ -118,6 +123,11 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
                 , answers);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            if (!string.Equals(previousImageUrl, bankItem.ImageUrl, StringComparison.Ordinal))
+            {
+                // The cleanup job keeps the image when a quiz or another bank item still uses it.
+                await _quizImageCleaner.DeleteUnusedAsync([previousImageUrl], cancellationToken);
+            }
             return bankItem.Id;
         }
 
@@ -130,6 +140,7 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
             EnsureCanManage(bankItem);
             _questionBankRepo.Remove(bankItem);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _quizImageCleaner.DeleteUnusedAsync([bankItem.ImageUrl], cancellationToken);
         }
 
         public async Task<SaveQuizDraftResponse> ImportIntoQuizDraftAsync(int quizId

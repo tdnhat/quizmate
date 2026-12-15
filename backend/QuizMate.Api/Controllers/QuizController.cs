@@ -7,6 +7,7 @@ using QuizMate.Application.Quizzes.Commands.QuizGeneration;
 using QuizMate.Application.Quizzes.Commands.QuizImages;
 using QuizMate.Application.Quizzes.Commands.QuizPublishing;
 using QuizMate.Application.Quizzes.Commands.Quizzes;
+using QuizMate.Application.Quizzes.Commands.QuizLifecycle;
 using QuizMate.Application.Quizzes.Queries.QuizPublishing;
 using QuizMate.Application.Quizzes.Queries.Quizzes;
 using QuizMate.Contracts.Common;
@@ -68,6 +69,7 @@ namespace QuizMate.Api.Controllers
             _queryDispatcher.QueryAsync(new GetQuizzesBySubjectQuery(slug, queryObject), cancellationToken);
 
         [HttpPost("thumbnails")]
+        [RequestSizeLimit(UploadLimits.ImageRequestBytes)]
         [Authorize]
         public async Task<ThumbnailResponse> UploadQuizThumbnail(IFormFile? file, CancellationToken cancellationToken)
         {
@@ -76,6 +78,7 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpPost("question-images")]
+        [RequestSizeLimit(UploadLimits.ImageRequestBytes)]
         [Authorize]
         public async Task<ThumbnailResponse> UploadQuestionImage(IFormFile? file, CancellationToken cancellationToken)
         {

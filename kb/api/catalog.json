@@ -141,7 +141,9 @@
         "anonymous": false,
         "roles": [],
         "policy": null,
-        "attributes": []
+        "attributes": [
+          "RequestSizeLimit(UploadLimits.ImageRequestBytes)"
+        ]
       },
       "style": "cqrs"
     },
@@ -3598,7 +3600,9 @@
         "anonymous": false,
         "roles": [],
         "policy": null,
-        "attributes": []
+        "attributes": [
+          "RequestSizeLimit(UploadLimits.ImageRequestBytes)"
+        ]
       },
       "style": "cqrs"
     },
@@ -3648,7 +3652,9 @@
         "anonymous": false,
         "roles": [],
         "policy": null,
-        "attributes": []
+        "attributes": [
+          "RequestSizeLimit(UploadLimits.ImageRequestBytes)"
+        ]
       },
       "style": "cqrs"
     },

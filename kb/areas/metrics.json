@@ -136,17 +136,17 @@
   },
   "projects": {
     "QuizMate.Api": {
-      "cs_files": 32,
+      "cs_files": 33,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 214,
+      "cs_files": 219,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Contracts": {
-      "cs_files": 88,
+      "cs_files": 89,
       "migrations": 0,
       "tests": 0
     },
@@ -156,14 +156,14 @@
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 136,
+      "cs_files": 137,
       "migrations": 11,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
       "cs_files": 30,
       "migrations": 0,
-      "tests": 581
+      "tests": 585
     }
   }
 }

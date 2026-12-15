@@ -37,6 +37,7 @@ namespace QuizMate.Api.Controllers
             _commandDispatcher.SendAsync(new UpdateProfileCommand(request), cancellationToken);
 
         [HttpPost("me/avatar")]
+        [RequestSizeLimit(UploadLimits.ImageRequestBytes)]
         [Authorize]
         public async Task<AvatarResponse> UploadAvatar(IFormFile? file, CancellationToken cancellationToken)
         {

@@ -12,7 +12,7 @@ updated: 2026-12-10
 
 ## Owns
 
-Reusable questions tagged by subject, topic and cognitive level (`QuestionBankController`, `api/question-bank`), plus the two quiz routes that consume them: `POST api/quizzes/{quizId:int}/questions/import-from-bank` and `POST api/quizzes/generate-from-matrix`.
+Reusable questions tagged by subject, topic and cognitive level (`QuestionBankController`, `api/question-bank`), plus the two quiz routes that consume them: `POST api/quizzes/{quizId:int}/questions/import-from-bank` and `POST api/quizzes/generate-from-matrix`. Updating an item's image or deleting the item hands the old image to the quiz image cleanup, which keeps it while a quiz or another item still uses it.
 
 ## Layout and features
 

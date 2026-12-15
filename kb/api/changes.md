@@ -2,6 +2,12 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/config/api-endpoints.ts`, the feature API modules and models under `frontend/src/features/`, and `frontend/src/shared/api/realtime/realtime-codes.ts`.
 
+## 2026-12-15 · Quiz uploads, AI drafts and unchanged publishes
+
+- `POST /api/quizzes/thumbnails`, `POST /api/quizzes/question-images` and `POST /api/auth/me/avatar` reject images over 5 MB with `400` ("Images must be 5 MB or smaller."); a request body over 6 MB gets `413`. The two quiz image routes return `429` with `Retry-After` past 120 uploads per user per hour.
+- `GeneratedQuizDraftResponse` gains `missingQuestionCount`. The draft may hold fewer questions than asked when the AI returned some unusable ones; `502` now means none was usable. Frontend: the studio tells the author how many are missing.
+- Publishing a draft that matches its published copy succeeds without a new copy: the tracking row and response carry the current `publishedId`.
+
 ## 2026-12-15 · Result list rows and live session details
 
 - `GET /api/results` and `GET /api/results/mine` return `PagingResult<ResultSummaryResponse>`: `id`, `quizId`, `quizTitle` (the graded version's title), `userId`, `studentDisplayName` (admin list only), `source`, `retryOfResultId`, `canRetryMissed`, `assignmentId`, the totals, `passRate`, `attemptedAt`, `timeTaken`, `answersRevealed`. The rows no longer carry `quiz` or `resultAnswers`; read one attempt with `GET /api/results/{id}`. Totals stay zero while the caller's exam keeps its answers hidden. Frontend: library, discover and admin results read `quizId`/`quizTitle`.

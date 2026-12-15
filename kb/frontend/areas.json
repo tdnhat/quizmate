@@ -365,16 +365,18 @@
     },
     "quiz-studio": {
       "metrics": {
-        "files": 21,
-        "lines": 3530,
+        "files": 25,
+        "lines": 3922,
         "filesOver300": 3,
         "components": 9,
-        "hooks": 5,
+        "hooks": 9,
         "useQuery": 1,
         "useMutation": 4,
-        "useState": 31,
+        "useState": 35,
         "httpCallSites": 17,
-        "testFiles": 5
+        "testFiles": 5,
+        "unusedExports": 4,
+        "unreferencedFiles": 3
       },
       "folders": [
         "features/quiz-studio",

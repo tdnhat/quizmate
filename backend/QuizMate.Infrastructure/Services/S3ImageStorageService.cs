@@ -16,7 +16,6 @@ namespace QuizMate.Infrastructure.Services
     {
         private const string QUIZ_THUMBNAILS_FOLDER = "thumbnails";
         private const string USER_AVATARS_FOLDER = "avatars";
-        private const string QUESTION_IMAGES_FOLDER = "questions";
         private const long MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
         private static readonly Dictionary<string, string> ContentTypes = new(StringComparer.OrdinalIgnoreCase)
@@ -59,8 +58,6 @@ namespace QuizMate.Infrastructure.Services
             UploadAsync(file, QUIZ_THUMBNAILS_FOLDER, cancellationToken);
         public Task<string> UploadUserAvatarAsync(FileUpload file, CancellationToken cancellationToken = default) =>
             UploadAsync(file, USER_AVATARS_FOLDER, cancellationToken);
-        public Task<string> UploadQuestionImageAsync(FileUpload file, CancellationToken cancellationToken = default) =>
-            UploadAsync(file, QUESTION_IMAGES_FOLDER, cancellationToken);
 
         public Task<string> DestroyThumbnailAsync(string publicId, CancellationToken cancellationToken = default) =>
             DeleteAsync(QUIZ_THUMBNAILS_FOLDER, publicId, cancellationToken);
@@ -71,8 +68,6 @@ namespace QuizMate.Infrastructure.Services
                 ? throw new ArgumentException("Invalid avatar image public ID.", nameof(publicId))
                 : result;
         }
-        public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) =>
-            DeleteAsync(QUESTION_IMAGES_FOLDER, publicId, cancellationToken);
 
         public async Task EnsureBucketAsync(CancellationToken cancellationToken = default)
         {

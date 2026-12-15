@@ -87,6 +87,7 @@ return { tonumber(count), redis.call('PTTL', @key) }");
         {
             RateLimitPolicy.LoginFailure => (_rateLimitSettings.LoginFailure, "login-failure"),
             RateLimitPolicy.QuizGeneration => (_rateLimitSettings.QuizGeneration, "quiz-generation"),
+            RateLimitPolicy.ImageUpload => (_rateLimitSettings.ImageUpload, "image-upload"),
             _ => throw new ArgumentOutOfRangeException(nameof(policy), policy, null),
         };
 

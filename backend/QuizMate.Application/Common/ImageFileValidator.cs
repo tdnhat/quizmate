@@ -4,6 +4,13 @@ namespace QuizMate.Application.Common
 {
     internal static class ImageFileValidator
     {
+        /// <summary>The largest image any upload endpoint accepts.</summary>
+        public const long MaxImageBytes = 5 * 1024 * 1024;
+
+        public const string TooLargeMessage = "Images must be 5 MB or smaller.";
+
+        public static bool IsWithinSizeLimit(FileUpload file) => file.Length <= MaxImageBytes;
+
         public static async Task<bool> IsSupportedImageAsync(FileUpload file, CancellationToken cancellationToken)
         {
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();

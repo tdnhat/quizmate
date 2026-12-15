@@ -1729,13 +1729,15 @@
       "QuizPublishSucceeded": {
         "code": 300,
         "files": [
-          "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx"
+          "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
+          "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts"
         ]
       },
       "QuizPublishFailed": {
         "code": 301,
         "files": [
-          "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx"
+          "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
+          "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts"
         ]
       },
       "AssignmentsChanged": {

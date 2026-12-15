@@ -2,12 +2,12 @@
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
     "component": 327,
-    "hook": 141,
+    "hook": 145,
     "context": 0,
     "provider": 1,
-    "unused": 36,
-    "unreferencedFiles": 5,
-    "unresolvedImports": 0
+    "unused": 40,
+    "unreferencedFiles": 8,
+    "unresolvedImports": 1
   },
   "items": [
     {
@@ -3013,7 +3013,7 @@
       "name": "AiDraftDialogContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx",
-      "line": 39,
+      "line": 43,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3079,7 +3079,7 @@
       "name": "useQuizDraft",
       "kind": "hook",
       "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 14,
+      "line": 15,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
@@ -3092,7 +3092,7 @@
       "name": "useSaveDraftMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 25,
+      "line": 44,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
@@ -3105,7 +3105,7 @@
       "name": "useManageDraftMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 50,
+      "line": 77,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
@@ -3118,7 +3118,20 @@
       "name": "usePublishQuizMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 71,
+      "line": 99,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "useGenerateAiDraftMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
+      "line": 113,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
@@ -3128,17 +3141,48 @@
       ]
     },
     {
-      "name": "useGenerateAiDraftMutation",
+      "name": "useDraftAutosave",
       "kind": "hook",
-      "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 85,
+      "file": "frontend/src/features/quiz-studio/hooks/use-draft-autosave.ts",
+      "line": 18,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "quiz-studio"
-      ]
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "usePublishChecklist",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-studio/hooks/use-publish-checklist.ts",
+      "line": 36,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "hooks",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "usePublishFlow",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts",
+      "line": 41,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "hooks",
+      "importers": 0,
+      "importedBy": []
+    },
+    {
+      "name": "useStudioDraftState",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-studio/hooks/use-studio-draft-state.ts",
+      "line": 32,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "hooks",
+      "importers": 0,
+      "importedBy": []
     },
     {
       "name": "PublishChecklistView",
@@ -3999,7 +4043,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/api",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "app-shell",
         "leaderboards",
@@ -6453,9 +6497,17 @@
   "unreferencedFiles": [
     "frontend/src/features/account/index.ts",
     "frontend/src/features/discover/index.ts",
+    "frontend/src/features/quiz-studio/hooks/use-draft-autosave.ts",
+    "frontend/src/features/quiz-studio/hooks/use-publish-checklist.ts",
+    "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",
     "frontend/src/shared/ui/form.tsx"
   ],
-  "unresolvedImports": []
+  "unresolvedImports": [
+    {
+      "file": "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts",
+      "import": "QuizDraftResponse from ../models/response/quiz-draft.response"
+    }
+  ]
 }

@@ -17,7 +17,7 @@ Quiz authoring, Draft/Publish lifecycle and publish tracking, AI draft generatio
 ## Layout and features
 
 - **Domain (`backend/QuizMate.Domain/Quizzes/`):** `Quiz` (+ `Quiz.Partial.cs`), `Question` (+ `Question.Partial.cs`), `Answer`, `QuizPublishTracking` (+ `QuizPublishTracking.Partial.cs`), `QuizReview` (+ `QuizReview.Partial.cs`), `SavedQuiz`, `QuizDetails`, `QuestionDraft`, `AnswerDraft`, `QuizPublishError`, and repositories (`IQuizRepository`, `IQuizPublishTrackingRepository`, `IQuizReviewRepository`, `ISavedQuizRepository`).
-- **Application (`backend/QuizMate.Application/Quizzes/`):** The `Quizzes` feature handles draft authoring. `Commands/QuizPublishing` validates drafts and starts tracked publishes, and `Queries/QuizPublishing` reads publish status. The other features handle reviews, saved quizzes, images, and AI generation.
+- **Application (`backend/QuizMate.Application/Quizzes/`):** The `Quizzes` feature handles draft authoring; `QuizDraftMapper` maps every `IQuizContentRequest`. `Commands/QuizLifecycle` handles archive, reactivate and visibility. `Commands/QuizPublishing` validates drafts and starts tracked publishes, and `Queries/QuizPublishing` reads publish status. The other features handle reviews, saved quizzes, images, and AI generation.
 - **Contracts:** `backend/QuizMate.Contracts/{Quizzes,QuizReviews,SavedQuizzes,QuizImages,QuizGeneration}/`.
 
 ## Persistence
@@ -25,6 +25,7 @@ Quiz authoring, Draft/Publish lifecycle and publish tracking, AI draft generatio
 Tables: `Quizzes`, `Questions`, `Answers`, `quiz_publish_trackings`, `quiz_reviews`, `SavedQuizzes`.
 
 - **Draft/Publish copies:** Authoring quizzes hold editable questions/answers. Publishing clones into a `PublishedCopy` row (`OriginalQuizId` -> authoring row; authoring `PublishedId` -> latest copy), constrained by `ck_quizzes_published_copy`. Quiz URLs use the ID of the authoring row.
+- **No clone without changes:** when `Quiz.HasContentToPublish()` is false, publishing keeps the current copy. Unreferenced old copies are never deleted yet.
 - **Concurrency & uniqueness:** `Quiz.Version` (`xmin`), `ux_quiz_publish_trackings_quiz_id_in_progress`, `ux_quiz_reviews_quiz_id_author_id`, `ux_saved_quizzes_user_id_quiz_id`.
 - `QuizConfiguration` maps `Tags` (`List<string>`) with a `ValueComparer` and GIN index `ix_quizzes_tags`.
 
@@ -36,8 +37,13 @@ Tables: `Quizzes`, `Questions`, `Answers`, `quiz_publish_trackings`, `quiz_revie
 
 ## Jobs and realtime
 
-- `PublishQuizJob` handles publishes exceeding `QuizPublishDefaults.InlineQuestionLimit`, delegating to `IQuizPublishExecutor` and pushing `QuizPublishSucceeded` / `QuizPublishFailed` via `IQuizPublishRealtimePusher`.
-- `OnDeleteQuizThumbnailJob` removes unreferenced images from `IImageStorage` after commit. An image counts as referenced while any quiz, question or question bank item URL contains its public id. Bank imports copy image URLs into drafts, and trigram indexes serve the `LIKE` match.
+- `PublishQuizJob` handles publishes exceeding `QuizPublishDefaults.InlineQuestionLimit`, delegating to `IQuizPublishExecutor` and pushing `QuizPublishSucceeded` / `QuizPublishFailed` via `IQuizPublishRealtimePusher`. Only a queued publish validates again; inline runs pass `revalidate: false`.
+- `OnDeleteQuizThumbnailJob` removes unreferenced images from `IImageStorage` after commit. An image counts as referenced while any quiz, question or question bank item URL contains its public id. Bank imports copy image URLs into drafts, and trigram indexes serve the `LIKE` match. Bank item updates and deletes hand their replaced image to `IQuizImageCleaner` too.
+
+## Uploads and AI generation
+
+- Images: 5 MB max (`ImageFileValidator.MaxImageBytes`); quiz uploads also hit the `ImageUpload` rate limit (`RateLimits:ImageUpload`).
+- `QuizAiService` is a typed `HttpClient` configured in `AddHttpClient`; `QuizAiConcurrencyGate` caps calls per instance (`MaxConcurrentRequests`). Unusable AI questions are dropped and counted in `MissingQuestionCount`; only an all-unusable response fails.
 
 ## Permissions
 

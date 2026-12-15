@@ -269,6 +269,36 @@ public sealed class QuestionBankTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task UpdateAndDelete_Item_CleanUpItsReplacedImages()
+    {
+        var teacher = await CreateTeacherAsync();
+        var client = api.Client(teacher);
+        var replacedImage = await UploadImageAsync();
+        var deletedImage = await UploadImageAsync();
+        var request = ItemRequest();
+        request.ImageUrl = replacedImage;
+        var id = await CreateItemAsync(teacher, request);
+
+        var update = UpdateRequest(await GetItemAsync(teacher, id));
+        update.ImageUrl = deletedImage;
+        await (await client.PutAsJsonAsync($"/api/question-bank/{id}", update)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        Assert.False(api.Images.Exists(replacedImage));
+        Assert.True(api.Images.Exists(deletedImage));
+
+        await (await client.DeleteAsync($"/api/question-bank/{id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        Assert.False(api.Images.Exists(deletedImage));
+
+        async Task<string> UploadImageAsync()
+        {
+            using var file = TestApi.PngUpload();
+            return (await (await client.PostAsync("/api/quizzes/question-images", file))
+                .ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK)).ThumbnailUrl;
+        }
+    }
+
+    [Fact]
     public async Task Delete_Owner_RemovesItem()
     {
         var teacher = await CreateTeacherAsync();

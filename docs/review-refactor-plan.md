@@ -87,7 +87,7 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 - [x] `QuizMate.Infrastructure/Repositories/Quizzes/QuizRepository.cs:IsImageInUseAsync` chỉ kiểm tra `quizzes` và `questions`, trong khi `QuestionBankItem.ToQuestionDraft()` chép `ImageUrl` sang quiz. Vì vậy xóa quiz có thể xóa ảnh mà question bank vẫn đang dùng. Đã thêm `question_bank_item` vào cả ba phép kiểm tra. Endpoint xóa ảnh trả 409 khi bank item còn dùng ảnh, và 403 khi bank item đó của người khác. Test: `QuestionBankTests.DeleteQuiz_WithImageImportedFromBank_KeepsTheBankItemImage`.
 - [x] Phép kiểm tra dùng `LIKE '%/{id}.%'`, nên trước đây phải scan toàn bảng cho mỗi ảnh. Đã thêm extension `pg_trgm` và index GIN trigram trên `quiz.Thumbnail`, `question.ImageUrl` và `question_bank_item.image_url` (migration `AddImageUrlTrigramIndexes`), nên không cần thêm cột hay backfill. Kiểm tra `EXPLAIN` trên dữ liệu thật sau khi deploy.
-- [ ] Còn lại, chuyển sang đợt 4: xóa hoặc sửa bank item không dọn ảnh cũ, nên ảnh có thể bị mồ côi (an toàn, chỉ tốn dung lượng). Gộp vào job quét ảnh mồ côi.
+- [x] Còn lại, chuyển sang đợt 4: xóa hoặc sửa bank item không dọn ảnh cũ, nên ảnh có thể bị mồ côi (an toàn, chỉ tốn dung lượng). Gộp vào job quét ảnh mồ côi. *Đã làm ở đợt 4:* sửa/xóa bank item gọi `IQuizImageCleaner`.
 
 **Đạt khi** test xóa quiz có ảnh dùng chung với bank item vẫn giữ ảnh, và job dọn ảnh không còn scan toàn bảng.
 
@@ -147,12 +147,12 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ### Backend
 
-- [ ] `QuizMate.Application/Quizzes/Commands/Quizzes/QuizCommandService.cs` (414 dòng) lặp phần dựng `QuizDetails` 3 lần và `ToDraft` 3 lần. Tách `QuizDraftMapper`, và tách archive/reactivate/visibility thành service vòng đời riêng.
-- [ ] `QuizPublishCommandService.PublishAsync` → `QuizPublishExecutor.PublishAsync` nạp cây câu hỏi hai lần và gọi `EnsurePublishableAsync` hai lần mỗi lần publish inline.
-- [ ] `Quiz.Publish` clone toàn bộ quiz mỗi lần publish. Bỏ qua khi `ComparePublication` không thấy thay đổi. Cần quyết định riêng job dọn các bản `PublishedCopy` không còn tham chiếu.
-- [ ] `QuizQueryExtensions.ApplySort` ("rating", "completions") dùng subquery `AVG`/`COUNT` cho từng dòng, và search dùng `ILIKE '%x%'`. Đề xuất bộ đếm denormalize, index `pg_trgm` và index `(is_public, status, created_at)` *(cần xác minh bằng EXPLAIN trên dữ liệu thật)*.
-- [ ] Ảnh: thêm rate-limit policy cho upload thumbnail và ảnh câu hỏi, giới hạn kích thước ở `CloudinaryService`, thêm job quét ảnh mồ côi chưa gắn vào quiz, xóa các member không dùng của `IImageStorage`.
-- [ ] `QuizAiService.GenerateQuizAsync` bỏ cả phản hồi AI đã trả tiền chỉ vì lệch một câu hoặc một câu không đạt `IsUsable`. Giữ lại phần hợp lệ và báo thiếu. Thêm giới hạn đồng thời. Chuyển `BaseAddress`/`Timeout` sang `AddHttpClient`, `sealed`, đổi tên lambda `q`/`a`/`s`/`t`.
+- [x] `QuizMate.Application/Quizzes/Commands/Quizzes/QuizCommandService.cs` (414 dòng) lặp phần dựng `QuizDetails` 3 lần và `ToDraft` 3 lần. Tách `QuizDraftMapper`, và tách archive/reactivate/visibility thành service vòng đời riêng. *Đã làm:* ba request cùng implement `IQuizContentRequest`, `QuizDraftMapper` đọc cả ba; `QuizLifecycleCommandService` (`Commands/QuizLifecycle`) nhận archive/reactivate/visibility; `QuizCommandService` còn 288 dòng.
+- [x] `QuizPublishCommandService.PublishAsync` → `QuizPublishExecutor.PublishAsync` nạp cây câu hỏi hai lần và gọi `EnsurePublishableAsync` hai lần mỗi lần publish inline. *Đã làm:* publish inline bỏ lần validate thứ hai (`revalidate: false`). Vẫn nạp cây hai lần: preflight phải trả 400 trước khi tạo tracking, còn executor cần bản tracked đúng version; gộp lại cần attach graph no-tracking, rủi ro hơn lợi ích.
+- [x] `Quiz.Publish` clone toàn bộ quiz mỗi lần publish. Bỏ qua khi `ComparePublication` không thấy thay đổi. *Đã làm:* `Quiz.HasContentToPublish()`; executor giữ bản cũ khi không đổi, `PUT` đầy đủ so với bản publish trước khi publish lại. Còn mở: job dọn các bản `PublishedCopy` không còn tham chiếu (cần quyết định riêng).
+- [ ] *(Chưa làm, cần EXPLAIN trên dữ liệu thật trước khi thêm cột hay index.)* `QuizQueryExtensions.ApplySort` ("rating", "completions") dùng subquery `AVG`/`COUNT` cho từng dòng, và search dùng `ILIKE '%x%'`. Đề xuất bộ đếm denormalize, index `pg_trgm` và index `(is_public, status, created_at)` *(cần xác minh bằng EXPLAIN trên dữ liệu thật)*.
+- [x] Ảnh: thêm rate-limit policy cho upload thumbnail và ảnh câu hỏi, giới hạn kích thước ở `CloudinaryService`, thêm job quét ảnh mồ côi chưa gắn vào quiz, xóa các member không dùng của `IImageStorage`. *Đã làm:* policy `ImageUpload` (120 ảnh/giờ/người), giới hạn 5 MB trong `ImageFileValidator` (dùng cho mọi storage, cả avatar) và `RequestSizeLimit` 6 MB, bỏ `UploadQuestionImageAsync`/`DestroyQuestionImageAsync`, sửa/xóa bank item giờ dọn ảnh cũ. Còn mở: job quét ảnh đã upload nhưng chưa từng gắn vào quiz, vì cần API liệt kê object của Cloudinary/S3 và một khoảng ân hạn.
+- [x] `QuizAiService.GenerateQuizAsync` bỏ cả phản hồi AI đã trả tiền chỉ vì lệch một câu hoặc một câu không đạt `IsUsable`. Giữ lại phần hợp lệ và báo thiếu. Thêm giới hạn đồng thời. Chuyển `BaseAddress`/`Timeout` sang `AddHttpClient`, `sealed`, đổi tên lambda `q`/`a`/`s`/`t`. *Đã làm:* `missingQuestionCount` trong response, title/difficulty lỗi thì lấy của request, `QuizAiConcurrencyGate` (mặc định 4 call mỗi instance).
 
 ### Frontend
 

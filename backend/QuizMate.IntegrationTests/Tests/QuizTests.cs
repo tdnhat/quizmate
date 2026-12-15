@@ -1303,6 +1303,41 @@ public sealed class QuizTests(QuizMateApiFactory api)
     #endregion
 
     [Fact]
+    public async Task Publish_UnchangedDraft_KeepsTheCurrentPublishedCopy()
+    {
+        var owner = await api.CreateUserAsync();
+        var quiz = await api.CreateQuizAsync(owner);
+        var client = api.Client(owner);
+
+        var outcome = await (await client.PostAsync($"/api/quizzes/{quiz.Id}/publish", null))
+            .ShouldHaveStatus<QuizPublishResponse>(HttpStatusCode.OK);
+
+        Assert.Equal("Succeeded", outcome.Status);
+        Assert.Equal(quiz.PublishedId, outcome.PublishedId);
+        await using var scope = api.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.Equal(1, await context.Quizzes.CountAsync(candidate => candidate.OriginalQuizId == quiz.Id));
+    }
+
+    [Fact]
+    public async Task UploadQuestionImage_OverTheSizeLimit_ReturnsBadRequest()
+    {
+        var client = api.Client(await api.CreateUserAsync());
+        var png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        var bytes = new byte[5 * 1024 * 1024 + 1];
+        png.CopyTo(bytes, 0);
+        var file = new ByteArrayContent(bytes);
+        file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        using var upload = new MultipartFormDataContent { { file, "file", "large.png" } };
+
+        var problem = await (await client.PostAsync("/api/quizzes/question-images", upload))
+            .ShouldHaveStatus(HttpStatusCode.BadRequest);
+
+        Assert.Equal("Images must be 5 MB or smaller.", problem.Str("detail"));
+    }
+
+    [Fact]
     public async Task Delete_Quiz_CleansUpOnlyUnreferencedQuestionImages()
     {
         var owner = await api.CreateUserAsync();

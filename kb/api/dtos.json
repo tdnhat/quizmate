@@ -714,7 +714,8 @@
           "name": "Explanation",
           "type": "string?"
         }
-      ]
+      ],
+      "base": "IAnswerContentRequest"
     },
     "CreateAssignmentRequest": {
       "file": "backend/QuizMate.Contracts/Assignments/Requests/AssignmentRequests.cs",
@@ -1064,7 +1065,8 @@
           "name": "Answers",
           "type": "List<CreateAnswerRequest>"
         }
-      ]
+      ],
+      "base": "IQuestionContentRequest"
     },
     "CreateQuizRequest": {
       "file": "backend/QuizMate.Contracts/Quizzes/Requests/CreateQuizRequest.cs",
@@ -1129,7 +1131,8 @@
           "name": "Questions",
           "type": "List<CreateQuestionRequest>"
         }
-      ]
+      ],
+      "base": "IQuizContentRequest"
     },
     "CreateQuizSessionRequest": {
       "file": "backend/QuizMate.Contracts/QuizSessions/Requests/CreateQuizSessionRequest.cs",
@@ -1312,7 +1315,8 @@
           "name": "Explanation",
           "type": "string?"
         }
-      ]
+      ],
+      "base": "IAnswerContentRequest"
     },
     "DraftQuestionRequest": {
       "file": "backend/QuizMate.Contracts/Quizzes/Requests/SaveQuizDraftRequest.cs",
@@ -1369,7 +1373,8 @@
           "name": "Answers",
           "type": "List<DraftAnswerRequest>"
         }
-      ]
+      ],
+      "base": "IQuestionContentRequest"
     },
     "DraftQuestionResponse": {
       "file": "backend/QuizMate.Contracts/Quizzes/Responses/SaveQuizDraftResponse.cs",
@@ -1591,6 +1596,10 @@
         {
           "name": "GradeId",
           "type": "int?"
+        },
+        {
+          "name": "MissingQuestionCount",
+          "type": "int"
         }
       ]
     },
@@ -4036,7 +4045,8 @@
           "name": "IsCorrect",
           "type": "bool"
         }
-      ]
+      ],
+      "base": "IQuizContentRequest"
     },
     "SaveQuizDraftResponse": {
       "file": "backend/QuizMate.Contracts/Quizzes/Responses/SaveQuizDraftResponse.cs",
@@ -4787,7 +4797,8 @@
           "name": "Explanation",
           "type": "string?"
         }
-      ]
+      ],
+      "base": "IAnswerContentRequest"
     },
     "UpdateAssignmentRequest": {
       "file": "backend/QuizMate.Contracts/Assignments/Requests/AssignmentRequests.cs",
@@ -5083,7 +5094,8 @@
           "name": "Answers",
           "type": "List<UpdateAnswerRequest>"
         }
-      ]
+      ],
+      "base": "IQuestionContentRequest"
     },
     "UpdateQuizRequest": {
       "file": "backend/QuizMate.Contracts/Quizzes/Requests/UpdateQuizRequest.cs",
@@ -5144,7 +5156,8 @@
           "name": "Questions",
           "type": "List<UpdateQuestionRequest>"
         }
-      ]
+      ],
+      "base": "IQuizContentRequest"
     },
     "UpdateQuizReviewRequest": {
       "file": "backend/QuizMate.Contracts/QuizReviews/Requests/UpdateQuizReviewRequest.cs",
