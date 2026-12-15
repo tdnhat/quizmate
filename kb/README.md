@@ -4,7 +4,7 @@ The knowledge base combines generated backend and frontend facts with curated en
 
 ## Feature workflows
 
-[Agent rules](../AGENTS.md) map tasks to six versioned skills under `skills/`. Codex discovers the same files through relative links in .agents/skills. Personal additions stay local. When a checkout lacks working symlinks, open the linked SKILL.md files from the agent rules directly.
+[Agent rules](../AGENTS.md) map tasks to six versioned skills under `skills/`. Codex discovers the same files through relative links in .agents/skills. New skills and their supporting files are tracked without per-skill ignore rules. When a checkout lacks working symlinks, open the linked SKILL.md files from the agent rules directly.
 
 For example, to add a review edit, first trace QuizReview.Submit and the existing update operation. Use `$quizmate-feature-plan` for a plan, `$quizmate-backend-change` and `$quizmate-frontend-feature` for the affected code, and `$quizmate-feature-review` for a review. Use `$quizmate-ef-migration` only for schema work and `$quizmate-draft-publish` for revision semantics.
 
