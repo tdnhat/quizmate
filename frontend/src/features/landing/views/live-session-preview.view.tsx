@@ -3,7 +3,7 @@ import { Button } from '@/shared/ui/button';
 import { QuestionContent } from '@/shared/ui/question-content';
 import { LANDING_MESSAGES as M } from '../configurations/messages.const';
 
-export default function LiveSessionPreview() {
+export function LiveSessionPreview() {
 	const [answer, setAnswer] = useState<number>();
 	return (
 		<fieldset className="min-w-0 space-y-4">

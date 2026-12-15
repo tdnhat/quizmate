@@ -1,11 +1,10 @@
 import { Brand } from '@/shared/ui/brand';
 import { Button } from '@/shared/ui/button';
 import { APP_ROUTES as R } from '@/config/app-routes';
-import { useSession } from '@/shared/auth/use-session';
 import { Link } from 'react-router-dom';
 import { LANDING_MESSAGES as M } from '../configurations/messages.const';
-export default function Navbar() {
-	const { isAuthenticated } = useSession();
+
+export function NavbarSectionView({ isAuthenticated }: { isAuthenticated: boolean }) {
 	return (
 		<nav
 			aria-label={M.main}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { MoveRight } from '@/shared/icons';
 import { LANDING_MESSAGES } from '../configurations/messages.const';
 
-const CTASection = ({ startUrl }: { startUrl: string }) => {
+export const CtaSectionView = ({ startUrl }: { startUrl: string }) => {
 	return (
 		<section className="border-t border-border-default bg-surface-subtle py-12 sm:py-16">
 			<div className="max-w-4xl mx-auto px-8 sm:px-6 lg:px-8 text-center text-text-default">
@@ -21,5 +21,3 @@ const CTASection = ({ startUrl }: { startUrl: string }) => {
 		</section>
 	);
 };
-
-export default CTASection;

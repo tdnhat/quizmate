@@ -7,7 +7,7 @@ target: "containers compose, views render; lazy.ts for routes, index.ts for othe
 related: [frontend/patterns/route-and-guard, frontend/patterns/query-hooks, frontend/patterns/list-states]
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-15
 ---
 
 ## When
@@ -35,7 +35,6 @@ Curriculum management: `lazy.ts` exports `CurriculumManagementPage = lazy(() => 
 ## Gotchas
 
 - Quiz-sessions and the quiz-studio container still render markup in containers; do not copy that shape.
-- Landing keeps a legacy `components/` folder; new code uses `views/`.
 
 ## Related
 

@@ -7,37 +7,34 @@ exemplar: frontend/src/features/landing/containers/landing.container.tsx
 target: "features/landing under layouts/public-layout; tokenise without visual change — Frontend V2 plan §3.3, §14 DoD 1"
 owner: frontend
 status: as-built
-updated: 2026-12-12
+updated: 2026-12-15
 ---
 
 ## Owns
 
-The public marketing page: navbar, hero (with a live-session preview), features, call to action, footer.
+The public home page includes navigation, a join ticket, interactive examples, a quiz creation call to action and the footer.
 
 ## Layout
 
-- Route: `LandingPage` in `frontend/src/features/landing/lazy.ts`, rendered under `PublicLayout`.
-- Container: `frontend/src/features/landing/containers/landing.container.tsx` renders the sections directly without animation (`framer-motion` is no longer used).
-- Sections: `frontend/src/features/landing/components/` (`NavbarSection.tsx`, `HeroSection.tsx`, `LiveSessionPreview.tsx`, `FeaturesSection.tsx`, `CTASection.tsx`, `FooterSection.tsx`).
-- Static data: `frontend/src/features/landing/configurations/messages.const.ts` (copy for the hero preview).
+- Route `LandingPage` in `frontend/src/features/landing/lazy.ts` uses `PublicLayout`.
+- `frontend/src/features/landing/containers/landing.container.tsx` reads the session and handles navigation for join and browse.
+- Six named views under `frontend/src/features/landing/views/` use semantic tokens and copy from `frontend/src/features/landing/configurations/messages.const.ts`.
 
 ## Data and state
 
-No API calls, no queries, no realtime. Links are hardcoded paths (`/register`, `/#features`) rather than `APP_ROUTES`; several footer links are `#` placeholders.
+The question preview and browse form use local state. Submitting a search passes the query string to the container. The join ticket passes a room code. Neither preview starts a live session.
 
 ## Routes and access
 
-`/` is public and has no guard; a signed-in visitor still sees the marketing page.
+`/` is public. Signed-in visitors can create a quiz directly. Guests register with a return URL pointing to quiz creation.
 
 ## Hazards
 
-- **Raw palette classes.** This is the only feature still using `cyan-*`/`gray-*`/`slate-*` classes (`paletteClasses` in `kb/frontend/areas.json`). `frontend/scripts/check-tailwind.mjs` tolerates the existing ones as a recorded exception (an excluded prefix, replaced in Phase 11 by a shrink-only per-file baseline). Do not add more; tokenise only with identical pixels.
-- It still uses the older `components/` folder and default exports instead of `views/` and named exports; keep that until the section is rewritten.
-- Copy is marketing copy kept in the components, not in `messages.const.ts`; do not reword during a refactor.
+Keep the hero's scoped `landing-ink` token overrides in `frontend/src/styles/theme.css` isolated from the join ticket. Check both themes after changes.
 
 ## V2 target
 
-Move the colours to semantic tokens without a visual change and drop the Tailwind exception (plan §14 DoD 1, §13.1).
+Views use named exports and semantic colours with no Tailwind baseline exceptions.
 
 ## Read next
 

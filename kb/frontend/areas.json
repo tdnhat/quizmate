@@ -32,10 +32,9 @@
     },
     "shared": {
       "metrics": {
-        "files": 118,
-        "lines": 6530,
-        "filesOver300": 1,
-        "components": 151,
+        "files": 121,
+        "lines": 6205,
+        "components": 137,
         "hooks": 12,
         "providers": 1,
         "useQuery": 1,
@@ -45,7 +44,7 @@
         "toast": 4,
         "paletteClasses": 14,
         "testFiles": 16,
-        "unusedExports": 34,
+        "unusedExports": 20,
         "unreferencedFiles": 3
       },
       "folders": [
@@ -281,16 +280,16 @@
     "landing": {
       "metrics": {
         "files": 9,
-        "lines": 387,
+        "lines": 399,
         "components": 7,
         "useState": 2,
         "testFiles": 1
       },
       "folders": [
         "features/landing",
-        "features/landing/components",
         "features/landing/configurations",
-        "features/landing/containers"
+        "features/landing/containers",
+        "features/landing/views"
       ]
     },
     "leaderboards": {

@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { APP_ROUTES } from '@/config/app-routes';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { QuestionContent } from '@/shared/ui/question-content';
 import { LANDING_MESSAGES as M } from '../configurations/messages.const';
-import LiveSessionPreview from './LiveSessionPreview';
+import { LiveSessionPreview } from './live-session-preview.view';
 
-function BrowseQuizzes() {
-	const navigate = useNavigate();
+type FeaturesSectionProps = { onBrowse: (search: string) => void };
+
+function BrowseQuizzes({ onBrowse }: FeaturesSectionProps) {
 	const [difficulty, setDifficulty] = useState('all');
 	return (
 		<form
@@ -22,7 +21,7 @@ function BrowseQuizzes() {
 				const search = String(new FormData(e.currentTarget).get('search') ?? '').trim();
 				if (search) params.set('search', search);
 				if (difficulty !== 'all') params.set('difficulty', difficulty);
-				navigate({ pathname: APP_ROUTES.quizzesAll, search: params.toString() });
+				onBrowse(params.toString());
 			}}
 		>
 			<label className="grid gap-2 text-sm font-medium">
@@ -74,12 +73,16 @@ function DraftExample() {
 	);
 }
 
-const rows = [
-	{ title: M.liveTitle, description: M.liveDescription, Example: LiveSessionPreview },
-	{ title: M.browseTitle, description: M.browseDescription, Example: BrowseQuizzes },
-	{ title: M.aiTitle, description: M.aiDescription, Example: DraftExample },
-];
-export default function FeaturesSection() {
+export function FeaturesSectionView({ onBrowse }: FeaturesSectionProps) {
+	const rows = [
+		{ title: M.liveTitle, description: M.liveDescription, example: <LiveSessionPreview /> },
+		{
+			title: M.browseTitle,
+			description: M.browseDescription,
+			example: <BrowseQuizzes onBrowse={onBrowse} />,
+		},
+		{ title: M.aiTitle, description: M.aiDescription, example: <DraftExample /> },
+	];
 	return (
 		<section
 			id="features"
@@ -91,7 +94,7 @@ export default function FeaturesSection() {
 				{M.featuresTitle}
 			</h2>
 			<p className="mt-3 mb-8 text-lg text-text-subtle">{M.featuresDescription}</p>
-			{rows.map(({ title, description, Example }, index) => (
+			{rows.map(({ title, description, example }, index) => (
 				<article
 					key={title}
 					className="grid items-center gap-6 border-t border-border-default py-8 md:grid-cols-2 md:gap-12 lg:py-12"
@@ -111,7 +114,7 @@ export default function FeaturesSection() {
 						</p>
 					</div>
 					<div className="min-w-0 rounded-xl border border-border-default bg-surface-subtle p-5 sm:p-7">
-						<Example />
+						{example}
 					</div>
 				</article>
 			))}

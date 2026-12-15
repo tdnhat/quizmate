@@ -7,7 +7,7 @@ exemplar: frontend/src/app/router.tsx
 target: "app/ and layouts/ — Frontend V2 plan §5.3, §6, Appendix A.10"
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -27,7 +27,7 @@ The provider stack, the route tree, the four layouts, and the error pages. It co
 
 ## Data and state
 
-None of its own. Layouts read `useSession()` for the header profile and `isAdmin()` for the admin link; `AppLayout` keeps the sidebar open state in `localStorage`.
+None of its own. Layouts read `useSession()` for the header profile and `isAdmin()` for the admin link; `AppLayout` persists desktop sidebar state only in `localStorage` under `quizmate-sidebar-state`. Tablet and mobile state stay in memory. The provider, shell and menu share the public entry point `frontend/src/shared/ui/sidebar/index.ts`.
 
 ## Routes and access
 

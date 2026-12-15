@@ -1,13 +1,17 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { APP_ROUTES } from '@/config/app-routes';
+import { Link } from 'react-router-dom';
 import { MoveRight, Radio } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { JoinCodeForm } from '@/shared/ui/join-code-form';
 import { LANDING_MESSAGES as M } from '../configurations/messages.const';
-import Navbar from './NavbarSection';
+import { NavbarSectionView } from './navbar-section.view';
 
-function JoinTicket() {
-	const navigate = useNavigate();
+type HeroSectionProps = {
+	startUrl: string;
+	isAuthenticated: boolean;
+	onJoin: (code: string) => void;
+};
+
+function JoinTicket({ onJoin }: Pick<HeroSectionProps, 'onJoin'>) {
 	return (
 		<section
 			aria-labelledby="landing-join-title"
@@ -26,24 +30,24 @@ function JoinTicket() {
 					ticket
 					inputClassName="h-12 font-mono text-lg md:text-lg tracking-widest"
 					className="[&_button]:h-12 [&_button]:px-5"
-					onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
+					onJoin={onJoin}
 				/>
 			</div>
 		</section>
 	);
 }
 
-export default function HeroSection({ startUrl }: { startUrl: string }) {
+export function HeroSectionView({ startUrl, isAuthenticated, onJoin }: HeroSectionProps) {
 	return (
 		<section className="landing-ink">
 			<div className="mx-auto max-w-6xl px-4 sm:px-8">
-				<Navbar />
+				<NavbarSectionView isAuthenticated={isAuthenticated} />
 				<div className="grid items-center gap-6 py-9 sm:py-16 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-6 lg:py-24">
 					<h1 className="text-balance text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.08] font-extrabold tracking-tight lg:col-span-7">
 						{M.heroTitle} <span className="text-brand-default">{M.heroAccent}</span>
 					</h1>
 					<div className="min-w-0 lg:col-span-5 lg:row-span-2 lg:col-start-8 lg:row-start-1">
-						<JoinTicket />
+						<JoinTicket onJoin={onJoin} />
 					</div>
 					<div className="landing-actions space-y-6 lg:col-span-7">
 						<p className="max-w-lg text-lg leading-relaxed text-text-subtle">

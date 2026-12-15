@@ -101,10 +101,6 @@
       "status": "current",
       "note": "Public API of the reference feature (curriculumManagementKeys) with no importer yet; not dead."
     },
-    "frontend/src/features/landing/components": {
-      "status": "legacy",
-      "note": "Marketing sections still use raw palette classes (cyan-*, gray-*, slate-*) and default exports in a components/ folder. scripts/check-tailwind.mjs tolerates the existing ones as a recorded exception (excluded prefix, replaced in Phase 11 by a shrink-only baseline). Do not add more; tokenise with identical pixels (plan §14 DoD 1)."
-    },
     "StudentSettingsView": {
       "status": "current",
       "note": "Student form rendered by the persona settings container."

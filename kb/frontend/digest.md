@@ -101,7 +101,7 @@ One message shape, `WebSocketMessage { action, data { messageContentType, messag
 
 ## 9. UI, copy and states
 
-- **Look**: keep QuizMate's current look; semantic token classes only (`bg-surface`, `text-text-primary`, `bg-brand`). Landing is the one recorded exception (see `kb/frontend/overlay.json`). See the [design system](../architecture/frontend-design-system.md).
+- **Look**: keep QuizMate's current look; semantic token classes only (`bg-surface`, `text-text-primary`, `bg-brand`). See the [design system](../architecture/frontend-design-system.md).
 - **Components**: compose from `frontend/src/shared/ui/`; `fe-show <Name>` prints importers and the overlay judgement (current, legacy, duplicate, dead).
 - **Copy**: English, in `messages.const.ts` per feature; nouns from the [glossary](../../glossary.md).
 - **States**: loading, none yet, no results, error on every list ([list states](patterns/list-states.md)).

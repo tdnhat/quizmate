@@ -1,11 +1,11 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 333,
+    "component": 319,
     "hook": 148,
     "context": 0,
     "provider": 1,
-    "unused": 35,
+    "unused": 21,
     "unreferencedFiles": 3,
     "unresolvedImports": 0
   },
@@ -2241,52 +2241,65 @@
       ]
     },
     {
-      "name": "CTASection",
+      "name": "LandingContainer",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/CTASection.tsx",
+      "file": "frontend/src/features/landing/containers/landing.container.tsx",
+      "line": 9,
+      "default": true,
+      "area": "landing",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "CtaSectionView",
+      "kind": "component",
+      "file": "frontend/src/features/landing/views/cta-section.view.tsx",
       "line": 6,
-      "default": true,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
       ]
     },
     {
-      "name": "FeaturesSection",
+      "name": "FeaturesSectionView",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/FeaturesSection.tsx",
-      "line": 82,
-      "default": true,
+      "file": "frontend/src/features/landing/views/features-section.view.tsx",
+      "line": 76,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
       ]
     },
     {
-      "name": "FooterSection",
+      "name": "FooterSectionView",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/FooterSection.tsx",
+      "file": "frontend/src/features/landing/views/footer-section.view.tsx",
       "line": 5,
-      "default": true,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
       ]
     },
     {
-      "name": "HeroSection",
+      "name": "HeroSectionView",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/HeroSection.tsx",
-      "line": 36,
-      "default": true,
+      "file": "frontend/src/features/landing/views/hero-section.view.tsx",
+      "line": 40,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
@@ -2295,38 +2308,25 @@
     {
       "name": "LiveSessionPreview",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/LiveSessionPreview.tsx",
+      "file": "frontend/src/features/landing/views/live-session-preview.view.tsx",
       "line": 6,
-      "default": true,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
       ]
     },
     {
-      "name": "Navbar",
+      "name": "NavbarSectionView",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/NavbarSection.tsx",
+      "file": "frontend/src/features/landing/views/navbar-section.view.tsx",
       "line": 7,
-      "default": true,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
-      "importedBy": [
-        "landing"
-      ]
-    },
-    {
-      "name": "LandingContainer",
-      "kind": "component",
-      "file": "frontend/src/features/landing/containers/landing.container.tsx",
-      "line": 8,
-      "default": true,
-      "area": "landing",
-      "layer": "containers",
-      "importers": 2,
       "importedBy": [
         "landing"
       ]
@@ -4254,7 +4254,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 49,
+      "importers": 48,
       "importedBy": [
         "account",
         "analytics",
@@ -4771,7 +4771,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 92,
+      "importers": 91,
       "importedBy": [
         "account",
         "analytics",
@@ -5403,7 +5403,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 32,
+      "importers": 31,
       "importedBy": [
         "account",
         "analytics",
@@ -6061,115 +6061,10 @@
       ]
     },
     {
-      "name": "useSidebar",
-      "kind": "hook",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 35,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 1,
-      "importedBy": [
-        "app-shell"
-      ]
-    },
-    {
-      "name": "SidebarProvider",
-      "kind": "provider",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 44,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 2,
-      "importedBy": [
-        "app-shell"
-      ]
-    },
-    {
-      "name": "Sidebar",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 137,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 1,
-      "importedBy": [
-        "app-shell"
-      ]
-    },
-    {
-      "name": "SidebarTrigger",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 239,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarRail",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 261,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarInset",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 291,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarInput",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 305,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarHeader",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 316,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarFooter",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 327,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "SidebarSeparator",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 338,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 9,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6177,23 +6072,12 @@
       "importedBy": [
         "app-shell"
       ]
-    },
-    {
-      "name": "SidebarContent",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 349,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
     },
     {
       "name": "SidebarGroup",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 363,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 20,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6205,8 +6089,8 @@
     {
       "name": "SidebarGroupLabel",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 374,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 31,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6216,21 +6100,10 @@
       ]
     },
     {
-      "name": "SidebarGroupAction",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 395,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "SidebarGroupContent",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 420,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 52,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6242,8 +6115,8 @@
     {
       "name": "SidebarMenu",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 431,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 63,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6255,8 +6128,8 @@
     {
       "name": "SidebarMenuItem",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 442,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 74,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6268,8 +6141,8 @@
     {
       "name": "SidebarMenuButton",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 475,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 85,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6279,70 +6152,44 @@
       ]
     },
     {
-      "name": "SidebarMenuAction",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 522,
+      "name": "useSidebar",
+      "kind": "hook",
+      "file": "frontend/src/shared/ui/sidebar/sidebar-provider.tsx",
+      "line": 21,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
+      "importers": 3,
+      "importedBy": [
+        "app-shell",
+        "shared"
+      ]
     },
     {
-      "name": "SidebarMenuBadge",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 556,
+      "name": "SidebarProvider",
+      "kind": "provider",
+      "file": "frontend/src/shared/ui/sidebar/sidebar-provider.tsx",
+      "line": 30,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
+      "importers": 2,
+      "importedBy": [
+        "app-shell"
+      ]
     },
     {
-      "name": "SidebarMenuSkeleton",
+      "name": "Sidebar",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 575,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-shell.tsx",
+      "line": 8,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarMenuSub",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 610,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarMenuSubItem",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 625,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarMenuSubButton",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 636,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
     },
     {
       "name": "Skeleton",
@@ -6352,7 +6199,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 33,
+      "importers": 32,
       "importedBy": [
         "analytics",
         "app-shell",

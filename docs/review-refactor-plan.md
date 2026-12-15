@@ -263,9 +263,10 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ## Đợt 10 · Shared UI, landing và dependency
 
-- [ ] `frontend/src/shared/ui/sidebar.tsx` (693 dòng, port từ shadcn) chỉ dùng khoảng 10 trên 25 export. Trạng thái sidebar còn được lưu ở cả cookie `sidebar_state` lẫn localStorage. Cắt phần không dùng, tách provider, shell và menu, và chỉ giữ một nơi lưu.
-- [ ] Đổi tên `features/landing/components/*.tsx` sang `*.view.tsx` và dùng token ngữ nghĩa (ngoại lệ đã ghi trong overlay).
-- [ ] Gỡ `framer-motion` và `embla-carousel-react` khỏi `package.json` sau khi xác nhận không còn nơi nào import.
+- [x] Tách `shared/ui/sidebar/` thành provider, shell và menu. Giữ 10 export có nơi dùng. Chỉ `AppLayout` lưu trạng thái desktop vào localStorage, bỏ ghi cookie.
+- [x] Chuyển 6 section landing sang `views/*.view.tsx` với named export. Container đọc session và xử lý điều hướng. Giữ các token ngữ nghĩa hiện có, bỏ ghi chú ngoại lệ cũ trong overlay. Kiểm tra Tailwind đạt trên 14 file landing và sidebar.
+- [x] Xác nhận không còn import rồi gỡ `framer-motion`, `embla-carousel-react` và 4 dependency gián tiếp chỉ phục vụ hai gói này khỏi lockfile.
+- [ ] Kiểm tra runtime theo `frontend/VERIFICATION.md` sau khi cài dependency.
 
 ---
 

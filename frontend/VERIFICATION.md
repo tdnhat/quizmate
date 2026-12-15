@@ -455,3 +455,10 @@ These observations cover the local components only. Quiz detail permissions, Mar
 ## Refactor round 9 · 2026-12-15
 
 Pending runtime verification. Run the Discover and curriculum management query specs. Check subject fallback, Library tab navigation with browser history, one toast per failed review mutation, and save/discard behavior on student and teacher settings.
+
+## Refactor round 10 · 2026-12-15
+
+Tailwind guardrails passed for landing and sidebar (14 files, zero baseline violations). Runtime checks pending.
+
+- [ ] Verify desktop collapse via button and Ctrl/Cmd+B, reload persistence, tablet and mobile navigation, and keyboard focus with the navigation rail specs.
+- [ ] Verify landing in both themes, guest and signed-in actions, join by code, quiz search and the interactive preview with the landing container specs and browser checks.
