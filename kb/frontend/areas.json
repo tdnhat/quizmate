@@ -298,13 +298,14 @@
     },
     "leaderboards": {
       "metrics": {
-        "files": 8,
-        "lines": 322,
+        "files": 9,
+        "lines": 370,
         "components": 2,
         "hooks": 1,
         "useQuery": 1,
         "useState": 1,
-        "httpCallSites": 3
+        "httpCallSites": 3,
+        "testFiles": 2
       },
       "folders": [
         "features/leaderboards",
@@ -313,6 +314,7 @@
         "features/leaderboards/containers",
         "features/leaderboards/hooks",
         "features/leaderboards/models",
+        "features/leaderboards/utils",
         "features/leaderboards/views"
       ]
     },
@@ -410,11 +412,11 @@
     },
     "quizzes": {
       "metrics": {
-        "files": 43,
-        "lines": 4623,
+        "files": 47,
+        "lines": 4772,
         "filesOver300": 1,
-        "components": 23,
-        "hooks": 12,
+        "components": 25,
+        "hooks": 13,
         "useQuery": 6,
         "useMutation": 3,
         "useState": 18,

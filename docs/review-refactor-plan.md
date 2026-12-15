@@ -124,19 +124,20 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ### Backend
 
-- [ ] `ResultQueryService.ListMineAsync`/`ListAllAsync` dùng `ResultResponse.GetSelection`, nên mỗi dòng mang theo toàn bộ `QuizResponse` cùng mọi câu trả lời, tối đa 100 dòng mỗi trang. Tạo `ResultSummaryResponse` cho danh sách và cập nhật caller FE (`python3 tools/kb.py show <operationId>`).
-- [ ] `ListAllAsync` dùng `ToLower().Contains`, làm hỏng translator ILIKE. Bỏ `ToLower`.
-- [ ] Thêm index `(user_id, attempted_at)` và `attempted_at` cho `results`. Thêm partial index `WHERE NOT analytics_processed` nếu đợt 5 cần.
-- [ ] `QueryableExtensions.ToPagingResultAsync` chạy COUNT rồi mới fetch. Đánh giá thêm tùy chọn giới hạn count hoặc keyset cho danh sách admin *(cần xác minh)*.
-- [ ] `RebuildQuizLeaderboardsJob` chạy mỗi giờ (`0 * * * *`) với cửa sổ 24 giờ, nên một quiz có thể bị rebuild khoảng 24 lần. Trong khi đó `UpdateQuizLeaderboardJob` đã cập nhật tăng dần. Thu cửa sổ về khoảng từ lần chạy trước, hoặc bỏ job.
-- [ ] `RedisLeaderboardStore`: `ZADD`+`EXPIRE` và `ZRANGE`+`EXPIRE` đang là các round-trip riêng. Gộp bằng batch hoặc Lua. Mục tiêu là một job chỉ còn 1–2 round-trip.
-- [ ] `QuizLeaderboardQueryService.GetAsync` kích hoạt rebuild (một thao tác ghi) và chờ `Task.Delay` tới khoảng 500 ms. Chuyển việc populate ra khỏi query path, hoặc trả kết quả rỗng và enqueue rebuild.
+- [x] `GET results/mine` và `GET results` giờ trả `ResultSummaryResponse`: chỉ có tổng điểm, `quizId` và `quizTitle`, không còn `QuizResponse` và câu trả lời, nên cũng bỏ được `AsSplitQuery`. Chi tiết vẫn đọc qua `GET results/{id}`. Quy tắc ẩn tổng điểm khi assignment chưa công bố đáp án dùng chung cho danh sách và chi tiết. *Chưa đo payload trên dữ liệu thật; trước đây mỗi dòng mang cả nội dung quiz.*
+- [x] Tìm kiếm của `ListAllAsync` bỏ `ToLower`: `Contains` đã được dịch thành `ILIKE`, còn `ToLower` bọc cột trong `lower()`.
+- [x] Index mới `ix_results_user_id_attempted_at` `(UserId, AttemptedAt)` thay cho `IX_result_UserId` (vẫn phủ khóa ngoại), và `ix_results_attempted_at`. Migration: `AddResultAttemptedAtIndexes`. Partial index cho analytics đã có sẵn (`ix_result_pending_analytics`).
+- [x] Job rebuild hằng giờ giờ chỉ xét kết quả mới trong 2 giờ thay vì 24 giờ. Riêng exam vừa qua hạn (công bố đáp án) vẫn xét trong 24 giờ, vì ngoài job này không có gì làm mới leaderboard khi hết hạn.
+- [x] `RedisLeaderboardStore`: `ZADD`+`EXPIRE` gộp thành một batch. `EXPIRE` sau `ZRANGE` là fire-and-forget. `ReplaceAsync` chạy trong một transaction. Mới có `GetSnapshotAsync`: top, hạng của người gọi, tổng và làm mới TTL trong một round-trip (trước đây 3–6 lần).
+- [x] Query leaderboard không còn chờ `Task.Delay`. Khi chưa có key, `LoadSnapshotAsync` xếp hạng từ DB và trả ngay. Nếu lấy được lock thì ghi lại vào Redis, còn không thì để người giữ lock ghi.
+- [ ] Để lại: `ToPagingResultAsync` chạy COUNT rồi mới fetch. Cần đo trên dữ liệu thật trước khi đổi sang giới hạn count hoặc keyset.
 
 ### Frontend
 
-- [ ] `frontend/src/features/quizzes/containers/take-quiz.container.tsx` (620 dòng) có `setInterval` cập nhật `elapsedSeconds` mỗi giây, làm re-render toàn bài làm. Tách `<AttemptTimer>`. Tách `RetryContainer`, `SoloContainer`, `SoloPilot` và `useSubmitAttempt` thành file riêng.
-- [ ] Bỏ hai `submitAttempt().catch(() => {})`: cho `submitAttempt` trả về kết quả thay vì ném lỗi.
-- [ ] `useQuizLeaderboard` re-subscribe khi reconnect nhưng không refetch. Invalidate key leaderboard sau khi subscribe lại. Thêm test cho hook này vì leaderboards chưa có test nào.
+- [x] `take-quiz.container.tsx` từ 620 còn 83 dòng (chỉ còn route, retry và solo; `quiz-attempt.container.tsx` khoảng 410 dòng). `QuizAttempt` chuyển sang `quiz-attempt.container.tsx`, `SoloPilot` sang `solo-pilot.container.tsx`. Đồng hồ nằm trong `views/attempt-timer.view.tsx`, nên mỗi giây chỉ đồng hồ render lại.
+- [x] `hooks/use-submit-attempt.ts` giữ việc nộp bài, kiểm tra lại và các trạng thái lỗi. `submit` trả `false` khi người chơi cần thử lại và không bao giờ reject, nên đã bỏ hai `.catch(() => {})`. Dialog xác nhận chỉ reject để giữ dialog mở.
+- [x] Danh sách result ở Library, Discover và admin đọc `quizId` và `quizTitle` từ DTO tóm tắt.
+- [x] `useQuizLeaderboard` reload sau khi subscribe lại khi reconnect. Sửa thêm một lỗi: push ghi đè cả object nên mất hạng của người xem (`currentUserRank`, `currentUserEntry`), và danh sách dài hơn `top` đang hiển thị. Giờ dùng `applyLeaderboardUpdate`. Test mới: `leaderboards.queries.test.tsx`, `leaderboard-update.utility.test.ts`.
 
 **Đạt khi** payload trang `/results` 100 dòng giảm rõ rệt (ghi số KB), job leaderboard mỗi giờ chỉ xử lý quiz có thay đổi, và trang làm bài không còn re-render toàn cây mỗi giây.
 

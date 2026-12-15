@@ -35,3 +35,28 @@ export interface ResultResponse {
 	answersRevealed: boolean;
 	resultAnswers: ResultAnswerResponse[];
 }
+
+/** A row of a result list (`GET results`, `GET results/mine`): totals without the quiz or the answers. */
+export interface ResultSummaryResponse {
+	id: number;
+	quizId: number;
+	/** The title of the version the attempt was graded against. */
+	quizTitle: string;
+	userId: number;
+	studentDisplayName?: string | null;
+	source: string;
+	retryOfResultId?: number | null;
+	canRetryMissed?: boolean;
+	assignmentId: number | null;
+	score: number;
+	maxScore: number;
+	correctAnswersCount: number;
+	incorrectAnswersCount: number;
+	unansweredCount: number;
+	isPassed: boolean;
+	passRate: number;
+	attemptedAt: string;
+	timeTaken: number;
+	/** False while an assignment keeps the correct answers hidden; the totals are zero then. */
+	answersRevealed: boolean;
+}

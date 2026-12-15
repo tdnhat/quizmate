@@ -101,7 +101,7 @@ export function DiscoverContainer() {
 					<div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-brand-border bg-brand-subtle p-5">
 						<div className="min-w-0">
 							<h3 className="text-lg font-semibold wrap-anywhere">
-								{next?.title ?? practice?.quiz.title}
+								{next?.title ?? practice?.quizTitle}
 							</h3>
 							{next && (
 								<p className="text-sm text-text-secondary">
@@ -121,7 +121,7 @@ export function DiscoverContainer() {
 						) : (
 							practice && (
 								<Button asChild>
-									<Link to={R.quizResults(practice.quiz.id, practice.id)}>
+									<Link to={R.quizResults(practice.quizId, practice.id)}>
 										{M.practice}
 									</Link>
 								</Button>
@@ -141,10 +141,10 @@ export function DiscoverContainer() {
 							<Link
 								key={r.id}
 								className="flex min-h-14 flex-wrap items-center justify-between gap-2 p-4 hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
-								to={R.quizResults(r.quiz.id, r.id)}
+								to={R.quizResults(r.quizId, r.id)}
 							>
 								<div className="min-w-0">
-									<h3 className="font-semibold wrap-anywhere">{r.quiz.title}</h3>
+									<h3 className="font-semibold wrap-anywhere">{r.quizTitle}</h3>
 									<p className="text-sm text-text-secondary">
 										{formatDateTime(r.attemptedAt)}
 									</p>

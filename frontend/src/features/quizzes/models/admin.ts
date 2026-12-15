@@ -1,4 +1,4 @@
-import type { ResultResponse } from './response/result.response';
+import type { ResultSummaryResponse } from './response/result.response';
 import type { ListQuizzesRequest } from './request/quiz-list-filter.request';
 import { listPaging } from '@/shared/api/list-paging';
 
@@ -43,22 +43,23 @@ export function managementFilter(params: URLSearchParams): ListQuizzesRequest {
 }
 export function toResultRow(
 	r: Pick<
-		ResultResponse,
+		ResultSummaryResponse,
 		| 'id'
 		| 'userId'
 		| 'studentDisplayName'
+		| 'quizTitle'
 		| 'attemptedAt'
 		| 'score'
 		| 'maxScore'
 		| 'source'
 		| 'answersRevealed'
-	> & { quiz: { title: string } },
+	>,
 ) {
 	return {
 		id: r.id,
 		userId: r.userId,
 		studentDisplayName: r.studentDisplayName,
-		title: r.quiz.title,
+		title: r.quizTitle,
 		source: r.source,
 		attemptedAt: r.attemptedAt,
 		grade: r.answersRevealed === true ? { score: r.score, maxScore: r.maxScore } : null,

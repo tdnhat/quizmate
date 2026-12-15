@@ -7,7 +7,7 @@ import type { PagingParams, PagingResult } from '@/shared/types/paging';
 import type { ListQuizzesRequest } from '../models/request/quiz-list-filter.request';
 import type { SubmitResultRequest } from '../models/request/submit-result.request';
 import type { QuizSummaryResponse, TakeQuizResponse } from '../models/response/quiz.response';
-import type { ResultResponse } from '../models/response/result.response';
+import type { ResultResponse, ResultSummaryResponse } from '../models/response/result.response';
 
 export const quizzesApi = {
 	async management(filter: ListQuizzesRequest, signal: AbortSignal) {
@@ -19,11 +19,13 @@ export const quizzesApi = {
 		).data;
 	},
 	async allResults(params: ListAllResultsRequest, signal: AbortSignal) {
-		const { data } = await httpClient.get<PagingResult<ResultResponse>>(RESULT_ENDPOINTS.list, {
-			params,
-			signal,
-		});
-		// Keep answer keys and submitted payloads out of the list cache.
+		const { data } = await httpClient.get<PagingResult<ResultSummaryResponse>>(
+			RESULT_ENDPOINTS.list,
+			{
+				params,
+				signal,
+			},
+		);
 		return { ...data, items: data.items.map(toResultRow) };
 	},
 	async list(filter: ListQuizzesRequest = {}): Promise<PagingResult<QuizSummaryResponse>> {
@@ -68,10 +70,10 @@ export const quizzesApi = {
 		return response.data;
 	},
 
-	async listMyResults(params: PagingParams = {}): Promise<PagingResult<ResultResponse>> {
+	async listMyResults(params: PagingParams = {}): Promise<PagingResult<ResultSummaryResponse>> {
 		const paging = normalizePagingParams(params);
 		const qs = buildQueryString(paging);
-		const response = await httpClient.get<PagingResult<ResultResponse>>(
+		const response = await httpClient.get<PagingResult<ResultSummaryResponse>>(
 			`${RESULT_ENDPOINTS.mine}${qs}`,
 		);
 		return response.data;

@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 325,
-    "hook": 140,
+    "component": 327,
+    "hook": 141,
     "context": 0,
     "provider": 1,
     "unused": 36,
@@ -2321,11 +2321,11 @@
       "name": "useQuizLeaderboard",
       "kind": "hook",
       "file": "frontend/src/features/leaderboards/hooks/leaderboards.queries.ts",
-      "line": 18,
+      "line": 23,
       "default": false,
       "area": "leaderboards",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "leaderboards"
       ]
@@ -3232,6 +3232,20 @@
       ]
     },
     {
+      "name": "QuizAttempt",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/containers/quiz-attempt.container.tsx",
+      "line": 27,
+      "default": false,
+      "area": "quizzes",
+      "layer": "containers",
+      "importers": 3,
+      "importedBy": [
+        "assignments",
+        "quizzes"
+      ]
+    },
+    {
       "name": "QuizDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/quiz-detail.container.tsx",
@@ -3271,29 +3285,28 @@
       ]
     },
     {
-      "name": "TakeQuizContainer",
+      "name": "SoloPilot",
       "kind": "component",
-      "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 41,
-      "default": true,
+      "file": "frontend/src/features/quizzes/containers/solo-pilot.container.tsx",
+      "line": 12,
+      "default": false,
       "area": "quizzes",
       "layer": "containers",
-      "importers": 2,
+      "importers": 1,
       "importedBy": [
         "quizzes"
       ]
     },
     {
-      "name": "QuizAttempt",
+      "name": "TakeQuizContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 155,
-      "default": false,
+      "line": 14,
+      "default": true,
       "area": "quizzes",
       "layer": "containers",
       "importers": 2,
       "importedBy": [
-        "assignments",
         "quizzes"
       ]
     },
@@ -3441,6 +3454,19 @@
       ]
     },
     {
+      "name": "useSubmitAttempt",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/use-submit-attempt.ts",
+      "line": 46,
+      "default": false,
+      "area": "quizzes",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
       "name": "useTakeQuizState",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/use-take-quiz-state.ts",
@@ -3512,6 +3538,19 @@
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/attempt-answer.view.tsx",
       "line": 8,
+      "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "AttemptTimerView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/attempt-timer.view.tsx",
+      "line": 23,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -4031,7 +4070,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 48,
+      "importers": 49,
       "importedBy": [
         "account",
         "analytics",

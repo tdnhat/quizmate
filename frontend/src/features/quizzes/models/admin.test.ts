@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { managementFilter, readPage, resultFilter, toResultRow } from './admin';
 describe('admin lists', () => {
 	it('keeps a failed result filter distinct from all results', () => {
-		expect(resultFilter(new URLSearchParams('result=failed&pageSize=50&page=2'))).toMatchObject({
-			isPassed: false,
-			pageSize: 50,
-			page: 2,
-		});
+		expect(resultFilter(new URLSearchParams('result=failed&pageSize=50&page=2'))).toMatchObject(
+			{
+				isPassed: false,
+				pageSize: 50,
+				page: 2,
+			},
+		);
 		expect(resultFilter(new URLSearchParams('result=passed')).isPassed).toBe(true);
 		expect(resultFilter(new URLSearchParams('result=invalid')).isPassed).toBeUndefined();
 	});
@@ -47,13 +49,13 @@ describe('admin lists', () => {
 		expect(ADMIN_MESSAGES.studentName(4, '  ')).toBe('Student #4');
 		expect(ADMIN_MESSAGES.studentName(4)).toBe('Student #4');
 	});
-	it('discards questions, answers and withheld scores even when the API supplies them', () => {
+	it('keeps the row fields and discards withheld scores', () => {
 		const raw = {
 			id: 1,
 			userId: 24,
 			attemptedAt: '2026-12-13T00:00:00Z',
-			quiz: { title: 'Math', questions: [{}] },
-			resultAnswers: [{}],
+			quizId: 3,
+			quizTitle: 'Math',
 			score: 1.5,
 			maxScore: 2,
 			answersRevealed: false,

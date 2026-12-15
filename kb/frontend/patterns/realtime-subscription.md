@@ -16,7 +16,7 @@ A screen must update when the server pushes a message over `/hubs/websocket`.
 
 ## Exemplar
 
-`useQuizLeaderboard`: loads the board with `useQuery`, subscribes over REST on mount and unsubscribes on unmount, listens with `useRealtime(WebSocketAction.QuizLeaderboard, [MessageContentType.QuizLeaderboardUpdated], handler, { enabled, onReconnected })`, writes each push with `setQueryData(leaderboardsKeys.quiz(...))`, and subscribes again after a reconnect.
+`useQuizLeaderboard`: loads the board with `useQuery`, subscribes over REST on mount and unsubscribes on unmount, listens with `useRealtime(WebSocketAction.QuizLeaderboard, [MessageContentType.QuizLeaderboardUpdated], handler, { enabled, onReconnected })`, merges each push into `leaderboardsKeys.quiz(...)` with `setQueryData`, and after a reconnect subscribes again and invalidates the key, since pushes sent while offline are lost.
 
 ## Steps
 
@@ -25,7 +25,7 @@ A screen must update when the server pushes a message over `/hubs/websocket`.
 3. Server-side subscriptions are REST calls (`POST …/subscription`); their failures are surfaced (state or `notify.error`), never swallowed.
 4. Listen with `useRealtime(channel, codes, handler, { enabled, onReconnected })`; filter payloads by id before writing.
 5. Write pushes into the Query cache with `setQueryData`; views read the query, never the hub.
-6. Re-subscribe in `onReconnected` when the server-side subscription must be renewed.
+6. Re-subscribe in `onReconnected` when the server-side subscription must be renewed, then reload (invalidate the key, or re-join and apply the response) to catch what was missed.
 
 ## Checks
 
