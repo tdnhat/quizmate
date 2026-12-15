@@ -38,9 +38,9 @@ export default function TreasurePage() {
 	const { user, isLoading, isSessionPaused } = useSession();
 	if (isLoading || isSessionPaused) return <main className="ti">Đang mở bản đồ…</main>;
 	const id = user?.id ?? 'guest';
-	const key = 'quizmate.arcade.treasure-island.v1.' + id;
-	if (campaign) return <Campaign key={id} storageKey={key} />;
-	return <Adventure key={id} storageKey={key} />;
+	const saveSlot = 'quizmate.arcade.treasure-island.v1.' + id;
+	if (campaign) return <Campaign key={id} storageKey={saveSlot} />;
+	return <Adventure key={id} storageKey={saveSlot} />;
 }
 
 function Campaign({ storageKey }: { storageKey: string }) {
