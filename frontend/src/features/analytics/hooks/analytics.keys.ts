@@ -1,8 +1,8 @@
-import type { Filter } from '../models/analytics';
+import type { ListMistakesRequest } from '../models/request/list-mistakes.request';
 export const analyticsKeys = {
 	skills: (user: number, subject?: number) => ['analytics', user, 'skills', subject] as const,
-	mistakes: (user: number, f: Filter, pending: boolean) =>
-		['analytics', user, 'mistakes', f, pending] as const,
+	mistakesRoot: (user: number) => ['analytics', user, 'mistakes'] as const,
+	mistakes: (user: number, f: ListMistakesRequest) => ['analytics', user, 'mistakes', f] as const,
 	heatmap: (user: number, id: number, subject?: number) =>
 		['analytics', user, 'heatmap', id, subject] as const,
 };

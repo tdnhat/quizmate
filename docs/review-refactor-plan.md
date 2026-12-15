@@ -184,9 +184,9 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ### Frontend
 
-- [ ] `family.queries.ts:useLinks` poll 30 giây dù `AccessChanged` đã được push qua `app/use-account-updates.ts`. Chỉ poll khi realtime chưa kết nối.
-- [ ] `analytics.queries.ts:useLearning`: key `mistakes` chứa cờ `hasPendingAnalytics`, nên khi cờ đổi sẽ fetch dưới key mới. Bỏ cờ này khỏi key.
-- [ ] Chuyển `models/family.ts` và `models/analytics.ts` sang `request/response/view`.
+- [x] `family.queries.ts:useLinks` poll 30 giây dù `AccessChanged` đã được push qua `app/use-account-updates.ts`. Chỉ poll khi realtime chưa kết nối. *Đã làm:* `pollLinksWhileOffline` xét kết nối sau mỗi lần fetch. Nếu kết nối rớt giữa hai lần fetch, danh sách chờ lần refetch kế tiếp (focus hoặc reconnect) mới bắt đầu poll lại.
+- [x] `analytics.queries.ts:useLearning`: key `mistakes` chứa cờ `hasPendingAnalytics`, nên khi cờ đổi sẽ fetch dưới key mới. Bỏ cờ này khỏi key. *Đã làm:* invalidate tại chỗ khi cờ chuyển sang false; test xác nhận bản cũ fetch thừa một lần.
+- [x] Chuyển `models/family.ts` và `models/analytics.ts` sang `request/response/view`. *Đã làm*, đổi tên kiểu theo backend (`SkillMapResponse`, `ListMistakesRequest`, `LinkedChildResponse`…).
 
 **Đạt khi** test digest với hơn 500 liên kết chạy theo lô, retry không gửi trùng, và tuần không có hoạt động thì không tạo email.
 

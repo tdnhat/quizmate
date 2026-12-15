@@ -9,13 +9,14 @@ import { Checkbox } from '@/shared/ui/checkbox';
 import { Pagination } from '@/shared/ui/pagination';
 import { useLearning } from '../hooks/analytics.queries';
 import { M } from '../configurations/messages.const';
-import type { Filter } from '../models/analytics';
+import type { ListMistakesRequest } from '../models/request/list-mistakes.request';
 import { SkillsView, MistakesView } from '../views/skills.view';
 import { PracticeForm } from './practice.container';
 export default function LearningContainer() {
 	const { user } = useSession();
-	const [f, set] = useState<Filter>({ page: 1, includeResolved: false });
-	const update = (patch: Partial<Filter>) => set((prev) => ({ ...prev, page: 1, ...patch }));
+	const [f, set] = useState<ListMistakesRequest>({ page: 1, includeResolved: false });
+	const update = (patch: Partial<ListMistakesRequest>) =>
+		set((prev) => ({ ...prev, page: 1, ...patch }));
 	const { skills, mistakes } = useLearning(f);
 
 	return (

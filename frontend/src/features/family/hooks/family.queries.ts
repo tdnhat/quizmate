@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api/api-error';
+import { realtimeClient } from '@/shared/api/realtime/realtime-client';
 import { sessionKeys } from '@/shared/auth/session.queries';
 import { familyApi as api } from '../api/family.api';
-import type { DigestFilter } from '../models/family';
+import type { ListWeeklyDigestsRequest } from '../models/request/list-weekly-digests.request';
 import type { Action } from '../configurations/family.schema';
 import { familyKeys as keys } from './family.keys';
 
@@ -21,20 +22,24 @@ export function forgetReports(client: QueryClient, user: number) {
 	client.removeQueries({ queryKey: keys.reports(user) });
 	void client.invalidateQueries({ queryKey: keys.children(user) });
 }
+/** Link changes arrive as AccessChanged pushes, so the lists poll only while the realtime connection is down. */
+export const LINKS_POLL_MS = 30000;
+export const pollLinksWhileOffline = () => (realtimeClient.connectionId ? false : LINKS_POLL_MS);
+
 export function useLinks(user: number, parent: boolean, student: boolean) {
 	const children = useQuery({
 		...sensitive,
 		queryKey: keys.children(user),
 		queryFn: ({ signal }) => api.children(signal),
 		enabled: parent,
-		refetchInterval: 30000,
+		refetchInterval: pollLinksWhileOffline,
 	});
 	const parents = useQuery({
 		...sensitive,
 		queryKey: keys.parents(user),
 		queryFn: ({ signal }) => api.parents(signal),
 		enabled: student,
-		refetchInterval: 30000,
+		refetchInterval: pollLinksWhileOffline,
 	});
 	return { children, parents };
 }
@@ -102,7 +107,7 @@ export function useDashboard(user: number, id: number) {
 		enabled: !!id,
 	});
 }
-export function useDigests(user: number, f: DigestFilter) {
+export function useDigests(user: number, f: ListWeeklyDigestsRequest) {
 	const client = useQueryClient();
 	const list = useQuery({
 		...sensitive,

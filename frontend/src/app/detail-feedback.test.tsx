@@ -40,10 +40,10 @@ describe('Detail and system feedback', () => {
 				</MemoryRouter>
 			</QueryClientProvider>,
 		);
-		expect(await screen.findByRole('link', { name: 'Browse quizzes' })).toHaveAttribute(
-			'href',
-			APP_ROUTES.quizzesAll,
-		);
+		// The lazy page can take over a second to load while the whole suite runs in parallel.
+		expect(
+			await screen.findByRole('link', { name: 'Browse quizzes' }, { timeout: 5000 }),
+		).toHaveAttribute('href', APP_ROUTES.quizzesAll);
 		expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
 		expect(screen.queryByRole('button', { name: M.common.retry })).not.toBeInTheDocument();
 		expect(request).toHaveBeenCalledTimes(1);

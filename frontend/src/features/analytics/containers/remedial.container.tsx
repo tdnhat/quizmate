@@ -15,7 +15,8 @@ import { Input } from '@/shared/ui/input';
 import { M } from '../configurations/messages.const';
 import { remedialSchema, toRemedial } from '../configurations/analytics.schema';
 import { useRemedial } from '../hooks/analytics.queries';
-import type { Topic, RemedialInput } from '../models/analytics';
+import type { CreateRemedialAssignmentRequest } from '../models/request/remedial-assignment.request';
+import type { HeatmapTopicResponse } from '../models/response/class-heatmap.response';
 
 export function RemedialDialog({
 	id,
@@ -23,11 +24,11 @@ export function RemedialDialog({
 	close,
 }: {
 	id: number;
-	topic: Topic;
+	topic: HeatmapTopicResponse;
 	close: () => void;
 }) {
 	const navigate = useNavigate();
-	const [input, review] = useState<RemedialInput>();
+	const [input, review] = useState<CreateRemedialAssignmentRequest>();
 	const mutation = useRemedial(id);
 	const form = useForm<z.infer<typeof remedialSchema>>({
 		resolver: zodResolver(remedialSchema),

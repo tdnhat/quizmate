@@ -101,15 +101,15 @@
     },
     "family": {
       "metrics": {
-        "files": 13,
-        "lines": 1135,
+        "files": 17,
+        "lines": 1157,
         "components": 6,
         "hooks": 7,
         "useQuery": 4,
         "useMutation": 5,
         "useState": 7,
         "httpCallSites": 12,
-        "testFiles": 1
+        "testFiles": 2
       },
       "folders": [
         "features/family",
@@ -123,15 +123,15 @@
     },
     "analytics": {
       "metrics": {
-        "files": 14,
-        "lines": 922,
+        "files": 21,
+        "lines": 957,
         "components": 7,
         "hooks": 4,
         "useQuery": 3,
         "useMutation": 2,
         "useState": 4,
         "httpCallSites": 5,
-        "testFiles": 2
+        "testFiles": 3
       },
       "folders": [
         "features/analytics",

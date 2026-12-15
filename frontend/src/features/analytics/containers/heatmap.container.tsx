@@ -11,7 +11,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { M } from '../configurations/messages.const';
 import { useHeatmap } from '../hooks/analytics.queries';
-import type { Topic } from '../models/analytics';
+import type { HeatmapTopicResponse } from '../models/response/class-heatmap.response';
 import { HeatmapView } from '../views/heatmap.view';
 import { RemedialDialog } from './remedial.container';
 
@@ -34,7 +34,7 @@ export default function HeatmapContainer() {
 }
 function ClassTopics({ room }: { room: Classroom }) {
 	const [subject, setSubject] = useState(room.subjectId ?? undefined);
-	const [topic, setTopic] = useState<Topic>();
+	const [topic, setTopic] = useState<HeatmapTopicResponse>();
 	const q = useHeatmap(room.id, subject);
 	return (
 		<div className="page-data space-y-5">
