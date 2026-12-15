@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight } from '@/shared/icons';
 import { APP_ROUTES } from '@/config/app-routes';
 import type { ResultSummaryResponse } from '@/features/quizzes';
@@ -15,6 +16,39 @@ export interface MyResultsTabViewProps {
 	isLoading: boolean;
 	isError: boolean;
 	onRetry: () => void;
+}
+
+let resultReturn: { key: string; id: number } | undefined;
+
+function ResultLink({ row }: { row: ResultSummaryResponse }) {
+	const { key } = useLocation();
+	const link = useRef<HTMLAnchorElement>(null);
+	useEffect(() => {
+		if (resultReturn?.key !== key || resultReturn.id !== row.id) return;
+		const frame = requestAnimationFrame(() => {
+			if (!link.current) return;
+			resultReturn = undefined;
+			link.current.focus();
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [key, row.id]);
+
+	return (
+		<Button asChild variant="outline" size="sm">
+			<Link
+				ref={link}
+				to={APP_ROUTES.quizResults(row.quizId, row.id)}
+				onClick={(event) => {
+					if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey)
+						resultReturn = { key, id: row.id };
+				}}
+			>
+				{LIBRARY_MESSAGES.results.viewResult}
+				<span className="sr-only"> {row.quizTitle}</span>
+				<ChevronRight aria-hidden="true" className="size-4 lg:hidden" />
+			</Link>
+		</Button>
+	);
 }
 
 const RESULT_COLUMNS: ColumnConfig<ResultSummaryResponse>[] = [
@@ -87,15 +121,7 @@ const RESULT_COLUMNS: ColumnConfig<ResultSummaryResponse>[] = [
 		cardRole: 'link',
 		header: LIBRARY_MESSAGES.results.columns.actions,
 		align: 'end',
-		cell: (row) => (
-			<Button asChild variant="outline" size="sm">
-				<Link to={APP_ROUTES.quizResults(row.quizId, row.id)}>
-					{LIBRARY_MESSAGES.results.viewResult}
-					<span className="sr-only"> {row.quizTitle}</span>
-					<ChevronRight aria-hidden="true" className="size-4 md:hidden" />
-				</Link>
-			</Button>
-		),
+		cell: (row) => <ResultLink row={row} />,
 	},
 ];
 
@@ -113,6 +139,7 @@ export function MyResultsTabView({ results, isLoading, isError, onRetry }: MyRes
 
 	return (
 		<DataTable
+			cardsBelow="lg"
 			columns={RESULT_COLUMNS}
 			rows={results}
 			getRowId={(row) => row.id}

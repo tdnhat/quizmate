@@ -96,18 +96,32 @@ Có thể làm PR 5 song song với PR 2. Mỗi PR chỉ chỉnh các màn trong
 **Đã nghiệm thu một phần trên Docker local. Chưa đủ điều kiện đóng PR 6.** Xem [báo cáo từng ca](ux-pr6-qa.md). Các ô đã đánh dấu chỉ áp dụng cho tình huống đã quan sát.
 
 - [x] **Studio và Settings.** Chặn rời trang trong 900 ms chờ lưu, khi đang lưu offline và khi xung đột hai tab. Escape giữ nội dung. Reload draft lấy bản mới. Settings vẫn cảnh báo sau khi lưu một trong hai form.
-- [ ] Thử lỗi ghi khi mạng vẫn hoạt động và hủy điều hướng sau lỗi.
+- [x] **Studio · lỗi ghi.** Chặn riêng yêu cầu tạo nháp, hủy điều hướng bằng Escape, Retry save rồi tải lại nháp #21 vẫn giữ nội dung.
 - [x] **Xuất bản.** Checklist đưa focus đến đáp án trùng. Sửa đáp án, Preview, xác nhận Publish và Discard giữ quiz riêng tư.
-- [ ] Xác minh phiên bản khi publish đồng bộ và chạy nền, sửa trong lúc publish và bài đã giao giữ phiên bản ban đầu.
+- [x] **Publish đồng bộ.** Quiz riêng tư #21 trỏ đến bản #44, khớp tracking Succeeded và không có job nền.
+- [x] **Publish nền và xung đột.** Quiz #43 có 51 câu. Job #239 tạo #46, tab khác sửa trong lúc chạy nhận 409 khi tự lưu và giữ nội dung. Job #240 tạo #47.
+- [x] **Bài đã giao.** Sau khi quiz #48 chuyển sang #50, bài giao #8 vẫn dùng #49. Student làm bài và xem kết quả #101 đúng bản cũ.
+- [x] **Studio.** Job #252 hoàn tất, trạng thái Published hiển thị ngay trên trang và không có toast che đáp án.
+- [x] **Assignment.** Kiểm tra Student ở #8 và danh sách, thấy “1 attempt used” và “1 of 2 attempts used”.
 - [x] **Quay về danh sách.** Breadcrumb từ Studio khôi phục tìm kiếm PR6 và focus đúng dòng trong Library và Manage quizzes.
-- [ ] Lọc Draft rồi publish dòng cuối trang cuối. Kiểm tra sidebar, Back, focus dòng gần nhất và trang hợp lệ.
+- [x] **Library · Back.** Publish dòng duy nhất trang 2 rồi Back giữ Draft, về trang 1 và focus dòng 20. Sidebar mở Library mặc định.
+- [ ] **Phân trang.** URL Draft cũ tự về trang hợp lệ. Còn kiểm tra lại chuỗi Back → Forward → sidebar → Back → breadcrumb và focus sau khi mất dòng.
 - [x] **All results.** Lọc nguồn và kết quả, Next/Previous qua ranh giới trang với 21 lượt cùng điểm. CSV chỉ chứa hai dòng đã chọn. Đổi trang hoặc nguồn xóa lựa chọn.
-- [ ] Kiểm tra Escape và Back khi tooltip đang mở. Đo dung lượng và thời gian tải đủ 100 dòng trước khi quyết định có cần DTO rút gọn.
-- [ ] **Question bank.** Cần dữ liệu hai trang cùng môn để thử chọn, hủy, nhập lại và retry. Kiểm tra không nhân đôi và giữ lựa chọn khi đổi trang.
+- [x] **All results · drawer.** Khi tooltip mở, Escape đóng tooltip trước rồi mới đóng drawer ở lần tiếp theo. Back đóng cả hai và trả focus đúng dòng. Đã kiểm tra vòng Tab trong drawer #15.
+- [x] **All results · 100 dòng.** JSON 199.630 byte, trung vị 25 ms nhận phản hồi và 127 ms đến khi DOM đủ dòng trong 5 lần đổi từ 20 lên 100 trên local. Đề xuất DTO danh sách rút gọn, giữ chi tiết cho drawer.
+- [x] **Question bank.** Chọn qua hai trang cùng môn, hủy, mở lại, nhập lại và Reload draft không nhân đôi hai câu đã chọn.
+- [x] **Nhập từ ngân hàng.** Nháp #53 và #54 đều Ready với đúng hai câu sau tự lưu, bao gồm luồng thử lại khi mất kết nối.
 - [x] **Responsive.** Đo 12 trang ở 320×700, 390×844, 768×1024, 1024×768, 1280×633 và 1440×900 trong sáng và tối. Không tràn ngang tài liệu. All results hiện card ở 768 và bảng ở 1024. Đã thử hover sidebar và nộp lại liên tiếp trên mobile sau sửa lỗi toast.
-- [ ] Kiểm tra zoom 200%, Tab, Escape và cảm ứng. Rà CR-07 cho các bảng còn lại, trừ ma trận cần giữ đối chiếu hàng và cột.
+- [x] **CR-07 · My Results.** Thẻ tại 768 và 1023 px, bảng ở 1024 px. Back trả focus đúng link kết quả #100.
+- [x] **Làm bài ở màn ngang.** B và ArrowDown đưa đáp án vào vùng nhìn tại 667×320, có khoảng trống trước thanh dưới.
+- [x] **Question bank · Edit.** Save, Cancel và Close trong vùng nhìn ở 568×320 kể cả khi focus đáp án cuối.
+- [x] **Zoom 200% · đo chiều rộng.** Chromium hiển thị 631×284 CSS px, 12 trang Admin và hai màn Studio, làm quiz không tràn ngang tài liệu. Vẫn có lỗi trong biểu mẫu và vùng cuộn.
+- [x] **Create Subject.** Điền mỗi tên rồi gửi đưa focus về Curriculum và báo cần chọn chương trình trước.
+- [x] **New question.** Ở zoom 200%, Save, Cancel và Close đều nằm trong vùng nhìn.
+- [ ] Tiếp tục Tab, Escape và cảm ứng ngoài các ca đã ghi trong báo cáo. Xác minh các bảng mới chỉ rà mã nguồn, trừ ma trận cần giữ đối chiếu hàng và cột.
 - [x] **Bằng chứng local.** Đã lưu báo cáo, 169 ảnh và CSV. Đã cập nhật KB.
-- [ ] Chạy bộ test tự động và build production frontend, kiểm tra liên kết, đính kèm CI. Sau deploy, xác minh đúng bản build trên Azure và API.
+- [x] **Frontend local 15/12.** Vitest đạt 323/323 trong 85 file. TypeScript và Vite production build thành công với API local. KB check không có lỗi hoặc cảnh báo.
+- [ ] Kiểm tra liên kết, đính kèm CI. Sau deploy, xác minh đúng bản build trên Azure và API.
 
 ## Phạm vi cần quyết định riêng
 

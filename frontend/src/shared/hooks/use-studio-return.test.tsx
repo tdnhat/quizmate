@@ -24,6 +24,17 @@ function Studio() {
 describe('returning to a quiz list', () => {
 	afterEach(() => { vi.restoreAllMocks(); });
 
+	it('clamps a stale bookmarked page even without a pending Studio return', async () => {
+		const router = createMemoryRouter(
+			[{ path: '/list', element: <List ids={[1, 2]} /> }],
+			{ initialEntries: ['/list?status=Draft&page=2'] },
+		);
+		render(<RouterProvider router={router} />);
+		expect(await screen.findByText('Quiz 2')).toBeInTheDocument();
+		expect(router.state.location.search).toBe('?status=Draft&page=1');
+		expect(router.state.historyAction).toBe('REPLACE');
+	});
+
 	it('keeps the filter and focuses the preceding row when the last page disappears', async () => {
 		const user = userEvent.setup();
 		const ids = [1, 2, 3];

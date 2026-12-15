@@ -36,6 +36,7 @@ export function SubjectFormView({
 					control={control}
 					name="curriculumId"
 					label={SUBJECT_FORM_MESSAGES.fields.curriculum}
+					required
 				>
 					{(field, fieldProps) => (
 						<Select
@@ -47,6 +48,7 @@ export function SubjectFormView({
 							disabled={isSubmitting}
 						>
 							<SelectTrigger
+								ref={field.ref}
 								id={fieldProps.id}
 								aria-invalid={fieldProps['aria-invalid']}
 								aria-describedby={fieldProps['aria-describedby']}
@@ -79,6 +81,7 @@ export function SubjectFormView({
 							disabled={isSubmitting || grades.length === 0}
 						>
 							<SelectTrigger
+								ref={field.ref}
 								id={fieldProps.id}
 								aria-invalid={fieldProps['aria-invalid']}
 								aria-describedby={fieldProps['aria-describedby']}

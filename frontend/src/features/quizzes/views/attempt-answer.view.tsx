@@ -21,8 +21,10 @@ export function AttemptAnswerView(props: AnswerInputViewProps & { shortcuts: boo
 		return (
 			<label
 				key={answer.id}
+				data-attempt-choice={answer.id}
+				onFocus={(event) => event.currentTarget.scrollIntoView?.({ block: 'nearest' })}
 				className={cn(
-					'flex min-h-14 cursor-pointer items-center gap-3 rounded-control border px-4 py-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring',
+					'flex min-h-14 scroll-my-2 cursor-pointer items-center gap-3 rounded-control border px-4 py-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus-ring',
 					checked
 						? 'border-brand-default bg-brand-subtle font-semibold text-brand-on-subtle'
 						: 'border-border-default bg-surface text-text-primary hover:bg-surface-subtle',

@@ -73,7 +73,6 @@ export function usePublishFlow({
 			status: 'Published',
 			hasPublishedVersion: true,
 		});
-		notify.success(QUIZ_STUDIO_MESSAGES.toasts.publishSucceeded);
 		if (mode === 'edit') {
 			// Publishing changes the draft row, so the next save needs its new version.
 			setIsPublishing(true);
@@ -119,7 +118,6 @@ export function usePublishFlow({
 	);
 
 	function pollUntilDone(id: number, trackingId: number) {
-		notify.info(QUIZ_STUDIO_MESSAGES.toasts.publishStarted);
 		pollRef.current?.abort();
 		const controller = new AbortController();
 		pollRef.current = controller;

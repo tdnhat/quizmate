@@ -16,7 +16,7 @@ export default function AdminQuizzesContainer() {
 	const { params, change, clear } = useListParams();
 	const filter = managementFilter(params);
 	const q = useManagedQuizzes(filter);
-	const { remember, sourceKey } = useStudioReturn(q.data, q.isFetching);
+	const { remember, sourceKey } = useStudioReturn(q.data, q.isFetching || q.isPlaceholderData);
 	const fields: ListField[] = [
 		{
 			key: 'status',

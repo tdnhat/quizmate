@@ -169,6 +169,7 @@ function Editor({
 			size="lg"
 			open
 			title={original ? M.edit : M.new}
+			scrollBody
 			submitText={M.save}
 			isDirty={form.formState.isDirty}
 			isSubmitting={save.isPending}
@@ -181,7 +182,7 @@ function Editor({
 			}}
 			onSubmit={submit}
 		>
-			<div className="max-h-[62dvh] space-y-4 overflow-y-auto p-1">
+			<div className="space-y-4 p-1">
 				<SubjectPickerContainer
 					idPrefix="bank-edit"
 					subjectId={subjectId}

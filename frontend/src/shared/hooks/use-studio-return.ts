@@ -16,18 +16,20 @@ export function useStudioReturn(page: QuizPage | undefined, fetching: boolean) {
 	const navigate = useNavigate();
 
 	useEffect(() => {
-		const row = pending;
-		if (!row || !page || fetching || (row.key !== key && row.key !== state?.studioReturnKey)) return;
+		if (!page || fetching || page.pageSize <= 0) return;
+		const row = pending && (pending.key === key || pending.key === state?.studioReturnKey)
+			? pending : undefined;
 		const lastPage = Math.max(1, Math.ceil(page.totalCount / page.pageSize));
 		if (page.page > lastPage) {
-			row.index = page.pageSize - 1;
+			if (row) row.index = page.pageSize - 1;
 			const params = new URLSearchParams(search);
 			params.set('page', String(lastPage));
 			navigate({ pathname, search: params.toString() }, {
-				replace: true, state: { studioReturnKey: row.key },
+				replace: true, state: row ? { ...state, studioReturnKey: row.key } : state,
 			});
 			return;
 		}
+		if (!row) return;
 		const frame = requestAnimationFrame(() => {
 			if (pending !== row) return;
 			pending = undefined;

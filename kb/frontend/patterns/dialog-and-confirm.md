@@ -23,6 +23,7 @@ A form in a dialog (create, edit), or a confirmation before a destructive or irr
 
 1. The page container keeps the dialog target in state (`{ kind: 'edit', subject }` in a reducer) and renders one dialog container.
 2. Form dialogs: `FormDialog` + react-hook-form + zod (see [zod form](zod-form.md)). Pass `isDirty` so closing asks before discarding.
+   For a long form with a short heading, pass `scrollBody` to keep the header and actions visible. Let the body own vertical scrolling, as in the question bank editor.
 3. Confirmations: `ConfirmDialog` with `title`, `message` and `confirmText` from `messages.const.ts`; `tone="danger"` for destructive actions; end the message with a sentence saying it cannot be undone.
 4. Return the mutation promise from `onConfirm`; on rejection the dialog stays open and the error is reported (`notify.error` or the global handler).
 5. Use `typedConfirmation` or `replacement` instead of building a custom dialog.

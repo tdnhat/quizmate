@@ -77,6 +77,7 @@ export const SUBJECT_FORM_MESSAGES = {
 		descriptionPlaceholder: 'Describe what this subject covers...',
 	},
 	validation: {
+		curriculumRequired: 'Select a curriculum before choosing a grade.',
 		gradeRequired: 'Select a grade.',
 		nameRequired: 'Subject name is required.',
 		nameMax: 'Subject name must be at most 120 characters.',
