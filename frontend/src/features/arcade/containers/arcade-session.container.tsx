@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
@@ -26,6 +26,8 @@ import { ActionBar } from '../views/action-bar.view';
 import { boardHeading, boards, preloadBoards } from '../views/boards';
 import { ChallengeFeedback } from '../views/challenge-feedback.view';
 import { SessionHeader } from '../views/session-header.view';
+
+const TreasureBoard = lazy(() => import('../views/boards/treasure-board.view'));
 
 export default function ArcadeSessionContainer() {
 	const id = parseEntityId(useParams().sessionId) ?? 0;
@@ -68,7 +70,12 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 		state.pending ??
 		state.ordered[state.ordered.length - 1];
 	const feedback = item?.feedback;
-	const Board = item ? boards[item.game] : undefined;
+	const Board =
+		item?.scene === 'treasure-island' && !feedback
+			? TreasureBoard
+			: item
+				? boards[item.game]
+				: undefined;
 	const busy = check.isPending || retry.isPending || finish.isPending;
 
 	const games = [...new Set(run.items.map((turn) => turn.game))].join();

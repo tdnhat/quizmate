@@ -12,8 +12,18 @@ namespace QuizMate.Application.Arcade.Queries.Arcade;
 
 internal sealed class ArcadeQueryService(IArcadeSessionRepository sessions,
     IRepository<ArcadeChallenge> challenges, IRepository<ArcadeChallengeProgress> progress,
-    IRepository<Topic> topics, ICurrentUser user) : IArcadeQueryService
+    IRepository<TreasureProgress> treasure, IRepository<Topic> topics, ICurrentUser user) : IArcadeQueryService
 {
+    public async Task<TreasureProgressDto> TreasureAsync(CancellationToken ct)
+    {
+        var entry = await treasure.GetQuery(x => x.StudentId == user.Id).AsNoTracking().SingleOrDefaultAsync(ct);
+        if (entry == null) return new(0, new int[5], [[], [], [], [], []], null, false);
+        var state = entry.State;
+        var run = state.Run;
+        return new(entry.Version, state.Stars, state.Coins,
+            run == null ? null : new TreasureCheckpoint(run.Level, run.Stage, run.Misses), state.Ended);
+    }
+
     public Task<List<ArcadeTopicResponse>> TopicsAsync(CancellationToken ct) => Catalogue(null, ct);
 
     public async Task<ArcadeTopicResponse> TopicAsync(int id, CancellationToken ct) =>

@@ -6,6 +6,7 @@ namespace QuizMate.Application.Arcade.Commands.Arcade;
 
 internal interface IArcadeCommandService : IFeatureService
 {
+    Task<int> SaveTreasureAsync(TreasureProgressDto request, CancellationToken ct);
     Task<int> ImportAsync(ImportArcadeRequest request, CancellationToken ct);
     Task<int> StartAsync(StartArcadeRequest request, CancellationToken ct);
     Task<ArcadeFeedbackResponse> CheckAsync(int id, CheckArcadeRequest request, CancellationToken ct);
@@ -56,4 +57,13 @@ internal sealed class FinishArcadeCommandHandler(IArcadeCommandService service)
 {
     public Task<int> HandleAsync(FinishArcadeCommand message, CancellationToken ct) =>
         service.FinishAsync(message.Id, ct);
+}
+
+public sealed record SaveTreasureCommand(TreasureProgressDto Request) : ICommand<int>;
+
+internal sealed class SaveTreasureCommandHandler(IArcadeCommandService service)
+    : ICommandHandler<SaveTreasureCommand, int>
+{
+    public Task<int> HandleAsync(SaveTreasureCommand message, CancellationToken ct) =>
+        service.SaveTreasureAsync(message.Request, ct);
 }

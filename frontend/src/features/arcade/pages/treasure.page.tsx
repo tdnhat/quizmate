@@ -1,5 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Joystick } from '../games/treasure-island/joystick';
+import { useEffect, useRef, useState } from 'react';
+import { arcadeApi } from '../api/arcade.api';
+import { createWriter, restore, snapshot } from '../games/treasure-island/cloud';
+import type { TreasureProgress } from '../models/response/arcade.response';
+import type { Save } from '../games/treasure-island/island';
+import { Link, useMatch } from 'react-router-dom';
 import { useSession } from '@/shared/auth/use-session';
 import { APP_ROUTES } from '@/config/app-routes';
 import { isArcadePracticeEnabled } from '@/config/feature-flags';
@@ -30,14 +35,94 @@ type Screen =
 const stars = (mask: number) => [1, 2, 4].map((bit) => (mask & bit ? '★' : '☆')).join('');
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 export default function TreasurePage() {
+	const campaign = useMatch(APP_ROUTES.treasureIsland);
 	const { user, isLoading, isSessionPaused } = useSession();
 	if (isLoading || isSessionPaused) return <main className="ti">Đang mở bản đồ…</main>;
 	const id = user?.id ?? 'guest';
-	return <Adventure key={id} storageKey={'quizmate.arcade.treasure-island.v1.' + id} />;
+	const key = 'quizmate.arcade.treasure-island.v1.' + id;
+	if (campaign) return <Campaign key={id} storageKey={key} />;
+	return <Adventure key={id} storageKey={key} />;
 }
 
-function Adventure({ storageKey }: { storageKey: string }) {
-	const [save] = useState(() => read(storageKey));
+function Campaign({ storageKey }: { storageKey: string }) {
+	const [local] = useState(() => read(storageKey));
+	const [remote, setRemote] = useState<TreasureProgress>();
+	const [offline, setOffline] = useState(false);
+	const [choice, setChoice] = useState<'local' | 'remote'>();
+	useEffect(() => {
+		const controller = new AbortController();
+		arcadeApi
+			.treasure(controller.signal)
+			.then((data) => {
+				if (controller.signal.aborted) return;
+				const empty =
+					!local.run && !local.stars.some(Boolean) && !local.coins.some((c) => c.length);
+				const same =
+					JSON.stringify(snapshot(local)) ===
+					JSON.stringify(snapshot(restore(data, local)));
+				if (!data.version || same) setChoice('local');
+				else if (empty) setChoice('remote');
+				setRemote(data);
+			})
+			.catch(() => {
+				if (!controller.signal.aborted) setOffline(true);
+			});
+		return () => controller.abort();
+	}, [local]);
+	if (remote && choice)
+		return (
+			<Adventure
+				storageKey={storageKey}
+				initial={choice === 'remote' ? restore(remote, local) : local}
+				version={remote.version}
+			/>
+		);
+	return (
+		<main className="ti">
+			<section className="ti-card">
+				{offline ? (
+					<>
+						<p>Chưa tải được tiến độ trên máy chủ.</p>
+						<button onClick={() => window.location.reload()}>Thử lại</button>
+					</>
+				) : remote ? (
+					<>
+						<h2>Chọn tiến độ</h2>
+						<p>
+							Hai bản lưu khác nhau. Khi chơi tiếp, bản đã chọn sẽ thay thế bản kia.
+						</p>
+						<button onClick={() => setChoice('remote')}>
+							Máy chủ · {remote.stars.filter(Boolean).length}/5 đảo ·{' '}
+							{remote.coins.flat().length} xu
+						</button>
+						<button onClick={() => setChoice('local')}>
+							Máy này · {local.stars.filter(Boolean).length}/5 đảo ·{' '}
+							{local.coins.flat().length} xu
+						</button>
+					</>
+				) : (
+					<p>Đang tải tiến độ…</p>
+				)}
+				<Link to={APP_ROUTES.arcade}>Về Arcade</Link>
+			</section>
+		</main>
+	);
+}
+
+function Adventure({
+	storageKey,
+	initial,
+	version,
+}: {
+	storageKey: string;
+	initial?: Save;
+	version?: number;
+}) {
+	const [save] = useState(() => initial ?? read(storageKey));
+	const [status, setStatus] = useState<'saving' | 'saved' | 'failed'>();
+	const [write] = useState(() =>
+		version === undefined ? undefined : createWriter(version, setStatus),
+	);
 	const [sound] = useState(() => new Soundtrack(save.options));
 	const [input] = useState(controls);
 	const [screen, set] = useState<Screen>('menu');
@@ -45,20 +130,14 @@ function Adventure({ storageKey }: { storageKey: string }) {
 	const [playing, setPlaying] = useState<Run>();
 	const [hud, setHud] = useState<Hud>();
 	const [temporary, setTemporary] = useState(false);
-	const [stick, setStick] = useState<{
-		x: number;
-		y: number;
-		dx: number;
-		dy: number;
-		id: number;
-	}>();
 	const [, refresh] = useState(0);
 	const viewport = useRef<HTMLDivElement>(null);
 	const game = useRef<ReturnType<typeof mount> | undefined>(undefined);
 	const root = useRef<HTMLElement>(null);
 	const last = useRef(0);
 	const opt = save.options;
-	function persist() {
+	function persist(sync = true) {
+		if (sync) void write?.(save);
 		try {
 			localStorage.setItem(storageKey, JSON.stringify(save));
 		} catch {
@@ -95,7 +174,7 @@ function Adventure({ storageKey }: { storageKey: string }) {
 	}
 	function pause(to: Screen = 'pause') {
 		Object.assign(input, controls(), { paused: true });
-		setStick(undefined);
+
 		sound.stop();
 		set(to);
 	}
@@ -179,24 +258,7 @@ function Adventure({ storageKey }: { storageKey: string }) {
 	});
 	function change<K extends keyof Options>(k: K, value: Options[K]) {
 		opt[k] = value;
-		persist();
-	}
-	function slide(e: PointerEvent<HTMLDivElement>) {
-		if (stick?.id !== e.pointerId) return;
-		const x = e.clientX - stick.x,
-			y = e.clientY - stick.y,
-			d = Math.hypot(x, y);
-		const scale = Math.max(44, d);
-		input.x = x / scale;
-		input.y = y / scale;
-		input.running = d > 40;
-		setStick({ ...stick, dx: input.x * 44, dy: input.y * 44 });
-	}
-	function release(e: PointerEvent<HTMLDivElement>) {
-		if (stick?.id !== e.pointerId) return;
-		input.x = input.y = 0;
-		input.running = false;
-		setStick(undefined);
+		persist(false);
 	}
 	const i = last.current;
 	const finished = save.stars.filter(Boolean).length;
@@ -208,7 +270,9 @@ function Adventure({ storageKey }: { storageKey: string }) {
 				<>
 					<nav className="ti-nav">
 						<Link to={isArcadePracticeEnabled() ? '/arcade' : '/'}>← QuizMate</Link>
-						<Link to={APP_ROUTES.arcadePrototype + '/classic'}>Bản cổ điển</Link>
+						{version === undefined && (
+							<Link to={APP_ROUTES.arcadePrototype + '/classic'}>Bản cổ điển</Link>
+						)}
 						<button
 							onClick={() => void root.current?.requestFullscreen?.().catch(() => {})}
 						>
@@ -252,29 +316,7 @@ function Adventure({ storageKey }: { storageKey: string }) {
 			)}
 			{screen === 'play' && playing && (
 				<>
-					<div
-						className="ti-zone"
-						onPointerDown={(e) => {
-							if (stick) return;
-							e.currentTarget.setPointerCapture(e.pointerId);
-							setStick({ x: e.clientX, y: e.clientY, dx: 0, dy: 0, id: e.pointerId });
-						}}
-						onPointerMove={slide}
-						onLostPointerCapture={release}
-						onPointerUp={release}
-						onPointerCancel={release}
-					>
-						{stick && (
-							<div className="ti-stick" style={{ left: stick.x, top: stick.y }}>
-								<span
-									style={{
-										transform:
-											'translate(' + stick.dx + 'px,' + stick.dy + 'px)',
-									}}
-								/>
-							</div>
-						)}
-					</div>
+					<Joystick input={input} />
 					<div className="ti-hud">
 						<button
 							className="ti-medal chart"
@@ -547,8 +589,20 @@ function Adventure({ storageKey }: { storageKey: string }) {
 					)}
 				</section>
 			)}
-			{temporary && (
-				<aside>Không thể lưu trên thiết bị. Tiến độ chỉ giữ trong phiên này.</aside>
+			{status === 'failed' && (
+				<aside role="alert">
+					Chưa đồng bộ.{' '}
+					{temporary ? 'Không lưu được trên máy.' : 'Bản trên máy được giữ.'}{' '}
+					<button onClick={() => window.location.reload()}>Tải lại để đồng bộ</button>
+				</aside>
+			)}
+			{status === 'saving' && !temporary && <aside>Đang lưu…</aside>}
+			{temporary && status !== 'failed' && (
+				<aside>
+					{version === undefined
+						? 'Không thể lưu trên thiết bị. Tiến độ chỉ giữ trong phiên này.'
+						: 'Không lưu được bản cục bộ.'}
+				</aside>
 			)}
 		</main>
 	);

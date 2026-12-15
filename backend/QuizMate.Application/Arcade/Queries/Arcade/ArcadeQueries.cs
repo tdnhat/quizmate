@@ -7,6 +7,7 @@ namespace QuizMate.Application.Arcade.Queries.Arcade;
 
 internal interface IArcadeQueryService : IFeatureService
 {
+    Task<TreasureProgressDto> TreasureAsync(CancellationToken ct);
     Task<List<ArcadeTopicResponse>> TopicsAsync(CancellationToken ct);
     Task<ArcadeTopicResponse> TopicAsync(int id, CancellationToken ct);
     Task<ArcadeSessionResponse> SessionAsync(int id, CancellationToken ct);
@@ -57,4 +58,13 @@ internal sealed class HistoryArcadeQueryHandler(IArcadeQueryService service)
 {
     public Task<PagingResult<ArcadeHistoryResponse>> HandleAsync(HistoryArcadeQuery message, CancellationToken ct) =>
         service.HistoryAsync(message.TopicId, message.Page, message.PageSize, ct);
+}
+
+public sealed record TreasureQuery : IQuery<TreasureProgressDto>;
+
+internal sealed class TreasureQueryHandler(IArcadeQueryService service)
+    : IQueryHandler<TreasureQuery, TreasureProgressDto>
+{
+    public Task<TreasureProgressDto> HandleAsync(TreasureQuery message, CancellationToken ct) =>
+        service.TreasureAsync(ct);
 }

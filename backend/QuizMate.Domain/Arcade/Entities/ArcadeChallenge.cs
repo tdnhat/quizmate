@@ -5,7 +5,7 @@ using QuizMate.Domain.Exceptions;
 namespace QuizMate.Domain.Arcade.Entities;
 
 public sealed record ArcadeContent(string Prompt, string[] Choices, int Slots, string[] Steps,
-    int[][] Accepted, string Explanation);
+    int[][] Accepted, string Explanation, string? Scene = null);
 
 public class ArcadeChallenge : Entity, IAggregateRoot
 {
@@ -36,6 +36,13 @@ public class ArcadeChallenge : Entity, IAggregateRoot
             || (game == ArcadeGame.Build && content.Slots < 2)
             || content.Accepted.Any(key => !ValidAnswer(game, content, key)))
             throw new BadRequestException("Invalid challenge solution.");
+
+        if (content.Scene is not null && (content.Scene != "treasure-island"
+            || game is not (ArcadeGame.Odd or ArcadeGame.Build)
+            || content.Choices.Length != 4 || content.Choices.Distinct().Count() != 4
+            || content.Choices.Any(value => value.Length > 2 || value[0] == '0'
+                || !value.All(char.IsAsciiDigit))))
+            throw new BadRequestException("Treasure Island requires four distinct numbers from 1 to 99 and an odd or build challenge.");
 
         return new ArcadeChallenge
         {

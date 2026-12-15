@@ -69,3 +69,23 @@ Giữ nguyên requestId, position và answer khi gửi lại cùng thao tác. D�
 - [x] Chạy [domain tests](../../backend/QuizMate.IntegrationTests/Tests/ArcadeSessionTests.cs) và [API tests](../../backend/QuizMate.IntegrationTests/Tests/ArcadeApiTests.cs), bao gồm gửi đồng thời và quyền sở hữu.
 - [x] Kết nối frontend qua feature flag.
 - [ ] Duyệt nội dung thật và nhập theo Topic.
+
+## Treasure Island trong phiên Student
+
+Admin có thể đặt `scene: "treasure-island"` cho một revision của câu `odd` hoặc `build`. Bốn lựa chọn phải là chuỗi số nguyên khác nhau từ 1 đến 99, không thêm số 0 ở đầu. Giữ nguyên các quy tắc slots, steps và accepted. Scene lưu trong JSON content hiện tại. Bỏ qua trường này hoặc gửi null để dùng board cũ.
+
+[Batch mẫu](treasure-island-import.json) có 8 câu về số nguyên tố. Thay topicId 0 bằng ID chủ đề chính thức đang hoạt động trước khi import. Import xuất bản ngay. Nếu đã nhập các code này, tăng revision khi cập nhật.
+
+GET session trả scene của từng item kể cả retry. Học sinh nhặt ngọc theo thứ tự rồi xác nhận. POST answers gửi ID gốc theo thứ tự nhặt, không gửi số in trên ngọc. Với câu thứ hai trong batch, nhặt 2 rồi 7 tương ứng answer [3, 0]. Hệ thống dùng cùng quy tắc chấm, lịch sử và ôn tập như các board khác. Khi đã chấm, board thông thường hiển thị lời giải. Chế độ này chỉ dùng cảnh bãi biển, không đồng bộ sao, xu hay checkpoint của game độc lập.
+
+## Campaign Treasure Island
+
+Route Student `/arcade/treasure-island` dùng cờ practice. Áp dụng migration `20261215120000_AddTreasureProgress` trước khi bật. Rollback xóa toàn bộ bản lưu campaign trên server.
+
+GET và PUT `/api/arcade/treasure-island` chỉ truy cập bản lưu của Student đăng nhập. GET trả version 0 nếu chưa có. PUT gửi bản lưu đầy đủ và version đã đọc, nhận version mới. Ghi đồng thời cùng version chỉ thành công một lần, yêu cầu cũ nhận 409. Khi lỗi, client dừng gửi, giữ bản cục bộ nếu storage khả dụng và cho tải lại để chọn bản. Thay đổi cài đặt không gửi PUT.
+
+```json
+{"version":0,"stars":[3,0,0,0,0],"coins":[[0,1,2],[1],[],[],[]],"run":{"level":1,"stage":2,"misses":[0,1,0]},"ended":false}
+```
+
+Stars là bitmask từng màn (1 hoàn thành, 2 đủ xu, 4 đúng ngay lần đầu). Mỗi màn có các ID xu 0–2. Run null khi không có màn dở. Level tính từ 0, stage là số cổng đã mở. Server kiểm tra cấu trúc và thứ tự mở khóa nhưng không xác minh từng thao tác chơi. Không dùng dữ liệu này để tính điểm học tập, xếp hạng hoặc cấp thưởng có giá trị. Điểm luyện tập vẫn qua POST answers.

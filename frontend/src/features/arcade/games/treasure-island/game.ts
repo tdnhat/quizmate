@@ -36,6 +36,11 @@ export function controls(): Controls {
 	};
 }
 export interface Session {
+	practice?: {
+		choices: { id: number; text: string }[];
+		slots: number;
+		draft: (ids: number[]) => void;
+	};
 	run: Run;
 	options: Options;
 	controls: Controls;
@@ -246,6 +251,7 @@ export class Island extends Phaser.Scene {
 		this.physics.add.collider(this.hero, this.barriers);
 		this.keys = this.input.keyboard!.addKeys(
 			'W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT,E,SPACE,R,H,ENTER',
+			!this.s.practice,
 		) as typeof this.keys;
 		const camera = this.cameras.main;
 		camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
@@ -274,7 +280,7 @@ export class Island extends Phaser.Scene {
 		for (let i = 0; i < 3; i++) {
 			const x = at(13 * i + [11, 4, 10][i]),
 				y = at([13, 2, 2][i]);
-			if (!this.run.coins.includes(i)) {
+			if (!this.s.practice && !this.run.coins.includes(i)) {
 				const coin = this.prop(x, y, 10, 39);
 				coin.setName('coin' + i);
 				if (this.s.options.motion)
@@ -306,7 +312,8 @@ export class Island extends Phaser.Scene {
 				);
 		}
 		this.build();
-		if (this.run.stage === 0) this.say(this.level.skill, 4800);
+		if (this.run.stage === 0)
+			this.say(this.s.practice ? 'Đi tới ngọc rồi nhấn E để nhặt.' : this.level.skill, 4800);
 		else this.say('Tiếp tục • ' + this.level.name, 2100);
 	}
 	private landscape() {
@@ -451,6 +458,27 @@ export class Island extends Phaser.Scene {
 			this.gate = undefined;
 		}
 	}
+	private buildPractice(practice: NonNullable<Session['practice']>) {
+		const ids: number[] = [];
+		practice.draft([]);
+		practice.choices.forEach(({ id, text }, index) => {
+			const gem = this.target(
+				index % 2 ? 9 : 5,
+				index < 2 ? 5 : 11,
+				'Nhặt',
+				3,
+				() => {
+					if (ids.length >= practice.slots) return;
+					ids.push(id);
+					gem.setVisible(false);
+					this.sparkle(gem.x, gem.y);
+					practice.draft([...ids]);
+				},
+				Number(text),
+			);
+		});
+	}
+
 	private build() {
 		this.clearPuzzle();
 		if (this.run.stage === 3) {
@@ -479,6 +507,7 @@ export class Island extends Phaser.Scene {
 		this.pieces.push(seal, this.prop(x, at(5) + 34, 4, 88), this.prop(x, at(10) + 22, 4, 92));
 		if (this.s.options.motion)
 			this.tweens.add({ targets: seal, alpha: 0.76, repeat: -1, yoyo: true, duration: 950 });
+		if (this.s.practice) return this.buildPractice(this.s.practice);
 		this.target(2.35, 6.5, 'Hỏi Vẹt', 12, () => this.hint());
 		if (p.kind === 'path') {
 			const center = at(this.origin + 8);
@@ -597,6 +626,8 @@ export class Island extends Phaser.Scene {
 		});
 	}
 	private hint() {
+		if (this.s.practice)
+			return this.say('Nhặt đủ ngọc theo đề bài rồi xác nhận. R để chọn lại.');
 		const p = this.puzzle;
 		if (!p) return;
 		const count = this.run.misses[this.run.stage];
@@ -824,7 +855,7 @@ export class Island extends Phaser.Scene {
 		const nearest = this.targets
 			.filter((t) => t.sprite.visible && distance(h, t.sprite) < 88)
 			.sort((a, b) => distance(h, a.sprite) - distance(h, b.sprite))[0];
-		if (pressed('E') || pressed('ENTER') || c.act) {
+		if (pressed('E') || (!this.s.practice && pressed('ENTER')) || c.act) {
 			if (nearest) {
 				this.poseUntil = this.clock + 200;
 				nearest.use();
@@ -874,7 +905,7 @@ export class Island extends Phaser.Scene {
 				.setRotation(angle);
 		}
 		const data: Hud = {
-			goal: p ? objective(p) : 'Mở rương ở phía đông bắc',
+			goal: this.s.practice ? 'Nhặt ngọc' : p ? objective(p) : 'Mở rương ở phía đông bắc',
 			action: nearest?.name ?? (this.carried ? 'Đặt xuống' : ''),
 			hint: this.clock < this.expires ? this.message : '',
 			progress: this.selected.join(' · '),

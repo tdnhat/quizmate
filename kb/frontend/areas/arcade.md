@@ -39,3 +39,5 @@ Routes and the navigation item exist only when the build sets `VITE_ARCADE_PRACT
 ## Tests
 
 `containers/arcade-session.container.test.tsx`, `containers/arcade-pages.test.tsx`, `views/boards/boards.test.tsx` and the `utils/*.test.ts` files. Visual rows `R41`–`R48` in `tools/redesign/route-coverage.md`.
+
+For pending turns with scene `treasure-island`, the session lazy-loads TreasureBoard. The Phaser beach accepts shuffled numeric choices and emits draft IDs only. Submit through the existing container. The original board handles fallback and graded turns. See the [import example](../../../docs/arcade/treasure-island-import.json). The dev campaign save is independent.

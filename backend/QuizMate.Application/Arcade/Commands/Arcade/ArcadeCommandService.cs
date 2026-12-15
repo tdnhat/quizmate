@@ -12,8 +12,23 @@ namespace QuizMate.Application.Arcade.Commands.Arcade;
 
 internal sealed class ArcadeCommandService(IArcadeSessionRepository sessions,
     IRepository<ArcadeChallenge> challenges, IRepository<ArcadeChallengeProgress> progress,
-    IRepository<Topic> topics, ICurrentUser user, IUnitOfWork work, TimeProvider clock) : IArcadeCommandService
+    IRepository<TreasureProgress> treasure, IRepository<Topic> topics, ICurrentUser user, IUnitOfWork work, TimeProvider clock) : IArcadeCommandService
 {
+    public Task<int> SaveTreasureAsync(TreasureProgressDto request, CancellationToken ct) =>
+        work.ExecuteTransactionAsync(async token =>
+        {
+            // Two devices may both be saving their first checkpoint.
+            await sessions.LockStudentAsync(user.Id, token);
+            var entry = await treasure.GetAsync(x => x.StudentId == user.Id, token);
+            var progress = entry ?? new TreasureProgress(user.Id);
+            var run = request.Run;
+            progress.Save(request.Version, new(request.Stars, request.Coins,
+                run == null ? null : new TreasureRun(run.Level, run.Stage, run.Misses), request.Ended));
+            if (entry == null) treasure.Add(progress);
+            await work.SaveChangesAsync(token);
+            return progress.Version;
+        }, cancellationToken: ct);
+
     private async Task RequireTopicAsync(int id, CancellationToken ct)
     {
         if (!await topics.GetQuery().Active().AnyAsync(t => t.Id == id, ct))
@@ -34,7 +49,7 @@ internal sealed class ArcadeCommandService(IArcadeSessionRepository sessions,
                 || !string.Equals(game.ToString(), row.Game, StringComparison.OrdinalIgnoreCase))
                 throw new BadRequestException("Unknown Arcade game.");
             var challenge = ArcadeChallenge.Create(request.TopicId, row.Code, row.Revision, game,
-                new(row.Prompt, row.Choices, row.Slots, row.Steps, row.Accepted, row.Explanation));
+                new(row.Prompt, row.Choices, row.Slots, row.Steps, row.Accepted, row.Explanation, row.Scene));
             if (!codes.Add(challenge.Code)) throw new BadRequestException("Duplicate challenge code.");
             challenge.Approve();
             batch.Add(challenge);

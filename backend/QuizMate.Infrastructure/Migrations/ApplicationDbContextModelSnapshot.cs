@@ -3481,6 +3481,15 @@ namespace QuizMate.Infrastructure.Migrations
                     b.ToTable("arcade_session_answer", (string)null);
                 });
 
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.TreasureProgress", b =>
+                {
+                    b.Property<int>("StudentId").HasColumnType("integer").HasColumnName("student_id");
+                    b.Property<int>("Version").IsConcurrencyToken().HasColumnType("integer").HasColumnName("version");
+                    b.Property<string>("State").IsRequired().HasColumnType("jsonb").HasColumnName("state");
+                    b.HasKey("StudentId").HasName("pk_arcade_treasure_progress");
+                    b.ToTable("arcade_treasure_progress", (string)null);
+                });
+
             modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeChallengeProgress", b =>
                 {
                     b.Property<int>("Id")
@@ -3574,6 +3583,16 @@ namespace QuizMate.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_arcade_session_answer_arcade_session_turn_turn_id");
 
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.TreasureProgress", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_treasure_progress_student");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeChallengeProgress", b =>

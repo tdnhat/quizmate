@@ -8,6 +8,13 @@ namespace QuizMate.Infrastructure.Repositories.Arcade;
 public sealed class ArcadeSessionRepository(IDbFactory dbFactory)
     : Repository<ArcadeSession>(dbFactory), IArcadeSessionRepository
 {
+    public async Task LockStudentAsync(int studentId, CancellationToken ct)
+    {
+        await DbFactory.Set<QuizMate.Domain.Account.Entities.AppUser>()
+            .FromSql($"SELECT * FROM \"AspNetUsers\" WHERE \"Id\" = {studentId} FOR UPDATE")
+            .AsNoTracking().Select(u => u.Id).SingleAsync(ct);
+    }
+
     public async Task<ArcadeSession?> GetForUpdateAsync(int id, int studentId, CancellationToken cancellationToken)
     {
         // Serialize review changes across sessions of the same learner. Load attempts after acquiring the lock.

@@ -59,3 +59,7 @@ None. Every check updates the review list inside the same transaction.
 ## Student practice UI
 
 The topic grid at `/arcade` applies filters before prioritizing unfinished sessions, then topics with mistakes. Each Continue link uses that topic's `activeSessionId`. The summary uses `correctedPositions` to collapse corrected explanations and shows unresolved mistakes first. The review action uses the current topic's `reviewCount`, which can change after a session finishes. History keeps the original first-pass score. See [frontend flow](../../docs/arcade/15-arcade-frontend.md).
+
+## Treasure Island campaign
+
+Student campaign saves use `arcade_treasure_progress` (student_id primary key, version and jsonb state). SaveTreasureAsync locks the student before reading or inserting and rejects stale versions. The campaign is independent of graded practice and Solo. See [API and rollout](../../docs/arcade/14-arcade-api.md).

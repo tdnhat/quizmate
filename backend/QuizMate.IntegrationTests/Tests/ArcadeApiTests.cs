@@ -12,6 +12,33 @@ namespace QuizMate.IntegrationTests.Tests;
 public sealed class ArcadeApiTests(QuizMateApiFactory api)
 {
     [Fact]
+    public async Task TreasureSaveIsPrivateAndRejectsStaleWrites()
+    {
+        const string url = "/api/arcade/treasure-island";
+        var student = api.Client(await api.CreateUserAsync("sailor", PersonaType.Student));
+        var other = api.Client(await api.CreateUserAsync("explorer", PersonaType.Student));
+        var initial = await student.GetAsync<TreasureProgressDto>(url);
+        Assert.Equal(0, initial.Version);
+        var save = initial with
+        {
+            Stars = [3, 0, 0, 0, 0], Coins = [[0, 1, 2], [1], [], [], []],
+            Run = new TreasureCheckpoint(1, 2, [0, 1, 0])
+        };
+        var writes = await Task.WhenAll(student.PutAsJsonAsync(url, save), student.PutAsJsonAsync(url, save));
+        Assert.Single(writes, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.Single(writes, r => r.StatusCode == HttpStatusCode.Conflict);
+        var saved = await student.GetAsync<TreasureProgressDto>(url);
+        Assert.Equal(1, saved.Version);
+        Assert.Equal(2, saved.Run!.Stage);
+        Assert.Equal(save.Coins[1], saved.Coins[1]);
+        Assert.Equal(0, (await other.GetAsync<TreasureProgressDto>(url)).Version);
+        var invalid = saved with { Run = new TreasureCheckpoint(4, 0, [0, 0, 0]) };
+        Assert.Equal(HttpStatusCode.BadRequest, (await student.PutAsJsonAsync(url, invalid)).StatusCode);
+        Assert.Equal(2, await (await student.PutAsJsonAsync(url, initial with { Version = 1 }))
+            .ShouldHaveStatus<int>(HttpStatusCode.OK));
+    }
+
+    [Fact]
     public async Task PracticeProtectsSolutionsAndKeepsFirstPassSeparateFromRetry()
     {
         var admin = api.Client(await api.CreateAdminAsync());
@@ -25,7 +52,8 @@ public sealed class ArcadeApiTests(QuizMateApiFactory api)
 
         var batch = new ImportArcadeRequest(topic, Enumerable.Range(0, 8).Select(i =>
             new ArcadeContentRequest($"item-{i}", 1, i % 2 == 0 ? "odd" : "recall",
-                $"Pick the even number in set {i}.", ["2", "3", "5"], 1, [], [[0]], "Two is even.")).ToArray());
+                $"Pick the even number in set {i}.", ["2", "3", "5", "7"], 1, [], [[0]], "Two is even.",
+                i % 2 == 0 ? "treasure-island" : null)).ToArray());
         const string import = "/api/arcade/challenges/import";
         await (await student.PostAsJsonAsync(import, batch)).ShouldHaveStatus(HttpStatusCode.Forbidden);
         Assert.Equal(8, await (await admin.PostAsJsonAsync(import, batch)).ShouldHaveStatus<int>(HttpStatusCode.OK));
@@ -57,7 +85,12 @@ public sealed class ArcadeApiTests(QuizMateApiFactory api)
             Assert.True((await Check(new(position, Guid.NewGuid(), [0]))).Correct);
 
         await (await student.PostAsync(url + "/retry", null)).ShouldHaveStatus(HttpStatusCode.OK);
-        Assert.Equal(9, (await student.GetAsync<ArcadeSessionResponse>(url)).Items.Length);
+        var turns = (await student.GetAsync<ArcadeSessionResponse>(url)).Items;
+        Assert.Equal(9, turns.Length);
+        Assert.Equal("treasure-island", turns[0].Scene);
+        Assert.Null(turns[1].Scene);
+        Assert.Equal(turns[0].Scene, turns[8].Scene);
+        Assert.Null(turns[8].Feedback);
         Assert.True((await Check(new(8, Guid.NewGuid(), [0]))).Correct);
         await (await student.PostAsync(url + "/finish", null)).ShouldHaveStatus(HttpStatusCode.OK);
         var summary = await student.GetAsync<ArcadeSummaryResponse>(url + "/summary");

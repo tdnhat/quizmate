@@ -70,6 +70,17 @@ export default function ArcadeHomeContainer() {
 					</Button>
 				}
 			/>
+			<Link
+				to={R.treasureIsland}
+				className="block rounded-container bg-cover bg-center p-6 text-white"
+				style={{
+					backgroundImage:
+						'linear-gradient(90deg,#04283ddb,transparent),url(/treasure/menu.png)',
+				}}
+			>
+				<span className="type-h2">Treasure Island</span>
+				<p>Khám phá 5 vùng đảo và tìm kho báu →</p>
+			</Link>
 			<section className="space-y-4">
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<h2 className="type-h2">{M.browse}</h2>

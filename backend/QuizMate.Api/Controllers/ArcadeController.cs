@@ -13,6 +13,16 @@ namespace QuizMate.Api.Controllers;
 [Route("api/arcade")]
 public sealed class ArcadeController(ICommandDispatcher commands, IQueryDispatcher queries) : ControllerBase
 {
+    [HttpGet("treasure-island")]
+    [Authorize(Roles = RoleNames.Student)]
+    public Task<TreasureProgressDto> Treasure(CancellationToken ct) =>
+        queries.QueryAsync(new TreasureQuery(), ct);
+
+    [HttpPut("treasure-island")]
+    [Authorize(Roles = RoleNames.Student)]
+    public Task<int> SaveTreasure(CancellationToken ct, TreasureProgressDto request) =>
+        commands.SendAsync(new SaveTreasureCommand(request), ct);
+
     [HttpPost("challenges/import")]
     [Authorize(Roles = RoleNames.Admin)]
     public Task<int> Import(CancellationToken ct, ImportArcadeRequest request) =>

@@ -24,6 +24,6 @@ internal static class ArcadeRead
         return new(item.Position, item.IsRetry, item.Challenge.Game.ToString().ToLowerInvariant(),
             content.Prompt, content.Slots, content.Steps,
             item.ChoiceOrder.Select(id => new ArcadeChoiceResponse(id, content.Choices[id])).ToArray(),
-            item.Answer == null ? null : Feedback(item));
+            item.Answer == null ? null : Feedback(item), content.Scene);
     }
 }

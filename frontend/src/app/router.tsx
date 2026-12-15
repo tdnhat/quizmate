@@ -100,7 +100,13 @@ const arcadeFocusRoutes = arcade
 	? [
 			{
 				element: <RequireRole role="Student" />,
-				children: [{ path: '/arcade/sessions/:sessionId', element: <ArcadeSessionPage /> }],
+				children: [
+					{ path: '/arcade/sessions/:sessionId', element: <ArcadeSessionPage /> },
+					{
+						path: APP_ROUTES.treasureIsland,
+						Component: lazy(() => import('@/features/arcade/pages/treasure.page')),
+					},
+				],
 			},
 		]
 	: [];

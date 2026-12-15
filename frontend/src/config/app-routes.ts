@@ -39,6 +39,7 @@ export const APP_ROUTES = {
 	sessionHost: (sessionId: number | string) => `/quiz-sessions/${sessionId}/host`,
 	sessionReport: (sessionId: number | string) => `/quiz-sessions/${sessionId}/report`,
 	arcade: '/arcade',
+	treasureIsland: '/arcade/treasure-island',
 	arcadeTopic: (id: number) => `/arcade/topics/${id}`,
 	arcadeHistory: '/arcade/history',
 	arcadeSession: (id: number) => `/arcade/sessions/${id}`,

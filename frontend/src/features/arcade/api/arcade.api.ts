@@ -1,3 +1,4 @@
+import type { TreasureProgress } from '../models/response/arcade.response';
 import { ARCADE_ENDPOINTS } from '@/config/api-endpoints';
 import { buildQueryString } from '@/lib/query-string';
 import { httpClient } from '@/shared/api/http-client';
@@ -13,6 +14,12 @@ import type {
 } from '../models/response/arcade.response';
 
 export const arcadeApi = {
+	async treasure(signal?: AbortSignal) {
+		return (await httpClient.get<TreasureProgress>(ARCADE_ENDPOINTS.treasure, { signal })).data;
+	},
+	async saveTreasure(progress: TreasureProgress) {
+		return (await httpClient.put<number>(ARCADE_ENDPOINTS.treasure, progress)).data;
+	},
 	async topics(signal?: AbortSignal) {
 		return (await httpClient.get<ArcadeTopicResponse[]>(ARCADE_ENDPOINTS.topics, { signal }))
 			.data;

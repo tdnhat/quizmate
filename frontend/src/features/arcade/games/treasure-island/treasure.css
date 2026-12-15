@@ -581,3 +581,12 @@
 	animation: none !important;
 	transition: none !important;
 }
+.ti.ti-practice {
+	position: relative;
+	height: clamp(260px, 48dvh, 520px);
+	border-radius: 18px;
+	background: #153442;
+}
+.ti-practice .ti-stick {
+	position: fixed;
+}

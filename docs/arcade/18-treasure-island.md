@@ -71,3 +71,7 @@ Không có asset pack ngoài. Các hình tạo bằng AI chưa qua duyệt phát
 ### Kiểm tra sau khi đổi art
 
 Agent-browser trên Chrome headless với bản sao frontend trong /tmp. Chọn checkpoint qua save khách tạm để kiểm tra hình ảnh năm vùng, gồm 320 × 700, 390 × 844, 844 × 390 và 1280 × 720. Thử di chuyển, nhặt số 2, đặt lại, hỏi gợi ý, tạm dừng, thoát và vào lại. Sau khi vào lại có đúng một canvas. TypeScript, ESLint phần game và 40 test Arcade đều qua. Chưa chơi lại xuyên suốt năm màn sau khi đổi hình ảnh, chưa đo FPS thiết bị thật.
+
+## Bản Student
+
+Mở Treasure Island từ /arcade để dùng [đồng bộ campaign](14-arcade-api.md). Bản dev /__arcade giữ cách lưu cục bộ. Khi có hai bản khác nhau, chọn bản muốn tiếp tục trước khi chơi. Âm thanh và chuyển động thuộc thiết bị. Không chuyển dữ liệu guest sang tài khoản Student.
