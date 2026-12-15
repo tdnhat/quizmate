@@ -2622,11 +2622,11 @@ namespace QuizMate.Infrastructure.Migrations
                     b.HasAlternateKey("Id", "PublishedId")
                         .HasName("ak_results_id_published_id");
 
+                    b.HasIndex("AttemptedAt")
+                        .HasDatabaseName("ix_results_attempted_at");
+
                     b.HasIndex("PublishedId")
                         .HasDatabaseName("ix_results_published_id");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("IX_result_UserId");
 
                     b.HasIndex("AssignmentId", "UserId")
                         .HasDatabaseName("ix_result_assignment_user");
@@ -2636,6 +2636,9 @@ namespace QuizMate.Infrastructure.Migrations
 
                     b.HasIndex("RetryOfResultId", "PublishedId")
                         .HasDatabaseName("ix_result_retry_of_result_id_published_id");
+
+                    b.HasIndex("UserId", "AttemptedAt")
+                        .HasDatabaseName("ix_results_user_id_attempted_at");
 
                     b.HasIndex("UserId", "Id")
                         .HasDatabaseName("ix_result_pending_analytics")

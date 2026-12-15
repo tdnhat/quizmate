@@ -186,9 +186,14 @@ public sealed class AssignmentExamModeTests(QuizMateApiFactory api)
         })).ShouldHaveStatus<int>(HttpStatusCode.Created);
 
         var detail = await client.GetAsync<ResultResponse>($"/api/results/{id}");
-        var history = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine");
+        var history = await client.GetJsonAsync("/api/results/mine");
         Assert.Empty(Assert.Single(detail.Quiz.Questions).Answers);
-        Assert.Empty(Assert.Single(Assert.Single(history.Items).Quiz.Questions).Answers);
+        var row = Assert.Single(history["items"]!.AsArray())!.AsObject();
+        // A list row carries totals only, and hides them until the assignment reveals its answers.
+        Assert.False(row.ContainsKey("quiz"));
+        Assert.False(row.ContainsKey("resultAnswers"));
+        Assert.False(row["answersRevealed"]!.GetValue<bool>());
+        Assert.Equal(0m, row["score"]!.GetValue<decimal>());
 
         await (await CloseAsync(setup)).ShouldHaveStatus(HttpStatusCode.OK);
         var released = await client.GetAsync<ResultResponse>($"/api/results/{id}");
@@ -288,8 +293,15 @@ public sealed class AssignmentExamModeTests(QuizMateApiFactory api)
         var client = api.Client(setup.Student);
 
         AssertHidden(await client.GetAsync<ResultResponse>($"/api/results/{resultId}"));
-        var mine = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine");
-        AssertHidden(Assert.Single(mine.Items, result => result.Id == resultId));
+        var mine = await client.GetAsync<PagingResult<ResultSummaryResponse>>("/api/results/mine");
+        var row = Assert.Single(mine.Items, result => result.Id == resultId);
+        Assert.False(row.AnswersRevealed);
+        Assert.Equal(0m, row.Score);
+        Assert.Equal(0, row.CorrectAnswersCount);
+        Assert.Equal(0, row.IncorrectAnswersCount);
+        Assert.False(row.IsPassed);
+        Assert.Equal(0d, row.PassRate);
+        Assert.False(row.CanRetryMissed);
     }
 
     [Fact]

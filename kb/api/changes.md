@@ -2,6 +2,12 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/config/api-endpoints.ts`, the feature API modules and models under `frontend/src/features/`, and `frontend/src/shared/api/realtime/realtime-codes.ts`.
 
+## 2026-12-15 · Result list rows and live session details
+
+- `GET /api/results` and `GET /api/results/mine` return `PagingResult<ResultSummaryResponse>`: `id`, `quizId`, `quizTitle` (the graded version's title), `userId`, `studentDisplayName` (admin list only), `source`, `retryOfResultId`, `canRetryMissed`, `assignmentId`, the totals, `passRate`, `attemptedAt`, `timeTaken`, `answersRevealed`. The rows no longer carry `quiz` or `resultAnswers`; read one attempt with `GET /api/results/{id}`. Totals stay zero while the caller's exam keeps its answers hidden. Frontend: library, discover and admin results read `quizId`/`quizTitle`.
+- `QuizSessionDetailsResponse` gains `questionCount`, counted from the publication the session plays. The host screen uses it instead of loading the quiz.
+- Frontend only: participants read the final standings from `QuizSessionCompleted.results` (they read a `participants` field the message never had), and a leaderboard push no longer clears the viewer's own rank.
+
 ## 2026-12-14 · Studio revisions and admin results
 
 - Draft reads expose `draftVersion`. Draft updates accept `expectedDraftVersion` in the JSON body. Archive accepts the same optional value in the query string. A stale version returns 409.

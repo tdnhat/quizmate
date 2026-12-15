@@ -27,11 +27,11 @@ namespace QuizMate.Api.Controllers
 
         [HttpGet]
         [Authorize(Roles = RoleNames.Admin)]
-        public Task<PagingResult<ResultResponse>> GetAllResults([FromQuery] ListAllResultsRequest request, CancellationToken cancellationToken) =>
+        public Task<PagingResult<ResultSummaryResponse>> GetAllResults([FromQuery] ListAllResultsRequest request, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetAllResultsQuery(request), cancellationToken);
 
         [HttpGet("mine")]
-        public Task<PagingResult<ResultResponse>> GetMyResults([FromQuery] PagingRequest request, CancellationToken cancellationToken) =>
+        public Task<PagingResult<ResultSummaryResponse>> GetMyResults([FromQuery] PagingRequest request, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetMyResultsQuery(request), cancellationToken);
 
         [HttpGet("{id:int}")]

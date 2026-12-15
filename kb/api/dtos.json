@@ -3832,6 +3832,83 @@
         }
       ]
     },
+    "ResultSummaryResponse": {
+      "file": "backend/QuizMate.Contracts/Results/Responses/ResultSummaryResponse.cs",
+      "fields": [
+        {
+          "name": "Id",
+          "type": "int"
+        },
+        {
+          "name": "QuizId",
+          "type": "int"
+        },
+        {
+          "name": "QuizTitle",
+          "type": "string"
+        },
+        {
+          "name": "UserId",
+          "type": "int"
+        },
+        {
+          "name": "StudentDisplayName",
+          "type": "string?"
+        },
+        {
+          "name": "Source",
+          "type": "string"
+        },
+        {
+          "name": "RetryOfResultId",
+          "type": "int?"
+        },
+        {
+          "name": "AssignmentId",
+          "type": "int?"
+        },
+        {
+          "name": "Score",
+          "type": "decimal"
+        },
+        {
+          "name": "MaxScore",
+          "type": "decimal"
+        },
+        {
+          "name": "CorrectAnswersCount",
+          "type": "int"
+        },
+        {
+          "name": "IncorrectAnswersCount",
+          "type": "int"
+        },
+        {
+          "name": "UnansweredCount",
+          "type": "int"
+        },
+        {
+          "name": "IsPassed",
+          "type": "bool"
+        },
+        {
+          "name": "PassRate",
+          "type": "double"
+        },
+        {
+          "name": "AttemptedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "TimeTaken",
+          "type": "int"
+        },
+        {
+          "name": "AnswersRevealed",
+          "type": "bool"
+        }
+      ]
+    },
     "SaveQuizDraftRequest": {
       "file": "backend/QuizMate.Contracts/Quizzes/Requests/SaveQuizDraftRequest.cs",
       "fields": [

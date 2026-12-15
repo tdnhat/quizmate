@@ -4343,7 +4343,7 @@
           "source": "query"
         }
       ],
-      "response": "PagingResult<ResultResponse>",
+      "response": "PagingResult<ResultSummaryResponse>",
       "auth": {
         "anonymous": false,
         "roles": [
@@ -4395,7 +4395,7 @@
           "source": "query"
         }
       ],
-      "response": "PagingResult<ResultResponse>",
+      "response": "PagingResult<ResultSummaryResponse>",
       "auth": {
         "anonymous": false,
         "roles": [],

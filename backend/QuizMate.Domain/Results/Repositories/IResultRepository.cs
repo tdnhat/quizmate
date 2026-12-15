@@ -8,7 +8,8 @@ namespace QuizMate.Domain.Results.Repositories
         Task<BestQuizResult?> GetBestAsync(int quizId, int userId, CancellationToken cancellationToken);
         Task<List<BestQuizResult>> ListBestByQuizAsync(int quizId, CancellationToken cancellationToken);
         IQueryable<Result> GetBestQueryByQuiz(int quizId, IReadOnlyCollection<int> userIds);
-        Task<List<int>> ListQuizIdsWithResultsSinceAsync(DateTime sinceUtc, CancellationToken cancellationToken);
+        /// <summary>Quizzes with a new attempt since <paramref name="resultsSinceUtc"/>, or an exam whose answers were released (due date passed) since <paramref name="releasedSinceUtc"/>.</summary>
+        Task<List<int>> ListQuizIdsToRebuildAsync(DateTime resultsSinceUtc, DateTime releasedSinceUtc, CancellationToken cancellationToken);
 
         Task<List<Result>> LockAndListPendingAnalyticsAsync(int resultId, int userId, CancellationToken cancellationToken);
 
