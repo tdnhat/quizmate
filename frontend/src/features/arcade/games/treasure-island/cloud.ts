@@ -8,7 +8,14 @@ export function snapshot(save: Save): Omit<TreasureProgress, 'version'> {
 		stars: [...stars],
 		coins: coins.map((c) => [...c]),
 		ended,
-		run: run ? { level: run.level, stage: run.stage, misses: [...run.misses] } : null,
+		run: run
+			? {
+					level: run.level,
+					stage: run.stage,
+					solved: run.solved ? [...run.solved] : null,
+					misses: [...run.misses],
+				}
+			: null,
 	};
 }
 

@@ -23,7 +23,7 @@ internal sealed class ArcadeCommandService(IArcadeSessionRepository sessions,
             var progress = entry ?? new TreasureProgress(user.Id);
             var run = request.Run;
             progress.Save(request.Version, new(request.Stars, request.Coins,
-                run == null ? null : new TreasureRun(run.Level, run.Stage, run.Misses), request.Ended));
+                run == null ? null : new TreasureRun(run.Level, run.Stage, run.Misses, run.Solved), request.Ended));
             if (entry == null) treasure.Add(progress);
             await work.SaveChangesAsync(token);
             return progress.Version;

@@ -326,19 +326,37 @@ function Adventure({
 						>
 							<b>{finished}/5</b>
 						</button>
-						<div className="ti-loot" aria-label={playing.coins.length + ' trên 3 xu'}>
-							{[0, 1, 2].map((n) => (
-								<i key={n} className={n < playing.coins.length ? 'found' : ''} />
-							))}
-						</div>
-						<div className="ti-goal" aria-live="polite">
-							<strong>{hud?.goal ?? 'Đang tải đảo…'}</strong>
-							<div className="ti-seals" aria-label={playing.stage + ' trên 3 cổng'}>
+						<div className="ti-log">
+							<div
+								className="ti-seals"
+								role="img"
+								aria-label={playing.stage + ' trên 3 thử thách'}
+							>
 								{[0, 1, 2].map((n) => (
-									<i key={n} className={n < playing.stage ? 'lit' : ''} />
+									<i
+										key={n}
+										className={
+											(playing.solved?.includes(n) ?? n < playing.stage)
+												? 'lit'
+												: n === hud?.site
+													? 'current'
+													: ''
+										}
+									/>
 								))}
 							</div>
-							{hud?.progress && <span>{hud.progress}</span>}
+							<span
+								key={playing.coins.length}
+								className="ti-loot"
+								aria-label={playing.coins.length + ' trên 3 xu'}
+							>
+								{playing.coins.length}/3
+							</span>
+						</div>
+						<div className="ti-goal" aria-live="polite">
+							{hud?.location && <small>{hud.location}</small>}
+							<strong>{hud?.goal ?? 'Đang tải đảo…'}</strong>
+							{hud?.progress && <span key={hud.progress}>{hud.progress}</span>}
 							{hud?.carrying !== undefined && <span>Đang mang {hud.carrying}</span>}
 						</div>
 						<button

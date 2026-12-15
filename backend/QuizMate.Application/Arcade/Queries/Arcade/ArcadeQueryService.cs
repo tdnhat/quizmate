@@ -21,7 +21,7 @@ internal sealed class ArcadeQueryService(IArcadeSessionRepository sessions,
         var state = entry.State;
         var run = state.Run;
         return new(entry.Version, state.Stars, state.Coins,
-            run == null ? null : new TreasureCheckpoint(run.Level, run.Stage, run.Misses), state.Ended);
+            run == null ? null : new TreasureCheckpoint(run.Level, run.Stage, run.Misses, run.Solved), state.Ended);
     }
 
     public Task<List<ArcadeTopicResponse>> TopicsAsync(CancellationToken ct) => Catalogue(null, ct);

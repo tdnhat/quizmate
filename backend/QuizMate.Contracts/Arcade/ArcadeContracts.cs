@@ -17,5 +17,5 @@ public sealed record ArcadeSummaryResponse(int Id, int TopicId, DateTime Finishe
     int FirstCorrect, int Corrected, int Remaining, ArcadeItemResponse[] Mistakes, int[] CorrectedPositions);
 public sealed record ArcadeHistoryResponse(int Id, int TopicId, DateTime FinishedAt, int Total, int FirstCorrect, int Corrected);
 
-public sealed record TreasureCheckpoint(int Level, int Stage, int[] Misses);
+public sealed record TreasureCheckpoint(int Level, int Stage, int[] Misses, int[]? Solved = null);
 public sealed record TreasureProgressDto(int Version, int[] Stars, int[][] Coins, TreasureCheckpoint? Run, bool Ended);

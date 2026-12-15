@@ -242,6 +242,15 @@
 	background: #872826;
 	font-size: 11px;
 }
+@media (max-width: 340px) {
+	.ti-log {
+		width: 132px;
+		gap: 6px;
+	}
+	.ti-hud {
+		gap: 2px;
+	}
+}
 .ti.still * {
 	animation: none;
 	transition: none;
@@ -267,14 +276,7 @@
 		padding: 9px 11px;
 		border-radius: 14px;
 	}
-	.ti-hud button:first-child {
-		min-width: 66px;
-	}
-	.ti-dialog {
-		bottom: 68px;
-		font-size: 12px;
-		padding: 7px;
-	}
+
 	.ti-card {
 		gap: 10px;
 	}
@@ -292,9 +294,6 @@
 	}
 	.ti-dialog {
 		max-width: 60vw;
-	}
-	.ti-goal small {
-		display: none;
 	}
 }
 .ti-map {
@@ -414,93 +413,142 @@
 	border-radius: 9px;
 	padding: 1px 6px;
 }
+
+/* hud.webp: plank, scroll and four equal-width controls. */
+.ti .ti-hud .ti-medal,
+.ti:not(.ti-practice) .ti-foot .hand {
+	background-image: url(/treasure/hud.webp);
+	background-size: 400% 374%;
+	background-position: var(--icon-x, 0%) 92.7%;
+	background-repeat: no-repeat;
+}
+.ti .ti-hud .chart b {
+	font-size: clamp(10px, 0.9vw, 12px);
+	padding: 0 4px;
+	border-width: 1px;
+	bottom: -3px;
+}
+.ti-hud .help {
+	--icon-x: 33.3333%;
+}
+.ti-hud .pause {
+	--icon-x: 66.6667%;
+}
+.ti-foot .hand {
+	--icon-x: 100%;
+}
+.ti-log {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	width: clamp(178px, 16vw, 228px);
+	height: clamp(56px, 5vw, 70px);
+	padding-top: 12px;
+	margin-top: -10px;
+	background: url(/treasure/hud.webp) center 5.7%/100% 340% no-repeat;
+	filter: drop-shadow(0 3px 1px #42233b70);
+}
+.ti-seals {
+	display: flex;
+	gap: 9px;
+	padding-left: 3px;
+}
+.ti-seals i {
+	width: clamp(12px, 1.15vw, 17px);
+	aspect-ratio: 1;
+	transform: rotate(45deg);
+	border-radius: 3px;
+	border: 2px solid #be8246;
+	background: #341f2c;
+	box-shadow:
+		inset 2px 2px #180d20,
+		1px 1px #ffc16c;
+}
+.ti-seals .current {
+	border-color: #fff4b3;
+	background: #226178;
+}
+.ti-seals .lit {
+	border-color: #fff7ad;
+	background: conic-gradient(#20d9c3, #098bad, #48e3df, #e4fff8, #20d9c3);
+	box-shadow: 0 0 8px #8cfff3;
+}
 .ti-loot {
 	display: flex;
-	gap: 2px;
+	align-items: center;
+	color: #fff3a7;
+	font-weight: 900;
+	text-shadow: 0 2px #371e2e;
+	animation: ti-pop 0.32s ease-out;
 }
-.ti-loot i {
-	width: calc(var(--size) * 0.52);
+.ti-loot:before {
+	content: '';
+	width: clamp(24px, 2.4vw, 32px);
 	aspect-ratio: 1;
 	background: url(/treasure/props.png) 66.666% 66.666%/400% 400%;
-	filter: grayscale(1) brightness(0.5) drop-shadow(0 1px 1px #33221f);
-	opacity: 0.92;
-}
-.ti-loot .found {
-	filter: drop-shadow(0 2px 1px #713911);
-	opacity: 1;
-	animation: ti-pop 0.4s;
 }
 .ti-goal {
 	position: absolute;
-	top: 4px;
-	left: 50%;
-	transform: translateX(-50%);
-	width: max-content;
-	max-width: 48vw;
-	text-align: center;
-	color: #fff7d3;
-	font-size: clamp(15px, 1.6vw, 24px);
-	font-weight: 900;
-	line-height: 1.18;
-	text-shadow:
-		0 3px 0 #371c32,
-		0 2px 8px #31131e80;
-}
-.ti-goal strong,
-.ti-goal span {
-	paint-order: stroke fill;
-	-webkit-text-stroke: 5px #422039;
-	font-weight: 900;
-}
-.ti-goal span {
-	font-size: 0.85em;
-	margin-inline: 4px;
-}
-.ti-seals {
-	margin: 10px auto 4px;
+	top: calc(100% + 9px);
+	left: 0;
+	width: min(100%, clamp(258px, 22vw, 325px));
+	color: #492331;
+	font-size: clamp(14px, 1.16vw, 18px);
+	line-height: 1.3;
+	filter: drop-shadow(0 3px 1px #3b192777);
+	padding-block: 13px 14px;
+	padding-inline: clamp(30px, 2.7vw, 39px) clamp(40px, 3.8vw, 54px);
+	min-height: 64px;
 	display: flex;
-	justify-content: center;
-	gap: 9px;
+	flex-wrap: wrap;
+	align-content: center;
+	align-items: center;
+	background: url(/treasure/hud.webp) center 50.8%/100% 354% no-repeat;
 }
-.ti-seals i {
-	width: 13px;
-	aspect-ratio: 1;
-	transform: rotate(45deg);
-	background: #4a2a3e;
-	border: 2px solid #fff2b0;
-	box-shadow: 1px 1px 0 2px #48203a;
-	border-radius: 3px;
+.ti-goal small {
+	width: 100%;
+	display: block;
+	font-size: 0.74em;
+	color: #8b421f;
+	text-transform: uppercase;
+	letter-spacing: 0.09em;
 }
-.ti-seals i.lit {
-	background: #ffbf19;
-	box-shadow:
-		0 0 8px #fffc98,
-		inset 2px 2px #fff7a9;
+.ti-goal strong {
+	font-weight: 900;
+}
+.ti-goal span {
+	display: inline-block;
+	margin-left: 7px;
+	padding: 0 7px;
+	border-radius: 8px;
+	background: #164b53;
+	color: #fff3ab;
+	animation: ti-pop 0.25s ease-out;
 }
 .ti-dialog {
 	position: absolute;
 	pointer-events: none;
-	bottom: max(16px, env(safe-area-inset-bottom));
+	bottom: max(24px, env(safe-area-inset-bottom));
 	left: 50%;
 	transform: translateX(-50%);
-	max-width: 520px;
-	width: 54vw;
-	background: linear-gradient(#fff7d4, #ffdfa0);
-	border: 3px solid #723c24;
-	border-radius: 10px 28px 24px 8px;
-	padding: 12px 18px 12px 46px;
-	color: #542411;
+	width: min(50vw, 500px);
+	background: linear-gradient(#204b56f7, #112938f7);
+	border: 2px solid #ffd584;
+	border-radius: 30px 18px 18px 30px;
+	padding: 12px 18px 12px 48px;
+	color: #fff6da;
 	box-shadow:
-		inset 0 0 0 2px #fff7d7,
-		0 4px #4c24208c;
+		0 0 0 3px #432437,
+		0 6px #20132555;
 	font-size: clamp(13px, 1.1vw, 17px);
 }
 .ti-dialog:before {
 	content: '';
 	position: absolute;
-	left: -46px;
-	bottom: 0;
-	width: 84px;
+	left: -36px;
+	bottom: -4px;
+	width: 82px;
 	aspect-ratio: 1;
 	background: url(/treasure/props.png) 0 100%/400% 400%;
 	filter: drop-shadow(0 2px 1px #3d1d2370);
@@ -535,36 +583,44 @@
 		left: -30px;
 		width: 58px;
 	}
-	.ti-seals {
-		margin-top: 6px;
-	}
-	.ti-seals i {
-		width: 9px;
-	}
-	.ti-goal {
-		top: 0;
-	}
 }
-@media (max-width: 680px) {
+@media (max-width: 680px), (max-height: 510px) {
 	.ti-hud,
 	.ti-foot {
 		--size: 44px;
 		gap: 4px;
+		left: max(7px, env(safe-area-inset-left));
+		right: max(7px, env(safe-area-inset-right));
 	}
-	.ti-loot {
-		position: absolute;
-		top: 55px;
-		left: 0;
+	.ti-log {
+		gap: 9px;
+		width: 148px;
+		height: 48px;
+		padding-top: 9px;
+		font-size: 13px;
+	}
+	.ti-seals {
+		gap: 6px;
+	}
+	.ti-seals i {
+		width: 10px;
 	}
 	.ti-goal {
-		left: calc(50% - 20px);
-		max-width: calc(100vw - 158px);
-		font-size: 14px;
+		font-size: 13px;
+		padding: 10px 38px 11px 28px;
+		min-height: 55px;
+		top: calc(100% + 6px);
 	}
+	.ti-goal small {
+		width: auto;
+		margin-right: 6px;
+	}
+}
+@media (max-width: 680px) and (min-height: 511px) {
 	.ti-dialog {
-		bottom: 102px;
+		bottom: calc(95px + env(safe-area-inset-bottom));
 		width: calc(100% - 76px);
-		left: calc(50% + 21px);
+		left: calc(50% + 17px);
 		padding: 9px 10px 9px 30px;
 		font-size: 12px;
 	}
@@ -572,9 +628,33 @@
 		left: -38px;
 		width: 66px;
 	}
-	.ti-goal strong,
-	.ti-goal span {
-		-webkit-text-stroke: 4px #422039;
+}
+@media (max-height: 510px) {
+	.ti-dialog {
+		width: min(50vw, 100% - 235px);
+		left: 46%;
+		padding: 5px 9px;
+		font-size: 12px;
+		border-radius: 10px;
+	}
+	.ti-dialog:before {
+		display: none;
+	}
+}
+@media (max-width: 470px) and (max-height: 510px) {
+	.ti-dialog {
+		width: 85%;
+		left: 50%;
+		bottom: 82px;
+	}
+}
+@media (max-width: 340px) {
+	.ti-log {
+		width: 132px;
+		gap: 6px;
+	}
+	.ti-hud {
+		gap: 2px;
 	}
 }
 .ti.still * {

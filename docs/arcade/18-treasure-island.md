@@ -4,7 +4,9 @@ Trong môi trường frontend development, mở `/__arcade` để chơi hoặc `
 
 ## Hành trình
 
-Đi sang phải qua ba cổng rồi mở rương ở phía đông bắc. Mũi tên chỉ hướng tương tác, không đánh dấu đáp án đúng. Vẹt nhắc quy luật. Sau ba lần sai, hỏi Vẹt để xem lời giải. Đặt lại câu đố không xóa số lần sai.
+Ở Bãi biển, xuất phát phía nam. Chọn Nhà gỗ phía tây, Bệ đá phía đông hoặc qua một trong hai cầu bên để tới Rừng dừa. Mỗi khu giữ riêng lựa chọn trong phiên chơi. R chỉ đặt lại khu đang hiển thị trên HUD. Giải một khu sẽ mở cầu giữa. Giải đủ ba khu sẽ mở cổng đá dẫn tới rương phía bắc. Dấu khắc bên cầu đông gợi ý vị trí rương xu tùy chọn.
+
+Từ màn 2, đi sang phải qua ba cổng rồi mở rương ở phía đông bắc. Mũi tên chỉ hướng tương tác, không đánh dấu đáp án đúng. Vẹt nhắc quy luật. Sau ba lần sai, hỏi Vẹt để xem lời giải. Đặt lại câu đố không xóa số lần sai.
 
 | Màn | Ba thử thách | Kỹ năng |
 | --- | --- | --- |
@@ -20,12 +22,14 @@ WASD hoặc phím mũi tên để di chuyển, Shift để chạy, Space để l
 
 React quản lý điều hướng, HUD và âm thanh Web Audio. Mỗi lượt tạo một Phaser.Game và một scene Island. Scene cập nhật va chạm, camera, vật thể, địch và câu đố. Trạng thái HUD chỉ gửi về khi thay đổi. Khi rời lượt, hủy game và dừng âm thanh.
 
-Save key `quizmate.arcade.treasure-island.v1.<id>` dùng `guest` khi chưa đăng nhập. Mỗi cổng mở tạo checkpoint. Tải lại trả người chơi về đầu thử thách chưa xong. Vị trí tạm của đá, vật đang cầm và lựa chọn dở không được lưu. Mỗi màn dùng ba bit cho qua màn, đủ xu, đúng ngay lần đầu. Chơi lại giữ từng thành tích và ID xu. Đổi màn khi chưa xong cần xác nhận. Chơi mới xóa tiến độ của tài khoản hiện hành, giữ cấu hình âm thanh và chuyển động.
+Save key `quizmate.arcade.treasure-island.v1.<id>` dùng `guest` khi chưa đăng nhập. Màn 1 lưu chỉ số khu đã giải trong `run.solved` (0 Nhà gỗ, 1 Rừng dừa, 2 Bệ đá). Bản lưu cũ thiếu trường này được hiểu là đã giải lần lượt từ khu 0 theo số lượng `stage`. Khi tiếp tục, nhân vật trở lại bãi xuất phát, các khu đã giải và cầu đã mở được giữ nguyên.
+
+Từ màn 2, mỗi cổng mở tạo checkpoint. Tải lại trả người chơi về đầu thử thách chưa xong. Vị trí tạm của đá, vật đang cầm và lựa chọn dở không được lưu. Mỗi màn dùng ba bit cho qua màn, đủ xu, đúng ngay lần đầu. Chơi lại giữ từng thành tích và ID xu. Đổi màn khi chưa xong cần xác nhận. Chơi mới xóa tiến độ của tài khoản hiện hành, giữ cấu hình âm thanh và chuyển động.
 
 ## Biên soạn màn
 
 1. Sửa `levels` trong `frontend/src/features/arcade/games/treasure-island/island.ts`. Mỗi màn hiện có ba puzzle, mỗi puzzle có bốn số nguyên dương khác nhau. Chọn một quy luật có ít nhất một đáp án và một phương án sai. Riêng cầu phải có đúng một đáp án.
-2. Mở `frontend/public/treasure/level-N.json` trong Tiled. N bắt đầu từ 0. Giữ 44 × 16 tile, cạnh 64 px và thứ tự ground, decoration, collision, foreground. Xuất mảng JSON không nén. Terrain.svg là bảng màu tham chiếu trong editor. Runtime dùng ID tile để vẽ nền và đặt sprite theo chủ đề.
+2. Màn 1 dùng `beach.json` 31 × 22, đặt cầu tại cột 5, 15, 25 hàng 11. Giữ `level-0.json` cho practice. Với các màn còn lại, mở `frontend/public/treasure/level-N.json` trong Tiled. N bắt đầu từ 0. Giữ 44 × 16 tile, cạnh 64 px và thứ tự ground, decoration, collision, foreground. Xuất mảng JSON không nén. Terrain.svg là bảng màu tham chiếu trong editor. Runtime dùng ID tile để vẽ nền và đặt sprite theo chủ đề.
 3. Mỗi khu chiếm 13 cột. Chừa hàng 6–9 ở cổng bên phải, vị trí xuất phát (2,8), Vẹt (2,7), bốn điểm (5 hoặc 9, 5 hoặc 11), bệ ở hàng ngay phía trên và bàn thờ (11,8). Đối với cầu, chừa cột 6–10 tại hàng 3, 6, 9 và 12. Tọa độ này tính từ đầu khu. Rương cuối màn ở (41,5) theo bản đồ toàn màn.
 4. Cập nhật kỳ vọng của `island.test.ts`. Nếu thay đổi số màn hoặc số khu, cập nhật chỉ số trong scene, save, bản đồ, nhạc và giao diện cùng lúc. Bản hiện tại cố định năm màn.
 
@@ -59,11 +63,23 @@ Không có asset pack ngoài. Các hình tạo bằng AI chưa qua duyệt phát
 
 ## Art và HUD · 15/12/2026
 
-![Cảnh bãi biển khi đang chơi](images/ti-main.webp)
+![Bãi biển trước khi đổi HUD và bố cục màn 1](images/ti-main.webp)
 
 Đối chiếu phong cách hoạt hình vẽ tay góc nhìn từ trên xuống của [The Swords of Ditto](https://store.steampowered.com/app/619780/The_Swords_of_Ditto?l=english), cách làm rõ vật thể trong [Minishoot’ Adventures](https://store.steampowered.com/app/1634860/Minishoot%27%20Adventures) và bộ [UI Adventure của Kenney](https://kenney.nl/assets/ui-pack-adventure). Hình trong game được tạo riêng. Giữ nhân vật và tán cây có viền, giảm độ tương phản của nền, dùng đá tím có mặt số sáng để nhận ra mục tiêu trong cả năm vùng.
 
-- Góc trái có bản đồ và ba vị trí xu, góc phải có trợ giúp và tạm dừng. Ba hình thoi dưới mục tiêu sáng dần theo số cổng đã mở. Bong bóng hướng dẫn chỉ hiện tạm thời.
+### HUD trong màn chơi
+
+[Desktop 1366 × 768](images/ti-hud-wide.webp) · [Mobile 360 × 760](images/ti-hud-phone.webp)
+
+Bộ hình riêng `frontend/public/treasure/hud.webp` gồm bảng gỗ, cuộn giấy và bốn nút bản đồ, gợi ý, tạm dừng, tương tác. CSS chọn từng vùng ảnh. Nội dung nhiệm vụ và tiến độ được vẽ riêng. Nút đặt lại và lướt vẫn dùng `medals.webp`.
+
+
+- [Shattered Pixel Dungeon – StatusPane](https://github.com/00-Evan/shattered-pixel-dungeon/blob/master/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/ui/StatusPane.java) đặt la bàn cùng chân dung. QuizMate dùng huy hiệu bản đồ làm điểm neo cho ba ô ngọc và số xu. Ô xanh đậm chỉ khu hiện tại, ngọc sáng đánh dấu khu đã giải.
+- [SuperTux – PlayerStatusHUD](https://github.com/SuperTux/supertux/blob/master/src/supertux/player_status_hud.cpp) làm nổi vật phẩm khi trạng thái thay đổi. QuizMate chỉ nhấn nhá số xu và dãy số vừa chọn khi chúng thay đổi. Tắt chuyển động để bỏ hiệu ứng.
+- [FLARE – MenuHUDLog](https://github.com/flareteam/flare-engine/blob/master/src/MenuHUDLog.cpp) tính thời gian đọc theo nội dung. Lời Vẹt trong QuizMate giữ ít nhất thời lượng mặc định, tăng theo độ dài tới 8,5 giây.
+- Mục tiêu nằm trên giấy dưới bản đồ. Giữ góc phải cho gợi ý và tạm dừng. Khi playtest cần kiểm tra xu sát góc tây bắc, câu dài trên màn hình dọc, vị trí thoại khi lướt và trạng thái ngọc sau khi tiếp tục màn 1 theo thứ tự 2 → 0 → 1.
+
+### Tư liệu prototype trước khi đổi HUD
 - [Nhặt ngọc](images/ti-act.webp) hiện cả số trên đầu nhân vật khi người chơi đến gần. Phím R đặt lại câu đố, có thể dùng menu tạm dừng. Nút bàn tay hiện khi tương tác được. Nút lướt xuất hiện từ màn 4.
 - [Cầu qua đầm lầy](images/ti-bridge.webp) có mặt ván tương ứng bề rộng làn an toàn. Người chơi chọn số ở đầu cầu. Nhãn bàn thờ, bóng và bệ đi cùng vòng đời của câu đố.
 - ImageGen tạo land-0.webp đến land-4.webp, river.webp và medals.webp. Chỉ tải nền màn đang mở và tải sông khi có cầu. Gem và seal là SVG vẽ riêng. Ba ảnh trong tài liệu lấy từ trình duyệt chạy prototype.
@@ -81,4 +97,7 @@ Mở Treasure Island từ /arcade để dùng [đồng bộ campaign](14-arcade-
 - [x] Docker local, PostgreSQL quizmate_dev. API tự áp dụng AddTreasureProgress sau AddArcadePractice. GET không đăng nhập trả 401.
 - [x] Agent-browser đăng nhập Student, mở /arcade/treasure-island, chơi mới. Bản lưu version 1 có Level 0, Stage 0. Nhặt 2 và 8, server lưu version 2 với Stage 1.
 - [x] Xóa riêng bản lưu game trong trình duyệt thử nghiệm, tải lại và chọn Tiếp tục. Game hiển thị “Nhặt 2 số lẻ”. Server lưu version 3 với Stage 1.
-- [ ] Xác minh xung đột đồng thời, tách quyền giữa hai Student và luồng chấm câu hỏi qua phiên luyện tập thật.
+- [x] Hai PUT cùng version 0 cho một Student trả 200 và 409. Tài khoản thứ hai vẫn ở version 0, yêu cầu gửi checkpoint ở đảo chưa mở trả 400.
+- [x] Admin import 8 câu mẫu vào topic 3 (Toán lớp 6). Phiên 5 của isleqa15a dùng agent-browser cho ba câu đầu và retry, API cho năm câu còn lại. Nhặt 2 rồi 7 gửi ID [3, 0]. Gửi lại năm câu API với cùng requestId trả cùng kết quả.
+- [x] UI và history đều ghi 7/8 lần đầu, sửa đúng 1, reviewCount về 0. isleqa15b nhận 404 khi đọc phiên 5 và lịch sử riêng trống.
+- [x] Khắc phục WebGL Incomplete Attachment khi rời board bằng kích thước canvas tối thiểu 1 × 1. Không tái hiện khi gửi câu thứ ba và retry trong Chrome headless sau sửa.

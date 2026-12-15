@@ -122,6 +122,7 @@ export const defaults: Options = {
 export interface Run {
 	level: number;
 	stage: number;
+	solved?: number[] | null;
 	misses: number[];
 	coins: number[];
 }
@@ -162,6 +163,10 @@ export function read(key: string): Save {
 			(!s.run ||
 				(valid(s.run.level, 4) &&
 					valid(s.run.stage, 3) &&
+					(s.run.solved == null ||
+						(s.run.level === 0 &&
+							coins(s.run.solved) &&
+							s.run.solved.length === s.run.stage)) &&
 					coins(s.run.coins) &&
 					s.run.misses.length === 3 &&
 					s.run.misses.every((n) => valid(n, Number.MAX_SAFE_INTEGER))))

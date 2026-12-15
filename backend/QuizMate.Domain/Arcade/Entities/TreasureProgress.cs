@@ -3,7 +3,7 @@ using QuizMate.Domain.Exceptions;
 
 namespace QuizMate.Domain.Arcade.Entities;
 
-public sealed record TreasureRun(int Level, int Stage, int[] Misses);
+public sealed record TreasureRun(int Level, int Stage, int[] Misses, int[]? Solved = null);
 public sealed record TreasureState(int[] Stars, int[][] Coins, TreasureRun? Run, bool Ended);
 
 public class TreasureProgress : EntityBase
@@ -37,6 +37,8 @@ public class TreasureProgress : EntityBase
         if ((state.Ended && state.Stars[4] == 0)
             || (state.Run is { } run && (run.Level is < 0 or > 4 || run.Stage is < 0 or > 3
                 || (run.Level > 0 && state.Stars[run.Level - 1] == 0)
+                || (run.Solved is { } solved && (run.Level != 0 || solved.Length != run.Stage
+                    || solved.Any(i => i is < 0 or > 2) || solved.Distinct().Count() != solved.Length))
                 || run.Misses is not { Length: 3 } || run.Misses.Any(n => n < 0))))
             throw new BadRequestException("Invalid island checkpoint.");
 

@@ -76,5 +76,5 @@ export interface TreasureProgress {
 	stars: number[];
 	coins: number[][];
 	ended: boolean;
-	run: { level: number; stage: number; misses: number[] } | null;
+	run: { level: number; stage: number; solved?: number[] | null; misses: number[] } | null;
 }

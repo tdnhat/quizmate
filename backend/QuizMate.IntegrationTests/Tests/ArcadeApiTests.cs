@@ -12,6 +12,24 @@ namespace QuizMate.IntegrationTests.Tests;
 public sealed class ArcadeApiTests(QuizMateApiFactory api)
 {
     [Fact]
+    public async Task BeachCheckpointPreservesSolvedSitesInAnyOrder()
+    {
+        const string url = "/api/arcade/treasure-island";
+        var student = api.Client(await api.CreateUserAsync("beach", PersonaType.Student));
+        var initial = await student.GetAsync<TreasureProgressDto>(url);
+        var run = new TreasureCheckpoint(0, 2, [0, 0, 1], [2, 0]);
+        foreach (int[] invalid in new int[][] { [2], [2, 2], [0, 3] })
+        {
+            var bad = initial with { Run = run with { Solved = invalid } };
+            Assert.Equal(HttpStatusCode.BadRequest, (await student.PutAsJsonAsync(url, bad)).StatusCode);
+        }
+        var response = await student.PutAsJsonAsync(url, initial with { Run = run });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var saved = await student.GetAsync<TreasureProgressDto>(url);
+        Assert.Equal(run.Solved, saved.Run!.Solved);
+    }
+
+    [Fact]
     public async Task TreasureSaveIsPrivateAndRejectsStaleWrites()
     {
         const string url = "/api/arcade/treasure-island";
