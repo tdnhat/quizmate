@@ -825,6 +825,7 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
         var (hostUser, quiz, session) = await CreateSessionAsync(questionCount: 3);
         var sessionId = session.Id;
         var publishedQuestions = await api.GetPublishedQuestionsAsync(quiz);
+        Assert.Equal(3, session.QuestionCount);
 
         var student1User = await api.CreateUserAsync("student1");
         var student2User = await api.CreateUserAsync("student2");

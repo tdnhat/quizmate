@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.QuizSessions.Entities;
 using QuizMate.Domain.QuizSessions.Repositories;
 using QuizMate.Infrastructure.Data;
@@ -27,7 +28,7 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
                 .AsSplitQuery()
                 .Include(session => session.Quiz)
                 .Include(session => session.Publication)
-                    .ThenInclude(publication => publication.Questions.OrderBy(question => question.Index))
+                    .ThenInclude(publication => publication.Questions.OrderBy(question => question.Index).ThenBy(question => question.Id))
                         .ThenInclude(question => question.Answers.OrderBy(answer => answer.Index))
                 .FirstOrDefaultAsync(session => session.Id == id, cancellationToken);
 
@@ -47,8 +48,31 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
                 FOR SHARE
                 """).ToListAsync(cancellationToken);
 
-            return lockedIds.Count == 0 ? null : await FindLiveAsync(id, cancellationToken);
+            // Only the session row: the caller loads the open question on its own.
+            return lockedIds.Count == 0 ? null : await DbSet.FirstOrDefaultAsync(session => session.Id == id, cancellationToken);
         }
+
+        public Task<Question?> FindPublishedQuestionAtAsync(int publishedId, int position, CancellationToken cancellationToken) =>
+            position < 0
+                ? Task.FromResult<Question?>(null)
+                : PublishedQuestions(publishedId)
+                    .OrderBy(question => question.Index)
+                    .ThenBy(question => question.Id)
+                    .Skip(position)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+        public Task<Question?> FindPublishedQuestionAsync(int publishedId, int questionId, CancellationToken cancellationToken) =>
+            PublishedQuestions(publishedId).FirstOrDefaultAsync(question => question.Id == questionId, cancellationToken);
+
+        public Task<int> GetQuestionPositionAsync(Question question, CancellationToken cancellationToken) =>
+            _dbFactory.DbContext.Questions.CountAsync(other => other.QuizId == question.QuizId
+                && (other.Index < question.Index || (other.Index == question.Index && other.Id < question.Id)), cancellationToken);
+
+        private IQueryable<Question> PublishedQuestions(int publishedId) =>
+            _dbFactory.DbContext.Questions
+                .AsNoTracking()
+                .Include(question => question.Answers.OrderBy(answer => answer.Index))
+                .Where(question => question.QuizId == publishedId);
 
         // The UPDATE re-checks status so it skips sessions the host has already started or ended.
         public Task<int> CompleteAbandonedAsync(DateTime waitingCreatedBefore

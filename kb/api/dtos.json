@@ -3240,6 +3240,10 @@
           "type": "int"
         },
         {
+          "name": "QuestionCount",
+          "type": "int"
+        },
+        {
           "name": "Participants",
           "type": "List<SessionParticipantResponse>"
         }
