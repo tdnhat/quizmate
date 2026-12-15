@@ -1,16 +1,16 @@
 # Frontend digest
 
-The one frontend page to read whole. Retrieve everything else through the CLI: `python3 tools/kb.py fe-area <key>`, `fe-routes [prefix]`, `fe-api [text] [--uncalled]`, `fe-show <Component|hook>`, `fe-search <words>`, and `exemplar <pattern>`. Rules and file formats: [kb/README.md](../README.md). Backend orientation: [backend digest](../digest.md). Layer rules: the frontend rules (local agent file); feature checklist: `quizmate-frontend-feature` skill (local agent file).
+The one frontend page to read whole. Retrieve everything else through the CLI: `python3 tools/kb.py fe-area <key>`, `fe-routes [prefix]`, `fe-api [text] [--uncalled]`, `fe-show <Component|hook>`, `fe-search <words>`, and `exemplar <pattern>`. Rules and file formats: [kb/README.md](../README.md). Backend orientation: [backend digest](../digest.md). Follow [agent rules](../../AGENTS.md) and the [frontend feature workflow](../../skills/quizmate-frontend-feature/SKILL.md).
 
 This knowledge base describes the frontend **as built** on this branch (the Frontend V2 layout). Where code is still due to change, pages name the target and say so.
 
 ## 1. What this is
 
-`frontend/` is a single-page React + TypeScript app built by Vite, styled with Tailwind 4 and semantic tokens, with shared UI on Astryx (`@astryxdesign/core`) plus a few Radix fallbacks. It talks to the backend through one axios instance (`httpClient`) and one SignalR connection (`realtimeClient`). Checks: `npm run lint` (ESLint with layer boundaries), `npm run test` (Vitest), `npm run check:tailwind`, `npm run build`. Per `AGENTS.md`, run them only when asked.
+`frontend/` is a single-page React + TypeScript app built by Vite, styled with Tailwind 4 and semantic tokens, with shared UI built with `@ui-sdk/react` and Radix primitives. It talks to the backend through one axios instance (`httpClient`) and one SignalR connection (`realtimeClient`). Checks: `npm run lint` (ESLint with layer boundaries), `npm run test` (Vitest), `npm run check:tailwind`, `npm run build`. Per `AGENTS.md`, run them only when asked.
 
 | Concern | Library | Where |
 |---|---|---|
-| Providers | Astryx `Theme`, TanStack Query, React Router data router | `frontend/src/app/app.tsx` |
+| Providers | TanStack Query, React Router data router, AppToaster | `frontend/src/app/app.tsx` |
 | Routing | `createBrowserRouter`, lazy feature routes, guard layout routes | `frontend/src/app/router.tsx` |
 | Server state | TanStack Query 5 (`staleTime` 30 s, `retry` 1/0, global `onError`) | `frontend/src/app/query-client.ts` |
 | HTTP | axios, base `VITE_API_URL + /api`, 15 s timeout, `ApiError` | `frontend/src/shared/api/http-client.ts` |

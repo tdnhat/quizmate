@@ -1,6 +1,27 @@
-# AI agents and skills (local only)
-/.agents/
+# Personal agent configuration stays local. Share only the listed QuizMate workflows.
 /.claude/
-/skills/
-AGENTS.md
+/.codex/
 CLAUDE.md
+**/AGENTS.md
+!/AGENTS.md
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+/skills/*
+!/.agents/skills/quizmate-feature-plan
+!/skills/quizmate-feature-plan/
+!/.agents/skills/quizmate-backend-change
+!/skills/quizmate-backend-change/
+!/.agents/skills/quizmate-frontend-feature
+!/skills/quizmate-frontend-feature/
+!/.agents/skills/quizmate-ef-migration
+!/skills/quizmate-ef-migration/
+!/.agents/skills/quizmate-draft-publish
+!/skills/quizmate-draft-publish/
+!/.agents/skills/quizmate-feature-review
+!/skills/quizmate-feature-review/
+/skills/*/*
+!/skills/*/SKILL.md
+!/skills/quizmate-backend-change/scripts/
+/skills/quizmate-backend-change/scripts/*
+!/skills/quizmate-backend-change/scripts/check-conventions.sh
