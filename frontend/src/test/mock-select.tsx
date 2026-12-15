@@ -1,6 +1,6 @@
 // Use with `vi.mock('@/shared/ui/select', () => import('@/test/mock-select'))`. The trigger renders a
 // native <select> carrying the trigger's label; each item also renders as an `option` button.
-import { createContext, type PropsWithChildren, useContext } from 'react';
+import { createContext, type PropsWithChildren, type Ref, useContext } from 'react';
 
 interface SelectCtx {
 	value?: string;
@@ -16,11 +16,13 @@ export function Select({ value, onValueChange, disabled, children }: PropsWithCh
 
 export function SelectTrigger({
 	id,
+	ref,
 	'aria-label': ariaLabel,
-}: PropsWithChildren<{ id?: string; 'aria-label'?: string }>) {
+}: PropsWithChildren<{ id?: string; ref?: Ref<HTMLSelectElement>; 'aria-label'?: string }>) {
 	const ctx = useContext(Ctx);
 	return (
 		<select
+			ref={ref}
 			id={id}
 			aria-label={ariaLabel}
 			value={ctx.value ?? ''}

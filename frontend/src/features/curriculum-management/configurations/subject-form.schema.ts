@@ -20,7 +20,7 @@ export const SUBJECT_COLOR_PRESETS = [
 
 /** Limits from `QuizMate.Domain/Curriculum/Entities/Subject.cs`. */
 export const subjectFormSchema = z.object({
-	curriculumId: z.coerce.number().int().default(0),
+	curriculumId: z.coerce.number().int().min(1, SUBJECT_FORM_MESSAGES.validation.curriculumRequired),
 	gradeId: z.coerce.number().int().min(1, SUBJECT_FORM_MESSAGES.validation.gradeRequired),
 	name: z
 		.string()
