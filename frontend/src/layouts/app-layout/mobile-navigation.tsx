@@ -1,3 +1,4 @@
+import { useDevelopmentMode } from '@/shared/hooks/use-development-mode';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -100,7 +101,8 @@ export function TabletDrawer({
 }) {
 	const { user } = useSession();
 	const { pathname, state: routeState } = useLocation();
-	const groups = buildNavGroups(user);
+	const [development] = useDevelopmentMode(user?.id);
+	const groups = buildNavGroups(user, development);
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
 			<DrawerContent
@@ -119,7 +121,8 @@ export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 	const { user } = useSession();
 	const { pathname, state: routeState } = useLocation();
 	const [open, setOpen] = useState(false);
-	const groups = buildNavGroups(user);
+	const [development] = useDevelopmentMode(user?.id);
+	const groups = buildNavGroups(user, development);
 	if (user) groups.push(accountGroup);
 	const active = activeNavPath(groups, pathname, routeState);
 	const { primary, more } =

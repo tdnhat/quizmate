@@ -7,7 +7,6 @@ import type { Save } from '../games/treasure-island/island';
 import { Link, useMatch } from 'react-router-dom';
 import { useSession } from '@/shared/auth/use-session';
 import { APP_ROUTES } from '@/config/app-routes';
-import { isArcadePracticeEnabled } from '@/config/feature-flags';
 import {
 	levels,
 	read,
@@ -269,7 +268,7 @@ function Adventure({
 			{screen === 'menu' && (
 				<>
 					<nav className="ti-nav">
-						<Link to={isArcadePracticeEnabled() ? '/arcade' : '/'}>← QuizMate</Link>
+						<Link to={version !== undefined ? APP_ROUTES.arcade : '/'}>← QuizMate</Link>
 						{version === undefined && (
 							<Link to={APP_ROUTES.arcadePrototype + '/classic'}>Bản cổ điển</Link>
 						)}

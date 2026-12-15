@@ -14,7 +14,7 @@ updated: 2026-12-15
 
 The persona container owns form state and unsaved changes. StudentSettingsView and TeacherSettingsView render the forms.
 
-Signing in, registering, and the signed-in user's settings: profile, avatar and password. The session itself (token, current user, guards) is not here; it lives in `frontend/src/shared/auth/` because every feature reads it.
+Signing in, registering, and the signed-in user's settings: profile, avatar, password and Developer mode. Students can enable Arcade in Settings. The preference is stored in this browser under `quizmate.development-mode.<userId>` and takes effect immediately across tabs. Blocked storage limits the choice to the current page lifetime. The session itself (token, current user, guards) is not here; it lives in `frontend/src/shared/auth/` because every feature reads it.
 
 ## Layout
 

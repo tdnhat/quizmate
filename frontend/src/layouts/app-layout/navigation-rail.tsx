@@ -1,3 +1,4 @@
+import { useDevelopmentMode } from '@/shared/hooks/use-development-mode';
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/cn';
@@ -28,7 +29,8 @@ export function NavigationRail({ className }: NavigationRailProps) {
 	const { state, toggleSidebar, isMobile } = useSidebar();
 
 	const collapsed = state === 'collapsed';
-	const groups = buildNavGroups(user);
+	const [development] = useDevelopmentMode(user?.id);
+	const groups = buildNavGroups(user, development);
 	const active = activeNavPath(groups, pathname, routeState);
 	const activeLink = useRef<HTMLAnchorElement>(null);
 	useEffect(() => {
@@ -69,7 +71,11 @@ export function NavigationRail({ className }: NavigationRailProps) {
 													className={cn(navLinkStyles, railButton)}
 												>
 													<Link
-														ref={active === item.path ? activeLink : undefined}
+														ref={
+															active === item.path
+																? activeLink
+																: undefined
+														}
 														to={item.path}
 														aria-current={
 															active === item.path

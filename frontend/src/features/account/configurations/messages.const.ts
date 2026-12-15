@@ -63,6 +63,10 @@ export const ACCOUNT_SETTINGS_MESSAGES = {
 	subtitle: 'Manage your profile, security and appearance',
 	profileTitle: 'Profile Information',
 	securityTitle: 'Security Settings',
+	developmentMode: 'Developer mode',
+	developmentDescription:
+		'Show Arcade in the Learn menu and allow direct links to games on this browser.',
+	openArcade: 'Open Arcade',
 	appearanceTitle: 'Appearance',
 	appearanceDescription: 'Choose a color theme. System follows your device setting.',
 	avatarLabel: 'Profile picture',

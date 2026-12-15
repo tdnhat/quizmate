@@ -51,7 +51,7 @@ For example, to add a review edit, first trace QuizReview.Submit and the existin
 | `library` | Own quizzes, saved quizzes, result history, hosted sessions | `quizzes`, `results`, `quiz-sessions` |
 | `quiz-studio` | Drafts, AI draft, publish | `quizzes`, `websockets` |
 | `quiz-sessions` | Host, join, participate, session report | `quiz-sessions`, `websockets` |
-| `arcade` | Topic practice behind `VITE_ARCADE_PRACTICE` (students only) | `arcade` |
+| `arcade` | Standalone games and practice via Developer mode (students only) | `arcade` |
 
 The file-to-area table is `AREA_PREFIXES` in `tools/kb_frontend.py`: one key per folder under `frontend/src/features/`, plus `app-shell` and `shared`. A new feature folder needs a key there and a page under `frontend/areas/`.
 

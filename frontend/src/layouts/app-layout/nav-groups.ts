@@ -44,7 +44,10 @@ export const accountGroup: NavGroup = {
 	items: [{ icon: Settings, name: SETTINGS_LABEL, path: APP_ROUTES.settings }],
 };
 
-export function buildNavGroups(user: RoleBearer | null): NavGroup[] {
+export function buildNavGroups(
+	user: RoleBearer | null,
+	arcade = isArcadePracticeEnabled(),
+): NavGroup[] {
 	if (!user) return [{ key: 'learn', label: 'Learn', items: catalogue }];
 	const admin = isAdmin(user);
 	const teacher = hasRole(user, 'Teacher');
@@ -56,7 +59,7 @@ export function buildNavGroups(user: RoleBearer | null): NavGroup[] {
 		items: [
 			{ icon: House, name: 'Home', path: APP_ROUTES.home },
 			...catalogue,
-			...(student && isArcadePracticeEnabled()
+			...(student && arcade
 				? [{ icon: Gamepad2, name: 'Arcade', path: APP_ROUTES.arcade }]
 				: []),
 			{ icon: ChartLine, name: 'My learning', path: APP_ROUTES.learning },
@@ -99,7 +102,10 @@ export function buildNavGroups(user: RoleBearer | null): NavGroup[] {
 // Prefer /quizzes/create over /quizzes and match only whole path segments.
 export function activeNavPath(groups: NavGroup[], pathname: string, state?: unknown) {
 	if (/^\/quizzes\/\d+\/edit\/?$/.test(pathname)) {
-		const source = studioSource(state, groups.some((group) => group.key === 'admin'));
+		const source = studioSource(
+			state,
+			groups.some((group) => group.key === 'admin'),
+		);
 		if (groups.some((group) => group.items.some((item) => item.path === source.path))) {
 			return source.path;
 		}

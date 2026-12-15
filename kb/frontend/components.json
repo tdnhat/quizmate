@@ -2,7 +2,7 @@
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
     "component": 321,
-    "hook": 149,
+    "hook": 150,
     "context": 0,
     "provider": 1,
     "unused": 21,
@@ -105,7 +105,7 @@
       "name": "SettingsContainer",
       "kind": "component",
       "file": "frontend/src/features/account/containers/settings.container.tsx",
-      "line": 35,
+      "line": 40,
       "default": true,
       "area": "account",
       "layer": "containers",
@@ -769,7 +769,7 @@
       "name": "TreasurePage",
       "kind": "component",
       "file": "frontend/src/features/arcade/pages/treasure.page.tsx",
-      "line": 37,
+      "line": 36,
       "default": true,
       "area": "arcade",
       "layer": "pages",
@@ -4076,7 +4076,7 @@
       "name": "TabletDrawer",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/mobile-navigation.tsx",
-      "line": 94,
+      "line": 95,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -4089,7 +4089,7 @@
       "name": "MobileNavigation",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/mobile-navigation.tsx",
-      "line": 118,
+      "line": 120,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -4102,7 +4102,7 @@
       "name": "NavigationRail",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/navigation-rail.tsx",
-      "line": 25,
+      "line": 26,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -4346,6 +4346,21 @@
       "layer": "shared/hooks",
       "importers": 0,
       "importedBy": []
+    },
+    {
+      "name": "useDevelopmentMode",
+      "kind": "hook",
+      "file": "frontend/src/shared/hooks/use-development-mode.ts",
+      "line": 28,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/hooks",
+      "importers": 5,
+      "importedBy": [
+        "account",
+        "app-shell",
+        "shared"
+      ]
     },
     {
       "name": "useListParams",
@@ -4815,7 +4830,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 87,
+      "importers": 88,
       "importedBy": [
         "account",
         "analytics",
@@ -6295,8 +6310,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "account",
         "app-shell",
         "shared"
       ]

@@ -10,7 +10,7 @@ The library features Treasure Island above topic practice. Saved island and star
 
 ## Topic practice
 
-Students open `/arcade` when the frontend is built with `VITE_ARCADE_PRACTICE=true`. Practice history and review are independent of Solo results.
+Students can enable Developer mode in `/settings` and follow Open Arcade. `VITE_ARCADE_PRACTICE` sets the initial default only. Practice history and review are independent of Solo results.
 
 - [Game rules and practice flow](12-arcade-redesign-plan.md)
 - [API, data model and import](14-arcade-api.md)

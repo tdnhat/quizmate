@@ -4,7 +4,7 @@ Phase 3, 4 và 5 của [kế hoạch Arcade](12-arcade-redesign-plan.md). Fronte
 
 ## Bật tính năng
 
-Build frontend với `VITE_ARCADE_PRACTICE=true`. Khi cờ tắt, router không đăng ký route Arcade và navigation không hiện mục Arcade. Chỉ tài khoản có vai trò Student mở được các trang này, đúng với quyền của API.
+Tài khoản Student bật **Settings → Developer mode** rồi chọn **Open Arcade**. Lựa chọn lưu riêng theo tài khoản trên trình duyệt và có hiệu lực ngay. Khi tắt, menu ẩn Arcade và đường dẫn trực tiếp chuyển về `/settings`. Cờ `VITE_ARCADE_PRACTICE` chỉ đặt mặc định khi chưa có lựa chọn. API vẫn kiểm tra quyền Student.
 
 | Route | Layout | Chức năng |
 | --- | --- | --- |

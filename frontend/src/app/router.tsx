@@ -1,8 +1,8 @@
 import { useAccountUpdates } from './use-account-updates';
 import { lazy, useEffect } from 'react';
-import { createBrowserRouter, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { isArcadePracticeEnabled } from '@/config/feature-flags';
+import { useDevelopmentMode } from '@/shared/hooks/use-development-mode';
 import { LoginPage, RegisterPage, SettingsPage } from '@/features/account/lazy';
 import {
 	ArcadeHistoryPage,
@@ -89,17 +89,25 @@ const devRoutes = import.meta.env.DEV
 			},
 			{
 				path: APP_ROUTES.arcadePrototype + '/classic',
-				Component: lazy(() => import('@/features/arcade/pages/prototype/arcade-prototype.page')),
+				Component: lazy(
+					() => import('@/features/arcade/pages/prototype/arcade-prototype.page'),
+				),
 			},
 		]
 	: [];
 
-// Arcade practice is for students and stays out of the router until its flag is on.
-const arcade = isArcadePracticeEnabled();
-const arcadeFocusRoutes = arcade
-	? [
+function RequireDevelopmentMode() {
+	const { user } = useSession();
+	const [enabled] = useDevelopmentMode(user?.id);
+	return enabled ? <Outlet /> : <Navigate to={APP_ROUTES.settings} replace />;
+}
+
+const arcadeFocusRoutes = [
+	{
+		element: <RequireRole role="Student" />,
+		children: [
 			{
-				element: <RequireRole role="Student" />,
+				element: <RequireDevelopmentMode />,
 				children: [
 					{ path: '/arcade/sessions/:sessionId', element: <ArcadeSessionPage /> },
 					{
@@ -108,12 +116,15 @@ const arcadeFocusRoutes = arcade
 					},
 				],
 			},
-		]
-	: [];
-const arcadeAppRoutes = arcade
-	? [
+		],
+	},
+];
+const arcadeAppRoutes = [
+	{
+		element: <RequireRole role="Student" />,
+		children: [
 			{
-				element: <RequireRole role="Student" />,
+				element: <RequireDevelopmentMode />,
 				children: [
 					{ path: APP_ROUTES.arcade, element: <ArcadeHomePage /> },
 					{ path: '/arcade/topics/:topicId', element: <ArcadeTopicPage /> },
@@ -121,8 +132,9 @@ const arcadeAppRoutes = arcade
 					{ path: '/arcade/sessions/:sessionId/summary', element: <ArcadeSummaryPage /> },
 				],
 			},
-		]
-	: [];
+		],
+	},
+];
 
 export const router = createBrowserRouter([
 	{
@@ -211,7 +223,10 @@ export const router = createBrowserRouter([
 							},
 							{ path: APP_ROUTES.classrooms, element: <ClassroomsPage /> },
 							{ path: '/classrooms/:classroomId', element: <ClassroomDetailPage /> },
-							{ path: APP_ROUTES.questionBankItem(':itemId?'), element: <QuestionBankPage /> },
+							{
+								path: APP_ROUTES.questionBankItem(':itemId?'),
+								element: <QuestionBankPage />,
+							},
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
 							...arcadeAppRoutes,

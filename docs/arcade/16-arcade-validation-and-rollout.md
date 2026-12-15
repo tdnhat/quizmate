@@ -126,7 +126,7 @@ Chỉ số ghi nhớ sau 24 giờ cần nhóm đối chứng Classic và không 
 
 | Mức | Cách làm | Ảnh hưởng |
 | --- | --- | --- |
-| Ẩn Arcade | Build lại frontend với cờ tắt | Route và mục điều hướng biến mất, dữ liệu giữ nguyên, API vẫn chạy |
+| Ẩn Arcade trên trình duyệt | Tắt Developer mode trong Settings | Menu ẩn Arcade, liên kết chuyển về Settings, tiến độ giữ nguyên. Cờ build chỉ điều khiển mặc định. |
 | Gỡ dữ liệu | `dotnet ef database update AddResultRetry` | Xoá 5 bảng `arcade_*` và toàn bộ lịch sử Arcade, dữ liệu khác không đổi |
 
 Nên dừng ở mức ẩn Arcade. Chỉ gỡ dữ liệu khi bỏ hẳn tính năng, vì không khôi phục được lịch sử. Sao lưu cơ sở dữ liệu trước khi gỡ.

@@ -1,4 +1,4 @@
-/** Topic-based Arcade practice. Off unless the build sets VITE_ARCADE_PRACTICE=true. */
+/** Default for students who have not chosen a development mode preference. */
 export function isArcadePracticeEnabled() {
 	return import.meta.env.VITE_ARCADE_PRACTICE === 'true';
 }
