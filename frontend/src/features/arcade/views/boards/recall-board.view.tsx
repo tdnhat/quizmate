@@ -76,6 +76,7 @@ export default function RecallBoard({ item, busy, onCheck }: BoardProps) {
 					{slots.values.map((_, i) => space(i, false))}
 				</div>
 			)}
+			<p className="type-small font-semibold text-text-subtle">{M.choices}</p>
 			<div
 				role="group"
 				aria-label={M.choices}

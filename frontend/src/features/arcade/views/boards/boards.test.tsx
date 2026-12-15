@@ -87,6 +87,38 @@ describe('Recall board', () => {
 		expect(tile(`Hà Nội ${M.states.solution}`)).toBeInTheDocument();
 	});
 
+	it('distinguishes numeric tiles from spaces and submits 2/3 by keyboard', async () => {
+		const user = userEvent.setup();
+		const onCheck = vi.fn();
+		const fraction = turn('recall', 'Reduce 8/12', ['4', '2', '6', '3'], 2);
+		render(<RecallBoard item={fraction} busy={false} onCheck={onCheck} />);
+		const second = screen.getByRole('button', { name: M.emptySpace(2) });
+		expect(second).toHaveTextContent(M.space(2));
+		tile('2').focus();
+		await user.keyboard('{Enter}');
+		expect(second).toHaveAttribute('aria-pressed', 'true');
+		expect(check()).toBeDisabled();
+		tile('3').focus();
+		await user.keyboard(' ');
+		await user.click(check());
+		expect(onCheck).toHaveBeenCalledWith([1, 3]);
+	});
+
+	it('keeps the submitted answer unchanged while checking', async () => {
+		const user = userEvent.setup();
+		const onCheck = vi.fn();
+		const { rerender } = render(<RecallBoard item={item} busy={false} onCheck={onCheck} />);
+		await user.click(tile('Huế'));
+		await user.click(check());
+		rerender(<RecallBoard item={item} busy onCheck={onCheck} />);
+		expect(tile('Huế')).toBeDisabled();
+		expect(screen.getByRole('button', { name: M.reset })).toBeDisabled();
+		expect(screen.getByRole('button', { name: M.checking })).toBeDisabled();
+		rerender(<RecallBoard item={item} busy={false} onCheck={onCheck} />);
+		expect(tile('Huế')).toHaveAttribute('aria-pressed', 'true');
+		expect(check()).toBeEnabled();
+	});
+
 	it('shows a row of spaces when the prompt is a question', () => {
 		const question = turn('recall', 'Which city is the capital?', ['Huế', 'Hà Nội'], 1);
 		render(<RecallBoard item={question} busy={false} onCheck={vi.fn()} />);

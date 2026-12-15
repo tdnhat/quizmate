@@ -45,7 +45,9 @@ export default function BuildBoard({ item, busy, onCheck }: BoardProps) {
 							target={slots.target === i}
 							locked={slots.locked}
 							onSelect={() => slots.select(i)}
-							onDropTile={(tile) => slots.drop(tile, i)}
+							onDropTile={
+								busy || slots.locked ? undefined : (tile) => slots.drop(tile, i)
+							}
 						/>
 					))}
 				</div>
@@ -65,6 +67,7 @@ export default function BuildBoard({ item, busy, onCheck }: BoardProps) {
 					</p>
 				)}
 			</div>
+			<p className="type-small font-semibold text-text-subtle">{M.choices}</p>
 			<div role="group" aria-label={M.choices} className="flex flex-wrap gap-3">
 				{item.choices.map(({ id, text }) => {
 					const used = slots.values.includes(id);
@@ -77,7 +80,7 @@ export default function BuildBoard({ item, busy, onCheck }: BoardProps) {
 							disabled={slots.locked || (!used && slots.target < 0)}
 							className="justify-center"
 							onClick={() => slots.tap(id)}
-							{...(!slots.locked && !used ? dragTile(id) : {})}
+							{...(!busy && !slots.locked && !used ? dragTile(id) : {})}
 						>
 							{text}
 						</AnswerTile>

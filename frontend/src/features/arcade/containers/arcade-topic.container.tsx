@@ -38,36 +38,41 @@ export default function ArcadeTopicContainer() {
 	return (
 		<div className="page-reading space-y-6">
 			<PageHeader
-				actions={t && (
-					<div className="flex flex-wrap gap-3">
-						{t.activeSessionId && (
+				actions={
+					t && (
+						<div className="flex flex-wrap gap-3">
+							{t.activeSessionId && (
+								<Button
+									size="lg"
+									onClick={() => navigate(R.arcadeSession(t.activeSessionId!))}
+								>
+									<Play aria-hidden="true" />
+									{M.continue}
+								</Button>
+							)}
+							{t.reviewCount > 0 && (
+								<Button
+									size="lg"
+									variant={t.activeSessionId ? 'outline' : 'default'}
+									disabled={start.isPending}
+									onClick={() => begin(true)}
+								>
+									{M.review(t.reviewCount)}
+								</Button>
+							)}
 							<Button
 								size="lg"
-								onClick={() => navigate(R.arcadeSession(t.activeSessionId!))}
+								variant={t.activeSessionId || t.reviewCount ? 'outline' : 'default'}
+								disabled={start.isPending}
+								onClick={() => begin(false)}
 							>
-								<Play aria-hidden="true" />
-								{M.continue}
+								{!t.activeSessionId && <Play aria-hidden="true" />}
+								{t.activeSessionId ? M.startNew : M.start}
 							</Button>
-						)}
-						<Button
-							size="lg"
-							variant={t.activeSessionId ? 'outline' : 'default'}
-							disabled={start.isPending}
-							onClick={() => begin(false)}
-						>
-							{!t.activeSessionId && <Play aria-hidden="true" />}
-							{t.activeSessionId ? M.startNew : M.start}
-						</Button>
-						<Button
-							size="lg"
-							variant="outline"
-							disabled={!t.reviewCount || start.isPending}
-							onClick={() => begin(true)}
-						>
-							{M.review(t.reviewCount)}
-						</Button>
-					</div>
-				)}
+						</div>
+					)
+				}
+				subtitle={M.howToPlay}
 				isLoading={!t}
 				title={t?.name}
 				eyebrow={t && `${t.subject} · ${t.grade}`}

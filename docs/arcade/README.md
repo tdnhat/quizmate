@@ -8,6 +8,7 @@ Students open `/arcade` when the frontend is built with `VITE_ARCADE_PRACTICE=tr
 - [API, data model and import](14-arcade-api.md)
 - [Frontend routes and session recovery](15-arcade-frontend.md)
 - [Validation, remaining pilot checks and rollback](16-arcade-validation-and-rollout.md)
+- [Arcade UI/UX upgrade plan](17-arcade-ux-plan.md)
 - [Development prototype](13-arcade-prototype.md) at `/__arcade` uses fixtures.
 
 ## Earlier Solo pilot

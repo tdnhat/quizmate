@@ -1,5 +1,5 @@
 import type { ComponentProps, DragEvent, ReactNode } from 'react';
-import { Check, CheckCircle2, RotateCcw, X, XCircle } from '@/shared/icons';
+import { Check, CheckCircle2, RotateCcw, XCircle } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { cn } from '@/lib/cn';
 import { ARCADE_MESSAGES } from '../../configurations/messages.const';
@@ -117,6 +117,7 @@ export function AnswerSlot({
 				locked && state !== 'idle' ? `${name}, ${defaultLabels[state] ?? ''}` : name
 			}
 			aria-pressed={locked ? undefined : target}
+			aria-description={target && !locked ? M.target : undefined}
 			disabled={locked}
 			onClick={onSelect}
 			onDragOver={(event) => onDropTile && event.preventDefault()}
@@ -127,21 +128,26 @@ export function AnswerSlot({
 			}}
 			className={cn(
 				tileBase,
-				'justify-center',
-				inline ? 'mx-1 inline-flex min-h-11 min-w-24 align-middle' : 'flex-1',
+				'max-w-full flex-wrap justify-center gap-x-2 gap-y-1',
+				inline
+					? 'mx-1 inline-flex min-h-11 min-w-24 align-middle'
+					: 'min-w-20 flex-1 px-1 sm:min-w-24 sm:px-3',
 				empty
 					? 'border-dashed border-border-control bg-surface-muted'
 					: tileStates[state === 'idle' ? 'selected' : state],
-				target && !locked && 'ring-2 ring-focus-ring ring-offset-2',
+				target &&
+					!locked &&
+					'border-brand-default bg-brand-subtle text-brand-on-subtle ring-2 ring-focus-ring ring-offset-2',
 			)}
 		>
-			{empty ? (
-				<span className="type-numeric text-text-subtle">{index + 1}</span>
-			) : (
+			<span className="type-small font-medium">
+				{target && !locked && <span aria-hidden="true">→ </span>}
+				{M.space(index + 1)}
+			</span>
+			{!empty && (
 				<>
-					<StateIcon state={state === 'idle' ? 'idle' : state} />
-					<span>{text}</span>
-					{!locked && <X aria-hidden="true" className="size-4 shrink-0" />}
+					<StateIcon state={state} />
+					<strong className="min-w-0">{text}</strong>
 				</>
 			)}
 		</button>
@@ -155,6 +161,7 @@ interface FrameProps {
 	complete: boolean;
 	/** Read out after each change, such as "2 of 3 spaces filled". */
 	status: string;
+	hint?: string;
 	onCheck: () => void;
 	onReset?: () => void;
 	onUndo?: () => void;
@@ -170,6 +177,7 @@ export function BoardFrame({
 	busy,
 	complete,
 	status,
+	hint,
 	onCheck,
 	onReset,
 	onUndo,
@@ -184,19 +192,29 @@ export function BoardFrame({
 				aria-label={M.label}
 				className="space-y-5 sm:rounded-container sm:border sm:border-border-default sm:bg-surface-default sm:p-6"
 			>
-				{children}
+				<fieldset disabled={busy} className="min-w-0 space-y-4">
+					{children}
+				</fieldset>
 				<p className="sr-only" role="status">
 					{status}
 				</p>
 			</section>
 			{!locked && (
 				<ActionBar>
+					{!complete && !busy && (
+						<p
+							aria-hidden="true"
+							className="type-small mr-auto basis-full text-text-subtle sm:basis-auto"
+						>
+							{hint ?? status}
+						</p>
+					)}
 					{onUndo && (
 						<Button
 							size="lg"
 							variant="ghost"
 							className="max-sm:px-3"
-							disabled={!canUndo}
+							disabled={busy || !canUndo}
 							onClick={onUndo}
 						>
 							{M.undo}
@@ -207,7 +225,7 @@ export function BoardFrame({
 							size="lg"
 							variant="ghost"
 							className="max-sm:px-3"
-							disabled={!canReset}
+							disabled={busy || !canReset}
 							onClick={onReset}
 						>
 							<RotateCcw aria-hidden="true" />
@@ -221,7 +239,7 @@ export function BoardFrame({
 						aria-busy={busy}
 						onClick={onCheck}
 					>
-						{ARCADE_MESSAGES.check}
+						{busy ? M.checking : ARCADE_MESSAGES.check}
 					</Button>
 				</ActionBar>
 			)}

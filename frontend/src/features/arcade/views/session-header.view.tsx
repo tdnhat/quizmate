@@ -5,13 +5,14 @@ import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
 
 interface Props {
 	topic?: string;
+	retry: boolean;
 	/** Turns in the current round, in order, and whether each one is checked. */
 	turns: { position: number; checked: boolean }[];
 	current: number;
 	onExit: () => void;
 }
 
-export function SessionHeader({ topic, turns, current, onExit }: Props) {
+export function SessionHeader({ topic, turns, current, onExit, retry }: Props) {
 	const answered = turns.filter((turn) => turn.checked).length;
 	return (
 		<header className="sticky top-0 z-20 border-b border-border-default bg-background-default">
@@ -25,6 +26,11 @@ export function SessionHeader({ topic, turns, current, onExit }: Props) {
 						<ChevronLeft aria-hidden="true" />
 						{M.exit}
 					</Button>
+					{retry && (
+						<span className="type-small shrink-0 rounded-control bg-brand-subtle px-2 py-1 text-brand-on-subtle">
+							{M.round.retry}
+						</span>
+					)}
 					<strong className="min-w-0 flex-1 truncate text-center" title={topic}>
 						{topic}
 					</strong>
@@ -42,14 +48,14 @@ export function SessionHeader({ topic, turns, current, onExit }: Props) {
 	);
 }
 
-export function SegmentedProgress({ turns, current }: Omit<Props, 'topic' | 'onExit'>) {
+export function SegmentedProgress({ turns, current }: Pick<Props, 'turns' | 'current'>) {
 	return (
 		<div className="flex gap-1" aria-hidden="true">
 			{turns.map((turn) => (
 				<span
 					key={turn.position}
 					className={cn(
-						'h-1.5 flex-1 transition-colors duration-(--duration-fast) motion-reduce:transition-none',
+						'h-2 flex-1 rounded-full transition-colors duration-(--duration-fast) motion-reduce:transition-none',
 						turn.checked
 							? 'bg-brand-default'
 							: turn.position === current

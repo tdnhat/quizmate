@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -106,6 +106,19 @@ describe('Arcade session', () => {
 		expect(
 			await screen.findByRole('heading', { name: 'Which number is prime?' }),
 		).toBeInTheDocument();
+	});
+
+	it('submits only once when Check is activated twice before the next render', async () => {
+		const user = userEvent.setup();
+		const { check } = openSession();
+		await user.click(await screen.findByRole('button', { name: 'Nine' }));
+		const button = screen.getByRole('button', { name: M.check });
+		act(() => {
+			button.click();
+			button.click();
+		});
+		await screen.findByRole('heading', { name: M.correct });
+		expect(check).toHaveBeenCalledTimes(1);
 	});
 
 	it('checks each turn, resends a lost answer once and finishes', async () => {

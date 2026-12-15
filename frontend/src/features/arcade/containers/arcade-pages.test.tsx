@@ -7,6 +7,7 @@ import { ApiError } from '@/shared/api/api-error';
 import { arcadeApi } from '../api/arcade.api';
 import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
 import type { ArcadeItemResponse } from '../models/response/arcade.response';
+import ArcadeHomeContainer from './arcade-home.container';
 import ArcadeHistoryContainer from './arcade-history.container';
 import ArcadeSummaryContainer from './arcade-summary.container';
 
@@ -50,6 +51,7 @@ function renderAt(path: string) {
 		>
 			<MemoryRouter initialEntries={[path]}>
 				<Routes>
+					<Route path="/arcade" element={<ArcadeHomeContainer />} />
 					<Route path="/arcade/history" element={<ArcadeHistoryContainer />} />
 					<Route
 						path="/arcade/sessions/:sessionId/summary"
@@ -61,6 +63,42 @@ function renderAt(path: string) {
 		</QueryClientProvider>,
 	);
 }
+
+describe('Arcade home', () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	it('links directly to each unfinished session and filters without repeating topics', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(arcadeApi, 'topics').mockResolvedValue([
+			{ ...topic, id: 1, name: 'Fractions', activeSessionId: 11, reviewCount: 0 },
+			{ ...topic, activeSessionId: 12 },
+		]);
+		renderAt('/arcade');
+		const resume = (name: string) => ({ name: `${M.resume} · ${name}` });
+		expect(await screen.findByRole('link', resume('Fractions'))).toHaveAttribute(
+			'href',
+			'/arcade/sessions/11',
+		);
+		expect(screen.getByRole('link', resume(topic.name))).toHaveAttribute(
+			'href',
+			'/arcade/sessions/12',
+		);
+		expect(screen.getAllByText(topic.name)).toHaveLength(1);
+		await user.click(screen.getByRole('button', { name: M.needsReview }));
+		expect(screen.queryByText('Fractions')).not.toBeInTheDocument();
+		expect(screen.getByText(topic.name)).toBeInTheDocument();
+	});
+
+	it('distinguishes an empty review list from an empty catalogue', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(arcadeApi, 'topics').mockResolvedValue([{ ...topic, reviewCount: 0 }]);
+		renderAt('/arcade');
+		await screen.findByText(topic.name);
+		await user.click(screen.getByRole('button', { name: M.needsReview }));
+		expect(screen.getByText(M.caughtUp)).toBeInTheDocument();
+		expect(screen.queryByText(M.emptyTitle)).not.toBeInTheDocument();
+	});
+});
 
 describe('Arcade summary', () => {
 	afterEach(() => vi.restoreAllMocks());
@@ -92,7 +130,10 @@ describe('Arcade summary', () => {
 			.closest('article')!;
 		expect(second).not.toHaveTextContent('___');
 		expect(within(second).getByText(M.stillToReview)).toBeInTheDocument();
-		expect(screen.getByRole('button', { name: M.review(1) })).toBeEnabled();
+		expect(await screen.findByRole('button', { name: M.review(1) })).toBeEnabled();
+		expect(screen.getAllByRole('article')).toEqual([second, first]);
+		expect(first.querySelector('details')).not.toHaveAttribute('open');
+		expect(second.querySelector('details')).toHaveAttribute('open');
 	});
 
 	it('returns to an unfinished session', async () => {
@@ -149,17 +190,26 @@ describe('Arcade history', () => {
 		const user = userEvent.setup();
 		vi.spyOn(arcadeApi, 'topics').mockResolvedValue([topic]);
 		const history = vi.spyOn(arcadeApi, 'history').mockResolvedValue({
-			items: [], totalCount: 0, page: 1, pageSize: 20,
+			items: [],
+			totalCount: 0,
+			page: 1,
+			pageSize: 20,
 		});
 		renderAt('/arcade/history?topic=2&page=3');
 		await screen.findByText(M.historyFilteredEmpty);
 		expect(history).toHaveBeenCalledWith(2, { page: 3, pageSize: 20 }, expect.anything());
-		await user.click(await screen.findByRole('button', {
-			name: 'Remove ' + M.topicFilter + ': ' + topic.name,
-		}));
-		await waitFor(() => expect(history).toHaveBeenLastCalledWith(
-			undefined, { page: 1, pageSize: 20 }, expect.anything(),
-		));
+		await user.click(
+			await screen.findByRole('button', {
+				name: 'Remove ' + M.topicFilter + ': ' + topic.name,
+			}),
+		);
+		await waitFor(() =>
+			expect(history).toHaveBeenLastCalledWith(
+				undefined,
+				{ page: 1, pageSize: 20 },
+				expect.anything(),
+			),
+		);
 		expect(await screen.findByText(M.historyEmpty)).toBeInTheDocument();
 	});
 

@@ -59,6 +59,7 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 		writeView(run.id, position);
 	};
 	const heading = useRef<HTMLHeadingElement>(null);
+	const submitting = useRef(false);
 	const feedbackRef = useRef<HTMLDivElement>(null);
 
 	const state = sessionState(run.items);
@@ -89,9 +90,17 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 	const actionError = retry.error ?? finish.error;
 
 	function submit(answer: number[]) {
+		// Enter can fire twice before the mutation state disables Check.
+		if (submitting.current || feedback) return;
+		submitting.current = true;
 		check.mutate(
 			{ position: item.position, answer },
-			{ onSuccess: (result) => setViewing(result.position) },
+			{
+				onSuccess: (result) => setViewing(result.position),
+				onSettled: () => {
+					submitting.current = false;
+				},
+			},
 		);
 	}
 
@@ -108,6 +117,7 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 		<ActionBarTarget.Provider value={bar}>
 			<div className="flex min-h-dvh flex-col">
 				<SessionHeader
+					retry={item.isRetry}
 					topic={topic.data?.name}
 					turns={state.round.map((turn) => ({
 						position: turn.position,

@@ -44,38 +44,14 @@ export default function ArcadeSummaryContainer() {
 			{ onSuccess: (sessionId) => navigate(R.arcadeSession(sessionId)) },
 		);
 	const due = t?.reviewCount ?? 0;
+	const corrected = new Set(s.correctedPositions);
+	const mistakes = [...s.mistakes].sort(
+		(a, b) => Number(corrected.has(a.position)) - Number(corrected.has(b.position)),
+	);
 
 	return (
 		<div className="page-reading space-y-6">
 			<PageHeader
-				actions={(
-					<div className="flex flex-wrap gap-3">
-						<Button
-							size="lg"
-							variant={due ? 'default' : 'outline'}
-							disabled={!due || start.isPending}
-							onClick={() => begin(true)}
-						>
-							{M.review(due)}
-						</Button>
-						<Button
-							size="lg"
-							variant={due ? 'outline' : 'default'}
-							disabled={start.isPending}
-							onClick={() => begin(false)}
-						>
-							<Play aria-hidden="true" />
-							{M.practiceAgain}
-						</Button>
-						<Button
-							size="lg"
-							variant="ghost"
-							onClick={() => navigate(R.arcadeTopic(s.topicId))}
-						>
-							{M.backToTopic}
-						</Button>
-					</div>
-				)}
 				title={M.summary}
 				eyebrow={t?.name}
 				subtitle={formatDateTime(s.finishedAt)}
@@ -90,12 +66,46 @@ export default function ArcadeSummaryContainer() {
 				<p className="type-display font-mono tabular-nums">
 					{s.firstCorrect} / {s.total}
 				</p>
-				<p>{M.summaryLine(s.corrected, s.remaining)}</p>
+				<p>
+					{s.firstCorrect === s.total
+						? M.perfect
+						: M.summaryLine(s.corrected, s.remaining)}
+				</p>
+				{t && (
+					<p className="type-small text-text-subtle">
+						{M.topicReview} · {M.toReview(due)}
+					</p>
+				)}
 			</section>
+			<div className="grid gap-3 sm:flex sm:flex-wrap">
+				{due > 0 && (
+					<Button size="lg" disabled={start.isPending} onClick={() => begin(true)}>
+						{M.review(due)}
+					</Button>
+				)}
+				<Button
+					size="lg"
+					variant={due ? 'outline' : 'default'}
+					onClick={() => navigate(R.arcade)}
+				>
+					{M.anotherTopic}
+				</Button>
+				{t && (
+					<Button
+						size="lg"
+						variant="outline"
+						disabled={start.isPending}
+						onClick={() => begin(false)}
+					>
+						<Play aria-hidden="true" />
+						{M.practiceAgain}
+					</Button>
+				)}
+			</div>
 			{s.mistakes.length > 0 && (
 				<section className="space-y-3">
 					<h2 className="type-h2">{M.mistakes}</h2>
-					{s.mistakes.map((item) => {
+					{mistakes.map((item) => {
 						const challenge = toChallenge(item);
 						return (
 							<article
@@ -106,7 +116,7 @@ export default function ArcadeSummaryContainer() {
 									<span className="type-small text-text-subtle">
 										{gameNames[item.game]}
 									</span>
-									{s.correctedPositions.includes(item.position) ? (
+									{corrected.has(item.position) ? (
 										<StatusBadge tone="success">{M.correctedBadge}</StatusBadge>
 									) : (
 										<StatusBadge tone="warning">{M.stillToReview}</StatusBadge>
@@ -115,30 +125,38 @@ export default function ArcadeSummaryContainer() {
 								<h3 className="type-h3">
 									<PromptText prompt={item.prompt} slots={item.slots} />
 								</h3>
-								{item.steps.length > 0 && (
-									<ol className="list-inside list-decimal">
-										{item.steps.map((step, i) => (
-											<li key={i}>{step}</li>
-										))}
-									</ol>
-								)}
-								{item.feedback && (
-									<>
-										<p>
-											{M.yourAnswer} ·{' '}
-											{describe(challenge, item.feedback.answer)}
-										</p>
-										<p>
-											{M.correctAnswer} ·{' '}
-											<strong>
-												{describe(challenge, item.feedback.solution)}
-											</strong>
-										</p>
-										<p className="text-text-subtle">
-											{item.feedback.explanation}
-										</p>
-									</>
-								)}
+								<details
+									open={!corrected.has(item.position)}
+									className="space-y-2 wrap-anywhere"
+								>
+									<summary className="cursor-pointer py-2 font-medium text-brand-default">
+										{M.seeExplanation}
+									</summary>
+									{item.steps.length > 0 && (
+										<ol className="list-inside list-decimal">
+											{item.steps.map((step, i) => (
+												<li key={i}>{step}</li>
+											))}
+										</ol>
+									)}
+									{item.feedback && (
+										<>
+											<p>
+												{M.yourAnswer} ·{' '}
+												{describe(challenge, item.feedback.answer)}
+											</p>
+											<p>
+												{M.correctAnswer} ·{' '}
+												<strong>
+													{describe(challenge, item.feedback.solution)}
+												</strong>
+											</p>
+											<p className="text-text-subtle">
+												{item.feedback.explanation}
+											</p>
+										</>
+									)}
+								</details>
 							</article>
 						);
 					})}
