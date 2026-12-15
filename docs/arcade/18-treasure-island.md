@@ -75,3 +75,10 @@ Agent-browser trên Chrome headless với bản sao frontend trong /tmp. Chọn 
 ## Bản Student
 
 Mở Treasure Island từ /arcade để dùng [đồng bộ campaign](14-arcade-api.md). Bản dev /__arcade giữ cách lưu cục bộ. Khi có hai bản khác nhau, chọn bản muốn tiếp tục trước khi chơi. Âm thanh và chuyển động thuộc thiết bị. Không chuyển dữ liệu guest sang tài khoản Student.
+
+### Kiểm tra bản lưu Student ngày 15/12/2026
+
+- [x] Docker local, PostgreSQL quizmate_dev. API tự áp dụng AddTreasureProgress sau AddArcadePractice. GET không đăng nhập trả 401.
+- [x] Agent-browser đăng nhập Student, mở /arcade/treasure-island, chơi mới. Bản lưu version 1 có Level 0, Stage 0. Nhặt 2 và 8, server lưu version 2 với Stage 1.
+- [x] Xóa riêng bản lưu game trong trình duyệt thử nghiệm, tải lại và chọn Tiếp tục. Game hiển thị “Nhặt 2 số lẻ”. Server lưu version 3 với Stage 1.
+- [ ] Xác minh xung đột đồng thời, tách quyền giữa hai Student và luồng chấm câu hỏi qua phiên luyện tập thật.
