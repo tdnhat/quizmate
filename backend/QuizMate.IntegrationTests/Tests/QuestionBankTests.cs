@@ -4,6 +4,7 @@ using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Curriculum.Requests;
 using QuizMate.Contracts.QuestionBank.Requests;
 using QuizMate.Contracts.QuestionBank.Responses;
+using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Enums;
 using QuizMate.IntegrationTests.Infrastructure;
@@ -373,6 +374,33 @@ public sealed class QuestionBankTests(QuizMateApiFactory api)
         var quiz = await api.Client(teacher).GetAsync<QuizResponse>($"/api/quizzes/{quizId}/draft");
 
         Assert.Equal(publicRequest.Text, Assert.Single(quiz.Questions).Text);
+    }
+
+    [Fact]
+    public async Task DeleteQuiz_WithImageImportedFromBank_KeepsTheBankItemImage()
+    {
+        var teacher = await CreateTeacherAsync();
+        var otherTeacher = await CreateTeacherAsync();
+        var client = api.Client(teacher);
+        using var file = TestApi.PngUpload();
+        var imageUrl = (await (await client.PostAsync("/api/quizzes/question-images", file))
+            .ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK)).ThumbnailUrl;
+        var publicId = Path.GetFileNameWithoutExtension(imageUrl);
+        var itemRequest = ItemRequest(isPublic: true);
+        itemRequest.ImageUrl = imageUrl;
+        var itemId = await CreateItemAsync(teacher, itemRequest);
+        var quiz = await api.CreateQuizAsync(teacher, questionCount: 1, isPublic: false);
+        await (await ImportAsync(teacher, quiz.Id, itemId)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        await (await client.DeleteAsync($"/api/quizzes/{quiz.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        Assert.True(api.Images.Exists(imageUrl));
+        Assert.Equal(imageUrl, (await GetItemAsync(teacher, itemId)).ImageUrl);
+        await (await api.Client(otherTeacher).DeleteAsync($"/api/quizzes/question-images/{publicId}"))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.DeleteAsync($"/api/quizzes/question-images/{publicId}"))
+            .ShouldHaveStatus(HttpStatusCode.Conflict);
+        Assert.True(api.Images.Exists(imageUrl));
     }
 
     #endregion

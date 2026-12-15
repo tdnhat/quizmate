@@ -28,10 +28,12 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
         public Task<bool> IsImageInUseAsync(string publicId, CancellationToken cancellationToken) =>
             IsImageInUseAsync(publicId, null, publishedCopiesOnly: false, cancellationToken);
 
-        public Task<bool> IsImageUsedByPublishedCopyAsync(string publicId, CancellationToken cancellationToken) =>
+        public Task<bool> IsImageUsedByPublishedCopyOrBankItemAsync(string publicId, CancellationToken cancellationToken) =>
             IsImageInUseAsync(publicId, null, publishedCopiesOnly: true, cancellationToken);
 
         // Drafts and published copies both count, so a published image survives later draft edits.
+        // Question bank items always count: importing an item copies its image URL into a quiz draft,
+        // so cleaning up after that quiz must not delete the image the bank item still shows.
         private async Task<bool> IsImageInUseAsync(string publicId
             , int? excludedUserId
             , bool publishedCopiesOnly
@@ -48,7 +50,10 @@ namespace QuizMate.Infrastructure.Repositories.Quizzes
                 || await Context.Questions.AnyAsync(question =>
                     (!publishedCopiesOnly || question.Quiz.Status == QuizStatus.PublishedCopy)
                     && (excludedUserId == null || question.Quiz.OwnerId != excludedUserId)
-                    && question.ImageUrl != null && EF.Functions.Like(question.ImageUrl, pattern, "\\"), cancellationToken);
+                    && question.ImageUrl != null && EF.Functions.Like(question.ImageUrl, pattern, "\\"), cancellationToken)
+                || await Context.QuestionBankItems.AnyAsync(bankItem =>
+                    (excludedUserId == null || bankItem.OwnerId != excludedUserId)
+                    && bankItem.ImageUrl != null && EF.Functions.Like(bankItem.ImageUrl, pattern, "\\"), cancellationToken);
         }
 
         public Task<Quiz?> GetWithQuestionsAsync(int id

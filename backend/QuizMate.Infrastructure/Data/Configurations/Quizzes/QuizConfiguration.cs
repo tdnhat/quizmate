@@ -114,6 +114,12 @@ namespace QuizMate.Infrastructure.Data.Configurations.Quizzes
             entity.HasIndex(quiz => new { quiz.OwnerId, quiz.Status })
                 .HasDatabaseName("ix_quizzes_owner_status");
 
+            // Image cleanup matches LIKE '%/{publicId}.%', which only a trigram index can serve.
+            entity.HasIndex(quiz => quiz.Thumbnail)
+                .HasMethod("gin")
+                .HasOperators("gin_trgm_ops")
+                .HasDatabaseName("ix_quizzes_thumbnail_trgm");
+
             // Stored as text[] so a tag may contain commas and queries can filter by tag through the GIN index.
             entity.HasIndex(quiz => quiz.Tags)
                 .HasMethod("gin")

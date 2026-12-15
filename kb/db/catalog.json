@@ -2578,6 +2578,13 @@
         },
         {
           "properties": [
+            "ImageUrl"
+          ],
+          "unique": false,
+          "name": "ix_questions_image_url_trgm"
+        },
+        {
+          "properties": [
             "TopicId"
           ],
           "unique": false,
@@ -2906,6 +2913,13 @@
           ],
           "unique": false,
           "name": "ix_question_bank_items_tags"
+        },
+        {
+          "properties": [
+            "ImageUrl"
+          ],
+          "unique": false,
+          "name": "ix_question_bank_items_image_url_trgm"
         }
       ],
       "check_constraints": [
@@ -3167,6 +3181,13 @@
           ],
           "unique": false,
           "name": "ix_quizzes_owner_status"
+        },
+        {
+          "properties": [
+            "Thumbnail"
+          ],
+          "unique": false,
+          "name": "ix_quizzes_thumbnail_trgm"
         },
         {
           "properties": [
@@ -4224,6 +4245,13 @@
           "unique": false,
           "name": "ix_result_pending_analytics",
           "filter": "NOT analytics_processed"
+        },
+        {
+          "properties": [
+            "UserId"
+          ],
+          "unique": false,
+          "name": "IX_result_UserId"
         },
         {
           "properties": [

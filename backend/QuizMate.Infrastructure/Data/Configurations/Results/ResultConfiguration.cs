@@ -69,6 +69,10 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 .HasDatabaseName("ix_result_pending_analytics")
                 .HasFilter("NOT analytics_processed");
 
+            // The partial index above only covers unprocessed results, so lookups by user keep their own index.
+            entity.HasIndex(result => result.UserId)
+                .HasDatabaseName("IX_result_UserId");
+
             entity.HasIndex(result => result.PublishedId)
                 .HasDatabaseName("ix_results_published_id");
 

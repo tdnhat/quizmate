@@ -37,7 +37,7 @@ Tables: `Quizzes`, `Questions`, `Answers`, `quiz_publish_trackings`, `quiz_revie
 ## Jobs and realtime
 
 - `PublishQuizJob` handles publishes exceeding `QuizPublishDefaults.InlineQuestionLimit`, delegating to `IQuizPublishExecutor` and pushing `QuizPublishSucceeded` / `QuizPublishFailed` via `IQuizPublishRealtimePusher`.
-- `OnDeleteQuizThumbnailJob` removes unreferenced images from `IImageStorage` after commit.
+- `OnDeleteQuizThumbnailJob` removes unreferenced images from `IImageStorage` after commit. An image counts as referenced while any quiz, question or question bank item URL contains its public id. Bank imports copy image URLs into drafts, and trigram indexes serve the `LIKE` match.
 
 ## Permissions
 

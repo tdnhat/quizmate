@@ -50,9 +50,9 @@ namespace QuizMate.Application.Quizzes.Commands.QuizImages
                 throw new ForbiddenException("The image is used by another user's quiz.");
             }
 
-            if (await _quizRepo.IsImageUsedByPublishedCopyAsync(publicId, cancellationToken))
+            if (await _quizRepo.IsImageUsedByPublishedCopyOrBankItemAsync(publicId, cancellationToken))
             {
-                throw new ConflictException("The image is used by a published quiz version.");
+                throw new ConflictException("The image is used by a published quiz version or a question bank item.");
             }
 
             await _imageStorage.DestroyThumbnailAsync(publicId, cancellationToken);
