@@ -5,10 +5,10 @@ using QuizMate.Contracts.Results.Responses;
 
 namespace QuizMate.Application.Results.Queries.Results
 {
-    public record GetAllResultsQuery(ListAllResultsRequest Request) : IQuery<PagingResult<ResultResponse>>;
+    public record GetAllResultsQuery(ListAllResultsRequest Request) : IQuery<PagingResult<ResultSummaryResponse>>;
 
     internal sealed class GetAllResultsQueryHandler
-        : IQueryHandler<GetAllResultsQuery, PagingResult<ResultResponse>>
+        : IQueryHandler<GetAllResultsQuery, PagingResult<ResultSummaryResponse>>
     {
         private readonly IResultQueryService _resultQueryService;
 
@@ -17,14 +17,14 @@ namespace QuizMate.Application.Results.Queries.Results
             _resultQueryService = resultQueryService;
         }
 
-        public Task<PagingResult<ResultResponse>> HandleAsync(GetAllResultsQuery query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<ResultSummaryResponse>> HandleAsync(GetAllResultsQuery query, CancellationToken cancellationToken) =>
             _resultQueryService.ListAllAsync(query.Request, cancellationToken);
     }
 
-    public record GetMyResultsQuery(PagingRequest Request) : IQuery<PagingResult<ResultResponse>>;
+    public record GetMyResultsQuery(PagingRequest Request) : IQuery<PagingResult<ResultSummaryResponse>>;
 
     internal sealed class GetMyResultsQueryHandler
-        : IQueryHandler<GetMyResultsQuery, PagingResult<ResultResponse>>
+        : IQueryHandler<GetMyResultsQuery, PagingResult<ResultSummaryResponse>>
     {
         private readonly IResultQueryService _resultQueryService;
 
@@ -33,7 +33,7 @@ namespace QuizMate.Application.Results.Queries.Results
             _resultQueryService = resultQueryService;
         }
 
-        public Task<PagingResult<ResultResponse>> HandleAsync(GetMyResultsQuery query, CancellationToken cancellationToken) =>
+        public Task<PagingResult<ResultSummaryResponse>> HandleAsync(GetMyResultsQuery query, CancellationToken cancellationToken) =>
             _resultQueryService.ListMineAsync(query.Request, cancellationToken);
     }
 

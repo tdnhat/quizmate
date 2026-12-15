@@ -167,20 +167,24 @@ namespace QuizMate.Domain.Assignments.Entities
             Status = AssignmentStatus.Published;
         }
 
-        public void EnsureSubmittable(DateTime now)
+        public void EnsureSubmittable(DateTime now) =>
+            EnsureSubmittable(Status, StartAt, Mode, ShowCorrectAnswersAfterDue, DueAt, now);
+
+        public static void EnsureSubmittable(AssignmentStatus status, DateTime? startAt, AssignmentMode mode,
+            bool showCorrectAnswersAfterDue, DateTime? dueAt, DateTime now)
         {
-            if (Status != AssignmentStatus.Published)
+            if (status != AssignmentStatus.Published)
             {
                 throw new ConflictException("This assignment is closed and no longer accepts submissions.");
             }
 
-            if (StartAt.HasValue && now < StartAt.Value)
+            if (now < startAt)
             {
                 throw new BadRequestException("This assignment has not started yet.");
             }
 
             // Once an exam's answers are released, a new attempt could copy them.
-            if (Mode == AssignmentMode.Exam && AreAnswersRevealed(now))
+            if (mode == AssignmentMode.Exam && IsAnswersRevealed(mode, showCorrectAnswersAfterDue, status, dueAt, now))
             {
                 throw new ConflictException("This exam's answers have been released, so it no longer accepts submissions.");
             }

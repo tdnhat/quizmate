@@ -5,6 +5,7 @@ using QuizMate.Domain.Analytics.Repositories;
 using QuizMate.Domain.Enums;
 using Microsoft.Extensions.Options;
 using QuizMate.Application.Abstractions.Email;
+using QuizMate.Domain.Analytics.Entities;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Email.Entities;
 using QuizMate.Domain.Email.Repositories;
@@ -45,7 +46,7 @@ namespace QuizMate.Infrastructure.Email
         public async Task SendWeeklyDigestAsync(int digestId, CancellationToken cancellationToken)
         {
             // The unique parent/student/week row is also the delivery identity.
-            var key = $"weekly-digest-{digestId}";
+            var key = ParentWeeklyDigest.EmailKey(digestId);
             var attempts = await _outboundEmailRepo.GetQuery(e => e.TemplateKey == key)
                 .Select(e => new { e.Status, e.ErrorMessage })
                 .ToListAsync(cancellationToken);

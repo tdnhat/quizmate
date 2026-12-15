@@ -31,7 +31,7 @@ Tables: `QuizSessions`, `QuizSessionParticipants`, `QuizSessionAnswers`.
 
 ## Jobs and realtime
 
-- `IQuizSessionRealtimePusher` (`backend/QuizMate.Application/QuizSessions/Realtime/QuizSessionRealtimePusher.cs`) broadcasts `QuizSessionParticipantJoined`, `QuizSessionParticipantLeft`, `QuizSessionStarted`, `QuizSessionQuestionStarted`, `QuizSessionQuestionCompleted`, `QuizSessionScoreUpdated`, `QuizSessionCompleted`, and `QuizSessionEnded` after commit.
+- `IQuizSessionRealtimePusher` (`backend/QuizMate.Application/QuizSessions/Realtime/QuizSessionRealtimePusher.cs`) broadcasts `QuizSessionParticipantJoined`, `QuizSessionParticipantLeft`, `QuizSessionStarted`, `QuizSessionQuestionStarted`, `QuizSessionQuestionCompleted`, `QuizSessionScoreUpdated`, `QuizSessionCompleted`, and `QuizSessionEnded` after commit. Each push reads one Redis set, the connections subscribed to the session's hub (host and joined participants), with no database query.
 - `CleanAbandonedQuizSessionsJob` runs on a recurring Hangfire schedule (`QuizSessionLifetime.CleanupIntervalMinutes`) registered in `Bootstrapper`.
 
 ## Permissions
@@ -47,6 +47,8 @@ Tables: `QuizSessions`, `QuizSessionParticipants`, `QuizSessionAnswers`.
 - `end` rejects already completed sessions (`409 Conflict`) and broadcasts standings; `close` is idempotent for completed sessions.
 - `QuizSessionParticipant` is its own aggregate root so joining/answering touches one participant row rather than loading the entire session roster.
 - `IQuizSessionResultsProvider` is shared by REST reads and `QuizSessionRealtimePusher`.
+- Answering and the answer key load one published question, never the whole publication. Question order is `Index`, then `Id`, everywhere (`QuizSession.CurrentQuestion`, `FindPublishedQuestionAtAsync`, `GetQuestionPositionAsync`, `FindLiveAsync`); keep them in step.
+- The multiple-choice answer payload format lives in `SubmittedAnswerPayload` (`backend/QuizMate.Domain/Quizzes/Grading/`), shared by the grader and the report.
 
 ## Read next
 

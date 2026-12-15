@@ -5,7 +5,7 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public class UpdateQuizRequest
+    public class UpdateQuizRequest : IQuizContentRequest
     {
         [Required]
         [MaxLength(Quiz.TitleMaxLength)]
@@ -39,5 +39,7 @@ namespace QuizMate.Contracts.Quizzes.Requests
         public bool IsPublic { get; set; } = true;
         public List<string> Tags { get; set; } = [];
         public List<UpdateQuestionRequest> Questions { get; set; } = [];
+
+        IEnumerable<IQuestionContentRequest> IQuizContentRequest.QuestionContents => Questions;
     }
 }

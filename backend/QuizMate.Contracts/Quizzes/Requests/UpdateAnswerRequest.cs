@@ -3,7 +3,7 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public class UpdateAnswerRequest
+    public class UpdateAnswerRequest : IAnswerContentRequest
     {
         [Range(1, int.MaxValue)]
         public int? Id { get; set; }

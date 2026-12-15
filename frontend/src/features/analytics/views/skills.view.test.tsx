@@ -6,6 +6,14 @@ import { SkillsView, MistakesView } from './skills.view';
 import { HeatmapView } from './heatmap.view';
 
 describe('Learning feedback', () => {
+	it('shows the filtered empty state when the filter can be cleared', () => {
+		render(
+			<MemoryRouter>
+				<MistakesView rows={[]} onClear={() => {}} />
+			</MemoryRouter>,
+		);
+		expect(screen.getByText(M.clean)).toBeInTheDocument();
+	});
 	it('shows processing only for a selected subject with pending results', () => {
 		const data = {
 			studentId: 1,
@@ -24,7 +32,7 @@ describe('Learning feedback', () => {
 		);
 		expect(screen.getByText(M.chooseSubject)).toBeInTheDocument();
 		expect(screen.queryByText(M.pending)).not.toBeInTheDocument();
-		expect(screen.getByText(M.clean)).toBeInTheDocument();
+		expect(screen.getByText(M.noMistakes)).toBeInTheDocument();
 		rerender(
 			<MemoryRouter>
 				<SkillsView subject={5} data={data} />

@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using QuizMate.Infrastructure.Data;
 using QuizMate.Contracts.Assignments.Responses;
 using QuizMate.Contracts.Classrooms.Responses;
 using QuizMate.Contracts.Common;
@@ -336,8 +339,16 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         // A practice assignment keeps accepting work after its due date; those attempts are late.
         var pastDue = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, dueAt: DateTime.UtcNow.AddMinutes(-5)));
 
+        var first = await SubmitCreatedAsync(setup, twice, onTime);
         await SubmitCreatedAsync(setup, twice, onTime);
-        await SubmitCreatedAsync(setup, twice, onTime);
+
+        // Simulate equal pass rates with different point scales. The later 2/2 must beat 1/1.
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Results.Where(result => result.Id == first)
+            .ExecuteUpdateAsync(update => update.SetProperty(result => result.Score, 1m)
+                .SetProperty(result => result.MaxScore, 1m));
+
         await SubmitCreatedAsync(setup, late, pastDue);
 
         var teacherClient = api.Client(setup.Teacher);
@@ -346,6 +357,7 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         var twiceRow = onTimeRows.Single(row => row.StudentId == twice.Id);
         Assert.Equal(2, twiceRow.AttemptCount);
         Assert.Equal(2m, twiceRow.BestScore);
+        Assert.Equal(2m, twiceRow.MaxScore);
         Assert.Equal(1d, twiceRow.BestPassRate);
         Assert.NotNull(twiceRow.LastSubmittedAt);
         Assert.False(twiceRow.IsLate);
@@ -362,6 +374,40 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         Assert.Equal(1, lateRow.AttemptCount);
         Assert.True(lateRow.IsLate);
         Assert.Equal("Late", lateRow.SubmissionStatus);
+
+        var gradebook = await teacherClient.GetAsync<ClassroomGradebookResponse>($"/api/classrooms/{setup.ClassroomId}/gradebook");
+        foreach (var id in new[] { onTime, pastDue })
+        {
+            var submissions = await teacherClient.GetAsync<List<AssignmentSubmissionSummaryResponse>>($"/api/assignments/{id}/submissions");
+            foreach (var submission in submissions)
+            {
+                var cell = gradebook.Students.Single(student => student.StudentId == submission.StudentId)
+                    .Cells.Single(candidate => candidate.AssignmentId == id);
+                Assert.Equal(submission.AttemptCount, cell.AttemptCount);
+                Assert.Equal(submission.BestScore, cell.BestScore);
+                Assert.Equal(submission.MaxScore, cell.MaxScore);
+                Assert.Equal(submission.BestPassRate, cell.BestPassRate);
+                Assert.Equal(submission.SubmissionStatus, cell.SubmissionStatus);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Upcoming_ReturnsNearestUnattemptedThenUndated()
+    {
+        var setup = await CreateClassAsync(studentCount: 1);
+        var student = setup.Students[0];
+        var nearest = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, dueAt: DateTime.UtcNow.AddDays(1)));
+        var later = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, dueAt: DateTime.UtcNow.AddDays(2)));
+        var undated = await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id));
+        await CreateAssignmentAsync(setup, AssignmentRequest(setup.Quiz.Id, dueAt: DateTime.UtcNow.AddDays(-1)));
+
+        foreach (var id in new[] { nearest, later, undated })
+        {
+            var page = await api.Client(student).GetAsync<PagingResult<AssignmentResponse>>("/api/assignments/mine?upcoming=true&pageSize=1");
+            Assert.Equal(id, Assert.Single(page.Items).Id);
+            await SubmitCreatedAsync(setup, student, id);
+        }
     }
 
     [Fact]

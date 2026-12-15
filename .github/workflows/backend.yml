@@ -54,7 +54,8 @@ jobs:
           required=true
           if [[ -n "$base" ]] && git cat-file -e "$base^{commit}" 2>/dev/null; then
             changes="$(git diff --name-only --no-renames "$base" HEAD -- \
-              backend/ quizmate.sln .dockerignore .github/workflows/backend.yml tools/ci/)"
+              backend/ quizmate.sln .dockerignore .github/workflows/backend.yml \
+              .github/workflows/release.yml tools/ci/)"
             if [[ -z "$changes" ]]; then
               required=false
             fi

@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { parseEntityId } from '@/lib/entity-id';
-import type { Filter } from '../models/analytics';
+import type { ListMistakesRequest as Filter } from '../models/request/list-mistakes.request';
 
 export function useAnalyticsFilter(defaultSubject?: number | null) {
 	const [params, setParams] = useSearchParams();

@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using QuizMate.Domain.Classrooms.Repositories;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Assignments.Repositories;
@@ -10,9 +11,12 @@ namespace QuizMate.Infrastructure.Repositories.Assignments
     public sealed class AssignmentRepository
         : Repository<Assignment>, IAssignmentRepository
     {
-        public AssignmentRepository(IDbFactory dbFactory)
+        private readonly IClassroomMemberRepository _members;
+
+        public AssignmentRepository(IDbFactory dbFactory, IClassroomMemberRepository members)
             : base(dbFactory)
         {
+            _members = members;
         }
 
         public Task<Assignment?> FindByIdAsync(int id, CancellationToken cancellationToken) =>
@@ -24,32 +28,32 @@ namespace QuizMate.Infrastructure.Repositories.Assignments
                 .FirstOrDefaultAsync(assignment => assignment.Id == id, cancellationToken);
 
         public IQueryable<Assignment> GetExamsForStudentQuery(int studentId) =>
-            DbSet.Where(IsTargetedToStudent(studentId))
-                .Where(assignment => assignment.Mode == AssignmentMode.Exam
-                    && assignment.Classroom.Members.Any(member => member.StudentId == studentId
-                        && member.Status == ClassroomMemberStatus.Active));
+            GetForActiveMemberQuery(studentId).Where(assignment => assignment.Mode == AssignmentMode.Exam);
+
+        private IQueryable<Assignment> GetForActiveMemberQuery(int studentId)
+        {
+            var classroomIds = _members.GetActiveClassroomIdsQuery(studentId);
+            return GetTargetedToStudentQuery(studentId).Where(assignment => classroomIds.Contains(assignment.ClassroomId));
+        }
 
         public IQueryable<Assignment> GetTargetedToStudentQuery(int studentId) =>
             DbSet.Where(IsTargetedToStudent(studentId));
 
         public IQueryable<Assignment> GetActiveTargetedByStudentQuery(int studentId) =>
-            DbSet.Where(IsTargetedToStudent(studentId))
-                .Where(assignment => !assignment.Classroom.IsArchived
-                    && assignment.Classroom.Members.Any(member =>
-                        member.StudentId == studentId && member.Status == ClassroomMemberStatus.Active));
+            GetForActiveMemberQuery(studentId).Where(assignment => !assignment.Classroom.IsArchived);
 
         public IQueryable<Assignment> GetByClassroomQuery(int classroomId) =>
             DbSet.Where(assignment => assignment.ClassroomId == classroomId);
 
         public Task<int> CountPendingForStudentAsync(int studentId, DateTime now, CancellationToken cancellationToken) =>
-            DbSet.Where(IsTargetedToStudent(studentId)).CountAsync(assignment =>
+            GetPendingForStudentQuery(studentId, now).CountAsync(cancellationToken);
+
+        public IQueryable<Assignment> GetPendingForStudentQuery(int studentId, DateTime now) =>
+            GetActiveTargetedByStudentQuery(studentId).Where(assignment =>
                 assignment.Status == AssignmentStatus.Published
-                && !assignment.Classroom.IsArchived
-                && assignment.Classroom.Members.Any(member =>
-                    member.StudentId == studentId && member.Status == ClassroomMemberStatus.Active)
                 && (assignment.StartAt == null || assignment.StartAt <= now)
                 && (assignment.DueAt == null || assignment.DueAt > now)
-                && !assignment.Results.Any(result => result.UserId == studentId), cancellationToken);
+                && !assignment.Results.Any(result => result.UserId == studentId));
 
         public Task<bool> HasResultsAsync(int assignmentId, CancellationToken cancellationToken) =>
             DbSet.AnyAsync(assignment => assignment.Id == assignmentId && assignment.Results.Any(), cancellationToken);

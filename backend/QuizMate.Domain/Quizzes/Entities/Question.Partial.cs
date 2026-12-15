@@ -7,6 +7,29 @@ namespace QuizMate.Domain.Quizzes.Entities
 {
     public partial class Question
     {
+        public QuestionAnswerKey GetAnswerKey()
+        {
+            var answers = Answers.OrderBy(answer => answer.Index).ToList();
+            switch (QuestionType)
+            {
+                case QuestionType.FillInTheBlank:
+                    return new QuestionAnswerKey([], answers.Select(answer => answer.Text).ToList());
+                case QuestionType.Matching:
+                    return new QuestionAnswerKey([], answers
+                        .Where(answer => answer.MatchText != null)
+                        .Select(answer => $"{answer.Text} → {answer.MatchText}")
+                        .ToList());
+                case QuestionType.Ordering:
+                    var ordered = answers.OrderBy(answer => answer.OrderIndex ?? answer.Index).ToList();
+                    return new QuestionAnswerKey(ordered.Select(answer => answer.Id).ToList()
+                        , ordered.Select(answer => answer.Text).ToList());
+                default:
+                    var correct = answers.Where(answer => answer.IsCorrect).ToList();
+                    return new QuestionAnswerKey(correct.Select(answer => answer.Id).ToList()
+                        , correct.Select(answer => answer.Text).ToList());
+            }
+        }
+
         internal static void EnsurePublishable(QuestionDraft draft) =>
             EnsureValid(draft.Text
                 , draft.QuestionType

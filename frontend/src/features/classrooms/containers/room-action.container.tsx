@@ -1,13 +1,9 @@
 import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
-import { type RoomAction, useRoomAction } from '../hooks/classrooms.queries';
+import type { Confirmation } from '../models/view/room-action.view';
+import { useRoomAction } from '../hooks/classrooms.queries';
 
-export interface Confirmation {
-	action: RoomAction;
-	name: string;
-	target?: number;
-}
 export function RoomConfirmation({
 	id,
 	request,

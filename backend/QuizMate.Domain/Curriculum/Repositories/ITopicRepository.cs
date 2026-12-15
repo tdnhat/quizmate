@@ -5,6 +5,8 @@ namespace QuizMate.Domain.Curriculum.Repositories
 {
     public interface ITopicRepository : IRepository<Topic>
     {
+        IQueryable<Topic> GetActiveOfficialQuery();
+
         Task<Topic?> FindByIdAsync(int id, CancellationToken cancellationToken);
 
         Task<bool> OfficialSlugExistsAsync(int subjectId, string slug, int? exceptTopicId, CancellationToken cancellationToken);
@@ -14,6 +16,8 @@ namespace QuizMate.Domain.Curriculum.Repositories
         IQueryable<Topic> GetActiveVisibleBySubjectQuery(int subjectId, int? callerId);
 
         IQueryable<Topic> GetActiveVisibleByIdQuery(int id, int? callerId, bool isAdmin);
+
+        Task<bool> IsAncestorAsync(int topicId, int descendantId, CancellationToken cancellationToken);
 
         Task<bool> HasChildrenAsync(int topicId, CancellationToken cancellationToken);
     }

@@ -3,9 +3,7 @@ import path from 'node:path';
 
 const FRONTEND_ROOT = process.cwd();
 const DEFAULT_TARGETS = ['src/layouts', 'src/features'];
-// Shrink-only baseline: violations per file that existed when the gate was added (the landing
-// marketing sections keep their V1 gradients until Phase 10). A file may stay at or below its count;
-// a new file, or a higher count, fails. Run with --update-baseline after removing violations.
+// Shrink-only baseline. New files and higher violation counts fail.
 const BASELINE_PATH = path.join(FRONTEND_ROOT, 'scripts/check-tailwind.baseline.json');
 const EXCLUDED_PREFIXES = [];
 

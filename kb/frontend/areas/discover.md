@@ -7,12 +7,12 @@ exemplar: frontend/src/features/discover/containers/discover.container.tsx
 target: "features/discover, a thin page over shared cards — Frontend V2 plan §6"
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-15
 ---
 
 ## Owns
 
-The signed-in home page: up to six featured subjects (falling back to the first six active subjects) and six popular public quizzes.
+The signed-in home page: up to six subjects from the first nonempty group (grade, featured, active) and six popular public quizzes.
 
 ## Layout
 
@@ -20,11 +20,10 @@ The signed-in home page: up to six featured subjects (falling back to the first 
 - Container: `frontend/src/features/discover/containers/discover.container.tsx`.
 - Views: `frontend/src/features/discover/views/discover-quizzes.view.tsx` (renders `QuizCardView` from `@/features/quizzes`), `discover-section-header.view.tsx`; subjects render with `SubjectGridView` from `@/features/curriculum`.
 - Copy: `frontend/src/features/discover/configurations/messages.const.ts`.
-- No API module: `frontend/src/features/discover/hooks/discover.queries.ts` calls `curriculumApi` (`Subject.GetSubjects`, featured first) and `quizzesApi` (`Quiz.GetAllQuizzes`) through their feature barrels.
+- Use `usePopularQuizzes` and `useDiscoverSubjects` with `curriculumKeys.subjectList` and `discover=true`. Open rooms share `libraryKeys.sessions()`.
 
 ## Data and state
 
-- Keys: `frontend/src/features/discover/hooks/discover.keys.ts` (`discoverKeys.subjects()`, `recommendedQuizzes()`).
 - Both queries are read-only; there are no mutations and no realtime.
 
 ## Routes and access
@@ -34,8 +33,6 @@ The signed-in home page: up to six featured subjects (falling back to the first 
 ## Hazards
 
 - "Recommended" is the public quiz list sorted by completions; nothing personalises it. Do not claim personalisation in copy or code.
-- The same data is cached under `discoverKeys` and under `quizzesKeys`/`curriculumKeys`; invalidating those does not refresh the home page until `staleTime` passes.
-- `frontend/src/features/discover/index.ts` has no importer (`unreferencedFiles`); it only exports `discoverKeys`.
 - Changing `QuizCardView` or `SubjectGridView` changes browse pages too.
 
 ## V2 target

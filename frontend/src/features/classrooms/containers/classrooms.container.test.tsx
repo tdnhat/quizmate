@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { classroomsApi } from '../api/classrooms.api';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
-import type { Classroom } from '../models/classrooms';
+import type { Classroom } from '../models/response/classroom.response';
 import { ClassroomsContainer } from './classrooms.container';
 import { MemberPicker } from '../views/member-picker.view';
 

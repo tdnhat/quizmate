@@ -61,6 +61,8 @@ export interface GeneratedQuizDraftResponse {
 	isPublic: boolean;
 	tags: string[];
 	questions: GeneratedQuizQuestionResponse[];
+	/** Questions asked for that the AI did not return in usable form. */
+	missingQuestionCount?: number;
 }
 
 export interface QuizPublishErrorResponse {

@@ -22,10 +22,43 @@ import type {
 } from '../models/request/save-curriculum-item.request';
 import { curriculumManagementKeys } from './curriculum-management.keys';
 
-/** Admin edits change what the browse pages and the studio picker show too. */
-export function invalidateCurriculum(queryClient: QueryClient) {
-	void queryClient.invalidateQueries({ queryKey: curriculumManagementKeys.all });
-	void queryClient.invalidateQueries({ queryKey: curriculumKeys.all });
+export function invalidateCurriculum(
+	client: QueryClient,
+	change: 'curriculum' | 'grade' | 'subject' | 'topic',
+	id?: number,
+) {
+	const managed = curriculumManagementKeys;
+	const browse = curriculumKeys;
+	const refresh = (queryKey: readonly unknown[]) => void client.invalidateQueries({ queryKey });
+
+	// Parent lists include active child counts. Grades also show the curriculum code.
+	if (change === 'curriculum' || change === 'grade') {
+		refresh(managed.curriculums());
+		refresh(browse.curriculums());
+		if (id) refresh(managed.level(change === 'grade', id));
+	}
+	if (change !== 'topic') {
+		refresh(managed.gradeLists());
+		refresh(browse.gradeLists());
+	}
+	if (change !== 'curriculum') {
+		refresh(managed.subjectLists());
+		refresh(browse.subjects());
+		refresh(browse.gradeSubjectLists());
+		refresh(browse.subjectDetails());
+		// Slug keys also prefix quiz lists, whose contents did not change.
+		const slugs = browse.subjectSlugs();
+		void client.invalidateQueries({
+			queryKey: slugs,
+			predicate: (query) => query.queryKey.length === slugs.length + 1,
+		});
+	}
+	if (change === 'topic') {
+		// Editing can move a topic to another subject.
+		refresh(managed.topicLists());
+		refresh(browse.topicLists());
+		if (id) refresh(managed.topic(id));
+	}
 }
 
 export function useManagedSubjects(filter: ListSubjectsRequest) {
@@ -61,7 +94,7 @@ export function useSaveSubject() {
 					? SUBJECT_TOAST_MESSAGES.updated(variables.request.name)
 					: SUBJECT_TOAST_MESSAGES.created(variables.request.name),
 			);
-			invalidateCurriculum(queryClient);
+			invalidateCurriculum(queryClient, 'subject');
 		},
 	});
 }
@@ -105,7 +138,7 @@ function useToggleSubjectFlag(
 			);
 		},
 		onSuccess: (_data, { subject }) => notify.success(successMessage(subject)),
-		onSettled: () => invalidateCurriculum(queryClient),
+		onSettled: () => invalidateCurriculum(queryClient, 'subject'),
 	});
 }
 
@@ -138,7 +171,7 @@ export function useReorderSubjects() {
 			const changes = moveSubject(rows, subject.id, delta);
 			if (changes.length) await curriculumManagementApi.reorderSubjects(changes);
 		},
-		onSuccess: () => invalidateCurriculum(queryClient),
+		onSuccess: () => invalidateCurriculum(queryClient, 'subject'),
 	});
 }
 
@@ -151,7 +184,7 @@ export function useDeleteSubject() {
 			curriculumManagementApi.deleteSubject(subject.id),
 		onSuccess: (_data, { subject }) => {
 			notify.success(SUBJECT_TOAST_MESSAGES.deleted(subject.name));
-			invalidateCurriculum(queryClient);
+			invalidateCurriculum(queryClient, 'subject');
 		},
 	});
 }
@@ -177,7 +210,7 @@ export function useSaveTopic(custom = false) {
 					? TOPIC_TOAST_MESSAGES.updated(variables.request.name)
 					: TOPIC_TOAST_MESSAGES.created(variables.request.name),
 			);
-			invalidateCurriculum(queryClient);
+			invalidateCurriculum(queryClient, 'topic', variables.id);
 		},
 	});
 }
@@ -191,7 +224,7 @@ export function useDeactivateTopic() {
 			curriculumManagementApi.toggleTopicActive(topic.id),
 		onSuccess: (_data, { topic }) => {
 			notify.success(TOPIC_TOAST_MESSAGES.deactivated(topic.name));
-			invalidateCurriculum(queryClient);
+			invalidateCurriculum(queryClient, 'topic', topic.id);
 		},
 	});
 }
@@ -207,7 +240,7 @@ export function useDeleteTopic() {
 				: curriculumManagementApi.deleteCustomTopic(topic.id),
 		onSuccess: (_data, { topic }) => {
 			notify.success(TOPIC_TOAST_MESSAGES.deleted(topic.name));
-			invalidateCurriculum(queryClient);
+			invalidateCurriculum(queryClient, 'topic', topic.id);
 		},
 	});
 }

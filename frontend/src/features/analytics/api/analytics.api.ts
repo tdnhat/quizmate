@@ -1,40 +1,46 @@
 import { ANALYTICS_ENDPOINTS } from '@/config/api-endpoints';
 import { httpClient } from '@/shared/api/http-client';
 import type { PagingResult } from '@/shared/types/paging';
-import type {
-	SkillMap,
-	Filter,
-	Mistake,
-	PracticeInput,
-	Practice,
-	Heatmap,
-	RemedialInput,
-	Remedial,
-} from '../models/analytics';
+import type { ListMistakesRequest } from '../models/request/list-mistakes.request';
+import type { CreateRemedialAssignmentRequest } from '../models/request/remedial-assignment.request';
+import type { CreateSmartPracticeRequest } from '../models/request/smart-practice.request';
+import type { ClassHeatmapResponse } from '../models/response/class-heatmap.response';
+import type { MistakeEntryResponse } from '../models/response/mistake-entry.response';
+import type { RemedialAssignmentResponse } from '../models/response/remedial-assignment.response';
+import type { SkillMapResponse } from '../models/response/skill-map.response';
+import type { SmartPracticeResponse } from '../models/response/smart-practice.response';
 export const analyticsApi = {
 	async skills(subjectId?: number) {
 		return (
-			await httpClient.get<SkillMap>(ANALYTICS_ENDPOINTS.skills, { params: { subjectId } })
-		).data;
-	},
-	async mistakes(f: Filter) {
-		return (
-			await httpClient.get<PagingResult<Mistake>>(ANALYTICS_ENDPOINTS.mistakes, {
-				params: { ...f, pageSize: 10 },
-			})
-		).data;
-	},
-	async practice(input: PracticeInput) {
-		return (await httpClient.post<Practice>(ANALYTICS_ENDPOINTS.practice, input)).data;
-	},
-	async heatmap(id: number, subjectId?: number) {
-		return (
-			await httpClient.get<Heatmap>(ANALYTICS_ENDPOINTS.heatmap(id), {
+			await httpClient.get<SkillMapResponse>(ANALYTICS_ENDPOINTS.skills, {
 				params: { subjectId },
 			})
 		).data;
 	},
-	async remedial(id: number, input: RemedialInput) {
-		return (await httpClient.post<Remedial>(ANALYTICS_ENDPOINTS.remedial(id), input)).data;
+	async mistakes(f: ListMistakesRequest) {
+		return (
+			await httpClient.get<PagingResult<MistakeEntryResponse>>(ANALYTICS_ENDPOINTS.mistakes, {
+				params: { ...f, pageSize: 10 },
+			})
+		).data;
+	},
+	async practice(input: CreateSmartPracticeRequest) {
+		return (await httpClient.post<SmartPracticeResponse>(ANALYTICS_ENDPOINTS.practice, input))
+			.data;
+	},
+	async heatmap(id: number, subjectId?: number) {
+		return (
+			await httpClient.get<ClassHeatmapResponse>(ANALYTICS_ENDPOINTS.heatmap(id), {
+				params: { subjectId },
+			})
+		).data;
+	},
+	async remedial(id: number, input: CreateRemedialAssignmentRequest) {
+		return (
+			await httpClient.post<RemedialAssignmentResponse>(
+				ANALYTICS_ENDPOINTS.remedial(id),
+				input,
+			)
+		).data;
 	},
 };

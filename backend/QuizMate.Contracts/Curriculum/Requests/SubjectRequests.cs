@@ -51,6 +51,8 @@ namespace QuizMate.Contracts.Curriculum.Requests
 
     public sealed class ListSubjectsRequest : PagingRequest
     {
+        public bool Discover { get; set; }
+
         public string? Search { get; set; }
 
         public int? CurriculumId { get; set; }

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api/api-error';
 import { isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import type { ListAllResultsRequest } from '../models/admin';
+import type { ListAllResultsRequest } from '../models/request/list-all-results.request';
 import { quizzesApi } from '../api/quizzes.api';
 import type { ListQuizzesRequest } from '../models/request/quiz-list-filter.request';
 import type { SubmitResultRequest } from '../models/request/submit-result.request';

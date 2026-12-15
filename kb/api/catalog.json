@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 161,
+    "operations": 163,
     "compatibility_routes": 0,
     "unresolved": 0,
     "controllers": 17
@@ -141,7 +141,9 @@
         "anonymous": false,
         "roles": [],
         "policy": null,
-        "attributes": []
+        "attributes": [
+          "RequestSizeLimit(UploadLimits.ImageRequestBytes)"
+        ]
       },
       "style": "cqrs"
     },
@@ -698,7 +700,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.History",
@@ -711,18 +713,8 @@
       "route": "api/arcade/history",
       "params": [
         {
-          "name": "topicId",
-          "type": "int?",
-          "source": "query"
-        },
-        {
-          "name": "page",
-          "type": "int",
-          "source": "query"
-        },
-        {
-          "name": "pageSize",
-          "type": "int",
+          "name": "request",
+          "type": "ArcadeHistoryRequest",
           "source": "query"
         }
       ],
@@ -735,7 +727,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Start",
@@ -762,7 +754,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Session",
@@ -789,7 +781,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Check",
@@ -821,7 +813,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Finish",
@@ -848,7 +840,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Retry",
@@ -875,7 +867,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Summary",
@@ -902,7 +894,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Topics",
@@ -923,7 +915,7 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
     },
     {
       "operationId": "Arcade.Topic",
@@ -950,7 +942,55 @@
         "policy": null,
         "attributes": []
       },
-      "style": "service"
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Arcade.Treasure",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "Treasure",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "GET",
+      "route": "api/arcade/treasure-island",
+      "params": [],
+      "response": "TreasureProgressDto",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Arcade.SaveTreasure",
+      "area": "arcade",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ArcadeController",
+      "action": "SaveTreasure",
+      "file": "backend/QuizMate.Api/Controllers/ArcadeController.cs",
+      "verb": "PUT",
+      "route": "api/arcade/treasure-island",
+      "params": [
+        {
+          "name": "request",
+          "type": "TreasureProgressDto",
+          "source": "body"
+        }
+      ],
+      "response": "int",
+      "auth": {
+        "anonymous": false,
+        "roles": [
+          "Student"
+        ],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
     },
     {
       "operationId": "Assignment.GetMyAssignments",
@@ -964,7 +1004,7 @@
       "params": [
         {
           "name": "request",
-          "type": "ListAssignmentsRequest",
+          "type": "ListMyAssignmentsRequest",
           "source": "query"
         }
       ],
@@ -3598,7 +3638,9 @@
         "anonymous": false,
         "roles": [],
         "policy": null,
-        "attributes": []
+        "attributes": [
+          "RequestSizeLimit(UploadLimits.ImageRequestBytes)"
+        ]
       },
       "style": "cqrs"
     },
@@ -3648,7 +3690,9 @@
         "anonymous": false,
         "roles": [],
         "policy": null,
-        "attributes": []
+        "attributes": [
+          "RequestSizeLimit(UploadLimits.ImageRequestBytes)"
+        ]
       },
       "style": "cqrs"
     },
@@ -4343,7 +4387,7 @@
           "source": "query"
         }
       ],
-      "response": "PagingResult<ResultResponse>",
+      "response": "PagingResult<ResultSummaryResponse>",
       "auth": {
         "anonymous": false,
         "roles": [
@@ -4395,7 +4439,7 @@
           "source": "query"
         }
       ],
-      "response": "PagingResult<ResultResponse>",
+      "response": "PagingResult<ResultSummaryResponse>",
       "auth": {
         "anonymous": false,
         "roles": [],

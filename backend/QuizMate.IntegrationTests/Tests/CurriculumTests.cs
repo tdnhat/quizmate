@@ -399,6 +399,27 @@ public sealed class CurriculumTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task DiscoverSubjects_PrefersGradeThenFeaturedAndRefreshesAfterWrites()
+    {
+        var admin = await api.CreateAdminAsync();
+        var curriculumId = await CreateCurriculumAsync(admin);
+        var grade = await CreateGradeAsync(admin, curriculumId);
+        var other = await CreateGradeAsync(admin, curriculumId);
+        var first = await CreateSubjectInGradeAsync(admin, other);
+        var second = await CreateSubjectInGradeAsync(admin, other);
+        var url = $"/api/subjects?discover=true&curriculumId={curriculumId}&gradeId={grade}&pageSize=6";
+        async Task<int[]> ReadAsync() =>
+            (await api.Client().GetAsync<PagingResult<SubjectResponse>>(url)).Items.Select(subject => subject.Id).ToArray();
+
+        Assert.Equal(new[] { first, second }, await ReadAsync());
+        await (await api.Client(admin).PostAsync($"/api/subjects/{second}/toggle-featured", null))
+            .ShouldHaveStatus(HttpStatusCode.OK);
+        Assert.Equal(new[] { second }, await ReadAsync());
+        var preferred = await CreateSubjectInGradeAsync(admin, grade);
+        Assert.Equal(new[] { preferred }, await ReadAsync());
+    }
+
+    [Fact]
     public async Task GetSubjects_ByGrade_IncludesSeededSubject()
     {
         var body = await api.Client().GetAsync<PagingResult<SubjectResponse>>(
@@ -485,6 +506,20 @@ public sealed class CurriculumTests(QuizMateApiFactory api)
 
         await (await client.PostAsync($"/api/subjects/{subject.Id}/toggle-featured", null)).ShouldHaveStatus(HttpStatusCode.OK);
         Assert.False((await client.GetAsync<SubjectResponse>($"/api/subjects/{subject.Id}")).IsFeatured);
+    }
+
+    [Fact]
+    public async Task TopicCache_SeparatesCallersAndRefreshesAfterCustomWrites()
+    {
+        var subject = await CreateSubjectAsync(await api.CreateAdminAsync());
+        var teacher = await CreateTeacherAsync();
+        var other = await CreateTeacherAsync();
+        var url = $"/api/subjects/{subject.Id}/topics";
+        Assert.Empty(await api.Client(teacher).GetAsync<List<TopicResponse>>(url));
+        var id = await CreateCustomTopicAsync(teacher, subject.Id);
+        Assert.Equal(id, Assert.Single(await api.Client(teacher).GetAsync<List<TopicResponse>>(url)).Id);
+        Assert.Empty(await api.Client(other).GetAsync<List<TopicResponse>>(url));
+        Assert.Empty(await api.Client().GetAsync<List<TopicResponse>>(url));
     }
 
     [Fact]

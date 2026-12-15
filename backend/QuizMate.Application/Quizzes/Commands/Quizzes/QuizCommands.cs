@@ -67,53 +67,6 @@ namespace QuizMate.Application.Quizzes.Commands.Quizzes
             _quizCommandService.DiscardDraftAsync(command.Id, command.ExpectedDraftVersion, cancellationToken);
     }
 
-    public record ArchiveQuizCommand(int Id, uint? ExpectedDraftVersion = null) : ICommand<int>;
-
-    internal sealed class ArchiveQuizCommandHandler
-        : ICommandHandler<ArchiveQuizCommand, int>
-    {
-        private readonly IQuizCommandService _quizCommandService;
-
-        public ArchiveQuizCommandHandler(IQuizCommandService quizCommandService)
-        {
-            _quizCommandService = quizCommandService;
-        }
-
-        public Task<int> HandleAsync(ArchiveQuizCommand command, CancellationToken cancellationToken) =>
-            _quizCommandService.ArchiveAsync(command.Id, command.ExpectedDraftVersion, cancellationToken);
-    }
-
-    public record ReactivateQuizCommand(int Id) : ICommand<int>;
-
-    internal sealed class ReactivateQuizCommandHandler : ICommandHandler<ReactivateQuizCommand, int>
-    {
-        private readonly IQuizCommandService _quizCommandService;
-
-        public ReactivateQuizCommandHandler(IQuizCommandService quizCommandService)
-        {
-            _quizCommandService = quizCommandService;
-        }
-
-        public Task<int> HandleAsync(ReactivateQuizCommand command, CancellationToken cancellationToken) =>
-            _quizCommandService.ReactivateAsync(command.Id, cancellationToken);
-    }
-
-    public record UpdateQuizVisibilityCommand(int Id, bool IsPublic) : ICommand<int>;
-
-    internal sealed class UpdateQuizVisibilityCommandHandler
-        : ICommandHandler<UpdateQuizVisibilityCommand, int>
-    {
-        private readonly IQuizCommandService _quizCommandService;
-
-        public UpdateQuizVisibilityCommandHandler(IQuizCommandService quizCommandService)
-        {
-            _quizCommandService = quizCommandService;
-        }
-
-        public Task<int> HandleAsync(UpdateQuizVisibilityCommand command, CancellationToken cancellationToken) =>
-            _quizCommandService.SetVisibilityAsync(command.Id, command.IsPublic, cancellationToken);
-    }
-
     public record DuplicateQuizCommand(int Id) : ICommand<int>;
 
     internal sealed class DuplicateQuizCommandHandler

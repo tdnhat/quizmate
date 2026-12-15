@@ -1,4 +1,5 @@
 using Hangfire;
+using QuizMate.Application.Account.Jobs;
 using Hangfire.PostgreSql;
 using Microsoft.Extensions.Options;
 using QuizMate.Application.Abstractions.Jobs;
@@ -16,9 +17,13 @@ internal static class HangfireServiceCollectionExtensions
 
         if (!settings.Enabled)
         {
+            services.AddSingleton<LocalAvatarCleanupQueue>();
+            services.AddSingleton<IAvatarCleanupQueue>(provider => provider.GetRequiredService<LocalAvatarCleanupQueue>());
+            services.AddHostedService(provider => provider.GetRequiredService<LocalAvatarCleanupQueue>());
             return services;
         }
 
+        services.AddScoped<IAvatarCleanupQueue, AvatarCleanupQueue>();
         services.AddHangfireClient(configuration, settings)
             .AddBackgroundJobManager()
             .AddHostedService<Bootstrapper>();

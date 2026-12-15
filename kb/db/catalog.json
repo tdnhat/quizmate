@@ -2,9 +2,9 @@
   "schema": "quizmate-be-kb-db/1",
   "counts": {
     "contexts": 1,
-    "entities": 36,
+    "entities": 37,
     "events": 1,
-    "jobs": 11,
+    "jobs": 10,
     "hubs": 1
   },
   "contexts": [
@@ -135,7 +135,7 @@
         "backend/QuizMate.Domain/Account/Entities/AppUser.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/AppUser.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/AppUserConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/AppUserConfiguration.cs",
       "registered_by": [
         "configuration"
       ],
@@ -372,6 +372,12 @@
           "entity": "Topic",
           "properties": [
             "OwnerId"
+          ]
+        },
+        {
+          "entity": "TreasureProgress",
+          "properties": [
+            "StudentId"
           ]
         }
       ]
@@ -1660,7 +1666,7 @@
         "backend/QuizMate.Domain/Account/Entities/EmailActionToken.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/EmailActionToken.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/EmailActionTokenConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/EmailActionTokenConfiguration.cs",
       "registered_by": [
         "configuration",
         "dbset"
@@ -2178,6 +2184,13 @@
           ],
           "unique": false,
           "name": "ix_outbound_emails_created_at"
+        },
+        {
+          "properties": [
+            "TemplateKey"
+          ],
+          "unique": false,
+          "name": "ix_outbound_emails_template_key"
         }
       ],
       "check_constraints": [
@@ -2210,7 +2223,7 @@
         "backend/QuizMate.Domain/Account/Entities/ParentStudentLink.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/ParentStudentLink.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/ParentStudentLinkConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/ParentStudentLinkConfiguration.cs",
       "registered_by": [
         "configuration",
         "dbset"
@@ -2578,6 +2591,13 @@
         },
         {
           "properties": [
+            "ImageUrl"
+          ],
+          "unique": false,
+          "name": "ix_questions_image_url_trgm"
+        },
+        {
+          "properties": [
             "TopicId"
           ],
           "unique": false,
@@ -2906,6 +2926,13 @@
           ],
           "unique": false,
           "name": "ix_question_bank_items_tags"
+        },
+        {
+          "properties": [
+            "ImageUrl"
+          ],
+          "unique": false,
+          "name": "ix_question_bank_items_image_url_trgm"
         }
       ],
       "check_constraints": [
@@ -3167,6 +3194,13 @@
           ],
           "unique": false,
           "name": "ix_quizzes_owner_status"
+        },
+        {
+          "properties": [
+            "Thumbnail"
+          ],
+          "unique": false,
+          "name": "ix_quizzes_thumbnail_trgm"
         },
         {
           "properties": [
@@ -4227,6 +4261,21 @@
         },
         {
           "properties": [
+            "UserId",
+            "AttemptedAt"
+          ],
+          "unique": false,
+          "name": "ix_results_user_id_attempted_at"
+        },
+        {
+          "properties": [
+            "AttemptedAt"
+          ],
+          "unique": false,
+          "name": "ix_results_attempted_at"
+        },
+        {
+          "properties": [
             "PublishedId"
           ],
           "unique": false,
@@ -4551,7 +4600,7 @@
         "backend/QuizMate.Domain/Account/Entities/StudentProfile.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/StudentProfile.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/StudentProfileConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/StudentProfileConfiguration.cs",
       "registered_by": [
         "configuration",
         "dbset"
@@ -4967,7 +5016,7 @@
         "backend/QuizMate.Domain/Account/Entities/TeacherProfile.Partial.cs",
         "backend/QuizMate.Domain/Account/Entities/TeacherProfile.cs"
       ],
-      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Identity/TeacherProfileConfiguration.cs",
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Account/TeacherProfileConfiguration.cs",
       "registered_by": [
         "configuration",
         "dbset"
@@ -5249,6 +5298,61 @@
           ]
         }
       ]
+    },
+    {
+      "name": "TreasureProgress",
+      "full": "QuizMate.Domain.Arcade.Entities.TreasureProgress",
+      "context": "ApplicationDbContext",
+      "area": "arcade",
+      "table": "arcade_treasure_progress",
+      "table_source": "explicit",
+      "base": "EntityBase",
+      "file": "backend/QuizMate.Domain/Arcade/Entities/TreasureProgress.cs",
+      "files": [
+        "backend/QuizMate.Domain/Arcade/Entities/TreasureProgress.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Arcade/TreasureProgressConfiguration.cs",
+      "registered_by": [
+        "configuration"
+      ],
+      "key": [
+        "StudentId"
+      ],
+      "columns": [
+        {
+          "name": "StudentId",
+          "type": "int",
+          "column": "student_id"
+        },
+        {
+          "name": "Version",
+          "type": "int",
+          "column": "version"
+        },
+        {
+          "name": "State",
+          "type": "TreasureState",
+          "column": "state",
+          "column_type": "jsonb"
+        }
+      ],
+      "inherited_columns": [],
+      "navigations": [],
+      "indexes": [],
+      "check_constraints": [],
+      "foreign_keys": [
+        {
+          "navigation": null,
+          "properties": [
+            "StudentId"
+          ],
+          "target": "AppUser",
+          "constraint_name": "fk_arcade_treasure_progress_student",
+          "on_delete": "Cascade"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
     }
   ],
   "events": [
@@ -5287,13 +5391,6 @@
       "full": "QuizMate.Application.Account.Jobs.OnDeleteAvatarImageJob",
       "area": "account",
       "file": "backend/QuizMate.Application/Account/Jobs/OnDeleteAvatarImageJob.cs",
-      "base": "BaseJob"
-    },
-    {
-      "name": "SendManagedChildUpgradeEmailJob",
-      "full": "QuizMate.Application.Account.Jobs.SendManagedChildUpgradeEmailJob",
-      "area": "account",
-      "file": "backend/QuizMate.Application/Account/Jobs/SendManagedChildUpgradeEmailJob.cs",
       "base": "BaseJob"
     },
     {

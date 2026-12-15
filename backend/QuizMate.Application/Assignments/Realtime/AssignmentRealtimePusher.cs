@@ -25,23 +25,26 @@ namespace QuizMate.Application.Assignments.Realtime
             _logger = logger;
         }
 
-        public async Task<HashSet<int>> RecipientsAsync(int id, CancellationToken cancellationToken)
+        public async Task<HashSet<int>> RecipientsAsync(int id, CancellationToken cancellationToken) =>
+            (await ResolveAsync(id, cancellationToken)).Recipients;
+
+        private async Task<(int TeacherId, HashSet<int> Recipients)> ResolveAsync(int id, CancellationToken cancellationToken)
         {
-            var row = await _assignmentRepo.GetQuery(a => a.Id == id)
-                .Select(a => new
+            var row = await _assignmentRepo.GetQuery(assignment => assignment.Id == id)
+                .Select(assignment => new
                 {
-                    a.ClassroomId,
-                    a.Classroom.TeacherId,
-                    a.Classroom.IsArchived,
-                    a.TargetType,
-                    a.TargetStudentIds,
-                    GroupIds = a.TargetGroup == null ? new List<int>()
-                        : a.TargetGroup.GroupMembers.Select(m => m.StudentId).ToList(),
+                    assignment.ClassroomId,
+                    assignment.Classroom.TeacherId,
+                    assignment.Classroom.IsArchived,
+                    assignment.TargetType,
+                    assignment.TargetStudentIds,
+                    GroupIds = assignment.TargetGroup == null ? new List<int>()
+                        : assignment.TargetGroup.GroupMembers.Select(member => member.StudentId).ToList(),
                 })
                 .FirstOrDefaultAsync(cancellationToken);
             if (row == null)
             {
-                return [];
+                return (0, []);
             }
 
             var recipients = new HashSet<int> { row.TeacherId };
@@ -51,19 +54,16 @@ namespace QuizMate.Application.Assignments.Realtime
                 var active = await _classroomMemberRepo.GetActiveStudentIdsAsync(row.ClassroomId, cancellationToken);
                 recipients.UnionWith(active.Where(id => targets == null || targets.Contains(id)));
             }
-            return recipients;
+            return (row.TeacherId, recipients);
         }
 
         public async Task NotifyAssignmentAsync(int id, HashSet<int>? previous = null, int? submitterId = null)
         {
             try
             {
-                var current = await RecipientsAsync(id, CancellationToken.None);
+                var (teacher, current) = await ResolveAsync(id, CancellationToken.None);
                 if (submitterId.HasValue)
                 {
-                    var teacher = await _assignmentRepo.GetQuery(a => a.Id == id)
-                        .Select(a => a.Classroom.TeacherId)
-                        .FirstOrDefaultAsync();
                     current.IntersectWith([teacher, submitterId.Value]);
                 }
                 await _accountRealtimePusher.NotifyAsync(current, MessageContentType.AssignmentsChanged);

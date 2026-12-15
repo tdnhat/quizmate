@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
-import type { Member } from '../models/classrooms';
+import type { Member } from '../models/response/classroom.response';
 import { classroomsApi } from '../api/classrooms.api';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
 import { ClassroomDetailContainer } from './classroom-detail.container';

@@ -20,7 +20,7 @@ const EDUCATION_STAGE_NAMES = [
 
 export const COGNITIVE_LEVEL_VALUES = ['Remember', 'Understand', 'Apply', 'Analyze'] as const;
 
-const DIFFICULTY_VALUES = ['Beginner', 'Intermediate', 'Advanced'] as const;
+export const DIFFICULTY_VALUES = ['Beginner', 'Intermediate', 'Advanced'] as const;
 
 /** One answer row. Matching uses `matchText`; ordering takes its `orderIndex` from the row position. */
 export const studioAnswerSchema = z.object({

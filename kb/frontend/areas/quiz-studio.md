@@ -7,7 +7,7 @@ exemplar: frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx
 target: "features/quiz-studio (draft, AI draft, publish) with one publish validator — Frontend V2 plan §12 rule 18, §13 Phase 11"
 owner: frontend
 status: as-built
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -18,19 +18,21 @@ Creating and editing quiz drafts (metadata, subject and primary topic, tags, que
 
 - Routes: `CreateQuizPage`, `EditQuizPage` in `frontend/src/features/quiz-studio/lazy.ts`; both are named exports of `frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx`.
 - `frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx`: `FormDialog` that calls `POST quizzes/generate-draft` and fills the form.
-- `frontend/src/features/quiz-studio/containers/question-editor.container.tsx`: one question card with the per-type answer editor (choice, true/false, fill-in-the-blank accepted answers, matching pairs, ordering rows) and grading options.
+- The container owns the form, saving and layout; `hooks/use-draft-autosave`, `use-publish-flow`, `use-draft-management`, `use-studio-draft-state` and `use-publish-checklist` hold the rest, and the `studio-*` containers and views render the parts.
+- `question-editor.container.tsx` (memoized): one question card with the per-type answer editor; `question-advanced-options.container.tsx` is its settings panel.
 - Schema: `frontend/src/features/quiz-studio/configurations/quiz-studio.schema.ts`; copy in `messages.const.ts`.
-- AI generation starts with the editor selection. The server resolves the active subject hierarchy and visible topic. The mapper prefers returned grade and curriculum IDs and falls back to the dialog selection on older servers. A failed generation leaves the editor intact.
+- AI generation starts with the editor selection; the server resolves the subject hierarchy and topic. A failed generation leaves the editor intact, and a partial one reports the missing count.
 - Mapper: `frontend/src/features/quiz-studio/mappers/quiz-studio-form.mapper.ts` converts draft ⇄ form values ⇄ `SaveQuizDraftRequest` (stage as a number, `orderIndex` from row position, `gradingConfig` JSON that keeps keys the studio does not edit) and AI drafts into form values.
 - API: `frontend/src/features/quiz-studio/api/quiz-studio.api.ts` covers draft reads and writes, discard, publish validation and tracking, AI generation, images and library actions.
 
 ## Data and state
 
 - Keys: `frontend/src/features/quiz-studio/hooks/quiz-studio.keys.ts` (`quizStudioKeys.draft(id)`). Save marks the draft stale without a background refetch. Final publish success refreshes the draft version, library, quiz lists and detail. A queued publish still needs tracking confirmation.
-- Autosave waits 900 ms. If the author edits while a save is pending, retain the current form and send the newer values with the version returned by that save. Preview uses local responses and the shared answer input. Closing clears those responses.
+- Autosave waits 900 ms. If the author edits while a save is pending, retain the current form and send the newer values with the version returned by that save. Autosaves refresh Library and quiz lists only when the studio unmounts.
+- Only the checklist and question list watch the whole form; autosave uses `form.watch(callback)`. A test counts container renders per keystroke. Draft re-reads go through `fetchFreshDraft`. Preview uses local responses and the shared answer input. Closing clears those responses.
 - Archive and discard require a saved draft and confirmation. Discard reloads the restored draft before editing resumes. A failed reload leaves the stale-draft warning visible.
-- The form is react-hook-form + zod; `useUnsavedChanges` warns before leaving a dirty form. Saving sends the current `draftVersion` as `expectedDraftVersion`; a 409 shows the stale-draft banner with a Reload action.
-- Publish: a response with a final status (`Succeeded` or `Failed`) ends at once; otherwise it carries a tracking id. The container listens with `useRealtime(WebSocketAction.QuizPublish, [QuizPublishSucceeded (300), QuizPublishFailed (301)])` after `realtimeClient.connect`, and polls the tracking every 3 s up to 120 s in case the push is missed.
+- react-hook-form + zod; `useUnsavedChanges` guards a dirty form. Saves send `expectedDraftVersion`; a 409 shows the stale-draft banner with Reload.
+- Publish: a final status (`Succeeded` or `Failed`) ends at once; otherwise `usePublishFlow` waits for `QuizPublishSucceeded`/`QuizPublishFailed` and polls the tracking every 3 s up to 120 s.
 - Publish: after the client checks pass and the draft is saved, `GET quizzes/{id}/publish-validation` runs as a dry run; it adds the reference checks (inactive subject, grade, curriculum or topic, marked `isBroken`) the client cannot see.
 - Publish errors: client checks and the backend's `errors[]` (`{questionIndex, field, message, isBroken}`) render in one checklist grouped by question; each item focuses its field. The backend's answer is final.
 

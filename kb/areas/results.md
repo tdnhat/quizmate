@@ -18,7 +18,7 @@ Solo quiz submissions, grading against published copies, attempt detail reads, u
 
 - **Domain (`backend/QuizMate.Domain/Results/`):** `Result` (+ `Result.Partial.cs`), `ResultAnswer`, `ResultSubmittedDomainEvent`, `BestQuizResult`, and `IResultRepository`.
 - **Application:** `backend/QuizMate.Application/Results/{Commands,Queries}/Results/` (`ResultCommandService`, `ResultQueryService`) and `backend/QuizMate.Application/DomainEventHandlers/ResultSubmittedDomainEventHandler.cs`.
-- **Contracts:** `backend/QuizMate.Contracts/Results/{Requests,Responses}/` (`SubmitResultRequest`, `SubmitResultAnswerRequest`, `ResultResponse`, `ResultAnswerResponse`).
+- **Contracts:** `backend/QuizMate.Contracts/Results/{Requests,Responses}/` (`SubmitResultRequest`, `SubmitResultAnswerRequest`, `ResultResponse` for one attempt, `ResultSummaryResponse` for list rows, `ResultAnswerResponse`).
 
 ## Persistence
 
@@ -35,7 +35,7 @@ Tables: `Results`, `ResultAnswers` configured in `backend/QuizMate.Infrastructur
 
 - All `ResultController` routes require `[Authorize]`. `GET /api/results` requires `[Authorize(Roles = RoleNames.Admin)]`.
 - A student reading their own result of an `Exam` assignment gets it with `answersRevealed = false` and no correctness, points per answer or explanations until `Assignment.AreAnswersRevealed` (see [Assignments area](assignments.md)).
-- `GET /api/results/mine` filters to `ICurrentUser.Id`.
+- `GET /api/results/mine` filters to `ICurrentUser.Id`. Both lists return `ResultSummaryResponse` (totals, `quizId`, `quizTitle`; no quiz content or answers); the same hiding rule zeroes the totals of the caller's unreleased exam attempts.
 - `GET /api/results/{id:int}` checks existence (`404`) then ownership/admin (`403 ForbiddenException` for another user's result, preserving the established contract).
 
 ## Run and test
@@ -46,6 +46,8 @@ Tables: `Results`, `ResultAnswers` configured in `backend/QuizMate.Infrastructur
 
 - Never call leaderboard rebuilds or Redis directly inside `ResultCommandService` or `ResultSubmittedDomainEventHandler`; keep Redis updates in `UpdateQuizLeaderboardJob` after commit.
 - `ResultAnswer` FKs to `Question` and `Answer` use `DeleteBehavior.NoAction` so historical graded answers stay intact.
+- Keep list rows on `ResultSummaryResponse`: `ResultResponse` embeds the whole published quiz per row. Indexes `ix_results_user_id_attempted_at` (history, user FK) and `ix_results_attempted_at` (admin list, analytics windows) serve the list orderings.
+- Admin search relies on `Contains` translating to `ILIKE`; do not add `ToLower`.
 
 ## Read next
 

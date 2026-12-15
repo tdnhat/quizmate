@@ -2,7 +2,8 @@ import { ASSIGNMENT_ENDPOINTS } from '@/config/api-endpoints';
 import type { TakeQuizResponse } from '@/features/quizzes';
 import { httpClient } from '@/shared/api/http-client';
 import type { PagingResult } from '@/shared/types/paging';
-import type { Assignment, AssignmentFilter, AssignmentInput, Gradebook, Submission } from '../models/assignments';
+import type { AssignmentFilter, AssignmentInput } from '../models/request/assignment.request';
+import type { Assignment, Gradebook, Submission } from '../models/response/assignment.response';
 
 export const assignmentsApi = {
 	async mine(params: AssignmentFilter, signal?: AbortSignal) {

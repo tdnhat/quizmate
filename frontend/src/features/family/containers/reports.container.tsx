@@ -11,12 +11,13 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { Pagination } from '@/shared/ui/pagination';
 import { M } from '../configurations/messages.const';
 import { forgetReports, lostAccess, useDashboard, useDigests } from '../hooks/family.queries';
-import type { Child, DigestFilter } from '../models/family';
+import type { ListWeeklyDigestsRequest } from '../models/request/list-weekly-digests.request';
+import type { LinkedChildResponse } from '../models/response/family-link.response';
 import { ProgressView, DigestView } from '../views/progress.view';
 
 interface Props {
 	user: number;
-	childrenList: Child[];
+	childrenList: LinkedChildResponse[];
 }
 export function Reports({ user, childrenList }: Props) {
 	const [params, setParams] = useSearchParams();
@@ -88,7 +89,7 @@ function ReportPanel({
 	block,
 }: Props & { digestId?: number; studentId?: number; block: (v: boolean) => void }) {
 	const client = useQueryClient();
-	const [filter, set] = useState<DigestFilter>({
+	const [filter, set] = useState<ListWeeklyDigestsRequest>({
 		digestId,
 		studentId,
 		unreadOnly: false,

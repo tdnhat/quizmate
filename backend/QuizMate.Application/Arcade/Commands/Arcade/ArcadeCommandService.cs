@@ -4,117 +4,158 @@ using QuizMate.Contracts.Arcade;
 using QuizMate.Domain.Arcade.Entities;
 using QuizMate.Domain.Arcade.Repositories;
 using QuizMate.Domain.Common;
-using QuizMate.Domain.Curriculum.Entities;
+using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 
-namespace QuizMate.Application.Arcade.Commands.Arcade;
-
-internal sealed class ArcadeCommandService(IArcadeSessionRepository sessions,
-    IRepository<ArcadeChallenge> challenges, IRepository<ArcadeChallengeProgress> progress,
-    IRepository<TreasureProgress> treasure, IRepository<Topic> topics, ICurrentUser user, IUnitOfWork work, TimeProvider clock) : IArcadeCommandService
+namespace QuizMate.Application.Arcade.Commands.Arcade
 {
-    public Task<int> SaveTreasureAsync(TreasureProgressDto request, CancellationToken ct) =>
-        work.ExecuteTransactionAsync(async token =>
-        {
-            // Two devices may both be saving their first checkpoint.
-            await sessions.LockStudentAsync(user.Id, token);
-            var entry = await treasure.GetAsync(x => x.StudentId == user.Id, token);
-            var progress = entry ?? new TreasureProgress(user.Id);
-            var run = request.Run;
-            progress.Save(request.Version, new(request.Stars, request.Coins,
-                run == null ? null : new TreasureRun(run.Level, run.Stage, run.Misses, run.Solved), request.Ended));
-            if (entry == null) treasure.Add(progress);
-            await work.SaveChangesAsync(token);
-            return progress.Version;
-        }, cancellationToken: ct);
-
-    private async Task RequireTopicAsync(int id, CancellationToken ct)
+    internal sealed class ArcadeCommandService : IArcadeCommandService
     {
-        if (!await topics.GetQuery().Active().AnyAsync(t => t.Id == id, ct))
-            throw new NotFoundException("Topic not found.");
-    }
+        private readonly IArcadeSessionRepository _arcadeSessionRepo;
+        private readonly IArcadeChallengeRepository _arcadeChallengeRepo;
+        private readonly IRepository<ArcadeChallengeProgress> _arcadeChallengeProgressRepo;
+        private readonly IRepository<TreasureProgress> _treasureRepo;
+        private readonly ITopicRepository _topicRepo;
+        private readonly ICurrentUser _currentUser;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly TimeProvider _timeProvider;
 
-    public async Task<int> ImportAsync(ImportArcadeRequest request, CancellationToken ct)
-    {
-        await RequireTopicAsync(request.TopicId, ct);
-        if (request.Challenges is not { Length: > 0 and <= 100 })
-            throw new BadRequestException("Import between one and 100 approved challenges.");
-
-        var batch = new List<ArcadeChallenge>();
-        var codes = new HashSet<string>();
-        foreach (var row in request.Challenges)
+        public ArcadeCommandService(IArcadeSessionRepository arcadeSessionRepo
+            , IArcadeChallengeRepository arcadeChallengeRepo
+            , IRepository<ArcadeChallengeProgress> arcadeChallengeProgressRepo
+            , IRepository<TreasureProgress> treasureRepo
+            , ITopicRepository topicRepo
+            , ICurrentUser currentUser
+            , IUnitOfWork unitOfWork
+            , TimeProvider timeProvider)
         {
-            if (row == null || !Enum.TryParse<ArcadeGame>(row.Game, true, out var game)
-                || !string.Equals(game.ToString(), row.Game, StringComparison.OrdinalIgnoreCase))
-                throw new BadRequestException("Unknown Arcade game.");
-            var challenge = ArcadeChallenge.Create(request.TopicId, row.Code, row.Revision, game,
-                new(row.Prompt, row.Choices, row.Slots, row.Steps, row.Accepted, row.Explanation, row.Scene));
-            if (!codes.Add(challenge.Code)) throw new BadRequestException("Duplicate challenge code.");
-            challenge.Approve();
-            batch.Add(challenge);
+            _arcadeSessionRepo = arcadeSessionRepo;
+            _arcadeChallengeRepo = arcadeChallengeRepo;
+            _arcadeChallengeProgressRepo = arcadeChallengeProgressRepo;
+            _treasureRepo = treasureRepo;
+            _topicRepo = topicRepo;
+            _currentUser = currentUser;
+            _unitOfWork = unitOfWork;
+            _timeProvider = timeProvider;
         }
-        challenges.AddRange(batch);
-        await work.SaveChangesAsync(ct);
-        return batch.Count;
-    }
 
-    public async Task<int> StartAsync(StartArcadeRequest request, CancellationToken ct)
-    {
-        await RequireTopicAsync(request.TopicId, ct);
-        var pool = await challenges.GetQuery(c => c.TopicId == request.TopicId && c.IsApproved)
-            .ToListAsync(ct);
-        var played = await progress.GetQuery(r => r.StudentId == user.Id && r.TopicId == request.TopicId)
-            .AsNoTracking().ToListAsync(ct);
-        var session = ArcadeSession.Start(user.Id, request.TopicId, request.Review, pool,
-            played.Where(r => r.NeedsReview).Select(r => r.ChallengeCode).ToHashSet(),
-            played.ToDictionary(r => r.ChallengeCode, r => r.LastPlayedAt), clock.GetUtcNow().UtcDateTime);
-        sessions.Add(session);
-        await work.SaveChangesAsync(ct);
-        return session.Id;
-    }
-
-    public Task<ArcadeFeedbackResponse> CheckAsync(int id, CheckArcadeRequest request, CancellationToken ct) =>
-        UpdateAsync(id, async (session, token) =>
-        {
-            var attempt = session.Check(request.Position, request.RequestId, request.Answer, clock.GetUtcNow().UtcDateTime);
-            var item = session.Turns.Single(i => i.Position == request.Position);
-            if (attempt.Id == 0)
+        public Task<int> SaveTreasureAsync(TreasureProgressDto request, CancellationToken ct) =>
+            _unitOfWork.ExecuteTransactionAsync(async token =>
             {
-                var code = item.Challenge.Code;
-                var review = await progress.GetAsync(r => r.StudentId == user.Id
-                    && r.TopicId == session.TopicId && r.ChallengeCode == code, token);
-                if (review == null)
-                {
-                    review = ArcadeChallengeProgress.Create(user.Id, session.TopicId, code);
-                    progress.Add(review);
-                }
-                review.Record(session, request.Position);
+                // Two devices may both be saving their first checkpoint.
+                await _arcadeSessionRepo.LockStudentAsync(_currentUser.Id, token);
+                var entry = await _treasureRepo.GetAsync(x => x.StudentId == _currentUser.Id, token);
+                var progress = entry ?? new TreasureProgress(_currentUser.Id);
+                var run = request.Run;
+                progress.Save(request.Version, new(request.Stars, request.Coins,
+                    run == null ? null : new TreasureRun(run.Level, run.Stage, run.Misses, run.Solved), request.Ended));
+                if (entry == null) _treasureRepo.Add(progress);
+                await _unitOfWork.SaveChangesAsync(token);
+                return progress.Version;
+            }, cancellationToken: ct);
+
+        private async Task RequireTopicAsync(int id, CancellationToken cancellationToken)
+        {
+            if (!await _topicRepo.GetActiveOfficialQuery().AnyAsync(topic => topic.Id == id, cancellationToken))
+            {
+                throw new NotFoundException("Topic not found.");
             }
-            return ArcadeRead.Feedback(item);
-        }, ct);
+        }
 
-    public Task<int> RetryAsync(int id, CancellationToken ct) =>
-        UpdateAsync(id, (session, _) =>
+        public async Task<int> ImportAsync(ImportArcadeRequest request, CancellationToken cancellationToken)
         {
-            if (!session.Turns.Any(i => i.IsRetry)) session.RetryMistakes();
-            return Task.FromResult(session.Id);
-        }, ct);
+            await RequireTopicAsync(request.TopicId, cancellationToken);
+            if (request.Challenges is not { Length: > 0 and <= 100 })
+            {
+                throw new BadRequestException("Import between one and 100 approved challenges.");
+            }
 
-    public Task<int> FinishAsync(int id, CancellationToken ct) =>
-        UpdateAsync(id, (session, _) =>
-        {
-            session.Finish(clock.GetUtcNow().UtcDateTime);
-            return Task.FromResult(session.Id);
-        }, ct);
+            var batch = new List<ArcadeChallenge>();
+            var codes = new HashSet<string>();
+            foreach (var row in request.Challenges)
+            {
+                if (row == null || !Enum.TryParse<ArcadeGame>(row.Game, true, out var game)
+                    || !string.Equals(game.ToString(), row.Game, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new BadRequestException("Unknown Arcade game.");
+                }
+                var challenge = ArcadeChallenge.Create(request.TopicId, row.Code, row.Revision, game,
+                    new(row.Prompt, row.Choices, row.Slots, row.Steps, row.Accepted, row.Explanation, row.Scene));
+                if (!codes.Add(challenge.Code))
+                {
+                    throw new BadRequestException("Duplicate challenge code.");
+                }
+                challenge.Approve();
+                batch.Add(challenge);
+            }
+            _arcadeChallengeRepo.AddRange(batch);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _arcadeChallengeRepo.InvalidateCatalogueAsync(CancellationToken.None);
+            return batch.Count;
+        }
 
-    private Task<T> UpdateAsync<T>(int id, Func<ArcadeSession, CancellationToken, Task<T>> update, CancellationToken ct) =>
-        work.ExecuteTransactionAsync(async token =>
+        public async Task<int> StartAsync(StartArcadeRequest request, CancellationToken cancellationToken)
         {
-            var session = await sessions.GetForUpdateAsync(id, user.Id, token)
-                ?? throw new NotFoundException("Arcade session not found.");
-            var result = await update(session, token);
-            await work.SaveChangesAsync(token);
-            return result;
-        }, cancellationToken: ct);
+            await RequireTopicAsync(request.TopicId, cancellationToken);
+            var pool = await _arcadeChallengeRepo.GetLatestApprovedQuery()
+                .Where(challenge => challenge.TopicId == request.TopicId)
+                .ToListAsync(cancellationToken);
+            var played = await _arcadeChallengeProgressRepo.GetQuery(progress => progress.StudentId == _currentUser.Id && progress.TopicId == request.TopicId)
+                .AsNoTracking().ToListAsync(cancellationToken);
+            var session = ArcadeSession.Start(_currentUser.Id, request.TopicId, request.Review, pool,
+                played.Where(progress => progress.NeedsReview).Select(progress => progress.ChallengeCode).ToHashSet(),
+                played.ToDictionary(progress => progress.ChallengeCode, progress => progress.LastPlayedAt), _timeProvider.GetUtcNow().UtcDateTime);
+            _arcadeSessionRepo.Add(session);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return session.Id;
+        }
+
+        public Task<ArcadeFeedbackResponse> CheckAsync(int id, CheckArcadeRequest request, CancellationToken cancellationToken) =>
+            UpdateAsync(id, async (session, token) =>
+            {
+                var attempt = session.Check(request.Position, request.RequestId, request.Answer, _timeProvider.GetUtcNow().UtcDateTime);
+                var item = session.Turns.Single(turn => turn.Position == request.Position);
+                if (attempt.Id == 0)
+                {
+                    var code = item.Challenge.Code;
+                    var review = await _arcadeChallengeProgressRepo.GetAsync(progress => progress.StudentId == _currentUser.Id
+                        && progress.TopicId == session.TopicId && progress.ChallengeCode == code, token);
+                    if (review == null)
+                    {
+                        review = ArcadeChallengeProgress.Create(_currentUser.Id, session.TopicId, code);
+                        _arcadeChallengeProgressRepo.Add(review);
+                    }
+                    review.Record(session, request.Position);
+                }
+                return ArcadeResponseMapper.Feedback(item);
+            }, cancellationToken);
+
+        public Task<int> RetryAsync(int id, CancellationToken cancellationToken) =>
+            UpdateAsync(id, (session, _) =>
+            {
+                if (!session.Turns.Any(turn => turn.IsRetry))
+                {
+                    session.RetryMistakes();
+                }
+                return Task.FromResult(session.Id);
+            }, cancellationToken);
+
+        public Task<int> FinishAsync(int id, CancellationToken cancellationToken) =>
+            UpdateAsync(id, (session, _) =>
+            {
+                session.Finish(_timeProvider.GetUtcNow().UtcDateTime);
+                return Task.FromResult(session.Id);
+            }, cancellationToken);
+
+        private Task<T> UpdateAsync<T>(int id, Func<ArcadeSession, CancellationToken, Task<T>> update, CancellationToken cancellationToken) =>
+            _unitOfWork.ExecuteTransactionAsync(async token =>
+            {
+                var session = await _arcadeSessionRepo.GetForUpdateAsync(id, _currentUser.Id, token)
+                    ?? throw new NotFoundException("Arcade session not found.");
+                var result = await update(session, token);
+                await _unitOfWork.SaveChangesAsync(token);
+                return result;
+            }, cancellationToken: cancellationToken);
+    }
 }

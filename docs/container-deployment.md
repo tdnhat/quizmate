@@ -26,3 +26,7 @@ pg_restore --clean --if-exists --no-owner --no-privileges --dbname "$QUIZMATE_DB
 - [Security](../.github/workflows/security.yml) runs on PRs, `main`, merge groups, and weekly on Monday (`02:00 UTC`): Gitleaks secret scanning (configured via [`.gitleaks.toml`](../.gitleaks.toml)), NuGet vulnerable package audit (`dotnet list package --vulnerable`), `npm audit --omit=dev --audit-level=high`, and Trivy Dockerfile config scanning.
 - The same workflow builds the API image on `main` and weekly and scans it with Trivy (`CRITICAL,HIGH`, `ignore-unfixed: true`). The scan reports only; it does not fail the run. Pull requests build the image in [Backend](../.github/workflows/backend.yml) without scanning it.
 - [Dockerfile](../backend/QuizMate.Api/Dockerfile) publishes with `-p:PublishReadyToRun=true` for `linux-x64` to reduce container cold-start latency.
+
+## Trusted reverse proxy
+
+For a non-loopback reverse proxy, set `ForwardedHeaders__KnownProxies__0` to the immediate proxy IP and use consecutive indices for additional trusted addresses. Keep the one-hop forwarding limit in mind. The proxy must supply the client IP and scheme. Verify that distinct clients reach the API with distinct IPs because failed sign-ins are counted by identifier and IP.

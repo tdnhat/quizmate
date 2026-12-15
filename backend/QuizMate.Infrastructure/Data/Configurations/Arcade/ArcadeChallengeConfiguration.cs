@@ -6,37 +6,38 @@ using QuizMate.Domain.Arcade.Entities;
 using QuizMate.Domain.Curriculum.Entities;
 using QuizMate.Domain.Enums;
 
-namespace QuizMate.Infrastructure.Data.Configurations.Arcade;
-
-public sealed class ArcadeChallengeConfiguration : IEntityTypeConfiguration<ArcadeChallenge>
+namespace QuizMate.Infrastructure.Data.Configurations.Arcade
 {
-    public void Configure(EntityTypeBuilder<ArcadeChallenge> entity)
+    public sealed class ArcadeChallengeConfiguration : IEntityTypeConfiguration<ArcadeChallenge>
     {
-        entity.ToTable("arcade_challenge", table =>
+        public void Configure(EntityTypeBuilder<ArcadeChallenge> entity)
         {
-            table.HasCheckConstraint("ck_arcade_challenge_game", EnumCheckConstraint.In<ArcadeGame>("game"));
-            table.HasCheckConstraint("ck_arcade_challenge_revision", "\"revision\" > 0");
-        });
+            entity.ToTable("arcade_challenge", table =>
+            {
+                table.HasCheckConstraint("ck_arcade_challenge_game", EnumCheckConstraint.In<ArcadeGame>("game"));
+                table.HasCheckConstraint("ck_arcade_challenge_revision", "\"revision\" > 0");
+            });
 
-        entity.HasKey(x => x.Id).HasName("pk_arcade_challenge");
+            entity.HasKey(challenge => challenge.Id).HasName("pk_arcade_challenge");
 
-        entity.Property(x => x.Id).HasColumnName("id");
-        entity.Property(x => x.TopicId).HasColumnName("topic_id");
-        entity.Property(x => x.Code).HasColumnName("code");
-        entity.Property(x => x.Revision).HasColumnName("revision");
-        entity.Property(x => x.Game).HasColumnName("game").HasConversion<string>();
-        entity.Property(x => x.IsApproved).HasColumnName("is_approved");
-        entity.Property(x => x.Content).HasColumnName("content")
-            .HasColumnType("jsonb").HasConversion(
-                value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
-                json => JsonSerializer.Deserialize<ArcadeContent>(json, JsonSerializerOptions.Default)!);
+            entity.Property(challenge => challenge.Id).HasColumnName("id");
+            entity.Property(challenge => challenge.TopicId).HasColumnName("topic_id");
+            entity.Property(challenge => challenge.Code).HasColumnName("code");
+            entity.Property(challenge => challenge.Revision).HasColumnName("revision");
+            entity.Property(challenge => challenge.Game).HasColumnName("game").HasConversion<string>();
+            entity.Property(challenge => challenge.IsApproved).HasColumnName("is_approved");
+            entity.Property(challenge => challenge.Content).HasColumnName("content")
+                .HasColumnType("jsonb").HasConversion(
+                    value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+                    json => JsonSerializer.Deserialize<ArcadeContent>(json, JsonSerializerOptions.Default)!);
 
-        entity.HasOne<Topic>().WithMany()
-            .HasForeignKey(x => x.TopicId)
-            .OnDelete(DeleteBehavior.Restrict)
-            .HasConstraintName("fk_arcade_challenge_topic_topic_id");
+            entity.HasOne<Topic>().WithMany()
+                .HasForeignKey(challenge => challenge.TopicId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_arcade_challenge_topic_topic_id");
 
-        entity.HasIndex(x => new { x.TopicId, x.Code, x.Revision }).IsUnique()
-            .HasDatabaseName("ux_arcade_challenge_topic_id_code_revision");
+            entity.HasIndex(challenge => new { challenge.TopicId, challenge.Code, challenge.Revision }).IsUnique()
+                .HasDatabaseName("ux_arcade_challenge_topic_id_code_revision");
+        }
     }
 }

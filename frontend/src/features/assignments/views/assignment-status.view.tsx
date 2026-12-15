@@ -1,7 +1,7 @@
 import { StatusBadge } from '@/shared/ui/status-badge';
 import { availability } from '../configurations/assignment.schema';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import type { Assignment, Cell } from '../models/assignments';
+import type { Assignment, Cell } from '../models/response/assignment.response';
 
 export function AssignmentStatus({ assignment }: { assignment: Assignment }) {
 	const label = availability(assignment);

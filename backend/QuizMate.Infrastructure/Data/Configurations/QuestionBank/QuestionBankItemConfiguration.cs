@@ -114,6 +114,12 @@ namespace QuizMate.Infrastructure.Data.Configurations.QuestionBank
             entity.HasIndex(bankItem => bankItem.Tags)
                 .HasMethod("gin")
                 .HasDatabaseName("ix_question_bank_items_tags");
+
+            // Image cleanup matches LIKE '%/{publicId}.%', which only a trigram index can serve.
+            entity.HasIndex(bankItem => bankItem.ImageUrl)
+                .HasMethod("gin")
+                .HasOperators("gin_trgm_ops")
+                .HasDatabaseName("ix_question_bank_items_image_url_trgm");
         }
     }
 }

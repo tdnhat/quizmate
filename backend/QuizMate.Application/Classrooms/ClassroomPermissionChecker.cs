@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using QuizMate.Domain.Constants;
 using QuizMate.Application.Abstractions;
 using QuizMate.Domain.Classrooms.Entities;
 using QuizMate.Domain.Classrooms.Repositories;
@@ -18,6 +20,32 @@ namespace QuizMate.Application.Classrooms
             _classroomRepo = classroomRepo;
             _classroomMemberRepo = classroomMemberRepo;
             _currentUser = currentUser;
+        }
+
+        public void EnsureTeacherOrAdmin()
+        {
+            if (!_currentUser.IsAuthenticated)
+            {
+                throw new UnauthorizedException("Authentication is required.");
+            }
+
+            if (!_currentUser.IsAdmin && !_currentUser.IsInRole(RoleNames.Teacher))
+            {
+                throw new ForbiddenException("Only teachers or administrators can manage classrooms.");
+            }
+        }
+
+        public async Task<bool> EnsureReadAccessAsync(int classroomId, CancellationToken cancellationToken)
+        {
+            var userId = _currentUser.Id;
+            var active = _classroomMemberRepo.GetActiveClassroomIdsQuery(userId);
+            var access = await _classroomRepo.GetQuery(classroom => classroom.Id == classroomId)
+                .Where(classroom => _currentUser.IsAdmin || classroom.TeacherId == userId || active.Contains(classroom.Id))
+                .Select(classroom => new { classroom.TeacherId })
+                .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new NotFoundException("Classroom not found.");
+
+            return _currentUser.IsAdmin || access.TeacherId == userId;
         }
 
         public void EnsureCanManage(Classroom classroom)

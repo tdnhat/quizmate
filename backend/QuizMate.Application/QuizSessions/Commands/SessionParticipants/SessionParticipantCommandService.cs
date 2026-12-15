@@ -245,7 +245,10 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                     throw new ForbiddenException("Not a participant in this session");
                 }
 
-                var question = session.GetAnswerableQuestion(questionId);
+                var currentQuestion = await _quizSessionRepo.FindPublishedQuestionAtAsync(session.PublishedId
+                    , session.CurrentQuestionIndex
+                    , token);
+                var question = session.GetAnswerableQuestion(currentQuestion, questionId);
                 if (await _quizSessionParticipantRepo.HasAnsweredAsync(sessionId, currentParticipant.Id, questionId, token))
                 {
                     throw new ConflictException(QuizSessionParticipant.AlreadyAnsweredMessage);

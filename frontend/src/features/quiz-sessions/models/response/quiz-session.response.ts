@@ -63,6 +63,8 @@ export interface QuizSessionDetailsResponse {
 	startedAt: string | null;
 	endedAt: string | null;
 	currentQuestionIndex: number;
+	/** Questions in the publication the session plays; the draft may have changed since. */
+	questionCount: number;
 	participants: SessionParticipantResponse[];
 }
 
@@ -78,6 +80,14 @@ export interface QuizSessionJoinInfoResponse {
 export interface JoinQuizSessionResponse {
 	participant: QuizSessionParticipantJoinedMessage;
 	currentQuestion: LiveQuestionResponse | null;
+}
+
+/** Sent when the host finishes or ends the session, with the final standings. */
+export interface QuizSessionCompletedMessage {
+	sessionId: number;
+	state: string;
+	quizTitle: string;
+	results: QuizSessionResultResponse | null;
 }
 
 export interface SubscribeQuizSessionHostResponse {

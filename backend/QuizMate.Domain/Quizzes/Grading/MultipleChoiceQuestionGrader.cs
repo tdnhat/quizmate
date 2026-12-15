@@ -1,4 +1,3 @@
-using System.Text.Json;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.Quizzes.Entities;
@@ -51,7 +50,7 @@ namespace QuizMate.Domain.Quizzes.Grading
                 earnedPoints = 0m;
             }
 
-            var payload = JsonSerializer.Serialize(new { selectedAnswerIds = selectedIds });
+            var payload = SubmittedAnswerPayload.WriteSelectedAnswerIds(selectedIds);
             return new QuestionGradeOutcome(isExactMatch, earnedPoints, null, payload);
         }
     }

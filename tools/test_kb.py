@@ -9,12 +9,42 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import kb  # noqa: E402
+
+
+class FrontendRouteTests(unittest.TestCase):
+    def test_conditional_routes_preserve_access_and_lazy_page(self):
+        from types import SimpleNamespace
+
+        fe = kb.kbfe
+        text = """
+        const pages = enabled ? [
+            { element: <RequireRole role="Student" />, children: [
+                { path: APP_ROUTES.game + '/classic', Component: lazy(() => import('@/game')) },
+            ] },
+        ] : [];
+        const router = createBrowserRouter([
+            { element: <FocusLayout />, children: [...pages] },
+        ]);
+        """
+        module = SimpleNamespace(text=text, rel=fe.ROUTER_ROOT)
+        out = []
+        start = text.index('[', text.index('createBrowserRouter'))
+        fe.walk_routes(text, fe.route_objects(text, start), '/', [], [], module,
+                       {'game.tsx': None}, {}, {'APP_ROUTES.game': '/game'}, out)
+        self.assertEqual(len(out), 1)
+        route = out[0]
+        self.assertEqual(route['path'], '/game/classic')
+        self.assertEqual(route['file'], 'frontend/src/game.tsx')
+        self.assertEqual(route['condition'], 'enabled')
+        self.assertEqual(route['layouts'], ['FocusLayout'])
+        self.assertEqual(route['gate'], 'RequireRole(Student)')
 
 
 class KbScannerAndCheckTests(unittest.TestCase):
@@ -47,6 +77,21 @@ class KbScannerAndCheckTests(unittest.TestCase):
         ) = self._orig_paths
 
     def _point_to_temp(self, root: Path):
+        # Keep both scanners in the same fixture, including generated frontend paths.
+        fe = kb.kbfe
+        paths = {
+            name: root / value.relative_to(fe.ROOT)
+            for name, value in vars(fe).items()
+            if name.isupper() and isinstance(value, Path)
+        }
+        generated = tuple(root / path.relative_to(fe.ROOT) for path in fe.GENERATED)
+        scanner = patch.multiple(fe, **paths, GENERATED=generated)
+        scanner.start()
+        self.addCleanup(scanner.stop)
+        curated = {key: root / path.relative_to(kb.ROOT) for key, path in kb.CURATED_DIRS.items()}
+        directories = patch.object(kb, "CURATED_DIRS", curated)
+        directories.start()
+        self.addCleanup(directories.stop)
         kb.ROOT = root
         kb.BACKEND = root / "backend"
         kb.KB = root / "kb"

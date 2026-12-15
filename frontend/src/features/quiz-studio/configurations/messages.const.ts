@@ -17,6 +17,31 @@ export const QUIZ_STUDIO_MESSAGES = {
 		archived: 'Archived',
 	},
 	viewQuizButton: 'View quiz',
+	manageQuizzes: 'Manage quizzes',
+	previewButton: 'Preview',
+	saveDraftFirst: 'Save the draft first.',
+	difficultyLabels: {
+		Beginner: 'Beginner',
+		Intermediate: 'Intermediate',
+		Advanced: 'Advanced',
+	},
+	publishDialog: {
+		titleFirst: 'Publish quiz?',
+		titleChanges: 'Publish changes?',
+		confirm: 'Confirm publish',
+	},
+	management: {
+		discardAction: 'Discard unpublished changes',
+		archiveAction: 'Archive quiz',
+		discardTitle: 'Discard unpublished changes?',
+		archiveTitle: 'Archive quiz?',
+		discardMessage: 'The last published version will replace this draft. This cannot be undone.',
+		archiveMessage: 'This quiz will no longer accept attempts. You can reactivate it from the library.',
+		discardConfirm: 'Discard changes',
+		archiveConfirm: 'Archive',
+		discarded: 'Draft restored to the published version.',
+		archived: 'Quiz archived.',
+	},
 	questionsSectionTitle: 'Questions',
 	addQuestionButton: 'Add Question',
 	removeQuestionButton: 'Remove question',
@@ -141,6 +166,8 @@ export const QUIZ_STUDIO_MESSAGES = {
 		submitText: 'Generate Draft',
 		timeout: 'Quiz generation timed out. Try fewer questions or try again later.',
 		failed: 'AI could not generate a usable draft. Your current draft is unchanged. Try again.',
+		partial: (missing: number) =>
+			`AI returned ${missing} ${missing === 1 ? 'question' : 'questions'} fewer than asked. Add more or generate again.`,
 		rateLimited: (seconds?: number) =>
 			seconds
 				? `AI generation limit reached. Try again in ${seconds} seconds.`

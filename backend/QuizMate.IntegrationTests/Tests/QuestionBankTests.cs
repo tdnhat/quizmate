@@ -4,6 +4,7 @@ using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Curriculum.Requests;
 using QuizMate.Contracts.QuestionBank.Requests;
 using QuizMate.Contracts.QuestionBank.Responses;
+using QuizMate.Contracts.QuizImages.Responses;
 using QuizMate.Contracts.Quizzes.Responses;
 using QuizMate.Domain.Enums;
 using QuizMate.IntegrationTests.Infrastructure;
@@ -268,6 +269,36 @@ public sealed class QuestionBankTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task UpdateAndDelete_Item_CleanUpItsReplacedImages()
+    {
+        var teacher = await CreateTeacherAsync();
+        var client = api.Client(teacher);
+        var replacedImage = await UploadImageAsync();
+        var deletedImage = await UploadImageAsync();
+        var request = ItemRequest();
+        request.ImageUrl = replacedImage;
+        var id = await CreateItemAsync(teacher, request);
+
+        var update = UpdateRequest(await GetItemAsync(teacher, id));
+        update.ImageUrl = deletedImage;
+        await (await client.PutAsJsonAsync($"/api/question-bank/{id}", update)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        Assert.False(api.Images.Exists(replacedImage));
+        Assert.True(api.Images.Exists(deletedImage));
+
+        await (await client.DeleteAsync($"/api/question-bank/{id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        Assert.False(api.Images.Exists(deletedImage));
+
+        async Task<string> UploadImageAsync()
+        {
+            using var file = TestApi.PngUpload();
+            return (await (await client.PostAsync("/api/quizzes/question-images", file))
+                .ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK)).ThumbnailUrl;
+        }
+    }
+
+    [Fact]
     public async Task Delete_Owner_RemovesItem()
     {
         var teacher = await CreateTeacherAsync();
@@ -359,6 +390,30 @@ public sealed class QuestionBankTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task OmittedScope_ListsOwnItemsButMatrixIncludesPublicItems()
+    {
+        var subject = await CreateSubjectWithTopicsAsync(topicCount: 1);
+        var author = await CreateTeacherAsync();
+        var teacher = await CreateTeacherAsync();
+        var topicId = subject.TopicIds[0];
+        await CreateItemAsync(author, ItemRequest(subject.SubjectId, topicId, CognitiveLevel.Analyze, isPublic: true));
+
+        Assert.Empty((await ListAsync(teacher, $"subjectId={subject.SubjectId}")).Items);
+        var response = await api.Client(teacher).PostAsJsonAsync("/api/quizzes/generate-from-matrix", new
+        {
+            title = "Default scope",
+            subjectId = subject.SubjectId,
+            difficulty = "Intermediate",
+            rules = new[] { Rule(topicId, CognitiveLevel.Analyze, 1) },
+        });
+        await response.ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        var mine = MatrixRequest(subject.SubjectId, Rule(topicId, CognitiveLevel.Analyze, 1));
+        mine.Scope = "MiNe";
+        await (await GenerateAsync(teacher, mine)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task GenerateFromMatrix_PublicItemsOfOtherTeachersCanBeUsed()
     {
         var subject = await CreateSubjectWithTopicsAsync(topicCount: 1);
@@ -373,6 +428,33 @@ public sealed class QuestionBankTests(QuizMateApiFactory api)
         var quiz = await api.Client(teacher).GetAsync<QuizResponse>($"/api/quizzes/{quizId}/draft");
 
         Assert.Equal(publicRequest.Text, Assert.Single(quiz.Questions).Text);
+    }
+
+    [Fact]
+    public async Task DeleteQuiz_WithImageImportedFromBank_KeepsTheBankItemImage()
+    {
+        var teacher = await CreateTeacherAsync();
+        var otherTeacher = await CreateTeacherAsync();
+        var client = api.Client(teacher);
+        using var file = TestApi.PngUpload();
+        var imageUrl = (await (await client.PostAsync("/api/quizzes/question-images", file))
+            .ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK)).ThumbnailUrl;
+        var publicId = Path.GetFileNameWithoutExtension(imageUrl);
+        var itemRequest = ItemRequest(isPublic: true);
+        itemRequest.ImageUrl = imageUrl;
+        var itemId = await CreateItemAsync(teacher, itemRequest);
+        var quiz = await api.CreateQuizAsync(teacher, questionCount: 1, isPublic: false);
+        await (await ImportAsync(teacher, quiz.Id, itemId)).ShouldHaveStatus(HttpStatusCode.OK);
+
+        await (await client.DeleteAsync($"/api/quizzes/{quiz.Id}")).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        Assert.True(api.Images.Exists(imageUrl));
+        Assert.Equal(imageUrl, (await GetItemAsync(teacher, itemId)).ImageUrl);
+        await (await api.Client(otherTeacher).DeleteAsync($"/api/quizzes/question-images/{publicId}"))
+            .ShouldHaveStatus(HttpStatusCode.Forbidden);
+        await (await client.DeleteAsync($"/api/quizzes/question-images/{publicId}"))
+            .ShouldHaveStatus(HttpStatusCode.Conflict);
+        Assert.True(api.Images.Exists(imageUrl));
     }
 
     #endregion

@@ -10,7 +10,7 @@ import {
 	ArcadeSessionPage,
 	ArcadeSummaryPage,
 	ArcadeTopicPage,
-} from '@/features/arcade/lazy';
+} from '@/features/arcade';
 import { CurriculumManagementPage } from '@/features/curriculum-management/lazy';
 import { SubjectsPage, SubjectDetailPage } from '@/features/curriculum/lazy';
 import { HomePage } from '@/features/discover/lazy';
@@ -89,7 +89,7 @@ const devRoutes = import.meta.env.DEV
 			},
 			{
 				path: APP_ROUTES.arcadePrototype + '/classic',
-				Component: lazy(() => import('@/features/arcade/pages/arcade-prototype.page')),
+				Component: lazy(() => import('@/features/arcade/pages/prototype/arcade-prototype.page')),
 			},
 		]
 	: [];

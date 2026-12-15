@@ -1,4 +1,4 @@
-import type { ClassroomFilter } from '../models/classrooms';
+import type { ClassroomFilter } from '../models/request/classroom.request';
 export const classroomKeys = {
 	all: ['classrooms'] as const,
 	lists: () => [...classroomKeys.all, 'lists'] as const,

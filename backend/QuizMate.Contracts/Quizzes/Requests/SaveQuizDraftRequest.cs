@@ -5,7 +5,7 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public sealed class SaveQuizDraftRequest
+    public sealed class SaveQuizDraftRequest : IQuizContentRequest
     {
         public uint? ExpectedDraftVersion { get; set; }
 
@@ -42,7 +42,9 @@ namespace QuizMate.Contracts.Quizzes.Requests
         public List<string> Tags { get; set; } = [];
         public List<DraftQuestionRequest> Questions { get; set; } = [];
 
-        public sealed class DraftQuestionRequest
+        IEnumerable<IQuestionContentRequest> IQuizContentRequest.QuestionContents => Questions;
+
+        public sealed class DraftQuestionRequest : IQuestionContentRequest
         {
             [Range(1, int.MaxValue)]
             public int? Id { get; set; }
@@ -72,9 +74,11 @@ namespace QuizMate.Contracts.Quizzes.Requests
             public string? Explanation { get; set; } = string.Empty;
             public string? GradingConfig { get; set; }
             public List<DraftAnswerRequest> Answers { get; set; } = [];
+
+            IEnumerable<IAnswerContentRequest> IQuestionContentRequest.AnswerContents => Answers;
         }
 
-        public sealed class DraftAnswerRequest
+        public sealed class DraftAnswerRequest : IAnswerContentRequest
         {
             [Range(1, int.MaxValue)]
             public int? Id { get; set; }

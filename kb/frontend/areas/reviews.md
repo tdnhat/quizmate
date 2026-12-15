@@ -7,10 +7,12 @@ exemplar: frontend/src/features/reviews/containers/quiz-reviews.container.tsx
 target: "features/reviews (plan decision D3) — Frontend V2 plan §6, §15"
 owner: frontend
 status: as-built
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 ## Owns
+
+Review mutations set skipGlobalError because local handlers already report failures.
 
 Quiz reviews: the rating summary, the paged review list, and writing, editing and deleting the signed-in user's own review. Review links open a standalone page under the quiz ID.
 

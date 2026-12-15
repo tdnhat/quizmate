@@ -12,7 +12,7 @@ updated: 2026-12-13
 
 ## Owns
 
-My learning shows mastery by subject, topic and cognitive level. The notebook uses server-side filtering and pagination. The skill map distinguishes no attempts, pending work, and attempts without topic data. Pending maps trigger bounded polling. The notebook reloads when pending work ends.
+My learning shows mastery by subject, topic and cognitive level. The notebook uses server-side filtering and pagination. The skill map distinguishes no attempts, pending work, and attempts without topic data. Pending maps trigger bounded polling. The notebook reloads in place when pending work ends: its query key holds only the filter, and `useLearning` invalidates it when `hasPendingAnalytics` turns false. Types live in `models/request` and `models/response`; the barrel exports `SkillMapResponse` and `TopicMasteryResponse` for the family dashboard.
 
 Smart practice creates a private quiz and passes the publication ID to the take screen. The quiz query isolates that publication from ordinary quiz detail data.
 

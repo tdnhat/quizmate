@@ -4,7 +4,7 @@ import { APP_ROUTES } from '@/config/app-routes';
 import { TabLinks } from '@/shared/ui/routed-tabs';
 import { PageHeader } from '@/shared/ui/page-header';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
-import type { Classroom } from '../models/classrooms';
+import type { Classroom } from '../models/response/classroom.response';
 
 interface Props {
 	room: Classroom;

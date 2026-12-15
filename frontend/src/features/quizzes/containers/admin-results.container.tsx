@@ -9,7 +9,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
 import { ADMIN_MESSAGES as M } from '../configurations/messages.const';
-import { resultFilter } from '../models/admin';
+import { resultFilter } from '../mappers/admin-list.mapper';
 import { DetailDrawer } from '@/shared/ui/detail-drawer';
 import { QuizResultsContainer } from './quiz-results.container';
 import { useAdjacentResult, useAllResults } from '../hooks/quizzes.queries';

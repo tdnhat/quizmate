@@ -16,7 +16,11 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { M } from '../configurations/messages.const';
 import { useLinks, useInvite, useRevoke } from '../hooks/family.queries';
-import type { Child, Parent, Person } from '../models/family';
+import type {
+	FamilyLinkResponse,
+	LinkedChildResponse,
+	LinkedParentResponse,
+} from '../models/response/family-link.response';
 import { FamilyAction, type ActionDialog } from './family-action.container';
 import { Reports } from './reports.container';
 
@@ -44,7 +48,7 @@ function Family({ user, parent, student, managed }: {
 	const { children, parents } = useLinks(user, parent, student);
 	const invite = useInvite();
 	const [action, set] = useState<ActionDialog>();
-	const [selected, select] = useState<Person>();
+	const [selected, select] = useState<FamilyLinkResponse>();
 	const revoke = useRevoke(user);
 	const rows = children.isError ? undefined : children.data;
 	const adults = parents.isError ? undefined : parents.data;
@@ -65,7 +69,7 @@ function Family({ user, parent, student, managed }: {
 		[...(rows ?? []), ...(adults ?? [])].find(
 			(p) => p.linkId === selected.linkId && p.linkType !== 'ManagedChild' && !('studentId' in p && p.isManagedChild),
 		);
-	const unlink = (person: Person) => {
+	const unlink = (person: FamilyLinkResponse) => {
 		revoke.reset();
 		select(person);
 	};
@@ -199,8 +203,8 @@ function Links({
 	unlink,
 	edit,
 }: {
-	people: (Child | Parent)[];
-	unlink?: (p: Person) => void;
+	people: (LinkedChildResponse | LinkedParentResponse)[];
+	unlink?: (p: FamilyLinkResponse) => void;
 	edit?: (a: ActionDialog) => void;
 }) {
 	return (

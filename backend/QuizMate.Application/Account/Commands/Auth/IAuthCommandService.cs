@@ -8,6 +8,6 @@ namespace QuizMate.Application.Account.Commands.Auth
     {
         Task<RegisterResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken);
 
-        Task<UserResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken);
+        Task<UserResponse> LoginAsync(LoginRequest request, string? clientIp, CancellationToken cancellationToken);
     }
 }

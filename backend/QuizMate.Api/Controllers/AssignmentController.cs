@@ -27,7 +27,7 @@ namespace QuizMate.Api.Controllers
         }
 
         [HttpGet("mine")]
-        public Task<PagingResult<AssignmentResponse>> GetMyAssignments([FromQuery] ListAssignmentsRequest request, CancellationToken cancellationToken) =>
+        public Task<PagingResult<AssignmentResponse>> GetMyAssignments([FromQuery] ListMyAssignmentsRequest request, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetMyAssignmentsQuery(request), cancellationToken);
 
         [HttpGet("{id:int}")]

@@ -34,20 +34,34 @@ export function useItem(id: number) {
 		queryFn: () => bankApi.detail(id),
 		enabled: !!id && !!user,
 		retry: false,
-		staleTime: 0,
 	});
 }
 export function useBankMutations() {
 	const client = useQueryClient();
-	const refresh = () => client.invalidateQueries({ queryKey: bankKeys.all });
+	const { user } = useSession();
+	const userId = user?.id ?? 0;
+	const refreshLists = () => client.invalidateQueries({ queryKey: bankKeys.lists(userId) });
 	const meta = { skipGlobalError: true };
 	const save = useMutation({
 		meta,
 		mutationFn: ({ id, input }: { id?: number; input: SaveItem }) =>
 			id ? bankApi.update(id, input) : bankApi.create(input),
-		onSuccess: refresh,
+		onSuccess: (_, { id }) => {
+			if (!id) return refreshLists();
+			return Promise.all([
+				refreshLists(),
+				client.invalidateQueries({ queryKey: bankKeys.detail(userId, id), exact: true }),
+			]);
+		},
 	});
-	const remove = useMutation({ meta, mutationFn: bankApi.remove, onSuccess: refresh });
+	const remove = useMutation({
+		meta,
+		mutationFn: bankApi.remove,
+		onSuccess: (_, id) => {
+			client.removeQueries({ queryKey: bankKeys.detail(userId, id), exact: true });
+			return refreshLists();
+		},
+	});
 	const generate = useMutation({
 		meta,
 		mutationFn: bankApi.generate,

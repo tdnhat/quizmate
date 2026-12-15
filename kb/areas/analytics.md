@@ -17,7 +17,8 @@ The study companion: topic mastery, the mistake notebook, smart practice, the cl
 ## Layout and features
 
 - **Domain (`backend/QuizMate.Domain/Analytics/`):** `StudentTopicMastery` (one row per student, topic and cognitive level; `RecordAttempt` keeps a 0–100 exponential moving average weighted by source), `MistakeEntry` (one row per student and question; `RecordWrong`, `RecordCorrect` resolves it), `ParentWeeklyDigest` (one row per parent, student and week).
-- **Application:** `backend/QuizMate.Application/Analytics/Queries/Analytics/AnalyticsQueryService.cs` (skill map, mistakes, heatmap, child dashboard, digests) and `backend/QuizMate.Application/Analytics/Commands/Analytics/AnalyticsCommandService.cs` (smart practice, remedial assignment, mark digest read). Score cut-offs live in `backend/QuizMate.Application/Analytics/MasteryThresholds.cs`.
+- **Application:** `backend/QuizMate.Application/Analytics/Queries/Analytics/AnalyticsQueryService.cs` (skill map, mistakes, heatmap, child dashboard, digests). Commands live under `backend/QuizMate.Application/Analytics/Commands/`: `SmartPractice/`, `RemedialAssignments/` (adds the assignment through `IAssignmentCreator`), `GeneratedQuizzes/GeneratedQuizBuilder.cs` (subject check, bank drafts, private published quiz) and `Analytics/` (mark digest read). Score cut-offs live in `backend/QuizMate.Application/Analytics/MasteryThresholds.cs`.
+- **Metrics (`backend/QuizMate.Domain/Analytics/Metrics/`):** `MasterySourceWeight` and `StudyActivity.Summarize`, shared by the child dashboard and the digest.
 - **Jobs:** `backend/QuizMate.Application/Analytics/Jobs/StudentAnalyticsManager.cs` behind `UpdateStudentAnalyticsFromResultJob`, `UpdateStudentAnalyticsFromSessionJob` and the recurring `GenerateParentWeeklyDigestsJob`.
 - **Contracts:** `backend/QuizMate.Contracts/Analytics/{Requests,Responses}/`.
 
@@ -30,8 +31,8 @@ Smart practice and remedial assignments create a private quiz and publish it at 
 ## Jobs and realtime
 
 - `ResultSubmittedDomainEventHandler` enqueues `UpdateStudentAnalyticsFromResultJob`; `QuizSessionCommandService` enqueues `UpdateStudentAnalyticsFromSessionJob` when a session completes or ends. Both flush only after commit, so analytics never block a submission.
-- Source weights: assignment 1.0, solo 0.9, smart practice 0.85, live session 0.75. A question without `TopicId` falls back to the quiz's `PrimaryTopicId`; with neither, only the mistake is recorded.
-- `GenerateParentWeeklyDigestsJob` runs Mondays 01:00 UTC (`backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs`). Email delivery is not built; digests are in-app only.
+- Source weights (`MasterySourceWeight`): assignment 1.0, solo 0.9, smart practice and retry 0.85, live session 0.75. A question without `TopicId` falls back to the quiz's `PrimaryTopicId`; with neither, only the mistake is recorded.
+- `GenerateParentWeeklyDigestsJob` runs Mondays 01:00 UTC (`backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs`). It reads active links in pages of 500 by ID and commits each page. It schedules `SendWeeklyDigestJob` one second apart, only for digests with activity and no `outbound_emails` row (`ParentWeeklyDigest.EmailKey`), so a retry sends only what is missing. Quiet weeks get an in-app digest and no email.
 
 ## Permissions
 

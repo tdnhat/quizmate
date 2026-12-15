@@ -17,7 +17,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
 import { schema, defaults, toInput } from '../configurations/assignment.schema';
 import { useSaveAssignment } from '../hooks/assignments.queries';
-import type { Assignment } from '../models/assignments';
+import type { Assignment } from '../models/response/assignment.response';
 
 function PublishedPicker({ id, change }: { id: number; change: (id: number) => void }) {
 	const [search, setSearch] = useState('');

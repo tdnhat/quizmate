@@ -60,15 +60,15 @@ namespace QuizMate.Infrastructure.Repositories.Results
                 """).AsNoTracking();
         }
 
-        public Task<List<int>> ListQuizIdsWithResultsSinceAsync(DateTime sinceUtc, CancellationToken cancellationToken)
+        public Task<List<int>> ListQuizIdsToRebuildAsync(DateTime resultsSinceUtc, DateTime releasedSinceUtc, CancellationToken cancellationToken)
         {
             var now = _timeProvider.GetUtcNow().UtcDateTime;
             // A long-running exam can release attempts older than the normal rebuild window.
             var released = _dbFactory.Set<Assignment>()
                 .Where(assignment => assignment.ShowCorrectAnswersAfterDue
-                    && assignment.DueAt >= sinceUtc && assignment.DueAt <= now)
+                    && assignment.DueAt >= releasedSinceUtc && assignment.DueAt <= now)
                 .Select(assignment => assignment.QuizId);
-            return GetQuery(result => result.RetryOfResultId == null && result.AttemptedAt >= sinceUtc)
+            return GetQuery(result => result.RetryOfResultId == null && result.AttemptedAt >= resultsSinceUtc)
                 .Select(result => result.QuizId)
                 .Union(released)
                 .ToListAsync(cancellationToken);

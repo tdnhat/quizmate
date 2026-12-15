@@ -3,7 +3,7 @@ kind: fe-area
 area: quizzes
 routes: ["/quizzes", "/quizzes/all", "/quizzes/:quizId", "/quizzes/:quizId/take", "/quizzes/:quizId/results/:resultId", "/quizzes/by-slug/:slug", "/admin/quizzes", "/admin/results", "/admin/results/:resultId"]
 backend_areas: [quizzes, results]
-exemplar: frontend/src/features/quizzes/containers/take-quiz.container.tsx
+exemplar: frontend/src/features/quizzes/containers/quiz-attempt.container.tsx
 target: "features/quizzes (browse, detail, take, results) — Frontend V2 plan §6"
 owner: frontend
 status: as-built
@@ -17,7 +17,7 @@ Browsing published quizzes, the quiz detail page, taking a quiz solo, and the re
 ## Layout
 
 - Routes: `QuizzesPage`, `AllQuizzesPage`, `QuizDetailPage`, `TakeQuizPage`, `QuizResultsPage` in `frontend/src/features/quizzes/lazy.ts`.
-- Containers: `frontend/src/features/quizzes/containers/quizzes-overview.container.tsx` (popular and recent), `all-quizzes.container.tsx` (filters in the URL), `quiz-detail.container.tsx`, `take-quiz.container.tsx`, `quiz-results.container.tsx`.
+- Containers: `frontend/src/features/quizzes/containers/quizzes-overview.container.tsx` (popular and recent), `all-quizzes.container.tsx` (filters in the URL), `quiz-detail.container.tsx`, `take-quiz.container.tsx` (route entry: retry and solo), `quiz-attempt.container.tsx` (`QuizAttempt`, shared with assignments), `quiz-results.container.tsx`.
 - Views: `frontend/src/features/quizzes/views/quiz-card.view.tsx` (`QuizCardView`, the one quiz card, reused by discover and library) and `quiz-grid.view.tsx`.
 - API: `frontend/src/features/quizzes/api/quizzes.api.ts` (`quizzesApi`) calls `Quiz.GetAllQuizzes`, `Quiz.GetQuizById`, `Result.SubmitQuiz`, `Result.GetResultById`, `Result.GetMyResults` (the last for library's results tab).
 - Models: `frontend/src/features/quizzes/models/request/quiz-list-filter.request.ts` (`ListQuizzesRequest`), `frontend/src/features/quizzes/models/view/quizzes-filter.model.ts` (URL ⇄ filter, subject by slug), `frontend/src/features/quizzes/models/view/answer-input.model.ts` (`AnswerValue`, `AnswerFields`).
@@ -30,8 +30,9 @@ Manage quizzes and All results keep their filters and pagination in the URL. Pag
 
 - Keys: `frontend/src/features/quizzes/hooks/quizzes.keys.ts` (`lists()`, `list(filter)`, `detail(id)`, `results()`, `result(id)`); hooks in `quizzes.queries.ts`. Lists use `keepPreviousData` while paging.
 - Answers: `frontend/src/features/quizzes/views/answer-input.view.tsx` (`AnswerInputView`) renders all six question types, and `frontend/src/features/quizzes/utils/answer-input.utility.ts` turns an `AnswerValue` into the request fields (`answerId`, `selectedAnswerIds`, `textAnswer`, `matchingPairs`, `orderedAnswerIds`). Quiz sessions reuse both through `index.ts`. Results render per type with `result-question-review.view.tsx`, reading `submittedPayload` with `parseSubmittedPayload`; scores are decimals shown with `formatPoints`.
-- Taking a quiz: answers, flags, current question and the confirm dialog live in the reducer in `frontend/src/features/quizzes/hooks/use-take-quiz-state.ts` (`createInitialState()`); a timer counts elapsed time; submit posts the result and navigates to the result page.
-- Save toggle on the detail page uses `libraryApi` and `libraryKeys.savedStatus`.
+- Taking a quiz: answers, flags, current question and the confirm dialog live in the reducer in `frontend/src/features/quizzes/hooks/use-take-quiz-state.ts` (`createInitialState()`). `views/attempt-timer.view.tsx` owns the one-second tick, so only the clock re-renders, and calls `onTimeUp` once. `hooks/use-submit-attempt.ts` posts the result, handles an unknown outcome for assignments by checking submission status and resolves to false only when the player should retry; it never rejects.
+- Result lists (`listMyResults`, `allResults`) return `ResultSummaryResponse` (`quizId`, `quizTitle`, totals); only the detail read returns `ResultResponse`.
+- Detail save toggle: Library's `useToggleSavedStatus`. Admin filters: `mappers/admin-list.mapper.ts`.
 - Public API (`frontend/src/features/quizzes/index.ts`): `quizzesApi`, `quizzesKeys`, `ListQuizzesRequest`, quiz and result response types, `QuizCardView`, `QuizGridView`.
 - Realtime: none here; the leaderboard container handles code 200.
 

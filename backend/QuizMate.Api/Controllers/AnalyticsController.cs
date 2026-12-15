@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Application.Analytics.Commands.Analytics;
+using QuizMate.Application.Analytics.Commands.SmartPractice;
 using QuizMate.Application.Analytics.Queries.Analytics;
 using QuizMate.Contracts.Analytics.Requests;
 using QuizMate.Contracts.Analytics.Responses;

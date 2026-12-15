@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
-import type { Submission } from '../models/assignments';
+import type { Submission } from '../models/response/assignment.response';
 import { assignmentsApi } from '../api/assignments.api';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
 import AssignmentDetailContainer from './assignment-detail.container';

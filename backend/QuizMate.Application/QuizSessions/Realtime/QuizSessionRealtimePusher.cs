@@ -1,10 +1,8 @@
-using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Abstractions.Realtime;
 using QuizMate.Application.QuizSessions.Mappers;
 using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.QuizSessions.Entities;
-using QuizMate.Domain.QuizSessions.Repositories;
 using QuizMate.Domain.Enums;
 
 namespace QuizMate.Application.QuizSessions.Realtime
@@ -14,21 +12,18 @@ namespace QuizMate.Application.QuizSessions.Realtime
         private readonly IWebSocketConnectionStore _webSocketConnectionStore;
         private readonly IWebSocketService _webSocketService;
         private readonly ILogger<QuizSessionRealtimePusher> _logger;
-        private readonly IQuizSessionRepository _quizSessionRepo;
         private readonly IQuizSessionResultsProvider _quizSessionResultsProvider;
         private readonly ICurrentUser _currentUser;
 
         public QuizSessionRealtimePusher(IWebSocketConnectionStore webSocketConnectionStore
             , IWebSocketService webSocketService
             , ILogger<QuizSessionRealtimePusher> logger
-            , IQuizSessionRepository quizSessionRepo
             , IQuizSessionResultsProvider quizSessionResultsProvider
             , ICurrentUser currentUser)
         {
             _webSocketConnectionStore = webSocketConnectionStore;
             _webSocketService = webSocketService;
             _logger = logger;
-            _quizSessionRepo = quizSessionRepo;
             _quizSessionResultsProvider = quizSessionResultsProvider;
             _currentUser = currentUser;
         }
@@ -144,9 +139,9 @@ namespace QuizMate.Application.QuizSessions.Realtime
         {
             try
             {
-                var ownerKeys = await GetSessionOwnerKeysAsync(sessionId, cancellationToken);
-                var connectionIds = await _webSocketConnectionStore.ListSubscribedConnectionsAsync(ownerKeys
-                    , WebSocketEnum.ActionType.QuizSession
+                // Only the host and joined participants subscribe, and a disconnect removes the subscription,
+                // so the session's connection set is the audience. Reading it costs one Redis call and no query.
+                var connectionIds = await _webSocketConnectionStore.ListSubscribedConnectionsAsync(WebSocketEnum.ActionType.QuizSession
                     , WebSocketServiceExtensions.ToHubData(sessionId)
                     , cancellationToken);
                 if (connectionIds.Length == 0)
@@ -170,44 +165,6 @@ namespace QuizMate.Application.QuizSessions.Realtime
             {
                 _logger.LogError(exception, "Could not send realtime message {MessageType} for quiz session {SessionId}", messageType, sessionId);
             }
-        }
-
-        private async Task<List<string>> GetSessionOwnerKeysAsync(int sessionId, CancellationToken cancellationToken)
-        {
-            var session = await _quizSessionRepo.GetQuery()
-                .AsNoTracking()
-                .Where(session => session.Id == sessionId)
-                .Select(session => new
-                {
-                    session.HostId,
-                    Participants = session.Participants
-                        .Where(participant => participant.IsActive)
-                        .Select(participant => new { participant.UserId, participant.GuestId })
-                        .ToList(),
-                })
-                .FirstOrDefaultAsync(cancellationToken);
-            if (session == null)
-            {
-                return [];
-            }
-
-            var ownerKeys = new List<string>(session.Participants.Count + 1)
-            {
-                WebSocketOwnerKey.ForUser(session.HostId),
-            };
-            foreach (var participant in session.Participants)
-            {
-                if (participant.UserId.HasValue)
-                {
-                    ownerKeys.Add(WebSocketOwnerKey.ForUser(participant.UserId.Value));
-                }
-                else if (participant.GuestId.HasValue)
-                {
-                    ownerKeys.Add(WebSocketOwnerKey.ForGuest(participant.GuestId.Value));
-                }
-            }
-
-            return ownerKeys.Distinct(StringComparer.Ordinal).ToList();
         }
 
         private async Task<QuizSessionCompletedMessage> CreateCompletedAsync(QuizSession session

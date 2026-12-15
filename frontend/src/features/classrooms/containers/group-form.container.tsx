@@ -10,7 +10,7 @@ import { Textarea } from '@/shared/ui/textarea';
 import { groupSchema } from '../configurations/classrooms.schema';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
 import { useSaveGroup, useSetMembers } from '../hooks/classrooms.queries';
-import type { Group, Member } from '../models/classrooms';
+import type { Group, Member } from '../models/response/classroom.response';
 import { MemberPicker } from '../views/member-picker.view';
 
 interface Props {

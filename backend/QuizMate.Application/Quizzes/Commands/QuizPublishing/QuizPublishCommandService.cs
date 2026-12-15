@@ -94,7 +94,11 @@ namespace QuizMate.Application.Quizzes.Commands.QuizPublishing
             }, cancellationToken: cancellationToken);
 
             // Once tracking is committed, finish an inline publish even if the HTTP client disconnects.
-            return accepted ?? await _quizPublishExecutor.RunAsync(trackingId, throwOnFailure: true, CancellationToken.None);
+            // The preflight above validated this version in the same request, so the inline run skips that check.
+            return accepted ?? await _quizPublishExecutor.RunAsync(trackingId
+                , throwOnFailure: true
+                , CancellationToken.None
+                , revalidate: false);
         }
     }
 }

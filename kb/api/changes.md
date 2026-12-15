@@ -2,6 +2,23 @@
 
 Record contract-level API or SignalR changes here alongside updates to `frontend/src/config/api-endpoints.ts`, the feature API modules and models under `frontend/src/features/`, and `frontend/src/shared/api/realtime/realtime-codes.ts`.
 
+## 2026-12-15 · Weekly digest emails and code rate limits
+
+- Weekly digest emails go out only for weeks with activity; quiet weeks still get an in-app digest. A retry of the digest job schedules only digests without a delivery attempt.
+- `POST /api/family/links/accept` and `POST /api/classrooms/join` share a limit of 20 attempts per user per 15 minutes, counted whether or not the code exists; past it they return `429` with `Retry-After`. `POST /api/family/children/{studentId:int}/upgrade` returns `429` past 5 emails per parent per hour.
+
+## 2026-12-15 · Quiz uploads, AI drafts and unchanged publishes
+
+- `POST /api/quizzes/thumbnails`, `POST /api/quizzes/question-images` and `POST /api/auth/me/avatar` reject images over 5 MB with `400` ("Images must be 5 MB or smaller."); a request body over 6 MB gets `413`. The two quiz image routes return `429` with `Retry-After` past 120 uploads per user per hour.
+- `GeneratedQuizDraftResponse` gains `missingQuestionCount`. The draft may hold fewer questions than asked when the AI returned some unusable ones; `502` now means none was usable. Frontend: the studio tells the author how many are missing.
+- Publishing a draft that matches its published copy succeeds without a new copy: the tracking row and response carry the current `publishedId`.
+
+## 2026-12-15 · Result list rows and live session details
+
+- `GET /api/results` and `GET /api/results/mine` return `PagingResult<ResultSummaryResponse>`: `id`, `quizId`, `quizTitle` (the graded version's title), `userId`, `studentDisplayName` (admin list only), `source`, `retryOfResultId`, `canRetryMissed`, `assignmentId`, the totals, `passRate`, `attemptedAt`, `timeTaken`, `answersRevealed`. The rows no longer carry `quiz` or `resultAnswers`; read one attempt with `GET /api/results/{id}`. Totals stay zero while the caller's exam keeps its answers hidden. Frontend: library, discover and admin results read `quizId`/`quizTitle`.
+- `QuizSessionDetailsResponse` gains `questionCount`, counted from the publication the session plays. The host screen uses it instead of loading the quiz.
+- Frontend only: participants read the final standings from `QuizSessionCompleted.results` (they read a `participants` field the message never had), and a leaderboard push no longer clears the viewer's own rank.
+
 ## 2026-12-14 · Studio revisions and admin results
 
 - Draft reads expose `draftVersion`. Draft updates accept `expectedDraftVersion` in the JSON body. Archive accepts the same optional value in the query string. A stale version returns 409.

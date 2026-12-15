@@ -5,7 +5,7 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public class UpdateQuestionRequest
+    public class UpdateQuestionRequest : IQuestionContentRequest
     {
         [Range(1, int.MaxValue)]
         public int? Id { get; set; }
@@ -40,5 +40,7 @@ namespace QuizMate.Contracts.Quizzes.Requests
 
         [MinLength(1)]
         public List<UpdateAnswerRequest> Answers { get; set; } = [];
+
+        IEnumerable<IAnswerContentRequest> IQuestionContentRequest.AnswerContents => Answers;
     }
 }

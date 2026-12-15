@@ -1,7 +1,6 @@
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { IconButton } from '@/shared/ui/icon-button';
-import { Textarea } from '@/shared/ui/textarea';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import {
 	Controller,
 	type UseFormReturn,
@@ -18,25 +17,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
-import {
-	COGNITIVE_LEVEL_VALUES,
-	type QuizStudioFormValues,
-	type StudioQuestionValues,
-} from '../configurations/quiz-studio.schema';
+import type { QuizStudioFormValues, StudioQuestionValues } from '../configurations/quiz-studio.schema';
 import {
 	answersForTypeChange,
 	createEmptyAnswer,
 	EXCLUSIVE_CORRECT_TYPES,
 	PARTIAL_CREDIT_TYPES,
 } from '../mappers/quiz-studio-form.mapper';
+import { QuestionAdvancedOptionsContainer } from './question-advanced-options.container';
 
 type StudioQuestionType = StudioQuestionValues['questionType'];
-
-const QUESTION_TYPE_OPTIONS = Object.keys(
-	QUIZ_STUDIO_MESSAGES.questionTypeLabels,
-) as StudioQuestionType[];
 
 /** Fewest answer rows each type keeps; true/false is fixed at two. */
 const MIN_ROWS: Record<StudioQuestionType, number> = {
@@ -48,7 +39,6 @@ const MIN_ROWS: Record<StudioQuestionType, number> = {
 	Ordering: 2,
 };
 
-const NO_TOPIC = 'none';
 const DEFAULT_COGNITIVE_LEVEL = 'Understand';
 
 export interface QuestionEditorContainerProps {
@@ -61,8 +51,11 @@ export interface QuestionEditorContainerProps {
 	onRemove: () => void;
 }
 
-/** One question card: the shared fields, then the answer editor for its type. */
-export function QuestionEditorContainer({
+/**
+ * One question card: the shared fields, then the answer editor for its type. Memoized: a parent re-render
+ * with the same props, such as the studio following a keystroke elsewhere, skips it.
+ */
+export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	questionIndex,
 	answerErrors = [],
 	form,
@@ -402,176 +395,15 @@ export function QuestionEditorContainer({
 				</CardContent>
 			</Card>
 			{showAdvanced && (
-				<aside id={advancedRegionId} aria-label={QUIZ_STUDIO_MESSAGES.questionSettings}
-					className="min-w-0 space-y-4 rounded-lg border border-border-default bg-surface p-4">
-					<h3 className="font-semibold">{QUIZ_STUDIO_MESSAGES.questionSettings}</h3>
-					<FormField
-						control={control}
-						name={`${base}.questionType`}
-						label={QUIZ_STUDIO_MESSAGES.fields.questionType}
-					>
-						{(field, fieldProps) => (
-							<Select
-								value={field.value}
-								onValueChange={(value) => changeType(value as StudioQuestionType)}
-								disabled={disabled}
-							>
-								<SelectTrigger
-									id={fieldProps.id}
-									aria-label={QUIZ_STUDIO_MESSAGES.fields.questionType}
-								>
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									{QUESTION_TYPE_OPTIONS.map((type) => (
-										<SelectItem key={type} value={type}>
-											{QUIZ_STUDIO_MESSAGES.questionTypeLabels[type]}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						)}
-					</FormField>
-
-					<FormField
-						control={control}
-						name={`${base}.points`}
-						label={QUIZ_STUDIO_MESSAGES.fields.points}
-					>
-						{(field, fieldProps) => (
-							<Input
-								{...field}
-								{...fieldProps}
-								type="number"
-								min={1}
-								disabled={disabled}
-							/>
-						)}
-					</FormField>
-					<FormField
-						control={control}
-						name={`${base}.topicId`}
-						label={QUIZ_STUDIO_MESSAGES.fields.questionTopic}
-					>
-						{(field, fieldProps) => (
-							<Select
-								value={field.value ? String(field.value) : NO_TOPIC}
-								onValueChange={(value) =>
-									field.onChange(
-										value === NO_TOPIC ? null : Number(value),
-									)
-								}
-								disabled={disabled || topics.length === 0}
-							>
-								<SelectTrigger
-									id={fieldProps.id}
-									aria-label={
-										QUIZ_STUDIO_MESSAGES.fields.questionTopic
-									}
-								>
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value={NO_TOPIC}>
-										{QUIZ_STUDIO_MESSAGES.fields.questionTopicNone}
-									</SelectItem>
-									{topics.map((topic) => (
-										<SelectItem
-											key={topic.id}
-											value={String(topic.id)}
-										>
-											{topic.name}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						)}
-					</FormField>
-
-					<FormField
-						control={control}
-						name={`${base}.cognitiveLevel`}
-						label={QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel}
-					>
-						{(field, fieldProps) => (
-							<Select
-								value={field.value}
-								onValueChange={field.onChange}
-								disabled={disabled}
-							>
-								<SelectTrigger
-									id={fieldProps.id}
-									aria-label={
-										QUIZ_STUDIO_MESSAGES.fields.cognitiveLevel
-									}
-								>
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									{COGNITIVE_LEVEL_VALUES.map((level) => (
-										<SelectItem key={level} value={level}>
-											{
-												QUIZ_STUDIO_MESSAGES
-													.cognitiveLevelLabels[level]
-											}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						)}
-					</FormField>
-
-					<FormField
-						control={control}
-						name={`${base}.timeLimitSeconds`}
-						label={QUIZ_STUDIO_MESSAGES.fields.timeLimitSeconds}
-					>
-						{(field, fieldProps) => (
-							<Input
-								{...field}
-								{...fieldProps}
-								value={field.value ?? ''}
-								onChange={(e) =>
-									field.onChange(
-										e.target.value ? Number(e.target.value) : null,
-									)
-								}
-								type="number"
-								min={5}
-								max={600}
-								disabled={disabled}
-							/>
-						)}
-					</FormField>
-					<FormField
-						control={control}
-						name={`${base}.audioUrl`}
-						label={QUIZ_STUDIO_MESSAGES.fields.audioUrl}
-					>
-						{(field, fieldProps) => (
-							<Input
-								{...field}
-								{...fieldProps}
-								value={field.value ?? ''}
-								type="url"
-								placeholder={
-									QUIZ_STUDIO_MESSAGES.fields.audioUrlPlaceholder
-								}
-								disabled={disabled}
-							/>
-						)}
-					</FormField>
-					<FormField
-						control={control}
-						name={`${base}.explanation`}
-						label={QUIZ_STUDIO_MESSAGES.fields.explanation}
-					>
-						{(field, fieldProps) => (
-							<Textarea {...field} {...fieldProps} value={field.value ?? ''} disabled={disabled} />
-						)}
-					</FormField>
-				</aside>
+				<QuestionAdvancedOptionsContainer
+					id={advancedRegionId}
+					form={form}
+					questionIndex={questionIndex}
+					topics={topics}
+					disabled={disabled}
+					onTypeChange={changeType}
+				/>
 			)}
 		</div>
 	);
-}
+});

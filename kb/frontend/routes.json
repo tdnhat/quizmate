@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-routes/2",
   "counts": {
-    "routes": 41,
-    "gated": 27
+    "routes": 50,
+    "gated": 33
   },
   "routes": [
     {
@@ -15,7 +15,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 123
+      "line": 133
     },
     {
       "path": "/quizzes/:quizId/take",
@@ -27,7 +27,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 131
+      "line": 141
     },
     {
       "path": "/assignments/:assignmentId/take",
@@ -39,7 +39,33 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 132
+      "line": 142
+    },
+    {
+      "path": "/arcade/sessions/:sessionId",
+      "condition": "arcade",
+      "element": "ArcadeSessionPage",
+      "file": "frontend/src/features/arcade/containers/arcade-session.container.tsx",
+      "area": "arcade",
+      "layouts": [
+        "FocusLayout"
+      ],
+      "gate": "RequireAuth > RequireRole(Student)",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 104
+    },
+    {
+      "path": "/arcade/treasure-island",
+      "condition": "arcade",
+      "element": null,
+      "file": "frontend/src/features/arcade/pages/treasure.page.tsx",
+      "area": "arcade",
+      "layouts": [
+        "FocusLayout"
+      ],
+      "gate": "RequireAuth > RequireRole(Student)",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 105
     },
     {
       "path": "/quizzes/:quizId/host",
@@ -51,7 +77,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 142
+      "line": 152
     },
     {
       "path": "/quiz-sessions/:sessionId/host",
@@ -63,7 +89,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 143
+      "line": 153
     },
     {
       "path": "/join/:joinCode",
@@ -75,7 +101,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 154
+      "line": 164
     },
     {
       "path": "/quizzes/participate/:sessionId",
@@ -87,7 +113,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 155
+      "line": 165
     },
     {
       "path": "/account/complete-upgrade",
@@ -99,7 +125,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 160
+      "line": 170
     },
     {
       "path": "/login",
@@ -111,7 +137,7 @@
       ],
       "gate": "RequireGuest",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 168
+      "line": 178
     },
     {
       "path": "/register",
@@ -123,7 +149,7 @@
       ],
       "gate": "RequireGuest",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 169
+      "line": 179
     },
     {
       "path": "/subjects",
@@ -135,7 +161,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 178
+      "line": 188
     },
     {
       "path": "/subjects/:slug",
@@ -147,7 +173,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 179
+      "line": 189
     },
     {
       "path": "/quizzes",
@@ -159,7 +185,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 180
+      "line": 190
     },
     {
       "path": "/quizzes/all",
@@ -171,7 +197,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 181
+      "line": 191
     },
     {
       "path": "/quizzes/:quizId",
@@ -183,7 +209,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 182
+      "line": 192
     },
     {
       "path": "/quizzes/by-slug/:slug",
@@ -195,7 +221,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 183
+      "line": 193
     },
     {
       "path": "/quizzes/:quizId/reviews/:reviewId",
@@ -207,7 +233,7 @@
       ],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 184
+      "line": 194
     },
     {
       "path": "/home",
@@ -219,7 +245,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 188
+      "line": 198
     },
     {
       "path": "/family",
@@ -231,7 +257,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 189
+      "line": 199
     },
     {
       "path": "/learning",
@@ -243,7 +269,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 190
+      "line": 200
     },
     {
       "path": "/classrooms/:classroomId/heatmap",
@@ -255,7 +281,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 191
+      "line": 201
     },
     {
       "path": "/assignments",
@@ -267,7 +293,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 192
+      "line": 202
     },
     {
       "path": "/assignments/:assignmentId/submissions/:studentId",
@@ -279,7 +305,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 193
+      "line": 203
     },
     {
       "path": "/assignments/:assignmentId",
@@ -291,7 +317,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 197
+      "line": 207
     },
     {
       "path": "/classrooms/:classroomId/assignments",
@@ -303,7 +329,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 198
+      "line": 208
     },
     {
       "path": "/classrooms",
@@ -315,7 +341,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 202
+      "line": 212
     },
     {
       "path": "/classrooms/:classroomId",
@@ -327,7 +353,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 203
+      "line": 213
     },
     {
       "path": "/question-bank/{}",
@@ -339,7 +365,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 204
+      "line": 214
     },
     {
       "path": "/library",
@@ -351,7 +377,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 205
+      "line": 215
     },
     {
       "path": "/settings",
@@ -363,7 +389,59 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 206
+      "line": 216
+    },
+    {
+      "path": "/arcade",
+      "condition": "arcade",
+      "element": "ArcadeHomePage",
+      "file": "frontend/src/features/arcade/containers/arcade-home.container.tsx",
+      "area": "arcade",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth > RequireRole(Student)",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 118
+    },
+    {
+      "path": "/arcade/topics/:topicId",
+      "condition": "arcade",
+      "element": "ArcadeTopicPage",
+      "file": "frontend/src/features/arcade/containers/arcade-topic.container.tsx",
+      "area": "arcade",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth > RequireRole(Student)",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 119
+    },
+    {
+      "path": "/arcade/history",
+      "condition": "arcade",
+      "element": "ArcadeHistoryPage",
+      "file": "frontend/src/features/arcade/containers/arcade-history.container.tsx",
+      "area": "arcade",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth > RequireRole(Student)",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 120
+    },
+    {
+      "path": "/arcade/sessions/:sessionId/summary",
+      "condition": "arcade",
+      "element": "ArcadeSummaryPage",
+      "file": "frontend/src/features/arcade/containers/arcade-summary.container.tsx",
+      "area": "arcade",
+      "layouts": [
+        "AppLayout"
+      ],
+      "gate": "RequireAuth > RequireRole(Student)",
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 121
     },
     {
       "path": "/quizzes/create",
@@ -375,7 +453,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 208
+      "line": 218
     },
     {
       "path": "/quizzes/:id/edit",
@@ -387,7 +465,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 209
+      "line": 219
     },
     {
       "path": "/quizzes/:quizId/results/:resultId",
@@ -399,7 +477,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 210
+      "line": 220
     },
     {
       "path": "/quiz-sessions/:sessionId/report",
@@ -411,7 +489,7 @@
       ],
       "gate": "RequireAuth",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 214
+      "line": 224
     },
     {
       "path": "/admin/quizzes",
@@ -423,7 +501,7 @@
       ],
       "gate": "RequireAuth > RequireRole(Admin)",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 221
+      "line": 231
     },
     {
       "path": "/admin/results",
@@ -435,7 +513,7 @@
       ],
       "gate": "RequireAuth > RequireRole(Admin)",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 225
+      "line": 235
     },
     {
       "path": "/admin/results/:resultId",
@@ -447,7 +525,7 @@
       ],
       "gate": "RequireAuth > RequireRole(Admin)",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 229
+      "line": 239
     },
     {
       "path": "/admin/curriculum",
@@ -459,7 +537,40 @@
       ],
       "gate": "RequireAuth > RequireRole(Admin)",
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 233
+      "line": 243
+    },
+    {
+      "path": "/__ui",
+      "condition": "import.meta.env.DEV",
+      "element": "UiGalleryPage",
+      "file": "frontend/src/app/ui-gallery.page.tsx",
+      "area": "app-shell",
+      "layouts": [],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 85
+    },
+    {
+      "path": "/__arcade",
+      "condition": "import.meta.env.DEV",
+      "element": null,
+      "file": "frontend/src/features/arcade/pages/treasure.page.tsx",
+      "area": "arcade",
+      "layouts": [],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 86
+    },
+    {
+      "path": "/__arcade/classic",
+      "condition": "import.meta.env.DEV",
+      "element": null,
+      "file": "frontend/src/features/arcade/pages/prototype/arcade-prototype.page.tsx",
+      "area": "arcade",
+      "layouts": [],
+      "gate": null,
+      "declaredIn": "frontend/src/app/router.tsx",
+      "line": 90
     },
     {
       "path": "/forbidden",
@@ -469,7 +580,7 @@
       "layouts": [],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 244
+      "line": 254
     },
     {
       "path": "/404",
@@ -479,7 +590,7 @@
       "layouts": [],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 245
+      "line": 255
     },
     {
       "path": "*",
@@ -489,7 +600,7 @@
       "layouts": [],
       "gate": null,
       "declaredIn": "frontend/src/app/router.tsx",
-      "line": 246
+      "line": 256
     }
   ]
 }

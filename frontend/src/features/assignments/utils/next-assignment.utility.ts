@@ -1,6 +1,6 @@
 import { parseServerDate } from '@/lib/server-date';
 import { canStart } from '../configurations/assignment.schema';
-import type { Assignment } from '../models/assignments';
+import type { Assignment } from '../models/response/assignment.response';
 export function nextAssignment(items: Assignment[], now = Date.now()) {
 	const due = (item: Assignment) => parseServerDate(item.dueAt)?.getTime() ?? Infinity;
 	return items

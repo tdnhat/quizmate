@@ -10,7 +10,7 @@ namespace QuizMate.Domain.Quizzes.Repositories
 
         Task<bool> IsImageInUseAsync(string publicId, CancellationToken cancellationToken);
 
-        Task<bool> IsImageUsedByPublishedCopyAsync(string publicId, CancellationToken cancellationToken);
+        Task<bool> IsImageUsedByPublishedCopyOrBankItemAsync(string publicId, CancellationToken cancellationToken);
 
         Task<Quiz?> GetWithQuestionsAsync(int id, CancellationToken cancellationToken, Expression<Func<Quiz, bool>>? scope = null);
 

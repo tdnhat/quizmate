@@ -35,7 +35,7 @@ Reading or changing server data. Server data lives only in TanStack Query, never
 
 - The same data cached under two factories (discover vs quizzes and curriculum) does not refresh together; invalidate both or reuse one key.
 - `useSession()` reads `sessionKeys.me()` from `frontend/src/shared/auth/session.queries.ts`; account mutations invalidate that key, not a feature key.
-- Hooks nobody calls (`useSessionDetails`, `useCreateSessionMutation`) are recorded in `kb/frontend/overlay.json`; delete rather than copy them.
+- Hooks nobody calls are recorded in `kb/frontend/overlay.json`; delete rather than copy them.
 
 ## Related
 

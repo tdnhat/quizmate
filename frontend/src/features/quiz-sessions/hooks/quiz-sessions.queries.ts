@@ -15,14 +15,6 @@ export function useSessionByJoinCode(code: string) {
 	});
 }
 
-export function useSessionDetails(id: number | undefined) {
-	return useQuery({
-		queryKey: quizSessionsKeys.detail(id ?? 0),
-		queryFn: () => quizSessionsApi.getById(id!),
-		enabled: Boolean(id && id > 0),
-	});
-}
-
 export function useSessionResults(
 	id: number | undefined,
 	enabled: boolean,
@@ -66,12 +58,6 @@ export function useSessionReport(id: number | undefined) {
 		queryKey: quizSessionsKeys.report(id ?? 0),
 		queryFn: () => quizSessionsApi.getReport(id!),
 		enabled: Boolean(id && id > 0),
-	});
-}
-
-export function useCreateSessionMutation() {
-	return useMutation({
-		mutationFn: (quizId: number) => quizSessionsApi.create({ quizId }),
 	});
 }
 

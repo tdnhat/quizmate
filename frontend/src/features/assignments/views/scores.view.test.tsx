@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it } from 'vitest';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import type { Gradebook } from '../models/assignments';
+import type { Gradebook } from '../models/response/assignment.response';
 import { GradebookView } from './scores.view';
 
 it('keeps gradebook headers and distinguishes unassigned work from unstarted work', () => {

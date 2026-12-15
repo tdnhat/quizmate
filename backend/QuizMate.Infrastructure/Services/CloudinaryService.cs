@@ -13,7 +13,6 @@ namespace QuizMate.Infrastructure.Services
         private readonly Cloudinary _cloudinary;
         private const string QUIZ_THUMBNAILS_FOLDER = "quizmate/thumbnails";
         private const string USER_AVATARS_FOLDER = "quizmate/avatars";
-        private const string QUESTION_IMAGES_FOLDER = "quizmate/questions";
 
         public CloudinaryService(IOptions<CloudinarySettings> options)
         {
@@ -34,9 +33,6 @@ namespace QuizMate.Infrastructure.Services
 
         public Task<string> UploadUserAvatarAsync(FileUpload file, CancellationToken cancellationToken = default) =>
             UploadImageAsync(file, USER_AVATARS_FOLDER, cancellationToken);
-
-        public Task<string> UploadQuestionImageAsync(FileUpload file, CancellationToken cancellationToken = default) =>
-            UploadImageAsync(file, QUESTION_IMAGES_FOLDER, cancellationToken);
 
         private async Task<string> UploadImageAsync(FileUpload file, string folder, CancellationToken cancellationToken)
         {
@@ -80,9 +76,5 @@ namespace QuizMate.Infrastructure.Services
                 ? result
                 : throw new InvalidOperationException("Cloudinary could not delete the avatar image.");
         }
-
-        public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) =>
-            DestroyImageAsync($"{QUESTION_IMAGES_FOLDER}/{publicId}");
-
     }
 }

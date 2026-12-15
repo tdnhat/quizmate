@@ -9,7 +9,7 @@
       "queries": 3,
       "entities": 5,
       "events": 0,
-      "jobs": 2,
+      "jobs": 1,
       "hubs": 0
     },
     "curriculum": {
@@ -113,11 +113,11 @@
     },
     "arcade": {
       "controllers": 1,
-      "operations": 10,
+      "operations": 12,
       "compatibility_routes": 0,
-      "commands": 5,
-      "queries": 5,
-      "entities": 5,
+      "commands": 6,
+      "queries": 6,
+      "entities": 6,
       "events": 0,
       "jobs": 0,
       "hubs": 0
@@ -136,34 +136,34 @@
   },
   "projects": {
     "QuizMate.Api": {
-      "cs_files": 32,
+      "cs_files": 33,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 214,
+      "cs_files": 241,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Contracts": {
-      "cs_files": 87,
+      "cs_files": 90,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Domain": {
-      "cs_files": 144,
+      "cs_files": 152,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 132,
-      "migrations": 9,
+      "cs_files": 145,
+      "migrations": 13,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
       "cs_files": 30,
       "migrations": 0,
-      "tests": 580
+      "tests": 600
     }
   }
 }

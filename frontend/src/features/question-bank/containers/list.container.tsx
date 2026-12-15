@@ -13,7 +13,7 @@ import { M } from '../configurations/messages.const';
 import { useItems } from '../hooks/question-bank.queries';
 import type { Filters, Item } from '../models/question-bank';
 import { ScopeField } from '../views/filters.view';
-import { bankSearch, levels } from '../models/list-filter';
+import { bankSearch, levels } from '../utils/list-filter.utility';
 
 type Props = { open: (id: number) => void } & (
 	| { detail?: (rows: Item[], total: number) => ReactNode; filter: Filters; onChange: (next: Filters, replace: boolean) => void; subjectId?: undefined; selected?: undefined }

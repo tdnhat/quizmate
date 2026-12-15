@@ -5,7 +5,7 @@ using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Contracts.Quizzes.Requests
 {
-    public class CreateQuestionRequest
+    public class CreateQuestionRequest : IQuestionContentRequest
     {
         [Required]
         public string Text { get; set; } = string.Empty;
@@ -36,5 +36,9 @@ namespace QuizMate.Contracts.Quizzes.Requests
 
         [MinLength(1)]
         public List<CreateAnswerRequest> Answers { get; set; } = [];
+
+        int? IQuestionContentRequest.Id => null;
+
+        IEnumerable<IAnswerContentRequest> IQuestionContentRequest.AnswerContents => Answers;
     }
 }

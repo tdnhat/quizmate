@@ -143,6 +143,43 @@ public sealed class CrossCuttingTests(QuizMateApiFactory api)
         Assert.Equal(HmacSignatureProvider.GenerateHmacSignature(sent.Body, timestamp, secretKey), sent.Headers[RequestHeader.XHMACSignature]);
     }
 
+    [Fact]
+    public async Task AiService_PartlyUsableResponse_KeepsTheUsableQuestionsAndReportsTheGap()
+    {
+        var requests = new ConcurrentQueue<RecordedHttpRequest>();
+        // One usable question, one without a correct answer, and an unknown difficulty.
+        const string aiResponse = """
+            {"title":"","description":"d","difficulty":"Legendary","timeMinutes":1,"passingScore":70,
+             "questions":[{"text":"Kept?","questionType":"SingleChoice","points":1,"cognitiveLevel":"Apply",
+                           "answers":[{"text":"a","isCorrect":true},{"text":"b","isCorrect":false}]},
+                          {"text":"Dropped?","questionType":"SingleChoice","points":1,"cognitiveLevel":"Apply",
+                           "answers":[{"text":"a","isCorrect":false},{"text":"b","isCorrect":false}]}]}
+            """;
+        await using var host = api.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IQuizAiService>();
+            services.AddHttpClient<IQuizAiService, QuizAiService>()
+                .ConfigurePrimaryHttpMessageHandler(() => new RecordingHttpMessageHandler(requests, aiResponse));
+        }));
+        var user = await api.CreateUserAsync();
+        using var client = host.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", user.Token);
+
+        var body = await (await client.PostAsJsonAsync("/api/quizzes/generate-draft", new GenerateQuizRequest
+        {
+            Title = "Partial",
+            Difficulty = "Intermediate",
+            SubjectId = TestApi.SeededSubjectId,
+            IncludeExplanations = false,
+            NumQuestions = 3,
+        })).ShouldHaveStatus(HttpStatusCode.OK);
+
+        Assert.Equal("Kept?", Assert.Single(body["questions"]!.AsArray())!.Str("text"));
+        Assert.Equal(2, body["missingQuestionCount"]!.GetValue<int>());
+        Assert.Equal("Partial", body.Str("title"));
+        Assert.Equal("Intermediate", body.Str("difficulty"));
+    }
+
     /// <summary>A token issued before the integer ID cutover.</summary>
     private string LegacyToken(TestUser user, string? legacyId)
     {
