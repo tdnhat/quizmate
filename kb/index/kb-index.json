@@ -340,7 +340,8 @@
         "Permissions",
         "Run and test",
         "Hazards",
-        "Read next"
+        "Read next",
+        "Scope and sampling"
       ],
       "area": "question-bank",
       "style": "cqrs",
@@ -879,7 +880,8 @@
         "headings": [
           "Owns",
           "List navigation",
-          "Integration"
+          "Integration",
+          "Filters and cache"
         ],
         "area": "question-bank",
         "routes": [

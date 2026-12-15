@@ -4,7 +4,7 @@ import { parseEntityId } from '@/lib/entity-id';
 import { DetailDrawer } from '@/shared/ui/detail-drawer';
 import { useAdjacentQuestion } from '../hooks/question-bank.queries';
 import type { Filters, Item } from '../models/question-bank';
-import { bankParams, readBankFilters } from '../models/list-filter';
+import { bankParams, readBankFilters } from '../utils/list-filter.utility';
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';

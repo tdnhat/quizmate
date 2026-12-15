@@ -1,7 +1,7 @@
 import { parseEntityId } from '@/lib/entity-id';
 import { listPaging } from '@/shared/api/list-paging';
 import { QUESTION_TYPES } from '@/shared/types/enums';
-import type { Filters } from './question-bank';
+import type { Filters } from '../models/question-bank';
 
 export const levels = ['Remember', 'Understand', 'Apply', 'Analyze'];
 

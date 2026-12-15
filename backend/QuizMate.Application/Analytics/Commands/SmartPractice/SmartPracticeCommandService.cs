@@ -7,6 +7,7 @@ using QuizMate.Domain.Analytics.Repositories;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.QuestionBank.Repositories;
+using QuizMate.Domain.QuestionBank.Entities;
 using QuizMate.Domain.Quizzes.Entities;
 
 namespace QuizMate.Application.Analytics.Commands.SmartPractice
@@ -83,14 +84,16 @@ namespace QuizMate.Application.Analytics.Commands.SmartPractice
                 var mistakeQuota = request.PrioritizeMistakes
                     ? Math.Min(mistakeDrafts.Count, (questionCount + 1) / 2)
                     : 0;
-                var bankIds = await PickPublicBankItemIdsAsync(subject.Id
+                var publicItems = _questionBankRepo.GetScopedQuery(QuestionBankScope.Public, studentId, false)
+                    .Where(item => item.SubjectId == subject.Id);
+                var bankIds = await PickPublicBankItemIdsAsync(publicItems
                     , focusTopicIds
                     , questionCount - mistakeQuota
                     , token);
                 var mistakeCount = Math.Min(mistakeDrafts.Count, questionCount - bankIds.Count);
 
                 var drafts = mistakeDrafts.Take(mistakeCount)
-                    .Concat(await _generatedQuizBuilder.LoadBankDraftsAsync(bankIds, token))
+                    .Concat(await _generatedQuizBuilder.LoadBankDraftsAsync(publicItems, bankIds, token))
                     .ToList();
                 if (drafts.Count == 0)
                 {
@@ -119,7 +122,7 @@ namespace QuizMate.Application.Analytics.Commands.SmartPractice
         }
 
         /// <summary>Public bank items of the weak topics first, then of the rest of the subject.</summary>
-        private async Task<List<int>> PickPublicBankItemIdsAsync(int subjectId
+        private async Task<List<int>> PickPublicBankItemIdsAsync(IQueryable<QuestionBankItem> publicItems
             , IReadOnlyCollection<int> focusTopicIds
             , int count
             , CancellationToken cancellationToken)
@@ -132,22 +135,14 @@ namespace QuizMate.Application.Analytics.Commands.SmartPractice
             var picked = new List<int>();
             if (focusTopicIds.Count > 0)
             {
-                var focusIds = await _questionBankRepo.GetPublicIdsBySubjectAsync(subjectId
-                    , focusTopicIds
-                    , null
-                    , cancellationToken);
-                GeneratedQuizBuilder.Shuffle(focusIds);
-                picked.AddRange(focusIds.Take(count));
+                var focus = publicItems.Where(item => item.TopicId.HasValue && focusTopicIds.Contains(item.TopicId.Value));
+                picked.AddRange(await _questionBankRepo.SampleIdsAsync(focus, count, cancellationToken));
             }
 
             if (picked.Count < count)
             {
-                var otherIds = await _questionBankRepo.GetPublicIdsBySubjectAsync(subjectId
-                    , null
-                    , picked
-                    , cancellationToken);
-                GeneratedQuizBuilder.Shuffle(otherIds);
-                picked.AddRange(otherIds.Take(count - picked.Count));
+                var remaining = picked.Count == 0 ? publicItems : publicItems.Where(item => !picked.Contains(item.Id));
+                picked.AddRange(await _questionBankRepo.SampleIdsAsync(remaining, count - picked.Count, cancellationToken));
             }
 
             return picked;

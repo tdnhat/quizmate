@@ -390,6 +390,30 @@ public sealed class QuestionBankTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task OmittedScope_ListsOwnItemsButMatrixIncludesPublicItems()
+    {
+        var subject = await CreateSubjectWithTopicsAsync(topicCount: 1);
+        var author = await CreateTeacherAsync();
+        var teacher = await CreateTeacherAsync();
+        var topicId = subject.TopicIds[0];
+        await CreateItemAsync(author, ItemRequest(subject.SubjectId, topicId, CognitiveLevel.Analyze, isPublic: true));
+
+        Assert.Empty((await ListAsync(teacher, $"subjectId={subject.SubjectId}")).Items);
+        var response = await api.Client(teacher).PostAsJsonAsync("/api/quizzes/generate-from-matrix", new
+        {
+            title = "Default scope",
+            subjectId = subject.SubjectId,
+            difficulty = "Intermediate",
+            rules = new[] { Rule(topicId, CognitiveLevel.Analyze, 1) },
+        });
+        await response.ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        var mine = MatrixRequest(subject.SubjectId, Rule(topicId, CognitiveLevel.Analyze, 1));
+        mine.Scope = "MiNe";
+        await (await GenerateAsync(teacher, mine)).ShouldHaveStatus(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task GenerateFromMatrix_PublicItemsOfOtherTeachersCanBeUsed()
     {
         var subject = await CreateSubjectWithTopicsAsync(topicCount: 1);

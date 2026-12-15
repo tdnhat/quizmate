@@ -86,17 +86,15 @@ namespace QuizMate.Application.Analytics.Commands.RemedialAssignments
                     throw new BadRequestException("No active student in this classroom is below the mastery threshold for this topic.");
                 }
 
-                var candidateIds = await _questionBankRepo.GetAccessibleIdsByTopicAsync(topic.Id
-                    , teacherId
-                    , isAdmin
-                    , token);
+                var query = _questionBankRepo.GetScopedQuery(QuestionBankScope.All, teacherId, isAdmin)
+                    .Where(item => item.TopicId == topic.Id);
+                var candidateIds = await _questionBankRepo.SampleIdsAsync(query, request.QuestionCount, token);
                 if (candidateIds.Count == 0)
                 {
                     throw new BadRequestException("The question bank has no questions for this topic.");
                 }
 
-                GeneratedQuizBuilder.Shuffle(candidateIds);
-                var drafts = await _generatedQuizBuilder.LoadBankDraftsAsync(candidateIds.Take(request.QuestionCount).ToList(), token);
+                var drafts = await _generatedQuizBuilder.LoadBankDraftsAsync(query, candidateIds, token);
 
                 var title = string.IsNullOrWhiteSpace(request.Title)
                     ? $"Remedial practice: {topic.Name}"

@@ -7,7 +7,7 @@ exemplar: frontend/src/features/question-bank/hooks/question-bank.queries.ts
 target: "features/question-bank"
 owner: frontend
 status: as-built
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -23,3 +23,9 @@ Opening an item from the list sets `bankDrawer` in router state. The detail draw
 Studio supplies the six-type editor, grading mapper and validation. Import saves a snapshot before copying questions from the same subject. Retry uses that snapshot version. Once the copy succeeds, retry only reads the draft. A generated quiz opens in Studio for review.
 
 The shared question renderer handles prompt text and media. Student preview uses the take response and never requests a bank item.
+
+## Filters and cache
+
+`utils/list-filter.utility.ts` reads list navigation with Mine as the default. MatrixDialog starts with All and passes its scope to both preview and generation. `utils/rules.utility.ts` validates rule combinations and `mappers/item.mapper.ts` builds the save payload.
+
+Item detail uses the shared query freshness window. Writes refresh the current account's lists. Editing invalidates the matching detail and deletion evicts it. The mutation cache regression lives in `hooks/question-bank.queries.test.tsx`.

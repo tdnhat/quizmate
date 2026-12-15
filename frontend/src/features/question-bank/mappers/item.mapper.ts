@@ -4,7 +4,7 @@ import {
 	type QuizStudioFormValues,
 } from '@/features/quiz-studio';
 import { QUESTION_TYPES } from '@/shared/types/enums';
-import type { SaveItem } from './question-bank';
+import type { SaveItem } from '../models/question-bank';
 export function toBankInput(values: QuizStudioFormValues, version?: number): SaveItem {
 	const question = values.questions[0];
 	const q = toSaveDraftRequest(values).questions[0];

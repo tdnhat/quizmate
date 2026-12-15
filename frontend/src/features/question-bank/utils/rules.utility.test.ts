@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { emptyRule, overlaps, validCount, previewFilters } from './rules';
+import { emptyRule, overlaps, validCount, previewFilters } from './rules.utility';
 describe('matrix constraints', () => {
 	it('previews the selected scope and exact criteria independently of the requested count', () => {
 		expect(

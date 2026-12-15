@@ -391,14 +391,14 @@
     "question-bank": {
       "metrics": {
         "files": 16,
-        "lines": 1257,
+        "lines": 1272,
         "components": 7,
         "hooks": 5,
         "useQuery": 2,
         "useMutation": 5,
         "useState": 16,
         "httpCallSites": 7,
-        "testFiles": 3
+        "testFiles": 4
       },
       "folders": [
         "features/question-bank",
@@ -406,7 +406,9 @@
         "features/question-bank/configurations",
         "features/question-bank/containers",
         "features/question-bank/hooks",
+        "features/question-bank/mappers",
         "features/question-bank/models",
+        "features/question-bank/utils",
         "features/question-bank/views"
       ]
     },

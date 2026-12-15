@@ -1,4 +1,4 @@
-import type { Rule, Scope, Filters } from './question-bank';
+import type { Rule, Scope, Filters } from '../models/question-bank';
 export function emptyRule(): Rule {
 	return { topicId: null, questionType: null, cognitiveLevel: null, count: 1 };
 }

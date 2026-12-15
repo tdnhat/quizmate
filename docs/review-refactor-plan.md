@@ -227,10 +227,11 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ## Đợt 7 · Question bank
 
-- [ ] **BE:** `QuestionBankQueryService.ListAsync` hiểu scope bỏ trống là "mine", còn `QuestionBankCommandService.ApplyScopeFilter` hiểu là "all". Điều kiện truy cập còn lặp ở 4 nơi. Gom scope và quyền truy cập vào `IQuestionBankRepository` với một enum. Viết test cho hành vi hiện tại trước khi chọn một ngữ nghĩa.
-- [ ] **BE:** `GenerateQuizFromMatrixAsync` nạp mọi ID khớp rồi shuffle trong bộ nhớ. `AnalyticsCommandService.PickPublicBankItemIdsAsync` cũng làm vậy. Lấy mẫu ngẫu nhiên có `LIMIT n` trong repository. Tách service sinh đề khỏi `QuestionBankCommandService` (374 dòng).
-- [ ] **BE:** search `Text.Contains` cần index trigram (gộp với đợt 4; đợt 4 để lại vì cần EXPLAIN trên dữ liệu thật).
-- [ ] **FE:** chuyển `models/item.mapper.ts`, `rules.ts`, `list-filter.ts` sang `mappers/` và `utils/`. Bỏ `staleTime: 0` và thu hẹp `refresh`.
+- [x] **BE** Dùng `QuestionBankScope` và `GetScopedQuery` cho danh sách, chi tiết, import và sinh đề. Giữ mặc định của DTO và màn hình hiện tại. Danh sách mặc định `mine`, ma trận mặc định `all`. Test `OmittedScope_ListsOwnItemsButMatrixIncludesPublicItems` gửi request không chứa scope.
+- [x] **BE** Tách `MatrixQuizCommandService` và `QuestionBankValidator`. Repository lấy mẫu ngẫu nhiên bằng `EF.Functions.Random()` và `Take(count)` cho từng rule, Smart Practice và bài bổ trợ. Áp dụng lại phạm vi khi đọc đáp án. Với 10.000 ứng viên và yêu cầu 10 câu, số ID trả về dự kiến giảm từ 10.000 xuống 10. PostgreSQL vẫn phải xét tập ứng viên.
+- [ ] **BE** Đánh giá GIN trigram cho `question_bank_item.text` cùng search đợt 4. Ngày 15/12/2026, cả `quizmate-db` và `quizmate-phase12-db-1` có 0 dòng trong bảng này. Chờ `EXPLAIN (ANALYZE, BUFFERS)` trên dữ liệu đại diện trước khi tạo migration riêng.
+- [x] **FE** Chuyển mapper sang `mappers/`, rule và filter sang `utils/` cùng các test. Chi tiết dùng stale time chung. Tạo mới làm mới danh sách của tài khoản hiện tại, sửa làm mới thêm đúng câu bị sửa, xóa loại chi tiết khỏi cache.
+- [ ] Chạy integration test, Vitest và đo truy vấn thực tế. Các số trên là ví dụ tính theo code.
 
 ---
 

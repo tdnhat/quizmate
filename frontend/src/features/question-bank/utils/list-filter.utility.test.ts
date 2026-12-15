@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bankParams, bankSearch, readBankFilters } from './list-filter';
+import { bankParams, bankSearch, readBankFilters } from './list-filter.utility';
 
 describe('question bank URL', () => {
 	it('preserves zero-valued filters and scoped searches across navigation', () => {

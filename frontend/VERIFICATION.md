@@ -437,3 +437,10 @@ These observations cover the local components only. Quiz detail permissions, Mar
 - [ ] Compare submissions and gradebook for repeated attempts, ties, late work, no attempts and students outside the target group.
 - [ ] Verify join, approve, remove and group edits. Change access during an attempt and verify denied content disappears while valid edits survive revalidation.
 - [ ] Recover an ambiguous submission and verify that the latest result opens without submitting twice.
+
+## Question bank, round 7 (pending runtime verification)
+
+- [ ] Compare Mine, Public and All as two teachers and an admin. Verify the list defaults to Mine and matrix generation to All.
+- [ ] Generate overlapping rules, verify unique questions in rule order and check the shortage message.
+- [ ] Save and delete from the drawer. Confirm only the current account's lists and affected detail change, and Back preserves filters.
+- [ ] Import into Studio and verify answer order, subject checks and draft version handling.

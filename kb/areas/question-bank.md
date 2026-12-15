@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/QuestionBank/Commands/QuestionBank/QuestionBankCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-10
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -44,3 +44,9 @@ No dedicated test class yet; `AnalyticsTests` creates bank items through the API
 
 - [Curriculum area](curriculum.md)
 - [Draft/publish pattern](../patterns/draft-publish.md)
+
+## Scope and sampling
+
+`QuestionBankRepository.GetScopedQuery` implements Mine (own), Public (public only) and All (own plus public, or every item for admins). The list defaults to Mine and matrix generation defaults to All. Legacy unknown scope strings retain each endpoint's default. Import and detail use All. Write permissions remain owner or admin.
+
+`MatrixQuizCommandService` shares role, subject and topic validation with item writes through `QuestionBankValidator`. Each rule samples at most its count, excluding earlier choices. Smart practice samples public weak-topic items first and fills the remainder from the subject. Remedial assignments sample accessible items for the topic. Keep the scoped query when loading answers so a visibility change cannot expose a private item.

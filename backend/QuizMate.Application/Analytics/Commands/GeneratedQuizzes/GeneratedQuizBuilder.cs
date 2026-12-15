@@ -4,6 +4,7 @@ using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 using QuizMate.Domain.QuestionBank.Repositories;
+using QuizMate.Domain.QuestionBank.Entities;
 using QuizMate.Domain.Quizzes.Entities;
 using QuizMate.Domain.Quizzes.Repositories;
 
@@ -55,9 +56,16 @@ namespace QuizMate.Application.Analytics.Commands.GeneratedQuizzes
             return new ActiveSubject(subject.Id, subject.Name, subject.GradeId, subject.CurriculumId, subject.EducationStage);
         }
 
-        public async Task<List<QuestionDraft>> LoadBankDraftsAsync(IReadOnlyList<int> bankIds, CancellationToken cancellationToken)
+        public async Task<List<QuestionDraft>> LoadBankDraftsAsync(IQueryable<QuestionBankItem> query
+            , IReadOnlyList<int> bankIds
+            , CancellationToken cancellationToken)
         {
-            var bankItems = await _questionBankRepo.GetListWithAnswersAsync(bankIds, cancellationToken);
+            var bankItems = await _questionBankRepo.GetListWithAnswersAsync(query, bankIds, cancellationToken);
+            if (bankItems.Count != bankIds.Count)
+            {
+                throw new NotFoundException("One or more requested question bank items were not found.");
+            }
+
             var itemsById = bankItems.ToDictionary(bankItem => bankItem.Id);
             return bankIds.Select(bankId => itemsById[bankId].ToQuestionDraft()).ToList();
         }
@@ -91,16 +99,6 @@ namespace QuizMate.Application.Analytics.Commands.GeneratedQuizzes
             var publication = quiz.Publish(_timeProvider.GetUtcNow().UtcDateTime);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return (quiz, publication);
-        }
-
-        /// <summary>Fisher-Yates shuffle, so each pick of bank items is uniform.</summary>
-        public static void Shuffle<T>(IList<T> list)
-        {
-            for (var index = list.Count - 1; index > 0; index--)
-            {
-                var swapIndex = Random.Shared.Next(index + 1);
-                (list[index], list[swapIndex]) = (list[swapIndex], list[index]);
-            }
         }
     }
 }
