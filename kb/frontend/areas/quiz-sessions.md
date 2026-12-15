@@ -7,7 +7,7 @@ exemplar: frontend/src/features/quiz-sessions/containers/participate-session.con
 target: "features/quiz-sessions (host, join, participate, session report) on one realtime client — Frontend V2 plan §5.2, §6"
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-15
 ---
 
 ## Owns
@@ -17,15 +17,18 @@ Live hosted quizzes: creating a session and running the host screen, joining by 
 ## Layout
 
 - Routes: `HostQuizPage`, `JoinQuizPage`, `ParticipateQuizPage`, `QuizSessionReportPage` in `frontend/src/features/quiz-sessions/lazy.ts`.
-- Containers: `frontend/src/features/quiz-sessions/containers/host-session.container.tsx`, `join-session.container.tsx`, `participate-session.container.tsx`, `session-report.container.tsx`. There is **no `views/` folder**: containers render their own markup from `shared/ui` primitives.
+- Containers: `frontend/src/features/quiz-sessions/containers/host-session.container.tsx`, `join-session.container.tsx`, `participate-session.container.tsx`, `session-report.container.tsx`. Host and participate only lay out: their live state lives in `hooks/use-host-session.ts` and `hooks/use-participate-session.ts`.
+- Views: `frontend/src/features/quiz-sessions/views/` holds the host cards (`host-join-card`, `host-question-card`, `host-participants`, `host-lobby-actions`), the play cards (`participate-question-card`, `answer-feedback`, `live-final-standings`), and the shared `question-countdown`, `answer-key` and report views.
 - API: `frontend/src/features/quiz-sessions/api/quiz-sessions.api.ts` (`quizSessionsApi`) calls `QuizSession.CreateQuizSession`, `GetSessionById`, `GetSessionByJoinCode`, `CreateGuestSessionToken`, `GetMyHostedSessions`, `GetSessionResults`, `GetSessionReport`, `JoinSession`, `StartSession`, `NextQuestion`, `EndLiveSession`, `CloseSession`, `SubmitAnswer`. Guest calls pass `{ authMode: 'guest', guestSessionId }`; join-code lookup and guest-token creation use `authMode: 'none'`.
 - Models: `frontend/src/features/quiz-sessions/models/request/quiz-session.request.ts`, `frontend/src/features/quiz-sessions/models/response/quiz-session.response.ts`.
 
 ## Data and state
 
-- Keys: `frontend/src/features/quiz-sessions/hooks/quiz-sessions.keys.ts` (`byJoinCode`, `detail`, `results`, `report`). Queries cover join-code lookup, results fallback and report; the live host and play state is component `useState` driven by pushes.
+- Keys: `frontend/src/features/quiz-sessions/hooks/quiz-sessions.keys.ts` (`byJoinCode`, `results`, `answerKey`, `report`). Queries cover join-code lookup, results fallback, answer key and report. The live host and play state is `useState` in the two session hooks, built from pushes: it is a projection of events, not a server read, so it stays out of the Query cache.
+- Participant list updates (join, leave, score) go through `frontend/src/features/quiz-sessions/utils/live-participants.utility.ts`.
 - Realtime: host and participate call `realtimeClient.connect(token)` (user or guest token) and listen with `useRealtime(WebSocketAction.QuizSession, …)` for codes 100–107 (`ParticipantJoined`, `ParticipantLeft`, `Started`, `QuestionStarted`, `QuestionCompleted`, `ScoreUpdated`, `Completed`, `Ended`). Commands go over REST with the `Ws-Connection-Id` header; the hub only pushes.
-- Participate re-joins in `onReconnected`; when the end push (106/107) is missed it loads `GET quiz-sessions/{id}/results` as a fallback.
+- Participate re-joins in `onReconnected` and applies the join response, so a question opened while the connection was down shows up. `QuizSessionCompleted` carries the standings in `results`; after `QuizSessionEnded` (no standings) or a missed end push it loads `GET quiz-sessions/{id}/results`.
+- The host reads the question count from `QuizSessionDetailsResponse.questionCount` (the publication), never from the quiz draft.
 - Guests: `frontend/src/shared/auth/guest-token-storage.ts` keeps the guest token per session.
 
 ## Routes and access
@@ -35,14 +38,13 @@ Join and participate are under `PlayLayout` with no guard so guests can play; wi
 ## Hazards
 
 - Guest `userId`s are negative; key participants by `participantId`.
-- Host and participate keep server data in `useState` rather than the Query cache (plan A.8 rule 4); both containers are over 300 lines. Extract views before adding behaviour.
+- New live behaviour goes in the session hooks and new markup in `views/`; keep the containers to layout. `host-session.container.test.tsx` and `participate-session.container.test.tsx` drive them with `realtimeClient.dispatchEnvelope`.
 - Status fields are typed `QuizSessionStatus | string`; do not switch on values the backend does not send.
-- `useSessionDetails` and `useCreateSessionMutation` are unused (the host container calls `quizSessionsApi` directly); see `kb/frontend/overlay.json`.
 - A failed re-join must surface (A.8 rule 6); never go back to a bare `.catch(() => {})`.
 
 ## V2 target
 
-Views split out of the host and participate containers, live state in the Query cache through `setQueryData`, and verification rows for host, join as user and as guest, participate, and report in the verification table (`VERIFICATION.md` in `frontend/`).
+Verification rows for host, join as user and as guest, participate, and report in the verification table (`VERIFICATION.md` in `frontend/`).
 
 ## Read next
 

@@ -2,6 +2,30 @@
   "schema": "quizmate-fe-kb-overlay/1",
   "note": "Curated judgement about frontend components, hooks and files; the generator never writes here. Keys: a name from components.json, Name@frontend/src/... when the name is declared in several files, or a file or folder path. status: current (use it) | legacy (works, do not extend; replacedBy says what to use) | duplicate (one of several copies; replacedBy names the copy to reuse) | dead (no live caller; delete when touching the area). Reseeded 2026-12-11 for the V2 layout from kb/frontend/components.json (unreferencedFiles, unused items) and the Frontend V2 plan §13.1.",
   "items": {
+    "ArcadePrototypePage": {
+      "status": "current",
+      "note": "Dev-only fixture page under pages/prototype. Production sessions use ArcadeSessionContainer."
+    },
+    "ArcadeSessionContainer": {
+      "status": "current",
+      "note": "Use the session and topic IDs for targeted Arcade mutations."
+    },
+    "BankItem": {
+      "status": "current",
+      "note": "Question bank editor uses the item mapper and account-scoped list and detail invalidation."
+    },
+    "MatrixDialog": {
+      "status": "current",
+      "note": "Rule previews and draft generation share the selected scope and rule criteria."
+    },
+    "AssignmentTakeContainer": {
+      "status": "current",
+      "note": "Use useAssignmentAttempt and useCheckAttempt for pinned content and submission recovery."
+    },
+    "RoomConfirmation": {
+      "status": "current",
+      "note": "Shared classroom action dialog using the room-action view model."
+    },
     "ConfirmDialog": {
       "status": "current",
       "note": "The one confirmation dialog (danger tone, typed confirmation, replacement select, async confirm). See the dialog-and-confirm pattern."
@@ -65,10 +89,6 @@
       "status": "dead",
       "note": "No importer. Keep only if a screen adopts it and it appears on /__ui (plan §14 DoD 2)."
     },
-    "RoutedTabs": {
-      "status": "dead",
-      "note": "No importer; library renders its own ?tab= buttons. Adopt it in library or delete it (plan §14 DoD 2)."
-    },
     "frontend/src/shared/hooks/use-debounced-value.ts": {
       "status": "dead",
       "note": "No importer; SearchBox debounces internally."
@@ -77,29 +97,17 @@
       "status": "dead",
       "note": "No importer; schemas take their messages from each feature's messages.const.ts. Use it for shared zod messages or delete it."
     },
-    "useSessionDetails": {
-      "status": "dead",
-      "note": "No caller; host-session.container.tsx calls quizSessionsApi.getById directly."
-    },
-    "useCreateSessionMutation": {
-      "status": "dead",
-      "note": "No caller; host-session.container.tsx calls quizSessionsApi.create directly."
-    },
-    "frontend/src/features/account/index.ts": {
-      "status": "current",
-      "note": "Public API with no importer yet; not dead."
-    },
     "frontend/src/features/curriculum-management/index.ts": {
       "status": "current",
       "note": "Public API of the reference feature (curriculumManagementKeys) with no importer yet; not dead."
     },
-    "frontend/src/features/discover/index.ts": {
+    "StudentSettingsView": {
       "status": "current",
-      "note": "Exports discoverKeys only; no importer yet."
+      "note": "Student form rendered by the persona settings container."
     },
-    "frontend/src/features/landing/components": {
-      "status": "legacy",
-      "note": "Marketing sections still use raw palette classes (cyan-*, gray-*, slate-*) and default exports in a components/ folder. scripts/check-tailwind.mjs tolerates the existing ones as a recorded exception (excluded prefix, replaced in Phase 11 by a shrink-only baseline). Do not add more; tokenise with identical pixels (plan §14 DoD 1)."
+    "TeacherSettingsView": {
+      "status": "current",
+      "note": "Teacher form rendered by the persona settings container."
     }
   },
   "removed": {

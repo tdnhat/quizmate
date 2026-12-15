@@ -17,6 +17,9 @@ namespace QuizMate.Contracts.QuizSessions.Responses
         public DateTime? EndedAt { get; set; }
         public int CurrentQuestionIndex { get; set; }
 
+        /// <summary>Questions in the publication the session plays, which can differ from the current draft.</summary>
+        public int QuestionCount { get; set; }
+
         public List<SessionParticipantResponse> Participants { get; set; } = [];
 
         private static readonly Expression<Func<QuizSessionEntity, QuizSessionDetailsResponse>> Selection = session => new QuizSessionDetailsResponse
@@ -32,6 +35,7 @@ namespace QuizMate.Contracts.QuizSessions.Responses
             StartedAt = session.StartedAt,
             EndedAt = session.EndedAt,
             CurrentQuestionIndex = session.CurrentQuestionIndex,
+            QuestionCount = session.Publication.Questions.Count,
             Participants = session.Participants.Where(participant => participant.IsActive).Select(participant => new SessionParticipantResponse
             {
                 ParticipantId = participant.Id,

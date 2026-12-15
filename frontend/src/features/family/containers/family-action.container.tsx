@@ -9,11 +9,11 @@ import { Input } from '@/shared/ui/input';
 import { M } from '../configurations/messages.const';
 import { actionSchema, type Action } from '../configurations/family.schema';
 import { useFamilyAction } from '../hooks/family.queries';
-import type { Child } from '../models/family';
+import type { LinkedChildResponse } from '../models/response/family-link.response';
 
 export type ActionDialog =
 	| { kind: 'create' | 'accept'; child?: never }
-	| { kind: 'reset' | 'upgrade'; child: Child };
+	| { kind: 'reset' | 'upgrade'; child: LinkedChildResponse };
 const fields = {
 	accept: ['inviteCode'],
 	create: ['displayName', 'username', 'password'],
@@ -56,7 +56,8 @@ export function FamilyAction({
 				close();
 			},
 			onError: (error) => {
-				applyApiFormErrors(error, { setError: form.setError, knownFields: fields[kind] });
+				const mapped = applyApiFormErrors(error, { setError: form.setError, setFocus: form.setFocus, knownFields: fields[kind] });
+				if (mapped) mutation.reset();
 			},
 		});
 	});

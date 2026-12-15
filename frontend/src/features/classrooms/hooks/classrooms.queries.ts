@@ -1,10 +1,11 @@
+import type { RoomAction } from '../models/view/room-action.view';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { libraryKeys } from '@/features/library';
 import { quizSessionsApi } from '@/features/quiz-sessions';
 import { notify } from '@/shared/notify';
 import { classroomsApi as api } from '../api/classrooms.api';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
-import type { ClassroomFilter, SaveClassroom, SaveGroup } from '../models/classrooms';
+import type { ClassroomFilter, SaveClassroom, SaveGroup } from '../models/request/classroom.request';
 import { classroomKeys as keys } from './classrooms.keys';
 
 export function useClassrooms(teaching: boolean, filter: ClassroomFilter) {
@@ -63,15 +64,6 @@ export function useSaveClassroom(id?: number) {
 		return id;
 	}, id);
 }
-export type RoomAction =
-	| 'regenerate'
-	| 'archive'
-	| 'restore'
-	| 'deleteRoom'
-	| 'removeGroup'
-	| 'remove'
-	| 'leave'
-	| 'withdraw';
 export function useRoomAction(id: number, action: RoomAction) {
 	const client = useQueryClient();
 	const departing = action === 'deleteRoom' || action === 'leave' || action === 'withdraw';

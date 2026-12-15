@@ -227,6 +227,41 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
         Assert.Equal(2, rebuilt.TotalRankedUsers);
         Assert.Equal(new[] { playerB.Id, playerA.Id }, rebuilt.Entries.Select(e => e.UserId).ToArray());
         Assert.Equal(2, rebuilt.CurrentUserRank);
+        using (var scope = api.Services.CreateScope())
+        {
+            var redis = scope.ServiceProvider.GetRequiredService<IConnectionMultiplexer>().GetDatabase();
+            Assert.Equal(2, await redis.SortedSetLengthAsync(CacheKeys.QuizLeaderboard(quiz.Id)));
+        }
+    }
+
+    [Fact]
+    public async Task GetLeaderboard_WhileAnotherRebuildHoldsTheLock_ReadsTheDatabaseWithoutWaiting()
+    {
+        await using var host = CreateWorkerHost();
+        var quiz = await api.CreateQuizAsync(await api.CreateUserAsync(), questionCount: 4);
+        var playerA = await api.CreateUserAsync("alpha");
+        var playerB = await api.CreateUserAsync("beta");
+        await SubmitAsync(host.Client(playerA), quiz, correct: 2, timeTaken: 20);
+        await SubmitAsync(host.Client(playerB), quiz, correct: 4, timeTaken: 30);
+        await WaitForLeaderboardAsync(host.Client(playerA), quiz.Id, lb => lb.TotalRankedUsers == 2);
+
+        using var scope = api.Services.CreateScope();
+        var redis = scope.ServiceProvider.GetRequiredService<IConnectionMultiplexer>().GetDatabase();
+        await redis.KeyDeleteAsync(CacheKeys.QuizLeaderboard(quiz.Id));
+        var store = scope.ServiceProvider.GetRequiredService<ILeaderboardStore>();
+        await using (var heldLock = await store.TryAcquireRebuildLockAsync(quiz.Id, TimeSpan.FromSeconds(30), CancellationToken.None))
+        {
+            Assert.NotNull(heldLock);
+
+            var response = await host.Client(playerA).GetAsync<QuizLeaderboardResponse>($"/api/quizzes/{quiz.Id}/leaderboard?top=1");
+
+            Assert.Equal(2, response.TotalRankedUsers);
+            Assert.Equal(playerB.Id, Assert.Single(response.Entries).UserId);
+            Assert.Equal(2, response.CurrentUserRank);
+            Assert.Equal(playerA.Id, response.CurrentUserEntry?.UserId);
+            // The lock holder caches the ranking; this reader leaves the key to it.
+            Assert.False(await redis.KeyExistsAsync(CacheKeys.QuizLeaderboard(quiz.Id)));
+        }
     }
 
     [Fact]
@@ -479,7 +514,7 @@ public sealed class QuizLeaderboardTests(QuizMateApiFactory api)
 
         public Task<bool> AddIfBetterAsync(int quizId, int userId, double score, CancellationToken cancellationToken) => throw Fail();
         public Task<IReadOnlyList<LeaderboardScoreEntry>> GetTopAsync(int quizId, int count, CancellationToken cancellationToken) => throw Fail();
-        public Task<int?> GetRankAsync(int quizId, int userId, CancellationToken cancellationToken) => throw Fail();
+        public Task<LeaderboardSnapshot?> GetSnapshotAsync(int quizId, int top, int userId, CancellationToken cancellationToken) => throw Fail();
         public Task<int> GetTotalCountAsync(int quizId, CancellationToken cancellationToken) => throw Fail();
         public Task<bool> ExistsAsync(int quizId, CancellationToken cancellationToken) => throw Fail();
         public Task ReplaceAsync(int quizId, IReadOnlyCollection<LeaderboardScoreEntry> entries, CancellationToken cancellationToken) => throw Fail();

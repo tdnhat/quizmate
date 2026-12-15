@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuizMate.Application.Abstractions.Messaging;
-using QuizMate.Application.Analytics.Commands.Analytics;
+using QuizMate.Application.Analytics.Commands.RemedialAssignments;
 using QuizMate.Application.Analytics.Queries.Analytics;
 using QuizMate.Application.Assignments.Commands.Assignments;
 using QuizMate.Application.Assignments.Queries.Assignments;

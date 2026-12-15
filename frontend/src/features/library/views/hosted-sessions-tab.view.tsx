@@ -1,3 +1,4 @@
+import { SessionStatus } from '@/features/quiz-sessions';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from '@/shared/icons';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -33,7 +34,7 @@ const SESSION_COLUMNS: ColumnConfig<HostedQuizSessionResponse>[] = [
 		cardRole: 'status',
 		header: LIBRARY_MESSAGES.sessions.columns.status,
 		align: 'center',
-		cell: (row) => <Badge variant="secondary">{row.status}</Badge>,
+		cell: (row) => <SessionStatus status={row.status} />,
 	},
 	{
 		key: 'participantCount',

@@ -17,6 +17,8 @@ export interface SubjectPickerContainerProps {
 	/** Prefix for the control ids, unique on the page. */
 	idPrefix: string;
 	optional?: boolean;
+	/** Resolve the parent levels when browser navigation replaces the selected subject. */
+	followSubject?: boolean;
 	subjectId: number | null | undefined;
 	topicId?: number | null;
 	initialCurriculumId?: number | null;
@@ -35,6 +37,7 @@ export interface SubjectPickerContainerProps {
 export function SubjectPickerContainer({
 	idPrefix,
 	optional = false,
+	followSubject = false,
 	subjectId,
 	topicId,
 	initialCurriculumId,
@@ -52,10 +55,10 @@ export function SubjectPickerContainer({
 	const [gradeChoice, setGradeChoice] = useState<number | null>(initialGradeId ?? null);
 
 	// A saved quiz may lack curriculum and grade; the subject knows both.
-	const needsLookup = Boolean(subjectId) && (!curriculumChoice || !gradeChoice);
+	const needsLookup = Boolean(subjectId) && (followSubject || !curriculumChoice || !gradeChoice);
 	const subjectLookup = useSubject(needsLookup ? (subjectId ?? undefined) : undefined);
-	const curriculumId = curriculumChoice ?? subjectLookup.data?.curriculumId ?? null;
-	const gradeId = gradeChoice ?? subjectLookup.data?.gradeId ?? null;
+	const curriculumId = subjectLookup.data?.curriculumId ?? curriculumChoice;
+	const gradeId = subjectLookup.data?.gradeId ?? gradeChoice;
 
 	const { curriculums, grades, options, missingCurriculum, missingGrade, validGrade } =
 		useCurriculumOptions(curriculumId ?? undefined, gradeId ?? undefined);

@@ -15,13 +15,16 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
         private readonly ITopicRepository _topicRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
+        private readonly ICurriculumCache _curriculumCache;
 
         public SubjectCommandService(ISubjectRepository subjectRepo
             , IGradeRepository gradeRepo
             , ITopicRepository topicRepo
             , IUnitOfWork unitOfWork
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , ICurriculumCache curriculumCache)
         {
+            _curriculumCache = curriculumCache;
             _subjectRepo = subjectRepo;
             _gradeRepo = gradeRepo;
             _topicRepo = topicRepo;
@@ -44,6 +47,7 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
             await EnsureSlugIsFreeAsync(subject, null, cancellationToken);
             _subjectRepo.Add(subject);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return subject.Id;
         }
 
@@ -61,6 +65,7 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
 
             await EnsureSlugIsFreeAsync(subject, subject.Id, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return subject.Id;
         }
 
@@ -69,6 +74,7 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
             var subject = await LoadForChangeAsync(id, cancellationToken);
             subject.ToggleFeatured();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return subject.Id;
         }
 
@@ -77,6 +83,7 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
             var subject = await LoadForChangeAsync(id, cancellationToken);
             subject.ToggleActive();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return new ToggleActiveCurriculumItemResponse { Id = subject.Id, IsActive = subject.IsActive };
         }
 
@@ -102,6 +109,7 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
         }
 
         public async Task DeleteAsync(int id, CancellationToken cancellationToken)
@@ -114,6 +122,7 @@ namespace QuizMate.Application.Curriculum.Commands.Subjects
 
             _subjectRepo.Remove(subject);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
         }
 
         private async Task<Subject> LoadForChangeAsync(int id, CancellationToken cancellationToken)

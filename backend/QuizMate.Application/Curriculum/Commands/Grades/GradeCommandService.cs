@@ -15,13 +15,16 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
         private readonly ISubjectRepository _subjectRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
+        private readonly ICurriculumCache _curriculumCache;
 
         public GradeCommandService(IGradeRepository gradeRepo
             , ICurriculumRepository curriculumRepo
             , ISubjectRepository subjectRepo
             , IUnitOfWork unitOfWork
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , ICurriculumCache curriculumCache)
         {
+            _curriculumCache = curriculumCache;
             _gradeRepo = gradeRepo;
             _curriculumRepo = curriculumRepo;
             _subjectRepo = subjectRepo;
@@ -43,6 +46,7 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
             await EnsureUniqueKeysAsync(grade, null, cancellationToken);
             _gradeRepo.Add(grade);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return grade.Id;
         }
 
@@ -59,6 +63,7 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
 
             await EnsureUniqueKeysAsync(grade, grade.Id, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return grade.Id;
         }
 
@@ -67,6 +72,7 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
             var grade = await LoadForChangeAsync(id, cancellationToken);
             grade.ToggleActive();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return new ToggleActiveCurriculumItemResponse { Id = grade.Id, IsActive = grade.IsActive };
         }
 
@@ -80,6 +86,7 @@ namespace QuizMate.Application.Curriculum.Commands.Grades
 
             _gradeRepo.Remove(grade);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
         }
 
         private async Task<Grade> LoadForChangeAsync(int id, CancellationToken cancellationToken)

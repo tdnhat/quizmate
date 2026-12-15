@@ -10,7 +10,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
     {
         Task<PagingResult<AssignmentResponse>> ListByClassroomAsync(int classroomId, ListAssignmentsRequest request, CancellationToken cancellationToken);
 
-        Task<PagingResult<AssignmentResponse>> ListMineAsync(ListAssignmentsRequest request, CancellationToken cancellationToken);
+        Task<PagingResult<AssignmentResponse>> ListMineAsync(ListMyAssignmentsRequest request, CancellationToken cancellationToken);
 
         Task<AssignmentResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
 

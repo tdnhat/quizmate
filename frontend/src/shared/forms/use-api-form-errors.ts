@@ -1,9 +1,9 @@
-import type { FieldPath, FieldValues, UseFormSetError } from 'react-hook-form';
+import type { FieldPath, FieldValues, UseFormSetError, UseFormSetFocus } from 'react-hook-form';
 import { isApiError } from '@/shared/api/api-error';
-import { notify } from '@/shared/notify';
 
 export interface UseApiFormErrorsOptions<TFieldValues extends FieldValues> {
 	setError: UseFormSetError<TFieldValues>;
+	setFocus?: UseFormSetFocus<TFieldValues>;
 	knownFields: readonly FieldPath<TFieldValues>[];
 	codeFieldMap?: Record<string, FieldPath<TFieldValues>>;
 }
@@ -14,38 +14,27 @@ export function applyApiFormErrors<TFieldValues extends FieldValues>(
 ): boolean {
 	if (!isApiError(error)) return false;
 
-	const { setError, knownFields, codeFieldMap } = options;
-	let mappedAny = false;
-
-	if (error.code && codeFieldMap && error.code in codeFieldMap) {
-		const targetField = codeFieldMap[error.code];
-		setError(targetField, { type: 'server', message: error.message });
-		mappedAny = true;
+	const { setError, setFocus, knownFields, codeFieldMap } = options;
+	const messages = new Map<string, string>();
+	if (error.code && codeFieldMap && Object.prototype.hasOwnProperty.call(codeFieldMap, error.code)) {
+		messages.set(codeFieldMap[error.code].toLowerCase(), error.message);
+	}
+	for (const [key, errors] of Object.entries(error.fieldErrors ?? {})) {
+		if (errors[0]) messages.set(key.toLowerCase(), errors[0]);
 	}
 
-	if (error.fieldErrors) {
-		const normalizedMap = new Map<string, FieldPath<TFieldValues>>();
-		for (const field of knownFields) {
-			normalizedMap.set(String(field).toLowerCase(), field);
-		}
-
-		const unmappedMessages: string[] = [];
-		for (const [rawKey, messages] of Object.entries(error.fieldErrors)) {
-			const message = messages[0];
-			if (!message) continue;
-			const matched = normalizedMap.get(rawKey.toLowerCase());
-			if (matched) {
-				setError(matched, { type: 'server', message });
-				mappedAny = true;
-			} else {
-				unmappedMessages.push(message);
-			}
-		}
-
-		if (unmappedMessages.length > 0) {
-			notify.error(unmappedMessages[0]);
-		}
+	let first: FieldPath<TFieldValues> | undefined;
+	for (const field of knownFields) {
+		const message = messages.get(field.toLowerCase());
+		if (!message) continue;
+		setError(field, { type: 'server', message }, { shouldFocus: !first && !setFocus });
+		first ??= field;
 	}
-
-	return mappedAny;
+	// A submitting form may still have its fieldset disabled until React commits.
+	if (first && setFocus) {
+		const target = first;
+		requestAnimationFrame(() => setFocus(target));
+	}
+	// The caller owns the general error when no registered field matches.
+	return first !== undefined;
 }

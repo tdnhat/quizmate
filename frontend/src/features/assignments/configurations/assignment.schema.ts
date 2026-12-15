@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { parseServerDate } from '@/lib/server-date';
-import { MODES, TARGETS, type Assignment, type AssignmentInput } from '../models/assignments';
+import { MODES, TARGETS } from './assignment.const';
+import type { AssignmentInput } from '../models/request/assignment.request';
+import type { Assignment } from '../models/response/assignment.response';
 import { ASSIGNMENT_MESSAGES as M } from './messages.const';
 
 function local(value?: string | null) {

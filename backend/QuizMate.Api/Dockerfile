@@ -2,6 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 ARG RUNTIME_ID=linux-x64
 
+# Copy project files first so source-only changes can reuse the restore layer.
 COPY backend/Directory.Build.props backend/
 COPY backend/QuizMate.Api/QuizMate.Api.csproj backend/QuizMate.Api/
 COPY backend/QuizMate.Application/QuizMate.Application.csproj backend/QuizMate.Application/

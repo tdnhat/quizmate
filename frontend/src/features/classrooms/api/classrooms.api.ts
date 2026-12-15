@@ -1,15 +1,8 @@
 import { CLASSROOM_ENDPOINTS } from '@/config/api-endpoints';
 import { httpClient } from '@/shared/api/http-client';
 import type { PagingResult } from '@/shared/types/paging';
-import type {
-	Classroom,
-	ClassroomFilter,
-	Group,
-	Member,
-	JoinResult,
-	SaveClassroom,
-	SaveGroup,
-} from '../models/classrooms';
+import type { ClassroomFilter, SaveClassroom, SaveGroup } from '../models/request/classroom.request';
+import type { Classroom, Group, Member, JoinResult } from '../models/response/classroom.response';
 export const classroomsApi = {
 	async teaching(params: ClassroomFilter) {
 		return (

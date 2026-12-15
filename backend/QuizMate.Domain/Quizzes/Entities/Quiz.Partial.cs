@@ -19,6 +19,9 @@ namespace QuizMate.Domain.Quizzes.Entities
 
         public bool IsPublished() => PublishedId != null;
 
+        /// <summary>False when the published copy already matches the draft, so publishing again would only clone it.</summary>
+        public bool HasContentToPublish() => !IsPublished() || HasUnpublishedChanges;
+
         public void Update(QuizDetails details)
         {
             EnsureValidDetails(details);

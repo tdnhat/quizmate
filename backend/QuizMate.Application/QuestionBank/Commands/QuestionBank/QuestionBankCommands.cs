@@ -76,14 +76,14 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
     internal sealed class GenerateQuizFromMatrixCommandHandler
         : ICommandHandler<GenerateQuizFromMatrixCommand, int>
     {
-        private readonly IQuestionBankCommandService _questionBankCommandService;
+        private readonly IMatrixQuizCommandService _matrixQuizCommandService;
 
-        public GenerateQuizFromMatrixCommandHandler(IQuestionBankCommandService questionBankCommandService)
+        public GenerateQuizFromMatrixCommandHandler(IMatrixQuizCommandService matrixQuizCommandService)
         {
-            _questionBankCommandService = questionBankCommandService;
+            _matrixQuizCommandService = matrixQuizCommandService;
         }
 
         public Task<int> HandleAsync(GenerateQuizFromMatrixCommand command, CancellationToken cancellationToken) =>
-            _questionBankCommandService.GenerateQuizFromMatrixAsync(command.Request, cancellationToken);
+            _matrixQuizCommandService.GenerateQuizFromMatrixAsync(command.Request, cancellationToken);
     }
 }

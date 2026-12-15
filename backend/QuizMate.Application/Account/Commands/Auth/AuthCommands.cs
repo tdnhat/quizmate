@@ -20,7 +20,7 @@ namespace QuizMate.Application.Account.Commands.Auth
             _authCommandService.RegisterAsync(command.Request, cancellationToken);
     }
 
-    public record LoginCommand(LoginRequest Request) : ICommand<UserResponse>;
+    public record LoginCommand(LoginRequest Request, string? ClientIp) : ICommand<UserResponse>;
 
     internal sealed class LoginCommandHandler
         : ICommandHandler<LoginCommand, UserResponse>
@@ -33,6 +33,6 @@ namespace QuizMate.Application.Account.Commands.Auth
         }
 
         public Task<UserResponse> HandleAsync(LoginCommand command, CancellationToken cancellationToken) =>
-            _authCommandService.LoginAsync(command.Request, cancellationToken);
+            _authCommandService.LoginAsync(command.Request, command.ClientIp, cancellationToken);
     }
 }

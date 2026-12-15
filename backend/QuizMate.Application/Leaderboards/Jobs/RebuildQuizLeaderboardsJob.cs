@@ -30,8 +30,10 @@ namespace QuizMate.Application.Leaderboards.Jobs
         {
             try
             {
-                var sinceUtc = _timeProvider.GetUtcNow().UtcDateTime - QuizLeaderboardDefaults.RecentResultsWindow;
-                var quizIds = await _resultRepo.ListQuizIdsWithResultsSinceAsync(sinceUtc, cancellationToken);
+                var now = _timeProvider.GetUtcNow().UtcDateTime;
+                var quizIds = await _resultRepo.ListQuizIdsToRebuildAsync(now - QuizLeaderboardDefaults.RecentResultsWindow
+                    , now - QuizLeaderboardDefaults.ReleasedExamsWindow
+                    , cancellationToken);
 
                 var rebuiltCount = 0;
                 foreach (var quizId in quizIds)

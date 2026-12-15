@@ -29,6 +29,7 @@ export default function RepairBoard({ item, busy, onCheck }: BoardProps) {
 	return (
 		<BoardFrame
 			game="repair"
+			hint={step === undefined ? M.pickStep : M.pickFix}
 			locked={locked}
 			busy={busy}
 			complete={step !== undefined && fix !== undefined}
@@ -43,6 +44,7 @@ export default function RepairBoard({ item, busy, onCheck }: BoardProps) {
 			onReset={() => setDraft({})}
 			onCheck={() => step !== undefined && fix !== undefined && onCheck([step, fix])}
 		>
+			<h2 className="type-h3">{M.steps}</h2>
 			<div role="group" aria-label={M.steps} className="grid gap-2">
 				{item.steps.map((text, i) => (
 					<AnswerTile
@@ -63,7 +65,7 @@ export default function RepairBoard({ item, busy, onCheck }: BoardProps) {
 				))}
 			</div>
 			{step !== undefined && (
-				<div className="space-y-3">
+				<div className="space-y-3 border-t border-border-default pt-4">
 					<h2 className="type-h3">{M.replaceStep(step + 1)}</h2>
 					<div role="group" aria-label={M.choices} className="grid gap-3 sm:grid-cols-2">
 						{item.choices.map(({ id, text }) => (

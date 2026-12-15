@@ -1,4 +1,3 @@
-import { canStart } from '../configurations/assignment.schema';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -9,14 +8,18 @@ import { getApiErrorMessage } from '@/shared/api/api-error';
 import { useSession } from '@/shared/auth/use-session';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
-import { assignmentsApi } from '../api/assignments.api';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import { refreshAssignments, useAssignmentAttempt } from '../hooks/assignments.queries';
+import {
+	refreshAssignments,
+	useAssignmentAttempt,
+	useCheckAttempt,
+} from '../hooks/assignments.queries';
 export default function AssignmentTakeContainer() {
 	const id = parseEntityId(useParams().assignmentId) ?? 0;
 	const { user } = useSession();
 	const client = useQueryClient();
 	const query = useAssignmentAttempt(id, user?.id ?? 0);
+	const checkAttempt = useCheckAttempt(id, query.data?.assignment.myAttemptCount);
 	if (query.isLoading) return <PageLoader />;
 	if (!query.data || query.isError || !query.data.quiz.questions.length)
 		return (
@@ -42,17 +45,7 @@ export default function AssignmentTakeContainer() {
 					: M.noDue,
 				expectedAttemptCount: assignment.myAttemptCount,
 				refresh: () => refreshAssignments(client),
-				check: async () => {
-					const current = await assignmentsApi.detail(id);
-					if (
-						current.myAttemptCount > assignment.myAttemptCount &&
-						current.myLatestResultId
-					)
-						return current.myLatestResultId;
-					if (current.myAttemptCount !== assignment.myAttemptCount || !canStart(current))
-						throw new Error(M.locked);
-					return null;
-				},
+				check: checkAttempt,
 			}}
 		/>
 	);

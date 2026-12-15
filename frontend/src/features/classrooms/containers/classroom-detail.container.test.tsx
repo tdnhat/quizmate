@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
+import type { Member } from '../models/response/classroom.response';
 import { classroomsApi } from '../api/classrooms.api';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
 import { ClassroomDetailContainer } from './classroom-detail.container';
@@ -12,7 +13,7 @@ vi.mock('@/shared/auth/use-session', () => ({
 	useSession: () => ({ user: { id: 2, role: 'Teacher' } }),
 }));
 
-function openRoom(teacherId = 2) {
+function openRoom(teacherId = 2, members: Member[] = []) {
 	vi.spyOn(classroomsApi, 'detail').mockResolvedValue({
 		id: 4,
 		teacherId,
@@ -33,7 +34,7 @@ function openRoom(teacherId = 2) {
 		groupCount: 0,
 		createdAt: '2026-12-13T00:00:00Z',
 	});
-	vi.spyOn(classroomsApi, 'members').mockResolvedValue([]);
+	vi.spyOn(classroomsApi, 'members').mockResolvedValue(members);
 	vi.spyOn(classroomsApi, 'groups').mockResolvedValue([]);
 	render(
 		<QueryClientProvider client={new QueryClient()}>
@@ -51,6 +52,25 @@ describe('Classroom actions', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 	});
+	it('distinguishes an unmatched search from an empty roster and restores approval on Escape', async () => {
+		const user = userEvent.setup();
+		await openRoom(2, [{
+			id: 1,
+			classroomId: 4,
+			studentId: 7,
+			userName: 'learner',
+			displayName: 'Alex',
+			avatarUrl: '',
+			status: 'Pending',
+			joinedAt: '2026-12-13T00:00:00Z',
+		}]);
+		await user.type(await screen.findByLabelText(M.searchMembers), 'missing');
+		expect(await screen.findByText(M.noMemberMatches)).toBeInTheDocument();
+		expect(screen.queryByText(M.noMembers)).not.toBeInTheDocument();
+		await user.keyboard('{Escape}');
+		expect(await screen.findByRole('button', { name: M.approve })).toBeInTheDocument();
+	});
+
 	it('requires the classroom name, resets on Escape and leaves failed deletion open', async () => {
 		const user = userEvent.setup();
 		const remove = vi

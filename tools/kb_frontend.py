@@ -507,21 +507,36 @@ def element_file(m: Module, name: str, mods, lazies: dict[str, str]) -> str | No
                 if page:
                     return page
             found = origin_of(target, name, mods)
+            if found and found[0].endswith("/lazy.ts"):
+                return lazy_targets(mods[found[0]], mods).get(name, found[0])
             return found[0] if found else target
         if default and re.search(rf"import\s+{name}\b[^;]*from\s*[\"']{re.escape(spec)}[\"']", m.text):
             return target
     return None
 
 
-def route_objects(text: str, arr_open: int) -> list[tuple[int, int]]:
-    """Top-level `{…}` objects inside the array literal opening at arr_open."""
+def route_objects(text: str, arr_open: int, condition: str | None = None) -> list[tuple[int, int, str | None]]:
+    """Collect literal routes and earlier named spreads, retaining the enclosing feature condition."""
     end = matching(text, arr_open)
     objs, i = [], arr_open + 1
     while i < end:
         if text[i] == "{":
             j = matching(text, i)
-            objs.append((i, j))
+            objs.append((i, j, condition))
             i = j + 1
+        elif text.startswith("...", i):
+            spread = re.match(r"\.\.\.(\w+)", text[i:end])
+            if not spread:
+                i += 3
+                continue
+            # Only follow earlier declarations so cyclic references cannot recurse.
+            decl = re.search(
+                rf"\bconst\s+{spread[1]}\s*=\s*(?:([\w.]+)\s*\?\s*)?\[", text[:arr_open]
+            )
+            if decl:
+                guard = " && ".join(filter(None, (condition, decl[1]))) or None
+                objs.extend(route_objects(text, decl.end() - 1, guard))
+            i += spread.end()
         elif text[i] in "\"'`":
             q = text[i]
             i += 1
@@ -534,7 +549,7 @@ def route_objects(text: str, arr_open: int) -> list[tuple[int, int]]:
 
 
 def walk_routes(text, objs, base, layouts, gates, m, mods, lazies, app_routes, out):
-    for a, b in objs:
+    for a, b, condition in objs:
         body = text[a + 1 : b]
         children_at = re.search(r"\bchildren\s*:\s*\[", body)
         own = body[: children_at.start()] if children_at else body
@@ -544,6 +559,9 @@ def walk_routes(text, objs, base, layouts, gates, m, mods, lazies, app_routes, o
         pm = re.search(r"\bpath\s*:\s*(?:(['\"])([^'\"]*)\1|(APP_ROUTES\.\w+))", own)
         if pm:
             path = pm.group(2) if pm.group(2) is not None else app_routes.get(pm.group(3), pm.group(3))
+            suffix = re.match(r"""\s*\+\s*['"]([^'"]+)['"]""", own[pm.end():])
+            if suffix:
+                path += suffix[1]
         em = re.search(r"\belement\s*:\s*<\s*([A-Z]\w*)([^>]*)>", own)
         el, props = (em.group(1), em.group(2)) if em else (None, "")
         full = join_path(base, path) if path else base
@@ -551,9 +569,13 @@ def walk_routes(text, objs, base, layouts, gates, m, mods, lazies, app_routes, o
         gate_label = el + (f"({re.search(r'role=\"([^\"]+)\"', props).group(1)})" if is_gate and "role=" in props else "") if is_gate else None
         if path:
             f = element_file(m, el, mods, lazies) if el else None
+            inline = re.search(r"""\bComponent:\s*lazy\(\(\)\s*=>\s*import\(['"]([^'"]+)['"]""", own)
+            if inline:
+                f = resolve_spec(m.rel, inline[1], mods)
             out.append(
                 {
                     "path": full,
+                    **({"condition": condition} if condition else {}),
                     "element": el,
                     "file": f"frontend/src/{f}" if f else None,
                     "area": area_of(f) if f else None,
@@ -567,7 +589,7 @@ def walk_routes(text, objs, base, layouts, gates, m, mods, lazies, app_routes, o
             arr = a + 1 + children_at.end() - 1
             walk_routes(
                 text,
-                route_objects(text, arr),
+                route_objects(text, arr, condition),
                 full,
                 layouts + ([el] if el and el.endswith("Layout") and not path else []),
                 gates + ([gate_label] if gate_label else []),

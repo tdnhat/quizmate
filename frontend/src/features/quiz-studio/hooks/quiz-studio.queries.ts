@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { quizzesKeys } from '@/features/quizzes';
 import { libraryKey } from '@/shared/api/library-key';
 import { notify } from '@/shared/notify';
@@ -22,8 +23,31 @@ export function useQuizDraft(id: number | undefined) {
 	});
 }
 
+/**
+ * Reads the draft from the server into its cache entry, so every reader sees the same copy. A fetch already
+ * in flight is cancelled first: it may have started before the change this read is meant to see.
+ */
+export async function fetchFreshDraft(queryClient: QueryClient, id: number) {
+	const queryKey = quizStudioKeys.draft(id);
+	await queryClient.cancelQueries({ queryKey });
+	return queryClient.fetchQuery({ queryKey, queryFn: () => quizStudioApi.getDraft(id), staleTime: 0 });
+}
+
+function invalidateQuizLists(queryClient: QueryClient) {
+	void queryClient.invalidateQueries({ queryKey: libraryKey });
+	void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
+}
+
+/**
+ * Autosave runs every few seconds while the author types, so it leaves the Library and quiz lists alone and
+ * refreshes them once when the studio closes. A manual save refreshes them at once.
+ */
 export function useSaveDraftMutation() {
 	const queryClient = useQueryClient();
+	const listsStale = useRef(false);
+	useEffect(() => () => {
+		if (listsStale.current) invalidateQuizLists(queryClient);
+	}, [queryClient]);
 
 	return useMutation({
 		meta: { skipGlobalError: true },
@@ -41,8 +65,12 @@ export function useSaveDraftMutation() {
 				queryKey: quizStudioKeys.draft(response.id),
 				refetchType: 'none',
 			});
-			void queryClient.invalidateQueries({ queryKey: libraryKey });
-			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
+			if (variables.automatic) {
+				listsStale.current = true;
+				return;
+			}
+			listsStale.current = false;
+			invalidateQuizLists(queryClient);
 		},
 	});
 }
@@ -59,11 +87,12 @@ export function useManageDraftMutation() {
 			? quizStudioApi.archive(id, version)
 			: quizStudioApi.discardDraft(id, version),
 		onSuccess: (_, { id, action }) => {
-			void queryClient.invalidateQueries({ queryKey: libraryKey });
-			void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
+			invalidateQuizLists(queryClient);
 			void queryClient.invalidateQueries({ queryKey: quizStudioKeys.draft(id), refetchType: 'none' });
 			void queryClient.invalidateQueries({ queryKey: quizzesKeys.detail(id) });
-			notify.success(action === 'archive' ? 'Quiz archived.' : 'Draft restored to the published version.');
+			notify.success(action === 'archive'
+				? QUIZ_STUDIO_MESSAGES.management.archived
+				: QUIZ_STUDIO_MESSAGES.management.discarded);
 		},
 	});
 }
@@ -84,6 +113,7 @@ export function usePublishQuizMutation() {
 
 export function useGenerateAiDraftMutation() {
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: (request: GenerateQuizRequest) => quizStudioApi.generateDraft(request),
 		onSuccess: () => {
 			notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);

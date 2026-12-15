@@ -24,8 +24,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
         private readonly IAssignmentRealtimePusher _assignmentRealtimePusher;
         private readonly IAssignmentRepository _assignmentRepo;
         private readonly IClassroomPermissionChecker _classroomPermissionChecker;
-        private readonly IClassroomGroupRepository _classroomGroupRepo;
-        private readonly IClassroomMemberRepository _classroomMemberRepo;
+        private readonly IAssignmentCreator _assignmentCreator;
         private readonly IQuizRepository _quizRepo;
         private readonly IQuizPermissionChecker _quizPermissionChecker;
         private readonly IAccountRealtimePusher _accountRealtimePusher;
@@ -36,8 +35,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
 
         public AssignmentCommandService(IAssignmentRepository assignmentRepo
             , IClassroomPermissionChecker classroomPermissionChecker
-            , IClassroomGroupRepository classroomGroupRepo
-            , IClassroomMemberRepository classroomMemberRepo
+            , IAssignmentCreator assignmentCreator
             , IQuizRepository quizRepo
             , IQuizPermissionChecker quizPermissionChecker
             , IAccountRealtimePusher accountRealtimePusher
@@ -49,8 +47,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
         {
             _assignmentRepo = assignmentRepo;
             _classroomPermissionChecker = classroomPermissionChecker;
-            _classroomGroupRepo = classroomGroupRepo;
-            _classroomMemberRepo = classroomMemberRepo;
+            _assignmentCreator = assignmentCreator;
             _quizRepo = quizRepo;
             _quizPermissionChecker = quizPermissionChecker;
             _accountRealtimePusher = accountRealtimePusher;
@@ -71,11 +68,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             , CancellationToken cancellationToken)
         {
             EnsureTeacherOrAdmin();
-            var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken);
-            if (classroom.IsArchived)
-            {
-                throw new BadRequestException("Cannot create assignments in an archived classroom.");
-            }
+            await _assignmentCreator.EnsureCanAssignAsync(classroomId, cancellationToken);
 
             var quiz = await _quizPermissionChecker.GetReadableQuery()
                     .Where(candidate => candidate.Id == request.QuizId)
@@ -88,30 +81,11 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 throw new BadRequestException("Only published quizzes can be assigned to a classroom.");
             }
 
-            await ValidateTargetsAsync(classroomId
-                , request.TargetType
-                , request.TargetGroupId
-                , request.TargetStudentIds
-                , cancellationToken);
-
-            var assignment = Assignment.Create(classroomId
-                , quiz.Id
+            var assignment = await _assignmentCreator.AddAsync(classroomId
                 , publishedId
                 , _currentUser.Id
-                , request.Title
-                , request.Instructions
-                , request.TargetType
-                , request.TargetGroupId
-                , request.TargetStudentIds
-                , request.Mode
-                , request.StartAt
-                , request.DueAt
-                , request.MaxAttempts
-                , request.ShuffleQuestions
-                , request.ShuffleAnswers
-                , request.ShowCorrectAnswersAfterDue);
-
-            _assignmentRepo.Add(assignment);
+                , request
+                , cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await _assignmentRealtimePusher.NotifyAssignmentAsync(assignment.Id);
             return assignment.Id;
@@ -126,7 +100,7 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
                 ?? throw new NotFoundException("Assignment not found.");
 
             await _classroomPermissionChecker.EnsureCanManageAsync(assignment.ClassroomId, cancellationToken);
-            await ValidateTargetsAsync(assignment.ClassroomId
+            await _assignmentCreator.ValidateTargetsAsync(assignment.ClassroomId
                 , request.TargetType
                 , request.TargetGroupId
                 , request.TargetStudentIds
@@ -202,44 +176,6 @@ namespace QuizMate.Application.Assignments.Commands.Assignments
             _assignmentRepo.Remove(assignment);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await _accountRealtimePusher.NotifyAsync(previous, MessageContentType.AccessChanged);
-        }
-
-        private async Task ValidateTargetsAsync(int classroomId
-            , AssignmentTargetType targetType
-            , int? targetGroupId
-            , IReadOnlyCollection<int> targetStudentIds
-            , CancellationToken cancellationToken)
-        {
-            if (targetType == AssignmentTargetType.Group)
-            {
-                if (!targetGroupId.HasValue)
-                {
-                    throw new BadRequestException("A target group ID is required.");
-                }
-
-                var existsInClass = await _classroomGroupRepo.ExistsInClassroomAsync(targetGroupId.Value, classroomId, cancellationToken);
-                if (!existsInClass)
-                {
-                    throw new NotFoundException("Target classroom group not found.");
-                }
-            }
-            else if (targetType == AssignmentTargetType.SelectedStudents)
-            {
-                var distinctIds = targetStudentIds.Where(studentId => studentId > 0).Distinct().ToList();
-                if (distinctIds.Count == 0)
-                {
-                    throw new BadRequestException("At least one student must be selected.");
-                }
-
-                var activeCount = await _classroomMemberRepo.CountActiveByClassroomAsync(classroomId
-                    , distinctIds
-                    , cancellationToken);
-
-                if (activeCount != distinctIds.Count)
-                {
-                    throw new BadRequestException("Every targeted student must be an active member of the classroom.");
-                }
-            }
         }
 
         private void EnsureTeacherOrAdmin()

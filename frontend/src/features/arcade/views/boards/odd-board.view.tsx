@@ -23,6 +23,7 @@ export default function OddBoard({ item, busy, onCheck }: BoardProps) {
 	return (
 		<BoardFrame
 			game="odd"
+			hint={M.pickOne}
 			locked={locked}
 			busy={busy}
 			complete={value !== undefined}

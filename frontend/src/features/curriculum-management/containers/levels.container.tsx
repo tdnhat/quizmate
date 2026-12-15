@@ -1,3 +1,6 @@
+import { StatusBadge } from '@/shared/ui/status-badge';
+import { useSearchParams } from 'react-router-dom';
+import { parseEntityId } from '@/lib/entity-id';
 import { DeactivateDialog } from '../views/deactivate-dialog.view';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useState } from 'react';
@@ -5,7 +8,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CurriculumResponse, GradeResponse } from '@/features/curriculum';
 import { EDUCATION_STAGE_VALUES, type EducationStage } from '@/shared/types/enums';
-import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { FormField } from '@/shared/forms/form-field';
 import { Trash2 } from '@/shared/icons';
@@ -32,11 +35,19 @@ type Level = CurriculumResponse | GradeResponse;
 type Dialog = { kind: 'edit'; id: number } | { kind: 'deactivate' | 'delete'; row: Level } | null;
 
 export function LevelsContainer({ grade }: { grade: boolean }) {
-	const [choice, setChoice] = useState(0);
+	const [params, setParams] = useSearchParams();
+	const choice = parseEntityId(params.get('curriculumId') ?? undefined);
+	const changeCurriculum = (value: string) => {
+		const next = new URLSearchParams(params);
+		next.set('curriculumId', value);
+		for (const key of ['gradeId', 'subjectId', 'topicId', 'page']) next.delete(key);
+		setDialog(null);
+		setParams(next);
+	};
 	const [dialog, setDialog] = useState<Dialog>(null);
 	const curricula = useManagedCurriculums();
 	const options = curricula.data ?? [];
-	const curriculumId = options.some((c) => c.id === choice)
+	const curriculumId = choice && options.some((c) => c.id === choice)
 		? choice
 		: (options.find((c) => c.isActive)?.id ?? options[0]?.id ?? 0);
 	const grades = useManagedGrades(grade ? curriculumId : 0);
@@ -67,7 +78,7 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 			{grade && options.length > 0 && (
 				<label className="block max-w-sm space-y-2 text-sm">
 					{M.curriculum}
-					<SelectField value={curriculumId} onChange={(e) => setChoice(Number(e))}>
+					<SelectField value={curriculumId} onChange={changeCurriculum}>
 						{options.map((c) => (
 							<SelectOption key={c.id} value={c.id}>
 								{c.name}
@@ -107,7 +118,9 @@ export function LevelsContainer({ grade }: { grade: boolean }) {
 													row.educationStage as EducationStage
 												]
 											] ?? row.educationStage)}
-									{!row.isActive && ' · ' + M.inactive}
+									<StatusBadge tone={row.isActive ? 'success' : 'neutral'}>
+										{row.isActive ? M.active : M.inactive}
+									</StatusBadge>
 								</p>
 							</div>
 							<fieldset
@@ -254,19 +267,20 @@ function LevelForm({
 		save.mutate(values, {
 			onSuccess: () => close(false),
 			onError: (error) => {
-				if (isApiError(error))
-					applyApiFormErrors(error, {
-						setError: form.setError,
-						knownFields: [
-							'name',
-							'code',
-							'countryCode',
-							'description',
-							'displayOrder',
-							'educationStage',
-							'curriculumId',
-						],
-					});
+				const mapped = applyApiFormErrors(error, {
+					setError: form.setError,
+					setFocus: form.setFocus,
+					knownFields: [
+						'name',
+						'code',
+						'countryCode',
+						'description',
+						'displayOrder',
+						'educationStage',
+						'curriculumId',
+					],
+				});
+				if (mapped) save.reset();
 			},
 		}),
 	);

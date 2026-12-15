@@ -29,7 +29,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
         public bool IsHost(int userId) => HostId == userId;
 
         public Question? CurrentQuestion => CurrentQuestionIndex >= 0
-            ? Publication.Questions.OrderBy(question => question.Index).ElementAtOrDefault(CurrentQuestionIndex)
+            ? Publication.Questions.OrderBy(question => question.Index).ThenBy(question => question.Id).ElementAtOrDefault(CurrentQuestionIndex)
             : null;
 
         public void Start(int userId, DateTime now)
@@ -77,16 +77,19 @@ namespace QuizMate.Domain.QuizSessions.Entities
             Complete(now);
         }
 
-        /// <summary>The open question, when it is the one being answered. The grader checks the submitted answers.</summary>
-        public Question GetAnswerableQuestion(int questionId)
+        /// <summary>
+        /// The open question, when it is the one being answered. <paramref name="currentQuestion"/> is the publication's
+        /// question at <see cref="CurrentQuestionIndex"/>, loaded on its own so an answer does not load the whole quiz.
+        /// The grader checks the submitted answers.
+        /// </summary>
+        public Question GetAnswerableQuestion(Question? currentQuestion, int questionId)
         {
-            var question = CurrentQuestion;
-            if (question == null || question.Id != questionId)
+            if (currentQuestion == null || currentQuestion.QuizId != PublishedId || currentQuestion.Id != questionId)
             {
                 throw new BadRequestException("Invalid question");
             }
 
-            return question;
+            return currentQuestion;
         }
 
         public int ComputeAnswerTimeTakenSeconds(Question question, DateTime answeredAt)
@@ -122,15 +125,13 @@ namespace QuizMate.Domain.QuizSessions.Entities
         /// <summary>
         /// Whether the right answer to a question of this session may be shown: once the session is over,
         /// for a question the host has moved past, or for the open question after its time limit.
-        /// Null when the question is not part of this session.
+        /// <paramref name="position"/> is the question's place in the publication, counted from 0.
         /// </summary>
-        public bool? CanRevealAnswer(int questionId, DateTime now)
+        public bool CanRevealAnswer(Question question, int position, DateTime now)
         {
-            var ordered = Publication.Questions.OrderBy(question => question.Index).ToList();
-            var position = ordered.FindIndex(question => question.Id == questionId);
-            if (position < 0)
+            if (question.QuizId != PublishedId)
             {
-                return null;
+                throw new NotFoundException("Question not found in this session");
             }
 
             if (Status == QuizSessionStatus.Completed || position < CurrentQuestionIndex)
@@ -140,7 +141,7 @@ namespace QuizMate.Domain.QuizSessions.Entities
 
             return position == CurrentQuestionIndex
                 && CurrentQuestionStartedAt.HasValue
-                && now >= CurrentQuestionStartedAt.Value.AddSeconds(QuizSessionParticipant.GetAnswerTimeLimitSeconds(ordered[position]));
+                && now >= CurrentQuestionStartedAt.Value.AddSeconds(QuizSessionParticipant.GetAnswerTimeLimitSeconds(question));
         }
 
         public void EnsureActive()

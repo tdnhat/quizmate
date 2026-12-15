@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
@@ -27,6 +27,8 @@ import { boardHeading, boards, preloadBoards } from '../views/boards';
 import { ChallengeFeedback } from '../views/challenge-feedback.view';
 import { SessionHeader } from '../views/session-header.view';
 
+const TreasureBoard = lazy(() => import('../views/boards/treasure-board.view'));
+
 export default function ArcadeSessionContainer() {
 	const id = parseEntityId(useParams().sessionId) ?? 0;
 	const query = useArcadeSession(id);
@@ -47,9 +49,9 @@ export default function ArcadeSessionContainer() {
 function Session({ run }: { run: ArcadeSessionResponse }) {
 	const navigate = useNavigate();
 	const topic = useArcadeTopic(run.topicId);
-	const check = useCheckArcade(run.id);
+	const check = useCheckArcade(run.id, run.topicId);
 	const retry = useRetryArcade(run.id);
-	const finish = useFinishArcade(run.id);
+	const finish = useFinishArcade(run.id, run.topicId);
 	const [exiting, setExiting] = useState(false);
 	const [bar, setBar] = useState<HTMLElement | null>(null);
 	// The checked turn stays on screen until the learner moves on, also across a reload.
@@ -59,6 +61,7 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 		writeView(run.id, position);
 	};
 	const heading = useRef<HTMLHeadingElement>(null);
+	const submitting = useRef(false);
 	const feedbackRef = useRef<HTMLDivElement>(null);
 
 	const state = sessionState(run.items);
@@ -67,7 +70,12 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 		state.pending ??
 		state.ordered[state.ordered.length - 1];
 	const feedback = item?.feedback;
-	const Board = item ? boards[item.game] : undefined;
+	const Board =
+		item?.scene === 'treasure-island' && !feedback
+			? TreasureBoard
+			: item
+				? boards[item.game]
+				: undefined;
 	const busy = check.isPending || retry.isPending || finish.isPending;
 
 	const games = [...new Set(run.items.map((turn) => turn.game))].join();
@@ -89,9 +97,17 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 	const actionError = retry.error ?? finish.error;
 
 	function submit(answer: number[]) {
+		// Enter can fire twice before the mutation state disables Check.
+		if (submitting.current || feedback) return;
+		submitting.current = true;
 		check.mutate(
 			{ position: item.position, answer },
-			{ onSuccess: (result) => setViewing(result.position) },
+			{
+				onSuccess: (result) => setViewing(result.position),
+				onSettled: () => {
+					submitting.current = false;
+				},
+			},
 		);
 	}
 
@@ -108,6 +124,7 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 		<ActionBarTarget.Provider value={bar}>
 			<div className="flex min-h-dvh flex-col">
 				<SessionHeader
+					retry={item.isRetry}
 					topic={topic.data?.name}
 					turns={state.round.map((turn) => ({
 						position: turn.position,

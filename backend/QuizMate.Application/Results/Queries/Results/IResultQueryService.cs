@@ -7,9 +7,9 @@ namespace QuizMate.Application.Results.Queries.Results
 {
     internal interface IResultQueryService : IFeatureService
     {
-        Task<PagingResult<ResultResponse>> ListAllAsync(ListAllResultsRequest request, CancellationToken cancellationToken);
+        Task<PagingResult<ResultSummaryResponse>> ListAllAsync(ListAllResultsRequest request, CancellationToken cancellationToken);
 
-        Task<PagingResult<ResultResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken);
+        Task<PagingResult<ResultSummaryResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken);
 
         Task<ResultResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
     }

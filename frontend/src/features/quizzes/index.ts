@@ -1,3 +1,4 @@
+export { usePopularQuizzes } from './hooks/quizzes.queries';
 export { quizzesApi } from './api/quizzes.api';
 export { quizzesKeys } from './hooks/quizzes.keys';
 export type { ListQuizzesRequest } from './models/request/quiz-list-filter.request';
@@ -7,7 +8,7 @@ export type {
 	QuizResponse,
 	QuizSummaryResponse,
 } from './models/response/quiz.response';
-export type { ResultResponse } from './models/response/result.response';
+export type { ResultResponse, ResultSummaryResponse } from './models/response/result.response';
 export type {
 	AnswerableQuestion,
 	AnswerFields,
@@ -18,5 +19,5 @@ export { AnswerInputView } from './views/answer-input.view';
 export { QuizCardView } from './views/quiz-card.view';
 export { QuizGridView } from './views/quiz-grid.view';
 export type { TakeQuizResponse } from './models/response/quiz.response';
-export { QuizAttempt } from './containers/take-quiz.container';
+export { QuizAttempt } from './containers/quiz-attempt.container';
 export { QuizStatusBadge } from './views/quiz-status-badge.view';

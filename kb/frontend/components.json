@@ -1,12 +1,12 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 318,
-    "hook": 140,
+    "component": 321,
+    "hook": 150,
     "context": 0,
     "provider": 1,
-    "unused": 38,
-    "unreferencedFiles": 5,
+    "unused": 21,
+    "unreferencedFiles": 3,
     "unresolvedImports": 0
   },
   "items": [
@@ -79,7 +79,7 @@
       "name": "PersonaSettings",
       "kind": "component",
       "file": "frontend/src/features/account/containers/persona-settings.container.tsx",
-      "line": 24,
+      "line": 23,
       "default": false,
       "area": "account",
       "layer": "containers",
@@ -105,7 +105,7 @@
       "name": "SettingsContainer",
       "kind": "component",
       "file": "frontend/src/features/account/containers/settings.container.tsx",
-      "line": 35,
+      "line": 40,
       "default": true,
       "area": "account",
       "layer": "containers",
@@ -297,10 +297,36 @@
       ]
     },
     {
+      "name": "StudentSettingsView",
+      "kind": "component",
+      "file": "frontend/src/features/account/views/student-settings.view.tsx",
+      "line": 20,
+      "default": false,
+      "area": "account",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "TeacherSettingsView",
+      "kind": "component",
+      "file": "frontend/src/features/account/views/teacher-settings.view.tsx",
+      "line": 18,
+      "default": false,
+      "area": "account",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
       "name": "HeatmapContainer",
       "kind": "component",
       "file": "frontend/src/features/analytics/containers/heatmap.container.tsx",
-      "line": 18,
+      "line": 19,
       "default": true,
       "area": "analytics",
       "layer": "containers",
@@ -313,7 +339,7 @@
       "name": "LearningContainer",
       "kind": "component",
       "file": "frontend/src/features/analytics/containers/learning.container.tsx",
-      "line": 15,
+      "line": 14,
       "default": true,
       "area": "analytics",
       "layer": "containers",
@@ -339,7 +365,7 @@
       "name": "RemedialDialog",
       "kind": "component",
       "file": "frontend/src/features/analytics/containers/remedial.container.tsx",
-      "line": 20,
+      "line": 21,
       "default": false,
       "area": "analytics",
       "layer": "containers",
@@ -352,11 +378,11 @@
       "name": "useLearning",
       "kind": "hook",
       "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
-      "line": 9,
+      "line": 11,
       "default": false,
       "area": "analytics",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "analytics"
       ]
@@ -365,7 +391,7 @@
       "name": "usePractice",
       "kind": "hook",
       "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
-      "line": 37,
+      "line": 50,
       "default": false,
       "area": "analytics",
       "layer": "hooks",
@@ -378,7 +404,7 @@
       "name": "useHeatmap",
       "kind": "hook",
       "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
-      "line": 47,
+      "line": 60,
       "default": false,
       "area": "analytics",
       "layer": "hooks",
@@ -391,7 +417,7 @@
       "name": "useRemedial",
       "kind": "hook",
       "file": "frontend/src/features/analytics/hooks/analytics.queries.ts",
-      "line": 59,
+      "line": 73,
       "default": false,
       "area": "analytics",
       "layer": "hooks",
@@ -401,10 +427,23 @@
       ]
     },
     {
+      "name": "useAnalyticsFilter",
+      "kind": "hook",
+      "file": "frontend/src/features/analytics/hooks/use-analytics-filter.ts",
+      "line": 5,
+      "default": false,
+      "area": "analytics",
+      "layer": "hooks",
+      "importers": 3,
+      "importedBy": [
+        "analytics"
+      ]
+    },
+    {
       "name": "HeatmapView",
       "kind": "component",
       "file": "frontend/src/features/analytics/views/heatmap.view.tsx",
-      "line": 18,
+      "line": 21,
       "default": false,
       "area": "analytics",
       "layer": "views",
@@ -417,7 +456,7 @@
       "name": "SkillsView",
       "kind": "component",
       "file": "frontend/src/features/analytics/views/skills.view.tsx",
-      "line": 18,
+      "line": 19,
       "default": false,
       "area": "analytics",
       "layer": "views",
@@ -431,7 +470,7 @@
       "name": "MistakesView",
       "kind": "component",
       "file": "frontend/src/features/analytics/views/skills.view.tsx",
-      "line": 113,
+      "line": 114,
       "default": false,
       "area": "analytics",
       "layer": "views",
@@ -457,11 +496,11 @@
       "name": "ArcadeHomeContainer",
       "kind": "component",
       "file": "frontend/src/features/arcade/containers/arcade-home.container.tsx",
-      "line": 20,
+      "line": 21,
       "default": true,
       "area": "arcade",
       "layer": "containers",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "arcade"
       ]
@@ -470,7 +509,7 @@
       "name": "ArcadeSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/arcade/containers/arcade-session.container.tsx",
-      "line": 30,
+      "line": 32,
       "default": true,
       "area": "arcade",
       "layer": "containers",
@@ -506,10 +545,36 @@
       ]
     },
     {
+      "name": "Joystick",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/games/treasure-island/joystick.tsx",
+      "line": 3,
+      "default": false,
+      "area": "arcade",
+      "layer": "games",
+      "importers": 2,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "useTreasureProgress",
+      "kind": "hook",
+      "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
+      "line": 14,
+      "default": false,
+      "area": "arcade",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
       "name": "useArcadeTopics",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 8,
+      "line": 24,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -522,7 +587,7 @@
       "name": "useArcadeTopic",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 17,
+      "line": 33,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -535,7 +600,7 @@
       "name": "useArcadeHistory",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 27,
+      "line": 43,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -548,7 +613,7 @@
       "name": "useArcadeSession",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 37,
+      "line": 53,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -561,7 +626,7 @@
       "name": "useArcadeSummary",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 48,
+      "line": 64,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -574,7 +639,7 @@
       "name": "useStartArcade",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 58,
+      "line": 79,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -587,7 +652,7 @@
       "name": "useCheckArcade",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 70,
+      "line": 91,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -600,7 +665,7 @@
       "name": "useRetryArcade",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 103,
+      "line": 125,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
@@ -613,11 +678,11 @@
       "name": "useFinishArcade",
       "kind": "hook",
       "file": "frontend/src/features/arcade/hooks/arcade.queries.ts",
-      "line": 111,
+      "line": 133,
       "default": false,
       "area": "arcade",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "arcade"
       ]
@@ -625,8 +690,86 @@
     {
       "name": "ArcadePrototypePage",
       "kind": "component",
-      "file": "frontend/src/features/arcade/pages/arcade-prototype.page.tsx",
+      "file": "frontend/src/features/arcade/pages/prototype/arcade-prototype.page.tsx",
       "line": 35,
+      "default": true,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
+      "name": "History",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/catalogue.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "Catalogue",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/catalogue.view.tsx",
+      "line": 46,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "ChallengeBoard",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/challenge-board.view.tsx",
+      "line": 28,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "PracticeView",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/practice.view.tsx",
+      "line": 19,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "PracticeSummary",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/prototype/views/practice.view.tsx",
+      "line": 147,
+      "default": false,
+      "area": "arcade",
+      "layer": "pages",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "TreasurePage",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/pages/treasure.page.tsx",
+      "line": 36,
       "default": true,
       "area": "arcade",
       "layer": "pages",
@@ -643,7 +786,7 @@
       "default": false,
       "area": "arcade",
       "layer": "views",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "arcade"
       ]
@@ -678,7 +821,7 @@
       "name": "BoardFrame",
       "kind": "component",
       "file": "frontend/src/features/arcade/views/boards/board-parts.tsx",
-      "line": 167,
+      "line": 174,
       "default": false,
       "area": "arcade",
       "layer": "views",
@@ -740,6 +883,19 @@
       ]
     },
     {
+      "name": "TreasureBoard",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/boards/treasure-board.view.tsx",
+      "line": 11,
+      "default": true,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
       "name": "useSlots",
       "kind": "hook",
       "file": "frontend/src/features/arcade/views/boards/use-slots.ts",
@@ -748,45 +904,6 @@
       "area": "arcade",
       "layer": "views",
       "importers": 2,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
-      "name": "History",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/catalogue.view.tsx",
-      "line": 14,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
-      "name": "Catalogue",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/catalogue.view.tsx",
-      "line": 46,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
-      "name": "ChallengeBoard",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/challenge-board.view.tsx",
-      "line": 28,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
       "importedBy": [
         "arcade"
       ]
@@ -831,32 +948,6 @@
       ]
     },
     {
-      "name": "PracticeView",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/practice.view.tsx",
-      "line": 19,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
-      "name": "PracticeSummary",
-      "kind": "component",
-      "file": "frontend/src/features/arcade/views/practice.view.tsx",
-      "line": 147,
-      "default": false,
-      "area": "arcade",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "arcade"
-      ]
-    },
-    {
       "name": "PromptText",
       "kind": "component",
       "file": "frontend/src/features/arcade/views/prompt-text.view.tsx",
@@ -873,7 +964,7 @@
       "name": "SessionHeader",
       "kind": "component",
       "file": "frontend/src/features/arcade/views/session-header.view.tsx",
-      "line": 14,
+      "line": 15,
       "default": false,
       "area": "arcade",
       "layer": "views",
@@ -886,7 +977,7 @@
       "name": "SegmentedProgress",
       "kind": "component",
       "file": "frontend/src/features/arcade/views/session-header.view.tsx",
-      "line": 45,
+      "line": 51,
       "default": false,
       "area": "arcade",
       "layer": "views",
@@ -894,10 +985,23 @@
       "importedBy": []
     },
     {
+      "name": "TreasureCover",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/treasure-cover.view.tsx",
+      "line": 9,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
       "name": "AssignmentDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/assignments/containers/assignment-detail.container.tsx",
-      "line": 22,
+      "line": 27,
       "default": true,
       "area": "assignments",
       "layer": "containers",
@@ -923,7 +1027,7 @@
       "name": "AssignmentTakeContainer",
       "kind": "component",
       "file": "frontend/src/features/assignments/containers/assignment-take.container.tsx",
-      "line": 15,
+      "line": 17,
       "default": true,
       "area": "assignments",
       "layer": "containers",
@@ -936,11 +1040,11 @@
       "name": "AssignmentsContainer",
       "kind": "component",
       "file": "frontend/src/features/assignments/containers/assignments.container.tsx",
-      "line": 23,
+      "line": 25,
       "default": true,
       "area": "assignments",
       "layer": "containers",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "assignments"
       ]
@@ -949,7 +1053,7 @@
       "name": "useAssignments",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 15,
+      "line": 17,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -962,7 +1066,7 @@
       "name": "useAssignment",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 25,
+      "line": 27,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -975,7 +1079,7 @@
       "name": "useAssignmentAttempt",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 36,
+      "line": 38,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -988,7 +1092,7 @@
       "name": "useSubmissions",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 60,
+      "line": 62,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -1001,7 +1105,7 @@
       "name": "useGradebook",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 69,
+      "line": 74,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -1014,7 +1118,7 @@
       "name": "useSaveAssignment",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 79,
+      "line": 86,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -1027,7 +1131,20 @@
       "name": "useAssignmentAction",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 91,
+      "line": 98,
+      "default": false,
+      "area": "assignments",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "useCheckAttempt",
+      "kind": "hook",
+      "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
+      "line": 117,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -1040,20 +1157,60 @@
       "name": "useUpcomingAssignments",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/use-upcoming-assignments.ts",
-      "line": 7,
+      "line": 6,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "assignments",
+        "discover"
+      ]
+    },
+    {
+      "name": "AssignmentStatus",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/views/assignment-status.view.tsx",
+      "line": 6,
+      "default": false,
+      "area": "assignments",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "assignments"
+      ]
+    },
+    {
+      "name": "SubmissionStatus",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/views/assignment-status.view.tsx",
+      "line": 20,
+      "default": false,
+      "area": "assignments",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
-        "discover"
+        "assignments"
+      ]
+    },
+    {
+      "name": "SubmissionSummary",
+      "kind": "component",
+      "file": "frontend/src/features/assignments/views/scores.view.tsx",
+      "line": 16,
+      "default": false,
+      "area": "assignments",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "assignments"
       ]
     },
     {
       "name": "SubmissionsView",
       "kind": "component",
       "file": "frontend/src/features/assignments/views/scores.view.tsx",
-      "line": 17,
+      "line": 47,
       "default": false,
       "area": "assignments",
       "layer": "views",
@@ -1066,11 +1223,11 @@
       "name": "GradebookView",
       "kind": "component",
       "file": "frontend/src/features/assignments/views/scores.view.tsx",
-      "line": 52,
+      "line": 95,
       "default": false,
       "area": "assignments",
       "layer": "views",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "assignments"
       ]
@@ -1079,7 +1236,7 @@
       "name": "ClassroomDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/classrooms/containers/classroom-detail.container.tsx",
-      "line": 36,
+      "line": 39,
       "default": true,
       "area": "classrooms",
       "layer": "containers",
@@ -1092,7 +1249,7 @@
       "name": "ClassroomsContainer",
       "kind": "component",
       "file": "frontend/src/features/classrooms/containers/classrooms.container.tsx",
-      "line": 21,
+      "line": 23,
       "default": true,
       "area": "classrooms",
       "layer": "containers",
@@ -1118,7 +1275,7 @@
       "name": "GroupMembersForm",
       "kind": "component",
       "file": "frontend/src/features/classrooms/containers/group-form.container.tsx",
-      "line": 88,
+      "line": 89,
       "default": false,
       "area": "classrooms",
       "layer": "containers",
@@ -1131,7 +1288,7 @@
       "name": "RoomConfirmation",
       "kind": "component",
       "file": "frontend/src/features/classrooms/containers/room-action.container.tsx",
-      "line": 11,
+      "line": 7,
       "default": false,
       "area": "classrooms",
       "layer": "containers",
@@ -1157,7 +1314,7 @@
       "name": "JoinForm",
       "kind": "component",
       "file": "frontend/src/features/classrooms/containers/room-form.container.tsx",
-      "line": 164,
+      "line": 165,
       "default": false,
       "area": "classrooms",
       "layer": "containers",
@@ -1183,7 +1340,7 @@
       "name": "useClassrooms",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 10,
+      "line": 11,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1196,7 +1353,7 @@
       "name": "useClassroom",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 17,
+      "line": 18,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1211,7 +1368,7 @@
       "name": "useClassroomMembers",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 26,
+      "line": 27,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1225,7 +1382,7 @@
       "name": "useClassroomGroups",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 34,
+      "line": 35,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1239,7 +1396,7 @@
       "name": "useJoinClassroom",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 56,
+      "line": 57,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1252,7 +1409,7 @@
       "name": "useSaveClassroom",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 59,
+      "line": 60,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1265,7 +1422,7 @@
       "name": "useRoomAction",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 75,
+      "line": 67,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1278,7 +1435,7 @@
       "name": "useApproveMember",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 105,
+      "line": 97,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1291,7 +1448,7 @@
       "name": "useSaveGroup",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 108,
+      "line": 100,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1304,7 +1461,7 @@
       "name": "useSetMembers",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 117,
+      "line": 109,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1317,7 +1474,7 @@
       "name": "useClassroomSession",
       "kind": "hook",
       "file": "frontend/src/features/classrooms/hooks/classrooms.queries.ts",
-      "line": 120,
+      "line": 112,
       "default": false,
       "area": "classrooms",
       "layer": "hooks",
@@ -1330,7 +1487,7 @@
       "name": "ClassroomHeader",
       "kind": "component",
       "file": "frontend/src/features/classrooms/views/classroom-header.view.tsx",
-      "line": 14,
+      "line": 15,
       "default": false,
       "area": "classrooms",
       "layer": "views",
@@ -1345,7 +1502,7 @@
       "name": "ClassroomTabs",
       "kind": "component",
       "file": "frontend/src/features/classrooms/views/classroom-header.view.tsx",
-      "line": 41,
+      "line": 42,
       "default": false,
       "area": "classrooms",
       "layer": "views",
@@ -1372,7 +1529,7 @@
       "name": "CurriculumManagementContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx",
-      "line": 45,
+      "line": 46,
       "default": true,
       "area": "curriculum-management",
       "layer": "containers",
@@ -1385,7 +1542,7 @@
       "name": "LevelsContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/levels.container.tsx",
-      "line": 34,
+      "line": 37,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
@@ -1438,7 +1595,7 @@
       "name": "useManagedSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 32,
+      "line": 64,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1451,7 +1608,7 @@
       "name": "useManagedTopics",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 40,
+      "line": 72,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1464,7 +1621,7 @@
       "name": "useSaveSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 47,
+      "line": 79,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1477,7 +1634,7 @@
       "name": "useToggleSubjectFeatured",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 112,
+      "line": 145,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1490,7 +1647,7 @@
       "name": "useToggleSubjectActive",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 120,
+      "line": 153,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1503,7 +1660,7 @@
       "name": "useReorderSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 131,
+      "line": 164,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1516,7 +1673,7 @@
       "name": "useDeleteSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 140,
+      "line": 178,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1529,7 +1686,7 @@
       "name": "useSaveTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 154,
+      "line": 192,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1542,7 +1699,7 @@
       "name": "useDeactivateTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 179,
+      "line": 218,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1555,7 +1712,7 @@
       "name": "useDeleteTopic",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts",
-      "line": 193,
+      "line": 232,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1581,7 +1738,7 @@
       "name": "useManagedGrades",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 12,
+      "line": 16,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1594,7 +1751,7 @@
       "name": "useLevelDetail",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 19,
+      "line": 24,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1607,7 +1764,7 @@
       "name": "useManagedTopicDetail",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 27,
+      "line": 32,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1620,7 +1777,7 @@
       "name": "useDeleteLevel",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 49,
+      "line": 56,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1633,7 +1790,7 @@
       "name": "useToggleLevel",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 54,
+      "line": 61,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1646,7 +1803,7 @@
       "name": "useSaveLevel",
       "kind": "hook",
       "file": "frontend/src/features/curriculum-management/hooks/levels.queries.ts",
-      "line": 59,
+      "line": 66,
       "default": false,
       "area": "curriculum-management",
       "layer": "hooks",
@@ -1763,7 +1920,7 @@
       "name": "SubjectDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum/containers/subject-detail.container.tsx",
-      "line": 34,
+      "line": 33,
       "default": true,
       "area": "curriculum",
       "layer": "containers",
@@ -1776,7 +1933,7 @@
       "name": "SubjectPickerContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum/containers/subject-picker.container.tsx",
-      "line": 35,
+      "line": 37,
       "default": false,
       "area": "curriculum",
       "layer": "containers",
@@ -1820,7 +1977,7 @@
       "name": "useGrades",
       "kind": "hook",
       "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
-      "line": 17,
+      "line": 18,
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
@@ -1834,7 +1991,7 @@
       "name": "useGradeSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
-      "line": 26,
+      "line": 28,
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
@@ -1847,7 +2004,7 @@
       "name": "useSubjects",
       "kind": "hook",
       "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
-      "line": 34,
+      "line": 37,
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
@@ -1861,7 +2018,7 @@
       "name": "useSubject",
       "kind": "hook",
       "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
-      "line": 43,
+      "line": 46,
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
@@ -1875,7 +2032,7 @@
       "name": "useSubjectBySlug",
       "kind": "hook",
       "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
-      "line": 51,
+      "line": 55,
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
@@ -1888,7 +2045,7 @@
       "name": "useTopics",
       "kind": "hook",
       "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
-      "line": 59,
+      "line": 64,
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
@@ -1904,7 +2061,7 @@
       "name": "useSubjectQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
-      "line": 67,
+      "line": 72,
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
@@ -1917,11 +2074,11 @@
       "name": "useCurriculumOptions",
       "kind": "hook",
       "file": "frontend/src/features/curriculum/hooks/curriculum.queries.ts",
-      "line": 77,
+      "line": 82,
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "account",
         "curriculum"
@@ -1970,7 +2127,7 @@
       "name": "DiscoverContainer",
       "kind": "component",
       "file": "frontend/src/features/discover/containers/discover.container.tsx",
-      "line": 22,
+      "line": 19,
       "default": true,
       "area": "discover",
       "layer": "containers",
@@ -1983,24 +2140,11 @@
       "name": "useDiscoverSubjects",
       "kind": "hook",
       "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 9,
+      "line": 6,
       "default": false,
       "area": "discover",
       "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "discover"
-      ]
-    },
-    {
-      "name": "useRecommendedQuizzes",
-      "kind": "hook",
-      "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 33,
-      "default": false,
-      "area": "discover",
-      "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "discover"
       ]
@@ -2009,7 +2153,7 @@
       "name": "useOpenRooms",
       "kind": "hook",
       "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 47,
+      "line": 15,
       "default": false,
       "area": "discover",
       "layer": "hooks",
@@ -2074,11 +2218,11 @@
       "name": "FamilyContainer",
       "kind": "component",
       "file": "frontend/src/features/family/containers/family.container.tsx",
-      "line": 21,
+      "line": 27,
       "default": true,
       "area": "family",
       "layer": "containers",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "family"
       ]
@@ -2087,7 +2231,7 @@
       "name": "Reports",
       "kind": "component",
       "file": "frontend/src/features/family/containers/reports.container.tsx",
-      "line": 21,
+      "line": 22,
       "default": false,
       "area": "family",
       "layer": "containers",
@@ -2100,7 +2244,7 @@
       "name": "useLinks",
       "kind": "hook",
       "file": "frontend/src/features/family/hooks/family.queries.ts",
-      "line": 24,
+      "line": 29,
       "default": false,
       "area": "family",
       "layer": "hooks",
@@ -2113,7 +2257,7 @@
       "name": "useInvite",
       "kind": "hook",
       "file": "frontend/src/features/family/hooks/family.queries.ts",
-      "line": 41,
+      "line": 46,
       "default": false,
       "area": "family",
       "layer": "hooks",
@@ -2126,7 +2270,7 @@
       "name": "useRevoke",
       "kind": "hook",
       "file": "frontend/src/features/family/hooks/family.queries.ts",
-      "line": 44,
+      "line": 49,
       "default": false,
       "area": "family",
       "layer": "hooks",
@@ -2139,7 +2283,7 @@
       "name": "useFamilyAction",
       "kind": "hook",
       "file": "frontend/src/features/family/hooks/family.queries.ts",
-      "line": 57,
+      "line": 62,
       "default": false,
       "area": "family",
       "layer": "hooks",
@@ -2152,7 +2296,7 @@
       "name": "useCompleteUpgrade",
       "kind": "hook",
       "file": "frontend/src/features/family/hooks/family.queries.ts",
-      "line": 86,
+      "line": 91,
       "default": false,
       "area": "family",
       "layer": "hooks",
@@ -2165,7 +2309,7 @@
       "name": "useDashboard",
       "kind": "hook",
       "file": "frontend/src/features/family/hooks/family.queries.ts",
-      "line": 97,
+      "line": 102,
       "default": false,
       "area": "family",
       "layer": "hooks",
@@ -2178,7 +2322,7 @@
       "name": "useDigests",
       "kind": "hook",
       "file": "frontend/src/features/family/hooks/family.queries.ts",
-      "line": 105,
+      "line": 110,
       "default": false,
       "area": "family",
       "layer": "hooks",
@@ -2191,7 +2335,7 @@
       "name": "ProgressView",
       "kind": "component",
       "file": "frontend/src/features/family/views/progress.view.tsx",
-      "line": 35,
+      "line": 36,
       "default": false,
       "area": "family",
       "layer": "views",
@@ -2204,7 +2348,7 @@
       "name": "DigestView",
       "kind": "component",
       "file": "frontend/src/features/family/views/progress.view.tsx",
-      "line": 55,
+      "line": 56,
       "default": false,
       "area": "family",
       "layer": "views",
@@ -2214,52 +2358,65 @@
       ]
     },
     {
-      "name": "CTASection",
+      "name": "LandingContainer",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/CTASection.tsx",
+      "file": "frontend/src/features/landing/containers/landing.container.tsx",
+      "line": 9,
+      "default": true,
+      "area": "landing",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "landing"
+      ]
+    },
+    {
+      "name": "CtaSectionView",
+      "kind": "component",
+      "file": "frontend/src/features/landing/views/cta-section.view.tsx",
       "line": 6,
-      "default": true,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
       ]
     },
     {
-      "name": "FeaturesSection",
+      "name": "FeaturesSectionView",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/FeaturesSection.tsx",
-      "line": 82,
-      "default": true,
+      "file": "frontend/src/features/landing/views/features-section.view.tsx",
+      "line": 76,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
       ]
     },
     {
-      "name": "FooterSection",
+      "name": "FooterSectionView",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/FooterSection.tsx",
+      "file": "frontend/src/features/landing/views/footer-section.view.tsx",
       "line": 5,
-      "default": true,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
       ]
     },
     {
-      "name": "HeroSection",
+      "name": "HeroSectionView",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/HeroSection.tsx",
-      "line": 36,
-      "default": true,
+      "file": "frontend/src/features/landing/views/hero-section.view.tsx",
+      "line": 40,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
@@ -2268,38 +2425,25 @@
     {
       "name": "LiveSessionPreview",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/LiveSessionPreview.tsx",
+      "file": "frontend/src/features/landing/views/live-session-preview.view.tsx",
       "line": 6,
-      "default": true,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
       "importedBy": [
         "landing"
       ]
     },
     {
-      "name": "Navbar",
+      "name": "NavbarSectionView",
       "kind": "component",
-      "file": "frontend/src/features/landing/components/NavbarSection.tsx",
+      "file": "frontend/src/features/landing/views/navbar-section.view.tsx",
       "line": 7,
-      "default": true,
+      "default": false,
       "area": "landing",
-      "layer": "components",
+      "layer": "views",
       "importers": 1,
-      "importedBy": [
-        "landing"
-      ]
-    },
-    {
-      "name": "LandingContainer",
-      "kind": "component",
-      "file": "frontend/src/features/landing/containers/landing.container.tsx",
-      "line": 8,
-      "default": true,
-      "area": "landing",
-      "layer": "containers",
-      "importers": 2,
       "importedBy": [
         "landing"
       ]
@@ -2321,11 +2465,11 @@
       "name": "useQuizLeaderboard",
       "kind": "hook",
       "file": "frontend/src/features/leaderboards/hooks/leaderboards.queries.ts",
-      "line": 18,
+      "line": 23,
       "default": false,
       "area": "leaderboards",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "leaderboards"
       ]
@@ -2360,7 +2504,7 @@
       "name": "useMyQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 10,
+      "line": 11,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2375,7 +2519,7 @@
       "name": "useSavedQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 19,
+      "line": 20,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2388,7 +2532,7 @@
       "name": "useMyResults",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 28,
+      "line": 29,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2402,7 +2546,7 @@
       "name": "useHostedSessions",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 37,
+      "line": 38,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2412,10 +2556,36 @@
       ]
     },
     {
-      "name": "useToggleSavedQuiz",
+      "name": "useSavedQuizStatus",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 62,
+      "line": 64,
+      "default": false,
+      "area": "library",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useToggleSavedStatus",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/library.queries.ts",
+      "line": 73,
+      "default": false,
+      "area": "library",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useSavedQuizActions",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/library.queries.ts",
+      "line": 84,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2428,7 +2598,7 @@
       "name": "useDuplicateQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 74,
+      "line": 124,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2441,7 +2611,7 @@
       "name": "useArchiveQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 86,
+      "line": 136,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2454,7 +2624,7 @@
       "name": "useReactivateQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 99,
+      "line": 149,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2467,7 +2637,7 @@
       "name": "useToggleQuizVisibility",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 111,
+      "line": 161,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2480,7 +2650,7 @@
       "name": "useDeleteQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 124,
+      "line": 174,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2493,7 +2663,7 @@
       "name": "HostedSessionsTabView",
       "kind": "component",
       "file": "frontend/src/features/library/views/hosted-sessions-tab.view.tsx",
-      "line": 86,
+      "line": 87,
       "default": false,
       "area": "library",
       "layer": "views",
@@ -2532,7 +2702,7 @@
       "name": "SavedQuizzesTabView",
       "kind": "component",
       "file": "frontend/src/features/library/views/saved-quizzes-tab.view.tsx",
-      "line": 17,
+      "line": 18,
       "default": false,
       "area": "library",
       "layer": "views",
@@ -2649,11 +2819,11 @@
       "name": "useBankMutations",
       "kind": "hook",
       "file": "frontend/src/features/question-bank/hooks/question-bank.queries.ts",
-      "line": 40,
+      "line": 39,
       "default": false,
       "area": "question-bank",
       "layer": "hooks",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "question-bank"
       ]
@@ -2662,7 +2832,7 @@
       "name": "useImportItems",
       "kind": "hook",
       "file": "frontend/src/features/question-bank/hooks/question-bank.queries.ts",
-      "line": 60,
+      "line": 74,
       "default": false,
       "area": "question-bank",
       "layer": "hooks",
@@ -2701,11 +2871,11 @@
       "name": "HostSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-      "line": 57,
+      "line": 26,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "quiz-sessions"
       ]
@@ -2727,11 +2897,11 @@
       "name": "ParticipateSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx",
-      "line": 52,
+      "line": 18,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "quiz-sessions"
       ]
@@ -2740,7 +2910,7 @@
       "name": "SessionReportContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/session-report.container.tsx",
-      "line": 21,
+      "line": 22,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
@@ -2776,21 +2946,10 @@
       ]
     },
     {
-      "name": "useSessionDetails",
-      "kind": "hook",
-      "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 18,
-      "default": false,
-      "area": "quiz-sessions",
-      "layer": "hooks",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "useSessionResults",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 26,
+      "line": 18,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -2803,7 +2962,7 @@
       "name": "useSessionAnswerKey",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 46,
+      "line": 38,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -2816,7 +2975,7 @@
       "name": "useSessionReport",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 63,
+      "line": 55,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -2826,20 +2985,35 @@
       ]
     },
     {
-      "name": "useCreateSessionMutation",
-      "kind": "hook",
-      "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 71,
-      "default": false,
-      "area": "quiz-sessions",
-      "layer": "hooks",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "useCreateGuestTokenMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
+      "line": 64,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useHostSession",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
+      "line": 48,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useParticipateSession",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts",
       "line": 77,
       "default": false,
       "area": "quiz-sessions",
@@ -2863,6 +3037,19 @@
       ]
     },
     {
+      "name": "AnswerFeedbackView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/answer-feedback.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
       "name": "AnswerKeyView",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/views/answer-key.view.tsx",
@@ -2880,6 +3067,84 @@
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/views/final-standings.view.tsx",
       "line": 12,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostJoinCardView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/host-join-card.view.tsx",
+      "line": 19,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostLobbyActionsView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/host-lobby-actions.view.tsx",
+      "line": 15,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostParticipantsView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/host-participants.view.tsx",
+      "line": 13,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostQuestionCardView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/host-question-card.view.tsx",
+      "line": 20,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "LiveFinalStandingsView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/live-final-standings.view.tsx",
+      "line": 13,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ParticipateQuestionCardView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/participate-question-card.view.tsx",
+      "line": 32,
       "default": false,
       "area": "quiz-sessions",
       "layer": "views",
@@ -2915,10 +3180,37 @@
       ]
     },
     {
+      "name": "SessionStatus",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/session-status.view.tsx",
+      "line": 4,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 3,
+      "importedBy": [
+        "library",
+        "quiz-sessions"
+      ]
+    },
+    {
       "name": "AiDraftDialogContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx",
-      "line": 39,
+      "line": 43,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuestionAdvancedOptionsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/containers/question-advanced-options.container.tsx",
+      "line": 33,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2931,7 +3223,7 @@
       "name": "QuestionEditorContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/question-editor.container.tsx",
-      "line": 65,
+      "line": 58,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2945,7 +3237,7 @@
       "name": "QuizStudioContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 104,
+      "line": 74,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2958,7 +3250,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 1150,
+      "line": 723,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2971,7 +3263,46 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 1154,
+      "line": 727,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "StudioChecklistContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/containers/studio-checklist.container.tsx",
+      "line": 19,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "StudioQuestionsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/containers/studio-questions.container.tsx",
+      "line": 27,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "StudioSettingsPanelContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/containers/studio-settings-panel.container.tsx",
+      "line": 25,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -2984,7 +3315,7 @@
       "name": "useQuizDraft",
       "kind": "hook",
       "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 14,
+      "line": 15,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
@@ -2997,11 +3328,11 @@
       "name": "useSaveDraftMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 25,
+      "line": 45,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "quiz-studio"
       ]
@@ -3010,7 +3341,7 @@
       "name": "useManageDraftMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 50,
+      "line": 78,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
@@ -3023,7 +3354,7 @@
       "name": "usePublishQuizMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 71,
+      "line": 100,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
@@ -3036,7 +3367,72 @@
       "name": "useGenerateAiDraftMutation",
       "kind": "hook",
       "file": "frontend/src/features/quiz-studio/hooks/quiz-studio.queries.ts",
-      "line": 85,
+      "line": 114,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "useDraftAutosave",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-studio/hooks/use-draft-autosave.ts",
+      "line": 18,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "useDraftManagement",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-studio/hooks/use-draft-management.ts",
+      "line": 19,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "usePublishChecklist",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-studio/hooks/use-publish-checklist.ts",
+      "line": 36,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "hooks",
+      "importers": 3,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "usePublishFlow",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-studio/hooks/use-publish-flow.ts",
+      "line": 44,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "useStudioDraftState",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-studio/hooks/use-studio-draft-state.ts",
+      "line": 33,
       "default": false,
       "area": "quiz-studio",
       "layer": "hooks",
@@ -3076,6 +3472,19 @@
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/studio-action-bar.view.tsx",
       "line": 16,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "views",
+      "importers": 2,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "StudioDialogsView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/views/studio-dialogs.view.tsx",
+      "line": 19,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -3137,10 +3546,24 @@
       ]
     },
     {
+      "name": "QuizAttempt",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/containers/quiz-attempt.container.tsx",
+      "line": 23,
+      "default": false,
+      "area": "quizzes",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "assignments",
+        "quizzes"
+      ]
+    },
+    {
       "name": "QuizDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/quiz-detail.container.tsx",
-      "line": 24,
+      "line": 23,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -3179,7 +3602,7 @@
       "name": "TakeQuizContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 41,
+      "line": 12,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -3189,24 +3612,10 @@
       ]
     },
     {
-      "name": "QuizAttempt",
-      "kind": "component",
-      "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 155,
-      "default": false,
-      "area": "quizzes",
-      "layer": "containers",
-      "importers": 2,
-      "importedBy": [
-        "assignments",
-        "quizzes"
-      ]
-    },
-    {
       "name": "useQuizzesList",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 14,
+      "line": 12,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3219,12 +3628,13 @@
       "name": "usePopularQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 23,
+      "line": 20,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "discover",
         "quizzes"
       ]
     },
@@ -3232,7 +3642,7 @@
       "name": "useRecentQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 33,
+      "line": 30,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3245,7 +3655,7 @@
       "name": "useQuizById",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 43,
+      "line": 40,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3258,7 +3668,7 @@
       "name": "useSubmitResultMutation",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 61,
+      "line": 58,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3271,7 +3681,7 @@
       "name": "useResultById",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 73,
+      "line": 70,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3284,7 +3694,7 @@
       "name": "useManagedQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 85,
+      "line": 82,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3297,7 +3707,7 @@
       "name": "useAdjacentResult",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 98,
+      "line": 95,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3310,20 +3720,7 @@
       "name": "useAllResults",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 111,
-      "default": false,
-      "area": "quizzes",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "quizzes"
-      ]
-    },
-    {
-      "name": "useArcadePilot",
-      "kind": "hook",
-      "file": "frontend/src/features/quizzes/hooks/use-arcade-pilot.ts",
-      "line": 23,
+      "line": 108,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3337,6 +3734,19 @@
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/use-attempt-shortcuts.ts",
       "line": 6,
+      "default": false,
+      "area": "quizzes",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
+      "name": "useSubmitAttempt",
+      "kind": "hook",
+      "file": "frontend/src/features/quizzes/hooks/use-submit-attempt.ts",
+      "line": 44,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3387,32 +3797,6 @@
       ]
     },
     {
-      "name": "ArcadeBoardView",
-      "kind": "component",
-      "file": "frontend/src/features/quizzes/views/arcade-board.view.tsx",
-      "line": 38,
-      "default": false,
-      "area": "quizzes",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "quizzes"
-      ]
-    },
-    {
-      "name": "ArcadeSelectorView",
-      "kind": "component",
-      "file": "frontend/src/features/quizzes/views/arcade-selector.view.tsx",
-      "line": 8,
-      "default": false,
-      "area": "quizzes",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "quizzes"
-      ]
-    },
-    {
       "name": "AttemptAnswerView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/attempt-answer.view.tsx",
@@ -3426,11 +3810,11 @@
       ]
     },
     {
-      "name": "ConnectView",
+      "name": "AttemptTimerView",
       "kind": "component",
-      "file": "frontend/src/features/quizzes/views/connect.view.tsx",
-      "line": 7,
-      "default": true,
+      "file": "frontend/src/features/quizzes/views/attempt-timer.view.tsx",
+      "line": 23,
+      "default": false,
       "area": "quizzes",
       "layer": "views",
       "importers": 1,
@@ -3442,7 +3826,7 @@
       "name": "QuestionMapView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/question-map.view.tsx",
-      "line": 21,
+      "line": 20,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -3533,32 +3917,6 @@
       ]
     },
     {
-      "name": "RunnerView",
-      "kind": "component",
-      "file": "frontend/src/features/quizzes/views/runner.view.tsx",
-      "line": 6,
-      "default": true,
-      "area": "quizzes",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "quizzes"
-      ]
-    },
-    {
-      "name": "TimelineView",
-      "kind": "component",
-      "file": "frontend/src/features/quizzes/views/timeline.view.tsx",
-      "line": 7,
-      "default": true,
-      "area": "quizzes",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "quizzes"
-      ]
-    },
-    {
       "name": "QuizReviewsContainer",
       "kind": "component",
       "file": "frontend/src/features/reviews/containers/quiz-reviews.container.tsx",
@@ -3627,7 +3985,7 @@
       "name": "useUpdateReview",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 41,
+      "line": 42,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -3640,7 +3998,7 @@
       "name": "useDeleteReview",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 59,
+      "line": 61,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -3653,7 +4011,7 @@
       "name": "useReviewDetail",
       "kind": "hook",
       "file": "frontend/src/features/reviews/hooks/reviews.queries.ts",
-      "line": 71,
+      "line": 74,
       "default": false,
       "area": "reviews",
       "layer": "hooks",
@@ -3718,7 +4076,7 @@
       "name": "TabletDrawer",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/mobile-navigation.tsx",
-      "line": 94,
+      "line": 95,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -3731,7 +4089,7 @@
       "name": "MobileNavigation",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/mobile-navigation.tsx",
-      "line": 118,
+      "line": 120,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -3744,7 +4102,7 @@
       "name": "NavigationRail",
       "kind": "component",
       "file": "frontend/src/layouts/app-layout/navigation-rail.tsx",
-      "line": 25,
+      "line": 26,
       "default": false,
       "area": "app-shell",
       "layer": "layouts",
@@ -3936,11 +4294,12 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 46,
+      "importers": 49,
       "importedBy": [
         "account",
         "analytics",
         "app-shell",
+        "arcade",
         "assignments",
         "classrooms",
         "curriculum",
@@ -3964,7 +4323,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/forms",
-      "importers": 20,
+      "importers": 22,
       "importedBy": [
         "account",
         "analytics",
@@ -3989,15 +4348,33 @@
       "importedBy": []
     },
     {
-      "name": "useListParams",
+      "name": "useDevelopmentMode",
       "kind": "hook",
-      "file": "frontend/src/shared/hooks/use-list-params.ts",
-      "line": 3,
+      "file": "frontend/src/shared/hooks/use-development-mode.ts",
+      "line": 28,
       "default": false,
       "area": "shared",
       "layer": "shared/hooks",
-      "importers": 2,
+      "importers": 5,
       "importedBy": [
+        "account",
+        "app-shell",
+        "shared"
+      ]
+    },
+    {
+      "name": "useListParams",
+      "kind": "hook",
+      "file": "frontend/src/shared/hooks/use-list-params.ts",
+      "line": 4,
+      "default": false,
+      "area": "shared",
+      "layer": "shared/hooks",
+      "importers": 6,
+      "importedBy": [
+        "arcade",
+        "assignments",
+        "classrooms",
         "quizzes"
       ]
     },
@@ -4315,7 +4692,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "app-shell",
         "curriculum-management",
@@ -4453,7 +4830,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 87,
+      "importers": 88,
       "importedBy": [
         "account",
         "analytics",
@@ -4483,7 +4860,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 22,
       "importedBy": [
         "account",
         "app-shell",
@@ -4502,7 +4879,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 21,
       "importedBy": [
         "account",
         "app-shell",
@@ -4521,7 +4898,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 11,
+      "importers": 15,
       "importedBy": [
         "account",
         "app-shell",
@@ -4554,7 +4931,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 22,
       "importedBy": [
         "account",
         "app-shell",
@@ -4586,7 +4963,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 18,
+      "importers": 16,
       "importedBy": [
         "account",
         "analytics",
@@ -4709,9 +5086,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "app-shell",
+        "assignments",
         "question-bank",
         "quizzes"
       ]
@@ -4915,12 +5293,13 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 27,
+      "importers": 29,
       "importedBy": [
         "analytics",
         "app-shell",
         "arcade",
         "assignments",
+        "classrooms",
         "curriculum",
         "curriculum-management",
         "discover",
@@ -5085,7 +5464,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 29,
+      "importers": 31,
       "importedBy": [
         "account",
         "analytics",
@@ -5148,9 +5527,13 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 12,
       "importedBy": [
         "app-shell",
+        "arcade",
+        "assignments",
+        "classrooms",
+        "curriculum",
         "library",
         "question-bank",
         "quizzes"
@@ -5164,7 +5547,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 44,
+      "importers": 47,
       "importedBy": [
         "analytics",
         "app-shell",
@@ -5235,7 +5618,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 20,
+      "importers": 19,
       "importedBy": [
         "app-shell",
         "arcade",
@@ -5424,7 +5807,7 @@
       "name": "TabLinks",
       "kind": "component",
       "file": "frontend/src/shared/ui/routed-tabs/routed-tabs.tsx",
-      "line": 22,
+      "line": 20,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5434,17 +5817,6 @@
       ]
     },
     {
-      "name": "RoutedTabs",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/routed-tabs/routed-tabs.tsx",
-      "line": 60,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "RowActions",
       "kind": "component",
       "file": "frontend/src/shared/ui/row-actions/row-actions.tsx",
@@ -5452,12 +5824,13 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 10,
       "importedBy": [
         "app-shell",
         "assignments",
         "classrooms",
         "curriculum-management",
+        "family",
         "library",
         "quiz-studio",
         "reviews"
@@ -5471,15 +5844,13 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 11,
+      "importers": 8,
       "importedBy": [
         "app-shell",
         "arcade",
         "assignments",
         "classrooms",
-        "curriculum",
         "curriculum-management",
-        "quizzes",
         "shared"
       ]
     },
@@ -5505,7 +5876,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 17,
+      "importers": 16,
       "importedBy": [
         "account",
         "analytics",
@@ -5529,7 +5900,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 17,
+      "importers": 16,
       "importedBy": [
         "account",
         "analytics",
@@ -5553,7 +5924,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 12,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -5570,7 +5941,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 12,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -5587,7 +5958,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 12,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -5604,7 +5975,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 12,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -5621,7 +5992,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 12,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -5756,113 +6127,22 @@
     {
       "name": "useSidebar",
       "kind": "hook",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 35,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-context.ts",
+      "line": 15,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 3,
       "importedBy": [
-        "app-shell"
+        "app-shell",
+        "shared"
       ]
-    },
-    {
-      "name": "SidebarProvider",
-      "kind": "provider",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 44,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 2,
-      "importedBy": [
-        "app-shell"
-      ]
-    },
-    {
-      "name": "Sidebar",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 137,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 1,
-      "importedBy": [
-        "app-shell"
-      ]
-    },
-    {
-      "name": "SidebarTrigger",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 239,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarRail",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 261,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarInset",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 291,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarInput",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 305,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarHeader",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 316,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarFooter",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 327,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
     },
     {
       "name": "SidebarSeparator",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 338,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 9,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5872,21 +6152,10 @@
       ]
     },
     {
-      "name": "SidebarContent",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 349,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "SidebarGroup",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 363,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 20,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5898,8 +6167,8 @@
     {
       "name": "SidebarGroupLabel",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 374,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 31,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5909,21 +6178,10 @@
       ]
     },
     {
-      "name": "SidebarGroupAction",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 395,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "SidebarGroupContent",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 420,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 52,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5935,8 +6193,8 @@
     {
       "name": "SidebarMenu",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 431,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 63,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5948,8 +6206,8 @@
     {
       "name": "SidebarMenuItem",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 442,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 74,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5961,8 +6219,8 @@
     {
       "name": "SidebarMenuButton",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 475,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-menu.tsx",
+      "line": 85,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5972,70 +6230,30 @@
       ]
     },
     {
-      "name": "SidebarMenuAction",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 522,
+      "name": "SidebarProvider",
+      "kind": "provider",
+      "file": "frontend/src/shared/ui/sidebar/sidebar-provider.tsx",
+      "line": 10,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
+      "importers": 2,
+      "importedBy": [
+        "app-shell"
+      ]
     },
     {
-      "name": "SidebarMenuBadge",
+      "name": "Sidebar",
       "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 556,
+      "file": "frontend/src/shared/ui/sidebar/sidebar-shell.tsx",
+      "line": 8,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarMenuSkeleton",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 575,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarMenuSub",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 610,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarMenuSubItem",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 625,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
-      "name": "SidebarMenuSubButton",
-      "kind": "component",
-      "file": "frontend/src/shared/ui/sidebar.tsx",
-      "line": 636,
-      "default": false,
-      "area": "shared",
-      "layer": "shared/ui",
-      "importers": 0,
-      "importedBy": []
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
     },
     {
       "name": "Skeleton",
@@ -6045,7 +6263,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 33,
+      "importers": 32,
       "importedBy": [
         "analytics",
         "app-shell",
@@ -6072,10 +6290,14 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 13,
       "importedBy": [
         "app-shell",
         "arcade",
+        "assignments",
+        "classrooms",
+        "curriculum-management",
+        "quiz-sessions",
         "quiz-studio",
         "quizzes"
       ]
@@ -6088,8 +6310,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "account",
         "app-shell",
         "shared"
       ]
@@ -6111,7 +6334,7 @@
       "name": "TableHeader",
       "kind": "component",
       "file": "frontend/src/shared/ui/table.tsx",
-      "line": 17,
+      "line": 27,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6124,7 +6347,7 @@
       "name": "TableBody",
       "kind": "component",
       "file": "frontend/src/shared/ui/table.tsx",
-      "line": 23,
+      "line": 33,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6137,7 +6360,7 @@
       "name": "TableFooter",
       "kind": "component",
       "file": "frontend/src/shared/ui/table.tsx",
-      "line": 33,
+      "line": 43,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6148,7 +6371,7 @@
       "name": "TableRow",
       "kind": "component",
       "file": "frontend/src/shared/ui/table.tsx",
-      "line": 43,
+      "line": 53,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6161,7 +6384,7 @@
       "name": "TableHead",
       "kind": "component",
       "file": "frontend/src/shared/ui/table.tsx",
-      "line": 56,
+      "line": 66,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6174,7 +6397,7 @@
       "name": "TableCell",
       "kind": "component",
       "file": "frontend/src/shared/ui/table.tsx",
-      "line": 69,
+      "line": 79,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6187,7 +6410,7 @@
       "name": "TableCaption",
       "kind": "component",
       "file": "frontend/src/shared/ui/table.tsx",
-      "line": 82,
+      "line": 92,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -6317,8 +6540,6 @@
     }
   ],
   "unreferencedFiles": [
-    "frontend/src/features/account/index.ts",
-    "frontend/src/features/discover/index.ts",
     "frontend/src/shared/forms/zod-messages.ts",
     "frontend/src/shared/hooks/use-debounced-value.ts",
     "frontend/src/shared/ui/form.tsx"

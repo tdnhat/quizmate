@@ -2,6 +2,8 @@
 
 The one page to read whole. Retrieve everything else via CLI: `python3 tools/kb.py search <words> [--kind ops|entities|events|jobs|hubs|dtos|pages]`, `show <id>`, `resolve <VERB> <route>`, `area <key>`, `exemplar <pattern>`. Rules and schemas: `kb/README.md`. Frontend work starts at `kb/frontend/digest.md`.
 
+For implementation use the [backend workflow](../skills/quizmate-backend-change/SKILL.md). [Agent rules](../AGENTS.md) cover planning, migration, publication and review.
+
 ## 1. What this is
 
 QuizMate is an online quiz and live-classroom platform built as a .NET 8 modular monolith (`quizmate.sln`) with PostgreSQL, ASP.NET Core Identity, Redis, Hangfire, and SignalR. Authoring quizzes supports draft editing, pre-publish validation, published-copy cloning (`PublishedCopy`), live hosted sessions, solo attempts, reviews, saved quizzes, and Redis-backed leaderboards.
@@ -22,7 +24,7 @@ The backend spans six projects under `backend/`: `QuizMate.Domain`, `QuizMate.Co
 | `results` | `api/results` | Solo, assignment and smart-practice submissions, grading of six question types, attempt history (`Result`, `ResultAnswer`) |
 | `analytics` | `api/analytics` | Topic mastery, mistake notebook, smart practice, class heatmap, remedial assignments, parent dashboard, weekly digest (`StudentTopicMastery`, `MistakeEntry`, `ParentWeeklyDigest`) |
 | `leaderboards` | `api/quizzes/{quizId:int}/leaderboard` | Per-quiz best-score Redis sorted-set rankings and live subscriptions |
-| `arcade` | `api/arcade` | Topic practice: imported challenge revisions, four games, retry and review list (`ArcadeChallenge`, `ArcadeSession`, `ArcadeChallengeProgress`) |
+| `arcade` | `api/arcade` | Standalone game saves (`TreasureProgress`) and topic practice with challenge revisions, retry and review |
 | `websockets` | `/hubs/websocket` | Authenticated SignalR hub tracking active connection IDs and push channels |
 
 Use `python3 tools/kb.py area <key>` for each area's details, metrics, and hazards.
@@ -71,7 +73,7 @@ QuizMate.Domain          Entities, domain events, repository interfaces, excepti
 
 ## 7. Tests, conventions, and hazards
 
-- **Tests.** `QuizMate.IntegrationTests` (197 tests) runs against Testcontainers PostgreSQL and Redis. Per `AGENTS.md`, run `dotnet build` / `dotnet test` only when explicitly requested.
+- **Tests.** `QuizMate.IntegrationTests` runs against Testcontainers PostgreSQL and Redis. Per `AGENTS.md`, run `dotnet build` / `dotnet test` only when explicitly requested.
 - **Static audit.** `./skills/quizmate-backend-change/scripts/check-conventions.sh` and `python3 tools/kb.py check`.
 - **Hazards.**
   - Services injected into `public` Hangfire `BaseJob` constructors must have a `public interface` registered explicitly in `DependencyInjection.cs` (not `internal interface : IFeatureService`, which fails with `CS0051`).

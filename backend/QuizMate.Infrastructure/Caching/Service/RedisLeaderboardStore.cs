@@ -21,9 +21,12 @@ internal sealed class RedisLeaderboardStore : ILeaderboardStore
         cancellationToken.ThrowIfCancellationRequested();
         var key = CacheKeys.QuizLeaderboard(quizId);
         // CH returns 1 when the element is added or its score improves, rather than only on inserts.
-        var changed = (long)await _database.ExecuteAsync("ZADD", key, "GT", "CH", (RedisValue)score, FormatMember(userId));
-        await _database.KeyExpireAsync(key, KeyLifetime);
-        return changed > 0;
+        var batch = _database.CreateBatch();
+        var add = batch.ExecuteAsync("ZADD", key, "GT", "CH", (RedisValue)score, FormatMember(userId));
+        var expire = batch.KeyExpireAsync(key, KeyLifetime);
+        batch.Execute();
+        await Task.WhenAll(add, expire);
+        return (long)add.Result > 0;
     }
 
     public async Task<IReadOnlyList<LeaderboardScoreEntry>> GetTopAsync(int quizId, int count, CancellationToken cancellationToken)
@@ -38,32 +41,33 @@ internal sealed class RedisLeaderboardStore : ILeaderboardStore
         var entries = await _database.SortedSetRangeByRankWithScoresAsync(key, 0, count - 1, Order.Descending);
         if (entries.Length > 0)
         {
-            await _database.KeyExpireAsync(key, KeyLifetime);
+            // Keeping a read leaderboard alive needs no reply, so it costs no round trip.
+            _database.KeyExpire(key, KeyLifetime, CommandFlags.FireAndForget);
         }
-
-        var result = new List<LeaderboardScoreEntry>(entries.Length);
-        foreach (var entry in entries)
-        {
-            if (int.TryParse(entry.Element.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId))
-            {
-                result.Add(new LeaderboardScoreEntry(userId, entry.Score));
-            }
-        }
-        return result;
+        return ToEntries(entries);
     }
 
-    public async Task<int?> GetRankAsync(int quizId, int userId, CancellationToken cancellationToken)
+    public async Task<LeaderboardSnapshot?> GetSnapshotAsync(int quizId, int top, int userId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var key = CacheKeys.QuizLeaderboard(quizId);
-        var rank = await _database.SortedSetRankAsync(key, FormatMember(userId), Order.Descending);
-        if (!rank.HasValue)
+
+        // EXPIRE both keeps the leaderboard alive and reports whether it exists.
+        var batch = _database.CreateBatch();
+        var exists = batch.KeyExpireAsync(key, KeyLifetime);
+        var entries = batch.SortedSetRangeByRankWithScoresAsync(key, 0, Math.Max(top, 1) - 1, Order.Descending);
+        var rank = batch.SortedSetRankAsync(key, FormatMember(userId), Order.Descending);
+        var total = batch.SortedSetLengthAsync(key);
+        batch.Execute();
+        await Task.WhenAll(exists, entries, rank, total);
+
+        if (!exists.Result)
         {
             return null;
         }
 
-        await _database.KeyExpireAsync(key, KeyLifetime);
-        return (int)(rank.Value + 1);
+        var topEntries = top > 0 ? ToEntries(entries.Result) : [];
+        return new LeaderboardSnapshot(topEntries, rank.Result.HasValue ? (int)(rank.Result.Value + 1) : null, (int)total.Result);
     }
 
     public async Task<int> GetTotalCountAsync(int quizId, CancellationToken cancellationToken)
@@ -95,9 +99,16 @@ internal sealed class RedisLeaderboardStore : ILeaderboardStore
             var sortedSetEntries = entries
                 .Select(entry => new SortedSetEntry(FormatMember(entry.UserId), entry.Score))
                 .ToArray();
-            await _database.SortedSetAddAsync(tempKey, sortedSetEntries);
-            await _database.KeyExpireAsync(tempKey, KeyLifetime);
-            await _database.KeyRenameAsync(tempKey, key);
+            // One round trip; readers see the old set or the new one, never a half-written key.
+            var transaction = _database.CreateTransaction();
+            var add = transaction.SortedSetAddAsync(tempKey, sortedSetEntries);
+            var expire = transaction.KeyExpireAsync(tempKey, KeyLifetime);
+            var rename = transaction.KeyRenameAsync(tempKey, key);
+            if (!await transaction.ExecuteAsync())
+            {
+                throw new InvalidOperationException($"The leaderboard for quiz {quizId} was not replaced.");
+            }
+            await Task.WhenAll(add, expire, rename);
         }
         catch
         {
@@ -116,6 +127,19 @@ internal sealed class RedisLeaderboardStore : ILeaderboardStore
     }
 
     private static RedisValue FormatMember(int userId) => userId.ToString(CultureInfo.InvariantCulture);
+
+    private static List<LeaderboardScoreEntry> ToEntries(SortedSetEntry[] entries)
+    {
+        var result = new List<LeaderboardScoreEntry>(entries.Length);
+        foreach (var entry in entries)
+        {
+            if (int.TryParse(entry.Element.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId))
+            {
+                result.Add(new LeaderboardScoreEntry(userId, entry.Score));
+            }
+        }
+        return result;
+    }
 
     private sealed class RedisRebuildLock : IAsyncDisposable
     {

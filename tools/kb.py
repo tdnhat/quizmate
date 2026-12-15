@@ -2449,6 +2449,8 @@ def cmd_fe_routes(args) -> int:
         if r.get("layout") or not r["path"].startswith(prefix):
             continue
         tag = " mounts " + r["mounts"] if r.get("mounts") else ""
+        if r.get("condition"):
+            tag += f"  when:{r['condition']}"
         gate = f"  gate:{r['gate']}" if r["gate"] else ""
         print(f"{r['path']:<40} {r['element'] or '—':<24} {r['file'] or '?'}  [{' > '.join(r['layouts']) or 'root'}]{gate}{tag}")
     return 0

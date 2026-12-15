@@ -1,24 +1,26 @@
+import { useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { libraryKeys } from '@/features/library';
 import { quizzesKeys } from '@/features/quizzes';
 import { useSession } from '@/shared/auth/use-session';
 import { notify } from '@/shared/notify';
 import { assignmentsApi as api } from '../api/assignments.api';
+import { canStart } from '../configurations/assignment.schema';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
-import type { AssignmentInput } from '../models/assignments';
+import type { AssignmentFilter, AssignmentInput } from '../models/request/assignment.request';
 import { assignmentKeys as keys } from './assignments.keys';
 export function refreshAssignments(client: QueryClient) {
 	void client.invalidateQueries({ queryKey: keys.all });
 	void client.invalidateQueries({ queryKey: quizzesKeys.results() });
 	void client.invalidateQueries({ queryKey: libraryKeys.all });
 }
-export function useAssignments(room: number, page: number, enabled: boolean) {
+export function useAssignments(room: number, filter: AssignmentFilter, enabled: boolean) {
 	const { user } = useSession();
 	return useQuery({
 		refetchOnWindowFocus: 'always',
 		meta: { skipGlobalError: true },
-		queryKey: keys.list(user?.id ?? 0, room, page),
-		queryFn: () => (room ? api.list(room, page) : api.mine(page)),
+		queryKey: keys.list(user?.id ?? 0, room, filter),
+		queryFn: ({ signal }) => (room ? api.list(room, filter, signal) : api.mine(filter, signal)),
 		enabled: !!user && enabled,
 	});
 }
@@ -61,6 +63,9 @@ export function useSubmissions(id: number, enabled: boolean) {
 	const { user } = useSession();
 	return useQuery({
 		refetchOnWindowFocus: 'always',
+		meta: { skipGlobalError: true },
+		staleTime: 0,
+		retry: false,
 		queryKey: keys.submissions(user?.id ?? 0, id),
 		queryFn: () => api.submissions(id),
 		enabled: enabled && !!id && !!user,
@@ -71,6 +76,8 @@ export function useGradebook(room: number, enabled: boolean) {
 	return useQuery({
 		refetchOnWindowFocus: 'always',
 		meta: { skipGlobalError: true },
+		staleTime: 0,
+		retry: false,
 		queryKey: keys.gradebook(user?.id ?? 0, room),
 		queryFn: () => api.gradebook(room),
 		enabled: enabled && !!room && !!user,
@@ -105,4 +112,16 @@ export function useAssignmentAction(id: number) {
 			notify.success(action === 'remove' ? M.removed : M.changed);
 		},
 	});
+}
+
+export function useCheckAttempt(id: number, expected?: number) {
+	return useCallback(async () => {
+		if (expected === undefined) throw new Error(M.locked);
+		const current = await api.detail(id);
+		if (current.myAttemptCount > expected && current.myLatestResultId)
+			return current.myLatestResultId;
+		if (current.myAttemptCount !== expected || !canStart(current))
+			throw new Error(M.locked);
+		return null;
+	}, [id, expected]);
 }

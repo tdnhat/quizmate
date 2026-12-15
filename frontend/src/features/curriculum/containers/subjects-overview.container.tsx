@@ -1,10 +1,10 @@
+import { LoadError } from '@/shared/ui/load-error';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { List } from '@/shared/icons';
 import { Pagination } from '@/shared/ui/pagination';
-import { SearchBox } from '@/shared/ui/search-box';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { PageHeader } from '@/shared/ui/page-header';
 import { SUBJECTS_BROWSE_MESSAGES } from '../configurations/messages.const';
 import { useCurriculums, useGrades, useSubjects } from '../hooks/curriculum.queries';
@@ -37,7 +37,7 @@ export function SubjectsOverviewContainer() {
 				...patch,
 				page: resetPage ? 1 : (patch.page ?? filter.page),
 			};
-			setSearchParams(toSubjectsSearchParams(next), { replace: true });
+			setSearchParams(toSubjectsSearchParams(next), { replace: patch.search !== undefined });
 		},
 		[filter, setSearchParams],
 	);
@@ -69,63 +69,40 @@ export function SubjectsOverviewContainer() {
 					<span>{SUBJECTS_BROWSE_MESSAGES.allHeading}</span>
 				</h2>
 
-				<div className="flex flex-col gap-3 rounded-lg border border-border-default bg-surface p-4 sm:flex-row sm:items-center">
-					<SearchBox
-						value={filter.search}
-						onChange={(search) => updateFilter({ search })}
-						placeholder={SUBJECTS_BROWSE_MESSAGES.searchPlaceholder}
-						ariaLabel={SUBJECTS_BROWSE_MESSAGES.searchAriaLabel}
-						className="flex-1 sm:max-w-sm"
-					/>
-					<Select
-						value={filter.curriculumId ? String(filter.curriculumId) : 'all'}
-						onValueChange={(value) =>
-							updateFilter({
-								curriculumId: value === 'all' ? undefined : Number(value),
-								gradeId: undefined,
-							})
-						}
-					>
-						<SelectTrigger
-							className="w-full sm:w-48"
-							aria-label={SUBJECTS_BROWSE_MESSAGES.curriculumLabel}
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">
-								{SUBJECTS_BROWSE_MESSAGES.curriculumAll}
-							</SelectItem>
-							{(curriculums.data ?? []).map((curriculum) => (
-								<SelectItem key={curriculum.id} value={String(curriculum.id)}>
-									{curriculum.name}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-					<Select
-						value={filter.gradeId ? String(filter.gradeId) : 'all'}
-						onValueChange={(value) =>
-							updateFilter({ gradeId: value === 'all' ? undefined : Number(value) })
-						}
-						disabled={!filter.curriculumId}
-					>
-						<SelectTrigger
-							className="w-full sm:w-40"
-							aria-label={SUBJECTS_BROWSE_MESSAGES.gradeLabel}
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">{SUBJECTS_BROWSE_MESSAGES.gradeAll}</SelectItem>
-							{(grades.data ?? []).map((grade) => (
-								<SelectItem key={grade.id} value={String(grade.id)}>
-									{grade.name}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-				</div>
+				{curriculums.isError && (
+					<LoadError mode="inline" onRetry={() => void curriculums.refetch()} />
+				)}
+				{grades.isError && (
+					<LoadError mode="inline" onRetry={() => void grades.refetch()} />
+				)}
+				<ListToolbar
+					searchLabel={SUBJECTS_BROWSE_MESSAGES.searchAriaLabel}
+					search={filter.search}
+					fields={[
+						{
+							key: 'curriculumId', label: SUBJECTS_BROWSE_MESSAGES.curriculumLabel,
+							value: String(filter.curriculumId ?? ''),
+							options: {
+								'': SUBJECTS_BROWSE_MESSAGES.curriculumAll,
+								...Object.fromEntries((curriculums.data ?? []).map((c) => [c.id, c.name])),
+							},
+						},
+						...(filter.curriculumId ? [{
+							key: 'gradeId', label: SUBJECTS_BROWSE_MESSAGES.gradeLabel,
+							value: String(filter.gradeId ?? ''),
+							options: {
+								'': SUBJECTS_BROWSE_MESSAGES.gradeAll,
+								...Object.fromEntries((grades.data ?? []).map((g) => [g.id, g.name])),
+							},
+						}] : []),
+					]}
+					onChange={(key, value) => {
+						if (key === 'curriculumId') updateFilter({ curriculumId: Number(value) || undefined, gradeId: undefined });
+						else if (key === 'gradeId') updateFilter({ gradeId: Number(value) || undefined });
+						else updateFilter({ search: value });
+					}}
+					onClear={() => setSearchParams({})}
+				/>
 
 				{groups.size > 0 && !subjects.isError ? (
 					[...groups].map(([id, byGrade]) => (

@@ -84,12 +84,12 @@
     "patterns/realtime-push.md",
     "patterns/transaction-boundary.md"
   ],
-  "operations": 161,
+  "operations": 163,
   "db": {
     "contexts": 1,
-    "entities": 36,
+    "entities": 37,
     "events": 1,
-    "jobs": 11,
+    "jobs": 10,
     "hubs": 1
   },
   "architecture": [
@@ -251,10 +251,12 @@
     {
       "file": "areas/arcade.md",
       "headings": [
+        "Standalone game progress",
         "Owns",
         "Layout and features",
         "Persistence",
         "Jobs and realtime",
+        "Catalogue and history",
         "Permissions",
         "Run and test",
         "Hazards",
@@ -274,7 +276,8 @@
         "Permissions",
         "Run and test",
         "Hazards",
-        "Read next"
+        "Read next",
+        "Gradebook and home"
       ],
       "area": "assignments",
       "style": "cqrs",
@@ -290,7 +293,8 @@
         "Permissions",
         "Run and test",
         "Hazards",
-        "Read next"
+        "Read next",
+        "Commands and roster reads"
       ],
       "area": "classrooms",
       "style": "cqrs",
@@ -338,7 +342,8 @@
         "Permissions",
         "Run and test",
         "Hazards",
-        "Read next"
+        "Read next",
+        "Scope and sampling"
       ],
       "area": "question-bank",
       "style": "cqrs",
@@ -368,6 +373,7 @@
         "Persistence",
         "Draft revisions",
         "Jobs and realtime",
+        "Uploads and AI generation",
         "Permissions",
         "Run and test",
         "Hazards",
@@ -721,6 +727,7 @@
         "headings": [
           "Owns",
           "Flag and routes",
+          "Game library and checkpoint recovery",
           "Layout",
           "Session state",
           "Hazards",
@@ -729,18 +736,21 @@
         "area": "arcade",
         "routes": [
           "/arcade",
+          "/arcade/treasure-island",
           "/arcade/topics/:topicId",
           "/arcade/sessions/:sessionId",
           "/arcade/sessions/:sessionId/summary",
           "/arcade/history",
-          "/__arcade"
+          "/__arcade",
+          "/__arcade/classic"
         ]
       },
       {
         "file": "frontend/areas/assignments.md",
         "headings": [
           "Owns",
-          "Attempt lifecycle"
+          "Attempt lifecycle",
+          "Home and realtime"
         ],
         "area": "assignments",
         "routes": [
@@ -754,7 +764,8 @@
         "file": "frontend/areas/classrooms.md",
         "headings": [
           "Owns",
-          "Layout"
+          "Layout",
+          "Models"
         ],
         "area": "classrooms",
         "routes": [
@@ -874,7 +885,8 @@
         "headings": [
           "Owns",
           "List navigation",
-          "Integration"
+          "Integration",
+          "Filters and cache"
         ],
         "area": "question-bank",
         "routes": [

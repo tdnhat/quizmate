@@ -9,10 +9,15 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using QuizMate.Application.Abstractions.Messaging;
+using QuizMate.Application.Account.Commands.Auth;
 using QuizMate.Application.Account.Jobs;
 using QuizMate.Contracts.Account.Requests;
 using QuizMate.Domain.Account.Entities;
+using QuizMate.Domain.Exceptions;
 using QuizMate.Infrastructure.Data;
+using QuizMate.Infrastructure.Services;
+using SkiaSharp;
 using QuizMate.IntegrationTests.Infrastructure;
 
 namespace QuizMate.IntegrationTests.Tests;
@@ -115,6 +120,38 @@ public sealed class AuthTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public void AvatarEncoder_ResizesAndPreservesAspectRatio()
+    {
+        using var bitmap = new SKBitmap(1200, 600);
+        bitmap.Erase(SKColors.Green);
+        using var png = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        using var input = new MemoryStream(png.ToArray());
+        using var avatar = AvatarEncoder.Encode(input);
+        using var result = SKCodec.Create(avatar.Content);
+        Assert.Equal(SKEncodedImageFormat.Webp, result.EncodedFormat);
+        Assert.Equal((512, 256), (result.Info.Width, result.Info.Height));
+    }
+
+    [Fact]
+    public async Task LoginFailure_LimitsEachIdentifierAndClientAddressSeparately()
+    {
+        var user = await api.CreateUserAsync();
+        await using var scope = api.Services.CreateAsyncScope();
+        var dispatcher = scope.ServiceProvider.GetRequiredService<ICommandDispatcher>();
+        var request = new LoginRequest { Identifier = user.Email, Password = "WrongPassword123!" };
+        var command = new LoginCommand(request, "192.0.2.1");
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            await Assert.ThrowsAsync<UnauthorizedException>(() =>
+                dispatcher.SendAsync(command, CancellationToken.None));
+        }
+        await Assert.ThrowsAsync<TooManyRequestsException>(() =>
+            dispatcher.SendAsync(command, CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            dispatcher.SendAsync(command with { ClientIp = "192.0.2.2" }, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task UploadAvatar_ThenDestroy_StoresAndRemovesImage()
     {
         var user = await api.CreateUserAsync();
@@ -129,7 +166,11 @@ public sealed class AuthTests(QuizMateApiFactory api)
 
         var destroy = await (await client.DeleteAsync("/api/auth/me/avatar")).ShouldHaveStatus(HttpStatusCode.OK);
 
-        Assert.False(api.Images.Exists(avatarUrl));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while (api.Images.Exists(avatarUrl))
+        {
+            await Task.Delay(25, timeout.Token);
+        }
         Assert.StartsWith("https://ui-avatars.com/api/", destroy.Str("avatarUrl"));
     }
 
@@ -402,7 +443,7 @@ public sealed class AuthTests(QuizMateApiFactory api)
     {
         var user = await api.CreateUserAsync();
 
-        // The default limit: 5 failed sign-ins per email in 15 minutes
+        // The default limit: 5 failed sign-ins per identifier and IP in 15 minutes
         for (var attempt = 0; attempt < 5; attempt++)
         {
             var failed = await api.Client().PostAsJsonAsync("/api/auth/login", new { email = user.Email, password = "Wrong-password1!" });

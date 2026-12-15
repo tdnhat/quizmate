@@ -3,58 +3,104 @@ using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Contracts.Arcade;
 using QuizMate.Contracts.Common;
 
-namespace QuizMate.Application.Arcade.Queries.Arcade;
-
-internal interface IArcadeQueryService : IFeatureService
+namespace QuizMate.Application.Arcade.Queries.Arcade
 {
-    Task<List<ArcadeTopicResponse>> TopicsAsync(CancellationToken ct);
-    Task<ArcadeTopicResponse> TopicAsync(int id, CancellationToken ct);
-    Task<ArcadeSessionResponse> SessionAsync(int id, CancellationToken ct);
-    Task<ArcadeSummaryResponse> SummaryAsync(int id, CancellationToken ct);
-    Task<PagingResult<ArcadeHistoryResponse>> HistoryAsync(int? topicId, int page, int pageSize, CancellationToken ct);
-}
+    internal interface IArcadeQueryService : IFeatureService
+    {
+        Task<TreasureProgressDto> TreasureAsync(CancellationToken ct);
+        Task<List<ArcadeTopicResponse>> TopicsAsync(CancellationToken cancellationToken);
+        Task<ArcadeTopicResponse> TopicAsync(int id, CancellationToken cancellationToken);
+        Task<ArcadeSessionResponse> SessionAsync(int id, CancellationToken cancellationToken);
+        Task<ArcadeSummaryResponse> SummaryAsync(int id, CancellationToken cancellationToken);
+        Task<PagingResult<ArcadeHistoryResponse>> HistoryAsync(ArcadeHistoryRequest request, CancellationToken cancellationToken);
+    }
 
-public sealed record TopicsArcadeQuery() : IQuery<List<ArcadeTopicResponse>>;
+    public sealed record TopicsArcadeQuery() : IQuery<List<ArcadeTopicResponse>>;
 
-internal sealed class TopicsArcadeQueryHandler(IArcadeQueryService service)
-    : IQueryHandler<TopicsArcadeQuery, List<ArcadeTopicResponse>>
-{
-    public Task<List<ArcadeTopicResponse>> HandleAsync(TopicsArcadeQuery message, CancellationToken ct) =>
-        service.TopicsAsync(ct);
-}
+    internal sealed class TopicsArcadeQueryHandler
+        : IQueryHandler<TopicsArcadeQuery, List<ArcadeTopicResponse>>
+    {
+        private readonly IArcadeQueryService _arcadeQueryService;
 
-public sealed record TopicArcadeQuery(int Id) : IQuery<ArcadeTopicResponse>;
+        public TopicsArcadeQueryHandler(IArcadeQueryService arcadeQueryService)
+        {
+            _arcadeQueryService = arcadeQueryService;
+        }
 
-internal sealed class TopicArcadeQueryHandler(IArcadeQueryService service)
-    : IQueryHandler<TopicArcadeQuery, ArcadeTopicResponse>
-{
-    public Task<ArcadeTopicResponse> HandleAsync(TopicArcadeQuery message, CancellationToken ct) =>
-        service.TopicAsync(message.Id, ct);
-}
+        public Task<List<ArcadeTopicResponse>> HandleAsync(TopicsArcadeQuery message, CancellationToken cancellationToken) =>
+            _arcadeQueryService.TopicsAsync(cancellationToken);
+    }
 
-public sealed record SessionArcadeQuery(int Id) : IQuery<ArcadeSessionResponse>;
+    public sealed record TopicArcadeQuery(int Id) : IQuery<ArcadeTopicResponse>;
 
-internal sealed class SessionArcadeQueryHandler(IArcadeQueryService service)
-    : IQueryHandler<SessionArcadeQuery, ArcadeSessionResponse>
-{
-    public Task<ArcadeSessionResponse> HandleAsync(SessionArcadeQuery message, CancellationToken ct) =>
-        service.SessionAsync(message.Id, ct);
-}
+    internal sealed class TopicArcadeQueryHandler
+        : IQueryHandler<TopicArcadeQuery, ArcadeTopicResponse>
+    {
+        private readonly IArcadeQueryService _arcadeQueryService;
 
-public sealed record SummaryArcadeQuery(int Id) : IQuery<ArcadeSummaryResponse>;
+        public TopicArcadeQueryHandler(IArcadeQueryService arcadeQueryService)
+        {
+            _arcadeQueryService = arcadeQueryService;
+        }
 
-internal sealed class SummaryArcadeQueryHandler(IArcadeQueryService service)
-    : IQueryHandler<SummaryArcadeQuery, ArcadeSummaryResponse>
-{
-    public Task<ArcadeSummaryResponse> HandleAsync(SummaryArcadeQuery message, CancellationToken ct) =>
-        service.SummaryAsync(message.Id, ct);
-}
+        public Task<ArcadeTopicResponse> HandleAsync(TopicArcadeQuery message, CancellationToken cancellationToken) =>
+            _arcadeQueryService.TopicAsync(message.Id, cancellationToken);
+    }
 
-public sealed record HistoryArcadeQuery(int? TopicId, int Page, int PageSize) : IQuery<PagingResult<ArcadeHistoryResponse>>;
+    public sealed record SessionArcadeQuery(int Id) : IQuery<ArcadeSessionResponse>;
 
-internal sealed class HistoryArcadeQueryHandler(IArcadeQueryService service)
-    : IQueryHandler<HistoryArcadeQuery, PagingResult<ArcadeHistoryResponse>>
-{
-    public Task<PagingResult<ArcadeHistoryResponse>> HandleAsync(HistoryArcadeQuery message, CancellationToken ct) =>
-        service.HistoryAsync(message.TopicId, message.Page, message.PageSize, ct);
+    internal sealed class SessionArcadeQueryHandler
+        : IQueryHandler<SessionArcadeQuery, ArcadeSessionResponse>
+    {
+        private readonly IArcadeQueryService _arcadeQueryService;
+
+        public SessionArcadeQueryHandler(IArcadeQueryService arcadeQueryService)
+        {
+            _arcadeQueryService = arcadeQueryService;
+        }
+
+        public Task<ArcadeSessionResponse> HandleAsync(SessionArcadeQuery message, CancellationToken cancellationToken) =>
+            _arcadeQueryService.SessionAsync(message.Id, cancellationToken);
+    }
+
+    public sealed record SummaryArcadeQuery(int Id) : IQuery<ArcadeSummaryResponse>;
+
+    internal sealed class SummaryArcadeQueryHandler
+        : IQueryHandler<SummaryArcadeQuery, ArcadeSummaryResponse>
+    {
+        private readonly IArcadeQueryService _arcadeQueryService;
+
+        public SummaryArcadeQueryHandler(IArcadeQueryService arcadeQueryService)
+        {
+            _arcadeQueryService = arcadeQueryService;
+        }
+
+        public Task<ArcadeSummaryResponse> HandleAsync(SummaryArcadeQuery message, CancellationToken cancellationToken) =>
+            _arcadeQueryService.SummaryAsync(message.Id, cancellationToken);
+    }
+
+    public sealed record HistoryArcadeQuery(ArcadeHistoryRequest Request) : IQuery<PagingResult<ArcadeHistoryResponse>>;
+
+    internal sealed class HistoryArcadeQueryHandler
+        : IQueryHandler<HistoryArcadeQuery, PagingResult<ArcadeHistoryResponse>>
+    {
+        private readonly IArcadeQueryService _arcadeQueryService;
+
+        public HistoryArcadeQueryHandler(IArcadeQueryService arcadeQueryService)
+        {
+            _arcadeQueryService = arcadeQueryService;
+        }
+
+        public Task<PagingResult<ArcadeHistoryResponse>> HandleAsync(HistoryArcadeQuery message, CancellationToken cancellationToken) =>
+            _arcadeQueryService.HistoryAsync(message.Request, cancellationToken);
+    }
+
+    public sealed record TreasureQuery : IQuery<TreasureProgressDto>;
+
+    internal sealed class TreasureQueryHandler(IArcadeQueryService service)
+        : IQueryHandler<TreasureQuery, TreasureProgressDto>
+    {
+        public Task<TreasureProgressDto> HandleAsync(TreasureQuery message, CancellationToken ct) =>
+            service.TreasureAsync(ct);
+    }
 }

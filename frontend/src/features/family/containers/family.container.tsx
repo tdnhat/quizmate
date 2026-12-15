@@ -1,3 +1,5 @@
+import { RowActions } from '@/shared/ui/row-actions';
+import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -14,7 +16,11 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { M } from '../configurations/messages.const';
 import { useLinks, useInvite, useRevoke } from '../hooks/family.queries';
-import type { Child, Parent, Person } from '../models/family';
+import type {
+	FamilyLinkResponse,
+	LinkedChildResponse,
+	LinkedParentResponse,
+} from '../models/response/family-link.response';
 import { FamilyAction, type ActionDialog } from './family-action.container';
 import { Reports } from './reports.container';
 
@@ -29,14 +35,20 @@ export default function FamilyContainer() {
 			user={user.id}
 			parent={parent}
 			student={student}
+			managed={!!user.isManagedChild}
 		/>
 	);
 }
-function Family({ user, parent, student }: { user: number; parent: boolean; student: boolean }) {
+function Family({ user, parent, student, managed }: {
+	user: number;
+	parent: boolean;
+	student: boolean;
+	managed: boolean;
+}) {
 	const { children, parents } = useLinks(user, parent, student);
 	const invite = useInvite();
 	const [action, set] = useState<ActionDialog>();
-	const [selected, select] = useState<Person>();
+	const [selected, select] = useState<FamilyLinkResponse>();
 	const revoke = useRevoke(user);
 	const rows = children.isError ? undefined : children.data;
 	const adults = parents.isError ? undefined : parents.data;
@@ -53,11 +65,11 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 			)
 		: undefined;
 	const target =
-		selected &&
+		!managed && selected &&
 		[...(rows ?? []), ...(adults ?? [])].find(
-			(p) => p.linkId === selected.linkId && p.linkType !== 'ManagedChild',
+			(p) => p.linkId === selected.linkId && p.linkType !== 'ManagedChild' && !('studentId' in p && p.isManagedChild),
 		);
-	const unlink = (person: Person) => {
+	const unlink = (person: FamilyLinkResponse) => {
 		revoke.reset();
 		select(person);
 	};
@@ -116,7 +128,7 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 						/>
 					) : (
 						<>
-							<Links people={rows} unlink={unlink} edit={set} />
+							<Links people={rows} unlink={managed ? undefined : unlink} edit={set} />
 							<Reports
 								key={rows.map((c) => c.linkId).join('-')}
 								user={user}
@@ -158,7 +170,7 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 							layout="inline"
 						/>
 					) : (
-						<Links people={adults} unlink={unlink} />
+						<Links people={adults} unlink={managed ? undefined : unlink} />
 					)}
 				</section>
 			)}
@@ -169,7 +181,8 @@ function Family({ user, parent, student }: { user: number; parent: boolean; stud
 				<ConfirmDialog
 					open
 					title={M.unlinkTitle(target.displayName || target.userName)}
-					message={revoke.error ? getApiErrorMessage(revoke.error) : M.unlinkHint}
+					message={M.unlinkHint}
+					errorMessage={revoke.error ? getApiErrorMessage(revoke.error) : undefined}
 					confirmText={M.unlink}
 					tone="danger"
 					onOpenChange={(o) => {
@@ -190,8 +203,8 @@ function Links({
 	unlink,
 	edit,
 }: {
-	people: (Child | Parent)[];
-	unlink: (p: Person) => void;
+	people: (LinkedChildResponse | LinkedParentResponse)[];
+	unlink?: (p: FamilyLinkResponse) => void;
 	edit?: (a: ActionDialog) => void;
 }) {
 	return (
@@ -209,26 +222,27 @@ function Links({
 						</p>
 						{p.linkType === 'ManagedChild' && <p className="text-sm">{M.protected}</p>}
 					</div>
-					{p.linkType === 'ManagedChild' ? (
+					{p.linkType === 'ManagedChild' || ('studentId' in p && p.isManagedChild) ? (
 						edit &&
+						p.linkType === 'ManagedChild' &&
 						'studentId' in p &&
 						p.isManagedChild && (
-							<div className="flex flex-wrap gap-2">
-								<Button
-									variant="outline"
-									onClick={() => edit({ kind: 'reset', child: p })}
-								>
-									{M.reset}
-								</Button>
-								<Button onClick={() => edit({ kind: 'upgrade', child: p })}>
-									{M.upgrade}
-								</Button>
-							</div>
+							<RowActions
+								ariaLabel={UI_MESSAGES.common.actionsFor(p.displayName || p.userName)}
+								items={[
+									{ key: 'reset', label: M.reset, onSelect: () => edit({ kind: 'reset', child: p }) },
+									{ key: 'upgrade', label: M.upgrade, onSelect: () => edit({ kind: 'upgrade', child: p }) },
+								]}
+							/>
 						)
-					) : (
-						<Button variant="outline" onClick={() => unlink(p)}>
-							{M.unlink}
-						</Button>
+					) : unlink && (
+						<RowActions
+							ariaLabel={UI_MESSAGES.common.actionsFor(p.displayName || p.userName)}
+							items={[{
+								key: 'unlink', label: M.unlink, tone: 'danger',
+								onSelect: () => unlink(p),
+							}]}
+						/>
 					)}
 				</li>
 			))}

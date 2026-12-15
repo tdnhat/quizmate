@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight } from '@/shared/icons';
 import { APP_ROUTES } from '@/config/app-routes';
-import type { ResultResponse } from '@/features/quizzes';
+import type { ResultSummaryResponse } from '@/features/quizzes';
 import { formatDateTime, formatDuration, formatPassRate, formatPoints } from '@/lib/format';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
@@ -11,20 +11,20 @@ import { LoadError } from '@/shared/ui/load-error';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 
 export interface MyResultsTabViewProps {
-	results: ResultResponse[];
+	results: ResultSummaryResponse[];
 	isLoading: boolean;
 	isError: boolean;
 	onRetry: () => void;
 }
 
-const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
+const RESULT_COLUMNS: ColumnConfig<ResultSummaryResponse>[] = [
 	{
 		key: 'quiz',
 		cardRole: 'title',
 		header: LIBRARY_MESSAGES.results.columns.quiz,
 		cell: (row) => (
 			<span className="font-medium text-text-primary">
-				{row.quiz.title}{' '}
+				{row.quizTitle}{' '}
 				{row.source === 'Retry' && (
 					<Badge variant="secondary">{LIBRARY_MESSAGES.results.retry}</Badge>
 				)}
@@ -89,9 +89,9 @@ const RESULT_COLUMNS: ColumnConfig<ResultResponse>[] = [
 		align: 'end',
 		cell: (row) => (
 			<Button asChild variant="outline" size="sm">
-				<Link to={APP_ROUTES.quizResults(row.quiz.id, row.id)}>
+				<Link to={APP_ROUTES.quizResults(row.quizId, row.id)}>
 					{LIBRARY_MESSAGES.results.viewResult}
-					<span className="sr-only"> {row.quiz.title}</span>
+					<span className="sr-only"> {row.quizTitle}</span>
 					<ChevronRight aria-hidden="true" className="size-4 md:hidden" />
 				</Link>
 			</Button>

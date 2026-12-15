@@ -2,7 +2,8 @@ import { SkillsView } from '@/features/analytics';
 import { formatDate, formatDuration, formatPoints } from '@/lib/format';
 import { M } from '../configurations/messages.const';
 import { readTopics } from '../configurations/family.schema';
-import type { Dashboard, Digest } from '../models/family';
+import type { ChildDashboardResponse } from '../models/response/child-dashboard.response';
+import type { WeeklyDigestResponse } from '../models/response/weekly-digest.response';
 
 function Metrics({
 	seconds,
@@ -32,7 +33,7 @@ function Metrics({
 		</dl>
 	);
 }
-export function ProgressView({ data }: { data: Dashboard }) {
+export function ProgressView({ data }: { data: ChildDashboardResponse }) {
 	return (
 		<div className="space-y-4">
 			<h3 className="font-semibold">
@@ -52,7 +53,7 @@ export function ProgressView({ data }: { data: Dashboard }) {
 		</div>
 	);
 }
-export function DigestView({ entry: d }: { entry: Digest }) {
+export function DigestView({ entry: d }: { entry: WeeklyDigestResponse }) {
 	const topics = readTopics(d.summaryJson);
 	return (
 		<div className="space-y-3">

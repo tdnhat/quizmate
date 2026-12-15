@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
 using QuizMate.Domain.Exceptions;
-using QuizMate.Infrastructure.Data.Configurations.Identity;
+using QuizMate.Infrastructure.Data.Configurations.Account;
 
 namespace QuizMate.Infrastructure.Data.Interceptors
 {

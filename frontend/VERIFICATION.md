@@ -430,3 +430,41 @@ Rule: a feature that changes a user flow adds or updates its rows here, one row 
 | Studio action bar | A standalone dirty draft fixture showed one Save Draft and one Publish. The bar stayed 16 px above the viewport bottom after scrolling at both sizes. | Full editor, pending and error states, phone keyboard and safe area |
 
 These observations cover the local components only. Quiz detail permissions, Markdown, audio and authenticated flows were not rechecked in this pass.
+
+## Classrooms and assignments, round 6 (pending runtime verification)
+
+- [ ] Open Home with 201 assignments. Check one upcoming request and the nearest eligible deadline, then the undated fallback.
+- [ ] Compare submissions and gradebook for repeated attempts, ties, late work, no attempts and students outside the target group.
+- [ ] Verify join, approve, remove and group edits. Change access during an attempt and verify denied content disappears while valid edits survive revalidation.
+- [ ] Recover an ambiguous submission and verify that the latest result opens without submitting twice.
+
+## Question bank, round 7 (pending runtime verification)
+
+- [ ] Compare Mine, Public and All as two teachers and an admin. Verify the list defaults to Mine and matrix generation to All.
+- [ ] Generate overlapping rules, verify unique questions in rule order and check the shortage message.
+- [ ] Save and delete from the drawer. Confirm only the current account's lists and affected detail change, and Back preserves filters.
+- [ ] Import into Studio and verify answer order, subject checks and draft version handling.
+
+## Arcade, round 8 (pending runtime verification)
+
+- [ ] Open the dev prototype and confirm practice and history use fixtures without Arcade API requests.
+- [ ] Start a student session, check an answer and reload. Confirm feedback persists and Check does not refetch the topic title.
+- [ ] Retry mistakes and finish. Verify the topic, summary and both history lists refresh while unrelated sessions stay cached.
+- [ ] Switch students and verify review counts and unfinished sessions belong to the signed-in student.
+
+## Refactor round 9 · 2026-12-15
+
+Discover and curriculum management query specs passed in the full Vitest run. Browser verification remains pending. Check subject fallback, Library tab navigation with browser history, one toast per failed review mutation, and save/discard behavior on student and teacher settings.
+
+## Refactor round 10 · 2026-12-15
+
+Tailwind guardrails passed for landing and sidebar (14 files, zero baseline violations). Browser checks pending.
+
+- [ ] Verify desktop collapse via button and Ctrl/Cmd+B, reload persistence, tablet and mobile navigation, and keyboard focus in a browser.
+- [ ] Verify landing in both themes, guest and signed-in actions, join by code, quiz search and the interactive preview in a browser.
+
+### Automated verification · 2026-12-15
+
+- Production build passed. Vite reported chunks above 500 kB after minification.
+- Vitest passed all 290 tests across 77 files, including the navigation rail and landing container. Account update tests now distinguish per-user records from active attempts on access changes.
+- ESLint reported zero errors and five Fast Refresh warnings in router, badge, button and form. The Tailwind check passed for all 419 files with no baseline exceptions.

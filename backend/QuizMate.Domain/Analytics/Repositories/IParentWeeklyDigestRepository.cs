@@ -11,5 +11,14 @@ namespace QuizMate.Domain.Analytics.Repositories
         Task<HashSet<(int ParentId, int StudentId)>> GetExistingPairsForWeekAsync(DateTime weekStartUtc
             , IReadOnlyCollection<int> parentIds
             , CancellationToken cancellationToken);
+
+        /// <summary>
+        /// The week's digests for these parents and students that show some activity and have no delivery attempt yet.
+        /// The caller keeps the pairs it asked about.
+        /// </summary>
+        Task<List<(int Id, int ParentId, int StudentId)>> GetUndeliveredWithActivityAsync(DateTime weekStartUtc
+            , IReadOnlyCollection<int> parentIds
+            , IReadOnlyCollection<int> studentIds
+            , CancellationToken cancellationToken);
     }
 }

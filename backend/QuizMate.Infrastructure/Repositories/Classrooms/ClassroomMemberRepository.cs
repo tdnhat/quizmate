@@ -28,7 +28,18 @@ namespace QuizMate.Infrastructure.Repositories.Classrooms
                     ? member.Status == ClassroomMemberStatus.Active || member.Status == ClassroomMemberStatus.Pending
                     : member.Status == ClassroomMemberStatus.Active));
 
-        public IQueryable<ClassroomMember> GetActiveByClassroomQuery(int classroomId) =>
+        public IQueryable<int> GetActiveClassroomIdsQuery(int studentId) =>
+            DbSet.Where(member => member.StudentId == studentId && member.Status == ClassroomMemberStatus.Active)
+                .Select(member => member.ClassroomId);
+
+        public Task<List<ClassroomStudent>> ListActiveStudentsAsync(int classroomId, CancellationToken cancellationToken) =>
+            GetActiveByClassroomQuery(classroomId)
+                .OrderBy(member => member.Student.DisplayName)
+                .ThenBy(member => member.StudentId)
+                .Select(member => new ClassroomStudent(member.StudentId, member.Student.UserName ?? string.Empty, member.Student.DisplayName))
+                .ToListAsync(cancellationToken);
+
+        private IQueryable<ClassroomMember> GetActiveByClassroomQuery(int classroomId) =>
             DbSet.Where(member => member.ClassroomId == classroomId
                 && member.Status == ClassroomMemberStatus.Active);
 

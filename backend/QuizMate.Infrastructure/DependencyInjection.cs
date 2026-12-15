@@ -53,7 +53,13 @@ namespace QuizMate.Infrastructure
 
             services.Configure<QuizAiServiceSettings>(configuration.GetSection(QuizAiServiceSettings.SectionName));
             services.AddTransient<QuizAiServiceHmacHandler>();
-            services.AddHttpClient<IQuizAiService, QuizAiService>()
+            services.AddSingleton<QuizAiConcurrencyGate>();
+            services.AddHttpClient<IQuizAiService, QuizAiService>((serviceProvider, client) =>
+                {
+                    var settings = serviceProvider.GetRequiredService<IOptions<QuizAiServiceSettings>>().Value;
+                    client.BaseAddress = new Uri(settings.BaseUrl);
+                    client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
+                })
                 .AddHttpMessageHandler<QuizAiServiceHmacHandler>();
 
             var emailSettings = configuration.GetSection(EmailSettings.SectionName).Get<EmailSettings>()

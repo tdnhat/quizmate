@@ -6,3 +6,4 @@ export type {
 	QuizSessionReportResponse,
 	QuizSessionResultResponse,
 } from './models/response/quiz-session.response';
+export { SessionStatus } from './views/session-status.view';

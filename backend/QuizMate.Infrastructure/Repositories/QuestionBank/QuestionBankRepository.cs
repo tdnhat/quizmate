@@ -17,44 +17,26 @@ namespace QuizMate.Infrastructure.Repositories.QuestionBank
             DbSet.Include(bankItem => bankItem.Answers.OrderBy(answer => answer.Index))
                 .FirstOrDefaultAsync(bankItem => bankItem.Id == id, cancellationToken);
 
-        public Task<List<QuestionBankItem>> GetListWithAnswersAsync(IReadOnlyCollection<int> ids, CancellationToken cancellationToken) =>
-            DbSet.AsNoTracking()
-                .Include(bankItem => bankItem.Answers.OrderBy(answer => answer.Index))
-                .Where(bankItem => ids.Contains(bankItem.Id))
+        public IQueryable<QuestionBankItem> GetScopedQuery(QuestionBankScope scope, int callerId, bool isAdmin) =>
+            scope switch
+            {
+                QuestionBankScope.Mine => DbSet.Where(item => item.OwnerId == callerId),
+                QuestionBankScope.Public => DbSet.Where(item => item.IsPublic),
+                QuestionBankScope.All => isAdmin ? DbSet : DbSet.Where(item => item.IsPublic || item.OwnerId == callerId),
+                _ => throw new ArgumentOutOfRangeException(nameof(scope)),
+            };
+
+        public Task<List<int>> SampleIdsAsync(IQueryable<QuestionBankItem> query, int count, CancellationToken cancellationToken) =>
+            query.OrderBy(item => EF.Functions.Random())
+                .Select(item => item.Id)
+                .Take(count)
                 .ToListAsync(cancellationToken);
 
-        public Task<List<int>> GetAccessibleIdsByTopicAsync(int topicId
-            , int teacherId
-            , bool isAdmin
-            , CancellationToken cancellationToken) =>
-            DbSet.Where(bankItem => bankItem.TopicId == topicId
-                    && (isAdmin || bankItem.IsPublic || bankItem.OwnerId == teacherId))
-                .Select(bankItem => bankItem.Id)
+        public Task<List<QuestionBankItem>> GetListWithAnswersAsync(IQueryable<QuestionBankItem> query,
+            IReadOnlyCollection<int> ids, CancellationToken cancellationToken) =>
+            query.AsNoTracking()
+                .Include(item => item.Answers.OrderBy(answer => answer.Index))
+                .Where(item => ids.Contains(item.Id))
                 .ToListAsync(cancellationToken);
-
-        public Task<List<int>> GetPublicIdsBySubjectAsync(int subjectId
-            , IReadOnlyCollection<int>? focusTopicIds
-            , IReadOnlyCollection<int>? excludedIds
-            , CancellationToken cancellationToken)
-        {
-            var query = DbSet.Where(bankItem => bankItem.SubjectId == subjectId && bankItem.IsPublic);
-
-            if (focusTopicIds is { Count: > 0 })
-            {
-                query = query.Where(bankItem => bankItem.TopicId != null
-                    && focusTopicIds.Contains(bankItem.TopicId.Value));
-            }
-
-            if (excludedIds is { Count: > 0 })
-            {
-                query = query.Where(bankItem => !excludedIds.Contains(bankItem.Id));
-            }
-
-            return query.Select(bankItem => bankItem.Id).ToListAsync(cancellationToken);
-        }
-
-        public IQueryable<QuestionBankItem> GetAccessibleByIdQuery(int id, int callerId, bool isAdmin) =>
-            DbSet.Where(bankItem => bankItem.Id == id
-                && (bankItem.IsPublic || isAdmin || bankItem.OwnerId == callerId));
     }
 }

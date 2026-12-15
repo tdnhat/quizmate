@@ -1,8 +1,8 @@
 import { useAccountUpdates } from './use-account-updates';
 import { lazy, useEffect } from 'react';
-import { createBrowserRouter, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { isArcadePracticeEnabled } from '@/config/feature-flags';
+import { useDevelopmentMode } from '@/shared/hooks/use-development-mode';
 import { LoginPage, RegisterPage, SettingsPage } from '@/features/account/lazy';
 import {
 	ArcadeHistoryPage,
@@ -10,7 +10,7 @@ import {
 	ArcadeSessionPage,
 	ArcadeSummaryPage,
 	ArcadeTopicPage,
-} from '@/features/arcade/lazy';
+} from '@/features/arcade';
 import { CurriculumManagementPage } from '@/features/curriculum-management/lazy';
 import { SubjectsPage, SubjectDetailPage } from '@/features/curriculum/lazy';
 import { HomePage } from '@/features/discover/lazy';
@@ -85,25 +85,46 @@ const devRoutes = import.meta.env.DEV
 			{ path: APP_ROUTES.uiGallery, element: <UiGalleryPage /> },
 			{
 				path: APP_ROUTES.arcadePrototype,
-				Component: lazy(() => import('@/features/arcade/pages/arcade-prototype.page')),
+				Component: lazy(() => import('@/features/arcade/pages/treasure.page')),
+			},
+			{
+				path: APP_ROUTES.arcadePrototype + '/classic',
+				Component: lazy(
+					() => import('@/features/arcade/pages/prototype/arcade-prototype.page'),
+				),
 			},
 		]
 	: [];
 
-// Arcade practice is for students and stays out of the router until its flag is on.
-const arcade = isArcadePracticeEnabled();
-const arcadeFocusRoutes = arcade
-	? [
+function RequireDevelopmentMode() {
+	const { user } = useSession();
+	const [enabled] = useDevelopmentMode(user?.id);
+	return enabled ? <Outlet /> : <Navigate to={APP_ROUTES.settings} replace />;
+}
+
+const arcadeFocusRoutes = [
+	{
+		element: <RequireRole role="Student" />,
+		children: [
 			{
-				element: <RequireRole role="Student" />,
-				children: [{ path: '/arcade/sessions/:sessionId', element: <ArcadeSessionPage /> }],
+				element: <RequireDevelopmentMode />,
+				children: [
+					{ path: '/arcade/sessions/:sessionId', element: <ArcadeSessionPage /> },
+					{
+						path: APP_ROUTES.treasureIsland,
+						Component: lazy(() => import('@/features/arcade/pages/treasure.page')),
+					},
+				],
 			},
-		]
-	: [];
-const arcadeAppRoutes = arcade
-	? [
+		],
+	},
+];
+const arcadeAppRoutes = [
+	{
+		element: <RequireRole role="Student" />,
+		children: [
 			{
-				element: <RequireRole role="Student" />,
+				element: <RequireDevelopmentMode />,
 				children: [
 					{ path: APP_ROUTES.arcade, element: <ArcadeHomePage /> },
 					{ path: '/arcade/topics/:topicId', element: <ArcadeTopicPage /> },
@@ -111,8 +132,9 @@ const arcadeAppRoutes = arcade
 					{ path: '/arcade/sessions/:sessionId/summary', element: <ArcadeSummaryPage /> },
 				],
 			},
-		]
-	: [];
+		],
+	},
+];
 
 export const router = createBrowserRouter([
 	{
@@ -190,6 +212,10 @@ export const router = createBrowserRouter([
 							{ path: APP_ROUTES.learning, element: <LearningPage /> },
 							{ path: '/classrooms/:classroomId/heatmap', element: <HeatmapPage /> },
 							{ path: APP_ROUTES.assignments, element: <AssignmentsPage /> },
+							{
+								path: '/assignments/:assignmentId/submissions/:studentId',
+								element: <AssignmentPage />,
+							},
 							{ path: '/assignments/:assignmentId', element: <AssignmentPage /> },
 							{
 								path: '/classrooms/:classroomId/assignments',
@@ -197,7 +223,10 @@ export const router = createBrowserRouter([
 							},
 							{ path: APP_ROUTES.classrooms, element: <ClassroomsPage /> },
 							{ path: '/classrooms/:classroomId', element: <ClassroomDetailPage /> },
-							{ path: APP_ROUTES.questionBankItem(':itemId?'), element: <QuestionBankPage /> },
+							{
+								path: APP_ROUTES.questionBankItem(':itemId?'),
+								element: <QuestionBankPage />,
+							},
 							{ path: APP_ROUTES.library, element: <LibraryPage /> },
 							{ path: APP_ROUTES.settings, element: <SettingsPage /> },
 							...arcadeAppRoutes,

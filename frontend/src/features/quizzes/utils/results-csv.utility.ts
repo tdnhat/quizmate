@@ -1,6 +1,6 @@
 import { formatDateTime, formatPoints } from '@/lib/format';
 import { ADMIN_MESSAGES as M } from '../configurations/messages.const';
-import type { toResultRow } from '../models/admin';
+import type { toResultRow } from '../mappers/admin-list.mapper';
 
 type Row = ReturnType<typeof toResultRow>;
 

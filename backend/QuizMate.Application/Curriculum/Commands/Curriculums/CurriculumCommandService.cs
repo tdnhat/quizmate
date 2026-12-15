@@ -13,12 +13,15 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
         private readonly IGradeRepository _gradeRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUser _currentUser;
+        private readonly ICurriculumCache _curriculumCache;
 
         public CurriculumCommandService(ICurriculumRepository curriculumRepo
             , IGradeRepository gradeRepo
             , IUnitOfWork unitOfWork
-            , ICurrentUser currentUser)
+            , ICurrentUser currentUser
+            , ICurriculumCache curriculumCache)
         {
+            _curriculumCache = curriculumCache;
             _curriculumRepo = curriculumRepo;
             _gradeRepo = gradeRepo;
             _unitOfWork = unitOfWork;
@@ -37,6 +40,7 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
             await EnsureCodeIsFreeAsync(curriculum.Code, null, cancellationToken);
             _curriculumRepo.Add(curriculum);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return curriculum.Id;
         }
 
@@ -51,6 +55,7 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
 
             await EnsureCodeIsFreeAsync(curriculum.Code, curriculum.Id, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return curriculum.Id;
         }
 
@@ -59,6 +64,7 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
             var curriculum = await LoadForChangeAsync(id, cancellationToken);
             curriculum.ToggleActive();
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
             return new ToggleActiveCurriculumItemResponse { Id = curriculum.Id, IsActive = curriculum.IsActive };
         }
 
@@ -72,6 +78,7 @@ namespace QuizMate.Application.Curriculum.Commands.Curriculums
 
             _curriculumRepo.Remove(curriculum);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _curriculumCache.InvalidateAsync();
         }
 
         private async Task<Domain.Curriculum.Entities.Curriculum> LoadForChangeAsync(int id, CancellationToken cancellationToken)

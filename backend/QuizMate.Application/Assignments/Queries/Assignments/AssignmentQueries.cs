@@ -22,7 +22,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             _assignmentQueryService.ListByClassroomAsync(query.ClassroomId, query.Request, cancellationToken);
     }
 
-    public record GetMyAssignmentsQuery(ListAssignmentsRequest Request) : IQuery<PagingResult<AssignmentResponse>>;
+    public record GetMyAssignmentsQuery(ListMyAssignmentsRequest Request) : IQuery<PagingResult<AssignmentResponse>>;
 
     internal sealed class GetMyAssignmentsQueryHandler
         : IQueryHandler<GetMyAssignmentsQuery, PagingResult<AssignmentResponse>>

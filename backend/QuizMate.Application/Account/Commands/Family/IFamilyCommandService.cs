@@ -10,14 +10,6 @@ namespace QuizMate.Application.Account.Commands.Family
 
         Task<ParentStudentLinkResponse> AcceptInviteAsync(AcceptFamilyInviteRequest request, CancellationToken cancellationToken);
 
-        Task<ManagedChildResponse> CreateManagedChildAsync(CreateManagedChildRequest request, CancellationToken cancellationToken);
-
-        Task ResetManagedChildPasswordAsync(int studentId, ResetManagedChildPasswordRequest request, CancellationToken cancellationToken);
-
-        Task UpgradeManagedChildAsync(int studentId, UpgradeManagedChildRequest request, CancellationToken cancellationToken);
-
-        Task CompleteManagedChildUpgradeAsync(CompleteManagedChildUpgradeRequest request, CancellationToken cancellationToken);
-
         Task RevokeLinkAsync(int linkId, CancellationToken cancellationToken);
     }
 }

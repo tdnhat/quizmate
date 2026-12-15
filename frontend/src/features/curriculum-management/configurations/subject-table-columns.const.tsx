@@ -1,7 +1,7 @@
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { IconButton } from '@/shared/ui/icon-button';
 import { ArrowDown, ArrowUp } from '@/shared/icons';
-import { Badge } from '@/shared/ui/badge';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { ColorSwatch } from '@/shared/ui/color-swatch';
 import type { ColumnConfig } from '@/shared/ui/data-table';
 import type { SubjectResponse } from '@/features/curriculum';
@@ -12,6 +12,7 @@ export interface SubjectTableHandlers {
 	busyIds: Set<number>;
 	/** Display order is kept per grade, so reordering needs one grade in view. */
 	canReorder: boolean;
+	reordering: boolean;
 	/** Subject already shown first or last across all pages: it cannot move further that way. */
 	firstSubjectId?: number;
 	lastSubjectId?: number;
@@ -42,13 +43,12 @@ export function createSubjectTableColumns(
 							type="button"
 							className="md:size-7"
 							disabled={
-								subject.displayOrder === 0 ||
 								subject.id === handlers.firstSubjectId ||
-								handlers.busyIds.has(subject.id)
+								handlers.reordering || handlers.busyIds.has(subject.id)
 							}
 							onClick={() => handlers.onMoveOrder(subject, -1)}
 							disabledReason={
-								handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.firstItem
+								handlers.reordering || handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.firstItem
 							}
 							label={SUBJECT_LIST_MESSAGES.decreaseOrderLabel(subject.name)}
 						>
@@ -59,11 +59,11 @@ export function createSubjectTableColumns(
 							className="md:size-7"
 							disabled={
 								subject.id === handlers.lastSubjectId ||
-								handlers.busyIds.has(subject.id)
+								handlers.reordering || handlers.busyIds.has(subject.id)
 							}
 							onClick={() => handlers.onMoveOrder(subject, 1)}
 							disabledReason={
-								handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.lastItem
+								handlers.reordering || handlers.busyIds.has(subject.id) ? UI_MESSAGES.saving : UI_MESSAGES.lastItem
 							}
 							label={SUBJECT_LIST_MESSAGES.increaseOrderLabel(subject.name)}
 						>
@@ -117,22 +117,15 @@ export function createSubjectTableColumns(
 			align: 'center',
 			cell: (subject) => (
 				<div className="flex flex-wrap items-center gap-1.5 md:justify-center">
-					<Badge
-						variant={subject.isActive ? 'default' : 'secondary'}
-						className={
-							subject.isActive
-								? 'bg-success-subtle text-success-foreground hover:bg-success-subtle'
-								: 'bg-surface-muted text-text-secondary'
-						}
-					>
+					<StatusBadge tone={subject.isActive ? 'success' : 'neutral'}>
 						{subject.isActive
 							? SUBJECT_LIST_MESSAGES.statusActive
 							: SUBJECT_LIST_MESSAGES.statusInactive}
-					</Badge>
+					</StatusBadge>
 					{subject.isFeatured && (
-						<Badge className="bg-warning-subtle text-warning-foreground hover:bg-warning-subtle">
+						<StatusBadge tone="warning">
 							{SUBJECT_LIST_MESSAGES.statusFeatured}
-						</Badge>
+						</StatusBadge>
 					)}
 				</div>
 			),

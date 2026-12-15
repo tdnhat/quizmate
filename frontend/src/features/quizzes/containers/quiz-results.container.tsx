@@ -88,45 +88,8 @@ export function QuizResultsContainer({ admin = false, embedded = false }: { admi
 		<div className={embedded ? 'space-y-4' : 'page-reading space-y-6'}>
 			{embedded ? <h2 className="break-words text-lg font-semibold">{result.quiz.title}</h2> : (
 				<PageHeader
-					title={result.quiz.title}
-					breadcrumbs={[
-						admin
-							? { label: ADMIN_MESSAGES.results, to: back }
-							: {
-									label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes,
-									to: APP_ROUTES.quizzes,
-								},
-						{ label: result.quiz.title },
-					]}
-				/>
-			)}
-			{admin && !embedded && (
-				<p>
-					{ADMIN_MESSAGES.attempt} #{result.id} · {studentName}
-				</p>
-			)}
-			<Card className="border-border-default bg-surface">
-				<CardContent className="space-y-5 bg-notebook-grid p-4 sm:p-6">
-					{result.retryOfResultId && (
-						<div className="flex flex-wrap items-center gap-3">
-							<span className="font-semibold">
-								{QUIZ_RESULTS_MESSAGES.retrySource}
-							</span>
-							<Link
-								className="text-brand underline"
-								to={
-									admin
-										? APP_ROUTES.adminResult(result.retryOfResultId)
-										: APP_ROUTES.quizResults(quizId, result.retryOfResultId)
-								}
-							>
-								{QUIZ_RESULTS_MESSAGES.original}
-							</Link>
-						</div>
-					)}
-					<ResultBandView result={result} />
-					{!embedded && (
-						<div className="flex flex-wrap gap-3 border-t border-border-subtle pt-4">
+					actions={(
+						<div className="flex flex-wrap gap-3">
 							{admin ? (
 								<Button asChild variant="outline">
 									<Link to={back}>{ADMIN_MESSAGES.back}</Link>
@@ -169,6 +132,43 @@ export function QuizResultsContainer({ admin = false, embedded = false }: { admi
 							)}
 						</div>
 					)}
+					title={result.quiz.title}
+					breadcrumbs={[
+						admin
+							? { label: ADMIN_MESSAGES.results, to: back }
+							: {
+									label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes,
+									to: APP_ROUTES.quizzes,
+								},
+						{ label: result.quiz.title },
+					]}
+				/>
+			)}
+			{admin && !embedded && (
+				<p>
+					{ADMIN_MESSAGES.attempt} #{result.id} · {studentName}
+				</p>
+			)}
+			<Card className="border-border-default bg-surface">
+				<CardContent className="space-y-5 bg-notebook-grid p-4 sm:p-6">
+					{result.retryOfResultId && (
+						<div className="flex flex-wrap items-center gap-3">
+							<span className="font-semibold">
+								{QUIZ_RESULTS_MESSAGES.retrySource}
+							</span>
+							<Link
+								className="text-brand underline"
+								to={
+									admin
+										? APP_ROUTES.adminResult(result.retryOfResultId)
+										: APP_ROUTES.quizResults(quizId, result.retryOfResultId)
+								}
+							>
+								{QUIZ_RESULTS_MESSAGES.original}
+							</Link>
+						</div>
+					)}
+					<ResultBandView result={result} />
 				</CardContent>
 			</Card>
 

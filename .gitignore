@@ -1,6 +1,8 @@
-# AI agents and skills (local only)
-/.agents/
+# Keep local agent settings private and track all project skills.
 /.claude/
-/skills/
-AGENTS.md
+/.codex/
 CLAUDE.md
+**/AGENTS.md
+!/AGENTS.md
+/.agents/*
+!/.agents/skills/

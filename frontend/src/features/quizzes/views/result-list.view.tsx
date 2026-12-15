@@ -3,7 +3,7 @@ import { Checkbox } from '@/shared/ui/checkbox';
 import { Button } from '@/shared/ui/button';
 import type { ColumnConfig } from '@/shared/ui/data-table';
 import type { PagingResult } from '@/shared/types/paging';
-import type { toResultRow } from '../models/admin';
+import type { toResultRow } from '../mappers/admin-list.mapper';
 import { ADMIN_MESSAGES as M } from '../configurations/messages.const';
 import { resultColumns } from '../configurations/admin-table-columns.const';
 import { exportResults } from '../utils/results-csv.utility';

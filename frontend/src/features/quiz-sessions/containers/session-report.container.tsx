@@ -1,3 +1,4 @@
+import { SessionStatus } from '../views/session-status.view';
 import { QuestionRates } from '../views/question-rates.view';
 import { questionRate } from '../utils/question-rate.utility';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
@@ -112,7 +113,7 @@ export function SessionReportContainer() {
 							{QUIZ_SESSIONS_MESSAGES.report.statusLabel}
 						</div>
 						<div className="mt-1">
-							<Badge variant="secondary">{report.status}</Badge>
+							<SessionStatus status={report.status} />
 						</div>
 					</CardContent>
 				</Card>

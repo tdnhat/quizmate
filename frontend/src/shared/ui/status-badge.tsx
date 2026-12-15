@@ -17,7 +17,7 @@ export function StatusBadge({
 	tone?: keyof typeof tones;
 }) {
 	return (
-		<Badge variant="secondary" className={tones[tone]}>
+		<Badge variant="secondary" className={`max-w-full whitespace-normal wrap-anywhere ${tones[tone]}`}>
 			{children}
 		</Badge>
 	);

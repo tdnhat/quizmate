@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { quizSessionsApi } from '@/features/quiz-sessions';
 import { quizStudioApi } from '@/features/quiz-studio';
@@ -59,16 +60,65 @@ export function useHostedSessions(page = 1, pageSize = 20) {
 	});
 }
 
-export function useToggleSavedQuiz() {
-	const queryClient = useQueryClient();
+/** Whether the signed-in user saved this quiz. */
+export function useSavedQuizStatus(quizId: number | undefined, enabled = true) {
+	return useQuery({
+		queryKey: libraryKeys.savedStatus(quizId ?? 0),
+		queryFn: () => libraryApi.getSavedQuizStatus(quizId!),
+		enabled: Boolean(enabled && quizId),
+	});
+}
 
+/** Saves or unsaves a quiz and keeps its saved status in the cache; the caller words the toast. */
+export function useToggleSavedStatus() {
+	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (quizId: number) => libraryApi.toggleSavedQuiz(quizId),
-		onSuccess: () => {
-			notify.success(LIBRARY_MESSAGES.toasts.unsaved);
+		onSuccess: (result, quizId) => {
+			queryClient.setQueryData(libraryKeys.savedStatus(quizId), result);
 			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
 		},
 	});
+}
+
+export function useSavedQuizActions() {
+	const queryClient = useQueryClient();
+	const busy = useRef(false);
+	const [removed, setRemoved] = useState<{ id: number; title: string }>();
+	const mutation = useMutation({
+		retry: false,
+		mutationFn: async ({ id, save }: { id: number; title: string; save: boolean }) => {
+			// Another tab may already have applied this change. Never toggle from cached state.
+			const current = await libraryApi.getSavedQuizStatus(id);
+			if (current.isSaved === save) return { status: current, changed: false };
+			const status = await libraryApi.toggleSavedQuiz(id);
+			return { status, changed: true };
+		},
+		onSuccess: ({ status, changed }, { id, title, save }) => {
+			queryClient.setQueryData(libraryKeys.savedStatus(id), status);
+			if (!save && changed && !status.isSaved) setRemoved({ id, title });
+			else if (save && status.isSaved) {
+				setRemoved(undefined);
+				notify.success(LIBRARY_MESSAGES.toasts.restored);
+			}
+		},
+		onSettled: () => queryClient.invalidateQueries({ queryKey: libraryKeys.all }),
+	});
+
+	function change(quiz: { id: number; title: string }, save: boolean) {
+		if (busy.current) return;
+		busy.current = true;
+		mutation.mutate({ id: quiz.id, title: quiz.title, save }, {
+			onSettled: () => { busy.current = false; },
+		});
+	}
+
+	return {
+		removed,
+		pending: mutation.isPending,
+		remove: (quiz: { id: number; title: string }) => change(quiz, false),
+		undo: () => { if (removed) change(removed, true); },
+	};
 }
 
 export function useDuplicateQuiz() {

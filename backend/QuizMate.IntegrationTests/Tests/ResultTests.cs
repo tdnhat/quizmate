@@ -78,9 +78,10 @@ public sealed class ResultTests(QuizMateApiFactory api)
         Assert.Equal(2, retry.MaxScore);
         Assert.Equal(1, retry.UnansweredCount);
         Assert.Equal(original.Quiz.Completions, (await GetQuizAsync(quiz.Id)).Completions);
-        var library = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine");
+        var library = await client.GetAsync<PagingResult<ResultSummaryResponse>>("/api/results/mine");
         Assert.Contains(library.Items, row => row.Id == retryId && row.RetryOfResultId == originalId);
-        Assert.Contains(library.Items, row => row.Id == originalId && row.MaxScore == 3);
+        Assert.Contains(library.Items, row => row.Id == originalId && row.MaxScore == 3
+            && row.QuizId == quiz.Id && row.QuizTitle == quiz.Title);
 
         using var scope = api.Services.CreateScope();
         var results = scope.ServiceProvider.GetRequiredService<IResultRepository>();
@@ -213,9 +214,9 @@ public sealed class ResultTests(QuizMateApiFactory api)
         await SubmitAsync(await api.CreateUserAsync(), quiz, correct: 0);
         var client = api.Client(taker);
 
-        var first = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine?pageSize=1");
-        var second = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine?page=2&pageSize=1");
-        var beyondLast = await client.GetAsync<PagingResult<ResultResponse>>("/api/results/mine?page=2147483647&pageSize=100");
+        var first = await client.GetAsync<PagingResult<ResultSummaryResponse>>("/api/results/mine?pageSize=1");
+        var second = await client.GetAsync<PagingResult<ResultSummaryResponse>>("/api/results/mine?page=2&pageSize=1");
+        var beyondLast = await client.GetAsync<PagingResult<ResultSummaryResponse>>("/api/results/mine?page=2147483647&pageSize=100");
 
         Assert.Equal(2, first.TotalCount);
         Assert.Equal(1, first.Page);
@@ -237,8 +238,8 @@ public sealed class ResultTests(QuizMateApiFactory api)
         var newerId = await SubmitAsync(student, quiz, correct: 2);
         var admin = api.Client(await api.CreateAdminAsync());
 
-        var first = await admin.GetAsync<PagingResult<ResultResponse>>("/api/results?pageSize=1");
-        var second = await admin.GetAsync<PagingResult<ResultResponse>>("/api/results?page=2&pageSize=1");
+        var first = await admin.GetAsync<PagingResult<ResultSummaryResponse>>("/api/results?pageSize=1");
+        var second = await admin.GetAsync<PagingResult<ResultSummaryResponse>>("/api/results?page=2&pageSize=1");
 
         Assert.True(first.TotalCount >= 2);
         Assert.Equal(first.TotalCount, second.TotalCount);
@@ -258,10 +259,10 @@ public sealed class ResultTests(QuizMateApiFactory api)
         var admin = api.Client(await api.CreateAdminAsync());
         var url = $"/api/results?search={Uri.EscapeDataString(student.UserName)}&pageSize=1";
 
-        var all = await admin.GetAsync<PagingResult<ResultResponse>>("/api/results");
-        var first = await admin.GetAsync<PagingResult<ResultResponse>>(url + "&source=Solo&sortBy=score");
-        var ascending = await admin.GetAsync<PagingResult<ResultResponse>>(url + "&sortBy=score&isDescending=false");
-        var other = await admin.GetAsync<PagingResult<ResultResponse>>(url + "&source=Assignment");
+        var all = await admin.GetAsync<PagingResult<ResultSummaryResponse>>("/api/results");
+        var first = await admin.GetAsync<PagingResult<ResultSummaryResponse>>(url + "&source=Solo&sortBy=score");
+        var ascending = await admin.GetAsync<PagingResult<ResultSummaryResponse>>(url + "&sortBy=score&isDescending=false");
+        var other = await admin.GetAsync<PagingResult<ResultSummaryResponse>>(url + "&source=Assignment");
 
         Assert.True(all.TotalCount >= 3);
         Assert.Equal(2, first.TotalCount);

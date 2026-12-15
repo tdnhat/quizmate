@@ -1,14 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import type { ResultResponse } from '@/features/quizzes';
+import type { ResultSummaryResponse } from '@/features/quizzes';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 import { MyResultsTabView } from './my-results-tab.view';
 
 function renderResult(answersRevealed: boolean) {
 	const result = {
 		id: 1,
-		quiz: { id: 2, title: 'Exam' },
+		quizId: 2,
+		quizTitle: 'Exam',
 		answersRevealed,
 		score: answersRevealed ? 8 : 0,
 		maxScore: 10,
@@ -16,10 +17,15 @@ function renderResult(answersRevealed: boolean) {
 		isPassed: answersRevealed,
 		timeTaken: 20,
 		attemptedAt: '2026-12-01T00:00:00Z',
-	} as ResultResponse;
+	} as ResultSummaryResponse;
 	render(
 		<MemoryRouter>
-			<MyResultsTabView results={[result]} isLoading={false} isError={false} onRetry={vi.fn()} />
+			<MyResultsTabView
+				results={[result]}
+				isLoading={false}
+				isError={false}
+				onRetry={vi.fn()}
+			/>
 		</MemoryRouter>,
 	);
 }

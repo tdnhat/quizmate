@@ -49,6 +49,7 @@ export const curriculumApi = {
 		const paging = normalizePagingParams({ page: filter.page, pageSize: filter.pageSize });
 		const qs = buildQueryString({
 			search: filter.search?.trim() || undefined,
+			discover: filter.discover,
 			curriculumId: filter.curriculumId,
 			gradeId: filter.gradeId,
 			isFeatured: filter.isFeatured,

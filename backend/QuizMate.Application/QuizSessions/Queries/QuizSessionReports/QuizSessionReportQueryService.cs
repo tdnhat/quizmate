@@ -1,9 +1,9 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Contracts.QuizSessions.Responses;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
+using QuizMate.Domain.Quizzes.Grading;
 using QuizMate.Domain.QuizSessions.Repositories;
 
 namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
@@ -115,7 +115,7 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
                         .Select(answer => new SubmittedPayload(answer.QuestionId, answer.SubmittedPayload))
                         .ToListAsync(cancellationToken);
                 var pickedByQuestion = multipleChoicePayloads
-                    .SelectMany(answer => ReadSelectedAnswerIds(answer.Payload)
+                    .SelectMany(answer => SubmittedAnswerPayload.ReadSelectedAnswerIds(answer.Payload)
                         .Select(answerId => (answer.QuestionId, AnswerId: answerId)))
                     .ToLookup(pick => pick.QuestionId, pick => pick.AnswerId);
 
@@ -197,22 +197,6 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessionReports
                     SelectionCount = answer.SelectionCount,
                 })
                 .FirstOrDefault();
-        }
-
-        // Reads the multiple-choice grader's payload: {"selectedAnswerIds":[...]}.
-        private static IEnumerable<int> ReadSelectedAnswerIds(string payload)
-        {
-            using var document = JsonDocument.Parse(payload);
-            if (!document.RootElement.TryGetProperty("selectedAnswerIds", out var selected)
-                || selected.ValueKind != JsonValueKind.Array)
-            {
-                return [];
-            }
-
-            return selected.EnumerateArray()
-                .Where(element => element.ValueKind == JsonValueKind.Number)
-                .Select(element => element.GetInt32())
-                .ToList();
         }
 
         private sealed record SubmittedPayload(int QuestionId, string Payload);

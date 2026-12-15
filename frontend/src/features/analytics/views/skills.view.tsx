@@ -3,7 +3,8 @@ import { APP_ROUTES } from '@/config/app-routes';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { Progress } from '@/shared/ui/progress';
 import { formatDateTime, formatPoints } from '@/lib/format';
-import type { Skill, SkillMap, Mistake } from '../models/analytics';
+import type { MistakeEntryResponse } from '../models/response/mistake-entry.response';
+import type { SkillMapResponse, TopicMasteryResponse } from '../models/response/skill-map.response';
 import { M } from '../configurations/messages.const';
 export const tableStyle =
 	'w-full text-left text-sm [&_th]:p-3 [&_td]:p-3 [&_tr]:border-b [&_tr]:border-border-default';
@@ -20,7 +21,7 @@ export function SkillsView({
 	topic,
 	subject,
 }: {
-	data: SkillMap;
+	data: SkillMapResponse;
 	topic?: number;
 	subject?: number;
 }) {
@@ -47,7 +48,7 @@ export function SkillsView({
 				</div>
 			)}
 			<section aria-label={M.map}>
-				<DataTable<Skill>
+				<DataTable<TopicMasteryResponse>
 					cardsBelow="lg"
 					rows={rows}
 					getRowId={(s) => s.topicId + '-' + s.cognitiveLevel}
@@ -70,7 +71,7 @@ export function SkillsView({
 							key: 'masteryScore',
 							header: M.score,
 							cell: (s) => {
-								const same = (other: Skill) =>
+								const same = (other: TopicMasteryResponse) =>
 									other.topicId === s.topicId &&
 									other.cognitiveLevel === s.cognitiveLevel;
 								return (
@@ -110,13 +111,14 @@ export function SkillsView({
 		</>
 	);
 }
-export function MistakesView({ rows }: { rows: Mistake[] }) {
+export function MistakesView({ rows, onClear }: { rows: MistakeEntryResponse[]; onClear?: () => void }) {
 	if (!rows.length)
 		return (
 			<EmptyState
-				variant="none-yet"
-				title={M.clean}
-				description={M.mistakeHint}
+				variant={onClear ? 'no-results' : 'none-yet'}
+				title={onClear ? M.clean : M.noMistakes}
+				description={onClear ? undefined : M.mistakeHint}
+				onClearFilters={onClear}
 				layout="inline"
 			/>
 		);

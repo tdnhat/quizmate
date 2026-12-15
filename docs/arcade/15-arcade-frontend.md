@@ -4,11 +4,11 @@ Phase 3, 4 và 5 của [kế hoạch Arcade](12-arcade-redesign-plan.md). Fronte
 
 ## Bật tính năng
 
-Build frontend với `VITE_ARCADE_PRACTICE=true`. Khi cờ tắt, router không đăng ký route Arcade và navigation không hiện mục Arcade. Chỉ tài khoản có vai trò Student mở được các trang này, đúng với quyền của API.
+Tài khoản Student bật **Settings → Developer mode** rồi chọn **Open Arcade**. Lựa chọn lưu riêng theo tài khoản trên trình duyệt và có hiệu lực ngay. Khi tắt, menu ẩn Arcade và đường dẫn trực tiếp chuyển về `/settings`. Cờ `VITE_ARCADE_PRACTICE` chỉ đặt mặc định khi chưa có lựa chọn. API vẫn kiểm tra quyền Student.
 
 | Route | Layout | Chức năng |
 | --- | --- | --- |
-| `/arcade` | AppLayout | Tiếp tục lượt gần nhất, tìm và lọc chủ đề theo khối, môn và câu cần ôn |
+| `/arcade` | AppLayout | Tiếp tục từng phiên dở ngay trên thẻ, lọc chủ đề theo khối, môn và câu cần ôn |
 | `/arcade/topics/:topicId` | AppLayout | Tổng quan, bắt đầu, tiếp tục, ôn sai và 5 lượt gần nhất |
 | `/arcade/sessions/:sessionId` | FocusLayout | Chơi lượt chính, phản hồi, thử lại câu sai và kết thúc |
 | `/arcade/sessions/:sessionId/summary` | AppLayout | Tổng kết, lỗi ban đầu kèm trạng thái đã sửa và đường luyện tiếp |
@@ -39,7 +39,7 @@ Prompt Recall có thể chứa `___` cho từng ô. Khi số `___` bằng `slots
 
 ## Vòng lặp luyện tập (Phase 5)
 
-- **Ôn sai**: trang chủ đề, tổng kết và thẻ tiếp tục ở trang chủ hiện số câu cần ôn. Review mistakes tạo phiên chỉ gồm các câu đó. Trả lời đúng gỡ câu khỏi danh sách ngay khi Check.
+- **Ôn sai**: trang chủ đề, tổng kết và thẻ chủ đề ở trang chủ hiện số câu cần ôn. Review mistakes tạo phiên chỉ gồm các câu đó. Trả lời đúng gỡ câu khỏi danh sách ngay khi Check.
 - **Tổng kết**: mỗi lỗi ban đầu có nhãn Corrected hoặc Not corrected theo kết quả vòng thử lại của chính phiên đó. Mở lại từ lịch sử giữ nguyên kết quả lúc kết thúc. Mở tổng kết của phiên chưa xong sẽ chuyển về phiên.
 - **Lịch sử**: liệt kê phiên đã kết thúc, mới nhất trước, gồm chủ đề, thời gian, số đúng lần đầu và số đã sửa. Trang chủ đề hiện 5 phiên gần nhất và View all khi còn nhiều hơn.
 - **Khôi phục phiên**: `sessionStorage` (`quizmate.arcade.view.{id}`) nhớ câu đang xem phản hồi. Tải lại trang hoặc Continue mở lại đúng phản hồi đó, sau đó Next đến câu chưa làm. Khi bộ nhớ bị chặn, phiên tiếp tục từ câu chưa làm.

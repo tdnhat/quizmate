@@ -29,14 +29,14 @@ No dedicated SQL tables; derived from `Results` via `IResultRepository` ([ADR 00
 
 - `LeaderboardRanking.ToRankedEntries` assigns 1-based ranks to hydrated entries in Redis order (shared by the query service and `QuizLeaderboardEntryProvider`).
 - `LeaderboardRanking` packs accuracy ratio and tie-break elapsed time into a single `double` score (`round(ratio * 10000) * 1e8 + (99_999_999 - TimeTaken)`).
-- `RedisLeaderboardStore` updates scores atomically using `ZADD ... GT CH`, acquires `SET NX` rebuild locks, and swaps full rebuilds with `tempKey` + `RENAME`.
+- `RedisLeaderboardStore` updates scores atomically using `ZADD ... GT CH`, acquires `SET NX` rebuild locks, and swaps full rebuilds with `tempKey` + `RENAME` in one transaction. `GetSnapshotAsync` reads top, rank and total and refreshes the TTL in one batched round trip; `EXPIRE` reports whether the key exists.
 
 ## Jobs and realtime
 
 - The leaderboard includes only released scores. Closing or updating an exam to release answers queues a refresh. The hourly rebuild also includes quizzes with newly elapsed due dates, even for older attempts.
 
 - `UpdateQuizLeaderboardJob` (enqueued by `ResultSubmittedDomainEventHandler`) updates Redis and, when top entries change, pushes `QuizLeaderboardUpdated` via `QuizLeaderboardRealtimePusher`.
-- `RebuildQuizLeaderboardsJob` (`[AutomaticRetry(Attempts = 0)]`, `[DisableConcurrentExecution]`) runs hourly via `Bootstrapper`.
+- `RebuildQuizLeaderboardsJob` (`[AutomaticRetry(Attempts = 0)]`, `[DisableConcurrentExecution]`) runs hourly via `Bootstrapper`. It repairs quizzes with attempts in the last 2 hours (`RecentResultsWindow`) and exams released in the last 24 (`ReleasedExamsWindow`).
 
 ## Permissions
 
@@ -50,7 +50,8 @@ No dedicated SQL tables; derived from `Results` via `IResultRepository` ([ADR 00
 ## Hazards
 
 - `IQuizLeaderboardManager` and `IQuizLeaderboardEntryProvider` are `public` and extend `IBackgroundJobService` (auto-registered by `AddApplication()`), not `IFeatureService`, because `UpdateQuizLeaderboardJob` and `RebuildQuizLeaderboardsJob` are `public`.
-- Never write a score into a missing Redis key: call `IQuizLeaderboardManager.EnsurePopulatedAsync` first, otherwise a concurrent `onlyIfMissing` rebuild treats the lone entry as a full leaderboard.
+- Never write a score into a missing Redis key: call `IQuizLeaderboardManager.EnsurePopulatedAsync` first, otherwise a concurrent `onlyIfMissing` rebuild treats the lone entry as a full leaderboard. That wait is for writers only.
+- Reads never wait: on a missing key `LoadSnapshotAsync` ranks from the database and caches it only when it gets the rebuild lock. Its in-memory order (score, then member text descending) must match Redis `ZREVRANGE`.
 - Jobs must swallow/log realtime push errors (never fail a job because a socket disconnected) and rethrow Redis errors so Hangfire retries.
 
 ## Read next

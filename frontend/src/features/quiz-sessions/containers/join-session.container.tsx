@@ -1,3 +1,4 @@
+import { SessionStatus } from '../views/session-status.view';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -6,7 +7,6 @@ import { saveGuestSession } from '@/shared/auth/guest-token-storage';
 import { useSession } from '@/shared/auth/use-session';
 import { Loader2, Users } from '@/shared/icons';
 import { notify } from '@/shared/notify';
-import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
@@ -157,9 +157,7 @@ export function JoinSessionContainer() {
 								{QUIZ_SESSIONS_MESSAGES.join.hostLabel(session.hostName)}
 							</span>
 						)}
-						<Badge variant="secondary">
-							{QUIZ_SESSIONS_MESSAGES.join.statusLabel(session.status)}
-						</Badge>
+						<SessionStatus status={session.status} />
 					</div>
 
 					{isCompleted ? (

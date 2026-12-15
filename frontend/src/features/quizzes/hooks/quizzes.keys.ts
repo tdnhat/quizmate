@@ -1,4 +1,4 @@
-import type { ListAllResultsRequest } from '../models/admin';
+import type { ListAllResultsRequest } from '../models/request/list-all-results.request';
 import type { ListQuizzesRequest } from '../models/request/quiz-list-filter.request';
 
 export const quizzesKeys = {

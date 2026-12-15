@@ -2,9 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router-dom';
-import { afterEach, afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { quizzesApi } from '../api/quizzes.api';
-import { ARCADE_MESSAGES as A, TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';
+import { TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
 import { TakeQuizContainer } from './take-quiz.container';
 
@@ -115,132 +115,6 @@ describe('TakeQuizContainer', () => {
 	beforeEach(() => {
 		vi.restoreAllMocks();
 		vi.spyOn(quizzesApi, 'getById').mockResolvedValue(SAMPLE_QUIZ);
-	});
-
-	afterEach(() => {
-		vi.unstubAllEnvs();
-		localStorage.removeItem('quizmate.arcade.disabled');
-	});
-
-	it('keeps timed and pinned practice in Classic even in the pilot', async () => {
-		vi.stubEnv('VITE_ARCADE_PILOT', 'true');
-		const timed = renderTakeQuiz();
-		expect(await screen.findByRole('radio', { name: 'useState' })).toBeInTheDocument();
-		timed.unmount();
-		vi.mocked(quizzesApi.getById).mockResolvedValue({ ...SAMPLE_QUIZ, timeMinutes: null });
-		renderTakeQuiz('?publishedId=55');
-		expect(await screen.findByRole('radio', { name: 'useState' })).toBeInTheDocument();
-	});
-
-	it('requires explicit confirmation again after moving a Timeline card', async () => {
-		vi.stubEnv('VITE_ARCADE_PILOT', 'true');
-		const user = userEvent.setup();
-		const submit = vi.spyOn(quizzesApi, 'submitResult').mockResolvedValue(901);
-		vi.mocked(quizzesApi.getById).mockResolvedValue({
-			...SAMPLE_QUIZ,
-			timeMinutes: null,
-			questions: [{ ...SAMPLE_QUIZ.questions[0], questionType: 'Ordering' }],
-		});
-		renderTakeQuiz();
-		await user.click(await screen.findByRole('button', { name: /Timeline/ }));
-		await user.click(screen.getByRole('button', { name: A.start }));
-		await user.click(await screen.findByRole('button', { name: A.confirm }));
-		expect(screen.getByText(A.saved)).toBeInTheDocument();
-		await user.click(await screen.findByRole('button', { name: 'Move useState up' }));
-		expect(screen.queryByText(A.saved)).not.toBeInTheDocument();
-		async function submitFromMap() {
-			await user.click(screen.getByRole('button', { name: TAKE_QUIZ_MESSAGES.review }));
-			await user.click(
-				await screen.findByRole('button', { name: TAKE_QUIZ_MESSAGES.submitButton }),
-			);
-		}
-		await submitFromMap();
-		expect(submit).not.toHaveBeenCalled();
-		await user.click(await screen.findByRole('button', { name: A.confirm }));
-		await submitFromMap();
-		await screen.findByText('Results Screen');
-		expect(submit).toHaveBeenCalledTimes(1);
-		expect(submit).toHaveBeenCalledWith(
-			expect.objectContaining({
-				quizId: 10,
-				publishedId: 55,
-				resultAnswers: [{ questionId: 100, orderedAnswerIds: [1001, 1002] }],
-			}),
-		);
-	});
-
-	it('submits original pairs and gate IDs after revisiting a mixed round', async () => {
-		vi.stubEnv('VITE_ARCADE_PILOT', 'true');
-		const user = userEvent.setup();
-		const submit = vi.spyOn(quizzesApi, 'submitResult').mockResolvedValue(902);
-		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-		const choice = SAMPLE_QUIZ.questions[0];
-		vi.mocked(quizzesApi.getById).mockResolvedValue({
-			...SAMPLE_QUIZ,
-			timeMinutes: null,
-			questionCount: 2,
-			questions: [
-				{
-					...choice,
-					id: 101,
-					questionType: 'Matching',
-					answers: [
-						{ id: 31, text: 'Cat' },
-						{ id: 34, text: 'Dog' },
-					],
-					matchOptions: ['Bark', 'Meow'],
-				},
-				choice,
-			],
-		});
-		renderTakeQuiz();
-		async function click(name: string | RegExp) {
-			await user.click(await screen.findByRole('button', { name }));
-		}
-		await click(/Mixed Play/);
-		await click(A.start);
-		await click('Cat');
-		await click('Meow');
-		await click('Dog');
-		await click('Bark');
-		await click(A.confirm);
-		await click(TAKE_QUIZ_MESSAGES.nextButton);
-		await click('useState');
-		await user.keyboard('{ArrowRight}');
-		await click(A.confirm);
-		await click(TAKE_QUIZ_MESSAGES.previousButton);
-		expect(await screen.findByText(A.saved)).toBeInTheDocument();
-		await click(TAKE_QUIZ_MESSAGES.review);
-		await click(TAKE_QUIZ_MESSAGES.submitButton);
-		await screen.findByText('Results Screen');
-		expect(submit).toHaveBeenCalledWith(
-			expect.objectContaining({
-				resultAnswers: [
-					{
-						questionId: 101,
-						matchingPairs: [
-							{ answerId: 31, matchedText: 'Meow' },
-							{ answerId: 34, matchedText: 'Bark' },
-						],
-					},
-					{ questionId: 100, answerId: 1002 },
-				],
-			}),
-		);
-	});
-
-	it('preserves a Runner draft when the pilot is disabled during play', async () => {
-		vi.stubEnv('VITE_ARCADE_PILOT', 'true');
-		const user = userEvent.setup();
-		vi.mocked(quizzesApi.getById).mockResolvedValue({ ...SAMPLE_QUIZ, timeMinutes: null });
-		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-		renderTakeQuiz();
-		await user.click(await screen.findByRole('button', { name: /Knowledge Runner/ }));
-		await user.click(screen.getByRole('button', { name: A.start }));
-		await user.click(await screen.findByRole('button', { name: 'useMemo' }));
-		localStorage.setItem('quizmate.arcade.disabled', 'true');
-		window.dispatchEvent(new Event('focus'));
-		expect(await screen.findByRole('radio', { name: 'useMemo' })).toBeChecked();
 	});
 
 	it('refuses to start another publication for smart practice', async () => {

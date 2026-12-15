@@ -7,6 +7,7 @@ using QuizMate.Contracts.Analytics.Requests;
 using QuizMate.Contracts.Analytics.Responses;
 using QuizMate.Contracts.Common;
 using QuizMate.Domain.Account.Repositories;
+using QuizMate.Domain.Analytics.Metrics;
 using QuizMate.Domain.Analytics.Repositories;
 using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Classrooms.Repositories;
@@ -94,17 +95,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             var classroom = await _classroomPermissionChecker.EnsureCanManageAsync(classroomId, cancellationToken);
             var effectiveSubjectId = subjectId ?? classroom.SubjectId;
 
-            var students = await _classroomMemberRepo.GetActiveByClassroomQuery(classroomId)
-                .AsNoTracking()
-                .OrderBy(member => member.Student.DisplayName)
-                .ThenBy(member => member.StudentId)
-                .Select(member => new
-                {
-                    member.StudentId,
-                    UserName = member.Student.UserName ?? string.Empty,
-                    member.Student.DisplayName,
-                })
-                .ToListAsync(cancellationToken);
+            var students = await _classroomMemberRepo.ListActiveStudentsAsync(classroomId, cancellationToken);
 
             var studentIds = students.Select(student => student.StudentId).ToList();
             var masteryQuery = _studentTopicMasteryRepo.GetQuery(mastery => studentIds.Contains(mastery.StudentId))
@@ -182,11 +173,10 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
 
             var now = Now;
             var since = now.AddDays(-MasteryThresholds.RecentDays);
-            var recentResults = await _resultRepo.GetByStudentSinceQuery(studentId, since)
+            var activity = StudyActivity.Summarize(await _resultRepo.GetByStudentSinceQuery(studentId, since)
                 .AsNoTracking()
-                .Select(result => new { result.TimeTaken, result.Source, result.Score, result.MaxScore })
-                .ToListAsync(cancellationToken);
-            var fullResults = recentResults.Where(result => result.Source != ResultSource.Retry).ToList();
+                .Select(result => new StudyAttempt(result.TimeTaken, result.Source, result.Score, result.MaxScore))
+                .ToListAsync(cancellationToken));
 
             var pendingAssignments = await _assignmentRepo.CountPendingForStudentAsync(studentId, now, cancellationToken);
 
@@ -194,13 +184,11 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             {
                 StudentId = studentId,
                 DisplayName = displayName,
-                StudySecondsLast7Days = recentResults.Sum(result => result.TimeTaken),
-                QuizzesCompletedLast7Days = fullResults.Count,
-                AssignmentsCompletedLast7Days = recentResults.Count(result => result.Source == ResultSource.Assignment),
+                StudySecondsLast7Days = activity.StudySeconds,
+                QuizzesCompletedLast7Days = activity.QuizzesCompleted,
+                AssignmentsCompletedLast7Days = activity.AssignmentsCompleted,
                 PendingAssignmentsCount = pendingAssignments,
-                AveragePassRateLast7Days = fullResults.Count > 0
-                    ? Round(fullResults.Average(result => result.MaxScore > 0 ? result.Score / result.MaxScore * 100m : 0m))
-                    : 0m,
+                AveragePassRateLast7Days = Round(activity.AveragePassRate),
                 SkillMap = await BuildSkillMapAsync(studentId, null, cancellationToken),
             };
         }
@@ -248,8 +236,16 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
             var sessions = _quizSessionRepo.GetQuery(session => session.Status == QuizSessionStatus.Completed
                 && (!subjectId.HasValue || session.Publication.SubjectId == subjectId)
                 && session.Participants.Any(participant => participant.UserId == studentId && participant.Answers.Any()));
-            var pending = await results.AnyAsync(result => !result.AnalyticsProcessed, cancellationToken)
-                || await sessions.AnyAsync(session => !session.AnalyticsProcessed, cancellationToken);
+            // One row each, unprocessed first: none means no attempt, false means one still waits for its job.
+            var resultProcessed = await results
+                .OrderBy(result => result.AnalyticsProcessed)
+                .Select(result => (bool?)result.AnalyticsProcessed)
+                .FirstOrDefaultAsync(cancellationToken);
+            var sessionProcessed = await sessions
+                .OrderBy(session => session.AnalyticsProcessed)
+                .Select(session => (bool?)session.AnalyticsProcessed)
+                .FirstOrDefaultAsync(cancellationToken);
+            var pending = resultProcessed == false || sessionProcessed == false;
 
             var query = _studentTopicMasteryRepo.GetQuery(mastery => mastery.StudentId == studentId)
                 .AsNoTracking();
@@ -273,8 +269,7 @@ namespace QuizMate.Application.Analytics.Queries.Analytics
 
             return new StudentSkillMapResponse
             {
-                HasAttempts = pending || items.Count > 0 || await results.AnyAsync(cancellationToken)
-                    || await sessions.AnyAsync(cancellationToken),
+                HasAttempts = items.Count > 0 || resultProcessed.HasValue || sessionProcessed.HasValue,
                 HasPendingAnalytics = pending,
                 StudentId = studentId,
                 OverallMastery = overall,

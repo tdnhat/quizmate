@@ -12,7 +12,7 @@ import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { M } from '../configurations/messages.const';
 import type { Rule, Scope } from '../models/question-bank';
-import { emptyRule, overlaps, validCount, previewFilters } from '../models/rules';
+import { emptyRule, overlaps, validCount, previewFilters } from '../utils/rules.utility';
 import { useBankMutations, useItems } from '../hooks/question-bank.queries';
 import { Criteria, ScopeField } from '../views/filters.view';
 

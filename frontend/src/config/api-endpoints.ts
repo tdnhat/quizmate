@@ -168,6 +168,7 @@ export const FAMILY_ENDPOINTS = {
 } as const;
 
 export const ARCADE_ENDPOINTS = {
+	treasure: 'arcade/treasure-island',
 	topics: 'arcade/topics',
 	topic: (id: number) => `arcade/topics/${id}`,
 	sessions: 'arcade/sessions',

@@ -36,7 +36,8 @@ export function Pagination({
 	pageSizeOptions = [10, 20, 50],
 	className,
 }: PaginationProps) {
-	if (!compact && totalCount <= pageSize && page === 1) {
+	const canReducePageSize = onPageSizeChange && pageSizeOptions.some((size) => size < pageSize);
+	if (!compact && totalCount <= pageSize && page === 1 && !canReducePageSize) {
 		return null;
 	}
 

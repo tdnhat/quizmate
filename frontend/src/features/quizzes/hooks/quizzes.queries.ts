@@ -1,12 +1,10 @@
 import { libraryKey } from '@/shared/api/library-key';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api/api-error';
 import { isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
-import type { ListAllResultsRequest } from '../models/admin';
-import { notify } from '@/shared/notify';
+import type { ListAllResultsRequest } from '../models/request/list-all-results.request';
 import { quizzesApi } from '../api/quizzes.api';
-import { TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';
 import type { ListQuizzesRequest } from '../models/request/quiz-list-filter.request';
 import type { SubmitResultRequest } from '../models/request/submit-result.request';
 import { quizzesKeys } from './quizzes.keys';
@@ -16,7 +14,6 @@ export function useQuizzesList(filter: ListQuizzesRequest) {
 		meta: { skipGlobalError: true },
 		queryKey: quizzesKeys.list(filter),
 		queryFn: () => quizzesApi.list(filter),
-		placeholderData: keepPreviousData,
 	});
 }
 
@@ -61,11 +58,11 @@ export function useQuizById(id: number | undefined, publishedId: string | null =
 export function useSubmitResultMutation() {
 	const client = useQueryClient();
 	return useMutation({
+		meta: { skipGlobalError: true },
 		mutationFn: (request: SubmitResultRequest) => quizzesApi.submitResult(request),
 		onSuccess: () => {
 			void client.invalidateQueries({ queryKey: libraryKey });
 			void client.invalidateQueries({ queryKey: quizzesKeys.results(), refetchType: 'none' });
-			notify.success(TAKE_QUIZ_MESSAGES.submittedToast);
 		},
 	});
 }

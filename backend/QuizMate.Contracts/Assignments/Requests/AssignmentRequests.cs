@@ -72,8 +72,14 @@ namespace QuizMate.Contracts.Assignments.Requests
         public bool ShowCorrectAnswersAfterDue { get; set; } = true;
     }
 
-    public sealed class ListAssignmentsRequest : PagingRequest
+    public sealed class ListMyAssignmentsRequest : ListAssignmentsRequest
     {
+        public bool Upcoming { get; set; }
+    }
+
+    public class ListAssignmentsRequest : PagingRequest
+    {
+        public string? Search { get; set; }
         public AssignmentStatus? Status { get; set; }
         public AssignmentMode? Mode { get; set; }
     }

@@ -20,7 +20,7 @@ export const ChallengeFeedback = forwardRef<HTMLDivElement, Props>(function Chal
 		<div ref={ref} tabIndex={-1} className="scroll-mt-28 scroll-mb-28 outline-none">
 			<section
 				className={cn(
-					'space-y-2 rounded-container border p-4',
+					'space-y-2 rounded-container border border-l-4 p-4 wrap-anywhere',
 					correct
 						? 'border-success-default bg-success-subtle'
 						: 'border-danger-default bg-danger-subtle',
@@ -45,7 +45,7 @@ export const ChallengeFeedback = forwardRef<HTMLDivElement, Props>(function Chal
 						<strong>{describe(challenge, feedback.solution)}</strong>
 					</p>
 				)}
-				<p>{feedback.explanation}</p>
+				<p className="leading-relaxed">{feedback.explanation}</p>
 				{!correct && <p className="type-small">{M.savedForReview}</p>}
 			</section>
 		</div>

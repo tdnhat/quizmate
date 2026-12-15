@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
+import { getApiErrorMessage } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { FormField } from '@/shared/forms/form-field';
 import { FormDialog } from '@/shared/ui/form-dialog';
@@ -10,7 +10,7 @@ import { Textarea } from '@/shared/ui/textarea';
 import { groupSchema } from '../configurations/classrooms.schema';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
 import { useSaveGroup, useSetMembers } from '../hooks/classrooms.queries';
-import type { Group, Member } from '../models/classrooms';
+import type { Group, Member } from '../models/response/classroom.response';
 import { MemberPicker } from '../views/member-picker.view';
 
 interface Props {
@@ -32,11 +32,12 @@ export function GroupForm({ roomId, group, members, close }: Props & { group?: G
 			{
 				onSuccess: close,
 				onError: (error) => {
-					if (isApiError(error))
-						applyApiFormErrors(error, {
-							setError: form.setError,
-							knownFields: ['name', 'description'],
-						});
+					const mapped = applyApiFormErrors(error, {
+						setError: form.setError,
+						setFocus: form.setFocus,
+						knownFields: ['name', 'description'],
+					});
+					if (mapped) save.reset();
 				},
 			},
 		),

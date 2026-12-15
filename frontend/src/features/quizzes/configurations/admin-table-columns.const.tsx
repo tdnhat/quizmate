@@ -5,7 +5,7 @@ import { ChevronRight } from '@/shared/icons';
 import { QuizStatusBadge } from '../views/quiz-status-badge.view';
 import type { ColumnConfig } from '@/shared/ui/data-table';
 import type { QuizSummaryResponse } from '../models/response/quiz.response';
-import type { toResultRow } from '../models/admin';
+import type { toResultRow } from '../mappers/admin-list.mapper';
 import { ADMIN_MESSAGES as M } from './messages.const';
 
 const linkStyle =

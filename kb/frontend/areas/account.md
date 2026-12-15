@@ -7,12 +7,14 @@ exemplar: frontend/src/features/account/containers/login.container.tsx
 target: "features/account (login, register, settings) — Frontend V2 plan §6"
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-15
 ---
 
 ## Owns
 
-Signing in, registering, and the signed-in user's settings: profile, avatar and password. The session itself (token, current user, guards) is not here; it lives in `frontend/src/shared/auth/` because every feature reads it.
+The persona container owns form state and unsaved changes. StudentSettingsView and TeacherSettingsView render the forms.
+
+Signing in, registering, and the signed-in user's settings: profile, avatar, password and Developer mode. Students can enable Arcade in Settings. The preference is stored in this browser under `quizmate.development-mode.<userId>` and takes effect immediately across tabs. Blocked storage limits the choice to the current page lifetime. The session itself (token, current user, guards) is not here; it lives in `frontend/src/shared/auth/` because every feature reads it.
 
 ## Layout
 
@@ -36,7 +38,6 @@ Signing in, registering, and the signed-in user's settings: profile, avatar and 
 
 ## Hazards
 
-- `frontend/src/features/account/index.ts` exports `accountApi` and response types, but no other feature imports it (`unreferencedFiles` in `kb/frontend/components.json`); the session code in `shared/auth` calls `auth/me` itself (`fetchCurrentUser`).
 - Login and register responses are flat `UserResponse` objects that carry `token`; do not read `result.user`.
 - Never check e-mail or user-name uniqueness on the client; submit and map the 409 (plan Appendix A.3).
 

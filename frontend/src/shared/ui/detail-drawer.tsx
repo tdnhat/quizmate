@@ -19,7 +19,7 @@ export function DetailDrawer({ title, fullPage, onClose, onPrevious, onNext, chi
 		<Sheet open onOpenChange={(open) => { if (!open) onClose(); }}>
 			<SheetContent className="w-full gap-0 sm:max-w-[560px]">
 				<div className="flex flex-wrap items-center gap-1 border-b py-2 pl-4 pr-14">
-					<SheetTitle className="mr-auto">{title}</SheetTitle>
+					<SheetTitle className="mr-auto min-w-0 wrap-anywhere">{title}</SheetTitle>
 					<IconButton label="Previous" disabledReason={UI_MESSAGES.firstItem} disabled={!onPrevious} onClick={onPrevious}>
 						<ChevronLeft aria-hidden="true" />
 					</IconButton>

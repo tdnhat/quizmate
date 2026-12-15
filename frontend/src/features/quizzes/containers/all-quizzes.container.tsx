@@ -1,11 +1,11 @@
+import { LoadError } from '@/shared/ui/load-error';
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { useSubjects } from '@/features/curriculum';
 import type { QuizDifficulty } from '@/shared/types/enums';
 import { Pagination } from '@/shared/ui/pagination';
-import { SearchBox } from '@/shared/ui/search-box';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QUIZZES_BROWSE_MESSAGES } from '../configurations/messages.const';
 import { useQuizzesList } from '../hooks/quizzes.queries';
@@ -38,7 +38,7 @@ export function AllQuizzesContainer() {
 				...patch,
 				page: resetPage ? 1 : (patch.page ?? filter.page),
 			};
-			setSearchParams(toQuizzesSearchParams(next), { replace: true });
+			setSearchParams(toQuizzesSearchParams(next), { replace: patch.search !== undefined });
 		},
 		[filter, setSearchParams],
 	);
@@ -61,98 +61,49 @@ export function AllQuizzesContainer() {
 				]}
 			/>
 
-			<div className="flex flex-col gap-3 border-y border-border-default py-3 lg:flex-row lg:items-center lg:justify-between">
-				<SearchBox
-					value={filter.search}
-					onChange={(search) => updateFilter({ search })}
-					placeholder={QUIZZES_BROWSE_MESSAGES.searchPlaceholder}
-					ariaLabel={QUIZZES_BROWSE_MESSAGES.searchAriaLabel}
-					className="flex-1 lg:max-w-sm"
-				/>
-
-				<div className="flex flex-wrap items-center gap-3">
-					<Select
-						value={filter.subjectSlug || 'all'}
-						onValueChange={(value) =>
-							updateFilter({ subjectSlug: value === 'all' ? '' : value })
-						}
-					>
-						<SelectTrigger
-							className="w-full sm:w-44"
-							aria-label={QUIZZES_BROWSE_MESSAGES.subjectLabel}
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">
-								{QUIZZES_BROWSE_MESSAGES.subjectAll}
-							</SelectItem>
-							{(subjectsQuery.data?.items ?? []).map((subject) => (
-								<SelectItem key={subject.id} value={subject.slug}>
-									{subject.gradeName
-										? `${subject.name} · ${subject.gradeName}`
-										: subject.name}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-
-					<Select
-						value={filter.difficulty ?? 'all'}
-						onValueChange={(value) =>
-							updateFilter({
-								difficulty: value === 'all' ? undefined : (value as QuizDifficulty),
-							})
-						}
-					>
-						<SelectTrigger
-							className="w-full sm:w-44"
-							aria-label={QUIZZES_BROWSE_MESSAGES.difficultyLabel}
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">
-								{QUIZZES_BROWSE_MESSAGES.difficultyAll}
-							</SelectItem>
-							<SelectItem value="Beginner">
-								{QUIZZES_BROWSE_MESSAGES.difficultyBeginner}
-							</SelectItem>
-							<SelectItem value="Intermediate">
-								{QUIZZES_BROWSE_MESSAGES.difficultyIntermediate}
-							</SelectItem>
-							<SelectItem value="Advanced">
-								{QUIZZES_BROWSE_MESSAGES.difficultyAdvanced}
-							</SelectItem>
-						</SelectContent>
-					</Select>
-
-					<Select
-						value={filter.sort}
-						onValueChange={(value) =>
-							updateFilter({ sort: value as QuizzesSortOption })
-						}
-					>
-						<SelectTrigger
-							className="w-full sm:w-40"
-							aria-label={QUIZZES_BROWSE_MESSAGES.sortLabel}
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="newest">
-								{QUIZZES_BROWSE_MESSAGES.sortNewest}
-							</SelectItem>
-							<SelectItem value="popular">
-								{QUIZZES_BROWSE_MESSAGES.sortPopular}
-							</SelectItem>
-							<SelectItem value="rating">
-								{QUIZZES_BROWSE_MESSAGES.sortRating}
-							</SelectItem>
-						</SelectContent>
-					</Select>
-				</div>
-			</div>
+			{subjectsQuery.isError && (
+				<LoadError mode="inline" onRetry={() => void subjectsQuery.refetch()} />
+			)}
+			<ListToolbar
+				searchLabel={QUIZZES_BROWSE_MESSAGES.searchAriaLabel}
+				search={filter.search}
+				fields={[
+					{
+						key: 'subjectSlug', label: QUIZZES_BROWSE_MESSAGES.subjectLabel, value: filter.subjectSlug || '',
+						options: {
+							'': QUIZZES_BROWSE_MESSAGES.subjectAll,
+							...Object.fromEntries((subjectsQuery.data?.items ?? []).map((subject) => [
+								subject.slug,
+								subject.gradeName ? subject.name + ' · ' + subject.gradeName : subject.name,
+							])),
+						},
+					},
+					{
+						key: 'difficulty', label: QUIZZES_BROWSE_MESSAGES.difficultyLabel, value: filter.difficulty ?? '',
+						options: {
+							'': QUIZZES_BROWSE_MESSAGES.difficultyAll,
+							Beginner: QUIZZES_BROWSE_MESSAGES.difficultyBeginner,
+							Intermediate: QUIZZES_BROWSE_MESSAGES.difficultyIntermediate,
+							Advanced: QUIZZES_BROWSE_MESSAGES.difficultyAdvanced,
+						},
+					},
+					{
+						key: 'sort', label: QUIZZES_BROWSE_MESSAGES.sortLabel, value: filter.sort,
+						options: {
+							newest: QUIZZES_BROWSE_MESSAGES.sortNewest,
+							popular: QUIZZES_BROWSE_MESSAGES.sortPopular,
+							rating: QUIZZES_BROWSE_MESSAGES.sortRating,
+						},
+					},
+				]}
+				onChange={(key, value) => {
+					if (key === 'sort') updateFilter({ sort: value as QuizzesSortOption });
+					else if (key === 'difficulty') updateFilter({ difficulty: value ? value as QuizDifficulty : undefined });
+					else if (key === 'subjectSlug') updateFilter({ subjectSlug: value });
+					else updateFilter({ search: value });
+				}}
+				onClear={clearFilters}
+			/>
 
 			<QuizGridView
 				heading="h2"

@@ -28,7 +28,7 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { M } from '../configurations/messages.const';
 import { useBankMutations, useItem } from '../hooks/question-bank.queries';
 import type { Item } from '../models/question-bank';
-import { toBankInput } from '../models/item.mapper';
+import { toBankInput } from '../mappers/item.mapper';
 
 export function BankItem({
 	id,

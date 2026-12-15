@@ -1,10 +1,10 @@
 # Arcade — Đặc tả và prototype luyện tập theo chủ đề
 
-[Plan tổng thể](12-arcade-redesign-plan.md) · [Design system](../design-system/README.md) · [Source prototype](../../frontend/src/features/arcade/pages/arcade-prototype.page.tsx)
+[Plan tổng thể](12-arcade-redesign-plan.md) · [Design system](../design-system/README.md) · [Source prototype](../../frontend/src/features/arcade/pages/prototype/arcade-prototype.page.tsx)
 
 ## Phạm vi Phase 0–1
 
-Mở `/__arcade` trên frontend development server. Route này dùng dữ liệu mẫu, không yêu cầu đăng nhập và không xuất hiện trong menu hay router production. Có thể thử cả bốn game mà không cần bật `VITE_ARCADE_PILOT`.
+Mở `/__arcade/classic` trên frontend development server. Route này dùng dữ liệu mẫu, không yêu cầu đăng nhập và không xuất hiện trong menu hay router production. Cả bốn game chạy độc lập với Solo Quiz.
 
 Bản mẫu có 24 thử thách, chia đều cho Fractions, Prime numbers và Địa lý Việt Nam. Tên chủ đề, khối và môn là nhãn mẫu. Trước khi dùng thật cần đối chiếu Topic trong Curriculum và duyệt nội dung. Mục tiêu 72 câu áp dụng cho bộ chính thức.
 
@@ -32,7 +32,7 @@ Arcade → Filter / Search → Topic → Start practice ─┐
 
 ## Hợp đồng dữ liệu mẫu
 
-[Kiểu dữ liệu](../../frontend/src/features/arcade/models/challenge.model.ts) và [fixture](../../frontend/src/features/arcade/fixtures/topics.ts) dùng chung quy ước sau.
+[Kiểu dữ liệu](../../frontend/src/features/arcade/models/challenge.model.ts) và [fixture](../../frontend/src/features/arcade/pages/prototype/fixtures/topics.ts) dùng chung quy ước sau.
 
 | Trường | Ý nghĩa |
 | --- | --- |
@@ -71,4 +71,4 @@ Trong prototype, đáp án nằm trong mã mẫu và có thể xem bằng công 
 - [ ] Xác nhận route không mở ở production và không có request ghi kết quả Solo.
 - [ ] Ghi nhận khả năng tự chơi của ít nhất 5 học sinh theo tiêu chí trong plan trước khi quyết định chuyển sang pilot.
 
-Đã bổ sung [các ca Vitest](../../frontend/src/features/arcade/utils/practice.test.ts) cho phối câu, tham chiếu đáp án, ôn theo chủ đề, tải lại, gửi trùng và chấm nhiều đáp án.
+Đã bổ sung [các ca Vitest](../../frontend/src/features/arcade/pages/prototype/utils/practice.test.ts) cho phối câu, tham chiếu đáp án, ôn theo chủ đề, tải lại, gửi trùng và chấm nhiều đáp án.

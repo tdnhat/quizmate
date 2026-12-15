@@ -17,11 +17,9 @@ public sealed class FakeImageStorage : IImageStorage
 
     public Task<string> UploadQuizThumbnailAsync(FileUpload file, CancellationToken cancellationToken = default) => Upload(file, "thumbnails");
     public Task<string> UploadUserAvatarAsync(FileUpload file, CancellationToken cancellationToken = default) => Upload(file, "avatars");
-    public Task<string> UploadQuestionImageAsync(FileUpload file, CancellationToken cancellationToken = default) => Upload(file, "questions");
 
     public Task<string> DestroyThumbnailAsync(string publicId, CancellationToken cancellationToken = default) => Destroy("thumbnails", publicId);
     public Task<string> DestroyAvatarAsync(string publicId, CancellationToken cancellationToken = default) => Destroy("avatars", publicId);
-    public Task<string> DestroyQuestionImageAsync(string publicId, CancellationToken cancellationToken = default) => Destroy("questions", publicId);
 
     private Task<string> Upload(FileUpload file, string folder)
     {

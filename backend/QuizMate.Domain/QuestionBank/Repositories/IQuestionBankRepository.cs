@@ -7,18 +7,11 @@ namespace QuizMate.Domain.QuestionBank.Repositories
     {
         Task<QuestionBankItem?> GetWithAnswersAsync(int id, CancellationToken cancellationToken);
 
-        Task<List<QuestionBankItem>> GetListWithAnswersAsync(IReadOnlyCollection<int> ids, CancellationToken cancellationToken);
+        IQueryable<QuestionBankItem> GetScopedQuery(QuestionBankScope scope, int callerId, bool isAdmin);
 
-        Task<List<int>> GetAccessibleIdsByTopicAsync(int topicId
-            , int teacherId
-            , bool isAdmin
-            , CancellationToken cancellationToken);
+        Task<List<int>> SampleIdsAsync(IQueryable<QuestionBankItem> query, int count, CancellationToken cancellationToken);
 
-        Task<List<int>> GetPublicIdsBySubjectAsync(int subjectId
-            , IReadOnlyCollection<int>? focusTopicIds
-            , IReadOnlyCollection<int>? excludedIds
-            , CancellationToken cancellationToken);
-
-        IQueryable<QuestionBankItem> GetAccessibleByIdQuery(int id, int callerId, bool isAdmin);
+        Task<List<QuestionBankItem>> GetListWithAnswersAsync(IQueryable<QuestionBankItem> query,
+            IReadOnlyCollection<int> ids, CancellationToken cancellationToken);
     }
 }

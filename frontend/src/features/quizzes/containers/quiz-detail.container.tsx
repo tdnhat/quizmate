@@ -1,12 +1,11 @@
 import { getDetailFailure } from '@/shared/api/api-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
 import { parseEntityId } from '@/lib/entity-id';
 import { QuizLeaderboardContainer } from '@/features/leaderboards';
-import { libraryApi, libraryKeys } from '@/features/library';
+import { useSavedQuizStatus, useToggleSavedStatus } from '@/features/library';
 import { QuizReviewsContainer } from '@/features/reviews';
 import { cn } from '@/lib/cn';
 import { hasRole } from '@/shared/auth/permissions';
@@ -25,30 +24,18 @@ export function QuizDetailContainer() {
 	const { quizId: rawQuizId } = useParams<{ quizId: string }>();
 	const quizId = parseEntityId(rawQuizId);
 	const navigate = useNavigate();
-	const queryClient = useQueryClient();
 	const { user, isAuthenticated } = useSession();
 
 	const quizQuery = useQuizById(quizId);
 	const quiz = quizQuery.data;
 
-	const savedStatusQuery = useQuery({
-		queryKey: libraryKeys.savedStatus(quiz?.id ?? 0),
-		queryFn: () => libraryApi.getSavedQuizStatus(quiz!.id),
-		enabled: Boolean(isAuthenticated && quiz?.id && !quizQuery.isError),
-	});
-
-	const toggleSavedMutation = useMutation({
-		mutationFn: (quizId: number) => libraryApi.toggleSavedQuiz(quizId),
-		onSuccess: (result, quizId) => {
-			queryClient.setQueryData(libraryKeys.savedStatus(quizId), result);
-			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
-			notify.success(
-				result.isSaved
-					? QUIZ_DETAIL_MESSAGES.savedSuccess
-					: QUIZ_DETAIL_MESSAGES.unsavedSuccess,
-			);
-		},
-	});
+	const savedStatusQuery = useSavedQuizStatus(quiz?.id, isAuthenticated && !quizQuery.isError);
+	const toggleSavedMutation = useToggleSavedStatus();
+	const toggleSaved = (id: number) =>
+		toggleSavedMutation.mutate(id, {
+			onSuccess: (result) =>
+				notify.success(result.isSaved ? QUIZ_DETAIL_MESSAGES.savedSuccess : QUIZ_DETAIL_MESSAGES.unsavedSuccess),
+		});
 
 	if (quizId && quizQuery.isLoading) return <PageLoader />;
 	if (!quizId || quizQuery.isError || !quiz) {
@@ -78,6 +65,63 @@ export function QuizDetailContainer() {
 	return (
 		<div className="page-data space-y-6">
 			<PageHeader
+				actions={(
+					<div className="flex flex-wrap items-center gap-3">
+						{isPlayable ? (
+							<>
+								<Button
+									type="button"
+									variant={hostFirst ? 'outline' : 'default'}
+									onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
+								>
+									<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
+									{QUIZ_DETAIL_MESSAGES.startQuizButton}
+								</Button>
+
+								<Button
+									type="button"
+									variant={hostFirst ? 'default' : 'outline'}
+									onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
+								>
+									<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
+									{QUIZ_DETAIL_MESSAGES.hostSessionButton}
+								</Button>
+							</>
+						) : (
+							<p className="w-full text-sm text-text-secondary">
+								{QUIZ_DETAIL_MESSAGES.notPlayableHint}
+							</p>
+						)}
+
+						{isAuthenticated && (
+							<Button
+								type="button"
+								variant="outline"
+								disabled={toggleSavedMutation.isPending}
+								onClick={() => toggleSaved(quiz.id)}
+							>
+								<Bookmark
+									className={cn('mr-1.5 h-4 w-4', isSaved && 'fill-current')}
+									aria-hidden="true"
+								/>
+								{isSaved
+									? QUIZ_DETAIL_MESSAGES.savedButton
+									: QUIZ_DETAIL_MESSAGES.saveButton}
+							</Button>
+						)}
+
+						{isOwner && (
+							<Button
+								type="button"
+								variant={isPlayable ? 'ghost' : 'default'}
+								onClick={() => navigate(APP_ROUTES.quizEdit(quiz.id))}
+							>
+								<Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
+								{QUIZ_DETAIL_MESSAGES.editQuizButton}
+							</Button>
+						)}
+					</div>
+				)}
 				title={quiz.title}
 				breadcrumbs={[
 					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes, to: APP_ROUTES.quizzes },
@@ -162,61 +206,6 @@ export function QuizDetailContainer() {
 							</p>
 						</div>
 
-						<div className="flex flex-wrap items-center gap-3">
-							{isPlayable ? (
-								<>
-									<Button
-										type="button"
-										variant={hostFirst ? 'outline' : 'default'}
-										onClick={() => navigate(APP_ROUTES.quizTake(quiz.id))}
-									>
-										<Play className="mr-1.5 h-4 w-4" aria-hidden="true" />
-										{QUIZ_DETAIL_MESSAGES.startQuizButton}
-									</Button>
-
-									<Button
-										type="button"
-										variant={hostFirst ? 'default' : 'outline'}
-										onClick={() => navigate(APP_ROUTES.quizHost(quiz.id))}
-									>
-										<Radio className="mr-1.5 h-4 w-4" aria-hidden="true" />
-										{QUIZ_DETAIL_MESSAGES.hostSessionButton}
-									</Button>
-								</>
-							) : (
-								<p className="w-full text-sm text-text-secondary">
-									{QUIZ_DETAIL_MESSAGES.notPlayableHint}
-								</p>
-							)}
-
-							{isAuthenticated && (
-								<Button
-									type="button"
-									variant="outline"
-									disabled={toggleSavedMutation.isPending}
-									onClick={() => toggleSavedMutation.mutate(quiz.id)}
-								>
-									<Bookmark
-										className={cn('mr-1.5 h-4 w-4', isSaved && 'fill-current')}
-										aria-hidden="true"
-									/>
-									{isSaved
-										? QUIZ_DETAIL_MESSAGES.savedButton
-										: QUIZ_DETAIL_MESSAGES.saveButton}
-								</Button>
-							)}
-
-							{isOwner && (
-								<Button
-									type="button"
-									variant={isPlayable ? 'ghost' : 'default'}
-									onClick={() => navigate(APP_ROUTES.quizEdit(quiz.id))}
-								>
-									<Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
-									{QUIZ_DETAIL_MESSAGES.editQuizButton}
-								</Button>
-							)}
-						</div>
 					</div>
 				</CardContent>
 			</Card>

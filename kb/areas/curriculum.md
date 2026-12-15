@@ -7,10 +7,12 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Curriculum/Commands/Subjects/SubjectCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-10
+updated: 2026-12-15
 ---
 
 ## Owns
+
+List reads use a two-minute distributed cache with version rotation after writes. Topic keys include caller scope. Subject search and later pages bypass caching. Topic moves check ancestry with a recursive SQL query.
 
 The knowledge taxonomy that replaced V1 categories: `Curriculum` → `Grade` (with `EducationStage`) → `Subject` → hierarchical `Topic`. Routes: `api/curriculums`, `api/grades`, `api/subjects`, `api/topics` (`CurriculumController`, `GradeController`, `SubjectController`, `TopicController`).
 

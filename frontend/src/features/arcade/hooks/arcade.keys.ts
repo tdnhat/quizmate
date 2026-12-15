@@ -1,5 +1,6 @@
 export const arcadeKeys = {
 	all: ['arcade'] as const,
+	treasure: () => [...arcadeKeys.all, 'treasure'] as const,
 	topics: () => [...arcadeKeys.all, 'topics'] as const,
 	topic: (id: number) => [...arcadeKeys.topics(), id] as const,
 	session: (id: number) => [...arcadeKeys.all, 'session', id] as const,

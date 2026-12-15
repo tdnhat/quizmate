@@ -88,47 +88,26 @@ namespace QuizMate.Application.QuizSessions.Queries.QuizSessions
         {
             await EnsureHostOrParticipantAsync(id, "Only the host or participants can view the answers", cancellationToken);
 
-            var session = await _quizSessionRepo.FindLiveAsync(id, cancellationToken)
+            var session = await _quizSessionRepo.GetQuery()
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(candidate => candidate.Id == id, cancellationToken)
                 ?? throw new NotFoundException("Session not found");
-            var canReveal = session.CanRevealAnswer(questionId, _timeProvider.GetUtcNow().UtcDateTime)
+            var question = await _quizSessionRepo.FindPublishedQuestionAsync(session.PublishedId, questionId, cancellationToken)
                 ?? throw new NotFoundException("Question not found in this session");
-            if (!canReveal)
+            var position = await _quizSessionRepo.GetQuestionPositionAsync(question, cancellationToken);
+            if (!session.CanRevealAnswer(question, position, _timeProvider.GetUtcNow().UtcDateTime))
             {
                 throw new ConflictException("The answer is shown once time is up for this question.");
             }
 
-            var question = session.Publication.Questions.First(question => question.Id == questionId);
-            var answers = question.Answers.OrderBy(answer => answer.Index).ToList();
-            var response = new QuizSessionAnswerKeyResponse
+            var answerKey = question.GetAnswerKey();
+            return new QuizSessionAnswerKeyResponse
             {
                 QuestionId = question.Id,
+                CorrectAnswerIds = answerKey.AnswerIds.ToList(),
+                CorrectAnswers = answerKey.Answers.ToList(),
                 Explanation = question.Explanation,
             };
-
-            switch (question.QuestionType)
-            {
-                case QuestionType.FillInTheBlank:
-                    response.CorrectAnswers = answers.Select(answer => answer.Text).ToList();
-                    break;
-                case QuestionType.Matching:
-                    response.CorrectAnswers = answers
-                        .Where(answer => answer.MatchText != null)
-                        .Select(answer => $"{answer.Text} → {answer.MatchText}")
-                        .ToList();
-                    break;
-                case QuestionType.Ordering:
-                    var ordered = answers.OrderBy(answer => answer.OrderIndex ?? answer.Index).ToList();
-                    response.CorrectAnswerIds = ordered.Select(answer => answer.Id).ToList();
-                    response.CorrectAnswers = ordered.Select(answer => answer.Text).ToList();
-                    break;
-                default:
-                    var correct = answers.Where(answer => answer.IsCorrect).ToList();
-                    response.CorrectAnswerIds = correct.Select(answer => answer.Id).ToList();
-                    response.CorrectAnswers = correct.Select(answer => answer.Text).ToList();
-                    break;
-            }
-
-            return response;
         }
 
         private async Task EnsureHostOrParticipantAsync(int id, string forbiddenMessage, CancellationToken cancellationToken)

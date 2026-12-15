@@ -6,8 +6,8 @@ import { Button } from '@/shared/ui/button';
 import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
 import type { ArcadeHistoryResponse } from '../models/response/arcade.response';
 
-export const rowStyles =
-	'flex min-h-14 w-full items-center justify-between gap-3 border-b border-border-default px-4 py-3 text-left sm:p-4 last:border-b-0 hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
+const rowStyles =
+	'flex min-h-14 w-full flex-wrap items-center justify-between gap-3 border-b border-border-default px-4 py-3 text-left sm:p-4 last:border-b-0 hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
 
 interface ListProps {
 	entries: ArcadeHistoryResponse[];
@@ -21,7 +21,7 @@ export function HistoryList({ entries, topicName }: ListProps) {
 			{entries.map((entry) => (
 				<li key={entry.id}>
 					<Link to={R.arcadeSummary(entry.id)} className={rowStyles}>
-						<span className="min-w-0 flex-1 space-y-1">
+						<span className="min-w-0 flex-[1_1_10rem] space-y-1">
 							{topicName && (
 								<strong className="line-clamp-2 wrap-anywhere">
 									{topicName(entry.topicId)}

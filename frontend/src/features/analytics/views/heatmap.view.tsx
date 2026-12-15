@@ -1,7 +1,10 @@
 import { EmptyState } from '@/shared/ui/empty-state';
 import { formatPoints } from '@/lib/format';
 import { Button } from '@/shared/ui/button';
-import type { Heatmap, Topic } from '../models/analytics';
+import type {
+	ClassHeatmapResponse,
+	HeatmapTopicResponse,
+} from '../models/response/class-heatmap.response';
 import { M } from '../configurations/messages.const';
 import { tableStyle } from './skills.view';
 
@@ -15,7 +18,13 @@ const tones = [
 function tone(score: number) {
 	return tones[Math.min(4, Math.max(0, Math.floor(score / 20)))];
 }
-export function HeatmapView({ data, assign }: { data: Heatmap; assign?: (t: Topic) => void }) {
+export function HeatmapView({
+	data,
+	assign,
+}: {
+	data: ClassHeatmapResponse;
+	assign?: (t: HeatmapTopicResponse) => void;
+}) {
 	if (!data.topics.length || !data.students.length)
 		return (
 			<EmptyState

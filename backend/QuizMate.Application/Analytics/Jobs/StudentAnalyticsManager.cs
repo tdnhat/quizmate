@@ -5,6 +5,7 @@ using QuizMate.Application.Abstractions.Jobs;
 using Microsoft.EntityFrameworkCore;
 using QuizMate.Domain.Account.Repositories;
 using QuizMate.Domain.Analytics.Entities;
+using QuizMate.Domain.Analytics.Metrics;
 using QuizMate.Domain.Analytics.Repositories;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Enums;
@@ -85,13 +86,7 @@ namespace QuizMate.Application.Analytics.Jobs
         private void ApplyResult(Result result)
         {
             var userId = result.UserId;
-            var sourceWeight = result.Source switch
-            {
-                ResultSource.Assignment => 1.0m,
-                ResultSource.Solo => 0.9m,
-                ResultSource.Retry or ResultSource.SmartPractice => 0.85m,
-                _ => 0.85m,
-            };
+            var sourceWeight = MasterySourceWeight.For(result.Source);
 
             var subjectId = result.Publication.SubjectId;
             var fallbackTopicId = result.Publication.PrimaryTopicId;
@@ -168,7 +163,7 @@ namespace QuizMate.Application.Analytics.Jobs
                             , topicId.Value
                             , question.CognitiveLevel
                             , sessionAnswer.IsCorrect
-                            , 0.75m
+                            , MasterySourceWeight.LiveSession
                             , now);
                     }
 
@@ -187,122 +182,136 @@ namespace QuizMate.Application.Analytics.Jobs
 
         public async Task GenerateWeeklyDigestsAsync(CancellationToken cancellationToken)
         {
-            var created = new List<ParentWeeklyDigest>();
-            // A delayed retry must use the same completed Monday-to-Monday UTC period.
-            var today = Now.Date;
-            var weekEnd = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
-            var weekStart = weekEnd.AddDays(-7);
+            var (weekStart, weekEnd) = ParentWeeklyDigest.CompletedWeekBefore(Now);
+            var lastLinkId = 0;
+            var sendSlot = 0;
 
-            var activeLinks = await _parentStudentLinkRepo.GetAllActiveWithStudentsQuery()
-                .AsNoTracking()
-                .OrderBy(link => link.ParentId)
-                .ThenBy(link => link.StudentId)
-                .Select(link => new { link.ParentId, StudentId = link.StudentId!.Value })
-                .ToListAsync(cancellationToken);
-
-            // Three queries per chunk, whatever the number of links in it.
-            foreach (var chunk in activeLinks.Chunk(DigestChunkSize))
+            // Links are read in pages by ID and each page commits on its own, so a retry resumes
+            // from the pairs that already have a digest instead of rebuilding the week.
+            while (true)
             {
-                var parentIds = chunk.Select(link => link.ParentId).Distinct().ToList();
-                var studentIds = chunk.Select(link => link.StudentId).Distinct().ToList();
-
-                var existingPairs = await _parentWeeklyDigestRepo.GetExistingPairsForWeekAsync(weekStart, parentIds, cancellationToken);
-
-                var resultsByStudent = (await _resultRepo.GetByStudentsInPeriodQuery(studentIds, weekStart, weekEnd)
-                        .AsNoTracking()
-                        .Select(result => new
-                        {
-                            result.UserId,
-                            result.TimeTaken,
-                            result.Source,
-                            result.Score,
-                            result.MaxScore,
-                        })
-                        .ToListAsync(cancellationToken))
-                    .ToLookup(result => result.UserId);
-
-                var weakTopicsByStudent = (await _studentTopicMasteryRepo.GetWeakestByStudentsQuery(studentIds, DigestWeakTopicCount)
-                        .AsNoTracking()
-                        .Select(mastery => new
-                        {
-                            mastery.StudentId,
-                            mastery.TopicId,
-                            TopicName = mastery.Topic.Name,
-                            mastery.MasteryScore,
-                            mastery.Id,
-                        })
-                        .ToListAsync(cancellationToken))
-                    .ToLookup(mastery => mastery.StudentId);
-
-                foreach (var link in chunk)
+                var chunk = await _parentStudentLinkRepo.GetAllActiveWithStudentsQuery()
+                    .AsNoTracking()
+                    .Where(link => link.Id > lastLinkId)
+                    .OrderBy(link => link.Id)
+                    .Take(DigestChunkSize)
+                    .Select(link => new DigestPair(link.Id, link.ParentId, link.StudentId!.Value))
+                    .ToListAsync(cancellationToken);
+                if (chunk.Count == 0)
                 {
-                    if (existingPairs.Contains((link.ParentId, link.StudentId)))
-                    {
-                        continue;
-                    }
-
-                    var weekResults = resultsByStudent[link.StudentId].ToList();
-                    var totalStudySeconds = weekResults.Sum(result => result.TimeTaken);
-                    var fullResults = weekResults.Where(result => result.Source != ResultSource.Retry).ToList();
-                    var quizzesCompleted = fullResults.Count;
-                    var assignmentsCompleted = weekResults.Count(result => result.Source == ResultSource.Assignment);
-                    var avgPassRate = fullResults.Count > 0
-                        ? fullResults.Average(result => result.MaxScore > 0 ? (result.Score / result.MaxScore) * 100m : 0m)
-                        : 0m;
-
-                    var weakTopics = weakTopicsByStudent[link.StudentId]
-                        .OrderBy(mastery => mastery.MasteryScore)
-                        .ThenBy(mastery => mastery.Id)
-                        .Select(mastery => new
-                        {
-                            topicId = mastery.TopicId,
-                            topicName = mastery.TopicName,
-                            masteryScore = mastery.MasteryScore,
-                        })
-                        .ToList();
-
-                    var summaryJson = JsonSerializer.Serialize(new
-                    {
-                        weakTopics,
-                        generatedAtUtc = Now,
-                    });
-
-                    var digest = ParentWeeklyDigest.Create(link.ParentId
-                        , link.StudentId
-                        , weekStart
-                        , weekEnd
-                        , totalStudySeconds
-                        , quizzesCompleted
-                        , assignmentsCompleted
-                        , avgPassRate
-                        , summaryJson);
-
-                    _parentWeeklyDigestRepo.Add(digest);
-                    created.Add(digest);
+                    break;
                 }
-            }
 
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            var active = _parentStudentLinkRepo.GetAllActiveWithStudentsQuery();
-            var rows = await _parentWeeklyDigestRepo.GetQuery(d => d.WeekStartUtc == weekStart
-                    && active.Any(l => l.ParentId == d.ParentId && l.StudentId == d.StudentId))
-                .Select(d => new { d.Id, d.ParentId })
-                .ToListAsync(cancellationToken);
-            var newIds = created.Select(d => d.Id).ToHashSet();
-            await _accountRealtimePusher.NotifyAsync(rows.Where(d => newIds.Contains(d.Id)).Select(d => d.ParentId)
-                , MessageContentType.WeeklyDigestReady);
-
-            // Re-enqueue the week on retry to recover a crash after commit. Delivery checks the audit.
-            // One send per second stays under the email provider's rate limit without a shared lock.
-            for (var i = 0; i < rows.Count; i++)
-            {
-                var digestId = rows[i].Id;
-                _backgroundJobManager?.Schedule<SendWeeklyDigestJob>(
-                    job => job.ExecuteAsync(digestId, CancellationToken.None)
-                    , TimeSpan.FromSeconds(i));
+                lastLinkId = chunk[^1].LinkId;
+                var created = await CreateDigestsAsync(chunk, weekStart, weekEnd, cancellationToken);
+                await _accountRealtimePusher.NotifyAsync(created.Select(digest => digest.ParentId).Distinct()
+                    , MessageContentType.WeeklyDigestReady);
+                sendSlot = await ScheduleDeliveriesAsync(chunk, weekStart, sendSlot, cancellationToken);
             }
         }
+
+        /// <summary>Adds and saves the missing digests of one page; three reads whatever the page size.</summary>
+        private async Task<List<ParentWeeklyDigest>> CreateDigestsAsync(IReadOnlyCollection<DigestPair> chunk
+            , DateTime weekStart
+            , DateTime weekEnd
+            , CancellationToken cancellationToken)
+        {
+            var parentIds = chunk.Select(link => link.ParentId).Distinct().ToList();
+            var studentIds = chunk.Select(link => link.StudentId).Distinct().ToList();
+            var existingPairs = await _parentWeeklyDigestRepo.GetExistingPairsForWeekAsync(weekStart, parentIds, cancellationToken);
+
+            var attemptsByStudent = (await _resultRepo.GetByStudentsInPeriodQuery(studentIds, weekStart, weekEnd)
+                    .AsNoTracking()
+                    .Select(result => new
+                    {
+                        result.UserId,
+                        Attempt = new StudyAttempt(result.TimeTaken, result.Source, result.Score, result.MaxScore),
+                    })
+                    .ToListAsync(cancellationToken))
+                .ToLookup(result => result.UserId, result => result.Attempt);
+
+            var weakTopicsByStudent = (await _studentTopicMasteryRepo.GetWeakestByStudentsQuery(studentIds, DigestWeakTopicCount)
+                    .AsNoTracking()
+                    .Select(mastery => new
+                    {
+                        mastery.StudentId,
+                        mastery.TopicId,
+                        TopicName = mastery.Topic.Name,
+                        mastery.MasteryScore,
+                        mastery.Id,
+                    })
+                    .ToListAsync(cancellationToken))
+                .ToLookup(mastery => mastery.StudentId);
+
+            var created = new List<ParentWeeklyDigest>();
+            foreach (var link in chunk.Where(link => !existingPairs.Contains((link.ParentId, link.StudentId))))
+            {
+                var activity = StudyActivity.Summarize(attemptsByStudent[link.StudentId].ToList());
+                var weakTopics = weakTopicsByStudent[link.StudentId]
+                    .OrderBy(mastery => mastery.MasteryScore)
+                    .ThenBy(mastery => mastery.Id)
+                    .Select(mastery => new
+                    {
+                        topicId = mastery.TopicId,
+                        topicName = mastery.TopicName,
+                        masteryScore = mastery.MasteryScore,
+                    })
+                    .ToList();
+
+                var digest = ParentWeeklyDigest.Create(link.ParentId
+                    , link.StudentId
+                    , weekStart
+                    , weekEnd
+                    , activity.StudySeconds
+                    , activity.QuizzesCompleted
+                    , activity.AssignmentsCompleted
+                    , activity.AveragePassRate
+                    , JsonSerializer.Serialize(new { weakTopics, generatedAtUtc = Now }));
+                _parentWeeklyDigestRepo.Add(digest);
+                created.Add(digest);
+            }
+
+            if (created.Count > 0)
+            {
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+
+            return created;
+        }
+
+        /// <summary>
+        /// Schedules an email for each digest of the page that shows activity and has no delivery attempt yet,
+        /// so a retry after a crash sends only what is missing. Returns the next free send slot.
+        /// </summary>
+        private async Task<int> ScheduleDeliveriesAsync(IReadOnlyCollection<DigestPair> chunk
+            , DateTime weekStart
+            , int sendSlot
+            , CancellationToken cancellationToken)
+        {
+            if (_backgroundJobManager == null)
+            {
+                return sendSlot;
+            }
+
+            var pairs = chunk.Select(link => (link.ParentId, link.StudentId)).ToHashSet();
+            var undelivered = await _parentWeeklyDigestRepo.GetUndeliveredWithActivityAsync(weekStart
+                , pairs.Select(pair => pair.ParentId).Distinct().ToList()
+                , pairs.Select(pair => pair.StudentId).Distinct().ToList()
+                , cancellationToken);
+
+            // One send per second stays under the email provider's rate limit without a shared lock.
+            foreach (var digest in undelivered.Where(digest => pairs.Contains((digest.ParentId, digest.StudentId))))
+            {
+                var digestId = digest.Id;
+                _backgroundJobManager.Schedule<SendWeeklyDigestJob>(
+                    job => job.ExecuteAsync(digestId, CancellationToken.None)
+                    , TimeSpan.FromSeconds(sendSlot++));
+            }
+
+            return sendSlot;
+        }
+
+        private sealed record DigestPair(int LinkId, int ParentId, int StudentId);
 
         private void ClearCaches()
         {

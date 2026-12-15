@@ -28,6 +28,18 @@ public sealed class ArcadeSessionTests
         ArcadeSession.Start(5, 1, true, [Challenge("one", game)], new HashSet<string> { "one" },
             new Dictionary<string, DateTime>(), Now);
 
+    [Theory]
+    [InlineData("treasure-island", "02")]
+    [InlineData("treasure-island", "100")]
+    [InlineData("treasure-island", "3")]
+    [InlineData("treasure-island", "x")]
+    [InlineData("unknown", "2")]
+    public void RejectsInvalidIslandContent(string scene, string choice)
+    {
+        var content = new ArcadeContent("Pick one", [choice, "3", "5", "7"], 1, [], [[0]], "Reason", scene);
+        Assert.Throws<BadRequestException>(() => ArcadeChallenge.Create(1, "one", 1, ArcadeGame.Odd, content));
+    }
+
     [Fact]
     public void PracticeUsesLatestApprovedRevisionAndOnlyEligibleTopics()
     {

@@ -55,6 +55,9 @@ namespace QuizMate.Infrastructure.Data
         {
             base.OnModelCreating(builder);
 
+            // Trigram indexes let image cleanup find a public id inside stored URLs without scanning whole tables.
+            builder.HasPostgresExtension("pg_trgm");
+
             builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
             // Keep UTC timestamps aligned with InitialCreate and the default Npgsql mapping.

@@ -31,12 +31,13 @@ namespace QuizMate.Application.Leaderboards.Queries.QuizLeaderboards
             , CancellationToken cancellationToken)
         {
             await _quizPermissionChecker.EnsureCanReadAsync(quizId, cancellationToken);
-            await _quizLeaderboardManager.EnsurePopulatedAsync(quizId, cancellationToken);
 
             var currentUserId = _currentUser.Id;
-            var topEntries = await _leaderboardStore.GetTopAsync(quizId, request.Top, cancellationToken);
-            var currentUserRank = await _leaderboardStore.GetRankAsync(quizId, currentUserId, cancellationToken);
-            var totalRankedUsers = await _leaderboardStore.GetTotalCountAsync(quizId, cancellationToken);
+            var snapshot = await _leaderboardStore.GetSnapshotAsync(quizId, request.Top, currentUserId, cancellationToken)
+                ?? await _quizLeaderboardManager.LoadSnapshotAsync(quizId, request.Top, currentUserId, cancellationToken);
+            var topEntries = snapshot.Top;
+            var currentUserRank = snapshot.UserRank;
+            var totalRankedUsers = snapshot.TotalCount;
 
             var userIdsToLoad = topEntries.Select(entry => entry.UserId).ToHashSet();
             if (currentUserRank.HasValue)

@@ -69,6 +69,15 @@ namespace QuizMate.Infrastructure.Data.Configurations.Results
                 .HasDatabaseName("ix_result_pending_analytics")
                 .HasFilter("NOT analytics_processed");
 
+            // The partial index above only covers unprocessed results. This one serves lookups by user,
+            // the user foreign key, and a user's history newest first (GET results/mine).
+            entity.HasIndex(result => new { result.UserId, result.AttemptedAt })
+                .HasDatabaseName("ix_results_user_id_attempted_at");
+
+            // The admin result list and the analytics windows filter or sort by attempt time alone.
+            entity.HasIndex(result => result.AttemptedAt)
+                .HasDatabaseName("ix_results_attempted_at");
+
             entity.HasIndex(result => result.PublishedId)
                 .HasDatabaseName("ix_results_published_id");
 

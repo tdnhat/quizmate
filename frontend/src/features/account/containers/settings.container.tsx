@@ -1,3 +1,8 @@
+import { useDevelopmentMode } from '@/shared/hooks/use-development-mode';
+import { Link } from 'react-router-dom';
+import { hasRole } from '@/shared/auth/permissions';
+import { Switch } from '@/shared/ui/switch';
+import { Button } from '@/shared/ui/button';
 import { UnsavedChangesGuard } from '@/shared/ui/unsaved-changes-guard';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { useEffect } from 'react';
@@ -42,6 +47,7 @@ export function SettingsContainer() {
 
 function SettingsContent() {
 	const { user } = useSession();
+	const [development, setDevelopment] = useDevelopmentMode(user?.id);
 	const updateProfileMutation = useUpdateProfileMutation();
 	const uploadAvatarMutation = useUploadAvatarMutation();
 	const deleteAvatarMutation = useDeleteAvatarMutation();
@@ -96,6 +102,7 @@ function SettingsContent() {
 			if (isApiError(error)) {
 				const mapped = applyApiFormErrors(error, {
 					setError: profileForm.setError,
+					setFocus: profileForm.setFocus,
 					knownFields: PROFILE_FIELDS,
 					codeFieldMap: {
 						DuplicateEmail: 'email',
@@ -116,6 +123,7 @@ function SettingsContent() {
 			if (isApiError(error)) {
 				const mapped = applyApiFormErrors(error, {
 					setError: passwordForm.setError,
+					setFocus: passwordForm.setFocus,
 					knownFields: PASSWORD_FIELDS,
 				});
 				if (mapped) return;
@@ -202,6 +210,35 @@ function SettingsContent() {
 						<ThemeModeControl />
 					</CardContent>
 				</Card>
+				{hasRole(user, 'Student') && (
+					<Card>
+						<CardHeader>
+							<div className="flex items-center justify-between gap-4">
+								<CardTitle role="heading" aria-level={2} id="development-title">
+									{ACCOUNT_SETTINGS_MESSAGES.developmentMode}
+								</CardTitle>
+								<Switch
+									checked={development}
+									onCheckedChange={setDevelopment}
+									aria-labelledby="development-title"
+									aria-describedby="development-description"
+								/>
+							</div>
+							<CardDescription id="development-description">
+								{ACCOUNT_SETTINGS_MESSAGES.developmentDescription}
+							</CardDescription>
+						</CardHeader>
+						{development && (
+							<CardContent>
+								<Button variant="outline" asChild>
+									<Link to={APP_ROUTES.arcade}>
+										{ACCOUNT_SETTINGS_MESSAGES.openArcade}
+									</Link>
+								</Button>
+							</CardContent>
+						)}
+					</Card>
+				)}
 			</div>
 		</div>
 	);

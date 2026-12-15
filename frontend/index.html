@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>QuizMate</title>
     <script>
-      // Apply the saved Light/Dark choice before first paint (key: THEME_PREFERENCE_KEY).
+      // Apply the saved theme before first paint. Keep the storage key in sync with THEME_PREFERENCE_KEY.
       try {
         var mode = localStorage.getItem('quizmate-theme');
         if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);

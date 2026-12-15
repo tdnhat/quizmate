@@ -445,6 +445,42 @@ public sealed class FamilyTests(QuizMateApiFactory api)
     #region Failure cases
 
     [Fact]
+    public async Task AcceptInvite_TooManyAttempts_ReturnsTooManyRequests()
+    {
+        var student = await api.CreateUserAsync("student");
+
+        // The default limit: 20 codes per user every 15 minutes, counted whether or not the code exists
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            await (await AcceptAsync(student, $"NOPE{attempt:0000}")).ShouldHaveStatus(HttpStatusCode.NotFound);
+        }
+
+        var invite = await CreateInviteAsync(await CreateParentAsync());
+        var limited = await AcceptAsync(student, invite.InviteCode);
+
+        await limited.ShouldHaveStatus(HttpStatusCode.TooManyRequests);
+        Assert.True(limited.Headers.RetryAfter?.Delta > TimeSpan.Zero);
+    }
+
+    [Fact]
+    public async Task UpgradeManagedChild_TooManyEmails_ReturnsTooManyRequests()
+    {
+        var parent = await CreateParentAsync();
+        var child = await CreateChildAsync(parent);
+
+        // The default limit: 5 upgrade emails per parent an hour
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            await (await UpgradeAsync(parent, child.StudentId, $"{Guid.NewGuid():N}@example.com"))
+                .ShouldHaveStatus(HttpStatusCode.NoContent);
+        }
+
+        var limited = await UpgradeAsync(parent, child.StudentId, $"{Guid.NewGuid():N}@example.com");
+
+        await limited.ShouldHaveStatus(HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
     public async Task CreateManagedChild_StudentCaller_ReturnsForbidden()
     {
         var student = await api.CreateUserAsync("student");

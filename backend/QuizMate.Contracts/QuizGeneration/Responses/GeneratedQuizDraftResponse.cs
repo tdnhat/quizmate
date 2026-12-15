@@ -15,6 +15,9 @@ namespace QuizMate.Contracts.QuizGeneration.Responses
     {
         public int? CurriculumId { get; init; }
         public int? GradeId { get; init; }
+
+        /// <summary>Questions asked for that the AI did not return in usable form; the draft carries the rest.</summary>
+        public int MissingQuestionCount { get; init; }
     }
 
     public sealed record GeneratedQuizQuestionResponse(

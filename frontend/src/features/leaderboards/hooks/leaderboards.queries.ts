@@ -6,6 +6,10 @@ import { useRealtime } from '@/shared/api/realtime/use-realtime';
 import { useSession } from '@/shared/auth/use-session';
 import { leaderboardsApi } from '../api/leaderboards.api';
 import type { QuizLeaderboardResponse } from '../models/response/leaderboard.response';
+import {
+	applyLeaderboardUpdate,
+	type QuizLeaderboardUpdatedMessage,
+} from '../utils/leaderboard-update.utility';
 import { leaderboardsKeys } from './leaderboards.keys';
 
 /**
@@ -13,11 +17,13 @@ import { leaderboardsKeys } from './leaderboards.keys';
  * The hub subscription belongs to this browser's realtime connection (its id rides on the
  * request), so the hook opens the shared connection first when no other screen has.
  * `isLive` is false when connecting or subscribing failed: the list is still correct
- * but only refreshes on reload.
+ * but only refreshes on reload. After a reconnect it subscribes again and reloads, since
+ * pushes sent while it was offline are lost.
  */
 export function useQuizLeaderboard(quizId: number, enabled: boolean, top = 10) {
 	const queryClient = useQueryClient();
-	const { token } = useSession();
+	const { token, user } = useSession();
+	const currentUserId = user?.id;
 	const [isLive, setIsLive] = useState(true);
 
 	const query = useQuery({
@@ -49,19 +55,27 @@ export function useQuizLeaderboard(quizId: number, enabled: boolean, top = 10) {
 		};
 	}, [enabled, quizId, token]);
 
-	useRealtime<QuizLeaderboardResponse>(
+	useRealtime<QuizLeaderboardUpdatedMessage>(
 		WebSocketAction.QuizLeaderboard,
 		[MessageContentType.QuizLeaderboardUpdated],
 		(payload) => {
 			if (payload && payload.quizId === quizId) {
-				queryClient.setQueryData(leaderboardsKeys.quiz(quizId, top), payload);
+				queryClient.setQueryData<QuizLeaderboardResponse>(
+					leaderboardsKeys.quiz(quizId, top),
+					(previous) => applyLeaderboardUpdate(previous, payload, top, currentUserId),
+				);
 			}
 		},
 		{
 			enabled: enabled && quizId > 0,
 			onReconnected: () => {
 				leaderboardsApi.subscribe(quizId).then(
-					() => setIsLive(true),
+					() => {
+						setIsLive(true);
+						void queryClient.invalidateQueries({
+							queryKey: leaderboardsKeys.quiz(quizId, top),
+						});
+					},
 					() => setIsLive(false),
 				);
 			},

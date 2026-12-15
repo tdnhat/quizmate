@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { classroomsApi } from '../api/classrooms.api';
 import { CLASSROOM_MESSAGES as M } from '../configurations/messages.const';
-import type { Classroom } from '../models/classrooms';
+import type { Classroom } from '../models/response/classroom.response';
 import { ClassroomsContainer } from './classrooms.container';
 import { MemberPicker } from '../views/member-picker.view';
 
@@ -32,13 +32,13 @@ const room: Classroom = {
 	createdAt: '2026-12-13T00:00:00Z',
 	membershipStatus: 'Pending',
 };
-function renderList() {
+function renderList(entry = '/classrooms?tab=teaching') {
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 	});
 	return render(
 		<QueryClientProvider client={client}>
-			<MemoryRouter initialEntries={['/classrooms?tab=teaching']}>
+			<MemoryRouter initialEntries={[entry]}>
 				<ClassroomsContainer />
 			</MemoryRouter>
 		</QueryClientProvider>,
@@ -48,9 +48,24 @@ describe('Classroom enrollment', () => {
 	beforeEach(() => {
 		vi.restoreAllMocks();
 	});
+	it('restores page two and preserves archived visibility when searching', async () => {
+		const user = userEvent.setup();
+		const enrolled = vi.spyOn(classroomsApi, 'enrolled').mockResolvedValue({
+			items: [room], page: 2, pageSize: 50, totalCount: 51,
+		});
+		renderList('/classrooms?tab=enrolled&search=Geo&archived=1&page=2&pageSize=50');
+		await screen.findByText(room.name);
+		const filter = { page: 2, pageSize: 50, search: 'Geo', includeArchived: true };
+		expect(enrolled).toHaveBeenCalledWith(filter);
+		await user.type(screen.getByLabelText(M.search), 'm');
+		await waitFor(() => expect(enrolled).toHaveBeenLastCalledWith({
+			...filter, search: 'Geom', page: 1,
+		}));
+	});
+
 	it('keeps a pending student out of the classroom until approval', async () => {
 		const teaching = vi.spyOn(classroomsApi, 'teaching');
-		const page = { items: [room], page: 1, pageSize: 12, totalCount: 1 };
+		const page = { items: [room], page: 1, pageSize: 20, totalCount: 1 };
 		vi.spyOn(classroomsApi, 'enrolled')
 			.mockResolvedValueOnce(page)
 			.mockResolvedValue({ ...page, items: [{ ...room, membershipStatus: 'Active' }] });

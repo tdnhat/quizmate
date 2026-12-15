@@ -30,7 +30,7 @@ namespace QuizMate.Application.Results.Queries.Results
             _timeProvider = timeProvider;
         }
 
-        public Task<PagingResult<ResultResponse>> ListAllAsync(ListAllResultsRequest request, CancellationToken cancellationToken)
+        public Task<PagingResult<ResultSummaryResponse>> ListAllAsync(ListAllResultsRequest request, CancellationToken cancellationToken)
         {
             if (!_currentUser.IsAdmin)
             {
@@ -48,10 +48,11 @@ namespace QuizMate.Application.Results.Queries.Results
             }
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
-                var term = request.Search.Trim().ToLowerInvariant();
-                query = query.Where(result => result.User.DisplayName.ToLower().Contains(term)
-                    || result.User.UserName!.ToLower().Contains(term)
-                    || result.Publication.Title.ToLower().Contains(term));
+                // Contains translates to ILIKE, so no ToLower: it would wrap the columns in lower().
+                var term = request.Search.Trim();
+                query = query.Where(result => result.User.DisplayName.Contains(term)
+                    || result.User.UserName!.Contains(term)
+                    || result.Publication.Title.Contains(term));
             }
 
             var ordered = (request.SortBy, request.IsDescending) switch
@@ -64,7 +65,7 @@ namespace QuizMate.Application.Results.Queries.Results
             return ListPageAsync(ordered, request, cancellationToken, includeStudentName: true);
         }
 
-        public Task<PagingResult<ResultResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken)
+        public Task<PagingResult<ResultSummaryResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
             var ordered = _resultRepo.GetQuery(result => result.UserId == userId)
@@ -72,16 +73,20 @@ namespace QuizMate.Application.Results.Queries.Results
             return ListPageAsync(ordered, request, cancellationToken);
         }
 
-        private async Task<PagingResult<ResultResponse>> ListPageAsync(
+        private async Task<PagingResult<ResultSummaryResponse>> ListPageAsync(
             IOrderedQueryable<Result> query, PagingRequest request, CancellationToken cancellationToken
             , bool includeStudentName = false)
         {
             var page = await query.ThenByDescending(result => result.Id)
                 .AsNoTracking()
-                .AsSplitQuery()
-                .Select(ResultResponse.GetSelection(includeStudentName))
+                .Select(ResultSummaryResponse.GetSelection(includeStudentName))
                 .ToPagingResultAsync(request, cancellationToken);
-            await PrepareResultsAsync(page.Items, cancellationToken);
+
+            var hiddenAssignmentIds = await GetHiddenAssignmentIdsAsync(page.Items.Select(result => (result.UserId, result.AssignmentId)), cancellationToken);
+            foreach (var result in page.Items.Where(result => IsHidden(result.UserId, result.AssignmentId, hiddenAssignmentIds)))
+            {
+                result.HideTotals();
+            }
             return page;
         }
 
@@ -113,7 +118,6 @@ namespace QuizMate.Application.Results.Queries.Results
 
         private async Task PrepareResultsAsync(IReadOnlyCollection<ResultResponse> results, CancellationToken cancellationToken)
         {
-            var callerId = _currentUser.Id;
             var originalIds = results.Where(result => result.RetryOfResultId.HasValue)
                 .Select(result => result.RetryOfResultId!.Value)
                 .Distinct()
@@ -135,6 +139,18 @@ namespace QuizMate.Application.Results.Queries.Results
                 }
             }
 
+            var hiddenAssignmentIds = await GetHiddenAssignmentIdsAsync(results.Select(result => (result.UserId, result.AssignmentId)), cancellationToken);
+            foreach (var result in results.Where(result => IsHidden(result.UserId, result.AssignmentId, hiddenAssignmentIds)))
+            {
+                HideAnswers(result);
+            }
+        }
+
+        /// <summary>The caller's own assignment attempts stay hidden until the assignment reveals its answers.</summary>
+        private async Task<IReadOnlySet<int>> GetHiddenAssignmentIdsAsync(
+            IEnumerable<(int UserId, int? AssignmentId)> results, CancellationToken cancellationToken)
+        {
+            var callerId = _currentUser.Id;
             var assignmentIds = results
                 .Where(result => result.UserId == callerId && result.AssignmentId.HasValue)
                 .Select(result => result.AssignmentId!.Value)
@@ -142,32 +158,28 @@ namespace QuizMate.Application.Results.Queries.Results
                 .ToList();
             if (assignmentIds.Count == 0)
             {
-                return;
+                return new HashSet<int>();
             }
 
             var now = _timeProvider.GetUtcNow().UtcDateTime;
             var assignments = await _assignmentRepo.GetQuery(assignment => assignmentIds.Contains(assignment.Id))
                 .AsNoTracking()
                 .ToListAsync(cancellationToken);
-            var hiddenAssignmentIds = assignments
+            return assignments
                 .Where(assignment => !assignment.AreAnswersRevealed(now))
                 .Select(assignment => assignment.Id)
                 .ToHashSet();
-
-            foreach (var result in results.Where(result =>
-                result.UserId == callerId
-                && result.AssignmentId.HasValue
-                && hiddenAssignmentIds.Contains(result.AssignmentId.Value)))
-            {
-                HideAnswers(result);
-            }
         }
+
+        private bool IsHidden(int userId, int? assignmentId, IReadOnlySet<int> hiddenAssignmentIds)
+            => userId == _currentUser.Id
+                && assignmentId.HasValue
+                && hiddenAssignmentIds.Contains(assignmentId.Value);
 
         private static void HideAnswers(ResultResponse result)
         {
-            result.AnswersRevealed = false;
-
             // Totals change with each answer, so comparing attempts would reveal which answers are correct.
+            result.AnswersRevealed = false;
             result.Score = 0m;
             result.CorrectAnswersCount = 0;
             result.IncorrectAnswersCount = 0;

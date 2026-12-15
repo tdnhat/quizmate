@@ -5,5 +5,11 @@ namespace QuizMate.Domain.Enums
         LoginFailure,
 
         QuizGeneration,
+
+        ImageUpload,
+
+        CodeRedemption,
+
+        ChildUpgradeEmail,
     }
 }

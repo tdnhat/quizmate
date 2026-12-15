@@ -8,7 +8,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageHeader } from '@/shared/ui/page-header';
 import { ADMIN_MESSAGES as M } from '../configurations/messages.const';
-import { managementFilter } from '../models/admin';
+import { managementFilter } from '../mappers/admin-list.mapper';
 import { useManagedQuizzes } from '../hooks/quizzes.queries';
 import { AdminTable } from '../views/admin-table.view';
 

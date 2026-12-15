@@ -2,6 +2,7 @@ import type { PagingParams } from '@/shared/types/paging';
 
 /** `ListSubjectsRequest`. Without `isActive` the backend returns active subjects only. */
 export interface ListSubjectsRequest extends PagingParams {
+	discover?: boolean;
 	search?: string;
 	curriculumId?: number;
 	gradeId?: number;

@@ -153,7 +153,7 @@ export function DataTable<T>({
 				className,
 			)}
 		>
-			<Table aria-busy={isLoading || undefined}>
+			<Table scrollLabel={caption} aria-busy={isLoading || undefined}>
 				{caption && <caption className="sr-only">{caption}</caption>}
 				<TableHeader>
 					<TableRow>

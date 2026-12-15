@@ -25,14 +25,8 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
         {
             var callerId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
-            var query = _questionBankRepo.GetQuery().AsNoTracking();
-
-            query = request.Scope?.ToLowerInvariant() switch
-            {
-                "public" => query.Where(bankItem => bankItem.IsPublic),
-                "all" => isAdmin ? query : query.Where(bankItem => bankItem.IsPublic || bankItem.OwnerId == callerId),
-                _ => query.Where(bankItem => bankItem.OwnerId == callerId),
-            };
+            var scope = QuestionBankScopes.Parse(request.Scope, QuestionBankScope.Mine);
+            var query = _questionBankRepo.GetScopedQuery(scope, callerId, isAdmin).AsNoTracking();
 
             if (request.SubjectId.HasValue)
             {
@@ -79,7 +73,8 @@ namespace QuizMate.Application.QuestionBank.Queries.QuestionBank
             var callerId = _currentUser.Id;
             var isAdmin = _currentUser.IsAdmin;
 
-            return await _questionBankRepo.GetAccessibleByIdQuery(id, callerId, isAdmin)
+            return await _questionBankRepo.GetScopedQuery(QuestionBankScope.All, callerId, isAdmin)
+                    .Where(item => item.Id == id)
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Select(QuestionBankItemResponse.GetSelection())

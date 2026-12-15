@@ -71,10 +71,11 @@ export function TopicFormContainer({
 						type: 'server',
 						message: error.message || TOPIC_MESSAGES.duplicateNameError,
 					});
+					requestAnimationFrame(() => form.setFocus('name'));
 					return;
 				}
 				if (
-					applyApiFormErrors(error, { setError: form.setError, knownFields: FORM_FIELDS })
+					applyApiFormErrors(error, { setError: form.setError, setFocus: form.setFocus, knownFields: FORM_FIELDS })
 				) {
 					return;
 				}

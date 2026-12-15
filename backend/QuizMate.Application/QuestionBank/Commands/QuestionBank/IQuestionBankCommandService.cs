@@ -13,7 +13,5 @@ namespace QuizMate.Application.QuestionBank.Commands.QuestionBank
         Task DeleteAsync(int id, CancellationToken cancellationToken);
 
         Task<SaveQuizDraftResponse> ImportIntoQuizDraftAsync(int quizId, ImportFromBankRequest request, CancellationToken cancellationToken);
-
-        Task<int> GenerateQuizFromMatrixAsync(GenerateQuizFromMatrixRequest request, CancellationToken cancellationToken);
     }
 }

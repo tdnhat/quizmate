@@ -29,6 +29,7 @@ export interface ArcadeFeedbackResponse {
 }
 
 export interface ArcadeItemResponse {
+	scene?: string | null;
 	position: number;
 	isRetry: boolean;
 	game: ArcadeGame;
@@ -68,4 +69,12 @@ export interface ArcadeHistoryResponse {
 	total: number;
 	firstCorrect: number;
 	corrected: number;
+}
+
+export interface TreasureProgress {
+	version: number;
+	stars: number[];
+	coins: number[][];
+	ended: boolean;
+	run: { level: number; stage: number; solved?: number[] | null; misses: number[] } | null;
 }

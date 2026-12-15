@@ -1,0 +1,178 @@
+{
+  "topicId": 0,
+  "challenges": [
+    {
+      "code": "island-prime-1",
+      "revision": 1,
+      "scene": "treasure-island",
+      "game": "odd",
+      "prompt": "Nhặt số nguyên tố duy nhất.",
+      "choices": [
+        "9",
+        "7",
+        "15",
+        "21"
+      ],
+      "slots": 1,
+      "steps": [],
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "explanation": "7 chỉ có hai ước dương là 1 và 7."
+    },
+    {
+      "code": "island-prime-2",
+      "revision": 1,
+      "scene": "treasure-island",
+      "game": "build",
+      "prompt": "Nhặt các số nguyên tố theo thứ tự tăng dần.",
+      "choices": [
+        "7",
+        "6",
+        "9",
+        "2"
+      ],
+      "slots": 2,
+      "steps": [],
+      "accepted": [
+        [
+          3,
+          0
+        ]
+      ],
+      "explanation": "2 và 7 là các số nguyên tố theo thứ tự tăng dần."
+    },
+    {
+      "code": "island-prime-3",
+      "revision": 1,
+      "scene": "treasure-island",
+      "game": "odd",
+      "prompt": "Nhặt hợp số duy nhất.",
+      "choices": [
+        "11",
+        "17",
+        "25",
+        "19"
+      ],
+      "slots": 1,
+      "steps": [],
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "explanation": "25 chia hết cho 5."
+    },
+    {
+      "code": "island-prime-4",
+      "revision": 1,
+      "scene": "treasure-island",
+      "game": "build",
+      "prompt": "Nhặt các số nguyên tố theo thứ tự tăng dần.",
+      "choices": [
+        "13",
+        "8",
+        "3",
+        "15"
+      ],
+      "slots": 2,
+      "steps": [],
+      "accepted": [
+        [
+          2,
+          0
+        ]
+      ],
+      "explanation": "3 và 13 là các số nguyên tố theo thứ tự tăng dần."
+    },
+    {
+      "code": "island-prime-5",
+      "revision": 1,
+      "scene": "treasure-island",
+      "game": "odd",
+      "prompt": "Nhặt hợp số duy nhất.",
+      "choices": [
+        "2",
+        "5",
+        "9",
+        "7"
+      ],
+      "slots": 1,
+      "steps": [],
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "explanation": "9 chia hết cho 3."
+    },
+    {
+      "code": "island-prime-6",
+      "revision": 1,
+      "scene": "treasure-island",
+      "game": "build",
+      "prompt": "Nhặt các số nguyên tố theo thứ tự tăng dần.",
+      "choices": [
+        "11",
+        "4",
+        "7",
+        "2"
+      ],
+      "slots": 3,
+      "steps": [],
+      "accepted": [
+        [
+          3,
+          2,
+          0
+        ]
+      ],
+      "explanation": "Các số nguyên tố tăng dần là 2, 7 và 11."
+    },
+    {
+      "code": "island-prime-7",
+      "revision": 1,
+      "scene": "treasure-island",
+      "game": "odd",
+      "prompt": "Nhặt số nguyên tố duy nhất.",
+      "choices": [
+        "27",
+        "33",
+        "23",
+        "49"
+      ],
+      "slots": 1,
+      "steps": [],
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "explanation": "23 chỉ có hai ước dương là 1 và 23."
+    },
+    {
+      "code": "island-prime-8",
+      "revision": 1,
+      "scene": "treasure-island",
+      "game": "build",
+      "prompt": "Nhặt các số nguyên tố theo thứ tự tăng dần.",
+      "choices": [
+        "19",
+        "21",
+        "17",
+        "9"
+      ],
+      "slots": 2,
+      "steps": [],
+      "accepted": [
+        [
+          2,
+          0
+        ]
+      ],
+      "explanation": "17 và 19 là các số nguyên tố theo thứ tự tăng dần."
+    }
+  ]
+}

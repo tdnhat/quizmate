@@ -54,14 +54,15 @@ internal static class DependencyInjection
 
         services.AddControllers();
 
-        // Azure App Service terminates TLS and has no fixed frontend addresses.
-        // Trust only the rightmost forwarded hop.
+        // Keep loopback defaults and accept forwarded client addresses only from configured proxies.
         services.Configure<ForwardedHeadersOptions>(options =>
         {
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
             options.ForwardLimit = 1;
-            options.KnownNetworks.Clear();
-            options.KnownProxies.Clear();
+            foreach (var address in configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+            {
+                options.KnownProxies.Add(System.Net.IPAddress.Parse(address));
+            }
         });
 
         services.AddHttpContextAccessor();

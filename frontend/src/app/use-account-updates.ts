@@ -27,10 +27,10 @@ export function useAccountUpdates() {
 			else void client.invalidateQueries({ queryKey });
 		};
 		if (code !== Code.WeeklyDigestReady) {
-			refreshKey(assignmentKeys.all);
+			refreshKey(assignmentKeys.records(id));
 			if (access || !code) refreshKey(classroomKeys.all);
 			// Preserve the in-progress editor while REST rechecks the attempt.
-			void client.invalidateQueries({ queryKey: ['assignment-take', id] });
+			void client.invalidateQueries({ queryKey: assignmentKeys.attempts(id) });
 		}
 		if (code !== Code.AssignmentsChanged)
 			refreshKey(access || !code ? familyKeys.account(id) : familyKeys.reports(id));

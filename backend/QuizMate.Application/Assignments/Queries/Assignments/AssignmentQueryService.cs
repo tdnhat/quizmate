@@ -2,11 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using QuizMate.Application.Abstractions;
 using QuizMate.Application.Classrooms;
 using QuizMate.Application.Common;
-using QuizMate.Application.Quizzes.Preparation;
 using QuizMate.Contracts.Assignments.Requests;
 using QuizMate.Contracts.Assignments.Responses;
 using QuizMate.Contracts.Common;
 using QuizMate.Contracts.Quizzes.Responses;
+using QuizMate.Domain.Assignments;
 using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Classrooms.Repositories;
@@ -44,8 +44,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             , ListAssignmentsRequest request
             , CancellationToken cancellationToken)
         {
-            var classroom = await _classroomPermissionChecker.EnsureCanAccessAsync(classroomId, cancellationToken);
-            var isManager = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
+            var isManager = await _classroomPermissionChecker.EnsureReadAccessAsync(classroomId, cancellationToken);
             var callerId = _currentUser.Id;
 
             var query = (isManager
@@ -63,11 +62,13 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             return page;
         }
 
-        public async Task<PagingResult<AssignmentResponse>> ListMineAsync(ListAssignmentsRequest request, CancellationToken cancellationToken)
+        public async Task<PagingResult<AssignmentResponse>> ListMineAsync(ListMyAssignmentsRequest request, CancellationToken cancellationToken)
         {
             var studentId = _currentUser.Id;
-            var query = _assignmentRepo.GetActiveTargetedByStudentQuery(studentId)
-                .AsNoTracking();
+            var query = request.Upcoming
+                ? _assignmentRepo.GetPendingForStudentQuery(studentId, _timeProvider.GetUtcNow().UtcDateTime)
+                    .Where(assignment => !_currentUser.IsAdmin && assignment.Classroom.TeacherId != studentId)
+                : _assignmentRepo.GetActiveTargetedByStudentQuery(studentId);
             var page = await ApplyFiltersAndPageAsync(query, request, cancellationToken);
             HideTargetStudents(page.Items);
             return page;
@@ -81,8 +82,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Assignment not found.");
 
-            var classroom = await _classroomPermissionChecker.EnsureCanAccessAsync(assignment.ClassroomId, cancellationToken);
-            var isManager = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
+            var isManager = await _classroomPermissionChecker.EnsureReadAccessAsync(assignment.ClassroomId, cancellationToken);
             if (!isManager)
             {
                 var visible = await _assignmentRepo.GetTargetedToStudentQuery(_currentUser.Id)
@@ -100,23 +100,35 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
 
         public async Task<TakeQuizResponse> GetTakeQuizAsync(int id, CancellationToken cancellationToken)
         {
+            var callerId = _currentUser.Id;
+            var targeted = _assignmentRepo.GetTargetedToStudentQuery(callerId);
+            var active = _classroomMemberRepo.GetActiveClassroomIdsQuery(callerId);
             var assignment = await _assignmentRepo.GetQuery(candidate => candidate.Id == id)
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(cancellationToken)
+                .Select(candidate => new
+                {
+                    candidate.ShuffleQuestions, candidate.ShuffleAnswers, candidate.Status, candidate.StartAt,
+                    candidate.Mode, candidate.ShowCorrectAnswersAfterDue, candidate.DueAt,
+                    Manager = _currentUser.IsAdmin || candidate.Classroom.TeacherId == callerId,
+                    Active = active.Contains(candidate.ClassroomId),
+                    Targeted = targeted.Any(item => item.Id == candidate.Id),
+                })
+                .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Assignment not found.");
 
-            var classroom = await _classroomPermissionChecker.EnsureCanAccessAsync(assignment.ClassroomId, cancellationToken);
-            var isManager = _currentUser.IsAdmin || classroom.IsOwnedBy(_currentUser.Id);
-            if (!isManager)
+            if (!assignment.Manager)
             {
-                var visible = await _assignmentRepo.GetTargetedToStudentQuery(_currentUser.Id)
-                    .AnyAsync(candidate => candidate.Id == id, cancellationToken);
-                if (!visible)
+                if (!assignment.Active)
+                {
+                    throw new NotFoundException("Classroom not found.");
+                }
+
+                if (!assignment.Targeted)
                 {
                     throw new NotFoundException("Assignment not found.");
                 }
 
-                assignment.EnsureSubmittable(_timeProvider.GetUtcNow().UtcDateTime);
+                Assignment.EnsureSubmittable(assignment.Status, assignment.StartAt, assignment.Mode,
+                    assignment.ShowCorrectAnswersAfterDue, assignment.DueAt, _timeProvider.GetUtcNow().UtcDateTime);
             }
 
             var takeQuiz = await _assignmentRepo.GetQuery(candidate => candidate.Id == id)
@@ -126,29 +138,7 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                     .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException("Quiz not found.");
 
-            var callerId = _currentUser.Id;
-            foreach (var question in takeQuiz.Questions)
-            {
-                if (!Enum.TryParse<QuestionType>(question.QuestionType, out var questionType))
-                {
-                    continue;
-                }
-
-                TakeQuizQuestionPreparerFactory.Find(questionType)?.Prepare(question, callerId);
-
-                if (assignment.ShuffleAnswers
-                    && questionType is QuestionType.SingleChoice or QuestionType.MultipleChoice or QuestionType.TrueFalse)
-                {
-                    var answerSeed = unchecked(((assignment.Id * 397) ^ question.Id) * 397 ^ callerId);
-                    TakeQuizShuffle.Apply(question.Answers, answerSeed);
-                }
-            }
-
-            if (assignment.ShuffleQuestions)
-            {
-                TakeQuizShuffle.Apply(takeQuiz.Questions, unchecked((assignment.Id * 397) ^ callerId));
-            }
-
+            AssignmentQuizPreparer.Prepare(takeQuiz, id, callerId, assignment.ShuffleAnswers, assignment.ShuffleQuestions);
             return takeQuiz;
         }
 
@@ -168,73 +158,31 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
 
             await _classroomPermissionChecker.EnsureCanManageAsync(assignment.ClassroomId, cancellationToken);
 
-            var activeMembers = await _classroomMemberRepo.GetActiveByClassroomQuery(assignment.ClassroomId)
-                .AsNoTracking()
-                .Select(member => new
-                {
-                    member.StudentId,
-                    UserName = member.Student.UserName ?? string.Empty,
-                    member.Student.DisplayName,
-                })
-                .OrderBy(member => member.DisplayName)
-                .ThenBy(member => member.StudentId)
-                .ToListAsync(cancellationToken);
+            var activeMembers = await _classroomMemberRepo.ListActiveStudentsAsync(assignment.ClassroomId, cancellationToken);
 
             var targetedIds = assignment.ResolveTargetedStudentIds(activeMembers.Select(member => member.StudentId));
 
-            var results = await _resultRepo.GetByAssignmentQuery(assignmentId)
-                .AsNoTracking()
-                .Select(result => new
-                {
-                    result.UserId,
-                    result.Score,
-                    result.MaxScore,
-                    result.AttemptedAt,
-                })
-                .ToListAsync(cancellationToken);
+            var grades = await AssignmentGrade.Summarize(_resultRepo.GetByAssignmentQuery(assignmentId))
+                .ToDictionaryAsync(grade => grade.StudentId, cancellationToken);
 
-            var resultsByStudent = results.GroupBy(result => result.UserId)
-                .ToDictionary(group => group.Key, group => group.ToList());
-
-            var summaries = new List<AssignmentSubmissionSummaryResponse>();
-            foreach (var member in activeMembers.Where(member => targetedIds.Contains(member.StudentId)))
+            return activeMembers.Where(member => targetedIds.Contains(member.StudentId)).Select(member =>
             {
-                if (!resultsByStudent.TryGetValue(member.StudentId, out var studentResults) || studentResults.Count == 0)
-                {
-                    summaries.Add(new AssignmentSubmissionSummaryResponse
-                    {
-                        StudentId = member.StudentId,
-                        UserName = member.UserName,
-                        DisplayName = member.DisplayName,
-                        AttemptCount = 0,
-                        SubmissionStatus = "NotStarted",
-                    });
-                    continue;
-                }
-
-                var best = studentResults
-                    .OrderByDescending(result => result.MaxScore > 0 ? result.Score / result.MaxScore : 0m)
-                    .ThenByDescending(result => result.Score)
-                    .First();
-                var lastSubmittedAt = studentResults.Max(result => result.AttemptedAt);
-                var isLate = assignment.DueAt.HasValue && lastSubmittedAt > assignment.DueAt.Value;
-
-                summaries.Add(new AssignmentSubmissionSummaryResponse
+                grades.TryGetValue(member.StudentId, out var grade);
+                var status = AssignmentGrade.Status(grade, assignment.DueAt);
+                return new AssignmentSubmissionSummaryResponse
                 {
                     StudentId = member.StudentId,
                     UserName = member.UserName,
                     DisplayName = member.DisplayName,
-                    AttemptCount = studentResults.Count,
-                    BestScore = best.Score,
-                    MaxScore = best.MaxScore,
-                    BestPassRate = best.MaxScore > 0 ? (double)(best.Score / best.MaxScore) : 0d,
-                    LastSubmittedAt = lastSubmittedAt,
-                    IsLate = isLate,
-                    SubmissionStatus = isLate ? "Late" : "Submitted",
-                });
-            }
-
-            return summaries;
+                    AttemptCount = grade?.AttemptCount ?? 0,
+                    BestScore = grade?.BestScore,
+                    MaxScore = grade?.MaxScore,
+                    BestPassRate = grade?.BestPassRate,
+                    LastSubmittedAt = grade?.LastSubmittedAt,
+                    IsLate = status == SubmissionStatus.Late,
+                    SubmissionStatus = status.ToString(),
+                };
+            }).ToList();
         }
 
         public async Task<ClassroomGradebookResponse> GetClassroomGradebookAsync(int classroomId, CancellationToken cancellationToken)
@@ -267,67 +215,29 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             var targetedByAssignment = assignmentRows.ToDictionary(row => row.Column.AssignmentId
                 , row => Assignment.ResolveExplicitTargetIds(row.TargetType, row.GroupStudentIds, row.TargetStudentIds));
 
-            var students = await _classroomMemberRepo.GetActiveByClassroomQuery(classroomId)
-                .AsNoTracking()
-                .OrderBy(member => member.Student.DisplayName)
-                .ThenBy(member => member.StudentId)
-                .Select(member => new
-                {
-                    member.StudentId,
-                    UserName = member.Student.UserName ?? string.Empty,
-                    member.Student.DisplayName,
-                })
-                .ToListAsync(cancellationToken);
+            var students = await _classroomMemberRepo.ListActiveStudentsAsync(classroomId, cancellationToken);
 
             var assignmentIds = assignments.Select(column => column.AssignmentId).ToList();
-            var results = assignmentIds.Count == 0
-                ? []
-                : await _resultRepo.GetByAssignmentsQuery(assignmentIds)
-                    .AsNoTracking()
-                    .Select(result => new
-                    {
-                        AssignmentId = result.AssignmentId!.Value,
-                        result.UserId,
-                        result.Score,
-                        result.MaxScore,
-                        result.AttemptedAt,
-                    })
-                    .ToListAsync(cancellationToken);
-
-            var dueByAssignment = assignments.ToDictionary(column => column.AssignmentId, column => column.DueAt);
-            var lookup = results
-                .GroupBy(result => (result.UserId, result.AssignmentId))
-                .ToDictionary(group => group.Key, group => group.ToList());
+            var grades = assignmentIds.Count == 0
+                ? new Dictionary<(int, int), AssignmentGrade>()
+                : await AssignmentGrade.Summarize(_resultRepo.GetByAssignmentsQuery(assignmentIds))
+                    .ToDictionaryAsync(grade => (grade.StudentId, grade.AssignmentId), cancellationToken);
 
             var rows = students.Select(student =>
             {
                 var cells = assignments.Select(column =>
                 {
-                    if (!lookup.TryGetValue((student.StudentId, column.AssignmentId), out var attempts) || attempts.Count == 0)
-                    {
-                        var targeted = targetedByAssignment[column.AssignmentId];
-                        return new GradebookCell
-                        {
-                            AssignmentId = column.AssignmentId,
-                            AttemptCount = 0,
-                            SubmissionStatus = targeted == null || targeted.Contains(student.StudentId) ? "NotStarted" : "NotAssigned",
-                        };
-                    }
-
-                    var best = attempts
-                        .OrderByDescending(attempt => attempt.MaxScore > 0 ? attempt.Score / attempt.MaxScore : 0m)
-                        .First();
-                    var dueAt = dueByAssignment[column.AssignmentId];
-                    var isLate = dueAt.HasValue && attempts.Max(attempt => attempt.AttemptedAt) > dueAt.Value;
-
+                    grades.TryGetValue((student.StudentId, column.AssignmentId), out var grade);
+                    var targets = targetedByAssignment[column.AssignmentId];
+                    var targeted = targets == null || targets.Contains(student.StudentId);
                     return new GradebookCell
                     {
                         AssignmentId = column.AssignmentId,
-                        AttemptCount = attempts.Count,
-                        BestScore = best.Score,
-                        MaxScore = best.MaxScore,
-                        BestPassRate = best.MaxScore > 0 ? (double)(best.Score / best.MaxScore) : 0d,
-                        SubmissionStatus = isLate ? "Late" : "Submitted",
+                        AttemptCount = grade?.AttemptCount ?? 0,
+                        BestScore = grade?.BestScore,
+                        MaxScore = grade?.MaxScore,
+                        BestPassRate = grade?.BestPassRate,
+                        SubmissionStatus = AssignmentGrade.Status(grade, column.DueAt, targeted).ToString(),
                     };
                 }).ToList();
 
@@ -352,6 +262,12 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
             , ListAssignmentsRequest request
             , CancellationToken cancellationToken)
         {
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                var search = request.Search.Trim();
+                query = query.Where(assignment => assignment.Title.Contains(search));
+            }
+
             if (request.Status.HasValue)
             {
                 var status = request.Status.Value;
@@ -364,8 +280,11 @@ namespace QuizMate.Application.Assignments.Queries.Assignments
                 query = query.Where(assignment => assignment.Mode == mode);
             }
 
-            return query
-                .OrderByDescending(assignment => assignment.CreatedAt)
+            var ordered = request is ListMyAssignmentsRequest { Upcoming: true }
+                ? query.OrderBy(assignment => assignment.DueAt == null).ThenBy(assignment => assignment.DueAt)
+                : query.OrderByDescending(assignment => assignment.CreatedAt);
+
+            return ordered
                 .ThenBy(assignment => assignment.Id)
                 .Select(AssignmentResponse.GetSelection(_currentUser.Id, _currentUser.IsAdmin))
                 .ToPagingResultAsync(request, cancellationToken);

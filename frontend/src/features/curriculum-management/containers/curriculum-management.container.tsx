@@ -1,3 +1,4 @@
+import { LoadError } from '@/shared/ui/load-error';
 import { DeactivateDialog } from '../views/deactivate-dialog.view';
 import { LevelsContainer } from './levels.container';
 import { LEVEL_MESSAGES as M } from '../configurations/messages.const';
@@ -51,7 +52,11 @@ export function CurriculumManagementContainer() {
 			<Tabs
 				label={M.nav}
 				value={selected}
-				onValueChange={(key) => setParams(key === 'subjects' ? {} : { tab: key })}
+				onValueChange={(key) => {
+					const next = new URLSearchParams(params);
+					next.set('tab', key);
+					setParams(next);
+				}}
 				items={(['curriculums', 'grades', 'subjects'] as const).map((value) => ({
 					value,
 					label: M[value],
@@ -64,7 +69,7 @@ export function CurriculumManagementContainer() {
 					<LevelsContainer grade />
 				</TabsPanel>
 				<TabsPanel value="subjects">
-					<SubjectManagement />
+					<SubjectManagement key={params.get('curriculumId') + '-' + params.get('gradeId')} />
 				</TabsPanel>
 			</Tabs>
 		</div>
@@ -94,13 +99,15 @@ function SubjectManagement() {
 				...patch,
 				page: resetPage ? 1 : (patch.page ?? filter.page),
 			};
-			setSearchParams(toSubjectSearchParams(next), { replace: true });
+			const params = toSubjectSearchParams(next);
+			params.set('tab', 'subjects');
+			setSearchParams(params, { replace: patch.search !== undefined });
 		},
 		[filter, setSearchParams],
 	);
 
 	const clearAllFilters = useCallback(() => {
-		setSearchParams(new URLSearchParams(), { replace: true });
+		setSearchParams({ tab: 'subjects' });
 	}, [setSearchParams]);
 
 	const runRowAction = useCallback(
@@ -118,7 +125,8 @@ function SubjectManagement() {
 	);
 
 	const busyRowIds = useMemo(() => new Set(state.busyIds), [state.busyIds]);
-	const canReorder = filter.gradeId !== undefined;
+	const canReorder = !!filter.gradeId && !filter.showInactive &&
+		!filter.search.trim() && filter.isFeatured === undefined;
 	const pageItems = subjectPage?.items;
 	const isFirstPage = (subjectPage?.page ?? 1) <= 1;
 	const isLastPage = subjectPage
@@ -135,13 +143,10 @@ function SubjectManagement() {
 				firstSubjectId,
 				lastSubjectId,
 				onMoveOrder: (subject, delta) => {
-					const nextOrder = Math.max(0, (subject.displayOrder ?? 0) + delta);
-					void runRowAction(subject.id, () =>
-						reorderMutation.mutateAsync([
-							{ subjectId: subject.id, displayOrder: nextOrder },
-						]),
-					);
+					if (reorderMutation.isPending) return;
+					void runRowAction(subject.id, () => reorderMutation.mutateAsync({ subject, delta }));
 				},
+				reordering: reorderMutation.isPending,
 				onEdit: (subject) => dispatch({ type: 'openEdit', subject }),
 				onTopics: (subject) => dispatch({ type: 'openTopics', subject }),
 				onToggleFeatured: (subject) => {
@@ -265,6 +270,12 @@ function SubjectManagement() {
 				</div>
 			</div>
 
+			{curriculums.isError && (
+				<LoadError mode="inline" onRetry={() => void curriculums.refetch()} />
+			)}
+			{grades.isError && (
+				<LoadError mode="inline" onRetry={() => void grades.refetch()} />
+			)}
 			{!canReorder && (subjectPage?.items.length ?? 0) > 1 && (
 				<p className="text-sm text-text-muted">{SUBJECT_LIST_MESSAGES.reorderHint}</p>
 			)}

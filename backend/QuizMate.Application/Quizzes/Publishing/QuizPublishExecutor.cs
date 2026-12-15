@@ -39,11 +39,14 @@ namespace QuizMate.Application.Quizzes.Publishing
 
         private DateTime Now => _timeProvider.GetUtcNow().UtcDateTime;
 
-        public async Task<QuizPublishResponse> RunAsync(int trackingId, bool throwOnFailure, CancellationToken cancellationToken)
+        public async Task<QuizPublishResponse> RunAsync(int trackingId
+            , bool throwOnFailure
+            , CancellationToken cancellationToken
+            , bool revalidate = true)
         {
             try
             {
-                await PublishAsync(trackingId, cancellationToken);
+                await PublishAsync(trackingId, revalidate, cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -73,7 +76,7 @@ namespace QuizMate.Application.Quizzes.Publishing
         }
 
         // One commit: the copy, the quiz's pointer to it, and the tracking outcome.
-        private Task PublishAsync(int trackingId, CancellationToken cancellationToken) =>
+        private Task PublishAsync(int trackingId, bool revalidate, CancellationToken cancellationToken) =>
             _unitOfWork.ExecuteTransactionAsync(async token =>
             {
                 var tracking = await _quizPublishTrackingRepo.GetAsync(candidate => candidate.Id == trackingId, token)
@@ -91,13 +94,22 @@ namespace QuizMate.Application.Quizzes.Publishing
                     throw new ConflictException(QuizPublishDefaults.StaleDraftMessage);
                 }
 
-                // Curriculum data may have changed since the preflight check.
-                await _quizPublishValidator.EnsurePublishableAsync(quiz, token);
+                // A queued job runs later, and curriculum data may have changed since the preflight check.
+                if (revalidate)
+                {
+                    await _quizPublishValidator.EnsurePublishableAsync(quiz, token);
+                }
 
-                var copy = quiz.Publish(Now);
-                await _unitOfWork.SaveChangesAsync(token);
+                // Nothing changed since the last publish: point at the current copy instead of cloning it again.
+                var publishedId = quiz.PublishedId;
+                if (quiz.HasContentToPublish())
+                {
+                    var copy = quiz.Publish(Now);
+                    await _unitOfWork.SaveChangesAsync(token);
+                    publishedId = copy.Id;
+                }
 
-                tracking.Succeed(copy.Id, Now);
+                tracking.Succeed(publishedId!.Value, Now);
                 await _unitOfWork.SaveChangesAsync(token);
             }, cancellationToken: cancellationToken);
 
