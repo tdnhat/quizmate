@@ -77,14 +77,6 @@
       "status": "dead",
       "note": "No importer; schemas take their messages from each feature's messages.const.ts. Use it for shared zod messages or delete it."
     },
-    "useSessionDetails": {
-      "status": "dead",
-      "note": "No caller; host-session.container.tsx calls quizSessionsApi.getById directly."
-    },
-    "useCreateSessionMutation": {
-      "status": "dead",
-      "note": "No caller; host-session.container.tsx calls quizSessionsApi.create directly."
-    },
     "frontend/src/features/account/index.ts": {
       "status": "current",
       "note": "Public API with no importer yet; not dead."

@@ -1668,56 +1668,56 @@
       "QuizSessionParticipantJoined": {
         "code": 100,
         "files": [
-          "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-          "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx"
+          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
+          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
         ]
       },
       "QuizSessionParticipantLeft": {
         "code": 101,
         "files": [
-          "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-          "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx"
+          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
+          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
         ]
       },
       "QuizSessionStarted": {
         "code": 102,
         "files": [
-          "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-          "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx"
+          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
+          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
         ]
       },
       "QuizSessionQuestionStarted": {
         "code": 103,
         "files": [
-          "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-          "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx"
+          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
+          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
         ]
       },
       "QuizSessionQuestionCompleted": {
         "code": 104,
         "files": [
-          "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx"
+          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
         ]
       },
       "QuizSessionScoreUpdated": {
         "code": 105,
         "files": [
-          "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-          "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx"
+          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
+          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
         ]
       },
       "QuizSessionCompleted": {
         "code": 106,
         "files": [
-          "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-          "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx"
+          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
+          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
         ]
       },
       "QuizSessionEnded": {
         "code": 107,
         "files": [
-          "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-          "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx"
+          "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
+          "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts"
         ]
       },
       "QuizLeaderboardUpdated": {

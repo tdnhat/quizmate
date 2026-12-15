@@ -99,20 +99,22 @@ Nợ kỹ thuật thật nằm ở bốn nhóm:
 
 ### Backend
 
-- [ ] `QuizMate.Application/QuizSessions/Realtime/QuizSessionRealtimePusher.cs:SendAsync`/`GetSessionOwnerKeysAsync`: mỗi lần push, kể cả cập nhật điểm sau từng câu trả lời, đều query danh sách người tham gia rồi `SUNION` Redis. Tải vì vậy tăng theo O(N²) mỗi câu. Chuyển sang SignalR group cho mỗi session (thêm vào group khi join, rời group khi leave/disconnect), hoặc gộp cập nhật điểm theo nhịp ngắn.
-- [ ] `QuizSessionRepository.FindLiveAsync`, dùng trong `SessionParticipantCommandService.SubmitAnswerAsync`, nạp và track toàn bộ publication cho mỗi câu trả lời. Chỉ nạp câu hỏi hiện tại.
-- [ ] `QuizSessionQueryService.GetAnswerKeyAsync` chứa quy tắc đáp án theo loại câu hỏi. Chuyển quy tắc này vào `Question` trong Domain và đọc bằng projection không track.
-- [ ] `QuizSessionReportQueryService.ReadSelectedAnswerIds` tự parse lại định dạng JSON của bộ chấm. Dùng lại logic trong `QuizMate.Domain/Quizzes/Grading` và chuyển các phép tổng hợp vào repository.
-- [ ] Thống nhất fallback khi Hangfire tắt: `QuizSessionCommandService` dùng `_backgroundJobManager?.Enqueue` nên bỏ qua analytics mà không báo gì, còn publish và dọn ảnh thì chạy inline.
-- [ ] Thêm index cho `CompleteAbandonedAsync` (`Status`, `CreatedAt`/`StartedAt`). Giới hạn `ListHostedAsync`.
-- [ ] `WebSocketHub.OnDisconnectedAsync` gọi DB cho mọi kết nối bị ngắt. Chỉ gọi khi kết nối có trong một session. Chuyển `Hubs/QuizSessionTest.html` ra khỏi project production.
+- [x] `QuizSessionRealtimePusher.SendAsync` trước đây query danh sách người tham gia rồi `SUNION` mọi key của họ trong Redis cho mỗi push, nên một câu có N câu trả lời tốn O(N²). Giờ mỗi push chỉ đọc một set: các kết nối đã subscribe hub của session (`ListSubscribedConnectionsAsync`), không query DB. Chỉ host và người đã join mới subscribe, và ngắt kết nối thì bỏ subscribe. Chưa gộp cập nhật điểm theo nhịp: đó là quyết định sản phẩm.
+- [x] `SubmitAnswerAsync` không còn nạp và track cả publication. Repository khóa hàng session (`FOR SHARE`) rồi chỉ đọc câu hỏi hiện tại, không track (`FindPublishedQuestionAtAsync`). `QuizSession.GetAnswerableQuestion` giữ quy tắc kiểm tra.
+- [x] Quy tắc đáp án theo loại câu hỏi đã chuyển vào `Question.GetAnswerKey()` (Domain). `GetAnswerKeyAsync` đọc session và một câu hỏi không track. `QuizSession.CanRevealAnswer` giữ quy tắc khi nào được xem đáp án. Thứ tự câu hỏi giờ là `Index` rồi `Id` ở mọi chỗ, để hai câu cùng `Index` không bị đảo.
+- [x] Định dạng JSON của câu trả lời trắc nghiệm giờ nằm một chỗ: `SubmittedAnswerPayload` trong `QuizMate.Domain/Quizzes/Grading`, dùng chung cho bộ chấm và report. Chưa chuyển phép tổng hợp của report vào repository.
+- [x] `QuizSessionDetailsResponse` có thêm `QuestionCount`, đếm theo publication mà session đang chơi.
+- [ ] Để lại: fallback khi Hangfire tắt (`_backgroundJobManager?.Enqueue`). Test chạy với job tắt, nên đổi hành vi này cần một đợt riêng có test.
+- [ ] Để lại: index cho `CompleteAbandonedAsync`, giới hạn `ListHostedAsync` (cần đổi contract sang phân trang), lọc `WebSocketHub.OnDisconnectedAsync` (hiện là một lookup theo index trên `ConnectionId`, lợi ích thấp) và chuyển `Hubs/QuizSessionTest.html`.
 
 ### Frontend
 
-- [ ] `frontend/src/features/quiz-sessions/containers/host-session.container.tsx` (617 dòng) có 13 `useState` giữ server state và 10 lời gọi API trực tiếp, trong khi `useSessionDetails`/`useCreateSessionMutation` có sẵn nhưng không dùng. Tách thành `useHostRealtime` (reducer cho các message realtime), view lobby (QR, người tham gia), view câu hỏi và dialog kết thúc. Server state đi qua Query và `setQueryData`.
-- [ ] `initSession` gọi `quizzesApi.getById` lấy cả quiz chỉ để đọc `questions.length`. Đưa số câu vào DTO chi tiết session. Thay polling `setInterval` 5 giây bằng `refetchInterval` của Query.
-- [ ] `participate-session.container.tsx` (503 dòng) dùng cùng mẫu đó. Dùng chung `useLiveSessionReducer` với host. Suy ra `finalResults` thay vì chép qua effect. Khi reconnect, đồng bộ lại câu hỏi hiện tại *(cần xác minh)*.
-- [ ] Sửa `kb/frontend/areas/quiz-sessions.md`: trang này ghi "no views/ folder" nhưng thư mục đó đã có.
+- [x] Host: `host-session.container.tsx` từ 617 còn khoảng 250 dòng. State live nằm trong `hooks/use-host-session.ts`. Các view mới: `host-join-card`, `host-question-card`, `host-participants`, `host-lobby-actions`. State live vẫn là `useState` trong hook, không đưa vào Query cache: nó là kết quả cộng dồn của các push, không phải dữ liệu đọc lại được từ server. Polling 5 giây khi không có realtime giữ nguyên.
+- [x] Host không còn gọi `quizzesApi.getById`. Số câu lấy từ `QuestionCount`. Trước đây số câu đọc từ bản nháp, nên sửa quiz sau khi publish làm sai "Question x of y" và sai nút Finish.
+- [x] Participate: `participate-session.container.tsx` từ 503 còn khoảng 140 dòng, logic nằm trong `hooks/use-participate-session.ts`. Các view mới: `participate-question-card`, `answer-feedback`, `live-final-standings`. `finalResults` giờ được suy ra (push, nếu không có thì query) thay vì chép qua effect.
+- [x] Sửa hai lỗi tìm thấy khi viết test: (1) re-join sau reconnect bỏ qua `currentQuestion`, nên người chơi lỡ push câu hỏi bị kẹt ở màn chờ; (2) push `QuizSessionCompleted` mang bảng xếp hạng trong `results` nhưng FE đọc `participants`, nên lần nào cũng phải gọi thêm `GET results`.
+- [x] Danh sách người tham gia dùng chung `utils/live-participants.utility.ts`. Đã xóa `useSessionDetails`, `useCreateSessionMutation` và key `detail` không dùng.
+- [x] Test mới: `host-session.container.test.tsx`, `participate-session.container.test.tsx`, `live-participants.utility.test.ts`.
 
 **Đạt khi** test tải cho thấy số query và số lệnh Redis mỗi câu trả lời không tăng theo N. Host và participate chạy lại đúng các luồng trong `frontend/VERIFICATION.md`, kể cả khi mất kết nối rồi nối lại.
 

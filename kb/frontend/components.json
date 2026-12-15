@@ -1,11 +1,11 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 318,
+    "component": 325,
     "hook": 140,
     "context": 0,
     "provider": 1,
-    "unused": 38,
+    "unused": 36,
     "unreferencedFiles": 5,
     "unresolvedImports": 0
   },
@@ -2701,11 +2701,11 @@
       "name": "HostSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/host-session.container.tsx",
-      "line": 57,
+      "line": 26,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "quiz-sessions"
       ]
@@ -2727,11 +2727,11 @@
       "name": "ParticipateSessionContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/containers/participate-session.container.tsx",
-      "line": 52,
+      "line": 18,
       "default": true,
       "area": "quiz-sessions",
       "layer": "containers",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "quiz-sessions"
       ]
@@ -2776,21 +2776,10 @@
       ]
     },
     {
-      "name": "useSessionDetails",
-      "kind": "hook",
-      "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 18,
-      "default": false,
-      "area": "quiz-sessions",
-      "layer": "hooks",
-      "importers": 0,
-      "importedBy": []
-    },
-    {
       "name": "useSessionResults",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 26,
+      "line": 18,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -2803,7 +2792,7 @@
       "name": "useSessionAnswerKey",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 46,
+      "line": 38,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -2816,6 +2805,19 @@
       "name": "useSessionReport",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
+      "line": 55,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "hooks",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "useCreateGuestTokenMutation",
+      "kind": "hook",
+      "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
       "line": 63,
       "default": false,
       "area": "quiz-sessions",
@@ -2826,20 +2828,22 @@
       ]
     },
     {
-      "name": "useCreateSessionMutation",
+      "name": "useHostSession",
       "kind": "hook",
-      "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
-      "line": 71,
+      "file": "frontend/src/features/quiz-sessions/hooks/use-host-session.ts",
+      "line": 48,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
-      "importers": 0,
-      "importedBy": []
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
     },
     {
-      "name": "useCreateGuestTokenMutation",
+      "name": "useParticipateSession",
       "kind": "hook",
-      "file": "frontend/src/features/quiz-sessions/hooks/quiz-sessions.queries.ts",
+      "file": "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts",
       "line": 77,
       "default": false,
       "area": "quiz-sessions",
@@ -2863,6 +2867,19 @@
       ]
     },
     {
+      "name": "AnswerFeedbackView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/answer-feedback.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
       "name": "AnswerKeyView",
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/views/answer-key.view.tsx",
@@ -2880,6 +2897,84 @@
       "kind": "component",
       "file": "frontend/src/features/quiz-sessions/views/final-standings.view.tsx",
       "line": 12,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostJoinCardView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/host-join-card.view.tsx",
+      "line": 19,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostLobbyActionsView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/host-lobby-actions.view.tsx",
+      "line": 15,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostParticipantsView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/host-participants.view.tsx",
+      "line": 13,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "HostQuestionCardView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/host-question-card.view.tsx",
+      "line": 20,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "LiveFinalStandingsView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/live-final-standings.view.tsx",
+      "line": 13,
+      "default": false,
+      "area": "quiz-sessions",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-sessions"
+      ]
+    },
+    {
+      "name": "ParticipateQuestionCardView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-sessions/views/participate-question-card.view.tsx",
+      "line": 32,
       "default": false,
       "area": "quiz-sessions",
       "layer": "views",
@@ -3936,7 +4031,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 46,
+      "importers": 48,
       "importedBy": [
         "account",
         "analytics",
@@ -4315,7 +4410,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 19,
       "importedBy": [
         "app-shell",
         "curriculum-management",
@@ -4453,7 +4548,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 87,
+      "importers": 89,
       "importedBy": [
         "account",
         "analytics",
@@ -4483,7 +4578,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 20,
       "importedBy": [
         "account",
         "app-shell",
@@ -4502,7 +4597,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 19,
       "importedBy": [
         "account",
         "app-shell",
@@ -4521,7 +4616,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 11,
+      "importers": 13,
       "importedBy": [
         "account",
         "app-shell",
@@ -4554,7 +4649,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 15,
+      "importers": 20,
       "importedBy": [
         "account",
         "app-shell",

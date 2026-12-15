@@ -340,17 +340,15 @@
     },
     "quiz-sessions": {
       "metrics": {
-        "files": 19,
-        "lines": 2462,
-        "filesOver300": 2,
-        "components": 9,
+        "files": 29,
+        "lines": 2701,
+        "components": 16,
         "hooks": 8,
-        "useQuery": 5,
-        "useMutation": 2,
-        "useState": 29,
+        "useQuery": 4,
+        "useMutation": 1,
+        "useState": 28,
         "httpCallSites": 15,
-        "testFiles": 3,
-        "unusedExports": 2
+        "testFiles": 6
       },
       "folders": [
         "features/quiz-sessions",
