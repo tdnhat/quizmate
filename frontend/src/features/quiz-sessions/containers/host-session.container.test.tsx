@@ -176,8 +176,8 @@ describe('HostSessionContainer', () => {
 			lastPoints: 15,
 			timeTaken: 3,
 		});
-		expect(screen.getByText(M.answeredCount(1, 2))).toBeInTheDocument();
-		expect(screen.getByText(M.scoreLabel(15))).toBeInTheDocument();
+		expect(await screen.findByText(M.answeredCount(1, 2))).toBeInTheDocument();
+		expect(await screen.findByText(M.scoreLabel(15))).toBeInTheDocument();
 
 		push(MessageContentType.QuizSessionQuestionStarted, question(1));
 		expect(await screen.findByText('Question text 2')).toBeInTheDocument();

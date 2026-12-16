@@ -1,5 +1,5 @@
 import { createAgent } from '@ui-sdk/react/agent';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { SelectField, SelectOption } from './select-field';
@@ -81,7 +81,15 @@ it('selects numeric options by keyboard and skips disabled options', async () =>
 			<SelectOption value={2}>Two</SelectOption>
 		</SelectField>,
 	);
-	await user.click(screen.getByRole('combobox', { name: 'Grade' }));
-	await user.keyboard('{End}{Enter}');
-	expect(change).toHaveBeenCalledWith('2');
+	await user.tab();
+	expect(screen.getByRole('combobox', { name: 'Grade' })).toHaveFocus();
+	await user.keyboard('{Enter}');
+	const any = await screen.findByRole('option', { name: 'Any' });
+	const two = await screen.findByRole('option', { name: 'Two' });
+	await waitFor(() => expect(any).toHaveAttribute('data-highlighted'));
+	await user.keyboard('{ArrowDown}');
+	await waitFor(() => expect(two).toHaveAttribute('data-highlighted'));
+	await user.keyboard('{Enter}');
+	await waitFor(() => expect(change).toHaveBeenCalledWith('2'));
+	expect(change).toHaveBeenCalledTimes(1);
 });
