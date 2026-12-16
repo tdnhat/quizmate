@@ -44,11 +44,16 @@ export function gradeLabel(grade?: string | null) {
 	return isVietnamese ? (grade ?? '').replace(/^Grade (\d+)$/i, 'Lớp $1') : grade ?? '';
 }
 
-export function subjectLabel(raw?: string | null, grade?: string | null, includeGrade = true) {
-	if (!raw) return '';
+export function subjectParts(raw: string, grade?: string | null) {
 	// Legacy records embed the grade in the name. Prefer structured grade metadata.
 	const savedGrade = grade || raw.match(/[-–—·]\s*((?:Grade|Lớp) \d+)\s*(?:\([A-Z0-9-]+\))?$/i)?.[1];
 	const { name } = splitSubjectDisplayName(raw, savedGrade ?? '');
 	const label = isVietnamese && Object.prototype.hasOwnProperty.call(vietnameseSubjects, name) ? vietnameseSubjects[name] : name;
-	return includeGrade && savedGrade ? label + ' · ' + gradeLabel(savedGrade) : label;
+	return { subject: label, grade: gradeLabel(savedGrade) };
+}
+
+export function subjectLabel(raw?: string | null, grade?: string | null, includeGrade = true) {
+	if (!raw) return '';
+	const parts = subjectParts(raw, grade);
+	return includeGrade && parts.grade ? parts.subject + ' · ' + parts.grade : parts.subject;
 }

@@ -495,3 +495,7 @@ Tailwind guardrails passed for landing and sidebar (14 files, zero baseline viol
 ## Vietnam interface
 
 Pending browser QA on a fresh profile and an existing English preference. Check grade filtering, clearing a stale subject on grade change, saved foreign subjects in Studio, and the account language control. No local build, lint or project tests run.
+
+## Illustrated quiz cards
+
+Checked the rendered grid with temporary fixture data in agent-browser at 1320px dark and 390px light. Keyboard focus was visible, a broken thumbnail exposed the SVG fallback, six math variants rendered, and the mobile document width matched the viewport. The preview used a placeholder bookmark. Live persistence, cross-tab updates, compact and row layouts, and reduced motion remain unverified. No local build, project tests or lint run.

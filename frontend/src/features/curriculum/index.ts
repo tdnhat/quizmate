@@ -18,4 +18,4 @@ export type {
 	TopicResponse,
 } from './models/response/curriculum.response';
 export { SubjectGridView } from './views/subject-grid.view';
-export { gradeLabel, subjectLabel } from './utils/subject-display-name.utility';
+export { gradeLabel, subjectLabel, subjectParts } from './utils/subject-display-name.utility';

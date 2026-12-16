@@ -26,7 +26,7 @@ import {
 	toSubjectQuizzesRequest,
 	toSubjectQuizzesSearchParams,
 } from '../models/view/subject-quizzes-filter.model';
-import { SubjectQuizCardView } from '../views/subject-quiz-card.view';
+import { BrowseQuizCardContainer } from '@/features/quizzes';
 
 const PersonalTopics = lazy(() =>
 	import('@/features/curriculum-management').then((m) => ({ default: m.TopicsDialogContainer })),
@@ -162,9 +162,9 @@ export function SubjectDetailContainer() {
 					onRetry={() => void quizzesQuery.refetch()}
 				/>
 			) : quizzesQuery.isLoading ? (
-				<div className="compact-grid">
+				<div className="quiz-grid">
 					{Array.from({ length: 6 }).map((_, idx) => (
-						<Skeleton key={idx} className="h-36 w-full rounded-container" />
+						<Skeleton key={idx} className="aspect-video w-full rounded-2xl pb-32 box-content" />
 					))}
 				</div>
 			) : quizzes.length === 0 ? (
@@ -196,9 +196,9 @@ export function SubjectDetailContainer() {
 					/>
 				)
 			) : (
-				<div className="compact-grid">
+				<div className="quiz-grid">
 					{quizzes.map((quiz) => (
-						<SubjectQuizCardView key={quiz.id} quiz={quiz} />
+						<BrowseQuizCardContainer heading="h2" key={quiz.id} quiz={quiz} />
 					))}
 				</div>
 			)}

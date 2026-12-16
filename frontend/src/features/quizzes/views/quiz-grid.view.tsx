@@ -3,7 +3,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { QUIZZES_BROWSE_MESSAGES } from '../configurations/messages.const';
 import type { QuizSummaryResponse } from '../models/response/quiz.response';
-import { QuizCardView } from './quiz-card.view';
+import { BrowseQuizCardContainer } from '../containers/browse-quiz-card.container';
 
 export interface QuizGridViewProps {
 	quizzes: QuizSummaryResponse[];
@@ -39,9 +39,9 @@ export function QuizGridView({
 
 	if (isLoading) {
 		return (
-			<div className="compact-grid">
+			<div className="quiz-grid">
 				{Array.from({ length: skeletonCount }).map((_, idx) => (
-					<Skeleton key={idx} className="h-36 w-full rounded-container" />
+					<Skeleton key={idx} className="aspect-video w-full rounded-2xl pb-32 box-content" />
 				))}
 			</div>
 		);
@@ -67,9 +67,9 @@ export function QuizGridView({
 	}
 
 	return (
-		<div className="compact-grid">
+		<div className="quiz-grid">
 			{quizzes.map((quiz) => (
-				<QuizCardView heading={heading} key={quiz.id} quiz={quiz} />
+				<BrowseQuizCardContainer heading={heading} key={quiz.id} quiz={quiz} />
 			))}
 		</div>
 	);

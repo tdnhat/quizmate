@@ -1,3 +1,4 @@
+import type { QuizSummaryResponse } from '@/features/quizzes';
 import {
 	CURRICULUM_ENDPOINTS,
 	GRADE_ENDPOINTS,
@@ -15,7 +16,6 @@ import type {
 import type {
 	CurriculumResponse,
 	GradeResponse,
-	SubjectQuizResponse,
 	SubjectResponse,
 	TopicResponse,
 } from '../models/response/curriculum.response';
@@ -87,7 +87,7 @@ export const curriculumApi = {
 	async listSubjectQuizzes(
 		slug: string,
 		filter: SubjectQuizzesRequest = {},
-	): Promise<PagingResult<SubjectQuizResponse>> {
+	): Promise<PagingResult<QuizSummaryResponse>> {
 		const paging = normalizePagingParams({ page: filter.page, pageSize: filter.pageSize });
 		const qs = buildQueryString({
 			search: filter.search?.trim() || undefined,
@@ -99,7 +99,7 @@ export const curriculumApi = {
 			page: paging.page,
 			pageSize: paging.pageSize,
 		});
-		const response = await httpClient.get<PagingResult<SubjectQuizResponse>>(
+		const response = await httpClient.get<PagingResult<QuizSummaryResponse>>(
 			`${QUIZ_ENDPOINTS.bySubjectSlug(slug)}${qs}`,
 		);
 		return response.data;

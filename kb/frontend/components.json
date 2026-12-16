@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 324,
-    "hook": 149,
+    "component": 325,
+    "hook": 150,
     "context": 0,
     "provider": 1,
     "unused": 20,
@@ -2136,19 +2136,6 @@
       ]
     },
     {
-      "name": "SubjectQuizCardView",
-      "kind": "component",
-      "file": "frontend/src/features/curriculum/views/subject-quiz-card.view.tsx",
-      "line": 10,
-      "default": false,
-      "area": "curriculum",
-      "layer": "views",
-      "importers": 1,
-      "importedBy": [
-        "curriculum"
-      ]
-    },
-    {
       "name": "DiscoverContainer",
       "kind": "component",
       "file": "frontend/src/features/discover/containers/discover.container.tsx",
@@ -2581,7 +2568,7 @@
       ]
     },
     {
-      "name": "useSavedQuizStatus",
+      "name": "useCardSavedStatus",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
       "line": 64,
@@ -2594,10 +2581,10 @@
       ]
     },
     {
-      "name": "useToggleSavedStatus",
+      "name": "useSavedQuizStatus",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 73,
+      "line": 78,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2607,10 +2594,23 @@
       ]
     },
     {
+      "name": "useToggleSavedStatus",
+      "kind": "hook",
+      "file": "frontend/src/features/library/hooks/library.queries.ts",
+      "line": 87,
+      "default": false,
+      "area": "library",
+      "layer": "hooks",
+      "importers": 2,
+      "importedBy": [
+        "quizzes"
+      ]
+    },
+    {
       "name": "useSavedQuizActions",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 84,
+      "line": 104,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2623,7 +2623,7 @@
       "name": "useDuplicateQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 124,
+      "line": 144,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2636,7 +2636,7 @@
       "name": "useArchiveQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 136,
+      "line": 156,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2649,7 +2649,7 @@
       "name": "useReactivateQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 149,
+      "line": 169,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2662,7 +2662,7 @@
       "name": "useToggleQuizVisibility",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 161,
+      "line": 181,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2675,7 +2675,7 @@
       "name": "useDeleteQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 174,
+      "line": 194,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -3571,6 +3571,21 @@
       ]
     },
     {
+      "name": "BrowseQuizCardContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/containers/browse-quiz-card.container.tsx",
+      "line": 31,
+      "default": false,
+      "area": "quizzes",
+      "layer": "containers",
+      "importers": 3,
+      "importedBy": [
+        "curriculum",
+        "discover",
+        "quizzes"
+      ]
+    },
+    {
       "name": "QuizAttempt",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/quiz-attempt.container.tsx",
@@ -3864,14 +3879,26 @@
       "name": "QuizCardView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/quiz-card.view.tsx",
-      "line": 15,
+      "line": 19,
       "default": false,
       "area": "quizzes",
       "layer": "views",
-      "importers": 5,
+      "importers": 4,
       "importedBy": [
-        "discover",
         "library",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "QuizCoverView",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/views/quiz-cover.view.tsx",
+      "line": 41,
+      "default": false,
+      "area": "quizzes",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
         "quizzes"
       ]
     },
@@ -4319,7 +4346,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
-      "importers": 49,
+      "importers": 50,
       "importedBy": [
         "account",
         "analytics",
@@ -5043,11 +5070,11 @@
       "name": "CompactCard",
       "kind": "component",
       "file": "frontend/src/shared/ui/content-item.tsx",
-      "line": 21,
+      "line": 22,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 4,
+      "importers": 3,
       "importedBy": [
         "app-shell",
         "curriculum",
@@ -5058,7 +5085,7 @@
       "name": "ListRow",
       "kind": "component",
       "file": "frontend/src/shared/ui/content-item.tsx",
-      "line": 25,
+      "line": 26,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
@@ -5072,14 +5099,13 @@
       "name": "QuizMetadata",
       "kind": "component",
       "file": "frontend/src/shared/ui/content-item.tsx",
-      "line": 117,
+      "line": 119,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 2,
       "importedBy": [
         "app-shell",
-        "curriculum",
         "quizzes"
       ]
     },
