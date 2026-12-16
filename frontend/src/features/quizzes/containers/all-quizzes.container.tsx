@@ -2,8 +2,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { localize } from '@/lib/language';
-import { useCurriculumOptions, gradeLabel, subjectLabel, useSubjects } from '@/features/curriculum';
+import { useCurriculumOptions, GradeNavigationView, subjectLabel, useSubjects } from '@/features/curriculum';
 import type { QuizDifficulty } from '@/shared/types/enums';
 import { Pagination } from '@/shared/ui/pagination';
 import { ListToolbar } from '@/shared/ui/list-toolbar';
@@ -72,17 +71,15 @@ export function AllQuizzesContainer() {
 			{subjectsQuery.isError && (
 				<LoadError mode="inline" onRetry={() => void subjectsQuery.refetch()} />
 			)}
+			<GradeNavigationView
+				grades={options}
+				selected={filter.gradeId}
+				onSelect={(gradeId) => updateFilter({ gradeId, subjectSlug: '' })}
+			/>
 			<ListToolbar
 				searchLabel={QUIZZES_BROWSE_MESSAGES.searchAriaLabel}
 				search={filter.search}
 				fields={[
-					{
-						key: 'gradeId', label: localize('Grade', 'Lớp'), value: String(filter.gradeId ?? ''),
-						options: {
-							'': localize('All grades', 'Tất cả các lớp'),
-							...Object.fromEntries(options.map((grade) => [grade.id, gradeLabel(grade.name)])),
-						},
-					},
 					{
 						key: 'subjectSlug', label: QUIZZES_BROWSE_MESSAGES.subjectLabel, value: filter.subjectSlug || '',
 						options: {
@@ -114,7 +111,6 @@ export function AllQuizzesContainer() {
 				onChange={(key, value) => {
 					if (key === 'sort') updateFilter({ sort: value as QuizzesSortOption });
 					else if (key === 'difficulty') updateFilter({ difficulty: value ? value as QuizDifficulty : undefined });
-					else if (key === 'gradeId') updateFilter({ gradeId: Number(value) || undefined, subjectSlug: '' });
 					else if (key === 'subjectSlug') updateFilter({ subjectSlug: value });
 					else updateFilter({ search: value });
 				}}

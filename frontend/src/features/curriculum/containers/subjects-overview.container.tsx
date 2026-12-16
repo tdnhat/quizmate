@@ -3,7 +3,7 @@ import { LoadError } from '@/shared/ui/load-error';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { List } from '@/shared/icons';
+import { GradeNavigationView } from '../views/grade-navigation.view';
 import { Pagination } from '@/shared/ui/pagination';
 import { ListToolbar } from '@/shared/ui/list-toolbar';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -62,10 +62,11 @@ export function SubjectsOverviewContainer() {
 			/>
 
 			<section className="space-y-4">
-				<h2 className="flex items-center gap-2 text-xl font-bold text-text-primary">
-					<List className="h-5 w-5 text-success" aria-hidden="true" />
-					<span>{SUBJECTS_BROWSE_MESSAGES.allHeading}</span>
-				</h2>
+				<GradeNavigationView
+					grades={options}
+					selected={filter.gradeId}
+					onSelect={(gradeId) => updateFilter({ gradeId })}
+				/>
 
 				{curriculums.isError && (
 					<LoadError mode="inline" onRetry={() => void curriculums.refetch()} />
@@ -76,26 +77,14 @@ export function SubjectsOverviewContainer() {
 				<ListToolbar
 					searchLabel={SUBJECTS_BROWSE_MESSAGES.searchAriaLabel}
 					search={filter.search}
-					fields={[
-						{
-							key: 'gradeId', label: SUBJECTS_BROWSE_MESSAGES.gradeLabel,
-							value: String(filter.gradeId ?? ''),
-							options: {
-								'': SUBJECTS_BROWSE_MESSAGES.gradeAll,
-								...Object.fromEntries(options.map((g) => [g.id, gradeLabel(g.name)])),
-							},
-						},
-					]}
-					onChange={(key, value) => {
-						if (key === 'gradeId') updateFilter({ gradeId: Number(value) || undefined });
-						else updateFilter({ search: value });
-					}}
+					fields={[]}
+					onChange={(_, search) => updateFilter({ search })}
 					onClear={() => setSearchParams({})}
 				/>
 
-				{groups.size > 0 && !subjects.isError ? (
+				{!filter.gradeId && groups.size > 0 && !subjects.isError ? (
 					[...groups].map(([grade, items], index) => (
-							<details
+						<details
 							key={grade}
 							open={index === 0 || isNarrowing}
 							className="rounded-lg border border-border-default bg-surface"
@@ -104,12 +93,13 @@ export function SubjectsOverviewContainer() {
 								{gradeLabel(items[0].gradeName)} ({items.length})
 							</summary>
 							<div className="p-4 pt-0">
-								<SubjectGridView subjects={items} />
+								<SubjectGridView subjects={items} hideGrade />
 							</div>
 						</details>
 					))
 				) : (
 					<SubjectGridView
+						hideGrade={!!filter.gradeId}
 						subjects={page?.items ?? []}
 						isLoading={curriculums.isLoading || subjects.isLoading}
 						isError={subjects.isError}
