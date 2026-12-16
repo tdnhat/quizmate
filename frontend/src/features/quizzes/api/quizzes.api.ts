@@ -36,6 +36,7 @@ export const quizzesApi = {
 		});
 		const qs = buildQueryString({
 			search: filter.search?.trim(),
+			gradeId: filter.gradeId,
 			subjectSlug: filter.subjectSlug,
 			subjectId: filter.subjectId,
 			topicId: filter.topicId,

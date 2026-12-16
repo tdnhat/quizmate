@@ -18,10 +18,10 @@ it('keeps the current language on cancellation or a blocked storage write', asyn
 	const user = userEvent.setup();
 	render(<LanguageControl />);
 	const selector = screen.getByRole('combobox', { name: 'Language' });
-	expect(selector.querySelector('img')).toHaveAttribute('src', '/flags/gb.svg');
+	expect(selector.querySelector('img')).toBeNull();
 	await user.click(selector);
 	const vietnamese = await screen.findByRole('option', { name: 'Tiếng Việt' });
-	expect(vietnamese.querySelector('img')).toHaveAttribute('src', '/flags/vn.svg');
+	expect(vietnamese.querySelector('img')).toBeNull();
 	expect(screen.getByRole('option', { name: 'English' })).toHaveAttribute(
 		'aria-selected',
 		'true',

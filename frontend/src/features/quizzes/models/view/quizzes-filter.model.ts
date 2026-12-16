@@ -5,6 +5,7 @@ export type QuizzesSortOption = 'newest' | 'popular' | 'rating';
 
 export interface QuizzesFilterState {
 	search: string;
+	gradeId?: number;
 	subjectSlug: string;
 	difficulty?: QuizDifficulty;
 	sort: QuizzesSortOption;
@@ -35,6 +36,7 @@ function parsePositiveInt(value: string | null, fallback: number): number {
 export function parseQuizzesFilter(params: URLSearchParams): QuizzesFilterState {
 	return {
 		search: params.get('search') ?? '',
+		gradeId: parsePositiveInt(params.get('gradeId'), 0) || undefined,
 		subjectSlug: params.get('subjectSlug') ?? '',
 		difficulty: parseDifficulty(params.get('difficulty')),
 		sort: parseSort(params.get('sort')),
@@ -46,6 +48,7 @@ export function parseQuizzesFilter(params: URLSearchParams): QuizzesFilterState 
 export function toQuizzesSearchParams(filter: QuizzesFilterState): URLSearchParams {
 	const next = new URLSearchParams();
 	if (filter.search.trim()) next.set('search', filter.search.trim());
+	if (filter.gradeId) next.set('gradeId', String(filter.gradeId));
 	if (filter.subjectSlug) next.set('subjectSlug', filter.subjectSlug);
 	if (filter.difficulty) next.set('difficulty', filter.difficulty);
 	if (filter.sort !== 'newest') next.set('sort', filter.sort);
@@ -64,6 +67,7 @@ export function toQuizzesRequest(filter: QuizzesFilterState): ListQuizzesRequest
 
 	return {
 		search: filter.search.trim() || undefined,
+		gradeId: filter.gradeId,
 		subjectSlug: filter.subjectSlug || undefined,
 		difficulty: filter.difficulty,
 		isPublic: true,
@@ -77,6 +81,7 @@ export function toQuizzesRequest(filter: QuizzesFilterState): ListQuizzesRequest
 export function isQuizzesNarrowing(filter: QuizzesFilterState): boolean {
 	return (
 		filter.search.trim().length > 0 ||
+		filter.gradeId !== undefined ||
 		filter.subjectSlug.length > 0 ||
 		filter.difficulty !== undefined
 	);

@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import { difficultyLabel } from '@/lib/language';
 import { getDetailFailure } from '@/shared/api/api-error';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -162,7 +163,7 @@ export function QuizDetailContainer() {
 										{statusLabel}
 									</StatusBadge>
 								)}
-								<span className="[overflow-wrap:anywhere]">{quiz.subjectName}</span>
+								<span className="[overflow-wrap:anywhere]">{subjectLabel(quiz.subjectName)}</span>
 								{quiz.primaryTopicName && (
 									<span className="[overflow-wrap:anywhere]">
 										· {quiz.primaryTopicName}

@@ -4,14 +4,7 @@ import { notify } from '@/shared/notify/notify';
 import { ConfirmDialog } from './confirm-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
 
-const languages: Record<Language, { name: string; flag: string }> = {
-	en: { name: 'English', flag: '/flags/gb.svg' },
-	vi: { name: 'Tiếng Việt', flag: '/flags/vn.svg' },
-};
-
-function languageFlag(src: string) {
-	return <img src={src} alt="" width={21} height={14} className="shrink-0 rounded-xs" />;
-}
+const languages: Record<Language, string> = { en: 'English', vi: 'Tiếng Việt' };
 
 export function LanguageControl() {
 	const [open, setOpen] = useState(false);
@@ -22,24 +15,24 @@ export function LanguageControl() {
 			<Select value={language} onValueChange={(next) => setOpen(next !== language)}>
 				<SelectTrigger
 					aria-label={label}
-					title={current.name}
+					title={current}
 					className="w-auto min-w-11 shrink-0 gap-1 border-0 bg-transparent px-1 text-sm font-semibold text-inherit enabled:hover:bg-current/10 sm:px-2 md:min-h-11 [&>svg]:text-current"
 				>
 					<SelectValue>
 						<span className="flex items-center gap-2">
-							{languageFlag(current.flag)}
+
 							<span aria-hidden="true">{language.toUpperCase()}</span>
 							<span className="sr-only" lang={language}>
-								{current.name}
+								{current}
 							</span>
 						</span>
 					</SelectValue>
 				</SelectTrigger>
 				<SelectContent className="min-w-40">
-					{Object.entries(languages).map(([code, { name, flag }]) => (
+					{Object.entries(languages).map(([code, name]) => (
 						<SelectItem key={code} value={code}>
 							<span className="flex items-center gap-2" lang={code}>
-								{languageFlag(flag)}
+
 								{name}
 							</span>
 						</SelectItem>

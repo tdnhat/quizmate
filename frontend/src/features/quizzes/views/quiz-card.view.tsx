@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import type { ReactNode } from 'react';
 import { APP_ROUTES } from '@/config/app-routes';
 import { CompactCard, ListRow, QuizMetadata } from '@/shared/ui/content-item';
@@ -18,7 +19,7 @@ export function QuizCardView({ quiz, actions, heading, layout = 'card' }: QuizCa
 			heading={heading}
 			to={APP_ROUTES.quizDetail(quiz.id)}
 			title={quiz.title}
-			context={quiz.subjectName}
+			context={subjectLabel(quiz.subjectName, quiz.gradeName)}
 			description={quiz.description}
 			thumbnail={quiz.thumbnail}
 			actions={actions}

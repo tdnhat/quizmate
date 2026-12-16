@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import { StatusBadge } from '@/shared/ui/status-badge';
 import type { ReactNode } from 'react';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -22,7 +23,7 @@ export function ClassroomHeader({ room, manager, section, actions }: Props) {
 				subtitle={section ? undefined : room.description || undefined}
 				eyebrow={[
 					room.teacherDisplayName,
-					room.subjectName,
+					subjectLabel(room.subjectName),
 				]
 					.filter(Boolean)
 					.join(' · ')}

@@ -107,7 +107,7 @@ function StudentSettings({ user }: { user: SessionUser }) {
 				educationStage: values.educationStage
 					? EDUCATION_STAGE_VALUES[values.educationStage]
 					: null,
-				curriculumId: Number(values.curriculumId) || null,
+				curriculumId: Number(values.curriculumId) || curriculum.curriculumId,
 				gradeId: Number(values.gradeId) || null,
 				learningGoal: values.learningGoal.trim() || null,
 			},
