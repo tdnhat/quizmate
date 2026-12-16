@@ -32,6 +32,7 @@ Smart practice and remedial assignments create a private quiz and publish it at 
 
 - `ResultSubmittedDomainEventHandler` enqueues `UpdateStudentAnalyticsFromResultJob`; `QuizSessionCommandService` enqueues `UpdateStudentAnalyticsFromSessionJob` when a session completes or ends. Both flush only after commit, so analytics never block a submission.
 - Source weights (`MasterySourceWeight`): assignment 1.0, solo 0.9, smart practice and retry 0.85, live session 0.75. A question without `TopicId` falls back to the quiz's `PrimaryTopicId`; with neither, only the mistake is recorded.
+- With background jobs enabled, set `BackgroundJobs__ReplaySessionIds__0`, `__1`, etc. to specific completed session IDs missed during a worker outage. Startup queues the distinct positive IDs. Only unprocessed sessions are claimed in the aggregate transaction. Clear the overrides after recovery to avoid redundant jobs on restart.
 - `GenerateParentWeeklyDigestsJob` runs Mondays 01:00 UTC (`backend/QuizMate.Infrastructure/Hangfire/Bootstrapper.cs`). It reads active links in pages of 500 by ID and commits each page. It schedules `SendWeeklyDigestJob` one second apart, only for digests with activity and no `outbound_emails` row (`ParentWeeklyDigest.EmailKey`), so a retry sends only what is missing. Quiet weeks get an in-app digest and no email.
 
 ## Permissions

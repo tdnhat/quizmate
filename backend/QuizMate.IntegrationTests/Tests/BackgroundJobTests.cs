@@ -119,11 +119,27 @@ public sealed class BackgroundJobTests
     }
 
     [Fact]
+    public async Task Startup_QueuesOnlyDistinctPositiveSessionIdsForReplay()
+    {
+        await using var host = CreateHost(NewCompletion(), workerEnabled: false);
+        var storage = host.Services.GetRequiredService<JobStorage>();
+        var settings = Microsoft.Extensions.Options.Options.Create(
+            new QuizMate.Infrastructure.Settings.BackgroundJobSettings { ReplaySessionIds = [0, -1, 987654321, 987654321] });
+        var bootstrapper = ActivatorUtilities.CreateInstance<Bootstrapper>(host.Services, settings);
+        await bootstrapper.StartAsync(CancellationToken.None);
+
+        var jobs = storage.GetMonitoringApi().EnqueuedJobs("default", 0, 100);
+        var replay = Assert.Single(jobs.Where(entry => entry.Value.Job?.Type == typeof(UpdateStudentAnalyticsFromSessionJob))
+            .Select(entry => entry.Value.Job.Args[0]));
+        Assert.Equal(987654321, Assert.IsType<int>(replay));
+    }
+
+    [Fact]
     public async Task Registration_DiscoversAttributedJobAndRejectsDuplicateIdsBeforeWriting()
     {
         await using var host = CreateHost(NewCompletion(), workerEnabled: false);
         var manager = host.Services.GetRequiredService<IRecurringJobManager>();
-        var bootstrapper = new Bootstrapper(manager);
+        var bootstrapper = ActivatorUtilities.CreateInstance<Bootstrapper>(host.Services);
         using var connection = host.Services.GetRequiredService<JobStorage>().GetConnection();
 
         var exception = Assert.Throws<InvalidOperationException>(() => bootstrapper.RegisterRecurringJobs(

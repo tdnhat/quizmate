@@ -9,4 +9,5 @@ public sealed class BackgroundJobSettings
     public int WorkerCount { get; set; } = 2;
     public bool PrepareSchema { get; set; } = true;
     public bool DashboardEnabled { get; set; }
+    public int[] ReplaySessionIds { get; set; } = [];
 }

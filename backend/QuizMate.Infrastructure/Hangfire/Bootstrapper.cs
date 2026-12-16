@@ -2,7 +2,10 @@ using System.Reflection;
 using Hangfire;
 using Hangfire.Common;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using QuizMate.Application.Abstractions.Jobs;
+using QuizMate.Application.Analytics.Jobs;
+using QuizMate.Infrastructure.Settings;
 using ApplicationDependencyInjection = QuizMate.Application.DependencyInjection;
 
 namespace QuizMate.Infrastructure.Hangfire
@@ -10,15 +13,27 @@ namespace QuizMate.Infrastructure.Hangfire
     internal sealed class Bootstrapper : IHostedService
     {
         private readonly IRecurringJobManager _recurringJobManager;
+        private readonly IBackgroundJobClient _client;
+        private readonly BackgroundJobSettings _settings;
 
-        public Bootstrapper(IRecurringJobManager recurringJobManager)
+        public Bootstrapper(IRecurringJobManager recurringJobManager
+            , IBackgroundJobClient client
+            , IOptions<BackgroundJobSettings> settings)
         {
             _recurringJobManager = recurringJobManager;
+            _client = client;
+            _settings = settings.Value;
         }
 
         public Task StartAsync(CancellationToken cancellationToken)
         {
             RegisterRecurringJobs(ApplicationDependencyInjection.FindJobs(typeof(BaseJob).Assembly), cancellationToken);
+            // The session job atomically claims only completed, unprocessed sessions.
+            foreach (var id in _settings.ReplaySessionIds.Where(id => id > 0).Distinct())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                _client.Enqueue<UpdateStudentAnalyticsFromSessionJob>(job => job.ExecuteAsync(id, CancellationToken.None));
+            }
             return Task.CompletedTask;
         }
 
