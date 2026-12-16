@@ -204,8 +204,10 @@ namespace QuizMate.Application.Account.Commands.Profile
         public async Task UpdateStudentProfileAsync(UpdateStudentProfileRequest request, CancellationToken cancellationToken)
         {
             var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
-            var curriculumId = await StudentCurriculum.ResolveAsync(_curriculumRepo, _gradeRepo,
-                request.CurriculumId, request.GradeId, cancellationToken);
+            int? curriculumId = request.CurriculumId.HasValue || request.GradeId.HasValue
+                ? await StudentCurriculum.ResolveAsync(_curriculumRepo, _gradeRepo,
+                    request.CurriculumId, request.GradeId, cancellationToken)
+                : null;
 
             var profile = await _studentProfileRepo.FindByUserIdAsync(user.Id, cancellationToken);
             if (profile == null)

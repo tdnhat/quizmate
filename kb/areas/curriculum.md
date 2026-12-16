@@ -12,7 +12,7 @@ updated: 2026-12-15
 
 ## Vietnam defaults
 
-Discover selects VN-MOET before grade or featured fallback and paging. Management can still list every curriculum.
+Discover defaults to VN-MOET unless given an explicit curriculum ID before grade or featured fallback and paging. Management can still list every curriculum.
 
 ## Owns
 

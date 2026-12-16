@@ -57,7 +57,11 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
 
             if (request.Discover)
             {
-                query = query.Where(subject => subject.Grade.Curriculum.Code == Domain.Constants.CurriculumDefaults.Code);
+                if (!request.CurriculumId.HasValue)
+                {
+                    query = query.Where(subject => subject.Grade.Curriculum.Code == Domain.Constants.CurriculumDefaults.Code);
+                }
+
                 // Pick one group before counting and paging, so a short grade list stays grade-only.
                 var candidates = query;
                 var gradeId = request.GradeId;

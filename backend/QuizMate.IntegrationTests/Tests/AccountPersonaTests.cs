@@ -176,6 +176,12 @@ public sealed class AccountPersonaTests(QuizMateApiFactory api)
         Assert.Null(profile.EducationStage);
         Assert.Null(profile.CurriculumId);
         Assert.Null(profile.GradeId);
+
+        var signedIn = await api.LoginAsync(student.Email, student.Password);
+        var repaired = (await GetMeAsync(signedIn)).StudentProfile!;
+        Assert.Equal(TestApi.SeededCurriculumId, repaired.CurriculumId);
+        Assert.Equal("Second goal", repaired.LearningGoal);
+        Assert.Null(repaired.GradeId);
     }
 
     [Fact]
