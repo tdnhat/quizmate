@@ -10,6 +10,7 @@ using QuizMate.Domain.Account.Entities;
 using QuizMate.Domain.Account.Repositories;
 using QuizMate.Domain.Common;
 using QuizMate.Domain.Constants;
+using QuizMate.Domain.Curriculum.Repositories;
 using QuizMate.Domain.Enums;
 using QuizMate.Domain.Exceptions;
 
@@ -24,6 +25,8 @@ namespace QuizMate.Application.Account.Commands.Auth
         private readonly IRateLimitService _rateLimitService;
         private readonly IStudentProfileRepository _studentProfileRepo;
         private readonly ITeacherProfileRepository _teacherProfileRepo;
+        private readonly ICurriculumRepository _curriculumRepo;
+        private readonly IGradeRepository _gradeRepo;
         private readonly IUnitOfWork _unitOfWork;
 
         public AuthCommandService(UserManager<AppUser> userManager
@@ -33,6 +36,8 @@ namespace QuizMate.Application.Account.Commands.Auth
             , IRateLimitService rateLimitService
             , IStudentProfileRepository studentProfileRepo
             , ITeacherProfileRepository teacherProfileRepo
+            , ICurriculumRepository curriculumRepo
+            , IGradeRepository gradeRepo
             , IUnitOfWork unitOfWork)
         {
             _userManager = userManager;
@@ -42,6 +47,8 @@ namespace QuizMate.Application.Account.Commands.Auth
             _rateLimitService = rateLimitService;
             _studentProfileRepo = studentProfileRepo;
             _teacherProfileRepo = teacherProfileRepo;
+            _curriculumRepo = curriculumRepo;
+            _gradeRepo = gradeRepo;
             _unitOfWork = unitOfWork;
         }
 
@@ -72,7 +79,8 @@ namespace QuizMate.Application.Account.Commands.Auth
                 {
                     var studentProfile = StudentProfile.Create(account.Id
                         , request.StudentProfile?.EducationStage
-                        , request.StudentProfile?.CurriculumId
+                        , await StudentCurriculum.ResolveAsync(_curriculumRepo, _gradeRepo,
+                            request.StudentProfile?.CurriculumId, request.StudentProfile?.GradeId, ct)
                         , request.StudentProfile?.GradeId
                         , request.StudentProfile?.LearningGoal);
                     _studentProfileRepo.Add(studentProfile);
@@ -120,6 +128,22 @@ namespace QuizMate.Application.Account.Commands.Auth
             }
 
             await _rateLimitService.ResetAsync(RateLimitPolicy.LoginFailure, partition, cancellationToken);
+            var profile = await _studentProfileRepo.FindByUserIdAsync(user.Id, cancellationToken);
+            if (profile is { CurriculumId: null })
+            {
+                var curriculumId = await StudentCurriculum.ResolveAsync(_curriculumRepo, _gradeRepo,
+                    null, profile.GradeId, cancellationToken);
+                profile.Update(profile.EducationStage, curriculumId, profile.GradeId, profile.LearningGoal);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            else if (profile == null && await _userManager.IsInRoleAsync(user, nameof(PersonaType.Student)))
+            {
+                var curriculumId = await StudentCurriculum.ResolveAsync(_curriculumRepo, _gradeRepo,
+                    null, null, cancellationToken);
+                _studentProfileRepo.Add(StudentProfile.Create(user.Id, curriculumId: curriculumId));
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+
             return await _accountUserProvider.ToUserResponseAsync(user, cancellationToken);
         }
 

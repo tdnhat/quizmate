@@ -27,6 +27,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public string EducationStage { get; set; } = string.Empty;
         public int? CurriculumId { get; set; }
         public int? GradeId { get; set; }
+        public string? GradeName { get; set; }
         public int SubjectId { get; set; }
         public string SubjectName { get; set; } = string.Empty;
         public string SubjectSlug { get; set; } = string.Empty;
@@ -58,6 +59,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 EducationStage = content.EducationStage.ToString(),
                 CurriculumId = content.CurriculumId,
                 GradeId = content.GradeId,
+                GradeName = content.Subject != null ? content.Subject.Grade.Name : null,
                 SubjectId = content.SubjectId,
                 SubjectName = content.Subject != null ? content.Subject.Name : string.Empty,
                 SubjectSlug = content.Subject != null ? content.Subject.Slug : string.Empty,

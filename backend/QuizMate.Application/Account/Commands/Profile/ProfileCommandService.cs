@@ -164,7 +164,8 @@ namespace QuizMate.Application.Account.Commands.Profile
                     if (request.Persona == PersonaType.Student
                         && await _studentProfileRepo.FindByUserIdAsync(user.Id, ct) == null)
                     {
-                        _studentProfileRepo.Add(StudentProfile.Create(user.Id));
+                        _studentProfileRepo.Add(StudentProfile.Create(user.Id,
+                            curriculumId: await StudentCurriculum.ResolveAsync(_curriculumRepo, _gradeRepo, null, null, ct)));
                     }
                     else if (request.Persona == PersonaType.Teacher
                         && await _teacherProfileRepo.FindByUserIdAsync(user.Id, ct) == null)
@@ -203,22 +204,15 @@ namespace QuizMate.Application.Account.Commands.Profile
         public async Task UpdateStudentProfileAsync(UpdateStudentProfileRequest request, CancellationToken cancellationToken)
         {
             var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
-            if (request.CurriculumId.HasValue && !await _curriculumRepo.ExistsAsync(request.CurriculumId.Value, cancellationToken))
-            {
-                throw new NotFoundException("Curriculum not found.");
-            }
-
-            if (request.GradeId.HasValue && !await _gradeRepo.ExistsAsync(request.GradeId.Value, cancellationToken))
-            {
-                throw new NotFoundException("Grade not found.");
-            }
+            var curriculumId = await StudentCurriculum.ResolveAsync(_curriculumRepo, _gradeRepo,
+                request.CurriculumId, request.GradeId, cancellationToken);
 
             var profile = await _studentProfileRepo.FindByUserIdAsync(user.Id, cancellationToken);
             if (profile == null)
             {
                 profile = StudentProfile.Create(user.Id
                     , request.EducationStage
-                    , request.CurriculumId
+                    , curriculumId
                     , request.GradeId
                     , request.LearningGoal);
                 _studentProfileRepo.Add(profile);
@@ -226,7 +220,7 @@ namespace QuizMate.Application.Account.Commands.Profile
             else
             {
                 profile.Update(request.EducationStage
-                    , request.CurriculumId
+                    , curriculumId
                     , request.GradeId
                     , request.LearningGoal);
             }

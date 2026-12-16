@@ -108,6 +108,7 @@ namespace QuizMate.Application.Quizzes.Queries.Quizzes
             filter.IsPublic == false
                 ? Task.FromResult(new PagingResult<QuizSummaryResponse>([], 0, filter.Page, filter.PageSize))
                 : _quizRepo.GetQuery(quiz => quiz.PublishedId != null)
+                    .Where(quiz => quiz.PublishedCopy!.Subject.Grade.Curriculum.Code == Domain.Constants.CurriculumDefaults.Code)
                     .AsNoTracking()
                     .ListPageAsync(filter with { IsPublic = true, Status = nameof(QuizStatus.Published) }
                         , QuizSummaryResponse.GetSelection(published: true)

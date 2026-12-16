@@ -10,6 +10,10 @@ status: current
 updated: 2026-12-14
 ---
 
+## Vietnam defaults
+
+Public browse and subject lists use the published subject’s VN-MOET curriculum before paging. Direct reads, saved quizzes, authoring and admin queries keep their access rules. Quiz summaries expose gradeName from the subject.
+
 ## Owns
 
 Quiz authoring, Draft/Publish lifecycle and publish tracking, AI draft generation (`IQuizAiService`), image uploads/cleanup, quiz reviews (`QuizReviewController`), and saved quizzes (`SavedQuizController`) across `QuizController`, `QuizReviewController`, and `SavedQuizController`.
