@@ -1,3 +1,4 @@
+import { UI_MESSAGES } from '../ui-messages.const';
 import * as React from 'react';
 import { cn } from '@/lib/cn';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/sheet';
@@ -50,8 +51,8 @@ export function Sidebar({
 					side={side}
 				>
 					<SheetHeader className="sr-only">
-						<SheetTitle>Sidebar</SheetTitle>
-						<SheetDescription>Displays the mobile sidebar.</SheetDescription>
+						<SheetTitle>{UI_MESSAGES.common.sidebar}</SheetTitle>
+						<SheetDescription>{UI_MESSAGES.common.mobileSidebar}</SheetDescription>
 					</SheetHeader>
 					<div className="flex h-full w-full flex-col">{children}</div>
 				</SheetContent>

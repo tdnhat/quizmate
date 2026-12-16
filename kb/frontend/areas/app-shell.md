@@ -48,3 +48,13 @@ Done for structure. Phase 11 adds the CI gates and the verification table; route
 - [Route and guard pattern](../patterns/route-and-guard.md)
 - [Page and container pattern](../patterns/page-and-container.md)
 - [Account area](account.md)
+
+## Interface language
+
+The landing navbar, auth layout and app header expose LanguageControl. The initial language follows the browser (vi or vi-* selects Vietnamese, otherwise English), with a per-browser override in localStorage under `quizmate-language`. Confirming a change reloads the current URL so module-level labels, validators and formatters agree. Warn about unsaved work before reloading. Active play and focus layouts inherit the selection.
+
+Keep English and Vietnamese copy together in feature message constants via `localize` from `@/lib/language`. Keep API values, route parameters, role names and quiz content stable. Translate display labels only.
+
+For compact navigation, keep the full item name accessible and use short display labels from nav-groups.ts. Mobile notifications reserve space above the bottom bar. Login maps unauthorized responses to the selected language.
+
+LanguageControl uses the shared Select trigger, options and selection indicator. The GB and VN flags under frontend/public/flags are decorative. Keep the language code on the trigger and native language names in the options.

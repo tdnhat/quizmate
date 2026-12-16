@@ -1,3 +1,4 @@
+import { localize } from '@/lib/language';
 export interface PublishValidationError {
 	/** Zero-based question position; null when the error is about the quiz details. */
 	questionIndex: number | null;
@@ -51,15 +52,33 @@ export function isApiError(error: unknown): error is ApiError {
 }
 
 export const API_ERROR_MESSAGES = {
-	forbidden: "You don't have permission to do this.",
-	notFound: 'This item no longer exists.',
+	forbidden: localize(
+		"You don't have permission to do this.",
+		`Bạn không có quyền thực hiện thao tác này.`,
+	),
+	notFound: localize('This item no longer exists.', `Mục này không còn tồn tại.`),
 	rateLimited: (seconds?: number) =>
 		seconds
-			? `Too many attempts. Try again in ${seconds} seconds.`
-			: 'Too many attempts. Please try again later.',
-	serverError: "QuizMate's server couldn't finish this request. Wait a moment and try again.",
-	networkError: "Can't reach QuizMate. Check your connection.",
-	businessFallback: "This action couldn't be completed. Check the details and try again.",
+			? localize(
+					`Too many attempts. Try again in ${seconds} seconds.`,
+					`Quá nhiều yêu cầu. Thử lại sau ${seconds} giây.`,
+				)
+			: localize(
+					'Too many attempts. Please try again later.',
+					`Quá nhiều yêu cầu. Vui lòng thử lại sau.`,
+				),
+	serverError: localize(
+		"QuizMate's server couldn't finish this request. Wait a moment and try again.",
+		`Máy chủ QuizMate không thể xử lý yêu cầu. Vui lòng thử lại sau.`,
+	),
+	networkError: localize(
+		"Can't reach QuizMate. Check your connection.",
+		`Không thể kết nối với QuizMate. Hãy kiểm tra kết nối.`,
+	),
+	businessFallback: localize(
+		"This action couldn't be completed. Check the details and try again.",
+		`Không thể hoàn thành thao tác. Hãy kiểm tra thông tin và thử lại.`,
+	),
 } as const;
 
 export function getApiErrorMessage(error: unknown): string {

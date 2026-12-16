@@ -1,3 +1,4 @@
+import { UI_MESSAGES } from './ui-messages.const';
 import * as React from 'react';
 import * as SheetPrimitive from '@ui-sdk/react/dialog';
 import { XIcon } from 'lucide-react';
@@ -63,7 +64,7 @@ function SheetContent({
 				{children}
 				<SheetPrimitive.DialogClose className="ring-offset-background focus:ring-ring data-open:bg-secondary absolute top-2 right-2 grid size-11 place-items-center rounded-xs opacity-70 motion-safe:transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
 					<XIcon className="size-4" />
-					<span className="sr-only">Close</span>
+					<span className="sr-only">{UI_MESSAGES.common.close}</span>
 				</SheetPrimitive.DialogClose>
 			</SheetPrimitive.DialogContent>
 		</>

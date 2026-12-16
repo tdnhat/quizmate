@@ -1,8 +1,7 @@
-import { useAccountUpdates } from './use-account-updates';
-import { lazy, useEffect } from 'react';
-import { createBrowserRouter, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { RootProviders, RequireDevelopmentMode } from './route-providers';
+import { lazy } from 'react';
+import { createBrowserRouter } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { useDevelopmentMode } from '@/shared/hooks/use-development-mode';
 import { LoginPage, RegisterPage, SettingsPage } from '@/features/account/lazy';
 import {
 	ArcadeHistoryPage,
@@ -45,40 +44,11 @@ import { ForbiddenPage } from '@/layouts/pages/forbidden.page';
 import { NotFoundPage } from '@/layouts/pages/not-found.page';
 import { FocusLayout, PlayLayout } from '@/layouts/play-layout/play-layout';
 import { PublicLayout } from '@/layouts/public-layout/public-layout';
-import { registerUnauthorizedHandler } from '@/shared/api/http-client';
 import { RequireAuth } from '@/shared/auth/require-auth';
 import { RequireGuest } from '@/shared/auth/require-guest';
 import { RequireRole } from '@/shared/auth/require-role';
-import { useSession } from '@/shared/auth/use-session';
 
 const UiGalleryPage = lazy(() => import('./ui-gallery.page'));
-
-function UnauthorizedBridge() {
-	const { clearSession } = useSession();
-	const navigate = useNavigate();
-	const location = useLocation();
-
-	useEffect(() => {
-		registerUnauthorizedHandler(() => {
-			clearSession();
-			if (location.pathname === APP_ROUTES.completeUpgrade) return;
-			const returnUrl = encodeURIComponent(`${location.pathname}${location.search}`);
-			navigate(`${APP_ROUTES.login}?returnUrl=${returnUrl}`, { replace: true });
-		});
-	}, [clearSession, navigate, location.pathname, location.search]);
-
-	return null;
-}
-
-function RootProviders() {
-	useAccountUpdates();
-	return (
-		<>
-			<UnauthorizedBridge />
-			<Outlet />
-		</>
-	);
-}
 
 const devRoutes = import.meta.env.DEV
 	? [
@@ -95,12 +65,6 @@ const devRoutes = import.meta.env.DEV
 			},
 		]
 	: [];
-
-function RequireDevelopmentMode() {
-	const { user } = useSession();
-	const [enabled] = useDevelopmentMode(user?.id);
-	return enabled ? <Outlet /> : <Navigate to={APP_ROUTES.settings} replace />;
-}
 
 const arcadeFocusRoutes = [
 	{

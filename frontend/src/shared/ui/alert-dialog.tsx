@@ -2,7 +2,7 @@ import * as React from 'react';
 import * as AlertDialogPrimitive from '@ui-sdk/react/alert-dialog';
 
 import { cn } from '@/lib/cn';
-import { buttonVariants } from '@/shared/ui/button';
+import { buttonVariants } from '@/shared/ui/button-variants';
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialog>) {
 	return <AlertDialogPrimitive.AlertDialog data-slot="alert-dialog" {...props} />;

@@ -1,3 +1,4 @@
+import { LanguageControl } from '@/shared/ui/language-control';
 import { Brand } from '@/shared/ui/brand';
 import { Button } from '@/shared/ui/button';
 import { APP_ROUTES as R } from '@/config/app-routes';
@@ -8,12 +9,13 @@ export function NavbarSectionView({ isAuthenticated }: { isAuthenticated: boolea
 	return (
 		<nav
 			aria-label={M.main}
-			className="flex flex-wrap items-center justify-between gap-2 border-b border-current/20 py-4"
+			className="flex items-center gap-2 border-b border-current/20 py-2 sm:gap-6 sm:py-4"
 		>
-			<Link to={R.landing}>
-				<Brand />
+			<Link to={R.landing} className="mr-auto inline-flex min-h-11 shrink-0 items-center">
+				<Brand compact={!isAuthenticated} />
 			</Link>
-			<div className="flex items-center gap-3 text-sm font-semibold sm:gap-6">
+			<LanguageControl />
+			<div className="flex items-center gap-2 text-sm font-semibold sm:gap-6">
 				<a href="#features" className="hidden hover:underline md:block">
 					{M.features}
 				</a>
@@ -25,7 +27,7 @@ export function NavbarSectionView({ isAuthenticated }: { isAuthenticated: boolea
 						{M.login}
 					</Link>
 				)}
-				<Button asChild className="min-h-11 px-3">
+				<Button asChild className="min-h-11 px-2 sm:px-3">
 					<Link to={isAuthenticated ? R.home : R.register}>
 						{isAuthenticated ? M.home : M.register}
 					</Link>

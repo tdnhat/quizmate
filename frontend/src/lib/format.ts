@@ -1,6 +1,7 @@
+import { isVietnamese } from './language';
 import { parseServerDate } from './server-date';
 
-const APP_LOCALE = 'en-GB';
+const APP_LOCALE = isVietnamese ? 'vi-VN' : 'en-GB';
 
 const dateFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
 	day: '2-digit',
@@ -23,7 +24,7 @@ const timeFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
 	hour12: false,
 });
 
-const relativeFormatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const relativeFormatter = new Intl.RelativeTimeFormat(APP_LOCALE, { numeric: 'auto' });
 
 export function formatDate(value: string | Date | null | undefined): string {
 	const date = parseServerDate(value);
@@ -72,7 +73,7 @@ export function formatDuration(totalSeconds: number): string {
 	return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
 
-const pointsFormatter = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+const pointsFormatter = new Intl.NumberFormat(APP_LOCALE, { maximumFractionDigits: 2 });
 
 /** Scores and earned points may be fractional (partial credit, time bonus); shows at most two decimals. */
 export function formatPoints(value: number | null | undefined): string {
@@ -85,5 +86,15 @@ export function formatPassRate(rate: number): string {
 
 /** `1 question`, `2 questions`. Pass `plural` for irregular words. */
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
+	if (isVietnamese) {
+		const units: Record<string, string> = {
+			question: 'câu hỏi',
+			topic: 'chủ đề',
+			play: 'lượt chơi',
+			challenge: 'thử thách',
+			space: 'ô',
+		};
+		if (units[singular]) return `${count} ${units[singular]}`;
+	}
 	return `${count} ${count === 1 ? singular : plural}`;
 }

@@ -82,7 +82,7 @@ export function resultColumns(
 			cell: (item) => M.studentName(item.userId, item.studentDisplayName),
 		},
 		{ key: 'title', header: M.quiz },
-		{ key: 'source', header: M.source },
+		{ key: 'source', header: M.source, cell: (item) => M.sources[item.source as keyof typeof M.sources] ?? item.source },
 		{
 			key: 'grade',
 			header: M.score,

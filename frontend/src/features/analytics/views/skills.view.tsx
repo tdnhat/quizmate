@@ -1,3 +1,4 @@
+import { questionLabel } from '@/shared/question-labels';
 import { DataTable } from '@/shared/ui/data-table';
 import { APP_ROUTES } from '@/config/app-routes';
 import { EmptyState } from '@/shared/ui/empty-state';
@@ -66,7 +67,7 @@ export function SkillsView({
 								</>
 							),
 						},
-						{ key: 'cognitiveLevel', header: M.level },
+						{ key: 'cognitiveLevel', header: M.level, cell: (s) => questionLabel(s.cognitiveLevel) },
 						{
 							key: 'masteryScore',
 							header: M.score,
@@ -78,7 +79,7 @@ export function SkillsView({
 									<>
 										<MasteryBar
 											score={s.masteryScore}
-											label={s.topicName + ' ' + s.cognitiveLevel}
+											label={s.topicName + ' ' + questionLabel(s.cognitiveLevel)}
 										/>
 										<div>
 											{data.strengths.some(same)
@@ -128,7 +129,7 @@ export function MistakesView({ rows, onClear }: { rows: MistakeEntryResponse[]; 
 				<li className="space-y-2 py-4" key={m.id}>
 					<p className="whitespace-pre-wrap break-words font-medium">{m.questionText}</p>
 					<p className="text-sm">
-						{[m.topicName, m.cognitiveLevel, m.isResolved ? M.resolved : M.unresolved]
+						{[m.topicName, questionLabel(m.cognitiveLevel), m.isResolved ? M.resolved : M.unresolved]
 							.filter(Boolean)
 							.join(' · ')}
 					</p>

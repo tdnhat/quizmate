@@ -1,3 +1,4 @@
+import { publishErrorLabel } from '../configurations/publish-error-label';
 import { Button } from '@/shared/ui/button';
 import type { PublishValidationError } from '@/shared/api/api-error';
 import { AlertCircle } from '@/shared/icons';
@@ -32,12 +33,14 @@ export function PublishChecklistView({ errors, onSelect }: PublishChecklistViewP
 							<ul className="list-disc pl-5">
 								{group.errors.map((error, idx) => (
 									<li key={`${error.field}-${idx}`}>
-										<Button variant="ghost" size="sm"
+										<Button
+											variant="ghost"
+											size="sm"
 											type="button"
 											className="text-left underline-offset-2 hover:underline focus-visible:underline"
 											onClick={() => onSelect(error)}
 										>
-											{error.message}
+											{publishErrorLabel(error.message)}
 										</Button>
 										{error.isBroken && (
 											<span className="ml-2 text-xs font-medium">

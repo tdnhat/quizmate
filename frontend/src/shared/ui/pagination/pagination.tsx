@@ -1,7 +1,7 @@
 import { IconButton } from '../icon-button';
 import { cn } from '@/lib/cn';
 import { ChevronLeft, ChevronRight } from '@/shared/icons';
-import { buttonVariants } from '../button';
+import { buttonVariants } from '@/shared/ui/button-variants';
 import {
 	Pagination as Root,
 	PaginationList,
@@ -106,7 +106,7 @@ export function Pagination({
 							className="min-h-11 w-16 rounded-control border border-border-control bg-surface text-center"
 							type="number"
 							name="page"
-							aria-label="Page"
+							aria-label={UI_MESSAGES.pagination.pageInput}
 							min={1}
 							max={totalPages}
 							required
@@ -128,7 +128,7 @@ export function Pagination({
 					page={page}
 					pageCount={totalPages}
 					onPageChange={onPageChange}
-					aria-label="Pagination"
+					aria-label={UI_MESSAGES.pagination.label}
 				>
 					<PaginationList className="flex max-w-full flex-wrap items-center justify-center gap-1">
 						<PaginationItem>

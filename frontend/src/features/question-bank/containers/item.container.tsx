@@ -1,3 +1,4 @@
+import { questionLabel } from '@/shared/question-labels';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { useState } from 'react';
@@ -81,9 +82,9 @@ export function BankItem({
 						{[
 							item.subjectName,
 							item.topicName,
-							item.questionType,
-							item.cognitiveLevel,
-							item.contentFormat,
+							questionLabel(item.questionType),
+							questionLabel(item.cognitiveLevel),
+							item.contentFormat === 'PlainText' ? M.plain : M.markdown,
 						]
 							.filter(Boolean)
 							.join(' · ')}

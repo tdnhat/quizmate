@@ -26,7 +26,7 @@ export function ResultListView({ data, detailUrl, onOpen, onPage, onPageSize }: 
 	const all = chosen.length > 0 && chosen.length === rows.length;
 	const selectPage = (
 		<Checkbox
-			aria-label="Select all attempts on this page"
+			aria-label={M.selectAll}
 			checked={all || (chosen.length ? 'indeterminate' : false)}
 			onCheckedChange={() => setSelected(all ? [] : rows.map((row) => row.id))}
 		/>
@@ -38,11 +38,13 @@ export function ResultListView({ data, detailUrl, onOpen, onPage, onPageSize }: 
 		cell: ({ id }) => (
 			<label className="relative z-10 grid size-11 cursor-pointer place-items-center">
 				<Checkbox
-					aria-label={'Select attempt #' + id}
+					aria-label={M.selectAttempt + id}
 					checked={selected.includes(id)}
-					onCheckedChange={(checked) => setSelected((ids) =>
-						checked ? [...ids, id] : ids.filter((value) => value !== id),
-					)}
+					onCheckedChange={(checked) =>
+						setSelected((ids) =>
+							checked ? [...ids, id] : ids.filter((value) => value !== id),
+						)
+					}
 				/>
 			</label>
 		),
@@ -51,14 +53,20 @@ export function ResultListView({ data, detailUrl, onOpen, onPage, onPageSize }: 
 		<>
 			{rows.length > 0 && (
 				<label className="flex min-h-11 items-center gap-2 text-sm lg:hidden">
-					{selectPage} Select this page
+					{selectPage} {M.selectPage}
 				</label>
 			)}
 			{chosen.length > 0 && (
 				<div className="flex flex-wrap items-center gap-2 rounded-control bg-brand-subtle p-2">
-					<span role="status" className="mr-auto text-sm">{chosen.length} selected</span>
-					<Button variant="outline" onClick={() => exportResults(chosen)}>Export selected</Button>
-					<Button variant="ghost" onClick={() => setSelected([])}>Clear selection</Button>
+					<span role="status" className="mr-auto text-sm">
+						{M.selected(chosen.length)}
+					</span>
+					<Button variant="outline" onClick={() => exportResults(chosen)}>
+						{M.exportSelected}
+					</Button>
+					<Button variant="ghost" onClick={() => setSelected([])}>
+						{M.clearSelection}
+					</Button>
 				</div>
 			)}
 			<AdminTable

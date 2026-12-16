@@ -1,3 +1,4 @@
+import { UI_MESSAGES } from './ui-messages.const';
 import { X } from '@/shared/icons';
 import { Button } from './button';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
@@ -59,7 +60,7 @@ export function ListToolbar({ searchLabel, search, fields, onChange, onClear }: 
 					<Popover>
 						<PopoverTrigger>
 							<Button variant="outline" className="min-h-11">
-								Filter{active.length ? ' (' + active.length + ')' : ''}
+								{UI_MESSAGES.common.filter}{active.length ? ' (' + active.length + ')' : ''}
 							</Button>
 						</PopoverTrigger>
 						<PopoverContent className="w-72 max-w-[86vw] space-y-3">
@@ -78,12 +79,12 @@ export function ListToolbar({ searchLabel, search, fields, onChange, onClear }: 
 				<div className="flex flex-wrap items-center gap-2">
 					{active.map(({ key, label, text }) => (
 						<Button key={key} variant="outline" size="sm"
-							aria-label={'Remove ' + label + ': ' + text}
+							aria-label={UI_MESSAGES.common.removeFilter(label, text)}
 							onClick={() => onChange(key, '')}>
 							{label}: {text} <X aria-hidden="true" />
 						</Button>
 					))}
-					<Button variant="ghost" size="sm" onClick={onClear}>Clear all</Button>
+					<Button variant="ghost" size="sm" onClick={onClear}>{UI_MESSAGES.common.clearAll}</Button>
 				</div>
 			)}
 		</div>

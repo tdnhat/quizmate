@@ -42,9 +42,9 @@ function BrowseQuizzes({ onBrowse }: FeaturesSectionProps) {
 					onChange={setDifficulty}
 				>
 					<SelectOption value="all">{M.allLevels}</SelectOption>
-					{M.levels.map((level) => (
+					{Object.entries(M.levels).map(([level, label]) => (
 						<SelectOption key={level} value={level}>
-							{level}
+							{label}
 						</SelectOption>
 					))}
 				</SelectField>
