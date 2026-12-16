@@ -1,3 +1,4 @@
+import { FavoriteSubjectsContainer } from '../containers/favorite-subjects.container';
 import { gradeLabel } from '@/features/curriculum';
 import type { UseFormReturn } from 'react-hook-form';
 import type { z } from 'zod';
@@ -21,13 +22,7 @@ interface Props {
 export function StudentSettingsView({ form, submit, isSaving, error, curriculum }: Props) {
 	const curriculumId = curriculum.curriculumId;
 	const gradeId = form.watch('gradeId');
-	const {
-		curriculums: curricula,
-		grades,
-		options,
-		missingGrade,
-		missingCurriculum,
-	} = curriculum;
+	const { curriculums: curricula, grades, options, missingGrade, missingCurriculum } = curriculum;
 	const failed = curricula.isError ? curricula : grades.isError ? grades : null;
 	return (
 		<Card>
@@ -48,6 +43,9 @@ export function StudentSettingsView({ form, submit, isSaving, error, curriculum 
 										onChange={(e) => {
 											field.onChange(e);
 											form.setValue('gradeId', '', { shouldDirty: true });
+											form.setValue('favoriteSubjectIds', [], {
+												shouldDirty: true,
+											});
 										}}
 									>
 										<SelectOption value="">{M.none}</SelectOption>
@@ -64,6 +62,12 @@ export function StudentSettingsView({ form, submit, isSaving, error, curriculum 
 									<SelectField
 										{...field}
 										{...props}
+										onChange={(value) => {
+											field.onChange(value);
+											form.setValue('favoriteSubjectIds', [], {
+												shouldDirty: true,
+											});
+										}}
 										disabled={
 											!curriculumId || missingCurriculum || grades.isPending
 										}
@@ -87,6 +91,18 @@ export function StudentSettingsView({ form, submit, isSaving, error, curriculum 
 								)}
 							</FormField>
 						</div>
+						{curriculum.validGrade && (
+							<FavoriteSubjectsContainer
+								gradeId={Number(gradeId)}
+								selected={form.watch('favoriteSubjectIds')}
+								onChange={(ids) =>
+									form.setValue('favoriteSubjectIds', ids, {
+										shouldDirty: true,
+										shouldValidate: true,
+									})
+								}
+							/>
+						)}
 						{failed && (
 							<div role="alert">
 								{M.loadError}{' '}

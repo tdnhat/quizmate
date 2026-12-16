@@ -10,6 +10,10 @@ status: current
 updated: 2026-12-15
 ---
 
+## Learning preferences
+
+Student profile updates validate favorite subject IDs against active subjects in the selected grade. Omitted preferences persist on same-grade edits. Changing grade clears old selections. The dismissal flag suppresses optional setup. Migration AddLearningPreferences adds nullable integer[] and a false-by-default boolean. Downgrading drops both preferences.
+
 ## Vietnam defaults
 
 Student profiles resolve the curriculum from a supplied grade or default to active VN-MOET. Successful login repairs missing student curricula. Existing choices and explicit locales survive. New accounts default to vi-VN.

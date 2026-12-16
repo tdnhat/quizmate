@@ -13,6 +13,8 @@ export interface SessionUser {
 		curriculumId: number | null;
 		gradeId: number | null;
 		learningGoal: string | null;
+		favoriteSubjectIds?: number[] | null;
+		onboardingDismissed?: boolean;
 	} | null;
 	teacherProfile?: {
 		bio: string | null;

@@ -1,3 +1,5 @@
+import { localize } from '@/lib/language';
+import { clearPractice, type restorePractice, savePractice } from '../utils/practice-draft.utility';
 import { QuestionMapView } from '../views/question-map.view';
 import { AttemptAnswerView } from '../views/attempt-answer.view';
 import { AttemptTimerView } from '../views/attempt-timer.view';
@@ -24,7 +26,11 @@ export function QuizAttempt({
 	quiz,
 	assignment,
 	retryOfResultId,
+	learner,
+	restored,
 }: {
+	learner?: number;
+	restored?: ReturnType<typeof restorePractice>;
 	quiz: TakeQuizResponse;
 	assignment?: AssignedAttempt;
 	retryOfResultId?: number;
@@ -33,15 +39,17 @@ export function QuizAttempt({
 	const [mapOpen, setMapOpen] = useState(false);
 	const [shortcuts, setShortcuts] = useState(true);
 	const heading = useRef<HTMLDivElement>(null);
-	const [state, dispatch] = useTakeQuizState();
-	const startedAtRef = useRef<number>(Date.now());
-	useEffect(() => {
-		startedAtRef.current = Date.now();
-	}, [quiz.id]);
+	const [state, dispatch] = useTakeQuizState(restored?.state);
+	const [startedAt] = useState(() => Date.now() - (restored?.elapsedMs ?? 0));
+	const startedAtRef = useRef(startedAt);
+	const [saved, setSaved] = useState(false);
 	const attempt = useSubmitAttempt({
 		quiz,
 		assignment,
 		retryOfResultId,
+		onSubmitted: () => {
+			if (learner) clearPractice(learner, quiz.id);
+		},
 		closeConfirm: () => dispatch({ type: 'setConfirmOpen', open: false }),
 	});
 	const { checking, uncertain, submittedRef } = attempt;
@@ -51,10 +59,15 @@ export function QuizAttempt({
 	const timeLimitSeconds = quiz.timeMinutes ? quiz.timeMinutes * 60 : null;
 	const hasStartedAnswering = Object.keys(state.answers).length > 0;
 
+	useEffect(() => {
+		if (!learner || !hasStartedAnswering || submittedRef.current) return;
+		setSaved(savePractice(learner, quiz, state, Date.now() - startedAt));
+	}, [learner, hasStartedAnswering, quiz, startedAt, state, submittedRef]);
+
 	/** Resolves to false when the attempt failed and the player should try again; never rejects. */
 	const submitAttempt = async () => {
 		if (checking || uncertain || submittedRef.current) return true;
-		const timeTaken = Math.max(1, Math.floor((Date.now() - startedAtRef.current) / 1000));
+		const timeTaken = Math.max(1, Math.floor((Date.now() - startedAt) / 1000));
 		const resultAnswers = questions.flatMap<SubmitResultAnswerRequest>((q) => {
 			const fields = toAnswerFields(q, state.answers[q.id]);
 			return fields ? [{ questionId: q.id, ...fields }] : [];
@@ -297,13 +310,24 @@ export function QuizAttempt({
 				onOpenChange={(open) => {
 					if (!open && leaveBlocker.state === 'blocked') leaveBlocker.reset();
 				}}
-				title={M.leaveTitle}
-				message={M.leaveMessage}
-				confirmText={M.leaveConfirm}
+				title={saved ? localize('Pause practice?', 'Tạm dừng luyện tập?') : M.leaveTitle}
+				message={
+					saved
+						? localize(
+								'Continue from Home in this tab within 24 hours. Starting another practice replaces this draft.',
+								'Bạn có thể làm tiếp từ Trang chủ trong thẻ này trong 24 giờ. Làm bài khác sẽ thay bản nháp này.',
+							)
+						: M.leaveMessage
+				}
+				confirmText={saved ? localize('Leave and save', 'Thoát và lưu') : M.leaveConfirm}
 				cancelText={M.leaveCancel}
 				tone="danger"
 				onConfirm={() => {
-					if (leaveBlocker.state === 'blocked') leaveBlocker.proceed();
+					if (leaveBlocker.state === 'blocked') {
+						if (learner && saved)
+							savePractice(learner, quiz, state, Date.now() - startedAt);
+						leaveBlocker.proceed();
+					}
 				}}
 			/>
 		</div>

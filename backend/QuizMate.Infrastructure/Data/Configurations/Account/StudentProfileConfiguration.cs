@@ -33,6 +33,13 @@ namespace QuizMate.Infrastructure.Data.Configurations.Account
             entity.Property(profile => profile.GradeId)
                 .HasColumnName("grade_id");
 
+            entity.Property(profile => profile.FavoriteSubjectIds)
+                .HasColumnName("favorite_subject_ids");
+
+            entity.Property(profile => profile.OnboardingDismissed)
+                .HasColumnName("onboarding_dismissed")
+                .HasDefaultValue(false);
+
             entity.Property(profile => profile.LearningGoal)
                 .HasColumnName("learning_goal")
                 .HasMaxLength(StudentProfile.LearningGoalMaxLength);

@@ -143,6 +143,7 @@ public sealed class AccountPersonaTests(QuizMateApiFactory api)
             educationStage = EducationStage.UpperSecondary,
             curriculumId = TestApi.SeededCurriculumId,
             gradeId = TestApi.SeededGradeId,
+            favoriteSubjectIds = new[] { TestApi.SeededSubjectId, TestApi.SeededSubjectId },
             learningGoal = "  Pass the final exam  ",
         });
 
@@ -153,6 +154,31 @@ public sealed class AccountPersonaTests(QuizMateApiFactory api)
         Assert.Equal(TestApi.SeededCurriculumId, profile.CurriculumId);
         Assert.Equal(TestApi.SeededGradeId, profile.GradeId);
         Assert.Equal("Pass the final exam", profile.LearningGoal);
+        Assert.Equal(new[] { TestApi.SeededSubjectId }, profile.FavoriteSubjectIds!);
+    }
+
+    [Fact]
+    public async Task StudentPreferences_DismissalSurvivesInvalidFavorite()
+    {
+        var student = await api.CreateUserAsync("prefs");
+        var client = api.Client(student);
+        await (await client.PutAsJsonAsync(StudentProfileUrl, new
+        {
+            curriculumId = TestApi.SeededCurriculumId,
+            onboardingDismissed = true,
+        })).ShouldHaveStatus(HttpStatusCode.NoContent);
+
+        await (await client.PutAsJsonAsync(StudentProfileUrl, new
+        {
+            gradeId = TestApi.SeededGradeId,
+            favoriteSubjectIds = new[] { int.MaxValue },
+            onboardingDismissed = false,
+        })).ShouldHaveStatus(HttpStatusCode.BadRequest);
+
+        var profile = (await GetMeAsync(student)).StudentProfile!;
+        Assert.True(profile.OnboardingDismissed);
+        Assert.Null(profile.GradeId);
+        Assert.Null(profile.FavoriteSubjectIds);
     }
 
     [Fact]

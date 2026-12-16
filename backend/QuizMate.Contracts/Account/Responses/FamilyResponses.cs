@@ -8,6 +8,8 @@ namespace QuizMate.Contracts.Account.Responses
         public string? EducationStage { get; set; }
         public int? CurriculumId { get; set; }
         public int? GradeId { get; set; }
+        public int[]? FavoriteSubjectIds { get; set; }
+        public bool OnboardingDismissed { get; set; }
         public string? LearningGoal { get; set; }
 
         public static Expression<Func<StudentProfile, StudentProfileResponse>> GetSelection() =>
@@ -16,6 +18,8 @@ namespace QuizMate.Contracts.Account.Responses
                 EducationStage = profile.EducationStage != null ? profile.EducationStage.Value.ToString() : null,
                 CurriculumId = profile.CurriculumId,
                 GradeId = profile.GradeId,
+                FavoriteSubjectIds = profile.FavoriteSubjectIds,
+                OnboardingDismissed = profile.OnboardingDismissed,
                 LearningGoal = profile.LearningGoal,
             };
     }
@@ -83,6 +87,8 @@ namespace QuizMate.Contracts.Account.Responses
                             : null,
                         CurriculumId = link.Student.StudentProfile.CurriculumId,
                         GradeId = link.Student.StudentProfile.GradeId,
+                        FavoriteSubjectIds = link.Student.StudentProfile.FavoriteSubjectIds,
+                        OnboardingDismissed = link.Student.StudentProfile.OnboardingDismissed,
                         LearningGoal = link.Student.StudentProfile.LearningGoal,
                     }
                     : null,

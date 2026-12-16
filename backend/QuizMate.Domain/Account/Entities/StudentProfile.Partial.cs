@@ -21,6 +21,16 @@ namespace QuizMate.Domain.Account.Entities
             return profile;
         }
 
+        public void SetPreferences(int[]? favoriteSubjectIds, bool? onboardingDismissed)
+        {
+            if (favoriteSubjectIds != null)
+            {
+                FavoriteSubjectIds = favoriteSubjectIds.Distinct().ToArray();
+            }
+
+            OnboardingDismissed = onboardingDismissed ?? OnboardingDismissed;
+        }
+
         public void Update(EducationStage? educationStage
             , int? curriculumId
             , int? gradeId
@@ -39,6 +49,11 @@ namespace QuizMate.Domain.Account.Entities
 
             EducationStage = educationStage;
             CurriculumId = curriculumId;
+            if (GradeId != gradeId)
+            {
+                FavoriteSubjectIds = null;
+            }
+
             GradeId = gradeId;
             LearningGoal = normalizedGoal;
         }

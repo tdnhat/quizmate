@@ -6,6 +6,7 @@ export {
 	useCurriculumOptions,
 	useCurriculums,
 	useGrades,
+	useGradeSubjects,
 	useSubjects,
 	useTopics,
 } from './hooks/curriculum.queries';

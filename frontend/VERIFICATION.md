@@ -503,3 +503,7 @@ Checked the rendered grid with temporary fixture data in agent-browser at 1320px
 ## Discovery and grade navigation
 
 Checked the real routes against a temporary local API fixture with agent-browser. Selecting grade 5 then Mathematics opened the filtered list. Back retained the grade. On a 390px viewport, changing the grade to 3 and submitting a Vietnamese search retained both URL parameters. Grade 12 showed an empty state. Subject cards under the selected grade omitted repeated labels. Live API, authenticated grade defaults and production demo content remain unverified.
+
+## Learning setup and practice resume
+
+Local agent-browser QA using a mock student and temporary API fixture covered grade selection, favorite ranking, profile edits, mobile dismissal across refresh, expired or mismatched resume links, and restoring position plus a selected answer. No real credentials or shared database were used. Verify real API persistence, submission cleanup, teacher and parent home screens and the migration on fresh and upgraded PostgreSQL before release. No local project tests, build or lint run.

@@ -22,6 +22,7 @@ export interface UseSubmitAttemptOptions {
 	quiz: TakeQuizResponse;
 	assignment?: AssignedAttempt;
 	retryOfResultId?: number;
+	onSubmitted?: () => void;
 	closeConfirm: () => void;
 }
 
@@ -45,6 +46,7 @@ export function useSubmitAttempt({
 	quiz,
 	assignment,
 	retryOfResultId,
+	onSubmitted,
 	closeConfirm,
 }: UseSubmitAttemptOptions) {
 	const navigate = useNavigate();
@@ -91,6 +93,7 @@ export function useSubmitAttempt({
 				timeTaken,
 				resultAnswers,
 			});
+			onSubmitted?.();
 			assignment?.refresh();
 			navigate(APP_ROUTES.quizResults(quiz.id, resultId), { replace: true });
 			return true;

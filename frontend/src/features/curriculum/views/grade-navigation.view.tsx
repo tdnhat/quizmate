@@ -13,10 +13,11 @@ const stages = [
 type Props = {
 	grades: Pick<GradeResponse, 'id' | 'educationStage' | 'name' | 'displayOrder'>[];
 	selected?: number;
+	allowAll?: boolean;
 	onSelect: (id?: number) => void;
 };
 
-export function GradeNavigationView({ grades, selected, onSelect }: Props) {
+export function GradeNavigationView({ grades, selected, onSelect, allowAll = true }: Props) {
 	const ordered = [...grades].sort((a, b) => a.displayOrder - b.displayOrder);
 	const groups = stages.map(([stage, title]) => ({
 		title,
@@ -45,7 +46,11 @@ export function GradeNavigationView({ grades, selected, onSelect }: Props) {
 					value={selected ?? ''}
 					onChange={(value) => onSelect(Number(value) || undefined)}
 				>
-					<SelectOption value="">{localize('All grades', 'Tất cả các lớp')}</SelectOption>
+					<SelectOption disabled={!allowAll} value="">
+						{allowAll
+							? localize('All grades', 'Tất cả các lớp')
+							: localize('Choose a grade', 'Chọn lớp')}
+					</SelectOption>
 					{ordered.map((grade) => (
 						<SelectOption key={grade.id} value={grade.id}>
 							{gradeLabel(grade.name)}
@@ -58,7 +63,7 @@ export function GradeNavigationView({ grades, selected, onSelect }: Props) {
 				aria-label={localize('Grade', 'Khối lớp')}
 				className="hidden flex-wrap items-end gap-4 md:flex"
 			>
-				{choice(localize('All grades', 'Tất cả các lớp'))}
+				{allowAll && choice(localize('All grades', 'Tất cả các lớp'))}
 				{groups.map(
 					({ title, items }) =>
 						items.length > 0 && (

@@ -26,6 +26,7 @@ namespace QuizMate.Application.Account.Commands.Auth
         private readonly IStudentProfileRepository _studentProfileRepo;
         private readonly ITeacherProfileRepository _teacherProfileRepo;
         private readonly ICurriculumRepository _curriculumRepo;
+        private readonly ISubjectRepository _subjectRepo;
         private readonly IGradeRepository _gradeRepo;
         private readonly IUnitOfWork _unitOfWork;
 
@@ -37,6 +38,7 @@ namespace QuizMate.Application.Account.Commands.Auth
             , IStudentProfileRepository studentProfileRepo
             , ITeacherProfileRepository teacherProfileRepo
             , ICurriculumRepository curriculumRepo
+            , ISubjectRepository subjectRepo
             , IGradeRepository gradeRepo
             , IUnitOfWork unitOfWork)
         {
@@ -48,6 +50,7 @@ namespace QuizMate.Application.Account.Commands.Auth
             _studentProfileRepo = studentProfileRepo;
             _teacherProfileRepo = teacherProfileRepo;
             _curriculumRepo = curriculumRepo;
+            _subjectRepo = subjectRepo;
             _gradeRepo = gradeRepo;
             _unitOfWork = unitOfWork;
         }
@@ -83,6 +86,9 @@ namespace QuizMate.Application.Account.Commands.Auth
                             request.StudentProfile?.CurriculumId, request.StudentProfile?.GradeId, ct)
                         , request.StudentProfile?.GradeId
                         , request.StudentProfile?.LearningGoal);
+                    await StudentCurriculum.ValidateFavoritesAsync(_subjectRepo, studentProfile.GradeId,
+                        request.StudentProfile?.FavoriteSubjectIds, ct);
+                    studentProfile.SetPreferences(request.StudentProfile?.FavoriteSubjectIds, request.StudentProfile?.OnboardingDismissed);
                     _studentProfileRepo.Add(studentProfile);
                 }
 

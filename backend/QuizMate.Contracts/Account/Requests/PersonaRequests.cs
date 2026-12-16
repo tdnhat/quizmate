@@ -26,6 +26,10 @@ namespace QuizMate.Contracts.Account.Requests
         [Range(1, int.MaxValue)]
         public int? GradeId { get; set; }
 
+        [MaxLength(100)]
+        public int[]? FavoriteSubjectIds { get; set; }
+        public bool? OnboardingDismissed { get; set; }
+
         [StringLength(StudentProfile.LearningGoalMaxLength)]
         public string? LearningGoal { get; set; }
     }

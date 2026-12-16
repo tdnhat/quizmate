@@ -27,6 +27,7 @@ namespace QuizMate.Application.Account.Commands.Profile
         private readonly IStudentProfileRepository _studentProfileRepo;
         private readonly ITeacherProfileRepository _teacherProfileRepo;
         private readonly ICurriculumRepository _curriculumRepo;
+        private readonly ISubjectRepository _subjectRepo;
         private readonly IGradeRepository _gradeRepo;
         private readonly IUnitOfWork _unitOfWork;
 
@@ -39,6 +40,7 @@ namespace QuizMate.Application.Account.Commands.Profile
             , IStudentProfileRepository studentProfileRepo
             , ITeacherProfileRepository teacherProfileRepo
             , ICurriculumRepository curriculumRepo
+            , ISubjectRepository subjectRepo
             , IGradeRepository gradeRepo
             , IUnitOfWork unitOfWork)
         {
@@ -51,6 +53,7 @@ namespace QuizMate.Application.Account.Commands.Profile
             _studentProfileRepo = studentProfileRepo;
             _teacherProfileRepo = teacherProfileRepo;
             _curriculumRepo = curriculumRepo;
+            _subjectRepo = subjectRepo;
             _gradeRepo = gradeRepo;
             _unitOfWork = unitOfWork;
         }
@@ -204,6 +207,8 @@ namespace QuizMate.Application.Account.Commands.Profile
         public async Task UpdateStudentProfileAsync(UpdateStudentProfileRequest request, CancellationToken cancellationToken)
         {
             var user = await _accountUserProvider.GetCurrentAsync(cancellationToken);
+            await StudentCurriculum.ValidateFavoritesAsync(_subjectRepo, request.GradeId,
+                request.FavoriteSubjectIds, cancellationToken);
             int? curriculumId = request.CurriculumId.HasValue || request.GradeId.HasValue
                 ? await StudentCurriculum.ResolveAsync(_curriculumRepo, _gradeRepo,
                     request.CurriculumId, request.GradeId, cancellationToken)
@@ -227,6 +232,7 @@ namespace QuizMate.Application.Account.Commands.Profile
                     , request.LearningGoal);
             }
 
+            profile.SetPreferences(request.FavoriteSubjectIds, request.OnboardingDismissed);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 

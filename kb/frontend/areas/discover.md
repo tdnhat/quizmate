@@ -7,12 +7,12 @@ exemplar: frontend/src/features/discover/containers/discover.container.tsx
 target: "features/discover, a thin page over shared cards — Frontend V2 plan §6"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 ## Owns
 
-The signed-in home page: up to six subjects from the first nonempty group (grade, featured, active) and six popular public quizzes.
+The signed-in home page: up to six subjects from the first nonempty group (grade, featured, active) and up to six public quiz suggestions.
 
 ## Layout
 
@@ -24,7 +24,9 @@ The signed-in home page: up to six subjects from the first nonempty group (grade
 
 ## Data and state
 
-- Both queries are read-only; there are no mutations and no realtime.
+- Students without a grade can choose their grade and favorite subjects or dismiss setup on Home. Account mutations refresh the session. The prompt never intercepts direct links. Teacher and parent home views keep their existing workflows.
+
+- One unfinished untimed solo attempt can be resumed in the current tab for 24 hours. The draft is bound to the student, quiz and published copy. Submission, dismissal or logout removes it. Timed practice, assignments and retries are excluded.
 
 ## Routes and access
 
@@ -32,7 +34,7 @@ The signed-in home page: up to six subjects from the first nonempty group (grade
 
 ## Hazards
 
-- "Recommended" is the public quiz list sorted by completions; nothing personalises it. Do not claim personalisation in copy or code.
+- For students, interleave new quizzes for the first three favorite subjects, then fill with popular quizzes for that grade. Deduplicate by quiz ID. Without a grade, show general suggestions.
 - Changing `QuizCardView` or `SubjectGridView` changes browse pages too.
 
 ## V2 target

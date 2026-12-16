@@ -34,7 +34,7 @@
     "shared": {
       "metrics": {
         "files": 127,
-        "lines": 6529,
+        "lines": 6538,
         "components": 138,
         "hooks": 12,
         "providers": 1,
@@ -82,14 +82,14 @@
     },
     "account": {
       "metrics": {
-        "files": 18,
-        "lines": 1951,
-        "components": 10,
+        "files": 21,
+        "lines": 2136,
+        "components": 12,
         "hooks": 10,
         "useMutation": 8,
-        "useState": 2,
+        "useState": 4,
         "httpCallSites": 11,
-        "filesWithVietnamese": 1,
+        "filesWithVietnamese": 3,
         "testFiles": 3
       },
       "folders": [
@@ -230,7 +230,7 @@
     "curriculum": {
       "metrics": {
         "files": 17,
-        "lines": 1406,
+        "lines": 1412,
         "components": 6,
         "hooks": 9,
         "useQuery": 8,
@@ -278,11 +278,11 @@
     "discover": {
       "metrics": {
         "files": 6,
-        "lines": 379,
+        "lines": 448,
         "components": 3,
-        "hooks": 2,
-        "useQuery": 2,
-        "filesWithVietnamese": 1,
+        "hooks": 3,
+        "useQuery": 3,
+        "filesWithVietnamese": 2,
         "testFiles": 1
       },
       "folders": [
@@ -433,17 +433,17 @@
     },
     "quizzes": {
       "metrics": {
-        "files": 42,
-        "lines": 4268,
+        "files": 44,
+        "lines": 4510,
         "filesOver300": 2,
-        "components": 21,
+        "components": 22,
         "hooks": 11,
         "useQuery": 5,
         "useMutation": 2,
-        "useState": 7,
+        "useState": 11,
         "httpCallSites": 7,
-        "filesWithVietnamese": 5,
-        "testFiles": 8
+        "filesWithVietnamese": 8,
+        "testFiles": 9
       },
       "folders": [
         "features/quizzes",

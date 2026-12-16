@@ -66,6 +66,7 @@ export const studentSchema = z.object({
 	]),
 	curriculumId: z.string(),
 	gradeId: z.string(),
+	favoriteSubjectIds: z.array(z.number().int().positive()).max(100),
 	learningGoal: z.string().max(250),
 });
 export const teacherSchema = z.object({

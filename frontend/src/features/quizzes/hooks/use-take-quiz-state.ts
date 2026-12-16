@@ -46,6 +46,6 @@ function reducer(state: TakeQuizState, action: TakeQuizAction): TakeQuizState {
 	}
 }
 
-export function useTakeQuizState() {
-	return useReducer(reducer, undefined, createInitialState);
+export function useTakeQuizState(initial?: TakeQuizState) {
+	return useReducer(reducer, initial ?? createInitialState());
 }
