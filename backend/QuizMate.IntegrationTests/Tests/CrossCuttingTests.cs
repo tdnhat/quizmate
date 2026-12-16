@@ -6,11 +6,14 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
+using QuizMate.Api.Hubs;
 using QuizMate.Application.Interfaces;
 using QuizMate.Contracts.QuizGeneration.Requests;
 using QuizMate.Infrastructure.Http;
@@ -23,6 +26,36 @@ namespace QuizMate.IntegrationTests.Tests;
 [Collection(ApiCollection.Name)]
 public sealed class CrossCuttingTests(QuizMateApiFactory api)
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RedisConsumers_ShutdownCleanly_InEitherResolutionOrder(bool cacheFirst)
+    {
+        await using var host = api.WithWebHostBuilder(_ => { });
+        var key = $"shutdown-{Guid.NewGuid():N}";
+
+        async Task ReadCacheAsync()
+        {
+            var cache = host.Services.GetRequiredService<IDistributedCache>();
+            Assert.Null(await cache.GetAsync(key));
+        }
+
+        if (cacheFirst)
+        {
+            await ReadCacheAsync();
+        }
+
+        var hub = host.Services.GetRequiredService<IHubContext<WebSocketHub>>();
+        await hub.Clients.Group(key).SendAsync("Probe");
+
+        if (!cacheFirst)
+        {
+            await ReadCacheAsync();
+        }
+
+        // Disposing the real host must also unsubscribe SignalR after the cache has been used.
+    }
+
     [Fact]
     public async Task Token_CarriesUserIdClaim()
     {

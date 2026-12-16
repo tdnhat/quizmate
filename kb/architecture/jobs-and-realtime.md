@@ -29,6 +29,7 @@ Hangfire runs on PostgreSQL storage (`backend/QuizMate.Infrastructure/Hangfire/H
 
 `WebSocketHub` (`backend/QuizMate.Api/Hubs/WebSocketHub.cs`) is mapped at `/hubs/websocket` (`[Authorize]`), injects only `ICommandDispatcher` and `ILogger<WebSocketHub>`, and manages connection lifetimes (`ConnectWebSocketCommand`, `LeaveQuizSessionCommand`, `DisconnectWebSocketCommand`).
 
+- **Redis lifetime:** SignalR and the distributed cache each own a dedicated connection multiplexer. Application stores share a separate DI singleton so shutdown order cannot close another consumer’s subscriptions.
 - **Connection tracking:** `RedisWebSocketConnectionStore` (`backend/QuizMate.Infrastructure/Caching/Service/RedisWebSocketConnectionStore.cs`) tracks user connections and channel subscriptions in Redis, backed by a SignalR Redis backplane.
 - **Pushers:** Area pushers (`QuizSessionRealtimePusher`, `QuizLeaderboardRealtimePusher`, `QuizPublishRealtimePusher`) implement `IRealtimePusher` interfaces, use `WebSocketServiceExtensions`, and never inject `ICurrentUser` when called from background jobs.
 - **Wire enums:** `WebSocketEnum.ActionType` (`[StringValue]` names) and `WebSocketEnum.MessageContentType` (numbered contract values in `backend/QuizMate.Domain/Enums/RealtimeEnums.cs`) are part of the client contract; never renumber existing entries.
