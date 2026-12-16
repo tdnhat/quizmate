@@ -468,3 +468,26 @@ Tailwind guardrails passed for landing and sidebar (14 files, zero baseline viol
 - Production build passed. Vite reported chunks above 500 kB after minification.
 - Vitest passed all 290 tests across 77 files, including the navigation rail and landing container. Account update tests now distinguish per-user records from active attempts on access changes.
 - ESLint reported zero errors and five Fast Refresh warnings in router, badge, button and form. The Tailwind check passed for all 419 files with no baseline exceptions.
+
+## Interface language (2026-12-16)
+
+| Flow | Result |
+| --- | --- |
+| Landing at 1366 px, select Vietnamese and confirm | Vietnamese heading, lang=vi and no horizontal overflow. |
+| Landing and login at 375 px, cancel switching, then confirm English | Cancellation preserved Vietnamese. Confirmation reloaded /login in English. No horizontal overflow observed. |
+| Registration and public quiz navigation at 320 px | Vietnamese role labels present. The compact brand keeps the menu within the viewport. |
+| Public quiz navigation at 768 px | Join, language, login and register controls fit. |
+| Teacher via agent-browser on local Docker API | Opened settings, classrooms, library and an existing draft. Navigated both preview questions. Question-bank type labels and levels were translated. Selecting single choice sent questionType=0 and clearing removed the filter. |
+| Student via agent-browser | Opened an assignment and its latest result. Switching to English preserved the result URL and score. Checked the skill map and Vietnamese mobile menu. At 375 px, switching both ways preserved the session and mode=Practice. Clearing restored the unfiltered list. |
+| Parent and admin via agent-browser | Checked linked children, quiz management, curriculum and results. Confirmed source=Assignment and translated sources. Quiz titles appeared after rebuilding the local API. |
+| Still pending in the browser | Timed play, submitting answers, publishing edits, blocked storage and physical devices. |
+
+### Mobile navigation and login follow-up · 2026-12-16
+
+- Local Vite with the local API, agent-browser. At 320 px, the student, teacher and admin navigation labels fit, and the teacher sign-in toast cleared the bottom navigation. At 375 px the landing navigation stayed in one row in both languages. At 768 and 1366 px the teacher header fit.
+- A failed local login in Vietnamese displayed translated guidance. For a prebuilt Docker preview, verify the compiled API origin before using local test accounts.
+- Physical devices remain unchecked.
+
+### Language flags
+
+- Agent-browser at 320 px and 1280 px. Confirmed both SVGs loaded, selected state followed the locale, the landing header stayed on one row and the login popup fit the screen. Verified arrow keys, Enter, cancellation and language switching. The updated component and login regression tests passed as part of the full frontend suite (329 tests in 88 files). The production build passed with the local API origin.

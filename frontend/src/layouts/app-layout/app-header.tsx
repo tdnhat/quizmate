@@ -1,3 +1,5 @@
+import { LanguageControl } from '@/shared/ui/language-control';
+import { roleLabel } from '@/lib/language';
 import { Button as ActionButton } from '@ui-sdk/react/button';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -42,13 +44,14 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 				className="mr-auto inline-flex min-h-11 items-center rounded-control focus-visible:ring-2 focus-visible:ring-focus-ring"
 				to={isAuthenticated ? APP_ROUTES.home : APP_ROUTES.landing}
 			>
-				<Brand />
+				<Brand compact={!isAuthenticated || !!menu} />
 			</Link>
 			<JoinCodeForm
 				compact
 				className="hidden md:flex"
 				onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
 			/>
+			<LanguageControl />
 			{!isAuthenticated ? (
 				<>
 					<Button asChild size="sm" variant="ghost" className="max-md:min-h-11">
@@ -102,7 +105,7 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 									{displayName}
 									{user?.defaultPersona && (
 										<span className="block text-xs font-normal text-text-secondary">
-											{user.defaultPersona}
+											{roleLabel(user.defaultPersona)}
 										</span>
 									)}
 								</div>

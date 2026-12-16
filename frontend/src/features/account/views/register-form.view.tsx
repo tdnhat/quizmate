@@ -1,3 +1,4 @@
+import { roleLabel } from '@/lib/language';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { PasswordInput } from '@/shared/ui/password-input';
 import { Brand } from '@/shared/ui/brand';
@@ -150,7 +151,7 @@ export function RegisterFormView({
 								>
 									<Checkbox
 										id={'register-' + role}
-										aria-label={role}
+										aria-label={roleLabel(role)}
 										aria-describedby={'register-hint-' + role}
 										checked={roles.includes(role)}
 										disabled={
@@ -169,7 +170,7 @@ export function RegisterFormView({
 										className="min-w-0 flex-1 cursor-pointer py-2"
 										htmlFor={'register-' + role}
 									>
-										<span className="font-semibold">{role}</span>
+										<span className="font-semibold">{roleLabel(role)}</span>
 										<span
 											id={'register-hint-' + role}
 											className="block text-text-secondary"
@@ -190,7 +191,7 @@ export function RegisterFormView({
 									<SelectField {...field} {...props}>
 										{roles.map((role) => (
 											<SelectOption key={role} value={role}>
-												{role}
+												{roleLabel(role)}
 											</SelectOption>
 										))}
 									</SelectField>

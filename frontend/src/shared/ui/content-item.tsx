@@ -1,3 +1,4 @@
+import { difficultyLabel } from '@/lib/language';
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/cn';
@@ -137,7 +138,7 @@ export function QuizMetadata({
 			) : (
 				author && <span>{author}</span>
 			)}
-			<span>{difficulty}</span>
+			<span>{difficultyLabel(difficulty)}</span>
 			{rating > 0 && (
 				<span className="inline-flex items-center gap-1">
 					<Star className="size-3.5" aria-hidden="true" />

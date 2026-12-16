@@ -1,3 +1,4 @@
+import { difficultyLabel } from '@/lib/language';
 import { getDetailFailure } from '@/shared/api/api-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
@@ -34,7 +35,11 @@ export function QuizDetailContainer() {
 	const toggleSaved = (id: number) =>
 		toggleSavedMutation.mutate(id, {
 			onSuccess: (result) =>
-				notify.success(result.isSaved ? QUIZ_DETAIL_MESSAGES.savedSuccess : QUIZ_DETAIL_MESSAGES.unsavedSuccess),
+				notify.success(
+					result.isSaved
+						? QUIZ_DETAIL_MESSAGES.savedSuccess
+						: QUIZ_DETAIL_MESSAGES.unsavedSuccess,
+				),
 		});
 
 	if (quizId && quizQuery.isLoading) return <PageLoader />;
@@ -65,7 +70,7 @@ export function QuizDetailContainer() {
 	return (
 		<div className="page-data space-y-6">
 			<PageHeader
-				actions={(
+				actions={
 					<div className="flex flex-wrap items-center gap-3">
 						{isPlayable ? (
 							<>
@@ -121,7 +126,7 @@ export function QuizDetailContainer() {
 							</Button>
 						)}
 					</div>
-				)}
+				}
 				title={quiz.title}
 				breadcrumbs={[
 					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes, to: APP_ROUTES.quizzes },
@@ -163,7 +168,9 @@ export function QuizDetailContainer() {
 										· {quiz.primaryTopicName}
 									</span>
 								)}
-								{quiz.difficulty && <span>· {quiz.difficulty}</span>}
+								{quiz.difficulty && (
+									<span>· {difficultyLabel(quiz.difficulty)}</span>
+								)}
 								{quiz.rating > 0 && (
 									<span className="inline-flex items-center gap-1">
 										<Star
@@ -205,7 +212,6 @@ export function QuizDetailContainer() {
 								)}
 							</p>
 						</div>
-
 					</div>
 				</CardContent>
 			</Card>

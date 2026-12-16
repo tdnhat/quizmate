@@ -1,3 +1,4 @@
+import { roleLabel } from '@/lib/language';
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -43,7 +44,7 @@ export function PersonaSettings({ user }: { user: SessionUser }) {
 									key={role}
 									className="flex flex-wrap items-center justify-between gap-2"
 								>
-									<span>{role}</span>
+									<span>{roleLabel(role)}</span>
 									{role === user.defaultPersona ? (
 										<span className="text-sm text-text-secondary">
 											{M.active}
@@ -53,7 +54,7 @@ export function PersonaSettings({ user }: { user: SessionUser }) {
 											type="button"
 											variant="outline"
 											disabled={busy}
-											aria-label={action + ' ' + role}
+											aria-label={action + ' ' + roleLabel(role)}
 											onClick={() => {
 												activate.reset();
 												change.reset();
@@ -116,12 +117,7 @@ function StudentSettings({ user }: { user: SessionUser }) {
 					const mapped = applyApiFormErrors(error, {
 						setError: form.setError,
 						setFocus: form.setFocus,
-						knownFields: [
-							'educationStage',
-							'curriculumId',
-							'gradeId',
-							'learningGoal',
-						],
+						knownFields: ['educationStage', 'curriculumId', 'gradeId', 'learningGoal'],
 					});
 					if (mapped) save.reset();
 				},
@@ -163,7 +159,11 @@ function TeacherSettings({ user }: { user: SessionUser }) {
 			{
 				onSuccess: () => form.reset(values),
 				onError: (error) => {
-					const mapped = applyApiFormErrors(error, { setError: form.setError, setFocus: form.setFocus, knownFields: fields });
+					const mapped = applyApiFormErrors(error, {
+						setError: form.setError,
+						setFocus: form.setFocus,
+						knownFields: fields,
+					});
 					if (mapped) save.reset();
 				},
 			},

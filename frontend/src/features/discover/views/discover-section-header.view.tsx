@@ -14,16 +14,16 @@ export function DiscoverSectionHeaderView({
 	viewAllTo,
 }: DiscoverSectionHeaderViewProps) {
 	return (
-		<div className="flex items-end justify-between gap-4">
-			<div>
-				<h2 className="text-xl font-bold text-text-primary">{title}</h2>
+		<div className="flex items-center justify-between gap-2 sm:gap-4">
+			<div className="min-w-0">
+				<h2 className="text-balance text-lg font-bold text-text-primary sm:text-xl">{title}</h2>
 				{subtitle && <p className="text-sm text-text-secondary">{subtitle}</p>}
 			</div>
 
 			{viewAllTo && (
 				<Link
 					to={viewAllTo}
-					className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-brand hover:text-brand-hover"
+					className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-control text-sm font-medium text-brand hover:text-brand-hover focus-visible:ring-2 focus-visible:ring-focus-ring"
 				>
 					<span>{DISCOVER_MESSAGES.viewAll}</span>
 					<ArrowRight className="h-4 w-4" aria-hidden="true" />

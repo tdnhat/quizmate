@@ -1,3 +1,4 @@
+import { localize } from '@/lib/language';
 import { useStudioReturn } from '@/shared/hooks/use-studio-return';
 import { Tabs, TabsPanel } from '@/shared/ui/tabs';
 import { useState } from 'react';
@@ -45,8 +46,10 @@ export function LibraryContainer() {
 	const activeTab = parseTab(searchParams.get('tab'));
 	const search = searchParams.get('search') ?? '';
 	const rawStatus = searchParams.get('status');
-	const status = rawStatus === 'Draft' || rawStatus === 'Published' || rawStatus === 'Archived'
-		? rawStatus : undefined;
+	const status =
+		rawStatus === 'Draft' || rawStatus === 'Published' || rawStatus === 'Archived'
+			? rawStatus
+			: undefined;
 	const { page: minePage, pageSize } = listPaging(searchParams);
 	const savedPage = listPaging(searchParams, 'savedPage').page;
 	const sessionsPage = listPaging(searchParams, 'sessionsPage').page;
@@ -68,9 +71,14 @@ export function LibraryContainer() {
 		compact: true,
 		pageSizeOptions: LIST_PAGE_SIZES,
 		onPageChange: (page: number) => update({ [key]: String(page) }),
-		onPageSizeChange: (size: number) => update({
-			pageSize: String(size), page: '', savedPage: '', sessionsPage: '', resultsPage: '',
-		}),
+		onPageSizeChange: (size: number) =>
+			update({
+				pageSize: String(size),
+				page: '',
+				savedPage: '',
+				sessionsPage: '',
+				resultsPage: '',
+			}),
 	});
 	const [confirmation, setConfirmation] = useState<{
 		action: 'delete' | 'archive';
@@ -139,19 +147,30 @@ export function LibraryContainer() {
 					<ListToolbar
 						search={search}
 						searchLabel={labels.searchAriaLabel}
-						onChange={(key, value) => update({ [key]: value, page: '' }, key === 'search')}
+						onChange={(key, value) =>
+							update({ [key]: value, page: '' }, key === 'search')
+						}
 						onClear={clearFilters}
 						fields={[
 							{
-								key: 'status', label: labels.statusLabel, value: status ?? '',
+								key: 'status',
+								label: labels.statusLabel,
+								value: status ?? '',
 								options: {
-									'': labels.statusAll, Draft: labels.statusDraft,
-									Published: labels.statusPublished, Archived: labels.statusArchived,
+									'': labels.statusAll,
+									Draft: labels.statusDraft,
+									Published: labels.statusPublished,
+									Archived: labels.statusArchived,
 								},
 							},
 							{
-								key: 'sort', label: 'Sort by', value: sort,
-								options: { createdAt: 'Newest first', title: 'Title A–Z' },
+								key: 'sort',
+								label: localize('Sort by', 'Sắp xếp theo'),
+								value: sort,
+								options: {
+									createdAt: localize('Newest first', 'Mới nhất trước'),
+									title: localize('Title A–Z', 'Tiêu đề A–Z'),
+								},
 							},
 						]}
 					/>
@@ -166,7 +185,9 @@ export function LibraryContainer() {
 						onClearFilters={clearFilters}
 						onEdit={(quiz) => {
 							remember(quiz.id);
-							navigate(APP_ROUTES.quizEdit(quiz.id), { state: { ...studioState, sourceKey } });
+							navigate(APP_ROUTES.quizEdit(quiz.id), {
+								state: { ...studioState, sourceKey },
+							});
 						}}
 						onHost={(quiz) => navigate(APP_ROUTES.quizHost(quiz.id))}
 						onToggleVisibility={(quiz) =>
@@ -197,7 +218,11 @@ export function LibraryContainer() {
 							<p role="status" className="min-w-0 flex-1 wrap-anywhere">
 								{LIBRARY_MESSAGES.toasts.unsaved} · {savedActions.removed.title}
 							</p>
-							<Button variant="outline" disabled={savedActions.pending} onClick={savedActions.undo}>
+							<Button
+								variant="outline"
+								disabled={savedActions.pending}
+								onClick={savedActions.undo}
+							>
 								{LIBRARY_MESSAGES.toasts.undo}
 							</Button>
 						</div>

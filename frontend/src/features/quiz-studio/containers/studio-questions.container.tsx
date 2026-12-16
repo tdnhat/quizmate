@@ -1,3 +1,4 @@
+import { publishErrorLabel } from '../configurations/publish-error-label';
 import { useMemo } from 'react';
 import { type FieldArrayWithId, type UseFormReturn, useWatch } from 'react-hook-form';
 import type { TopicResponse } from '@/features/curriculum';
@@ -48,7 +49,7 @@ export function StudioQuestionsContainer({
 	// Join the messages so the editor gets the same array until the errors themselves change.
 	const answerErrorText = checklist
 		.filter((error) => error.questionIndex === active && error.field === 'answers')
-		.map((error) => error.message)
+		.map((error) => publishErrorLabel(error.message))
 		.join('\n');
 	const answerErrors = useMemo(
 		() => (answerErrorText ? answerErrorText.split('\n') : []),

@@ -50,7 +50,11 @@ export function LoginContainer() {
 				});
 				if (mapped) return;
 				if (error.status === 401 || error.status === 400) {
-					setFormError(error.detail || ACCOUNT_LOGIN_MESSAGES.invalidCredentials);
+					setFormError(
+						error.status === 400 && error.detail
+							? error.detail
+							: ACCOUNT_LOGIN_MESSAGES.invalidCredentials,
+					);
 					return;
 				}
 				setFormError(error.message);

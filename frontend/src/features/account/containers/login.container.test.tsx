@@ -47,6 +47,19 @@ describe('LoginContainer', () => {
 			screen.queryByText(ACCOUNT_LOGIN_MESSAGES.validation.emailRequired),
 		).not.toBeInTheDocument();
 	});
+	it('uses localized copy for invalid credentials instead of the server detail', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(accountApi, 'login').mockRejectedValue(
+			new ApiError({ status: 401, title: 'Unauthorized', message: 'Unauthorized', detail: 'Invalid credentials' }),
+		);
+		renderLogin();
+		await user.type(screen.getByLabelText(/Email or username/i), 'learner');
+		await user.type(screen.getByLabelText(/Password/i), 'fixture-only');
+		await user.click(screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }));
+		expect(await screen.findByText(ACCOUNT_LOGIN_MESSAGES.invalidCredentials)).toBeInTheDocument();
+		expect(screen.queryByText('Invalid credentials')).not.toBeInTheDocument();
+	});
+
 	it('shows validation errors when submitting empty form', async () => {
 		const user = userEvent.setup();
 		renderLogin();

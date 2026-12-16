@@ -1,3 +1,4 @@
+import { questionLabel } from '@/shared/question-labels';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LIST_PAGE_SIZES } from '@/shared/api/list-paging';
 import { QUESTION_TYPES } from '@/shared/types/enums';
@@ -23,7 +24,7 @@ type Props = { open: (id: number) => void } & (
 function options(values: readonly string[]) {
 	return {
 		'': M.any,
-		...Object.fromEntries(values.map((v, i) => [i, v.replace(/([a-z])([A-Z])/g, '$1 $2')])),
+		...Object.fromEntries(values.map((v, i) => [i, questionLabel(v)])),
 	};
 }
 
@@ -121,8 +122,8 @@ export function BankList(props: Props) {
 										{[
 											item.subjectName,
 											item.topicName,
-											item.questionType,
-											item.cognitiveLevel,
+											questionLabel(item.questionType),
+											questionLabel(item.cognitiveLevel),
 											item.isPublic ? M.public : M.private,
 											item.ownerDisplayName,
 										]

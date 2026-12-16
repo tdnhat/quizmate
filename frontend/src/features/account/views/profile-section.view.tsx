@@ -1,9 +1,10 @@
+import { buttonVariants } from '@/shared/ui/button-variants';
 import { FileInput, FileInputTrigger } from '@ui-sdk/react/file-input';
 import type { Control } from 'react-hook-form';
 import { FormField } from '@/shared/forms/form-field';
 import { Loader2, Trash2, Upload, User } from '@/shared/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
-import { Button, buttonVariants } from '@/shared/ui/button';
+import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import type { ProfileFormValues } from '../configurations/account.schemas';

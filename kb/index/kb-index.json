@@ -713,7 +713,8 @@
           "Routes and access",
           "Hazards",
           "V2 target",
-          "Read next"
+          "Read next",
+          "Interface language"
         ],
         "area": "app-shell",
         "routes": [

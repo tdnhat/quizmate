@@ -14,6 +14,7 @@ import {
 	buildNavGroups,
 	LOGOUT_LABEL,
 	mobileDestinations,
+	mobileLabels,
 	NAV_MESSAGES,
 	navLinkStyles,
 	REGISTER_LABEL,
@@ -164,7 +165,7 @@ export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 				<Link
 					key={item.path}
 					to={item.path}
-					aria-label={item.path === APP_ROUTES.adminQuizzes ? item.name : undefined}
+					aria-label={item.name}
 					aria-current={active === item.path ? 'page' : undefined}
 					className={cn(
 						target,
@@ -174,9 +175,7 @@ export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 					<item.icon aria-hidden="true" className="size-5" />
 					{/* One line, never broken mid-word; a label that cannot fit ends in an ellipsis. */}
 					<span className="block max-w-full truncate tracking-tight">
-						{item.path === APP_ROUTES.quizCreate
-							? NAV_MESSAGES.create
-							: item.path === APP_ROUTES.adminQuizzes ? NAV_MESSAGES.manage : item.name}
+						{mobileLabels[item.path] ?? item.name}
 					</span>
 				</Link>
 			))}

@@ -1,3 +1,4 @@
+import { questionLabel } from '@/shared/question-labels';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { QUESTION_TYPES } from '@/shared/types/enums';
 import type { Scope } from '../models/question-bank';
@@ -38,7 +39,7 @@ export function Criteria({
 							: ['Remember', 'Understand', 'Apply', 'Analyze']
 						).map((v, i) => (
 							<SelectOption key={v} value={i}>
-								{v.replace(/([a-z])([A-Z])/g, '$1 $2')}
+								{questionLabel(v)}
 							</SelectOption>
 						))}
 					</SelectField>
