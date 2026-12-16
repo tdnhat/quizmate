@@ -30,6 +30,8 @@ export interface StudentProfileRequest {
 	curriculumId: number | null;
 	gradeId: number | null;
 	learningGoal: string | null;
+	favoriteSubjectIds?: number[];
+	onboardingDismissed?: boolean;
 }
 export interface TeacherProfileRequest {
 	bio: string | null;

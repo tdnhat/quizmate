@@ -16,6 +16,8 @@ namespace QuizMate.Domain.Account.Entities
         public EducationStage? EducationStage { get; private set; }
         public int? CurriculumId { get; private set; }
         public int? GradeId { get; private set; }
+        public int[]? FavoriteSubjectIds { get; private set; }
+        public bool OnboardingDismissed { get; private set; }
         public string? LearningGoal { get; private set; }
 
         public virtual AppUser User { get; protected set; } = null!;

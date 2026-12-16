@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 326,
-    "hook": 149,
+    "component": 329,
+    "hook": 150,
     "context": 0,
     "provider": 1,
     "unused": 20,
@@ -86,6 +86,32 @@
       "importers": 2,
       "importedBy": [
         "app-shell"
+      ]
+    },
+    {
+      "name": "FavoriteSubjectsContainer",
+      "kind": "component",
+      "file": "frontend/src/features/account/containers/favorite-subjects.container.tsx",
+      "line": 14,
+      "default": false,
+      "area": "account",
+      "layer": "containers",
+      "importers": 2,
+      "importedBy": [
+        "account"
+      ]
+    },
+    {
+      "name": "LearningSetupContainer",
+      "kind": "component",
+      "file": "frontend/src/features/account/containers/learning-setup.container.tsx",
+      "line": 12,
+      "default": false,
+      "area": "account",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "discover"
       ]
     },
     {
@@ -252,7 +278,7 @@
       "default": false,
       "area": "account",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "account"
       ]
@@ -326,7 +352,7 @@
       "name": "StudentSettingsView",
       "kind": "component",
       "file": "frontend/src/features/account/views/student-settings.view.tsx",
-      "line": 21,
+      "line": 22,
       "default": false,
       "area": "account",
       "layer": "views",
@@ -2019,8 +2045,9 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
+        "account",
         "curriculum"
       ]
     },
@@ -2102,7 +2129,7 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 6,
+      "importers": 7,
       "importedBy": [
         "account",
         "curriculum",
@@ -2113,12 +2140,13 @@
       "name": "GradeNavigationView",
       "kind": "component",
       "file": "frontend/src/features/curriculum/views/grade-navigation.view.tsx",
-      "line": 19,
+      "line": 20,
       "default": false,
       "area": "curriculum",
       "layer": "views",
-      "importers": 4,
+      "importers": 5,
       "importedBy": [
+        "account",
         "curriculum",
         "quizzes"
       ]
@@ -2153,7 +2181,7 @@
       "name": "DiscoverContainer",
       "kind": "component",
       "file": "frontend/src/features/discover/containers/discover.container.tsx",
-      "line": 20,
+      "line": 26,
       "default": true,
       "area": "discover",
       "layer": "containers",
@@ -2166,7 +2194,7 @@
       "name": "useDiscoverSubjects",
       "kind": "hook",
       "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 6,
+      "line": 12,
       "default": false,
       "area": "discover",
       "layer": "hooks",
@@ -2179,11 +2207,24 @@
       "name": "useOpenRooms",
       "kind": "hook",
       "file": "frontend/src/features/discover/hooks/discover.queries.ts",
-      "line": 15,
+      "line": 21,
       "default": false,
       "area": "discover",
       "layer": "hooks",
       "importers": 1,
+      "importedBy": [
+        "discover"
+      ]
+    },
+    {
+      "name": "useLearningSuggestions",
+      "kind": "hook",
+      "file": "frontend/src/features/discover/hooks/discover.queries.ts",
+      "line": 34,
+      "default": false,
+      "area": "discover",
+      "layer": "hooks",
+      "importers": 2,
       "importedBy": [
         "discover"
       ]
@@ -3603,7 +3644,7 @@
       "name": "QuizAttempt",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/quiz-attempt.container.tsx",
-      "line": 23,
+      "line": 25,
       "default": false,
       "area": "quizzes",
       "layer": "containers",
@@ -3653,10 +3694,23 @@
       ]
     },
     {
+      "name": "ResumePracticeContainer",
+      "kind": "component",
+      "file": "frontend/src/features/quizzes/containers/resume-practice.container.tsx",
+      "line": 9,
+      "default": false,
+      "area": "quizzes",
+      "layer": "containers",
+      "importers": 1,
+      "importedBy": [
+        "discover"
+      ]
+    },
+    {
       "name": "TakeQuizContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/take-quiz.container.tsx",
-      "line": 12,
+      "line": 17,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -3787,7 +3841,7 @@
       "name": "useSubmitAttempt",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/use-submit-attempt.ts",
-      "line": 44,
+      "line": 45,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -4330,7 +4384,7 @@
       "name": "useSessionQuery",
       "kind": "hook",
       "file": "frontend/src/shared/auth/session.queries.ts",
-      "line": 43,
+      "line": 45,
       "default": false,
       "area": "shared",
       "layer": "shared/auth",
@@ -4869,8 +4923,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
+        "account",
         "curriculum",
         "curriculum-management",
         "quizzes"
@@ -4884,7 +4939,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 88,
+      "importers": 92,
       "importedBy": [
         "account",
         "analytics",
@@ -5051,7 +5106,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 20,
+      "importers": 21,
       "importedBy": [
         "app-shell",
         "arcade",
@@ -5604,8 +5659,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 48,
+      "importers": 50,
       "importedBy": [
+        "account",
         "analytics",
         "app-shell",
         "arcade",
@@ -6322,8 +6378,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 33,
+      "importers": 35,
       "importedBy": [
+        "account",
         "analytics",
         "app-shell",
         "arcade",

@@ -89,6 +89,7 @@ function StudentSettings({ user }: { user: SessionUser }) {
 			educationStage: current?.educationStage ?? ('' as EducationStage | ''),
 			curriculumId: current?.curriculumId?.toString() ?? '',
 			gradeId: current?.gradeId?.toString() ?? '',
+			favoriteSubjectIds: current?.favoriteSubjectIds ?? [],
 			learningGoal: current?.learningGoal ?? '',
 		},
 	});
@@ -109,6 +110,7 @@ function StudentSettings({ user }: { user: SessionUser }) {
 					: null,
 				curriculumId: Number(values.curriculumId) || curriculum.curriculumId,
 				gradeId: Number(values.gradeId) || null,
+				favoriteSubjectIds: values.favoriteSubjectIds,
 				learningGoal: values.learningGoal.trim() || null,
 			},
 			{
@@ -117,7 +119,13 @@ function StudentSettings({ user }: { user: SessionUser }) {
 					const mapped = applyApiFormErrors(error, {
 						setError: form.setError,
 						setFocus: form.setFocus,
-						knownFields: ['educationStage', 'curriculumId', 'gradeId', 'learningGoal'],
+						knownFields: [
+							'educationStage',
+							'curriculumId',
+							'gradeId',
+							'favoriteSubjectIds',
+							'learningGoal',
+						],
 					});
 					if (mapped) save.reset();
 				},

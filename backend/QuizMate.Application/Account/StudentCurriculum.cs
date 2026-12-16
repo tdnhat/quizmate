@@ -7,6 +7,22 @@ namespace QuizMate.Application.Account
 {
     internal static class StudentCurriculum
     {
+        public static async Task ValidateFavoritesAsync(ISubjectRepository subjects, int? gradeId,
+            int[]? favoriteSubjectIds, CancellationToken cancellationToken)
+        {
+            if (favoriteSubjectIds is not { Length: > 0 })
+            {
+                return;
+            }
+
+            var ids = favoriteSubjectIds.Distinct().ToArray();
+            if (!gradeId.HasValue || await subjects.GetActiveByGradeQuery(gradeId.Value)
+                .CountAsync(subject => ids.Contains(subject.Id), cancellationToken) != ids.Length)
+            {
+                throw new BadRequestException("Choose active subjects from the selected grade.");
+            }
+        }
+
         public static async Task<int> ResolveAsync(ICurriculumRepository curricula, IGradeRepository grades,
             int? curriculumId, int? gradeId, CancellationToken cancellationToken)
         {

@@ -451,6 +451,10 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("education_stage");
 
+                    b.Property<int[]>("FavoriteSubjectIds")
+                        .HasColumnType("integer[]")
+                        .HasColumnName("favorite_subject_ids");
+
                     b.Property<int?>("GradeId")
                         .HasColumnType("integer")
                         .HasColumnName("grade_id");
@@ -459,6 +463,12 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)")
                         .HasColumnName("learning_goal");
+
+                    b.Property<bool>("OnboardingDismissed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("onboarding_dismissed");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")

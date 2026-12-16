@@ -4632,6 +4632,16 @@
           "column": "grade_id"
         },
         {
+          "name": "FavoriteSubjectIds",
+          "type": "int[]?",
+          "column": "favorite_subject_ids"
+        },
+        {
+          "name": "OnboardingDismissed",
+          "type": "bool",
+          "column": "onboarding_dismissed"
+        },
+        {
           "name": "LearningGoal",
           "type": "string?",
           "column": "learning_goal"

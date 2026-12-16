@@ -1623,7 +1623,7 @@
       "verb": "GET",
       "url": "auth/me",
       "file": "frontend/src/shared/auth/session.queries.ts",
-      "line": 39,
+      "line": 41,
       "function": "fetchCurrentUser",
       "area": "shared",
       "operationId": "Account.GetMe",

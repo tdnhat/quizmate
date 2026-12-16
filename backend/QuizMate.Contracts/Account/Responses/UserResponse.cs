@@ -48,6 +48,8 @@ namespace QuizMate.Contracts.Account.Responses
                             : null,
                         CurriculumId = user.StudentProfile.CurriculumId,
                         GradeId = user.StudentProfile.GradeId,
+                        FavoriteSubjectIds = user.StudentProfile.FavoriteSubjectIds,
+                        OnboardingDismissed = user.StudentProfile.OnboardingDismissed,
                         LearningGoal = user.StudentProfile.LearningGoal,
                     }
                     : null,

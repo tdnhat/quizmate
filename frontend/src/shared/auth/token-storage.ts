@@ -33,7 +33,14 @@ export function setAccessToken(token: string): void {
 	}
 }
 
+export const PRACTICE_DRAFT_KEY = 'quizmate:solo-draft:v1';
+
 export function clearAccessToken(): void {
+	try {
+		window.sessionStorage.removeItem(PRACTICE_DRAFT_KEY);
+	} catch {
+		// Session storage can be unavailable independently of local storage.
+	}
 	try {
 		window.localStorage.removeItem(TOKEN_STORAGE_KEY);
 	} catch {

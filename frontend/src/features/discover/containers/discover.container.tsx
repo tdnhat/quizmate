@@ -12,8 +12,14 @@ import { LoadError } from '@/shared/ui/load-error';
 import { PageHeader } from '@/shared/ui/page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { DISCOVER_MESSAGES as M } from '../configurations/messages.const';
-import { usePopularQuizzes } from '@/features/quizzes';
-import { useDiscoverSubjects, useOpenRooms } from '../hooks/discover.queries';
+import { LearningSetupContainer } from '@/features/account';
+import { ResumePracticeContainer } from '@/features/quizzes';
+import { localize } from '@/lib/language';
+import {
+	useDiscoverSubjects,
+	useLearningSuggestions,
+	useOpenRooms,
+} from '../hooks/discover.queries';
 import { DiscoverQuizzesView } from '../views/discover-quizzes.view';
 import { DiscoverSectionHeaderView } from '../views/discover-section-header.view';
 
@@ -23,9 +29,13 @@ export function DiscoverContainer() {
 	const teacher = hasRole(user, 'Teacher') || isAdmin(user);
 	const parent = hasRole(user, 'Parent');
 	const student = hasRole(user, 'Student') || (!teacher && !parent);
-	const grade = user?.studentProfile?.gradeId;
+	const first = user?.defaultPersona ?? (teacher ? 'Teacher' : parent ? 'Parent' : 'Student');
+	const learning = first === 'Student' && hasRole(user, 'Student');
+	const grade = learning ? (user?.studentProfile?.gradeId ?? undefined) : undefined;
+	const showSetup = learning && !grade && !user?.studentProfile?.onboardingDismissed;
+	const favorites = learning ? (user?.studentProfile?.favoriteSubjectIds ?? []) : [];
 	const subjects = useDiscoverSubjects(grade);
-	const quizzes = usePopularQuizzes();
+	const quizzes = useLearningSuggestions(grade, favorites);
 	const assignments = useUpcomingAssignments(student);
 	const results = useMyResults();
 	const rooms = useOpenRooms(teacher);
@@ -74,7 +84,6 @@ export function DiscoverContainer() {
 			</Button>
 		</section>
 	);
-	const first = user?.defaultPersona ?? (teacher ? 'Teacher' : parent ? 'Parent' : 'Student');
 	return (
 		<div className="page-data flex flex-col gap-7">
 			<div className="space-y-4">
@@ -83,6 +92,8 @@ export function DiscoverContainer() {
 					<JoinCodeForm onJoin={(code) => navigate(R.joinSession(code))} />
 				</div>
 			</div>
+			{showSetup && user && <LearningSetupContainer key={user.id} user={user} />}
+			{learning && user && <ResumePracticeContainer key={user.id} userId={user.id} />}
 			{failures.length > 0 && (
 				<LoadError
 					mode="inline"
@@ -155,19 +166,21 @@ export function DiscoverContainer() {
 			)}
 			{first !== 'Teacher' && first !== 'Admin' && teaching}
 			{first !== 'Parent' && family}
-			{student &&
-				!grade &&
-				!next &&
-				!recent.length &&
-				assignments.isSuccess &&
-				results.isSuccess && (
-					<Button asChild className="self-start" variant="outline">
-						<Link to={R.settings}>{M.setup}</Link>
-					</Button>
-				)}
+			{learning && !showSetup && (
+				<Button asChild className="self-start" variant="outline">
+					<Link to={R.settings}>
+						{grade
+							? localize('Edit grade and interests', 'Đổi lớp và môn yêu thích')
+							: M.setup}
+					</Link>
+				</Button>
+			)}
 			{(subjects.isError || subjects.isLoading || !!subjects.data?.length) && (
 				<section className="space-y-3">
-					<DiscoverSectionHeaderView title={M.subjectsTitle} viewAllTo={R.subjects} />
+					<DiscoverSectionHeaderView
+						title={M.subjectsTitle}
+						viewAllTo={grade ? R.subjects + '?gradeId=' + grade : R.subjects}
+					/>
 					{subjects.isError ? (
 						<LoadError
 							mode="inline"
@@ -178,30 +191,40 @@ export function DiscoverContainer() {
 						<Skeleton className="h-12" />
 					) : (
 						<div className="flex flex-wrap gap-2">
-							{subjects.data?.map((s) => (
-								<Button
-									key={s.id}
-									variant="outline"
-									className="min-h-11 max-w-full whitespace-normal"
-									asChild
-								>
-									<Link to={R.subjectDetail(s.slug)}>
-										{subjectLabel(s.name, s.gradeName)}
-									</Link>
-								</Button>
-							))}
+							{subjects.data
+								?.slice()
+								.sort(
+									(a, b) =>
+										Number(favorites.includes(b.id)) -
+										Number(favorites.includes(a.id)),
+								)
+								.map((s) => (
+									<Button
+										key={s.id}
+										variant="outline"
+										className="min-h-11 max-w-full whitespace-normal"
+										asChild
+									>
+										<Link to={R.subjectDetail(s.slug)}>
+											{subjectLabel(s.name, s.gradeName)}
+										</Link>
+									</Button>
+								))}
 						</div>
 					)}
 				</section>
 			)}
-			{(quizzes.isLoading || quizzes.isError || !!quizzes.data?.items.length) && (
+			{(quizzes.isLoading || quizzes.isError || !!quizzes.items.length) && (
 				<section className="space-y-4">
-					<DiscoverSectionHeaderView title={M.recommendedTitle} viewAllTo={R.quizzes} />
+					<DiscoverSectionHeaderView
+						title={grade ? localize('For you', 'Dành cho bạn') : M.recommendedTitle}
+						viewAllTo={R.quizzes}
+					/>
 					<DiscoverQuizzesView
-						quizzes={quizzes.data?.items ?? []}
+						quizzes={quizzes.items}
 						isLoading={quizzes.isLoading}
 						isError={quizzes.isError}
-						onRetry={() => void quizzes.refetch()}
+						onRetry={quizzes.retry}
 					/>
 				</section>
 			)}

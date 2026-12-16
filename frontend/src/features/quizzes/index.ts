@@ -22,3 +22,4 @@ export type { TakeQuizResponse } from './models/response/quiz.response';
 export { QuizAttempt } from './containers/quiz-attempt.container';
 export { QuizStatusBadge } from './views/quiz-status-badge.view';
 export { BrowseQuizCardContainer } from './containers/browse-quiz-card.container';
+export { ResumePracticeContainer } from './containers/resume-practice.container';

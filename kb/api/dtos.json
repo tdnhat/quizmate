@@ -4263,6 +4263,14 @@
           "type": "int?"
         },
         {
+          "name": "FavoriteSubjectIds",
+          "type": "int[]?"
+        },
+        {
+          "name": "OnboardingDismissed",
+          "type": "bool"
+        },
+        {
           "name": "LearningGoal",
           "type": "string?"
         }
@@ -5313,6 +5321,14 @@
         {
           "name": "GradeId",
           "type": "int?"
+        },
+        {
+          "name": "FavoriteSubjectIds",
+          "type": "int[]?"
+        },
+        {
+          "name": "OnboardingDismissed",
+          "type": "bool?"
         },
         {
           "name": "LearningGoal",

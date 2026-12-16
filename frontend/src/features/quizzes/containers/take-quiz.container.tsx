@@ -1,6 +1,11 @@
 import { useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { parseEntityId } from '@/lib/entity-id';
+import { hasRole } from '@/shared/auth/permissions';
+import { APP_ROUTES } from '@/config/app-routes';
+import { localize } from '@/lib/language';
+import { Button } from '@/shared/ui/button';
+import { canResume, restorePractice } from '../utils/practice-draft.utility';
 import { useSession } from '@/shared/auth/use-session';
 import { LoadError } from '@/shared/ui/load-error';
 import { PageLoader } from '@/shared/ui/page-loader';
@@ -47,12 +52,56 @@ function RetryContainer({ quizId, originalId }: { quizId?: number; originalId?: 
 	return <QuizAttempt key={originalId} quiz={quiz} retryOfResultId={originalId} />;
 }
 function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | null }) {
+	const { user, isLoading } = useSession();
+	const [params] = useSearchParams();
+	const resume = params.get('resume') === '1';
 	const quizQuery = useQuizById(quizId, pinned);
-	if (quizQuery.isLoading) {
+	const learner =
+		user &&
+		hasRole(user, 'Student') &&
+		(!user.defaultPersona || user.defaultPersona === 'Student') &&
+		quizQuery.data &&
+		canResume(quizQuery.data)
+			? user.id
+			: undefined;
+	const restored = useMemo(
+		() =>
+			resume && learner && quizQuery.data ? restorePractice(learner, quizQuery.data) : null,
+		[resume, learner, quizQuery.data],
+	);
+	if (quizQuery.isLoading || isLoading) {
 		return <PageLoader />;
 	}
 
 	const quiz = quizQuery.data;
+	if (resume && !quizQuery.isError && (!restored || String(quiz?.publishedId) !== pinned)) {
+		return (
+			<section className="page-data space-y-4">
+				<h1 className="type-h2">
+					{localize(
+						'This practice draft is no longer available.',
+						'Không thể tiếp tục bản nháp này.',
+					)}
+				</h1>
+				<p>
+					{localize(
+						'The quiz changed or the draft expired.',
+						'Đề đã thay đổi hoặc bản nháp đã hết hạn.',
+					)}
+				</p>
+				<Button asChild>
+					<Link to={APP_ROUTES.home}>{localize('Home', 'Trang chủ')}</Link>
+				</Button>
+				{quiz && (
+					<Button asChild variant="outline">
+						<Link to={APP_ROUTES.quizDetail(quiz.id)}>
+							{localize('View current quiz', 'Xem bài hiện tại')}
+						</Link>
+					</Button>
+				)}
+			</section>
+		);
+	}
 	if (
 		quizQuery.isError ||
 		!quiz ||
@@ -72,7 +121,14 @@ function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | n
 		);
 	}
 
-	return <QuizAttempt key={quiz.id} quiz={quiz} />;
+	return (
+		<QuizAttempt
+			key={[quiz.id, quiz.publishedId, learner, resume].join(':')}
+			quiz={quiz}
+			learner={learner}
+			restored={learner ? restored : null}
+		/>
+	);
 }
 
 export default TakeQuizContainer;
