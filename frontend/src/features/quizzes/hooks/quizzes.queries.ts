@@ -17,20 +17,11 @@ export function useQuizzesList(filter: ListQuizzesRequest) {
 	});
 }
 
-export function usePopularQuizzes() {
+export function usePopularQuizzes(gradeId?: number) {
 	return useQuizzesList({
+		gradeId,
 		isPublic: true,
 		sortBy: 'completions',
-		isDescending: true,
-		page: 1,
-		pageSize: 6,
-	});
-}
-
-export function useRecentQuizzes() {
-	return useQuizzesList({
-		isPublic: true,
-		sortBy: 'createdAt',
 		isDescending: true,
 		page: 1,
 		pageSize: 6,

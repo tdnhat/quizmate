@@ -18,4 +18,5 @@ export type {
 	TopicResponse,
 } from './models/response/curriculum.response';
 export { SubjectGridView } from './views/subject-grid.view';
+export { GradeNavigationView } from './views/grade-navigation.view';
 export { gradeLabel, subjectLabel, subjectParts } from './utils/subject-display-name.utility';

@@ -1,8 +1,8 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 325,
-    "hook": 150,
+    "component": 326,
+    "hook": 149,
     "context": 0,
     "provider": 1,
     "unused": 20,
@@ -2032,7 +2032,7 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
         "curriculum",
         "quizzes"
@@ -2102,9 +2102,23 @@
       "default": false,
       "area": "curriculum",
       "layer": "hooks",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "account",
+        "curriculum",
+        "quizzes"
+      ]
+    },
+    {
+      "name": "GradeNavigationView",
+      "kind": "component",
+      "file": "frontend/src/features/curriculum/views/grade-navigation.view.tsx",
+      "line": 19,
+      "default": false,
+      "area": "curriculum",
+      "layer": "views",
+      "importers": 4,
+      "importedBy": [
         "curriculum",
         "quizzes"
       ]
@@ -2113,7 +2127,7 @@
       "name": "SubjectCardView",
       "kind": "component",
       "file": "frontend/src/features/curriculum/views/subject-card.view.tsx",
-      "line": 11,
+      "line": 12,
       "default": false,
       "area": "curriculum",
       "layer": "views",
@@ -2126,7 +2140,7 @@
       "name": "SubjectGridView",
       "kind": "component",
       "file": "frontend/src/features/curriculum/views/subject-grid.view.tsx",
-      "line": 18,
+      "line": 19,
       "default": false,
       "area": "curriculum",
       "layer": "views",
@@ -3561,7 +3575,7 @@
       "name": "AllQuizzesContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/all-quizzes.container.tsx",
-      "line": 25,
+      "line": 24,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -3629,7 +3643,7 @@
       "name": "QuizzesOverviewContainer",
       "kind": "component",
       "file": "frontend/src/features/quizzes/containers/quizzes-overview.container.tsx",
-      "line": 11,
+      "line": 22,
       "default": true,
       "area": "quizzes",
       "layer": "containers",
@@ -3679,23 +3693,10 @@
       ]
     },
     {
-      "name": "useRecentQuizzes",
-      "kind": "hook",
-      "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 30,
-      "default": false,
-      "area": "quizzes",
-      "layer": "hooks",
-      "importers": 1,
-      "importedBy": [
-        "quizzes"
-      ]
-    },
-    {
       "name": "useQuizById",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 40,
+      "line": 31,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3708,7 +3709,7 @@
       "name": "useSubmitResultMutation",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 58,
+      "line": 49,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3721,7 +3722,7 @@
       "name": "useResultById",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 70,
+      "line": 61,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3734,7 +3735,7 @@
       "name": "useManagedQuizzes",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 82,
+      "line": 73,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3747,7 +3748,7 @@
       "name": "useAdjacentResult",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 95,
+      "line": 86,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -3760,7 +3761,7 @@
       "name": "useAllResults",
       "kind": "hook",
       "file": "frontend/src/features/quizzes/hooks/quizzes.queries.ts",
-      "line": 108,
+      "line": 99,
       "default": false,
       "area": "quizzes",
       "layer": "hooks",
@@ -4868,8 +4869,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 2,
+      "importers": 3,
       "importedBy": [
+        "curriculum",
         "curriculum-management",
         "quizzes"
       ]
@@ -5504,7 +5506,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 31,
+      "importers": 32,
       "importedBy": [
         "account",
         "analytics",
@@ -5602,7 +5604,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 47,
+      "importers": 48,
       "importedBy": [
         "analytics",
         "app-shell",
@@ -5931,7 +5933,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "account",
         "analytics",
@@ -5939,6 +5941,7 @@
         "arcade",
         "assignments",
         "classrooms",
+        "curriculum",
         "curriculum-management",
         "family",
         "landing",
@@ -5955,7 +5958,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 16,
+      "importers": 17,
       "importedBy": [
         "account",
         "analytics",
@@ -5963,6 +5966,7 @@
         "arcade",
         "assignments",
         "classrooms",
+        "curriculum",
         "curriculum-management",
         "family",
         "landing",
@@ -6318,7 +6322,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 32,
+      "importers": 33,
       "importedBy": [
         "analytics",
         "app-shell",

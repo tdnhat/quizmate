@@ -229,15 +229,15 @@
     },
     "curriculum": {
       "metrics": {
-        "files": 16,
-        "lines": 1334,
-        "components": 5,
+        "files": 17,
+        "lines": 1406,
+        "components": 6,
         "hooks": 9,
         "useQuery": 8,
         "useState": 3,
         "httpCallSites": 8,
-        "filesWithVietnamese": 2,
-        "testFiles": 1
+        "filesWithVietnamese": 3,
+        "testFiles": 2
       },
       "folders": [
         "features/curriculum",
@@ -434,10 +434,10 @@
     "quizzes": {
       "metrics": {
         "files": 42,
-        "lines": 4171,
+        "lines": 4268,
         "filesOver300": 2,
         "components": 21,
-        "hooks": 12,
+        "hooks": 11,
         "useQuery": 5,
         "useMutation": 2,
         "useState": 7,

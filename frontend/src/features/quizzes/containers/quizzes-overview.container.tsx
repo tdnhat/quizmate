@@ -1,71 +1,181 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
+import {
+	GradeNavigationView,
+	subjectLabel,
+	useCurriculumOptions,
+	useSubjects,
+} from '@/features/curriculum';
+import { localize } from '@/lib/language';
 import { useSession } from '@/shared/auth/use-session';
+import { ArrowRight, BookOpen, Search } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { LoadError } from '@/shared/ui/load-error';
 import { PageHeader } from '@/shared/ui/page-header';
-import { QUIZZES_BROWSE_MESSAGES } from '../configurations/messages.const';
-import { usePopularQuizzes, useQuizzesList, useRecentQuizzes } from '../hooks/quizzes.queries';
-import type { QuizSummaryResponse } from '../models/response/quiz.response';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { QUIZZES_BROWSE_MESSAGES as M } from '../configurations/messages.const';
+import { usePopularQuizzes, useQuizzesList } from '../hooks/quizzes.queries';
+import { parseQuizzesFilter, toQuizzesSearchParams } from '../models/view/quizzes-filter.model';
 import { QuizGridView } from '../views/quiz-grid.view';
 
 export function QuizzesOverviewContainer() {
 	const { user } = useSession();
-	const grade = user?.studentProfile?.gradeId;
+	const navigate = useNavigate();
+	const [params, setParams] = useSearchParams();
+	const { curriculumId, curriculums, grades, options } = useCurriculumOptions();
+	const profileGrade = options.find((g) => g.id === user?.studentProfile?.gradeId)?.id;
+	const gradeId = params.has('gradeId') ? parseQuizzesFilter(params).gradeId : profileGrade;
+	const subjects = useSubjects(
+		{
+			curriculumId: curriculumId ?? undefined,
+			gradeId,
+			page: 1,
+			pageSize: 8,
+			discover: !gradeId,
+		},
+		!!curriculumId,
+	);
+	const popular = usePopularQuizzes(gradeId);
+	const latest = useQuizzesList({
+		isPublic: true,
+		gradeId,
+		sortBy: 'createdAt',
+		isDescending: true,
+		page: 1,
+		pageSize: 12,
+	});
+	const featured = (popular.data?.items ?? []).filter((quiz) => quiz.completions > 0).slice(0, 4);
+	const shown = new Set(featured.map((quiz) => quiz.id));
+	const recent = (latest.data?.items ?? []).filter((quiz) => !shown.has(quiz.id)).slice(0, 8);
+	const failure = [curriculums, grades, subjects].find((query) => query.isError);
+	const subjectParams = gradeId ? '?gradeId=' + gradeId : '';
 
-	const popular = usePopularQuizzes();
-	const recent = useRecentQuizzes();
-	const all = useQuizzesList({ isPublic: true, page: 1, pageSize: 12 });
-	const catalogue = all.data?.items ?? [];
-	const picked = new Set<number>();
-	const sections: { title: string; items: QuizSummaryResponse[] }[] = [];
-	function add(title: string, items: QuizSummaryResponse[], limit = 6, collapse = true) {
-		const unique = items.filter((item) => !picked.has(item.id));
-		if (!unique.length || (collapse && unique.length * 2 < items.length)) return;
-		const visible = unique.slice(0, limit);
-		visible.forEach((item) => picked.add(item.id));
-		sections.push({ title, items: visible });
+	function browse(search = '', subjectSlug = '', sort: 'newest' | 'popular' = 'newest') {
+		const query = toQuizzesSearchParams({
+			gradeId,
+			search,
+			subjectSlug,
+			sort,
+			page: 1,
+			pageSize: 12,
+		});
+		return APP_ROUTES.quizzesAll + (query.size ? '?' + query.toString() : '');
 	}
-	if (grade)
-		add(
-			QUIZZES_BROWSE_MESSAGES.profileHeading,
-			catalogue.filter((item) => item.gradeId === grade),
-			3,
-		);
-	if ((all.data?.totalCount ?? 0) >= 12) {
-		add(QUIZZES_BROWSE_MESSAGES.popularHeading, popular.data?.items ?? []);
-		add(QUIZZES_BROWSE_MESSAGES.recentHeading, recent.data?.items ?? []);
-	}
-	add(QUIZZES_BROWSE_MESSAGES.allHeading, catalogue, 12, false);
 
 	return (
-		<div className="page-data space-y-10">
+		<div className="page-data space-y-8">
 			<PageHeader
-				title={QUIZZES_BROWSE_MESSAGES.title}
-				subtitle={QUIZZES_BROWSE_MESSAGES.subtitle}
+				title={M.title}
 				breadcrumbs={[
-					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbHome, to: APP_ROUTES.home },
-					{ label: QUIZZES_BROWSE_MESSAGES.breadcrumbQuizzes },
+					{ label: M.breadcrumbHome, to: APP_ROUTES.home },
+					{ label: M.breadcrumbQuizzes },
 				]}
 			/>
-
-			{all.isLoading || all.isError || !sections.length ? (
-				<QuizGridView
-					quizzes={[]}
-					isLoading={all.isLoading}
-					isError={all.isError}
-					onRetry={() => void all.refetch()}
+			<div className="space-y-5 rounded-2xl border border-border-default bg-surface-default p-4 sm:p-6">
+				<form
+					role="search"
+					className="flex items-center gap-2"
+					onSubmit={(event) => {
+						event.preventDefault();
+						navigate(
+							browse(String(new FormData(event.currentTarget).get('search') ?? '')),
+						);
+					}}
+				>
+					<Input
+						type="search"
+						name="search"
+						className="h-12 min-w-0 flex-1"
+						aria-label={M.searchAriaLabel}
+						placeholder={localize('Search quizzes', 'Tìm bài tập')}
+					/>
+					<Button type="submit" className="h-12" aria-label={M.searchAriaLabel}>
+						<Search className="size-5" aria-hidden="true" />
+						<span className="hidden sm:inline">{localize('Search', 'Tìm kiếm')}</span>
+					</Button>
+				</form>
+				<GradeNavigationView
+					grades={options}
+					selected={gradeId}
+					onSelect={(id) => setParams({ gradeId: id ? String(id) : 'all' })}
 				/>
-			) : (
-				sections.map((section) => (
-					<section key={section.title} className="space-y-4">
-						<h2 className="text-xl font-semibold text-text-primary">{section.title}</h2>
-						<QuizGridView quizzes={section.items} />
-					</section>
-				))
+			</div>
+			<section className="space-y-3">
+				<div className="flex items-center justify-between gap-3">
+					<h2 className="type-h2">{localize('Subjects', 'Môn học')}</h2>
+					<Button asChild variant="ghost">
+						<Link to={APP_ROUTES.subjects + subjectParams}>
+							{M.viewAll} <ArrowRight aria-hidden="true" className="size-4" />
+						</Link>
+					</Button>
+				</div>
+				{failure ? (
+					<LoadError mode="inline" onRetry={() => void failure.refetch()} />
+				) : curriculums.isLoading || subjects.isLoading ? (
+					<Skeleton className="h-16 w-full" />
+				) : subjects.data?.items.length ? (
+					<div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+						{subjects.data.items.map((subject, index) => (
+							<Link
+								key={subject.id}
+								to={browse('', subject.slug)}
+								className="flex min-w-0 items-center gap-3 rounded-xl border border-border-default bg-surface-default p-3 font-semibold hover:border-brand-default focus-visible:ring-2 focus-visible:ring-focus-ring"
+							>
+								<BookOpen
+									aria-hidden="true"
+									className={
+										'size-5 shrink-0 ' +
+										[
+											'text-brand-strong',
+											'text-warning',
+											'text-success',
+											'text-text-subtle',
+										][index % 4]
+									}
+								/>
+								<span className="min-w-0 [overflow-wrap:anywhere]">
+									{subjectLabel(subject.name, subject.gradeName, !gradeId)}
+								</span>
+							</Link>
+						))}
+					</div>
+				) : (
+					<p className="text-text-subtle">
+						{localize('No subjects available.', 'Chưa có môn học cho lớp này.')}
+					</p>
+				)}
+			</section>
+			{popular.isError && <LoadError mode="inline" onRetry={() => void popular.refetch()} />}
+			{featured.length > 0 && (
+				<section className="space-y-4">
+					<div className="flex flex-wrap items-center justify-between gap-2">
+						<h2 className="type-h2">{M.popularHeading}</h2>
+						<Button asChild variant="ghost">
+							<Link to={browse('', '', 'popular')}>{M.viewAll}</Link>
+						</Button>
+					</div>
+					<QuizGridView quizzes={featured} />
+				</section>
 			)}
-			<div className="flex justify-center pt-2">
-				<Button asChild variant="outline" size="sm">
-					<Link to={APP_ROUTES.quizzesAll}>{QUIZZES_BROWSE_MESSAGES.viewAll}</Link>
+			{(latest.isError || latest.isLoading || recent.length > 0 || !featured.length) && (
+				<section className="space-y-4">
+					<h2 className="type-h2">{M.recentHeading}</h2>
+					<QuizGridView
+						quizzes={recent}
+						isLoading={latest.isLoading}
+						isError={latest.isError}
+						isNarrowing={!!gradeId}
+						onClearFilters={() => setParams({ gradeId: 'all' })}
+						onRetry={() => void latest.refetch()}
+					/>
+				</section>
+			)}
+			<div className="flex justify-center">
+				<Button asChild variant="outline">
+					<Link to={browse()}>
+						{M.allTitle} <ArrowRight className="size-4" aria-hidden="true" />
+					</Link>
 				</Button>
 			</div>
 		</div>

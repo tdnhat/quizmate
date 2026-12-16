@@ -499,3 +499,7 @@ Pending browser QA on a fresh profile and an existing English preference. Check 
 ## Illustrated quiz cards
 
 Checked the rendered grid with temporary fixture data in agent-browser at 1320px dark and 390px light. Keyboard focus was visible, a broken thumbnail exposed the SVG fallback, six math variants rendered, and the mobile document width matched the viewport. The preview used a placeholder bookmark. Live persistence, cross-tab updates, compact and row layouts, and reduced motion remain unverified. No local build, project tests or lint run.
+
+## Discovery and grade navigation
+
+Checked the real routes against a temporary local API fixture with agent-browser. Selecting grade 5 then Mathematics opened the filtered list. Back retained the grade. On a 390px viewport, changing the grade to 3 and submitting a Vietnamese search retained both URL parameters. Grade 12 showed an empty state. Subject cards under the selected grade omitted repeated labels. Live API, authenticated grade defaults and production demo content remain unverified.

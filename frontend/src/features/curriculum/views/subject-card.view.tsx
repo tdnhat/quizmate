@@ -6,9 +6,10 @@ import { gradeLabel, subjectLabel } from '../utils/subject-display-name.utility'
 
 export interface SubjectCardViewProps {
 	subject: SubjectResponse;
+	hideGrade?: boolean;
 }
 
-export function SubjectCardView({ subject }: SubjectCardViewProps) {
+export function SubjectCardView({ subject, hideGrade }: SubjectCardViewProps) {
 	const name = subjectLabel(subject.name, subject.gradeName, false);
 
 	return (
@@ -19,7 +20,7 @@ export function SubjectCardView({ subject }: SubjectCardViewProps) {
 			description={subject.description}
 			metadata={
 				<>
-					<span>{gradeLabel(subject.gradeName)}</span>
+					{!hideGrade && <span>{gradeLabel(subject.gradeName)}</span>}
 					{subject.topicCount > 0 && (
 						<span>{SUBJECTS_BROWSE_MESSAGES.topicCountLabel(subject.topicCount)}</span>
 					)}

@@ -52,4 +52,4 @@ Done in Phase 12 (plan §13.2).
 
 ## Vietnam interface
 
-Public filters resolve active VN-MOET and expose grades only. The shared subject picker keeps a saved subject’s scope. Admin forms still support multiple curricula.
+Public filters resolve active VN-MOET. GradeNavigationView groups grades by stage on desktop and uses one selector on mobile. Discovery respects gradeId in the URL before a matching profile grade. Explicit gradeId=all clears the profile default. The shared subject picker keeps a saved subject’s scope. Admin forms still support multiple curricula.
