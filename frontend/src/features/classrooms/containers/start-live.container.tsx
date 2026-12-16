@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import { Radio, RadioGroup } from '@/shared/ui/radio';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -82,7 +83,7 @@ export function StartLive({ id, close }: { id: number; close: () => void }) {
 								<span className="min-w-0 break-words">
 									{q.title}
 									<span className="block text-sm text-text-secondary">
-										{q.subjectName}
+										{subjectLabel(q.subjectName)}
 									</span>
 								</span>
 							</label>

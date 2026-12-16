@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
-using Microsoft.Extensions.Caching.StackExchangeRedis;
 using QuizMate.Application.Abstractions.Caching;
 using StackExchange.Redis;
 
@@ -14,13 +12,12 @@ public static class DistributedCacheServiceCollectionExtensions
 
         services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(GetConfigurationOptions()));
 
-        services.AddStackExchangeRedisCache(_ => { });
-        services.AddOptions<RedisCacheOptions>()
-            .Configure<IConnectionMultiplexer>((options, connection) =>
-            {
-                options.InstanceName = RedisSettings.InstanceName;
-                options.ConnectionMultiplexerFactory = () => Task.FromResult(connection);
-            });
+        // The cache and SignalR each dispose their multiplexer. Neither can borrow the application singleton.
+        services.AddStackExchangeRedisCache(options =>
+        {
+            options.InstanceName = RedisSettings.InstanceName;
+            options.ConfigurationOptions = GetConfigurationOptions();
+        });
 
         services.AddScoped<IDistributedCacheRepository, DistributedCacheRepository>();
 
@@ -29,13 +26,11 @@ public static class DistributedCacheServiceCollectionExtensions
 
     public static ISignalRServerBuilder AddRedisBackplane(this ISignalRServerBuilder builder)
     {
-        builder.AddStackExchangeRedis();
-        builder.Services.AddOptions<RedisOptions>()
-            .Configure<IConnectionMultiplexer>((options, connection) =>
-            {
-                options.Configuration.ChannelPrefix = RedisChannel.Literal($"{RedisSettings.InstanceName}signalr");
-                options.ConnectionFactory = _ => Task.FromResult(connection);
-            });
+        builder.AddStackExchangeRedis(options =>
+        {
+            options.Configuration = GetConfigurationOptions();
+            options.Configuration.ChannelPrefix = RedisChannel.Literal($"{RedisSettings.InstanceName}signalr");
+        });
 
         return builder;
     }
@@ -48,7 +43,7 @@ public static class DistributedCacheServiceCollectionExtensions
         }
 
         var options = ConfigurationOptions.Parse(RedisSettings.ConnectionString);
-        // Allow the shared connection to recover if Redis is unavailable on first use.
+        // Allow each connection to recover if Redis is unavailable on first use.
         options.AbortOnConnectFail = false;
         options.ConnectTimeout = 15000;
         options.SyncTimeout = 10000;

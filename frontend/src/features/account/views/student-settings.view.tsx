@@ -1,3 +1,4 @@
+import { gradeLabel } from '@/features/curriculum';
 import type { UseFormReturn } from 'react-hook-form';
 import type { z } from 'zod';
 import { FormField } from '@/shared/forms/form-field';
@@ -18,7 +19,7 @@ interface Props {
 }
 
 export function StudentSettingsView({ form, submit, isSaving, error, curriculum }: Props) {
-	const curriculumId = form.watch('curriculumId');
+	const curriculumId = curriculum.curriculumId;
 	const gradeId = form.watch('gradeId');
 	const {
 		curriculums: curricula,
@@ -38,7 +39,7 @@ export function StudentSettingsView({ form, submit, isSaving, error, curriculum 
 			<CardContent>
 				<form onSubmit={submit}>
 					<fieldset disabled={isSaving} className="space-y-4">
-						<div className="grid gap-4 md:grid-cols-3">
+						<div className="grid gap-4 md:grid-cols-2">
 							<FormField control={form.control} name="educationStage" label={M.stage}>
 								{(field, props) => (
 									<SelectField
@@ -53,39 +54,6 @@ export function StudentSettingsView({ form, submit, isSaving, error, curriculum 
 										{Object.entries(M.stages).map(([k, v]) => (
 											<SelectOption key={k} value={k}>
 												{v}
-											</SelectOption>
-										))}
-									</SelectField>
-								)}
-							</FormField>
-							<FormField
-								control={form.control}
-								name="curriculumId"
-								label={M.curriculum}
-							>
-								{(field, props) => (
-									<SelectField
-										{...field}
-										{...props}
-										disabled={curricula.isPending}
-										onChange={(e) => {
-											field.onChange(e);
-											form.setValue('gradeId', '', { shouldDirty: true });
-										}}
-									>
-										<SelectOption value="">{M.none}</SelectOption>
-										{missingCurriculum && (
-											<SelectOption disabled value={curriculumId}>
-												{M.unavailable(curriculumId)}
-											</SelectOption>
-										)}
-										{curricula.data?.map((c) => (
-											<SelectOption
-												key={c.id}
-												value={c.id}
-												disabled={!c.isActive}
-											>
-												{c.name}
 											</SelectOption>
 										))}
 									</SelectField>
@@ -112,7 +80,7 @@ export function StudentSettingsView({ form, submit, isSaving, error, curriculum 
 												value={g.id}
 												disabled={!g.isActive}
 											>
-												{g.name}
+												{gradeLabel(g.name)}
 											</SelectOption>
 										))}
 									</SelectField>

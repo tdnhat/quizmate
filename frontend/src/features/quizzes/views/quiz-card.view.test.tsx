@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -44,7 +44,22 @@ const quiz: QuizSummaryResponse = {
 };
 
 describe('QuizCardView', () => {
+	it('falls back to artwork and only shows real engagement', () => {
+		const { container } = render(
+			<MemoryRouter>
+				<QuizCardView quiz={{ ...quiz, thumbnail: '/broken.jpg', completions: 27 }} />
+			</MemoryRouter>,
+		);
+		const cover = container.querySelector('img')!;
+		fireEvent.error(cover);
+		expect(cover).not.toBeInTheDocument();
+		expect(container.querySelector('svg[viewBox="0 0 320 180"]')).toBeInTheDocument();
+		expect(screen.getByText('27 plays')).toBeInTheDocument();
+		expect(screen.queryByText('Rating')).not.toBeInTheDocument();
+	});
+
 	it.each([
+		['compact', null],
 		['card', null],
 		['card', '/example-cover.png'],
 		['row', null],

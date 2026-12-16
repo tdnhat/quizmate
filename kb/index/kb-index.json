@@ -219,6 +219,7 @@
     {
       "file": "areas/account.md",
       "headings": [
+        "Vietnam defaults",
         "Owns",
         "Layout and features",
         "Persistence",
@@ -303,6 +304,7 @@
     {
       "file": "areas/curriculum.md",
       "headings": [
+        "Vietnam defaults",
         "Owns",
         "Layout and features",
         "Persistence",
@@ -368,6 +370,7 @@
     {
       "file": "areas/quizzes.md",
       "headings": [
+        "Vietnam defaults",
         "Owns",
         "Layout and features",
         "Persistence",
@@ -799,7 +802,8 @@
           "Routes and access",
           "Hazards",
           "V2 target",
-          "Read next"
+          "Read next",
+          "Vietnam interface"
         ],
         "area": "curriculum",
         "routes": [

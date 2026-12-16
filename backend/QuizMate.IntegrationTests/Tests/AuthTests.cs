@@ -55,11 +55,29 @@ public sealed class AuthTests(QuizMateApiFactory api)
 
         var body = await response.ShouldHaveStatus(HttpStatusCode.OK);
         Assert.Equal(user.Id, body.Int("id"));
+        Assert.Equal("vi-VN", body.Str("preferredLocale"));
+        Assert.Equal(TestApi.SeededCurriculumId, body["studentProfile"]!.Int("curriculumId"));
         // Registering without personas makes the account a Student; every account also keeps the User role.
         Assert.Equal("Student", body.Str("role"));
         var roles = new JwtSecurityTokenHandler().ReadJwtToken(body.Str("token")).Claims
             .Where(c => c.Type == "role").Select(c => c.Value).Order();
         Assert.Equal(new[] { "Student", "User" }, roles);
+    }
+
+    [Fact]
+    public async Task Register_UnknownGrade_RejectsInvalidProfile()
+    {
+        var name = $"reg{Guid.NewGuid():N}"[..20];
+        var response = await api.Client().PostAsJsonAsync("/api/auth/register", new
+        {
+            username = name,
+            email = $"{name}@example.test",
+            password = "Pw-register1Aa1!",
+            confirmPassword = "Pw-register1Aa1!",
+            studentProfile = new { gradeId = int.MaxValue },
+        });
+
+        await response.ShouldHaveStatus(HttpStatusCode.NotFound);
     }
 
     [Fact]

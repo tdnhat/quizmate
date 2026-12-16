@@ -64,15 +64,8 @@ namespace QuizMate.Application.Account.Commands.Family
         {
             EnsureParentRole();
 
-            if (request.CurriculumId.HasValue && !await _curriculumRepo.ExistsAsync(request.CurriculumId.Value, cancellationToken))
-            {
-                throw new NotFoundException("Curriculum not found.");
-            }
-
-            if (request.GradeId.HasValue && !await _gradeRepo.ExistsAsync(request.GradeId.Value, cancellationToken))
-            {
-                throw new NotFoundException("Grade not found.");
-            }
+            var curriculumId = await StudentCurriculum.ResolveAsync(_curriculumRepo, _gradeRepo,
+                request.CurriculumId, request.GradeId, cancellationToken);
 
             var parentId = _currentUser.Id;
             var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -92,7 +85,7 @@ namespace QuizMate.Application.Account.Commands.Family
 
                 var studentProfile = StudentProfile.Create(childUser.Id
                     , request.EducationStage
-                    , request.CurriculumId
+                    , curriculumId
                     , request.GradeId
                     , request.LearningGoal);
                 _studentProfileRepo.Add(studentProfile);

@@ -4,6 +4,7 @@ export type { SavedQuizStatusResponse } from './models/response/saved-quiz.respo
 export {
 	useMyQuizzes,
 	useMyResults,
+	useCardSavedStatus,
 	useSavedQuizStatus,
 	useToggleSavedStatus,
 } from './hooks/library.queries';

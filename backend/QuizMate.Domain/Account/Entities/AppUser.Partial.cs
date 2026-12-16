@@ -118,7 +118,7 @@ namespace QuizMate.Domain.Account.Entities
         {
             if (string.IsNullOrWhiteSpace(preferredLocale))
             {
-                return "en-US";
+                return "vi-VN";
             }
 
             var trimmed = preferredLocale.Trim();

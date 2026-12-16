@@ -10,6 +10,10 @@ status: current
 updated: 2026-12-15
 ---
 
+## Vietnam defaults
+
+Discover defaults to VN-MOET unless given an explicit curriculum ID before grade or featured fallback and paging. Management can still list every curriculum.
+
 ## Owns
 
 List reads use a two-minute distributed cache with version rotation after writes. Topic keys include caller scope. Subject search and later pages bypass caching. Topic moves check ancestry with a recursive SQL query.

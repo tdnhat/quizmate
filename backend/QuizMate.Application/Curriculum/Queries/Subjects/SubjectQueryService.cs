@@ -57,6 +57,11 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
 
             if (request.Discover)
             {
+                if (!request.CurriculumId.HasValue)
+                {
+                    query = query.Where(subject => subject.Grade.Curriculum.Code == Domain.Constants.CurriculumDefaults.Code);
+                }
+
                 // Pick one group before counting and paging, so a short grade list stays grade-only.
                 var candidates = query;
                 var gradeId = request.GradeId;
@@ -77,7 +82,7 @@ namespace QuizMate.Application.Curriculum.Queries.Subjects
                 return LoadAsync();
             }
 
-            var key = $"subjects:{request.CurriculumId}:{request.GradeId}:{request.EducationStage}:" +
+            var key = $"subjects:v2:{request.CurriculumId}:{request.GradeId}:{request.EducationStage}:" +
                 $"{request.IsFeatured}:{request.IsActive}:{request.Discover}:{request.PageSize}";
             return _curriculumCache.GetAsync(key, LoadAsync, cancellationToken);
         }

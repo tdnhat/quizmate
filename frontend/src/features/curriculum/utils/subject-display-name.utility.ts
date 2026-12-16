@@ -1,3 +1,5 @@
+import { isVietnamese } from '@/lib/language';
+
 export interface SubjectDisplayName {
 	/** The subject on its own, such as "Mathematics". */
 	name: string;
@@ -21,11 +23,37 @@ export function splitSubjectDisplayName(name: string, gradeName: string): Subjec
 	let base = codeMatch ? trimmed.slice(0, codeMatch.index) : trimmed;
 
 	if (gradeName.trim()) {
-		const gradeSuffix = new RegExp(`\\s*[-–—]\\s*${escapeRegExp(gradeName.trim())}$`, 'i');
+		const gradeSuffix = new RegExp(`\\s*[-–—·]\\s*${escapeRegExp(gradeName.trim())}$`, 'i');
 		base = base.replace(gradeSuffix, '');
 	}
 
 	base = base.trim();
 	if (!base) return { name: trimmed, curriculumCode: null };
 	return { name: base, curriculumCode };
+}
+
+const vietnameseSubjects: Record<string, string> = {
+	Mathematics: 'Toán', Math: 'Toán', English: 'Tiếng Anh', Vietnamese: 'Tiếng Việt',
+	Literature: 'Ngữ văn', Physics: 'Vật lý', Chemistry: 'Hóa học', Biology: 'Sinh học',
+	History: 'Lịch sử', Geography: 'Địa lý', Informatics: 'Tin học', 'Computer Science': 'Tin học',
+	Science: 'Khoa học', 'Natural Science': 'Khoa học tự nhiên', Technology: 'Công nghệ',
+	Art: 'Mỹ thuật', Music: 'Âm nhạc', 'Physical Education': 'Giáo dục thể chất',
+};
+
+export function gradeLabel(grade?: string | null) {
+	return isVietnamese ? (grade ?? '').replace(/^Grade (\d+)$/i, 'Lớp $1') : grade ?? '';
+}
+
+export function subjectParts(raw: string, grade?: string | null) {
+	// Legacy records embed the grade in the name. Prefer structured grade metadata.
+	const savedGrade = grade || raw.match(/[-–—·]\s*((?:Grade|Lớp) \d+)\s*(?:\([A-Z0-9-]+\))?$/i)?.[1];
+	const { name } = splitSubjectDisplayName(raw, savedGrade ?? '');
+	const label = isVietnamese && Object.prototype.hasOwnProperty.call(vietnameseSubjects, name) ? vietnameseSubjects[name] : name;
+	return { subject: label, grade: gradeLabel(savedGrade) };
+}
+
+export function subjectLabel(raw?: string | null, grade?: string | null, includeGrade = true) {
+	if (!raw) return '';
+	const parts = subjectParts(raw, grade);
+	return includeGrade && parts.grade ? parts.subject + ' · ' + parts.grade : parts.subject;
 }

@@ -10,6 +10,10 @@ status: current
 updated: 2026-12-15
 ---
 
+## Vietnam defaults
+
+Student profiles resolve the curriculum from a supplied grade or default to active VN-MOET. Successful login repairs missing student curricula. Existing choices and explicit locales survive. New accounts default to vi-VN.
+
 ## Owns
 
 Sign-in failures are counted by normalized identifier and IP. S3 avatars are static WebP up to 512 px. Old images are deleted asynchronously via Hangfire or a volatile local queue.

@@ -81,15 +81,17 @@ export function useSubjectQuizzes(slug: string, filter: SubjectQuizzesRequest) {
 /** Keep the saved ids visible without offering descendants of an unavailable curriculum. */
 export function useCurriculumOptions(curriculumId?: number, gradeId?: number, stage?: string) {
 	const curriculums = useCurriculums();
+	curriculumId ??= curriculums.data?.find((item) => item.code === 'VN-MOET' && item.isActive)?.id;
 	const available = curriculums.data?.some((c) => c.id === curriculumId && c.isActive);
 	const grades = useGrades(available ? curriculumId : undefined);
 	const options =
 		grades.data?.filter((g) => g.isActive && (!stage || g.educationStage === stage)) ?? [];
-	const missingCurriculum = !!curriculumId && curriculums.isSuccess && !available;
+	const missingCurriculum = curriculums.isSuccess && !available;
 	const missingGrade =
 		!!gradeId &&
 		(missingCurriculum || (grades.isSuccess && !options.some((g) => g.id === gradeId)));
 	return {
+		curriculumId: curriculumId ?? null,
 		curriculums,
 		grades,
 		options,

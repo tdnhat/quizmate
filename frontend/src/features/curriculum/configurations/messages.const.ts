@@ -6,8 +6,8 @@ export const SUBJECTS_BROWSE_MESSAGES = {
 	breadcrumbSubjects: localize('Subjects', 'Môn học'),
 	title: localize('Subjects', 'Môn học'),
 	subtitle: localize(
-		'Browse quizzes by curriculum, grade and subject.',
-		'Tìm bài theo chương trình, khối lớp và môn học.',
+		'Browse quizzes by grade and subject.',
+		'Tìm bài theo lớp và môn học.',
 	),
 	featuredHeading: localize('Featured', 'Nổi bật'),
 	allHeading: localize('Browse all', 'Xem tất cả'),
@@ -85,8 +85,8 @@ export const SUBJECT_PICKER_MESSAGES = {
 	gradeLabel: localize('Grade', 'Khối lớp'),
 	gradePlaceholder: localize('Select grade', 'Chọn khối lớp'),
 	noGrades: localize(
-		'No grades available. Choose another curriculum or contact an administrator.',
-		'Không có khối lớp. Hãy chọn chương trình khác hoặc liên hệ quản trị viên.',
+		'No grades available. Contact an administrator.',
+		'Không có khối lớp. Hãy liên hệ quản trị viên.',
 	),
 	noSubjects: localize(
 		'No subjects available. Choose another grade or contact an administrator.',
@@ -97,7 +97,7 @@ export const SUBJECT_PICKER_MESSAGES = {
 	topicLabel: localize('Topic (optional)', 'Chủ đề (không bắt buộc)'),
 	topicNone: localize('No topic', 'Không có chủ đề'),
 	loadError: localize(
-		'Unable to load the curriculum. Reload the page to try again.',
-		'Không tải được chương trình. Hãy tải lại trang.',
+		'Unable to load grades. Reload the page to try again.',
+		'Không tải được khối lớp. Hãy tải lại trang.',
 	),
 } as const;

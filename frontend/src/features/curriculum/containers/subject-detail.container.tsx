@@ -1,3 +1,4 @@
+import { gradeLabel, subjectLabel } from '../utils/subject-display-name.utility';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { lazy, Suspense, useState, useCallback, useMemo } from 'react';
@@ -25,7 +26,7 @@ import {
 	toSubjectQuizzesRequest,
 	toSubjectQuizzesSearchParams,
 } from '../models/view/subject-quizzes-filter.model';
-import { SubjectQuizCardView } from '../views/subject-quiz-card.view';
+import { BrowseQuizCardContainer } from '@/features/quizzes';
 
 const PersonalTopics = lazy(() =>
 	import('@/features/curriculum-management').then((m) => ({ default: m.TopicsDialogContainer })),
@@ -89,14 +90,14 @@ export function SubjectDetailContainer() {
 						</Button>
 					) : undefined
 				}
-				title={subject?.name}
-				eyebrow={subject?.gradeName}
+				title={subject ? subjectLabel(subject.name, subject.gradeName, false) : undefined}
+				eyebrow={gradeLabel(subject?.gradeName)}
 				subtitle={subject?.description || undefined}
 				isLoading={subjectQuery.isLoading}
 				breadcrumbs={[
 					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbHome, to: APP_ROUTES.home },
 					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbSubjects, to: APP_ROUTES.subjects },
-					{ label: subject?.name ?? slug },
+					{ label: subject ? subjectLabel(subject.name, subject.gradeName, false) : slug },
 				]}
 			/>
 
@@ -161,9 +162,9 @@ export function SubjectDetailContainer() {
 					onRetry={() => void quizzesQuery.refetch()}
 				/>
 			) : quizzesQuery.isLoading ? (
-				<div className="compact-grid">
+				<div className="quiz-grid">
 					{Array.from({ length: 6 }).map((_, idx) => (
-						<Skeleton key={idx} className="h-36 w-full rounded-container" />
+						<Skeleton key={idx} className="aspect-video w-full rounded-2xl pb-32 box-content" />
 					))}
 				</div>
 			) : quizzes.length === 0 ? (
@@ -195,9 +196,9 @@ export function SubjectDetailContainer() {
 					/>
 				)
 			) : (
-				<div className="compact-grid">
+				<div className="quiz-grid">
 					{quizzes.map((quiz) => (
-						<SubjectQuizCardView key={quiz.id} quiz={quiz} />
+						<BrowseQuizCardContainer heading="h2" key={quiz.id} quiz={quiz} />
 					))}
 				</div>
 			)}

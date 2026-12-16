@@ -3661,6 +3661,10 @@
           "type": "int?"
         },
         {
+          "name": "GradeName",
+          "type": "string?"
+        },
+        {
           "name": "SubjectId",
           "type": "int"
         },
@@ -4665,6 +4669,10 @@
         {
           "name": "GradeId",
           "type": "int?"
+        },
+        {
+          "name": "GradeName",
+          "type": "string?"
         },
         {
           "name": "SubjectId",

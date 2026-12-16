@@ -328,6 +328,12 @@
 	}
 }
 
+@utility quiz-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	gap: var(--space-stack-md);
+}
+
 @utility compact-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
