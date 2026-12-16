@@ -13,6 +13,7 @@ interface ContentItemProps {
 	context?: string | null;
 	description?: string | null;
 	thumbnail?: string | null;
+	preview?: ReactNode;
 	metadata: ReactNode;
 	actions?: ReactNode;
 	selected?: boolean;
@@ -34,6 +35,7 @@ function ContentItem({
 	fullTitle,
 	context,
 	thumbnail,
+	preview,
 	metadata,
 	description,
 	actions,
@@ -54,7 +56,7 @@ function ContentItem({
 					'group relative flex min-w-0 flex-[1_1_18rem] items-start gap-3 rounded-container p-4 [overflow-wrap:anywhere] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring',
 				)}
 			>
-				{thumbnail && (
+				{preview ?? (thumbnail && (
 					<img
 						src={thumbnail}
 						alt=""
@@ -62,7 +64,7 @@ function ContentItem({
 						decoding="async"
 						className="size-14 shrink-0 rounded-control object-cover @lg/item:size-16"
 					/>
-				)}
+				))}
 				<div
 					className={cn(
 						'flex min-w-0 flex-1 flex-col gap-1 self-stretch',

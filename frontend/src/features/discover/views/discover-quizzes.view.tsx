@@ -1,4 +1,4 @@
-import { QuizCardView, type QuizSummaryResponse } from '@/features/quizzes';
+import { BrowseQuizCardContainer, type QuizSummaryResponse } from '@/features/quizzes';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -30,9 +30,9 @@ export function DiscoverQuizzesView({
 
 	if (isLoading) {
 		return (
-			<div className="compact-grid">
+			<div className="quiz-grid">
 				{Array.from({ length: 6 }).map((_, idx) => (
-					<Skeleton key={idx} className="h-36 w-full rounded-container" />
+					<Skeleton key={idx} className="aspect-video w-full rounded-2xl pb-32 box-content" />
 				))}
 			</div>
 		);
@@ -49,9 +49,9 @@ export function DiscoverQuizzesView({
 	}
 
 	return (
-		<div className="compact-grid">
+		<div className="quiz-grid">
 			{quizzes.map((quiz) => (
-				<QuizCardView key={quiz.id} quiz={quiz} />
+				<BrowseQuizCardContainer key={quiz.id} quiz={quiz} />
 			))}
 		</div>
 	);

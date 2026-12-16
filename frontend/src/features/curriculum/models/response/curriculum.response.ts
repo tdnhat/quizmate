@@ -1,4 +1,4 @@
-import type { EducationStage, QuizDifficulty } from '@/shared/types/enums';
+import type { EducationStage } from '@/shared/types/enums';
 
 export interface CurriculumResponse {
 	id: number;
@@ -62,18 +62,4 @@ export interface TopicResponse {
 export interface ToggleActiveCurriculumItemResponse {
 	id: number;
 	isActive: boolean;
-}
-
-/** The fields of `QuizSummaryResponse` a subject page shows. */
-export interface SubjectQuizResponse {
-	id: number;
-	title: string;
-	description: string | null;
-	thumbnail: string | null;
-	timeMinutes: number | null;
-	questionCount: number;
-	difficulty: QuizDifficulty | string;
-	rating: number;
-	primaryTopicName: string | null;
-	owner: { displayName: string };
 }

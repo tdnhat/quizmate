@@ -60,6 +60,20 @@ export function useHostedSessions(page = 1, pageSize = 20) {
 	});
 }
 
+/** Share one saved page across visible cards. Resolve uncertain membership for larger libraries. */
+export function useCardSavedStatus(userId: number, quizId: number) {
+	const page = useQuery({
+		queryKey: [...libraryKeys.saved(1, 100), userId],
+		queryFn: () => libraryApi.listSavedQuizzes({ page: 1, pageSize: 100 }),
+		staleTime: 30_000,
+		meta: { skipGlobalError: true },
+	});
+	const found = page.data?.items.some((item) => item.id === quizId);
+	const complete = page.data && page.data.items.length >= page.data.totalCount;
+	const status = useSavedQuizStatus(quizId, !!page.data && !found && !complete);
+	return found ? true : complete ? false : status.data?.isSaved;
+}
+
 /** Whether the signed-in user saved this quiz. */
 export function useSavedQuizStatus(quizId: number | undefined, enabled = true) {
 	return useQuery({
@@ -70,13 +84,19 @@ export function useSavedQuizStatus(quizId: number | undefined, enabled = true) {
 }
 
 /** Saves or unsaves a quiz and keeps its saved status in the cache; the caller words the toast. */
-export function useToggleSavedStatus() {
+export function useToggleSavedStatus(desired?: boolean) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (quizId: number) => libraryApi.toggleSavedQuiz(quizId),
+		mutationFn: async (quizId: number) => {
+			if (desired !== undefined) {
+				const current = await libraryApi.getSavedQuizStatus(quizId);
+				if (current.isSaved === desired) return current;
+			}
+			return libraryApi.toggleSavedQuiz(quizId);
+		},
 		onSuccess: (result, quizId) => {
 			queryClient.setQueryData(libraryKeys.savedStatus(quizId), result);
-			void queryClient.invalidateQueries({ queryKey: libraryKeys.all });
+			return queryClient.invalidateQueries({ queryKey: libraryKeys.all });
 		},
 	});
 }
