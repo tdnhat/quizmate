@@ -1,9 +1,9 @@
 export type Language = 'en' | 'vi';
 const storageKey = 'quizmate-language';
 
-export function resolveLanguage(saved: string | null, browser: string): Language {
+export function resolveLanguage(saved: string | null): Language {
 	if (saved === 'vi' || saved === 'en') return saved;
-	return /^vi(-|$)/i.test(browser) ? 'vi' : 'en';
+	return 'vi';
 }
 
 function readLanguage(): Language {
@@ -13,7 +13,7 @@ function readLanguage(): Language {
 	} catch {
 		// Storage may be disabled by the browser.
 	}
-	return resolveLanguage(saved, globalThis.navigator?.language ?? 'en');
+	return resolveLanguage(saved);
 }
 
 // Message constants, form schemas and Intl formatters share one locale per page load.
@@ -42,11 +42,11 @@ export function roleLabel(role: string) {
 export function difficultyLabel(value: string) {
 	switch (value) {
 		case 'Beginner':
-			return localize(value, 'Cơ bản');
+			return localize(value, 'Dễ');
 		case 'Intermediate':
 			return localize(value, 'Trung bình');
 		case 'Advanced':
-			return localize(value, 'Nâng cao');
+			return localize(value, 'Khó');
 		default:
 			return value;
 	}

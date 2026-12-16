@@ -51,7 +51,7 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 				className="hidden md:flex"
 				onJoin={(code) => navigate(APP_ROUTES.joinSession(code))}
 			/>
-			<LanguageControl />
+			{!isAuthenticated && <LanguageControl />}
 			{!isAuthenticated ? (
 				<>
 					<Button asChild size="sm" variant="ghost" className="max-md:min-h-11">
@@ -125,6 +125,7 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 							<DropdownMenuSeparator />
 							<div className="px-2 py-1.5">
 								<ThemeModeControl isCompact size="sm" />
+								<LanguageControl />
 							</div>
 							<DropdownMenuSeparator />
 							<DropdownMenuItem

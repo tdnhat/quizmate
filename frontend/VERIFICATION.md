@@ -491,3 +491,7 @@ Tailwind guardrails passed for landing and sidebar (14 files, zero baseline viol
 ### Language flags
 
 - Agent-browser at 320 px and 1280 px. Confirmed both SVGs loaded, selected state followed the locale, the landing header stayed on one row and the login popup fit the screen. Verified arrow keys, Enter, cancellation and language switching. The updated component and login regression tests passed as part of the full frontend suite (329 tests in 88 files). The production build passed with the local API origin.
+
+## Vietnam interface
+
+Pending browser QA on a fresh profile and an existing English preference. Check grade filtering, clearing a stale subject on grade change, saved foreign subjects in Studio, and the account language control. No local build, lint or project tests run.

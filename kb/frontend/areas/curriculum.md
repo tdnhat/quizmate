@@ -49,3 +49,7 @@ Done in Phase 12 (plan §13.2).
 - [Query hooks pattern](../patterns/query-hooks.md)
 - [List states pattern](../patterns/list-states.md)
 - [Backend curriculum area](../../areas/curriculum.md)
+
+## Vietnam interface
+
+Public filters resolve active VN-MOET and expose grades only. The shared subject picker keeps a saved subject’s scope. Admin forms still support multiple curricula.

@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import { questionLabel } from '@/shared/question-labels';
 import { DataTable } from '@/shared/ui/data-table';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -62,7 +63,7 @@ export function SkillsView({
 								<>
 									{s.topicName}
 									<div className="font-normal text-text-subtle">
-										{s.subjectName}
+										{subjectLabel(s.subjectName)}
 									</div>
 								</>
 							),

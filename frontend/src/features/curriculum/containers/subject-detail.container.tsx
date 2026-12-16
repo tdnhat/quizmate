@@ -1,3 +1,4 @@
+import { gradeLabel, subjectLabel } from '../utils/subject-display-name.utility';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { useSession } from '@/shared/auth/use-session';
 import { lazy, Suspense, useState, useCallback, useMemo } from 'react';
@@ -89,14 +90,14 @@ export function SubjectDetailContainer() {
 						</Button>
 					) : undefined
 				}
-				title={subject?.name}
-				eyebrow={subject?.gradeName}
+				title={subject ? subjectLabel(subject.name, subject.gradeName, false) : undefined}
+				eyebrow={gradeLabel(subject?.gradeName)}
 				subtitle={subject?.description || undefined}
 				isLoading={subjectQuery.isLoading}
 				breadcrumbs={[
 					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbHome, to: APP_ROUTES.home },
 					{ label: SUBJECTS_BROWSE_MESSAGES.breadcrumbSubjects, to: APP_ROUTES.subjects },
-					{ label: subject?.name ?? slug },
+					{ label: subject ? subjectLabel(subject.name, subject.gradeName, false) : slug },
 				]}
 			/>
 

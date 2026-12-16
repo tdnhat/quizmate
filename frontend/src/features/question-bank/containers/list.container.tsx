@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import { questionLabel } from '@/shared/question-labels';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LIST_PAGE_SIZES } from '@/shared/api/list-paging';
@@ -120,7 +121,7 @@ export function BankList(props: Props) {
 									</span>
 									<span className="block text-sm text-text-secondary">
 										{[
-											item.subjectName,
+											subjectLabel(item.subjectName),
 											item.topicName,
 											questionLabel(item.questionType),
 											questionLabel(item.cognitiveLevel),

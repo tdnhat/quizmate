@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import { questionLabel } from '@/shared/question-labels';
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
@@ -80,7 +81,7 @@ export function BankItem({
 				<>
 					<p className="text-sm">
 						{[
-							item.subjectName,
+							subjectLabel(item.subjectName),
 							item.topicName,
 							questionLabel(item.questionType),
 							questionLabel(item.cognitiveLevel),

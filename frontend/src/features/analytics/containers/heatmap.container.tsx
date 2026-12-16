@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import { useAnalyticsFilter } from '../hooks/use-analytics-filter';
 import { useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
@@ -53,7 +54,7 @@ function ClassTopics({ room }: { room: Classroom }) {
 			/>
 			{!subject && room.subjectName && (
 				<p>
-					{M.roomDefault} · {room.subjectName}
+					{M.roomDefault} · {subjectLabel(room.subjectName)}
 				</p>
 			)}
 			<HeatmapResults key={subject ?? 'default'} room={room} subject={subject} />

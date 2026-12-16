@@ -4,6 +4,9 @@ import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { transferableAbortController } from 'node:util';
 
+// Existing accessibility fixtures assert the English translation.
+if (typeof window !== 'undefined') window.localStorage.setItem('quizmate-language', 'en');
+
 // React Router supplies a jsdom signal to Node's Request. Bridge cancellation
 // without changing the DOM's AbortController used by event listeners.
 globalThis.Request = class extends Request {

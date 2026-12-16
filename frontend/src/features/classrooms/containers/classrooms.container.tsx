@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import { StatusBadge } from '@/shared/ui/status-badge';
 import { useListParams } from '@/shared/hooks/use-list-params';
 import { ListToolbar } from '@/shared/ui/list-toolbar';
@@ -88,7 +89,7 @@ export function ClassroomsContainer() {
 										<p className="text-sm text-text-secondary">
 											{[
 												room.teacherDisplayName,
-												room.subjectName,
+												subjectLabel(room.subjectName),
 												M.count(room.activeMemberCount),
 												teaching && room.pendingMemberCount > 0
 													? M.awaiting(room.pendingMemberCount)

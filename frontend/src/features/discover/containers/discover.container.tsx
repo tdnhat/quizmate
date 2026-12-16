@@ -1,3 +1,4 @@
+import { subjectLabel } from '@/features/curriculum';
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { nextAssignment, useUpcomingAssignments } from '@/features/assignments';
@@ -185,7 +186,7 @@ export function DiscoverContainer() {
 									asChild
 								>
 									<Link to={R.subjectDetail(s.slug)}>
-										{[s.name, s.gradeName].join(' / ')}
+										{subjectLabel(s.name, s.gradeName)}
 									</Link>
 								</Button>
 							))}

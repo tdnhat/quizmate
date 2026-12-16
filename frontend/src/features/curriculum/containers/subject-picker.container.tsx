@@ -1,3 +1,4 @@
+import { gradeLabel, subjectLabel } from '../utils/subject-display-name.utility';
 import { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Label } from '@/shared/ui/label';
@@ -57,16 +58,16 @@ export function SubjectPickerContainer({
 	// A saved quiz may lack curriculum and grade; the subject knows both.
 	const needsLookup = Boolean(subjectId) && (followSubject || !curriculumChoice || !gradeChoice);
 	const subjectLookup = useSubject(needsLookup ? (subjectId ?? undefined) : undefined);
-	const curriculumId = subjectLookup.data?.curriculumId ?? curriculumChoice;
+	const selectedCurriculum = subjectLookup.data?.curriculumId ?? curriculumChoice;
 	const gradeId = subjectLookup.data?.gradeId ?? gradeChoice;
 
-	const { curriculums, grades, options, missingCurriculum, missingGrade, validGrade } =
-		useCurriculumOptions(curriculumId ?? undefined, gradeId ?? undefined);
+	const { curriculumId, curriculums, grades, options, missingCurriculum, missingGrade, validGrade } =
+		useCurriculumOptions(selectedCurriculum ?? undefined, gradeId ?? undefined);
 	const subjects = useGradeSubjects(validGrade ? (gradeId ?? undefined) : undefined);
 	const validSubject = validGrade && subjects.data?.some((s) => s.id === subjectId && s.isActive);
 	const topics = useTopics(onTopicChange && validSubject ? (subjectId ?? undefined) : undefined);
 
-	const noGrades = Boolean(curriculumId) && grades.isSuccess && grades.data.length === 0;
+	const noGrades = missingCurriculum || (grades.isSuccess && options.length === 0);
 	const noSubjects = Boolean(gradeId) && subjects.isSuccess && subjects.data.length === 0;
 	const failed = [curriculums, grades, subjects, topics, subjectLookup].find((q) => q.isError);
 	const isError = !!failed;
@@ -74,44 +75,7 @@ export function SubjectPickerContainer({
 
 	return (
 		<div className="@container space-y-3">
-			<div className="grid grid-cols-1 gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(8rem,0.6fr)_minmax(0,1.2fr)]">
-				<div className="space-y-1.5">
-					<Label htmlFor={`${idPrefix}-curriculum`}>
-						{SUBJECT_PICKER_MESSAGES.curriculumLabel}
-					</Label>
-					<Select
-						value={curriculumId ? String(curriculumId) : undefined}
-						onValueChange={(value) => {
-							setCurriculumChoice(Number(value));
-							setGradeChoice(null);
-							onSubjectChange(null);
-						}}
-						disabled={disabled}
-					>
-						<SelectTrigger id={`${idPrefix}-curriculum`}>
-							<SelectValue
-								placeholder={SUBJECT_PICKER_MESSAGES.curriculumPlaceholder}
-							/>
-						</SelectTrigger>
-						<SelectContent>
-							{missingCurriculum && curriculumId && (
-								<SelectItem disabled value={String(curriculumId)}>
-									{SUBJECT_PICKER_MESSAGES.unavailable(curriculumId)}
-								</SelectItem>
-							)}
-							{(curriculums.data ?? []).map((curriculum) => (
-								<SelectItem
-									disabled={!curriculum.isActive}
-									key={curriculum.id}
-									value={String(curriculum.id)}
-								>
-									{curriculum.name}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-				</div>
-
+			<div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
 				<div className="space-y-1.5">
 					<Label htmlFor={`${idPrefix}-grade`}>
 						{SUBJECT_PICKER_MESSAGES.gradeLabel}
@@ -142,7 +106,7 @@ export function SubjectPickerContainer({
 							)}
 							{options.map((grade) => (
 								<SelectItem key={grade.id} value={String(grade.id)}>
-									{grade.name}
+									{gradeLabel(grade.name)}
 								</SelectItem>
 							))}
 						</SelectContent>
@@ -187,14 +151,14 @@ export function SubjectPickerContainer({
 									key={subject.id}
 									value={String(subject.id)}
 								>
-									{subject.name}
+									{subjectLabel(subject.name, subject.gradeName, false)}
 								</SelectItem>
 							))}
 							{subjectId && !subjects.data?.some((s) => s.id === subjectId) && (
 								<SelectItem disabled value={String(subjectId)}>
 									{SUBJECT_PICKER_MESSAGES.unavailable(
 										subjectId,
-										savedSubjectName ?? subjectLookup.data?.name,
+										subjectLabel(savedSubjectName ?? subjectLookup.data?.name) || undefined,
 									)}
 								</SelectItem>
 							)}

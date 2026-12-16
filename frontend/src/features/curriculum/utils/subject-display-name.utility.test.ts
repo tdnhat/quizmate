@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { splitSubjectDisplayName } from './subject-display-name.utility';
+import { splitSubjectDisplayName, subjectLabel } from './subject-display-name.utility';
 
 describe('splitSubjectDisplayName', () => {
 	it('drops the repeated grade and pulls out the curriculum code', () => {
@@ -36,4 +36,11 @@ describe('splitSubjectDisplayName', () => {
 			curriculumCode: null,
 		});
 	});
+});
+
+it('shows the grade once without the market code on cards and pickers', () => {
+	const raw = 'Mathematics - Grade 2 (VN-MOET)';
+	expect(subjectLabel(raw)).toBe('Mathematics · Grade 2');
+	expect(subjectLabel(raw, 'Grade 2', false)).toBe('Mathematics');
+	expect(subjectLabel('Geography · Grade 6', 'Grade 6')).toBe('Geography · Grade 6');
 });

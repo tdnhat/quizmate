@@ -18,9 +18,9 @@ Browsing published quizzes, the quiz detail page, taking a quiz solo, and the re
 
 - Routes: `QuizzesPage`, `AllQuizzesPage`, `QuizDetailPage`, `TakeQuizPage`, `QuizResultsPage` in `frontend/src/features/quizzes/lazy.ts`.
 - Containers: `frontend/src/features/quizzes/containers/quizzes-overview.container.tsx` (popular and recent), `all-quizzes.container.tsx` (filters in the URL), `quiz-detail.container.tsx`, `take-quiz.container.tsx` (route entry: retry and solo), `quiz-attempt.container.tsx` (`QuizAttempt`, shared with assignments), `quiz-results.container.tsx`.
-- Views: `frontend/src/features/quizzes/views/quiz-card.view.tsx` (`QuizCardView`, the one quiz card, reused by discover and library) and `quiz-grid.view.tsx`.
+- Views: `frontend/src/features/quizzes/views/quiz-card.view.tsx` (`QuizCardView`, shared quiz card) and `quiz-grid.view.tsx`.
 - API: `frontend/src/features/quizzes/api/quizzes.api.ts` (`quizzesApi`) calls `Quiz.GetAllQuizzes`, `Quiz.GetQuizById`, `Result.SubmitQuiz`, `Result.GetResultById`, `Result.GetMyResults` (the last for library's results tab).
-- Models: `frontend/src/features/quizzes/models/request/quiz-list-filter.request.ts` (`ListQuizzesRequest`), `frontend/src/features/quizzes/models/view/quizzes-filter.model.ts` (URL ⇄ filter, subject by slug), `frontend/src/features/quizzes/models/view/answer-input.model.ts` (`AnswerValue`, `AnswerFields`).
+- Models: `frontend/src/features/quizzes/models/request/quiz-list-filter.request.ts` (`ListQuizzesRequest`), `frontend/src/features/quizzes/models/view/quizzes-filter.model.ts` (URL ⇄ gradeId and subjectSlug), `frontend/src/features/quizzes/models/view/answer-input.model.ts` (`AnswerValue`, `AnswerFields`).
 
 ## Admin lists
 

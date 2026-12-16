@@ -65,6 +65,7 @@ export interface QuizSummaryResponse {
 	educationStage: EducationStage | string;
 	curriculumId: number | null;
 	gradeId: number | null;
+	gradeName?: string | null;
 	subjectId: number;
 	subjectName: string;
 	subjectSlug: string;
