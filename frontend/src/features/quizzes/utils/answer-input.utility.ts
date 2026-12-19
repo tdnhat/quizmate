@@ -66,6 +66,13 @@ export function isAnswered(
 	question: Pick<AnswerableQuestion, 'questionType' | 'answers'>,
 	value: AnswerValue | undefined,
 ): boolean {
+	if (question.questionType === 'Matching') {
+		if (value?.kind !== 'matching') return false;
+		return (
+			question.answers.length > 0 &&
+			question.answers.every((answer) => Boolean(value.matches[answer.id]?.trim()))
+		);
+	}
 	return toAnswerFields(question, value) !== null;
 }
 

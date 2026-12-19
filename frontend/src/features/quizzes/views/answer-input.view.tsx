@@ -114,6 +114,11 @@ function AnswerInputBody({
 				<div className="space-y-2.5">
 					{question.answers.map((answer) => {
 						const id = `answer-match-${question.id}-${answer.id}`;
+						const usedElsewhere = new Set(
+							Object.entries(matches)
+								.filter(([rowId, text]) => Number(rowId) !== answer.id && Boolean(text))
+								.map(([, text]) => text),
+						);
 						return (
 							<div
 								key={answer.id}
@@ -142,7 +147,11 @@ function AnswerInputBody({
 									</SelectTrigger>
 									<SelectContent>
 										{question.matchOptions.map((option) => (
-											<SelectItem key={option} value={option}>
+											<SelectItem
+												key={option}
+												value={option}
+												disabled={usedElsewhere.has(option)}
+											>
 												{option}
 											</SelectItem>
 										))}
