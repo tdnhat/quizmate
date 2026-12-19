@@ -77,5 +77,5 @@ QuizMate.Domain          Entities, domain events, repository interfaces, excepti
 - **Static audit.** `./skills/quizmate-backend-change/scripts/check-conventions.sh` and `python3 tools/kb.py check`.
 - **Hazards.**
   - Services injected into `public` Hangfire `BaseJob` constructors must have a `public interface` registered explicitly in `DependencyInjection.cs` (not `internal interface : IFeatureService`, which fails with `CS0051`).
-  - `Quiz.GetQuery()` in Application (`QuizQueryExtensions.ExcludePublishedCopies`) must exclude `PublishedCopy` rows from authoring/library queries; runtime `QuizSession` and `Result` pin `PublishedId` / `QuizId` to the immutable published copy.
+  - `QuizRepository.GetQuery()` excludes `PublishedCopy` rows from authoring and library lists. On sessions, assignments and results, `QuizId` identifies the authoring quiz and `PublishedId` pins the [published copy](patterns/draft-publish.md).
   - Never use `DateTime.UtcNow` in Domain/Application (use `TimeProvider`) or `IFormFile` in Application (convert via `FormFileExtensions.ToFileUpload()`).

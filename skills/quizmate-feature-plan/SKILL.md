@@ -1,11 +1,13 @@
 ---
 name: quizmate-feature-plan
-description: Plan or scope a QuizMate feature before coding, especially when choosing ownership, reuse, API contracts or delivery phases across multiple areas.
+description: Plan QuizMate features, compare reuse and scope cross-stack delivery. Use for planning without implementation.
 ---
 
 # Plan a vertical change
 
-Read the relevant digest and area from the root AGENTS.md workflow. A plan-only request ends with the plan.
+[Shared rules](../../AGENTS.md) apply to scope, verification and KB updates.
+
+Read the relevant digest and area from the root workflow. A plan-only request ends with the plan.
 
 1. Describe the actor, the action, the observable outcome and the one permission or state boundary most likely to break it. Separate decisions the user already made from open product choices.
 2. Find the closest real flow. For an existing route, run the following from the repo root, replacing the example with the relevant route and resulting operation ID.

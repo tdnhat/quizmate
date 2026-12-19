@@ -1,9 +1,11 @@
 ---
 name: quizmate-feature-review
-description: Review a QuizMate feature diff for regressions, missed consumers and readiness to merge. Use for explicit code reviews and cross-stack checks before handing off a feature.
+description: Review a QuizMate diff for regressions, missed consumers, UI behavior and handoff readiness. Leave implementation untouched for review-only requests.
 ---
 
 # Review observable behavior
+
+[Shared rules](../../AGENTS.md) apply to scope, verification and KB updates.
 
 For review-only requests keep the checkout unchanged. Determine the requested base, inspect the actual diff, staged changes and relevant untracked files. Separate pre-existing issues from introduced behavior. Follow one changed user action through the real code before reporting a defect.
 

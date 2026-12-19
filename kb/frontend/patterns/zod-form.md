@@ -3,11 +3,11 @@ kind: fe-pattern
 name: zod-form
 applies_to: [account, curriculum-management, quiz-studio, reviews]
 exemplar: [frontend/src/features/curriculum-management/configurations/subject-form.schema.ts, frontend/src/features/curriculum-management/containers/subject-form.container.tsx, frontend/src/shared/forms/form-field.tsx, frontend/src/shared/forms/use-api-form-errors.ts]
-target: "RHF + zod schema in configurations/, FormField wrappers, applyApiFormErrors — Frontend V2 plan §12 rules 11 and 18"
+target: "RHF + zod schema in configurations/, FormField wrappers, applyApiFormErrors"
 related: [frontend/patterns/api-errors-and-feedback, frontend/patterns/dialog-and-confirm]
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 
 ## When
@@ -34,7 +34,7 @@ Subject form: the zod schema lives in `configurations/subject-form.schema.ts` wi
 
 ## Gotchas
 
-- **One validator per rule set** (plan §12 rule 18): when the client repeats a backend rule (publish readiness), it lives in one pure function such as quiz-studio's `validateForPublish`, and the client list and the backend's `errors[]` render the same way. Do not scatter the same check across schema, container and view.
+- **One validator per rule set**: when the client repeats a backend rule (publish readiness), it lives in one pure function such as quiz-studio's `validateForPublish`, and the client list and the backend's `errors[]` render the same way. Do not scatter the same check across schema, container and view.
 - `frontend/src/shared/ui/form.tsx` (the old `Form*` kit) has no importer; use `FormField` from `shared/forms`.
 - Reviews still report server errors only as a toast.
 

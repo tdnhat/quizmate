@@ -3,11 +3,11 @@ kind: fe-pattern
 name: api-errors-and-feedback
 applies_to: [all]
 exemplar: [frontend/src/shared/api/http-client.ts, frontend/src/shared/api/problem-details.ts, frontend/src/shared/notify/notify.ts, frontend/src/app/query-client.ts]
-target: "one ApiError, one notify API, no silent failures — Frontend V2 plan Appendix A.3, A.8 rule 6"
+target: "one ApiError, one notify API, no silent failures"
 related: [frontend/patterns/zod-form, frontend/patterns/query-hooks]
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 
 ## When
@@ -28,7 +28,7 @@ Any request can fail, and any action needs feedback.
 
 ## Checks
 
-- `grep -rn "catch(() => {})" frontend/src` returns nothing (plan §13 Phase 11 acceptance).
+- `grep -rn "catch(() => {})" frontend/src` returns nothing.
 - The `silentCatches` metric per area in `kb/frontend/areas.json` stays 0. It counts empty catch handlers (`.catch(() => {})`, `catch {}`) that have no `//` comment on their line or the two lines above.
 - 401 is never shown: the handler registered in `frontend/src/app/router.tsx` clears the session and redirects to `/login?returnUrl=`.
 

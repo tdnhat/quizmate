@@ -4,7 +4,7 @@ area: shared
 routes: []
 backend_areas: [websockets, account]
 exemplar: frontend/src/shared/api/http-client.ts
-target: "config/, lib/, shared/{api,auth,forms,hooks,icons,notify,types,ui} — Frontend V2 plan §6, §7.2, §7.3"
+target: "config/, lib/, shared/{api,auth,forms,hooks,icons,notify,types,ui}"
 owner: frontend
 status: as-built
 updated: 2026-12-19
@@ -49,12 +49,12 @@ None. Guards are defined here and placed by `frontend/src/app/router.tsx`.
 
 - `kb/frontend/components.json` lists unreferenced shared files (`shared/ui/form.tsx`, `switch.tsx`, `routed-tabs/`, `use-debounced-value.ts`, `zod-messages.ts`); `kb/frontend/overlay.json` records the judgement. Plan DoD 2: a composite no feature uses is adopted or removed.
 - Most `unusedExports` are unused sub-parts of primitives (dropdown, sidebar, select); they are not a reason to delete the primitive.
-- `realtimeClient.connect` is not called by the shell; a screen that only subscribes (the leaderboard) receives pushes only after another screen in the tab connected.
+- [Account updates](../../../frontend/src/app/use-account-updates.ts) connect when a token and user ID are present. The [leaderboard hook](../../../frontend/src/features/leaderboards/hooks/leaderboards.queries.ts) connects before subscribing when needed.
 - Feature code must not import `axios`, `react-hot-toast` or `@microsoft/signalr`.
 
 ## V2 target
 
-Done for structure; Phase 10 finishes the Astryx swap inside `shared/ui` ([design system](../../architecture/frontend-design-system.md)).
+Maintain shared controls through ui-sdk and Radix Slot ([design system](../../architecture/frontend-design-system.md)).
 
 ## Read next
 

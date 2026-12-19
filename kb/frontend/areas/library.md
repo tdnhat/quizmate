@@ -4,10 +4,10 @@ area: library
 routes: ["/library"]
 backend_areas: [quizzes, results, quiz-sessions]
 exemplar: frontend/src/features/library/hooks/library.queries.ts
-target: "features/library (authoring quizzes, saved quizzes, result history, hosted sessions) — Frontend V2 plan §6"
+target: "features/library (authoring quizzes, saved quizzes, result history, hosted sessions)"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns

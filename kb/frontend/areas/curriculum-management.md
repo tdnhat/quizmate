@@ -4,10 +4,10 @@ area: curriculum-management
 routes: ["/admin/curriculum"]
 backend_areas: [curriculum]
 exemplar: frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx
-target: "features/curriculum-management, the V2 reference feature — Frontend V2 plan §11, Phase 12"
+target: "features/curriculum-management, the V2 reference feature"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns
@@ -39,11 +39,11 @@ Admin maintenance of subjects and their official topics: the paged, searchable s
 - The backend lists active subjects unless `isActive=false`, so the status filter is Active or Inactive, never "all".
 - Deleting a subject that still has topics returns 409; the backend message is shown as an error toast and the dialog stays open.
 - A 409 on subject save is mapped to the name field in `subject-form.container.tsx`, before `applyApiFormErrors` handles 400 field errors.
-- Under jsdom, opening a Radix dialog from a `RowActions` item never settles (the worker runs out of memory), so tests render `TopicsDialogContainer` and the form containers directly.
+- During the earlier Radix migration a jsdom worker ran out of memory opening a dialog from `RowActions`. Treat that as historical evidence. The tests render `TopicsDialogContainer` and the form containers directly.
 
 ## V2 target
 
-Done; meets plan §11.4. Tests: `curriculum-management.container.test.tsx`, `subject-form.container.test.tsx`, `topics-dialog.container.test.tsx`.
+Coverage examples: `curriculum-management.container.test.tsx`, `subject-form.container.test.tsx`, `topics-dialog.container.test.tsx`.
 
 ## Read next
 

@@ -1,20 +1,19 @@
 ---
 kind: architecture
-title: Frontend design system and Astryx adoption
-status: proposed
+title: Frontend UI implementation
+status: as-built
 owner: frontend
-updated: 2026-12-11
+updated: 2026-12-19
 related: [architecture/frontend-ui-review]
 ---
 
-# Frontend design system and Astryx adoption
+# Frontend UI implementation
 
-QuizMate replaced shadcn/ui with Astryx during Frontend V2. The CLI has its own [tooling package](../../frontend/tools/astryx/package.json) because it requires a newer Node.js version than the existing frontend pipelines. Astryx Core requires React and React DOM 19 or later (the app is on React 19), and Astryx is in beta. [Astryx setup](https://github.com/meta/astryx#getting-started)
+Use the [design system](../../docs/design-system/README.md) for visual decisions and [shared UI](../../frontend/src/shared/ui/) for runtime behavior. [Dependencies](../../frontend/package.json) include `@ui-sdk/react` and Radix Slot. The Astryx CLI remains separate tooling from [ADR 0006](../../docs/adr/0006-frontend-foundation-from-reference-design-system.md).
 
 ## Development workflow
 
-1. **Check the current surface.** Identify the screen, component, and existing consumers. Use the current component family for maintenance when the task is outside the migration scope. For V2 migration work, prefer supported Astryx components through `shared/ui` and keep that layer's QuizMate-specific composites focused on shared behaviour.
-2. **Prepare the foundation.** After the Phase 2 React upgrade, pin matching Core and theme releases and install the published StyleX peer dependency. Use the neutral theme as the starting point for QuizMate's own tokens. Verify stylesheet layer order with Tailwind before adopting the reset and Core CSS. Compare legacy screens for changes caused by CSS or theme setup. [Astryx Core setup](https://github.com/meta/astryx/tree/main/packages/core#quick-start)
-3. **Use versioned component documentation.** With Node.js 22.13 or later, run `npm --prefix frontend/tools/astryx ci` once from the repo root. Run `npm --prefix frontend run astryx -- docs getting-started` or `npm --prefix frontend run astryx -- docs migration/migration-setup`. For a component API, run `npm --prefix frontend run astryx -- component Button` with the component name. Before the app has Core, that command fetches the matching release into the CLI cache, which needs registry access and a writable cache directory.
-4. **Validate a representative flow.** Use Category Management to check the table, form and confirmation dialogs, loading and empty states, keyboard focus, portal layering and phone layouts before wider rollout. Keep QuizMate branding, copy, routes and business behaviour. Record any UI control without a suitable Astryx equivalent and keep it as a temporary fallback until an accessible replacement covers its behaviour.
-5. **Migrate and clean up.** Replace legacy consumers incrementally. Apply the [frontend UI review workflow](frontend-ui-review.md) before handoff. Remove shadcn/ui source, its generator config, and dependencies once their last consumers are gone. Check direct Radix imports independently.
+1. Find existing consumers with `fe-show`. Reuse shared controls and composites. Keep screen-specific logic in its feature.
+2. For ui-sdk, follow its skill if installed and consult the `llms.txt` inside the installed package’s docs directory. For a new component also check `core.md` and `rendering.md` there against the installed version.
+3. Use semantic tokens from [theme.css](../../frontend/src/styles/theme.css). Preserve branding, localized copy, routes and behavior. Document gaps before adding a fallback and remove it once accessible coverage is equivalent.
+4. Follow [UI review](frontend-ui-review.md). Use curriculum management for representative tables, forms and confirmations. Cover loading, empty states, focus, portals, phone layouts and CSS layer interactions. Record pending checks explicitly.

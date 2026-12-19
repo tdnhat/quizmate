@@ -48,16 +48,16 @@ See [Draft/Publish pattern](kb/patterns/draft-publish.md).
 
 | Term | Meaning |
 |---|---|
-| **Authoring quiz** | The quiz row its owner edits. Every library and listing query shows only authoring quizzes (`ExcludePublishedCopies()`). |
+| **Authoring quiz** | The quiz row its owner edits. `QuizRepository.GetQuery()` excludes published copies from authoring and library lists. |
 | **Draft** | The editable content of an authoring quiz (`SaveDraft`, `PUT {id}/draft`, `QuestionDraft`, `AnswerDraft`). Also the status of a quiz never published (`QuizStatus.Draft`). |
-| **Unpublished changes** | Edits to the draft of an already published quiz that nobody playing it sees yet (`HasUnpublishedChanges`). |
+| **Unpublished changes** | Content differences between a saved draft and its latest publication (`HasUnpublishedChanges`). The flag is false before first publication and when the content matches. |
 | **Draft version** | The row version an edit or publish was based on (`Version`, `xmin`, `expectedDraftVersion`); a stale one answers `409`. |
-| **Publish** | Turn the current draft into a new published copy (`Quiz.Publish`, `POST {id}/publish`). Inline for small quizzes, a job for large ones. |
+| **Publish** | Publish the draft (`POST {id}/publish`). Create a copy on first publication or content changes. Reuse the current copy otherwise. See [inline and queued publishing](kb/patterns/draft-publish.md). |
 | **Publish error** | One reason a draft cannot be published yet (`QuizPublishError`); all of them come back at once (`QuizPublishValidationException`). |
 | **Publish tracking** | The progress record of one publish: `InProgress`, `Succeeded`, `Failed` (`QuizPublishTracking`, `QuizPublishStatus`, `GET {quizId}/status`). |
 | **Published copy** | The frozen quiz row a publish creates (`QuizStatus.PublishedCopy`, `OriginalQuizId`). Never edited, never listed. The authoring quiz points to its latest one (`PublishedId`, navigation `PublishedCopy`). Not a *published quiz*: that is an authoring quiz with status `Published`. |
 | **Publication** | The published copy one quiz session or result was played on (`QuizSession.Publication`, `Result.Publication`). Same row kind as a published copy; the word only marks it as pinned. |
-| **Pin** | Fix a quiz session or result to one published copy so later publishes never change it (`PublishedId`). |
+| **Pin** | Keep a session, assignment or result tied to its published copy (`PublishedId`) across later publications. `QuizId` identifies the authoring quiz. |
 | **Archive** | Take a quiz out of play without deleting it (`QuizStatus.Archived`, `POST {id}/archive`); **reactivate** undoes it. |
 
 ## Live quiz sessions

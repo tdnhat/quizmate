@@ -4,10 +4,10 @@ area: discover
 routes: ["/home"]
 backend_areas: [curriculum, quizzes]
 exemplar: frontend/src/features/discover/containers/discover.container.tsx
-target: "features/discover, a thin page over shared cards — Frontend V2 plan §6"
+target: "features/discover, a thin page over shared cards"
 owner: frontend
 status: as-built
-updated: 2026-12-16
+updated: 2026-12-19
 ---
 
 ## Owns

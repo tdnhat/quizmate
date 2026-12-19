@@ -4,10 +4,10 @@ area: app-shell
 routes: ["/forbidden", "/404", "*"]
 backend_areas: []
 exemplar: frontend/src/app/router.tsx
-target: "app/ and layouts/ — Frontend V2 plan §5.3, §6, Appendix A.10"
+target: "app/ and layouts/"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns
@@ -17,9 +17,9 @@ The provider stack, the route tree, the four layouts, and the error pages. It co
 ## Layout
 
 - `frontend/src/main.tsx` mounts `App`.
-- `frontend/src/app/app.tsx`: `AppErrorBoundary` > Astryx `Theme` > `QueryClientProvider` > `RouterProvider`, plus one `AppToaster` for the whole app.
+- `frontend/src/app/app.tsx`: `AppErrorBoundary` > `QueryClientProvider` > `RouterProvider`, plus one `AppToaster` for the whole app.
 - `frontend/src/app/query-client.ts`: `createQueryClient()` with `staleTime` 30 s, query `retry` 1, mutation `retry` 0, `refetchOnWindowFocus` false, and a global `onError` that calls `notify.error` once unless the query or mutation has its own `onError` or `meta.skipGlobalError` (401 and cancelled requests are skipped).
-- `frontend/src/app/router.tsx`: `createBrowserRouter` table. Every page is `lazy()` from `@/features/<f>/lazy`; `UnauthorizedBridge` registers the 401 handler of `httpClient`.
+- `frontend/src/app/router.tsx`: `createBrowserRouter` table. Feature routes usually use `@/features/<f>/lazy`. Some routes import pages directly, including Treasure Island. [Route providers](../../../frontend/src/app/route-providers.tsx) register the 401 handler and mount account updates.
 - `frontend/src/app/app-error-boundary.tsx`: route-level boundary; reloads once on a failed chunk import.
 - `frontend/src/app/ui-gallery.page.tsx`: the shared UI gallery at `/__ui`, registered only in dev builds.
 - Layouts: `frontend/src/layouts/app-layout/` (`AppLayout` with `AppHeader` and `NavigationRail`), `frontend/src/layouts/auth-layout/auth-layout.tsx`, `frontend/src/layouts/play-layout/play-layout.tsx` (full-screen join and participate), `frontend/src/layouts/public-layout/public-layout.tsx` (landing). Each wraps its `Outlet` in `Suspense` with `PageLoader`.
@@ -31,7 +31,12 @@ None of its own. Layouts read `useSession()` for the header profile and `isAdmin
 
 ## Routes and access
 
-`python3 tools/kb.py fe-routes` prints the table. Gates are layout routes: `RequireGuest` (login, register), `RequireAuth` (everything under `AppLayout`), and `RequireRole role="Admin"` nested inside it (`/admin/curriculum`). Landing and the play routes have no gate so guests can join. `/forbidden`, `/404` and `*` sit at the root.
+Check [router.tsx](../../../frontend/src/app/router.tsx) when adding a link or changing access.
+
+- Public pages include landing under `PublicLayout`, browsing subjects, quizzes and review details under `AppLayout`, and join and participate under `PlayLayout`.
+- Login and registration use `RequireGuest` with `AuthLayout`. Complete upgrade has its own `AuthLayout` branch.
+- `RequireAuth` protects the private subtree of `AppLayout` (including session reports), host `PlayLayout` and `FocusLayout` for attempts. Admin routes add `RequireRole`. [Arcade](arcade.md) adds Student and Developer mode gates for student routes.
+- Error pages cover forbidden, missing and unmatched routes. Development builds add the UI gallery and Arcade prototypes.
 
 ## Hazards
 
@@ -41,7 +46,7 @@ None of its own. Layouts read `useSession()` for the header profile and `isAdmin
 
 ## V2 target
 
-Done for structure. Phase 11 adds the CI gates and the verification table; route paths stay as they are (plan §13 Phase 11).
+Keep route changes aligned with [frontend checks](../../../frontend/README.md).
 
 ## Read next
 
@@ -51,7 +56,7 @@ Done for structure. Phase 11 adds the CI gates and the verification table; route
 
 ## Interface language
 
-The landing navbar, auth layout and app header expose LanguageControl. The initial language follows the browser (vi or vi-* selects Vietnamese, otherwise English), with a per-browser override in localStorage under `quizmate-language`. Confirming a change reloads the current URL so module-level labels, validators and formatters agree. Warn about unsaved work before reloading. Active play and focus layouts inherit the selection.
+The landing navbar, auth layout and app header expose LanguageControl. [Language selection](../../../frontend/src/lib/language.ts) reads `quizmate-language` from localStorage. Missing, invalid or inaccessible values default to Vietnamese. Confirming a change reloads the current URL so module-level labels, validators and formatters agree. Warn about unsaved work before reloading. Active play and focus layouts inherit the selection.
 
 Keep English and Vietnamese copy together in feature message constants via `localize` from `@/lib/language`. Keep API values, route parameters, role names and quiz content stable. Translate display labels only.
 

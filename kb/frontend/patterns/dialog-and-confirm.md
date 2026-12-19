@@ -3,11 +3,11 @@ kind: fe-pattern
 name: dialog-and-confirm
 applies_to: [curriculum-management, library, reviews, quiz-studio, quizzes]
 exemplar: [frontend/src/features/curriculum-management/containers/subject-form.container.tsx, frontend/src/shared/ui/form-dialog/form-dialog.tsx, frontend/src/shared/ui/confirm-dialog/confirm-dialog.tsx]
-target: "shared/ui FormDialog and ConfirmDialog — Frontend V2 plan Appendix A.1, A.5"
+target: "shared/ui FormDialog and ConfirmDialog"
 related: [frontend/patterns/zod-form, frontend/patterns/admin-table]
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 
 ## When
@@ -35,7 +35,7 @@ A form in a dialog (create, edit), or a confirmation before a destructive or irr
 
 ## Gotchas
 
-- `frontend/src/shared/ui/alert-dialog.tsx` and `dialog.tsx` are Radix primitives behind the composites; features use `ConfirmDialog` and `FormDialog`, not the primitives.
+- `frontend/src/shared/ui/alert-dialog.tsx` and `dialog.tsx` are ui-sdk wrappers behind the composites; features use `ConfirmDialog` and `FormDialog`, not the primitives.
 - Do not close the dialog in the view; the container closes it on success.
 
 ## Related

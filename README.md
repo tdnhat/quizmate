@@ -9,7 +9,7 @@ Live demo: [https://thankful-glacier-086d82100.6.azurestaticapps.net](https://th
 - **Live Sessions**: Host real-time multiplayer quizzes with join codes, host flow controls, and live leaderboards.
 - **AI Quiz Generation**: Generate questions with configurable topics, difficulty, counts, and explanations.
 - **Assessment Mode**: Timed quiz-taking interface with automated scoring, result breakdowns, and explanations.
-- **Content Discovery**: Categorized and tagged quizzes with personal library management.
+- **Content Discovery**: Quizzes organized by subject and topic with personal library management.
 
 ## Tech Stack
 
@@ -17,7 +17,7 @@ Live demo: [https://thankful-glacier-086d82100.6.azurestaticapps.net](https://th
 |---|---|
 | Backend | ASP.NET Core 8.0, Entity Framework Core, PostgreSQL, Redis, SignalR, Hangfire |
 | Frontend | React, TypeScript, Tailwind CSS |
-| AI Service | Python, FastAPI, LangChain, Google Gemini |
+| AI Service | External service via `QuizAiService`. Compose uses the [Python mock](dev/mock-ai-service/server.py). |
 
 ## Quick Start
 
@@ -44,8 +44,7 @@ docker compose down -v   # stop services and remove volumes
 
 ## Documentation
 
-- [Backend Development](docs/backend-development.md) — architecture, background jobs, migrations, and tests
-- [Container Deployment](docs/container-deployment.md) — production build, environment configuration, and release workflow
+[Documentation map](docs/README.md) · [Agent rules](AGENTS.md) · [Local services](docker-compose.yml)
 
 ## License
 

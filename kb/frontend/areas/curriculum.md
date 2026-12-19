@@ -4,15 +4,15 @@ area: curriculum
 routes: ["/subjects", "/subjects/:slug"]
 backend_areas: [curriculum, quizzes]
 exemplar: frontend/src/features/curriculum/containers/subject-detail.container.tsx
-target: "features/curriculum (browse and subject picker) — Frontend V2 plan §13.2, Phase 12"
+target: "features/curriculum (browse and subject picker)"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns
 
-Browsing the curriculum as a signed-in user: the subjects overview (featured subjects, then every active subject filtered by search, curriculum and grade) and a subject's detail page with its paged quizzes, filtered by topic, difficulty and sort. It also owns `SubjectPickerContainer`, the curriculum → grade → subject (→ topic) cascade that quiz studio and the AI draft dialog use. Admin maintenance is the separate [curriculum-management](curriculum-management.md) feature. Phase 12 replaced the V1 `categories` feature with this one.
+Public curriculum browsing: the subjects overview (featured subjects, then every active subject filtered by search, curriculum and grade) and a subject's detail page with its paged quizzes, filtered by topic, difficulty and sort. It also owns `SubjectPickerContainer`, the curriculum → grade → subject (→ topic) cascade that quiz studio and the AI draft dialog use. Admin maintenance is the separate [curriculum-management](curriculum-management.md) feature. Phase 12 replaced the V1 `categories` feature with this one.
 
 ## Layout
 
@@ -32,7 +32,7 @@ Browsing the curriculum as a signed-in user: the subjects overview (featured sub
 
 ## Routes and access
 
-Both routes sit under `RequireAuth` + `AppLayout`. `GET subjects` returns active subjects unless `isActive=false`; `subjects/{id}/topics` returns active topics plus the caller's own custom topics.
+Both routes are public under `AppLayout`. `GET subjects` returns active subjects unless `isActive=false`; `subjects/{id}/topics` returns active topics plus the caller's own custom topics.
 
 ## Hazards
 
@@ -42,7 +42,7 @@ Both routes sit under `RequireAuth` + `AppLayout`. `GET subjects` returns active
 
 ## V2 target
 
-Done in Phase 12 (plan §13.2).
+Keep browse and subject selection within curriculum.
 
 ## Read next
 

@@ -1,5 +1,7 @@
 # Arcade — Nghiệm thu và triển khai
 
+> **Lịch sử.** Các bước rollout thuộc đợt pilot. [Cơ chế hiện hành](15-arcade-frontend.md) dùng lựa chọn theo tài khoản, cờ build chỉ đặt mặc định.
+
 Phase 6 của [kế hoạch thiết kế lại](12-arcade-redesign-plan.md). Tài liệu ghi lại kết quả nghiệm thu kỹ thuật, những việc cần người thật kiểm tra, cách chạy pilot và cách rollback.
 
 ## Kết quả nghiệm thu kỹ thuật

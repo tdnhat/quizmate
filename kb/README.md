@@ -2,11 +2,7 @@
 
 The knowledge base combines generated backend and frontend facts with curated engineering guidance and command-line retrieval through `tools/kb.py`. Backend work starts at [digest.md](digest.md); frontend work starts at [frontend/digest.md](frontend/digest.md), with the [design system](architecture/frontend-design-system.md) and [UI review workflow](architecture/frontend-ui-review.md).
 
-## Feature workflows
-
-[Agent rules](../AGENTS.md) map tasks to six versioned skills under `skills/`. Codex discovers the same files through relative links in .agents/skills. New skills and their supporting files are tracked without per-skill ignore rules. When a checkout lacks working symlinks, open the linked SKILL.md files from the agent rules directly.
-
-For example, to add a review edit, first trace QuizReview.Submit and the existing update operation. Use `$quizmate-feature-plan` for a plan, `$quizmate-backend-change` and `$quizmate-frontend-feature` for the affected code, and `$quizmate-feature-review` for a review. Use `$quizmate-ef-migration` only for schema work and `$quizmate-draft-publish` for revision semantics.
+[Agent rules](../AGENTS.md) own skill selection, discovery fallback and execution permissions. [Documentation map](../docs/README.md) defines page status. Legacy V2 target fields and phase numbers record migration context.
 
 ## Rules
 
@@ -36,24 +32,7 @@ For example, to add a review edit, first trace QuizReview.Submit and the existin
 
 ## Frontend area keys
 
-| Key | Scope | Backend areas |
-|---|---|---|
-| `app-shell` | `app/` (providers, router, query client, error boundary) and `layouts/` | — |
-| `shared` | `config/`, `lib/`, `shared/` (http and realtime clients, auth, notify, forms, UI kit), `styles/` | `websockets`, `account` |
-| `account` | Login, register, settings | `account` |
-| `landing` | Public page at `/` | — |
-| `discover` | Signed-in home | `categories`, `quizzes` |
-| `categories` | Category browse and detail | `categories`, `quizzes` |
-| `category-management` | Admin category management (reference feature) | `categories` |
-| `quizzes` | Browse, detail, take, results | `quizzes`, `results` |
-| `leaderboards` | Live quiz leaderboard | `leaderboards`, `websockets` |
-| `reviews` | Quiz reviews | `quizzes` |
-| `library` | Own quizzes, saved quizzes, result history, hosted sessions | `quizzes`, `results`, `quiz-sessions` |
-| `quiz-studio` | Drafts, AI draft, publish | `quizzes`, `websockets` |
-| `quiz-sessions` | Host, join, participate, session report | `quiz-sessions`, `websockets` |
-| `arcade` | Standalone games and practice via Developer mode (students only) | `arcade` |
-
-The file-to-area table is `AREA_PREFIXES` in `tools/kb_frontend.py`: one key per folder under `frontend/src/features/`, plus `app-shell` and `shared`. A new feature folder needs a key there and a page under `frontend/areas/`.
+The [frontend digest](frontend/digest.md#4-areas) owns the area list and backend mappings. For a new feature add its key to `FEATURE_AREAS` in [the scanner](../tools/kb_frontend.py), a page under `frontend/areas/` and a digest entry. The scanner builds `AREA_PREFIXES` from these keys plus shell and shared paths.
 
 ## Layout
 

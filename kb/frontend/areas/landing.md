@@ -4,10 +4,10 @@ area: landing
 routes: ["/"]
 backend_areas: []
 exemplar: frontend/src/features/landing/containers/landing.container.tsx
-target: "features/landing under layouts/public-layout; tokenise without visual change — Frontend V2 plan §3.3, §14 DoD 1"
+target: "features/landing under layouts/public-layout; tokenise without visual change"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns

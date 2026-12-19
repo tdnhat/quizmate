@@ -3,11 +3,11 @@ kind: fe-pattern
 name: realtime-subscription
 applies_to: [leaderboards, quiz-studio, quiz-sessions]
 exemplar: [frontend/src/features/leaderboards/hooks/leaderboards.queries.ts, frontend/src/shared/api/realtime/use-realtime.ts, frontend/src/shared/api/realtime/realtime-client.ts]
-target: "one RealtimeClient per tab, useRealtime writing into the Query cache — Frontend V2 plan §5.2, Appendix A.8 rules 4 and 6"
+target: "one RealtimeClient per tab, useRealtime writing into the Query cache"
 related: [frontend/patterns/query-hooks]
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 
 ## When
@@ -34,7 +34,7 @@ A screen must update when the server pushes a message over `/hubs/websocket`.
 
 ## Gotchas
 
-- `useRealtime` only registers a handler; it does not connect. A screen that never calls `connect` (today the leaderboard on quiz detail) gets pushes only if another screen in the tab connected.
+- `useRealtime` only registers a handler; it does not connect. The leaderboard hook explicitly connects when needed before subscribing.
 - Host and participate still keep pushed state in `useState`; the target is the Query cache.
 - Never renumber codes; the backend owns them ([backend realtime push](../../patterns/realtime-push.md)).
 

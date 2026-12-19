@@ -3,11 +3,11 @@ kind: fe-pattern
 name: admin-table
 applies_to: [curriculum-management]
 exemplar: [frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx, frontend/src/features/curriculum-management/views/subject-table.view.tsx, frontend/src/features/curriculum-management/models/view/subject-filter.model.ts]
-target: "shared/ui DataTable, SearchBox, Pagination, RowActions — Frontend V2 plan §11, Appendix A.4"
+target: "shared/ui DataTable, SearchBox, Pagination, RowActions"
 related: [frontend/patterns/dialog-and-confirm, frontend/patterns/query-hooks, frontend/patterns/list-states]
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 
 ## When

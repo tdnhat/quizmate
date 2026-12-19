@@ -1,5 +1,7 @@
 # Frontend verification
 
+> **Current checklist and historical evidence.** Each result applies to its recorded build, environment, data and viewport. Treat unverified rows as pending. See [verification guidance](README.md#verification).
+
 ## Authoring and navigation follow-up
 
 Vitest covers repeated invalid saves, group description, focus, Space selection, suppressed writes, the single Library create action and empty skill map. Vite emitted the two-column Library rules below 30rem. Browser transport was unavailable for post-change visual verification. Recheck 400 and 1280 px, actual scroll position and screen reader announcements.
