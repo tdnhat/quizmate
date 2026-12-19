@@ -31,6 +31,7 @@ describe('Learning feedback', () => {
 			</MemoryRouter>,
 		);
 		expect(screen.getByText(M.chooseSubject)).toBeInTheDocument();
+		expect(screen.queryByText(M.startHint)).not.toBeInTheDocument();
 		expect(screen.queryByText(M.pending)).not.toBeInTheDocument();
 		expect(screen.getByText(M.noMistakes)).toBeInTheDocument();
 		rerender(

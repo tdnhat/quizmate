@@ -117,7 +117,7 @@ export function TabletDrawer({
 }
 
 const target =
-	'flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-center text-xs font-medium leading-tight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
+	'flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-control px-0.5 py-1.5 text-center text-xs font-medium leading-tight focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring';
 export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 	const { user } = useSession();
 	const { pathname, state: routeState } = useLocation();
@@ -147,7 +147,7 @@ export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 					)}
 				>
 					<MoreHorizontal className="size-5" aria-hidden="true" />
-					<span className="block max-w-full truncate tracking-tight">
+					<span className="block max-w-full whitespace-normal tracking-tight">
 						{NAV_MESSAGES.more}
 					</span>
 				</SheetTrigger>
@@ -169,12 +169,12 @@ export function MobileNavigation({ compact = false }: { compact?: boolean }) {
 					aria-current={active === item.path ? 'page' : undefined}
 					className={cn(
 						target,
-						'aria-[current=page]:bg-brand-subtle aria-[current=page]:font-semibold aria-[current=page]:text-brand-on-subtle',
+						'aria-[current=page]:bg-brand-subtle aria-[current=page]:font-bold aria-[current=page]:[&_svg]:stroke-[2.5] aria-[current=page]:text-brand-on-subtle',
 					)}
 				>
 					<item.icon aria-hidden="true" className="size-5" />
 					{/* One line, never broken mid-word; a label that cannot fit ends in an ellipsis. */}
-					<span className="block max-w-full truncate tracking-tight">
+					<span className="block max-w-full whitespace-normal tracking-tight">
 						{mobileLabels[item.path] ?? item.name}
 					</span>
 				</Link>

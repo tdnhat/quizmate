@@ -45,24 +45,24 @@ export function QuizCardView({ quiz, actions, heading: Heading = 'h3', layout = 
 
 	const dot = quiz.difficulty === 'Beginner' ? 'bg-success' : quiz.difficulty === 'Advanced' ? 'bg-danger' : 'bg-warning';
 	return (
-		<article className="group relative flex h-full min-w-0 flex-col rounded-2xl border border-border-default bg-surface-default motion-safe:transition motion-safe:hover:-translate-y-1 hover:shadow-lg">
-			<div className="relative aspect-video overflow-hidden rounded-t-2xl">
+		<article className="group relative flex h-full min-w-0 flex-col rounded-container border border-border-default bg-surface-default shadow-raised motion-safe:transition hover:border-brand-default motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0">
+			<div className="relative aspect-video overflow-hidden rounded-t-container">
 				<QuizCoverView quiz={quiz} />
 				{subject && (
 					<span className="absolute start-3 top-3 max-w-[65%] truncate rounded-full bg-surface-default px-3 py-1 text-xs font-semibold text-text-default">
 						{subject}
 					</span>
 				)}
-				<span className="absolute bottom-3 start-3 rounded-control bg-black/75 px-2 py-1 text-xs font-semibold text-white">
+				<span className="absolute bottom-3 start-3 rounded-full bg-surface-default px-3 py-1 text-xs font-semibold text-text-default">
 					{questions}
 				</span>
 			</div>
 			<div className="flex flex-1 flex-col gap-3 p-4">
-				<Heading className="type-h3 line-clamp-2 min-h-[2lh] text-text-default group-hover:text-brand-strong [overflow-wrap:anywhere]">
+				<Heading className="line-clamp-2 min-h-[2lh] font-display text-lg leading-snug font-extrabold text-text-default group-hover:text-brand-strong [overflow-wrap:anywhere]">
 					<Link
 						to={to}
 						aria-describedby={metadataId}
-						className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus-ring"
+						className="after:absolute after:inset-0 after:rounded-container focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus-ring"
 					>
 						{quiz.title}
 					</Link>

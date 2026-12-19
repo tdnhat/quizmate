@@ -4,10 +4,10 @@ area: library
 routes: ["/library"]
 backend_areas: [quizzes, results, quiz-sessions]
 exemplar: frontend/src/features/library/hooks/library.queries.ts
-target: "features/library (authoring quizzes, saved quizzes, result history, hosted sessions) — Frontend V2 plan §6"
+target: "features/library (authoring quizzes, saved quizzes, result history, hosted sessions)"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns
@@ -15,6 +15,8 @@ updated: 2026-12-15
 The signed-in user's own material, in four tabs: quizzes they author (edit, duplicate, archive, reactivate, change visibility, delete), saved quizzes, result history, and hosted live sessions.
 
 ## Layout
+
+Below 30rem of available width, the four tabs form two rows. Keep one create action in the page header when owned quizzes are empty.
 
 - Route: `LibraryPage` in `frontend/src/features/library/lazy.ts`.
 - Container: `frontend/src/features/library/containers/library.container.tsx` (tab from `?tab=` `mine` | `saved` | `results` | `sessions`, search, status filter, one page number per tab, delete `ConfirmDialog`).

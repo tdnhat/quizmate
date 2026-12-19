@@ -4,10 +4,10 @@ area: reviews
 routes: ["/quizzes/:quizId/reviews/:reviewId"]
 backend_areas: [quizzes]
 exemplar: frontend/src/features/reviews/containers/quiz-reviews.container.tsx
-target: "features/reviews (plan decision D3) — Frontend V2 plan §6, §15"
+target: "features/reviews (plan decision D3)"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns

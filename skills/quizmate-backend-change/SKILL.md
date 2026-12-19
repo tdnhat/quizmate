@@ -1,11 +1,15 @@
 ---
 name: quizmate-backend-change
-description: Implement or refactor QuizMate .NET 8 commands, queries, API contracts and application rules. Use for backend behavior changes including authorization, consistency and background effects.
+description: Implement QuizMate .NET operations, HTTP endpoints, access rules, jobs, EF Core migrations, backfills, publishing and runtime version selection.
 ---
 
 # Change one backend operation
 
+[Shared rules](../../AGENTS.md) apply to scope, verification and KB updates.
+
 Start with `kb/digest.md`, the owning area and `kb/architecture/api-endpoints.md`. Resolve the route and check frontend consumers. For a new operation compare the closest controller and its integration tests. Use `python3 -B tools/kb.py exemplar command-endpoint` or `query-endpoint` for a working path.
+
+For schema or data changes follow [EF migration](../../kb/patterns/ef-migration.md). For draft, publication or pinned history changes follow [draft and publish](../../kb/patterns/draft-publish.md).
 
 ## Contract and ownership
 
@@ -23,4 +27,4 @@ Start with `kb/digest.md`, the owning area and `kb/architecture/api-endpoints.md
 
 ## Evidence
 
-Add focused cases following `kb/patterns/integration-test.md` for success plus the affected failure boundary. Use PostgreSQL coverage for translation and concurrency. Run project tests only when requested. The read-only `./skills/quizmate-backend-change/scripts/check-conventions.sh` flags common source violations and does not prove runtime correctness. Sync KB per AGENTS.md.
+Add focused cases following `kb/patterns/integration-test.md` for success plus the affected failure boundary. Use PostgreSQL coverage for translation and concurrency. The read-only `./skills/quizmate-backend-change/scripts/check-conventions.sh` flags common source violations and does not prove runtime correctness.

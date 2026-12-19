@@ -43,9 +43,9 @@ export function FeedbackPanel({
 				aria-hidden="true"
 				className={cn(
 					'mb-3 flex items-center justify-center gap-3',
-					!small && 'bg-notebook-grid rounded-lg px-6 py-4',
+					!small && 'rounded-control bg-surface-muted p-3',
 					code && 'mb-6 min-h-28 w-52 max-w-full border border-border-default bg-surface',
-					danger ? 'text-danger' : 'text-brand',
+					danger ? 'text-feedback-critical' : 'text-brand-on-subtle',
 				)}
 			>
 				<Icon className={small ? 'size-5' : 'size-8'} />

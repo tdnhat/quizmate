@@ -4,7 +4,7 @@ export const DISCOVER_MESSAGES = {
 	greeting: (name: string) => (isVietnamese ? `Xin chào, ${name}` : `Hello, ${name}`),
 	next: localize('Next up', 'Tiếp theo'),
 	teaching: localize('Teaching', 'Giảng dạy'),
-	continue: localize('Continue', 'Tiếp tục'),
+	recent: localize('Recent attempts', 'Bài làm gần đây'),
 	start: localize('Start assignment', 'Làm bài'),
 	due: (date: string) => (isVietnamese ? `Hạn nộp ${date}` : `Due ${date}`),
 	joined: (n: number) => (isVietnamese ? `${n} đã tham gia` : `${n} joined`),

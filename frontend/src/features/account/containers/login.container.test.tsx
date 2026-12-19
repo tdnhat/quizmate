@@ -35,12 +35,12 @@ describe('LoginContainer', () => {
 	it('reveals the current password without losing the entered value or submitting', async () => {
 		const user = userEvent.setup();
 		renderLogin();
-		const password = screen.getByLabelText(/Password/i);
+		const password = screen.getByLabelText(/^Password/i);
 		expect(password).toHaveAttribute('autocomplete', 'current-password');
 		await user.type(password, 'fixture-only');
-		await user.click(screen.getByRole('button', { name: 'Show' }));
+		await user.click(screen.getByRole('button', { name: 'Show password' }));
 		expect(password).toHaveAttribute('type', 'text');
-		await user.click(screen.getByRole('button', { name: 'Hide' }));
+		await user.click(screen.getByRole('button', { name: 'Hide password' }));
 		expect(password).toHaveAttribute('type', 'password');
 		expect(password).toHaveValue('fixture-only');
 		expect(
@@ -54,7 +54,7 @@ describe('LoginContainer', () => {
 		);
 		renderLogin();
 		await user.type(screen.getByLabelText(/Email or username/i), 'learner');
-		await user.type(screen.getByLabelText(/Password/i), 'fixture-only');
+		await user.type(screen.getByLabelText(/^Password/i), 'fixture-only');
 		await user.click(screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }));
 		expect(await screen.findByText(ACCOUNT_LOGIN_MESSAGES.invalidCredentials)).toBeInTheDocument();
 		expect(screen.queryByText('Invalid credentials')).not.toBeInTheDocument();
@@ -79,7 +79,7 @@ describe('LoginContainer', () => {
 		const login = vi.spyOn(accountApi, 'login').mockRejectedValue(new Error());
 		renderLogin();
 		await user.type(screen.getByLabelText(/Email or username/i), '  learner  ');
-		await user.type(screen.getByLabelText(/Password/i), 'fixture-only');
+		await user.type(screen.getByLabelText(/^Password/i), 'fixture-only');
 		await user.click(screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }));
 		await waitFor(() =>
 			expect(login).toHaveBeenCalledWith({ identifier: 'learner', password: 'fixture-only' }),
@@ -100,7 +100,7 @@ describe('LoginContainer', () => {
 		renderLogin();
 
 		await user.type(screen.getByLabelText(/Email/i), 'alice@example.com');
-		await user.type(screen.getByLabelText(/Password/i), 'Secret123!');
+		await user.type(screen.getByLabelText(/^Password/i), 'Secret123!');
 		await user.click(screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }));
 
 		expect(await screen.findByText(ACCOUNT_LOGIN_MESSAGES.rateLimited(30))).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe('LoginContainer', () => {
 		renderLogin('/login?returnUrl=%2Flibrary');
 
 		await user.type(screen.getByLabelText(/Email/i), 'alice@example.com');
-		await user.type(screen.getByLabelText(/Password/i), 'Secret123!');
+		await user.type(screen.getByLabelText(/^Password/i), 'Secret123!');
 		await user.click(screen.getByRole('button', { name: ACCOUNT_LOGIN_MESSAGES.submitButton }));
 
 		await waitFor(() => {

@@ -17,12 +17,12 @@ Start with the transport action, its current authorization, and the React caller
 | `POST /api/quizzes/drafts`, `PUT /api/quizzes/{id}/draft` | Save incomplete content and return `id`, `draftVersion`, `status`, `publishedId`, `hasUnpublishedChanges`, and `questions` with `id` and `answerIds` in submission order. Studio applies returned IDs in order if the form still matches the submitted snapshot. Later edits trigger another save. |
 | `GET /api/quizzes/{id}/draft` | Returns the authoring detail and `draftVersion`. Pass this version as `expectedDraftVersion` when updating the draft. |
 | `POST /api/quizzes/{id}/draft/discard` | Supply `expectedDraftVersion` in the query string. Refetch the draft after restoration to obtain the new IDs and version. |
-| `POST /api/quizzes/{id}/publish` | Checks `expectedDraftVersion` (`409`), then validates the whole draft and returns `400` with every problem in `errors` (`questionIndex`, `field`, `message`). It records a `quiz_publish_trackings` row (`409` while another publish of the quiz is in progress) with the caller's `Ws-Connection-Id`. Both paths return tracking. Inline completion returns `200`. Drafts above `QuizPublishDefaults.InlineQuestionLimit` go to `PublishQuizJob` and return `202 Accepted` with a status URL. |
+| `POST /api/quizzes/{id}/publish` | Checks the optional `expectedDraftVersion` when supplied (`409`), then validates the whole draft and returns `400` with every problem in `errors` (`questionIndex`, `field`, `message`). It records a `quiz_publish_trackings` row (`409` while another publish of the quiz is in progress) with the caller's `Ws-Connection-Id`. Both paths return tracking. Inline completion returns `200`. With a job manager, drafts above `QuizPublishDefaults.InlineQuestionLimit` go to `PublishQuizJob` and return `202 Accepted` with a status URL. Without one, [the service](../backend/QuizMate.Application/Quizzes/Commands/QuizPublishing/QuizPublishCommandService.cs) publishes inline. |
 | `GET /api/quizzes/{id}/publish-trackings/{trackingId}` | Returns the tracking row (`InProgress`, `Succeeded` or `Failed` with `errorMessage`). It is the fallback for clients that miss the realtime notice. |
 | `POST /api/quizzes/{id}/archive`, `POST /api/quizzes/{id}/reactivate` | Archive stops new discovery and hosting. Reactivate makes the latest publication playable again without applying draft edits. Open rooms continue using the version captured at room creation. |
 | `POST /api/quiz-sessions` | Returns `201 Created` with the numeric session ID and a `Location` header. The host lobby reads the join code from `GET /api/quiz-sessions/{id}`. |
 
-`Quiz.Publish` clones the draft into a new `Quizzes` row with status `PublishedCopy`: every cloned quiz, question and answer starts with `Id = 0`, so EF inserts fresh rows, and the copy owns its questions (`QuizId` is the copy ID). The authoring row then points `published_id` and `published_on` at the copy and clears `has_unpublished_changes`. The first publish moves a draft to `Published`; an archived quiz stays archived. `IQuizPublishExecutor` runs this in one transaction for both the inline and the job path, rechecks the tracked `xmin`, and after commit pushes `QuizPublishSucceeded` or `QuizPublishFailed` (`QuizPublishHub`) to the stored connection through `WebSocketHub`. Failures are written to the tracking row, never left `InProgress`.
+The [publish executor](../backend/QuizMate.Application/Quizzes/Publishing/QuizPublishExecutor.cs) reuses the current copy when `HasContentToPublish()` is false. Otherwise `Quiz.Publish` clones the draft into a new `Quizzes` row with status `PublishedCopy`: every cloned quiz, question and answer starts with `Id = 0`, so EF inserts fresh rows, and the copy owns its questions (`QuizId` is the copy ID). The authoring row then points `published_id` and `published_on` at the copy and clears `has_unpublished_changes`. The first publish moves a draft to `Published`; an archived quiz stays archived. `IQuizPublishExecutor` runs this in one transaction for both the inline and the job path, rechecks the tracked `xmin`, and after commit pushes `QuizPublishSucceeded` or `QuizPublishFailed` (`IQuizPublishRealtimePusher`) to the stored connection through `WebSocketHub`. Failures are written to the tracking row, never left `InProgress`.
 
 Public reads return the original quiz ID and its current `publishedId`, and read titles, questions and answers from that copy. Solo attempts submit the `publishedId` to `POST /api/results`; older clients that omit it use the current copy. Sessions and results pin a copy, and their answers store the copy's quiz ID, so question and answer IDs a player sees differ from the draft IDs the authoring response returns. Library, Saved Quizzes and Studio keep using the original quiz ID. `IQuizRepository.GetQuery()` excludes copies; deleting the original removes its copies, results, sessions and trackings through database cascades.
 
@@ -68,36 +68,7 @@ Give the job a public `ExecuteAsync(..., CancellationToken cancellationToken)` m
 
 Give a recurring job `[AutomaticRetry(Attempts = 0)]` and `[DisableConcurrentExecution(timeoutInSeconds: 60)]` on `ExecuteAsync`: the next scheduled run does the same work, so retries only pile up, and two servers must not run it at once. Keep its work idempotent.
 
-```csharp
-public class OnExpireQuizSessionJob : BaseJob
-{
-    private readonly ILogger<OnExpireQuizSessionJob> _logger;
-
-    public OnExpireQuizSessionJob(IQuizSessionRepository sessions, ILogger<OnExpireQuizSessionJob> logger)
-    {
-        _logger = logger;
-    }
-
-    public async Task ExecuteAsync(int sessionId, CancellationToken cancellationToken)
-    {
-        try
-        {
-            // Load the current state and apply the change
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Could not expire quiz session {SessionId}", sessionId);
-            throw;
-        }
-    }
-}
-```
-
-Inject `IBackgroundJobManager` where a job is created, and name the field `_backgroundJobManager`:
-
-```csharp
-_backgroundJobManager.Enqueue<OnExpireQuizSessionJob>(job => job.ExecuteAsync(sessionId, CancellationToken.None));
-```
+Follow the [background job pattern](../kb/patterns/background-job.md). For a working example, trace [ResultSubmittedDomainEventHandler](../backend/QuizMate.Application/DomainEventHandlers/ResultSubmittedDomainEventHandler.cs) to [UpdateQuizLeaderboardJob](../backend/QuizMate.Application/Leaderboards/Jobs/UpdateQuizLeaderboardJob.cs). Inject `IBackgroundJobManager` as `_backgroundJobManager`. The handler passes quiz and user IDs with `CancellationToken.None`.
 
 The manager follows the scope's database transaction:
 

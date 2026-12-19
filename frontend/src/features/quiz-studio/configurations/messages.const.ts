@@ -1,6 +1,90 @@
 import { questionLabels } from '@/shared/question-labels';
 import { isVietnamese, localize } from '@/lib/language';
 export const QUIZ_STUDIO_MESSAGES = {
+	reloadWarning: localize(
+		'Reloading replaces your local edits with the server copy. Copy any unsaved work before continuing.',
+		'Tải lại sẽ thay nội dung đang sửa bằng bản trên máy chủ. Hãy sao chép các thay đổi chưa lưu trước khi tiếp tục.',
+	),
+	inconsistentIds: localize(
+		'The saved IDs did not match the submitted rows. Check the draft before saving again.',
+		'ID trả về không khớp với các hàng đã gửi. Hãy kiểm tra bản nháp trước khi lưu lại.',
+	),
+	ordering: {
+		title: localize('Correct order', 'Thứ tự đúng'),
+		handle: (n: number) => localize(`Move item ${n} with arrow keys or drag`, `Di chuyển mục ${n} bằng phím mũi tên hoặc kéo`),
+		up: (n: number) => localize(`Move item ${n} up`, `Đưa mục ${n} lên`),
+		down: (n: number) => localize(`Move item ${n} down`, `Đưa mục ${n} xuống`),
+		moved: (a: number, b: number) => localize(`Moved item ${a} to position ${b}.`, `Đã chuyển mục ${a} đến vị trí ${b}.`),
+		remove: (n: number) => localize(`Remove item ${n}`, `Xóa mục ${n}`),
+		removeNote: localize('This deletes the item and its explanation.', 'Thao tác này xóa mục cùng phần giải thích của mục.'),
+	},
+	matching: {
+		left: (n: number) => localize(`Left item ${n}`, `Vế trái ${n}`),
+		right: (n: number) => localize(`Right item ${n}`, `Vế phải ${n}`),
+		select: (n: number) => localize(`Select left item ${n}`, `Chọn vế trái ${n}`),
+		connect: (n: number) => localize(`Connect to right item ${n}`, `Nối với vế phải ${n}`),
+		pick: (n: number) => localize(`Item ${n} selected. Choose a right item to swap.`, `Đã chọn mục ${n}. Chọn vế phải để đổi chéo.`),
+		swapped: (a: number, b: number) => localize(`Swapped right items ${a} and ${b}.`, `Đã đổi chéo vế phải ${a} và ${b}.`),
+		moved: (n: number) => localize(`Pair moved to position ${n}.`, `Đã chuyển cặp đến vị trí ${n}.`),
+		cancel: localize('Cancel selection', 'Hủy chọn'),
+		actions: (n: number) => localize(`Pair ${n} actions`, `Thao tác cặp ${n}`),
+		remove: (n: number) => localize(`Remove pair ${n}`, `Xóa cặp ${n}`),
+		removeNote: localize('Both items and the pair explanation will be deleted.', 'Cả hai vế và giải thích của cặp sẽ bị xóa.'),
+		clearRight: (n: number) => localize(`Clear right item ${n}`, `Xóa vế phải ${n}`),
+		disconnectNote: localize('This clears the right item. Enter a new match before publishing.', 'Thao tác này xóa nội dung vế phải. Hãy ghép lại trước khi xuất bản.'),
+	},
+	blank: {
+		hint: localize(
+			'Select the answer in the question or place the cursor where the blank belongs.',
+			'Bôi chọn đáp án trong câu hỏi hoặc đặt con trỏ ở vị trí cần điền.',
+		),
+		create: localize('Create blank', 'Tạo ô trống'),
+		move: localize('Move blank to cursor', 'Di chuyển ô đến con trỏ'),
+		moveOnly: localize('Place the cursor at a new position without selecting text.', 'Đặt con trỏ ở vị trí mới, không bôi chọn văn bản.'),
+		selection: localize('Select complete characters on one line.', 'Chọn trọn ký tự trên một dòng.'),
+		markup: localize('Choose plain text outside formulas and code.', 'Hãy chọn văn bản thường ngoài công thức và mã.'),
+		multiple: localize('Only one ⟦①⟧ is supported. Remove the extra markers.', 'Chỉ hỗ trợ một ô ⟦①⟧. Hãy xóa các dấu ô trống thừa.'),
+		conflict: localize(
+			'An existing variant conflicts with the selected text. Review its spelling and acceptance first.',
+			'Đoạn đã chọn trùng với một biến thể có cách viết hoặc trạng thái khác. Hãy kiểm tra biến thể đó trước.',
+		),
+		confirm: localize('Use this text as an accepted answer?', 'Dùng đoạn này làm đáp án được chấp nhận?'),
+		replace: (value: string) => isVietnamese
+			? `Thay “${value}” bằng ⟦①⟧. Các biến thể đã có sẽ được giữ lại.`
+			: `Replace “${value}” with ⟦①⟧. Existing variants will be kept.`,
+		actions: (n: number) => isVietnamese ? `Thao tác với biến thể ${n}` : `Variant ${n} actions`,
+		moved: (n: number) => isVietnamese ? `Đã chuyển biến thể đến vị trí ${n}.` : `Variant moved to position ${n}.`,
+		variant: (n: number) => isVietnamese ? `Biến thể ${n}` : `Variant ${n}`,
+		remove: (n: number) => isVietnamese ? `Xóa biến thể ${n}` : `Remove variant ${n}`,
+		removeNote: localize('Removing this variant will also remove its explanation.', 'Xóa biến thể này cũng sẽ xóa lời giải của nó.'),
+		inactive: localize('Saved but not accepted', 'Đã lưu, chưa được chấp nhận'),
+		accept: localize('Accept this variant', 'Chấp nhận biến thể này'),
+		updated: localize('Blank updated.', 'Đã cập nhật ô trống.'),
+	},
+	blankExplanation: localize(
+		'Enter an answer to keep its explanation, or remove the row.',
+		'Nhập đáp án để giữ lời giải hoặc xóa hàng này.',
+	),
+	typeChange: {
+		changed: localize(
+			'The question changed. Review it and select the type again.',
+			'Câu hỏi đã thay đổi. Hãy kiểm tra và chọn lại dạng câu.',
+		),
+		title: (label: string) => isVietnamese ? `Chuyển sang ${label}?` : `Change to ${label}?`,
+		confirm: localize('Change type', 'Chuyển dạng'),
+		keep: localize('Correct answer to keep', 'Đáp án đúng cần giữ'),
+		losses: {
+			replace: localize(
+				'Current answers and their explanations will be replaced.',
+				'Các phương án hiện tại và lời giải của từng phương án sẽ bị thay thế.',
+			),
+			links: localize('Right-hand text and links will be lost.', 'Nội dung vế phải và liên kết sẽ bị xóa.'),
+			order: localize('The order will no longer be graded.', 'Thứ tự hiện tại sẽ không còn dùng để chấm điểm.'),
+			accepted: localize('All non-empty rows will be accepted.', 'Mọi hàng có nội dung sẽ trở thành đáp án được chấp nhận.'),
+			flags: localize('Previous correct marks will be cleared.', 'Các dấu chọn đúng trước đó sẽ bị xóa.'),
+			choose: localize('Only the selected correct answer will remain marked.', 'Chỉ phương án bạn chọn sẽ được giữ dấu đúng.'),
+		},
+	},
 	preview: {
 		title: localize('Preview', 'Xem trước'),
 		untitled: localize('Untitled quiz', 'Bài chưa có tiêu đề'),
@@ -106,7 +190,7 @@ export const QUIZ_STUDIO_MESSAGES = {
 	notPublished: localize('Not published yet', 'Chưa xuất bản'),
 	lastPublished: localize('Last published', 'Xuất bản lần cuối'),
 	settings: localize('Quiz settings', 'Cài đặt bài'),
-	questionSettings: localize('Question settings', 'Cài đặt câu hỏi'),
+	questionSettings: localize('Advanced options', 'Tùy chọn nâng cao'),
 	undo: localize('Undo', 'Hoàn tác'),
 	removed: (n: number) => localize('Removed question ', 'Đã xóa câu ') + n + '.',
 	pending: localize(
@@ -150,7 +234,7 @@ export const QUIZ_STUDIO_MESSAGES = {
 		explanation: localize('Explanation (optional)', 'Giải thích (không bắt buộc)'),
 		answerText: localize('Answer', 'Đáp án'),
 		answerTextPlaceholder: localize('Answer option...', 'Phương án...'),
-		correctAnswer: localize('Correct', 'Đúng'),
+		correctAnswer: localize('Correct answer', 'Đáp án đúng'),
 		acceptedAnswer: localize('Accepted answer', 'Đáp án được chấp nhận'),
 		acceptedAnswerPlaceholder: localize(
 			'An answer that counts as correct...',
@@ -168,28 +252,55 @@ export const QUIZ_STUDIO_MESSAGES = {
 		allowPartialCredit: localize('Allow partial credit', 'Cho điểm từng phần'),
 	},
 	...questionLabels,
+	choice: {
+		removeNote: localize(
+			'This deletes the option, its correct mark and any explanation.',
+			'Thao tác này xóa phương án, dấu chọn đúng và phần giải thích nếu có.',
+		),
+		options: localize('Options', 'Phương án'),
+		add: localize('Add option', 'Thêm phương án'),
+		text: (letter: string) => isVietnamese ? `Phương án ${letter}` : `Option ${letter}`,
+		correct: (letter: string) => isVietnamese ? `Phương án ${letter} đúng` : `Correct option ${letter}`,
+		actions: (letter: string) => isVietnamese ? `Thao tác với phương án ${letter}` : `Option ${letter} actions`,
+		remove: (letter: string) => isVietnamese ? `Xóa phương án ${letter}` : `Remove option ${letter}`,
+		moved: (from: string, to: string) => isVietnamese
+			? `Đã chuyển phương án ${from} đến vị trí ${to}.`
+			: `Moved option ${from} to position ${to}.`,
+		partialHint: localize(
+			'Each wrong selection cancels one correct selection. The score cannot go below zero.',
+			'Mỗi lựa chọn sai trừ đi một lựa chọn đúng. Điểm thấp nhất là 0.',
+		),
+		trueLabel: localize('True', 'Đúng'),
+		falseLabel: localize('False', 'Sai'),
+		legacy: localize(
+			'These saved options do not form a standard True/False pair. Review them before replacing them.',
+			'Các nhãn đã lưu không tạo thành cặp Đúng/Sai chuẩn. Hãy kiểm tra trước khi thay thế.',
+		),
+		reset: localize('Replace with True and False', 'Thay bằng Đúng và Sai'),
+		resetTitle: localize('Replace the saved options?', 'Thay thế các phương án đã lưu?'),
+	},
 	answerHints: {
 		SingleChoice: localize('Tick the one correct answer.', 'Chọn một đáp án đúng.'),
 		MultipleChoice: localize('Tick every correct answer.', 'Chọn tất cả đáp án đúng.'),
-		TrueFalse: localize('Tick the correct statement.', 'Chọn phát biểu đúng.'),
+		TrueFalse: localize('Correct answer', 'Đáp án đúng'),
 		FillInTheBlank: localize(
-			'List every answer that should count as correct.',
-			'Liệt kê tất cả đáp án được tính là đúng.',
+			'Accepted answers for one blank',
+			'Các đáp án được chấp nhận cho một ô trống',
 		),
 		Matching: localize(
-			'Write each pair; players match the right side to the left.',
-			'Nhập từng cặp để người chơi ghép vế phải với vế trái.',
+			'Enter at least two pairs. Drag a left number to the right or select both numbers to swap right items.',
+			'Nhập ít nhất hai cặp. Kéo số bên trái sang phải hoặc chọn lần lượt hai số để đổi chéo vế phải.',
 		),
 		Ordering: localize(
-			'List the items in the correct order; players see them shuffled.',
-			'Nhập các mục theo thứ tự đúng. Người chơi sẽ thấy thứ tự đã xáo trộn.',
+			'Enter the correct order. Drag the handles or use ↑ and ↓ to move items. Preview shuffles a copy.',
+			'Nhập các mục theo thứ tự đúng. Kéo tay nắm hoặc dùng ↑ và ↓ để đổi vị trí. Xem trước sẽ xáo trộn bản sao.',
 		),
 	},
 	addAnswerByType: {
-		SingleChoice: localize('Add Answer', 'Thêm đáp án'),
-		MultipleChoice: localize('Add Answer', 'Thêm đáp án'),
+		SingleChoice: localize('Add option', 'Phương án'),
+		MultipleChoice: localize('Add option', 'Phương án'),
 		TrueFalse: localize('Add Answer', 'Thêm đáp án'),
-		FillInTheBlank: localize('Add Accepted Answer', 'Thêm đáp án được chấp nhận'),
+		FillInTheBlank: localize('Add variant', 'Thêm biến thể'),
 		Matching: localize('Add Pair', 'Thêm cặp'),
 		Ordering: localize('Add Item', 'Thêm mục'),
 	},

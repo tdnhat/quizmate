@@ -58,6 +58,8 @@ export function useHostSession(sessionId: number | undefined) {
 	// Participants who answered the open question, from score pushes; resets per question.
 	const [answeredIds, setAnsweredIds] = useState<ReadonlySet<number>>(() => new Set());
 	const initializedRef = useRef(false);
+	const phaseRef = useRef<HostPhase>('lobby');
+	phaseRef.current = phase;
 
 	const applyDetails = useCallback((details: QuizSessionDetailsResponse) => {
 		setSession(details);
@@ -145,12 +147,14 @@ export function useHostSession(sessionId: number | undefined) {
 					);
 					break;
 				case MessageContentType.QuizSessionParticipantLeft:
-					setParticipants((prev) =>
-						removeParticipant(
-							prev,
-							(payload as { participantId: number }).participantId,
-						),
-					);
+					if (phaseRef.current !== 'ended') {
+						setParticipants((prev) =>
+							removeParticipant(
+								prev,
+								(payload as { participantId: number }).participantId,
+							),
+						);
+					}
 					break;
 				case MessageContentType.QuizSessionStarted:
 					setPhase((prev) => (prev === 'ended' ? prev : 'active'));

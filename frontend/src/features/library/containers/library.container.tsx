@@ -135,6 +135,7 @@ export function LibraryContainer() {
 			/>
 
 			<Tabs
+				listClassName="@max-[30rem]:grid @max-[30rem]:grid-cols-2 @max-[30rem]:[&>button]:whitespace-normal @max-[30rem]:[&>button]:px-1"
 				label={LIBRARY_MESSAGES.title}
 				value={activeTab}
 				onValueChange={handleTabChange}
@@ -181,7 +182,6 @@ export function LibraryContainer() {
 						isError={mineQuery.isError}
 						isNarrowing={search.trim().length > 0 || status !== undefined}
 						onRetry={() => void mineQuery.refetch()}
-						onCreate={() => navigate(APP_ROUTES.quizCreate, { state: studioState })}
 						onClearFilters={clearFilters}
 						onEdit={(quiz) => {
 							remember(quiz.id);

@@ -147,10 +147,10 @@
     {
       "file": "architecture/frontend-design-system.md",
       "headings": [
-        "Frontend design system and Astryx adoption",
+        "Frontend UI implementation",
         "Development workflow"
       ],
-      "title": "Frontend design system and Astryx adoption"
+      "title": "Frontend UI implementation"
     },
     {
       "file": "architecture/frontend-ui-review.md",
@@ -980,6 +980,7 @@
         "headings": [
           "Owns",
           "Layout",
+          "Aqua Pop",
           "Data and state",
           "Routes and access",
           "Hazards",

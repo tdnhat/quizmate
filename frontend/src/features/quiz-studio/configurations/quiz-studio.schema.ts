@@ -24,6 +24,7 @@ export const DIFFICULTY_VALUES = ['Beginner', 'Intermediate', 'Advanced'] as con
 
 /** One answer row. Matching uses `matchText`; ordering takes its `orderIndex` from the row position. */
 export const studioAnswerSchema = z.object({
+	clientKey: z.number().int().positive(),
 	id: z.number().nullable().optional(),
 	text: z.string().default(''),
 	matchText: z.string().default(''),
@@ -31,7 +32,12 @@ export const studioAnswerSchema = z.object({
 	explanation: z.string().default(''),
 });
 
+export function hasOrphanExplanation(type: string, text: string, explanation: string) {
+	return type === 'FillInTheBlank' && !text.trim() && !!explanation.trim();
+}
+
 export const studioQuestionSchema = z.object({
+	clientKey: z.number().int().positive(),
 	id: z.number().nullable().optional(),
 	text: z.string().default(''),
 	questionType: z.enum(QUESTION_TYPE_VALUES).default('SingleChoice'),
@@ -50,6 +56,16 @@ export const studioQuestionSchema = z.object({
 	/** The saved grading JSON, kept so keys the studio does not edit survive a save. */
 	gradingConfig: z.string().nullable().default(null),
 	answers: z.array(studioAnswerSchema).min(1, QUIZ_STUDIO_MESSAGES.validation.minAnswers),
+}).superRefine((question, ctx) => {
+	question.answers.forEach((answer, index) => {
+		if (hasOrphanExplanation(question.questionType, answer.text, answer.explanation)) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['answers', index, 'text'],
+				message: QUIZ_STUDIO_MESSAGES.blankExplanation,
+			});
+		}
+	});
 });
 
 export const quizStudioSchema = z.object({
@@ -61,7 +77,8 @@ export const quizStudioSchema = z.object({
 	subjectId: z.coerce.number().int().min(1, QUIZ_STUDIO_MESSAGES.validation.subjectRequired),
 	primaryTopicId: z.number().int().positive().nullable().default(null),
 	thumbnailUrl: z.string().nullable().optional(),
-	timeMinutes: z.coerce.number().int().min(1).nullable().optional(),
+	// Drafts can represent an untimed quiz with either zero or null.
+	timeMinutes: z.coerce.number().int().min(0).nullable().optional(),
 	difficulty: z.enum(DIFFICULTY_VALUES).default('Beginner'),
 	passingScore: z.coerce.number().int().min(0).max(100).default(70),
 	isPublic: z.boolean().default(true),

@@ -3,11 +3,11 @@ kind: fe-pattern
 name: page-and-container
 applies_to: [all]
 exemplar: [frontend/src/features/curriculum-management/lazy.ts, frontend/src/features/curriculum-management/containers/curriculum-management.container.tsx, frontend/src/features/curriculum-management/views/subject-table.view.tsx, frontend/src/features/curriculum-management/index.ts]
-target: "containers compose, views render; lazy.ts for routes, index.ts for other features — Frontend V2 plan §6, §12 rules 7 and 16"
+target: "containers compose, views render; lazy.ts for routes, index.ts for other features"
 related: [frontend/patterns/route-and-guard, frontend/patterns/query-hooks, frontend/patterns/list-states]
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## When

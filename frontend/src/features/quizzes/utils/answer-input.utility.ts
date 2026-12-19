@@ -1,9 +1,18 @@
+import { localize } from '@/lib/language';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
 import type {
 	AnswerableQuestion,
 	AnswerFields,
 	AnswerValue,
 } from '../models/view/answer-input.model';
+
+/** Display label for stored answer texts; localizes canonical True/False values. */
+export function formatAnswerText(questionType: string, text: string): string {
+	if (questionType !== 'TrueFalse') return text;
+	if (text === 'True') return localize('True', 'Đúng');
+	if (text === 'False') return localize('False', 'Sai');
+	return text;
+}
 
 export function prepareQuestions(quiz: TakeQuizResponse, assigned = false): AnswerableQuestion[] {
 	return quiz.questions.map(({ id, questionType, answers, matchOptions }) => ({
@@ -57,6 +66,13 @@ export function isAnswered(
 	question: Pick<AnswerableQuestion, 'questionType' | 'answers'>,
 	value: AnswerValue | undefined,
 ): boolean {
+	if (question.questionType === 'Matching') {
+		if (value?.kind !== 'matching') return false;
+		return (
+			question.answers.length > 0 &&
+			question.answers.every((answer) => Boolean(value.matches[answer.id]?.trim()))
+		);
+	}
 	return toAnswerFields(question, value) !== null;
 }
 

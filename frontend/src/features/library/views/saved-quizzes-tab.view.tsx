@@ -1,3 +1,4 @@
+import { APP_ROUTES } from '@/config/app-routes';
 import { IconButton } from '@/shared/ui/icon-button';
 import { QuizCardView, type QuizSummaryResponse } from '@/features/quizzes';
 import { Bookmark } from '@/shared/icons';
@@ -51,6 +52,10 @@ export function SavedQuizzesTabView({
 				icon={Bookmark}
 				title={LIBRARY_MESSAGES.saved.emptyTitle}
 				description={LIBRARY_MESSAGES.saved.emptyDescription}
+				action={{
+					label: LIBRARY_MESSAGES.saved.browseButton,
+					to: APP_ROUTES.quizzes,
+				}}
 			/>
 		);
 	}

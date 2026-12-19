@@ -4,10 +4,10 @@ area: quiz-sessions
 routes: ["/join/:joinCode", "/quizzes/participate/:sessionId", "/quizzes/:quizId/host", "/quiz-sessions/:sessionId/report"]
 backend_areas: [quiz-sessions, websockets]
 exemplar: frontend/src/features/quiz-sessions/containers/participate-session.container.tsx
-target: "features/quiz-sessions (host, join, participate, session report) on one realtime client — Frontend V2 plan §5.2, §6"
+target: "features/quiz-sessions (host, join, participate, session report) on one realtime client"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns
@@ -33,7 +33,7 @@ Live hosted quizzes: creating a session and running the host screen, joining by 
 
 ## Routes and access
 
-Join and participate are under `PlayLayout` with no guard so guests can play; without a user or stored guest session, participate sends the visitor back to the join page when the join code is known. Host and report sit under `RequireAuth` + `AppLayout`.
+Join and participate are under `PlayLayout` with no guard so guests can play; without a user or stored guest session, participate sends the visitor back to the join page when the join code is known. Hosting requires authentication under host `PlayLayout`. Reports use the authenticated branch of `AppLayout`.
 
 ## Hazards
 

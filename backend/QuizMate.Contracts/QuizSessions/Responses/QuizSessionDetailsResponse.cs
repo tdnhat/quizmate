@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using QuizMate.Domain.Enums;
 using QuizSessionEntity = QuizMate.Domain.QuizSessions.Entities.QuizSession;
 
 namespace QuizMate.Contracts.QuizSessions.Responses
@@ -36,7 +37,9 @@ namespace QuizMate.Contracts.QuizSessions.Responses
             EndedAt = session.EndedAt,
             CurrentQuestionIndex = session.CurrentQuestionIndex,
             QuestionCount = session.Publication.Questions.Count,
-            Participants = session.Participants.Where(participant => participant.IsActive).Select(participant => new SessionParticipantResponse
+            Participants = session.Participants
+                .Where(participant => session.Status == QuizSessionStatus.Completed || participant.IsActive)
+                .Select(participant => new SessionParticipantResponse
             {
                 ParticipantId = participant.Id,
                 UserId = participant.UserId ?? -participant.Id,

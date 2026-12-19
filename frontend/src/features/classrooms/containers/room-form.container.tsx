@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubjectPickerContainer, type SubjectResponse } from '@/features/curriculum';
-import { getApiErrorMessage } from '@/shared/api/api-error';
+import { getApiErrorMessage, isApiError } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { FormField } from '@/shared/forms/form-field';
 import { EDUCATION_STAGE_VALUES, type EducationStage } from '@/shared/types/enums';
@@ -102,7 +102,12 @@ export function RoomForm({ room, close, done }: Props & { room?: Classroom }) {
 				<FormField control={form.control} name="description" label={M.description}>
 					{(field, props) => <Textarea {...field} {...props} rows={2} maxLength={1000} />}
 				</FormField>
-				<FormField control={form.control} name="educationStage" label={M.stage}>
+				<FormField
+					control={form.control}
+					name="educationStage"
+					label={M.stage}
+					description={linked && !subject ? M.stageFromSubject : undefined}
+				>
 					{(field, props) => (
 						<SelectField {...field} {...props} disabled={linked}>
 							{M.stages.map((stage, i) => (
@@ -186,7 +191,13 @@ export function JoinForm({ close, done, pending }: Props & { pending: () => void
 				}),
 			)}
 		>
-			<FormField control={form.control} name="joinCode" label={M.code} required>
+			<FormField
+				control={form.control}
+				name="joinCode"
+				label={M.code}
+				description={M.codeHint}
+				required
+			>
 				{(field, props) => (
 					<Input
 						{...field}
@@ -197,7 +208,13 @@ export function JoinForm({ close, done, pending }: Props & { pending: () => void
 					/>
 				)}
 			</FormField>
-			{join.error && <p role="alert">{getApiErrorMessage(join.error)}</p>}
+			{join.error && (
+				<p role="alert">
+					{isApiError(join.error) && join.error.status === 404
+						? M.joinNotFound
+						: getApiErrorMessage(join.error)}
+				</p>
+			)}
 		</FormDialog>
 	);
 }

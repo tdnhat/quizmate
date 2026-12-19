@@ -8,9 +8,10 @@ const M = QUIZ_SESSIONS_MESSAGES.host;
 
 export interface HostParticipantsViewProps {
 	participants: LiveParticipant[];
+	isEnded?: boolean;
 }
 
-export function HostParticipantsView({ participants }: HostParticipantsViewProps) {
+export function HostParticipantsView({ participants, isEnded = false }: HostParticipantsViewProps) {
 	return (
 		<Card className="border-border-default bg-surface">
 			<CardHeader>
@@ -25,7 +26,9 @@ export function HostParticipantsView({ participants }: HostParticipantsViewProps
 			</CardHeader>
 			<CardContent>
 				{participants.length === 0 ? (
-					<p className="text-sm text-text-muted">{M.noParticipantsYet}</p>
+					<p className="text-sm text-text-muted">
+						{isEnded ? M.noParticipantsEnded : M.noParticipantsYet}
+					</p>
 				) : (
 					<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
 						{participants.map((participant) => (

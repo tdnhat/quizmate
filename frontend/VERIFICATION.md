@@ -1,5 +1,26 @@
 # Frontend verification
 
+> **Current checklist and historical evidence.** Each result applies to its recorded build, environment, data and viewport. Treat unverified rows as pending. See [verification guidance](README.md#verification).
+
+## Authoring and navigation follow-up
+
+Vitest covers repeated invalid saves, group description, focus, Space selection, suppressed writes, the single Library create action and empty skill map. Vite emitted the two-column Library rules below 30rem. Browser transport was unavailable for post-change visual verification. Recheck 400 and 1280 px, actual scroll position and screen reader announcements.
+
+## Aqua Pop · 2026-12-19
+
+Verified `/__ui?tab=aqua` in the browser at 400 × 850 and 1280 × 900 CSS px in light and dark themes. At 400 px the original layout already stacked, but the tab strip required 848 px. The replacement menu supports Enter, arrows and Escape. The previous 768 px split reduced the question to 392 px. It now stays stacked at that size (689 px with the scrollbar). At 1280 px the two columns measure 648 and 288 px.
+
+Checked Tab, Space, Enter, correct and wrong feedback, retry focus, sample switching and menu focus return. Sampled result text contrast reached at least 5.03:1 in light and 6.64:1 in dark. Rechecked the teal palette, hints and keyboard navigation. Verified Feedback at both widths and themes. Badge and alert title contrast was 12.18:1 light and 10.56:1 dark. Error copy measured 5.40:1 and 6.64:1. Tab and Enter activated inline retry, and the network error heading received focus. The expanded targeted run passed 158 tests in 33 files.
+
+Checked localized password visibility controls without submitting. On the local quiz detail page, the leaderboard heading fit on one line at 1280 and 400 px. Checked keyboard focus between review actions. Empty owned quizzes, bookmarks and question bank hid pagination. The new question dialog had no selected choice and was cancelled. A session rerender test reproduced stale setup with duplicate keys and passed with distinct keys. No live profile or question writes were exercised.
+
+Remaining checks follow.
+
+- Gallery · save, check Vietnamese diacritics at 200% zoom and reduced motion.
+- Browse · verify cards with and without thumbnails, keyboard focus, save actions and navigation in the header and mobile menu.
+- Solo and live · verify long answers, multiple selections, locked inputs, partial credit, delayed answers and time bonuses. Verify the results page hides scores until release.
+- Arcade · verify feedback focus and retry. Check toast placement above mobile navigation.
+
 ## Arcade · Visual regression
 
 2026-12-14 · [Reproduction steps](../tools/redesign/README.md)

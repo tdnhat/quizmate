@@ -6,6 +6,7 @@ export const M = {
 		'Chọn môn để xem điểm theo chủ đề.',
 	),
 	browse: localize('Browse quizzes', 'Tìm bài'),
+	viewQuiz: localize('Open quiz', 'Mở bài trắc nghiệm'),
 	startHint: localize(
 		'Complete a quiz with tagged questions to see your scores here.',
 		'Hoàn thành bài có câu hỏi gắn thẻ để xem điểm tại đây.',
@@ -61,6 +62,11 @@ export const M = {
 		'Fewer questions were available than requested.',
 		'Số câu có sẵn ít hơn yêu cầu.',
 	),
+	notEnoughQuestions: localize(
+		'Not enough tagged questions in this subject to build a smart practice yet. Try another subject or browse quizzes to practice.',
+		'Chưa có đủ câu hỏi gắn chủ đề ở môn này để tạo bài luyện tập thông minh. Hãy chọn môn khác hoặc khám phá bài trắc nghiệm.',
+	),
+	browseQuizzes: localize('Browse quizzes', 'Khám phá bài'),
 	heatmap: localize('Topic mastery', 'Mức độ nắm vững chủ đề'),
 	student: localize('Student', 'Học sinh'),
 	average: localize('Class average', 'Trung bình lớp'),

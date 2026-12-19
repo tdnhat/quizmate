@@ -69,6 +69,10 @@ export const QUIZ_SESSIONS_MESSAGES = {
 			'Answer submitted! Waiting for results...',
 			'Đã gửi! Đang chờ kết quả...',
 		),
+		alreadyAnswered: localize(
+			'You have already answered this question.',
+			'Bạn đã trả lời câu hỏi này rồi.',
+		),
 		correctFeedback: (points: number) =>
 			isVietnamese
 				? `Chính xác! +${formatPoints(points)} điểm`
@@ -114,6 +118,10 @@ export const QUIZ_SESSIONS_MESSAGES = {
 			'Waiting for participants to join...',
 			'Đang chờ người tham gia...',
 		),
+		noParticipantsEnded: localize(
+			'No participants joined this session.',
+			'Không có người tham gia trong phiên này.',
+		),
 		startSessionButton: localize('Start Session', 'Bắt đầu phiên'),
 		startNeedsParticipants: localize(
 			'Start opens once someone joins.',
@@ -124,12 +132,21 @@ export const QUIZ_SESSIONS_MESSAGES = {
 		linkCopiedToast: localize('Copied join link', 'Đã sao chép liên kết tham gia'),
 		nextQuestionButton: localize('Next Question', 'Câu tiếp theo'),
 		endSessionButton: localize('End Session', 'Kết thúc phiên'),
+		endEarlyButton: localize('End Early', 'Dừng sớm'),
 		endTitle: localize('End this session?', 'Kết thúc phiên này?'),
 		endMessage: localize(
-			'Everyone will stop answering questions and see the results.',
-			'Mọi người sẽ dừng trả lời và xem kết quả.',
+			'Everyone will stop answering immediately before all questions are finished.',
+			'Mọi người sẽ dừng trả lời ngay lập tức trước khi hết các câu hỏi.',
 		),
 		finishSessionButton: localize('Finish and Show Results', 'Kết thúc và xem kết quả'),
+		finishTitle: localize(
+			'Finish and show results?',
+			'Hoàn tất phiên và xem kết quả?',
+		),
+		finishMessage: localize(
+			'This closes the last question and shows the final standings to everyone.',
+			'Thao tác này đóng câu hỏi cuối cùng và hiển thị bảng xếp hạng chung cuộc cho mọi người.',
+		),
 		creatingSession: localize('Creating session...', 'Đang tạo phiên...'),
 		sessionNotFound: localize(
 			'This session does not exist or you are not its host.',

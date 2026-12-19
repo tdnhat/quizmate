@@ -187,15 +187,22 @@ export function QuizResultsContainer({ admin = false, embedded = false }: { admi
 							</AlertDescription>
 						</Alert>
 					) : (
-						review.map(({ question, index, answer }) => (
-							<ResultQuestionReviewView
-								key={question.id}
-								index={index}
-								studentName={studentName}
-								question={question}
-								resultAnswer={answer}
-							/>
-						))
+						<>
+							{review.length > 1 && review.some((item) => item.rank < 2) && (
+								<p className="text-xs text-text-muted">
+									{QUIZ_RESULTS_MESSAGES.reviewOrderNote}
+								</p>
+							)}
+							{review.map(({ question, index, answer }) => (
+								<ResultQuestionReviewView
+									key={question.id}
+									index={index}
+									studentName={studentName}
+									question={question}
+									resultAnswer={answer}
+								/>
+							))}
+						</>
 					)}
 				</CardContent>
 			</Card>

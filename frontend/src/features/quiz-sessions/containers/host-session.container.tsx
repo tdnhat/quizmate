@@ -115,11 +115,11 @@ export function HostSessionContainer() {
 			{phase === 'active' && endAction && (
 				<ConfirmDialog
 					open
-					tone="danger"
-					title={M.endTitle}
-					message={M.endMessage}
+					tone={endAction === 'finish' ? 'default' : 'danger'}
+					title={endAction === 'finish' ? M.finishTitle : M.endTitle}
+					message={endAction === 'finish' ? M.finishMessage : M.endMessage}
 					confirmText={
-						endAction === 'finish' ? M.finishSessionButton : M.endSessionButton
+						endAction === 'finish' ? M.finishSessionButton : M.endEarlyButton
 					}
 					errorMessage={endError}
 					onOpenChange={(open) => {
@@ -166,14 +166,16 @@ export function HostSessionContainer() {
 							>
 								{isLastQuestion ? M.finishSessionButton : M.nextQuestionButton}
 							</Button>
-							<Button
-								type="button"
-								variant="destructive"
-								disabled={isActionBusy}
-								onClick={() => setEndAction('end')}
-							>
-								{M.endSessionButton}
-							</Button>
+							{!isLastQuestion && (
+								<Button
+									type="button"
+									variant="destructive"
+									disabled={isActionBusy}
+									onClick={() => setEndAction('end')}
+								>
+									{M.endEarlyButton}
+								</Button>
+							)}
 						</>
 					)}
 
@@ -241,7 +243,7 @@ export function HostSessionContainer() {
 						</Card>
 					)}
 
-					<HostParticipantsView participants={participants} />
+					<HostParticipantsView participants={participants} isEnded={phase === 'ended'} />
 				</div>
 			</div>
 			{phase === 'lobby' && (

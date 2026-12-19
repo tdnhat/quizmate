@@ -4,10 +4,10 @@ area: shared
 routes: []
 backend_areas: [websockets, account]
 exemplar: frontend/src/shared/api/http-client.ts
-target: "config/, lib/, shared/{api,auth,forms,hooks,icons,notify,types,ui} — Frontend V2 plan §6, §7.2, §7.3"
+target: "config/, lib/, shared/{api,auth,forms,hooks,icons,notify,types,ui}"
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 
 ## Owns
@@ -24,8 +24,18 @@ Code with no business meaning that two or more features use: configuration, pure
 - `frontend/src/shared/notify/`: `notify` and `AppToaster`, the only users of `react-hot-toast`.
 - `frontend/src/shared/forms/`: `form-field.tsx` (`FormField`), `use-api-form-errors.ts` (`applyApiFormErrors`), `zod-messages.ts`.
 - `frontend/src/shared/hooks/`, `frontend/src/shared/icons/index.ts` (lucide re-exports), `frontend/src/shared/types/`.
-- `frontend/src/shared/ui/`: Astryx-backed primitives, Radix fallbacks, and composites `page-loader/`, `empty-state/`, `load-error/`, `confirm-dialog/`, `form-dialog/`, `data-table/`, `pagination/`, `row-actions/`, `search-box/`, `routed-tabs/`, `tag-input/`; default copy in `ui-messages.const.ts`.
+- `frontend/src/shared/ui/`: ui-sdk controls, Radix Slot, and composites `page-loader/`, `empty-state/`, `load-error/`, `confirm-dialog/`, `form-dialog/`, `data-table/`, `pagination/`, `row-actions/`, `search-box/`, `routed-tabs/`, `tag-input/`; default copy in `ui-messages.const.ts`.
 - Styles: `frontend/src/styles/theme.css` (semantic tokens), `frontend/src/styles/tailwind.css`.
+
+## Aqua Pop
+
+Pagination hides both compact and full controls at zero results. Password visibility controls use localized action and field names for both tooltip and accessible label.
+
+Gallery navigation shares the same URL selection between the compact menu and desktop tabs. See [layout thresholds](../../../docs/aqua-pop.md) for container widths and focus behavior.
+
+The development gallery at `/__ui?tab=aqua` uses local samples for selection, hints, feedback, streaks and scores. Theme selection uses the app preference. See [component states](../../../docs/aqua-pop.md). Nunito Variable is for display text and Be Vietnam Pro is for reading.
+
+Use `AnswerOption` for live and solo choice inputs. It accepts a selection but no answer key. Use `ReviewedOption` only for released answers. `AnswerFeedbackBanner` displays the supplied verdict, including partial credit. `StudyBadge` only formats a supplied label. The caller owns the score and its visibility.
 
 ## Data and state
 
@@ -39,12 +49,12 @@ None. Guards are defined here and placed by `frontend/src/app/router.tsx`.
 
 - `kb/frontend/components.json` lists unreferenced shared files (`shared/ui/form.tsx`, `switch.tsx`, `routed-tabs/`, `use-debounced-value.ts`, `zod-messages.ts`); `kb/frontend/overlay.json` records the judgement. Plan DoD 2: a composite no feature uses is adopted or removed.
 - Most `unusedExports` are unused sub-parts of primitives (dropdown, sidebar, select); they are not a reason to delete the primitive.
-- `realtimeClient.connect` is not called by the shell; a screen that only subscribes (the leaderboard) receives pushes only after another screen in the tab connected.
+- [Account updates](../../../frontend/src/app/use-account-updates.ts) connect when a token and user ID are present. The [leaderboard hook](../../../frontend/src/features/leaderboards/hooks/leaderboards.queries.ts) connects before subscribing when needed.
 - Feature code must not import `axios`, `react-hot-toast` or `@microsoft/signalr`.
 
 ## V2 target
 
-Done for structure; Phase 10 finishes the Astryx swap inside `shared/ui` ([design system](../../architecture/frontend-design-system.md)).
+Maintain shared controls through ui-sdk and Radix Slot ([design system](../../architecture/frontend-design-system.md)).
 
 ## Read next
 

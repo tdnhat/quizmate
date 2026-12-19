@@ -3,11 +3,11 @@ kind: fe-pattern
 name: list-states
 applies_to: [all]
 exemplar: [frontend/src/shared/ui/empty-state/empty-state.tsx, frontend/src/shared/ui/load-error/load-error.tsx, frontend/src/shared/ui/page-loader/page-loader.tsx, frontend/src/features/curriculum-management/views/subject-table.view.tsx]
-target: "every list renders loading, none yet, no results and error — Frontend V2 plan §12 rule 12"
+target: "every list renders loading, none yet, no results and error"
 related: [frontend/patterns/query-hooks, frontend/patterns/page-and-container]
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 
 ## When

@@ -12,12 +12,12 @@ The library features Treasure Island above topic practice. Saved island and star
 
 Students can enable Developer mode in `/settings` and follow Open Arcade. `VITE_ARCADE_PRACTICE` sets the initial default only. Practice history and review are independent of Solo results.
 
-- [Game rules and practice flow](12-arcade-redesign-plan.md)
+- [Original plan and game rules](12-arcade-redesign-plan.md)
 - [API, data model and import](14-arcade-api.md)
 - [Frontend routes and session recovery](15-arcade-frontend.md)
-- [Validation, remaining pilot checks and rollback](16-arcade-validation-and-rollout.md)
+- [Historical validation and proposed rollout](16-arcade-validation-and-rollout.md)
 - [Arcade UI/UX upgrade plan](17-arcade-ux-plan.md)
-- [Treasure Island](18-treasure-island.md) at `/__arcade` is the development-only Phaser adventure.
+- [Treasure Island](18-treasure-island.md) at `/__arcade` is the development prototype. The Student route above uses a separate campaign save.
 - [Classic prototype](13-arcade-prototype.md) at `/__arcade/classic` uses fixtures.
 
 ## Earlier Solo pilot
@@ -25,6 +25,6 @@ Students can enable Developer mode in `/settings` and follow Open Arcade. `VITE_
 Historical references only. The Solo pilot and its build flag have been removed.
 
 - [Pilot scope, acceptance criteria and rollback](solo/pilot.md)
-- [Engineering checks and pilot metrics](solo/testing.md)
-- [Local lab and observations](solo/lab.md)
-- [Game compatibility and concepts](solo/game-design.md) and [research](solo/research.md)
+- [Engineering checks and pilot metrics](solo/pilot.md#testing-and-metrics)
+- [Local lab and observations](solo/pilot.md#solo-arcade-lab)
+- [Game compatibility and concepts](solo/pilot.md#game-design) and [research](solo/pilot.md#research-and-design-decisions)

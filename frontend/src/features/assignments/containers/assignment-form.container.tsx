@@ -1,12 +1,15 @@
 import { SelectField, SelectOption } from '@/shared/ui/select-field';
 import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { APP_ROUTES } from '@/config/app-routes';
 import { MemberPicker, useClassroomMembers, useClassroomGroups } from '@/features/classrooms';
 import { useMyQuizzes } from '@/features/library';
 import { getApiErrorMessage } from '@/shared/api/api-error';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
 import { FormField } from '@/shared/forms/form-field';
+import { Button } from '@/shared/ui/button';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Input } from '@/shared/ui/input';
 import { Textarea } from '@/shared/ui/textarea';
@@ -19,7 +22,13 @@ import { schema, defaults, toInput } from '../configurations/assignment.schema';
 import { useSaveAssignment } from '../hooks/assignments.queries';
 import type { Assignment } from '../models/response/assignment.response';
 
-function PublishedPicker({ id, change }: { id: number; change: (id: number) => void }) {
+function PublishedPicker({
+	id,
+	change,
+}: {
+	id: number;
+	change: (id: number, quizTitle?: string) => void;
+}) {
 	const [search, setSearch] = useState('');
 	const [page, setPage] = useState(1);
 	const q = useMyQuizzes({ status: 'Published', page, pageSize: 8, search: search || undefined });
@@ -47,7 +56,11 @@ function PublishedPicker({ id, change }: { id: number; change: (id: number) => v
 						aria-label={M.quiz}
 						value={id || ''}
 						disabled={q.isFetching}
-						onChange={(e) => change(Number(e))}
+						onChange={(e) => {
+							const nextId = Number(e);
+							const chosen = items.find((item) => item.id === nextId);
+							change(nextId, chosen?.title);
+						}}
 					>
 						<SelectOption value="">{M.choose}</SelectOption>
 						{items.map((item) => (
@@ -56,7 +69,15 @@ function PublishedPicker({ id, change }: { id: number; change: (id: number) => v
 							</SelectOption>
 						))}
 					</SelectField>
-					{!q.isFetching && !items.length && <p>{M.emptyQuiz}</p>}
+					{!q.isFetching && !items.length && (
+						<div className="space-y-2 rounded-md border border-border-subtle bg-surface-subtle p-3 text-sm">
+							<p className="font-medium text-text-primary">{M.emptyQuiz}</p>
+							<p className="text-text-secondary">{M.emptyQuizHint}</p>
+							<Button asChild variant="outline" size="sm">
+								<Link to={APP_ROUTES.quizCreate}>{M.goToStudio}</Link>
+							</Button>
+						</div>
+					)}
 					<Pagination
 						page={page}
 						pageSize={8}
@@ -95,6 +116,7 @@ export function AssignmentForm({
 	const groups = useClassroomGroups(roomId, target === 'Group');
 	const members = useClassroomMembers(roomId, target === 'SelectedStudents');
 	const active = members.data?.filter((m) => m.status === 'Active') ?? [];
+	const selectedGroup = target === 'Group' ? groups.data?.find((g) => g.id === group) : undefined;
 	const validTarget =
 		target === 'WholeClass' ||
 		(target === 'Group'
@@ -140,7 +162,19 @@ export function AssignmentForm({
 			onSubmit={submit}
 		>
 			<div className="max-h-[60dvh] space-y-4 overflow-y-auto p-1">
-				{a ? <p>{a.quizTitle}</p> : <PublishedPicker id={quizId} change={setQuiz} />}
+				{a ? (
+					<p>{a.quizTitle}</p>
+				) : (
+					<PublishedPicker
+						id={quizId}
+						change={(nextId, quizTitle) => {
+							setQuiz(nextId);
+							if (quizTitle && !form.getValues('title').trim()) {
+								form.setValue('title', quizTitle, { shouldValidate: true });
+							}
+						}}
+					/>
+				)}
 				<FormField control={control} name="title" label={M.name} required>
 					{(field, p) => <Input {...field} {...p} maxLength={200} />}
 				</FormField>
@@ -174,13 +208,18 @@ export function AssignmentForm({
 									</SelectOption>
 									{groups.data?.map((g) => (
 										<SelectOption key={g.id} value={g.id}>
-											{g.name}
+											{M.groupOption(g.name, g.studentIds.length)}
 										</SelectOption>
 									))}
 								</SelectField>
 							)}
 						</FormField>
 					))}
+				{target === 'Group' && selectedGroup && selectedGroup.studentIds.length === 0 && (
+					<p role="status" className="text-xs font-medium text-warning">
+						{M.emptyGroupWarning}
+					</p>
+				)}
 				{target === 'SelectedStudents' &&
 					(members.isError ? (
 						<LoadError mode="inline" onRetry={() => void members.refetch()} />
@@ -197,11 +236,17 @@ export function AssignmentForm({
 									disabled={save.isPending}
 									ids={field.value}
 									onChange={field.onChange}
+									emptyMessage={M.noActiveStudents}
 								/>
 							)}
 						</FormField>
 					))}
-				<FormField control={control} name="mode" label={M.mode}>
+				<FormField
+					control={control}
+					name="mode"
+					label={M.mode}
+					description={M.modeDescriptions[mode]}
+				>
 					{(field, p) => (
 						<SelectField {...field} {...p}>
 							{Object.entries(M.modes).map(([k, v]) => (
@@ -227,16 +272,31 @@ export function AssignmentForm({
 					['shuffleQuestions', 'shuffleAnswers', 'showCorrectAnswersAfterDue'] as const
 				).map((name) =>
 					name === 'showCorrectAnswersAfterDue' && mode !== 'Exam' ? null : (
-						<FormField key={name} control={control} name={name} label={M[name]}>
-							{(field, p) => (
-								<Checkbox
-									{...p}
-									checked={field.value}
-									onCheckedChange={field.onChange}
-									aria-label={M[name]}
-								/>
-							)}
-						</FormField>
+						<Controller
+							key={name}
+							control={control}
+							name={name}
+							render={({ field }) => {
+								const checkboxId = `assignment-${name}`;
+								return (
+									<div className="flex items-center gap-3 py-1">
+										<Checkbox
+											id={checkboxId}
+											checked={field.value}
+											onCheckedChange={(checked) =>
+												field.onChange(Boolean(checked))
+											}
+										/>
+										<label
+											htmlFor={checkboxId}
+											className="cursor-pointer text-sm text-text-primary"
+										>
+											{M[name]}
+										</label>
+									</div>
+								);
+							}}
+						/>
 					),
 				)}
 				{save.error && <p role="alert">{getApiErrorMessage(save.error)}</p>}

@@ -6,7 +6,7 @@ This knowledge base describes the frontend **as built** on this branch (the Fron
 
 ## 1. What this is
 
-`frontend/` is a single-page React + TypeScript app built by Vite, styled with Tailwind 4 and semantic tokens, with shared UI built with `@ui-sdk/react` and Radix primitives. It talks to the backend through one axios instance (`httpClient`) and one SignalR connection (`realtimeClient`). Checks: `npm run lint` (ESLint with layer boundaries), `npm run test` (Vitest), `npm run check:tailwind`, `npm run build`. Per `AGENTS.md`, run them only when asked.
+`frontend/` is a single-page React + TypeScript app built by Vite, styled with Tailwind 4 and semantic tokens, with shared UI built with `@ui-sdk/react` and Radix Slot. It talks to the backend through one axios instance (`httpClient`) and one SignalR connection (`realtimeClient`). Checks: `npm run lint` (ESLint with layer boundaries), `npm run test` (Vitest), `npm run check:tailwind`, `npm run build`. Per `AGENTS.md`, run them only when asked.
 
 | Concern | Library | Where |
 |---|---|---|
@@ -37,15 +37,15 @@ src/
   test/       setup.ts
 ```
 
-Dependencies flow `config → lib → shared → shared/ui → features → layouts → app`, enforced by `no-restricted-imports` in `frontend/eslint.config.js`. Features import each other only through `@/features/<f>` (`index.ts`); the router imports only `@/features/<f>/lazy`. Only `shared/api` may import `axios` and `@microsoft/signalr`; only `shared/notify` may import `react-hot-toast`.
+Dependencies flow `config → lib → shared → shared/ui → features → layouts → app`, enforced by `no-restricted-imports` in `frontend/eslint.config.js`. Features import each other only through `@/features/<f>` (`index.ts`); prefer `@/features/<f>/lazy` for new route imports. Only `shared/api` may import `axios` and `@microsoft/signalr`; only `shared/notify` may import `react-hot-toast`.
 
 ## 3. How a feature is laid out
 
-Copy `frontend/src/features/curriculum-management/` (the reference feature, plan §11):
+Copy `frontend/src/features/curriculum-management/` (the reference feature):
 
 - `api/<f>.api.ts`: async functions over `httpClient`, URLs from `api-endpoints.ts`, returning response models.
 - `models/`: request and response types matching `kb/api/dtos.json`; `view/` for URL filters and view state.
-- `configurations/`: `messages.const.ts` (all visible English copy), zod schemas, table columns.
+- `configurations/`: `messages.const.ts` (localized display copy), zod schemas, table columns.
 - `hooks/`: `<f>.keys.ts` (key factory from `all`), `<f>.queries.ts` (one hook per query or mutation), reducers with `createInitialState()`.
 - `containers/`: call hooks, own dialogs, navigate, notify. `views/`: props in, callbacks out; never import `api/` or `hooks/`.
 - `index.ts`: what other features may use. `lazy.ts`: route pages.
@@ -78,32 +78,32 @@ Copy `frontend/src/features/curriculum-management/` (the reference feature, plan
 
 ## 5. Routes and auth
 
-`fe-routes` prints the composed table. Shape: `/` under `PublicLayout`; `/join/:joinCode` and `/quizzes/participate/:sessionId` under `PlayLayout` with no guard (guests play); `/login`, `/register` under `RequireGuest` > `AuthLayout`; every other page under `RequireAuth` > `AppLayout`; `/admin/curriculum` also under `RequireRole role="Admin"`; `/forbidden`, `/404` and `*` at the root; `/__ui` (shared UI gallery) in dev builds only.
+Use `fe-routes` for discovery and verify nesting in the [router](../../frontend/src/app/router.tsx). The [app shell](areas/app-shell.md) lists public and protected branches. A layout alone does not determine access.
 
-The token lives in `localStorage` (`frontend/src/shared/auth/token-storage.ts`); `httpClient` adds it unless the call sets `authMode: 'guest'` (per-session guest token from `guest-token-storage.ts`) or `'none'`. A 401 clears the session and redirects to `/login?returnUrl=`.
+The token lives in `localStorage` (`frontend/src/shared/auth/token-storage.ts`); `httpClient` adds it unless the call sets `authMode: 'guest'` (per-session guest token from `guest-token-storage.ts`) or `'none'`. See [account](areas/account.md) for 401 handling and exceptions.
 
 ## 6. Data and the backend
 
 - **Every call site is joined to a backend operation**: `fe-api <text>` lists them; `python3 tools/kb.py show <operationId>` prints the frontend callers under the backend contract; `fe-api --uncalled` lists operations no screen uses (admin quiz list, single-item reads, legacy create/update). Before changing a contract, run `show <operationId>` and update every caller.
 - **Server data only in TanStack Query**, keys only from factories, invalidation through the narrowest key; a mutation that affects another feature invalidates that feature's exported `<f>Keys.all`.
-- **Errors**: `httpClient` turns every failure into `ApiError` with the user-facing message already chosen (plan Appendix A.3); the global `onError` calls `notify.error` once.
+- **Errors**: `httpClient` turns every failure into `ApiError` with the user-facing message already chosen; the global `onError` calls `notify.error` once.
 
 ## 7. Realtime
 
 One message shape, `WebSocketMessage { action, data { messageContentType, message } }`, on the client method `ReceiveMessage`. Codes in `frontend/src/shared/api/realtime/realtime-codes.ts`: 0–2 control, 100–107 session, 200 leaderboard, 300–301 publish. Clients never call hub methods: they send REST requests (with `Ws-Connection-Id` once connected) and the backend pushes to that connection or its groups. A screen calls `realtimeClient.connect(token)`, listens with `useRealtime`, and writes pushes into the Query cache. `fe-api <CodeName>` lists the files that handle a code.
 
-## 8. Phase 11 rules
+## 8. Verification rules
 
-- **No silent failures** (plan §12 rule 17, A.8 rule 6): no bare `.catch(() => {})`. Requests outside Query rethrow, call `notify.error`, set a visible state, or carry a one-line comment saying why ignoring is safe. The `silentCatches` metric per area in `kb/frontend/areas.json` tracks empty catch bodies (comment-only ones included); it must not grow.
+- **No silent failures**: no bare `.catch(() => {})`. Requests outside Query rethrow, call `notify.error`, set a visible state, or carry a one-line comment saying why ignoring is safe. The `silentCatches` metric per area in `kb/frontend/areas.json` tracks empty catch bodies (comment-only ones included); it must not grow.
 - **One validator per rule set** (rule 18): a rule the backend also checks lives in one pure function (quiz-studio's `validateForPublish`); client results and the backend's `errors[]` render the same way, and the backend's answer is final.
 - **Verify by flow and role** (rule 19): a change to a user flow updates its rows in [frontend/VERIFICATION.md](../../frontend/VERIFICATION.md).
-- **Gates**: Phase 11 runs lint, tests, the Tailwind check and the build (`npm run check` in `frontend/`) plus `python3 tools/kb.py check` on pull requests (plan §13 Phase 11).
+- **Gates** follow the [frontend workflow](../../frontend/README.md).
 
 ## 9. UI, copy and states
 
 - **Look**: keep QuizMate's current look; semantic token classes only (`bg-surface`, `text-text-primary`, `bg-brand`). See the [design system](../architecture/frontend-design-system.md).
 - **Components**: compose from `frontend/src/shared/ui/`; `fe-show <Name>` prints importers and the overlay judgement (current, legacy, duplicate, dead).
-- **Copy**: English, in `messages.const.ts` per feature; nouns from the [glossary](../../glossary.md).
+- **Copy**: English and Vietnamese via `localize`, in `messages.const.ts` per feature; nouns from the [glossary](../../glossary.md).
 - **States**: loading, none yet, no results, error on every list ([list states](patterns/list-states.md)).
 - **Review**: before handing off a screen change, apply the [UI review workflow](../architecture/frontend-ui-review.md).
 
@@ -131,7 +131,7 @@ One message shape, `WebSocketMessage { action, data { messageContentType, messag
 ## 12. Hazards
 
 - Guest participants have **negative** `userId`s; key session lists by `participantId`.
-- `useRealtime` does not connect; the leaderboard on quiz detail gets pushes only if another screen in the tab connected.
+- `useRealtime` does not connect; `useQuizLeaderboard` connects before subscribing when needed.
 - Quiz writes use the shared cache prefix in `frontend/src/shared/api/library-key.ts`. Importing the Library barrel here would reintroduce a cycle through Studio and quiz queries.
 - Backend timestamps may lack an offset; parse with `parseServerDate` (`frontend/src/lib/server-date.ts`).
 - Data cached under two key factories (discover vs quizzes and curriculum) does not refresh together.

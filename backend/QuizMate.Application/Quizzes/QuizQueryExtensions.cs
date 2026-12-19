@@ -37,8 +37,9 @@ namespace QuizMate.Application.Quizzes
             var search = filter.Search;
             if (!string.IsNullOrEmpty(search))
             {
-                quizzes = quizzes.WhereContent(published, quiz => quiz.Title.Contains(search) ||
-                    (quiz.Description != null && quiz.Description.Contains(search)));
+                quizzes = quizzes.WhereContent(published, quiz => quiz.Title.Contains(search)
+                    || (quiz.Description != null && quiz.Description.Contains(search))
+                    || (quiz.Subject != null && quiz.Subject.Name.Contains(search)));
             }
             if (filter.EducationStage.HasValue)
             {

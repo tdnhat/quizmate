@@ -4,10 +4,10 @@ area: account
 routes: ["/login", "/register", "/settings"]
 backend_areas: [account]
 exemplar: frontend/src/features/account/containers/login.container.tsx
-target: "features/account (login, register, settings) — Frontend V2 plan §6"
+target: "features/account (login, register, settings)"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns
@@ -34,16 +34,16 @@ Signing in, registering, and the signed-in user's settings: profile, avatar, pas
 
 ## Routes and access
 
-`/login` and `/register` sit under `RequireGuest` + `AuthLayout`; a signed-in user is sent on. `/settings` sits under `RequireAuth` + `AppLayout`. A 401 anywhere clears the session through the handler registered in `frontend/src/app/router.tsx` and redirects to `/login?returnUrl=`.
+`/login` and `/register` sit under `RequireGuest` + `AuthLayout`; a signed-in user is sent on. `/settings` sits under `RequireAuth` + `AppLayout`. For a 401, [httpClient](../../../frontend/src/shared/api/http-client.ts) invokes the session handler only for non-guest requests with a stored access token and no handling already in progress. [UnauthorizedBridge](../../../frontend/src/app/route-providers.tsx) clears the session and redirects to login with a return URL, except on the upgrade completion page where it skips redirection.
 
 ## Hazards
 
 - Login and register responses are flat `UserResponse` objects that carry `token`; do not read `result.user`.
-- Never check e-mail or user-name uniqueness on the client; submit and map the 409 (plan Appendix A.3).
+- Never check e-mail or user-name uniqueness on the client; submit and map the 409.
 
 ## V2 target
 
-Done for the folder layout. Remaining: keep the sign-in, register and settings rows of the verification table (`VERIFICATION.md` in `frontend/`, added in Phase 11) current (plan §12 rule 19).
+Keep the sign-in, register and settings rows of the verification table (`VERIFICATION.md` in `frontend/`) current.
 
 ## Read next
 

@@ -39,9 +39,17 @@ export function MatrixDialog({ close, initial }: { initial?: SubjectResponse; cl
 	const [subject, setSubject] = useState<SubjectResponse | null>(initial ?? null);
 	const topics = useTopics(subject?.id);
 	const [rules, set] = useState<Rule[]>([emptyRule()]);
-	const update = (index: number, patch: Partial<Rule>) =>
-		set((rows) => rows.map((r, i) => (i === index ? { ...r, ...patch } : r)));
 	const { generate } = useBankMutations();
+	const update = (index: number, patch: Partial<Rule>) => {
+		if (generate.error) generate.reset();
+		set((rows) => rows.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+	};
+	const matrixError = (() => {
+		if (!generate.error) return null;
+		const message = getApiErrorMessage(generate.error);
+		const match = /requested (\d+), found (\d+)/i.exec(message);
+		return match ? M.insufficientQuestions(Number(match[1]), Number(match[2])) : message;
+	})();
 	const valid =
 		!!subject &&
 		!!title.trim() &&
@@ -92,19 +100,29 @@ export function MatrixDialog({ close, initial }: { initial?: SubjectResponse; cl
 						required
 						maxLength={200}
 						value={title}
-						onChange={(e) => setTitle(e.target.value)}
+						onChange={(e) => {
+							if (generate.error) generate.reset();
+							setTitle(e.target.value);
+						}}
 					/>
 				</label>
 				<SubjectPickerContainer
 					idPrefix="matrix"
 					subjectId={subject?.id}
 					onSubjectChange={(s) => {
+						if (generate.error) generate.reset();
 						if (s?.id !== subject?.id)
 							set((rows) => rows.map((r) => ({ ...r, topicId: null })));
 						setSubject(s);
 					}}
 				/>
-				<ScopeField value={scope} change={setScope} />
+				<ScopeField
+					value={scope}
+					change={(nextScope) => {
+						if (generate.error) generate.reset();
+						setScope(nextScope);
+					}}
+				/>
 				{topics.isError && (
 					<LoadError mode="inline" onRetry={() => void topics.refetch()} />
 				)}
@@ -150,7 +168,10 @@ export function MatrixDialog({ close, initial }: { initial?: SubjectResponse; cl
 							<Button
 								type="button"
 								variant="outline"
-								onClick={() => set((rows) => rows.filter((_, j) => j !== i))}
+								onClick={() => {
+									if (generate.error) generate.reset();
+									set((rows) => rows.filter((_, j) => j !== i));
+								}}
 							>
 								{M.drop}
 							</Button>
@@ -160,7 +181,10 @@ export function MatrixDialog({ close, initial }: { initial?: SubjectResponse; cl
 				<Button
 					type="button"
 					variant="outline"
-					onClick={() => set([...rules, emptyRule()])}
+					onClick={() => {
+						if (generate.error) generate.reset();
+						set([...rules, emptyRule()]);
+					}}
 				>
 					{M.add}
 				</Button>
@@ -169,7 +193,7 @@ export function MatrixDialog({ close, initial }: { initial?: SubjectResponse; cl
 			<p className="font-semibold" role="status">
 				{M.total} {rules.reduce((n, r) => n + (r.count || 0), 0)}
 			</p>
-			{generate.error && <p role="alert">{getApiErrorMessage(generate.error)}</p>}
+			{matrixError && <p role="alert">{matrixError}</p>}
 		</FormDialog>
 	);
 }

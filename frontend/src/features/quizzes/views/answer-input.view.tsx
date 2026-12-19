@@ -1,14 +1,15 @@
+import { useRef } from 'react';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { IconButton } from '@/shared/ui/icon-button';
-import { cn } from '@/lib/cn';
-import { ArrowDown, ArrowUp, Check } from '@/shared/icons';
-import { ActionButton, Button } from '@/shared/ui/button';
+import { AnswerOption } from '@/shared/ui/answer-option';
+import { ArrowDown, ArrowUp } from '@/shared/icons';
+import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { ANSWER_INPUT_MESSAGES } from '../configurations/messages.const';
 import type { AnswerableQuestion, AnswerValue } from '../models/view/answer-input.model';
-import { moveOrderingItem, pickChoice } from '../utils/answer-input.utility';
+import { formatAnswerText, moveOrderingItem, pickChoice } from '../utils/answer-input.utility';
 
 export interface AnswerInputViewProps {
 	question: AnswerableQuestion;
@@ -63,40 +64,15 @@ function AnswerInputBody({
 					{question.answers.map((answer) => {
 						const isSelected = selected.includes(answer.id);
 						return (
-							<ActionButton
+							<AnswerOption
 								key={answer.id}
-								type="button"
-								aria-pressed={isSelected}
+								text={formatAnswerText(question.questionType, answer.text)}
+								selected={isSelected}
+								multiple={question.questionType === 'MultipleChoice'}
+								compact={liveTiles}
 								disabled={disabled}
-								onClick={() =>
-									onChange(pickChoice(question.questionType, value, answer.id))
-								}
-								className={cn(
-									'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-left text-sm motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60',
-									liveTiles && 'min-h-16 min-w-0 gap-2 px-2.5',
-									isSelected
-										? 'border-brand bg-brand-subtle font-medium text-brand-hover'
-										: 'border-border-default bg-surface text-text-primary hover:bg-surface-subtle',
-								)}
-							>
-								<span
-									aria-hidden="true"
-									className={cn(
-										'grid size-5 shrink-0 place-items-center border',
-										question.questionType === 'MultipleChoice'
-											? 'rounded-sm'
-											: 'rounded-full',
-										isSelected
-											? 'border-brand bg-brand text-brand-foreground'
-											: 'border-input',
-									)}
-								>
-									{isSelected && <Check className="size-3.5" />}
-								</span>
-								<span className="min-w-0 [overflow-wrap:anywhere]">
-									{answer.text}
-								</span>
-							</ActionButton>
+								onSelect={() => onChange(pickChoice(question.questionType, value, answer.id))}
+							/>
 						);
 					})}
 				</div>
@@ -138,6 +114,11 @@ function AnswerInputBody({
 				<div className="space-y-2.5">
 					{question.answers.map((answer) => {
 						const id = `answer-match-${question.id}-${answer.id}`;
+						const usedElsewhere = new Set(
+							Object.entries(matches)
+								.filter(([rowId, text]) => Number(rowId) !== answer.id && Boolean(text))
+								.map(([, text]) => text),
+						);
 						return (
 							<div
 								key={answer.id}
@@ -166,7 +147,11 @@ function AnswerInputBody({
 									</SelectTrigger>
 									<SelectContent>
 										{question.matchOptions.map((option) => (
-											<SelectItem key={option} value={option}>
+											<SelectItem
+												key={option}
+												value={option}
+												disabled={usedElsewhere.has(option)}
+											>
 												{option}
 											</SelectItem>
 										))}
@@ -180,73 +165,13 @@ function AnswerInputBody({
 		}
 
 		case 'Ordering': {
-			const byId = new Map(question.answers.map((answer) => [answer.id, answer]));
-			const isSet = value?.kind === 'ordering';
-			const order = isSet ? value.answerIds : question.answers.map((answer) => answer.id);
 			return (
-				<div className="space-y-2.5">
-					<ol className="space-y-2">
-						{order.map((answerId, index) => {
-							const text = byId.get(answerId)?.text ?? '';
-							return (
-								<li
-									key={answerId}
-									className="flex items-center gap-2 rounded-lg border border-border-default bg-surface px-3 py-2 text-sm text-text-primary"
-								>
-									<span className="w-6 font-mono text-xs text-text-muted">
-										{index + 1}.
-									</span>
-									<span className="flex-1">{text}</span>
-									<IconButton
-										type="button"
-										className="md:size-8"
-										disabled={disabled || index === 0}
-										disabledReason={disabled ? undefined : UI_MESSAGES.firstItem}
-										label={ANSWER_INPUT_MESSAGES.moveUp(text)}
-										onClick={() =>
-											onChange({
-												kind: 'ordering',
-												answerIds: moveOrderingItem(order, index, -1),
-											})
-										}
-									>
-										<ArrowUp className="h-4 w-4" aria-hidden="true" />
-									</IconButton>
-									<IconButton
-										type="button"
-										className="md:size-8"
-										disabled={disabled || index === order.length - 1}
-										disabledReason={disabled ? undefined : UI_MESSAGES.lastItem}
-										label={ANSWER_INPUT_MESSAGES.moveDown(text)}
-										onClick={() =>
-											onChange({
-												kind: 'ordering',
-												answerIds: moveOrderingItem(order, index, 1),
-											})
-										}
-									>
-										<ArrowDown className="h-4 w-4" aria-hidden="true" />
-									</IconButton>
-								</li>
-							);
-						})}
-					</ol>
-					{isSet ? (
-						<p className="text-xs text-text-muted">
-							{ANSWER_INPUT_MESSAGES.orderSaved}
-						</p>
-					) : (
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							disabled={disabled}
-							onClick={() => onChange({ kind: 'ordering', answerIds: order })}
-						>
-							{ANSWER_INPUT_MESSAGES.keepOrderButton}
-						</Button>
-					)}
-				</div>
+				<OrderingInput
+					question={question}
+					value={value}
+					onChange={onChange}
+					disabled={disabled}
+				/>
 			);
 		}
 
@@ -257,4 +182,90 @@ function AnswerInputBody({
 				</p>
 			);
 	}
+}
+
+function OrderingInput({
+	question,
+	value,
+	onChange,
+	disabled,
+}: Pick<AnswerInputViewProps, 'question' | 'value' | 'onChange' | 'disabled'>) {
+	const listRef = useRef<HTMLOListElement>(null);
+	const byId = new Map(question.answers.map((answer) => [answer.id, answer]));
+	const isSet = value?.kind === 'ordering';
+	const order = isSet ? value.answerIds : question.answers.map((answer) => answer.id);
+
+	const move = (answerId: number, index: number, delta: -1 | 1) => {
+		const nextIndex = index + delta;
+		const nextOrder = moveOrderingItem(order, index, delta);
+		onChange({ kind: 'ordering', answerIds: nextOrder });
+
+		const hitStart = delta === -1 && nextIndex === 0;
+		const hitEnd = delta === 1 && nextIndex === nextOrder.length - 1;
+		if (hitStart || hitEnd) {
+			const fallbackDir = hitStart ? 'down' : 'up';
+			requestAnimationFrame(() => {
+				const target = listRef.current?.querySelector<HTMLButtonElement>(
+					`button[data-order-move="${answerId}-${fallbackDir}"]`,
+				);
+				target?.focus();
+			});
+		}
+	};
+
+	return (
+		<div className="space-y-2.5">
+			<ol ref={listRef} className="space-y-2">
+				{order.map((answerId, index) => {
+					const text = byId.get(answerId)?.text ?? '';
+					return (
+						<li
+							key={answerId}
+							className="flex items-center gap-2 rounded-lg border border-border-default bg-surface px-3 py-2 text-sm text-text-primary"
+						>
+							<span className="w-6 font-mono text-xs text-text-muted">
+								{index + 1}.
+							</span>
+							<span className="flex-1">{text}</span>
+							<IconButton
+								type="button"
+								className="size-10"
+								data-order-move={`${answerId}-up`}
+								disabled={disabled || index === 0}
+								disabledReason={disabled ? undefined : UI_MESSAGES.firstItem}
+								label={ANSWER_INPUT_MESSAGES.moveUp(text)}
+								onClick={() => move(answerId, index, -1)}
+							>
+								<ArrowUp className="h-4 w-4" aria-hidden="true" />
+							</IconButton>
+							<IconButton
+								type="button"
+								className="size-10"
+								data-order-move={`${answerId}-down`}
+								disabled={disabled || index === order.length - 1}
+								disabledReason={disabled ? undefined : UI_MESSAGES.lastItem}
+								label={ANSWER_INPUT_MESSAGES.moveDown(text)}
+								onClick={() => move(answerId, index, 1)}
+							>
+								<ArrowDown className="h-4 w-4" aria-hidden="true" />
+							</IconButton>
+						</li>
+					);
+				})}
+			</ol>
+			{isSet ? (
+				<p className="text-xs text-text-muted">{ANSWER_INPUT_MESSAGES.orderSaved}</p>
+			) : (
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					disabled={disabled}
+					onClick={() => onChange({ kind: 'ordering', answerIds: order })}
+				>
+					{ANSWER_INPUT_MESSAGES.keepOrderButton}
+				</Button>
+			)}
+		</div>
+	);
 }

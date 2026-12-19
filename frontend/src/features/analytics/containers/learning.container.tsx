@@ -45,7 +45,9 @@ export default function LearningContainer() {
 					<Skeleton className="h-32" />
 				)}
 			</section>
-			<PracticeForm key={user?.id + '-' + f.subjectId} subjectId={f.subjectId} />
+			{f.subjectId && (
+				<PracticeForm key={user?.id + '-' + f.subjectId} subjectId={f.subjectId} />
+			)}
 			<section className="space-y-3">
 				<div className="flex flex-wrap justify-between gap-3">
 					<h2 className="text-xl font-semibold">{M.mistakes}</h2>

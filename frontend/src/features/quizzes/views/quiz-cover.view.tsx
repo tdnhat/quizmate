@@ -14,7 +14,12 @@ const drawings = {
 	history: <path d="M9 40 60 13l51 27Zm8 54h86M9 104h102M25 49v35m18-35v35m34-35v35m18-35v35M60 25v3" />,
 	geography: <><circle cx="60" cy="60" r="46" /><ellipse cx="60" cy="60" rx="21" ry="46" /><path d="M14 60h92M23 34q37 14 74 0M23 86q37-14 74 0" /></>,
 	code: <path d="M12 20h96v80H12ZM12 40h96M23 30h1m10 0h1M43 56 28 70l15 14m34-28 15 14-15 14M65 53 55 87" />,
-	general: <path d="M60 10 74 45l36 15-36 14-14 36-15-36-35-14 35-15ZM18 18h16m-8-8v16m61 67h16m-8-8v16" />,
+	general: <g fill="currentColor" stroke="none">
+		<rect x="12" y="12" width="42" height="42" rx="11" />
+		<rect x="66" y="12" width="42" height="42" rx="11" />
+		<rect x="12" y="66" width="42" height="42" rx="11" />
+		<path d="m69 87 13 13 24-30" fill="none" stroke="currentColor" strokeWidth="11" />
+	</g>,
 };
 
 const mathDrawings = [
@@ -26,16 +31,16 @@ const mathDrawings = [
 	<path key="math-4" d="M14 93 94 13l13 13-80 80ZM31 77l8 8m10-26 8 8m10-26 8 8m10-26 8 8M16 21h29L16 50ZM77 76h28m-14-14v28" />,
 ];
 
-const themes: [RegExp, keyof typeof drawings, string, string][] = [
-	[/math|toán|toan|algebra|geometry|hình học|phân số/i, 'math', '#3730a3', '#a5b4fc'],
-	[/vietnamese|literature|ngữ văn|tiếng việt|tieng-viet/i, 'books', '#9a3412', '#fdba74'],
-	[/english|tiếng anh|tieng-anh|grammar/i, 'english', '#6b21a8', '#d8b4fe'],
-	[/physics|vật l[íý]|vat-ly/i, 'physics', '#075985', '#67e8f9'],
-	[/chemistry|hóa|hoá|hoa-hoc/i, 'chemistry', '#115e59', '#5eead4'],
-	[/biology|sinh học|sinh-hoc|science/i, 'biology', '#166534', '#bef264'],
-	[/history|lịch sử|lich-su/i, 'history', '#92400e', '#fcd34d'],
-	[/geography|địa l[íý]|dia-ly/i, 'geography', '#155e75', '#7dd3fc'],
-	[/informatics|computer|tin học|tin-hoc|programming/i, 'code', '#5b21b6', '#c4b5fd'],
+const themes: [RegExp, keyof typeof drawings][] = [
+	[/math|toán|toan|algebra|geometry|hình học|phân số/i, 'math'],
+	[/vietnamese|literature|ngữ văn|tiếng việt|tieng-viet/i, 'books'],
+	[/english|tiếng anh|tieng-anh|grammar/i, 'english'],
+	[/physics|vật l[íý]|vat-ly/i, 'physics'],
+	[/chemistry|hóa|hoá|hoa-hoc/i, 'chemistry'],
+	[/biology|sinh học|sinh-hoc|science/i, 'biology'],
+	[/history|lịch sử|lich-su/i, 'history'],
+	[/geography|địa l[íý]|dia-ly/i, 'geography'],
+	[/informatics|computer|tin học|tin-hoc|programming/i, 'code'],
 ];
 
 export function QuizCoverView({ quiz }: { quiz: CoverQuiz }) {
@@ -44,37 +49,16 @@ export function QuizCoverView({ quiz }: { quiz: CoverQuiz }) {
 	const theme = themes.find(([pattern]) => pattern.test(primaryTopicName ?? ''))
 		?? themes.find(([pattern]) => pattern.test(subjectName + ' ' + subjectSlug));
 	const motif = theme?.[1] ?? 'general';
-	const ink = theme?.[2] ?? '#164e63';
-	const paper = theme?.[3] ?? '#67e8f9';
 	const variant = /phân số|fraction/i.test(primaryTopicName ?? '') ? 2 : id % 6;
-	const angle = [-12, 8, -6, 13, 0, -9][variant];
-	const x = [166, 140, 190, 154, 180, 132][variant];
 	return (
 		<div aria-hidden="true" className="absolute inset-0 overflow-hidden">
 			<svg
 				viewBox="0 0 320 180"
 				preserveAspectRatio="xMidYMid slice"
-				className="size-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
-				style={{ backgroundColor: ink }}
+				className="size-full bg-surface-muted text-brand-on-subtle"
 			>
-				<g fill={paper}>
-					<circle cx={x + 86} cy="146" r="115" opacity=".22" />
-					<circle cx={x - 124} cy="14" r="92" opacity=".14" />
-					<path d="M0 162Q74 116 155 150T320 124v56H0Z" opacity=".32" />
-				</g>
-				<g stroke={paper} fill="none" strokeWidth="3" strokeLinecap="round">
-					<path d="m24 91 10-11 10 11 10-11 10 11m197 35h20m-10-10v20M77 49h12m-6-6v12" />
-					<circle cx="248" cy="62" r="6" />
-					<circle cx="72" cy="123" r="4" />
-					<path d="M289 149l14-26 14 26Z" />
-				</g>
-				<g transform={`translate(${x} 94) rotate(${angle})`}>
-					<rect x="-56" y="-49" width="120" height="116" rx="23" fill={ink} opacity=".5" />
-					<rect x="-60" y="-58" width="120" height="116" rx="23" fill={paper} transform="rotate(14)" />
-					<rect x="-60" y="-58" width="120" height="116" rx="23" fill="#fffdf5" />
-					<g transform="translate(-48 -48) scale(.8)" color={ink} stroke="currentColor" fill="none" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
-						{motif === 'math' ? mathDrawings[variant] : drawings[motif]}
-					</g>
+				<g transform="translate(100 30)" stroke="currentColor" fill="none" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round">
+					{motif === 'math' ? mathDrawings[variant] : drawings[motif]}
 				</g>
 			</svg>
 			{thumbnail && failed !== thumbnail && (

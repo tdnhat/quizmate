@@ -1,6 +1,6 @@
 # QuizMate design system — source of truth
 
-> **Trạng thái: Canonical** (từ 2026-12-14). Mọi việc triển khai UI, thiết kế màn hình mới (kể cả Arcade) và review giao diện đều dựa vào thư mục này. Khi có mâu thuẫn với tài liệu khác, thư mục này thắng.
+> **Hiện hành về thiết kế.** Dùng tài liệu này cho nhận diện, token và quy tắc tương tác, kể cả Arcade. Tra [hướng dẫn triển khai](../../kb/architecture/frontend-design-system.md) để biết thư viện đang dùng. Preview minh họa thiết kế và không xác nhận trạng thái triển khai.
 
 - **Artifact (bản online, xem trực quan):** https://claude.ai/artifact/QGR5tifTUQ7QHFrttfwSW3
 - **Bản lưu trong repo:** [`artifact/`](artifact/), bản sao đúng từng file của thư mục `project/` trong artifact. Bản đã đồng bộ: `1797216655-64e0`, ngày 2026-12-14.

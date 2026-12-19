@@ -1,5 +1,7 @@
 # Treasure Island
 
+> **Bản thử.** Phần dưới mô tả route development. Xem [chiến dịch Student](../../kb/frontend/areas/arcade.md) để phân biệt cách lưu tiến độ.
+
 Trong môi trường frontend development, mở `/__arcade` để chơi hoặc `/__arcade/classic` để dùng bốn board cũ. Cả hai route nằm ngoài cờ practice. Không cần nhập challenge hay bật Solo. Prototype không ghi vào API Arcade.
 
 ## Hành trình

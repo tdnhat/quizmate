@@ -7,6 +7,12 @@ export const M = {
 	),
 	title: localize('Question bank', 'Ngân hàng câu hỏi'),
 	context: localize('Subject and topic', 'Môn học và chủ đề'),
+	activeFilters: (count: number) =>
+		isVietnamese ? `${count} bộ lọc` : `${count} ${count === 1 ? 'filter' : 'filters'}`,
+	gradeRequiresSubject: localize(
+		'Select a subject to filter questions by grade.',
+		'Chọn môn học để áp dụng bộ lọc theo khối.',
+	),
 	clear: localize('Clear filters', 'Xóa bộ lọc'),
 	list: localize('Questions', 'Câu hỏi'),
 	noMine: localize('You haven’t created any questions yet.', 'Bạn chưa tạo câu hỏi nào.'),
@@ -22,6 +28,10 @@ export const M = {
 		'Reduce the count or broaden this rule.',
 		'Giảm số lượng hoặc mở rộng điều kiện.',
 	),
+	insufficientQuestions: (requested: number, found: number) =>
+		isVietnamese
+			? `Không đủ câu hỏi phù hợp trong ngân hàng (yêu cầu ${requested}, hiện có ${found}).`
+			: `Not enough matching questions in the question bank (requested ${requested}, found ${found}).`,
 	new: localize('New question', 'Câu hỏi mới'),
 	edit: localize('Edit question', 'Sửa câu hỏi'),
 	details: localize('Question details', 'Chi tiết câu hỏi'),
@@ -52,7 +62,7 @@ export const M = {
 		'Some rules overlap. Each question can only be used once. Put more specific rules first.',
 		'Một số điều kiện trùng nhau. Mỗi câu chỉ được dùng một lần. Hãy đặt điều kiện cụ thể hơn lên trước.',
 	),
-	search: localize('Search questions', 'Tìm câu hỏi'),
+	search: localize('Search questions or #tag', 'Tìm câu hỏi hoặc #thẻ'),
 	tag: localize('Filter by tag', 'Lọc theo thẻ'),
 	tags: localize('Tags, separated by commas', 'Các thẻ cách nhau bằng dấu phẩy'),
 	empty: localize('No questions match these filters.', 'Không có câu hỏi phù hợp.'),
@@ -80,6 +90,7 @@ export const M = {
 	),
 	answers: localize('Answers', 'Đáp án'),
 	correct: localize('Correct', 'Đúng'),
+	chooseCorrect: localize('Choose the correct answer.', 'Hãy chọn đáp án đúng.'),
 	saveError: localize('Check the required fields.', 'Kiểm tra các trường bắt buộc.'),
 	rule: localize('Rule', 'Điều kiện'),
 	plain: localize('Plain text', 'Văn bản thuần'),

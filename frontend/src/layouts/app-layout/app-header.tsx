@@ -39,7 +39,7 @@ export function AppHeader({ menu }: { menu?: ReactNode }) {
 		navigate(APP_ROUTES.login, { replace: true });
 	};
 	return (
-		<header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b border-border-subtle bg-surface px-3 md:gap-4 md:px-6">
+		<header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b border-border-default bg-surface px-3 shadow-raised md:gap-4 md:px-6">
 			<Link
 				className="mr-auto inline-flex min-h-11 items-center rounded-control focus-visible:ring-2 focus-visible:ring-focus-ring"
 				to={isAuthenticated ? APP_ROUTES.home : APP_ROUTES.landing}

@@ -4,9 +4,14 @@ import { Input } from './input';
 import { Button } from './button';
 import { UI_MESSAGES } from './ui-messages.const';
 
-export function PasswordInput({ id, disabled, ...props }: Omit<ComponentProps<'input'>, 'type'>) {
+type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & {
+	purpose?: 'password' | 'confirmation' | 'newPassword';
+};
+
+export function PasswordInput({ id, disabled, purpose = 'password', ...props }: PasswordInputProps) {
 	const [visible, setVisible] = useState(false);
-	const label = visible ? UI_MESSAGES.passwordField.hide : UI_MESSAGES.passwordField.show;
+	const action = visible ? 'hide' : 'show';
+	const label = UI_MESSAGES.passwordField[purpose][action];
 	return (
 		<div className="relative min-w-0">
 			<Input
@@ -24,13 +29,14 @@ export function PasswordInput({ id, disabled, ...props }: Omit<ComponentProps<'i
 						size="sm"
 						disabled={disabled}
 						aria-controls={id}
+						aria-label={label}
 						className="absolute inset-y-0 right-0 h-11 min-w-16 text-brand"
 						onClick={() => setVisible((v) => !v)}
 					>
-						{label}
+						{UI_MESSAGES.passwordField[action]}
 					</Button>
 				</TooltipTrigger>
-				<TooltipContent>{label} password</TooltipContent>
+				<TooltipContent>{label}</TooltipContent>
 			</Tooltip>
 		</div>
 	);

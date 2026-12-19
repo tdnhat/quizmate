@@ -164,11 +164,9 @@ export function activeNavPath(groups: NavGroup[], pathname: string, state?: unkn
 }
 
 export const navLinkStyles = [
-	'relative flex items-center gap-3 rounded-md px-3 text-sm text-text-subtle hover:bg-surface-muted hover:text-text-primary',
+	'relative flex items-center gap-3 rounded-control px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-surface-muted hover:text-text-primary',
 	'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring',
-	'aria-[current=page]:bg-brand-subtle aria-[current=page]:font-semibold aria-[current=page]:text-brand-on-subtle',
-	'aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2 aria-[current=page]:before:left-0',
-	'aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-r-full aria-[current=page]:before:bg-brand-default',
+	'aria-[current=page]:bg-brand-subtle aria-[current=page]:font-bold aria-[current=page]:[&_svg]:stroke-[2.5] aria-[current=page]:text-brand-on-subtle',
 ];
 export const NAV_MESSAGES = {
 	main: localize('Main', 'Chính'),
@@ -195,7 +193,7 @@ export function buildLoginPath(pathname: string, search = ''): string {
 }
 
 export const mobileLabels: Partial<Record<string, string>> = {
-	[APP_ROUTES.quizzes]: localize('Quizzes', 'Đề thi'),
+	[APP_ROUTES.quizzes]: localize('Quizzes', 'Trắc nghiệm'),
 	[APP_ROUTES.learning]: localize('Progress', 'Tiến độ'),
 	[APP_ROUTES.assignments]: localize('Tasks', 'Bài tập'),
 	[APP_ROUTES.classrooms]: localize('Classes', 'Lớp học'),

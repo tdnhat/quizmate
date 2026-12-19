@@ -77,9 +77,16 @@ export interface QuizSessionJoinInfoResponse {
 	status: QuizSessionStatus | string;
 }
 
+export interface CurrentQuestionSubmissionResponse {
+	isCorrect: boolean;
+	points: number;
+	timeTaken: number | null;
+}
+
 export interface JoinQuizSessionResponse {
 	participant: QuizSessionParticipantJoinedMessage;
 	currentQuestion: LiveQuestionResponse | null;
+	currentQuestionSubmission?: CurrentQuestionSubmissionResponse | null;
 }
 
 /** Sent when the host finishes or ends the session, with the final standings. */

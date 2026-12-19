@@ -113,7 +113,7 @@ export function StudioSettingsPanelContainer({
 								field.onChange(e.target.value ? Number(e.target.value) : null)
 							}
 							type="number"
-							min={1}
+							min={0}
 							disabled={busy}
 						/>
 					)}

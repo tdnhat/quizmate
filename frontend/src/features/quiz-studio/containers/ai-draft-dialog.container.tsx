@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubjectPickerContainer } from '@/features/curriculum';
+import { localize } from '@/lib/language';
 import { isApiError } from '@/shared/api/api-error';
 import { FormField } from '@/shared/forms/form-field';
 import { applyApiFormErrors } from '@/shared/forms/use-api-form-errors';
@@ -51,6 +52,7 @@ export function AiDraftDialogContainer({
 }: AiDraftDialogContainerProps) {
 	const generateMutation = useGenerateAiDraftMutation();
 	const [context, setContext] = useState<AiDraftContext>(initialContext);
+	const [confirmedOverwrite, setConfirmedOverwrite] = useState(false);
 
 	const form = useForm<AiDraftFormValues>({
 		resolver: zodResolver(aiDraftSchema),
@@ -69,6 +71,7 @@ export function AiDraftDialogContainer({
 	const topicId = useWatch({ control: form.control, name: 'topicId' });
 
 	const handleSubmit = form.handleSubmit(async (values) => {
+		if (!confirmedOverwrite) return;
 		try {
 			const generated = await generateMutation.mutateAsync(
 				toGenerateQuizRequest(values, context),
@@ -77,6 +80,7 @@ export function AiDraftDialogContainer({
 			if (generated.missingQuestionCount) {
 				notify.info(QUIZ_STUDIO_MESSAGES.aiDialog.partial(generated.missingQuestionCount));
 			}
+			setConfirmedOverwrite(false);
 			onOpenChange(false);
 		} catch (error) {
 			if (isApiError(error)) {
@@ -106,10 +110,14 @@ export function AiDraftDialogContainer({
 	return (
 		<FormDialog
 			open={open}
-			onOpenChange={onOpenChange}
+			onOpenChange={(nextOpen) => {
+				if (!nextOpen) setConfirmedOverwrite(false);
+				onOpenChange(nextOpen);
+			}}
 			title={QUIZ_STUDIO_MESSAGES.aiDialog.title}
 			description={QUIZ_STUDIO_MESSAGES.aiDialog.description}
 			submitText={QUIZ_STUDIO_MESSAGES.aiDialog.submitText}
+			submitDisabled={!confirmedOverwrite}
 			isSubmitting={generateMutation.isPending}
 			isDirty={form.formState.isDirty}
 			onSubmit={handleSubmit}
@@ -217,6 +225,32 @@ export function AiDraftDialogContainer({
 					</div>
 				)}
 			/>
+
+			<div
+				role="note"
+				className="space-y-2 rounded-md border border-warning bg-warning-subtle p-3 text-sm text-text-primary"
+			>
+				<p>
+					{localize(
+						'Generating an AI draft will replace the current title, settings, and questions in this editor.',
+						'Tạo bản nháp bằng AI sẽ thay thế tiêu đề, cài đặt và toàn bộ câu hỏi đang mở trong trình soạn thảo.',
+					)}
+				</p>
+				<div className="flex items-center gap-2">
+					<Checkbox
+						id="ai-confirm-overwrite"
+						checked={confirmedOverwrite}
+						onCheckedChange={(checked) => setConfirmedOverwrite(Boolean(checked))}
+						disabled={generateMutation.isPending}
+					/>
+					<Label htmlFor="ai-confirm-overwrite" className="cursor-pointer">
+						{localize(
+							'I understand and want to replace the current draft.',
+							'Tôi hiểu và đồng ý thay thế bản nháp hiện tại.',
+						)}
+					</Label>
+				</div>
+			</div>
 		</FormDialog>
 	);
 }

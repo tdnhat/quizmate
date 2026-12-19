@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { subjectLabel } from '@/features/curriculum';
 import { questionLabel } from '@/shared/question-labels';
 import { DataTable } from '@/shared/ui/data-table';
@@ -29,17 +30,22 @@ export function SkillsView({
 }) {
 	const status = subject && data.hasPendingAnalytics ? <p role="status">{M.pending}</p> : null;
 	const rows = data.items.filter((s) => !topic || s.topicId === topic);
-	if (!rows.length)
+	if (!subject && !rows.length) return <p className="text-text-secondary">{M.chooseSubject}</p>;
+	if (!rows.length) {
+		const browseUrl = subject
+			? `${APP_ROUTES.quizzes}?subjectId=${subject}`
+			: APP_ROUTES.quizzes;
 		return (
 			status ?? (
 				<EmptyState
 					variant="none-yet"
-					title={!subject ? M.chooseSubject : data.hasAttempts ? M.noTopics : M.empty}
+					title={data.hasAttempts ? M.noTopics : M.empty}
 					description={M.startHint}
-					action={{ label: M.browse, to: APP_ROUTES.quizzes }}
+					action={{ label: M.browse, to: browseUrl }}
 				/>
 			)
 		);
+	}
 	return (
 		<>
 			{status}
@@ -128,7 +134,19 @@ export function MistakesView({ rows, onClear }: { rows: MistakeEntryResponse[]; 
 		<ul className="divide-y divide-border-default">
 			{rows.map((m) => (
 				<li className="space-y-2 py-4" key={m.id}>
-					<p className="whitespace-pre-wrap break-words font-medium">{m.questionText}</p>
+					{m.quizId ? (
+						<Link
+							to={APP_ROUTES.quizDetail(m.quizId)}
+							className="block whitespace-pre-wrap break-words font-medium text-text-primary underline-offset-2 hover:text-brand hover:underline"
+							aria-label={`${m.questionText} — ${M.viewQuiz}`}
+						>
+							{m.questionText}
+						</Link>
+					) : (
+						<p className="whitespace-pre-wrap break-words font-medium">
+							{m.questionText}
+						</p>
+					)}
 					<p className="text-sm">
 						{[m.topicName, questionLabel(m.cognitiveLevel), m.isResolved ? M.resolved : M.unresolved]
 							.filter(Boolean)

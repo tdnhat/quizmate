@@ -1,11 +1,11 @@
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
 import { cn } from '@/lib/cn';
-import { CheckCircle2, XCircle } from '@/shared/icons';
+import { ReviewedOption } from '@/shared/ui/answer-option';
 import { Badge } from '@/shared/ui/badge';
 import { QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
 import type { QuestionResponse } from '../models/response/quiz.response';
 import type { ResultAnswerResponse } from '../models/response/result.response';
-import { parseSubmittedPayload } from '../utils/answer-input.utility';
+import { formatAnswerText, parseSubmittedPayload } from '../utils/answer-input.utility';
 
 export interface ResultQuestionReviewViewProps {
 	studentName?: string;
@@ -189,43 +189,19 @@ function QuestionReviewBody({
 			);
 			return (
 				<div className="space-y-1.5">
-					{question.answers.map((answer) => {
-						const isChosen = chosen.has(answer.id);
-						return (
-							<div
-								key={answer.id}
-								className={cn(
-									'flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm',
-									answer.isCorrect
-										? 'border-success bg-success-subtle text-success-foreground'
-										: isChosen
-											? 'border-danger bg-danger-subtle text-danger-foreground'
-											: 'border-border-subtle bg-surface text-text-secondary',
-								)}
-							>
-								<span className="flex min-w-0 items-center gap-2 wrap-anywhere">
-									{answer.isCorrect ? (
-										<CheckCircle2
-											className="h-4 w-4 shrink-0"
-											aria-hidden="true"
-										/>
-									) : isChosen ? (
-										<XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-									) : null}
-									<span>{answer.text}</span>
-								</span>
-								<span className="text-xs font-medium">
-									{isChosen
-										? studentName
-											? QUIZ_RESULTS_MESSAGES.studentAnswerTag(studentName)
-											: QUIZ_RESULTS_MESSAGES.yourAnswerTag
-										: answer.isCorrect
-											? QUIZ_RESULTS_MESSAGES.correctAnswerTag
-											: ''}
-								</span>
-							</div>
-						);
-					})}
+					{question.answers.map((answer) => (
+						<ReviewedOption
+							key={answer.id}
+							text={formatAnswerText(question.questionType, answer.text)}
+							selected={chosen.has(answer.id)}
+							correct={answer.isCorrect}
+							correctLabel={QUIZ_RESULTS_MESSAGES.correctAnswerTag}
+							wrongLabel={QUIZ_RESULTS_MESSAGES.wrongAnswerTag}
+							selectionLabel={studentName
+								? QUIZ_RESULTS_MESSAGES.studentAnswerTag(studentName)
+								: QUIZ_RESULTS_MESSAGES.yourAnswerTag}
+						/>
+					))}
 				</div>
 			);
 		}

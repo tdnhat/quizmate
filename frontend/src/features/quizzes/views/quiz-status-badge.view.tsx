@@ -6,8 +6,7 @@ export function QuizStatusBadge({ status }: { status: string }) {
 		? ADMIN_MESSAGES.statuses[status]
 		: 'Unknown status';
 	return (
-		<StatusBadge tone={status === 'Published' ? 'success' : 'neutral'}>
-			<span aria-hidden="true" className="mr-1 size-1.5 rounded-full bg-current" />
+		<StatusBadge tone={status === 'Published' ? 'success' : status === 'Draft' ? 'warning' : 'neutral'}>
 			{label}
 		</StatusBadge>
 	);

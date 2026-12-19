@@ -2,24 +2,24 @@ import { cva } from 'class-variance-authority';
 import { controlFocus } from './control-styles';
 
 const secondaryStyles =
-	'border border-border-control bg-surface-default text-text-default hover:bg-surface-muted active:bg-surface-muted';
+	'tactile border border-border-control bg-surface-default text-text-default hover:border-brand-default hover:bg-brand-subtle active:bg-surface-muted';
 
 export const buttonVariants = cva(
 	[
 		controlFocus,
-		"inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-center text-sm leading-5 font-medium whitespace-normal break-words [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-		'transition-colors duration-(--duration-fast) active:duration-(--duration-instant) disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50',
+		"inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-control text-center text-sm leading-5 font-semibold whitespace-normal break-words [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+		'transition-[background-color,color,border-color,translate,box-shadow] duration-(--duration-fast) active:duration-(--duration-instant) disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50',
 	],
 	{
 		variants: {
 			variant: {
 				default:
-					'bg-brand-default text-text-on-brand hover:bg-brand-strong active:bg-brand-strong',
+					'tactile tactile-primary bg-brand-default text-text-on-brand hover:bg-brand-strong active:bg-brand-strong',
 				destructive:
 					'bg-destructive text-white hover:bg-destructive/90 active:bg-destructive/80',
 				outline: secondaryStyles,
 				secondary: secondaryStyles,
-				ghost: 'bg-transparent text-text-primary hover:bg-surface-muted',
+				ghost: 'bg-transparent text-text-primary hover:bg-brand-subtle active:bg-surface-muted',
 				link: 'bg-transparent text-primary underline-offset-4 hover:underline',
 			},
 			size: {

@@ -4,10 +4,10 @@ area: quizzes
 routes: ["/quizzes", "/quizzes/all", "/quizzes/:quizId", "/quizzes/:quizId/take", "/quizzes/:quizId/results/:resultId", "/quizzes/by-slug/:slug", "/admin/quizzes", "/admin/results", "/admin/results/:resultId"]
 backend_areas: [quizzes, results]
 exemplar: frontend/src/features/quizzes/containers/quiz-attempt.container.tsx
-target: "features/quizzes (browse, detail, take, results) — Frontend V2 plan §6"
+target: "features/quizzes (browse, detail, take, results)"
 owner: frontend
 status: as-built
-updated: 2026-12-14
+updated: 2026-12-19
 ---
 
 ## Owns
@@ -42,7 +42,7 @@ Browse and detail are public. Taking quizzes and reading results require authent
 
 ## Hazards
 
-- Runtime pages (take, results) must work on the **published** copy, never the draft; read the `quizmate-draft-publish` skill before changing which quiz they load.
+- Runtime pages (take, results) must work on the **published** copy, never the draft; read the [draft and publish pattern](../../patterns/draft-publish.md) before changing which quiz they load.
 - `ListQuizzesRequest` must match `kb/api/dtos.json` (`python3 tools/kb.py show ListQuizzesRequest`); the backend ignores unknown filter fields silently.
 - `quiz-detail.container.tsx` builds its save-toggle query and mutation inline instead of using library hooks.
 - Quiz mutations elsewhere (library, studio) do not invalidate `quizzesKeys`; browse lists refresh after `staleTime`.

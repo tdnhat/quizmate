@@ -60,7 +60,6 @@ export function useSaveDraftMutation() {
 			automatic?: boolean;
 		}) => (id ? quizStudioApi.saveDraft(id, request) : quizStudioApi.createDraft(request)),
 		onSuccess: (response, variables) => {
-			if (!variables.automatic) notify.success(QUIZ_STUDIO_MESSAGES.toasts.draftSaved);
 			void queryClient.invalidateQueries({
 				queryKey: quizStudioKeys.draft(response.id),
 				refetchType: 'none',
@@ -112,10 +111,12 @@ export function usePublishQuizMutation() {
 }
 
 export function useGenerateAiDraftMutation() {
+	const queryClient = useQueryClient();
 	return useMutation({
 		meta: { skipGlobalError: true },
 		mutationFn: (request: GenerateQuizRequest) => quizStudioApi.generateDraft(request),
 		onSuccess: () => {
+			invalidateQuizLists(queryClient);
 			notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);
 		},
 	});

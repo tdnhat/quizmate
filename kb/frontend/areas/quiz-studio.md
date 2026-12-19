@@ -4,15 +4,15 @@ area: quiz-studio
 routes: ["/quizzes/create", "/quizzes/:id/edit"]
 backend_areas: [quizzes, websockets]
 exemplar: frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx
-target: "features/quiz-studio (draft, AI draft, publish) with one publish validator — Frontend V2 plan §12 rule 18, §13 Phase 11"
+target: "features/quiz-studio (draft, AI draft, publish) with one publish validator"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 ## Owns
 
-Creating and editing quiz drafts (metadata, subject and primary topic, tags, questions of all six types, answers), AI draft generation, and publishing a draft to its published copy. Read the `quizmate-draft-publish` skill before changing publish or versioning.
+Creating and editing quiz drafts (metadata, subject and primary topic, tags, questions of all six types, answers), AI draft generation, and publishing a draft to its published copy. Read the [draft and publish pattern](../../patterns/draft-publish.md) before changing publish or versioning.
 
 ## Layout
 
@@ -27,8 +27,10 @@ Creating and editing quiz drafts (metadata, subject and primary topic, tags, que
 
 ## Data and state
 
+Choice and true/false questions start unmarked. Publishing requires an answer key.
+
 - Keys: `frontend/src/features/quiz-studio/hooks/quiz-studio.keys.ts` (`quizStudioKeys.draft(id)`). Save marks the draft stale without a background refetch. Final publish success refreshes the draft version, library, quiz lists and detail. A queued publish still needs tracking confirmation.
-- Autosave waits 900 ms. If the author edits while a save is pending, retain the current form and send the newer values with the version returned by that save. Autosaves refresh Library and quiz lists only when the studio unmounts.
+- Autosave waits 900 ms. Preserve edits during pending saves and resend with the returned version. Refresh Library and quiz lists on studio unmount.
 - Only the checklist and question list watch the whole form; autosave uses `form.watch(callback)`. A test counts container renders per keystroke. Draft re-reads go through `fetchFreshDraft`. Preview uses local responses and the shared answer input. Closing clears those responses.
 - Archive and discard require a saved draft and confirmation. Discard reloads the restored draft before editing resumes. A failed reload leaves the stale-draft warning visible.
 - react-hook-form + zod; `useUnsavedChanges` guards a dirty form. Saves send `expectedDraftVersion`; a 409 shows the stale-draft banner with Reload.
@@ -43,7 +45,7 @@ Both routes sit under `RequireAuth` + `AppLayout`. Editing a quiz the user does 
 ## Hazards
 
 - `validateForPublish` mirrors `Question.FindProblems` and the per-type validators word for word; change both together. The subject picker is `SubjectPickerContainer` from `@/features/curriculum`.
-- One validator per rule set (plan §12 rule 18): publish rules live only in `validateForPublish`; do not add checks in the container or the view.
+- One validator per rule set: publish rules live only in `validateForPublish`; do not add checks in the container or the view.
 - Upload and delete functions for thumbnails and question images exist in the API module but no screen calls them yet.
 - Quiz writes use the shared cache prefix in `frontend/src/shared/api/library-key.ts`. Importing the Library barrel here would reintroduce a cycle through Studio and quiz queries.
 

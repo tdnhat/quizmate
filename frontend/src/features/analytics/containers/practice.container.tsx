@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router-dom';
@@ -18,7 +19,13 @@ export function PracticeForm({ subjectId }: { subjectId?: number }) {
 		mode: 'onChange',
 	});
 	const mutation = usePractice();
+	const { reset: resetMutation } = mutation;
+	useEffect(() => {
+		resetMutation();
+	}, [subjectId, resetMutation]);
 	const result = mutation.data;
+	const errorMessage = mutation.error ? getApiErrorMessage(mutation.error) : null;
+	const isNotEnough = Boolean(errorMessage && /not enough questions/i.test(errorMessage));
 	return (
 		<section className="space-y-3">
 			<h2 className="text-lg font-semibold">{M.practice}</h2>
@@ -75,7 +82,16 @@ export function PracticeForm({ subjectId }: { subjectId?: number }) {
 					<Button type="submit" disabled={!form.formState.isValid || mutation.isPending}>
 						{M.generate}
 					</Button>
-					{mutation.error && <p role="alert">{getApiErrorMessage(mutation.error)}</p>}
+					{errorMessage && (
+						<div role="alert" className="w-full space-y-2 text-sm text-danger">
+							<p>{isNotEnough ? M.notEnoughQuestions : errorMessage}</p>
+							{isNotEnough && (
+								<Button variant="outline" size="sm" asChild>
+									<Link to={APP_ROUTES.quizzes}>{M.browseQuizzes}</Link>
+								</Button>
+							)}
+						</div>
+					)}
 				</form>
 			)}
 		</section>

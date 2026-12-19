@@ -4,10 +4,10 @@ area: discover
 routes: ["/home"]
 backend_areas: [curriculum, quizzes]
 exemplar: frontend/src/features/discover/containers/discover.container.tsx
-target: "features/discover, a thin page over shared cards — Frontend V2 plan §6"
+target: "features/discover, a thin page over shared cards"
 owner: frontend
 status: as-built
-updated: 2026-12-16
+updated: 2026-12-19
 ---
 
 ## Owns
@@ -23,6 +23,8 @@ The signed-in home page: up to six subjects from the first nonempty group (grade
 - Use `usePopularQuizzes` and `useDiscoverSubjects` with `curriculumKeys.subjectList` and `discover=true`. Open rooms share `libraryKeys.sessions()`.
 
 ## Data and state
+
+Give setup and practice resume distinct React keys so a session refresh unmounts setup after grade selection. Recent attempts link by result ID and show elapsed time. Show points only for released answers with a positive maximum.
 
 - Students without a grade can choose their grade and favorite subjects or dismiss setup on Home. Account mutations refresh the session. The prompt never intercepts direct links. Teacher and parent home views keep their existing workflows.
 

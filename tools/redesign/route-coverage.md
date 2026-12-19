@@ -1,5 +1,7 @@
 # Route coverage
 
+> **History.** Route IDs describe the redesign capture set. Check the [router](../../frontend/src/app/router.tsx) for current coverage.
+
 | Route ID | Route | Verified status | Baseline tests | Redesign tests |
 |---|---|---|---|---|
 | R00 | `(global shell)` | Verified | BT-04, BT-23, BT-29, BT-34 | RT-R00 |

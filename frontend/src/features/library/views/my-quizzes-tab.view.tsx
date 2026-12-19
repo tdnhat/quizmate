@@ -12,7 +12,6 @@ export interface MyQuizzesTabViewProps {
 	isError: boolean;
 	isNarrowing: boolean;
 	onRetry: () => void;
-	onCreate: () => void;
 	onClearFilters: () => void;
 	onEdit: (quiz: QuizSummaryResponse) => void;
 	onHost: (quiz: QuizSummaryResponse) => void;
@@ -29,7 +28,6 @@ export function MyQuizzesTabView({
 	isError,
 	isNarrowing,
 	onRetry,
-	onCreate,
 	onClearFilters,
 	onEdit,
 	onHost,
@@ -73,10 +71,6 @@ export function MyQuizzesTabView({
 				variant="none-yet"
 				title={LIBRARY_MESSAGES.mine.emptyNoneTitle}
 				description={LIBRARY_MESSAGES.mine.emptyNoneDescription}
-				action={{
-					label: LIBRARY_MESSAGES.createQuizButton,
-					onClick: onCreate,
-				}}
 			/>
 		);
 	}

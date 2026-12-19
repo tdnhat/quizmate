@@ -41,6 +41,11 @@ export const ASSIGNMENT_MESSAGES = {
 	quiz: localize('Published quiz', 'Bài đã xuất bản'),
 	quizSearch: localize('Search published quizzes', 'Tìm bài đã xuất bản'),
 	emptyQuiz: localize('No published quizzes found.', 'Không tìm thấy bài đã xuất bản.'),
+	emptyQuizHint: localize(
+		'Only your published quizzes can be assigned.',
+		'Chỉ các bài đã xuất bản mới có thể giao.',
+	),
+	goToStudio: localize('Create a quiz', 'Tạo bài mới'),
 	choose: localize('Choose a quiz', 'Chọn bài'),
 	name: localize('Title', 'Tiêu đề'),
 	instructions: localize('Instructions', 'Hướng dẫn'),
@@ -48,6 +53,18 @@ export const ASSIGNMENT_MESSAGES = {
 	group: localize('Group', 'Nhóm'),
 	chooseGroup: localize('Choose a group', 'Chọn nhóm'),
 	noGroups: localize('Create a group in the classroom first.', 'Hãy tạo nhóm trong lớp trước.'),
+	groupOption: (name: string, count: number) =>
+		isVietnamese
+			? `${name} (${count} học sinh)`
+			: `${name} (${count} ${count === 1 ? 'student' : 'students'})`,
+	emptyGroupWarning: localize(
+		'This group currently has 0 students.',
+		'Nhóm này hiện chưa có học sinh nào.',
+	),
+	noActiveStudents: localize(
+		'This classroom has no students yet. Approve or invite students to assign work.',
+		'Lớp chưa có học sinh. Duyệt hoặc mời học sinh để giao bài.',
+	),
 	mode: localize('Mode', 'Chế độ'),
 	startAt: localize('Opens', 'Mở lúc'),
 	dueAt: localize('Due', 'Hạn nộp'),
@@ -69,6 +86,16 @@ export const ASSIGNMENT_MESSAGES = {
 		SelectedStudents: localize('Selected students', 'Học sinh đã chọn'),
 	},
 	modes: { Practice: localize('Practice', 'Luyện tập'), Exam: localize('Exam', 'Kiểm tra') },
+	modeDescriptions: {
+		Practice: localize(
+			'Students see correctness and explanations immediately during play.',
+			'Học sinh xem đúng/sai và lời giải ngay khi làm bài.',
+		),
+		Exam: localize(
+			'Hides correctness and explanations until the deadline passes or you close the assignment.',
+			'Ẩn đáp án và lời giải cho tới khi hết hạn hoặc khi bạn đóng bài.',
+		),
+	},
 	statuses: {
 		NotAssigned: localize('Not assigned', 'Chưa giao'),
 		NotStarted: localize('Not started', 'Chưa bắt đầu'),
@@ -94,6 +121,14 @@ export const ASSIGNMENT_MESSAGES = {
 	),
 	emptyBook: localize('No gradebook entries yet.', 'Sổ điểm chưa có dữ liệu.'),
 	emptySubmissions: localize('No targeted students.', 'Chưa chọn học sinh.'),
+	emptyClassSubmissions: localize(
+		'This classroom has no students yet.',
+		'Lớp này hiện chưa có học sinh nào.',
+	),
+	emptyGroupSubmissions: localize(
+		'This group has no students yet.',
+		'Nhóm được giao hiện chưa có học sinh nào.',
+	),
 	emptyClass: localize('No assignments in this classroom.', 'Lớp này chưa có bài tập.'),
 	invalid: localize('Assignment unavailable.', 'Không thể truy cập bài tập.'),
 	required: localize('Enter a title.', 'Nhập tiêu đề.'),

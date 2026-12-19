@@ -3,11 +3,11 @@ kind: fe-pattern
 name: query-hooks
 applies_to: [all]
 exemplar: [frontend/src/features/curriculum-management/hooks/curriculum-management.keys.ts, frontend/src/features/curriculum-management/hooks/curriculum-management.queries.ts]
-target: "<f>.keys.ts key factory + <f>.queries.ts hooks; global onError — Frontend V2 plan Appendix A.8"
+target: "<f>.keys.ts key factory + <f>.queries.ts hooks; global onError"
 related: [frontend/patterns/api-module, frontend/patterns/list-states, frontend/patterns/realtime-subscription]
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 
 ## When

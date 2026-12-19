@@ -42,13 +42,20 @@ export function SubmissionSummary({ row }: { row: Submission }) {
 type SubmissionListProps = {
 	rows: Submission[];
 	detailUrl: (studentId: number) => string;
+	emptyMessage?: string;
 };
 
-export function SubmissionsView({ rows, detailUrl }: SubmissionListProps) {
+export function SubmissionsView({ rows, detailUrl, emptyMessage }: SubmissionListProps) {
 	const navigate = useNavigate();
 	const state = (row: Submission) => ({ submissionOrigin: row.studentId });
 	if (!rows.length)
-		return <EmptyState variant="none-yet" title={M.emptySubmissions} layout="inline" />;
+		return (
+			<EmptyState
+				variant="none-yet"
+				title={emptyMessage ?? M.emptySubmissions}
+				layout="inline"
+			/>
+		);
 	return (
 		<section aria-label={M.submissions}>
 			<DataTable<Submission>

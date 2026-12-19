@@ -374,6 +374,10 @@
           "type": "int?"
         },
         {
+          "name": "TargetGroupName",
+          "type": "string?"
+        },
+        {
           "name": "TargetStudentIds",
           "type": "List<int>"
         },
@@ -1273,6 +1277,23 @@
         }
       ]
     },
+    "CurrentQuestionSubmissionResponse": {
+      "file": "backend/QuizMate.Contracts/QuizSessions/Responses/JoinQuizSessionResponse.cs",
+      "fields": [
+        {
+          "name": "IsCorrect",
+          "type": "bool"
+        },
+        {
+          "name": "Points",
+          "type": "decimal"
+        },
+        {
+          "name": "TimeTaken",
+          "type": "int?"
+        }
+      ]
+    },
     "CurriculumResponse": {
       "file": "backend/QuizMate.Contracts/Curriculum/Responses/CurriculumResponses.cs",
       "fields": [
@@ -1979,6 +2000,10 @@
         {
           "name": "CurrentQuestion",
           "type": "LiveQuestionResponse?"
+        },
+        {
+          "name": "CurrentQuestionSubmission",
+          "type": "CurrentQuestionSubmissionResponse?"
         }
       ]
     },

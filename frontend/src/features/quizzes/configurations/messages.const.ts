@@ -4,9 +4,9 @@ import { formatPassRate, formatPoints, pluralize } from '@/lib/format';
 export const QUIZZES_BROWSE_MESSAGES = {
 	breadcrumbHome: localize('Home', 'Trang chủ'),
 	breadcrumbQuizzes: localize('Quizzes', 'Bài trắc nghiệm'),
-	breadcrumbAll: localize('All Quizzes', 'Tất cả bài tập'),
+	breadcrumbAll: localize('All Quizzes', 'Tất cả bài trắc nghiệm'),
 	title: localize('Explore Quizzes', 'Khám phá'),
-	allTitle: localize('All Quizzes', 'Tất cả bài tập'),
+	allTitle: localize('All Quizzes', 'Tất cả bài trắc nghiệm'),
 	subtitle: localize(
 		'Discover a wide range of quizzes on various topics.',
 		'Khám phá các bài trắc nghiệm thuộc nhiều chủ đề.',
@@ -158,7 +158,7 @@ export const TAKE_QUIZ_MESSAGES = {
 
 export const QUIZ_RESULTS_MESSAGES = {
 	retryMissed: (count: number) =>
-		isVietnamese ? `Làm lại ${count} câu sai` : `Retry the ${count} you missed`,
+		isVietnamese ? `Làm lại ${count} câu chưa đúng hoàn toàn` : `Retry ${count} to improve`,
 	retrySource: localize('Retry', 'Thử lại'),
 	original: localize('View original result', 'Xem kết quả gốc'),
 	backToAssignment: localize('Back to assignment', 'Về bài tập'),
@@ -185,14 +185,21 @@ export const QUIZ_RESULTS_MESSAGES = {
 			: `${formatPoints(score)} / ${formatPoints(maxScore)} pts`,
 	passRate: formatPassRate,
 	correctCount: (count: number) => (isVietnamese ? `${count} đúng` : `${count} correct`),
+	partialCount: (count: number) =>
+		isVietnamese ? `${count} đúng một phần` : `${count} partial`,
 	incorrectCount: (count: number) => (isVietnamese ? `${count} sai` : `${count} incorrect`),
 	unansweredCount: (count: number) =>
 		isVietnamese ? `${count} chưa trả lời` : `${count} unanswered`,
+	reviewOrderNote: localize(
+		'Questions needing review appear first.',
+		'Ưu tiên hiển thị các câu cần xem lại trước.',
+	),
 	timeTakenLabel: (duration: string) =>
 		isVietnamese ? `Thời gian làm bài: ${duration}` : `Time taken: ${duration}`,
 	reviewTitle: localize('Question review', 'Xem lại câu hỏi'),
 	yourAnswerTag: localize('Your answer', 'Câu trả lời của bạn'),
 	correctAnswerTag: localize('Correct', 'Đúng'),
+	wrongAnswerTag: localize('Incorrect', 'Sai'),
 	earnedPoints: (earned: number, points: number) =>
 		isVietnamese
 			? `${formatPoints(earned)} / ${formatPoints(points)} điểm`

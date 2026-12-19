@@ -4,6 +4,8 @@ Date: 2026-12-10
 
 Status: Accepted (2026-12-10). Reference snapshot audited: commit `e2097e095704`.
 
+> Historical UI choice. The Astryx adoption steps below have been superseded by the [current UI implementation](../../kb/architecture/frontend-design-system.md). The feature boundaries and visual identity guidance still apply.
+
 ## Context
 
 QuizMate V2 changes backend contracts (int ids, slim write responses, draft and publish, guest participation, ProblemDetails errors). The V1 frontend has no design tokens in use (brand colours hardcoded in about 600 classes), two API layers, server data wrapped in ten React contexts, three confirmation styles, dead code and unused dependencies (assessed in §2 of the former Frontend V2 plan, see git history).

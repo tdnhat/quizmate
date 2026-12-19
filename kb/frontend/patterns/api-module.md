@@ -3,11 +3,11 @@ kind: fe-pattern
 name: api-module
 applies_to: [all]
 exemplar: [frontend/src/features/curriculum-management/api/curriculum-management.api.ts, frontend/src/config/api-endpoints.ts]
-target: "features/<f>/api/<f>.api.ts over shared/api/http-client.ts — Frontend V2 plan §12 rules 3–4"
+target: "features/<f>/api/<f>.api.ts over shared/api/http-client.ts"
 related: [frontend/patterns/query-hooks, frontend/patterns/api-errors-and-feedback]
 owner: frontend
 status: as-built
-updated: 2026-12-11
+updated: 2026-12-19
 ---
 
 ## When

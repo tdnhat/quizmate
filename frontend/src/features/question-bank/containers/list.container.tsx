@@ -60,7 +60,8 @@ export function BankList(props: Props) {
 					className="rounded-lg border border-border-default bg-surface p-4"
 				>
 					<summary className="min-h-11 cursor-pointer py-2 font-semibold">
-						{M.context}{filter.subjectId ? ' · ' + (filter.topicId ? '2 filters' : '1 filter') : ''}
+						{M.context}
+						{filter.subjectId ? ` · ${M.activeFilters(filter.topicId ? 2 : 1)}` : ''}
 					</summary>
 					<SubjectPickerContainer
 						key={pickerKey}
@@ -73,14 +74,25 @@ export function BankList(props: Props) {
 						}}
 						onTopicChange={(v) => update({ topicId: v ?? undefined })}
 					/>
+					{!filter.subjectId && (
+						<p className="mt-2 text-xs text-text-muted">{M.gradeRequiresSubject}</p>
+					)}
 				</details>
 			)}
 			<div className="flex flex-wrap items-end gap-3">
 				<ScopeField value={filter.scope} change={(scope) => update({ scope })} />
 				<div className="min-w-0 grow basis-80">
 					<ListToolbar
-						searchLabel={M.search + ' or #tag'}
-						search={[filter.search, filter.tag && '#' + filter.tag].filter(Boolean).join(' ')}
+						searchLabel={M.search}
+						search={[
+							filter.search,
+							filter.tag &&
+								(filter.tag.includes(' ') && filter.search
+									? `#"${filter.tag}"`
+									: `#${filter.tag}`),
+						]
+							.filter(Boolean)
+							.join(' ')}
 						onChange={(key, value) => {
 							if (key === 'search') update(bankSearch(value), true);
 							else update({ [key]: value === '' ? undefined : Number(value) });

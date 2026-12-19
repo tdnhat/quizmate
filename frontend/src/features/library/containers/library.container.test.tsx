@@ -30,6 +30,15 @@ function renderLibrary(entry = '/library') {
 }
 
 describe('LibraryContainer', () => {
+	it('keeps one create action in the empty library', async () => {
+		vi.mocked(libraryApi.listMyQuizzes).mockResolvedValue({
+			items: [], totalCount: 0, page: 1, pageSize: 20,
+		});
+		renderLibrary();
+		await screen.findByText(LIBRARY_MESSAGES.mine.emptyNoneTitle);
+		expect(screen.getAllByRole('button', { name: LIBRARY_MESSAGES.createQuizButton })).toHaveLength(1);
+	});
+
 	beforeEach(() => {
 		vi.restoreAllMocks();
 		vi.spyOn(libraryApi, 'listMyQuizzes').mockResolvedValue({
@@ -147,6 +156,9 @@ describe('LibraryContainer', () => {
 			'true',
 		);
 		expect(screen.getByLabelText('Query')).toHaveTextContent('?tab=mine&source=home');
+		await user.keyboard('{End}');
+		expect(sessions).toHaveFocus();
+		expect(sessions).toHaveAttribute('aria-selected', 'true');
 	});
 
 	it('renders tabs and switches to Hosted Sessions', async () => {

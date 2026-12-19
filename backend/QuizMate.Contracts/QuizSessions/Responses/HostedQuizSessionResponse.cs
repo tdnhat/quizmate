@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using QuizMate.Domain.Enums;
 using QuizSessionEntity = QuizMate.Domain.QuizSessions.Entities.QuizSession;
 
 namespace QuizMate.Contracts.QuizSessions.Responses
@@ -26,7 +27,9 @@ namespace QuizMate.Contracts.QuizSessions.Responses
             CreatedAt = session.CreatedAt,
             StartedAt = session.StartedAt,
             EndedAt = session.EndedAt,
-            ParticipantCount = session.Participants.Count(participant => participant.IsActive),
+            ParticipantCount = session.Status == QuizSessionStatus.Completed
+                ? session.Participants.Count
+                : session.Participants.Count(participant => participant.IsActive),
         };
 
         public static Expression<Func<QuizSessionEntity, HostedQuizSessionResponse>> GetSelection() => Selection;

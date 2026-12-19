@@ -435,6 +435,36 @@ public sealed class QuizSessionTests(QuizMateApiFactory api)
     }
 
     [Fact]
+    public async Task Join_AfterSubmittingCurrentQuestion_ReturnsCurrentQuestionSubmission()
+    {
+        var (hostUser, quiz, session) = await CreateSessionAsync();
+        var sessionId = session.Id;
+        var question = Assert.Single(await api.GetPublishedQuestionsAsync(quiz));
+        var correctAnswer = question.Answers.First(answer => answer.IsCorrect);
+        var participantUser = await api.CreateUserAsync("participant");
+        await using var host = await HubClient.ConnectAsync(api, hostUser);
+        await JoinAsync(host, sessionId);
+
+        SubmitQuizSessionAnswerResponse submitResponse;
+        await using (var original = await HubClient.ConnectAsync(api, participantUser))
+        {
+            await JoinAsync(original, sessionId);
+            await ControlAsync(host, sessionId, "/start");
+            await ControlAsync(host, sessionId, "/advance-question");
+            submitResponse = await (await SubmitAsync(original, sessionId, question.Id, correctAnswer.Id, 2))
+                .ShouldHaveStatus<SubmitQuizSessionAnswerResponse>(HttpStatusCode.OK);
+        }
+
+        await using var reconnected = await HubClient.ConnectAsync(api, participantUser);
+        var rejoined = await JoinAsync(reconnected, sessionId);
+
+        Assert.NotNull(rejoined.CurrentQuestion);
+        Assert.NotNull(rejoined.CurrentQuestionSubmission);
+        Assert.Equal(submitResponse.IsCorrect, rejoined.CurrentQuestionSubmission.IsCorrect);
+        Assert.Equal(submitResponse.Points, rejoined.CurrentQuestionSubmission.Points);
+    }
+
+    [Fact]
     public async Task Start_BroadcastFails_StillReturnsSuccessWithActiveSession()
     {
         var (hostUser, _, session) = await CreateSessionAsync();
