@@ -1,4 +1,5 @@
 import { libraryKey } from '@/shared/api/library-key';
+import { leaderboardsKeys } from '@/features/leaderboards';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/shared/api/api-error';
 import { isAdmin } from '@/shared/auth/permissions';
@@ -51,9 +52,12 @@ export function useSubmitResultMutation() {
 	return useMutation({
 		meta: { skipGlobalError: true },
 		mutationFn: (request: SubmitResultRequest) => quizzesApi.submitResult(request),
-		onSuccess: () => {
+		onSuccess: (_data, request) => {
 			void client.invalidateQueries({ queryKey: libraryKey });
+			void client.invalidateQueries({ queryKey: quizzesKeys.detail(request.quizId) });
+			void client.invalidateQueries({ queryKey: quizzesKeys.lists() });
 			void client.invalidateQueries({ queryKey: quizzesKeys.results(), refetchType: 'none' });
+			void client.invalidateQueries({ queryKey: leaderboardsKeys.quiz(request.quizId) });
 		},
 	});
 }
