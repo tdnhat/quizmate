@@ -7,6 +7,12 @@ export const M = {
 	),
 	title: localize('Question bank', 'Ngân hàng câu hỏi'),
 	context: localize('Subject and topic', 'Môn học và chủ đề'),
+	activeFilters: (count: number) =>
+		isVietnamese ? `${count} bộ lọc` : `${count} ${count === 1 ? 'filter' : 'filters'}`,
+	gradeRequiresSubject: localize(
+		'Select a subject to filter questions by grade.',
+		'Chọn môn học để áp dụng bộ lọc theo khối.',
+	),
 	clear: localize('Clear filters', 'Xóa bộ lọc'),
 	list: localize('Questions', 'Câu hỏi'),
 	noMine: localize('You haven’t created any questions yet.', 'Bạn chưa tạo câu hỏi nào.'),

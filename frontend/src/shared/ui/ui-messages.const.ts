@@ -125,6 +125,11 @@ export const UI_MESSAGES = {
 	searchBox: {
 		clearLabel: localize('Clear search', 'Xóa tìm kiếm'),
 	},
+	drawer: {
+		previous: localize('Previous', 'Trước'),
+		next: localize('Next', 'Sau'),
+		openFullPage: localize('Open full page', 'Mở toàn trang'),
+	},
 	tagInput: {
 		removeTag: (tag: string) => (isVietnamese ? `Xóa ${tag}` : `Remove ${tag}`),
 	},
