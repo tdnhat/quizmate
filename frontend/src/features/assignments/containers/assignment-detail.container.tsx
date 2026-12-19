@@ -176,6 +176,9 @@ function Detail({ id }: { id: number }) {
 				<section className="space-y-3">
 					<h2 className="text-lg font-semibold">
 						{M.submissions} · {M.targets[a.targetType]}
+						{a.targetType === 'Group' && a.targetGroupName
+							? ` (${a.targetGroupName})`
+							: ''}
 					</h2>
 					{submissionError ?? (rows ? (
 						<>
@@ -198,7 +201,17 @@ function Detail({ id }: { id: number }) {
 									onClearFilters={() => clear(['search', 'status'])}
 								/>
 							) : (
-								<SubmissionsView rows={filtered} detailUrl={detailUrl} />
+								<SubmissionsView
+									rows={filtered}
+									detailUrl={detailUrl}
+									emptyMessage={
+										a.targetType === 'WholeClass'
+											? M.emptyClassSubmissions
+											: a.targetType === 'Group'
+												? M.emptyGroupSubmissions
+												: M.emptySubmissions
+									}
+								/>
 							)}
 							{drawer && selected && (
 								<DetailDrawer

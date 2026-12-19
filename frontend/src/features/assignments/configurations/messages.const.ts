@@ -48,6 +48,18 @@ export const ASSIGNMENT_MESSAGES = {
 	group: localize('Group', 'Nhóm'),
 	chooseGroup: localize('Choose a group', 'Chọn nhóm'),
 	noGroups: localize('Create a group in the classroom first.', 'Hãy tạo nhóm trong lớp trước.'),
+	groupOption: (name: string, count: number) =>
+		isVietnamese
+			? `${name} (${count} học sinh)`
+			: `${name} (${count} ${count === 1 ? 'student' : 'students'})`,
+	emptyGroupWarning: localize(
+		'This group currently has 0 students.',
+		'Nhóm này hiện chưa có học sinh nào.',
+	),
+	noActiveStudents: localize(
+		'This classroom has no students yet. Approve or invite students to assign work.',
+		'Lớp chưa có học sinh. Duyệt hoặc mời học sinh để giao bài.',
+	),
 	mode: localize('Mode', 'Chế độ'),
 	startAt: localize('Opens', 'Mở lúc'),
 	dueAt: localize('Due', 'Hạn nộp'),
@@ -94,6 +106,14 @@ export const ASSIGNMENT_MESSAGES = {
 	),
 	emptyBook: localize('No gradebook entries yet.', 'Sổ điểm chưa có dữ liệu.'),
 	emptySubmissions: localize('No targeted students.', 'Chưa chọn học sinh.'),
+	emptyClassSubmissions: localize(
+		'This classroom has no students yet.',
+		'Lớp này hiện chưa có học sinh nào.',
+	),
+	emptyGroupSubmissions: localize(
+		'This group has no students yet.',
+		'Nhóm được giao hiện chưa có học sinh nào.',
+	),
 	emptyClass: localize('No assignments in this classroom.', 'Lớp này chưa có bài tập.'),
 	invalid: localize('Assignment unavailable.', 'Không thể truy cập bài tập.'),
 	required: localize('Enter a title.', 'Nhập tiêu đề.'),

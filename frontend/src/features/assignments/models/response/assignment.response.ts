@@ -11,6 +11,7 @@ export interface Assignment {
 	instructions: string | null;
 	targetType: keyof typeof TARGETS;
 	targetGroupId: number | null;
+	targetGroupName?: string | null;
 	targetStudentIds: number[];
 	mode: keyof typeof MODES;
 	status: 'Published' | 'Closed';

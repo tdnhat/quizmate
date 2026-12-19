@@ -16,6 +16,7 @@ namespace QuizMate.Contracts.Assignments.Responses
         public string? Instructions { get; set; }
         public string TargetType { get; set; } = string.Empty;
         public int? TargetGroupId { get; set; }
+        public string? TargetGroupName { get; set; }
         public List<int> TargetStudentIds { get; set; } = [];
         public string Mode { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
@@ -45,6 +46,7 @@ namespace QuizMate.Contracts.Assignments.Responses
                 Instructions = assignment.Instructions,
                 TargetType = assignment.TargetType.ToString(),
                 TargetGroupId = assignment.TargetGroupId,
+                TargetGroupName = assignment.TargetGroup != null ? assignment.TargetGroup.Name : null,
                 TargetStudentIds = assignment.TargetStudentIds,
                 Mode = assignment.Mode.ToString(),
                 Status = assignment.Status.ToString(),

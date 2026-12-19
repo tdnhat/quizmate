@@ -95,6 +95,7 @@ export function AssignmentForm({
 	const groups = useClassroomGroups(roomId, target === 'Group');
 	const members = useClassroomMembers(roomId, target === 'SelectedStudents');
 	const active = members.data?.filter((m) => m.status === 'Active') ?? [];
+	const selectedGroup = target === 'Group' ? groups.data?.find((g) => g.id === group) : undefined;
 	const validTarget =
 		target === 'WholeClass' ||
 		(target === 'Group'
@@ -174,13 +175,18 @@ export function AssignmentForm({
 									</SelectOption>
 									{groups.data?.map((g) => (
 										<SelectOption key={g.id} value={g.id}>
-											{g.name}
+											{M.groupOption(g.name, g.studentIds.length)}
 										</SelectOption>
 									))}
 								</SelectField>
 							)}
 						</FormField>
 					))}
+				{target === 'Group' && selectedGroup && selectedGroup.studentIds.length === 0 && (
+					<p role="status" className="text-xs font-medium text-warning">
+						{M.emptyGroupWarning}
+					</p>
+				)}
 				{target === 'SelectedStudents' &&
 					(members.isError ? (
 						<LoadError mode="inline" onRetry={() => void members.refetch()} />
@@ -197,6 +203,7 @@ export function AssignmentForm({
 									disabled={save.isPending}
 									ids={field.value}
 									onChange={field.onChange}
+									emptyMessage={M.noActiveStudents}
 								/>
 							)}
 						</FormField>

@@ -6,17 +6,21 @@ export function MemberPicker({
 	ids,
 	onChange,
 	disabled,
+	emptyMessage,
 }: {
 	members: Member[];
 	ids: number[];
 	onChange: (ids: number[]) => void;
 	disabled: boolean;
+	emptyMessage?: string;
 }) {
 	const active = members.filter((m) => m.status === 'Active');
 	return (
 		<fieldset className="space-y-2">
 			<legend className="text-sm font-medium">{M.groupMembers}</legend>
-			{!active.length && <p className="text-sm text-text-secondary">{M.noActive}</p>}
+			{!active.length && (
+				<p className="text-sm text-text-secondary">{emptyMessage ?? M.noActive}</p>
+			)}
 			<div className="max-h-56 overflow-y-auto">
 				{active.map((m) => {
 					const label = M.selectStudent(m.displayName, m.userName);
