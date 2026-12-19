@@ -22,6 +22,10 @@ export const M = {
 		'Reduce the count or broaden this rule.',
 		'Giảm số lượng hoặc mở rộng điều kiện.',
 	),
+	insufficientQuestions: (requested: number, found: number) =>
+		isVietnamese
+			? `Không đủ câu hỏi phù hợp trong ngân hàng (yêu cầu ${requested}, hiện có ${found}).`
+			: `Not enough matching questions in the question bank (requested ${requested}, found ${found}).`,
 	new: localize('New question', 'Câu hỏi mới'),
 	edit: localize('Edit question', 'Sửa câu hỏi'),
 	details: localize('Question details', 'Chi tiết câu hỏi'),
