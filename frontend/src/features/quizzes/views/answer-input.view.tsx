@@ -9,7 +9,7 @@ import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { ANSWER_INPUT_MESSAGES } from '../configurations/messages.const';
 import type { AnswerableQuestion, AnswerValue } from '../models/view/answer-input.model';
-import { moveOrderingItem, pickChoice } from '../utils/answer-input.utility';
+import { formatAnswerText, moveOrderingItem, pickChoice } from '../utils/answer-input.utility';
 
 export interface AnswerInputViewProps {
 	question: AnswerableQuestion;
@@ -66,7 +66,7 @@ function AnswerInputBody({
 						return (
 							<AnswerOption
 								key={answer.id}
-								text={answer.text}
+								text={formatAnswerText(question.questionType, answer.text)}
 								selected={isSelected}
 								multiple={question.questionType === 'MultipleChoice'}
 								compact={liveTiles}

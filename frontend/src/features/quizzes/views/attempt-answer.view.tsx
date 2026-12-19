@@ -2,7 +2,7 @@ import { cn } from '@/lib/cn';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Radio, RadioGroup } from '@/shared/ui/radio';
 import { ANSWER_INPUT_MESSAGES as M } from '../configurations/messages.const';
-import { pickChoice } from '../utils/answer-input.utility';
+import { formatAnswerText, pickChoice } from '../utils/answer-input.utility';
 import { AnswerInputView, type AnswerInputViewProps } from './answer-input.view';
 
 export function AttemptAnswerView(props: AnswerInputViewProps & { shortcuts: boolean }) {
@@ -18,6 +18,7 @@ export function AttemptAnswerView(props: AnswerInputViewProps & { shortcuts: boo
 	const label = M.questionTypeLabel[question.questionType];
 	const choices = question.answers.map((answer, index) => {
 		const checked = selected.includes(answer.id);
+		const answerText = formatAnswerText(question.questionType, answer.text);
 		return (
 			<label
 				key={answer.id}
@@ -34,15 +35,15 @@ export function AttemptAnswerView(props: AnswerInputViewProps & { shortcuts: boo
 					<Checkbox
 						checked={checked}
 						disabled={disabled}
-						aria-label={answer.text}
+						aria-label={answerText}
 						onCheckedChange={() =>
 							onChange(pickChoice(question.questionType, value, answer.id))
 						}
 					/>
 				) : (
-					<Radio value={String(answer.id)} aria-label={answer.text} />
+					<Radio value={String(answer.id)} aria-label={answerText} />
 				)}
-				<span className="min-w-0 flex-1 wrap-anywhere">{answer.text}</span>
+				<span className="min-w-0 flex-1 wrap-anywhere">{answerText}</span>
 				{shortcuts && index < 6 && (
 					<kbd
 						aria-hidden="true"

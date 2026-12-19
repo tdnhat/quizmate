@@ -5,7 +5,7 @@ import { Badge } from '@/shared/ui/badge';
 import { QUIZ_RESULTS_MESSAGES } from '../configurations/messages.const';
 import type { QuestionResponse } from '../models/response/quiz.response';
 import type { ResultAnswerResponse } from '../models/response/result.response';
-import { parseSubmittedPayload } from '../utils/answer-input.utility';
+import { formatAnswerText, parseSubmittedPayload } from '../utils/answer-input.utility';
 
 export interface ResultQuestionReviewViewProps {
 	studentName?: string;
@@ -192,7 +192,7 @@ function QuestionReviewBody({
 					{question.answers.map((answer) => (
 						<ReviewedOption
 							key={answer.id}
-							text={answer.text}
+							text={formatAnswerText(question.questionType, answer.text)}
 							selected={chosen.has(answer.id)}
 							correct={answer.isCorrect}
 							correctLabel={QUIZ_RESULTS_MESSAGES.correctAnswerTag}
