@@ -144,6 +144,10 @@ export const ACCOUNT_SETTINGS_MESSAGES = {
 			'New password must be at least 8 characters.',
 			'Mật khẩu mới cần ít nhất 8 ký tự.',
 		),
+		confirmPasswordRequired: localize(
+			'Please confirm your new password.',
+			'Vui lòng xác nhận mật khẩu mới.',
+		),
 		passwordsMismatch: localize('Passwords do not match.', 'Mật khẩu không khớp.'),
 	},
 } as const;

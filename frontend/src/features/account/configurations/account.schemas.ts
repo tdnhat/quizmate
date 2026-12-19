@@ -81,7 +81,9 @@ export const changePasswordSchema = z
 			.string()
 			.min(1, ACCOUNT_SETTINGS_MESSAGES.validation.currentPasswordRequired),
 		newPassword: z.string().min(8, ACCOUNT_SETTINGS_MESSAGES.validation.newPasswordMin),
-		confirmPassword: z.string().min(1, ACCOUNT_SETTINGS_MESSAGES.validation.newPasswordMin),
+		confirmPassword: z
+			.string()
+			.min(1, ACCOUNT_SETTINGS_MESSAGES.validation.confirmPasswordRequired),
 	})
 	.refine((data) => data.newPassword === data.confirmPassword, {
 		message: ACCOUNT_SETTINGS_MESSAGES.validation.passwordsMismatch,
