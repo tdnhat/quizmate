@@ -6,6 +6,7 @@ export const M = {
 		'Chọn môn để xem điểm theo chủ đề.',
 	),
 	browse: localize('Browse quizzes', 'Tìm bài'),
+	viewQuiz: localize('Open quiz', 'Mở bài trắc nghiệm'),
 	startHint: localize(
 		'Complete a quiz with tagged questions to see your scores here.',
 		'Hoàn thành bài có câu hỏi gắn thẻ để xem điểm tại đây.',

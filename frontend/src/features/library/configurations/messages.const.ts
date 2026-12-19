@@ -65,6 +65,7 @@ export const LIBRARY_MESSAGES = {
 			'Đánh dấu bài khi duyệt để tìm nhanh tại đây.',
 		),
 		unsaveButton: localize('Remove from saved', 'Bỏ lưu'),
+		browseButton: localize('Browse quizzes', 'Khám phá bài'),
 	},
 	results: {
 		retry: localize('Retry', 'Thử lại'),
