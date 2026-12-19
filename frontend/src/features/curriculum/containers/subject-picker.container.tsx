@@ -73,6 +73,12 @@ export function SubjectPickerContainer({
 	const isError = !!failed;
 	const errorId = `${idPrefix}-subject-error`;
 
+	const subjectHintId = `${idPrefix}-subject-hint`;
+	const subjectDescribedBy = [
+		!validGrade ? subjectHintId : null,
+		subjectError ? errorId : null,
+	].filter(Boolean).join(' ') || undefined;
+
 	return (
 		<div className="@container space-y-3">
 			<div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
@@ -140,9 +146,15 @@ export function SubjectPickerContainer({
 						<SelectTrigger
 							id={`${idPrefix}-subject`}
 							aria-invalid={Boolean(subjectError)}
-							aria-describedby={subjectError ? errorId : undefined}
+							aria-describedby={subjectDescribedBy}
 						>
-							<SelectValue placeholder={SUBJECT_PICKER_MESSAGES.subjectPlaceholder} />
+							<SelectValue
+								placeholder={
+									validGrade
+										? SUBJECT_PICKER_MESSAGES.subjectPlaceholder
+										: SUBJECT_PICKER_MESSAGES.selectGradeFirst
+								}
+							/>
 						</SelectTrigger>
 						<SelectContent>
 							{(subjects.data ?? []).map((subject) => (
@@ -164,6 +176,11 @@ export function SubjectPickerContainer({
 							)}
 						</SelectContent>
 					</Select>
+					{!validGrade && (
+						<p id={subjectHintId} className="text-xs text-text-secondary">
+							{SUBJECT_PICKER_MESSAGES.selectGradeFirstHint}
+						</p>
+					)}
 					{subjectError && (
 						<p id={errorId} className="text-xs font-medium text-danger">
 							{subjectError}

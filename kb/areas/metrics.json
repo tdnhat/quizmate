@@ -80,11 +80,11 @@
     },
     "results": {
       "controllers": 1,
-      "operations": 4,
+      "operations": 6,
       "compatibility_routes": 0,
-      "commands": 1,
-      "queries": 3,
-      "entities": 2,
+      "commands": 2,
+      "queries": 4,
+      "entities": 3,
       "events": 1,
       "jobs": 0,
       "hubs": 0
@@ -141,29 +141,29 @@
       "tests": 0
     },
     "QuizMate.Application": {
-      "cs_files": 242,
+      "cs_files": 243,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Contracts": {
-      "cs_files": 90,
+      "cs_files": 91,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Domain": {
-      "cs_files": 153,
+      "cs_files": 156,
       "migrations": 0,
       "tests": 0
     },
     "QuizMate.Infrastructure": {
-      "cs_files": 147,
-      "migrations": 14,
+      "cs_files": 151,
+      "migrations": 15,
       "tests": 0
     },
     "QuizMate.IntegrationTests": {
-      "cs_files": 30,
+      "cs_files": 31,
       "migrations": 0,
-      "tests": 605
+      "tests": 619
     }
   }
 }

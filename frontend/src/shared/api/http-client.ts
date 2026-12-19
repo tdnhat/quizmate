@@ -1,5 +1,6 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 import { API_BASE_URL } from '@/config/env';
+import { language } from '@/lib/language';
 import { getGuestSession } from '@/shared/auth/guest-token-storage';
 import { getAccessToken } from '@/shared/auth/token-storage';
 import { parseAxiosErrorToApiError } from './problem-details';
@@ -27,6 +28,7 @@ export const httpClient = axios.create({
 	timeout: 15_000,
 	headers: {
 		'Content-Type': 'application/json',
+		'Accept-Language': language,
 	},
 });
 

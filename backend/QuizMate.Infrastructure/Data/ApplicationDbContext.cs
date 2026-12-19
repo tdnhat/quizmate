@@ -32,6 +32,7 @@ namespace QuizMate.Infrastructure.Data
         public DbSet<Answer> Answers { get; set; } = null!;
         public DbSet<Result> Results { get; set; } = null!;
         public DbSet<ResultAnswer> ResultAnswers { get; set; } = null!;
+        public DbSet<ResultSubmissionKey> ResultSubmissionKeys { get; set; } = null!;
         public DbSet<Curriculum> Curriculums { get; set; } = null!;
         public DbSet<Grade> Grades { get; set; } = null!;
         public DbSet<Subject> Subjects { get; set; } = null!;

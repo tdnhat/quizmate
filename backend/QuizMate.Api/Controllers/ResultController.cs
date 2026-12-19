@@ -38,11 +38,19 @@ namespace QuizMate.Api.Controllers
         public Task<ResultResponse> GetResultById([FromRoute] int id, CancellationToken cancellationToken) =>
             _queryDispatcher.QueryAsync(new GetResultByIdQuery(id), cancellationToken);
 
+        [HttpGet("submissions/{clientSubmissionId:guid}")]
+        public Task<ResultSubmissionStatusResponse> GetSubmissionStatus([FromRoute] Guid clientSubmissionId, CancellationToken cancellationToken) =>
+            _queryDispatcher.QueryAsync(new GetResultSubmissionStatusQuery(clientSubmissionId), cancellationToken);
+
         [HttpPost]
         public async Task<ActionResult<int>> SubmitQuiz([FromBody] SubmitResultRequest request, CancellationToken cancellationToken)
         {
             var id = await _commandDispatcher.SendAsync(new SubmitResultCommand(request), cancellationToken);
             return CreatedAtAction(nameof(GetResultById), new { id }, id);
         }
+
+        [HttpPost("submissions/{clientSubmissionId:guid}/abort")]
+        public Task<ResultSubmissionStatusResponse> AbortSubmission([FromRoute] Guid clientSubmissionId, CancellationToken cancellationToken) =>
+            _commandDispatcher.SendAsync(new AbortResultSubmissionCommand(clientSubmissionId), cancellationToken);
     }
 }

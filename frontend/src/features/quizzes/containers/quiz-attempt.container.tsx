@@ -24,11 +24,13 @@ import { isAnswered, prepareQuestions, toAnswerFields } from '../utils/answer-in
 /** One attempt at a quiz: solo, retry, or an assignment. */
 export function QuizAttempt({
 	quiz,
+	userId,
 	assignment,
 	retryOfResultId,
 	learner,
 	restored,
 }: {
+	userId?: number;
 	learner?: number;
 	restored?: ReturnType<typeof restorePractice>;
 	quiz: TakeQuizResponse;
@@ -45,6 +47,7 @@ export function QuizAttempt({
 	const [saved, setSaved] = useState(false);
 	const attempt = useSubmitAttempt({
 		quiz,
+		userId: userId ?? learner,
 		assignment,
 		retryOfResultId,
 		onSubmitted: () => {
@@ -52,7 +55,7 @@ export function QuizAttempt({
 		},
 		closeConfirm: () => dispatch({ type: 'setConfirmOpen', open: false }),
 	});
-	const { checking, uncertain, submittedRef } = attempt;
+	const { checking, aborting, uncertain, submittedRef } = attempt;
 
 	const questions = useMemo(() => prepareQuestions(quiz, !!assignment), [quiz, assignment]);
 
@@ -104,7 +107,7 @@ export function QuizAttempt({
 	}));
 	const unansweredCount = items.filter((item) => !item.answered).length;
 	const isLastQuestion = safeIndex === total - 1;
-	const busy = attempt.isPending || checking || uncertain;
+	const busy = attempt.isPending || checking || aborting || uncertain;
 	const sixth = useAttemptShortcuts(
 		answerable,
 		state,
@@ -194,14 +197,44 @@ export function QuizAttempt({
 			</header>
 			<div className="min-h-0 flex-1 overflow-y-auto">
 				<div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-5 sm:px-6 sm:py-9">
+					{attempt.storageUnavailable && (
+						<div
+							role="alert"
+							className="rounded-lg border border-warning bg-surface p-4 text-sm text-text-primary"
+						>
+							{M.submissionStorageUnavailable}
+						</div>
+					)}
 					{uncertain && (
-						<div role="alert" className="flex flex-wrap items-center gap-3">
-							<p>{M.verifySubmission}</p>
+						<div
+							role="alert"
+							className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-4"
+						>
+							<p className="w-full text-sm text-text-primary">{M.verifySubmission}</p>
 							<Button
-								disabled={checking}
+								disabled={checking || aborting || attempt.isPending}
+								loading={checking}
 								onClick={() => void attempt.checkSubmission()}
 							>
 								{M.checkSubmission}
+							</Button>
+							{attempt.hasFrozenPayload && (
+								<Button
+									variant="outline"
+									disabled={checking || aborting || attempt.isPending}
+									loading={attempt.isPending}
+									onClick={() => void attempt.resendSubmission()}
+								>
+									{M.retrySubmission}
+								</Button>
+							)}
+							<Button
+								variant="ghost"
+								disabled={checking || aborting || attempt.isPending}
+								loading={aborting}
+								onClick={() => void attempt.abortPendingSubmission()}
+							>
+								{M.cancelPendingSubmission}
 							</Button>
 						</div>
 					)}

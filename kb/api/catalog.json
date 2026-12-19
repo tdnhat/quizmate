@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-be-kb-catalog/1",
   "counts": {
-    "operations": 163,
+    "operations": 165,
     "compatibility_routes": 0,
     "unresolved": 0,
     "controllers": 17
@@ -4440,6 +4440,56 @@
         }
       ],
       "response": "PagingResult<ResultSummaryResponse>",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Result.GetSubmissionStatus",
+      "area": "results",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ResultController",
+      "action": "GetSubmissionStatus",
+      "file": "backend/QuizMate.Api/Controllers/ResultController.cs",
+      "verb": "GET",
+      "route": "api/results/submissions/{clientSubmissionId:guid}",
+      "params": [
+        {
+          "name": "clientSubmissionId",
+          "type": "Guid",
+          "source": "route"
+        }
+      ],
+      "response": "ResultSubmissionStatusResponse",
+      "auth": {
+        "anonymous": false,
+        "roles": [],
+        "policy": null,
+        "attributes": []
+      },
+      "style": "cqrs"
+    },
+    {
+      "operationId": "Result.AbortSubmission",
+      "area": "results",
+      "project": "backend/QuizMate.Api/QuizMate.Api.csproj",
+      "controller": "ResultController",
+      "action": "AbortSubmission",
+      "file": "backend/QuizMate.Api/Controllers/ResultController.cs",
+      "verb": "POST",
+      "route": "api/results/submissions/{clientSubmissionId:guid}/abort",
+      "params": [
+        {
+          "name": "clientSubmissionId",
+          "type": "Guid",
+          "source": "route"
+        }
+      ],
+      "response": "ResultSubmissionStatusResponse",
       "auth": {
         "anonymous": false,
         "roles": [],

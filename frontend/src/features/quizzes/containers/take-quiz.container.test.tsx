@@ -3,9 +3,17 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router-dom';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '@/shared/api/api-error';
+import * as useSessionModule from '@/shared/auth/use-session';
 import { quizzesApi } from '../api/quizzes.api';
 import { TAKE_QUIZ_MESSAGES } from '../configurations/messages.const';
 import type { TakeQuizResponse } from '../models/response/quiz.response';
+import {
+	buildSubmissionScopeKey,
+	clearPendingSubmission,
+	loadPendingSubmission,
+	savePendingSubmission,
+} from '../utils/pending-submission.utility';
 import { TakeQuizContainer } from './take-quiz.container';
 
 const SAMPLE_QUIZ: TakeQuizResponse = {
@@ -114,6 +122,7 @@ describe('TakeQuizContainer', () => {
 
 	beforeEach(() => {
 		vi.restoreAllMocks();
+		window.sessionStorage.clear();
 		vi.spyOn(quizzesApi, 'getById').mockResolvedValue(SAMPLE_QUIZ);
 	});
 
@@ -243,5 +252,125 @@ describe('TakeQuizContainer', () => {
 		expect(await screen.findByText(TAKE_QUIZ_MESSAGES.leaveMessage)).toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: TAKE_QUIZ_MESSAGES.leaveConfirm }));
 		expect(await screen.findByText('Library Screen')).toBeInTheDocument();
+	});
+
+	it('recovers committed solo submission after F5 even when quiz was republished with a new publishedId', async () => {
+		vi.spyOn(useSessionModule, 'useSession').mockReturnValue({
+			user: {
+				id: 42,
+				email: 's@example.com',
+				userName: 'student',
+				displayName: 'Student',
+				avatarUrl: '',
+				phoneNumber: null,
+				role: 'Student',
+				createdAt: '2026-12-01T00:00:00Z',
+			},
+			token: 'tok',
+			isAuthenticated: true,
+			isLoading: false,
+			isSessionPaused: false,
+			setSession: vi.fn(),
+			clearSession: vi.fn(),
+		});
+		const scopeKey = buildSubmissionScopeKey({ quizId: 10, publishedId: 55 });
+		expect(scopeKey).toBe('solo:10');
+		const key = '55555555-6666-4777-8888-999999999999';
+		savePendingSubmission({
+			userId: 42,
+			scopeKey,
+			clientSubmissionId: key,
+			payload: {
+				quizId: 10,
+				publishedId: 55,
+				timeTaken: 21,
+				clientSubmissionId: key,
+				resultAnswers: [{ questionId: 100, answerId: 1001 }],
+			},
+			submittedAt: Date.now(),
+		});
+
+		const getByIdSpy = vi.spyOn(quizzesApi, 'getById').mockResolvedValue({
+			...SAMPLE_QUIZ,
+			publishedId: 99,
+		});
+		const statusSpy = vi.spyOn(quizzesApi, 'getSubmissionStatus').mockResolvedValue({
+			status: 'Committed',
+			resultId: 301,
+		});
+
+		renderTakeQuiz();
+
+		await waitFor(() => {
+			expect(statusSpy).toHaveBeenCalledWith(key);
+			expect(screen.getByText('Results Screen')).toBeInTheDocument();
+		});
+		expect(getByIdSpy).not.toHaveBeenCalled();
+		expect(loadPendingSubmission(42, scopeKey)).toBeNull();
+	});
+
+	it('keeps original key and payload on NotFound after F5 when quiz is archived (404) without hitting LoadError', async () => {
+		vi.spyOn(useSessionModule, 'useSession').mockReturnValue({
+			user: {
+				id: 42,
+				email: 's@example.com',
+				userName: 'student',
+				displayName: 'Student',
+				avatarUrl: '',
+				phoneNumber: null,
+				role: 'Student',
+				createdAt: '2026-12-01T00:00:00Z',
+			},
+			token: 'tok',
+			isAuthenticated: true,
+			isLoading: false,
+			isSessionPaused: false,
+			setSession: vi.fn(),
+			clearSession: vi.fn(),
+		});
+		const scopeKey = buildSubmissionScopeKey({ quizId: 10, publishedId: 55 });
+		const key = '66666666-7777-4888-8999-000000000000';
+		savePendingSubmission({
+			userId: 42,
+			scopeKey,
+			clientSubmissionId: key,
+			payload: {
+				quizId: 10,
+				publishedId: 55,
+				timeTaken: 33,
+				clientSubmissionId: key,
+				resultAnswers: [{ questionId: 100, answerId: 1001 }],
+			},
+			submittedAt: Date.now(),
+		});
+
+		const getByIdSpy = vi.spyOn(quizzesApi, 'getById').mockRejectedValue(
+			new ApiError({ title: 'Not Found', message: 'Archived', status: 404, isNetworkError: false }),
+		);
+		vi.spyOn(quizzesApi, 'getSubmissionStatus').mockResolvedValue({
+			status: 'NotFound',
+			resultId: null,
+		});
+		const submitSpy = vi.spyOn(quizzesApi, 'submitResult').mockRejectedValue(
+			new ApiError({ title: 'Bad Request', message: 'Archived', status: 400, isNetworkError: false }),
+		);
+
+		renderTakeQuiz();
+
+		expect(await screen.findByRole('alert')).toHaveTextContent(TAKE_QUIZ_MESSAGES.verifySubmission);
+		expect(screen.queryByText(TAKE_QUIZ_MESSAGES.loadErrorTitle)).not.toBeInTheDocument();
+		expect(getByIdSpy).not.toHaveBeenCalled();
+
+		// Even a deterministic error on resend must keep the pending key until server confirms Aborted/Committed.
+		await userEvent.setup().click(screen.getByRole('button', { name: TAKE_QUIZ_MESSAGES.retrySubmission }));
+		await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1));
+		expect(submitSpy.mock.calls[0][0]).toEqual(expect.objectContaining({
+			clientSubmissionId: key,
+			publishedId: 55,
+			timeTaken: 33,
+		}));
+		expect(loadPendingSubmission(42, scopeKey)?.clientSubmissionId).toBe(key);
+
+		clearPendingSubmission(42, scopeKey);
 	});
 });

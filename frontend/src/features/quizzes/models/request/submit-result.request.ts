@@ -12,5 +12,11 @@ export interface SubmitResultRequest {
 	assignmentId?: number;
 	expectedAttemptCount?: number;
 	timeTaken: number;
+	clientSubmissionId?: string;
 	resultAnswers: SubmitResultAnswerRequest[];
+}
+
+export interface ResultSubmissionStatusResponse {
+	status: 'Committed' | 'Aborted' | 'NotFound';
+	resultId: number | null;
 }

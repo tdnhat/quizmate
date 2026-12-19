@@ -126,6 +126,8 @@ describe('Arcade session', () => {
 		const { check, finish } = openSession();
 
 		await screen.findByRole('heading', { name: 'Which number is not prime?' });
+		expect(screen.getByText(new RegExp(M.board.gameNames.odd))).toBeInTheDocument();
+		expect(screen.getByText(M.board.instructions.odd)).toBeInTheDocument();
 		await user.click(await screen.findByRole('button', { name: 'Seven' }));
 		await user.click(screen.getByRole('button', { name: M.check }));
 		expect(await screen.findByRole('heading', { name: M.incorrect })).toBeInTheDocument();
@@ -147,5 +149,75 @@ describe('Arcade session', () => {
 		await user.click(screen.getByRole('button', { name: M.later }));
 		expect(await screen.findByText('Summary page')).toBeInTheDocument();
 		expect(finish).toHaveBeenCalledWith(4);
+	});
+
+	it('shows single-choice label and instruction for arithmetic prompt 16 + 3 = ? even when game is odd', async () => {
+		const user = userEvent.setup();
+		const run: ArcadeSessionResponse = {
+			id: 9,
+			topicId: 3,
+			review: false,
+			startedAt: '2026-12-14T10:00:00Z',
+			finishedAt: null,
+			items: [
+				{
+					position: 0,
+					isRetry: false,
+					game: 'odd',
+					prompt: '16 + 3 = ?',
+					slots: 1,
+					steps: [],
+					choices: [
+						{ id: 0, text: '18' },
+						{ id: 1, text: '19' },
+						{ id: 2, text: '20' },
+					],
+					feedback: null,
+				},
+			],
+		};
+		vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+		vi.spyOn(arcadeApi, 'session').mockResolvedValue(run);
+		vi.spyOn(arcadeApi, 'topic').mockResolvedValue({
+			id: 3,
+			name: 'Phép cộng',
+			subject: 'Toán',
+			grade: 'Lớp 2',
+			challengeCount: 8,
+			reviewCount: 0,
+			lastPlayedAt: null,
+			activeSessionId: 9,
+		});
+		const check = vi.spyOn(arcadeApi, 'check').mockResolvedValue({
+			position: 0,
+			answer: [1],
+			correct: true,
+			solution: [1],
+			explanation: '16 + 3 = 19.',
+		});
+
+		render(
+			<QueryClientProvider client={new QueryClient()}>
+				<MemoryRouter initialEntries={['/arcade/sessions/9']}>
+					<Routes>
+						<Route
+							path="/arcade/sessions/:sessionId"
+							element={<ArcadeSessionContainer />}
+						/>
+					</Routes>
+				</MemoryRouter>
+			</QueryClientProvider>,
+		);
+
+		await screen.findByRole('heading', { name: '16 + 3 = ?' });
+		expect(screen.getByText(new RegExp(M.board.singleChoiceLabel))).toBeInTheDocument();
+		expect(screen.getByText(M.board.singleChoiceInstruction)).toBeInTheDocument();
+		expect(screen.queryByText(new RegExp(M.board.gameNames.odd))).not.toBeInTheDocument();
+		expect(screen.queryByText(M.board.instructions.odd)).not.toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: '19' }));
+		await user.click(screen.getByRole('button', { name: M.check }));
+		expect(await screen.findByRole('heading', { name: M.correct })).toBeInTheDocument();
+		expect(check).toHaveBeenCalledTimes(1);
 	});
 });

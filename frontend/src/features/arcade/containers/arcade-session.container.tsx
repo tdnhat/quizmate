@@ -17,8 +17,8 @@ import {
 	useFinishArcade,
 	useRetryArcade,
 } from '../hooks/arcade.queries';
-import { gameNames } from '../models/challenge.model';
 import type { ArcadeGame, ArcadeSessionResponse } from '../models/response/arcade.response';
+import { resolveArcadeItemCopy } from '../utils/item-presentation.utility';
 import { sessionState, toChallenge } from '../utils/session-state';
 import { readView, writeView } from '../utils/view-store';
 import { ActionBarTarget } from '../views/action-bar.context';
@@ -136,7 +136,7 @@ function Session({ run }: { run: ArcadeSessionResponse }) {
 				<div className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-5 md:space-y-5 md:px-8 md:py-8">
 					<div className="space-y-1">
 						<p className="type-small text-text-subtle">
-							{label} · {gameNames[item.game]} · {index + 1}/{state.round.length}
+							{label} · {resolveArcadeItemCopy(item).gameLabel} · {index + 1}/{state.round.length}
 						</p>
 						<h1
 							ref={heading}

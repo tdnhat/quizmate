@@ -69,5 +69,39 @@ namespace QuizMate.Api.Infrastructure
                 return string.IsNullOrEmpty(connectionId) ? null : connectionId;
             }
         }
+
+        public string? Locale
+        {
+            get
+            {
+                var header = _httpContextAccessor.HttpContext?.Request.Headers.AcceptLanguage.ToString();
+                if (string.IsNullOrWhiteSpace(header))
+                {
+                    return null;
+                }
+
+                var primary = header.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .FirstOrDefault()
+                    ?.Split(';')[0]
+                    .Trim();
+
+                if (string.IsNullOrEmpty(primary))
+                {
+                    return null;
+                }
+
+                if (primary.StartsWith("vi", StringComparison.OrdinalIgnoreCase))
+                {
+                    return "vi";
+                }
+
+                if (primary.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+                {
+                    return "en";
+                }
+
+                return null;
+            }
+        }
     }
 }

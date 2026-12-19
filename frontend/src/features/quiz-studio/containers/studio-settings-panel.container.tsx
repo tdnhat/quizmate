@@ -85,7 +85,11 @@ export function StudioSettingsPanelContainer({
 				>
 					{(field, fieldProps) => (
 						<Select value={field.value} onValueChange={field.onChange} disabled={busy}>
-							<SelectTrigger id={fieldProps.id}>
+							<SelectTrigger
+								id={fieldProps.id}
+								aria-invalid={fieldProps['aria-invalid']}
+								aria-describedby={fieldProps['aria-describedby']}
+							>
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
@@ -154,12 +158,13 @@ export function StudioSettingsPanelContainer({
 			</FormField>
 
 			<div className="space-y-1.5">
-				<Label>{QUIZ_STUDIO_MESSAGES.fields.tags}</Label>
+				<Label htmlFor="studio-tags">{QUIZ_STUDIO_MESSAGES.fields.tags}</Label>
 				<Controller
 					control={form.control}
 					name="tags"
 					render={({ field }) => (
 						<TagInput
+							id="studio-tags"
 							value={field.value}
 							onChange={field.onChange}
 							placeholder={QUIZ_STUDIO_MESSAGES.fields.tagsPlaceholder}
@@ -174,16 +179,22 @@ export function StudioSettingsPanelContainer({
 				control={form.control}
 				name="isPublic"
 				render={({ field }) => (
-					<div className="flex items-center gap-2">
-						<Checkbox
-							id="studio-is-public"
-							checked={field.value}
-							onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-							disabled={busy}
-						/>
-						<Label htmlFor="studio-is-public">
-							{QUIZ_STUDIO_MESSAGES.fields.visibility}
-						</Label>
+					<div className="space-y-1">
+						<div className="flex items-center gap-2">
+							<Checkbox
+								id="studio-is-public"
+								aria-describedby="studio-is-public-hint"
+								checked={field.value}
+								onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+								disabled={busy}
+							/>
+							<Label htmlFor="studio-is-public">
+								{QUIZ_STUDIO_MESSAGES.fields.visibility}
+							</Label>
+						</div>
+						<p id="studio-is-public-hint" className="text-xs text-text-secondary">
+							{QUIZ_STUDIO_MESSAGES.fields.visibilityHint}
+						</p>
 					</div>
 				)}
 			/>

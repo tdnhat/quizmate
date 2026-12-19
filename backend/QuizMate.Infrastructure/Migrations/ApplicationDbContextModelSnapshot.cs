@@ -819,15 +819,6 @@ namespace QuizMate.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.TreasureProgress", b =>
-                {
-                    b.Property<int>("StudentId").HasColumnType("integer").HasColumnName("student_id");
-                    b.Property<int>("Version").IsConcurrencyToken().HasColumnType("integer").HasColumnName("version");
-                    b.Property<string>("State").IsRequired().HasColumnType("jsonb").HasColumnName("state");
-                    b.HasKey("StudentId").HasName("pk_arcade_treasure_progress");
-                    b.ToTable("arcade_treasure_progress", (string)null);
-                });
-
             modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeChallengeProgress", b =>
                 {
                     b.Property<int>("Id")
@@ -996,6 +987,28 @@ namespace QuizMate.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_arcade_session_turn_position", "\"position\" >= 0");
                         });
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.TreasureProgress", b =>
+                {
+                    b.Property<int>("StudentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("student_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("state");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("StudentId")
+                        .HasName("pk_arcade_treasure_progress");
+
+                    b.ToTable("arcade_treasure_progress", (string)null);
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Assignments.Entities.Assignment", b =>
@@ -2735,6 +2748,60 @@ namespace QuizMate.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("QuizMate.Domain.Results.Entities.ResultSubmissionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("ClientSubmissionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_submission_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("ResultId")
+                        .HasColumnType("integer")
+                        .HasColumnName("result_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SubmissionFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("submission_fingerprint");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_result_submission_key");
+
+                    b.HasIndex("ResultId")
+                        .HasDatabaseName("ix_result_submission_key_result_id");
+
+                    b.HasIndex("UserId", "ClientSubmissionId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_result_submission_key_user_client");
+
+                    b.ToTable("result_submission_key", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_result_submission_key_committed", "(status = 'Committed' AND submission_fingerprint IS NOT NULL) OR (status = 'Aborted' AND result_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_result_submission_key_status", "\"status\" IN ('Committed', 'Aborted')");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
@@ -2974,16 +3041,6 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasConstraintName("fk_arcade_challenge_progress_topic_topic_id");
                 });
 
-            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.TreasureProgress", b =>
-                {
-                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_arcade_treasure_progress_student");
-                });
-
             modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.ArcadeSession", b =>
                 {
                     b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
@@ -3028,6 +3085,16 @@ namespace QuizMate.Infrastructure.Migrations
                         .HasConstraintName("fk_arcade_session_turn_arcade_session_session_id");
 
                     b.Navigation("Challenge");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Arcade.Entities.TreasureProgress", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_arcade_treasure_progress_student");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Assignments.Entities.Assignment", b =>
@@ -3587,6 +3654,26 @@ namespace QuizMate.Infrastructure.Migrations
                     b.Navigation("Question");
 
                     b.Navigation("Result");
+                });
+
+            modelBuilder.Entity("QuizMate.Domain.Results.Entities.ResultSubmissionKey", b =>
+                {
+                    b.HasOne("QuizMate.Domain.Results.Entities.Result", "Result")
+                        .WithMany()
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_result_submission_key_result_id");
+
+                    b.HasOne("QuizMate.Domain.Account.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_result_submission_key_user_id");
+
+                    b.Navigation("Result");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("QuizMate.Domain.Account.Entities.AppUser", b =>

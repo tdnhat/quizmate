@@ -4,6 +4,7 @@ using QuizMate.Application.Abstractions;
 using QuizMate.Application.Assignments;
 using QuizMate.Application.Quizzes;
 using QuizMate.Contracts.Results.Requests;
+using QuizMate.Contracts.Results.Responses;
 using QuizMate.Domain.Assignments.Entities;
 using QuizMate.Domain.Assignments.Repositories;
 using QuizMate.Domain.Classrooms.Repositories;
@@ -20,6 +21,7 @@ namespace QuizMate.Application.Results.Commands.Results
     internal sealed class ResultCommandService : IResultCommandService
     {
         private readonly IResultRepository _resultRepo;
+        private readonly IResultSubmissionKeyRepository _submissionKeyRepo;
         private readonly IQuizRepository _quizRepo;
         private readonly IAssignmentRealtimePusher _assignmentRealtimePusher;
         private readonly IAssignmentRepository _assignmentRepo;
@@ -31,6 +33,7 @@ namespace QuizMate.Application.Results.Commands.Results
         private readonly TimeProvider _timeProvider;
 
         public ResultCommandService(IResultRepository resultRepo
+            , IResultSubmissionKeyRepository submissionKeyRepo
             , IQuizRepository quizRepo
             , IAssignmentRepository assignmentRepo
             , IClassroomMemberRepository classroomMemberRepo
@@ -42,6 +45,7 @@ namespace QuizMate.Application.Results.Commands.Results
             , TimeProvider timeProvider)
         {
             _resultRepo = resultRepo;
+            _submissionKeyRepo = submissionKeyRepo;
             _quizRepo = quizRepo;
             _assignmentRepo = assignmentRepo;
             _classroomMemberRepo = classroomMemberRepo;
@@ -55,6 +59,11 @@ namespace QuizMate.Application.Results.Commands.Results
 
         public async Task<int> SubmitAsync(SubmitResultRequest request, CancellationToken cancellationToken)
         {
+            if (request.ClientSubmissionId == Guid.Empty)
+            {
+                throw new BadRequestException("Client submission ID must not be empty.");
+            }
+
             if ((request.RetryOfResultId.HasValue
                     && (request.AssignmentId.HasValue || request.ExpectedAttemptCount.HasValue
                         || request.Source is not (ResultSource.Solo or ResultSource.Retry)))
@@ -68,17 +77,114 @@ namespace QuizMate.Application.Results.Commands.Results
                 throw new BadRequestException("An assignment result requires an assignment ID.");
             }
 
-            // The attempt count and the insert share one transaction so concurrent submissions cannot exceed MaxAttempts.
-            var resultId = await _unitOfWork.ExecuteTransactionAsync(token => SubmitCoreAsync(request, token)
-                , cancellationToken: cancellationToken);
+            var userId = _currentUser.Id;
+            var fingerprint = request.ClientSubmissionId.HasValue
+                ? ResultSubmissionFingerprint.Compute(request)
+                : null;
+
+            if (request.ClientSubmissionId is Guid existingClientId)
+            {
+                var existing = await _submissionKeyRepo.FindByUserAndClientIdAsync(userId, existingClientId, cancellationToken);
+                if (existing != null)
+                {
+                    return await ResolveExistingSubmissionAsync(existing, fingerprint!, request.AssignmentId, userId);
+                }
+            }
+
+            int resultId;
+            try
+            {
+                // The attempt count, idempotency key, and insert share one transaction so concurrent
+                // submissions cannot exceed MaxAttempts or commit duplicate results for the same key.
+                resultId = await _unitOfWork.ExecuteTransactionAsync(token => SubmitCoreAsync(request, fingerprint, token)
+                    , cancellationToken: cancellationToken);
+            }
+            catch (ConflictException) when (request.ClientSubmissionId is Guid clientSubId)
+            {
+                var existing = await _submissionKeyRepo.FindByUserAndClientIdAsync(userId, clientSubId, cancellationToken);
+                if (existing == null)
+                {
+                    throw;
+                }
+
+                return await ResolveExistingSubmissionAsync(existing, fingerprint!, request.AssignmentId, userId);
+            }
+
             if (request.AssignmentId is int assignmentId)
             {
-                await _assignmentRealtimePusher.NotifyAssignmentAsync(assignmentId, submitterId: _currentUser.Id);
+                await _assignmentRealtimePusher.NotifyAssignmentAsync(assignmentId, submitterId: userId);
             }
             return resultId;
         }
 
-        private async Task<int> SubmitCoreAsync(SubmitResultRequest request, CancellationToken cancellationToken)
+        public async Task<ResultSubmissionStatusResponse> AbortSubmissionAsync(Guid clientSubmissionId, CancellationToken cancellationToken)
+        {
+            if (clientSubmissionId == Guid.Empty)
+            {
+                throw new BadRequestException("Client submission ID must not be empty.");
+            }
+
+            var userId = _currentUser.Id;
+            var existing = await _submissionKeyRepo.FindByUserAndClientIdAsync(userId, clientSubmissionId, cancellationToken);
+            if (existing != null)
+            {
+                return new ResultSubmissionStatusResponse(existing.Status.ToString(), existing.ResultId);
+            }
+
+            try
+            {
+                var now = _timeProvider.GetUtcNow().UtcDateTime;
+                await _unitOfWork.ExecuteTransactionAsync(async token =>
+                {
+                    var key = ResultSubmissionKey.CreateAborted(userId, clientSubmissionId, now);
+                    _submissionKeyRepo.Add(key);
+                    await _unitOfWork.SaveChangesAsync(token);
+                }, cancellationToken: cancellationToken);
+
+                return new ResultSubmissionStatusResponse(SubmissionKeyStatus.Aborted.ToString(), null);
+            }
+            catch (ConflictException)
+            {
+                var raced = await _submissionKeyRepo.FindByUserAndClientIdAsync(userId, clientSubmissionId, cancellationToken);
+                if (raced == null)
+                {
+                    throw;
+                }
+
+                return new ResultSubmissionStatusResponse(raced.Status.ToString(), raced.ResultId);
+            }
+        }
+
+        private async Task<int> ResolveExistingSubmissionAsync(
+            ResultSubmissionKey existing,
+            string fingerprint,
+            int? assignmentId,
+            int userId)
+        {
+            if (existing.Status == SubmissionKeyStatus.Aborted)
+            {
+                throw new ConflictException("This submission key has been cancelled.");
+            }
+
+            if (!string.Equals(existing.SubmissionFingerprint, fingerprint, StringComparison.Ordinal))
+            {
+                throw new ConflictException("This submission key was already used with a different submission payload.");
+            }
+
+            if (existing.ResultId is null)
+            {
+                throw new ConflictException("This submission was already processed, and its result is no longer available.");
+            }
+
+            if (assignmentId is int aid)
+            {
+                await _assignmentRealtimePusher.NotifyAssignmentAsync(aid, submitterId: userId);
+            }
+
+            return existing.ResultId.Value;
+        }
+
+        private async Task<int> SubmitCoreAsync(SubmitResultRequest request, string? fingerprint, CancellationToken cancellationToken)
         {
             var userId = _currentUser.Id;
             var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -184,6 +290,11 @@ namespace QuizMate.Application.Results.Commands.Results
                 , retryOfResult);
 
             _resultRepo.Add(result);
+            if (request.ClientSubmissionId is Guid clientSubmissionId)
+            {
+                var key = ResultSubmissionKey.CreateCommitted(userId, clientSubmissionId, fingerprint!, result, now);
+                _submissionKeyRepo.Add(key);
+            }
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result.Id;
         }

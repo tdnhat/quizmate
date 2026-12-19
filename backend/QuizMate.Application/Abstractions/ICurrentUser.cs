@@ -17,5 +17,6 @@ namespace QuizMate.Application.Abstractions
         bool IsInRole(string role);
 
         string? WsConnectionId { get; }
+        string? Locale { get; }
     }
 }

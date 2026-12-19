@@ -12,6 +12,7 @@ interface Props {
 	form: UseFormReturn<QuizStudioFormValues>;
 	fields: FieldArrayWithId<QuizStudioFormValues, 'questions'>[];
 	serverCheck: ServerPublishCheck | undefined;
+	suppressErrors?: boolean;
 	active: number;
 	topics: TopicResponse[];
 	disabled: boolean;
@@ -30,6 +31,7 @@ export function StudioQuestionsContainer({
 	form,
 	fields,
 	serverCheck,
+	suppressErrors = false,
 	active,
 	topics,
 	disabled,
@@ -43,24 +45,27 @@ export function StudioQuestionsContainer({
 	const questions = useWatch({ control: form.control, name: 'questions' });
 
 	const issueCounts = new Map<number, number>();
-	for (const { questionIndex } of checklist) {
-		if (questionIndex != null)
-			issueCounts.set(questionIndex, (issueCounts.get(questionIndex) ?? 0) + 1);
+	if (!suppressErrors) {
+		for (const { questionIndex } of checklist) {
+			if (questionIndex != null)
+				issueCounts.set(questionIndex, (issueCounts.get(questionIndex) ?? 0) + 1);
+		}
 	}
 	const advancedErrors = useMemo(() => {
+		if (suppressErrors) return undefined;
 		const issues = checklist.filter((error) =>
 			error.questionIndex === active && isAdvancedField(error.field),
 		);
 		return issues.length
 			? Object.fromEntries(issues.map((error) => [error.field, publishErrorLabel(error.message)]))
 			: undefined;
-	}, [active, checklist]);
+	}, [active, checklist, suppressErrors]);
 
-	const invalidKey = checklist.some((error) =>
+	const invalidKey = !suppressErrors && checklist.some((error) =>
 		error.questionIndex === active && isChoiceKeyError(error, questions?.[active]),
 	);
 
-	const answerErrors = questions[active]
+	const answerErrors = !suppressErrors && questions[active]
 		? answerFieldIssues(questions[active], checklist.filter((error) => error.questionIndex === active))
 		: [];
 

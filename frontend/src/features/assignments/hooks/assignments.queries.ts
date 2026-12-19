@@ -35,7 +35,7 @@ export function useAssignment(id: number) {
 		staleTime: 0,
 	});
 }
-export function useAssignmentAttempt(id: number, user: number) {
+export function useAssignmentAttempt(id: number, user: number, enabled = true) {
 	return useQuery({
 		queryKey: keys.take(user, id),
 		queryFn: async () => {
@@ -51,7 +51,7 @@ export function useAssignmentAttempt(id: number, user: number) {
 				throw new Error(M.wrongVersion);
 			return { assignment, quiz };
 		},
-		enabled: !!id && !!user,
+		enabled: enabled && !!id && !!user,
 		retry: false,
 		gcTime: 0,
 		staleTime: Infinity,

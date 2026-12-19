@@ -1,9 +1,6 @@
-export const gameNames = {
-	recall: 'Recall',
-	odd: 'Odd one out',
-	build: 'Build it',
-	repair: 'Find the mistake',
-};
+import { ARCADE_MESSAGES } from '../configurations/messages.const';
+
+export const gameNames = ARCADE_MESSAGES.board.gameNames;
 
 export interface Challenge {
 	id: string;

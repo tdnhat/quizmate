@@ -60,6 +60,11 @@ namespace QuizMate.Application.Analytics.Commands.GeneratedQuizzes
             , IReadOnlyList<int> bankIds
             , CancellationToken cancellationToken)
         {
+            if (bankIds.Count == 0)
+            {
+                return [];
+            }
+
             var bankItems = await _questionBankRepo.GetListWithAnswersAsync(query, bankIds, cancellationToken);
             if (bankItems.Count != bankIds.Count)
             {

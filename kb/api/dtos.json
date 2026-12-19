@@ -3934,6 +3934,19 @@
         }
       ]
     },
+    "ResultSubmissionStatusResponse": {
+      "file": "backend/QuizMate.Contracts/Results/Responses/ResultSubmissionStatusResponse.cs",
+      "fields": [
+        {
+          "name": "Status",
+          "type": "string"
+        },
+        {
+          "name": "ResultId",
+          "type": "int?"
+        }
+      ]
+    },
     "ResultSummaryResponse": {
       "file": "backend/QuizMate.Contracts/Results/Responses/ResultSummaryResponse.cs",
       "fields": [
@@ -4546,6 +4559,10 @@
         {
           "name": "TimeTaken",
           "type": "int"
+        },
+        {
+          "name": "ClientSubmissionId",
+          "type": "Guid?"
         },
         {
           "name": "ResultAnswers",

@@ -104,6 +104,8 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	const [aiOpen, setAiOpen] = useState(false);
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const [checklistOpen, setChecklistOpen] = useState(false);
+	const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+	const [hasInteracted, setHasInteracted] = useState(false);
 	const [preview, setPreview] = useState<StudioPreview>();
 	const previewTrigger = useRef<HTMLButtonElement>(null);
 	const closePreview = () => {
@@ -144,8 +146,35 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	const [savedAt, setSavedAt] = useState<Date>();
 	const [saveFailed, setSaveFailed] = useState(false);
 	const [automatic, setAutomatic] = useState(false);
+	const [contentConfirmed, setContentConfirmed] = useState(false);
+	const lastConfirmedSigRef = useRef<string | undefined>(undefined);
 	const saveLock = useRef(false);
+	const confirmSavedSignature = useCallback(
+		(signature: string) => {
+			lastConfirmedSigRef.current = signature;
+			setContentConfirmed(signature === formSignature(form.getValues()));
+		},
+		[form],
+	);
+	const clearConfirmedSignature = useCallback(() => {
+		lastConfirmedSigRef.current = undefined;
+		setContentConfirmed(false);
+	}, []);
+	useEffect(() => {
+		const subscription = form.watch(() => {
+			const confirmed = lastConfirmedSigRef.current;
+			if (confirmed === undefined) return;
+			setContentConfirmed(confirmed === formSignature(form.getValues()));
+		});
+		return () => subscription.unsubscribe();
+	}, [form]);
 	const dirty = form.formState.isDirty || needsSync;
+	useEffect(() => {
+		if (dirty || quizId != null || hasAttemptedSubmit) {
+			setHasInteracted(true);
+		}
+	}, [dirty, quizId, hasAttemptedSubmit]);
+	const suppressErrors = mode === 'create' && !hasInteracted && !hasAttemptedSubmit;
 	const markSaved = useUnsavedChanges(dirty || saveMutation.isPending || saveFailed);
 	const markStale = useCallback(() => setSaveConflict('version'), []);
 	const showServerErrors = (errors: PublishValidationError[]) => {
@@ -171,11 +200,31 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	useEffect(() => {
 		if (!focusRequest) return;
 		const { index, path } = focusRequest;
-		const frame = window.requestAnimationFrame(() => {
+		const isSettingsField = path === 'primaryTopicId' || path === 'subjectId' || path === 'gradeId';
+		if (isSettingsField && !settingsOpen) return;
+		let attempts = 0;
+		let frame = 0;
+		const tryFocus = () => {
+			attempts += 1;
 			const editor = index === null ? null : document.getElementById('studio-question-' + index);
-			if (path === 'primaryTopicId' || path === 'subjectId' || path === 'gradeId') {
-				const field = path === 'gradeId' ? 'grade' : path === 'subjectId' ? 'subject' : 'topic';
-				document.getElementById('studio-' + field)?.focus();
+			if (isSettingsField) {
+				const targetField = path === 'subjectId' && !form.getValues('gradeId')
+					? 'grade'
+					: path === 'gradeId' ? 'grade' : path === 'subjectId' ? 'subject' : 'topic';
+				const target = document.getElementById('studio-' + targetField);
+				const disabled =
+					target instanceof HTMLButtonElement || target instanceof HTMLSelectElement
+						? target.disabled
+						: target?.getAttribute('aria-disabled') === 'true';
+				if ((!target || disabled) && attempts < 20) {
+					frame = window.requestAnimationFrame(tryFocus);
+					return;
+				}
+				if (target && !disabled) {
+					target.focus();
+				} else {
+					document.getElementById('studio-grade')?.focus();
+				}
 			} else if (path.includes('.answers.') && path.endsWith('.text') && editor?.querySelector('[data-replace-pair]')) {
 				editor.querySelector<HTMLElement>('[data-replace-pair]')?.focus();
 			} else if (path.endsWith('.questionType')) {
@@ -187,9 +236,10 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 				document.activeElement?.scrollIntoView?.({ block: 'nearest' });
 			}
 			setFocusRequest(undefined);
-		});
+		};
+		frame = window.requestAnimationFrame(tryFocus);
 		return () => window.cancelAnimationFrame(frame);
-	}, [focusRequest, form]);
+	}, [focusRequest, form, settingsOpen]);
 
 	const showInvalid: SubmitErrorHandler<QuizStudioFormValues> = (errors) => {
 		if (errors.title) return revealField(null, 'title');
@@ -209,6 +259,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 
 	const subjectId = useWatch({ control: form.control, name: 'subjectId' });
 	const primaryTopicId = useWatch({ control: form.control, name: 'primaryTopicId' });
+	const isPublic = useWatch({ control: form.control, name: 'isPublic' });
 	const topicsQuery = useTopics(subjectId > 0 ? subjectId : undefined);
 	const topics = topicsQuery.data ?? [];
 	/** Remounts the subject picker when a whole new draft replaces the form. */
@@ -237,12 +288,14 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 		}
 		setLoadedId(draft.id);
 		applyDraftState({ ...flags, draftVersion: version });
-		form.reset(toFormValues(draft));
+		const loadedValues = toFormValues(draft);
+		form.reset(loadedValues);
 		setSelected(0);
 		setSavedAt(undefined);
 		setSaveFailed(false);
 		setNeedsSync(false);
-	}, [mode, draftQuery.data, draftQuery.isFetching, loadedId, form, applyDraftState]);
+		confirmSavedSignature(formSignature(loadedValues));
+	}, [mode, draftQuery.data, draftQuery.isFetching, loadedId, form, applyDraftState, confirmSavedSignature]);
 
 	// Publish can finish long after the click, including through polling or realtime.
 	// Only redirect a mounted editor once the saved form and publication agree.
@@ -303,21 +356,30 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 				if (quizId == null && validId) applyDraftState(toDraftState(response));
 				setSaveConflict('identity');
 				setNeedsSync(true);
+				setContentConfirmed(false);
 				setSaveFailed(true);
 				return;
 			}
 			applyDraftState(toDraftState(response));
 			setNeedsSync(changed);
-			setSavedAt(new Date());
 			if (changed || background) {
 				for (const { path, id } of patches) form.setValue(path, id);
-				if (changed) return;
+				if (changed) {
+					setContentConfirmed(false);
+					return;
+				}
+				setSavedAt(new Date());
 				form.reset(form.getValues(), { keepValues: true, keepTouched: true });
-			} else
-				form.reset({
+				confirmSavedSignature(formSignature(form.getValues()));
+			} else {
+				setSavedAt(new Date());
+				const resetValues = {
 					...values,
 					questions: updatedQuestions.length ? updatedQuestions : [createEmptyQuestion()],
-				});
+				};
+				form.reset(resetValues);
+				confirmSavedSignature(formSignature(resetValues));
+			}
 
 			if (!background) notify.success(QUIZ_STUDIO_MESSAGES.toasts.draftSaved);
 			if (mode === 'create' && redirect) {
@@ -328,6 +390,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 		} catch (error) {
 			setSaveFailed(true);
 			setNeedsSync(true);
+			setContentConfirmed(false);
 			if (isApiError(error)) {
 				if (error.status === 409) {
 					markStale();
@@ -373,58 +436,66 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 		save: (values) => saveCurrentDraft(values, false, true),
 	});
 
-	const handleSave = form.handleSubmit(async (values) => {
-		await saveCurrentDraft(values);
-	}, showInvalid);
+	const handleSave = () => {
+		setHasAttemptedSubmit(true);
+		return form.handleSubmit(async (values) => {
+			await saveCurrentDraft(values);
+		}, showInvalid)();
+	};
 
-	const handlePublish = form.handleSubmit(async (values) => {
-		setPublishFailure(null);
-		setServerCheck(undefined);
-		if (getLocalPublishErrors(values).length > 0) {
-			setChecklistOpen(true);
-			return;
-		}
-
-		const draft = dirty || !quizId ? await saveCurrentDraft(values, false) : { id: quizId, draftVersion };
-		if (!draft) return;
-
-		// The dry run also catches inactive subject, grade or topic references.
-		try {
-			setIsPublishing(true);
-			const check = await quizStudioApi.validatePublish(draft.id);
-			setIsPublishing(false);
-			if (!check.isValid) {
-				showServerErrors(check.errors);
+	const handlePublish = () => {
+		setHasAttemptedSubmit(true);
+		return form.handleSubmit(async (values) => {
+			setPublishFailure(null);
+			setServerCheck(undefined);
+			if (getLocalPublishErrors(values).length > 0) {
+				setChecklistOpen(true);
 				return;
 			}
-			if (draft.draftVersion != null && draft.draftVersion !== check.draftVersion) {
-				markStale();
-				return;
+
+			const draft = dirty || !quizId ? await saveCurrentDraft(values, false) : { id: quizId, draftVersion };
+			if (!draft) return;
+
+			// The dry run also catches inactive subject, grade or topic references.
+			try {
+				setIsPublishing(true);
+				const check = await quizStudioApi.validatePublish(draft.id);
+				setIsPublishing(false);
+				if (!check.isValid) {
+					showServerErrors(check.errors);
+					return;
+				}
+				if (draft.draftVersion != null && draft.draftVersion !== check.draftVersion) {
+					markStale();
+					return;
+				}
+				if (hasPublishedVersion && !check.detailsChanged && !check.questionsChanged) {
+					applyDraftState({ hasUnpublishedChanges: false });
+					notify.info(QUIZ_STUDIO_MESSAGES.noChanges);
+					return;
+				}
+				publishFlow.setConfirmation({ id: draft.id, check });
+			} catch (error) {
+				setIsPublishing(false);
+				notify.error(error);
 			}
-			if (hasPublishedVersion && !check.detailsChanged && !check.questionsChanged) {
-				applyDraftState({ hasUnpublishedChanges: false });
-				notify.info(QUIZ_STUDIO_MESSAGES.noChanges);
-				return;
-			}
-			publishFlow.setConfirmation({ id: draft.id, check });
-		} catch (error) {
-			setIsPublishing(false);
-			notify.error(error);
-		}
-	}, showInvalid);
+		}, showInvalid)();
+	};
 
 	const handleAiGenerated = (generated: GeneratedQuizDraftResponse, context: AiDraftContext) => {
 		setRemoved(undefined);
 		setSelected(0);
 		setServerCheck(undefined);
 		form.reset(fromGeneratedDraft(generated, context), { keepDefaultValues: true });
+		clearConfirmedSignature();
 		setPickerKey((key) => key + 1);
 	};
 
 	/** Replaces the form with the server's copy of the draft and clears every pending state. */
 	async function reloadDraft(id: number) {
 		const fresh = await fetchFreshDraft(queryClient, id);
-		form.reset(toFormValues(fresh));
+		const freshValues = toFormValues(fresh);
+		form.reset(freshValues);
 		applyDraftState(toDraftState(fresh));
 		setSelected(0);
 		setRemoved(undefined);
@@ -434,6 +505,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 		setSavedAt(undefined);
 		setSaveFailed(false);
 		setSaveConflict(undefined);
+		confirmSavedSignature(formSignature(freshValues));
 		setPickerKey((key) => key + 1);
 	}
 
@@ -519,7 +591,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 	const saveStatus = saveMutation.isPending ? QUIZ_STUDIO_MESSAGES.saving
 		: saveFailed && !isStaleDraft ? QUIZ_STUDIO_MESSAGES.saveFailed
 		: dirty ? QUIZ_STUDIO_MESSAGES.actionBarUnsaved
-		: lastSave ? QUIZ_STUDIO_MESSAGES.saved + ' ' + formatTime(lastSave) : '';
+		: contentConfirmed && lastSave ? QUIZ_STUDIO_MESSAGES.saved + ' ' + formatTime(lastSave) : '';
 	const publicationStatus = savedDraft?.publishedAt
 		? QUIZ_STUDIO_MESSAGES.lastPublished + ' ' + formatDateTime(savedDraft.publishedAt)
 		: hasPublishedVersion ? '' : QUIZ_STUDIO_MESSAGES.notPublished;
@@ -546,25 +618,35 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 				]}
 				title={
 					<Input
+						id="studio-title"
 						{...form.register('title')}
 						aria-label={QUIZ_STUDIO_MESSAGES.fields.title}
+						aria-invalid={Boolean(form.formState.errors.title)}
+						aria-describedby={form.formState.errors.title ? 'studio-title-error' : undefined}
 						placeholder={QUIZ_STUDIO_MESSAGES.fields.titlePlaceholder}
 						className="w-72 max-w-full border-transparent bg-transparent text-lg font-semibold hover:border-border-control"
 						disabled={busy}
 					/>
 				}
-				titleAddon={publishStateLabel && (
-					<span role="status">
-						<StatusBadge tone={publishState === 'published' ? 'success' : publishState === 'unpublishedChanges' ? 'warning' : 'neutral'}>
-							{publishStateLabel}
-						</StatusBadge>
+				titleAddon={
+					<span role="status" className="inline-flex flex-wrap items-center gap-1.5">
+						{publishStateLabel && (
+							<StatusBadge tone={publishState === 'published' ? 'success' : publishState === 'unpublishedChanges' ? 'warning' : 'neutral'}>
+								{publishStateLabel}
+							</StatusBadge>
+						)}
+						{(publishState === 'published' || hasPublishedVersion) && (
+							<StatusBadge tone={isPublic ? 'info' : 'neutral'}>
+								{isPublic ? QUIZ_STUDIO_MESSAGES.publicBadge : QUIZ_STUDIO_MESSAGES.privateBadge}
+							</StatusBadge>
+						)}
 					</span>
-				)}
+				}
 				subtitle={
 					<span role="status">
 						{[saveStatus, publicationStatus].filter(Boolean).join(' · ')}
 						{form.formState.errors.title?.message && (
-							<span className="block text-danger">{form.formState.errors.title.message}</span>
+							<span id="studio-title-error" className="block text-danger">{form.formState.errors.title.message}</span>
 						)}
 					</span>
 				}
@@ -581,13 +663,22 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 							<StudioChecklistContainer
 								form={form}
 								serverCheck={serverCheck}
+								suppressErrors={suppressErrors}
 								open={checklistOpen}
-								onOpenChange={setChecklistOpen}
+								onOpenChange={(next) => {
+									if (next) setHasAttemptedSubmit(true);
+									setChecklistOpen(next);
+								}}
 								onSelect={handleSelectPublishError}
 							/>
 						}
 						actions={
 							<>
+								<Button type="button" variant="outline" size="sm" className="min-h-11"
+									disabled={busy} onClick={() => setSettingsOpen(true)}>
+									<Settings aria-hidden="true" />
+									{QUIZ_STUDIO_MESSAGES.chooseGradeSubject}
+								</Button>
 								<Button type="button" variant="outline" size="sm" className="min-h-11"
 									ref={previewTrigger} aria-haspopup="dialog"
 									disabled={busy} onClick={() => setPreview(toStudioPreview(form.getValues()))}>
@@ -629,6 +720,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 						isPublishing={isPublishing}
 						onRetry={() => void handleSave()}
 						onPublish={() => {
+							setHasAttemptedSubmit(true);
 							const values = form.getValues();
 							const [first] = getLocalPublishErrors(values);
 							if (!first) return void handlePublish();
@@ -728,6 +820,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 					form={form}
 					fields={questionsArray.fields}
 					serverCheck={serverCheck}
+					suppressErrors={suppressErrors}
 					active={active}
 					topics={topics}
 					disabled={busy}

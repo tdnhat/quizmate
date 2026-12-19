@@ -1,5 +1,6 @@
 using QuizMate.Application.Abstractions.Messaging;
 using QuizMate.Contracts.Results.Requests;
+using QuizMate.Contracts.Results.Responses;
 
 namespace QuizMate.Application.Results.Commands.Results
 {
@@ -17,5 +18,21 @@ namespace QuizMate.Application.Results.Commands.Results
 
         public Task<int> HandleAsync(SubmitResultCommand command, CancellationToken cancellationToken) =>
             _resultCommandService.SubmitAsync(command.Request, cancellationToken);
+    }
+
+    public record AbortResultSubmissionCommand(Guid ClientSubmissionId) : ICommand<ResultSubmissionStatusResponse>;
+
+    internal sealed class AbortResultSubmissionCommandHandler
+        : ICommandHandler<AbortResultSubmissionCommand, ResultSubmissionStatusResponse>
+    {
+        private readonly IResultCommandService _resultCommandService;
+
+        public AbortResultSubmissionCommandHandler(IResultCommandService resultCommandService)
+        {
+            _resultCommandService = resultCommandService;
+        }
+
+        public Task<ResultSubmissionStatusResponse> HandleAsync(AbortResultSubmissionCommand command, CancellationToken cancellationToken) =>
+            _resultCommandService.AbortSubmissionAsync(command.ClientSubmissionId, cancellationToken);
     }
 }

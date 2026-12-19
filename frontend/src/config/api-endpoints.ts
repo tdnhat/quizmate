@@ -78,6 +78,10 @@ export const RESULT_ENDPOINTS = {
 	mine: 'results/mine',
 	create: 'results',
 	byId: (id: number) => `results/${id}`,
+	submissionStatus: (clientSubmissionId: string) =>
+		`results/submissions/${encodeURIComponent(clientSubmissionId)}`,
+	abortSubmission: (clientSubmissionId: string) =>
+		`results/submissions/${encodeURIComponent(clientSubmissionId)}/abort`,
 } as const;
 
 export const LEADERBOARD_ENDPOINTS = {

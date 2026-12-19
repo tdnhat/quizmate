@@ -11,6 +11,7 @@ namespace QuizMate.Contracts.Results.Requests
         public int? AssignmentId { get; set; }
         public int? ExpectedAttemptCount { get; set; }
         public int TimeTaken { get; set; }
+        public Guid? ClientSubmissionId { get; set; }
         public List<SubmitResultAnswerRequest> ResultAnswers { get; set; } = null!;
     }
 }

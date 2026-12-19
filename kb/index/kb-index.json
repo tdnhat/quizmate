@@ -84,10 +84,10 @@
     "patterns/realtime-push.md",
     "patterns/transaction-boundary.md"
   ],
-  "operations": 163,
+  "operations": 165,
   "db": {
     "contexts": 1,
-    "entities": 37,
+    "entities": 38,
     "events": 1,
     "jobs": 10,
     "hubs": 1

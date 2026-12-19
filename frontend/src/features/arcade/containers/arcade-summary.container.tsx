@@ -11,7 +11,8 @@ import { PageHeader } from '@/shared/ui/page-header';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { ARCADE_MESSAGES as M } from '../configurations/messages.const';
 import { useArcadeSummary, useArcadeTopic, useStartArcade } from '../hooks/arcade.queries';
-import { describe, gameNames } from '../models/challenge.model';
+import { describe } from '../models/challenge.model';
+import { resolveArcadeItemCopy } from '../utils/item-presentation.utility';
 import { toChallenge } from '../utils/session-state';
 import { PromptText } from '../views/prompt-text.view';
 
@@ -114,7 +115,7 @@ export default function ArcadeSummaryContainer() {
 							>
 								<div className="flex flex-wrap items-center gap-2">
 									<span className="type-small text-text-subtle">
-										{gameNames[item.game]}
+										{resolveArcadeItemCopy(item).gameLabel}
 									</span>
 									{corrected.has(item.position) ? (
 										<StatusBadge tone="success">{M.correctedBadge}</StatusBadge>
