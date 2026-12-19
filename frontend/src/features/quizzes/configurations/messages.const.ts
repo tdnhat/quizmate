@@ -158,7 +158,7 @@ export const TAKE_QUIZ_MESSAGES = {
 
 export const QUIZ_RESULTS_MESSAGES = {
 	retryMissed: (count: number) =>
-		isVietnamese ? `Làm lại ${count} câu sai` : `Retry the ${count} you missed`,
+		isVietnamese ? `Làm lại ${count} câu chưa đúng hoàn toàn` : `Retry ${count} to improve`,
 	retrySource: localize('Retry', 'Thử lại'),
 	original: localize('View original result', 'Xem kết quả gốc'),
 	backToAssignment: localize('Back to assignment', 'Về bài tập'),
@@ -185,9 +185,15 @@ export const QUIZ_RESULTS_MESSAGES = {
 			: `${formatPoints(score)} / ${formatPoints(maxScore)} pts`,
 	passRate: formatPassRate,
 	correctCount: (count: number) => (isVietnamese ? `${count} đúng` : `${count} correct`),
+	partialCount: (count: number) =>
+		isVietnamese ? `${count} đúng một phần` : `${count} partial`,
 	incorrectCount: (count: number) => (isVietnamese ? `${count} sai` : `${count} incorrect`),
 	unansweredCount: (count: number) =>
 		isVietnamese ? `${count} chưa trả lời` : `${count} unanswered`,
+	reviewOrderNote: localize(
+		'Questions needing review appear first.',
+		'Ưu tiên hiển thị các câu cần xem lại trước.',
+	),
 	timeTakenLabel: (duration: string) =>
 		isVietnamese ? `Thời gian làm bài: ${duration}` : `Time taken: ${duration}`,
 	reviewTitle: localize('Question review', 'Xem lại câu hỏi'),

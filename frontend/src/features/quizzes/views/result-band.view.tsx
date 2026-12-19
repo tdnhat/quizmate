@@ -15,6 +15,10 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 	const threshold = result.quiz.passingScore;
 	const graded = threshold > 0 && threshold <= 100 && result.maxScore > 0;
 	const percent = Math.max(0, Math.min(result.passRate * 100, 100));
+	const partialCount = result.resultAnswers.filter(
+		(answer) => !answer.isCorrect && answer.earnedPoints > 0,
+	).length;
+	const wrongCount = Math.max(0, result.incorrectAnswersCount - partialCount);
 	return (
 		<div className="space-y-5">
 			<div className="flex flex-wrap items-center gap-4">
@@ -75,9 +79,10 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 				<span className="text-success-foreground">
 					{M.correctCount(result.correctAnswersCount)}
 				</span>
-				<span className="text-danger-foreground">
-					{M.incorrectCount(result.incorrectAnswersCount)}
-				</span>
+				{partialCount > 0 && (
+					<span className="text-warning-foreground">{M.partialCount(partialCount)}</span>
+				)}
+				<span className="text-danger-foreground">{M.incorrectCount(wrongCount)}</span>
 				<span className="text-text-secondary">
 					{M.unansweredCount(result.unansweredCount)}
 				</span>
