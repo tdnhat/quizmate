@@ -80,7 +80,15 @@ export function BankList(props: Props) {
 				<div className="min-w-0 grow basis-80">
 					<ListToolbar
 						searchLabel={M.search}
-						search={[filter.search, filter.tag && '#' + filter.tag].filter(Boolean).join(' ')}
+						search={[
+							filter.search,
+							filter.tag &&
+								(filter.tag.includes(' ') && filter.search
+									? `#"${filter.tag}"`
+									: `#${filter.tag}`),
+						]
+							.filter(Boolean)
+							.join(' ')}
 						onChange={(key, value) => {
 							if (key === 'search') update(bankSearch(value), true);
 							else update({ [key]: value === '' ? undefined : Number(value) });

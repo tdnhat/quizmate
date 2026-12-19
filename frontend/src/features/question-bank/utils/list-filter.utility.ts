@@ -34,8 +34,20 @@ export function bankParams(filter: Filters) {
 }
 
 export function bankSearch(value: string) {
-	const match = /(?:^|\s)#([^\s#]+)$/.exec(value);
+	const trimmed = value.trim();
+	const quoted = /(?:^|\s)#"([^"#]+)"$/.exec(trimmed);
+	if (quoted) {
+		return {
+			search: trimmed.slice(0, quoted.index).trim() || undefined,
+			tag: quoted[1].trim() || undefined,
+		};
+	}
+	if (trimmed.startsWith('#')) {
+		const tag = trimmed.slice(1).trim();
+		return { search: undefined, tag: tag || undefined };
+	}
+	const match = /(?:^|\s)#([^\s#]+)$/.exec(trimmed);
 	return match
-		? { search: value.slice(0, match.index).trim() || undefined, tag: match[1] }
-		: { search: value || undefined, tag: undefined };
+		? { search: trimmed.slice(0, match.index).trim() || undefined, tag: match[1] }
+		: { search: trimmed || undefined, tag: undefined };
 }
