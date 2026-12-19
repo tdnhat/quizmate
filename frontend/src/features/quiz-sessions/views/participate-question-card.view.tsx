@@ -94,6 +94,13 @@ export function ParticipateQuestionCardView({
 							{M.timeUpMessage}
 						</span>
 					</div>
+				) : hasSubmitted ? (
+					<div
+						role="status"
+						className="rounded-lg border border-border-default bg-surface-muted p-3 text-sm text-text-secondary"
+					>
+						{M.answerSubmitted}
+					</div>
 				) : (
 					<Button
 						type="button"

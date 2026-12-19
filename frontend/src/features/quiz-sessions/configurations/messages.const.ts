@@ -69,6 +69,10 @@ export const QUIZ_SESSIONS_MESSAGES = {
 			'Answer submitted! Waiting for results...',
 			'Đã gửi! Đang chờ kết quả...',
 		),
+		alreadyAnswered: localize(
+			'You have already answered this question.',
+			'Bạn đã trả lời câu hỏi này rồi.',
+		),
 		correctFeedback: (points: number) =>
 			isVietnamese
 				? `Chính xác! +${formatPoints(points)} điểm`

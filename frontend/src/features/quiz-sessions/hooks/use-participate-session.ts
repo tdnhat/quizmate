@@ -8,6 +8,7 @@ import { notify } from '@/shared/notify';
 import { quizSessionsApi } from '../api/quiz-sessions.api';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
 import type {
+	CurrentQuestionSubmissionResponse,
 	JoinQuizSessionResponse,
 	LiveQuestionResponse,
 	QuizSessionCompletedMessage,
@@ -31,6 +32,47 @@ export interface AnswerFeedback {
 	points: number;
 	basePoints: number;
 	timeBonus: number;
+}
+
+function draftStorageKey(sessionId: number, questionId: number): string {
+	return `quizmate:live-draft:${sessionId}:${questionId}`;
+}
+
+function readDraftAnswer(sessionId: number | undefined, questionId: number): AnswerValue | undefined {
+	if (!sessionId) return undefined;
+	try {
+		const raw = window.sessionStorage.getItem(draftStorageKey(sessionId, questionId));
+		return raw ? (JSON.parse(raw) as AnswerValue) : undefined;
+	} catch {
+		return undefined; // Storage may be unavailable or contain malformed data.
+	}
+}
+
+function writeDraftAnswer(
+	sessionId: number | undefined,
+	questionId: number,
+	value: AnswerValue | undefined,
+): void {
+	if (!sessionId) return;
+	try {
+		const key = draftStorageKey(sessionId, questionId);
+		if (value === undefined) {
+			window.sessionStorage.removeItem(key);
+		} else {
+			window.sessionStorage.setItem(key, JSON.stringify(value));
+		}
+	} catch {
+		// Ignore storage quota or restricted context errors.
+	}
+}
+
+function clearDraftAnswer(sessionId: number | undefined, questionId: number | undefined): void {
+	if (!sessionId || !questionId) return;
+	try {
+		window.sessionStorage.removeItem(draftStorageKey(sessionId, questionId));
+	} catch {
+		// Ignore storage errors in restricted contexts.
+	}
 }
 
 const PARTICIPANT_MESSAGE_CODES = [
@@ -99,24 +141,51 @@ export function useParticipateSession({
 	const remainingSeconds = useQuestionCountdown(currentQuestion);
 	const isTimeUp = remainingSeconds === 0;
 
-	const openQuestion = useCallback((question: LiveQuestionResponse) => {
-		// The same question again (a re-join) keeps what was typed or submitted.
-		if (currentQuestionIdRef.current !== question.questionId) {
-			setAnswer(undefined);
-			setHasSubmitted(false);
-			setFeedback(null);
-		}
-		currentQuestionIdRef.current = question.questionId;
-		setCurrentQuestion(question);
-		questionStartedAtRef.current = questionStartedAt(question);
-		setPhase('question');
-	}, []);
+	const openQuestion = useCallback(
+		(
+			question: LiveQuestionResponse,
+			submission?: CurrentQuestionSubmissionResponse | null,
+		) => {
+			if (submission) {
+				setHasSubmitted(true);
+				setFeedback({
+					isCorrect: submission.isCorrect,
+					points: submission.points,
+					basePoints: submission.points,
+					timeBonus: 0,
+				});
+				setAnswer(undefined);
+				clearDraftAnswer(sessionId, question.questionId);
+			} else if (currentQuestionIdRef.current !== question.questionId) {
+				setAnswer(readDraftAnswer(sessionId, question.questionId));
+				setHasSubmitted(false);
+				setFeedback(null);
+			}
+			currentQuestionIdRef.current = question.questionId;
+			setCurrentQuestion(question);
+			questionStartedAtRef.current = questionStartedAt(question);
+			setPhase('question');
+		},
+		[sessionId],
+	);
+
+	const updateAnswer = useCallback(
+		(nextAnswer: AnswerValue | undefined) => {
+			setAnswer(nextAnswer);
+			if (sessionId && currentQuestion && !hasSubmitted) {
+				writeDraftAnswer(sessionId, currentQuestion.questionId, nextAnswer);
+			}
+		},
+		[currentQuestion, hasSubmitted, sessionId],
+	);
 
 	const applyJoin = useCallback(
 		(joined: JoinQuizSessionResponse) => {
 			setScore(joined.participant.score);
 			setParticipants((prev) => upsertParticipant(prev, joined.participant));
-			if (joined.currentQuestion) openQuestion(joined.currentQuestion);
+			if (joined.currentQuestion) {
+				openQuestion(joined.currentQuestion, joined.currentQuestionSubmission);
+			}
 		},
 		[openQuestion],
 	);
@@ -178,6 +247,7 @@ export function useParticipateSession({
 					// Completed carries the standings; Ended does not, so they are loaded instead.
 					const results = (payload as Partial<QuizSessionCompletedMessage> | null)
 						?.results;
+					clearDraftAnswer(sessionId, currentQuestionIdRef.current);
 					if (results?.participants) setPushedResults(results.participants);
 					setPhase('ended');
 					break;
@@ -232,6 +302,7 @@ export function useParticipateSession({
 				guestSessionId,
 			);
 			setHasSubmitted(true);
+			clearDraftAnswer(sessionId, currentQuestion.questionId);
 			setScore(result.newScore);
 			setFeedback({
 				isCorrect: result.isCorrect,
@@ -240,7 +311,17 @@ export function useParticipateSession({
 				timeBonus: result.timeBonus,
 			});
 		} catch (error) {
-			notify.error(error);
+			if (
+				isApiError(error) &&
+				error.status === 409 &&
+				/already answered/i.test(error.detail ?? error.message)
+			) {
+				setHasSubmitted(true);
+				clearDraftAnswer(sessionId, currentQuestion.questionId);
+				notify.error(QUIZ_SESSIONS_MESSAGES.participate.alreadyAnswered);
+			} else {
+				notify.error(error);
+			}
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -255,7 +336,7 @@ export function useParticipateSession({
 		remainingSeconds,
 		isTimeUp,
 		answer,
-		setAnswer,
+		setAnswer: updateAnswer,
 		hasSubmitted,
 		isSubmitting,
 		feedback,

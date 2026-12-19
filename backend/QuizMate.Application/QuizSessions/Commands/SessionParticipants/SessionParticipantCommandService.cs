@@ -175,6 +175,9 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
             await _quizSessionRealtimePusher.PushRealtimeWhenParticipantJoinedAsync(participant, displayName, cancellationToken);
 
             var current = session.Status == QuizSessionStatus.Active ? session.CurrentQuestion : null;
+            var existingAnswer = current == null
+                ? null
+                : await _quizSessionParticipantRepo.FindAnswerAsync(sessionId, participant.Id, current.Id, cancellationToken);
             return new JoinQuizSessionResponse
             {
                 Participant = new QuizSessionParticipantJoinedMessage
@@ -188,6 +191,14 @@ namespace QuizMate.Application.QuizSessions.Commands.SessionParticipants
                     JoinedAt = participant.JoinedAt,
                 },
                 CurrentQuestion = current == null ? null : LiveQuestionMapper.Map(current, session.CurrentQuestionIndex, session.Id, session.GetRemainingAnswerSeconds(current, Now)),
+                CurrentQuestionSubmission = existingAnswer == null
+                    ? null
+                    : new CurrentQuestionSubmissionResponse
+                    {
+                        IsCorrect = existingAnswer.IsCorrect,
+                        Points = existingAnswer.EarnedPoints,
+                        TimeTaken = (int)Math.Round(existingAnswer.TimeTaken.TotalSeconds),
+                    },
             };
         }
 

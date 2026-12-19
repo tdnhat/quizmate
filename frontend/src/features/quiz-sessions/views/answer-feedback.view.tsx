@@ -11,7 +11,7 @@ export interface AnswerFeedbackViewProps {
 
 /** The result of a submitted answer: correct, partly correct or incorrect, with the points. */
 export function AnswerFeedbackView({ feedback, isTimeUp }: AnswerFeedbackViewProps) {
-	const isPartial = !feedback.isCorrect && feedback.basePoints > 0;
+	const isPartial = !feedback.isCorrect && (feedback.basePoints > 0 || feedback.points > 0);
 	return (
 		<AnswerFeedbackBanner
 			verdict={feedback.isCorrect ? 'correct' : isPartial ? 'partial' : 'wrong'}

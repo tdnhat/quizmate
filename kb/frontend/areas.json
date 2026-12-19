@@ -360,7 +360,8 @@
     "quiz-sessions": {
       "metrics": {
         "files": 30,
-        "lines": 2788,
+        "lines": 2887,
+        "filesOver300": 1,
         "components": 17,
         "hooks": 8,
         "useQuery": 4,
@@ -383,17 +384,17 @@
     },
     "quiz-studio": {
       "metrics": {
-        "files": 32,
-        "lines": 4236,
-        "filesOver300": 3,
-        "components": 14,
+        "files": 42,
+        "lines": 5352,
+        "filesOver300": 4,
+        "components": 20,
         "hooks": 10,
         "useQuery": 1,
         "useMutation": 4,
-        "useState": 27,
+        "useState": 39,
         "httpCallSites": 17,
-        "filesWithVietnamese": 3,
-        "testFiles": 7
+        "filesWithVietnamese": 4,
+        "testFiles": 10
       },
       "folders": [
         "features/quiz-studio",

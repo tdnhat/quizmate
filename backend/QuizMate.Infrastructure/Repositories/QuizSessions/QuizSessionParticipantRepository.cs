@@ -30,5 +30,11 @@ namespace QuizMate.Infrastructure.Repositories.QuizSessions
         public Task<bool> HasAnsweredAsync(int sessionId, int participantId, int questionId, CancellationToken cancellationToken) =>
             DbFactory.Set<QuizSessionAnswer>().AnyAsync(answer =>
                 answer.QuizSessionId == sessionId && answer.ParticipantId == participantId && answer.QuestionId == questionId, cancellationToken);
+
+        public Task<QuizSessionAnswer?> FindAnswerAsync(int sessionId, int participantId, int questionId, CancellationToken cancellationToken) =>
+            DbFactory.Set<QuizSessionAnswer>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(answer =>
+                    answer.QuizSessionId == sessionId && answer.ParticipantId == participantId && answer.QuestionId == questionId, cancellationToken);
     }
 }

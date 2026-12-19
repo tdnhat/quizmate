@@ -3,12 +3,15 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '@/shared/api/api-error';
 import { MessageContentType, WebSocketAction } from '@/shared/api/realtime/realtime-codes';
 import { realtimeClient } from '@/shared/api/realtime/realtime-client';
 import * as useSessionModule from '@/shared/auth/use-session';
+import { notify } from '@/shared/notify';
 import { quizSessionsApi } from '../api/quiz-sessions.api';
 import { QUIZ_SESSIONS_MESSAGES } from '../configurations/messages.const';
 import type {
+	CurrentQuestionSubmissionResponse,
 	JoinQuizSessionResponse,
 	LiveQuestionResponse,
 } from '../models/response/quiz-session.response';
@@ -37,6 +40,7 @@ function question(index: number): LiveQuestionResponse {
 function joinResponse(
 	currentQuestion: LiveQuestionResponse | null,
 	score = 0,
+	currentQuestionSubmission: CurrentQuestionSubmissionResponse | null = null,
 ): JoinQuizSessionResponse {
 	return {
 		participant: {
@@ -49,6 +53,7 @@ function joinResponse(
 			joinedAt: '2026-12-15T08:01:00Z',
 		},
 		currentQuestion,
+		currentQuestionSubmission,
 	};
 }
 
@@ -88,6 +93,7 @@ describe('ParticipateSessionContainer', () => {
 
 	beforeEach(() => {
 		vi.restoreAllMocks();
+		window.sessionStorage.clear();
 		reconnect = undefined;
 		vi.spyOn(useSessionModule, 'useSession').mockReturnValue({
 			user: null,
@@ -214,5 +220,58 @@ describe('ParticipateSessionContainer', () => {
 		expect(await screen.findByText(M.endedTitle)).toBeInTheDocument();
 		expect(await screen.findByText('#1 Ann')).toBeInTheDocument();
 		expect(results).toHaveBeenCalledWith(7, undefined);
+	});
+
+	it('restores submitted feedback and hides submit when rejoining after answering', async () => {
+		vi.spyOn(quizSessionsApi, 'join').mockResolvedValue(
+			joinResponse(question(0), 14, { isCorrect: true, points: 14, timeTaken: 2 }),
+		);
+
+		renderParticipate();
+
+		expect(await screen.findByText('Question text 1')).toBeInTheDocument();
+		expect(screen.getByText(M.correctFeedback(14))).toBeInTheDocument();
+		expect(screen.getByText(M.yourScore(14))).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: M.submitAnswerButton })).not.toBeInTheDocument();
+	});
+
+	it('restores an unsubmitted draft selection from sessionStorage across reload', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(quizSessionsApi, 'join').mockResolvedValue(joinResponse(question(0)));
+
+		const firstRender = renderParticipate();
+		expect(await screen.findByText('Question text 1')).toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: /Beta/ }));
+		expect(screen.getByRole('button', { name: M.submitAnswerButton })).toBeEnabled();
+		firstRender.unmount();
+
+		renderParticipate();
+		expect(await screen.findByText('Question text 1')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: M.submitAnswerButton })).toBeEnabled();
+	});
+
+	it('localizes 409 already-answered error and locks submission', async () => {
+		const user = userEvent.setup();
+		const notifyError = vi.spyOn(notify, 'error').mockImplementation(() => '');
+		vi.spyOn(quizSessionsApi, 'join').mockResolvedValue(joinResponse(question(0)));
+		vi.spyOn(quizSessionsApi, 'submitAnswer').mockRejectedValue(
+			new ApiError({
+				status: 409,
+				title: 'Conflict',
+				detail: 'You have already answered this question',
+				message: 'You have already answered this question',
+			}),
+		);
+
+		renderParticipate();
+		expect(await screen.findByText('Question text 1')).toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: /Beta/ }));
+		await user.click(screen.getByRole('button', { name: M.submitAnswerButton }));
+
+		await waitFor(() => expect(notifyError).toHaveBeenCalledWith(M.alreadyAnswered));
+		expect(screen.getByText(M.answerSubmitted)).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: M.submitAnswerButton })).not.toBeInTheDocument();
 	});
 });

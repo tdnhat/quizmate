@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 336,
+    "component": 342,
     "hook": 150,
     "context": 0,
     "provider": 1,
@@ -3107,7 +3107,7 @@
       "name": "useParticipateSession",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts",
-      "line": 77,
+      "line": 119,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -3303,7 +3303,7 @@
       "name": "QuestionAdvancedOptionsContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/question-advanced-options.container.tsx",
-      "line": 33,
+      "line": 24,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3316,7 +3316,7 @@
       "name": "QuestionEditorContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/question-editor.container.tsx",
-      "line": 61,
+      "line": 72,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3330,7 +3330,7 @@
       "name": "QuizStudioContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 74,
+      "line": 75,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3343,7 +3343,7 @@
       "name": "CreateQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 730,
+      "line": 755,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3356,7 +3356,7 @@
       "name": "EditQuizPage",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx",
-      "line": 734,
+      "line": 759,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3382,7 +3382,7 @@
       "name": "StudioQuestionsContainer",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/containers/studio-questions.container.tsx",
-      "line": 28,
+      "line": 29,
       "default": false,
       "area": "quiz-studio",
       "layer": "containers",
@@ -3535,6 +3535,58 @@
       ]
     },
     {
+      "name": "ChoiceAnswersView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/views/choice-answers.view.tsx",
+      "line": 16,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "FillBlankAnswersView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/views/fill-blank-answers.view.tsx",
+      "line": 14,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "FillBlankPromptView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/views/fill-blank-prompt.view.tsx",
+      "line": 21,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "MatchingAnswersView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/views/matching-answers.view.tsx",
+      "line": 20,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
       "name": "PublishChecklistView",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/publish-checklist.view.tsx",
@@ -3551,6 +3603,19 @@
       "name": "QuestionOutline",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/question-outline.view.tsx",
+      "line": 18,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "QuestionTypePicker",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/views/question-type-picker.view.tsx",
       "line": 17,
       "default": false,
       "area": "quiz-studio",
@@ -3591,6 +3656,19 @@
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/studio-preview.view.tsx",
       "line": 19,
+      "default": false,
+      "area": "quiz-studio",
+      "layer": "views",
+      "importers": 1,
+      "importedBy": [
+        "quiz-studio"
+      ]
+    },
+    {
+      "name": "TrueFalseAnswersView",
+      "kind": "component",
+      "file": "frontend/src/features/quiz-studio/views/true-false-answers.view.tsx",
+      "line": 27,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -5012,7 +5090,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 93,
+      "importers": 96,
       "importedBy": [
         "account",
         "analytics",
@@ -5178,7 +5256,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 21,
+      "importers": 25,
       "importedBy": [
         "app-shell",
         "arcade",
@@ -6025,7 +6103,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 10,
+      "importers": 13,
       "importedBy": [
         "app-shell",
         "assignments",
@@ -6077,7 +6155,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 17,
+      "importers": 16,
       "importedBy": [
         "account",
         "analytics",
@@ -6090,7 +6168,6 @@
         "family",
         "landing",
         "question-bank",
-        "quiz-studio",
         "shared"
       ]
     },
@@ -6102,7 +6179,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 17,
+      "importers": 16,
       "importedBy": [
         "account",
         "analytics",
@@ -6115,7 +6192,6 @@
         "family",
         "landing",
         "question-bank",
-        "quiz-studio",
         "shared"
       ]
     },
@@ -6127,7 +6203,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 14,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -6144,7 +6220,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 14,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -6161,7 +6237,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 14,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -6178,7 +6254,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 14,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -6195,7 +6271,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 13,
+      "importers": 14,
       "importedBy": [
         "curriculum",
         "curriculum-management",
@@ -6673,7 +6749,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 9,
+      "importers": 10,
       "importedBy": [
         "app-shell",
         "assignments",
