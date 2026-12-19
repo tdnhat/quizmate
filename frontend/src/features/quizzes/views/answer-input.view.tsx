@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { IconButton } from '@/shared/ui/icon-button';
 import { AnswerOption } from '@/shared/ui/answer-option';
@@ -155,73 +156,13 @@ function AnswerInputBody({
 		}
 
 		case 'Ordering': {
-			const byId = new Map(question.answers.map((answer) => [answer.id, answer]));
-			const isSet = value?.kind === 'ordering';
-			const order = isSet ? value.answerIds : question.answers.map((answer) => answer.id);
 			return (
-				<div className="space-y-2.5">
-					<ol className="space-y-2">
-						{order.map((answerId, index) => {
-							const text = byId.get(answerId)?.text ?? '';
-							return (
-								<li
-									key={answerId}
-									className="flex items-center gap-2 rounded-lg border border-border-default bg-surface px-3 py-2 text-sm text-text-primary"
-								>
-									<span className="w-6 font-mono text-xs text-text-muted">
-										{index + 1}.
-									</span>
-									<span className="flex-1">{text}</span>
-									<IconButton
-										type="button"
-										className="md:size-8"
-										disabled={disabled || index === 0}
-										disabledReason={disabled ? undefined : UI_MESSAGES.firstItem}
-										label={ANSWER_INPUT_MESSAGES.moveUp(text)}
-										onClick={() =>
-											onChange({
-												kind: 'ordering',
-												answerIds: moveOrderingItem(order, index, -1),
-											})
-										}
-									>
-										<ArrowUp className="h-4 w-4" aria-hidden="true" />
-									</IconButton>
-									<IconButton
-										type="button"
-										className="md:size-8"
-										disabled={disabled || index === order.length - 1}
-										disabledReason={disabled ? undefined : UI_MESSAGES.lastItem}
-										label={ANSWER_INPUT_MESSAGES.moveDown(text)}
-										onClick={() =>
-											onChange({
-												kind: 'ordering',
-												answerIds: moveOrderingItem(order, index, 1),
-											})
-										}
-									>
-										<ArrowDown className="h-4 w-4" aria-hidden="true" />
-									</IconButton>
-								</li>
-							);
-						})}
-					</ol>
-					{isSet ? (
-						<p className="text-xs text-text-muted">
-							{ANSWER_INPUT_MESSAGES.orderSaved}
-						</p>
-					) : (
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							disabled={disabled}
-							onClick={() => onChange({ kind: 'ordering', answerIds: order })}
-						>
-							{ANSWER_INPUT_MESSAGES.keepOrderButton}
-						</Button>
-					)}
-				</div>
+				<OrderingInput
+					question={question}
+					value={value}
+					onChange={onChange}
+					disabled={disabled}
+				/>
 			);
 		}
 
@@ -232,4 +173,90 @@ function AnswerInputBody({
 				</p>
 			);
 	}
+}
+
+function OrderingInput({
+	question,
+	value,
+	onChange,
+	disabled,
+}: Pick<AnswerInputViewProps, 'question' | 'value' | 'onChange' | 'disabled'>) {
+	const listRef = useRef<HTMLOListElement>(null);
+	const byId = new Map(question.answers.map((answer) => [answer.id, answer]));
+	const isSet = value?.kind === 'ordering';
+	const order = isSet ? value.answerIds : question.answers.map((answer) => answer.id);
+
+	const move = (answerId: number, index: number, delta: -1 | 1) => {
+		const nextIndex = index + delta;
+		const nextOrder = moveOrderingItem(order, index, delta);
+		onChange({ kind: 'ordering', answerIds: nextOrder });
+
+		const hitStart = delta === -1 && nextIndex === 0;
+		const hitEnd = delta === 1 && nextIndex === nextOrder.length - 1;
+		if (hitStart || hitEnd) {
+			const fallbackDir = hitStart ? 'down' : 'up';
+			requestAnimationFrame(() => {
+				const target = listRef.current?.querySelector<HTMLButtonElement>(
+					`button[data-order-move="${answerId}-${fallbackDir}"]`,
+				);
+				target?.focus();
+			});
+		}
+	};
+
+	return (
+		<div className="space-y-2.5">
+			<ol ref={listRef} className="space-y-2">
+				{order.map((answerId, index) => {
+					const text = byId.get(answerId)?.text ?? '';
+					return (
+						<li
+							key={answerId}
+							className="flex items-center gap-2 rounded-lg border border-border-default bg-surface px-3 py-2 text-sm text-text-primary"
+						>
+							<span className="w-6 font-mono text-xs text-text-muted">
+								{index + 1}.
+							</span>
+							<span className="flex-1">{text}</span>
+							<IconButton
+								type="button"
+								className="size-10"
+								data-order-move={`${answerId}-up`}
+								disabled={disabled || index === 0}
+								disabledReason={disabled ? undefined : UI_MESSAGES.firstItem}
+								label={ANSWER_INPUT_MESSAGES.moveUp(text)}
+								onClick={() => move(answerId, index, -1)}
+							>
+								<ArrowUp className="h-4 w-4" aria-hidden="true" />
+							</IconButton>
+							<IconButton
+								type="button"
+								className="size-10"
+								data-order-move={`${answerId}-down`}
+								disabled={disabled || index === order.length - 1}
+								disabledReason={disabled ? undefined : UI_MESSAGES.lastItem}
+								label={ANSWER_INPUT_MESSAGES.moveDown(text)}
+								onClick={() => move(answerId, index, 1)}
+							>
+								<ArrowDown className="h-4 w-4" aria-hidden="true" />
+							</IconButton>
+						</li>
+					);
+				})}
+			</ol>
+			{isSet ? (
+				<p className="text-xs text-text-muted">{ANSWER_INPUT_MESSAGES.orderSaved}</p>
+			) : (
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					disabled={disabled}
+					onClick={() => onChange({ kind: 'ordering', answerIds: order })}
+				>
+					{ANSWER_INPUT_MESSAGES.keepOrderButton}
+				</Button>
+			)}
+		</div>
+	);
 }
