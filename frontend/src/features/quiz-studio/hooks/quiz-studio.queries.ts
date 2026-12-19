@@ -112,10 +112,12 @@ export function usePublishQuizMutation() {
 }
 
 export function useGenerateAiDraftMutation() {
+	const queryClient = useQueryClient();
 	return useMutation({
 		meta: { skipGlobalError: true },
 		mutationFn: (request: GenerateQuizRequest) => quizStudioApi.generateDraft(request),
 		onSuccess: () => {
+			invalidateQuizLists(queryClient);
 			notify.success(QUIZ_STUDIO_MESSAGES.toasts.aiGenerated);
 		},
 	});
