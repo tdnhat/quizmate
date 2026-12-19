@@ -16,7 +16,7 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 	const graded = threshold > 0 && threshold <= 100 && result.maxScore > 0;
 	const percent = Math.max(0, Math.min(result.passRate * 100, 100));
 	const partialCount = result.resultAnswers.filter(
-		(answer) => !answer.isCorrect && answer.earnedPoints > 0,
+		(answer) => !answer.isCorrect && (answer.earnedPoints ?? 0) > 0,
 	).length;
 	const wrongCount = Math.max(0, result.incorrectAnswersCount - partialCount);
 	return (
