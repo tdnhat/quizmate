@@ -126,6 +126,15 @@ export const CLASSROOM_MESSAGES = {
 	awaiting: (n: number) => (isVietnamese ? `${n} chờ duyệt` : `${n} pending`),
 
 	chooseQuiz: localize('Select a quiz', 'Chọn bài'),
-	classCode: localize('Join code', 'Mã phòng'),
+	classCode: localize('Join code', 'Mã lớp'),
+	codeHint: localize('4–12 letters or numbers.', '4–12 chữ cái hoặc chữ số.'),
+	joinNotFound: localize(
+		'No classroom found with this code. Check it again or ask your teacher.',
+		'Không tìm thấy lớp với mã này; hãy kiểm tra lại hoặc hỏi giáo viên.',
+	),
+	stageFromSubject: localize(
+		'Education stage will be set automatically from the selected subject.',
+		'Bậc học sẽ được xác định tự động theo môn học bạn chọn.',
+	),
 	selectStudent: (name: string, username: string) => `${name} (@${username})`,
 } as const;
