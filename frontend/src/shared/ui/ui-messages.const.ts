@@ -6,6 +6,18 @@ export const UI_MESSAGES = {
 	passwordField: {
 		show: localize('Show', 'Hiện'),
 		hide: localize('Hide', 'Ẩn'),
+		password: {
+			show: localize('Show password', 'Hiện mật khẩu'),
+			hide: localize('Hide password', 'Ẩn mật khẩu'),
+		},
+		confirmation: {
+			show: localize('Show password confirmation', 'Hiện mật khẩu xác nhận'),
+			hide: localize('Hide password confirmation', 'Ẩn mật khẩu xác nhận'),
+		},
+		newPassword: {
+			show: localize('Show new password', 'Hiện mật khẩu mới'),
+			hide: localize('Hide new password', 'Ẩn mật khẩu mới'),
+		},
 		requirements: localize(
 			'Use at least 8 characters, including uppercase and lowercase letters, a number and a symbol.',
 			'Dùng ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.',

@@ -1,35 +1,35 @@
 :root {
-	--ink-200: #DDE5E3;
-	--ink-400: #7A8F8D;
-	--ink-500: #5A7078;
-	--ink-700: #3A535C;
-	--ink-900: #10262E;
-	--ink-950: #0E1A1F;
-	--paper-50: #FBFCFB;
-	--paper-100: #F4F7F6;
-	--paper-150: #EEF2F1;
-	--night-100: #E6EEF0;
-	--night-300: #A3B5BA;
+	--ink-200: #D9E8ED;
+	--ink-400: #718796;
+	--ink-500: #536B79;
+	--ink-700: #486475;
+	--ink-900: #102E40;
+	--ink-950: #0B202D;
+	--paper-50: #F4FAFC;
+	--paper-100: #EBF5F9;
+	--paper-150: #E5F0F5;
+	--night-100: #EAF8FC;
+	--night-300: #AFC9D6;
 	--night-500: #859BA1;
 	--night-600: #627E86;
-	--night-800: #1C2F35;
-	--night-900: #152429;
-	--cyan-50: #E2F0F3;
+	--night-800: #1B3D50;
+	--night-900: #122F40;
+	--cyan-50: #DDF7FC;
 	--cyan-300: #5EC8DD;
-	--cyan-400: #00D3F2;
+	--cyan-400: #21D4EB;
 	--cyan-700: #007595;
 	--cyan-800: #005A73;
 	--cyan-900: #00475B;
-	--cyan-950: #062A33;
+	--cyan-950: #102E40;
 	--orange-400: #FB923C;
 	--orange-700: #C2410C;
-	--red-50: #FDECEA;
-	--red-400: #F87171;
-	--red-700: #B42318;
-	--green-50: #F0FAF3;
-	--green-400: #4ADE80;
-	--green-700: #147B3B;
-	--green-800: #166534;
+	--red-50: #FFE4DE;
+	--red-400: #FFA99D;
+	--red-700: #B43230;
+	--green-50: #D6F8E9;
+	--green-400: #78E9BA;
+	--green-700: #007553;
+	--green-800: #007553;
 	--white: #FFFFFF;
 
 	--background-default: light-dark(var(--paper-50), var(--ink-950));
@@ -40,24 +40,29 @@
 	--text-subtle: light-dark(var(--ink-700), var(--night-300));
 	--text-muted: light-dark(var(--ink-500), var(--night-500));
 	--text-on-brand: light-dark(var(--white), var(--cyan-950));
+	--brand-accent: var(--cyan-400);
+	--brand-edge: light-dark(#00516B, #07869E);
 	--brand-default: light-dark(var(--cyan-700), var(--cyan-400));
 	--brand-strong: light-dark(var(--cyan-800), var(--cyan-300));
 	--brand-subtle: light-dark(var(--cyan-50), #0B3540);
 	--brand-on-subtle: light-dark(var(--cyan-900), var(--cyan-300));
-	--border-default: light-dark(var(--ink-200), #25393F);
+	--border-default: light-dark(var(--ink-200), #2C4C60);
 	--border-control: light-dark(var(--ink-400), var(--night-600));
 	--focus-ring: light-dark(var(--cyan-700), var(--cyan-400));
 	--attention-default: light-dark(var(--orange-700), var(--orange-400));
 	--danger-default: light-dark(var(--red-700), var(--red-400));
-	--danger-subtle: light-dark(var(--red-50), #3A1414);
+	--danger-subtle: light-dark(var(--red-50), #45232A);
 	--success-default: light-dark(var(--green-700), var(--green-400));
-	--success-subtle: light-dark(var(--green-50), #10301C);
+	--success-subtle: light-dark(var(--green-50), #103C35);
 	--grid-line: light-dark(rgba(0,117,149,.08), rgba(0,211,242,.06));
 
 	--success-on-subtle: light-dark(var(--green-800), var(--green-400));
+	--feedback-critical: light-dark(#995055, #E7A8AC);
+	--feedback-positive: light-dark(#08666B, #83D5CE);
 	--focus-width: 2px;
 	--focus-offset: 2px;
 
+	--font-family-display: 'Nunito Variable', var(--font-family-sans);
 	--font-family-sans: 'Be Vietnam Pro', 'Inter Variable', system-ui, sans-serif;
 	--font-family-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 	--font-size-12: 0.75rem;
@@ -77,9 +82,9 @@
 	--font-line-height-snug: 1.35;
 	--font-line-height-body: 1.6;
 
-	--type-display: var(--font-weight-bold) var(--size-display)/var(--font-line-height-tight) var(--font-family-sans);
-	--type-h1: var(--font-weight-bold) var(--font-size-24)/var(--font-line-height-snug) var(--font-family-sans);
-	--type-h2: var(--font-weight-semibold) var(--font-size-20)/var(--font-line-height-snug) var(--font-family-sans);
+	--type-display: 800 var(--size-display)/1.25 var(--font-family-display);
+	--type-h1: 800 1.75rem/1.3 var(--font-family-display);
+	--type-h2: 700 1.375rem/1.36 var(--font-family-display);
 	--type-h3: var(--font-weight-semibold) var(--font-size-16)/var(--font-line-height-snug) var(--font-family-sans);
 	--type-question: var(--font-weight-semibold) var(--size-question)/var(--font-line-height-body) var(--font-family-sans);
 	--type-body: var(--font-weight-regular) var(--font-size-16)/var(--font-line-height-body) var(--font-family-sans);
@@ -110,8 +115,8 @@
 	--space-page-x-desktop: var(--space-8);
 
 	--radius-none: 0;
-	--primitive-radius-sm: 4px;
-	--primitive-radius-md: 6px;
+	--primitive-radius-sm: 14px;
+	--primitive-radius-md: 20px;
 	--primitive-radius-full: 9999px;
 	--radius-control: var(--primitive-radius-sm);
 	--radius-container: var(--primitive-radius-md);
@@ -135,7 +140,7 @@
 
 @media (min-width: 48rem) {
 	:root {
-		--size-display: var(--font-size-40);
+		--size-display: 2.25rem;
 		--size-question: var(--font-size-20);
 	}
 }
@@ -204,6 +209,10 @@
 }
 
 @theme inline {
+	--color-feedback-critical: var(--feedback-critical);
+	--color-feedback-positive: var(--feedback-positive);
+	--font-display: var(--font-family-display);
+	--color-brand-accent: var(--brand-accent);
 	--radius-control: var(--primitive-radius-sm);
 	--radius-container: var(--primitive-radius-md);
 	--radius-pill: var(--primitive-radius-full);
@@ -266,10 +275,10 @@
 	--color-chart-3: var(--chart-3);
 	--color-chart-4: var(--chart-4);
 	--color-chart-5: var(--chart-5);
-	--radius-sm: var(--radius-control);
-	--radius-md: var(--radius-container);
+	--radius-sm: 8px;
+	--radius-md: var(--radius-control);
 	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) + 4px);
+	--radius-xl: 28px;
 	--color-sidebar: var(--sidebar);
 	--color-sidebar-foreground: var(--sidebar-foreground);
 	--color-sidebar-primary: var(--sidebar-primary);
@@ -315,8 +324,42 @@
 	--color-info-foreground: var(--info-foreground);
 }
 
-/* The local gradients cover the fixed edge fades when the list reaches either end. */
+[data-ui-gallery="aqua"],
+[data-ui-gallery="feedback"] {
+	--brand-default: light-dark(#006E72, #64D9CE);
+	--brand-strong: light-dark(#00575B, #92E8DE);
+	--brand-edge: light-dark(#004B4E, #318881);
+	--brand-subtle: light-dark(#E1F5F2, #123B42);
+	--brand-on-subtle: light-dark(#07595C, #98E7DF);
+	--brand: var(--brand-default);
+	--focus-ring: var(--brand-default);
+	--ring: var(--focus-ring);
+	--border-control: light-dark(#68848A, #819EA8);
+	--input: var(--border-control);
+}
+
 @layer components {
+	.tactile {
+		--edge: var(--border-default);
+		box-shadow: 0 3px 0 var(--edge);
+	}
+	.tactile-primary {
+		--edge: var(--brand-edge);
+	}
+	.tactile[aria-pressed="true"] {
+		--edge: var(--brand-default);
+	}
+	.tactile:is(:disabled, [aria-disabled="true"]) {
+		box-shadow: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.tactile:active:not(:disabled, [aria-disabled="true"]) {
+			translate: 0 2px;
+			box-shadow: 0 1px 0 var(--edge);
+		}
+	}
+
+	/* Local gradients cover the edge fades when the list reaches either end. */
 	.view-tabs {
 		--focus-offset: -2px;
 		background:

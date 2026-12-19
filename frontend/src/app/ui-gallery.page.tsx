@@ -1,3 +1,5 @@
+import { AquaGallery } from './aqua-gallery';
+import { Brand } from '@/shared/ui/brand';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsPanel } from '@/shared/ui/tabs';
@@ -45,6 +47,7 @@ const SAMPLE_ROWS: SampleRow[] = [
 ];
 
 const GALLERY_TABS = [
+	{ value: 'aqua', label: 'Aqua Pop' },
 	{ value: 'controls', label: 'Form controls' },
 	{ value: 'lists', label: 'Cards & lists' },
 	{ value: 'results', label: 'Quiz results' },
@@ -267,6 +270,11 @@ export function UiGalleryPage() {
 	const [params, setParams] = useSearchParams();
 	const activeTab =
 		GALLERY_TABS.find((item) => item.value === params.get('tab'))?.value ?? 'controls';
+	const changeTab = (value: string) => {
+		const next = new URLSearchParams(params);
+		next.set('tab', value);
+		setParams(next, { replace: true });
+	};
 	const [exampleKey, setExampleKey] = useState(0);
 	const [search, setSearch] = useState('');
 	const [tags, setTags] = useState<string[]>(['quiz', 'react']);
@@ -315,23 +323,42 @@ export function UiGalleryPage() {
 	];
 
 	return (
-		<div data-ui-gallery="" className="mx-auto max-w-5xl space-y-6 p-4 sm:space-y-8 sm:p-8">
-			<PageHeader
-				title={GALLERY_MESSAGES.title}
-				subtitle={GALLERY_MESSAGES.subtitle}
-				actions={<ThemeModeControl size="sm" />}
-			/>
+		<div data-ui-gallery={activeTab} className="@container/gallery mx-auto max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-8">
+			{activeTab === 'aqua' ? (
+				<header className="flex items-center justify-between gap-3">
+					<Brand />
+					<div><ThemeModeControl isCompact /></div>
+				</header>
+			) : (
+				<PageHeader
+					title={GALLERY_MESSAGES.title}
+					subtitle={GALLERY_MESSAGES.subtitle}
+					actions={<ThemeModeControl size="sm" />}
+				/>
+			)}
 
+			<div className="@[56rem]/gallery:hidden">
+				<SelectField
+					aria-label={GALLERY_MESSAGES.title}
+					value={activeTab}
+					onChange={changeTab}
+					className="font-semibold"
+				>
+					{GALLERY_TABS.map(({ value, label }) => (
+						<SelectOption key={value} value={value}>{label}</SelectOption>
+					))}
+				</SelectField>
+			</div>
 			<Tabs
+				listClassName="hidden @[56rem]/gallery:flex"
 				label={GALLERY_MESSAGES.title}
 				items={GALLERY_TABS}
 				value={activeTab}
-				onValueChange={(value) => {
-					const next = new URLSearchParams(params);
-					next.set('tab', value);
-					setParams(next, { replace: true });
-				}}
+				onValueChange={changeTab}
 			>
+				<TabsPanel value="aqua">
+					<AquaGallery />
+				</TabsPanel>
 				<TabsPanel value="controls" className="space-y-6">
 					<ControlExamples
 						key={exampleKey}

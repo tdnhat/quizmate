@@ -42,18 +42,18 @@ export function LoadError({
 
 	if (mode === 'inline') {
 		return (
-			<Alert variant="destructive" className={cn('bg-surface', className)}>
-				<AlertCircle className="h-4 w-4" aria-hidden="true" />
-				<AlertTitle>{title}</AlertTitle>
-				<AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<span className="min-w-0 wrap-anywhere">{message}</span>
+			<Alert className={cn('border-border-default bg-surface-muted text-text-default', className)}>
+				<AlertCircle className="size-5 text-feedback-critical" aria-hidden="true" />
+				<AlertTitle className="font-semibold tracking-normal">{title}</AlertTitle>
+				<AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+					<span className="min-w-0 flex-1 basis-48 leading-relaxed wrap-anywhere text-text-subtle">{message}</span>
 					{onRetry && (
 						<Button
 							type="button"
 							variant="outline"
 							size="sm"
 							onClick={onRetry}
-							className="shrink-0 max-md:min-h-11"
+							className="min-h-11"
 						>
 							<RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
 							{retryLabel}
