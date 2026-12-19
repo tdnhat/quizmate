@@ -41,6 +41,11 @@ export const ASSIGNMENT_MESSAGES = {
 	quiz: localize('Published quiz', 'Bài đã xuất bản'),
 	quizSearch: localize('Search published quizzes', 'Tìm bài đã xuất bản'),
 	emptyQuiz: localize('No published quizzes found.', 'Không tìm thấy bài đã xuất bản.'),
+	emptyQuizHint: localize(
+		'Only your published quizzes can be assigned.',
+		'Chỉ các bài đã xuất bản mới có thể giao.',
+	),
+	goToStudio: localize('Create a quiz', 'Tạo bài mới'),
 	choose: localize('Choose a quiz', 'Chọn bài'),
 	name: localize('Title', 'Tiêu đề'),
 	instructions: localize('Instructions', 'Hướng dẫn'),
@@ -81,6 +86,16 @@ export const ASSIGNMENT_MESSAGES = {
 		SelectedStudents: localize('Selected students', 'Học sinh đã chọn'),
 	},
 	modes: { Practice: localize('Practice', 'Luyện tập'), Exam: localize('Exam', 'Kiểm tra') },
+	modeDescriptions: {
+		Practice: localize(
+			'Students see correctness and explanations immediately during play.',
+			'Học sinh xem đúng/sai và lời giải ngay khi làm bài.',
+		),
+		Exam: localize(
+			'Hides correctness and explanations until the deadline passes or you close the assignment.',
+			'Ẩn đáp án và lời giải cho tới khi hết hạn hoặc khi bạn đóng bài.',
+		),
+	},
 	statuses: {
 		NotAssigned: localize('Not assigned', 'Chưa giao'),
 		NotStarted: localize('Not started', 'Chưa bắt đầu'),
