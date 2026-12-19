@@ -241,7 +241,7 @@ export function HostSessionContainer() {
 						</Card>
 					)}
 
-					<HostParticipantsView participants={participants} />
+					<HostParticipantsView participants={participants} isEnded={phase === 'ended'} />
 				</div>
 			</div>
 			{phase === 'lobby' && (

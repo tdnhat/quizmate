@@ -191,4 +191,37 @@ describe('HostSessionContainer', () => {
 		expect(await screen.findByText(M.completedTitle)).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: M.viewReportButton })).toBeInTheDocument();
 	});
+
+	it('keeps participants visible when they disconnect after the session ends', async () => {
+		vi.spyOn(quizSessionsApi, 'getById').mockResolvedValue(
+			details({
+				status: 'Active',
+				currentQuestionIndex: 0,
+				participants: [
+					{
+						participantId: 11,
+						userId: -1,
+						username: 'Guest UX',
+						score: 14,
+						isGuest: true,
+						joinedAt: '',
+					},
+				],
+			}),
+		);
+		vi.spyOn(quizSessionsApi, 'subscribeHost').mockResolvedValue({
+			currentQuestion: question(0),
+		});
+
+		renderHost();
+		expect(await screen.findByText('Guest UX')).toBeInTheDocument();
+
+		push(MessageContentType.QuizSessionCompleted, { sessionId: 7, participants: [] });
+		expect(await screen.findByText(M.completedTitle)).toBeInTheDocument();
+
+		push(MessageContentType.QuizSessionParticipantLeft, { participantId: 11 });
+		expect(screen.getByText('Guest UX')).toBeInTheDocument();
+		expect(screen.getByText(M.participantsTitle(1))).toBeInTheDocument();
+		expect(screen.queryByText(M.noParticipantsYet)).not.toBeInTheDocument();
+	});
 });

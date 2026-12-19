@@ -118,6 +118,10 @@ export const QUIZ_SESSIONS_MESSAGES = {
 			'Waiting for participants to join...',
 			'Đang chờ người tham gia...',
 		),
+		noParticipantsEnded: localize(
+			'No participants joined this session.',
+			'Không có người tham gia trong phiên này.',
+		),
 		startSessionButton: localize('Start Session', 'Bắt đầu phiên'),
 		startNeedsParticipants: localize(
 			'Start opens once someone joins.',
