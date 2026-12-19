@@ -69,6 +69,7 @@ export default function CompleteUpgradeContainer() {
 						>
 							{(field, p) => (
 								<PasswordInput
+									purpose={name === 'confirm' ? 'confirmation' : 'newPassword'}
 									{...field}
 									{...p}
 									disabled={complete.isPending}

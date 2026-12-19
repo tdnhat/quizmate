@@ -98,8 +98,8 @@ function ReviewFormDialog({
 										className={cn(
 											'cursor-pointer rounded p-1 md:size-8 transition-colors',
 											star <= field.value
-												? 'text-warning'
-												: 'text-text-muted hover:text-warning',
+												? 'text-brand-on-subtle'
+												: 'text-text-muted hover:text-brand-on-subtle',
 										)}
 									>
 										<Star

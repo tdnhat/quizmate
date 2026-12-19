@@ -16,6 +16,8 @@ A quiz's live leaderboard (top N players), shown inside the quiz detail page. It
 
 ## Layout
 
+Keep the quiz leaderboard caption below the heading. Use separators between players and an inline empty state inside the panel.
+
 - Container: `frontend/src/features/leaderboards/containers/quiz-leaderboard.container.tsx` (`QuizLeaderboardContainer`, props `quizId`, `top`), exported from `frontend/src/features/leaderboards/index.ts` and rendered by `quiz-detail.container.tsx` in quizzes.
 - View: `frontend/src/features/leaderboards/views/quiz-leaderboard.view.tsx` (loading, error with retry, empty, rows; highlights the current user).
 - API: `frontend/src/features/leaderboards/api/leaderboards.api.ts` calls `QuizLeaderboard.GetLeaderboard`, `QuizLeaderboard.Subscribe`, `QuizLeaderboard.Unsubscribe`.

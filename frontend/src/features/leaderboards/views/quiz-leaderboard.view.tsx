@@ -3,7 +3,7 @@ import { formatDuration } from '@/lib/format';
 import { Trophy } from '@/shared/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import { Badge } from '@/shared/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Card, CardContent, CardHeader } from '@/shared/ui/card';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -36,8 +36,8 @@ function LeaderboardRow({
 	return (
 		<div
 			className={cn(
-				'flex items-center justify-between gap-3 rounded-lg border border-border-subtle px-3 py-2.5',
-				isCurrentUser ? 'border-brand-border bg-brand-subtle' : 'bg-surface',
+				'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-2 py-3',
+				isCurrentUser && 'rounded-control bg-brand-subtle',
 			)}
 		>
 			<div className="flex min-w-0 items-center gap-3">
@@ -45,7 +45,7 @@ function LeaderboardRow({
 					className={cn(
 						'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
 						entry.rank <= 3
-							? 'bg-warning-subtle text-warning-foreground'
+							? 'bg-brand-subtle text-brand-on-subtle'
 							: 'bg-surface-muted text-text-secondary',
 					)}
 				>
@@ -62,7 +62,7 @@ function LeaderboardRow({
 				<span className="truncate text-sm font-medium text-text-primary">{name}</span>
 			</div>
 
-			<div className="flex shrink-0 items-center gap-3 text-xs">
+			<div className="ms-auto flex flex-wrap items-center gap-3 text-sm">
 				<Badge variant="secondary">
 					{LEADERBOARD_MESSAGES.passRateFormat(entry.passRate)}
 				</Badge>
@@ -85,24 +85,20 @@ export function QuizLeaderboardView({
 }: QuizLeaderboardViewProps) {
 	return (
 		<Card className="border-border-default bg-surface">
-			<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-				<div className="flex items-center gap-2">
-					<Trophy className="h-5 w-5 text-warning" aria-hidden="true" />
-					<CardTitle className="text-lg text-text-primary">
-						{LEADERBOARD_MESSAGES.title}
-					</CardTitle>
-				</div>
-				<div className="flex items-center gap-2">
-					{!isLive && <Badge variant="secondary">{LEADERBOARD_MESSAGES.notLive}</Badge>}
-					{data && data.totalRankedUsers > 0 && (
-						<Badge variant="outline">
-							{LEADERBOARD_MESSAGES.totalRanked(data.totalRankedUsers)}
-						</Badge>
-					)}
-				</div>
+			<CardHeader className="min-w-0 gap-1.5">
+				<h2 className="flex items-center gap-2 text-lg font-semibold text-text-primary">
+					<Trophy className="size-5 shrink-0 text-brand" aria-hidden="true" />
+					{LEADERBOARD_MESSAGES.title}
+				</h2>
+				{data && data.totalRankedUsers > 0 && (
+					<p className="text-sm leading-relaxed text-text-secondary">
+						{LEADERBOARD_MESSAGES.totalRanked(data.totalRankedUsers)}
+					</p>
+				)}
+				{!isLive && <p className="text-sm text-text-secondary">{LEADERBOARD_MESSAGES.notLive}</p>}
 			</CardHeader>
 
-			<CardContent className="space-y-2">
+			<CardContent className="divide-y divide-border-default">
 				{isError ? (
 					<LoadError
 						mode="inline"
@@ -118,6 +114,7 @@ export function QuizLeaderboardView({
 					</div>
 				) : !data || data.entries.length === 0 ? (
 					<EmptyState
+						layout="inline"
 						variant="none-yet"
 						size="sm"
 						icon={Trophy}

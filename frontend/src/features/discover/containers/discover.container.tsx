@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { APP_ROUTES as R } from '@/config/app-routes';
 import { nextAssignment, useUpcomingAssignments } from '@/features/assignments';
 import { useMyResults } from '@/features/library';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, formatDuration, formatPoints } from '@/lib/format';
 import { useSession } from '@/shared/auth/use-session';
 import { hasRole, isAdmin } from '@/shared/auth/permissions';
 import { Button } from '@/shared/ui/button';
@@ -92,7 +92,7 @@ export function DiscoverContainer() {
 					<JoinCodeForm onJoin={(code) => navigate(R.joinSession(code))} />
 				</div>
 			</div>
-			{showSetup && user && <LearningSetupContainer key={user.id} user={user} />}
+			{showSetup && user && <LearningSetupContainer key={`setup-${user.id}`} user={user} />}
 			{learning && user && <ResumePracticeContainer key={user.id} userId={user.id} />}
 			{failures.length > 0 && (
 				<LoadError
@@ -142,7 +142,7 @@ export function DiscoverContainer() {
 			{history.length > 0 && (
 				<section className="space-y-3">
 					<DiscoverSectionHeaderView
-						title={M.continue}
+						title={M.recent}
 						viewAllTo={R.library + '?tab=results'}
 					/>
 					<div className="divide-y divide-border-subtle rounded-lg border border-border-default bg-surface">
@@ -155,7 +155,13 @@ export function DiscoverContainer() {
 								<div className="min-w-0">
 									<h3 className="font-semibold wrap-anywhere">{r.quizTitle}</h3>
 									<p className="text-sm text-text-secondary">
-										{formatDateTime(r.attemptedAt)}
+										{[
+											formatDateTime(r.attemptedAt),
+											formatDuration(r.timeTaken),
+											r.answersRevealed && r.maxScore > 0
+												? `${formatPoints(r.score)} / ${formatPoints(r.maxScore)} ${localize('pts', 'điểm')}`
+												: null,
+										].filter(Boolean).join(' · ')}
 									</p>
 								</div>
 								<span className="text-sm font-semibold text-brand">{M.review}</span>

@@ -16,6 +16,8 @@ The signed-in user's own material, in four tabs: quizzes they author (edit, dupl
 
 ## Layout
 
+Below 30rem of available width, the four tabs form two rows. Keep one create action in the page header when owned quizzes are empty.
+
 - Route: `LibraryPage` in `frontend/src/features/library/lazy.ts`.
 - Container: `frontend/src/features/library/containers/library.container.tsx` (tab from `?tab=` `mine` | `saved` | `results` | `sessions`, search, status filter, one page number per tab, delete `ConfirmDialog`).
 - Views: `my-quizzes-tab.view.tsx`, `saved-quizzes-tab.view.tsx`, `my-results-tab.view.tsx`, `hosted-sessions-tab.view.tsx` under `frontend/src/features/library/views/`; quiz cards are `QuizCardView` from `@/features/quizzes`.

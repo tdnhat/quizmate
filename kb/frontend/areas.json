@@ -3,18 +3,19 @@
   "areas": {
     "app-shell": {
       "metrics": {
-        "files": 20,
-        "lines": 2067,
+        "files": 21,
+        "lines": 2251,
         "filesOver300": 1,
-        "components": 18,
+        "components": 19,
         "hooks": 1,
-        "useState": 25,
-        "filesWithVietnamese": 2,
+        "useState": 29,
+        "filesWithVietnamese": 3,
         "testFiles": 5
       },
       "folders": [
         "app/app-error-boundary.tsx",
         "app/app.tsx",
+        "app/aqua-gallery.tsx",
         "app/detail-feedback.test.tsx",
         "app/query-client.ts",
         "app/route-providers.tsx",
@@ -33,9 +34,9 @@
     },
     "shared": {
       "metrics": {
-        "files": 127,
-        "lines": 6538,
-        "components": 138,
+        "files": 133,
+        "lines": 6733,
+        "components": 144,
         "hooks": 12,
         "providers": 1,
         "useQuery": 1,
@@ -44,8 +45,8 @@
         "httpCallSites": 1,
         "toast": 4,
         "paletteClasses": 14,
-        "filesWithVietnamese": 7,
-        "testFiles": 21,
+        "filesWithVietnamese": 8,
+        "testFiles": 23,
         "unusedExports": 19,
         "unreferencedFiles": 3
       },
@@ -83,7 +84,7 @@
     "account": {
       "metrics": {
         "files": 21,
-        "lines": 2136,
+        "lines": 2137,
         "components": 12,
         "hooks": 10,
         "useMutation": 8,
@@ -106,7 +107,7 @@
     "family": {
       "metrics": {
         "files": 17,
-        "lines": 1207,
+        "lines": 1208,
         "components": 6,
         "hooks": 7,
         "useQuery": 4,
@@ -129,7 +130,7 @@
     "analytics": {
       "metrics": {
         "files": 22,
-        "lines": 1040,
+        "lines": 1043,
         "components": 7,
         "hooks": 5,
         "useQuery": 3,
@@ -152,7 +153,7 @@
     "arcade": {
       "metrics": {
         "files": 46,
-        "lines": 6018,
+        "lines": 6001,
         "filesOver300": 2,
         "components": 29,
         "hooks": 11,
@@ -278,12 +279,12 @@
     "discover": {
       "metrics": {
         "files": 6,
-        "lines": 448,
+        "lines": 454,
         "components": 3,
         "hooks": 3,
         "useQuery": 3,
         "filesWithVietnamese": 2,
-        "testFiles": 1
+        "testFiles": 2
       },
       "folders": [
         "features/discover",
@@ -312,7 +313,7 @@
     "leaderboards": {
       "metrics": {
         "files": 9,
-        "lines": 379,
+        "lines": 376,
         "components": 2,
         "hooks": 1,
         "useQuery": 1,
@@ -335,7 +336,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1286,
+        "lines": 1280,
         "filesOver300": 1,
         "components": 5,
         "hooks": 13,
@@ -359,7 +360,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 30,
-        "lines": 2803,
+        "lines": 2788,
         "components": 17,
         "hooks": 8,
         "useQuery": 4,
@@ -383,7 +384,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 32,
-        "lines": 4219,
+        "lines": 4236,
         "filesOver300": 3,
         "components": 14,
         "hooks": 10,
@@ -409,15 +410,15 @@
     "question-bank": {
       "metrics": {
         "files": 16,
-        "lines": 1304,
+        "lines": 1315,
         "components": 7,
         "hooks": 5,
         "useQuery": 2,
         "useMutation": 5,
-        "useState": 16,
+        "useState": 17,
         "httpCallSites": 7,
         "filesWithVietnamese": 1,
-        "testFiles": 4
+        "testFiles": 5
       },
       "folders": [
         "features/question-bank",
@@ -434,7 +435,7 @@
     "quizzes": {
       "metrics": {
         "files": 44,
-        "lines": 4510,
+        "lines": 4447,
         "filesOver300": 2,
         "components": 22,
         "hooks": 11,

@@ -1,8 +1,8 @@
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { IconButton } from '@/shared/ui/icon-button';
-import { cn } from '@/lib/cn';
-import { ArrowDown, ArrowUp, Check } from '@/shared/icons';
-import { ActionButton, Button } from '@/shared/ui/button';
+import { AnswerOption } from '@/shared/ui/answer-option';
+import { ArrowDown, ArrowUp } from '@/shared/icons';
+import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
@@ -63,40 +63,15 @@ function AnswerInputBody({
 					{question.answers.map((answer) => {
 						const isSelected = selected.includes(answer.id);
 						return (
-							<ActionButton
+							<AnswerOption
 								key={answer.id}
-								type="button"
-								aria-pressed={isSelected}
+								text={answer.text}
+								selected={isSelected}
+								multiple={question.questionType === 'MultipleChoice'}
+								compact={liveTiles}
 								disabled={disabled}
-								onClick={() =>
-									onChange(pickChoice(question.questionType, value, answer.id))
-								}
-								className={cn(
-									'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-left text-sm motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60',
-									liveTiles && 'min-h-16 min-w-0 gap-2 px-2.5',
-									isSelected
-										? 'border-brand bg-brand-subtle font-medium text-brand-hover'
-										: 'border-border-default bg-surface text-text-primary hover:bg-surface-subtle',
-								)}
-							>
-								<span
-									aria-hidden="true"
-									className={cn(
-										'grid size-5 shrink-0 place-items-center border',
-										question.questionType === 'MultipleChoice'
-											? 'rounded-sm'
-											: 'rounded-full',
-										isSelected
-											? 'border-brand bg-brand text-brand-foreground'
-											: 'border-input',
-									)}
-								>
-									{isSelected && <Check className="size-3.5" />}
-								</span>
-								<span className="min-w-0 [overflow-wrap:anywhere]">
-									{answer.text}
-								</span>
-							</ActionButton>
+								onSelect={() => onChange(pickChoice(question.questionType, value, answer.id))}
+							/>
 						);
 					})}
 				</div>

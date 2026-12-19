@@ -29,12 +29,13 @@ export function SkillsView({
 }) {
 	const status = subject && data.hasPendingAnalytics ? <p role="status">{M.pending}</p> : null;
 	const rows = data.items.filter((s) => !topic || s.topicId === topic);
+	if (!subject && !rows.length) return <p className="text-text-secondary">{M.chooseSubject}</p>;
 	if (!rows.length)
 		return (
 			status ?? (
 				<EmptyState
 					variant="none-yet"
-					title={!subject ? M.chooseSubject : data.hasAttempts ? M.noTopics : M.empty}
+					title={data.hasAttempts ? M.noTopics : M.empty}
 					description={M.startHint}
 					action={{ label: M.browse, to: APP_ROUTES.quizzes }}
 				/>

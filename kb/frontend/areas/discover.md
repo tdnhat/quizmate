@@ -24,6 +24,8 @@ The signed-in home page: up to six subjects from the first nonempty group (grade
 
 ## Data and state
 
+Give setup and practice resume distinct React keys so a session refresh unmounts setup after grade selection. Recent attempts link by result ID and show elapsed time. Show points only for released answers with a positive maximum.
+
 - Students without a grade can choose their grade and favorite subjects or dismiss setup on Home. Account mutations refresh the session. The prompt never intercepts direct links. Teacher and parent home views keep their existing workflows.
 
 - One unfinished untimed solo attempt can be resumed in the current tab for 24 hours. The draft is bound to the student, quiz and published copy. Submission, dismissal or logout removes it. Timed practice, assignments and retries are excluded.

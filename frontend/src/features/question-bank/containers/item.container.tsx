@@ -131,6 +131,7 @@ function Editor({
 }) {
 	const [original] = useState(item);
 	const [error, setError] = useState('');
+	const [missingAnswer, setMissingAnswer] = useState(false);
 	const { save } = useBankMutations();
 	const initial = toFormValues();
 	const form = useForm<QuizStudioFormValues>({
@@ -152,7 +153,13 @@ function Editor({
 		(values) => {
 			const issues = validateForPublish(values);
 			if (issues.length) {
-				setError(issues.map((i) => i.message).join(' '));
+				const question = values.questions[0];
+				const missingChoice =
+					question &&
+					['SingleChoice', 'MultipleChoice', 'TrueFalse'].includes(question.questionType) &&
+					!question.answers.some((answer) => answer.isCorrect);
+				setMissingAnswer(Boolean(missingChoice));
+				setError(missingChoice ? '' : issues.map((i) => i.message).join(' '));
 				return;
 			}
 			setError('');
@@ -201,6 +208,9 @@ function Editor({
 				)}
 				<QuestionEditorContainer
 					questionIndex={0}
+					initiallyExpanded={Boolean(original)}
+					choiceError={missingAnswer ? M.chooseCorrect : undefined}
+					onChoiceChange={() => setMissingAnswer(false)}
 					form={form}
 					topics={topics.data ?? []}
 					disabled={save.isPending}

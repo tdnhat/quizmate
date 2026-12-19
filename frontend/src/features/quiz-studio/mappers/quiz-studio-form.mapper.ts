@@ -70,17 +70,11 @@ export const createEmptyAnswer = emptyAnswer;
 export function defaultAnswersFor(type: StudioQuestionType): StudioAnswerValues[] {
 	switch (type) {
 		case 'TrueFalse':
-			return TRUE_FALSE_LABELS.map((text, index) =>
-				emptyAnswer({ text, isCorrect: index === 0 }),
-			);
+			return TRUE_FALSE_LABELS.map((text) => emptyAnswer({ text }));
 		case 'FillInTheBlank':
 			return [emptyAnswer({ isCorrect: true })];
-		case 'MultipleChoice':
-		case 'Matching':
-		case 'Ordering':
-			return [emptyAnswer(), emptyAnswer()];
 		default:
-			return [emptyAnswer({ isCorrect: true }), emptyAnswer()];
+			return [emptyAnswer(), emptyAnswer()];
 	}
 }
 
@@ -93,7 +87,7 @@ export function answersForTypeChange(
 	type: StudioQuestionType,
 ): StudioAnswerValues[] {
 	if (type === 'TrueFalse') {
-		const correctIndex = answers[1]?.isCorrect && !answers[0]?.isCorrect ? 1 : 0;
+		const correctIndex = answers.slice(0, 2).findIndex((answer) => answer.isCorrect);
 		return TRUE_FALSE_LABELS.map((text, index) =>
 			emptyAnswer({
 				id: answers[index]?.id ?? null,
@@ -105,10 +99,7 @@ export function answersForTypeChange(
 	}
 	if (answers.length === 0) return defaultAnswersFor(type);
 	if (type === 'SingleChoice') {
-		const first = Math.max(
-			0,
-			answers.findIndex((a) => a.isCorrect),
-		);
+		const first = answers.findIndex((a) => a.isCorrect);
 		return answers.map((a, index) => ({ ...a, isCorrect: index === first }));
 	}
 	if (type === 'FillInTheBlank') {

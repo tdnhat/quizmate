@@ -1,6 +1,6 @@
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { IconButton } from '@/shared/ui/icon-button';
-import { memo, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import {
 	Controller,
 	type UseFormReturn,
@@ -44,6 +44,9 @@ const DEFAULT_COGNITIVE_LEVEL = 'Understand';
 export interface QuestionEditorContainerProps {
 	questionIndex: number;
 	answerErrors?: string[];
+	choiceError?: string;
+	onChoiceChange?: () => void;
+	initiallyExpanded?: boolean;
 	form: UseFormReturn<QuizStudioFormValues>;
 	topics: TopicResponse[];
 	disabled: boolean;
@@ -58,6 +61,9 @@ export interface QuestionEditorContainerProps {
 export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	questionIndex,
 	answerErrors = [],
+	choiceError,
+	onChoiceChange,
+	initiallyExpanded = true,
 	form,
 	topics,
 	disabled,
@@ -94,8 +100,18 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 		timeLimitSeconds != null,
 		Boolean(audioUrl),
 	].filter(Boolean).length;
-	// Questions start collapsed; a field error inside always opens the section.
-	const [isAdvancedOpen, setIsAdvancedOpen] = useState(true);
+	const choiceGroup = useRef<HTMLFieldSetElement>(null);
+	const choiceErrorId = `${idPrefix}-choice-error`;
+	const { submitCount } = useFormState({ control });
+	useEffect(() => {
+		if (!choiceError) return;
+		const first = choiceGroup.current?.querySelector<HTMLButtonElement>('button[aria-pressed]');
+		first?.focus({ preventScroll: true });
+		first?.scrollIntoView?.({ block: 'center' });
+	}, [choiceError, submitCount]);
+
+	// Field errors always reveal hidden settings.
+	const [isAdvancedOpen, setIsAdvancedOpen] = useState(initiallyExpanded);
 	const showAdvanced = isAdvancedOpen || hasAdvancedError;
 	const advancedRegionId = `${idPrefix}-more-options`;
 
@@ -109,11 +125,16 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	const canRemoveRow = canAddRows && answersArray.fields.length > MIN_ROWS[questionType];
 
 	const changeType = (next: StudioQuestionType) => {
+		onChoiceChange?.();
 		form.setValue(`${base}.questionType`, next, { shouldDirty: true });
-		answersArray.replace(answersForTypeChange(form.getValues(`${base}.answers`), next));
+		const answers = form.getValues(`${base}.answers`);
+		// Accepted fill-ins have implicit flags, not an author-selected choice.
+		const source = showCorrect ? answers : answers.map((a) => ({ ...a, isCorrect: false }));
+		answersArray.replace(answersForTypeChange(source, next));
 	};
 
 	const markCorrect = (answerIndex: number, checked: boolean) => {
+		if (checked) onChoiceChange?.();
 		if (!isExclusive) {
 			form.setValue(`${base}.answers.${answerIndex}.isCorrect`, checked, {
 				shouldDirty: true,
@@ -320,11 +341,16 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 
 					</div>
 
-					<fieldset className="space-y-2">
+					<fieldset ref={choiceGroup} aria-describedby={choiceError ? choiceErrorId : undefined} className="space-y-2">
 						<legend className="text-sm text-text-secondary">
 							{QUIZ_STUDIO_MESSAGES.answerHints[questionType]}
 						</legend>
 
+						{choiceError && (
+							<p id={choiceErrorId} role="alert" className="text-sm font-semibold text-danger">
+								{choiceError}
+							</p>
+						)}
 						{answerRows}
 						{answerErrors.map((message) => (
 							<p key={message} className="text-sm text-danger">{message}</p>

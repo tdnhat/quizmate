@@ -30,6 +30,20 @@ describe('RegisterContainer', () => {
 		vi.restoreAllMocks();
 	});
 
+	it('names each password toggle and reveals only its own field', async () => {
+		const user = userEvent.setup();
+		renderRegister();
+		const toggle = screen.getByRole('button', { name: 'Show password confirmation' });
+		await user.hover(toggle);
+		expect(await screen.findByRole('tooltip')).toHaveTextContent('Show password confirmation');
+		await user.click(toggle);
+		expect(toggle).toHaveAccessibleName('Hide password confirmation');
+		expect(screen.getByLabelText(/^Confirm password/i)).toHaveAttribute('type', 'text');
+		expect(screen.getByLabelText(/^Password/i)).toHaveAttribute('type', 'password');
+		await user.keyboard('{Enter}');
+		expect(toggle).toHaveAccessibleName('Show password confirmation');
+	});
+
 	it('explains each persona and the password policy before submission', () => {
 		renderRegister();
 		for (const [name, hint] of Object.entries(ACCOUNT_REGISTER_MESSAGES.roleDescriptions)) {

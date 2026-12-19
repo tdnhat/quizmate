@@ -27,8 +27,10 @@ Creating and editing quiz drafts (metadata, subject and primary topic, tags, que
 
 ## Data and state
 
+Choice and true/false questions start unmarked. Publishing requires an answer key.
+
 - Keys: `frontend/src/features/quiz-studio/hooks/quiz-studio.keys.ts` (`quizStudioKeys.draft(id)`). Save marks the draft stale without a background refetch. Final publish success refreshes the draft version, library, quiz lists and detail. A queued publish still needs tracking confirmation.
-- Autosave waits 900 ms. If the author edits while a save is pending, retain the current form and send the newer values with the version returned by that save. Autosaves refresh Library and quiz lists only when the studio unmounts.
+- Autosave waits 900 ms. Preserve edits during pending saves and resend with the returned version. Refresh Library and quiz lists on studio unmount.
 - Only the checklist and question list watch the whole form; autosave uses `form.watch(callback)`. A test counts container renders per keystroke. Draft re-reads go through `fetchFreshDraft`. Preview uses local responses and the shared answer input. Closing clears those responses.
 - Archive and discard require a saved draft and confirmation. Discard reloads the restored draft before editing resumes. A failed reload leaves the stale-draft warning visible.
 - react-hook-form + zod; `useUnsavedChanges` guards a dirty form. Saves send `expectedDraftVersion`; a 409 shows the stale-draft banner with Reload.

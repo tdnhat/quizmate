@@ -131,6 +131,7 @@ export function RegisterFormView({
 								{...field}
 								{...fieldProps}
 								autoComplete="new-password"
+								purpose="confirmation"
 								placeholder={ACCOUNT_REGISTER_MESSAGES.confirmPasswordPlaceholder}
 								disabled={isSubmitting}
 							/>

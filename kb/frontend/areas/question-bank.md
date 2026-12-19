@@ -20,6 +20,8 @@ Opening an item from the list sets `bankDrawer` in router state. The detail draw
 
 ## Integration
 
+A new choice or true/false question starts with no correct answer. The editor runs publish validation before saving and focuses the first choice on missing selection. The group alert clears on selection. New questions start with settings collapsed.
+
 Studio supplies the six-type editor, grading mapper and validation. Import saves a snapshot before copying questions from the same subject. Retry uses that snapshot version. Once the copy succeeds, retry only reads the draft. A generated quiz opens in Studio for review.
 
 The shared question renderer handles prompt text and media. Student preview uses the take response and never requests a bank item.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { validateForPublish } from '../utils/validate-for-publish.utility';
 import {
 	answersForTypeChange,
 	fromGeneratedDraft,
@@ -162,3 +163,19 @@ it('keeps the verified AI context and question metadata when saving', () => {
 		questions: [{ topicId: 9, cognitiveLevel: 'Remember', explanation: 'Timeline' }],
 	});
 });
+
+it.each(['SingleChoice', 'TrueFalse', 'MultipleChoice'] as const)(
+	'requires an explicit correct answer for a new %s question',
+	(type) => {
+		const question = createEmptyQuestion(type);
+		question.text = 'Pick the second answer';
+		question.answers.forEach((answer, index) => {
+			answer.text ||= String(index + 1);
+		});
+		const input = { title: 'Bank', questions: [question] };
+		expect(question.answers.some((answer) => answer.isCorrect)).toBe(false);
+		expect(validateForPublish(input)).toHaveLength(1);
+		question.answers[1]!.isCorrect = true;
+		expect(validateForPublish(input)).toEqual([]);
+	},
+);
