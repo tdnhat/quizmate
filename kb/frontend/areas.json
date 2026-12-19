@@ -35,7 +35,7 @@
     "shared": {
       "metrics": {
         "files": 133,
-        "lines": 6733,
+        "lines": 6744,
         "components": 144,
         "hooks": 12,
         "providers": 1,
@@ -84,7 +84,7 @@
     "account": {
       "metrics": {
         "files": 21,
-        "lines": 2137,
+        "lines": 2143,
         "components": 12,
         "hooks": 10,
         "useMutation": 8,
@@ -130,7 +130,7 @@
     "analytics": {
       "metrics": {
         "files": 22,
-        "lines": 1043,
+        "lines": 1082,
         "components": 7,
         "hooks": 5,
         "useQuery": 3,
@@ -183,7 +183,8 @@
     "assignments": {
       "metrics": {
         "files": 20,
-        "lines": 1519,
+        "lines": 1635,
+        "filesOver300": 1,
         "components": 9,
         "hooks": 9,
         "useQuery": 6,
@@ -207,7 +208,7 @@
     "classrooms": {
       "metrics": {
         "files": 18,
-        "lines": 1522,
+        "lines": 1552,
         "filesOver300": 1,
         "components": 11,
         "hooks": 11,
@@ -336,7 +337,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1280,
+        "lines": 1286,
         "filesOver300": 1,
         "components": 5,
         "hooks": 13,
@@ -360,7 +361,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 30,
-        "lines": 2887,
+        "lines": 2909,
         "filesOver300": 1,
         "components": 17,
         "hooks": 8,
@@ -384,17 +385,17 @@
     },
     "quiz-studio": {
       "metrics": {
-        "files": 42,
-        "lines": 5352,
+        "files": 44,
+        "lines": 5694,
         "filesOver300": 4,
-        "components": 20,
+        "components": 21,
         "hooks": 10,
         "useQuery": 1,
         "useMutation": 4,
-        "useState": 39,
+        "useState": 42,
         "httpCallSites": 17,
-        "filesWithVietnamese": 4,
-        "testFiles": 10
+        "filesWithVietnamese": 5,
+        "testFiles": 13
       },
       "folders": [
         "features/quiz-studio",
@@ -411,7 +412,7 @@
     "question-bank": {
       "metrics": {
         "files": 16,
-        "lines": 1315,
+        "lines": 1389,
         "components": 7,
         "hooks": 5,
         "useQuery": 2,
@@ -436,7 +437,7 @@
     "quizzes": {
       "metrics": {
         "files": 44,
-        "lines": 4447,
+        "lines": 4522,
         "filesOver300": 2,
         "components": 22,
         "hooks": 11,
@@ -444,7 +445,7 @@
         "useMutation": 2,
         "useState": 11,
         "httpCallSites": 7,
-        "filesWithVietnamese": 8,
+        "filesWithVietnamese": 9,
         "testFiles": 9
       },
       "folders": [

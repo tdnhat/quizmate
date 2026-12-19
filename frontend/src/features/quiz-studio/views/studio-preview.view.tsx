@@ -1,55 +1,29 @@
 import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnswerInputView, type AnswerValue } from '@/features/quizzes';
 import { Button } from '@/shared/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog';
 import { QuestionContent, QuestionMedia } from '@/shared/ui/question-content';
-import type { QuizStudioFormValues } from '../configurations/quiz-studio.schema';
+import type { StudioPreview } from '../mappers/studio-preview.mapper';
 
 const M = QUIZ_STUDIO_MESSAGES.preview;
-
-function shuffled<T>(items: T[]) {
-	for (let i = items.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
-		[items[i], items[j]] = [items[j], items[i]];
-	}
-	return items;
-}
 
 export function StudioPreviewView({
 	values,
 	onClose,
 }: {
-	values: QuizStudioFormValues;
+	values: StudioPreview;
 	onClose: () => void;
 }) {
 	const [index, setIndex] = useState(0);
 	const [responses, setResponses] = useState<Record<number, AnswerValue>>({});
-	const [questions] = useState(() =>
-		values.questions.map((question, i) => {
-			const answers = question.answers.map(({ text }, j) => ({ id: j + 1, text }));
-			const options = question.answers
-				.map((answer) => answer.matchText.trim())
-				.filter(Boolean);
-			return {
-				id: i + 1,
-				text: question.text,
-				contentFormat: question.contentFormat,
-				imageUrl: question.imageUrl ?? null,
-				audioUrl: question.audioUrl ?? null,
-				questionType: question.questionType,
-				answers:
-					question.questionType === 'Ordering'
-						? shuffled(answers)
-						: question.questionType === 'FillInTheBlank'
-							? []
-							: answers,
-				matchOptions:
-					question.questionType === 'Matching' ? shuffled([...new Set(options)]) : [],
-			};
-		}),
-	);
+	const { questions } = values;
 	const question = questions[index];
+	const progress = useRef<HTMLParagraphElement>(null);
+	useEffect(() => {
+		progress.current?.focus({ preventScroll: true });
+		progress.current?.scrollIntoView?.({ block: 'nearest' });
+	}, [index]);
 	return (
 		<Dialog
 			open
@@ -64,8 +38,8 @@ export function StudioPreviewView({
 				<DialogDescription>{M.description}</DialogDescription>
 				{question ? (
 					<>
-						<div key={index} className="min-w-0 space-y-4">
-							<p role="status" className="text-sm text-text-muted">
+						<div key={index} className="min-w-0 space-y-4 [overflow-wrap:anywhere]">
+							<p ref={progress} tabIndex={-1} role="status" className="text-sm text-text-muted">
 								{M.progress(index + 1, questions.length)}
 							</p>
 							<QuestionContent question={question} />
@@ -78,7 +52,7 @@ export function StudioPreviewView({
 								}
 							/>
 						</div>
-						<div className="flex justify-between gap-2">
+						<div className="flex flex-wrap justify-between gap-2 [&_button]:min-h-11">
 							<Button
 								variant="outline"
 								disabled={!index}

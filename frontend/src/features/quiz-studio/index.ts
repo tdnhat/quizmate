@@ -13,4 +13,5 @@ export {
 	type QuizStudioFormValues,
 	COGNITIVE_LEVEL_VALUES,
 } from './configurations/quiz-studio.schema';
-export { validateForPublish } from './utils/validate-for-publish.utility';
+export { answerFieldIssues, isChoiceKeyError, publishErrorFieldPath, validateForPublish } from './utils/validate-for-publish.utility';
+export { publishErrorLabel } from './configurations/publish-error-label';

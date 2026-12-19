@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { StudioQuestionValues } from '../configurations/quiz-studio.schema';
 import { createEmptyAnswer, createEmptyQuestion } from '../mappers/quiz-studio-form.mapper';
 import {
+	advancedSaveErrors,
+	answerFieldIssues,
+	answerSaveErrors,
 	groupPublishErrors,
 	mergePublishErrors,
 	publishErrorFieldPath,
@@ -111,6 +114,20 @@ describe('validateForPublish', () => {
 		).toEqual([]);
 	});
 
+	it('routes a blank variant with an explanation to its own row, past spare rows', () => {
+		const values = { title: 'Quiz', questions: [question({
+			questionType: 'FillInTheBlank',
+			answers: [
+				answer({ text: 'Paris', isCorrect: true }),
+				answer(),
+				answer({ text: ' ', explanation: 'Keep this' }),
+			],
+		})] };
+		const errors = validateForPublish(values);
+		expect(errors).toHaveLength(1);
+		expect(publishErrorFieldPath(errors[0], values)).toBe('questions.0.answers.2.text');
+	});
+
 	it('ignores an empty accepted answer row on fill in the blank', () => {
 		expect(
 			messagesFor(
@@ -136,6 +153,17 @@ describe('validateForPublish', () => {
 		).toContain('A fill-in-the-blank question must have at least 1 accepted answer.');
 	});
 
+	it('requires two matching rows with distinct left items but permits repeated right text', () => {
+		const first = answer({ text: 'A', matchText: 'Same' });
+		const check = (text?: string) => messagesFor(question({
+			questionType: 'Matching',
+			answers: text ? [first, answer({ text, matchText: 'Same' })] : [first],
+		}));
+		expect(check()).toContain('A matching question must have at least 2 pairs.');
+		expect(check('a')).toContain('Two answers say “a”.');
+		expect(check('B')).toEqual([]);
+	});
+
 	it('needs match text on every matching pair', () => {
 		expect(
 			messagesFor(
@@ -154,7 +182,67 @@ describe('validateForPublish', () => {
 	});
 });
 
+it('maps advanced save errors only for existing questions and leaves filtered answer indices alone', () => {
+	expect(advancedSaveErrors({
+		'Questions[1].AudioUrl': ['Too long'],
+		'questions.0.timeLimitSeconds': ['Too short'],
+		'Questions[0].Answers[1].Text': ['Wrong row'],
+		'Questions[5].TopicId': ['Missing question'],
+	}, 2)).toEqual([
+		{ questionIndex: 1, field: 'audioUrl', message: 'Too long' },
+		{ questionIndex: 0, field: 'timeLimitSeconds', message: 'Too short' },
+	]);
+});
+
+it('maps server fields through submitted indices, ignoring unknown rows and unsupported properties', () => {
+	const issues = answerSaveErrors({
+		'Questions[0].Answers[1].Text': ['Too long'],
+		'questions.1.answers.0.matchText': ['Invalid right item'],
+		'questions.0.answers.2.text': ['Not submitted'],
+		'Questions[7].Answers[0].Text': ['Unknown question'],
+		'Questions[0].Answers[0].Extra': ['Unknown property'],
+	}, [[0, 2], [0]]);
+	expect(issues).toEqual([
+		{ questionIndex: 0, field: 'answers.2.text', message: 'Too long' },
+		{ questionIndex: 1, field: 'answers.0.matchText', message: 'Invalid right item' },
+	]);
+	const q = question({ questionType: 'FillInTheBlank', answers: [answer(), answer(), answer()] });
+	expect(publishErrorFieldPath(issues[0], { title: 'Test', questions: [q] })).toBe('questions.0.answers.2.text');
+	expect(answerFieldIssues(q, [issues[0]])).toEqual([{ message: 'Too long', targets: ['answers.2.text'] }]);
+});
+
+it('links duplicate errors to both inputs across a spare variant while keeping right-side errors separate', () => {
+	const q = question({ questionType: 'FillInTheBlank', answers: [
+		answer({ text: 'One', isCorrect: true }), answer(), answer({ text: ' one ' }),
+	] });
+	const errors = () => answerFieldIssues(q, validateForPublish({ title: 'Test', questions: [q] }));
+	expect(errors()[0].targets).toEqual(['answers.0.text', 'answers.2.text']);
+	q.questionType = 'Matching';
+	q.answers[1].matchText = 'Right';
+	expect(errors().map((issue) => issue.targets)).toEqual([
+		['answers.1.text'], ['answers.0.text', 'answers.2.text'], ['answers.0.matchText', 'answers.2.matchText'],
+	]);
+});
+
 describe('publishErrorFieldPath', () => {
+	it.each(['points', 'timeLimitSeconds', 'topicId', 'cognitiveLevel', 'audioUrl', 'explanation'])(
+		'resolves the hidden %s field within its question',
+		(field) => {
+			expect(publishErrorFieldPath(
+				{ questionIndex: 1, field, message: 'Invalid' },
+				{ title: 'Quiz', questions: [question(), question()] },
+			)).toBe('questions.1.' + field);
+		},
+	);
+
+	it('distinguishes missing choices from blank text in the same answer group', () => {
+		const values = { title: 'Quiz', questions: [question({ answers: [answer(), answer()] })] };
+		const errors = validateForPublish(values);
+		expect(errors.map((issue) => publishErrorFieldPath(issue, values))).toEqual([
+			'questions.0.answers.0.text', 'questions.0.answers.0.isCorrect',
+		]);
+	});
+
 	it('points answer errors at the first blank answer', () => {
 		const values = {
 			title: 'Maths',

@@ -8,6 +8,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { SubjectPickerContainer, useTopics } from '@/features/curriculum';
 import {
 	QuestionEditorContainer,
+	answerFieldIssues,
+	isChoiceKeyError,
+	publishErrorFieldPath,
+	publishErrorLabel,
 	quizStudioSchema,
 	toFormValues,
 	toStudioQuestion,
@@ -149,17 +153,25 @@ function Editor({
 	const { control } = form;
 	const subjectId = useWatch({ control, name: 'subjectId' });
 	const topics = useTopics(subjectId || undefined);
+	const current = useWatch({ control, name: 'questions.0' });
+	const liveIssues = form.formState.submitCount > 0
+		? validateForPublish({ title: M.title, questions: [current] })
+		: [];
+	const answerErrors = answerFieldIssues(current, liveIssues.filter((issue) =>
+		!missingAnswer || !isChoiceKeyError(issue, current),
+	));
+	const generalIssues = liveIssues.filter((issue) => issue.field !== 'answers');
 	const submit = form.handleSubmit(
 		(values) => {
 			const issues = validateForPublish(values);
 			if (issues.length) {
-				const question = values.questions[0];
-				const missingChoice =
-					question &&
-					['SingleChoice', 'MultipleChoice', 'TrueFalse'].includes(question.questionType) &&
-					!question.answers.some((answer) => answer.isCorrect);
-				setMissingAnswer(Boolean(missingChoice));
-				setError(missingChoice ? '' : issues.map((i) => i.message).join(' '));
+				const missingChoice = issues.some((issue) => isChoiceKeyError(issue, values.questions[0]));
+				setMissingAnswer(missingChoice);
+				setError('');
+				if (!missingChoice) {
+					const path = publishErrorFieldPath(issues[0], values);
+					if (path) window.requestAnimationFrame(() => form.setFocus(path as Parameters<typeof form.setFocus>[0]));
+				}
 				return;
 			}
 			setError('');
@@ -208,7 +220,8 @@ function Editor({
 				)}
 				<QuestionEditorContainer
 					questionIndex={0}
-					initiallyExpanded={Boolean(original)}
+					initiallyExpanded={false}
+					answerErrors={answerErrors}
 					choiceError={missingAnswer ? M.chooseCorrect : undefined}
 					onChoiceChange={() => setMissingAnswer(false)}
 					form={form}
@@ -249,6 +262,9 @@ function Editor({
 				</FormField>
 			</div>
 			{error && <p role="alert">{error}</p>}
+			{!error && generalIssues.length > 0 && (
+				<p role="alert">{generalIssues.map((issue) => publishErrorLabel(issue.message)).join(' ')}</p>
+			)}
 			{save.error && (
 				<p role="alert">
 					{isApiError(save.error) && save.error.status === 409

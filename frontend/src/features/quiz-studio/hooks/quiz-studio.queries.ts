@@ -60,7 +60,6 @@ export function useSaveDraftMutation() {
 			automatic?: boolean;
 		}) => (id ? quizStudioApi.saveDraft(id, request) : quizStudioApi.createDraft(request)),
 		onSuccess: (response, variables) => {
-			if (!variables.automatic) notify.success(QUIZ_STUDIO_MESSAGES.toasts.draftSaved);
 			void queryClient.invalidateQueries({
 				queryKey: quizStudioKeys.draft(response.id),
 				refetchType: 'none',

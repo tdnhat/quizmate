@@ -1,7 +1,10 @@
+import { studioQuestionSchema } from '../configurations/quiz-studio.schema';
+import { reconcileDraftIds } from '../utils/reconcile-draft-ids.utility';
 import { describe, expect, it } from 'vitest';
 import { validateForPublish } from '../utils/validate-for-publish.utility';
 import {
-	answersForTypeChange,
+	prepareDraftSave,
+	toStudioQuestion,
 	fromGeneratedDraft,
 	toGenerateQuizRequest,
 	createEmptyAnswer,
@@ -32,7 +35,8 @@ describe('toSaveDraftRequest', () => {
 		expect(request.questions[0]?.answers.map((a) => a.orderIndex)).toEqual([0, 1]);
 	});
 
-	it('marks every fill-in-the-blank answer as accepted', () => {
+	it('defaults new variants to accepted but respects explicit false even without an ID', () => {
+		expect(createEmptyQuestion('FillInTheBlank').answers[0].isCorrect).toBe(true);
 		const values = {
 			...toFormValues(),
 			subjectId: 4,
@@ -43,7 +47,7 @@ describe('toSaveDraftRequest', () => {
 				},
 			],
 		};
-		expect(toSaveDraftRequest(values).questions[0]?.answers[0]?.isCorrect).toBe(true);
+		expect(toSaveDraftRequest(values).questions[0]?.answers[0]?.isCorrect).toBe(false);
 	});
 
 	it('drops empty fill-in-the-blank rows but keeps empty rows of other types', () => {
@@ -77,6 +81,7 @@ describe('toGradingConfig', () => {
 		};
 		expect(JSON.parse(toGradingConfig(question) ?? '{}')).toEqual({
 			trimWhitespace: false,
+			allowPartialCredit: true,
 			caseSensitive: true,
 		});
 	});
@@ -86,30 +91,82 @@ describe('toGradingConfig', () => {
 	});
 });
 
-describe('answersForTypeChange', () => {
-	it('turns any answers into one correct True and a False', () => {
-		const answers = answersForTypeChange(
-			[
-				createEmptyAnswer({ id: 7, text: 'a' }),
-				createEmptyAnswer({ text: 'b', isCorrect: true }),
+describe('draft save round trip', () => {
+	it.each([0, 1, 2])('maps IDs around an omitted row at index %i', (position) => {
+		const values = toFormValues();
+		const q = createEmptyQuestion('FillInTheBlank');
+		q.answers = [
+			createEmptyAnswer({ text: 'A', isCorrect: true, explanation: 'first' }),
+			createEmptyAnswer({ text: 'B', isCorrect: true, explanation: 'second' }),
+		];
+		q.answers.splice(position, 0, createEmptyAnswer({ id: 99, text: '  ', isCorrect: true }));
+		values.questions = [q];
+		const { request, sourceIndices } = prepareDraftSave(values);
+		expect(request.questions[0].answers.map((a) => a.text)).toEqual(['A', 'B']);
+		expect(request).not.toHaveProperty('sourceIndices');
+		const saved = [{ id: 5, answerIds: [101, 102] }];
+		const result = reconcileDraftIds(values.questions, sourceIndices, saved)!;
+		expect(result[0].answers[position].id).toBeNull();
+		expect(q.answers[position].id).toBe(99);
+		result[0].answers.reverse();
+		const again = toSaveDraftRequest({ ...values, questions: result });
+		expect(again.questions[0]).toMatchObject({
+			id: 5,
+			answers: [
+				{ id: 102, text: 'B', explanation: 'second' },
+				{ id: 101, text: 'A', explanation: 'first' },
 			],
-			'TrueFalse',
-		);
-		expect(answers.map((a) => [a.id, a.text, a.isCorrect])).toEqual([
-			[7, 'True', false],
-			[null, 'False', true],
-		]);
+		});
 	});
 
-	it('keeps only the first correct answer for single choice', () => {
-		const answers = answersForTypeChange(
-			[
-				createEmptyAnswer({ text: 'a', isCorrect: true }),
-				createEmptyAnswer({ text: 'b', isCorrect: true }),
-			],
-			'SingleChoice',
-		);
-		expect(answers.map((a) => a.isCorrect)).toEqual([true, false]);
+	it('rejects mismatched responses and accepts an omitted starter', () => {
+		const questions = [createEmptyQuestion()];
+		expect(reconcileDraftIds(questions, [[0, 1]], [])).toBeNull();
+		expect(reconcileDraftIds(questions, [[0, 1]], [{ id: 2, answerIds: [1] }])).toBeNull();
+		expect(reconcileDraftIds(questions, [[0, 1]], [{ id: 2, answerIds: [1, 1] }])).toBeNull();
+		expect(reconcileDraftIds(questions, [[0, 1]], [{ id: 2, answerIds: [1, 0] }])).toBeNull();
+		expect(reconcileDraftIds([], [], [])).toEqual([]);
+	});
+
+	it('blocks silent removal of an explanation and keeps a saved non-accepted answer', () => {
+		const q = createEmptyQuestion('FillInTheBlank');
+		q.answers = [createEmptyAnswer({ id: 12, explanation: 'Not accepted' })];
+		expect(studioQuestionSchema.safeParse(q).success).toBe(false);
+		q.answers[0].text = 'alternative';
+		expect(toSaveDraftRequest({ ...toFormValues(), questions: [q] }).questions[0].answers[0])
+			.toMatchObject({ id: 12, isCorrect: false, explanation: 'Not accepted' });
+	});
+
+	it('keeps Matching config and metadata while editing only the question text', () => {
+		const config = { CaseSensitive: true, trimWhitespace: false, AllowPartialCredit: true, custom: 7 };
+		const original = {
+			id: 4, questionType: 'Matching', text: 'Pairs', points: 5, topicId: 2,
+			cognitiveLevel: 'Apply', contentFormat: 'PlainText', timeLimitSeconds: 30,
+			imageUrl: 'https://example.org/a.png', audioUrl: 'https://example.org/a.mp3',
+			explanation: 'Question note', gradingConfig: JSON.stringify(config),
+			answers: [1, 2].map((id) => ({
+				id, text: 'Left ' + id, matchText: 'Right ' + id, orderIndex: null,
+				isCorrect: false, explanation: 'Note ' + id,
+			})),
+		};
+		const q = toStudioQuestion(original);
+		expect(q).toMatchObject({ caseSensitive: true, allowPartialCredit: true });
+		const empty = toStudioQuestion({ ...original, questionType: 'FillInTheBlank', answers: [] });
+		expect(empty.answers).toMatchObject([{ id: null, text: '', isCorrect: true }]);
+		expect(toSaveDraftRequest({ ...toFormValues(), questions: [empty] }).questions[0].answers).toEqual([]);
+		q.text = 'Revised';
+		const saved = toSaveDraftRequest({ ...toFormValues(), questions: [q] }).questions[0];
+		expect(saved).toMatchObject({ ...original, text: q.text });
+		q.allowPartialCredit = false;
+		expect(JSON.parse(toGradingConfig(q)!)).toEqual({
+			CaseSensitive: true, trimWhitespace: false, custom: 7, allowPartialCredit: false,
+		});
+	});
+
+	it('does not silently replace invalid grading JSON', () => {
+		const q = createEmptyQuestion('Matching');
+		q.gradingConfig = '{bad';
+		expect(toGradingConfig(q)).toBe(q.gradingConfig);
 	});
 });
 

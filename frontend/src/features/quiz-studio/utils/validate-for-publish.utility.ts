@@ -1,7 +1,10 @@
+import { answerTextKey, hasMultipleBlanks } from './fill-blank.utility';
+import { QUIZ_STUDIO_MESSAGES } from '../configurations/messages.const';
 import type { PublishValidationError } from '@/shared/api/api-error';
-import type {
-	QuizStudioFormValues,
-	StudioQuestionValues,
+import {
+	hasOrphanExplanation,
+	type QuizStudioFormValues,
+	type StudioQuestionValues,
 } from '../configurations/quiz-studio.schema';
 
 /**
@@ -19,23 +22,25 @@ export const PUBLISH_RULES = {
 type PublishInput = Pick<QuizStudioFormValues, 'title' | 'questions'>;
 type Answers = StudioQuestionValues['answers'];
 
-/**
- * The answer rows a question saves with. A fill-in-the-blank question drops empty accepted
- * answers (the editor always offers one), so a spare row does not block publishing.
- */
-export function answersToSave(
-	question: Pick<StudioQuestionValues, 'questionType' | 'answers'>,
-): Answers {
-	const answers = question.answers ?? [];
-	return question.questionType === 'FillInTheBlank'
-		? answers.filter((a) => a.text?.trim())
-		: answers;
+type AnswerSource = Pick<StudioQuestionValues, 'questionType' | 'answers'>;
+
+/** Keep payload positions and source rows together, including gaps left by spare variants. */
+export function projectAnswers(question: AnswerSource) {
+	return (question.answers ?? []).flatMap((answer, sourceIndex) =>
+		question.questionType === 'FillInTheBlank' && !answer.text?.trim()
+			? []
+			: [{ answer, sourceIndex }],
+	);
+}
+
+export function answersToSave(question: AnswerSource): Answers {
+	return projectAnswers(question).map(({ answer }) => answer);
 }
 
 function duplicateAnswerIndex(answers: Answers) {
 	const seen = new Set<string>();
 	return answers.findIndex((answer) => {
-		const key = answer.text?.trim().toUpperCase();
+		const key = answerTextKey(answer.text ?? '');
 		if (!key) return false;
 		if (seen.has(key)) return true;
 		seen.add(key);
@@ -109,6 +114,9 @@ export function validateForPublish(values: PublishInput): PublishValidationError
 		const add = (field: string, message: string) =>
 			errors.push({ questionIndex, field, message });
 		if (!q.text?.trim()) add('text', 'A question must have text.');
+		if (q.questionType === 'FillInTheBlank' && hasMultipleBlanks(q.text ?? '')) {
+			add('text', QUIZ_STUDIO_MESSAGES.blank.multiple);
+		}
 		if (!(Number(q.points) >= 1)) add('points', 'A question must be worth at least 1 point.');
 		const limit = q.timeLimitSeconds;
 		if (
@@ -121,6 +129,9 @@ export function validateForPublish(values: PublishInput): PublishValidationError
 				`A question time limit must be between ${PUBLISH_RULES.minTimeLimitSeconds} and ${PUBLISH_RULES.maxTimeLimitSeconds} seconds.`,
 			);
 		}
+		if (q.answers?.some((a) => hasOrphanExplanation(q.questionType, a.text, a.explanation))) {
+			add('answers', QUIZ_STUDIO_MESSAGES.blankExplanation);
+		}
 		const answers = answersToSave(q);
 		if (answers.some((a) => !a.text?.trim())) add('answers', 'An answer must have text.');
 		const duplicate = duplicateAnswerIndex(answers);
@@ -128,6 +139,77 @@ export function validateForPublish(values: PublishInput): PublishValidationError
 		for (const message of typeProblems(q)) add('answers', message);
 	});
 	return errors;
+}
+
+const advancedFields = ['points', 'topicId', 'cognitiveLevel', 'timeLimitSeconds', 'audioUrl', 'explanation'];
+export const isAdvancedField = (field: string) => advancedFields.includes(field);
+
+// Translate only field paths for the request snapshot that failed. A sparse variant
+// list can have a different row at the same index in the editor.
+export function answerSaveErrors(
+	fields: Record<string, string[]> | undefined,
+	sourceIndices: number[][],
+): PublishValidationError[] {
+	const issues: PublishValidationError[] = [];
+	for (const [key, messages] of Object.entries(fields ?? {})) {
+		const path = key.replace(/\[(\d+)\]/g, '.$1');
+		const match = /^questions\.(\d+)\.answers\.(\d+)\.(text|matchText)$/i.exec(path);
+		if (!match) continue;
+		const questionIndex = Number(match[1]);
+		const source = sourceIndices[questionIndex]?.[Number(match[2])];
+		if (source === undefined) continue;
+		const field = `answers.${source}.${match[3].toLowerCase() === 'text' ? 'text' : 'matchText'}`;
+		for (const message of messages) {
+			if (message) issues.push({ questionIndex, field, message });
+		}
+	}
+	return issues;
+}
+
+const answerPath = /^answers\.(\d+)\.(text|matchText)$/;
+
+/** Associate each message with the affected controls, keeping group-only rules on the fieldset. */
+export function answerFieldIssues(question: AnswerSource, errors: PublishValidationError[]) {
+	const rows = question.answers;
+	return errors.filter(({ field }) => field === 'answers' || answerPath.test(field)).map(({ field, message }) => {
+		const targets: string[] = [];
+		if (answerPath.test(field)) targets.push(field);
+		else if (message === 'An answer must have text.' && question.questionType !== 'FillInTheBlank') {
+			rows.forEach((row, i) => { if (!row.text.trim()) targets.push(`answers.${i}.text`); });
+		} else if (message.startsWith('Two answers say')) {
+			const duplicate = duplicateAnswerIndex(rows);
+			if (duplicate >= 0) {
+				const key = answerTextKey(rows[duplicate].text);
+				rows.forEach((row, i) => {
+					if (answerTextKey(row.text) === key) targets.push(`answers.${i}.text`);
+				});
+			}
+		} else if (question.questionType === 'Matching' && message.includes('match text')) {
+			rows.forEach((row, i) => { if (!row.matchText.trim()) targets.push(`answers.${i}.matchText`); });
+		}
+		return { message, targets };
+	});
+}
+
+export function advancedSaveErrors(
+	fields: Record<string, string[]> | undefined,
+	count: number,
+): PublishValidationError[] {
+	const issues: PublishValidationError[] = [];
+	for (const [key, messages] of Object.entries(fields ?? {})) {
+		const match = /^questions(?:\[(\d+)\]|\.(\d+))\.(\w+)$/i.exec(key);
+		if (!match || !messages[0]) continue;
+		const questionIndex = Number(match[1] ?? match[2]);
+		const field = advancedFields.find((name) => name.toLowerCase() === match[3].toLowerCase());
+		if (field && questionIndex < count) issues.push({ questionIndex, field, message: messages[0] });
+	}
+	return issues;
+}
+
+export function isChoiceKeyError(error: PublishValidationError, question?: StudioQuestionValues) {
+	return error.field === 'answers' && !!question &&
+		['SingleChoice', 'MultipleChoice', 'TrueFalse'].includes(question.questionType) &&
+		error.message.endsWith(' correct answer.');
 }
 
 /** Form field to focus for one error, or null when no single field owns it. */
@@ -139,14 +221,29 @@ export function publishErrorFieldPath(
 		return error.field === 'title' ? 'title' : null;
 	}
 	const base = `questions.${error.questionIndex}`;
+	const answer = answerPath.exec(error.field);
+	if (answer && values.questions[error.questionIndex]?.answers[Number(answer[1])]) {
+		return `${base}.${error.field}`;
+	}
+	if (isAdvancedField(error.field) || error.field === 'questionType' || error.field === 'text')
+		return `${base}.${error.field}`;
 	switch (error.field) {
-		case 'text':
-			return `${base}.text`;
-		case 'points':
-			return `${base}.points`;
 		case 'answers': {
 			const question = values.questions?.[error.questionIndex];
 			const answers = question?.answers ?? [];
+			if (answers.length && isChoiceKeyError(error, question)) {
+				return `${base}.answers.0.isCorrect`;
+			}
+			if (question?.questionType === 'Matching' && error.message.includes('match text')) {
+				const missing = answers.findIndex((answer) => !answer.matchText?.trim());
+				if (missing >= 0) return `${base}.answers.${missing}.matchText`;
+			}
+			if (question && error.message === QUIZ_STUDIO_MESSAGES.blankExplanation) {
+				const orphan = answers.findIndex((a) =>
+					hasOrphanExplanation(question.questionType, a.text, a.explanation),
+				);
+				if (orphan >= 0) return `${base}.answers.${orphan}.text`;
+			}
 			const duplicate = duplicateAnswerIndex(answers);
 			if (duplicate >= 0 && error.message.startsWith('Two answers say')) {
 				return `${base}.answers.${duplicate}.text`;

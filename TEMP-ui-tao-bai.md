@@ -1,5 +1,7 @@
 # Ghi chú tạm: thiết kế lại tạo bài trắc nghiệm
 
+> **Bản nháp.** Đối chiếu với [Quiz Studio hiện hành](kb/frontend/areas/quiz-studio.md) trước khi dùng.
+
 Đây là đặc tả từ bản phác thảo, chưa phải giao diện đã triển khai.
 Mục tiêu: luồng cơ bản ít chữ, dễ dùng với người không chuyên; các tùy chọn nâng cao vẫn có sẵn khi cần.
 

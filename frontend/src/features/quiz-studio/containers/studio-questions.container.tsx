@@ -1,3 +1,4 @@
+import { answerFieldIssues, isAdvancedField, isChoiceKeyError } from '../utils/validate-for-publish.utility';
 import { publishErrorLabel } from '../configurations/publish-error-label';
 import { useMemo } from 'react';
 import { type FieldArrayWithId, type UseFormReturn, useWatch } from 'react-hook-form';
@@ -15,7 +16,7 @@ interface Props {
 	topics: TopicResponse[];
 	disabled: boolean;
 	canRemove: boolean;
-	header: React.ReactNode;
+	onAdd: () => void;
 	onSelect: (index: number) => void;
 	onMove: (from: number, to: number) => void;
 	onRemove: () => void;
@@ -33,7 +34,7 @@ export function StudioQuestionsContainer({
 	topics,
 	disabled,
 	canRemove,
-	header,
+	onAdd,
 	onSelect,
 	onMove,
 	onRemove,
@@ -46,18 +47,25 @@ export function StudioQuestionsContainer({
 		if (questionIndex != null)
 			issueCounts.set(questionIndex, (issueCounts.get(questionIndex) ?? 0) + 1);
 	}
-	// Join the messages so the editor gets the same array until the errors themselves change.
-	const answerErrorText = checklist
-		.filter((error) => error.questionIndex === active && error.field === 'answers')
-		.map((error) => publishErrorLabel(error.message))
-		.join('\n');
-	const answerErrors = useMemo(
-		() => (answerErrorText ? answerErrorText.split('\n') : []),
-		[answerErrorText],
+	const advancedErrors = useMemo(() => {
+		const issues = checklist.filter((error) =>
+			error.questionIndex === active && isAdvancedField(error.field),
+		);
+		return issues.length
+			? Object.fromEntries(issues.map((error) => [error.field, publishErrorLabel(error.message)]))
+			: undefined;
+	}, [active, checklist]);
+
+	const invalidKey = checklist.some((error) =>
+		error.questionIndex === active && isChoiceKeyError(error, questions?.[active]),
 	);
 
+	const answerErrors = questions[active]
+		? answerFieldIssues(questions[active], checklist.filter((error) => error.questionIndex === active))
+		: [];
+
 	return (
-		<div className="grid min-w-0 items-start gap-4 lg:grid-cols-[200px_minmax(0,1fr)] xl:gap-6">
+		<div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)] xl:gap-6">
 			<QuestionOutline
 				items={fields.map((field, index) => ({
 					id: field.id,
@@ -66,18 +74,21 @@ export function StudioQuestionsContainer({
 				}))}
 				active={active}
 				disabled={disabled}
+				add={onAdd}
 				select={onSelect}
 				move={onMove}
 			/>
 
 			<div className="@container min-w-0 space-y-4">
-				{header}
 				{fields.map((field, index) =>
 					index !== active ? null : (
 						<QuestionEditorContainer
 							key={field.id + '-' + index}
 							questionIndex={index}
+							initiallyExpanded={false}
+							advancedErrors={advancedErrors}
 							answerErrors={answerErrors}
+							invalidKey={invalidKey}
 							form={form}
 							topics={topics}
 							disabled={disabled}

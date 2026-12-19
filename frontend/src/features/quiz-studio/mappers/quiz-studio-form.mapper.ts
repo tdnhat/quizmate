@@ -16,7 +16,7 @@ import type {
 	SaveQuizDraftRequest,
 } from '../models/request/quiz-draft.request';
 import type { GeneratedQuizDraftResponse } from '../models/response/quiz-draft.response';
-import { answersToSave } from '../utils/validate-for-publish.utility';
+import { projectAnswers } from '../utils/validate-for-publish.utility';
 
 type StudioQuestionType = StudioQuestionValues['questionType'];
 type StudioDifficulty = QuizStudioFormValues['difficulty'];
@@ -55,6 +55,9 @@ const toCognitiveLevel = (value: string | null | undefined): StudioCognitiveLeve
 export const toEducationStageName = (value: string | null | undefined): EducationStage =>
 	value && value in EDUCATION_STAGE_VALUES ? (value as EducationStage) : 'UpperSecondary';
 
+// Form-local identity survives field-array remounts, moves and server ID assignment.
+// Never sent to the server. Replaced rows receive a fresh key.
+let nextClientKey = 1;
 const emptyAnswer = (overrides: Partial<StudioAnswerValues> = {}): StudioAnswerValues => ({
 	id: null,
 	text: '',
@@ -62,6 +65,7 @@ const emptyAnswer = (overrides: Partial<StudioAnswerValues> = {}): StudioAnswerV
 	isCorrect: false,
 	explanation: '',
 	...overrides,
+	clientKey: nextClientKey++,
 });
 
 export const createEmptyAnswer = emptyAnswer;
@@ -78,40 +82,11 @@ export function defaultAnswersFor(type: StudioQuestionType): StudioAnswerValues[
 	}
 }
 
-/**
- * The answer rows after switching a question to another type: rows that still make sense are
- * kept (with their ids), the correct flags are fixed for the new type.
- */
-export function answersForTypeChange(
-	answers: StudioAnswerValues[],
-	type: StudioQuestionType,
-): StudioAnswerValues[] {
-	if (type === 'TrueFalse') {
-		const correctIndex = answers.slice(0, 2).findIndex((answer) => answer.isCorrect);
-		return TRUE_FALSE_LABELS.map((text, index) =>
-			emptyAnswer({
-				id: answers[index]?.id ?? null,
-				explanation: answers[index]?.explanation ?? '',
-				text,
-				isCorrect: index === correctIndex,
-			}),
-		);
-	}
-	if (answers.length === 0) return defaultAnswersFor(type);
-	if (type === 'SingleChoice') {
-		const first = answers.findIndex((a) => a.isCorrect);
-		return answers.map((a, index) => ({ ...a, isCorrect: index === first }));
-	}
-	if (type === 'FillInTheBlank') {
-		return answers.map((a) => ({ ...a, isCorrect: true }));
-	}
-	return answers;
-}
-
 export function createEmptyQuestion(
 	type: StudioQuestionType = 'SingleChoice',
 ): StudioQuestionValues {
 	return {
+		clientKey: nextClientKey++,
 		id: null,
 		text: '',
 		questionType: type,
@@ -130,38 +105,53 @@ export function createEmptyQuestion(
 	};
 }
 
-function readGradingConfig(raw: string | null | undefined): Record<string, unknown> {
+function readGradingConfig(raw: string | null | undefined): Record<string, unknown> | null {
 	if (!raw) return {};
 	try {
 		const parsed: unknown = JSON.parse(raw);
 		return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
 			? (parsed as Record<string, unknown>)
-			: {};
+			: null;
 	} catch {
-		// Unreadable grading JSON falls back to the backend defaults.
-		return {};
+		return null;
 	}
 }
 
-/** Writes the studio's grading options over the saved JSON; other keys survive. Null when nothing is set. */
+// The server reads property names case-insensitively. Keep unedited keys verbatim.
+function gradingKeys(config: Record<string, unknown>, name: string) {
+	return Object.keys(config).filter((key) => key.toLowerCase() === name.toLowerCase());
+}
+
+function gradingFlag(config: Record<string, unknown>, name: string) {
+	const keys = gradingKeys(config, name);
+	return config[keys[keys.length - 1]] === true;
+}
+
 export function toGradingConfig(question: StudioQuestionValues): string | null {
 	const config = readGradingConfig(question.gradingConfig);
-	if (question.questionType === 'FillInTheBlank') config.caseSensitive = question.caseSensitive;
-	else delete config.caseSensitive;
+	// Let the server reject malformed input instead of silently replacing the original.
+	if (!config) return question.gradingConfig;
+	const setFlag = (name: string, value: boolean) => {
+		const keys = gradingKeys(config, name);
+		if (keys.length && gradingFlag(config, name) === value) return;
+		for (const key of keys) delete config[key];
+		config[name] = value;
+	};
+	if (question.questionType === 'FillInTheBlank') setFlag('caseSensitive', question.caseSensitive);
 	if (PARTIAL_CREDIT_TYPES.includes(question.questionType))
-		config.allowPartialCredit = question.allowPartialCredit;
-	else delete config.allowPartialCredit;
+		setFlag('allowPartialCredit', question.allowPartialCredit);
 	return Object.keys(config).length > 0 ? JSON.stringify(config) : null;
 }
 
 export function toStudioQuestion(q: QuestionResponse): StudioQuestionValues {
 	const type = toQuestionType(q.questionType);
-	const grading = readGradingConfig(q.gradingConfig);
+	const grading = readGradingConfig(q.gradingConfig) ?? {};
 	const answers =
 		type === 'Ordering'
 			? [...q.answers].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
 			: q.answers;
 	return {
+		clientKey: nextClientKey++,
 		id: q.id,
 		text: q.text,
 		questionType: type,
@@ -173,10 +163,11 @@ export function toStudioQuestion(q: QuestionResponse): StudioQuestionValues {
 		imageUrl: q.imageUrl,
 		audioUrl: q.audioUrl,
 		explanation: q.explanation ?? '',
-		caseSensitive: grading.caseSensitive === true,
-		allowPartialCredit: grading.allowPartialCredit === true,
+		caseSensitive: gradingFlag(grading, 'caseSensitive'),
+		allowPartialCredit: gradingFlag(grading, 'allowPartialCredit'),
 		gradingConfig: q.gradingConfig,
-		answers: answers.map((a) => ({
+		answers: type === 'FillInTheBlank' && !answers.length ? defaultAnswersFor(type) : answers.map((a) => ({
+			clientKey: nextClientKey++,
 			id: a.id,
 			text: a.text,
 			matchText: a.matchText ?? '',
@@ -228,7 +219,12 @@ export function toFormValues(quiz?: QuizResponse): QuizStudioFormValues {
 }
 
 export function toSaveDraftRequest(values: QuizStudioFormValues): SaveQuizDraftRequest {
-	return {
+	return prepareDraftSave(values).request;
+}
+
+export function prepareDraftSave(values: QuizStudioFormValues) {
+	const rows = values.questions.map(projectAnswers);
+	const request: SaveQuizDraftRequest = {
 		title: values.title.trim(),
 		description: values.description.trim() || null,
 		educationStage: EDUCATION_STAGE_VALUES[values.educationStage],
@@ -242,7 +238,7 @@ export function toSaveDraftRequest(values: QuizStudioFormValues): SaveQuizDraftR
 		passingScore: values.passingScore,
 		isPublic: values.isPublic,
 		tags: values.tags,
-		questions: values.questions.map((q) => ({
+		questions: values.questions.map((q, i) => ({
 			id: q.id ?? null,
 			text: q.text.trim() || null,
 			questionType: q.questionType,
@@ -255,16 +251,17 @@ export function toSaveDraftRequest(values: QuizStudioFormValues): SaveQuizDraftR
 			audioUrl: q.audioUrl?.trim() || null,
 			explanation: q.explanation.trim() || null,
 			gradingConfig: toGradingConfig(q),
-			answers: answersToSave(q).map((a, index) => ({
+			answers: rows[i].map(({ answer: a }, index) => ({
 				id: a.id ?? null,
 				text: a.text.trim() || null,
 				matchText: q.questionType === 'Matching' ? a.matchText.trim() || null : null,
 				orderIndex: q.questionType === 'Ordering' ? index : null,
-				isCorrect: q.questionType === 'FillInTheBlank' ? true : a.isCorrect,
+				isCorrect: a.isCorrect,
 				explanation: a.explanation.trim() || null,
 			})),
 		})),
 	};
+	return { request, sourceIndices: rows.map((group) => group.map((row) => row.sourceIndex)) };
 }
 
 export function toGenerateQuizRequest(
