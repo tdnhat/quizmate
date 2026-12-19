@@ -184,7 +184,7 @@ describe('HostSessionContainer', () => {
 		expect(screen.getByText(M.answeredCount(0, 2))).toBeInTheDocument();
 
 		await user.click(screen.getByRole('button', { name: M.finishSessionButton }));
-		expect(screen.getByText(M.endTitle)).toBeInTheDocument();
+		expect(screen.getByText(M.finishTitle)).toBeInTheDocument();
 		expect(advance).not.toHaveBeenCalled();
 
 		push(MessageContentType.QuizSessionCompleted, { sessionId: 7, participants: [] });
