@@ -48,7 +48,7 @@ The first two campaign maps use `beach.json` and `forest.json`. Level 1 tracks s
 
 `containers/arcade-session.container.test.tsx`, `containers/arcade-pages.test.tsx`, `views/boards/boards.test.tsx` and the `utils/*.test.ts` files. Visual rows `R41`–`R48` in `tools/redesign/route-coverage.md`.
 
-Pending `treasure-island` turns lazy-load TreasureBoard. Phaser shuffles numeric choices and emits draft IDs. The container submits. Original boards handle fallback and graded turns. See the [import example](../../../docs/arcade/treasure-island-import.json). DEV saves independently. Panels receive focus. Escape cancels restart without clearing progress. Session segments are 12px.
+Pending `treasure-island` turns lazy-load TreasureBoard. Phaser shuffles numeric choices and emits draft IDs. The container submits. Original boards handle fallback and graded turns. See the [import example](../../../docs/arcade/treasure-island-import.json). DEV saves independently. Panels receive focus. Escape cancels restart. Segments are 12px. IslandAchievements reads cumulative star bits.
 
 ### Odd board instructions
 

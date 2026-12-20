@@ -2,6 +2,14 @@ import { isVietnamese, localize } from '@/lib/language';
 import { pluralize } from '@/lib/format';
 
 export const ARCADE_MESSAGES = {
+	achievements: {
+		title: localize('Best achievements across runs', 'Thành tích tích lũy'),
+		clear: localize('Complete the island', 'Hoàn thành đảo'),
+		coins: localize('Collect all 3 coins', 'Thu thập đủ 3 xu'),
+		perfect: localize('Solve every puzzle without mistakes', 'Giải đúng tất cả câu đố ngay lần đầu'),
+		earned: localize('Earned', 'Đã đạt'),
+		pending: localize('Not yet earned', 'Chưa đạt'),
+	},
 	title: localize('Arcade', 'Trò chơi'),
 	subtitle: localize(
 		'Explore games by QuizMate and practice at your own pace.',

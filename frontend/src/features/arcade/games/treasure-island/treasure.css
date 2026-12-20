@@ -200,12 +200,6 @@
 .ti-card input[type='checkbox'] {
 	width: 22px;
 }
-.ti-stars {
-	color: #ffba13;
-	text-shadow: 0 3px #b75112;
-	font-size: 3em;
-	animation: ti-pop 0.5s ease-out;
-}
 .ti-dig {
 	display: flex;
 	position: relative;

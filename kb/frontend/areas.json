@@ -153,10 +153,10 @@
     },
     "arcade": {
       "metrics": {
-        "files": 47,
-        "lines": 6055,
+        "files": 48,
+        "lines": 6096,
         "filesOver300": 2,
-        "components": 29,
+        "components": 30,
         "hooks": 11,
         "useQuery": 6,
         "useMutation": 4,
@@ -165,7 +165,7 @@
         "httpCallSites": 11,
         "filesWithVietnamese": 7,
         "silentCatches": 5,
-        "testFiles": 10,
+        "testFiles": 11,
         "unusedExports": 1
       },
       "folders": [

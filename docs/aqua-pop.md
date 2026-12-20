@@ -38,11 +38,13 @@ Màu môn học chỉ xuất hiện trong mẫu màu. Nút được chọn có d
 
 Thanh tiến độ Arcade dùng đoạn cao 12px. Ô chưa chấm dùng màu lựa chọn cyan, kết quả có nhãn và biểu tượng. Khung cài đặt, điều hướng và tạm dừng của Treasure Island dùng token giao diện. Escape ở xác nhận chơi mới giữ bản lưu và quay lại menu.
 
+Màn thưởng liệt kê riêng từng thành tích tích lũy với dấu sao và nhãn đã đạt hoặc chưa đạt. Tổng sao được tính từ các mục đã đạt qua các lượt chơi.
+
 ### Ngoại lệ đang chờ duyệt
 
 | Phạm vi | Mục đích | Ảnh sáng và tối trong bằng chứng P12 | Người duyệt |
 |---|---|---|---|
 | `arcade/views/treasure-cover.css` | Giữ tranh bìa và nút vàng gắn với trò chơi | R33, 400 và 1280 | Chưa duyệt |
-| `arcade/games/treasure-island/treasure.css` | Giữ bản đồ, huy chương, phần thưởng và nút vàng trong cảnh | R05, R46 cho menu. Phần thưởng còn thiếu ảnh | Chưa duyệt |
+| `arcade/games/treasure-island/treasure.css` | Giữ bản đồ, huy chương, phần thưởng và nút vàng trong cảnh | R05, R46 cho menu. Ảnh thưởng đảo 1 ở student-awardlight.png và student-awarddark.png | Chưa duyệt |
 
 Xem [phạm vi nghiệm thu](../frontend/VERIFICATION.md).

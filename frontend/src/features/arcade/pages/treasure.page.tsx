@@ -1,4 +1,5 @@
 import { Joystick } from '../games/treasure-island/joystick';
+import { IslandAchievements } from '../views/island-achievements.view';
 import { useEffect, useRef, useState } from 'react';
 import { arcadeApi } from '../api/arcade.api';
 import { createWriter, restore, snapshot } from '../games/treasure-island/cloud';
@@ -545,8 +546,7 @@ function Adventure({
 						<>
 							<small>ĐÃ TÌM THẤY MẢNH BẢN ĐỒ {pad(i)}</small>
 							<h2>{levels[i].name}</h2>
-							<div className="ti-stars">{stars(save.stars[i])}</div>
-							<p>Qua màn · Đủ 3 xu · Đúng ngay lần đầu</p>
+							<IslandAchievements mask={save.stars[i]} />
 							<button className="gold" onClick={() => begin(i + 1)}>
 								Màn tiếp theo
 							</button>

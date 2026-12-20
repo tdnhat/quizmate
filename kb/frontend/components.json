@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 345,
+    "component": 346,
     "hook": 150,
     "context": 0,
     "provider": 1,
@@ -847,7 +847,7 @@
       "name": "TreasurePage",
       "kind": "component",
       "file": "frontend/src/features/arcade/pages/treasure.page.tsx",
-      "line": 36,
+      "line": 37,
       "default": true,
       "area": "arcade",
       "layer": "pages",
@@ -995,6 +995,19 @@
       "area": "arcade",
       "layer": "views",
       "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "IslandAchievements",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/island-achievements.view.tsx",
+      "line": 10,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 2,
       "importedBy": [
         "arcade"
       ]
