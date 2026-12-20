@@ -17,13 +17,19 @@ export function planTypeChange(question: StudioQuestionValues, next: Type) {
 	);
 	const reset = replacesAnswers(from, next);
 	const choose = !reset && isChoice(from) && next === 'SingleChoice' && correct.length > 1;
-	const losses: ('replace' | 'links' | 'order' | 'accepted' | 'flags' | 'choose')[] = [];
+	const losses: ('replace' | 'links' | 'order' | 'accepted' | 'flags' | 'toMatching' | 'toOrdering' | 'toChoice' | 'choose')[] = [];
 	if (reset && (hasData || (isChoice(from) && correct.length))) losses.push('replace');
 	if (answers.some((a) => a.matchText.trim()) && next !== 'Matching') losses.push('links');
 	if (from === 'Ordering' && hasData) losses.push('order');
 	if (!reset && next === 'FillInTheBlank' && hasData) losses.push('accepted');
-	if (!reset && correct.length && next !== 'FillInTheBlank' &&
-		!(isChoice(from) && isChoice(next)) && (isChoice(from) || hasData)) losses.push('flags');
+	if (!reset && isChoice(from) && correct.length && next !== 'FillInTheBlank' && !isChoice(next)) {
+		losses.push('flags');
+	}
+	if (!reset && from === 'FillInTheBlank' && hasData) {
+		if (next === 'Matching') losses.push('toMatching');
+		else if (next === 'Ordering') losses.push('toOrdering');
+		else if (isChoice(next)) losses.push('toChoice');
+	}
 	if (choose) losses.push('choose');
 
 	return {

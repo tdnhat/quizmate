@@ -77,7 +77,7 @@ function typeProblems(question: Pick<StudioQuestionValues, 'questionType' | 'ans
 		case 'FillInTheBlank':
 			if (answers.length < 1)
 				problems.push('A fill-in-the-blank question must have at least 1 accepted answer.');
-			if (correctCount(answers) < 1)
+			else if (correctCount(answers) < 1)
 				problems.push(
 					'A fill-in-the-blank question must mark at least one accepted answer as correct.',
 				);
@@ -186,6 +186,8 @@ export function answerFieldIssues(question: AnswerSource, errors: PublishValidat
 			}
 		} else if (question.questionType === 'Matching' && message.includes('match text')) {
 			rows.forEach((row, i) => { if (!row.matchText.trim()) targets.push(`answers.${i}.matchText`); });
+		} else if (question.questionType === 'FillInTheBlank' && message.includes('at least 1 accepted answer') && rows.length > 0) {
+			targets.push('answers.0.text');
 		}
 		return { message, targets };
 	});
