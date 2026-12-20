@@ -1,0 +1,43 @@
+---
+name: qm-verify
+description: Review QuizMate diffs, audit existing behavior, author standalone tests or verify acceptance. Skip feature planning, production fixes and root-cause investigations.
+---
+
+# Verify observable results
+
+Follow [shared rules](../../../AGENTS.md).
+
+## When to use
+
+- Review a change, audit risks or evaluate AC against a revision.
+- Write focused tests or execute explicitly requested checks.
+
+## When NOT to use
+
+- Only planning QA coverage. Use qm-spec.
+- Investigating a reported failure or fixing production code. Use qm-debug or qm-implement.
+
+## Select the requested mode
+
+- **Review or audit.** Keep files unchanged. For a diff establish the base and target, including relevant staged, unstaged and untracked files. Separate introduced defects from existing issues.
+- **Test authoring.** Edit only requested tests and necessary fixtures. Use the closest suite or [integration guidance](../../../kb/patterns/integration-test.md). Assert the observable result and a failure boundary.
+- **Acceptance.** Match each criterion to the actual revision, environment and evidence. Distinguish source inspection, simulations and observed runtime results.
+
+## Check affected risks
+
+Trace a real caller before reporting an issue. Choose relevant probes only.
+
+| Area | Probe |
+| --- | --- |
+| Contract | Compare binding, status and returned shape with each affected consumer. |
+| Access | Compare owner, foreign child ID and revoked access across reads and cached results. |
+| Write | Trace duplicate requests, stale versions and partial failure through read-back. |
+| Query | Check provider translation, tied rows and paging on representative data. |
+| UI | Follow [UI review](../../../kb/architecture/frontend-ui-review.md) through a real consumer and recovery path. |
+| Realtime | Trace duplicate or missed delivery and reconnect with pending edits. |
+
+For an explicitly requested C# static audit, [check-conventions.sh](scripts/check-conventions.sh) identifies leads. Confirm each in source.
+
+## Output
+
+Lead with findings by severity, location, trigger, impact and smallest correction. If none, state coverage gaps. For acceptance use the [delivery record](../../../docs/verification.md#delivery-record). Distinguish tests written from checks executed.

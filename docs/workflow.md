@@ -23,7 +23,7 @@ Keep stable IDs (`AC-01`, `AC-02`) in the issue. Each describes a precondition, 
 ## Feature / Improvement
 
 1. **Spec.** Name the actor, outcome, exclusions and business rules. Cover a failure or permission boundary and relevant UI states.
-2. **Plan.** Use the [planning skill](../skills/quizmate-spec/SKILL.md). Trace the caller, operation, persisted effect and read-back. Identify reusable code, affected contracts, compatibility, rollout and a check for each criterion. Skip unaffected layers.
+2. **Plan.** Use the [planning skill](../.agents/skills/qm-spec/SKILL.md). Trace the caller, operation, persisted effect and read-back. Identify reusable code, affected contracts, compatibility, rollout and a check for each criterion. Skip unaffected layers.
 3. **Review.** Confirm scope and risks with the decision owner. Existing explicit approval covers unchanged scope. Split independently deliverable outcomes into linked issues when necessary.
 
 ## Bug Report
@@ -33,13 +33,13 @@ For a local bug with an agreed rule and no contract, data, permission or concurr
 For wider changes:
 
 1. Record environment, role and minimal steps. Mark unconfirmed reports explicitly. Separate a suspected cause from a demonstrated one.
-2. Identify the failing boundary, smallest fix and adjacent behavior to preserve. Define a regression case that fails before the fix and passes afterwards. For a local fix this is the plan.
+2. [Isolate](../.agents/skills/qm-debug/SKILL.md) the failing boundary, smallest fix and adjacent behavior to preserve. Define a regression case that fails before the fix and passes afterwards. For a local fix this is the plan.
 3. Review the expected behavior against the existing rule. If the rule itself must change, use the feature path. Add a technical plan for risky data or contract changes.
 
-Use **Refactor / Tech Debt** for unchanged behavior with explicit invariants. Use **QA / Rollout Phase** for dependencies, routes and environment-specific sign-off. Neither requires a second feature spec.
+Use [Refactor / Tech Debt](../.agents/skills/qm-refactor/SKILL.md) for unchanged behavior with explicit invariants. Use **QA / Rollout Phase** for dependencies, routes and environment-specific sign-off. Neither requires a second feature spec.
 
 ## Implementation and knowledge
 
-Use [targeted KB retrieval](../kb/README.md#targeted-retrieval). Follow the affected implementation skills in the [root rules](../AGENTS.md). For realtime or background jobs cover duplicate delivery, recovery and authoritative read-back.
+Use [targeted KB retrieval](../kb/README.md#targeted-retrieval). Use [qm-implement](../.agents/skills/qm-implement/SKILL.md) for defined changes. Apply [qm-pattern](../.agents/skills/qm-pattern/SKILL.md) before coding without a compatible precedent. For realtime or background jobs cover duplicate delivery, recovery and authoritative read-back.
 
 Use the [Git conventions](../AGENTS.md#git-naming) and include the issue ID in the PR and commit when available. Update curated KB behavior and regenerate indexed facts as required by the root rules. Reserve [ADRs](adr/) for durable architectural decisions.

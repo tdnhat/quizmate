@@ -185,7 +185,7 @@ WRAPPERS = {
     "Nullable",
 }
 
-PATH_PREFIXES = ("backend/", "frontend/", "docs/", "skills/", "tools/", "kb/")
+PATH_PREFIXES = ("backend/", "frontend/", "docs/", ".agents/skills/", "skills/", "tools/", "kb/")
 WORD_LIMITS = {
     "digest": 2500,
     "architecture": 900,
@@ -2564,17 +2564,14 @@ def cmd_check_docs(_args) -> int:
         pages.update((ROOT / folder).rglob("*.md"))
     pages.add(ROOT / "frontend/README.md")
 
-    aliases = ROOT / ".agents/skills"
-    skills = ROOT / "skills"
+    skills = ROOT / ".agents/skills"
     rules = read(root_rules) if root_rules.is_file() else ""
-    names = {p.parent.name for p in skills.glob("quizmate-*/SKILL.md")}
-    names.update(p.name for p in aliases.glob("quizmate-*"))
-    names.update(re.findall(r"skills/(quizmate-[\w-]+)/SKILL.md", rules))
+    names = {p.name for p in skills.glob("qm-*")}
+    names.update(re.findall(r"skills/(qm-[\w-]+)/SKILL.md", rules))
     if not names:
         errors.append("No QuizMate skills found")
     for name in sorted(names):
         page = skills / name / "SKILL.md"
-        alias = aliases / name
         pages.add(page)
         budgets[page] = 4000
         if rel(page) not in rules:
@@ -2583,13 +2580,6 @@ def cmd_check_docs(_args) -> int:
             header, _, _ = frontmatter(read(page))
             if not header or header.get("name") != name or not header.get("description"):
                 errors.append(f"{name}: invalid skill metadata")
-        # Git can check out a symlink as a plain file on Windows.
-        target = alias
-        if not alias.is_symlink() and alias.is_file():
-            target = aliases / read(alias).strip()
-        if target.resolve() != page.parent.resolve():
-            errors.append(f"{name}: missing or incorrect discovery link")
-
     pages.update(budgets)
     links = 0
     for page in sorted(pages):

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Read-only source checks for the common QuizMate C# layouts. No SDK required.
 set -eu
-cd -P "$(dirname "$0")/../../.."
+cd -P "$(dirname "$0")/../../../.."
 python3 -B - <<'PY'
 from pathlib import Path
 import re

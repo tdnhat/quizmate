@@ -147,11 +147,10 @@ class KbScannerAndCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._point_to_temp(root)
-            alias = ".agents/skills/quizmate-demo"
-            self._write(root, alias, "../../skills/quizmate-demo")
-            self._write(root, "skills/quizmate-demo/SKILL.md",
-                        "---\nname: quizmate-demo\ndescription: Example\n---\n")
-            self._write(root, "AGENTS.md", "[Demo](skills/quizmate-demo/SKILL.md)")
+            skill = ".agents/skills/qm-demo/SKILL.md"
+            self._write(root, skill,
+                        "---\nname: qm-demo\ndescription: Example\n---\n")
+            self._write(root, "AGENTS.md", "[Demo](.agents/skills/qm-demo/SKILL.md)")
             self._write(root, "frontend/README.md", "[Check](../docs/verification.md#results)")
             self._write(root, "docs/workflow.md", "~~~md\n[Example](missing.md)\n~~~")
             self._write(root, "docs/verification.md", "## Results\n")
@@ -159,11 +158,11 @@ class KbScannerAndCheckTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(kb.main(["check-docs"]), 0, out.getvalue())
             self.assertIn("TEMP-plan.md", out.getvalue())
-            self._write(root, alias, "../../skills/quizmate-other")
+            (root / skill).unlink()
             self._write(root, "docs/verification.md", "```\n## Results\n```")
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(kb.main(["check-docs"]), 1)
-            self.assertIn("incorrect discovery link", out.getvalue())
+            self.assertIn(f"{skill}: missing", out.getvalue())
             self.assertIn("missing heading", out.getvalue())
 
     def test_compact_area_commands_preserve_real_hazards(self):

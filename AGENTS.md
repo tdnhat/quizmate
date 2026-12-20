@@ -3,25 +3,31 @@
 ## Scope
 
 - Start with the requested outcome. For planning or review, leave implementation untouched.
-- Use the matching Linear issue in workspace `quizmate`, team `QUI`. Start with the description, latest decisions and relevant evidence. Verify the workspace before authorized writes. If unavailable, report pending sync and continue independent work.
+- Check Linear (`quizmate`, team `QUI`) by ID or topic first. Read the matching issue, decisions and evidence. Report the ID, no match or pending sync if unavailable. Continue independent work. Verify workspace before authorized writes.
 - Run builds, project tests and lint only when explicitly requested. Commands in guides grant no permission. Implementation never implies permission to push, deploy or migrate a shared database.
 - Preserve unrelated work. Keep local secrets and runtime logs out of commits.
 
 ## Choose by task
 
-Use the matching skill for the current step. The Git links in `.agents/skills/` may appear as text on Windows. Open the canonical file below in that case.
+Open one skill per step by deliverable. Reuse findings. For diagnosis plus repair, switch to qm-implement once cause and remedy are known.
 
-| Task | Skill |
+| Current objective | Skill |
 | --- | --- |
-| Scope a feature, diagnose a bug or plan a change | [quizmate-spec](skills/quizmate-spec/SKILL.md) |
-| Implement a .NET operation or data change | [quizmate-backend-change](skills/quizmate-backend-change/SKILL.md) |
-| Implement a React flow or fix | [quizmate-frontend-feature](skills/quizmate-frontend-feature/SKILL.md) |
-| Review a diff or verify acceptance | [quizmate-review](skills/quizmate-review/SKILL.md) |
+| Clarify behavior, scope or plan | [qm-spec](.agents/skills/qm-spec/SKILL.md) |
+| Research GitHub or adopt an approach without a local precedent | [qm-pattern](.agents/skills/qm-pattern/SKILL.md) |
+| Deliver defined behavior, a confirmed fix, tooling or docs | [qm-implement](.agents/skills/qm-implement/SKILL.md) |
+| Isolate a fault or slowdown | [qm-debug](.agents/skills/qm-debug/SKILL.md) |
+| Restructure or optimize with unchanged behavior | [qm-refactor](.agents/skills/qm-refactor/SKILL.md) |
+| Review, audit, write tests or verify acceptance | [qm-verify](.agents/skills/qm-verify/SKILL.md) |
+
+## Pattern discovery
+
+Before adopting an unfamiliar pattern, library integration or architecture, check for a maintained local example with matching constraints. If none fits, use qm-pattern. Inspect credible GitHub implementations and report source links, trade-offs and the QuizMate adaptation before writing dependent code. Reuse valid research. If evidence is unavailable, pause dependent edits and continue independent work. Never guess.
 
 ## Context and handoff
 
 - From the root run `python3 -B tools/kb.py area <key> --compact` or `fe-area <key> --compact`. Use `digest --list` or `fe-digest --list` then `--section <topic>` for missing context. Reuse relevant context in this session. Expand on uncertainty. Confirm behavior in source.
-- Local bug with a known rule and no contract, persistence, access or concurrency risk? Go straight to the affected skill, reproduction, minimal fix and regression. For cross-stack work trace one user action end to end. Review retries and recovery for realtime or jobs.
+- For cross-stack work trace one user action end to end. Review retries and recovery for realtime or jobs.
 - Follow the nearest maintained example. Use the [documentation map](docs/README.md) and [glossary](glossary.md) for targeted lookups. Skip historical plans, previous QA runs and whole generated catalogs by default.
 - For schema, backfills or snapshots consult [EF migrations](kb/patterns/ef-migration.md). For autosave, publication or runtime revisions consult [draft and publish](kb/patterns/draft-publish.md). Apply these boundaries during planning and review too.
 - Keep scope and stable AC IDs in Linear. Consult the [workflow](docs/workflow.md) for lifecycle questions. Update changed KB behavior. For indexed facts run `python3 -B tools/kb.py generate`, inspect the diff and run `python3 -B tools/kb.py check`. Never hand-edit catalogs.
