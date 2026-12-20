@@ -3,7 +3,7 @@ kind: architecture
 title: CQRS dispatch and feature services
 status: as-built
 owner: backend team
-updated: 2026-12-10
+updated: 2026-12-21
 related: [architecture/layering, architecture/overview, patterns/command-endpoint, patterns/query-endpoint]
 ---
 
@@ -20,7 +20,7 @@ QuizMate uses in-house dispatchers in `backend/QuizMate.Application/Abstractions
 `backend/QuizMate.Application/DependencyInjection.cs` (`AddApplication()`) scans the Application assembly:
 
 1. `AddScopedServicesFromAssembly<IFeatureService>` registers every non-abstract class implementing a single `internal interface : IFeatureService` as Scoped. Implementing zero or multiple `IFeatureService` sub-interfaces throws at startup.
-2. `AddScopedServicesFromAssembly<IRealtimePusher>` registers realtime pushers by their interface.
+2. The same scoped scan registers `IBackgroundJobService` and `IRealtimePusher` contracts. Each implementation must expose exactly one derived interface per marker it implements.
 3. `AddHandlersFromAssembly` registers every `ICommandHandler<,>` and `IQueryHandler<,>`.
 4. `AddDomainEventHandlersFromAssembly` registers every `IDomainEventHandler<>`.
 5. `AddJobsFromAssembly` registers every concrete `BaseJob` subclass as Scoped.
@@ -29,7 +29,7 @@ QuizMate uses in-house dispatchers in `backend/QuizMate.Application/Abstractions
 
 - **Command side:** `<Feature>CommandService` implements `internal interface I<Feature>CommandService : IFeatureService`. It validates existence (`404`), access/eligibility (`403`), and conflicts (`409`), mutates entities through behaviour methods, and commits through `IUnitOfWork`.
 - **Query side:** `<Feature>QueryService` implements `internal interface I<Feature>QueryService : IFeatureService`. It enforces read access first, composes EF Core LINQ on `GetQuery()`, projects via `DTO.GetSelection()`, and **never** injects `IUnitOfWork`.
-- **Public Hangfire job dependencies:** Because Hangfire `BaseJob` classes are `public` with `public` constructors, any Application helper injected into a job (such as `IQuizLeaderboardManager`, `IQuizLeaderboardEntryProvider`, `IQuizPublishExecutor`) must be a `public interface` without `: IFeatureService` and registered explicitly in `AddApplication()` to avoid `CS0051`/`CS0061`.
+- **Public Hangfire job dependencies:** Public job constructors require accessible contracts. Use public interfaces extending `IBackgroundJobService` for job helpers or `IRealtimePusher` for pushers. See [AddApplication](../../backend/QuizMate.Application/DependencyInjection.cs).
 
 ## Read next
 

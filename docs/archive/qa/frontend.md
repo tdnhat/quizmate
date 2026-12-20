@@ -1,4 +1,6 @@
-# Frontend verification
+# Frontend verification history
+
+> Snapshot through `33709c04`. Pending rows and results belong to the recorded revisions. Use the [current checklist](../../verification.md) for new work.
 
 ## Aqua Pop P10–P12
 
@@ -13,7 +15,7 @@ Acceptance used agent-browser, Vite on port 3000 and the local API on port 5118.
 - Follow-up fixes (2026-12-20) ·
   - P06: Localized assignment and released-exam conflict/bad-request messages in `shared/api/problem-details.ts` and `useAssignmentAttempt` (with `canStart` / `availability` gating), and normalized offset-form `StartAt`/`DueAt` values to UTC in `Assignment.Partial.cs` (covered by `AssignmentTests.CreateAndUpdate_OffsetDateTimes_PersistsAsUtc`).
   - P09: Guarded Host duplicate `QuizSessionQuestionStarted` pushes by `questionId` in `use-host-session.ts` so `answeredCount` is not reset on repeated events, and added duplicate-event Vitest tests for both Host and Participant.
-  - P11/P12: Approved both Arcade visual exceptions (`treasure-cover.css`, `treasure.css`) in [Aqua Pop](../docs/aqua-pop.md) on 2026-12-20.
+  - P11/P12: Approved both Arcade visual exceptions (`treasure-cover.css`, `treasure.css`) in [Aqua Pop](../../design-system/aqua-pop.md) on 2026-12-20.
 - Remaining hardware/environment-only limits · Physical speakers, real screen reader speech, physical touch/drag, native mobile soft keyboard/autofill, physical QR camera scan, natural seven-day JWT expiry, and local `ConsoleEmailSender` email body omission (upgrade link flows are covered by backend `FamilyTests`). Out-of-scope features not present in the codebase: Studio cover upload, R25 attempt selector, and live Admin role removal. Revert affected consumers first, then shared controls and finally tokens if implicated.
 
 ## Aqua Pop P07–P09
@@ -56,7 +58,7 @@ During local setup the assignment API returned 500 for an offset-form due date. 
 
 ## Aqua Pop · Shared foundation
 
-Baseline frontend 1afc785b, Docker API image 1b955f179b02, localhost ports 3000 and 5118. Browser acceptance used agent-browser with real local accounts and no response interception. Gallery contains built-in examples and is used only for visual checks. See the [phase plan](../docs/aqua-pop-rollout.md) and [route matrix](../docs/aqua-pop-coverage.md).
+Baseline frontend 1afc785b, Docker API image 1b955f179b02, localhost ports 3000 and 5118. Browser acceptance used agent-browser with real local accounts and no response interception. Gallery contains built-in examples and is used only for visual checks. See the [phase plan](https://github.com/tdnhat/quizmate/blob/33709c043148203b118ec2e89ebee0dd4d4dbca0/docs/aqua-pop-rollout.md) and [route matrix](aqua-pop-coverage.md).
 
 | Phase | Observed | Remaining coverage |
 | --- | --- | --- |
@@ -74,7 +76,7 @@ Baseline frontend 1afc785b, Docker API image 1b955f179b02, localhost ports 3000 
 
 Frontend build, lint and Tailwind guardrails passed. Vitest passed 506 tests in 108 files with two workers on rerun. The preceding run missed one host answer-count event. These repository tests include test doubles and are separate from browser acceptance. Real Live session 12 advanced from 0/2 to 1/2 to 2/2 and finished with scores 15 and 0. The student header still showed one participant while the host, guest and final ranking showed two. Track this separately under P09.
 
-> **Current checklist and historical evidence.** Each result applies to its recorded build, environment, data and viewport. Treat unverified rows as pending. See [verification guidance](README.md#verification).
+> **Current checklist and historical evidence.** Each result applies to its recorded build, environment, data and viewport. Treat unverified rows as pending. See [verification guidance](../../../frontend/README.md#verification).
 
 ## Authoring and navigation follow-up
 
@@ -97,7 +99,7 @@ Remaining checks follow.
 
 ## Arcade · Visual regression
 
-2026-12-14 · [Reproduction steps](../tools/redesign/README.md)
+2026-12-14 · [Reproduction steps](../../../tools/redesign/README.md)
 
 - Compared the 40 existing screens at three sizes against `main`. With `VITE_ARCADE_PRACTICE` off, all 120 screenshots matched. With it on, 33 tablet and desktop screenshots changed only inside the navigation, where the Arcade item is added.
 - Added Arcade rows `R41`–`R48`: home, topic, a Recall turn reopened on its feedback, Odd one out, Build it, Find the mistake, summary and history. All 24 captures passed with no overflow, axe findings, missing fixtures or page errors. The 40 existing routes still matched after the fixture change, and `flows.cjs` passed.
@@ -107,7 +109,7 @@ Remaining checks follow.
 
 ## Redesign M9 · Visual regression and frontend acceptance
 
-2026-12-13 · [Reproduction steps](../tools/redesign/README.md)
+2026-12-13 · [Reproduction steps](../../../tools/redesign/README.md)
 
 - Checked 40 screens at three sizes using synthetic API responses. No horizontal page overflow, reported axe violations or uncaught exceptions. Independent captures matched 119 JPEGs exactly. The tablet review error screen passed the documented pixel tolerance.
 - Fixed heading order and card link names. Verified the stretched link activates at the card edge and its parent displays a keyboard outline of at least 2 px. This resolves the focus removal warning from the UI review. Added assignment title and deadline to the attempt header. Replaced SignalR negotiation details with user-facing copy and removed the duplicate host polling notification.
@@ -271,7 +273,7 @@ Project lint, tests and build were not run. Cross-route RT cases remain open.
 
 ## P0 integration baseline
 
-Application revision `69c541e`, inventory recorded 2026-12-13. Fixture: [V2Baseline](../backend/QuizMate.IntegrationTests/Infrastructure/V2Baseline.cs). Use separate browser profiles for host and guest. Use synthetic data and redact tokens and personal details. Each result cell should include date, tester, tested revision, observed behavior and evidence. Record failures before applying P1 changes. HTTP paths below use the `/api` prefix.
+Application revision `69c541e`, inventory recorded 2026-12-13. Fixture: [V2Baseline](../../../backend/QuizMate.IntegrationTests/Infrastructure/V2Baseline.cs). Use separate browser profiles for host and guest. Use synthetic data and redact tokens and personal details. Each result cell should include date, tester, tested revision, observed behavior and evidence. Record failures before applying P1 changes. HTTP paths below use the `/api` prefix.
 
 | ID | Actor and action | Request or event | Expected | Desktop actual | Phone actual (375 × 812) |
 |---|---|---|---|---|---|

@@ -1,6 +1,6 @@
 # Arcade — Đặc tả và prototype luyện tập theo chủ đề
 
-[Plan tổng thể](12-arcade-redesign-plan.md) · [Design system](../design-system/README.md) · [Source prototype](../../frontend/src/features/arcade/pages/prototype/arcade-prototype.page.tsx)
+[Plan tổng thể](https://github.com/tdnhat/quizmate/blob/33709c043148203b118ec2e89ebee0dd4d4dbca0/docs/arcade/12-arcade-redesign-plan.md) · [Design system](../design-system/README.md) · [Source prototype](../../frontend/src/features/arcade/pages/prototype/arcade-prototype.page.tsx)
 
 ## Phạm vi Phase 0–1
 

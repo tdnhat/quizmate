@@ -94,7 +94,7 @@ Agent-browser trên Chrome headless với bản sao frontend trong /tmp. Chọn 
 
 ## Bản Student
 
-Mở Treasure Island từ /arcade để dùng [đồng bộ campaign](14-arcade-api.md). Bản dev /__arcade giữ cách lưu cục bộ. Khi có hai bản khác nhau, chọn bản muốn tiếp tục trước khi chơi. Âm thanh và chuyển động thuộc thiết bị. Không chuyển dữ liệu guest sang tài khoản Student.
+Mở Treasure Island từ /arcade để dùng [đồng bộ campaign](../../kb/areas/arcade.md#standalone-game-progress). Bản dev /__arcade giữ cách lưu cục bộ. Khi có hai bản khác nhau, chọn bản muốn tiếp tục trước khi chơi. Âm thanh và chuyển động thuộc thiết bị. Không chuyển dữ liệu guest sang tài khoản Student.
 
 ### Kiểm tra bản lưu Student ngày 15/12/2026
 

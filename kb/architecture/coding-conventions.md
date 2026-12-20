@@ -3,7 +3,7 @@ kind: architecture
 title: Coding conventions
 status: as-built
 owner: backend team
-updated: 2026-12-10
+updated: 2026-12-21
 related: [architecture/layering, architecture/cqrs, architecture/domain-model, architecture/persistence]
 ---
 
@@ -38,7 +38,7 @@ Follow `backend/.editorconfig`: 4-space indentation, Allman braces, leading-comm
 
 New tables/columns use snake_case (`quiz_reviews`, `author_id`): `pk_<table>`, `fk_<table>_<ref>_<col>`, `ux_<table>_<cols>` (mapped to `409 Conflict`), `ix_<table>_<cols>`, and `ck_<table>_<col>`. Legacy PascalCase tables keep their existing names.
 
-- Put enums in `backend/QuizMate.Domain/Enums/<Area>Enums.cs` and cross-feature constants in `backend/QuizMate.Domain/Constants/`. Keep entity limits as `const` on the entity.
+- Put enums in `backend/QuizMate.Domain/Enums/<Area>Enums.cs` and cross-feature constants in `backend/QuizMate.Domain/Constants/`. Keep entity limits as `const` on the entity and class-local constants private.
 - Store enums as strings via `.HasConversion<string>()` with `EnumCheckConstraint.In<T>(...)`. Expose enums as `string` in Contracts responses. Request fields are either `string` validated with `[EnumValue(typeof(T), ...)]` (parsed via `Enum.TryParse` in Application) or the enum type validated with `[EnumDataType(typeof(T))]`; both return `400` for unknown values. Only add `[StringValue]` or numeric values when required by an existing wire contract (`WebSocketEnum`).
 
 ## Read next

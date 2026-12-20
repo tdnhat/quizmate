@@ -1,6 +1,6 @@
 # PR 6 · Nghiệm thu local ngày 14/12/2026
 
-**Đạt một phần trên local.** [Checklist PR 6](ux-completion-plan.md#pr-6--nghiệm-thu-trước-phát-hành) tách các ca đã kiểm tra và các ca còn mở.
+**Đạt một phần trên local.** [Checklist PR 6](https://github.com/tdnhat/quizmate/blob/33709c043148203b118ec2e89ebee0dd4d4dbca0/docs/ux-completion-plan.md#pr-6--nghiệm-thu-trước-phát-hành) tách các ca đã kiểm tra và các ca còn mở.
 
 Nhánh `base`, commit `4e570090`, Docker Compose trên localhost, agent-browser 0.42.0. Web dùng `node:20-alpine` (fb4cd12c85ee), API dùng `mcr.microsoft.com/dotnet/sdk:8.0` (1b955f179b02). Hai container mount mã nguồn. Build lại API không dùng cache sau lỗi CS1061, 0 lỗi và 0 cảnh báo biên dịch. Health ready trả 200. Chưa xác minh CI hoặc Azure.
 
@@ -72,7 +72,7 @@ Enter ở dòng cuối mở #1, Next bị vô hiệu hóa. Escape trả focus #1
 
 ## CR-07 · Library → My Results
 
-Theo [CR-07](design-system/consistency-rules.md), bảng trên năm cột chuyển sang thẻ dưới 1024 px. Tài khoản User tại `/library?tab=results` có dữ liệu thật từ lượt Solo local.
+Theo [CR-07](../../design-system/README.md#consistency-rules), bảng trên năm cột chuyển sang thẻ dưới 1024 px. Tài khoản User tại `/library?tab=results` có dữ liệu thật từ lượt Solo local.
 
 | Chiều rộng | Quan sát | Kết luận |
 | --- | --- | --- |

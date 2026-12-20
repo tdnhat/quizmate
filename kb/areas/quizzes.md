@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 ## Vietnam defaults
@@ -16,7 +16,7 @@ Public browse and subject lists use the published subject’s VN-MOET curriculum
 
 ## Owns
 
-Quiz authoring, Draft/Publish lifecycle and publish tracking, AI draft generation (`IQuizAiService`), image uploads/cleanup, quiz reviews (`QuizReviewController`), and saved quizzes (`SavedQuizController`) across `QuizController`, `QuizReviewController`, and `SavedQuizController`.
+`QuizController` owns authoring, publishing, images and [AI requests](../architecture/overview.md#outbound-calls). `QuizReviewController` and `SavedQuizController` own reviews and saves.
 
 ## Layout and features
 
@@ -52,6 +52,7 @@ Summaries omit HasUnpublishedChanges unless selected content has pending edits.
 - Images: 5 MB max (`ImageFileValidator.MaxImageBytes`); quiz uploads also hit the `ImageUpload` rate limit (`RateLimits:ImageUpload`).
 - `QuizAiService` is a typed `HttpClient` configured in `AddHttpClient`; `QuizAiConcurrencyGate` caps calls per instance (`MaxConcurrentRequests`). Unusable AI questions are dropped and counted in `MissingQuestionCount`; only an all-unusable response fails.
 
+
 ## Permissions
 
 `IQuizPermissionChecker` (`backend/QuizMate.Application/Quizzes/IQuizPermissionChecker.cs`) enforces quiz visibility (`IsPublic && Status == Published`, owner, or `Admin`; hidden quizzes return `404`). Reviews require completion and disallow self-review (`403`).
@@ -64,7 +65,7 @@ Summaries omit HasUnpublishedChanges unless selected content has pending edits.
 
 - For authoring and library lists, [QuizRepository.GetQuery()](../../backend/QuizMate.Infrastructure/Repositories/Quizzes/QuizRepository.cs) filters out rows with `Status == QuizStatus.PublishedCopy`.
 - Deleting questions/answers already referenced by `ResultAnswer` or `QuizSessionAnswer` hits `NoAction` FK guards (`UnitOfWorkBase` translates to `409 Conflict`).
-- `IQuizPublishExecutor` is injected into `PublishQuizJob` (`public`), so it is a `public interface` registered explicitly in `AddApplication()`.
+- `PublishQuizJob` consumes the public `IQuizPublishExecutor : IBackgroundJobService` through [scoped registration](../architecture/cqrs.md#feature-services-and-registration).
 
 ## Read next
 

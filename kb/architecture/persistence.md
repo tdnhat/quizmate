@@ -3,7 +3,7 @@ kind: architecture
 title: Persistence and caching
 status: as-built
 owner: backend team
-updated: 2026-12-14
+updated: 2026-12-21
 related: [architecture/domain-model, architecture/jobs-and-realtime, patterns/transaction-boundary, patterns/ef-migration]
 ---
 
@@ -23,6 +23,8 @@ Use UTC `DateTime` values for these columns. Keep Npgsql's default UTC reads in 
 - **Explicit multi-save transactions:** Use `unitOfWork.ExecuteTransactionAsync(async ct => ..., cancellationToken: cancellationToken)` whenever a use case needs multiple `SaveChangesAsync` calls or `ExecuteUpdateAsync`. Load tracked entities inside the delegate because retries clear the change tracker. Never call `DbContext.Database.BeginTransactionAsync` directly (incompatible with `EnableRetryOnFailure`).
 - **`ux_` conflict mapping:** `UnitOfWorkBase` catches PostgreSQL `23505` unique violations on constraints starting with `ux_` and throws `ConflictException` (409).
 
+For concurrent writes such as host controls racing session cleanup, map PostgreSQL's existing `xmin` with `entity.Property<uint>("xmin").IsRowVersion()`. A lost update raises `DbUpdateConcurrencyException` (HTTP 409). Do not add a physical column.
+
 ## LINQ vs raw SQL
 
 Default to pure EF Core LINQ on `GetQuery()`, applying `.AsNoTracking()` on reads, `.AsSplitQuery()` on multi-collection projections, and deterministic `.ThenBy(e => e.Id)` ordering before paging. Move verbose or repeated LINQ predicates, `.Include(...)` chains, and aggregations into `I<Entity>Repository` as `IQueryable<TEntity>` or `Task<...>` methods (never returning Contracts DTOs from Domain) so Application services stay concise. Drop to parameterized `FromSql` raw SQL only inside a repository method when LINQ cannot express or optimize the query (e.g., PostgreSQL `DISTINCT ON` in `ResultRepository`), and comment why.
@@ -34,6 +36,8 @@ QuizMate uses hard deletes with explicit FK delete behaviours (no global soft-de
 ## Redis caching and locks
 
 `backend/QuizMate.Infrastructure/Caching/` configures one shared `IConnectionMultiplexer`, `IDistributedCache`, and `IDistributedCacheRepository`. Keys are built via `CacheKeys` from `CacheConst.RedisCacheKeys`. `RedisLeaderboardStore` uses sorted sets (`ZADD GT CH`), `SET NX` rebuild locks, and atomic `tempKey` + `RENAME` swaps; PostgreSQL remains the source of truth.
+
+Use colon-separated, kebab-case segments in key templates. For direct `IDatabase` access, [CacheKeys](../../backend/QuizMate.Infrastructure/Caching/CacheKeys.cs) fills `{0}` with the Redis instance prefix. Omit that placeholder for `IDistributedCacheRepository`, which applies the prefix itself.
 
 ## Read next
 

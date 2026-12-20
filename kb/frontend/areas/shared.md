@@ -7,7 +7,7 @@ exemplar: frontend/src/shared/api/http-client.ts
 target: "config/, lib/, shared/{api,auth,forms,hooks,icons,notify,types,ui}"
 owner: frontend
 status: as-built
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 ## Owns
@@ -33,9 +33,9 @@ The application, Gallery and portalled controls share the root cyan brand and fo
 
 Pagination hides both compact and full controls at zero results. Password visibility controls use localized action and field names for both tooltip and accessible label.
 
-Gallery navigation shares the same URL selection between the compact menu and desktop tabs. See [layout thresholds](../../../docs/aqua-pop.md) for container widths and focus behavior.
+Gallery navigation shares the same URL selection between the compact menu and desktop tabs. See [layout thresholds](../../../docs/design-system/aqua-pop.md) for container widths and focus behavior.
 
-The development gallery at `/__ui?tab=aqua` uses local samples for selection, hints, feedback, streaks and scores. Theme selection uses the app preference. See [component states](../../../docs/aqua-pop.md). Nunito Variable is for display text and Be Vietnam Pro is for reading.
+The development gallery at `/__ui?tab=aqua` uses local samples for selection, hints, feedback, streaks and scores. Theme selection uses the app preference. See [component states](../../../docs/design-system/aqua-pop.md). Nunito Variable is for display text and Be Vietnam Pro is for reading.
 
 Use `AnswerOption` for live and solo choice inputs. It accepts a selection but no answer key. Use `ReviewedOption` only for released answers. `AnswerFeedbackBanner` displays the supplied verdict, including partial credit. `StudyBadge` only formats a supplied label. The caller owns the score and its visibility.
 

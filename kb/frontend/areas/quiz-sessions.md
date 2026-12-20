@@ -7,7 +7,7 @@ exemplar: frontend/src/features/quiz-sessions/containers/participate-session.con
 target: "features/quiz-sessions (host, join, participate, session report) on one realtime client"
 owner: frontend
 status: as-built
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 ## Owns
@@ -44,7 +44,7 @@ Join and participate are under `PlayLayout` with no guard so guests can play; wi
 
 ## V2 target
 
-Verification rows for host, join as user and as guest, participate, and report in the verification table (`VERIFICATION.md` in `frontend/`).
+Use the [acceptance checklist](../../../docs/verification.md) for host, signed-in and guest join, participation and reporting.
 
 ## Read next
 

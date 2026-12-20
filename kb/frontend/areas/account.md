@@ -7,7 +7,7 @@ exemplar: frontend/src/features/account/containers/login.container.tsx
 target: "features/account (login, register, settings)"
 owner: frontend
 status: as-built
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 ## Owns
@@ -43,7 +43,7 @@ Signing in, registering, and the signed-in user's settings: profile, avatar, pas
 
 ## V2 target
 
-Keep the sign-in, register and settings rows of the verification table (`VERIFICATION.md` in `frontend/`) current.
+Use the [acceptance checklist](../../../docs/verification.md) for sign-in, registration and settings.
 
 ## Read next
 
