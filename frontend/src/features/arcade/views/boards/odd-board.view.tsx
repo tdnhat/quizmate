@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { ARCADE_MESSAGES } from '../../configurations/messages.const';
 import { fitsTwoUp } from '../../utils/board-draft';
+import { resolveArcadeItemCopy } from '../../utils/item-presentation.utility';
 import { AnswerTile, BoardFrame, type TileState } from './board-parts';
 import type { BoardProps } from './index';
 
@@ -23,6 +24,7 @@ export default function OddBoard({ item, busy, onCheck }: BoardProps) {
 	return (
 		<BoardFrame
 			game="odd"
+			instruction={resolveArcadeItemCopy(item).instruction}
 			hint={M.pickOne}
 			locked={locked}
 			busy={busy}

@@ -100,10 +100,18 @@ namespace QuizMate.Application.Analytics.Commands.SmartPractice
                     throw new BadRequestException("Not enough questions to build a smart practice for this subject yet.");
                 }
 
-                var title = $"Smart practice: {subject.Name} ({_timeProvider.GetUtcNow().UtcDateTime:yyyy-MM-dd})";
+                var date = _timeProvider.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd");
+                var isVietnamese = string.Equals(_currentUser.Locale, "vi", StringComparison.OrdinalIgnoreCase);
+                var subjectName = isVietnamese ? LocalizeSubjectName(subject.Name) : subject.Name;
+                var title = isVietnamese
+                    ? $"Luyện tập thông minh: {subjectName} ({date})"
+                    : $"Smart practice: {subjectName} ({date})";
+                var description = isVietnamese
+                    ? "Được tạo từ các chủ đề cần cải thiện và sổ tay lỗi sai của bạn."
+                    : "Generated from your weak topics and mistake notebook.";
                 var (quiz, publication) = await _generatedQuizBuilder.CreatePublishedAsync(studentId
                     , title
-                    , "Generated from your weak topics and mistake notebook."
+                    , description
                     , subject
                     , focusTopicIds.Count > 0 ? focusTopicIds[0] : null
                     , drafts
@@ -147,5 +155,12 @@ namespace QuizMate.Application.Analytics.Commands.SmartPractice
 
             return picked;
         }
+
+        private static string LocalizeSubjectName(string name) => name.Trim() switch
+        {
+            "Mathematics" => "Toán",
+            "English" => "Tiếng Anh",
+            _ => name,
+        };
     }
 }

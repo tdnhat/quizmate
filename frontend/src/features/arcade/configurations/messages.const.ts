@@ -146,6 +146,17 @@ export const ARCADE_MESSAGES = {
 		undo: localize('Undo', 'Hoàn tác'),
 		completeStatement: localize('Complete the statement', 'Hoàn thành phát biểu'),
 		blank: 'blank',
+		gameNames: {
+			recall: localize('Recall', 'Điền khuyết'),
+			odd: localize('Odd one out', 'Chọn mục khác nhóm'),
+			build: localize('Build it', 'Sắp xếp'),
+			repair: localize('Find the mistake', 'Tìm lỗi sai'),
+		},
+		singleChoiceLabel: localize('Choose the answer', 'Chọn đáp án đúng'),
+		singleChoiceInstruction: localize(
+			'Select the correct answer. You can change it before checking.',
+			'Chọn một đáp án đúng. Bạn có thể đổi trước khi kiểm tra.',
+		),
 		instructions: {
 			recall: localize(
 				'Choose a tile for each space. Select a space to change it, or a used tile to take it back.',

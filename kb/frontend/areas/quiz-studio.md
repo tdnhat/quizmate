@@ -12,7 +12,7 @@ updated: 2026-12-19
 
 ## Owns
 
-Creating and editing quiz drafts (metadata, subject and primary topic, tags, questions of all six types, answers), AI draft generation, and publishing a draft to its published copy. Read the [draft and publish pattern](../../patterns/draft-publish.md) before changing publish or versioning.
+Studio edits and publishes drafts with metadata, subjects, topics, tags, six question types and AI generation. Read the [draft and publish pattern](../../patterns/draft-publish.md) before changing publish or versioning.
 
 ## Layout
 
@@ -48,6 +48,10 @@ Both routes sit under `RequireAuth` + `AppLayout`. Editing a quiz the user does 
 - One validator per rule set: publish rules live only in `validateForPublish`; do not add checks in the container or the view.
 - Upload and delete functions for thumbnails and question images exist in the API module but no screen calls them yet.
 - Quiz writes use the shared cache prefix in `frontend/src/shared/api/library-key.ts`. Importing the Library barrel here would reintroduce a cycle through Studio and quiz queries.
+
+### Grade shortcut
+
+Focus moves from the settings heading to the loaded grade selector unless the user moves it first.
 
 ## Read next
 

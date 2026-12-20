@@ -21,6 +21,15 @@ export { QuizCardView } from './views/quiz-card.view';
 export { QuizGridView } from './views/quiz-grid.view';
 export type { TakeQuizResponse } from './models/response/quiz.response';
 export { QuizAttempt } from './containers/quiz-attempt.container';
+export { PendingSubmissionRecoveryContainer } from './containers/pending-submission-recovery.container';
+export { TAKE_QUIZ_MESSAGES } from './configurations/messages.const';
+export {
+	buildSubmissionScopeKey,
+	clearPendingSubmission,
+	loadPendingSubmission,
+	savePendingSubmission,
+	type PendingSubmissionEntry,
+} from './utils/pending-submission.utility';
 export { QuizStatusBadge } from './views/quiz-status-badge.view';
 export { BrowseQuizCardContainer } from './containers/browse-quiz-card.container';
 export { ResumePracticeContainer } from './containers/resume-practice.container';

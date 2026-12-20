@@ -12,5 +12,7 @@ namespace QuizMate.Application.Results.Queries.Results
         Task<PagingResult<ResultSummaryResponse>> ListMineAsync(PagingRequest request, CancellationToken cancellationToken);
 
         Task<ResultResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
+
+        Task<ResultSubmissionStatusResponse> GetSubmissionStatusAsync(Guid clientSubmissionId, CancellationToken cancellationToken);
     }
 }

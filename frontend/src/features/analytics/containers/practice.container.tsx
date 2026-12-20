@@ -79,8 +79,12 @@ export function PracticeForm({ subjectId }: { subjectId?: number }) {
 							<Checkbox {...p} checked={f.value} onCheckedChange={f.onChange} />
 						)}
 					</FormField>
-					<Button type="submit" disabled={!form.formState.isValid || mutation.isPending}>
-						{M.generate}
+					<Button
+						type="submit"
+						loading={mutation.isPending}
+						disabled={!form.formState.isValid || mutation.isPending}
+					>
+						{mutation.isPending ? M.generating : M.generate}
 					</Button>
 					{errorMessage && (
 						<div role="alert" className="w-full space-y-2 text-sm text-danger">

@@ -10,6 +10,7 @@ import { PublishChecklistView } from '../views/publish-checklist.view';
 interface Props {
 	form: UseFormReturn<QuizStudioFormValues>;
 	serverCheck: ServerPublishCheck | undefined;
+	suppressErrors?: boolean;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onSelect: (error: PublishValidationError) => void;
@@ -19,6 +20,7 @@ interface Props {
 export function StudioChecklistContainer({
 	form,
 	serverCheck,
+	suppressErrors = false,
 	open,
 	onOpenChange,
 	onSelect,
@@ -28,9 +30,11 @@ export function StudioChecklistContainer({
 		<Popover open={open} onOpenChange={onOpenChange}>
 			<PopoverTrigger>
 				<Button variant="outline" size="sm" className="min-h-11">
-					{checklist.length
-						? QUIZ_STUDIO_MESSAGES.issues(checklist.length)
-						: QUIZ_STUDIO_MESSAGES.ready}
+					{suppressErrors && checklist.length
+						? QUIZ_STUDIO_MESSAGES.checkBeforePublish
+						: checklist.length
+							? QUIZ_STUDIO_MESSAGES.issues(checklist.length)
+							: QUIZ_STUDIO_MESSAGES.ready}
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent className="w-[380px] max-w-[86vw] space-y-2">

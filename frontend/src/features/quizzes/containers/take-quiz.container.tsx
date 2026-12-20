@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { parseEntityId } from '@/lib/entity-id';
 import { hasRole } from '@/shared/auth/permissions';
 import { APP_ROUTES } from '@/config/app-routes';
 import { localize } from '@/lib/language';
 import { Button } from '@/shared/ui/button';
+import { buildSubmissionScopeKey, loadPendingSubmission } from '../utils/pending-submission.utility';
 import { canResume, restorePractice } from '../utils/practice-draft.utility';
 import { useSession } from '@/shared/auth/use-session';
 import { LoadError } from '@/shared/ui/load-error';
@@ -12,6 +13,7 @@ import { PageLoader } from '@/shared/ui/page-loader';
 import { TAKE_QUIZ_MESSAGES as M } from '../configurations/messages.const';
 import { useQuizById, useResultById } from '../hooks/quizzes.queries';
 import { retryQuiz } from '../utils/retry.utility';
+import { PendingSubmissionRecoveryContainer } from './pending-submission-recovery.container';
 import { QuizAttempt } from './quiz-attempt.container';
 
 export function TakeQuizContainer() {
@@ -30,8 +32,17 @@ export function TakeQuizContainer() {
 	return <SoloContainer quizId={quizId} pinned={pinned} />;
 }
 function RetryContainer({ quizId, originalId }: { quizId?: number; originalId?: number }) {
-	const { user } = useSession();
-	const original = useResultById(originalId);
+	const { user, isLoading } = useSession();
+	const [clearedPending, setClearedPending] = useState(false);
+	const scopeKey = useMemo(
+		() => buildSubmissionScopeKey({ quizId: quizId ?? 0, retryOfResultId: originalId }),
+		[quizId, originalId],
+	);
+	const pending = useMemo(
+		() => (user?.id && originalId && !clearedPending ? loadPendingSubmission(user.id, scopeKey) : null),
+		[user?.id, originalId, clearedPending, scopeKey],
+	);
+	const original = useResultById(pending || isLoading ? undefined : originalId);
 	const quiz = useMemo(
 		() =>
 			original.data && original.data.id === originalId && original.data.quiz.id === quizId
@@ -39,7 +50,22 @@ function RetryContainer({ quizId, originalId }: { quizId?: number; originalId?: 
 				: undefined,
 		[original.data, originalId, quizId, user?.id],
 	);
-	if (original.isLoading) return <PageLoader />;
+	if (pending) {
+		return (
+			<PendingSubmissionRecoveryContainer
+				entry={pending}
+				onCleared={() => setClearedPending(true)}
+				backLink={
+					quizId && originalId ? (
+						<Link to={APP_ROUTES.quizResults(quizId, originalId)}>
+							{localize('Back to result', 'Về kết quả')}
+						</Link>
+					) : undefined
+				}
+			/>
+		);
+	}
+	if (isLoading || original.isLoading) return <PageLoader />;
 	if (!quiz || !originalId)
 		return (
 			<LoadError
@@ -49,13 +75,29 @@ function RetryContainer({ quizId, originalId }: { quizId?: number; originalId?: 
 				onRetry={original.isError ? () => void original.refetch() : undefined}
 			/>
 		);
-	return <QuizAttempt key={originalId} quiz={quiz} retryOfResultId={originalId} />;
+	return (
+		<QuizAttempt
+			key={originalId}
+			quiz={quiz}
+			userId={user?.id}
+			retryOfResultId={originalId}
+		/>
+	);
 }
 function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | null }) {
 	const { user, isLoading } = useSession();
 	const [params] = useSearchParams();
 	const resume = params.get('resume') === '1';
-	const quizQuery = useQuizById(quizId, pinned);
+	const [clearedPending, setClearedPending] = useState(false);
+	const scopeKey = useMemo(
+		() => buildSubmissionScopeKey({ quizId: quizId ?? 0 }),
+		[quizId],
+	);
+	const pending = useMemo(
+		() => (user?.id && quizId && !clearedPending ? loadPendingSubmission(user.id, scopeKey) : null),
+		[user?.id, quizId, clearedPending, scopeKey],
+	);
+	const quizQuery = useQuizById(pending || isLoading ? undefined : quizId, pinned);
 	const learner =
 		user &&
 		hasRole(user, 'Student') &&
@@ -69,6 +111,21 @@ function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | n
 			resume && learner && quizQuery.data ? restorePractice(learner, quizQuery.data) : null,
 		[resume, learner, quizQuery.data],
 	);
+	if (pending) {
+		return (
+			<PendingSubmissionRecoveryContainer
+				entry={pending}
+				onCleared={() => setClearedPending(true)}
+				backLink={
+					quizId ? (
+						<Link to={APP_ROUTES.quizDetail(quizId)}>
+							{localize('Back to quiz', 'Về bài trắc nghiệm')}
+						</Link>
+					) : undefined
+				}
+			/>
+		);
+	}
 	if (quizQuery.isLoading || isLoading) {
 		return <PageLoader />;
 	}
@@ -125,6 +182,7 @@ function SoloContainer({ quizId, pinned }: { quizId?: number; pinned: string | n
 		<QuizAttempt
 			key={[quiz.id, quiz.publishedId, learner, resume].join(':')}
 			quiz={quiz}
+			userId={user?.id}
 			learner={learner}
 			restored={learner ? restored : null}
 		/>

@@ -49,6 +49,7 @@ export const M = {
 	count: localize('Questions (1–30)', 'Số câu (1–30)'),
 	prioritize: localize('Prioritize previous mistakes', 'Ưu tiên câu từng làm sai'),
 	generate: localize('Create practice', 'Tạo bài luyện tập'),
+	generating: localize('Creating practice...', 'Đang tạo bài luyện tập...'),
 	start: localize('Start practice', 'Bắt đầu luyện tập'),
 	choose: localize(
 		'Select a subject to create a practice quiz.',

@@ -1,7 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
-import { QuizAttempt } from '@/features/quizzes';
+import {
+	buildSubmissionScopeKey,
+	loadPendingSubmission,
+	PendingSubmissionRecoveryContainer,
+	QuizAttempt,
+} from '@/features/quizzes';
 import { parseEntityId } from '@/lib/entity-id';
 import { formatDateTime } from '@/lib/format';
 import { getApiErrorMessage } from '@/shared/api/api-error';
@@ -14,12 +20,42 @@ import {
 	useAssignmentAttempt,
 	useCheckAttempt,
 } from '../hooks/assignments.queries';
+
 export default function AssignmentTakeContainer() {
 	const id = parseEntityId(useParams().assignmentId) ?? 0;
 	const { user } = useSession();
 	const client = useQueryClient();
-	const query = useAssignmentAttempt(id, user?.id ?? 0);
+	const userId = user?.id ?? 0;
+	const [clearedPending, setClearedPending] = useState(false);
+	const scopeKey = useMemo(
+		() => buildSubmissionScopeKey({ quizId: 0, assignmentId: id }),
+		[id],
+	);
+
+	// Check pending submission BEFORE useAssignmentAttempt gates closed/max-attempts assignments.
+	const pending = useMemo(
+		() => (userId && id && !clearedPending ? loadPendingSubmission(userId, scopeKey) : null),
+		[userId, id, clearedPending, scopeKey],
+	);
+
+	const query = useAssignmentAttempt(id, userId, !pending);
 	const checkAttempt = useCheckAttempt(id, query.data?.assignment.myAttemptCount);
+
+	if (pending) {
+		return (
+			<PendingSubmissionRecoveryContainer
+				entry={pending}
+				onCleared={() => setClearedPending(true)}
+				onCompleted={() => refreshAssignments(client)}
+				backLink={
+					<Link to={id ? APP_ROUTES.assignment(id) : APP_ROUTES.assignments}>
+						{M.goBack}
+					</Link>
+				}
+			/>
+		);
+	}
+
 	if (query.isLoading) return <PageLoader />;
 	if (!query.data || query.isError || !query.data.quiz.questions.length)
 		return (
@@ -37,6 +73,7 @@ export default function AssignmentTakeContainer() {
 		<QuizAttempt
 			key={id + '-' + user?.id}
 			quiz={quiz}
+			userId={user?.id}
 			assignment={{
 				id,
 				title: assignment.title,

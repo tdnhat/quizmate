@@ -15,16 +15,19 @@ namespace QuizMate.Application.Results.Queries.Results
     internal sealed class ResultQueryService : IResultQueryService
     {
         private readonly IResultRepository _resultRepo;
+        private readonly IResultSubmissionKeyRepository _submissionKeyRepo;
         private readonly IAssignmentRepository _assignmentRepo;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
         public ResultQueryService(IResultRepository resultRepo
+            , IResultSubmissionKeyRepository submissionKeyRepo
             , IAssignmentRepository assignmentRepo
             , ICurrentUser currentUser
             , TimeProvider timeProvider)
         {
             _resultRepo = resultRepo;
+            _submissionKeyRepo = submissionKeyRepo;
             _assignmentRepo = assignmentRepo;
             _currentUser = currentUser;
             _timeProvider = timeProvider;
@@ -114,6 +117,22 @@ namespace QuizMate.Application.Results.Queries.Results
                 throw new ForbiddenException("You can only read your own results.");
             }
             throw new NotFoundException("Result not found.");
+        }
+
+        public async Task<ResultSubmissionStatusResponse> GetSubmissionStatusAsync(Guid clientSubmissionId, CancellationToken cancellationToken)
+        {
+            if (clientSubmissionId == Guid.Empty)
+            {
+                throw new BadRequestException("Client submission ID must not be empty.");
+            }
+
+            var existing = await _submissionKeyRepo.FindByUserAndClientIdAsync(_currentUser.Id, clientSubmissionId, cancellationToken);
+            if (existing == null)
+            {
+                return new ResultSubmissionStatusResponse("NotFound", null);
+            }
+
+            return new ResultSubmissionStatusResponse(existing.Status.ToString(), existing.ResultId);
         }
 
         private async Task PrepareResultsAsync(IReadOnlyCollection<ResultResponse> results, CancellationToken cancellationToken)

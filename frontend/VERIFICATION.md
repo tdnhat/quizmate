@@ -528,3 +528,19 @@ Checked the real routes against a temporary local API fixture with agent-browser
 ## Learning setup and practice resume
 
 Local agent-browser QA using a mock student and temporary API fixture covered grade selection, favorite ranking, profile edits, mobile dismissal across refresh, expired or mismatched resume links, and restoring position plus a selected answer. No real credentials or shared database were used. Verify real API persistence, submission cleanup, teacher and parent home screens and the migration on fresh and upgraded PostgreSQL before release. No local project tests, build or lint run.
+
+### Submission recovery
+- Agent-browser with mocked API responses and real components. After timeout, NotFound and a 403 resend, the original key and answers remain available. Committed with a null result clears recovery on status lookup and abort. Verified in isolation. Authenticated reload and PostgreSQL races remain unverified.
+
+### Arcade and Studio browser review
+- Agent-browser, local components with fixtures. OddBoard rendered the correct instructions for three arithmetic prompts and three mixed prompts. Selecting the first answer and checking returned its ID.
+- Studio with delayed draft responses preserved Draft ABC while Draft AB was saving and sent version 2 on the next save. With grades loading, the settings shortcut focused difficulty and stayed there after grades arrived.
+
+### Studio grade focus follow-up
+- Agent-browser on desktop and at 390px with delayed grade fixtures. The shortcut focused the settings title while waiting, then the grade trigger. On desktop Tab to difficulty preserved focus after the response. Native select coverage added to the spec, suite not run.
+- Subjects replayed public API responses in the browser. Page 99 returned to page 1 with 12 groups of two subjects. Direct browser API access and authenticated E2E remain unverified.
+
+### Local API verification with Docker
+- Agent-browser against the local .NET 8 API, PostgreSQL and Redis confirmed registration, login, grade persistence after reload, grade shortcut focus, draft autosave, publication, public visibility and quiz submission.
+- With a reconstructed pending entry using the real submission ID, the take route opened the committed result. After deleting that isolated test result, the same entry cleared and the localized deletion message appeared. A direct reload while holding the response timed out in browser automation, so that transition remains unverified.
+- Frontend build, ESLint, Tailwind guardrails and 505 tests passed. Backend build and 762 integration tests passed, including PostgreSQL submit and abort races.

@@ -33,6 +33,10 @@ export const SUBJECTS_BROWSE_MESSAGES = {
 		'Try adjusting your search or filter criteria.',
 		'Thử thay đổi từ khóa hoặc bộ lọc.',
 	),
+	allGradesTooManyBanner: localize(
+		'More than 100 subjects match. Showing a paginated list—pick a grade or search to group by grade.',
+		'Có hơn 100 môn học phù hợp. Đang hiển thị danh sách phân trang—hãy chọn khối lớp hoặc tìm kiếm để gom theo khối.',
+	),
 } as const;
 
 export const SUBJECT_DETAIL_MESSAGES = {
@@ -94,6 +98,11 @@ export const SUBJECT_PICKER_MESSAGES = {
 	),
 	subjectLabel: localize('Subject', 'Môn học'),
 	subjectPlaceholder: localize('Select subject', 'Chọn môn'),
+	selectGradeFirst: localize('Select grade first', 'Chọn khối lớp trước'),
+	selectGradeFirstHint: localize(
+		'Select a grade first to unlock the subject list.',
+		'Chọn khối lớp trước để mở danh sách môn học.',
+	),
 	topicLabel: localize('Topic (optional)', 'Chủ đề (không bắt buộc)'),
 	topicNone: localize('No topic', 'Không có chủ đề'),
 	loadError: localize(

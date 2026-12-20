@@ -156,6 +156,7 @@ export function AnswerSlot({
 
 interface FrameProps {
 	game: keyof typeof M.instructions;
+	instruction?: string;
 	locked: boolean;
 	busy: boolean;
 	complete: boolean;
@@ -173,6 +174,7 @@ interface FrameProps {
 /** The board every game shares: instruction, playing surface and the action bar. */
 export function BoardFrame({
 	game,
+	instruction,
 	locked,
 	busy,
 	complete,
@@ -187,7 +189,9 @@ export function BoardFrame({
 }: FrameProps) {
 	return (
 		<>
-			{!locked && <p className="type-small text-text-subtle">{M.instructions[game]}</p>}
+			{!locked && (
+				<p className="type-small text-text-subtle">{instruction ?? M.instructions[game]}</p>
+			)}
 			<section
 				aria-label={M.label}
 				className="space-y-5 sm:rounded-container sm:border sm:border-border-default sm:bg-surface-default sm:p-6"

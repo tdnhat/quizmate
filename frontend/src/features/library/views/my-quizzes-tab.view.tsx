@@ -4,6 +4,7 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { LoadError } from '@/shared/ui/load-error';
 import { RowActions, type RowActionItem } from '@/shared/ui/row-actions';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { StatusBadge } from '@/shared/ui/status-badge';
 import { LIBRARY_MESSAGES } from '../configurations/messages.const';
 
 export interface MyQuizzesTabViewProps {
@@ -139,6 +140,11 @@ export function MyQuizzesTabView({
 						actions={
 							<div data-studio-row={quiz.id} className="flex items-center gap-1">
 								<QuizStatusBadge status={quiz.status} />
+								<StatusBadge tone={quiz.isPublic ? 'info' : 'neutral'}>
+									{quiz.isPublic
+										? LIBRARY_MESSAGES.mine.publicBadge
+										: LIBRARY_MESSAGES.mine.privateBadge}
+								</StatusBadge>
 								<RowActions
 									ariaLabel={LIBRARY_MESSAGES.mine.rowActionsAriaLabel(
 										quiz.title,

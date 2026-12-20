@@ -6,7 +6,10 @@ import { httpClient } from '@/shared/api/http-client';
 import { normalizePagingParams } from '@/shared/api/paging';
 import type { PagingParams, PagingResult } from '@/shared/types/paging';
 import type { ListQuizzesRequest } from '../models/request/quiz-list-filter.request';
-import type { SubmitResultRequest } from '../models/request/submit-result.request';
+import type {
+	ResultSubmissionStatusResponse,
+	SubmitResultRequest,
+} from '../models/request/submit-result.request';
 import type { QuizSummaryResponse, TakeQuizResponse } from '../models/response/quiz.response';
 import type { ResultResponse, ResultSummaryResponse } from '../models/response/result.response';
 
@@ -64,6 +67,20 @@ export const quizzesApi = {
 
 	async submitResult(request: SubmitResultRequest): Promise<number> {
 		const response = await httpClient.post<number>(RESULT_ENDPOINTS.create, request);
+		return response.data;
+	},
+
+	async getSubmissionStatus(clientSubmissionId: string): Promise<ResultSubmissionStatusResponse> {
+		const response = await httpClient.get<ResultSubmissionStatusResponse>(
+			RESULT_ENDPOINTS.submissionStatus(clientSubmissionId),
+		);
+		return response.data;
+	},
+
+	async abortSubmission(clientSubmissionId: string): Promise<ResultSubmissionStatusResponse> {
+		const response = await httpClient.post<ResultSubmissionStatusResponse>(
+			RESULT_ENDPOINTS.abortSubmission(clientSubmissionId),
+		);
 		return response.data;
 	},
 

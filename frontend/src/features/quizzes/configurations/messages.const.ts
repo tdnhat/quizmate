@@ -89,10 +89,28 @@ export const QUIZ_DETAIL_MESSAGES = {
 
 export const TAKE_QUIZ_MESSAGES = {
 	verifySubmission: localize(
-		'Submission not confirmed. Check your attempt before submitting again.',
-		'Chưa xác nhận được bài nộp. Hãy kiểm tra trước khi nộp lại.',
+		'Submission not confirmed. Check status, retry with the same submission key, or cancel before starting over.',
+		'Chưa xác nhận được bài nộp. Hãy kiểm tra trạng thái, gửi lại bằng cùng mã nộp hoặc hủy lượt đang chờ trước khi làm mới.',
 	),
 	checkSubmission: localize('Check submission', 'Kiểm tra bài nộp'),
+	retrySubmission: localize('Resend submission', 'Thử gửi lại'),
+	cancelPendingSubmission: localize('Cancel pending to start over', 'Hủy lượt đang chờ để làm mới'),
+	submissionStillPending: localize(
+		'No committed result was found yet. The earlier request may still be processing—keep checking or resend safely.',
+		'Chưa thấy kết quả đã lưu. Yêu cầu trước có thể vẫn đang xử lý—bạn có thể kiểm tra lại hoặc gửi lại an toàn.',
+	),
+	submissionDeleted: localize(
+		'Your submission was recorded, but its result has been deleted.',
+		'Bài nộp đã được ghi nhận nhưng kết quả đã bị xóa.',
+	),
+	submissionCancelled: localize(
+		'The pending submission was cancelled. You can submit again now.',
+		'Đã hủy lượt nộp đang chờ. Bạn có thể nộp lại bây giờ.',
+	),
+	submissionStorageUnavailable: localize(
+		'Browser session storage is unavailable. Do not reload this tab while submitting, because reload recovery cannot preserve your submission key.',
+		'Không lưu được trạng thái vào bộ nhớ phiên trình duyệt. Đừng tải lại trang khi đang nộp bài vì không thể khôi phục mã nộp sau khi tải lại.',
+	),
 	retryAllowed: localize(
 		'No new submission was found. You can retry.',
 		'Không tìm thấy bài nộp mới. Bạn có thể thử lại.',

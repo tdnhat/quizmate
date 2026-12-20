@@ -7,6 +7,7 @@ import { Badge } from '../badge';
 import { UI_MESSAGES } from '../ui-messages.const';
 
 export interface TagInputProps {
+	id?: string;
 	value: string[];
 	onChange: (tags: string[]) => void;
 	placeholder?: string;
@@ -19,6 +20,7 @@ export interface TagInputProps {
 }
 
 export function TagInput({
+	id,
 	value,
 	onChange,
 	placeholder,
@@ -88,6 +90,7 @@ export function TagInput({
 				</Badge>
 			))}
 			<Input
+				id={id}
 				type="text"
 				value={inputValue}
 				onChange={(event) => setInputValue(event.target.value)}

@@ -2,7 +2,7 @@
   "schema": "quizmate-be-kb-db/1",
   "counts": {
     "contexts": 1,
-    "entities": 37,
+    "entities": 38,
     "events": 1,
     "jobs": 10,
     "hubs": 1
@@ -340,6 +340,12 @@
         },
         {
           "entity": "Result",
+          "properties": [
+            "UserId"
+          ]
+        },
+        {
+          "entity": "ResultSubmissionKey",
           "properties": [
             "UserId"
           ]
@@ -4362,6 +4368,12 @@
             "ResultId",
             "QuizId"
           ]
+        },
+        {
+          "entity": "ResultSubmissionKey",
+          "properties": [
+            "ResultId"
+          ]
         }
       ]
     },
@@ -4505,6 +4517,124 @@
           "constraint_name": "fk_result_answers_answers_answer_id_question_id",
           "on_delete": "NoAction",
           "target": "Answer"
+        }
+      ],
+      "query_filter": false,
+      "referenced_by": []
+    },
+    {
+      "name": "ResultSubmissionKey",
+      "full": "QuizMate.Domain.Results.Entities.ResultSubmissionKey",
+      "context": "ApplicationDbContext",
+      "area": "results",
+      "table": "result_submission_key",
+      "table_source": "explicit",
+      "base": "Entity",
+      "file": "backend/QuizMate.Domain/Results/Entities/ResultSubmissionKey.cs",
+      "files": [
+        "backend/QuizMate.Domain/Results/Entities/ResultSubmissionKey.cs"
+      ],
+      "config": "backend/QuizMate.Infrastructure/Data/Configurations/Results/ResultSubmissionKeyConfiguration.cs",
+      "registered_by": [
+        "configuration",
+        "dbset"
+      ],
+      "key": [
+        "Id"
+      ],
+      "columns": [
+        {
+          "name": "UserId",
+          "type": "int",
+          "column": "user_id",
+          "required": true
+        },
+        {
+          "name": "ClientSubmissionId",
+          "type": "Guid",
+          "column": "client_submission_id",
+          "required": true
+        },
+        {
+          "name": "Status",
+          "type": "SubmissionKeyStatus",
+          "column": "status",
+          "max_length": 16,
+          "required": true,
+          "stored_as": "string"
+        },
+        {
+          "name": "SubmissionFingerprint",
+          "type": "string?",
+          "column": "submission_fingerprint",
+          "max_length": 64
+        },
+        {
+          "name": "ResultId",
+          "type": "int?",
+          "column": "result_id"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "DateTime",
+          "column": "created_at",
+          "required": true
+        }
+      ],
+      "inherited_columns": [
+        "Id"
+      ],
+      "navigations": [
+        {
+          "name": "User",
+          "type": "AppUser",
+          "many": false
+        },
+        {
+          "name": "Result",
+          "type": "Result",
+          "many": false
+        }
+      ],
+      "indexes": [
+        {
+          "properties": [
+            "UserId",
+            "ClientSubmissionId"
+          ],
+          "unique": true,
+          "name": "ux_result_submission_key_user_client"
+        },
+        {
+          "properties": [
+            "ResultId"
+          ],
+          "unique": false,
+          "name": "ix_result_submission_key_result_id"
+        }
+      ],
+      "check_constraints": [
+        "ck_result_submission_key_status",
+        "ck_result_submission_key_committed"
+      ],
+      "foreign_keys": [
+        {
+          "navigation": "User",
+          "properties": [
+            "UserId"
+          ],
+          "constraint_name": "fk_result_submission_key_user_id",
+          "on_delete": "Cascade",
+          "target": "AppUser"
+        },
+        {
+          "navigation": "Result",
+          "properties": [
+            "ResultId"
+          ],
+          "constraint_name": "fk_result_submission_key_result_id",
+          "on_delete": "SetNull",
+          "target": "Result"
         }
       ],
       "query_filter": false,

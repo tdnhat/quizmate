@@ -18,13 +18,18 @@ import {
 } from '../models/view/subjects-filter.model';
 import { SubjectGridView } from '../views/subject-grid.view';
 
+const ALL_GRADES_PAGE_SIZE = 100;
+
 export function SubjectsOverviewContainer() {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const filter = useMemo(() => parseSubjectsFilter(searchParams), [searchParams]);
 	const request = useMemo(() => toListSubjectsRequest(filter), [filter]);
 	const isNarrowing = isSubjectsFilterNarrowing(filter);
 	const { curriculums, curriculumId, grades, options } = useCurriculumOptions();
-	const subjects = useSubjects({ ...request, curriculumId: curriculumId ?? undefined }, !!curriculumId);
+	const queryRequest = filter.gradeId
+		? { ...request, curriculumId: curriculumId ?? undefined }
+		: { ...request, pageSize: ALL_GRADES_PAGE_SIZE, curriculumId: curriculumId ?? undefined };
+	const subjects = useSubjects(queryRequest, !!curriculumId);
 
 	useEffect(() => {
 		window.scrollTo(0, 0);
@@ -42,13 +47,37 @@ export function SubjectsOverviewContainer() {
 		[filter, setSearchParams],
 	);
 	const page = subjects.data;
-	type SubjectList = NonNullable<typeof page>['items'];
-	const groups = new Map<number, SubjectList>();
-	for (const subject of page?.items ?? []) {
-		const list = groups.get(subject.gradeId) ?? [];
-		list.push(subject);
-		groups.set(subject.gradeId, list);
-	}
+	const hasOverflow = !filter.gradeId && Boolean(page && page.totalCount > ALL_GRADES_PAGE_SIZE) && !subjects.isError;
+	const totalPages = page ? Math.max(1, Math.ceil(page.totalCount / page.pageSize)) : 1;
+	const isOutOfRangePage = Boolean(page && !subjects.isError && filter.page > totalPages);
+	const isAllLoaded = Boolean(page && page.page === 1 && page.totalCount <= page.items.length);
+	const showGrouped = !filter.gradeId && !hasOverflow && !isOutOfRangePage && isAllLoaded && !subjects.isError;
+	const showOverflowFallback = hasOverflow;
+
+	useEffect(() => {
+		if (!isOutOfRangePage) return;
+		setSearchParams(toSubjectsSearchParams({ ...filter, page: totalPages }), { replace: true });
+	}, [filter, isOutOfRangePage, setSearchParams, totalPages]);
+
+	const groups = useMemo(() => {
+		type SubjectList = NonNullable<typeof page>['items'];
+		const result = new Map<number, SubjectList>();
+		if (!showGrouped || !page) return result;
+		const gradeOrder = new Map(options.map((grade) => [grade.id, grade.displayOrder]));
+		const sorted = [...page.items].sort((a, b) => {
+			const orderA = gradeOrder.get(a.gradeId) ?? Number.MAX_SAFE_INTEGER;
+			const orderB = gradeOrder.get(b.gradeId) ?? Number.MAX_SAFE_INTEGER;
+			if (orderA !== orderB) return orderA - orderB;
+			if (a.displayOrder !== b.displayOrder) return a.displayOrder - b.displayOrder;
+			return a.id - b.id;
+		});
+		for (const subject of sorted) {
+			const list = result.get(subject.gradeId) ?? [];
+			list.push(subject);
+			result.set(subject.gradeId, list);
+		}
+		return result;
+	}, [options, page, showGrouped]);
 
 	return (
 		<div className="page-data space-y-10">
@@ -82,7 +111,16 @@ export function SubjectsOverviewContainer() {
 					onClear={() => setSearchParams({})}
 				/>
 
-				{!filter.gradeId && groups.size > 0 && !subjects.isError ? (
+				{showOverflowFallback && (
+					<div
+						role="status"
+						className="rounded-lg border border-border-default bg-surface px-4 py-3 text-sm text-text-secondary"
+					>
+						{SUBJECTS_BROWSE_MESSAGES.allGradesTooManyBanner}
+					</div>
+				)}
+
+				{showGrouped && groups.size > 0 ? (
 					[...groups].map(([grade, items], index) => (
 						<details
 							key={grade}
@@ -101,7 +139,7 @@ export function SubjectsOverviewContainer() {
 					<SubjectGridView
 						hideGrade={!!filter.gradeId}
 						subjects={page?.items ?? []}
-						isLoading={curriculums.isLoading || subjects.isLoading}
+						isLoading={curriculums.isLoading || subjects.isLoading || isOutOfRangePage}
 						isError={subjects.isError}
 						isNarrowing={isNarrowing}
 						onRetry={() => void subjects.refetch()}
@@ -111,14 +149,14 @@ export function SubjectsOverviewContainer() {
 					/>
 				)}
 
-				{page && page.totalCount > 0 && (
+				{page && page.totalCount > 0 && !showGrouped && (
 					<Pagination
 						page={page.page}
 						pageSize={page.pageSize}
 						totalCount={page.totalCount}
-						pageSizeOptions={[12, 24, 48]}
+						pageSizeOptions={filter.gradeId ? [12, 24, 48] : undefined}
 						onPageChange={(next) => updateFilter({ page: next }, false)}
-						onPageSizeChange={(pageSize) => updateFilter({ pageSize })}
+						onPageSizeChange={filter.gradeId ? (pageSize) => updateFilter({ pageSize }) : undefined}
 					/>
 				)}
 			</section>

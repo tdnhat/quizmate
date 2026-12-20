@@ -52,4 +52,20 @@ namespace QuizMate.Application.Results.Queries.Results
         public Task<ResultResponse> HandleAsync(GetResultByIdQuery query, CancellationToken cancellationToken) =>
             _resultQueryService.GetByIdAsync(query.Id, cancellationToken);
     }
+
+    public record GetResultSubmissionStatusQuery(Guid ClientSubmissionId) : IQuery<ResultSubmissionStatusResponse>;
+
+    internal sealed class GetResultSubmissionStatusQueryHandler
+        : IQueryHandler<GetResultSubmissionStatusQuery, ResultSubmissionStatusResponse>
+    {
+        private readonly IResultQueryService _resultQueryService;
+
+        public GetResultSubmissionStatusQueryHandler(IResultQueryService resultQueryService)
+        {
+            _resultQueryService = resultQueryService;
+        }
+
+        public Task<ResultSubmissionStatusResponse> HandleAsync(GetResultSubmissionStatusQuery query, CancellationToken cancellationToken) =>
+            _resultQueryService.GetSubmissionStatusAsync(query.ClientSubmissionId, cancellationToken);
+    }
 }

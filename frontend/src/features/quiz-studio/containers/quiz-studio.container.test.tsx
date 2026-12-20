@@ -1012,4 +1012,331 @@ describe('QuizStudioContainer', () => {
 		expect(screen.getByText(/The quiz subject is inactive\./)).toBeInTheDocument();
 		expect(publish).not.toHaveBeenCalled();
 	});
+
+	it('hides red inline errors and shows neutral checklist label on untouched new draft', async () => {
+		const queryClient = new QueryClient({
+			defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+		});
+		const router = createMemoryRouter(
+			[{ path: '/quizzes/create', element: <QuizStudioContainer mode="create" /> }],
+			{ initialEntries: ['/quizzes/create'] },
+		);
+		render(
+			<QueryClientProvider client={queryClient}>
+				<RouterProvider router={router} />
+			</QueryClientProvider>,
+		);
+
+		expect(
+			await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }),
+		).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(5) })).not.toBeInTheDocument();
+		expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
+	});
+
+	it.each(['checklist', 'shortcut', 'tab away'])('handles delayed grade focus via %s', async (scenario) => {
+		const user = userEvent.setup();
+		vi.spyOn(curriculumApi, 'listCurriculums').mockResolvedValue([
+			{
+				id: 1,
+				code: 'VN-MOET',
+				name: 'VN MOET',
+				countryCode: 'VN',
+				description: null,
+				displayOrder: 1,
+				isActive: true,
+				gradeCount: 1,
+				createdAt: '2026-12-01T00:00:00Z',
+			},
+		]);
+		let releaseGrades!: () => void;
+		const loading = new Promise<void>((resolve) => { releaseGrades = resolve; });
+		const gradesSpy = vi.spyOn(curriculumApi, 'listGrades').mockImplementation(async () => {
+			await loading;
+			return grades;
+		});
+		const grades: Awaited<ReturnType<typeof curriculumApi.listGrades>> = [
+			{
+				id: 10,
+				curriculumId: 1,
+				curriculumCode: 'VN-MOET',
+				educationStage: 'Primary',
+				code: 'G1',
+				name: 'Grade 1',
+				slug: 'grade-1',
+				displayOrder: 1,
+				isActive: true,
+				subjectCount: 1,
+				createdAt: '2026-12-01T00:00:00Z',
+			},
+		];
+
+		const queryClient = new QueryClient({
+			defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+		});
+		const router = createMemoryRouter(
+			[{ path: '/quizzes/create', element: <QuizStudioContainer mode="create" /> }],
+			{ initialEntries: ['/quizzes/create'] },
+		);
+		render(
+			<QueryClientProvider client={queryClient}>
+				<RouterProvider router={router} />
+			</QueryClientProvider>,
+		);
+
+		if (scenario === 'checklist') {
+			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }));
+			await user.click(await screen.findByRole('button', { name: /Select a subject|Chọn môn học/i }));
+		} else {
+			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.chooseGradeSubject }));
+		}
+		await waitFor(() => expect(document.getElementById('studio-settings-heading')).toHaveFocus());
+		await waitFor(() => expect(gradesSpy).toHaveBeenCalled());
+		const grade = document.getElementById('studio-grade');
+		expect(grade).toBeDisabled();
+		if (scenario === 'tab away') await user.tab();
+		const expected = scenario === 'tab away' ? document.activeElement : grade;
+		releaseGrades();
+		await waitFor(() => expect(grade).toBeEnabled());
+		expect(expected).toHaveFocus();
+	});
+
+	it('only reports saved after the latest edited content is confirmed by the server', async () => {
+		const user = userEvent.setup();
+		const resolvers: Array<(value: {
+			id: number;
+			draftVersion: number;
+			status: 'Draft';
+			publishedId: null;
+			hasUnpublishedChanges: boolean;
+			questions: Array<{ id: number; answerIds: number[] }>;
+		}) => void> = [];
+
+		const saveSpy = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(
+			() => new Promise((resolve) => { resolvers.push(resolve); }),
+		);
+
+		renderEditStudio();
+		const titleInput = await screen.findByDisplayValue('Draft Quiz');
+		await user.type(titleInput, ' A');
+
+		// While save A is in flight, input stays enabled and UI shows saving (not saved).
+		await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1), { timeout: 2500 });
+		expect(titleInput).toBeEnabled();
+		expect(screen.getByText(new RegExp(QUIZ_STUDIO_MESSAGES.saving))).toBeInTheDocument();
+		expect(screen.queryByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).not.toBeInTheDocument();
+
+		// Continue editing while A is in flight.
+		await user.type(titleInput, 'B');
+
+		// Resolve A -> must keep 'Draft Quiz AB', NOT show saved, and schedule save B.
+		resolvers[0]({
+			id: 15,
+			draftVersion: 2,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [11, 12] }],
+		});
+
+		await waitFor(() => expect(titleInput).toHaveValue('Draft Quiz AB'));
+		expect(
+			screen.getByText(new RegExp(QUIZ_STUDIO_MESSAGES.actionBarUnsaved)),
+		).toBeInTheDocument();
+		expect(screen.queryByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).not.toBeInTheDocument();
+
+		await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(2), { timeout: 2500 });
+		expect(saveSpy.mock.calls[1][1].title).toBe('Draft Quiz AB');
+		expect(screen.getByText(new RegExp(QUIZ_STUDIO_MESSAGES.saving))).toBeInTheDocument();
+		expect(screen.queryByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).not.toBeInTheDocument();
+
+		resolvers[1]({
+			id: 15,
+			draftVersion: 3,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [11, 12] }],
+		});
+
+		await waitFor(() => {
+			expect(screen.getByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).toBeInTheDocument();
+		});
+	});
+
+	it('keeps newer edits and shows stale conflict banner without reporting saved on in-flight 409', async () => {
+		const user = userEvent.setup();
+		let rejectSave!: (err: unknown) => void;
+		const saveSpy = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(
+			() => new Promise((_, reject) => { rejectSave = reject; }),
+		);
+
+		renderEditStudio();
+		const titleInput = await screen.findByDisplayValue('Draft Quiz');
+		await user.type(titleInput, ' C');
+		await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1), { timeout: 2500 });
+		await user.type(titleInput, 'D');
+
+		rejectSave(
+			new ApiError({
+				title: 'Conflict',
+				message: 'Stale draft',
+				status: 409,
+				isNetworkError: false,
+			}),
+		);
+
+		expect(await screen.findByRole('alert')).toHaveTextContent(
+			QUIZ_STUDIO_MESSAGES.staleDraftBanner,
+		);
+		expect(
+			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.reloadDraftButton }),
+		).toBeInTheDocument();
+		expect(titleInput).toHaveValue('Draft Quiz CD');
+		expect(screen.queryByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).not.toBeInTheDocument();
+	});
+
+	it('keeps newer edits and shows failure state when an in-flight save fails', async () => {
+		const user = userEvent.setup();
+		let rejectSave!: (err: unknown) => void;
+		const saveSpy = vi.spyOn(quizStudioApi, 'saveDraft').mockImplementation(
+			() => new Promise((_, reject) => { rejectSave = reject; }),
+		);
+
+		renderEditStudio();
+		const titleInput = await screen.findByDisplayValue('Draft Quiz');
+		await user.type(titleInput, ' X');
+		await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1), { timeout: 2500 });
+		await user.type(titleInput, 'Y');
+
+		rejectSave(
+			new ApiError({
+				title: 'Server error',
+				message: 'Server error',
+				status: 500,
+				isNetworkError: false,
+			}),
+		);
+
+		await waitFor(() => {
+			expect(
+				screen.getAllByText(new RegExp(QUIZ_STUDIO_MESSAGES.saveFailed)).length,
+			).toBeGreaterThan(0);
+		});
+		expect(titleInput).toHaveValue('Draft Quiz XY');
+		expect(screen.queryByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).not.toBeInTheDocument();
+	});
+
+	it('does not block background autosave when preview is open and makes no submit requests', async () => {
+		const user = userEvent.setup();
+		const saveSpy = vi.spyOn(quizStudioApi, 'saveDraft').mockResolvedValue({
+			id: 15,
+			draftVersion: 2,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [{ id: 1, answerIds: [11, 12] }],
+		});
+
+		renderEditStudio();
+		const titleInput = await screen.findByDisplayValue('Draft Quiz');
+		await user.type(titleInput, ' preview');
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.previewButton }));
+
+		await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1), { timeout: 2500 });
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+	});
+
+	it('keeps checklist issue count visible after autosave resets dirty in create mode', async () => {
+		const user = userEvent.setup();
+		vi.spyOn(curriculumApi, 'listCurriculums').mockResolvedValue([
+			{
+				id: 1,
+				code: 'VN-MOET',
+				name: 'VN MOET',
+				countryCode: 'VN',
+				description: null,
+				displayOrder: 1,
+				isActive: true,
+				gradeCount: 1,
+				createdAt: '2026-12-01T00:00:00Z',
+			},
+		]);
+		vi.spyOn(curriculumApi, 'listGrades').mockResolvedValue([
+			{
+				id: 10,
+				curriculumId: 1,
+				curriculumCode: 'VN-MOET',
+				educationStage: 'Primary',
+				code: 'G1',
+				name: 'Grade 1',
+				slug: 'grade-1',
+				displayOrder: 1,
+				isActive: true,
+				subjectCount: 1,
+				createdAt: '2026-12-01T00:00:00Z',
+			},
+		]);
+		vi.spyOn(curriculumApi, 'listGradeSubjects').mockResolvedValue([
+			{
+				id: 3,
+				gradeId: 10,
+				gradeName: 'Grade 1',
+				curriculumId: 1,
+				educationStage: 'Primary',
+				name: 'Mathematics',
+				slug: 'mathematics',
+				description: null,
+				icon: null,
+				colorPreset: 'blue',
+				displayOrder: 1,
+				isFeatured: false,
+				isActive: true,
+				topicCount: 0,
+				createdAt: '2026-12-01T00:00:00Z',
+			},
+		]);
+		const saveSpy = vi.spyOn(quizStudioApi, 'createDraft').mockResolvedValue({
+			id: 99,
+			draftVersion: 1,
+			status: 'Draft',
+			publishedId: null,
+			hasUnpublishedChanges: true,
+			questions: [],
+		});
+
+		const queryClient = new QueryClient({
+			defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+		});
+		const router = createMemoryRouter(
+			[{ path: '/quizzes/create', element: <QuizStudioContainer mode="create" /> }],
+			{ initialEntries: ['/quizzes/create'] },
+		);
+		render(
+			<QueryClientProvider client={queryClient}>
+				<RouterProvider router={router} />
+			</QueryClientProvider>,
+		);
+
+		expect(
+			await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }),
+		).toBeInTheDocument();
+
+		await user.type(screen.getByLabelText(QUIZ_STUDIO_MESSAGES.fields.title), 'New Quiz');
+		await user.click(screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.chooseGradeSubject }));
+		await user.click(await screen.findByRole('option', { name: /Grade 1|Lớp 1/i }));
+		await user.click(await screen.findByRole('option', { name: /Mathematics|Toán/i }));
+
+		// Autosave completes and resets form.isDirty to false, but Question 1 still has 3 issues.
+		await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1), { timeout: 2500 });
+		await waitFor(() => {
+			expect(screen.getByText(new RegExp(QUIZ_STUDIO_MESSAGES.saved))).toBeInTheDocument();
+		});
+		expect(
+			screen.queryByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.getByRole('button', { name: QUIZ_STUDIO_MESSAGES.issues(3) }),
+		).toBeInTheDocument();
+	});
 });
