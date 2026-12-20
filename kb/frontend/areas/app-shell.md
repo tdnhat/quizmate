@@ -7,7 +7,7 @@ exemplar: frontend/src/app/router.tsx
 target: "app/ and layouts/"
 owner: frontend
 status: as-built
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Owns
@@ -26,6 +26,8 @@ The provider stack, the route tree, the four layouts, and the error pages. It co
 - Error pages: `frontend/src/layouts/pages/forbidden.page.tsx`, `frontend/src/layouts/pages/not-found.page.tsx`.
 
 ## Data and state
+
+A token change in another tab resets the session tree, query cache, connection and practice draft. Route errors use AppLoadError with a focused heading and reload action.
 
 None of its own. Layouts read `useSession()` for the header profile and `isAdmin()` for the admin link; `AppLayout` persists desktop sidebar state only in `localStorage` under `quizmate-sidebar-state`. Tablet and mobile state stay in memory. The provider, shell and menu share the public entry point `frontend/src/shared/ui/sidebar/index.ts`.
 

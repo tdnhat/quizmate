@@ -45,6 +45,7 @@ export const UI_MESSAGES = {
 		library: localize('Library', 'Thư viện'),
 		sessions: localize('Hosted sessions', 'Phiên đã tổ chức'),
 	},
+	imageUnavailable: localize('Image could not be loaded.', 'Không tải được hình ảnh.'),
 	audioUnavailable: localize('Audio could not be played.', 'Không thể phát âm thanh.'),
 	retryAudio: localize('Retry audio', 'Phát lại'),
 	common: {

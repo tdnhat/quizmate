@@ -2,15 +2,33 @@
 
 ## Aqua Pop P04–P06
 
-Used agent-browser with Vite on localhost port 3000 and the local API on port 5118. No mocked responses or request interception. The route sweep covered light and dark at 400 and 1280 px. Additional interactions used individual sessions. The 202 captured page states had no document-level horizontal overflow. This measure cannot detect clipping within a component.
+Used agent-browser against Vite on localhost port 3000 and the local API on port 5118. No mocked API responses in browser acceptance. The initial 202 captures included light and dark at 400 and 1280 px. Follow-up sessions used real local accounts, a throttled static image, a browser limited to local domains for avatar failure, and offline mode for connectivity checks.
 
-| Phase | Observed in the browser | Still open |
-| --- | --- | --- |
-| P04 | Landing answer changes, invalid room code, login from a protected Library URL and return, logout, missing upgrade token, forbidden and missing pages, mobile More, desktop rail, account and language menus, theme and development switches, grade changes | Valid, expired and reused upgrade links, broken avatar, credentials and email changes, cross-tab role revocation, session expiry and failed route imports |
-| P05 | Grade and subject onboarding persisted after reload. Restored the QA account's unset grade. Checked browse filters, empty search, subject links, leaderboard, saved card hover and focus, save to Library and unsave from Browse. Review submission returned a permission error before playing. After playing, created, edited and removed the QA review. Opened Library tabs and canceled quiz deletion. | Slow and failed cover images, pagination across multiple pages, failed save recovery, full role matrix, report drill-down and every publication state |
-| P06 | Quiz 59 exercised five answer types including drag, keyboard move, clear and reselect, navigation, 50/50 and one successful POST on double submit. Quiz 8 covered single choice, wrong, blank, retry and pass. Disconnect during submission followed by reconnect completed with one HTTP 201. Opened assignment 4. Untimed practice 17 retained the flag and choice after save, Home reload and resume. Canceled flagged submission and completed review. | Timer expiry, partial credit, no threshold, hidden answers on a live restricted result, long media and malformed content, assignment submission and physical touch devices. Direct reload during a timed attempt was inconclusive. |
+### P04
 
-Frontend build, ESLint and Tailwind checks passed. The first test run timed out in Quiz Studio's repeated publish focus test. All 508 tests across 108 files passed with a 15 second per-test limit on rerun. No test configuration was changed.
+- Checked Landing answer changes, invalid room code, registration, duplicate email, invalid credentials, email and password changes, protected Library return, logout, 403, 404, a long unknown path with heading focus, mobile More, rail, language, theme and development switches. A blocked avatar left a named account button with an initial.
+- Reproduced a stale Library after logout in another tab. After the fix the second tab opened login with its Library return URL, then loaded the teacher navigation after the other tab signed in as a teacher.
+- Offline navigation to Question Bank previously leaked a stack trace and overflowed by 127 px. Retested the localized error view and its reload action after reconnecting.
+- Missing and invalid upgrade tokens, password validation and URL cleanup were exercised. Valid, reused and expired upgrade links remain unverified in a browser. The development email sender logs only metadata. Natural seven-day session expiry, in-place role revocation and native autofill remain open.
+
+### P05
+
+- Checked anonymous, user, student, teacher, parent and admin access to Library, public quiz 8, private quiz 65 and report 2. Only the session host saw the report. Tested onboarding, filters, sorting and Back, failed review links, keyboard stars, review creation, edits and deletion. Library pagination showed item 21 of 21 and results 21–40 of 84. Created 21 temporary public quizzes through the API. Both Browse and the subject page showed items 13–22 on page two. Removed the temporary set and verified cleanup.
+- Verified save and unsave across Home, Browse, Detail and Library, including reload, hover and focus. A failed save during local API restart preserved the original action and a retry succeeded.
+- Checked public and private badges, draft 67, published quiz 65 with pending edits, archive, disabled host action, reactivation and canceled deletion. A missing cover returned 404 with the SVG still present. A slow WebP kept its 64 px slot until loaded.
+
+### P06
+
+- Quiz 59 covered five types, drag cancellation, keyboard movement, matching clear and reselect, flags and navigation. Double submission produced one HTTP 201. Quiz 8 covered single choice, blank, wrong, pass and retry. Result 107 showed two partially correct answers. Untimed practice 17 restored its flag and choice after saving and reloading Home.
+- Quiz 65 warned at 19 seconds remaining and auto-submitted at one minute. Result 118 showed completion without a threshold. Dismissing a timed reload kept the answer. Confirming started a fresh attempt as only untimed practice supports resume.
+- Exam 11 produced restricted result 117 with no score, answer, verdict icon or mascot. Practice 12 recovered after an offline submission and recorded one result. A second attempt was blocked. Released exam 2 denied another attempt. Its API error still appears in English in the Vietnamese UI.
+- Exercised long text, valid and malformed math, a large image and a missing image with retry. An emulated iPhone tap selected the radio. Physical touch and drag remain unverified.
+
+### Checks
+
+Frontend build, ESLint and Tailwind passed. All 510 tests in 109 files passed with a 15 second timeout after an earlier Studio timeout. The backend built with no warnings. Run the integration suite on .NET 8. A forced .NET 9 roll-forward failed on TestServer PipeWriter compatibility. The .NET 8 rerun passed all 762 tests.
+
+During local setup the assignment API returned 500 for an offset-form due date. A UTC timestamp with a Z suffix worked. This is a separate assignment API issue.
 
 ## Aqua Pop · Shared foundation
 

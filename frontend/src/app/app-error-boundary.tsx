@@ -22,6 +22,19 @@ interface AppErrorBoundaryState {
 	hasError: boolean;
 }
 
+export function AppLoadError({ mode = 'page' }: { mode?: 'page' | 'toast' }) {
+	return (
+		<LoadError
+			mode={mode}
+			heading="h1"
+			title={UI_MESSAGES.crash.title}
+			message={UI_MESSAGES.crash.message}
+			retryLabel={UI_MESSAGES.crash.reload}
+			onRetry={() => window.location.reload()}
+		/>
+	);
+}
+
 export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorBoundaryState> {
 	state: AppErrorBoundaryState = { hasError: false };
 
@@ -46,15 +59,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
 
 	render() {
 		if (this.state.hasError) {
-			return (
-				<LoadError
-					mode={this.props.fallbackMode ?? 'page'}
-					title={UI_MESSAGES.crash.title}
-					message={UI_MESSAGES.crash.message}
-					retryLabel={UI_MESSAGES.crash.reload}
-					onRetry={() => window.location.reload()}
-				/>
-			);
+			return <AppLoadError mode={this.props.fallbackMode} />;
 		}
 		return this.props.children;
 	}

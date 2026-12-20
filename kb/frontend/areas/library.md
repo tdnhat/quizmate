@@ -7,7 +7,7 @@ exemplar: frontend/src/features/library/hooks/library.queries.ts
 target: "features/library (authoring quizzes, saved quizzes, result history, hosted sessions)"
 owner: frontend
 status: as-built
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Owns
@@ -25,6 +25,8 @@ Below 30rem of available width, the four tabs form two rows. Keep one create act
 - Hosted Sessions receives an array from the API. The library caches the full list and slices it using the selected page size.
 
 ## Data and state
+
+Published rows with hasUnpublishedChanges show a separate warning badge. Status and visibility remain independent.
 
 - Keys: `frontend/src/features/library/hooks/library.keys.ts` (`mine(filter)`, `saved(page, pageSize)`, `savedStatus(quizId)`, `results(page, pageSize)`, `sessions()`). Every mutation in `library.queries.ts` invalidates `libraryKeys.all` and reports success through `notify.success`.
 - The URL holds the tab, filters, sort, page size and separate tab pages. Library and Manage quizzes share `frontend/src/shared/hooks/use-studio-return.ts`. Browser Back uses the original history key. Breadcrumb and archive navigation pass it as `studioReturnKey`. Focus follows the original quiz ID, then the nearest available row if filters exclude it. This position is held in memory until return or a full reload.

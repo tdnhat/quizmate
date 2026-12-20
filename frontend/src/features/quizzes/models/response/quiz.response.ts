@@ -46,6 +46,7 @@ export interface QuestionResponse {
 }
 
 export interface QuizSummaryResponse {
+	hasUnpublishedChanges?: boolean;
 	id: number;
 	title: string;
 	description: string | null;

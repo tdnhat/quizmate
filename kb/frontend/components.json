@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 344,
+    "component": 345,
     "hook": 150,
     "context": 0,
     "provider": 1,
@@ -11,7 +11,7 @@
   },
   "items": [
     {
-      "name": "AppErrorBoundary",
+      "name": "AppLoadError",
       "kind": "component",
       "file": "frontend/src/app/app-error-boundary.tsx",
       "line": 25,
@@ -24,10 +24,23 @@
       ]
     },
     {
+      "name": "AppErrorBoundary",
+      "kind": "component",
+      "file": "frontend/src/app/app-error-boundary.tsx",
+      "line": 38,
+      "default": false,
+      "area": "app-shell",
+      "layer": "app",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
       "name": "App",
       "kind": "component",
       "file": "frontend/src/app/app.tsx",
-      "line": 10,
+      "line": 12,
       "default": true,
       "area": "app-shell",
       "layer": "app",
@@ -6058,16 +6071,17 @@
       "name": "QuestionMedia",
       "kind": "component",
       "file": "frontend/src/shared/ui/question-content/index.tsx",
-      "line": 36,
+      "line": 56,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 8,
       "importedBy": [
         "question-bank",
         "quiz-sessions",
         "quiz-studio",
-        "quizzes"
+        "quizzes",
+        "shared"
       ]
     },
     {

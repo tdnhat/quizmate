@@ -4,12 +4,13 @@
     "app-shell": {
       "metrics": {
         "files": 21,
-        "lines": 2251,
+        "lines": 2273,
         "filesOver300": 1,
-        "components": 19,
+        "components": 20,
         "hooks": 1,
-        "useState": 29,
+        "useState": 30,
         "filesWithVietnamese": 3,
+        "silentCatches": 1,
         "testFiles": 5
       },
       "folders": [
@@ -35,18 +36,18 @@
     "shared": {
       "metrics": {
         "files": 133,
-        "lines": 6753,
+        "lines": 6793,
         "components": 144,
         "hooks": 12,
         "providers": 1,
         "useQuery": 1,
-        "useState": 16,
+        "useState": 17,
         "createContext": 4,
         "httpCallSites": 1,
         "toast": 4,
         "paletteClasses": 14,
-        "filesWithVietnamese": 8,
-        "testFiles": 24,
+        "filesWithVietnamese": 9,
+        "testFiles": 25,
         "unusedExports": 19,
         "unreferencedFiles": 3
       },
@@ -337,7 +338,7 @@
     "library": {
       "metrics": {
         "files": 12,
-        "lines": 1303,
+        "lines": 1312,
         "filesOver300": 1,
         "components": 5,
         "hooks": 13,
@@ -437,7 +438,7 @@
     "quizzes": {
       "metrics": {
         "files": 46,
-        "lines": 5220,
+        "lines": 5221,
         "filesOver300": 3,
         "components": 23,
         "hooks": 11,

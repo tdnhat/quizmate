@@ -1050,6 +1050,8 @@ public sealed class QuizTests(QuizMateApiFactory api)
             .ShouldHaveStatus<SaveQuizDraftResponse>(HttpStatusCode.OK);
         Assert.Equal("Published", incomplete.Status);
         Assert.True(incomplete.HasUnpublishedChanges);
+        var mine = await client.GetAsync<PagingResult<QuizSummaryResponse>>("/api/quizzes/mine");
+        Assert.True(Assert.Single(mine.Items, item => item.Id == quiz.Id).HasUnpublishedChanges);
         Assert.NotEqual(0u, incomplete.DraftVersion);
 
         await (await client.PostAsync(publishUrl, null)).ShouldHaveStatus(HttpStatusCode.BadRequest);

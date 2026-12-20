@@ -14,6 +14,8 @@ namespace QuizMate.Contracts.Quizzes.Responses
         public DateTime? UpdatedAt { get; set; }
         public DateTime? PublishedAt { get; set; }
         public int? PublishedId { get; init; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        public bool HasUnpublishedChanges { get; init; }
         public string? Thumbnail { get; set; }
         public int? TimeMinutes { get; set; }
         public int QuestionCount { get; set; }
@@ -47,6 +49,7 @@ namespace QuizMate.Contracts.Quizzes.Responses
                 UpdatedAt = quiz.UpdatedAt,
                 PublishedAt = quiz.PublishedOn,
                 PublishedId = quiz.PublishedId,
+                HasUnpublishedChanges = content.HasUnpublishedChanges,
                 Thumbnail = content.Thumbnail,
                 TimeMinutes = content.TimeMinutes,
                 QuestionCount = content.Questions.Count,

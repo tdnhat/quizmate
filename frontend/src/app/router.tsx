@@ -1,4 +1,5 @@
 import { RootProviders, RequireDevelopmentMode } from './route-providers';
+import { AppLoadError } from './app-error-boundary';
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { APP_ROUTES } from '@/config/app-routes';
@@ -103,6 +104,7 @@ const arcadeAppRoutes = [
 export const router = createBrowserRouter([
 	{
 		element: <RootProviders />,
+		errorElement: <AppLoadError />,
 		children: [
 			{
 				element: <PublicLayout />,

@@ -1,10 +1,6 @@
 import axios from 'axios';
-import {
-	API_ERROR_MESSAGES,
-	ApiError,
-	isApiError,
-	type PublishValidationError,
-} from './api-error';
+import { localize } from '@/lib/language';
+import { API_ERROR_MESSAGES, ApiError, isApiError, type PublishValidationError } from './api-error';
 
 interface ProblemDetailsPayload {
 	title?: string;
@@ -52,7 +48,15 @@ function resolveStatusMessage(
 	detail: string | undefined,
 	retryAfter: number | undefined,
 	hasFieldErrors: boolean,
+	code?: string,
 ): string {
+	if (status === 409 && code === 'DuplicateEmail')
+		return localize(detail || 'Email is already registered.', 'Email này đã được đăng ký.');
+	if (status === 409 && code === 'DuplicateUserName')
+		return localize(
+			detail || 'Username is already taken.',
+			'Tên đăng nhập này đã được sử dụng.',
+		);
 	if (status === 403) return API_ERROR_MESSAGES.forbidden;
 	if (status === 404) return API_ERROR_MESSAGES.notFound;
 	if (status === 429) return API_ERROR_MESSAGES.rateLimited(retryAfter);
@@ -101,7 +105,13 @@ export function parseAxiosErrorToApiError(error: unknown): ApiError {
 		return new ApiError({
 			status,
 			title: typeof payload.title === 'string' ? payload.title : error.message,
-			message: resolveStatusMessage(status, detail, retryAfter, Boolean(fieldErrors)),
+			message: resolveStatusMessage(
+				status,
+				detail,
+				retryAfter,
+				Boolean(fieldErrors),
+				payload.code,
+			),
 			detail,
 			code: typeof payload.code === 'string' ? payload.code : undefined,
 			fieldErrors,
