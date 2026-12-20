@@ -2506,7 +2506,7 @@
       "name": "LiveSessionPreview",
       "kind": "component",
       "file": "frontend/src/features/landing/views/live-session-preview.view.tsx",
-      "line": 6,
+      "line": 7,
       "default": false,
       "area": "landing",
       "layer": "views",
@@ -3998,7 +3998,7 @@
       "name": "AnswerInputView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/answer-input.view.tsx",
-      "line": 25,
+      "line": 26,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -4107,7 +4107,7 @@
       "name": "ResultBandView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/result-band.view.tsx",
-      "line": 8,
+      "line": 9,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -4672,9 +4672,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/icons",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "app-shell",
+        "quizzes",
         "shared"
       ]
     },
@@ -4887,10 +4888,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "app-shell",
         "arcade",
+        "landing",
         "quiz-sessions"
       ]
     },
@@ -4902,9 +4904,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "app-shell",
+        "landing",
         "quizzes",
         "shared"
       ]
@@ -5117,7 +5120,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 98,
+      "importers": 97,
       "importedBy": [
         "account",
         "analytics",

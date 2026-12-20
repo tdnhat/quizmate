@@ -49,6 +49,15 @@ describe('Landing page', () => {
 		expect(screen.getByText(M.wrong)).toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Mars' }));
 		expect(screen.getByText(M.correct)).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Mars' })).toHaveAttribute(
+			'aria-pressed',
+			'true',
+		);
+		expect(screen.getByRole('button', { name: 'Venus' })).toHaveAttribute(
+			'aria-pressed',
+			'false',
+		);
+		expect(screen.queryByText(M.wrong)).not.toBeInTheDocument();
 		await user.type(screen.getByRole('searchbox'), 'solar system');
 		await user.click(screen.getByRole('button', { name: M.browse }));
 		expect(

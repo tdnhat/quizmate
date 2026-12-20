@@ -13,8 +13,8 @@ export function ReviewSummaryView({ summary }: ReviewSummaryViewProps) {
 	return (
 		<div className="flex flex-wrap items-center gap-4 border-b border-border-default pb-4">
 			<div className="mx-auto flex flex-col items-center justify-center">
-				<div className="text-3xl font-bold text-text-primary">
-					{summary.averageRating.toFixed(1)}
+				<div className="font-display text-3xl font-extrabold tabular-nums text-text-primary">
+					{total > 0 ? summary.averageRating.toFixed(1) : REVIEWS_MESSAGES.emptyTitle}
 				</div>
 				<div className="mt-1 flex items-center gap-0.5 text-brand-on-subtle">
 					{[1, 2, 3, 4, 5].map((star) => (
@@ -48,8 +48,14 @@ export function ReviewSummaryView({ summary }: ReviewSummaryViewProps) {
 								className="h-3.5 w-3.5 fill-current text-brand-on-subtle"
 								aria-hidden="true"
 							/>
-							<Progress value={percentage} className="flex-1" />
-							<span className="w-8 text-right text-text-subtle">{count}</span>
+							<Progress
+								label={REVIEWS_MESSAGES.ratingOptionLabel(rating)}
+								value={percentage}
+								className="flex-1"
+							/>
+							<span className="min-w-8 text-right tabular-nums text-text-subtle">
+								{count}
+							</span>
 						</div>
 					);
 				})}

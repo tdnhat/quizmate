@@ -1,5 +1,17 @@
 # Frontend verification
 
+## Aqua Pop P04–P06
+
+Used agent-browser with Vite on localhost port 3000 and the local API on port 5118. No mocked responses or request interception. The route sweep covered light and dark at 400 and 1280 px. Additional interactions used individual sessions. The 202 captured page states had no document-level horizontal overflow. This measure cannot detect clipping within a component.
+
+| Phase | Observed in the browser | Still open |
+| --- | --- | --- |
+| P04 | Landing answer changes, invalid room code, login from a protected Library URL and return, logout, missing upgrade token, forbidden and missing pages, mobile More, desktop rail, account and language menus, theme and development switches, grade changes | Valid, expired and reused upgrade links, broken avatar, credentials and email changes, cross-tab role revocation, session expiry and failed route imports |
+| P05 | Grade and subject onboarding persisted after reload. Restored the QA account's unset grade. Checked browse filters, empty search, subject links, leaderboard, saved card hover and focus, save to Library and unsave from Browse. Review submission returned a permission error before playing. After playing, created, edited and removed the QA review. Opened Library tabs and canceled quiz deletion. | Slow and failed cover images, pagination across multiple pages, failed save recovery, full role matrix, report drill-down and every publication state |
+| P06 | Quiz 59 exercised five answer types including drag, keyboard move, clear and reselect, navigation, 50/50 and one successful POST on double submit. Quiz 8 covered single choice, wrong, blank, retry and pass. Disconnect during submission followed by reconnect completed with one HTTP 201. Opened assignment 4. Untimed practice 17 retained the flag and choice after save, Home reload and resume. Canceled flagged submission and completed review. | Timer expiry, partial credit, no threshold, hidden answers on a live restricted result, long media and malformed content, assignment submission and physical touch devices. Direct reload during a timed attempt was inconclusive. |
+
+Frontend build, ESLint and Tailwind checks passed. The first test run timed out in Quiz Studio's repeated publish focus test. All 508 tests across 108 files passed with a 15 second per-test limit on rerun. No test configuration was changed.
+
 ## Aqua Pop · Shared foundation
 
 Baseline frontend 1afc785b, Docker API image 1b955f179b02, localhost ports 3000 and 5118. Browser acceptance used agent-browser with real local accounts and no response interception. Gallery contains built-in examples and is used only for visual checks. See the [phase plan](../docs/aqua-pop-rollout.md) and [route matrix](../docs/aqua-pop-coverage.md).

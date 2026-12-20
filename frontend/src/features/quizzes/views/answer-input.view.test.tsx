@@ -5,6 +5,45 @@ import { AnswerInputView } from './answer-input.view';
 
 const blank = { id: 3, questionType: 'FillInTheBlank', answers: [], matchOptions: [] };
 
+const pair = {
+	id: 4,
+	answers: [
+		{ id: 1, text: 'One' },
+		{ id: 2, text: 'Two' },
+	],
+	matchOptions: ['A', 'B'],
+};
+
+it('clears only the requested match and returns focus to the select', async () => {
+	const user = userEvent.setup();
+	const onChange = vi.fn();
+	render(
+		<AnswerInputView
+			question={{ ...pair, questionType: 'Matching' }}
+			value={{ kind: 'matching', matches: { 1: 'A', 2: 'B' } }}
+			onChange={onChange}
+		/>,
+	);
+	await user.click(screen.getByRole('button', { name: 'Clear match for One' }));
+	expect(onChange).toHaveBeenCalledWith({ kind: 'matching', matches: { 2: 'B' } });
+	expect(screen.getAllByRole('combobox')[0]).toHaveFocus();
+});
+
+it('moves an answer with the keyboard handle', async () => {
+	const user = userEvent.setup();
+	const onChange = vi.fn();
+	render(
+		<AnswerInputView
+			question={{ ...pair, questionType: 'Ordering' }}
+			value={undefined}
+			onChange={onChange}
+		/>,
+	);
+	screen.getByRole('button', { name: 'Reorder One' }).focus();
+	await user.keyboard('{ArrowDown}');
+	expect(onChange).toHaveBeenCalledWith({ kind: 'ordering', answerIds: [2, 1] });
+});
+
 describe('AnswerInputView fill in the blank', () => {
 	it('submits on Enter', async () => {
 		const user = userEvent.setup();

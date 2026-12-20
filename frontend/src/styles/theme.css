@@ -437,7 +437,7 @@
 .landing-ink .landing-actions {
 	--text-default: var(--white);
 	--text-subtle: var(--ink-200);
-	--brand-default: var(--cyan-400);
+	--brand-default: var(--brand-accent);
 	--brand-strong: var(--cyan-300);
 	--text-on-brand: var(--cyan-950);
 	--focus-ring: var(--cyan-300);

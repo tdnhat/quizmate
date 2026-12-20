@@ -12,6 +12,8 @@ updated: 2026-12-19
 
 ## Owns
 
+The live preview uses the shared AnswerOption and AnswerFeedbackBanner. Changing a selection updates the verdict locally.
+
 The public home page includes navigation, a join ticket, interactive examples, a quiz creation call to action and the footer.
 
 ## Layout
