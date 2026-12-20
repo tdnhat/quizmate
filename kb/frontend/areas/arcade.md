@@ -49,3 +49,6 @@ The topic grid at `/arcade` applies filters before prioritizing unfinished sessi
 `containers/arcade-session.container.test.tsx`, `containers/arcade-pages.test.tsx`, `views/boards/boards.test.tsx` and the `utils/*.test.ts` files. Visual rows `R41`–`R48` in `tools/redesign/route-coverage.md`.
 
 For pending turns with scene `treasure-island`, the session lazy-loads TreasureBoard. The Phaser beach accepts shuffled numeric choices and emits draft IDs only. Submit through the existing container. The original board handles fallback and graded turns. See the [import example](../../../docs/arcade/treasure-island-import.json). The dev campaign save is independent.
+
+### Odd board instructions
+Only standalone numeric calculations ending in an equals sign with an optional question mark or underscore blank use single-choice copy. Prompts quoting calculations inside text retain odd-one-out instructions. Scoring and challenge revisions are unchanged.

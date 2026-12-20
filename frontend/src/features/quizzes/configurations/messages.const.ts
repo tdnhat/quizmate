@@ -99,6 +99,10 @@ export const TAKE_QUIZ_MESSAGES = {
 		'No committed result was found yet. The earlier request may still be processing—keep checking or resend safely.',
 		'Chưa thấy kết quả đã lưu. Yêu cầu trước có thể vẫn đang xử lý—bạn có thể kiểm tra lại hoặc gửi lại an toàn.',
 	),
+	submissionDeleted: localize(
+		'Your submission was recorded, but its result has been deleted.',
+		'Bài nộp đã được ghi nhận nhưng kết quả đã bị xóa.',
+	),
 	submissionCancelled: localize(
 		'The pending submission was cancelled. You can submit again now.',
 		'Đã hủy lượt nộp đang chờ. Bạn có thể nộp lại bây giờ.',

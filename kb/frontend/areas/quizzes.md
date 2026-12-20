@@ -60,3 +60,6 @@ Done for structure. Leaderboards and reviews are separate features.
 - [Page and container pattern](../patterns/page-and-container.md)
 - [Query hooks pattern](../patterns/query-hooks.md)
 - [Backend quizzes area](../../areas/quizzes.md)
+
+### Pending submissions
+A rejected resend preserves the original payload and submission key. A committed submission with an explicit null result ID means the result was deleted. Both the attempt and pre-route recovery clear the pending entry and inform the learner without opening a result page.

@@ -8,7 +8,11 @@ const M = ARCADE_MESSAGES.board;
  * `19 - 3 =`) so they are not mislabeled as "Odd one out" / "Chọn mục khác nhóm".
  */
 export function isDirectEquationPrompt(prompt: string): boolean {
-	return /=\s*(\?|_+\s*|\s*$)/.test(prompt.trim());
+	// Only a standalone calculation qualifies. Odd prompts can quote one or more equations.
+	const match = /^([^=]+)=\s*(?:\?|_+)?$/.exec(prompt.trim());
+	if (!match) return false;
+	const expression = match[1].trim();
+	return /^[\d\s()+−×÷*/.,:^-]+$/.test(expression) && /\d/.test(expression);
 }
 
 export function resolveArcadeItemCopy(item: { game: ArcadeGame; prompt: string }): {

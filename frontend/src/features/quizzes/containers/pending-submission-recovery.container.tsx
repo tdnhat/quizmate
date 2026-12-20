@@ -32,7 +32,7 @@ export interface PendingSubmissionRecoveryContainerProps {
 /**
  * Recovers an unconfirmed submission before route-level quiz/assignment gating runs.
  * Keeps the original clientSubmissionId and frozen payload until the server reports either
- * Committed (with a valid resultId) or explicitly Aborted.
+ * Committed (including a deleted result) or explicitly Aborted.
  */
 export function PendingSubmissionRecoveryContainer({
 	entry,
@@ -62,6 +62,10 @@ export function PendingSubmissionRecoveryContainer({
 			if (status.status === 'Committed') {
 				if (typeof status.resultId === 'number' && status.resultId > 0) {
 					goToResult(status.resultId);
+				} else if (status.resultId === null) {
+					clearPendingSubmission(entry.userId, entry.scopeKey);
+					onCleared();
+					notify.info(TAKE_QUIZ_MESSAGES.submissionDeleted);
 				} else {
 					notify.error(TAKE_QUIZ_MESSAGES.verifySubmission);
 				}
@@ -113,6 +117,10 @@ export function PendingSubmissionRecoveryContainer({
 			if (status.status === 'Committed') {
 				if (typeof status.resultId === 'number' && status.resultId > 0) {
 					goToResult(status.resultId);
+				} else if (status.resultId === null) {
+					clearPendingSubmission(entry.userId, entry.scopeKey);
+					onCleared();
+					notify.info(TAKE_QUIZ_MESSAGES.submissionDeleted);
 				} else {
 					notify.error(TAKE_QUIZ_MESSAGES.verifySubmission);
 				}

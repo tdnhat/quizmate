@@ -10,6 +10,8 @@ describe('resolveArcadeItemCopy', () => {
 		'19 - 3 = ?',
 		'4 × 5 = ___',
 		'12 ÷ 3 =',
+		' (2 + 3) × 4 = ? ',
+		'−1,5 + 3 = ___',
 	])('treats direct equation prompt %s authored as odd as single-choice copy', (prompt) => {
 		expect(isDirectEquationPrompt(prompt)).toBe(true);
 		expect(resolveArcadeItemCopy({ game: 'odd', prompt })).toEqual({
@@ -20,6 +22,10 @@ describe('resolveArcadeItemCopy', () => {
 
 	it.each([
 		'Which number is not prime?',
+		'Which equation differs? 2 + 2 = ? or 3 + 1 = ?',
+		'Chọn phép tính khác nhóm: 16 + 3 = ?',
+		'2 + 2 = ?; 3 + 1 = ?',
+		'2 + 2 = ? Which is different?',
 		'Tìm số khác nhóm',
 		'Chọn mục khác nhóm: 2, 4, 5, 8',
 	])('preserves odd-one-out copy for real odd prompt %s', (prompt) => {

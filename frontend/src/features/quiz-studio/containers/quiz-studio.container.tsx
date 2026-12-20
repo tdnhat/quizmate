@@ -201,7 +201,11 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 		if (!focusRequest) return;
 		const { index, path } = focusRequest;
 		const isSettingsField = path === 'primaryTopicId' || path === 'subjectId' || path === 'gradeId';
-		if (isSettingsField && !settingsOpen) return;
+		if (isSettingsField && !settingsOpen) {
+			setFocusRequest(undefined);
+			return;
+		}
+		let gradeObserver: MutationObserver | undefined;
 		let attempts = 0;
 		let frame = 0;
 		const tryFocus = () => {
@@ -212,6 +216,23 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 					? 'grade'
 					: path === 'gradeId' ? 'grade' : path === 'subjectId' ? 'subject' : 'topic';
 				const target = document.getElementById('studio-' + targetField);
+				if (
+					targetField === 'grade' &&
+					(target instanceof HTMLButtonElement || target instanceof HTMLSelectElement) &&
+					target.disabled
+				) {
+					// Wait for the actual query, without taking focus back from a user who tabbed away.
+					const heading = document.getElementById('studio-settings-heading');
+					heading?.focus();
+					gradeObserver = new MutationObserver(() => {
+						if (target.disabled) return;
+						gradeObserver?.disconnect();
+						if (document.activeElement === heading) target.focus();
+						setFocusRequest(undefined);
+					});
+					gradeObserver.observe(target, { attributes: true, attributeFilter: ['disabled'] });
+					return;
+				}
 				const disabled =
 					target instanceof HTMLButtonElement || target instanceof HTMLSelectElement
 						? target.disabled
@@ -238,7 +259,10 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 			setFocusRequest(undefined);
 		};
 		frame = window.requestAnimationFrame(tryFocus);
-		return () => window.cancelAnimationFrame(frame);
+		return () => {
+			window.cancelAnimationFrame(frame);
+			gradeObserver?.disconnect();
+		};
 	}, [focusRequest, form, settingsOpen]);
 
 	const showInvalid: SubmitErrorHandler<QuizStudioFormValues> = (errors) => {
@@ -675,7 +699,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 						actions={
 							<>
 								<Button type="button" variant="outline" size="sm" className="min-h-11"
-									disabled={busy} onClick={() => setSettingsOpen(true)}>
+									disabled={busy} onClick={() => revealField(null, 'gradeId')}>
 									<Settings aria-hidden="true" />
 									{QUIZ_STUDIO_MESSAGES.chooseGradeSubject}
 								</Button>
@@ -735,7 +759,7 @@ function QuizStudioContent({ mode }: QuizStudioContainerProps) {
 			/>
 			<Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
 				<SheetContent className="w-full gap-0 bg-surface sm:max-w-lg">
-					<SheetTitle className="shrink-0 border-b border-border-default py-4 pr-14 pl-5 text-lg text-text-primary">
+					<SheetTitle id="studio-settings-heading" tabIndex={-1} className="shrink-0 border-b border-border-default py-4 pr-14 pl-5 text-lg text-text-primary">
 						{QUIZ_STUDIO_MESSAGES.settings}
 					</SheetTitle>
 					<StudioSettingsPanelContainer

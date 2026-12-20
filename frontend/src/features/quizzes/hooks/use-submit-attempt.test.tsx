@@ -227,7 +227,7 @@ describe('useSubmitAttempt idempotency & reload recovery', () => {
 		expect(statusSpy).not.toHaveBeenCalled();
 	});
 
-	it('stays uncertain when abort returns Committed without resultId or unexpected status', async () => {
+	it('keeps a rejected resend until abort confirms a deleted result', async () => {
 		const scopeKey = buildSubmissionScopeKey({ quizId: 10, publishedId: 55 });
 		const pendingKey = '44444444-5555-4666-8777-888888888888';
 		savePendingSubmission({
@@ -250,8 +250,8 @@ describe('useSubmitAttempt idempotency & reload recovery', () => {
 		});
 		const abortSpy = vi
 			.spyOn(quizzesApi, 'abortSubmission')
-			.mockResolvedValueOnce({ status: 'Committed', resultId: null })
-			.mockResolvedValueOnce({ status: 'NotFound', resultId: null });
+			.mockResolvedValueOnce({ status: 'NotFound', resultId: null })
+			.mockResolvedValueOnce({ status: 'Committed', resultId: null });
 
 		const { wrapper } = createWrapper();
 		const { result } = renderHook(
@@ -260,6 +260,16 @@ describe('useSubmitAttempt idempotency & reload recovery', () => {
 		);
 
 		await waitFor(() => expect(result.current.uncertain && !result.current.checking).toBe(true));
+
+		const pending = loadPendingSubmission(42, scopeKey);
+		vi.spyOn(quizzesApi, 'submitResult').mockRejectedValueOnce(
+			new ApiError({ title: 'Forbidden', message: 'Forbidden', status: 403, isNetworkError: false }),
+		);
+		await act(async () => {
+			await result.current.resendSubmission();
+		});
+		expect(loadPendingSubmission(42, scopeKey)?.payload).toEqual(pending?.payload);
+		expect(result.current.hasFrozenPayload).toBe(true);
 
 		await act(async () => {
 			await result.current.abortPendingSubmission();
@@ -272,8 +282,9 @@ describe('useSubmitAttempt idempotency & reload recovery', () => {
 			await result.current.abortPendingSubmission();
 		});
 		expect(abortSpy).toHaveBeenCalledTimes(2);
-		expect(result.current.uncertain).toBe(true);
-		expect(loadPendingSubmission(42, scopeKey)?.clientSubmissionId).toBe(pendingKey);
+		expect(result.current.uncertain).toBe(false);
+		expect(result.current.hasFrozenPayload).toBe(false);
+		expect(loadPendingSubmission(42, scopeKey)).toBeNull();
 	});
 
 	it('flags storageUnavailable when sessionStorage.setItem fails and still allows in-memory retry', async () => {

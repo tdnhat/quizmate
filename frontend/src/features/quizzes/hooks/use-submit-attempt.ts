@@ -126,6 +126,9 @@ export function useSubmitAttempt({
 				if (status.status === 'Committed') {
 					if (typeof status.resultId === 'number' && status.resultId > 0) {
 						goToResult(status.resultId);
+					} else if (status.resultId === null) {
+						resetToFreshKey();
+						notify.info(M.submissionDeleted);
 					} else {
 						setUncertain(true);
 						notify.error(M.verifySubmission);
@@ -167,7 +170,7 @@ export function useSubmitAttempt({
 	}, [userId, scopeKey, checkSubmission]);
 
 	const executeSubmit = useCallback(
-		async (payload: SubmitResultRequest) => {
+		async (payload: SubmitResultRequest, isResend = false) => {
 			if (userId) {
 				const saved = savePendingSubmission({
 					userId,
@@ -193,8 +196,11 @@ export function useSubmitAttempt({
 					await checkSubmission(payload.clientSubmissionId);
 					return true;
 				}
-				clearPending();
-				frozenPayloadRef.current = null;
+				// A rejected resend says nothing about the original in-flight request.
+				if (!isResend) {
+					clearPending();
+					frozenPayloadRef.current = null;
+				}
 				notify.error(error);
 				return false;
 			}
@@ -227,7 +233,7 @@ export function useSubmitAttempt({
 	const resendSubmission = async () => {
 		if (checking || aborting || submittedRef.current || !frozenPayloadRef.current) return;
 		submittedRef.current = true;
-		await executeSubmit(frozenPayloadRef.current);
+		await executeSubmit(frozenPayloadRef.current, true);
 	};
 
 	const abortPendingSubmission = async () => {
@@ -238,8 +244,11 @@ export function useSubmitAttempt({
 			if (status.status === 'Committed') {
 				if (typeof status.resultId === 'number' && status.resultId > 0) {
 					goToResult(status.resultId);
+				} else if (status.resultId === null) {
+					resetToFreshKey();
+					notify.info(M.submissionDeleted);
 				} else {
-					// Missing resultId cannot confirm navigation or safe reset; stay uncertain.
+					// Malformed resultId cannot confirm navigation or safe reset; stay uncertain.
 					setUncertain(true);
 					notify.error(M.verifySubmission);
 				}

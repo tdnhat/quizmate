@@ -1034,7 +1034,7 @@ describe('QuizStudioContainer', () => {
 		expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
 	});
 
-	it('focuses grade select instead of disabled subject when revealing subjectId without a grade', async () => {
+	it.each(['checklist', 'shortcut', 'tab away'])('handles delayed grade focus via %s', async (scenario) => {
 		const user = userEvent.setup();
 		vi.spyOn(curriculumApi, 'listCurriculums').mockResolvedValue([
 			{
@@ -1049,7 +1049,13 @@ describe('QuizStudioContainer', () => {
 				createdAt: '2026-12-01T00:00:00Z',
 			},
 		]);
-		const gradesSpy = vi.spyOn(curriculumApi, 'listGrades').mockResolvedValue([
+		let releaseGrades!: () => void;
+		const loading = new Promise<void>((resolve) => { releaseGrades = resolve; });
+		const gradesSpy = vi.spyOn(curriculumApi, 'listGrades').mockImplementation(async () => {
+			await loading;
+			return grades;
+		});
+		const grades: Awaited<ReturnType<typeof curriculumApi.listGrades>> = [
 			{
 				id: 10,
 				curriculumId: 1,
@@ -1063,7 +1069,7 @@ describe('QuizStudioContainer', () => {
 				subjectCount: 1,
 				createdAt: '2026-12-01T00:00:00Z',
 			},
-		]);
+		];
 
 		const queryClient = new QueryClient({
 			defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -1078,15 +1084,21 @@ describe('QuizStudioContainer', () => {
 			</QueryClientProvider>,
 		);
 
-		await user.click(
-			await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }),
-		);
-		await user.click(await screen.findByRole('button', { name: /Select a subject|Chọn môn học/i }));
-
-		await waitFor(() => {
-			expect(gradesSpy).toHaveBeenCalled();
-			expect(document.getElementById('studio-grade')).toHaveFocus();
-		});
+		if (scenario === 'checklist') {
+			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.checkBeforePublish }));
+			await user.click(await screen.findByRole('button', { name: /Select a subject|Chọn môn học/i }));
+		} else {
+			await user.click(await screen.findByRole('button', { name: QUIZ_STUDIO_MESSAGES.chooseGradeSubject }));
+		}
+		await waitFor(() => expect(document.getElementById('studio-settings-heading')).toHaveFocus());
+		await waitFor(() => expect(gradesSpy).toHaveBeenCalled());
+		const grade = document.getElementById('studio-grade');
+		expect(grade).toBeDisabled();
+		if (scenario === 'tab away') await user.tab();
+		const expected = scenario === 'tab away' ? document.activeElement : grade;
+		releaseGrades();
+		await waitFor(() => expect(grade).toBeEnabled());
+		expect(expected).toHaveFocus();
 	});
 
 	it('only reports saved after the latest edited content is confirmed by the server', async () => {

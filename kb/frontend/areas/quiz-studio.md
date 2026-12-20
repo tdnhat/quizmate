@@ -54,3 +54,6 @@ Both routes sit under `RequireAuth` + `AppLayout`. Editing a quiz the user does 
 - [Backend draft/publish pattern](../../patterns/draft-publish.md)
 - [API errors and feedback pattern](../patterns/api-errors-and-feedback.md)
 - [Realtime subscription pattern](../patterns/realtime-subscription.md)
+
+### Grade shortcut
+The grade shortcut requests focus on the grade selector. If disabled during loading, the settings title holds focus until the selector becomes available. Moving focus elsewhere cancels the transfer.
