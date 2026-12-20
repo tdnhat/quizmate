@@ -43,6 +43,39 @@ function isFieldErrorsRecord(value: unknown): value is Record<string, string[]> 
 	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
+function localizeBusinessDetail(detail: string): string | undefined {
+	switch (detail.trim()) {
+		case "This exam's answers have been released, so it no longer accepts submissions.":
+			return localize(
+				detail,
+				'Đáp án bài kiểm tra đã được công bố nên không còn nhận bài nộp.',
+			);
+		case 'This assignment is closed and no longer accepts submissions.':
+			return localize(detail, 'Bài tập này đã đóng và không còn nhận bài nộp.');
+		case 'This assignment has not started yet.':
+			return localize(detail, 'Bài tập này chưa đến giờ mở.');
+		case 'You have reached the maximum number of attempts for this assignment.':
+			return localize(detail, 'Bạn đã dùng hết số lượt làm cho bài tập này.');
+		case 'Your attempt count has changed. Check your latest submission before trying again.':
+			return localize(
+				detail,
+				'Số lượt làm đã thay đổi. Hãy kiểm tra bài nộp mới nhất trước khi thử lại.',
+			);
+		case "This quiz is assigned to you as an exam. Take it from the assignment until the exam's answers are released.":
+			return localize(
+				detail,
+				'Bài này đang được giao ở chế độ kiểm tra. Hãy làm từ mục Bài tập cho đến khi đáp án được công bố.',
+			);
+		case "Students have already seen this assignment's answers, so this change cannot hide them again.":
+			return localize(
+				detail,
+				'Học sinh đã xem đáp án bài tập này nên không thể ẩn đáp án lại.',
+			);
+		default:
+			return undefined;
+	}
+}
+
 function resolveStatusMessage(
 	status: number,
 	detail: string | undefined,
@@ -62,6 +95,10 @@ function resolveStatusMessage(
 	if (status === 429) return API_ERROR_MESSAGES.rateLimited(retryAfter);
 	if (status >= 500) return API_ERROR_MESSAGES.serverError;
 	if (hasFieldErrors && detail) return detail;
+	if ((status === 400 || status === 409) && detail) {
+		const localized = localizeBusinessDetail(detail);
+		if (localized) return localized;
+	}
 	if (detail && detail.trim().length > 0) return detail;
 	return API_ERROR_MESSAGES.businessFallback;
 }

@@ -10,6 +10,8 @@ import {
 	savePendingSubmission,
 	TAKE_QUIZ_MESSAGES,
 } from '@/features/quizzes';
+import { ASSIGNMENT_MESSAGES } from '../configurations/messages.const';
+import type { Assignment } from '../models/response/assignment.response';
 import { assignmentsApi } from '../api/assignments.api';
 import AssignmentTakeContainer from './assignment-take.container';
 
@@ -117,5 +119,43 @@ describe('AssignmentTakeContainer pending recovery before gating', () => {
 		expect(loadPendingSubmission(42, scopeKey)?.clientSubmissionId).toBe(pendingKey);
 
 		clearPendingSubmission(42, scopeKey);
+	});
+
+	it('blocks a released exam with a localized message before calling api.take', async () => {
+		const releasedExam: Assignment = {
+			id: 2,
+			classroomId: 1,
+			classroomName: 'Class 1',
+			quizId: 10,
+			publishedId: 55,
+			quizTitle: 'Exam 1',
+			createdById: 99,
+			title: 'Midterm',
+			instructions: null,
+			targetType: 'WholeClass',
+			targetGroupId: null,
+			targetGroupName: null,
+			targetStudentIds: [],
+			mode: 'Exam',
+			status: 'Published',
+			startAt: '2026-12-01T00:00:00Z',
+			dueAt: '2026-12-05T00:00:00Z',
+			maxAttempts: 2,
+			shuffleQuestions: false,
+			shuffleAnswers: false,
+			showCorrectAnswersAfterDue: true,
+			myAttemptCount: 0,
+			myLatestResultId: null,
+			canManage: false,
+			submissionCount: 0,
+			createdAt: '2026-12-01T00:00:00Z',
+		};
+		vi.spyOn(assignmentsApi, 'detail').mockResolvedValue(releasedExam);
+		const takeSpy = vi.spyOn(assignmentsApi, 'take');
+
+		renderAssignmentTake(2);
+
+		expect(await screen.findByText(ASSIGNMENT_MESSAGES.releasedBlocked)).toBeInTheDocument();
+		expect(takeSpy).not.toHaveBeenCalled();
 	});
 });

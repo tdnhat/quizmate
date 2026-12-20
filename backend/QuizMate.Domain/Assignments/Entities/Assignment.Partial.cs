@@ -67,6 +67,8 @@ namespace QuizMate.Domain.Assignments.Entities
             , DateTime now
             , bool hasAttempts)
         {
+            startAt = NormalizeUtc(startAt);
+            dueAt = NormalizeUtc(dueAt);
             EnsureAnswersStayRevealed(IsAnswersRevealed(mode, showCorrectAnswersAfterDue, Status, dueAt, now), now, hasAttempts);
 
             ApplySettings(title
@@ -117,6 +119,9 @@ namespace QuizMate.Domain.Assignments.Entities
             {
                 throw new BadRequestException("Invalid assignment mode.");
             }
+
+            startAt = NormalizeUtc(startAt);
+            dueAt = NormalizeUtc(dueAt);
 
             if (startAt.HasValue && dueAt.HasValue && dueAt.Value <= startAt.Value)
             {
@@ -234,6 +239,16 @@ namespace QuizMate.Domain.Assignments.Entities
             mode == AssignmentMode.Practice
             || (showCorrectAnswersAfterDue
                 && (status == AssignmentStatus.Closed || (dueAt.HasValue && now >= dueAt.Value)));
+
+        private static DateTime? NormalizeUtc(DateTime? value) =>
+            value.HasValue
+                ? value.Value.Kind switch
+                {
+                    DateTimeKind.Utc => value.Value,
+                    DateTimeKind.Local => value.Value.ToUniversalTime(),
+                    _ => DateTime.SpecifyKind(value.Value, DateTimeKind.Utc),
+                }
+                : null;
 
         private void EnsureAnswersStayRevealed(bool revealedAfterChange, DateTime now, bool hasAttempts)
         {

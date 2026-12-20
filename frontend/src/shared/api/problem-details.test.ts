@@ -1,5 +1,5 @@
 import { AxiosError, AxiosHeaders } from 'axios';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { API_ERROR_MESSAGES } from './api-error';
 import { parseAxiosErrorToApiError } from './problem-details';
 
@@ -88,5 +88,25 @@ describe('parseAxiosErrorToApiError', () => {
 		const apiErr = parseAxiosErrorToApiError(err);
 		expect(apiErr.isNetworkError).toBe(true);
 		expect(apiErr.message).toBe(API_ERROR_MESSAGES.networkError);
+	});
+
+	it('localizes known assignment and exam conflict messages when Vietnamese is active', async () => {
+		vi.resetModules();
+		vi.doMock('@/lib/language', () => ({
+			isVietnamese: true,
+			localize: (_en: string, viText: string) => viText,
+		}));
+		const { parseAxiosErrorToApiError: parseVi } = await import('./problem-details');
+		const err = makeAxiosResponseError(409, {
+			title: 'Conflict',
+			detail: "This exam's answers have been released, so it no longer accepts submissions.",
+		});
+		const apiErr = parseVi(err);
+		expect(apiErr.status).toBe(409);
+		expect(apiErr.message).toBe(
+			'Đáp án bài kiểm tra đã được công bố nên không còn nhận bài nộp.',
+		);
+		vi.doUnmock('@/lib/language');
+		vi.resetModules();
 	});
 });
