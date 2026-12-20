@@ -1,4 +1,5 @@
 import { Joystick } from '../games/treasure-island/joystick';
+import { IslandAchievements } from '../views/island-achievements.view';
 import { useEffect, useRef, useState } from 'react';
 import { arcadeApi } from '../api/arcade.api';
 import { createWriter, restore, snapshot } from '../games/treasure-island/cloud';
@@ -9,6 +10,8 @@ import { useSession } from '@/shared/auth/use-session';
 import { APP_ROUTES } from '@/config/app-routes';
 import {
 	levels,
+	checkpointLabel,
+	islandSaveKey,
 	read,
 	fresh,
 	complete,
@@ -38,9 +41,9 @@ export default function TreasurePage() {
 	const { user, isLoading, isSessionPaused } = useSession();
 	if (isLoading || isSessionPaused) return <main className="ti">Đang mở bản đồ…</main>;
 	const id = user?.id ?? 'guest';
-	const saveSlot = 'quizmate.arcade.treasure-island.v1.' + id;
-	if (campaign) return <Campaign key={id} storageKey={saveSlot} />;
-	return <Adventure key={id} storageKey={saveSlot} />;
+	const saveSlot = islandSaveKey(id, campaign ? 'campaign' : 'dev');
+	if (campaign) return <Campaign key={saveSlot} storageKey={saveSlot} />;
+	return <Adventure key={saveSlot} storageKey={saveSlot} />;
 }
 
 function Campaign({ storageKey }: { storageKey: string }) {
@@ -93,10 +96,12 @@ function Campaign({ storageKey }: { storageKey: string }) {
 						<button onClick={() => setChoice('remote')}>
 							Máy chủ · {remote.stars.filter(Boolean).length}/5 đảo ·{' '}
 							{remote.coins.flat().length} xu
+							<span className="block">{checkpointLabel(remote.run)}</span>
 						</button>
 						<button onClick={() => setChoice('local')}>
 							Máy này · {local.stars.filter(Boolean).length}/5 đảo ·{' '}
 							{local.coins.flat().length} xu
+							<span className="block">{checkpointLabel(local.run)}</span>
 						</button>
 					</>
 				) : (
@@ -242,6 +247,7 @@ function Adventure({
 				if (screen === 'play') pause();
 				else if (screen === 'pause') resume();
 				else if (screen === 'settings') set(back);
+				else if (screen === 'new') set('menu');
 				else if (screen === 'map') set(playing ? 'pause' : 'menu');
 			}
 			if (e.code === 'KeyM' && screen === 'play') pause('map');
@@ -259,6 +265,12 @@ function Adventure({
 		opt[k] = value;
 		persist(false);
 	}
+	useEffect(() => {
+		if (screen === 'play') return;
+		const panel = root.current?.querySelector<HTMLElement>('.ti-card, .ti-title');
+		panel?.focus({ preventScroll: true });
+		panel?.scrollTo(0, 0);
+	}, [screen]);
 	const i = last.current;
 	const finished = save.stars.filter(Boolean).length;
 	return (
@@ -278,7 +290,7 @@ function Adventure({
 							Toàn màn hình
 						</button>
 					</nav>
-					<div className="ti-title">
+					<div className="ti-title" tabIndex={-1}>
 						<small>QUIZMATE &nbsp; ✦ &nbsp; ARCADE</small>
 						<h1>
 							Treasure
@@ -413,7 +425,7 @@ function Adventure({
 				</>
 			)}
 			{screen !== 'play' && screen !== 'menu' && (
-				<section className="ti-card">
+				<section className="ti-card" tabIndex={-1}>
 					{screen === 'pause' && (
 						<>
 							<small>MÀN {pad(i)}</small>
@@ -538,8 +550,7 @@ function Adventure({
 						<>
 							<small>ĐÃ TÌM THẤY MẢNH BẢN ĐỒ {pad(i)}</small>
 							<h2>{levels[i].name}</h2>
-							<div className="ti-stars">{stars(save.stars[i])}</div>
-							<p>Qua màn · Đủ 3 xu · Đúng ngay lần đầu</p>
+							<IslandAchievements mask={save.stars[i]} />
 							<button className="gold" onClick={() => begin(i + 1)}>
 								Màn tiếp theo
 							</button>

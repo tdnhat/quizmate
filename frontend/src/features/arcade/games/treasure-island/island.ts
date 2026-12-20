@@ -132,6 +132,11 @@ export interface Run {
 	coins: number[];
 }
 export const start = (level: number): Run => ({ level, stage: 0, misses: [0, 0, 0], coins: [] });
+export function checkpointLabel(run?: Pick<Run, 'level' | 'stage' | 'solved'> | null) {
+	if (!run) return 'Không có lượt đang chơi';
+	const solved = run.solved?.length ?? run.stage;
+	return `Đảo ${run.level + 1} · Đã giải ${solved}/3 thử thách`;
+}
 export interface Save {
 	options: Options;
 	stars: number[];
@@ -145,6 +150,12 @@ export const fresh = (): Save => ({
 	coins: levels.map(() => []),
 	ended: false,
 });
+export function islandSaveKey(id: number | string, mode: 'campaign' | 'dev'): string {
+	// Existing campaigns must keep their original key. DEV never reads or migrates it.
+	const prefix = mode === 'campaign' ? 'quizmate.arcade' : 'quizmate.arcade.dev';
+	return `${prefix}.treasure-island.v1.${id}`;
+}
+
 export function read(key: string): Save {
 	try {
 		const s: Save = JSON.parse(localStorage.getItem(key) ?? 'null');

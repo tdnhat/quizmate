@@ -7,7 +7,7 @@ import { APP_ROUTES } from '@/config/app-routes';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/format';
 import { parseEntityId } from '@/lib/entity-id';
-import { BarChart3, CheckCircle2 } from '@/shared/icons';
+import { BarChart3, CheckCircle2, XCircle, Clock } from '@/shared/icons';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -139,18 +139,27 @@ export function SessionReportContainer() {
 									<CardTitle className="text-base text-text-primary">
 										{q.index + 1}. {q.text}
 									</CardTitle>
-									<div className="flex flex-wrap gap-2 text-xs">
-										<Badge className="bg-success-subtle text-success-foreground hover:bg-success-subtle">
+									<div className="flex flex-wrap gap-2 text-xs tabular-nums">
+										<Badge variant="secondary">
+											<CheckCircle2
+												aria-hidden="true"
+												className="size-4 text-success-foreground"
+											/>
 											{QUIZ_SESSIONS_MESSAGES.report.correctLabel(
 												q.correctCount,
 											)}
 										</Badge>
-										<Badge className="bg-danger-subtle text-danger-foreground hover:bg-danger-subtle">
+										<Badge variant="secondary">
+											<XCircle
+												aria-hidden="true"
+												className="size-4 text-danger-foreground"
+											/>
 											{QUIZ_SESSIONS_MESSAGES.report.incorrectLabel(
 												q.incorrectCount,
 											)}
 										</Badge>
 										<Badge variant="secondary">
+											<Clock aria-hidden="true" className="size-4" />
 											{QUIZ_SESSIONS_MESSAGES.report.unansweredLabel(
 												q.unansweredCount,
 											)}
@@ -211,7 +220,6 @@ export function SessionReportContainer() {
 													value={pct}
 													variant={ans.isCorrect ? 'success' : 'neutral'}
 													label={ans.text}
-													className="h-2"
 												/>
 											</div>
 										);

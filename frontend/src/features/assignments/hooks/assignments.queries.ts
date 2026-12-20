@@ -5,7 +5,7 @@ import { quizzesKeys } from '@/features/quizzes';
 import { useSession } from '@/shared/auth/use-session';
 import { notify } from '@/shared/notify';
 import { assignmentsApi as api } from '../api/assignments.api';
-import { canStart } from '../configurations/assignment.schema';
+import { availability, canStart } from '../configurations/assignment.schema';
 import { ASSIGNMENT_MESSAGES as M } from '../configurations/messages.const';
 import type { AssignmentFilter, AssignmentInput } from '../models/request/assignment.request';
 import { assignmentKeys as keys } from './assignments.keys';
@@ -40,12 +40,14 @@ export function useAssignmentAttempt(id: number, user: number, enabled = true) {
 		queryKey: keys.take(user, id),
 		queryFn: async () => {
 			const assignment = await api.detail(id);
-			if (
-				assignment.canManage ||
-				(assignment.maxAttempts !== null &&
-					assignment.myAttemptCount >= assignment.maxAttempts)
-			)
+			if (!canStart(assignment)) {
+				const state = availability(assignment);
+				if (state === M.released) throw new Error(M.releasedBlocked);
+				if (state === M.closed) throw new Error(M.closedBlocked);
+				if (state === M.scheduled) throw new Error(M.scheduledBlocked);
+				if (state === M.limit) throw new Error(M.limitBlocked);
 				throw new Error(M.blocked);
+			}
 			const quiz = await api.take(id);
 			if (quiz.publishedId !== assignment.publishedId || quiz.id !== assignment.quizId)
 				throw new Error(M.wrongVersion);

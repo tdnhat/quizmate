@@ -260,7 +260,21 @@ export function AssignmentForm({
 				<p className="text-sm">{M.local}</p>
 				{(['startAt', 'dueAt'] as const).map((name) => (
 					<FormField key={name} control={control} name={name} label={M[name]}>
-						{(field, p) => <Input {...field} {...p} type="datetime-local" step={1} />}
+						{(field, p) => (
+							<Input
+								{...field}
+								{...p}
+								type="datetime-local"
+								step={1}
+								onChange={(event) => {
+									field.onChange(event);
+									// The schema attaches the interval error to the deadline.
+									if (name === 'startAt' && form.getValues('dueAt')) {
+										void form.trigger('dueAt');
+									}
+								}}
+							/>
+						)}
 					</FormField>
 				))}
 				<FormField control={control} name="maxAttempts" label={M.maxAttempts}>

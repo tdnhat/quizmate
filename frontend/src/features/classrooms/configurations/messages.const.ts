@@ -128,6 +128,11 @@ export const CLASSROOM_MESSAGES = {
 	chooseQuiz: localize('Select a quiz', 'Chọn bài'),
 	classCode: localize('Join code', 'Mã lớp'),
 	codeHint: localize('4–12 letters or numbers.', '4–12 chữ cái hoặc chữ số.'),
+	copyCode: localize('Copy join code', 'Sao chép mã lớp'),
+	copied: localize('Join code copied', 'Đã sao chép mã lớp'),
+	copyFailed: localize('Could not copy. Select the code manually.', 'Không sao chép được. Hãy chọn mã thủ công.'),
+	alreadyJoined: localize('You are already a member of this classroom.', 'Bạn đã tham gia lớp này.'),
+	pendingJoin: localize('Your request is awaiting approval.', 'Yêu cầu tham gia lớp đang chờ duyệt.'),
 	joinNotFound: localize(
 		'No classroom found with this code. Check it again or ask your teacher.',
 		'Không tìm thấy lớp với mã này; hãy kiểm tra lại hoặc hỏi giáo viên.',

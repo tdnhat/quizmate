@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type SubjectResponse, useCurriculums, useGrades } from '@/features/curriculum';
@@ -43,6 +44,13 @@ export function SubjectFormContainer({
 	const curriculums = useCurriculums();
 	const grades = useGrades(curriculumId || undefined);
 
+	// Wait until the pending field is enabled again before directing focus to it.
+	const { errors, isSubmitting } = form.formState;
+	const { setFocus } = form;
+	useEffect(() => {
+		if (!isSubmitting && errors.name?.type === 'server') setFocus('name');
+	}, [isSubmitting, errors.name, setFocus]);
+
 	const handleSubmit = form.handleSubmit(async (values) => {
 		try {
 			await saveMutation.mutateAsync({
@@ -55,7 +63,7 @@ export function SubjectFormContainer({
 				if (error.status === 409) {
 					form.setError('name', {
 						type: 'server',
-						message: error.message || SUBJECT_FORM_MESSAGES.duplicateNameError,
+						message: SUBJECT_FORM_MESSAGES.duplicateNameError,
 					});
 					return;
 				}

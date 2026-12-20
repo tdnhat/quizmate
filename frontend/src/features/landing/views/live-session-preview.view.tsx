@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button } from '@/shared/ui/button';
+import { AnswerOption } from '@/shared/ui/answer-option';
+import { AnswerFeedbackBanner } from '@/shared/ui/answer-feedback';
 import { QuestionContent } from '@/shared/ui/question-content';
 import { LANDING_MESSAGES as M } from '../configurations/messages.const';
 
@@ -15,21 +16,23 @@ export function LiveSessionPreview() {
 			</div>
 			<div className="grid grid-cols-2 gap-2">
 				{M.previewOptions.map((option, i) => (
-					<Button
-						type="button"
+					<AnswerOption
 						key={option}
-						variant={answer === i ? 'default' : 'outline'}
-						aria-pressed={answer === i}
-						className="min-h-11"
-						onClick={() => setAnswer(i)}
-					>
-						{option}
-					</Button>
+						text={option}
+						compact
+						selected={answer === i}
+						onSelect={() => setAnswer(i)}
+					/>
 				))}
 			</div>
-			<p role="status" className="min-h-5 text-sm text-text-subtle">
-				{answer === undefined ? null : answer === 0 ? M.correct : M.wrong}
-			</p>
+			<div className="min-h-16">
+				{answer !== undefined && (
+					<AnswerFeedbackBanner
+						verdict={answer === 0 ? 'correct' : 'wrong'}
+						title={answer === 0 ? M.correct : M.wrong}
+					/>
+				)}
+			</div>
 		</fieldset>
 	);
 }

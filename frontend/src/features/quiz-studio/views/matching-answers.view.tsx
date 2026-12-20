@@ -61,7 +61,7 @@ export function MatchingAnswersView({ rows, disabled, onConnect, onMove, onRemov
 					<div className="grid min-w-0 flex-1 grid-cols-1 gap-1 @lg:grid-cols-2">
 						<div className="flex min-w-0 items-center gap-1">
 							<Button type="button" variant={active === i ? 'default' : 'outline'}
-								className="min-h-11 min-w-11 shrink-0 cursor-grab px-2"
+								className="min-h-11 min-w-11 shrink-0 px-2 enabled:cursor-grab enabled:active:cursor-grabbing disabled:cursor-not-allowed"
 								aria-label={copy.select(i + 1)} aria-pressed={active === i}
 								disabled={disabled} draggable={!disabled}
 								onDragStart={(event) => {

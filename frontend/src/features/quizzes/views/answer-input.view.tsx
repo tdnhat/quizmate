@@ -1,8 +1,9 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { cn } from '@/lib/cn';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
 import { IconButton } from '@/shared/ui/icon-button';
 import { AnswerOption } from '@/shared/ui/answer-option';
-import { ArrowDown, ArrowUp } from '@/shared/icons';
+import { ArrowDown, ArrowUp, GripVertical, X } from '@/shared/icons';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -71,7 +72,9 @@ function AnswerInputBody({
 								multiple={question.questionType === 'MultipleChoice'}
 								compact={liveTiles}
 								disabled={disabled}
-								onSelect={() => onChange(pickChoice(question.questionType, value, answer.id))}
+								onSelect={() =>
+									onChange(pickChoice(question.questionType, value, answer.id))
+								}
 							/>
 						);
 					})}
@@ -116,15 +119,25 @@ function AnswerInputBody({
 						const id = `answer-match-${question.id}-${answer.id}`;
 						const usedElsewhere = new Set(
 							Object.entries(matches)
-								.filter(([rowId, text]) => Number(rowId) !== answer.id && Boolean(text))
+								.filter(
+									([rowId, text]) => Number(rowId) !== answer.id && Boolean(text),
+								)
 								.map(([, text]) => text),
 						);
 						return (
 							<div
 								key={answer.id}
-								className="grid grid-cols-1 items-center gap-2 rounded-lg border border-border-default bg-surface px-4 py-3 sm:grid-cols-2"
+								className={cn(
+									'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-control border px-3 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]',
+									matches[answer.id]
+										? 'border-brand bg-brand-subtle'
+										: 'border-border-default bg-surface',
+								)}
 							>
-								<Label htmlFor={id} className="text-sm text-text-primary">
+								<Label
+									htmlFor={id}
+									className="col-span-full text-sm text-text-primary sm:col-span-1"
+								>
 									{answer.text}
 								</Label>
 								<Select
@@ -157,6 +170,18 @@ function AnswerInputBody({
 										))}
 									</SelectContent>
 								</Select>
+								<IconButton
+									label={ANSWER_INPUT_MESSAGES.clearMatch(answer.text)}
+									disabled={disabled || !matches[answer.id]}
+									onClick={() => {
+										const next = { ...matches };
+										delete next[answer.id];
+										onChange({ kind: 'matching', matches: next });
+										document.getElementById(id)?.focus();
+									}}
+								>
+									<X aria-hidden="true" />
+								</IconButton>
 							</div>
 						);
 					})}
@@ -167,6 +192,7 @@ function AnswerInputBody({
 		case 'Ordering': {
 			return (
 				<OrderingInput
+					key={question.id}
 					question={question}
 					value={value}
 					onChange={onChange}
@@ -191,22 +217,31 @@ function OrderingInput({
 	disabled,
 }: Pick<AnswerInputViewProps, 'question' | 'value' | 'onChange' | 'disabled'>) {
 	const listRef = useRef<HTMLOListElement>(null);
+	const dragging = useRef<number | null>(null);
+	const [dropIndex, setDropIndex] = useState<number | null>(null);
+	function indexAt(y: number) {
+		const rows = Array.from(listRef.current?.children ?? []);
+		const index = rows.findIndex((row) => y < row.getBoundingClientRect().bottom);
+		return index === -1 ? rows.length - 1 : index;
+	}
 	const byId = new Map(question.answers.map((answer) => [answer.id, answer]));
 	const isSet = value?.kind === 'ordering';
 	const order = isSet ? value.answerIds : question.answers.map((answer) => answer.id);
 
-	const move = (answerId: number, index: number, delta: -1 | 1) => {
+	const move = (answerId: number, index: number, delta: -1 | 1, fromHandle = false) => {
 		const nextIndex = index + delta;
 		const nextOrder = moveOrderingItem(order, index, delta);
 		onChange({ kind: 'ordering', answerIds: nextOrder });
 
 		const hitStart = delta === -1 && nextIndex === 0;
 		const hitEnd = delta === 1 && nextIndex === nextOrder.length - 1;
-		if (hitStart || hitEnd) {
+		if (fromHandle || hitStart || hitEnd) {
 			const fallbackDir = hitStart ? 'down' : 'up';
 			requestAnimationFrame(() => {
 				const target = listRef.current?.querySelector<HTMLButtonElement>(
-					`button[data-order-move="${answerId}-${fallbackDir}"]`,
+					fromHandle
+						? `button[data-order-handle="${answerId}"]`
+						: `button[data-order-move="${answerId}-${fallbackDir}"]`,
 				);
 				target?.focus();
 			});
@@ -221,12 +256,74 @@ function OrderingInput({
 					return (
 						<li
 							key={answerId}
-							className="flex items-center gap-2 rounded-lg border border-border-default bg-surface px-3 py-2 text-sm text-text-primary"
+							className={cn(
+								'flex items-center gap-1 rounded-control border px-2 py-2 text-sm text-text-primary',
+								dropIndex === index
+									? 'border-brand bg-brand-subtle'
+									: 'border-border-default bg-surface',
+							)}
 						>
-							<span className="w-6 font-mono text-xs text-text-muted">
-								{index + 1}.
-							</span>
-							<span className="flex-1">{text}</span>
+							<button
+								type="button"
+								aria-label={ANSWER_INPUT_MESSAGES.reorder(text)}
+								aria-keyshortcuts="ArrowUp ArrowDown"
+								data-order-handle={answerId}
+								disabled={disabled || order.length < 2}
+								className="flex min-h-11 min-w-11 touch-none select-none items-center rounded-control text-text-secondary enabled:cursor-grab enabled:hover:bg-brand-subtle enabled:active:cursor-grabbing"
+								onPointerDown={(event) => {
+									if (
+										!event.isPrimary ||
+										event.button !== 0 ||
+										dragging.current !== null
+									)
+										return;
+									event.currentTarget.focus();
+									dragging.current = event.pointerId;
+									event.currentTarget.setPointerCapture(event.pointerId);
+									setDropIndex(index);
+								}}
+								onPointerMove={(event) => {
+									if (dragging.current === event.pointerId)
+										setDropIndex(indexAt(event.clientY));
+								}}
+								onPointerUp={(event) => {
+									if (disabled || dragging.current !== event.pointerId) return;
+									dragging.current = null;
+									setDropIndex(null);
+									const target = indexAt(event.clientY);
+									if (target === index || target < 0) return;
+									const next = [...order];
+									next.splice(index, 1);
+									next.splice(target, 0, answerId);
+									onChange({ kind: 'ordering', answerIds: next });
+								}}
+								onLostPointerCapture={() => {
+									dragging.current = null;
+									setDropIndex(null);
+								}}
+								onKeyDown={(event) => {
+									if (dragging.current !== null) {
+										if (event.key === 'Escape') {
+											event.currentTarget.releasePointerCapture(
+												dragging.current,
+											);
+											dragging.current = null;
+											setDropIndex(null);
+										}
+										return;
+									}
+									if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')
+										return;
+									event.preventDefault();
+									const delta = event.key === 'ArrowUp' ? -1 : 1;
+									if (order[index + delta] !== undefined)
+										move(answerId, index, delta, true);
+								}}
+							>
+								<GripVertical aria-hidden="true" className="size-4" />
+								{index + 1}
+							</button>
+							<span className="min-w-0 flex-1 wrap-anywhere">{text}</span>
 							<IconButton
 								type="button"
 								className="size-10"

@@ -94,7 +94,10 @@ export const TAKE_QUIZ_MESSAGES = {
 	),
 	checkSubmission: localize('Check submission', 'Kiểm tra bài nộp'),
 	retrySubmission: localize('Resend submission', 'Thử gửi lại'),
-	cancelPendingSubmission: localize('Cancel pending to start over', 'Hủy lượt đang chờ để làm mới'),
+	cancelPendingSubmission: localize(
+		'Cancel pending to start over',
+		'Hủy lượt đang chờ để làm mới',
+	),
 	submissionStillPending: localize(
 		'No committed result was found yet. The earlier request may still be processing—keep checking or resend safely.',
 		'Chưa thấy kết quả đã lưu. Yêu cầu trước có thể vẫn đang xử lý—bạn có thể kiểm tra lại hoặc gửi lại an toàn.',
@@ -203,8 +206,7 @@ export const QUIZ_RESULTS_MESSAGES = {
 			: `${formatPoints(score)} / ${formatPoints(maxScore)} pts`,
 	passRate: formatPassRate,
 	correctCount: (count: number) => (isVietnamese ? `${count} đúng` : `${count} correct`),
-	partialCount: (count: number) =>
-		isVietnamese ? `${count} đúng một phần` : `${count} partial`,
+	partialCount: (count: number) => (isVietnamese ? `${count} đúng một phần` : `${count} partial`),
 	incorrectCount: (count: number) => (isVietnamese ? `${count} sai` : `${count} incorrect`),
 	unansweredCount: (count: number) =>
 		isVietnamese ? `${count} chưa trả lời` : `${count} unanswered`,
@@ -253,6 +255,8 @@ export const ANSWER_INPUT_MESSAGES = {
 	textAnswerLabel: localize('Your answer', 'Câu trả lời của bạn'),
 	textAnswerPlaceholder: localize('Type your answer...', 'Nhập câu trả lời...'),
 	matchPlaceholder: localize('Choose a match', 'Chọn mục tương ứng'),
+	clearMatch: (item: string) => (isVietnamese ? `Bỏ ghép ${item}` : `Clear match for ${item}`),
+	reorder: (item: string) => (isVietnamese ? `Sắp xếp ${item}` : `Reorder ${item}`),
 	matchLabel: (item: string) => (isVietnamese ? `Ghép với ${item}` : `Match for ${item}`),
 	moveUp: (item: string) => (isVietnamese ? `Di chuyển ${item} lên` : `Move ${item} up`),
 	moveDown: (item: string) => (isVietnamese ? `Di chuyển ${item} xuống` : `Move ${item} down`),

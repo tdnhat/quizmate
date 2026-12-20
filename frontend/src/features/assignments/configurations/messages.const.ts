@@ -149,6 +149,22 @@ export const ASSIGNMENT_MESSAGES = {
 	removed: localize('Assignment deleted.', 'Đã xóa bài tập.'),
 	created: localize('Assignment created.', 'Đã tạo bài tập.'),
 	blocked: localize('You cannot start this assignment.', 'Bạn không thể bắt đầu bài tập này.'),
+	releasedBlocked: localize(
+		"This exam's answers have been released, so it no longer accepts submissions.",
+		'Đáp án bài kiểm tra đã được công bố nên không còn nhận bài nộp.',
+	),
+	closedBlocked: localize(
+		'This assignment is closed and no longer accepts submissions.',
+		'Bài tập này đã đóng và không còn nhận bài nộp.',
+	),
+	scheduledBlocked: localize(
+		'This assignment has not started yet.',
+		'Bài tập này chưa đến giờ mở.',
+	),
+	limitBlocked: localize(
+		'You have reached the maximum number of attempts for this assignment.',
+		'Bạn đã dùng hết số lượt làm cho bài tập này.',
+	),
 	confirm: (action: string, title: string) => `${action} “${title}”?`,
 	deleteInfo: localize('This action cannot be undone.', 'Không thể hoàn tác thao tác này.'),
 	closeInfo: localize(

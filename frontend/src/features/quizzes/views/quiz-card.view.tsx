@@ -16,7 +16,12 @@ export interface QuizCardViewProps {
 	layout?: 'row' | 'card' | 'compact';
 }
 
-export function QuizCardView({ quiz, actions, heading: Heading = 'h3', layout = 'card' }: QuizCardViewProps) {
+export function QuizCardView({
+	quiz,
+	actions,
+	heading: Heading = 'h3',
+	layout = 'card',
+}: QuizCardViewProps) {
 	const metadataId = useId();
 	const duration = quiz.timeMinutes ? M.minutesLabel(quiz.timeMinutes) : undefined;
 	const questions = M.questionsLabel(quiz.questionCount);
@@ -38,14 +43,27 @@ export function QuizCardView({ quiz, actions, heading: Heading = 'h3', layout = 
 					</div>
 				}
 				actions={actions}
-				metadata={<QuizMetadata questions={questions} duration={duration} author={quiz.owner.displayName} difficulty={quiz.difficulty} rating={quiz.rating} />}
+				metadata={
+					<QuizMetadata
+						questions={questions}
+						duration={duration}
+						author={quiz.owner.displayName}
+						difficulty={quiz.difficulty}
+						rating={quiz.rating}
+					/>
+				}
 			/>
 		);
 	}
 
-	const dot = quiz.difficulty === 'Beginner' ? 'bg-success' : quiz.difficulty === 'Advanced' ? 'bg-danger' : 'bg-warning';
+	const dot =
+		quiz.difficulty === 'Beginner'
+			? 'bg-success'
+			: quiz.difficulty === 'Advanced'
+				? 'bg-danger'
+				: 'bg-warning';
 	return (
-		<article className="group relative flex h-full min-w-0 flex-col rounded-container border border-border-default bg-surface-default shadow-raised motion-safe:transition hover:border-brand-default motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0">
+		<article className="group relative flex h-full min-w-0 flex-col rounded-container border border-border-default bg-surface-default shadow-raised motion-safe:transition hover:border-brand-default focus-within:border-brand-default motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0">
 			<div className="relative aspect-video overflow-hidden rounded-t-container">
 				<QuizCoverView quiz={quiz} />
 				{subject && (
@@ -67,8 +85,13 @@ export function QuizCardView({ quiz, actions, heading: Heading = 'h3', layout = 
 						{quiz.title}
 					</Link>
 				</Heading>
-				<div id={metadataId} className="type-small flex flex-wrap items-center gap-x-3 gap-y-2 text-text-subtle">
-					<span className="sr-only">{subject} · {questions}</span>
+				<div
+					id={metadataId}
+					className="type-small flex flex-wrap items-center gap-x-3 gap-y-2 text-text-subtle"
+				>
+					<span className="sr-only">
+						{subject} · {questions}
+					</span>
 					{grade && <span>{grade}</span>}
 					{quiz.difficulty && (
 						<span className="inline-flex items-center gap-1.5">
@@ -76,19 +99,34 @@ export function QuizCardView({ quiz, actions, heading: Heading = 'h3', layout = 
 							{difficultyLabel(quiz.difficulty)}
 						</span>
 					)}
-					{duration && <span className="inline-flex items-center gap-1"><Clock className="size-4" aria-hidden="true" />{duration}</span>}
+					{duration && (
+						<span className="inline-flex items-center gap-1">
+							<Clock className="size-4" aria-hidden="true" />
+							{duration}
+						</span>
+					)}
 					{(quiz.rating > 0 || quiz.completions > 0) && (
-						<div className="flex w-full items-center justify-between gap-2 border-t border-border-default pt-2">
+						<div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-border-default pt-2 tabular-nums">
 							{quiz.rating > 0 && (
 								<span className="inline-flex items-center gap-1">
-									<Star aria-hidden="true" className="size-4 fill-current text-warning" />
-									<span className="sr-only">{localize('Rating', 'Đánh giá')}</span>{quiz.rating.toFixed(1)}
+									<Star
+										aria-hidden="true"
+										className="size-4 fill-current text-warning"
+									/>
+									<span className="sr-only">
+										{localize('Rating', 'Đánh giá')}
+									</span>
+									{quiz.rating.toFixed(1)}
 								</span>
 							)}
 							{quiz.completions > 0 && (
 								<span className="ms-auto inline-flex items-center gap-1">
 									<Users aria-hidden="true" className="size-4" />
-									{quiz.completions} {localize(quiz.completions === 1 ? 'play' : 'plays', 'lượt làm')}
+									{quiz.completions}{' '}
+									{localize(
+										quiz.completions === 1 ? 'play' : 'plays',
+										'lượt làm',
+									)}
 								</span>
 							)}
 						</div>

@@ -86,7 +86,8 @@ export function useSavedQuizStatus(quizId: number | undefined, enabled = true) {
 /** Saves or unsaves a quiz and keeps its saved status in the cache; the caller words the toast. */
 export function useToggleSavedStatus(desired?: boolean) {
 	const queryClient = useQueryClient();
-	return useMutation({
+	const busy = useRef(false);
+	const mutation = useMutation({
 		mutationFn: async (quizId: number) => {
 			if (desired !== undefined) {
 				const current = await libraryApi.getSavedQuizStatus(quizId);
@@ -98,7 +99,17 @@ export function useToggleSavedStatus(desired?: boolean) {
 			queryClient.setQueryData(libraryKeys.savedStatus(quizId), result);
 			return queryClient.invalidateQueries({ queryKey: libraryKeys.all });
 		},
+		onSettled: () => { busy.current = false; },
 	});
+
+	// Two activations can arrive before React renders the pending state.
+	function mutate(...args: Parameters<typeof mutation.mutate>) {
+		if (busy.current) return;
+		busy.current = true;
+		mutation.mutate(...args);
+	}
+
+	return { mutate, isPending: mutation.isPending };
 }
 
 export function useSavedQuizActions() {

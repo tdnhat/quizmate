@@ -25,6 +25,8 @@ Quiz reviews: the rating summary, the paged review list, and writing, editing an
 
 ## Data and state
 
+The summary labels each star distribution bar with the rating and count. With no reviews the average is unavailable.
+
 - Keys: `frontend/src/features/reviews/hooks/reviews.keys.ts` (`byQuiz(quizId)`, `list(quizId, page)`, `summary(quizId)`); every mutation in `reviews.queries.ts` invalidates `reviewsKeys.byQuiz(quizId)`, refreshing list and summary together.
 - Page number and the open dialog are local state in the container.
 - Mutation failures go to `notify.error`; the dialogs stay open on failure.

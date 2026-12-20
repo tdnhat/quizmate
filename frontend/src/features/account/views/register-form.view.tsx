@@ -168,7 +168,7 @@ export function RegisterFormView({
 										}
 									/>
 									<label
-										className="min-w-0 flex-1 cursor-pointer py-2"
+										className="min-w-0 flex-1 py-2"
 										htmlFor={'register-' + role}
 									>
 										<span className="font-semibold">{roleLabel(role)}</span>

@@ -1,4 +1,5 @@
 import { Mat } from '@/shared/ui/mat';
+import { StudyMark } from '@/shared/icons/study-mark';
 import { StudyBadge } from '@/shared/ui/study-badge';
 import { cn } from '@/lib/cn';
 import { formatDuration } from '@/lib/format';
@@ -22,7 +23,7 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 	return (
 		<div className="space-y-5">
 			<div className="flex flex-wrap items-center gap-4">
-				{graded && result.isPassed && <Mat className="hidden w-28 sm:block" />}
+				{graded && result.isPassed && <Mat className="w-16 shrink-0 sm:w-28" />}
 				<div className="space-y-1">
 					<p
 						className={cn(
@@ -42,7 +43,9 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 								{M.passRate(result.passRate)}
 							</strong>
 						)}
-						<StudyBadge kind="score">{M.scoreSummary(result.score, result.maxScore)}</StudyBadge>
+						<StudyBadge kind="score">
+							{M.scoreSummary(result.score, result.maxScore)}
+						</StudyBadge>
 					</div>
 				</div>
 				<div className="ms-auto">{time}</div>
@@ -52,7 +55,7 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 					<div aria-hidden="true" className="relative h-3 rounded-full bg-surface-muted">
 						<div
 							className={cn(
-								'h-full rounded-full',
+								'h-full rounded-full motion-safe:transition-[width] motion-safe:duration-200',
 								!graded
 									? 'bg-brand-default'
 									: result.isPassed
@@ -76,13 +79,20 @@ export function ResultBandView({ result }: { result: ResultResponse }) {
 				</div>
 			)}
 			<div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium tabular-nums">
-				<span className="text-success-foreground">
+				<span className="inline-flex items-center gap-1 text-success-foreground">
+					<StudyMark kind="correct" className="size-5" />
 					{M.correctCount(result.correctAnswersCount)}
 				</span>
 				{partialCount > 0 && (
-					<span className="text-warning-foreground">{M.partialCount(partialCount)}</span>
+					<span className="inline-flex items-center gap-1 text-brand-on-subtle">
+						<StudyMark kind="partial" className="size-5" />
+						{M.partialCount(partialCount)}
+					</span>
 				)}
-				<span className="text-danger-foreground">{M.incorrectCount(wrongCount)}</span>
+				<span className="inline-flex items-center gap-1 text-danger-foreground">
+					<StudyMark kind="wrong" className="size-5" />
+					{M.incorrectCount(wrongCount)}
+				</span>
 				<span className="text-text-secondary">
 					{M.unansweredCount(result.unansweredCount)}
 				</span>

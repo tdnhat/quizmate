@@ -82,6 +82,18 @@ export const QUIZ_STUDIO_MESSAGES = {
 			order: localize('The order will no longer be graded.', 'Thứ tự hiện tại sẽ không còn dùng để chấm điểm.'),
 			accepted: localize('All non-empty rows will be accepted.', 'Mọi hàng có nội dung sẽ trở thành đáp án được chấp nhận.'),
 			flags: localize('Previous correct marks will be cleared.', 'Các dấu chọn đúng trước đó sẽ bị xóa.'),
+			toMatching: localize(
+				'Accepted answers will become left-hand items; add right-hand matches.',
+				'Các đáp án đã nhập sẽ chuyển thành vế trái; bạn cần nhập thêm vế phải để ghép cặp.',
+			),
+			toOrdering: localize(
+				'Accepted answers will become ordering items; arrange them in the right order.',
+				'Các đáp án đã nhập sẽ chuyển thành các mục cần sắp xếp; hãy sắp lại đúng thứ tự.',
+			),
+			toChoice: localize(
+				'Accepted answers will become unmarked choices; select the right answer again.',
+				'Các đáp án đã nhập sẽ chuyển thành phương án chưa đánh dấu đúng; hãy chọn lại đáp án đúng.',
+			),
 			choose: localize('Only the selected correct answer will remain marked.', 'Chỉ phương án bạn chọn sẽ được giữ dấu đúng.'),
 		},
 	},

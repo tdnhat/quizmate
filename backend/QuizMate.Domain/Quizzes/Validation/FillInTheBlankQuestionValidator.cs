@@ -12,6 +12,7 @@ namespace QuizMate.Domain.Quizzes.Validation
             if (answers.Count < 1)
             {
                 yield return ("answers", "A fill-in-the-blank question must have at least 1 accepted answer.");
+                yield break;
             }
 
             if (!answers.Any(answer => answer.IsCorrect))

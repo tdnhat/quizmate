@@ -128,3 +128,14 @@
 		display: none;
 	}
 }
+
+.treasure-cover:focus-visible {
+	outline: 3px solid var(--focus-ring);
+	outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.treasure-cover:is(:hover, :focus-visible) .treasure-play {
+		transition: none;
+		transform: none;
+	}
+}

@@ -1050,6 +1050,8 @@ public sealed class QuizTests(QuizMateApiFactory api)
             .ShouldHaveStatus<SaveQuizDraftResponse>(HttpStatusCode.OK);
         Assert.Equal("Published", incomplete.Status);
         Assert.True(incomplete.HasUnpublishedChanges);
+        var mine = await client.GetAsync<PagingResult<QuizSummaryResponse>>("/api/quizzes/mine");
+        Assert.True(Assert.Single(mine.Items, item => item.Id == quiz.Id).HasUnpublishedChanges);
         Assert.NotEqual(0u, incomplete.DraftVersion);
 
         await (await client.PostAsync(publishUrl, null)).ShouldHaveStatus(HttpStatusCode.BadRequest);
@@ -1366,5 +1368,36 @@ public sealed class QuizTests(QuizMateApiFactory api)
             var response = await client.PostAsync("/api/quizzes/question-images", file);
             return (await response.ShouldHaveStatus<ThumbnailResponse>(HttpStatusCode.OK)).ThumbnailUrl;
         }
+    }
+
+    [Fact]
+    public async Task PublishValidation_EmptyFillInTheBlank_ReturnsSingleAcceptedAnswerError()
+    {
+        var owner = await api.CreateUserAsync();
+        var client = api.Client(owner);
+        var draft = await (await client.PostAsJsonAsync("/api/quizzes/drafts", new SaveQuizDraftRequest
+        {
+            Title = $"FITB Empty {Guid.NewGuid():N}"[..22],
+            SubjectId = TestApi.SeededSubjectId,
+            IsPublic = false,
+            Difficulty = "Beginner",
+            PassingScore = 50,
+            Questions =
+            [
+                new SaveQuizDraftRequest.DraftQuestionRequest
+                {
+                    Text = "Capital of Vietnam is ___",
+                    QuestionType = "FillInTheBlank",
+                    Points = 1,
+                    TimeLimitSeconds = 30,
+                    Answers = [],
+                },
+            ],
+        })).ShouldHaveStatus<SaveQuizDraftResponse>(HttpStatusCode.OK);
+
+        var check = await client.GetAsync<QuizPublishValidationResponse>($"/api/quizzes/{draft.Id}/publish-validation");
+        Assert.False(check.IsValid);
+        var answerErrors = check.Errors.Where(error => error.Field == "answers").Select(error => error.Message).ToList();
+        Assert.Equal(["A fill-in-the-blank question must have at least 1 accepted answer."], answerErrors);
     }
 }

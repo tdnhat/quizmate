@@ -29,6 +29,7 @@ export const QUIZ_SESSIONS_MESSAGES = {
 			isVietnamese
 				? `Không có phiên trực tiếp với mã “${code}”. Hãy hỏi chủ phòng hoặc nhập mã khác.`
 				: `No live session uses the code "${code}". Check it with your host, or enter another one.`,
+		closedHint: localize('Ask the host for a new room code.', 'Hãy hỏi chủ phòng để nhận mã phòng mới.'),
 		notJoinableTitle: localize('This session is closed', 'Phiên này đã đóng'),
 		loadErrorTitle: localize('Could not load the session', 'Không tải được phiên'),
 		tryAnotherCode: localize('Try another code', 'Thử mã khác'),
@@ -46,6 +47,7 @@ export const QUIZ_SESSIONS_MESSAGES = {
 		progressLabel: localize('Time left to answer', 'Thời gian trả lời còn lại'),
 	},
 	participate: {
+		offline: localize('Offline. Reconnect to sync the current question.', 'Mất kết nối. Hãy kết nối lại để cập nhật câu hỏi.'),
 		waitingTitle: localize('Waiting for the host to start...', 'Đang chờ chủ phòng bắt đầu...'),
 		betweenQuestionsTitle: localize(
 			'Get ready for the next question!',
@@ -109,6 +111,7 @@ export const QUIZ_SESSIONS_MESSAGES = {
 	host: {
 		title: localize('Host Live Session', 'Tổ chức thi trực tiếp'),
 		joinCodeLabel: localize('Join Code', 'Mã phòng'),
+		copyFailed: localize('Copy failed. Select and copy the code or link directly.', 'Không thể sao chép. Hãy chọn mã hoặc liên kết rồi sao chép thủ công.'),
 		copyCodeButton: localize('Copy code', 'Sao chép mã'),
 		codeCopiedToast: localize('Copied join code', 'Đã sao chép mã phòng'),
 		scanToJoin: localize('Scan QR code to join', 'Quét mã QR để tham gia'),

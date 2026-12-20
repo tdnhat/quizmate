@@ -138,8 +138,16 @@ export function MyQuizzesTabView({
 						quiz={quiz}
 						layout="row"
 						actions={
-							<div data-studio-row={quiz.id} className="flex items-center gap-1">
+							<div
+								data-studio-row={quiz.id}
+								className="flex min-w-0 flex-wrap items-center justify-end gap-1"
+							>
 								<QuizStatusBadge status={quiz.status} />
+								{quiz.status === 'Published' && quiz.hasUnpublishedChanges && (
+									<StatusBadge tone="warning">
+										{LIBRARY_MESSAGES.mine.unpublishedBadge}
+									</StatusBadge>
+								)}
 								<StatusBadge tone={quiz.isPublic ? 'info' : 'neutral'}>
 									{quiz.isPublic
 										? LIBRARY_MESSAGES.mine.publicBadge

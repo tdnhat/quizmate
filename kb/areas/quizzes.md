@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Quizzes/Commands/QuizReviews/QuizReviewCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Vietnam defaults
@@ -34,6 +34,8 @@ Tables: `Quizzes`, `Questions`, `Answers`, `quiz_publish_trackings`, `quiz_revie
 - `QuizConfiguration` maps `Tags` (`List<string>`) with a `ValueComparer` and GIN index `ix_quizzes_tags`.
 
 ## Draft revisions
+
+Summaries omit HasUnpublishedChanges unless selected content has pending edits.
 
 - `QuizResponse.GetSelection()` includes the authoring row's `xmin`. Result history supplies a constant zero to the shared projection so the draft version is omitted. Keep the PostgreSQL transaction ID out of conditional expressions with integer literals.
 - `SaveDraft` initializes `HasUnpublishedChanges` from `IsPublished()`. Before first publication the flag is false but `HasContentToPublish()` is true. Given the latest copy, `RefreshPublicationState` sets the flag to `changes.Details || changes.Questions` (including ordered questions and answers). Reverting content clears it. Visibility is independent.

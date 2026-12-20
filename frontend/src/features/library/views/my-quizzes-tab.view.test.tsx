@@ -50,7 +50,10 @@ describe('MyQuizzesTabView visibility badges', () => {
 		render(
 			<MemoryRouter>
 				<MyQuizzesTabView
-					quizzes={[makeQuiz(1, false, 'Published'), makeQuiz(2, true, 'Published')]}
+					quizzes={[
+						{ ...makeQuiz(1, false, 'Published'), hasUnpublishedChanges: true },
+						makeQuiz(2, true, 'Published'),
+					]}
 					isLoading={false}
 					isError={false}
 					isNarrowing={false}
@@ -69,5 +72,6 @@ describe('MyQuizzesTabView visibility badges', () => {
 
 		expect(screen.getAllByText(LIBRARY_MESSAGES.mine.privateBadge)).toHaveLength(1);
 		expect(screen.getAllByText(LIBRARY_MESSAGES.mine.publicBadge)).toHaveLength(1);
+		expect(screen.getByText(LIBRARY_MESSAGES.mine.unpublishedBadge)).toBeInTheDocument();
 	});
 });

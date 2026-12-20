@@ -47,8 +47,8 @@
 	--brand-subtle: light-dark(var(--cyan-50), #0B3540);
 	--brand-on-subtle: light-dark(var(--cyan-900), var(--cyan-300));
 	--border-default: light-dark(var(--ink-200), #2C4C60);
-	--border-control: light-dark(var(--ink-400), var(--night-600));
-	--focus-ring: light-dark(var(--cyan-700), var(--cyan-400));
+	--border-control: light-dark(#68848A, #819EA8);
+	--focus-ring: var(--brand-default);
 	--attention-default: light-dark(var(--orange-700), var(--orange-400));
 	--danger-default: light-dark(var(--red-700), var(--red-400));
 	--danger-subtle: light-dark(var(--red-50), #45232A);
@@ -324,20 +324,6 @@
 	--color-info-foreground: var(--info-foreground);
 }
 
-[data-ui-gallery="aqua"],
-[data-ui-gallery="feedback"] {
-	--brand-default: light-dark(#006E72, #64D9CE);
-	--brand-strong: light-dark(#00575B, #92E8DE);
-	--brand-edge: light-dark(#004B4E, #318881);
-	--brand-subtle: light-dark(#E1F5F2, #123B42);
-	--brand-on-subtle: light-dark(#07595C, #98E7DF);
-	--brand: var(--brand-default);
-	--focus-ring: var(--brand-default);
-	--ring: var(--focus-ring);
-	--border-control: light-dark(#68848A, #819EA8);
-	--input: var(--border-control);
-}
-
 @layer components {
 	.tactile {
 		--edge: var(--border-default);
@@ -451,7 +437,7 @@
 .landing-ink .landing-actions {
 	--text-default: var(--white);
 	--text-subtle: var(--ink-200);
-	--brand-default: var(--cyan-400);
+	--brand-default: var(--brand-accent);
 	--brand-strong: var(--cyan-300);
 	--text-on-brand: var(--cyan-950);
 	--focus-ring: var(--cyan-300);

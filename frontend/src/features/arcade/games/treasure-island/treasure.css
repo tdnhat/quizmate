@@ -60,11 +60,14 @@
 }
 .ti button:disabled {
 	opacity: 0.65;
-	cursor: default;
+	cursor: not-allowed;
 }
 .ti button:focus-visible,
-.ti a:focus-visible {
-	outline: 4px solid #ffba23;
+.ti a:focus-visible,
+.ti input:focus-visible {
+	outline: 3px solid var(--focus-ring);
+	outline-offset: 3px;
+	box-shadow: 0 0 0 3px var(--surface-default);
 }
 .ti button.gold {
 	color: #60320f;
@@ -143,15 +146,38 @@
 	margin-right: auto;
 }
 .ti-card {
-	background: linear-gradient(#fff4c9, #f4cb80);
-	color: #58321a;
+	background: var(--surface-default);
+	color: var(--text-default);
 	width: min(92%, 440px);
-	border: 5px solid #fff6cf;
-	border-radius: 26px;
-	padding: 24px;
-	box-shadow:
-		0 6px #975126,
-		0 15px 45px #05182880;
+	border: 1px solid var(--border-default);
+	border-radius: var(--radius-container);
+	padding: clamp(16px, 4vw, 24px);
+	box-shadow: var(--elevation-overlay);
+	overscroll-behavior: contain;
+}
+.ti .ti-card > button:not(.gold),
+.ti .ti-nav :is(button, a) {
+	min-height: 44px;
+	background: var(--surface-default);
+	color: var(--text-default);
+	border: 1px solid var(--border-control);
+	border-radius: var(--radius-control);
+	box-shadow: var(--elevation-raised);
+	text-shadow: none;
+}
+.ti .ti-card > button:not(.gold):focus-visible,
+.ti .ti-nav :is(button, a):focus-visible {
+	box-shadow: 0 0 0 3px var(--surface-default);
+}
+.ti .ti-card > button:not(.gold):enabled:hover,
+.ti .ti-nav :is(button:enabled, a):hover {
+	background: var(--brand-subtle);
+	color: var(--brand-on-subtle);
+	filter: none;
+}
+.ti :is(.ti-card, .ti-title):focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: -3px;
 }
 .ti-card h2 {
 	font-size: 1.75em;
@@ -163,19 +189,16 @@
 	justify-content: space-between;
 	align-items: center;
 	padding: 6px;
-	accent-color: #007575;
+	accent-color: var(--brand-default);
+	min-height: 44px;
+	cursor: pointer;
 }
 .ti-card input {
 	min-height: 22px;
+	cursor: pointer;
 }
 .ti-card input[type='checkbox'] {
 	width: 22px;
-}
-.ti-stars {
-	color: #ffba13;
-	text-shadow: 0 3px #b75112;
-	font-size: 3em;
-	animation: ti-pop 0.5s ease-out;
 }
 .ti-dig {
 	display: flex;
@@ -669,4 +692,15 @@
 }
 .ti-practice .ti-stick {
 	position: fixed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ti *, .ti *::before, .ti *::after {
+		animation: none;
+		transition: none;
+	}
+	.ti button:is(:hover, :active):enabled,
+	.ti a:hover {
+		transform: none;
+	}
 }

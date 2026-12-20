@@ -884,5 +884,51 @@ public sealed class AssignmentTests(QuizMateApiFactory api)
         })).ShouldHaveStatus(HttpStatusCode.BadRequest);
     }
 
+    [Fact]
+    public async Task CreateAndUpdate_OffsetDateTimes_PersistsAsUtc()
+    {
+        var setup = await CreateClassAsync();
+        var client = api.Client(setup.Teacher);
+
+        var createJson = $$"""
+            {
+                "quizId": {{setup.Quiz.Id}},
+                "title": "Offset dates",
+                "instructions": "Check UTC normalization.",
+                "targetType": {{(int)AssignmentTargetType.WholeClass}},
+                "mode": {{(int)AssignmentMode.Practice}},
+                "startAt": "2026-12-20T08:00:00+07:00",
+                "dueAt": "2026-12-25T12:00:00+00:00",
+                "showCorrectAnswersAfterDue": true
+            }
+            """;
+        var assignmentId = await (await client.PostAsync($"/api/classrooms/{setup.ClassroomId}/assignments",
+                new StringContent(createJson, System.Text.Encoding.UTF8, "application/json")))
+            .ShouldHaveStatus<int>(HttpStatusCode.Created);
+
+        var created = await client.GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+        Assert.Equal(new DateTime(2026, 12, 20, 1, 0, 0, DateTimeKind.Utc), created.StartAt);
+        Assert.Equal(new DateTime(2026, 12, 25, 12, 0, 0, DateTimeKind.Utc), created.DueAt);
+
+        var updateJson = $$"""
+            {
+                "title": "Offset dates updated",
+                "instructions": "Check UTC normalization.",
+                "targetType": {{(int)AssignmentTargetType.WholeClass}},
+                "mode": {{(int)AssignmentMode.Practice}},
+                "startAt": "2026-12-20T08:00:00+07:00",
+                "dueAt": "2026-12-26T19:00:00+07:00",
+                "showCorrectAnswersAfterDue": true
+            }
+            """;
+        var updatedId = await (await client.PutAsync($"/api/assignments/{assignmentId}",
+                new StringContent(updateJson, System.Text.Encoding.UTF8, "application/json")))
+            .ShouldHaveStatus<int>(HttpStatusCode.OK);
+        Assert.Equal(assignmentId, updatedId);
+
+        var updated = await client.GetAsync<AssignmentResponse>($"/api/assignments/{assignmentId}");
+        Assert.Equal(new DateTime(2026, 12, 26, 12, 0, 0, DateTimeKind.Utc), updated.DueAt);
+    }
+
     #endregion
 }

@@ -51,7 +51,7 @@ export function JoinSessionContainer() {
 						</h1>
 						<CardDescription>
 							{isClosed
-								? error.message
+								? QUIZ_SESSIONS_MESSAGES.join.closedHint
 								: QUIZ_SESSIONS_MESSAGES.join.wrongCodeMessage(joinCode)}
 						</CardDescription>
 					</CardHeader>

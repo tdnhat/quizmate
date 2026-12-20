@@ -1,3 +1,5 @@
+import { Check } from '@/shared/icons';
+import { ColorSwatch } from '@/shared/ui/color-swatch';
 import { ActionButton } from '@/shared/ui/button';
 import { Controller, type Control } from 'react-hook-form';
 import { cn } from '@/lib/cn';
@@ -138,12 +140,12 @@ export function SubjectFormView({
 			</div>
 
 			<div className="space-y-1.5">
-				<Label>{SUBJECT_FORM_MESSAGES.fields.colorPreset}</Label>
+				<Label id="subject-color-label">{SUBJECT_FORM_MESSAGES.fields.colorPreset}</Label>
 				<Controller
 					control={control}
 					name="colorPreset"
 					render={({ field }) => (
-						<div className="flex flex-wrap gap-2">
+						<div role="group" aria-labelledby="subject-color-label" className="flex flex-wrap gap-2">
 							{SUBJECT_COLOR_PRESETS.map((preset) => (
 								<ActionButton
 									key={preset}
@@ -152,13 +154,15 @@ export function SubjectFormView({
 									onClick={() => field.onChange(preset)}
 									aria-pressed={field.value === preset}
 									className={cn(
-										'cursor-pointer rounded-full border px-2.5 py-1 text-xs capitalize transition',
+										'inline-flex min-h-11 items-center gap-2 rounded-control border px-3 text-sm capitalize transition-colors motion-reduce:transition-none',
 										field.value === preset
-											? 'border-brand bg-brand-subtle font-semibold text-brand-hover'
-											: 'border-border-default text-text-secondary hover:border-text-muted',
+											? 'border-brand bg-brand-subtle font-semibold text-brand-on-subtle'
+											: 'border-border-control text-text-secondary enabled:hover:bg-surface-muted',
 									)}
 								>
+									<ColorSwatch preset={preset} />
 									{preset}
+									<Check aria-hidden="true" className={cn('size-4', field.value !== preset && 'invisible')} />
 								</ActionButton>
 							))}
 						</div>

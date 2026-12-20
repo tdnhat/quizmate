@@ -280,12 +280,21 @@ export const QuestionEditorContainer = memo(function QuestionEditorContainer({
 	};
 	const moveAnswer = (from: number, to: number) => {
 		if (disabled || from === to || !answersArray.fields[from] || !answersArray.fields[to]) return;
+		const handle = isOrdering && document.activeElement instanceof HTMLButtonElement &&
+			document.activeElement.hasAttribute('data-order-handle') && choiceGroup.current?.contains(document.activeElement)
+			? document.activeElement : null;
 		answersArray.move(from, to);
 		if (isOrdering) setMoveNotice(QUIZ_STUDIO_MESSAGES.ordering.moved(from + 1, to + 1));
 		else if (isMatching) setMoveNotice(matching.moved(to + 1));
 		else if (isFill) setMoveNotice(QUIZ_STUDIO_MESSAGES.blank.moved(to + 1));
 		else setMoveNotice(QUIZ_STUDIO_MESSAGES.choice.moved(optionLetter(from), optionLetter(to)));
-		focusAnswer(to);
+		if (handle) {
+			window.requestAnimationFrame(() => {
+				if (!handle.isConnected) return;
+				handle.focus({ preventScroll: true });
+				handle.scrollIntoView?.({ block: 'nearest' });
+			});
+		} else focusAnswer(to);
 	};
 	const removeAnswer = (index: number) => {
 		if (disabled || !canRemoveRow) return;

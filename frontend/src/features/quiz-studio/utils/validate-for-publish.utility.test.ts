@@ -150,7 +150,20 @@ describe('validateForPublish', () => {
 					answers: [answer({ text: '', isCorrect: true })],
 				}),
 			),
-		).toContain('A fill-in-the-blank question must have at least 1 accepted answer.');
+		).toEqual(['A fill-in-the-blank question must have at least 1 accepted answer.']);
+	});
+
+	it('requires a correct flag when a fill-in-the-blank row has text but is unmarked', () => {
+		expect(
+			messagesFor(
+				question({
+					questionType: 'FillInTheBlank',
+					answers: [answer({ text: 'Hanoi', isCorrect: false })],
+				}),
+			),
+		).toEqual([
+			'A fill-in-the-blank question must mark at least one accepted answer as correct.',
+		]);
 	});
 
 	it('requires two matching rows with distinct left items but permits repeated right text', () => {
@@ -269,6 +282,20 @@ describe('publishErrorFieldPath', () => {
 		expect(
 			publishErrorFieldPath({ questionIndex: 0, field: 'answers', message: '' }, values),
 		).toBe('questions.0.answers.1.matchText');
+	});
+
+	it('targets the first input for an empty fill-in-the-blank question', () => {
+		const q = question({
+			questionType: 'FillInTheBlank',
+			answers: [answer({ text: '', isCorrect: true })],
+		});
+		const errors = validateForPublish({ title: 'Maths', questions: [q] });
+		expect(answerFieldIssues(q, errors)).toEqual([
+			{
+				message: 'A fill-in-the-blank question must have at least 1 accepted answer.',
+				targets: ['answers.0.text'],
+			},
+		]);
 	});
 });
 

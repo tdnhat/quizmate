@@ -25,9 +25,10 @@ export const quizSessionsApi = {
 		return response.data;
 	},
 
-	async getById(id: number): Promise<QuizSessionDetailsResponse> {
+	async getById(id: number, guestSessionId?: number): Promise<QuizSessionDetailsResponse> {
 		const response = await httpClient.get<QuizSessionDetailsResponse>(
 			QUIZ_SESSION_ENDPOINTS.byId(id),
+			guestSessionId ? { authMode: 'guest', guestSessionId } : undefined,
 		);
 		return response.data;
 	},

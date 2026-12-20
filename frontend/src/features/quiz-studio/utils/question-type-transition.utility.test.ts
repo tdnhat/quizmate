@@ -53,7 +53,18 @@ describe('question type changes', () => {
 	it('adds a spare row without promoting an accepted fill-in into a choice key', () => {
 		const q = createEmptyQuestion('FillInTheBlank');
 		q.answers[0].text = 'Hanoi';
-		expect(planTypeChange(q, 'SingleChoice').losses).toContain('flags');
+		expect(planTypeChange(q, 'SingleChoice').losses).toEqual(['toChoice']);
 		expect(convertedAnswers(q, 'SingleChoice').map((a) => a.isCorrect)).toEqual([false, false]);
+	});
+
+	it('explains how fill-in answers convert to matching and ordering instead of warning about cleared flags', () => {
+		const q = createEmptyQuestion('FillInTheBlank');
+		q.answers[0].text = 'Hanoi';
+		expect(planTypeChange(q, 'Matching').losses).toEqual(['toMatching']);
+		expect(planTypeChange(q, 'Ordering').losses).toEqual(['toOrdering']);
+
+		const choice = createEmptyQuestion('SingleChoice');
+		choice.answers[0].isCorrect = true;
+		expect(planTypeChange(choice, 'Matching').losses).toEqual(['flags']);
 	});
 });

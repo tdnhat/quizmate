@@ -22,6 +22,28 @@
 		@apply bg-background text-foreground;
 	}
 
+	/* Match the activation target, including controls rendered in portals. */
+	:where(
+		a[href], button, summary, select, label[for],
+		input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
+		label:has(input:is([type="checkbox"], [type="radio"], [type="file"]):enabled),
+		[role="button"], [role="link"], [role="tab"], [role="switch"],
+		[role="checkbox"], [role="radio"], [role="option"], [role="menuitem"],
+		[role="menuitemcheckbox"], [role="menuitemradio"], [role="combobox"]:not(input)
+	):not(:disabled, [aria-disabled="true"], [data-disabled], [aria-busy="true"]) {
+		cursor: pointer;
+	}
+
+	input[type="file"]:enabled::file-selector-button {
+		cursor: pointer;
+	}
+
+	:is(button, input, select, [role], a):is(:disabled, [aria-disabled="true"], [data-disabled]),
+	:is(button, input, select, textarea):disabled + label[for],
+	label:has(input:disabled) {
+		cursor: not-allowed;
+	}
+
 	:where(h1, h2, h3, h4, p, li, dt, dd, th, td, legend) {
 		overflow-wrap: anywhere;
 	}

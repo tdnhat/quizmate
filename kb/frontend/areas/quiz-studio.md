@@ -7,7 +7,7 @@ exemplar: frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx
 target: "features/quiz-studio (draft, AI draft, publish) with one publish validator"
 owner: frontend
 status: as-built
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 ## Owns
@@ -17,13 +17,13 @@ Studio edits and publishes drafts with metadata, subjects, topics, tags, six que
 ## Layout
 
 - Routes: `CreateQuizPage`, `EditQuizPage` in `frontend/src/features/quiz-studio/lazy.ts`; both are named exports of `frontend/src/features/quiz-studio/containers/quiz-studio.container.tsx`.
-- `frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx`: `FormDialog` that calls `POST quizzes/generate-draft` and fills the form.
-- The container owns the form, saving and layout; `hooks/use-draft-autosave`, `use-publish-flow`, `use-draft-management`, `use-studio-draft-state` and `use-publish-checklist` hold the rest, and the `studio-*` containers and views render the parts.
-- `question-editor.container.tsx` (memoized): one question card with the per-type answer editor; `question-advanced-options.container.tsx` is its settings panel.
-- Schema: `frontend/src/features/quiz-studio/configurations/quiz-studio.schema.ts`; copy in `messages.const.ts`.
-- AI generation starts with the editor selection; the server resolves the subject hierarchy and topic. A failed generation leaves the editor intact, and a partial one reports the missing count.
-- Mapper: `frontend/src/features/quiz-studio/mappers/quiz-studio-form.mapper.ts` converts draft ⇄ form values ⇄ `SaveQuizDraftRequest` (stage as a number, `orderIndex` from row position, `gradingConfig` JSON that keeps keys the studio does not edit) and AI drafts into form values.
-- API: `frontend/src/features/quiz-studio/api/quiz-studio.api.ts` covers draft reads and writes, discard, publish validation and tracking, AI generation, images and library actions.
+- `frontend/src/features/quiz-studio/containers/ai-draft-dialog.container.tsx`: `FormDialog` calling `POST quizzes/generate-draft`.
+- Container owns form, saving and layout; hooks `use-draft-autosave`, `use-publish-flow`, `use-draft-management`, `use-studio-draft-state` and `use-publish-checklist` hold state; `studio-*` modules render parts.
+- `question-editor.container.tsx` (memoized): question card and per-type editor; `question-advanced-options.container.tsx`: settings panel.
+- Schema: `quiz-studio.schema.ts`; copy: `messages.const.ts`.
+- AI generation uses the editor selection; server resolves hierarchy and topic. Failed runs preserve the editor; partial runs report missing count.
+- Mapper: `quiz-studio-form.mapper.ts` converts draft ⇄ form values ⇄ `SaveQuizDraftRequest` (numeric stage, row `orderIndex`, preserving unknown `gradingConfig` keys) and AI drafts.
+- API: `quiz-studio.api.ts` covers drafts, discard, publish validation/tracking, AI generation, images and library actions.
 
 ## Data and state
 
@@ -37,6 +37,7 @@ Choice and true/false questions start unmarked. Publishing requires an answer ke
 - Publish: a final status (`Succeeded` or `Failed`) ends at once; otherwise `usePublishFlow` waits for `QuizPublishSucceeded`/`QuizPublishFailed` and polls the tracking every 3 s up to 120 s.
 - Publish: after the client checks pass and the draft is saved, `GET quizzes/{id}/publish-validation` runs as a dry run; it adds the reference checks (inactive subject, grade, curriculum or topic, marked `isBroken`) the client cannot see.
 - Publish errors: client checks and the backend's `errors[]` (`{questionIndex, field, message, isBroken}`) render in one checklist grouped by question; each item focuses its field. The backend's answer is final.
+- Empty `FillInTheBlank` questions emit one accepted-answer error (`answers.0.text`) on client and server. Leaving `FillInTheBlank` with data emits `toMatching`/`toOrdering`/`toChoice` instead of `flags`.
 
 ## Routes and access
 

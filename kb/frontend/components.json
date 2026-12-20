@@ -1,7 +1,7 @@
 {
   "schema": "quizmate-fe-kb-components/1",
   "counts": {
-    "component": 344,
+    "component": 346,
     "hook": 150,
     "context": 0,
     "provider": 1,
@@ -11,7 +11,7 @@
   },
   "items": [
     {
-      "name": "AppErrorBoundary",
+      "name": "AppLoadError",
       "kind": "component",
       "file": "frontend/src/app/app-error-boundary.tsx",
       "line": 25,
@@ -24,10 +24,23 @@
       ]
     },
     {
+      "name": "AppErrorBoundary",
+      "kind": "component",
+      "file": "frontend/src/app/app-error-boundary.tsx",
+      "line": 38,
+      "default": false,
+      "area": "app-shell",
+      "layer": "app",
+      "importers": 1,
+      "importedBy": [
+        "app-shell"
+      ]
+    },
+    {
       "name": "App",
       "kind": "component",
       "file": "frontend/src/app/app.tsx",
-      "line": 10,
+      "line": 12,
       "default": true,
       "area": "app-shell",
       "layer": "app",
@@ -508,7 +521,7 @@
       "name": "HeatmapView",
       "kind": "component",
       "file": "frontend/src/features/analytics/views/heatmap.view.tsx",
-      "line": 21,
+      "line": 22,
       "default": false,
       "area": "analytics",
       "layer": "views",
@@ -834,7 +847,7 @@
       "name": "TreasurePage",
       "kind": "component",
       "file": "frontend/src/features/arcade/pages/treasure.page.tsx",
-      "line": 36,
+      "line": 39,
       "default": true,
       "area": "arcade",
       "layer": "pages",
@@ -982,6 +995,19 @@
       "area": "arcade",
       "layer": "views",
       "importers": 1,
+      "importedBy": [
+        "arcade"
+      ]
+    },
+    {
+      "name": "IslandAchievements",
+      "kind": "component",
+      "file": "frontend/src/features/arcade/views/island-achievements.view.tsx",
+      "line": 10,
+      "default": false,
+      "area": "arcade",
+      "layer": "views",
+      "importers": 2,
       "importedBy": [
         "arcade"
       ]
@@ -1157,7 +1183,7 @@
       "name": "useSubmissions",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 62,
+      "line": 64,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -1170,7 +1196,7 @@
       "name": "useGradebook",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 74,
+      "line": 76,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -1183,7 +1209,7 @@
       "name": "useSaveAssignment",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 86,
+      "line": 88,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -1196,7 +1222,7 @@
       "name": "useAssignmentAction",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 98,
+      "line": 100,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -1209,7 +1235,7 @@
       "name": "useCheckAttempt",
       "kind": "hook",
       "file": "frontend/src/features/assignments/hooks/assignments.queries.ts",
-      "line": 117,
+      "line": 119,
       "default": false,
       "area": "assignments",
       "layer": "hooks",
@@ -1301,7 +1327,7 @@
       "name": "ClassroomDetailContainer",
       "kind": "component",
       "file": "frontend/src/features/classrooms/containers/classroom-detail.container.tsx",
-      "line": 39,
+      "line": 41,
       "default": true,
       "area": "classrooms",
       "layer": "containers",
@@ -1620,7 +1646,7 @@
       "name": "SubjectFormContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/subject-form.container.tsx",
-      "line": 29,
+      "line": 30,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
@@ -1633,7 +1659,7 @@
       "name": "TopicFormContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/topic-form.container.tsx",
-      "line": 26,
+      "line": 27,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
@@ -1920,7 +1946,7 @@
       "name": "SubjectFormView",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/views/subject-form.view.tsx",
-      "line": 25,
+      "line": 27,
       "default": false,
       "area": "curriculum-management",
       "layer": "views",
@@ -2506,7 +2532,7 @@
       "name": "LiveSessionPreview",
       "kind": "component",
       "file": "frontend/src/features/landing/views/live-session-preview.view.tsx",
-      "line": 6,
+      "line": 7,
       "default": false,
       "area": "landing",
       "layer": "views",
@@ -2678,7 +2704,7 @@
       "name": "useSavedQuizActions",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 104,
+      "line": 115,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2691,7 +2717,7 @@
       "name": "useDuplicateQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 144,
+      "line": 155,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2704,7 +2730,7 @@
       "name": "useArchiveQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 156,
+      "line": 167,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2717,7 +2743,7 @@
       "name": "useReactivateQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 169,
+      "line": 180,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2730,7 +2756,7 @@
       "name": "useToggleQuizVisibility",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 181,
+      "line": 192,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -2743,7 +2769,7 @@
       "name": "useDeleteQuiz",
       "kind": "hook",
       "file": "frontend/src/features/library/hooks/library.queries.ts",
-      "line": 194,
+      "line": 205,
       "default": false,
       "area": "library",
       "layer": "hooks",
@@ -3107,7 +3133,7 @@
       "name": "useParticipateSession",
       "kind": "hook",
       "file": "frontend/src/features/quiz-sessions/hooks/use-participate-session.ts",
-      "line": 119,
+      "line": 123,
       "default": false,
       "area": "quiz-sessions",
       "layer": "hooks",
@@ -3590,7 +3616,7 @@
       "name": "OrderingAnswersView",
       "kind": "component",
       "file": "frontend/src/features/quiz-studio/views/ordering-answers.view.tsx",
-      "line": 17,
+      "line": 18,
       "default": false,
       "area": "quiz-studio",
       "layer": "views",
@@ -3998,7 +4024,7 @@
       "name": "AnswerInputView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/answer-input.view.tsx",
-      "line": 25,
+      "line": 26,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -4107,7 +4133,7 @@
       "name": "ResultBandView",
       "kind": "component",
       "file": "frontend/src/features/quizzes/views/result-band.view.tsx",
-      "line": 8,
+      "line": 9,
       "default": false,
       "area": "quizzes",
       "layer": "views",
@@ -4672,9 +4698,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/icons",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "app-shell",
+        "quizzes",
         "shared"
       ]
     },
@@ -4887,10 +4914,11 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "app-shell",
         "arcade",
+        "landing",
         "quiz-sessions"
       ]
     },
@@ -4902,9 +4930,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 3,
+      "importers": 4,
       "importedBy": [
         "app-shell",
+        "landing",
         "quizzes",
         "shared"
       ]
@@ -5117,7 +5146,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 98,
+      "importers": 97,
       "importedBy": [
         "account",
         "analytics",
@@ -5270,7 +5299,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "curriculum-management"
       ]
@@ -5719,9 +5748,10 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 11,
+      "importers": 13,
       "importedBy": [
         "app-shell",
+        "classrooms",
         "curriculum-management",
         "library",
         "quiz-studio",
@@ -6025,12 +6055,13 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "analytics",
         "app-shell",
         "quiz-sessions",
-        "reviews"
+        "reviews",
+        "shared"
       ]
     },
     {
@@ -6054,16 +6085,17 @@
       "name": "QuestionMedia",
       "kind": "component",
       "file": "frontend/src/shared/ui/question-content/index.tsx",
-      "line": 36,
+      "line": 56,
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 7,
+      "importers": 8,
       "importedBy": [
         "question-bank",
         "quiz-sessions",
         "quiz-studio",
-        "quizzes"
+        "quizzes",
+        "shared"
       ]
     },
     {
@@ -6810,8 +6842,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 7,
       "importedBy": [
+        "analytics",
         "quiz-studio",
         "shared"
       ]
@@ -6824,8 +6857,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 7,
       "importedBy": [
+        "analytics",
         "quiz-studio",
         "shared"
       ]
@@ -6838,8 +6872,9 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 7,
       "importedBy": [
+        "analytics",
         "quiz-studio",
         "shared"
       ]

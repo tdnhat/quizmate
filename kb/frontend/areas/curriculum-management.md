@@ -45,6 +45,8 @@ Admin maintenance of subjects and their official topics: the paged, searchable s
 
 Coverage examples: `curriculum-management.container.test.tsx`, `subject-form.container.test.tsx`, `topics-dialog.container.test.tsx`.
 
+Subject presets use the shared ColorSwatch plus an independent checkmark and pressed state. For subject and topic name conflicts, wait for submission to finish before focusing the enabled name field. Keep the entered values and use the localized duplicate message.
+
 ## Read next
 
 - [Admin table pattern](../patterns/admin-table.md)

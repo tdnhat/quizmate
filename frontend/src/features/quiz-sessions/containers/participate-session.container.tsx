@@ -18,7 +18,7 @@ const M = QUIZ_SESSIONS_MESSAGES.participate;
 export function ParticipateSessionContainer() {
 	const location = useLocation();
 	const sessionId = parseEntityId(useParams<'sessionId'>().sessionId);
-	const { isAuthenticated, isLoading: isAuthLoading, token: userToken } = useSession();
+	const { user, isAuthenticated, isLoading: isAuthLoading, token: userToken } = useSession();
 
 	const guestSession =
 		!isAuthenticated && sessionId !== undefined ? getGuestSession(sessionId) : null;
@@ -63,6 +63,7 @@ export function ParticipateSessionContainer() {
 	}
 
 	const { phase, currentQuestion } = live;
+	const score = live.finalResults?.find((entry) => !entry.isGuest && entry.userId === user?.id)?.score ?? live.score;
 
 	if (live.isJoining && phase !== 'ended') {
 		return <PageLoader />;
@@ -84,7 +85,7 @@ export function ParticipateSessionContainer() {
 	return (
 		<div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-2xl flex-col justify-center gap-4 p-4">
 			<div className="flex items-center justify-between rounded-lg border border-border-default bg-surface px-4 py-3">
-				<Badge variant="secondary">{M.yourScore(live.score)}</Badge>
+				{score !== undefined && <Badge variant="secondary">{M.yourScore(score)}</Badge>}
 				<span
 					aria-live="polite"
 					aria-atomic="true"
@@ -95,6 +96,11 @@ export function ParticipateSessionContainer() {
 				</span>
 			</div>
 
+			{live.offline && phase !== 'ended' && (
+				<p role="status" className="rounded-control bg-warning-subtle p-3 text-sm font-medium text-warning-foreground">
+					{M.offline}
+				</p>
+			)}
 			{phase === 'waiting' && (
 				<Card className="border-border-default bg-surface text-center">
 					<CardContent className="space-y-4 p-8">

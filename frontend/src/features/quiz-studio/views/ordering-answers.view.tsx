@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from '@/shared/icons';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { IconButton } from '@/shared/ui/icon-button';
 import { UI_MESSAGES } from '@/shared/ui/ui-messages.const';
@@ -76,39 +77,45 @@ export function OrderingAnswersView({ rows, disabled, onMove, onRemove }: Props)
 						className={`flex min-w-0 flex-wrap items-center gap-1 rounded-container border p-1 ${drag?.over === row.id
 							? 'border-brand-default bg-brand-subtle' : 'border-border-default'}`}>
 						<div className="flex min-w-0 basis-full items-center gap-1 @lg:flex-1">
-							<button type="button" disabled={disabled || rows.length < 2}
-								aria-label={copy.handle(i + 1)}
-								aria-keyshortcuts="ArrowUp ArrowDown"
-								onClick={(event) => {
-									if (event.detail === 0) event.currentTarget.parentElement?.querySelector('input')?.focus();
-								}}
-								className="flex min-h-11 min-w-11 touch-none select-none items-center justify-center gap-1 rounded-md text-text-secondary focus-visible:outline-2 enabled:cursor-grab active:cursor-grabbing"
-								onPointerDown={(event) => {
-									if (disabled || drag || !event.isPrimary || event.button !== 0) return;
-									event.currentTarget.focus({ preventScroll: true });
-									event.currentTarget.setPointerCapture(event.pointerId);
-									pointer.current = null;
-									setDrag({ pointer: event.pointerId, source: row.id });
-								}}
-								onPointerMove={(event) => {
-									if (!drag || drag.pointer !== event.pointerId) return;
-									pointer.current = { clientX: event.clientX, clientY: event.clientY };
-									const over = hit(event);
-									if (drag.over !== over) setDrag({ ...drag, over });
-								}}
-								onPointerUp={drop}
-								onPointerCancel={() => setDrag(undefined)}
-								onLostPointerCapture={() => setDrag(undefined)}
-								onBlur={() => setDrag(undefined)}
-								onKeyDown={(event) => {
-									if (event.key === 'Escape') setDrag(undefined);
-									if (drag || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-									event.preventDefault();
-									onMove(i, i + (event.key === 'ArrowUp' ? -1 : 1));
-								}}>
-								<GripVertical className="size-4" aria-hidden="true" />
-								{i + 1}
-							</button>
+							<Tooltip delay={300} disabled={disabled || rows.length < 2 || !!drag}>
+								<TooltipTrigger>
+									<button type="button" data-order-handle disabled={disabled || rows.length < 2}
+										aria-label={copy.handle(i + 1)}
+										aria-keyshortcuts="ArrowUp ArrowDown"
+										onClick={(event) => {
+											if (event.detail === 0) event.currentTarget.parentElement?.querySelector('input')?.focus();
+										}}
+										className="flex min-h-11 min-w-11 touch-none select-none items-center justify-center gap-1 rounded-control text-text-secondary focus-visible:outline-2 enabled:cursor-grab enabled:hover:bg-brand-subtle enabled:hover:text-brand-on-subtle enabled:active:cursor-grabbing enabled:active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+										onPointerDown={(event) => {
+											if (disabled || drag || !event.isPrimary || event.button !== 0) return;
+											event.currentTarget.focus({ preventScroll: true });
+											event.currentTarget.setPointerCapture(event.pointerId);
+											pointer.current = null;
+											setDrag({ pointer: event.pointerId, source: row.id });
+										}}
+										onPointerMove={(event) => {
+											if (!drag || drag.pointer !== event.pointerId) return;
+											pointer.current = { clientX: event.clientX, clientY: event.clientY };
+											const over = hit(event);
+											if (drag.over !== over) setDrag({ ...drag, over });
+										}}
+										onPointerUp={drop}
+										onPointerCancel={() => setDrag(undefined)}
+										onLostPointerCapture={() => setDrag(undefined)}
+										onBlur={() => setDrag(undefined)}
+										onKeyDown={(event) => {
+											if (event.key === 'Escape') setDrag(undefined);
+											if (drag || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+											event.preventDefault();
+											const next = i + (event.key === 'ArrowUp' ? -1 : 1);
+											if (rows[next]) onMove(i, next);
+										}}>
+										<GripVertical className="size-4" aria-hidden="true" />
+										{i + 1}
+									</button>
+								</TooltipTrigger>
+								<TooltipContent>{copy.handle(i + 1)}</TooltipContent>
+							</Tooltip>
 							<div className="min-w-0 flex-1">{row.input}</div>
 						</div>
 						<div className="ml-auto flex items-center">

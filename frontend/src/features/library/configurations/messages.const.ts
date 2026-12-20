@@ -38,6 +38,7 @@ export const LIBRARY_MESSAGES = {
 			'Thử đổi từ khóa hoặc trạng thái.',
 		),
 		publicBadge: localize('Public', 'Công khai'),
+		unpublishedBadge: localize('Unpublished changes', 'Có thay đổi chưa xuất bản'),
 		privateBadge: localize('Private', 'Riêng tư'),
 		rowActionsAriaLabel: (title: string) =>
 			isVietnamese ? `Thao tác với ${title}` : `Actions for ${title}`,

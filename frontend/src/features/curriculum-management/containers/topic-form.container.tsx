@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useState } from 'react';
 import { SubjectPickerContainer, useTopics } from '@/features/curriculum';
 import { useForm } from 'react-hook-form';
@@ -56,6 +57,13 @@ export function TopicFormContainer({
 		return true;
 	});
 
+	// Wait until the pending field is enabled again before directing focus to it.
+	const { errors, isSubmitting } = form.formState;
+	const { setFocus } = form;
+	useEffect(() => {
+		if (!isSubmitting && errors.name?.type === 'server') setFocus('name');
+	}, [isSubmitting, errors.name, setFocus]);
+
 	const handleSubmit = form.handleSubmit(async (values) => {
 		if (!target || (moved && children)) return;
 		try {
@@ -69,9 +77,8 @@ export function TopicFormContainer({
 				if (error.status === 409) {
 					form.setError('name', {
 						type: 'server',
-						message: error.message || TOPIC_MESSAGES.duplicateNameError,
+						message: TOPIC_MESSAGES.duplicateNameError,
 					});
-					requestAnimationFrame(() => form.setFocus('name'));
 					return;
 				}
 				if (

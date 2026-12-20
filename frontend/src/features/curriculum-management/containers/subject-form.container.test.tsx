@@ -70,7 +70,8 @@ describe('SubjectFormContainer', () => {
 		renderForm(MATHS, onOpenChange);
 		await user.click(screen.getByRole('button', { name: SUBJECT_FORM_MESSAGES.editSubmit }));
 
-		expect(await screen.findByText('Subject already exists.')).toBeInTheDocument();
+		expect(await screen.findByText(SUBJECT_FORM_MESSAGES.duplicateNameError)).toBeInTheDocument();
+		await waitFor(() => expect(document.activeElement).toHaveAttribute('name', 'name'));
 		expect(onOpenChange).not.toHaveBeenCalledWith(false);
 	});
 

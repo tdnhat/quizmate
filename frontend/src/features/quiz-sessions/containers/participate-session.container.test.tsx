@@ -274,4 +274,70 @@ describe('ParticipateSessionContainer', () => {
 		expect(screen.getByText(M.answerSubmitted)).toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: M.submitAnswerButton })).not.toBeInTheDocument();
 	});
+
+	it('handles duplicate join, question, score and completed pushes without resetting state or duplicating toasts', async () => {
+		const user = userEvent.setup();
+		const notifyError = vi.spyOn(notify, 'error').mockImplementation(() => '');
+		const notifySuccess = vi.spyOn(notify, 'success').mockImplementation(() => '');
+		vi.spyOn(quizSessionsApi, 'join').mockResolvedValue(joinResponse(null));
+		vi.spyOn(quizSessionsApi, 'submitAnswer').mockResolvedValue({
+			isCorrect: true,
+			points: 18,
+			basePoints: 10,
+			timeBonus: 8,
+			timeTaken: 2,
+			newScore: 18,
+		});
+
+		renderParticipate();
+		expect(await screen.findByText(M.waitingTitle)).toBeInTheDocument();
+
+		const bobJoin = {
+			participantId: 12,
+			userId: -2,
+			username: 'Bob',
+			score: 0,
+			isActive: true,
+			isGuest: true,
+			joinedAt: '2026-12-15T08:02:00Z',
+		};
+		push(MessageContentType.QuizSessionParticipantJoined, bobJoin);
+		push(MessageContentType.QuizSessionParticipantJoined, bobJoin);
+		expect(screen.getByText(M.participantsCount(2))).toBeInTheDocument();
+
+		push(MessageContentType.QuizSessionQuestionStarted, question(0));
+		expect(await screen.findByText('Question text 1')).toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: /Beta/ }));
+		await user.click(screen.getByRole('button', { name: M.submitAnswerButton }));
+		expect(await screen.findByText(M.correctFeedback(18))).toBeInTheDocument();
+
+		push(MessageContentType.QuizSessionQuestionStarted, question(0));
+		expect(screen.getByText(M.correctFeedback(18))).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: M.submitAnswerButton })).not.toBeInTheDocument();
+
+		const scoreUpdate = {
+			participantId: 11,
+			userId: 5,
+			score: 18,
+			lastPoints: 18,
+			timeTaken: 2,
+		};
+		push(MessageContentType.QuizSessionScoreUpdated, scoreUpdate);
+		push(MessageContentType.QuizSessionScoreUpdated, scoreUpdate);
+		expect(screen.getByText(M.participantsCount(2))).toBeInTheDocument();
+
+		const completed = {
+			sessionId: 7,
+			state: 'ShowingResults',
+			quizTitle: 'Fractions',
+			results: finalResults,
+		};
+		push(MessageContentType.QuizSessionCompleted, completed);
+		push(MessageContentType.QuizSessionCompleted, completed);
+		expect(await screen.findByText(M.endedTitle)).toBeInTheDocument();
+		expect(screen.getAllByText('#1 Ann')).toHaveLength(1);
+		expect(notifyError).not.toHaveBeenCalled();
+		expect(notifySuccess).not.toHaveBeenCalled();
+	});
 });

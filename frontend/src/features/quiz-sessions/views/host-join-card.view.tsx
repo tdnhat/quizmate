@@ -39,6 +39,7 @@ export function HostJoinCardView({
 					<QRCodeSVG
 						value={joinUrl}
 						size={180}
+						marginSize={4}
 						aria-hidden="true"
 						className="h-auto max-w-full"
 					/>

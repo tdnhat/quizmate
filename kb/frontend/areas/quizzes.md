@@ -28,6 +28,8 @@ Manage quizzes and All results keep their filters and pagination in the URL. Pag
 
 ## Data and state
 
+Ordering handles support drag, Escape and ArrowUp/ArrowDown. Clearing a match refocuses its select.
+
 - Keys: `frontend/src/features/quizzes/hooks/quizzes.keys.ts` (`lists()`, `list(filter)`, `detail(id)`, `results()`, `result(id)`); hooks in `quizzes.queries.ts`. Lists use `keepPreviousData` while paging.
 - Answers: `frontend/src/features/quizzes/views/answer-input.view.tsx` (`AnswerInputView`) renders all six question types, and `frontend/src/features/quizzes/utils/answer-input.utility.ts` turns an `AnswerValue` into the request fields (`answerId`, `selectedAnswerIds`, `textAnswer`, `matchingPairs`, `orderedAnswerIds`). Quiz sessions reuse both through `index.ts`. Results render per type with `result-question-review.view.tsx`, reading `submittedPayload` with `parseSubmittedPayload`; scores are decimals shown with `formatPoints`.
 - `hooks/use-take-quiz-state.ts` manages answers, flags, navigation and confirmation. Only `views/attempt-timer.view.tsx` ticks, calling `onTimeUp` once. `hooks/use-submit-attempt.ts` checks uncertain submissions and returns false only for retryable failures.

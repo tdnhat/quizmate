@@ -33,6 +33,26 @@ function Audio({ url }: { url: string }) {
 		</audio>
 	);
 }
+function QuestionImage({ url, alt }: { url: string; alt: string }) {
+	const [failed, setFailed] = useState(false);
+	return failed ? (
+		<div role="status" className="flex flex-wrap items-center gap-2 text-sm">
+			{UI_MESSAGES.imageUnavailable}
+			<Button type="button" variant="outline" onClick={() => setFailed(false)}>
+				{UI_MESSAGES.common.retry}
+			</Button>
+		</div>
+	) : (
+		<img
+			loading="lazy"
+			referrerPolicy="no-referrer"
+			src={url}
+			alt={alt}
+			onError={() => setFailed(true)}
+			className="max-h-56 max-w-full rounded-lg object-contain"
+		/>
+	);
+}
 export function QuestionMedia({
 	question,
 }: {
@@ -41,13 +61,7 @@ export function QuestionMedia({
 	return (
 		<>
 			{question.imageUrl && (
-				<img
-					loading="lazy"
-					referrerPolicy="no-referrer"
-					src={question.imageUrl}
-					alt={question.text}
-					className="max-h-56 max-w-full rounded-lg object-contain"
-				/>
+				<QuestionImage key={question.imageUrl} url={question.imageUrl} alt={question.text} />
 			)}
 			{question.audioUrl && <Audio key={question.audioUrl} url={question.audioUrl} />}
 		</>
