@@ -58,6 +58,7 @@ export function useHostSession(sessionId: number | undefined) {
 	// Participants who answered the open question, from score pushes; resets per question.
 	const [answeredIds, setAnsweredIds] = useState<ReadonlySet<number>>(() => new Set());
 	const initializedRef = useRef(false);
+	const currentQuestionIdRef = useRef<number | null>(null);
 	const phaseRef = useRef<HostPhase>('lobby');
 	phaseRef.current = phase;
 
@@ -86,6 +87,7 @@ export function useHostSession(sessionId: number | undefined) {
 		try {
 			await realtimeClient.connect(token);
 			const subscription = await quizSessionsApi.subscribeHost(sessionId);
+			currentQuestionIdRef.current = subscription.currentQuestion?.questionId ?? null;
 			setCurrentQuestion(subscription.currentQuestion);
 			if (subscription.currentQuestion) {
 				setCurrentQuestionIndex(subscription.currentQuestion.questionIndex);
@@ -161,9 +163,12 @@ export function useHostSession(sessionId: number | undefined) {
 					break;
 				case MessageContentType.QuizSessionQuestionStarted: {
 					const question = payload as LiveQuestionResponse;
+					if (currentQuestionIdRef.current !== question.questionId) {
+						currentQuestionIdRef.current = question.questionId;
+						setAnsweredIds(new Set());
+					}
 					setCurrentQuestion(question);
 					setCurrentQuestionIndex(question.questionIndex);
-					setAnsweredIds(new Set());
 					setPhase('active');
 					break;
 				}
@@ -175,6 +180,7 @@ export function useHostSession(sessionId: number | undefined) {
 				}
 				case MessageContentType.QuizSessionCompleted:
 				case MessageContentType.QuizSessionEnded:
+					currentQuestionIdRef.current = null;
 					setCurrentQuestion(null);
 					setPhase('ended');
 					break;

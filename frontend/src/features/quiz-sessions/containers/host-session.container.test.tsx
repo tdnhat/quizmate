@@ -224,4 +224,66 @@ describe('HostSessionContainer', () => {
 		expect(screen.getByText(M.participantsTitle(1))).toBeInTheDocument();
 		expect(screen.queryByText(M.noParticipantsYet)).not.toBeInTheDocument();
 	});
+
+	it('ignores duplicate join, score and question-started pushes without resetting counts', async () => {
+		vi.spyOn(quizSessionsApi, 'getById').mockResolvedValue(
+			details({
+				status: 'Active',
+				currentQuestionIndex: 0,
+				participants: [
+					{
+						participantId: 11,
+						userId: 5,
+						username: 'Ann',
+						score: 0,
+						isGuest: false,
+						joinedAt: '',
+					},
+					{
+						participantId: 12,
+						userId: -2,
+						username: 'Bob',
+						score: 0,
+						isGuest: true,
+						joinedAt: '',
+					},
+				],
+			}),
+		);
+		vi.spyOn(quizSessionsApi, 'subscribeHost').mockResolvedValue({
+			currentQuestion: question(0),
+		});
+
+		renderHost();
+		expect(await screen.findByText('Question text 1')).toBeInTheDocument();
+
+		const joinAnn = {
+			participantId: 11,
+			userId: 5,
+			username: 'Ann',
+			score: 0,
+			isActive: true,
+			isGuest: false,
+			joinedAt: '',
+		};
+		push(MessageContentType.QuizSessionParticipantJoined, joinAnn);
+		push(MessageContentType.QuizSessionParticipantJoined, joinAnn);
+		expect(screen.getByText(M.participantsTitle(2))).toBeInTheDocument();
+
+		const scoreUpdate = {
+			participantId: 11,
+			userId: 5,
+			score: 15,
+			lastPoints: 15,
+			timeTaken: 3,
+		};
+		push(MessageContentType.QuizSessionScoreUpdated, scoreUpdate);
+		push(MessageContentType.QuizSessionScoreUpdated, scoreUpdate);
+		expect(await screen.findByText(M.answeredCount(1, 2))).toBeInTheDocument();
+		expect(screen.getByText(M.scoreLabel(15))).toBeInTheDocument();
+
+		push(MessageContentType.QuizSessionQuestionStarted, question(0));
+		expect(screen.getByText(M.answeredCount(1, 2))).toBeInTheDocument();
+		expect(screen.getByText(M.participantsTitle(2))).toBeInTheDocument();
+	});
 });
