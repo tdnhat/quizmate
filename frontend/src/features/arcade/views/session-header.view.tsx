@@ -55,7 +55,7 @@ export function SegmentedProgress({ turns, current }: Pick<Props, 'turns' | 'cur
 				<span
 					key={turn.position}
 					className={cn(
-						'h-2 flex-1 rounded-full transition-colors duration-(--duration-fast) motion-reduce:transition-none',
+						'h-3 min-w-0 flex-1 rounded-full transition-colors duration-(--duration-fast) motion-reduce:transition-none',
 						turn.checked
 							? 'bg-brand-default'
 							: turn.position === current

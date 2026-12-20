@@ -1633,7 +1633,7 @@
       "name": "SubjectFormContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/subject-form.container.tsx",
-      "line": 29,
+      "line": 30,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
@@ -1646,7 +1646,7 @@
       "name": "TopicFormContainer",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/containers/topic-form.container.tsx",
-      "line": 26,
+      "line": 27,
       "default": false,
       "area": "curriculum-management",
       "layer": "containers",
@@ -1933,7 +1933,7 @@
       "name": "SubjectFormView",
       "kind": "component",
       "file": "frontend/src/features/curriculum-management/views/subject-form.view.tsx",
-      "line": 25,
+      "line": 27,
       "default": false,
       "area": "curriculum-management",
       "layer": "views",
@@ -5286,7 +5286,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 1,
+      "importers": 2,
       "importedBy": [
         "curriculum-management"
       ]

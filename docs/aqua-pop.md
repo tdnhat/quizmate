@@ -31,3 +31,18 @@ Theo chiều rộng vùng nội dung sau khi trừ lề, từ 52rem trở lên b
 Dùng token tại `frontend/src/styles/theme.css` và component trong `frontend/src/shared/ui`. Nunito dành cho tiêu đề và thành tích. Be Vietnam Pro dành cho câu hỏi và văn bản. Mật xuất hiện khi đạt bài có ngưỡng điểm. Không dùng mascot để gợi ý kết quả chưa công bố.
 
 Icon 24 × 24 dùng nét 2px, đầu và góc tròn. SVG trang trí ẩn khỏi trình đọc màn hình. Giữ vòng focus 2px, không truyền đạt kết quả chỉ bằng màu. Khi người dùng giảm chuyển động, tắt hiệu ứng dịch chuyển.
+
+## Quản trị và Arcade
+
+Màu môn học chỉ xuất hiện trong mẫu màu. Nút được chọn có dấu ✓, trạng thái `aria-pressed` và viền cyan. Khi máy chủ từ chối tên trùng, giữ nội dung đã nhập và trả focus về tên sau khi mở khóa form.
+
+Thanh tiến độ Arcade dùng đoạn cao 12px. Ô chưa chấm dùng màu lựa chọn cyan, kết quả có nhãn và biểu tượng. Khung cài đặt, điều hướng và tạm dừng của Treasure Island dùng token giao diện. Escape ở xác nhận chơi mới giữ bản lưu và quay lại menu.
+
+### Ngoại lệ đang chờ duyệt
+
+| Phạm vi | Mục đích | Ảnh sáng và tối trong bằng chứng P12 | Người duyệt |
+|---|---|---|---|
+| `arcade/views/treasure-cover.css` | Giữ tranh bìa và nút vàng gắn với trò chơi | R33, 400 và 1280 | Chưa duyệt |
+| `arcade/games/treasure-island/treasure.css` | Giữ bản đồ, huy chương, phần thưởng và nút vàng trong cảnh | R05, R46 cho menu. Phần thưởng còn thiếu ảnh | Chưa duyệt |
+
+Xem [phạm vi nghiệm thu](../frontend/VERIFICATION.md).

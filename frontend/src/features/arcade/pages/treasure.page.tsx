@@ -242,6 +242,7 @@ function Adventure({
 				if (screen === 'play') pause();
 				else if (screen === 'pause') resume();
 				else if (screen === 'settings') set(back);
+				else if (screen === 'new') set('menu');
 				else if (screen === 'map') set(playing ? 'pause' : 'menu');
 			}
 			if (e.code === 'KeyM' && screen === 'play') pause('map');
@@ -259,6 +260,12 @@ function Adventure({
 		opt[k] = value;
 		persist(false);
 	}
+	useEffect(() => {
+		if (screen === 'play') return;
+		const panel = root.current?.querySelector<HTMLElement>('.ti-card, .ti-title');
+		panel?.focus({ preventScroll: true });
+		panel?.scrollTo(0, 0);
+	}, [screen]);
 	const i = last.current;
 	const finished = save.stars.filter(Boolean).length;
 	return (
@@ -278,7 +285,7 @@ function Adventure({
 							Toàn màn hình
 						</button>
 					</nav>
-					<div className="ti-title">
+					<div className="ti-title" tabIndex={-1}>
 						<small>QUIZMATE &nbsp; ✦ &nbsp; ARCADE</small>
 						<h1>
 							Treasure
@@ -413,7 +420,7 @@ function Adventure({
 				</>
 			)}
 			{screen !== 'play' && screen !== 'menu' && (
-				<section className="ti-card">
+				<section className="ti-card" tabIndex={-1}>
 					{screen === 'pause' && (
 						<>
 							<small>MÀN {pad(i)}</small>

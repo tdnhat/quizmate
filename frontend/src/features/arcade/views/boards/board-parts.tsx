@@ -12,7 +12,7 @@ const M = ARCADE_MESSAGES.board;
 export type TileState = 'idle' | 'selected' | 'correct' | 'incorrect' | 'solution';
 
 const tileBase =
-	'flex min-h-14 min-w-14 items-center gap-2 rounded-control border-2 p-3 text-left wrap-anywhere transition-colors duration-(--duration-fast) motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-default';
+	'flex min-h-14 min-w-14 items-center gap-2 rounded-control border-2 p-3 text-left wrap-anywhere transition-colors duration-(--duration-fast) motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring enabled:cursor-pointer enabled:active:scale-[0.98] disabled:cursor-not-allowed motion-reduce:enabled:active:scale-100';
 
 const tileStates: Record<TileState, string> = {
 	idle: 'border-border-control bg-surface-default enabled:hover:bg-surface-muted',

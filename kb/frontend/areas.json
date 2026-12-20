@@ -154,7 +154,7 @@
     "arcade": {
       "metrics": {
         "files": 47,
-        "lines": 6048,
+        "lines": 6055,
         "filesOver300": 2,
         "components": 29,
         "hooks": 11,
@@ -256,7 +256,7 @@
     "curriculum-management": {
       "metrics": {
         "files": 27,
-        "lines": 3108,
+        "lines": 3127,
         "filesOver300": 3,
         "components": 12,
         "hooks": 18,
