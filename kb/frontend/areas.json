@@ -184,7 +184,7 @@
     "assignments": {
       "metrics": {
         "files": 20,
-        "lines": 1672,
+        "lines": 1686,
         "filesOver300": 1,
         "components": 9,
         "hooks": 9,
@@ -387,7 +387,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 44,
-        "lines": 5855,
+        "lines": 5862,
         "filesOver300": 4,
         "components": 21,
         "hooks": 10,

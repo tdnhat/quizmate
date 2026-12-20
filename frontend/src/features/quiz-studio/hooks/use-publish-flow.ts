@@ -55,6 +55,7 @@ export function usePublishFlow({
 	const [isPublishing, setIsPublishing] = useState(false);
 	const [publishFailure, setPublishFailure] = useState<string | null>(null);
 	const [confirmation, setConfirmation] = useState<PublishConfirmation>();
+	const refreshSequence = useRef(0);
 	const pollRef = useRef<AbortController | null>(null);
 
 	useEffect(() => () => pollRef.current?.abort(), []);
@@ -62,6 +63,7 @@ export function usePublishFlow({
 	function finishPublish(id: number, succeeded: boolean, errorMessage?: string | null) {
 		pollRef.current?.abort();
 		pollRef.current = null;
+		const sequence = ++refreshSequence.current;
 		setIsPublishing(false);
 		if (!succeeded) {
 			setPublishFailure(errorMessage || QUIZ_STUDIO_MESSAGES.toasts.publishFailed);
@@ -78,10 +80,15 @@ export function usePublishFlow({
 			setIsPublishing(true);
 			void refetchDraft()
 				.then(({ data, isError }) => {
+					// Realtime and tracking can both finish the same publish. A superseded
+					// refetch can resolve with the pre-publish cached draft.
+					if (sequence !== refreshSequence.current) return;
 					if (isError || !data || data.hasUnpublishedChanges) markStale();
 					else applyDraftState({ draftVersion: data.draftVersion });
 				})
-				.finally(() => setIsPublishing(false));
+				.finally(() => {
+					if (sequence === refreshSequence.current) setIsPublishing(false);
+				});
 		}
 		void queryClient.invalidateQueries({ queryKey: libraryKey });
 		void queryClient.invalidateQueries({ queryKey: quizzesKeys.lists() });
