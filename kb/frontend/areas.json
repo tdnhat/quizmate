@@ -153,7 +153,7 @@
     "arcade": {
       "metrics": {
         "files": 47,
-        "lines": 6044,
+        "lines": 6048,
         "filesOver300": 2,
         "components": 29,
         "hooks": 11,
@@ -386,7 +386,7 @@
     "quiz-studio": {
       "metrics": {
         "files": 44,
-        "lines": 5815,
+        "lines": 5839,
         "filesOver300": 4,
         "components": 21,
         "hooks": 10,
@@ -437,7 +437,7 @@
     "quizzes": {
       "metrics": {
         "files": 46,
-        "lines": 5047,
+        "lines": 5068,
         "filesOver300": 2,
         "components": 23,
         "hooks": 11,

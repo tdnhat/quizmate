@@ -12,7 +12,7 @@ updated: 2026-12-19
 
 ## Owns
 
-Creating and editing quiz drafts (metadata, subject and primary topic, tags, questions of all six types, answers), AI draft generation, and publishing a draft to its published copy. Read the [draft and publish pattern](../../patterns/draft-publish.md) before changing publish or versioning.
+Studio edits and publishes drafts with metadata, subjects, topics, tags, six question types and AI generation. Read the [draft and publish pattern](../../patterns/draft-publish.md) before changing publish or versioning.
 
 ## Layout
 
@@ -49,11 +49,12 @@ Both routes sit under `RequireAuth` + `AppLayout`. Editing a quiz the user does 
 - Upload and delete functions for thumbnails and question images exist in the API module but no screen calls them yet.
 - Quiz writes use the shared cache prefix in `frontend/src/shared/api/library-key.ts`. Importing the Library barrel here would reintroduce a cycle through Studio and quiz queries.
 
+### Grade shortcut
+
+Focus moves from the settings heading to the loaded grade selector unless the user moves it first.
+
 ## Read next
 
 - [Backend draft/publish pattern](../../patterns/draft-publish.md)
 - [API errors and feedback pattern](../patterns/api-errors-and-feedback.md)
 - [Realtime subscription pattern](../patterns/realtime-subscription.md)
-
-### Grade shortcut
-The grade shortcut requests focus on the grade selector. If disabled during loading, the settings title holds focus until the selector becomes available. Moving focus elsewhere cancels the transfer.

@@ -30,7 +30,7 @@ Manage quizzes and All results keep their filters and pagination in the URL. Pag
 
 - Keys: `frontend/src/features/quizzes/hooks/quizzes.keys.ts` (`lists()`, `list(filter)`, `detail(id)`, `results()`, `result(id)`); hooks in `quizzes.queries.ts`. Lists use `keepPreviousData` while paging.
 - Answers: `frontend/src/features/quizzes/views/answer-input.view.tsx` (`AnswerInputView`) renders all six question types, and `frontend/src/features/quizzes/utils/answer-input.utility.ts` turns an `AnswerValue` into the request fields (`answerId`, `selectedAnswerIds`, `textAnswer`, `matchingPairs`, `orderedAnswerIds`). Quiz sessions reuse both through `index.ts`. Results render per type with `result-question-review.view.tsx`, reading `submittedPayload` with `parseSubmittedPayload`; scores are decimals shown with `formatPoints`.
-- Taking a quiz: answers, flags, current question and the confirm dialog live in the reducer in `frontend/src/features/quizzes/hooks/use-take-quiz-state.ts` (`createInitialState()`). `views/attempt-timer.view.tsx` owns the one-second tick, so only the clock re-renders, and calls `onTimeUp` once. `hooks/use-submit-attempt.ts` posts the result, handles an unknown outcome for assignments by checking submission status and resolves to false only when the player should retry; it never rejects.
+- `hooks/use-take-quiz-state.ts` manages answers, flags, navigation and confirmation. Only `views/attempt-timer.view.tsx` ticks, calling `onTimeUp` once. `hooks/use-submit-attempt.ts` checks uncertain submissions and returns false only for retryable failures.
 - Result lists (`listMyResults`, `allResults`) return `ResultSummaryResponse` (`quizId`, `quizTitle`, totals); only the detail read returns `ResultResponse`.
 - Detail save toggle: Library's `useToggleSavedStatus`. Admin filters: `mappers/admin-list.mapper.ts`.
 - Public API (`frontend/src/features/quizzes/index.ts`): `quizzesApi`, `quizzesKeys`, `ListQuizzesRequest`, quiz and result response types, `QuizCardView`, `QuizGridView`.
@@ -55,11 +55,12 @@ Browse and detail are public. Taking quizzes and reading results require authent
 
 Done for structure. Leaderboards and reviews are separate features.
 
+### Pending submissions
+
+Rejected retries retain payload and key. Both recovery paths clear deleted results (`Committed` with null ID) and notify learners.
+
 ## Read next
 
 - [Page and container pattern](../patterns/page-and-container.md)
 - [Query hooks pattern](../patterns/query-hooks.md)
 - [Backend quizzes area](../../areas/quizzes.md)
-
-### Pending submissions
-A rejected resend preserves the original payload and submission key. A committed submission with an explicit null result ID means the result was deleted. Both the attempt and pre-route recovery clear the pending entry and inform the learner without opening a result page.

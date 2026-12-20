@@ -30,7 +30,7 @@ The first two campaign maps use `beach.json` and `forest.json`. Level 1 tracks s
 
 ## Session state
 
-The topic grid at `/arcade` applies filters before prioritizing unfinished sessions, then topics with mistakes. Each Continue link uses that topic's `activeSessionId`. The summary uses `correctedPositions` to collapse corrected explanations and shows unresolved mistakes first. The review action uses the current topic's `reviewCount`, which can change after a session finishes. History keeps the original first-pass score. See [frontend flow](../../../docs/arcade/15-arcade-frontend.md).
+`/arcade` filters, then prioritizes unfinished sessions and mistakes. Continue uses `activeSessionId`. The summary uses `correctedPositions` to collapse corrected explanations and shows unresolved mistakes first. Review uses the latest topic `reviewCount`. History keeps the original first-pass score. See [frontend flow](../../../docs/arcade/15-arcade-frontend.md).
 
 - `utils/session-state.ts` derives the current turn from server data: the first turn without feedback. Reload resumes there; when every turn is graded the last feedback stays with Retry mistakes or View summary.
 - `utils/view-store.ts` keeps the feedback being viewed in `sessionStorage` (`quizmate.arcade.view.{id}`) and falls back silently when storage is blocked.
@@ -51,4 +51,5 @@ The topic grid at `/arcade` applies filters before prioritizing unfinished sessi
 For pending turns with scene `treasure-island`, the session lazy-loads TreasureBoard. The Phaser beach accepts shuffled numeric choices and emits draft IDs only. Submit through the existing container. The original board handles fallback and graded turns. See the [import example](../../../docs/arcade/treasure-island-import.json). The dev campaign save is independent.
 
 ### Odd board instructions
-Only standalone numeric calculations ending in an equals sign with an optional question mark or underscore blank use single-choice copy. Prompts quoting calculations inside text retain odd-one-out instructions. Scoring and challenge revisions are unchanged.
+
+Standalone arithmetic ending in `=`, `= ?` or `= ___` uses single-choice labels. Embedded equations retain odd-one-out instructions.
