@@ -39,6 +39,7 @@
 	}
 
 	:is(button, input, select, [role], a):is(:disabled, [aria-disabled="true"], [data-disabled]),
+	:is(button, input, select, textarea):disabled + label[for],
 	label:has(input:disabled) {
 		cursor: not-allowed;
 	}
