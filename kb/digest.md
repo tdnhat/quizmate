@@ -2,7 +2,7 @@
 
 Use [targeted retrieval](README.md#targeted-retrieval). Start with `area <key> --compact` and select missing topics via `digest --section <topic>`. Use `resolve`, `show`, `search` or `exemplar` for specifics.
 
-For implementation use the [backend workflow](../skills/quizmate-backend-change/SKILL.md). [Agent rules](../AGENTS.md) cover planning, migration, publication and review.
+For implementation use the [implementation workflow](../.agents/skills/qm-implement/SKILL.md). [Agent rules](../AGENTS.md) cover planning, migration, publication and review.
 
 ## 1. What this is
 
@@ -74,7 +74,7 @@ QuizMate.Domain          Entities, domain events, repository interfaces, excepti
 ## 7. Tests, conventions, and hazards
 
 - **Tests.** `QuizMate.IntegrationTests` runs against Testcontainers PostgreSQL and Redis. Per `AGENTS.md`, run `dotnet build` / `dotnet test` only when explicitly requested.
-- **Static audit.** `./skills/quizmate-backend-change/scripts/check-conventions.sh` and `python3 tools/kb.py check`.
+- **Static audit.** `./.agents/skills/qm-verify/scripts/check-conventions.sh` and `python3 tools/kb.py check`.
 - **Hazards.**
   - Public jobs use accessible [scanned service contracts](architecture/cqrs.md#feature-services-and-registration).
   - `QuizRepository.GetQuery()` excludes `PublishedCopy` rows from authoring and library lists. On sessions, assignments and results, `QuizId` identifies the authoring quiz and `PublishedId` pins the [published copy](patterns/draft-publish.md).

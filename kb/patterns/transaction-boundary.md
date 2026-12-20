@@ -28,7 +28,7 @@ Persisting changes in a command service, running multi-save operations, or coord
 
 ## Checks
 
-- `./skills/quizmate-backend-change/scripts/check-conventions.sh` checks that `ExecuteTransactionAsync` passes `cancellationToken:` as a named argument (2nd parameter is `IsolationLevel`).
+- `./.agents/skills/qm-verify/scripts/check-conventions.sh` checks that `ExecuteTransactionAsync` passes `cancellationToken:` as a named argument (2nd parameter is `IsolationLevel`).
 
 ## Gotchas
 

@@ -1,6 +1,6 @@
 # Verifying a QuizMate change
 
-**Current guidance** · [Workflow](workflow.md) · [Review skill](../skills/quizmate-review/SKILL.md)
+**Current guidance** · [Workflow](workflow.md) · [Review skill](../.agents/skills/qm-verify/SKILL.md)
 
 Start with the approved criteria or bug reproduction. Choose only relevant checks. [Root permissions](../AGENTS.md) apply. Run builds, project tests and lint only on explicit request. Record unrun checks and their impact.
 

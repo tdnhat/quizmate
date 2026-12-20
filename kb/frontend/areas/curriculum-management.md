@@ -12,7 +12,7 @@ updated: 2026-12-19
 
 ## Owns
 
-Admin maintenance of subjects and their official topics: the paged, searchable subject table filtered by curriculum, grade, status and featured; create and edit a subject in a form dialog; toggle featured and active; reorder; delete; and a topics dialog per subject to add, edit, deactivate and delete topics. It is the **reference feature**: copy its shape for any new feature (frontend rules, the `quizmate-frontend-feature` skill). Phase 12 replaced the V1 `category-management` feature with this one.
+Admin maintenance of subjects and their official topics: the paged, searchable subject table filtered by curriculum, grade, status and featured; create and edit a subject in a form dialog; toggle featured and active; reorder; delete; and a topics dialog per subject to add, edit, deactivate and delete topics. It is the **reference feature**: copy its shape for any new feature (frontend rules, the `qm-implement` skill). Phase 12 replaced the V1 `category-management` feature with this one.
 
 ## Layout
 

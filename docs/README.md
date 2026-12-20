@@ -21,7 +21,7 @@ Use one maintained source per decision. Link to it with relative paths from summ
 - **History** preserves dated decisions, results and limitations. Mark superseded instructions where readers could still follow them.
 - **Reference** covers snapshots, examples, fixtures and prototypes. Identify data source and access limits. Generated catalogs and galleries are refreshed from their inputs.
 
-Keep each skill in `skills/<name>/SKILL.md` with a matching YAML `name`, a task-specific `description` and a link to the shared rules. Keep workflows distinct when authorization, persistence or publication risks differ. Update affected links and discovery aliases before retiring a page. Preserve unique decisions, examples and unresolved checks.
+Keep each skill in `.agents/skills/<name>/SKILL.md` with a matching YAML `name`, a task-specific `description` and a link to the shared rules. Keep workflows distinct when authorization, persistence or publication risks differ. Update affected links and routing rules before retiring a page. Preserve unique decisions, examples and unresolved checks.
 
 ## Earlier work
 

@@ -32,7 +32,7 @@ Enforcing cross-feature resource visibility or management permissions (such as w
 
 ## Checks
 
-- `./skills/quizmate-backend-change/scripts/check-conventions.sh` verifies no `IUnitOfWork` in `*PermissionChecker.cs`.
+- `./.agents/skills/qm-verify/scripts/check-conventions.sh` verifies no `IUnitOfWork` in `*PermissionChecker.cs`.
 
 ## Gotchas
 

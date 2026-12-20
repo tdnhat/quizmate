@@ -31,7 +31,7 @@ Adding or refactoring a read-only HTTP endpoint (detail, filtered/paged list, su
 
 ## Checks
 
-- `./skills/quizmate-backend-change/scripts/check-conventions.sh`
+- `./.agents/skills/qm-verify/scripts/check-conventions.sh`
 
 ## Gotchas
 

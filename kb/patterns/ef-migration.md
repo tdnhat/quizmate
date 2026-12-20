@@ -36,7 +36,7 @@ Explain irreversible loss before destructive steps. Use disposable local data. G
 ## Checks
 
 - Cover fresh install and upgrade from representative prior rows, including seeds. For concurrent duplicate reviews expect one insert and a mapped conflict. Report pending migration and upgrade checks.
-- `./skills/quizmate-backend-change/scripts/check-conventions.sh`
+- `./.agents/skills/qm-verify/scripts/check-conventions.sh`
 - `QuizMate.IntegrationTests` runs full `MigrateAsync()` against Testcontainers PostgreSQL (when tests are requested).
 
 ## Gotchas

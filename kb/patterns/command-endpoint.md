@@ -29,7 +29,7 @@ Adding or refactoring a state-changing HTTP endpoint (create, update, delete, pu
 
 ## Checks
 
-- `./skills/quizmate-backend-change/scripts/check-conventions.sh`
+- `./.agents/skills/qm-verify/scripts/check-conventions.sh`
 - `python3 tools/kb.py generate && python3 tools/kb.py check`
 
 ## Gotchas

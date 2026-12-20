@@ -9,7 +9,7 @@ related: [architecture/frontend-design-system]
 
 # Frontend UI review
 
-Use the [review workflow](../../skills/quizmate-review/SKILL.md) for React screens and interactions. For shared components cover affected states and representative consumers.
+Use the [review workflow](../../.agents/skills/qm-verify/SKILL.md) for React screens and interactions. For shared components cover affected states and representative consumers.
 
 ## Development workflow
 

@@ -29,7 +29,7 @@ Adding a new domain entity, aggregate root, or specialized repository in `QuizMa
 
 ## Checks
 
-- `./skills/quizmate-backend-change/scripts/check-conventions.sh`
+- `./.agents/skills/qm-verify/scripts/check-conventions.sh`
 - Entities are unsealed with `virtual` navigations, change state only through behaviour methods, and each repository interface has exactly one implementation.
 
 ## Gotchas
