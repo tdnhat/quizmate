@@ -1,0 +1,45 @@
+# Delivering a QuizMate change
+
+**Current guidance** · [Team QUI](https://linear.app/quizmate/team/QUI/all) · [Agent permissions](../AGENTS.md) · [Verification](verification.md)
+
+Keep one live spec in the issue description. A shared Linear document can hold decisions spanning several issues. Link it from each issue and keep local acceptance criteria there. Use comments for review decisions and evidence. Avoid per-task Markdown files and duplicate status tables.
+
+## From intake to handoff
+
+| Linear state | Action and exit condition |
+| --- | --- |
+| Backlog | Find an existing issue first. Choose a template, prefix the title with the module and select the applicable Type, Area and Stack labels. Link dependencies. |
+| Todo | Confirm the rule and acceptance criteria. Separate feature design from the spec. For a local bug use the short path below. Record existing approval and flag unresolved choices with Decision Needed. |
+| In Progress | Implement the agreed scope in observable slices. Link the branch or PR. If a requirement changes, update the spec and review the affected decision before proceeding. |
+| In Review | Compare the diff and [evidence](verification.md) with every criterion. Return failures to In Progress. Keep missing checks visible. |
+| Done | Require evidence for each AC or an explicit waiver by the decision owner. Confirm review, KB impact and merge for code changes. Link the result. Record deployment separately. |
+
+Use Duplicate with a link to the original or Canceled with a reason. Update Linear only when authorized. If access is unavailable, report the pending transition. A status change never grants permission to run checks, push, migrate or deploy.
+
+## Acceptance criteria
+
+Keep stable IDs (`AC-01`, `AC-02`) in the issue. Each describes a precondition, action and observable outcome. Split independently failing behaviors. List relevant variants explicitly, e.g. three question types × enabled and disabled. Keep IDs when revising scope and record who approved a change. Link the [delivery record](verification.md#delivery-record).
+
+## Feature / Improvement
+
+1. **Spec.** Name the actor, outcome, exclusions and business rules. Cover a failure or permission boundary and relevant UI states.
+2. **Plan.** Use the [planning skill](../skills/quizmate-spec/SKILL.md). Trace the caller, operation, persisted effect and read-back. Identify reusable code, affected contracts, compatibility, rollout and a check for each criterion. Skip unaffected layers.
+3. **Review.** Confirm scope and risks with the decision owner. Existing explicit approval covers unchanged scope. Split independently deliverable outcomes into linked issues when necessary.
+
+## Bug Report
+
+For a local bug with an agreed rule and no contract, data, permission or concurrency risk, keep four items in one issue: problem, reproduction with expected and actual results, cause and fix, regression AC with evidence. Reuse approval. Skip a separate plan.
+
+For wider changes:
+
+1. Record environment, role and minimal steps. Mark unconfirmed reports explicitly. Separate a suspected cause from a demonstrated one.
+2. Identify the failing boundary, smallest fix and adjacent behavior to preserve. Define a regression case that fails before the fix and passes afterwards. For a local fix this is the plan.
+3. Review the expected behavior against the existing rule. If the rule itself must change, use the feature path. Add a technical plan for risky data or contract changes.
+
+Use **Refactor / Tech Debt** for unchanged behavior with explicit invariants. Use **QA / Rollout Phase** for dependencies, routes and environment-specific sign-off. Neither requires a second feature spec.
+
+## Implementation and knowledge
+
+Use [targeted KB retrieval](../kb/README.md#targeted-retrieval). Follow the affected implementation skills in the [root rules](../AGENTS.md). For realtime or background jobs cover duplicate delivery, recovery and authoritative read-back.
+
+Use the [Git conventions](../AGENTS.md#git-naming) and include the issue ID in the PR and commit when available. Update curated KB behavior and regenerate indexed facts as required by the root rules. Reserve [ADRs](adr/) for durable architectural decisions.

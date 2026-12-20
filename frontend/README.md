@@ -19,6 +19,6 @@ npm run test            # Run Vitest unit and component tests
 
 ## Verification
 
-Update affected [flow and role checks](VERIFICATION.md). Record desktop and phone results separately from pending checks. Earlier results describe their original revision.
+Record [flow and role checks](../docs/verification.md) in the issue or PR. [Previous results](../docs/archive/qa/frontend.md) describe their original revision.
 
 [Frontend CI](../.github/workflows/frontend.yml) selects test scope by event and handles KB checks separately. Local `npm run check` combines lint, Vitest, Tailwind checks and build. Follow [execution permissions](../AGENTS.md).

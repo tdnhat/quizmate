@@ -2,12 +2,15 @@
 
 | Question | Maintained source |
 | --- | --- |
+| How do I take a Linear issue through delivery? | [Feature and bug workflow](workflow.md) · [Quizmate issues](https://linear.app/quizmate/team/QUI/all) |
 | Which rules and workflows apply? | [Root instructions and task selector](../AGENTS.md) · [Domain terms](../glossary.md) |
 | How does a feature work? | [Backend digest](../kb/digest.md) · [Frontend digest](../kb/frontend/digest.md) · [KB schemas and retrieval](../kb/README.md) |
-| Where are implementation examples? | [Backend guide](backend-development.md) · [Frontend setup](../frontend/README.md) · [Architecture](../kb/architecture/overview.md) |
-| Which UI rules apply? | [Visual standard](design-system/README.md) · [Consistency rules](design-system/consistency-rules.md) · [Runtime components](../kb/architecture/frontend-design-system.md) · [UI review](../kb/architecture/frontend-ui-review.md) |
-| How do I check a flow or release? | [Role and flow matrix](../frontend/VERIFICATION.md) · [Visual capture tools](../tools/redesign/README.md) · [Deployment](container-deployment.md) |
+| Where are implementation examples? | [Backend patterns](../kb/patterns/) · [Frontend setup](../frontend/README.md) · [Architecture](../kb/architecture/overview.md) |
+| Which UI rules apply? | [Visual standard](design-system/README.md) · [Interaction rules](design-system/README.md#consistency-rules) · [Runtime components](../kb/architecture/frontend-design-system.md) · [UI review](../kb/architecture/frontend-ui-review.md) |
+| How do I verify a change? | [Acceptance checklist](verification.md) · [Visual capture tools](../tools/redesign/README.md) · [Deployment](container-deployment.md) |
 | What is available in Arcade? | [Student routes and prototypes](arcade/README.md) · [Backend](../kb/areas/arcade.md) · [Frontend](../kb/frontend/areas/arcade.md) |
+| Where is the rationale? | [Decision index](../kb/architecture/decisions.md) · [ADRs](adr/) |
+| What changed? | [Changelog](../CHANGELOG.md) · [API history](../kb/api/changes.md) |
 
 ## QuizMate documentation standard
 
@@ -20,10 +23,6 @@ Use one maintained source per decision. Link to it with relative paths from summ
 
 Keep each skill in `skills/<name>/SKILL.md` with a matching YAML `name`, a task-specific `description` and a link to the shared rules. Keep workflows distinct when authorization, persistence or publication risks differ. Update affected links and discovery aliases before retiring a page. Preserve unique decisions, examples and unresolved checks.
 
-## Plans and evidence
+## Earlier work
 
-| Status | Documents |
-| --- | --- |
-| Draft | [Authoring notes](../TEMP-ui-tao-bai.md) · [Review backlog](review-refactor-plan.md) · [UX plan](ux-completion-plan.md) · [Arcade plans](arcade/12-arcade-redesign-plan.md) and [UX follow-up](arcade/17-arcade-ux-plan.md) |
-| History | [ADRs](adr/) · [Architecture decisions](../kb/architecture/decisions.md) · [Changelog](../CHANGELOG.md) · [API changes](../kb/api/changes.md) · [PR 6 QA](ux-pr6-qa.md) · [Route coverage](../tools/redesign/route-coverage.md) · [Arcade rollout](arcade/16-arcade-validation-and-rollout.md) · [Solo pilot](arcade/solo/pilot.md) |
-| Reference | [Design snapshot](design-system/artifact/README.md) · [Gallery](design-system/gallery.html) · [Aqua Pop](aqua-pop.md) · [Classic](arcade/13-arcade-prototype.md) · [Treasure Island prototype](arcade/18-treasure-island.md) |
+Use [Linear](https://linear.app/quizmate/team/QUI/all) for active work. The [archive index](archive/README.md) maps old paths in Linear and PRs to dated verification, retired plans and current owners. The [capture route list](../tools/redesign/route-coverage.md) remains input to the visual capture tool.

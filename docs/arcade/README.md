@@ -12,19 +12,36 @@ The library features Treasure Island above topic practice. Saved island and star
 
 Students can enable Developer mode in `/settings` and follow Open Arcade. `VITE_ARCADE_PRACTICE` sets the initial default only. Practice history and review are independent of Solo results.
 
-- [Original plan and game rules](12-arcade-redesign-plan.md)
-- [API, data model and import](14-arcade-api.md)
-- [Frontend routes and session recovery](15-arcade-frontend.md)
-- [Historical validation and proposed rollout](16-arcade-validation-and-rollout.md)
-- [Arcade UI/UX upgrade plan](17-arcade-ux-plan.md)
-- [Treasure Island](18-treasure-island.md) at `/__arcade` is the development prototype. The Student route above uses a separate campaign save.
-- [Classic prototype](13-arcade-prototype.md) at `/__arcade/classic` uses fixtures.
+| Need | Reference |
+| --- | --- |
+| Ownership, data and import | [Backend](../../kb/areas/arcade.md) |
+| Routes, boards and recovery | [Frontend](../../kb/frontend/areas/arcade.md) |
+| Development prototypes | [Treasure Island](treasure-island.md) at `/__arcade` and [Classic](classic-prototype.md) at `/__arcade/classic` |
+| Earlier validation | [Pilot evidence](../archive/qa/arcade-rollout.md) and [retired Solo experiment](../archive/README.md) |
 
-## Earlier Solo pilot
+The Solo pilot and its build flag were removed. Its results do not describe the current Student campaign.
 
-Historical references only. The Solo pilot and its build flag have been removed.
+## Import examples
 
-- [Pilot scope, acceptance criteria and rollback](solo/pilot.md)
-- [Engineering checks and pilot metrics](solo/pilot.md#testing-and-metrics)
-- [Local lab and observations](solo/pilot.md#solo-arcade-lab)
-- [Game compatibility and concepts](solo/pilot.md#game-design) and [research](solo/pilot.md#research-and-design-decisions)
+Use a real active topic ID. Preserve the code and increment the revision on edits. Import publishes immediately. Existing sessions retain their chosen revision. The following single challenge illustrates two valid choice orders and cannot unlock a topic on its own.
+
+```json
+{
+  "topicId": 1,
+  "challenges": [
+    {
+      "code": "fraction-sum",
+      "revision": 1,
+      "game": "build",
+      "prompt": "Build a sum equal to 5/6.",
+      "choices": ["1/2", "+", "1/3", "1/6"],
+      "slots": 3,
+      "steps": [],
+      "accepted": [[0, 1, 2], [2, 1, 0]],
+      "explanation": "Three sixths plus two sixths gives five sixths."
+    }
+  ]
+}
+```
+
+For `repair`, provide steps and pairs of incorrect step index and replacement choice ID. Other games use empty steps. In the [Treasure Island batch](treasure-island-import.json), replace the placeholder topic ID and check revisions before importing. Send original IDs in pickup order, not the numbers printed on gems. A practice scene never updates campaign coins, stars or checkpoints.

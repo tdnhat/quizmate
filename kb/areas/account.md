@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Account/Commands/Auth/AuthCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-15
+updated: 2026-12-21
 ---
 
 ## Learning preferences
@@ -40,7 +40,7 @@ Stored in `AspNetUsers` (`ApplicationDbContext`) configured by `backend/QuizMate
 
 ## Jobs and realtime
 
-`OnDeleteAvatarImageJob` (`backend/QuizMate.Application/Account/Jobs/OnDeleteAvatarImageJob.cs`) deletes retired avatar images via `IImageStorage` after profile updates/removals commit.
+`OnDeleteAvatarImageJob` (`backend/QuizMate.Application/Account/Jobs/OnDeleteAvatarImageJob.cs`) deletes retired avatar images via `IImageStorage` after profile updates/removals commit. With Hangfire disabled the [bounded queue](../../backend/QuizMate.Infrastructure/Hangfire/AvatarCleanupQueue.cs) can lose pending deletions on restart.
 
 ## Permissions
 

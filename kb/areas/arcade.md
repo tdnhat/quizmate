@@ -7,7 +7,7 @@ test_project: backend/QuizMate.IntegrationTests/QuizMate.IntegrationTests.csproj
 exemplar: backend/QuizMate.Application/Arcade/Commands/Arcade/ArcadeCommandService.cs
 owner: backend team
 status: current
-updated: 2026-12-15
+updated: 2026-12-21
 ---
 
 ## Standalone game progress
@@ -16,9 +16,11 @@ Student-only `GET` and `PUT /api/arcade/treasure-island` use the current account
 
 Only level zero accepts `run.solved`: distinct indices 0–2, count equal to `stage`. Older saves imply sequential completion.
 
+Campaign stars are a per-level bitmask (completion 1, all coins 2, first try 4). Coin IDs are 0–2. A null run means no unfinished level. The server validates structure and unlock order, not every action. Never use campaign saves for grades, ranking or valuable rewards.
+
 ## Owns
 
-Topic practice tracks first-pass answers, one retry and individual review separately from Solo. The optional `treasure-island` scene requires four distinct numbers 1–99 on odd or build challenges. Retries retain the scene. See [API](../../docs/arcade/14-arcade-api.md).
+Topic practice tracks first-pass answers, one retry and individual review separately from Solo. The optional `treasure-island` scene requires four distinct numbers 1–99 on odd or build challenges. Retries retain the scene.
 
 ## Layout and features
 
@@ -29,9 +31,9 @@ Topic practice tracks first-pass answers, one retry and individual review separa
 
 ## Persistence
 
-Five tables from migration `AddArcadePractice`: `arcade_challenge` (unique `(topic_id, code, revision)`), `arcade_session`, `arcade_session_turn` (a retry adds a new turn), `arcade_session_answer` (at most one per turn) and `arcade_challenge_progress` (one row per student, topic and challenge code, across revisions). Sessions pin the revision they picked; editing content means importing the same code with a higher revision.
+`AddArcadePractice` creates `arcade_challenge` (unique topic, code, revision), `arcade_session` (pinned revisions), `arcade_session_turn` (new on retry), `arcade_session_answer` (one per turn) and `arcade_challenge_progress` (student, topic and code across revisions).
 
-A topic is listed only with at least 8 approved codes across at least 2 games, counted on each code's latest revision. Nothing is imported automatically from quizzes, the question bank or fixtures.
+Listing requires 8 approved codes spanning 2 games. No automatic quiz, bank or fixture imports.
 
 ## Jobs and realtime
 
@@ -39,13 +41,13 @@ None. Every check updates the review list inside the same transaction.
 
 ## Catalogue and history
 
-`ArcadeChallengeRepository.GetLatestApprovedQuery` selects the latest approved revision per topic and code for both catalogue counts and session creation. Redis stores only playable topic IDs and counts for 60 seconds under `arcade:playable-counts:v1`. Import invalidates this key after saving. A failed cache read falls back to PostgreSQL. Concurrent cache fills or failed invalidations can leave counts stale until expiry.
+`ArcadeChallengeRepository.GetLatestApprovedQuery` selects the latest approved revision per topic and code for listing and play. Redis caches playable IDs and counts (`arcade:playable-counts:v1`, 60s). Import invalidates after save. Read failures fall back to PostgreSQL. Races or failed invalidation can leave stale counts until expiry.
 
 `ITopicRepository.GetActiveOfficialQuery` checks the full curriculum hierarchy on each read. Student progress and active session IDs are always read for the caller. History uses `ArcadeHistoryRequest` and shared paging, with a default page size of 20 and maximum 100.
 
 ## Permissions
 
-- `POST api/arcade/challenges/import` requires `Admin` and publishes immediately (1–100 challenges, one active official topic, unique codes per batch).
+- `POST api/arcade/challenges/import` requires `Admin` and publishes immediately (1–100 challenges, one active official topic, unique codes per batch). See [import examples](../../docs/arcade/README.md#import-examples).
 - Every other route requires `Student`. Sessions are loaded by ID and owner, so another student's session returns `404`.
 
 ## Run and test

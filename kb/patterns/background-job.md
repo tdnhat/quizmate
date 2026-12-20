@@ -7,7 +7,7 @@ architecture: architecture/jobs-and-realtime.md
 related: [patterns/domain-event, patterns/realtime-push, patterns/transaction-boundary]
 owner: backend team
 status: current
-updated: 2026-12-10
+updated: 2026-12-21
 ---
 
 ## When
@@ -33,7 +33,7 @@ Deferring slow, cross-boundary, or outbound work (Redis updates, image deletion,
 
 ## Gotchas
 
-- **Public DI visibility (`CS0051`):** Hangfire `BaseJob` classes are `public`, so constructor dependencies cannot be `internal : IFeatureService` interfaces. Extract `public interface` contracts registered explicitly in `backend/QuizMate.Application/DependencyInjection.cs` (e.g., `IQuizLeaderboardManager`).
+- Public job constructors need public dependencies. Follow [scoped registration](../architecture/cqrs.md#feature-services-and-registration) as in `IQuizLeaderboardManager`.
 - Never inject `ICurrentUser` into a job or a pusher called by a job; pass `userId` explicitly if needed.
 
 ## Related

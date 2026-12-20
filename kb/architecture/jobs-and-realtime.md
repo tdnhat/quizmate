@@ -3,7 +3,7 @@ kind: architecture
 title: Background jobs and realtime updates
 status: as-built
 owner: backend team
-updated: 2026-12-10
+updated: 2026-12-21
 related: [architecture/persistence, architecture/domain-model, patterns/domain-event, patterns/background-job, patterns/realtime-push]
 ---
 
@@ -21,9 +21,22 @@ Cross-transaction side effects never run inside a database transaction directly 
 
 Hangfire runs on PostgreSQL storage (`backend/QuizMate.Infrastructure/Hangfire/HangfireServiceCollectionExtensions.cs`) and executes concrete subclasses of `BaseJob` (`backend/QuizMate.Application/Abstractions/Jobs/BaseJob.cs`).
 
-- **Public contracts:** Because Hangfire activates `public` job classes via DI, services injected into a job constructor (`IQuizLeaderboardManager`, `IQuizLeaderboardEntryProvider`, `IQuizPublishExecutor`) must be `public interface` contracts registered explicitly in `AddApplication()`, not `internal` `: IFeatureService` interfaces.
+- **Public contracts:** Follow [scoped registration](cqrs.md#feature-services-and-registration) for job helpers and pushers.
 - **Idempotency & retries:** Pass small IDs, re-load state from PostgreSQL, let transient storage/Redis errors throw so Hangfire retries, and swallow/log non-fatal SignalR push errors.
 - **Recurring jobs:** Declare the stable ID and schedule in `[RecurringJobAttribute]` on the job. `Bootstrapper` discovers and registers the schedules in UTC for `CleanAbandonedQuizSessionsJob`, `RebuildQuizLeaderboardsJob`, and `GenerateParentWeeklyDigestsJob`.
+
+### Worker configuration
+
+| Environment variable | Behaviour |
+| --- | --- |
+| `BackgroundJobs__Enabled` | Enables scheduling and storage. Defaults to `true` in Development and `false` elsewhere. |
+| `ConnectionStrings__BackgroundJobs` | Optional PostgreSQL connection string. Defaults to `ConnectionStrings__DefaultConnection`. |
+| `BackgroundJobs__WorkerEnabled` | Starts the Hangfire worker inside the API host. Defaults to `true`. Set it to `false` on a scheduler-only instance that shares job storage with an active worker. |
+| `BackgroundJobs__WorkerCount` | Defaults to two concurrent workers per API instance. |
+| `BackgroundJobs__PrepareSchema` | Lets Hangfire create and update its `hangfire` schema and tables. Defaults to `true`. Set it to `false` once the required schema version has been provisioned separately. |
+| `BackgroundJobs__DashboardEnabled` | Enables `/hangfire` in Development only, with Hangfire's local-request authorization. Defaults to `false`. |
+
+Hangfire manages its schema independently of EF Core migrations. When schema preparation is enabled, the job storage account needs permission to create or update those objects. Keep at least one worker host running for scheduled and recurring jobs.
 
 ## SignalR (`WebSocketHub`) and Redis backplane
 

@@ -1,6 +1,6 @@
 # Frontend digest
 
-The one frontend page to read whole. Retrieve everything else through the CLI: `python3 tools/kb.py fe-area <key>`, `fe-routes [prefix]`, `fe-api [text] [--uncalled]`, `fe-show <Component|hook>`, `fe-search <words>`, and `exemplar <pattern>`. Rules and file formats: [kb/README.md](../README.md). Backend orientation: [backend digest](../digest.md). Follow [agent rules](../../AGENTS.md) and the [frontend feature workflow](../../skills/quizmate-frontend-feature/SKILL.md).
+Use [targeted retrieval](../README.md#targeted-retrieval). Start with `fe-area <key> --compact` and select missing topics via `fe-digest --section <topic>`. Use `fe-routes`, `fe-api`, `fe-show`, `fe-search` or `exemplar` for specifics.
 
 This knowledge base describes the frontend **as built** on this branch (the Frontend V2 layout). Where code is still due to change, pages name the target and say so.
 
@@ -85,7 +85,7 @@ The token lives in `localStorage` (`frontend/src/shared/auth/token-storage.ts`);
 ## 6. Data and the backend
 
 - **Every call site is joined to a backend operation**: `fe-api <text>` lists them; `python3 tools/kb.py show <operationId>` prints the frontend callers under the backend contract; `fe-api --uncalled` lists operations no screen uses (admin quiz list, single-item reads, legacy create/update). Before changing a contract, run `show <operationId>` and update every caller.
-- **Server data only in TanStack Query**, keys only from factories, invalidation through the narrowest key; a mutation that affects another feature invalidates that feature's exported `<f>Keys.all`.
+- **Server data only in TanStack Query**, optimistic updates only for toggles, keys only from factories, invalidation through the narrowest key; a mutation that affects another feature invalidates that feature's exported `<f>Keys.all`.
 - **Errors**: `httpClient` turns every failure into `ApiError` with the user-facing message already chosen; the global `onError` calls `notify.error` once.
 
 ## 7. Realtime
@@ -94,9 +94,9 @@ One message shape, `WebSocketMessage { action, data { messageContentType, messag
 
 ## 8. Verification rules
 
-- **No silent failures**: no bare `.catch(() => {})`. Requests outside Query rethrow, call `notify.error`, set a visible state, or carry a one-line comment saying why ignoring is safe. The `silentCatches` metric per area in `kb/frontend/areas.json` tracks empty catch bodies (comment-only ones included); it must not grow.
-- **One validator per rule set** (rule 18): a rule the backend also checks lives in one pure function (quiz-studio's `validateForPublish`); client results and the backend's `errors[]` render the same way, and the backend's answer is final.
-- **Verify by flow and role** (rule 19): a change to a user flow updates its rows in [frontend/VERIFICATION.md](../../frontend/VERIFICATION.md).
+- **No silent failures**: no bare `.catch(() => {})`. Requests outside Query rethrow, call `notify.error`, set a visible state, or carry a one-line comment saying why ignoring is safe. The `silentCatches` metric per area in `kb/frontend/areas.json` tracks empty catch bodies (comment-only ones included); keep zero areas at zero and reduce existing counts toward zero. Never increase an area count.
+- **One validator per rule set**: a rule the backend also checks lives in one tested pure function in the feature's `utils/` (quiz-studio's `validateForPublish`); client results and the backend's `errors[]` render the same way, and the backend's answer is final.
+- **Verify by flow and role** using the [acceptance checklist](../../docs/verification.md). Record desktop and phone results separately when requested.
 - **Gates** follow the [frontend workflow](../../frontend/README.md).
 
 ## 9. UI, copy and states
@@ -133,5 +133,5 @@ One message shape, `WebSocketMessage { action, data { messageContentType, messag
 - Guest participants have **negative** `userId`s; key session lists by `participantId`.
 - `useRealtime` does not connect; `useQuizLeaderboard` connects before subscribing when needed.
 - Quiz writes use the shared cache prefix in `frontend/src/shared/api/library-key.ts`. Importing the Library barrel here would reintroduce a cycle through Studio and quiz queries.
-- Backend timestamps may lack an offset; parse with `parseServerDate` (`frontend/src/lib/server-date.ts`).
+- Backend timestamps may lack an offset; parse with `parseServerDate` (`frontend/src/lib/server-date.ts`) and format through `frontend/src/lib/format.ts`.
 - Data cached under two key factories (discover vs quizzes and curriculum) does not refresh together.

@@ -1,8 +1,8 @@
 # Arcade — Nghiệm thu và triển khai
 
-> **Lịch sử.** Các bước rollout thuộc đợt pilot. [Cơ chế hiện hành](15-arcade-frontend.md) dùng lựa chọn theo tài khoản, cờ build chỉ đặt mặc định.
+> **Lịch sử.** Các bước rollout thuộc đợt pilot. [Cơ chế hiện hành](../../../kb/frontend/areas/arcade.md) dùng lựa chọn theo tài khoản, cờ build chỉ đặt mặc định.
 
-Phase 6 của [kế hoạch thiết kế lại](12-arcade-redesign-plan.md). Tài liệu ghi lại kết quả nghiệm thu kỹ thuật, những việc cần người thật kiểm tra, cách chạy pilot và cách rollback.
+Phase 6 của [kế hoạch thiết kế lại](https://github.com/tdnhat/quizmate/blob/33709c043148203b118ec2e89ebee0dd4d4dbca0/docs/arcade/12-arcade-redesign-plan.md). Tài liệu ghi lại kết quả nghiệm thu kỹ thuật, những việc cần người thật kiểm tra, cách chạy pilot và cách rollback.
 
 ## Kết quả nghiệm thu kỹ thuật
 
@@ -63,7 +63,7 @@ Mỗi cấu hình kiểm tra trang chủ, chủ đề, mỗi game trước và s
 Các mục này chưa thể tự động hoá và phải hoàn thành trước khi mở rộng:
 
 - Đọc trọn một lượt bằng trình đọc màn hình: NVDA trên Windows và VoiceOver trên iOS. Kiểm tra lời đọc khi chọn ô, khi Check và khi chuyển câu.
-- Thử khả năng sử dụng với ít nhất 5 học sinh theo [chỉ số pilot](12-arcade-redesign-plan.md#product-validation). Ghi lại thời gian hiểu luật của từng game, không hướng dẫn trực tiếp.
+- Thử khả năng sử dụng với ít nhất 5 học sinh theo [chỉ số pilot](https://github.com/tdnhat/quizmate/blob/33709c043148203b118ec2e89ebee0dd4d4dbca0/docs/arcade/12-arcade-redesign-plan.md#product-validation). Ghi lại thời gian hiểu luật của từng game, không hướng dẫn trực tiếp.
 - Duyệt lại nội dung thật trước khi import: dấu tiếng Việt, đáp án hợp lệ thay thế của Build, lời giải thích.
 
 ## Triển khai pilot

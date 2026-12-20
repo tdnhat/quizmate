@@ -126,11 +126,9 @@
     {
       "file": "architecture/decisions.md",
       "headings": [
-        "ADR index (`docs/adr/`)",
-        "Refactoring status",
-        "Read next"
+        "ADR index (`docs/adr/`)"
       ],
-      "title": "Architecture decisions and refactor status"
+      "title": "Architecture decision index"
     },
     {
       "file": "architecture/domain-model.md",
@@ -177,6 +175,7 @@
       "headings": [
         "Domain events and transaction-aware job enqueueing",
         "Hangfire topology and job rules",
+        "Worker configuration",
         "SignalR (`WebSocketHub`) and Redis backplane",
         "Read next"
       ],
@@ -198,6 +197,7 @@
         "Principles",
         "Request flow",
         "Startup and host pipeline",
+        "Outbound calls",
         "Read next"
       ],
       "title": "Architecture overview"
@@ -735,6 +735,7 @@
           "Game library and checkpoint recovery",
           "Layout",
           "Session state",
+          "Board behavior",
           "Hazards",
           "Tests",
           "Odd board instructions"

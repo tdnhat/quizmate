@@ -1,6 +1,6 @@
 # Aqua Pop · Ma trận nghiệm thu theo route
 
-Đi cùng [kế hoạch triển khai](aqua-pop-rollout.md). Mỗi ô trống là việc cần nghiệm thu sau thay đổi. Cột ảnh đếm các lần chụp trước thay đổi trong báo cáo Real theo URL cuối, bao gồm nhiều vai trò và trạng thái trùng. Số 0 không khẳng định màn bị lỗi. Đường dẫn file tính từ `frontend/src`. P01–P03 áp dụng cho mọi dòng. Mỗi dòng còn phải qua P12.
+**Lịch sử.** Ma trận gốc của [kế hoạch triển khai](https://github.com/tdnhat/quizmate/blob/33709c043148203b118ec2e89ebee0dd4d4dbca0/docs/aqua-pop-rollout.md). Đối chiếu [kết quả P12](frontend.md) trước khi diễn giải các ô trống. Mỗi ô trống là việc cần nghiệm thu sau thay đổi. Cột ảnh đếm các lần chụp trước thay đổi trong báo cáo Real theo URL cuối, bao gồm nhiều vai trò và trạng thái trùng. Số 0 không khẳng định màn bị lỗi. Đường dẫn file tính từ `frontend/src`. P01–P03 áp dụng cho mọi dòng. Mỗi dòng còn phải qua P12.
 
 | ID | Phase | Route | File vào màn | Ảnh thật | Ca riêng cần kiểm tra |
 |---|---|---|---|---:|---|

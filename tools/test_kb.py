@@ -18,6 +18,41 @@ if str(TOOLS_DIR) not in sys.path:
 import kb  # noqa: E402
 
 
+class ContextRetrievalTests(unittest.TestCase):
+    def test_digest_skips_example_headings_but_keeps_example_text(self):
+        body = "# Guide\n## 1. Cache\n```md\n## Jobs\n```\n## 2. Jobs\nRun\n"
+        with patch.object(kb, "read", return_value=body):
+            for args, expected in [
+                ([], body),
+                (["--list"], "1. Cache\n2. Jobs\n"),
+                (["--section", "cache"], "## 1. Cache\n```md\n## Jobs\n```\n"),
+            ]:
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(kb.main(["fe-digest", *args]), 0)
+                self.assertEqual(out.getvalue(), expected)
+
+    def test_digest_keeps_document_order_and_rejects_ambiguous_input(self):
+        body = "# Guide\n## 1. Data and cache\nA\n### Nested\nB\n## 2. Jobs and retries\nC\n"
+        with patch.object(kb, "read", return_value=body):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(kb.main(["digest", "--section", "jobs", "--section", "1",
+                                          "--section", "cache"]), 0)
+            self.assertEqual(out.getvalue(), "## 1. Data and cache\nA\n### Nested\nB\n\n## 2. Jobs and retries\nC\n")
+            for key in ("and", "unknown"):
+                with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(kb.main(["fe-digest", "--section", "jobs", "--section", key]), 1)
+                    self.assertEqual(out.getvalue(), "")
+
+    def test_compact_preserves_permissions_hazards_and_unfamiliar_sections(self):
+        body = "Overview\n## Layout\nIgnore\n## Permissions\nOwner\n## Hazards\nLock\n## New rule\nKeep\n"
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            kb.compact_area(kb.ROOT / "page.md", {"exemplar": "file.cs"}, body)
+        self.assertNotIn("Ignore", out.getvalue())
+        for value in ("Overview", "Owner", "Lock", "Keep", "file.cs"):
+            self.assertIn(value, out.getvalue())
+
+
 class FrontendRouteTests(unittest.TestCase):
     def test_conditional_routes_preserve_access_and_lazy_page(self):
         from types import SimpleNamespace
@@ -107,6 +142,37 @@ class KbScannerAndCheckTests(unittest.TestCase):
         p = root / rel_path
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
+
+    def test_check_docs_validates_skill_targets_and_real_headings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._point_to_temp(root)
+            alias = ".agents/skills/quizmate-demo"
+            self._write(root, alias, "../../skills/quizmate-demo")
+            self._write(root, "skills/quizmate-demo/SKILL.md",
+                        "---\nname: quizmate-demo\ndescription: Example\n---\n")
+            self._write(root, "AGENTS.md", "[Demo](skills/quizmate-demo/SKILL.md)")
+            self._write(root, "frontend/README.md", "[Check](../docs/verification.md#results)")
+            self._write(root, "docs/workflow.md", "~~~md\n[Example](missing.md)\n~~~")
+            self._write(root, "docs/verification.md", "## Results\n")
+            self._write(root, "TEMP-plan.md", "Draft")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(kb.main(["check-docs"]), 0, out.getvalue())
+            self.assertIn("TEMP-plan.md", out.getvalue())
+            self._write(root, alias, "../../skills/quizmate-other")
+            self._write(root, "docs/verification.md", "```\n## Results\n```")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(kb.main(["check-docs"]), 1)
+            self.assertIn("incorrect discovery link", out.getvalue())
+            self.assertIn("missing heading", out.getvalue())
+
+    def test_compact_area_commands_preserve_real_hazards(self):
+        for command, key in (("area", "quizzes"), ("fe-area", "quiz-studio")):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(kb.main([command, key, "--compact"]), 0)
+            self.assertIn("## Hazards", out.getvalue())
+            self.assertNotIn("metrics:", out.getvalue())
+            self.assertNotIn("## Layout", out.getvalue())
 
     def test_controller_scanner_primary_compat_nameof_and_roles(self):
         with tempfile.TemporaryDirectory() as tmp:

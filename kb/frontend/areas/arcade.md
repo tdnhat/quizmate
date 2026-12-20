@@ -7,16 +7,16 @@ exemplar: frontend/src/features/arcade/containers/arcade-session.container.tsx
 target: "features/arcade"
 owner: frontend
 status: as-built
-updated: 2026-12-15
+updated: 2026-12-21
 ---
 
 ## Owns
 
-Topic practice for students: the topic catalogue, topic overview, the practice session with four game boards, the summary and the practice history. Product and route notes live in `docs/arcade/15-arcade-frontend.md`. QuizMate publishes standalone games here. Solo Quiz has no Arcade selector or game grading. Teacher-configured games are planned for a later release.
+Student catalogue, topics, four practice boards, summaries, history and QuizMate games. Solo grading and teacher authoring are outside Arcade.
 
 ## Flag and routes
 
-Student routes use `RequireRole` and `RequireDevelopmentMode`. Settings, navigation and direct links share `useDevelopmentMode`. The per-account browser choice overrides the `VITE_ARCADE_PRACTICE` default. Disabled links redirect students to `/settings`. API access still requires the Student role. The session page and Treasure Island use `FocusLayout`; the others use `AppLayout`. `/__arcade` lazy-loads [Treasure Island](../../../docs/arcade/18-treasure-island.md) in development. The Phaser world lives in `games/treasure-island`, with a React menu and HUD. The Student campaign saves progress through GET and PUT /api/arcade/treasure-island. The development prototype uses localStorage. Both are independent of practice history. `/__arcade/classic` is a dev-only prototype on in-tab fixtures (`pages/prototype/arcade-prototype.page.tsx`) and never calls the API.
+`RequireRole` and `RequireDevelopmentMode` guard Student routes. Navigation, settings and links share `useDevelopmentMode`. Account preferences override `VITE_ARCADE_PRACTICE`. Disabled links redirect to `/settings`. The API requires Student. Sessions and Treasure Island use `FocusLayout`, others `AppLayout`. Campaign saves use GET/PUT `/api/arcade/treasure-island`. DEV [Treasure Island](../../../docs/arcade/treasure-island.md) uses localStorage and [Classic](../../../docs/arcade/classic-prototype.md) uses fixtures. Neither affects practice history.
 
 ## Game library and checkpoint recovery
 
@@ -26,16 +26,25 @@ The first two campaign maps use `beach.json` and `forest.json`. Level 1 tracks s
 
 ## Layout
 
-`api/arcade.api.ts`, `hooks/arcade.queries.ts` and `hooks/arcade.keys.ts`, request and response models under `models/`, copy in `configurations/messages.const.ts`, page containers in `containers/`, and route components in `lazy.ts`. Boards live in `views/boards/` and are lazy-loaded by game from `views/boards/index.ts`; each takes `BoardProps` and shares `BoardFrame`, `AnswerTile` and `AnswerSlot` from `board-parts.tsx`.
+See `api/arcade.api.ts`, `hooks/arcade.{queries,keys}.ts`, `models/`, `configurations/messages.const.ts`, `containers/` and `lazy.ts`. `views/boards/index.ts` lazy-loads boards sharing `BoardProps`, `BoardFrame`, `AnswerTile` and `AnswerSlot`.
 
 ## Session state
 
-`/arcade` filters, then prioritizes unfinished sessions and mistakes. Continue uses `activeSessionId`. The summary uses `correctedPositions` to collapse corrected explanations and shows unresolved mistakes first. Review uses the latest topic `reviewCount`. History keeps the original first-pass score. See [frontend flow](../../../docs/arcade/15-arcade-frontend.md).
+`/arcade` filters, then prioritizes unfinished sessions and mistakes. Continue uses `activeSessionId`. The summary uses `correctedPositions` to collapse corrected explanations and shows unresolved mistakes first. Review uses the latest topic `reviewCount`. History keeps the original first-pass score.
 
 - `utils/session-state.ts` derives the current turn from server data: the first turn without feedback. Reload resumes there; when every turn is graded the last feedback stays with Retry mistakes or View summary.
 - `utils/view-store.ts` keeps the feedback being viewed in `sessionStorage` (`quizmate.arcade.view.{id}`) and falls back silently when storage is blocked.
 - `utils/request-id.ts` gives one `requestId` per position and answer. A network error keeps the selection, rereads the session and resends with the same ID.
-- Session actions move into the sticky bottom bar through `views/action-bar.context.ts`; a board rendered alone, as in tests, shows its actions below itself.
+- `views/action-bar.context.ts` places actions in the sticky footer or below standalone boards.
+
+## Board behavior
+
+| Board | Input and feedback |
+| --- | --- |
+| Recall | Fill a selected or free slot. Inline blanks require one `___` per slot. Check each slot. |
+| Odd | Choose one item. Distinguish the selected and correct items after Check. |
+| Build | Support placement, drag and undo. Evaluate the whole answer because several orders may be valid. |
+| Repair | Changing the incorrect step clears the replacement. Only assess the replacement if the step was correct. |
 
 ## Hazards
 

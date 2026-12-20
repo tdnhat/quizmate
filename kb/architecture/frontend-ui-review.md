@@ -3,13 +3,13 @@ kind: architecture
 title: Frontend UI review
 status: as-built
 owner: frontend
-updated: 2026-12-15
+updated: 2026-12-21
 related: [architecture/frontend-design-system]
 ---
 
 # Frontend UI review
 
-Use the [feature review workflow](../../skills/quizmate-feature-review/SKILL.md) for UI review requests and before handing off a change to a React screen, shared visual component, or user interaction. For a shared component, cover the affected states and representative consumers. If installed locally, use `unslop-anything` as an additional UI review aid.
+Use the [review workflow](../../skills/quizmate-review/SKILL.md) for React screens and interactions. For shared components cover affected states and representative consumers.
 
 ## Development workflow
 

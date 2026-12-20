@@ -7,7 +7,7 @@ architecture: architecture/cqrs.md
 related: [patterns/command-endpoint, patterns/pagination, patterns/permission-check, patterns/integration-test]
 owner: backend team
 status: current
-updated: 2026-12-10
+updated: 2026-12-21
 ---
 
 ## When
@@ -26,6 +26,8 @@ Adding or refactoring a read-only HTTP endpoint (detail, filtered/paged list, su
 4. Define `internal interface I<Feature>QueryService : IFeatureService` and `<Feature>QueryService` injecting only read repositories, permission checkers, and `ICurrentUser` — **never `IUnitOfWork`**.
 5. Apply visibility/access filters first in SQL (`IQuizPermissionChecker.EnsureCanReadAsync` or `GetReadFilter()`), order with a deterministic unique tie-breaker (`.ThenBy(e => e.Id)`), and project via `.Select(DTO.GetSelection())` with `.AsNoTracking()` (and `.AsSplitQuery()` for multi-collection projections).
 6. Dispatch via `IQueryDispatcher.QueryAsync(...)` in the controller (`[AllowAnonymous]` only when public).
+
+`GET /api/results/{id}` flows through [ResultController](../../backend/QuizMate.Api/Controllers/ResultController.cs), `GetResultByIdQuery` and [ResultQueryService](../../backend/QuizMate.Application/Results/Queries/Results/ResultQueryService.cs). The service composes the query on `IResultRepository.GetQuery()`: it filters by result ID and, for regular users, by owner, then projects with `ResultResponse.GetSelection()`. A scoped miss for a regular user runs an existence query to keep the API's distinction between `403` and `404`. [ResultTests](../../backend/QuizMate.IntegrationTests/Tests/ResultTests.cs) covers owner, admin, other user and unknown ID.
 
 ## Checks
 

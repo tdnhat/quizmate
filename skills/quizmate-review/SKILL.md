@@ -1,13 +1,13 @@
 ---
-name: quizmate-feature-review
-description: Review a QuizMate diff for regressions, missed consumers, UI behavior and handoff readiness. Leave implementation untouched for review-only requests.
+name: quizmate-review
+description: Review QuizMate features and bug fixes against acceptance criteria. Inspect the diff for regressions, missed consumers, UI behavior and handoff readiness. Leave implementation untouched for review-only requests.
 ---
 
 # Review observable behavior
 
 [Shared rules](../../AGENTS.md) apply to scope, verification and KB updates.
 
-For review-only requests keep the checkout unchanged. Determine the requested base, inspect the actual diff, staged changes and relevant untracked files. Separate pre-existing issues from introduced behavior. Follow one changed user action through the real code before reporting a defect.
+Match the requested scope and issue criteria to the diff. For bugs, check the reproduction, root cause and preserved behavior. For review-only requests keep the checkout unchanged. Determine the requested base, inspect the actual diff, staged changes and relevant untracked files. Separate pre-existing issues from introduced behavior. Follow one changed user action through the real code before reporting a defect.
 
 | Change | Evidence to inspect |
 | --- | --- |
@@ -18,6 +18,6 @@ For review-only requests keep the checkout unchanged. Determine the requested ba
 | UI | Inspect loading, empty, retry, keyboard, narrow viewport and unsaved input. Check that one error produces one message. For a shared component inspect a real consumer per affected interaction. |
 | Realtime | Trace duplicate delivery, missed messages and reconnect back to REST. Check that a refetch cannot replace newer input or re-expose another user's private state. |
 
-Choose only applicable rows. Inspect the nearest existing regression specs. If builds or tests were requested, use the relevant project commands from the digests and distinguish verified behavior from source inspection. Otherwise give the focused reproduction that would settle uncertainty.
+Use only applicable rows. Compare the delivered revision with every AC, including each listed type and state. Check regression coverage and changed KB facts. Use the [delivery record](../../docs/verification.md#delivery-record) once. Separate source inspection, later fixes and executed checks. Suite totals alone cannot establish a specific outcome.
 
-Lead with concrete findings by severity, each with file and line, triggering inputs, impact and a minimal fix. If none, say so and state residual coverage gaps. For implementation handoff include the actual checks and any remaining migration, rollout or manual verification needs.
+Lead with findings by severity, each with file and line, trigger, impact and minimal fix. If none, state residual gaps. At handoff identify pending review, migration, rollout or Linear updates. Apply the [Done criteria](../../docs/workflow.md#from-intake-to-handoff) before reporting completion.

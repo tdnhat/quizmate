@@ -158,6 +158,9 @@ jobs:
       - name: Check links, paths and overlay keys
         run: python3 tools/kb.py check
 
+      - name: Check documentation and skill discovery
+        run: python3 tools/kb.py check-docs
+
   checks:
     # Branch protection requires this one check; keep its name stable.
     name: Frontend checks
