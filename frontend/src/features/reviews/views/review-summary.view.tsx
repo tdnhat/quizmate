@@ -48,7 +48,7 @@ export function ReviewSummaryView({ summary }: ReviewSummaryViewProps) {
 								className="h-3.5 w-3.5 fill-current text-brand-on-subtle"
 								aria-hidden="true"
 							/>
-							<Progress value={percentage} className="h-2 flex-1" />
+							<Progress value={percentage} className="flex-1" />
 							<span className="w-8 text-right text-text-subtle">{count}</span>
 						</div>
 					);

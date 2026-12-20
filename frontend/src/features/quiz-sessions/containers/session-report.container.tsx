@@ -211,7 +211,6 @@ export function SessionReportContainer() {
 													value={pct}
 													variant={ans.isCorrect ? 'success' : 'neutral'}
 													label={ans.text}
-													className="h-2"
 												/>
 											</div>
 										);

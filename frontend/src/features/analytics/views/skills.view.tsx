@@ -15,7 +15,7 @@ function MasteryBar({ score, label }: { score: number; label: string }) {
 	return (
 		<div className="min-w-0 max-w-96 lg:min-w-32 space-y-1">
 			<span className="font-semibold tabular-nums">{formatPoints(score)}%</span>
-			<Progress value={score} label={label} className="h-2" />
+			<Progress value={score} label={label} />
 		</div>
 	);
 }

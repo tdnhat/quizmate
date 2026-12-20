@@ -1,6 +1,7 @@
 import { useSession } from '@/shared/auth/use-session';
 import { Bookmark } from '@/shared/icons';
 import { notify } from '@/shared/notify';
+import { IconButton } from '@/shared/ui/icon-button';
 import { useCardSavedStatus, useToggleSavedStatus } from '@/features/library';
 import { localize } from '@/lib/language';
 import { QUIZ_DETAIL_MESSAGES } from '../configurations/messages.const';
@@ -11,10 +12,9 @@ function SaveQuiz({ userId, quiz }: { userId: number; quiz: QuizCardViewProps['q
 	const toggle = useToggleSavedStatus(!saved);
 	if (saved === undefined) return null;
 	return (
-		<button
-			type="button"
-			className="grid size-11 place-items-center rounded-full bg-surface-default text-text-default shadow-sm hover:text-brand-strong focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60"
-			aria-label={localize('Save', 'Lưu') + ' ' + quiz.title}
+		<IconButton
+			className="rounded-full bg-surface-default text-text-default shadow-sm hover:text-brand-strong md:size-11 disabled:opacity-60"
+			label={(saved ? localize('Unsave', 'Bỏ lưu') : localize('Save', 'Lưu')) + ' ' + quiz.title}
 			aria-pressed={saved}
 			disabled={toggle.isPending}
 			onClick={() => toggle.mutate(quiz.id, {
@@ -24,7 +24,7 @@ function SaveQuiz({ userId, quiz }: { userId: number; quiz: QuizCardViewProps['q
 			})}
 		>
 			<Bookmark aria-hidden="true" className={saved ? 'size-5 fill-current text-brand-strong' : 'size-5'} />
-		</button>
+		</IconButton>
 	);
 }
 

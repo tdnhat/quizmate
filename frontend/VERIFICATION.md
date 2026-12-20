@@ -1,5 +1,18 @@
 # Frontend verification
 
+## Aqua Pop · Shared foundation
+
+Baseline frontend 1afc785b, Docker API image 1b955f179b02, localhost ports 3000 and 5118. Browser acceptance used agent-browser with real local accounts and no response interception. Gallery contains built-in examples and is used only for visual checks. See the [phase plan](../docs/aqua-pop-rollout.md) and [route matrix](../docs/aqua-pop-coverage.md).
+
+| Phase | Observed | Remaining coverage |
+| --- | --- | --- |
+| P00 | Guest, Student, Teacher, Admin and Parent sessions, real class roster, quizzes, reviews, results and Live sessions. Verified the Arcade settings redirect separately from the enabled view. | The local Arcade catalog has no published topic. Managed-child upgrade links and a multi-persona account still need real fixtures. |
+| P01 | All 28 combinations of seven tabs, light/dark and 400/1280px matched primary, brand-default and focus (#007595 / #21D4EB). System theme switched with Create class open, retaining focus and updating its 2px outline. No document overflow on login at 320, 375, 768, 1024 and 1440px. | Route-specific checks continue with their owning phases. |
+| P02 | Login button edge changed from 3px to 1px and moved 2px. Reduced motion removed travel. Pointer on enabled controls, text on identifier, not-allowed on disabled action. Required-field and HTTP 401 feedback appeared. Bookmark tooltip appeared on hover and keyboard focus in both themes. | Native autofill, mobile soft keyboard and repeated submission on a slow network require separate checks. |
+| P03 | Create class focus moved from name to description and returned to trigger. Two Escapes in Studio returned to grade then settings trigger. Fourteen visible admin popups fit within the right viewport edge. Offline pagination displayed a skeleton and resumed at rows 21–40 of 109. Skills, reviews and Live report bars measured 12px. | Screen-reader announcements, concurrent toast ordering and an actual stale-write recovery have not been independently verified. |
+
+Frontend build, lint and Tailwind guardrails passed. Vitest passed 506 tests in 108 files with two workers on rerun. The preceding run missed one host answer-count event. These repository tests include test doubles and are separate from browser acceptance. Real Live session 12 advanced from 0/2 to 1/2 to 2/2 and finished with scores 15 and 0. The student header still showed one participant while the host, guest and final ranking showed two. Track this separately under P09.
+
 > **Current checklist and historical evidence.** Each result applies to its recorded build, environment, data and viewport. Treat unverified rows as pending. See [verification guidance](README.md#verification).
 
 ## Authoring and navigation follow-up

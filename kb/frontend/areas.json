@@ -46,7 +46,7 @@
         "toast": 4,
         "paletteClasses": 14,
         "filesWithVietnamese": 8,
-        "testFiles": 23,
+        "testFiles": 24,
         "unusedExports": 19,
         "unreferencedFiles": 3
       },
@@ -361,7 +361,7 @@
     "quiz-sessions": {
       "metrics": {
         "files": 30,
-        "lines": 2909,
+        "lines": 2908,
         "filesOver300": 1,
         "components": 17,
         "hooks": 8,

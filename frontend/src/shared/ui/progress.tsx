@@ -28,7 +28,7 @@ function Progress({
 	return (
 		<Root
 			aria-label={label}
-			value={value === undefined ? 0 : value}
+			value={value ?? null}
 			max={max}
 			className={cn('h-3 w-full overflow-hidden rounded-full bg-border-default', className)}
 			{...props}

@@ -5719,7 +5719,7 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 11,
+      "importers": 12,
       "importedBy": [
         "app-shell",
         "curriculum-management",
@@ -6025,12 +6025,13 @@
       "default": false,
       "area": "shared",
       "layer": "shared/ui",
-      "importers": 5,
+      "importers": 6,
       "importedBy": [
         "analytics",
         "app-shell",
         "quiz-sessions",
-        "reviews"
+        "reviews",
+        "shared"
       ]
     },
     {

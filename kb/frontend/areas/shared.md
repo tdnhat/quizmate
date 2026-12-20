@@ -29,6 +29,8 @@ Code with no business meaning that two or more features use: configuration, pure
 
 ## Aqua Pop
 
+The application, Gallery and portalled controls share the root cyan brand and focus tokens. Use pointer cursors on enabled actions and preserve text entry, dragging and disabled states. Shared Progress uses a 12px track. An omitted or null value means indeterminate progress, while zero is a known value.
+
 Pagination hides both compact and full controls at zero results. Password visibility controls use localized action and field names for both tooltip and accessible label.
 
 Gallery navigation shares the same URL selection between the compact menu and desktop tabs. See [layout thresholds](../../../docs/aqua-pop.md) for container widths and focus behavior.
