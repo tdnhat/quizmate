@@ -154,7 +154,7 @@
     "arcade": {
       "metrics": {
         "files": 48,
-        "lines": 6096,
+        "lines": 6103,
         "filesOver300": 2,
         "components": 30,
         "hooks": 11,

@@ -10,6 +10,7 @@ import { useSession } from '@/shared/auth/use-session';
 import { APP_ROUTES } from '@/config/app-routes';
 import {
 	levels,
+	islandSaveKey,
 	read,
 	fresh,
 	complete,
@@ -39,9 +40,9 @@ export default function TreasurePage() {
 	const { user, isLoading, isSessionPaused } = useSession();
 	if (isLoading || isSessionPaused) return <main className="ti">Đang mở bản đồ…</main>;
 	const id = user?.id ?? 'guest';
-	const saveSlot = 'quizmate.arcade.treasure-island.v1.' + id;
-	if (campaign) return <Campaign key={id} storageKey={saveSlot} />;
-	return <Adventure key={id} storageKey={saveSlot} />;
+	const saveSlot = islandSaveKey(id, campaign ? 'campaign' : 'dev');
+	if (campaign) return <Campaign key={saveSlot} storageKey={saveSlot} />;
+	return <Adventure key={saveSlot} storageKey={saveSlot} />;
 }
 
 function Campaign({ storageKey }: { storageKey: string }) {

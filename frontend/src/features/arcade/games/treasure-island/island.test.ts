@@ -1,8 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { complete, fresh, levels, read, solution, start } from './island';
+import { complete, fresh, islandSaveKey, levels, read, solution, start } from './island';
 
 describe('Treasure Island', () => {
+	it('preserves existing campaigns and isolates DEV progress by account', () => {
+		const campaign = islandSaveKey(42, 'campaign');
+		expect(campaign).toBe('quizmate.arcade.treasure-island.v1.42');
+		const dev = islandSaveKey(42, 'dev');
+		expect(dev).not.toBe(campaign);
+		expect(dev).not.toBe(islandSaveKey(43, 'dev'));
+		expect(dev).not.toBe(islandSaveKey('guest', 'dev'));
+	});
 	it('keeps the three puzzles of each island solvable', () => {
 		expect(levels.map((l) => l.puzzles.map(solution))).toEqual([
 			[

@@ -40,6 +40,8 @@ Thanh tiến độ Arcade dùng đoạn cao 12px. Ô chưa chấm dùng màu l�
 
 Màn thưởng liệt kê riêng từng thành tích tích lũy với dấu sao và nhãn đã đạt hoặc chưa đạt. Tổng sao được tính từ các mục đã đạt qua các lượt chơi.
 
+Bản DEV tại `/__arcade` dùng vùng lưu riêng theo tài khoản. Khóa cũ được giữ cho chiến dịch tại `/arcade/treasure-island`. Bản DEV không tự nhập dữ liệu từ khóa cũ.
+
 ### Ngoại lệ đang chờ duyệt
 
 | Phạm vi | Mục đích | Ảnh sáng và tối trong bằng chứng P12 | Người duyệt |

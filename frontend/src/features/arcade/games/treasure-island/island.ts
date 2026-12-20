@@ -145,6 +145,12 @@ export const fresh = (): Save => ({
 	coins: levels.map(() => []),
 	ended: false,
 });
+export function islandSaveKey(id: number | string, mode: 'campaign' | 'dev'): string {
+	// Existing campaigns must keep their original key. DEV never reads or migrates it.
+	const prefix = mode === 'campaign' ? 'quizmate.arcade' : 'quizmate.arcade.dev';
+	return `${prefix}.treasure-island.v1.${id}`;
+}
+
 export function read(key: string): Save {
 	try {
 		const s: Save = JSON.parse(localStorage.getItem(key) ?? 'null');
